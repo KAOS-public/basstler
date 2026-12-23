@@ -1,0 +1,1907 @@
+{
+ "title": "Pull request #520",
+ "base": "fd237cf144cd0dde18911b784c91ca91b3b33b53",
+ "head": "4d8a7b91fb518b7cf983afbd9a859653c8ca772f",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_is_named_in_an_annotation_of_the_actions_job",
+   "kind": "New",
+   "reason": "Cannot run on the base: `ACTIONS` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::FailedSuites.message",
+    "packages/core/src/basstler/affected_tests.py::FailedSuites.workflow_command",
+    "packages/core/src/basstler/affected_tests.py::run_suites"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_an_annotations_message_reads_back_as_the_failed_suites",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.affected_tests.FailedSuites` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::FailedSuites.from_annotation_message",
+    "packages/core/src/basstler/affected_tests.py::FailedSuites.message"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_the_annotation_is_titled_and_says_which_suites_failed",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.affected_tests.FailedSuites` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::FailedSuites.message",
+    "packages/core/src/basstler/affected_tests.py::FailedSuites.workflow_command"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_main_failure.py::test_a_failed_suite_the_selection_would_have_skipped_is_a_candidate_escape",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.affected_tests.AnnotationTitle` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::FailedSuites.from_annotation_message",
+    "packages/core/src/basstler/affected_tests.py::FailedSuites.message",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.skipped_suite_directories",
+    "packages/github/src/basstler/github/main_failure.py::FinishedRun.annotations_of",
+    "packages/github/src/basstler/github/main_failure.py::FinishedRun.failed_suites",
+    "packages/github/src/basstler/github/main_failure.py::FinishedRun.with_candidate_escapes",
+    "packages/github/src/basstler/github/repository.py::Repository.check_run_annotations_path",
+    "packages/github/src/basstler/github/workflow_run.py::RunJob.from_json"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_main_failure.py::test_a_run_whose_failed_suites_cannot_be_read_names_no_escape",
+   "kind": "New",
+   "reason": "Cannot run on the base: `with_candidate_escapes` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.skipped_suite_directories",
+    "packages/github/src/basstler/github/main_failure.py::FinishedRun.annotations_of",
+    "packages/github/src/basstler/github/main_failure.py::FinishedRun.describe",
+    "packages/github/src/basstler/github/main_failure.py::FinishedRun.failed_suites",
+    "packages/github/src/basstler/github/main_failure.py::FinishedRun.with_candidate_escapes",
+    "packages/github/src/basstler/github/repository.py::Repository.check_run_annotations_path",
+    "packages/github/src/basstler/github/workflow_run.py::RunJob.from_json"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_main_failure.py::test_an_annotation_on_a_later_page_is_read",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.affected_tests.AnnotationTitle` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::FailedSuites.from_annotation_message",
+    "packages/core/src/basstler/affected_tests.py::FailedSuites.message",
+    "packages/github/src/basstler/github/main_failure.py::FinishedRun.annotations_of",
+    "packages/github/src/basstler/github/main_failure.py::FinishedRun.failed_suites",
+    "packages/github/src/basstler/github/repository.py::Repository.check_run_annotations_path",
+    "packages/github/src/basstler/github/workflow_run.py::RunJob.from_json"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_main_failure.py::test_each_candidate_escape_is_listed_in_the_post",
+   "kind": "New",
+   "reason": "Cannot run on the base: FinishedRun.__init__() got an unexpected keyword argument 'candidate_escapes'.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/main_failure.py::FinishedRun.describe",
+    "packages/github/src/basstler/github/workflow_run.py::RunJob.from_json"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_main_failure.py::test_the_escape_step_writes_each_failed_suite_the_selection_skips",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.affected_tests.AnnotationTitle` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::FailedSuites.from_annotation_message",
+    "packages/core/src/basstler/affected_tests.py::FailedSuites.message",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.skipped_suite_directories",
+    "packages/github/src/basstler/github/main_failure.py::CandidateEscapes.read",
+    "packages/github/src/basstler/github/main_failure.py::CandidateEscapes.write",
+    "packages/github/src/basstler/github/main_failure.py::FinishedRun.annotations_of",
+    "packages/github/src/basstler/github/main_failure.py::FinishedRun.failed_suites",
+    "packages/github/src/basstler/github/main_failure.py::FinishedRun.with_candidate_escapes",
+    "packages/github/src/basstler/github/main_failure.py::escapes",
+    "packages/github/src/basstler/github/repository.py::Repository.check_run_annotations_path",
+    "packages/github/src/basstler/github/workflow_run.py::RunJob.from_json"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_main_failure.py::test_the_escapes_are_written_from_the_tested_commit_by_a_step_that_cannot_stop_the_record",
+   "kind": "New",
+   "reason": "Cannot run on the base: it stops before its check.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_main_failure.py::test_the_failed_suites_are_read_from_the_annotations_of_the_failed_jobs",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.affected_tests.AnnotationTitle` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::FailedSuites.from_annotation_message",
+    "packages/core/src/basstler/affected_tests.py::FailedSuites.message",
+    "packages/github/src/basstler/github/main_failure.py::FinishedRun.annotations_of",
+    "packages/github/src/basstler/github/main_failure.py::FinishedRun.failed_suites",
+    "packages/github/src/basstler/github/repository.py::Repository.check_run_annotations_path",
+    "packages/github/src/basstler/github/workflow_run.py::RunJob.from_json"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_main_failure.py::test_the_record_files_the_issue_with_the_escapes_the_escape_step_wrote",
+   "kind": "New",
+   "reason": "Cannot run on the base: `identifier` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "packages/github/src/basstler/github/main_failure.py::CandidateEscapes.read",
+    "packages/github/src/basstler/github/main_failure.py::CandidateEscapes.write",
+    "packages/github/src/basstler/github/main_failure.py::FinishedRun.describe",
+    "packages/github/src/basstler/github/main_failure.py::record",
+    "packages/github/src/basstler/github/repository.py::Repository.check_run_annotations_path",
+    "packages/github/src/basstler/github/workflow_run.py::RunJob.from_json"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 60,
+   "all_cases": 60,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::",
+    "packages/core/src/basstler/affected_tests.py::AnnotationTitle",
+    "packages/core/src/basstler/affected_tests.py::FailedSuites",
+    "packages/core/src/basstler/affected_tests.py::FailedSuites.from_annotation_message",
+    "packages/core/src/basstler/affected_tests.py::FailedSuites.message",
+    "packages/core/src/basstler/affected_tests.py::FailedSuites.workflow_command",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.chosen_suites",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.skipped_suite_directories",
+    "packages/core/src/basstler/affected_tests.py::WorkflowCommandPart",
+    "packages/core/src/basstler/environment.py::GitHubActionsVariable",
+    "packages/github/src/basstler/github/repository.py::Repository.check_run_annotations_path",
+    "packages/github/src/basstler/github/rest_models.py::CheckRunAnnotation"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::FailedSuites.message",
+    "packages/core/src/basstler/affected_tests.py::run_suites"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::FailedSuites.message",
+    "packages/core/src/basstler/affected_tests.py::run_suites"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_by_default_runs_every_suite_for_an_unread_file",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::run_suites"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports_each",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::run_suites"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::run_suites"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_main_failure.py::test_a_failed_run_is_described_with_its_failed_jobs",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/main_failure.py::FinishedRun.describe",
+    "packages/github/src/basstler/github/workflow_run.py::RunJob.from_json"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_main_failure.py::test_a_failed_run_names_the_jobs_that_failed_or_timed_out",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/workflow_run.py::RunJob.from_json"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_main_failure.py::test_a_later_failure_comments_on_the_open_issue",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/main_failure.py::FinishedRun.describe",
+    "packages/github/src/basstler/github/workflow_run.py::RunJob.from_json"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_main_failure.py::test_the_first_failure_opens_the_issue",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/main_failure.py::FinishedRun.describe",
+    "packages/github/src/basstler/github/workflow_run.py::RunJob.from_json"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/environment.py::GitHubActionsVariable"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/environment.py::GitHubActionsVariable"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/environment.py::GitHubActionsVariable"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/environment.py::GitHubActionsVariable"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/environment.py::GitHubActionsVariable"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/environment.py::GitHubActionsVariable",
+    "packages/github/src/basstler/github/repository.py::Repository.check_run_annotations_path",
+    "packages/github/src/basstler/github/rest_models.py::CheckRunAnnotation"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/notes/tests/setup/test_steps.py::test_running_the_module_prints_the_steps_for_its_own_clone",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/workflow_run.py::RunJob"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_check_scope_overlap.py::test_command_line_prints_the_report_as_json",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/environment.py::GitHubActionsVariable"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_check_scope_overlap.py::test_command_line_refuses_a_malformed_candidate",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/environment.py::GitHubActionsVariable"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_check_scope_overlap.py::test_command_line_reports_an_unresolvable_branch_as_a_failure",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/environment.py::GitHubActionsVariable"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_check_scope_overlap.py::test_command_line_without_a_base_is_a_usage_error",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/environment.py::GitHubActionsVariable"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/reviews/tests/upstream_reviews/test_command_line.py::test_annotations_are_asked_for_by_the_check_run_s_own_endpoint",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository.py::Repository.check_run_annotations_path"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/reviews/tests/upstream_reviews/test_command_line.py::test_annotations_come_back_parsed",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository.py::Repository.check_run_annotations_path"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/reviews/tests/upstream_reviews/test_command_line.py::test_annotations_this_credential_may_not_read_are_none",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository.py::Repository.check_run_annotations_path"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_command_line.py::test_a_command_in_a_repository_naming_no_upstream_runs_on_its_own_remote",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "packages/core/src/basstler/environment.py::GitHubActionsVariable",
+    "packages/github/src/basstler/github/repository.py::Repository.check_run_annotations_path",
+    "packages/github/src/basstler/github/rest_models.py::CheckRunAnnotation",
+    "packages/github/src/basstler/github/workflow_run.py::RunJob"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_command_line.py::test_a_run_needing_a_credential_it_has_not_got_is_its_own_exit_status",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/environment.py::GitHubActionsVariable",
+    "packages/github/src/basstler/github/repository.py::Repository.check_run_annotations_path",
+    "packages/github/src/basstler/github/rest_models.py::CheckRunAnnotation",
+    "packages/github/src/basstler/github/workflow_run.py::RunJob"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_command_line.py::test_an_unknown_command_is_a_usage_error",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/environment.py::GitHubActionsVariable",
+    "packages/github/src/basstler/github/repository.py::Repository.check_run_annotations_path",
+    "packages/github/src/basstler/github/rest_models.py::CheckRunAnnotation",
+    "packages/github/src/basstler/github/workflow_run.py::RunJob"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_command_line.py::test_every_command_is_reachable_from_the_command_line",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/environment.py::GitHubActionsVariable",
+    "packages/github/src/basstler/github/repository.py::Repository.check_run_annotations_path",
+    "packages/github/src/basstler/github/rest_models.py::CheckRunAnnotation",
+    "packages/github/src/basstler/github/workflow_run.py::RunJob"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "",
+   "is_new": true,
+   "first_line": 1,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "AnnotationTitle",
+   "is_new": true,
+   "first_line": 855,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "FailedSuites.from_annotation_message",
+   "is_new": true,
+   "first_line": 880,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_an_annotations_message_reads_back_as_the_failed_suites",
+    "packages/github/tests/github/test_main_failure.py::test_a_failed_suite_the_selection_would_have_skipped_is_a_candidate_escape",
+    "packages/github/tests/github/test_main_failure.py::test_an_annotation_on_a_later_page_is_read",
+    "packages/github/tests/github/test_main_failure.py::test_the_escape_step_writes_each_failed_suite_the_selection_skips",
+    "packages/github/tests/github/test_main_failure.py::test_the_failed_suites_are_read_from_the_annotations_of_the_failed_jobs"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "FailedSuites.message",
+   "is_new": true,
+   "first_line": 887,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_is_named_in_an_annotation_of_the_actions_job",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+    "packages/core/tests/test_affected_tests.py::test_an_annotations_message_reads_back_as_the_failed_suites",
+    "packages/core/tests/test_affected_tests.py::test_the_annotation_is_titled_and_says_which_suites_failed",
+    "packages/github/tests/github/test_main_failure.py::test_a_failed_suite_the_selection_would_have_skipped_is_a_candidate_escape",
+    "packages/github/tests/github/test_main_failure.py::test_an_annotation_on_a_later_page_is_read",
+    "packages/github/tests/github/test_main_failure.py::test_the_escape_step_writes_each_failed_suite_the_selection_skips",
+    "packages/github/tests/github/test_main_failure.py::test_the_failed_suites_are_read_from_the_annotations_of_the_failed_jobs"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "FailedSuites.workflow_command",
+   "is_new": true,
+   "first_line": 894,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_is_named_in_an_annotation_of_the_actions_job",
+    "packages/core/tests/test_affected_tests.py::test_the_annotation_is_titled_and_says_which_suites_failed"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteSelection.skipped_suite_directories",
+   "is_new": true,
+   "first_line": 776,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/github/tests/github/test_main_failure.py::test_a_failed_suite_the_selection_would_have_skipped_is_a_candidate_escape",
+    "packages/github/tests/github/test_main_failure.py::test_a_run_whose_failed_suites_cannot_be_read_names_no_escape",
+    "packages/github/tests/github/test_main_failure.py::test_the_escape_step_writes_each_failed_suite_the_selection_skips"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 784,
+     "function": "SuiteSelection.skipped_suite_directories",
+     "kind": "the filter is dropped",
+     "original": "not choice.rule",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_a_failed_suite_the_selection_would_have_skipped_is_a_candidate_escape",
+     "tests": 33,
+     "seconds": 1.5,
+     "diff": "@@ -782,5 +782,5 @@\n             self.run.suite_directory(choice.suite)\n             for choice in self.choices\n-            if not choice.rule\n+            if True\n         )\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "WorkflowCommandPart",
+   "is_new": true,
+   "first_line": 844,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "run_suites",
+   "is_new": false,
+   "first_line": 928,
+   "tests": [
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_is_named_in_an_annotation_of_the_actions_job",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+    "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_by_default_runs_every_suite_for_an_unread_file",
+    "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports_each",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 979,
+     "function": "run_suites",
+     "kind": "this part of the change is undone",
+     "original": "    failed = FailedSuites(\n        tuple(run.suite_directory(suite) for suite in suites if not run.passes(suite))\n    )\n    if not failed.suite_directories:\n",
+     "replacement": "    failed = [\n        str(run.suite_directory(suite)) for suite in suites if not run.passes(suite)\n    ]\n    if not failed:\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+     "tests": 78,
+     "seconds": 0.54,
+     "diff": "@@ -977,8 +977,8 @@\n         append_to_summary(report)\n         suites = selection.chosen_suites\n-    failed = FailedSuites(\n-        tuple(run.suite_directory(suite) for suite in suites if not run.passes(suite))\n-    )\n-    if not failed.suite_directories:\n+    failed = [\n+        str(run.suite_directory(suite)) for suite in suites if not run.passes(suite)\n+    ]\n+    if not failed:\n         return\n     report = f\"Tests failed for: {failed.message}\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 980,
+     "function": "run_suites",
+     "kind": "the filter is dropped",
+     "original": "not run.passes(suite)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_is_named_in_an_annotation_of_the_actions_job[true-True]",
+     "tests": 78,
+     "seconds": 1.14,
+     "diff": "@@ -978,5 +978,5 @@\n         suites = selection.chosen_suites\n     failed = FailedSuites(\n-        tuple(run.suite_directory(suite) for suite in suites if not run.passes(suite))\n+        tuple(run.suite_directory(suite) for suite in suites if True)\n     )\n     if not failed.suite_directories:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 982,
+     "function": "run_suites",
+     "kind": "the condition always holds",
+     "original": "not failed.suite_directories",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+     "tests": 78,
+     "seconds": 1.04,
+     "diff": "@@ -980,5 +980,5 @@\n         tuple(run.suite_directory(suite) for suite in suites if not run.passes(suite))\n     )\n-    if not failed.suite_directories:\n+    if True:\n         return\n     report = f\"Tests failed for: {failed.message}\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 982,
+     "function": "run_suites",
+     "kind": "the condition never holds",
+     "original": "not failed.suite_directories",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each",
+     "tests": 78,
+     "seconds": 1.11,
+     "diff": "@@ -980,5 +980,5 @@\n         tuple(run.suite_directory(suite) for suite in suites if not run.passes(suite))\n     )\n-    if not failed.suite_directories:\n+    if False:\n         return\n     report = f\"Tests failed for: {failed.message}\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 984,
+     "function": "run_suites",
+     "kind": "this part of the change is undone",
+     "original": "    report = f\"Tests failed for: {failed.message}\"\n",
+     "replacement": "    report = f\"Tests failed for: {' '.join(failed)}\"\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+     "tests": 78,
+     "seconds": 0.52,
+     "diff": "@@ -982,5 +982,5 @@\n     if not failed.suite_directories:\n         return\n-    report = f\"Tests failed for: {failed.message}\"\n+    report = f\"Tests failed for: {' '.join(failed)}\"\n     logger.error(report)\n     append_to_summary(f\"{report}\\n\")\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 987,
+     "function": "run_suites",
+     "kind": "the condition always holds",
+     "original": "GitHubActionsVariable.ACTIONS.is_true()",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_is_named_in_an_annotation_of_the_actions_job[None-False]",
+     "tests": 78,
+     "seconds": 0.99,
+     "diff": "@@ -985,5 +985,5 @@\n     logger.error(report)\n     append_to_summary(f\"{report}\\n\")\n-    if GitHubActionsVariable.ACTIONS.is_true():\n+    if True:\n         logger.info(failed.workflow_command)\n     sys.exit(SuiteRunExitCode.SUITES_FAILED)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 987,
+     "function": "run_suites",
+     "kind": "the condition never holds",
+     "original": "GitHubActionsVariable.ACTIONS.is_true()",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_is_named_in_an_annotation_of_the_actions_job[true-True]",
+     "tests": 78,
+     "seconds": 0.54,
+     "diff": "@@ -985,5 +985,5 @@\n     logger.error(report)\n     append_to_summary(f\"{report}\\n\")\n-    if GitHubActionsVariable.ACTIONS.is_true():\n+    if False:\n         logger.info(failed.workflow_command)\n     sys.exit(SuiteRunExitCode.SUITES_FAILED)\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/environment.py",
+   "function": "GitHubActionsVariable",
+   "is_new": true,
+   "first_line": 182,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/github/tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "packages/github/tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "packages/github/tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module",
+    "packages/plan/tests/plan/test_check_scope_overlap.py::test_command_line_prints_the_report_as_json",
+    "packages/plan/tests/plan/test_check_scope_overlap.py::test_command_line_refuses_a_malformed_candidate",
+    "packages/plan/tests/plan/test_check_scope_overlap.py::test_command_line_reports_an_unresolvable_branch_as_a_failure",
+    "packages/plan/tests/plan/test_check_scope_overlap.py::test_command_line_without_a_base_is_a_usage_error",
+    "packages/stack/tests/maintenance/test_command_line.py::test_a_command_in_a_repository_naming_no_upstream_runs_on_its_own_remote",
+    "packages/stack/tests/maintenance/test_command_line.py::test_a_run_needing_a_credential_it_has_not_got_is_its_own_exit_status",
+    "packages/stack/tests/maintenance/test_command_line.py::test_an_unknown_command_is_a_usage_error",
+    "packages/stack/tests/maintenance/test_command_line.py::test_every_command_is_reachable_from_the_command_line"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/github/src/basstler/github/main_failure.py",
+   "function": "",
+   "is_new": true,
+   "first_line": 1,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/github/src/basstler/github/main_failure.py",
+   "function": "CandidateEscapes.read",
+   "is_new": true,
+   "first_line": 298,
+   "tests": [
+    "packages/github/tests/github/test_main_failure.py::test_the_escape_step_writes_each_failed_suite_the_selection_skips",
+    "packages/github/tests/github/test_main_failure.py::test_the_record_files_the_issue_with_the_escapes_the_escape_step_wrote"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 304,
+     "function": "CandidateEscapes.read",
+     "kind": "the condition always holds",
+     "original": "not path.exists()",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_the_escape_step_writes_each_failed_suite_the_selection_skips",
+     "tests": 33,
+     "seconds": 1.62,
+     "diff": "@@ -302,5 +302,5 @@\n             after an escape step that failed.\n         \"\"\"\n-        if not path.exists():\n+        if True:\n             return cls(())\n         return cls(tuple(map(PurePosixPath, TextFile(path).read().split())))\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 304,
+     "function": "CandidateEscapes.read",
+     "kind": "the condition never holds",
+     "original": "not path.exists()",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_the_record_files_the_issue_with_the_escapes_the_escape_step_wrote[not written]",
+     "tests": 33,
+     "seconds": 1.5,
+     "diff": "@@ -302,5 +302,5 @@\n             after an escape step that failed.\n         \"\"\"\n-        if not path.exists():\n+        if False:\n             return cls(())\n         return cls(tuple(map(PurePosixPath, TextFile(path).read().split())))\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/github/src/basstler/github/main_failure.py",
+   "function": "CandidateEscapes.write",
+   "is_new": true,
+   "first_line": 308,
+   "tests": [
+    "packages/github/tests/github/test_main_failure.py::test_the_escape_step_writes_each_failed_suite_the_selection_skips",
+    "packages/github/tests/github/test_main_failure.py::test_the_record_files_the_issue_with_the_escapes_the_escape_step_wrote"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 312,
+     "function": "CandidateEscapes.write",
+     "kind": "the call is removed",
+     "original": "TextFile(path).write(\n            \"\".join(f\"{suite}{ESCAPE_SEPARATOR}\" for suite in self.suite_directories)\n        )",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_the_escape_step_writes_each_failed_suite_the_selection_skips",
+     "tests": 33,
+     "seconds": 1.61,
+     "diff": "@@ -310,7 +310,5 @@\n         Write the escapes at *path*, one suite per line.\n         \"\"\"\n-        TextFile(path).write(\n-            \"\".join(f\"{suite}{ESCAPE_SEPARATOR}\" for suite in self.suite_directories)\n-        )\n+        pass\n \n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/github/src/basstler/github/main_failure.py",
+   "function": "FinishedRun",
+   "is_new": true,
+   "first_line": 102,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/github/src/basstler/github/main_failure.py",
+   "function": "FinishedRun.annotations_of",
+   "is_new": true,
+   "first_line": 182,
+   "tests": [
+    "packages/github/tests/github/test_main_failure.py::test_a_failed_suite_the_selection_would_have_skipped_is_a_candidate_escape",
+    "packages/github/tests/github/test_main_failure.py::test_a_run_whose_failed_suites_cannot_be_read_names_no_escape",
+    "packages/github/tests/github/test_main_failure.py::test_an_annotation_on_a_later_page_is_read",
+    "packages/github/tests/github/test_main_failure.py::test_the_escape_step_writes_each_failed_suite_the_selection_skips",
+    "packages/github/tests/github/test_main_failure.py::test_the_failed_suites_are_read_from_the_annotations_of_the_failed_jobs"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 192,
+     "function": "FinishedRun.annotations_of",
+     "kind": "a number is one higher",
+     "original": "1",
+     "replacement": "2",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_the_failed_suites_are_read_from_the_annotations_of_the_failed_jobs",
+     "tests": 33,
+     "seconds": 0.72,
+     "diff": "@@ -190,5 +190,5 @@\n         \"\"\"\n         annotations: list[CheckRunAnnotation] = []\n-        for page in itertools.count(1):\n+        for page in itertools.count(2):\n             listed = github.attempt_get(\n                 self.repository.check_run_annotations_path(job, page)\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 196,
+     "function": "FinishedRun.annotations_of",
+     "kind": "the condition always holds",
+     "original": "listed.failure is not None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_the_failed_suites_are_read_from_the_annotations_of_the_failed_jobs",
+     "tests": 33,
+     "seconds": 2.25,
+     "diff": "@@ -194,5 +194,5 @@\n                 self.repository.check_run_annotations_path(job, page)\n             )\n-            if listed.failure is not None:\n+            if True:\n                 return None\n             annotations.extend(map(CheckRunAnnotation.from_json, listed.body))\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 196,
+     "function": "FinishedRun.annotations_of",
+     "kind": "the condition never holds",
+     "original": "listed.failure is not None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_a_run_whose_failed_suites_cannot_be_read_names_no_escape[annotations refused]",
+     "tests": 33,
+     "seconds": 1.55,
+     "diff": "@@ -194,5 +194,5 @@\n                 self.repository.check_run_annotations_path(job, page)\n             )\n-            if listed.failure is not None:\n+            if False:\n                 return None\n             annotations.extend(map(CheckRunAnnotation.from_json, listed.body))\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 198,
+     "function": "FinishedRun.annotations_of",
+     "kind": "the call is removed",
+     "original": "annotations.extend(map(CheckRunAnnotation.from_json, listed.body))",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_the_failed_suites_are_read_from_the_annotations_of_the_failed_jobs",
+     "tests": 33,
+     "seconds": 0.85,
+     "diff": "@@ -196,5 +196,5 @@\n             if listed.failure is not None:\n                 return None\n-            annotations.extend(map(CheckRunAnnotation.from_json, listed.body))\n+            pass\n             if len(listed.body) < MAXIMUM_ANNOTATIONS_PER_PAGE:\n                 return annotations\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 199,
+     "function": "FinishedRun.annotations_of",
+     "kind": "the condition always holds",
+     "original": "len(listed.body) < MAXIMUM_ANNOTATIONS_PER_PAGE",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_an_annotation_on_a_later_page_is_read",
+     "tests": 33,
+     "seconds": 1.57,
+     "diff": "@@ -197,5 +197,5 @@\n                 return None\n             annotations.extend(map(CheckRunAnnotation.from_json, listed.body))\n-            if len(listed.body) < MAXIMUM_ANNOTATIONS_PER_PAGE:\n+            if True:\n                 return annotations\n \n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 199,
+     "function": "FinishedRun.annotations_of",
+     "kind": "the condition never holds",
+     "original": "len(listed.body) < MAXIMUM_ANNOTATIONS_PER_PAGE",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_the_failed_suites_are_read_from_the_annotations_of_the_failed_jobs",
+     "tests": 33,
+     "seconds": 0.86,
+     "diff": "@@ -197,5 +197,5 @@\n                 return None\n             annotations.extend(map(CheckRunAnnotation.from_json, listed.body))\n-            if len(listed.body) < MAXIMUM_ANNOTATIONS_PER_PAGE:\n+            if False:\n                 return annotations\n \n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 199,
+     "function": "FinishedRun.annotations_of",
+     "kind": "the boundary moves by one",
+     "original": "len(listed.body) < MAXIMUM_ANNOTATIONS_PER_PAGE",
+     "replacement": "(len(listed.body) <= MAXIMUM_ANNOTATIONS_PER_PAGE)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_an_annotation_on_a_later_page_is_read",
+     "tests": 33,
+     "seconds": 0.73,
+     "diff": "@@ -197,5 +197,5 @@\n                 return None\n             annotations.extend(map(CheckRunAnnotation.from_json, listed.body))\n-            if len(listed.body) < MAXIMUM_ANNOTATIONS_PER_PAGE:\n+            if (len(listed.body) <= MAXIMUM_ANNOTATIONS_PER_PAGE):\n                 return annotations\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/github/src/basstler/github/main_failure.py",
+   "function": "FinishedRun.describe",
+   "is_new": false,
+   "first_line": 232,
+   "tests": [
+    "packages/github/tests/github/test_main_failure.py::test_a_failed_run_is_described_with_its_failed_jobs",
+    "packages/github/tests/github/test_main_failure.py::test_a_later_failure_comments_on_the_open_issue",
+    "packages/github/tests/github/test_main_failure.py::test_a_run_whose_failed_suites_cannot_be_read_names_no_escape",
+    "packages/github/tests/github/test_main_failure.py::test_each_candidate_escape_is_listed_in_the_post",
+    "packages/github/tests/github/test_main_failure.py::test_the_first_failure_opens_the_issue",
+    "packages/github/tests/github/test_main_failure.py::test_the_record_files_the_issue_with_the_escapes_the_escape_step_wrote"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 244,
+     "function": "FinishedRun.describe",
+     "kind": "the condition always holds",
+     "original": "self.candidate_escapes",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_a_failed_run_is_described_with_its_failed_jobs",
+     "tests": 33,
+     "seconds": 1.28,
+     "diff": "@@ -242,5 +242,5 @@\n             \"flaky test, or two changes that only fail together, look the same.\\n\"\n             + \"\\n\".join(f\"- `{suite}`\" for suite in self.candidate_escapes)\n-            if self.candidate_escapes\n+            if True\n             else None\n         )\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 244,
+     "function": "FinishedRun.describe",
+     "kind": "the condition never holds",
+     "original": "self.candidate_escapes",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_each_candidate_escape_is_listed_in_the_post",
+     "tests": 33,
+     "seconds": 1.28,
+     "diff": "@@ -242,5 +242,5 @@\n             \"flaky test, or two changes that only fail together, look the same.\\n\"\n             + \"\\n\".join(f\"- `{suite}`\" for suite in self.candidate_escapes)\n-            if self.candidate_escapes\n+            if False\n             else None\n         )\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 247,
+     "function": "FinishedRun.describe",
+     "kind": "a named argument is dropped",
+     "original": "MainTestsRunPost(\n            run=f\"{run} failed.\",\n            failed_jobs=\"\\n\".join(f\"- `{job}`\" for job in self.failed_jobs),\n            candidate_escapes=escapes,\n        )",
+     "replacement": "MainTestsRunPost(failed_jobs='\\n'.join((f'- `{job}`' for job in self.failed_jobs)), candidate_escapes=escapes)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_the_first_failure_opens_the_issue",
+     "tests": 33,
+     "seconds": 1.43,
+     "diff": "@@ -245,9 +245,5 @@\n             else None\n         )\n-        return MainTestsRunPost(\n-            run=f\"{run} failed.\",\n-            failed_jobs=\"\\n\".join(f\"- `{job}`\" for job in self.failed_jobs),\n-            candidate_escapes=escapes,\n-        )\n+        return MainTestsRunPost(failed_jobs='\\n'.join((f'- `{job}`' for job in self.failed_jobs)), candidate_escapes=escapes)\n \n \n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 247,
+     "function": "FinishedRun.describe",
+     "kind": "a named argument is dropped",
+     "original": "MainTestsRunPost(\n            run=f\"{run} failed.\",\n            failed_jobs=\"\\n\".join(f\"- `{job}`\" for job in self.failed_jobs),\n            candidate_escapes=escapes,\n        )",
+     "replacement": "MainTestsRunPost(run=f'{run} failed.', candidate_escapes=escapes)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_a_failed_run_is_described_with_its_failed_jobs",
+     "tests": 33,
+     "seconds": 0.67,
+     "diff": "@@ -245,9 +245,5 @@\n             else None\n         )\n-        return MainTestsRunPost(\n-            run=f\"{run} failed.\",\n-            failed_jobs=\"\\n\".join(f\"- `{job}`\" for job in self.failed_jobs),\n-            candidate_escapes=escapes,\n-        )\n+        return MainTestsRunPost(run=f'{run} failed.', candidate_escapes=escapes)\n \n \n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 247,
+     "function": "FinishedRun.describe",
+     "kind": "a named argument is dropped",
+     "original": "MainTestsRunPost(\n            run=f\"{run} failed.\",\n            failed_jobs=\"\\n\".join(f\"- `{job}`\" for job in self.failed_jobs),\n            candidate_escapes=escapes,\n        )",
+     "replacement": "MainTestsRunPost(run=f'{run} failed.', failed_jobs='\\n'.join((f'- `{job}`' for job in self.failed_jobs)))",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_each_candidate_escape_is_listed_in_the_post",
+     "tests": 33,
+     "seconds": 0.86,
+     "diff": "@@ -245,9 +245,5 @@\n             else None\n         )\n-        return MainTestsRunPost(\n-            run=f\"{run} failed.\",\n-            failed_jobs=\"\\n\".join(f\"- `{job}`\" for job in self.failed_jobs),\n-            candidate_escapes=escapes,\n-        )\n+        return MainTestsRunPost(run=f'{run} failed.', failed_jobs='\\n'.join((f'- `{job}`' for job in self.failed_jobs)))\n \n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/github/src/basstler/github/main_failure.py",
+   "function": "FinishedRun.failed_suites",
+   "is_new": true,
+   "first_line": 149,
+   "tests": [
+    "packages/github/tests/github/test_main_failure.py::test_a_failed_suite_the_selection_would_have_skipped_is_a_candidate_escape",
+    "packages/github/tests/github/test_main_failure.py::test_a_run_whose_failed_suites_cannot_be_read_names_no_escape",
+    "packages/github/tests/github/test_main_failure.py::test_an_annotation_on_a_later_page_is_read",
+    "packages/github/tests/github/test_main_failure.py::test_the_escape_step_writes_each_failed_suite_the_selection_skips",
+    "packages/github/tests/github/test_main_failure.py::test_the_failed_suites_are_read_from_the_annotations_of_the_failed_jobs"
+   ],
+   "lines_not_run": [
+    161,
+    164
+   ],
+   "breaks": [
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 160,
+     "function": "FinishedRun.failed_suites",
+     "kind": "the condition always holds",
+     "original": "listed.failure is not None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_the_failed_suites_are_read_from_the_annotations_of_the_failed_jobs",
+     "tests": 33,
+     "seconds": 2.07,
+     "diff": "@@ -158,5 +158,5 @@\n             RunJobPage.path(self.repository, self.workflow_run.identifier)\n         )\n-        if listed.failure is not None:\n+        if True:\n             return None\n         suites: list[PurePosixPath] = []\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 160,
+     "function": "FinishedRun.failed_suites",
+     "kind": "the condition never holds",
+     "original": "listed.failure is not None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -158,5 +158,5 @@\n             RunJobPage.path(self.repository, self.workflow_run.identifier)\n         )\n-        if listed.failure is not None:\n+        if False:\n             return None\n         suites: list[PurePosixPath] = []\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 165,
+     "function": "FinishedRun.failed_suites",
+     "kind": "the condition always holds",
+     "original": "TestsRunVerdict.from_run_check(job.outcome)\n                is not TestsRunVerdict.FAILING",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_the_failed_suites_are_read_from_the_annotations_of_the_failed_jobs",
+     "tests": 33,
+     "seconds": 0.65,
+     "diff": "@@ -163,6 +163,5 @@\n         for job in RunJobPage.from_json(listed.body).jobs:\n             if (\n-                TestsRunVerdict.from_run_check(job.outcome)\n-                is not TestsRunVerdict.FAILING\n+                True\n             ):\n                 continue\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 165,
+     "function": "FinishedRun.failed_suites",
+     "kind": "the condition never holds",
+     "original": "TestsRunVerdict.from_run_check(job.outcome)\n                is not TestsRunVerdict.FAILING",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_the_failed_suites_are_read_from_the_annotations_of_the_failed_jobs",
+     "tests": 33,
+     "seconds": 0.78,
+     "diff": "@@ -163,6 +163,5 @@\n         for job in RunJobPage.from_json(listed.body).jobs:\n             if (\n-                TestsRunVerdict.from_run_check(job.outcome)\n-                is not TestsRunVerdict.FAILING\n+                False\n             ):\n                 continue\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 170,
+     "function": "FinishedRun.failed_suites",
+     "kind": "the condition always holds",
+     "original": "annotations is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_the_failed_suites_are_read_from_the_annotations_of_the_failed_jobs",
+     "tests": 33,
+     "seconds": 0.76,
+     "diff": "@@ -168,5 +168,5 @@\n                 continue\n             annotations = self.annotations_of(job.identifier, github)\n-            if annotations is None:\n+            if True:\n                 return None\n             suites.extend(\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 170,
+     "function": "FinishedRun.failed_suites",
+     "kind": "the condition never holds",
+     "original": "annotations is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_a_run_whose_failed_suites_cannot_be_read_names_no_escape[annotations refused]",
+     "tests": 33,
+     "seconds": 0.74,
+     "diff": "@@ -168,5 +168,5 @@\n                 continue\n             annotations = self.annotations_of(job.identifier, github)\n-            if annotations is None:\n+            if False:\n                 return None\n             suites.extend(\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 172,
+     "function": "FinishedRun.failed_suites",
+     "kind": "the call is removed",
+     "original": "suites.extend(\n                suite\n                for annotation in annotations\n                if annotation.title == AnnotationTitle.FAILED_SUITES\n                for suite in FailedSuites.from_annotation_message(\n                    annotation.message\n                ).suite_directories\n            )",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_the_failed_suites_are_read_from_the_annotations_of_the_failed_jobs",
+     "tests": 33,
+     "seconds": 0.76,
+     "diff": "@@ -170,12 +170,5 @@\n             if annotations is None:\n                 return None\n-            suites.extend(\n-                suite\n-                for annotation in annotations\n-                if annotation.title == AnnotationTitle.FAILED_SUITES\n-                for suite in FailedSuites.from_annotation_message(\n-                    annotation.message\n-                ).suite_directories\n-            )\n+            pass\n         return tuple(suites)\n \n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 175,
+     "function": "FinishedRun.failed_suites",
+     "kind": "the filter is dropped",
+     "original": "annotation.title == AnnotationTitle.FAILED_SUITES",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_the_failed_suites_are_read_from_the_annotations_of_the_failed_jobs",
+     "tests": 33,
+     "seconds": 0.69,
+     "diff": "@@ -173,5 +173,5 @@\n                 suite\n                 for annotation in annotations\n-                if annotation.title == AnnotationTitle.FAILED_SUITES\n+                if True\n                 for suite in FailedSuites.from_annotation_message(\n                     annotation.message\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/github/src/basstler/github/main_failure.py",
+   "function": "FinishedRun.with_candidate_escapes",
+   "is_new": true,
+   "first_line": 202,
+   "tests": [
+    "packages/github/tests/github/test_main_failure.py::test_a_failed_suite_the_selection_would_have_skipped_is_a_candidate_escape",
+    "packages/github/tests/github/test_main_failure.py::test_a_run_whose_failed_suites_cannot_be_read_names_no_escape",
+    "packages/github/tests/github/test_main_failure.py::test_the_escape_step_writes_each_failed_suite_the_selection_skips"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 212,
+     "function": "FinishedRun.with_candidate_escapes",
+     "kind": "one part of the condition is dropped",
+     "original": "self.failed_suites(github) or ()",
+     "replacement": "((()))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_a_failed_suite_the_selection_would_have_skipped_is_a_candidate_escape",
+     "tests": 33,
+     "seconds": 2.08,
+     "diff": "@@ -210,5 +210,5 @@\n         \"\"\"\n         skipped = set(selection.skipped_suite_directories)\n-        failed = self.failed_suites(github) or ()\n+        failed = ((()))\n         return replace(\n             self,\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 212,
+     "function": "FinishedRun.with_candidate_escapes",
+     "kind": "one part of the condition is dropped",
+     "original": "self.failed_suites(github) or ()",
+     "replacement": "((self.failed_suites(github)))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_a_run_whose_failed_suites_cannot_be_read_names_no_escape[annotations refused]",
+     "tests": 33,
+     "seconds": 1.32,
+     "diff": "@@ -210,5 +210,5 @@\n         \"\"\"\n         skipped = set(selection.skipped_suite_directories)\n-        failed = self.failed_suites(github) or ()\n+        failed = ((self.failed_suites(github)))\n         return replace(\n             self,\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 213,
+     "function": "FinishedRun.with_candidate_escapes",
+     "kind": "a named argument is dropped",
+     "original": "replace(\n            self,\n            candidate_escapes=tuple(suite for suite in failed if suite in skipped),\n        )",
+     "replacement": "replace(self)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_a_failed_suite_the_selection_would_have_skipped_is_a_candidate_escape",
+     "tests": 33,
+     "seconds": 0.8,
+     "diff": "@@ -211,8 +211,5 @@\n         skipped = set(selection.skipped_suite_directories)\n         failed = self.failed_suites(github) or ()\n-        return replace(\n-            self,\n-            candidate_escapes=tuple(suite for suite in failed if suite in skipped),\n-        )\n+        return replace(self)\n \n     @property\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 215,
+     "function": "FinishedRun.with_candidate_escapes",
+     "kind": "the filter is dropped",
+     "original": "suite in skipped",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_a_failed_suite_the_selection_would_have_skipped_is_a_candidate_escape",
+     "tests": 33,
+     "seconds": 0.76,
+     "diff": "@@ -213,5 +213,5 @@\n         return replace(\n             self,\n-            candidate_escapes=tuple(suite for suite in failed if suite in skipped),\n+            candidate_escapes=tuple(suite for suite in failed if True),\n         )\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/github/src/basstler/github/main_failure.py",
+   "function": "escapes",
+   "is_new": true,
+   "first_line": 428,
+   "tests": [
+    "packages/github/tests/github/test_main_failure.py::test_the_escape_step_writes_each_failed_suite_the_selection_skips"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 429,
+     "function": "escapes",
+     "kind": "this part of the change is undone",
+     "original": "def escapes(\n    repository: str,\n    run: int,\n    commit: str,\n    conclusion: str,\n    workspace: Path,\n    output: Path,\n) -> None:\n    \"\"\"\n    Write each failed suite a pull request's selection would have skipped for the\n    changes of a run's commit.\n\n    :param repository: The tested repository, as ``owner/name``.\n    :param run: The Actions run's own number.\n    :param commit: The commit the run tested.\n    :param conclusion: How the run ended, as Actions spells it.\n    :param workspace: A checkout of *commit* with its parent.\n    :param output: The file the suites are written to, one per line.\n    \"\"\"\n    tested = Repository.parse(repository)\n    github = GitHubRestClient()\n    workflow_run = WorkflowRun(run, commit, CheckOutcome.from_conclusion(conclusion))\n    finished = FinishedRun.read(tested, workflow_run, github)\n    suite_run = SuiteRun(Workspace(workspace.resolve()))\n    selection = SuiteSelection(\n        suite_run,\n        SuiteSelection.changed_files_since(PARENT_COMMIT, suite_run.workspace.root),\n        PULL_REQUEST_UNREAD_FILE,\n    )\n    escaped = finished.with_candidate_escapes(selection, github)\n    CandidateEscapes(escaped.candidate_escapes).write(output)\n\n\n@app.command\ndef record(\n    repository: str,\n    run: int,\n    commit: str,\n    conclusion: str,\n    escapes: Path | None = None,\n) -> None:\n",
+     "replacement": "def record(repository: str, run: int, commit: str, conclusion: str) -> None:\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_the_escape_step_writes_each_failed_suite_the_selection_skips",
+     "tests": 33,
+     "seconds": 0.75,
+     "diff": "@@ -427,45 +427,5 @@\n \n @app.command\n-def escapes(\n-    repository: str,\n-    run: int,\n-    commit: str,\n-    conclusion: str,\n-    workspace: Path,\n-    output: Path,\n-) -> None:\n-    \"\"\"\n-    Write each failed suite a pull request's selection would have skipped for the\n-    changes of a run's commit.\n-\n-    :param repository: The tested repository, as ``owner/name``.\n-    :param run: The Actions run's own number.\n-    :param commit: The commit the run tested.\n-    :param conclusion: How the run ended, as Actions spells it.\n-    :param workspace: A checkout of *commit* with its parent.\n-    :param output: The file the suites are written to, one per line.\n-    \"\"\"\n-    tested = Repository.parse(repository)\n-    github = GitHubRestClient()\n-    workflow_run = WorkflowRun(run, commit, CheckOutcome.from_conclusion(conclusion))\n-    finished = FinishedRun.read(tested, workflow_run, github)\n-    suite_run = SuiteRun(Workspace(workspace.resolve()))\n-    selection = SuiteSelection(\n-        suite_run,\n-        SuiteSelection.changed_files_since(PARENT_COMMIT, suite_run.workspace.root),\n-        PULL_REQUEST_UNREAD_FILE,\n-    )\n-    escaped = finished.with_candidate_escapes(selection, github)\n-    CandidateEscapes(escaped.candidate_escapes).write(output)\n-\n-\n-@app.command\n-def record(\n-    repository: str,\n-    run: int,\n-    commit: str,\n-    conclusion: str,\n-    escapes: Path | None = None,\n-) -> None:\n+def record(repository: str, run: int, commit: str, conclusion: str) -> None:\n     \"\"\"\n     Open, comment on or close the issue after a run of the tests on the default branch.\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 459,
+     "function": "escapes",
+     "kind": "the call is removed",
+     "original": "CandidateEscapes(escaped.candidate_escapes).write(output)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_the_escape_step_writes_each_failed_suite_the_selection_skips",
+     "tests": 33,
+     "seconds": 0.78,
+     "diff": "@@ -457,5 +457,5 @@\n     )\n     escaped = finished.with_candidate_escapes(selection, github)\n-    CandidateEscapes(escaped.candidate_escapes).write(output)\n+    pass\n \n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/github/src/basstler/github/main_failure.py",
+   "function": "record",
+   "is_new": false,
+   "first_line": 462,
+   "tests": [
+    "packages/github/tests/github/test_main_failure.py::test_the_record_files_the_issue_with_the_escapes_the_escape_step_wrote"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 483,
+     "function": "record",
+     "kind": "this part of the change is undone",
+     "original": "    finished = FinishedRun.read(tested, workflow_run, github)\n    if escapes is not None:\n        finished = replace(\n            finished,\n            candidate_escapes=CandidateEscapes.read(escapes).suite_directories,\n        )\n    issue = MainFailureTracker(tested).record(finished, github)\n",
+     "replacement": "    issue = MainFailureTracker(tested).record(\n        FinishedRun.read(tested, workflow_run, github), github\n    )\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_the_record_files_the_issue_with_the_escapes_the_escape_step_wrote[written]",
+     "tests": 33,
+     "seconds": 0.61,
+     "diff": "@@ -481,11 +481,7 @@\n     github = GitHubRestClient()\n     workflow_run = WorkflowRun(run, commit, CheckOutcome.from_conclusion(conclusion))\n-    finished = FinishedRun.read(tested, workflow_run, github)\n-    if escapes is not None:\n-        finished = replace(\n-            finished,\n-            candidate_escapes=CandidateEscapes.read(escapes).suite_directories,\n-        )\n-    issue = MainFailureTracker(tested).record(finished, github)\n+    issue = MainFailureTracker(tested).record(\n+        FinishedRun.read(tested, workflow_run, github), github\n+    )\n     if issue is not None:\n         logger.info(issue.url)\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 484,
+     "function": "record",
+     "kind": "the condition always holds",
+     "original": "escapes is not None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 33,
+     "seconds": 1.04,
+     "diff": "@@ -482,5 +482,5 @@\n     workflow_run = WorkflowRun(run, commit, CheckOutcome.from_conclusion(conclusion))\n     finished = FinishedRun.read(tested, workflow_run, github)\n-    if escapes is not None:\n+    if True:\n         finished = replace(\n             finished,\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 484,
+     "function": "record",
+     "kind": "the condition never holds",
+     "original": "escapes is not None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_the_record_files_the_issue_with_the_escapes_the_escape_step_wrote[written]",
+     "tests": 33,
+     "seconds": 1.44,
+     "diff": "@@ -482,5 +482,5 @@\n     workflow_run = WorkflowRun(run, commit, CheckOutcome.from_conclusion(conclusion))\n     finished = FinishedRun.read(tested, workflow_run, github)\n-    if escapes is not None:\n+    if False:\n         finished = replace(\n             finished,\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/main_failure.py",
+     "line": 485,
+     "function": "record",
+     "kind": "a named argument is dropped",
+     "original": "replace(\n            finished,\n            candidate_escapes=CandidateEscapes.read(escapes).suite_directories,\n        )",
+     "replacement": "replace(finished)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_the_record_files_the_issue_with_the_escapes_the_escape_step_wrote[written]",
+     "tests": 33,
+     "seconds": 0.8,
+     "diff": "@@ -483,8 +483,5 @@\n     finished = FinishedRun.read(tested, workflow_run, github)\n     if escapes is not None:\n-        finished = replace(\n-            finished,\n-            candidate_escapes=CandidateEscapes.read(escapes).suite_directories,\n-        )\n+        finished = replace(finished)\n     issue = MainFailureTracker(tested).record(finished, github)\n     if issue is not None:\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/github/src/basstler/github/repository.py",
+   "function": "Repository.check_run_annotations_path",
+   "is_new": false,
+   "first_line": 435,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/github/tests/github/test_main_failure.py::test_a_failed_suite_the_selection_would_have_skipped_is_a_candidate_escape",
+    "packages/github/tests/github/test_main_failure.py::test_a_run_whose_failed_suites_cannot_be_read_names_no_escape",
+    "packages/github/tests/github/test_main_failure.py::test_an_annotation_on_a_later_page_is_read",
+    "packages/github/tests/github/test_main_failure.py::test_the_escape_step_writes_each_failed_suite_the_selection_skips",
+    "packages/github/tests/github/test_main_failure.py::test_the_failed_suites_are_read_from_the_annotations_of_the_failed_jobs",
+    "packages/github/tests/github/test_main_failure.py::test_the_record_files_the_issue_with_the_escapes_the_escape_step_wrote",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module",
+    "packages/reviews/tests/upstream_reviews/test_command_line.py::test_annotations_are_asked_for_by_the_check_run_s_own_endpoint",
+    "packages/reviews/tests/upstream_reviews/test_command_line.py::test_annotations_come_back_parsed",
+    "packages/reviews/tests/upstream_reviews/test_command_line.py::test_annotations_this_credential_may_not_read_are_none",
+    "packages/stack/tests/maintenance/test_command_line.py::test_a_command_in_a_repository_naming_no_upstream_runs_on_its_own_remote",
+    "packages/stack/tests/maintenance/test_command_line.py::test_a_run_needing_a_credential_it_has_not_got_is_its_own_exit_status",
+    "packages/stack/tests/maintenance/test_command_line.py::test_an_unknown_command_is_a_usage_error",
+    "packages/stack/tests/maintenance/test_command_line.py::test_every_command_is_reachable_from_the_command_line"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/github/src/basstler/github/repository.py",
+     "line": 435,
+     "function": "Repository.check_run_annotations_path",
+     "kind": "this part of the change is undone",
+     "original": "    def check_run_annotations_path(\n        self, check_run: int, page: int | None = None\n    ) -> str:\n",
+     "replacement": "    def check_run_annotations_path(self, check_run: int) -> str:\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_the_failed_suites_are_read_from_the_annotations_of_the_failed_jobs",
+     "tests": 143,
+     "seconds": 38.54,
+     "diff": "@@ -433,7 +433,5 @@\n         return f\"{self.api_path}/actions/jobs/{job}/logs\"\n \n-    def check_run_annotations_path(\n-        self, check_run: int, page: int | None = None\n-    ) -> str:\n+    def check_run_annotations_path(self, check_run: int) -> str:\n         \"\"\"\n         :param check_run: The check run's own number, which for an Actions job is the\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/repository.py",
+     "line": 446,
+     "function": "Repository.check_run_annotations_path",
+     "kind": "this part of the change is undone",
+     "original": "        path = f\"{self.api_path}/check-runs/{check_run}/annotations?per_page={MAXIMUM_ANNOTATIONS_PER_PAGE}\"\n        return path if page is None else f\"{path}&page={page}\"\n",
+     "replacement": "        return f\"{self.api_path}/check-runs/{check_run}/annotations?per_page={MAXIMUM_ANNOTATIONS_PER_PAGE}\"\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Old code passes",
+     "noticed_by": "",
+     "tests": 134,
+     "seconds": 2.15,
+     "diff": "@@ -444,6 +444,5 @@\n             GitHub allows.\n         \"\"\"\n-        path = f\"{self.api_path}/check-runs/{check_run}/annotations?per_page={MAXIMUM_ANNOTATIONS_PER_PAGE}\"\n-        return path if page is None else f\"{path}&page={page}\"\n+        return f\"{self.api_path}/check-runs/{check_run}/annotations?per_page={MAXIMUM_ANNOTATIONS_PER_PAGE}\"\n \n     def workflow_resource_path(self, workflow: Path) -> str:\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/repository.py",
+     "line": 447,
+     "function": "Repository.check_run_annotations_path",
+     "kind": "the condition always holds",
+     "original": "page is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 134,
+     "seconds": 2.18,
+     "diff": "@@ -445,5 +445,5 @@\n         \"\"\"\n         path = f\"{self.api_path}/check-runs/{check_run}/annotations?per_page={MAXIMUM_ANNOTATIONS_PER_PAGE}\"\n-        return path if page is None else f\"{path}&page={page}\"\n+        return path if True else f\"{path}&page={page}\"\n \n     def workflow_resource_path(self, workflow: Path) -> str:\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/repository.py",
+     "line": 447,
+     "function": "Repository.check_run_annotations_path",
+     "kind": "the condition never holds",
+     "original": "page is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 134,
+     "seconds": 2.04,
+     "diff": "@@ -445,5 +445,5 @@\n         \"\"\"\n         path = f\"{self.api_path}/check-runs/{check_run}/annotations?per_page={MAXIMUM_ANNOTATIONS_PER_PAGE}\"\n-        return path if page is None else f\"{path}&page={page}\"\n+        return path if False else f\"{path}&page={page}\"\n \n     def workflow_resource_path(self, workflow: Path) -> str:\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/github/src/basstler/github/workflow_run.py",
+   "function": "RunJob.from_json",
+   "is_new": false,
+   "first_line": 72,
+   "tests": [
+    "packages/github/tests/github/test_main_failure.py::test_a_failed_run_is_described_with_its_failed_jobs",
+    "packages/github/tests/github/test_main_failure.py::test_a_failed_run_names_the_jobs_that_failed_or_timed_out",
+    "packages/github/tests/github/test_main_failure.py::test_a_failed_suite_the_selection_would_have_skipped_is_a_candidate_escape",
+    "packages/github/tests/github/test_main_failure.py::test_a_later_failure_comments_on_the_open_issue",
+    "packages/github/tests/github/test_main_failure.py::test_a_run_whose_failed_suites_cannot_be_read_names_no_escape",
+    "packages/github/tests/github/test_main_failure.py::test_an_annotation_on_a_later_page_is_read",
+    "packages/github/tests/github/test_main_failure.py::test_each_candidate_escape_is_listed_in_the_post",
+    "packages/github/tests/github/test_main_failure.py::test_the_escape_step_writes_each_failed_suite_the_selection_skips",
+    "packages/github/tests/github/test_main_failure.py::test_the_failed_suites_are_read_from_the_annotations_of_the_failed_jobs",
+    "packages/github/tests/github/test_main_failure.py::test_the_first_failure_opens_the_issue",
+    "packages/github/tests/github/test_main_failure.py::test_the_record_files_the_issue_with_the_escapes_the_escape_step_wrote"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/github/src/basstler/github/workflow_run.py",
+     "line": 74,
+     "function": "RunJob.from_json",
+     "kind": "this part of the change is undone",
+     "original": "        return cls(\n            data[\"name\"], CheckOutcome.from_conclusion(data[\"conclusion\"]), data[\"id\"]\n        )\n",
+     "replacement": "        return cls(data[\"name\"], CheckOutcome.from_conclusion(data[\"conclusion\"]))\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_main_failure.py::test_a_failed_run_names_the_jobs_that_failed_or_timed_out",
+     "tests": 33,
+     "seconds": 1.32,
+     "diff": "@@ -72,7 +72,5 @@\n     @classmethod\n     def from_json(cls, data: dict[str, Any]) -> RunJob:\n-        return cls(\n-            data[\"name\"], CheckOutcome.from_conclusion(data[\"conclusion\"]), data[\"id\"]\n-        )\n+        return cls(data[\"name\"], CheckOutcome.from_conclusion(data[\"conclusion\"]))\n \n \n"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [
+  "packages/basstler/tests/plan/test_handover_pull_request.py",
+  "packages/basstler/tests/hooks/test_save_pr_progress.py",
+  "packages/basstler/tests/test_suite_reads_workflow.py",
+  "packages/basstler/tests/hooks/test_personal_settings_sync.py",
+  "packages/basstler/tests/hooks/test_personal_notes_saving.py",
+  "packages/basstler/tests/hooks/test_plan_updates_since.py",
+  "packages/basstler/tests/hooks/test_session_start.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_branch_items.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_check.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_command_line.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_indentless_items.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_open.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_record.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_tracking_issue.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_update.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_vocabulary.py",
+  "packages/basstler/tests/plan/test_handover_saving.py",
+  "packages/basstler/tests/skills/test_manifest_staleness_document.py",
+  "packages/basstler/tests/skills/test_setup_prerequisite_documents.py",
+  "packages/basstler/tests/skills/test_skill_documents.py",
+  "packages/basstler/tests/skills/test_starter_notes_stay_generic.py",
+  "packages/basstler/tests/test_basstler_command.py",
+  "packages/basstler/tests/test_dependencies.py",
+  "packages/basstler/tests/test_distribution_build.py",
+  "packages/basstler/tests/test_license.py",
+  "packages/basstler/tests/test_scratch_layout.py",
+  "packages/basstler/tests/test_shipped_locations.py",
+  "packages/basstler/tests/hooks/test_package_environment_stand_in.py",
+  "packages/core/tests/playbook/test_built_in_skill.py",
+  "packages/core/tests/playbook/test_plugin.py",
+  "packages/core/tests/playbook/test_skill.py",
+  "packages/core/tests/playbook/test_skills_command.py",
+  "packages/core/tests/test_directory_tree.py",
+  "packages/core/tests/test_locations.py",
+  "packages/core/tests/test_package_map.py",
+  "packages/core/tests/test_plugin_root.py",
+  "packages/core/tests/test_python_source_file.py",
+  "packages/core/tests/test_shell_configuration.py",
+  "packages/core/tests/test_suite_reads.py",
+  "packages/core/tests/playbook/test_playbook.py",
+  "packages/github/tests/github/test_check_status.py",
+  "packages/github/tests/github/test_issue_listing.py",
+  "packages/github/tests/github/test_pull_request_description.py",
+  "packages/github/tests/github/test_account.py",
+  "packages/hub/tests/plan_site/test_build_site_across_repositories.py",
+  "packages/hub/tests/plan_site/test_chip_tone.py",
+  "packages/hub/tests/plan_site/test_draft_recheck.py",
+  "packages/hub/tests/plan_site/test_entry_point_approval.py",
+  "packages/hub/tests/plan_site/test_handover_button.py",
+  "packages/hub/tests/plan_site/test_hidden_console.py",
+  "packages/hub/tests/plan_site/test_hub_page.py",
+  "packages/hub/tests/plan_site/test_item_classifier.py",
+  "packages/hub/tests/plan_site/test_local_build.py",
+  "packages/hub/tests/plan_site/test_local_site.py",
+  "packages/hub/tests/plan_site/test_merge_workflow_removal.py",
+  "packages/hub/tests/plan_site/test_model_picker.py",
+  "packages/hub/tests/plan_site/test_old_experiment_site.py",
+  "packages/hub/tests/plan_site/test_page_templates.py",
+  "packages/hub/tests/plan_site/test_plan_page_actions.py",
+  "packages/hub/tests/plan_site/test_plan_page_cross_plan.py",
+  "packages/hub/tests/plan_site/test_plan_page_dependency_chips.py",
+  "packages/hub/tests/plan_site/test_plan_page_example.py",
+  "packages/hub/tests/plan_site/test_plan_page_header.py",
+  "packages/hub/tests/plan_site/test_plan_page_live_state.py",
+  "packages/hub/tests/plan_site/test_plan_page_next_steps.py",
+  "packages/hub/tests/plan_site/test_plans_checkout.py",
+  "packages/hub/tests/plan_site/test_private_repositories.py",
+  "packages/hub/tests/plan_site/test_promotion_recheck.py",
+  "packages/hub/tests/plan_site/test_publication_patterns.py",
+  "packages/hub/tests/plan_site/test_published_plan_pages.py",
+  "packages/hub/tests/plan_site/test_release_notice.py",
+  "packages/hub/tests/plan_site/test_release_update.py",
+  "packages/hub/tests/plan_site/test_stylesheet.py",
+  "packages/hub/tests/plan_site/test_whole_site.py",
+  "packages/hub/tests/test_docstring_examples.py",
+  "packages/notes/tests/setup/test_configure_upstream.py",
+  "packages/notes/tests/setup/test_dependencies.py",
+  "packages/notes/tests/setup/test_gate.py",
+  "packages/notes/tests/setup/test_report.py",
+  "packages/notes/tests/test_citation_patterns.py",
+  "packages/notes/tests/personal_notes/test_branch.py",
+  "packages/notes/tests/review_comments/test_session_start.py",
+  "packages/notes/tests/test_docstring_examples.py",
+  "packages/plan/tests/plan/test_deferred_dependencies.py",
+  "packages/plan/tests/plan/test_handover.py",
+  "packages/plan/tests/plan/test_item_mode.py",
+  "packages/plan/tests/plan/test_line_patterns.py",
+  "packages/plan/tests/plan/test_merge.py",
+  "packages/plan/tests/plan/test_model_scale.py",
+  "packages/plan/tests/plan/test_moved_modules.py",
+  "packages/plan/tests/plan/test_named_items.py",
+  "packages/plan/tests/plan/test_repository_rules_command.py",
+  "packages/plan/tests/plan/test_size_check.py",
+  "packages/plan/tests/plan/test_size_limits.py",
+  "packages/plan/tests/plan/test_work_classification.py",
+  "packages/review-triage/tests/review_triage/test_declaration.py",
+  "packages/review-triage/tests/review_triage/test_pull_request_triage.py",
+  "packages/review-triage/tests/review_triage/test_renames.py",
+  "packages/review-triage/tests/review_triage/test_stop_hook.py",
+  "packages/reviews/tests/upstream_reviews/test_text_patterns.py",
+  "packages/reviews/tests/test_docstring_examples.py",
+  "packages/rules/tests/code_rules/test_downstream_requirements.py",
+  "packages/rules/tests/code_rules/test_home_variable.py",
+  "packages/rules/tests/code_rules/test_instructions.py",
+  "packages/rules/tests/code_rules/test_package_boundaries.py",
+  "packages/rules/tests/code_rules/test_pattern_building.py",
+  "packages/rules/tests/code_modification/test_actions.py",
+  "packages/rules/tests/code_modification/test_file_actions.py",
+  "packages/rules/tests/code_modification/test_module_relocation.py",
+  "packages/stack/tests/maintenance/test_branch_owner.py",
+  "packages/stack/tests/maintenance/test_check_overview.py",
+  "packages/stack/tests/maintenance/test_commit_checks.py",
+  "packages/stack/tests/maintenance/test_finish_summary.py",
+  "packages/stack/tests/maintenance/test_invoking_checkout.py",
+  "packages/stack/tests/maintenance/test_landed_closing.py",
+  "packages/stack/tests/maintenance/test_promotion.py",
+  "packages/stack/tests/maintenance/test_promotion_context.py",
+  "packages/stack/tests/maintenance/test_push.py",
+  "packages/stack/tests/maintenance/test_restack.py",
+  "packages/stack/tests/maintenance/test_superseded_merges.py",
+  "packages/stack/tests/maintenance/test_upstream_pull_request_synchronization.py",
+  "packages/stack/tests/maintenance/test_upstream_read_route.py",
+  "packages/stack/tests/pull_request_stack/test_command_line.py",
+  "packages/stack/tests/pull_request_stack/test_restack.py",
+  "packages/stack/tests/stack/test_branch.py",
+  "packages/stack/tests/stack/test_command_line.py",
+  "packages/stack/tests/stack/test_effective_parent.py",
+  "packages/stack/tests/stack/test_landed_and_skipped.py",
+  "packages/stack/tests/stack/test_lifecycle.py",
+  "packages/stack/tests/stack/test_model.py",
+  "packages/stack/tests/stack/test_promotability.py",
+  "packages/stack/tests/stack/test_writes.py",
+  "packages/stack/tests/maintenance/test_transient_git_setting.py",
+  "test_support/basstler_testing/test_suite_shard.py",
+  "test_support/basstler_testing/test_path_filtered_workflows.py",
+  "packages/basstler/tests/skills/test_setup_skill_rows.py",
+  "packages/basstler/tests/skills/test_skill_document_sizes.py",
+  "packages/basstler/tests/test_cited_names.py",
+  "packages/basstler/tests/test_docstring_examples.py",
+  "packages/basstler/tests/test_plugin_playbook.py",
+  "packages/basstler/tests/test_publish_workflow.py",
+  "packages/basstler/tests/test_windows_setup_workflow.py",
+  "packages/core/tests/playbook/test_setup_steps.py",
+  "packages/core/tests/playbook/test_transcript.py",
+  "packages/core/tests/playbook/test_turn_end.py",
+  "packages/core/tests/test_class_name.py",
+  "packages/core/tests/test_class_property.py",
+  "packages/core/tests/test_command_line.py",
+  "packages/core/tests/test_docstring_examples.py",
+  "packages/core/tests/test_email_address.py",
+  "packages/core/tests/test_exit_codes.py",
+  "packages/core/tests/test_json_model.py",
+  "packages/core/tests/test_package_layout.py",
+  "packages/core/tests/test_program_call.py",
+  "packages/core/tests/test_python_module.py",
+  "packages/core/tests/test_regular_expression.py",
+  "packages/core/tests/test_render_common.py",
+  "packages/core/tests/test_standard_streams.py",
+  "packages/core/tests/test_text_file.py",
+  "packages/git/tests/git/test_branch.py",
+  "packages/git/tests/git/test_command_failure.py",
+  "packages/git/tests/git/test_command_options.py",
+  "packages/git/tests/git/test_commands.py",
+  "packages/git/tests/git/test_commit_range.py",
+  "packages/git/tests/git/test_remote_branch.py",
+  "packages/git/tests/git/test_worktree.py",
+  "packages/github/tests/github/test_actions_budget.py",
+  "packages/github/tests/github/test_description_pattern.py",
+  "packages/github/tests/github/test_graphql_listing.py",
+  "packages/github/tests/github/test_published_releases.py",
+  "packages/github/tests/test_docstring_examples.py",
+  "packages/notes/tests/test_document_references.py",
+  "packages/orchestration/tests/test_docstring_examples.py",
+  "packages/orchestration/tests/orchestration/test_delegation.py",
+  "packages/plan/tests/plan/test_difficulty.py",
+  "packages/plan/tests/plan/test_repository_rules.py",
+  "packages/plan/tests/test_docstring_examples.py",
+  "packages/recommender/tests/test_docstring_examples.py",
+  "packages/review-triage/tests/test_docstring_examples.py",
+  "packages/rules/tests/code_modification/test_patterns.py",
+  "packages/rules/tests/code_modification/test_references.py",
+  "packages/rules/tests/code_modification/test_specification.py",
+  "packages/rules/tests/code_modification/test_syntax.py",
+  "packages/rules/tests/code_rules/test_address_building.py",
+  "packages/rules/tests/code_rules/test_bash_by_name.py",
+  "packages/rules/tests/code_rules/test_checker.py",
+  "packages/rules/tests/code_rules/test_command_line.py",
+  "packages/rules/tests/code_rules/test_docstring_presence.py",
+  "packages/rules/tests/code_rules/test_fixes.py",
+  "packages/rules/tests/code_rules/test_github_command_line_post.py",
+  "packages/rules/tests/code_rules/test_locale_encoding.py",
+  "packages/rules/tests/code_rules/test_prose_length.py",
+  "packages/rules/tests/code_rules/test_text_file_usage.py",
+  "packages/rules/tests/code_rules/test_text_patterns.py",
+  "packages/rules/tests/code_rules/test_tree_removal.py",
+  "packages/rules/tests/test_docstring_examples.py",
+  "packages/stack/tests/stack/test_landed_branches.py",
+  "packages/stack/tests/stack/test_merge_probe.py"
+ ],
+ "unbroken_files": [
+  ".github/workflows/main-failure.yml",
+  "README.md"
+ ],
+ "seconds": {
+  "copies and environments": 13.8,
+  "tests at the head": 143.6,
+  "tests on the base": 22.2,
+  "breaks": 51.6,
+  "all": 231.2
+ }
+}

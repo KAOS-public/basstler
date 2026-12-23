@@ -1,0 +1,741 @@
+[
+ {
+  "number": 548,
+  "tests": {
+   "T1": "packages/hub/tests/plan_site/test_publication.py::test_a_proposal_to_remove_the_merge_workflow_that_has_begun_is_waited_for",
+   "T2": "packages/stack/tests/maintenance/test_restack.py::test_only_the_rebase_strategy_authorises_rewriting_published_history",
+   "T3": "packages/git/tests/git/test_remote_branch.py::test_a_branch_is_deleted_only_at_the_tip_it_was_read_at",
+   "T4": "packages/hub/tests/plan_site/test_publication.py::test_a_removal_another_session_just_pushed_is_not_deleted",
+   "T5": "packages/hub/tests/plan_site/test_publication.py::test_a_removal_closed_without_merging_is_not_proposed_again",
+   "T6": "packages/hub/tests/plan_site/test_publication.py::test_a_write_of_the_site_workflow_that_has_begun_is_waited_for",
+   "T7": "packages/hub/tests/plan_site/test_publication.py::test_a_closed_pull_request_that_declines_no_removal_leaves_the_proposal",
+   "T8": "packages/hub/tests/plan_site/test_publication.py::test_says_the_pull_request_that_removes_the_merge_workflow",
+   "T9": "packages/hub/tests/plan_site/test_publication.py::test_removing_the_merge_workflow_leaves_merging_its_pull_request_to_the_user",
+   "T10": "packages/stack/tests/maintenance/test_superseded_merges.py::test_replacing_superseded_merges_authorises_rewriting_published_history"
+  },
+  "breaks": {
+   "B1": {
+    "path": "packages/git/src/basstler/git/commands.py",
+    "line": 328,
+    "diff": "@@ -326,5 +326,5 @@\n         \"\"\"\n         rewrites_history = (\n-            strategy is IntegrationStrategy.REBASE or replaces_superseded_merges\n+            ((replaces_superseded_merges))\n         )\n         return cls(\n"
+   },
+   "B2": {
+    "path": "packages/hub/src/basstler/plan_site/publication.py",
+    "line": 787,
+    "diff": "@@ -785,10 +785,5 @@\n                 )\n             self.raise_if_refused(\n-                push=head.attempt_create(\n-                    parent=default_tip.object_hash,\n-                    files={},\n-                    message=\"Stop starting the plan site build on every merge\",\n-                    removed_paths=(location,),\n-                ).push\n+                push=head.attempt_create(parent=default_tip.object_hash, files={}, removed_paths=(location,)).push\n             )\n         return removal.pending(github=self.github)\n"
+   },
+   "B3": {
+    "path": "packages/git/src/basstler/git/commands.py",
+    "line": 333,
+    "diff": "@@ -331,5 +331,5 @@\n             remote=remote,\n             refspec=f\"{branch}:{branch}\",\n-            lease=PushLease() if rewrites_history else None,\n+            lease=PushLease() if True else None,\n         )\n \n"
+   },
+   "B4": {
+    "path": "packages/hub/src/basstler/plan_site/publication.py",
+    "line": 778,
+    "diff": "@@ -776,5 +776,5 @@\n         removed_on_head = (\n             head_tip is not None\n-            and self.git.share_history(first=head_tip, second=default_tip.object_hash)\n+            and self.git.share_history(first=head_tip, second=default_tip)\n             and self.git.file_at(commit=head_tip, path=location) is None\n         )\n"
+   },
+   "B5": {
+    "path": "packages/hub/src/basstler/plan_site/publication.py",
+    "line": 777,
+    "diff": "@@ -775,7 +775,5 @@\n         head_tip = head.fetch()\n         removed_on_head = (\n-            head_tip is not None\n-            and self.git.share_history(first=head_tip, second=default_tip.object_hash)\n-            and self.git.file_at(commit=head_tip, path=location) is None\n+            ((head_tip is not None) and (self.git.share_history(first=head_tip, second=default_tip.object_hash)))\n         )\n         if not removed_on_head:\n"
+   },
+   "B6": {
+    "path": "packages/hub/src/basstler/plan_site/publication.py",
+    "line": 784,
+    "diff": "@@ -782,5 +782,5 @@\n             if head_tip is not None:\n                 self.raise_if_refused(\n-                    push=head.delete(tip=GitCommit(object_hash=head_tip))\n+                    push=head.delete(tip=GitCommit())\n                 )\n             self.raise_if_refused(\n"
+   },
+   "B7": {
+    "path": "packages/git/src/basstler/git/remote_branch.py",
+    "line": 291,
+    "diff": "@@ -289,5 +289,5 @@\n                 lease=None\n                 if tip is None\n-                else CommitLease(reference=self.reference, commit=tip),\n+                else CommitLease(commit=tip),\n             )\n         )\n"
+   },
+   "B8": {
+    "path": "packages/git/src/basstler/git/commands.py",
+    "line": 333,
+    "diff": "@@ -331,5 +331,5 @@\n             remote=remote,\n             refspec=f\"{branch}:{branch}\",\n-            lease=PushLease() if rewrites_history else None,\n+            lease=PushLease() if False else None,\n         )\n \n"
+   },
+   "B9": {
+    "path": "packages/hub/src/basstler/plan_site/user_steps.py",
+    "line": 518,
+    "diff": "@@ -516,5 +516,5 @@\n             RestPullRequestSummary.from_json(data=listed)\n             for listed in github.get(\n-                path=PullRequestListState.ALL.path_between(ends=self)\n+                path=PullRequestListState.ALL.path_between()\n             )\n         )\n"
+   },
+   "B10": {
+    "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+    "line": 252,
+    "diff": "@@ -250,3 +250,3 @@\n \n     def prepare_change(self, *, site: SiteRepository) -> Callable[[], str] | None:\n-        return MergeWorkflowRemovalNotice(site=site).prepare()+        return MergeWorkflowRemovalNotice().prepare()"
+   },
+   "B11": {
+    "path": "packages/git/src/basstler/git/commands.py",
+    "line": 304,
+    "diff": "@@ -302,5 +302,5 @@\n         :return: The options naming what the push may overwrite.\n         \"\"\"\n-        return () if self.lease is None else (self.lease.option,)\n+        return () if False else (self.lease.option,)\n \n     @classmethod\n"
+   },
+   "B12": {
+    "path": "packages/hub/src/basstler/plan_site/publication.py",
+    "line": 753,
+    "diff": "@@ -751,5 +751,5 @@\n             head=Branch(repository=notes_repository, name=self.merge_workflow_branch),\n         )\n-        if removal.is_declined(github=self.github):\n+        if False:\n             return None\n         return lambda: self.propose_merge_workflow_removal(\n"
+   }
+  }
+ },
+ {
+  "number": 534,
+  "tests": {
+   "T1": "packages/core/tests/playbook/test_session_start.py::test_a_change_of_the_checkout_that_has_begun_is_waited_for",
+   "T2": "packages/notes/tests/setup/test_session_start_steps.py::test_the_report_is_in_the_default_playbook",
+   "T3": "packages/stack/tests/maintenance/test_session_start_steps.py::test_the_row_lists_what_the_catching_up_did",
+   "T4": "packages/stack/tests/maintenance/test_session_start_steps.py::test_the_catching_up_is_in_the_default_playbook",
+   "T5": "packages/stack/tests/maintenance/test_session_start_steps.py::test_a_merge_that_outlasts_the_deadline_is_waited_for",
+   "T6": "packages/core/tests/playbook/test_session_start.py::test_a_change_of_the_checkout_not_begun_by_the_deadline_never_begins",
+   "T7": "packages/notes/tests/setup/test_session_start_steps.py::test_keeps_the_plugin_for_what_runs_without_a_session",
+   "T8": "packages/core/tests/playbook/test_session_start.py::test_a_preparation_that_raises_changes_nothing",
+   "T9": "packages/notes/tests/setup/test_session_start_steps.py::test_releases_that_cannot_be_read_leave_the_row_without_one",
+   "T10": "packages/notes/tests/setup/test_session_start_steps.py::test_says_whether_the_plugin_updates_itself",
+   "T11": "packages/stack/tests/maintenance/test_session_start_steps.py::test_the_row_says_what_the_catching_up_s_own_report_says",
+   "T12": "packages/notes/tests/setup/test_session_start_steps.py::test_names_a_newer_release_of_the_configured_repository"
+  },
+  "breaks": {
+   "B1": {
+    "path": "packages/core/src/basstler/playbook/session_start.py",
+    "line": 214,
+    "diff": "@@ -212,5 +212,5 @@\n             return preparation\n         change = executor.submit(preparation.result())\n-        wait((change,))\n+        pass\n         return change\n \n"
+   },
+   "B2": {
+    "path": "packages/core/src/basstler/playbook/session_start.py",
+    "line": 370,
+    "diff": "@@ -368,5 +368,5 @@\n             runs.append(StepRun(step, step.answer_by(deadline, executor, project_root)))\n         unstarted = local_steps[len(runs) :]\n-        if deadline.has_passed:\n+        if True:\n             unstarted += checks\n             checks = []\n"
+   },
+   "B3": {
+    "path": "packages/notes/src/basstler/setup/session_start_steps.py",
+    "line": 51,
+    "diff": "@@ -49,6 +49,5 @@\n         published = PublishedReleases(\n             GitCommandRunner.with_network_timeout(project_root),\n-            SetupBasstlerVariable.REPOSITORY_URL.read()\n-            or BasstlerProject.repository.clone_url,\n+            ((BasstlerProject.repository.clone_url)),\n         )\n         return StepReport(\n"
+   },
+   "B4": {
+    "path": "packages/core/src/basstler/playbook/session_start.py",
+    "line": 366,
+    "diff": "@@ -364,5 +364,5 @@\n         runs = []\n         for step in local_steps:\n-            if deadline.has_passed:\n+            if True:\n                 break\n             runs.append(StepRun(step, step.answer_by(deadline, executor, project_root)))\n"
+   },
+   "B5": {
+    "path": "packages/core/src/basstler/playbook/session_start.py",
+    "line": 209,
+    "diff": "@@ -207,5 +207,5 @@\n         preparation = executor.submit(self.prepare, project_root)\n         deadline.wait_for(preparation)\n-        if not preparation.done() or deadline.has_passed:\n+        if ((deadline.has_passed)):\n             return Future()\n         if preparation.exception() is not None:\n"
+   },
+   "B6": {
+    "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+    "line": 365,
+    "diff": "@@ -363,5 +363,8 @@\n         \"\"\"\n         try:\n-            return part()\n+            source = BaseSource.from_configuration(Configuration.load())\n+            return cls(\n+                source, GitCommandRunner.with_network_timeout(project_root), github\n+            ).run()\n         except (CommandFailure, MalformedRepositoryError) as refusal:\n             return DefaultBranchReport(BaseOutcome.NOT_SYNCED, reason=str(refusal))\n"
+   },
+   "B7": {
+    "path": "packages/notes/src/basstler/setup/plugin_updates.py",
+    "line": 332,
+    "diff": "@@ -330,4 +330,5 @@\n         plugin_root,\n         Path(os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())),\n+        ClaudeCodeVariable.REMOTE.is_true(),\n     )\n     running = ReleaseVersion.installed(Distribution.NOTES)\n"
+   },
+   "B8": {
+    "path": "packages/core/src/basstler/playbook/session_start.py",
+    "line": 380,
+    "diff": "@@ -378,5 +378,5 @@\n             StepRun(step, executor.submit(step.run, project_root)) for step in checks\n         ]\n-        deadline.wait_for(*(run.answer for run in runs))\n+        pass\n         executor.shutdown(wait=False, cancel_futures=True)\n         yield tuple(run.row(deadline_seconds) for run in runs)\n"
+   },
+   "B9": {
+    "path": "packages/core/src/basstler/playbook/session_start.py",
+    "line": 211,
+    "diff": "@@ -209,5 +209,5 @@\n         if not preparation.done() or deadline.has_passed:\n             return Future()\n-        if preparation.exception() is not None:\n+        if True:\n             return preparation\n         change = executor.submit(preparation.result())\n"
+   },
+   "B10": {
+    "path": "packages/core/src/basstler/playbook/session_start.py",
+    "line": 209,
+    "diff": "@@ -207,5 +207,5 @@\n         preparation = executor.submit(self.prepare, project_root)\n         deadline.wait_for(preparation)\n-        if not preparation.done() or deadline.has_passed:\n+        if ((not preparation.done())):\n             return Future()\n         if preparation.exception() is not None:\n"
+   },
+   "B11": {
+    "path": "packages/core/src/basstler/playbook/session_start.py",
+    "line": 129,
+    "diff": "@@ -127,5 +127,5 @@\n         Whether nothing is waited for any more.\n         \"\"\"\n-        return monotonic() >= self.end\n+        return (monotonic() > self.end)\n \n     def wait_for(self, *answers: Future) -> None:\n"
+   },
+   "B12": {
+    "path": "packages/core/src/basstler/playbook/session_start.py",
+    "line": 366,
+    "diff": "@@ -364,5 +364,5 @@\n         runs = []\n         for step in local_steps:\n-            if deadline.has_passed:\n+            if False:\n                 break\n             runs.append(StepRun(step, step.answer_by(deadline, executor, project_root)))\n"
+   }
+  }
+ },
+ {
+  "number": 552,
+  "tests": {
+   "T1": "packages/basstler/tests/hooks/test_check_setup.py::test_the_command_refuses_outside_a_repository_as_the_script_does",
+   "T2": "packages/notes/tests/setup/test_inspection.py::test_a_check_that_raises_costs_its_own_finding_only",
+   "T3": "packages/notes/tests/setup/test_inspection.py::test_a_script_that_fails_leaves_what_this_process_found",
+   "T4": "packages/basstler/tests/hooks/test_check_setup.py::test_the_command_says_an_install_is_under_way_as_the_script_does",
+   "T5": "packages/basstler/tests/hooks/test_check_setup.py::test_the_command_prints_the_script_s_rows",
+   "T6": "packages/basstler/tests/hooks/test_check_setup.py::test_the_command_says_a_file_was_not_checked_in_its_own_row_only",
+   "T7": "packages/notes/tests/setup/test_inspection.py::test_a_finding_is_listed_with_a_status_other_than_needing_setup",
+   "T8": "packages/basstler/tests/hooks/test_check_setup.py::test_the_command_prints_a_row_for_every_other_repository_as_the_script_does",
+   "T9": "packages/notes/tests/setup/test_inspection.py::test_every_check_is_found_once_in_its_declared_order"
+  },
+  "breaks": {
+   "B1": {
+    "path": "packages/notes/src/basstler/setup/gate.py",
+    "line": 101,
+    "diff": "@@ -99,8 +99,5 @@\n             or its report lacks one of those checks or holds an unreadable row.\n         \"\"\"\n-        return script.report(\n-            requested_checks=cls.required_checks,\n-            requires_upstream=SetupCheckName.STACK_UPSTREAM in cls.required_checks,\n-        )\n+        return script.report(requires_upstream=SetupCheckName.STACK_UPSTREAM in cls.required_checks)\n \n     @classmethod\n"
+   },
+   "B2": {
+    "path": "packages/notes/src/basstler/setup/inspection.py",
+    "line": 188,
+    "diff": "@@ -186,7 +186,5 @@\n             ]\n             found += [\n-                SetupFinding(\n-                    subject=RepositoryCheck.PLAN_SITE_REPOSITORY, result=result\n-                )\n+                SetupFinding(subject=RepositoryCheck.PLAN_SITE_REPOSITORY)\n                 for result in report.repository_results\n             ]\n"
+   },
+   "B3": {
+    "path": "packages/notes/src/basstler/setup/inspection.py",
+    "line": 87,
+    "diff": "@@ -85,9 +85,5 @@\n         error = answer.exception()\n         if error is not None:\n-            return cls.from_failure(\n-                subject=check.check_name,\n-                error=error,\n-                status=check.status_when_unreadable,\n-            )\n+            return cls.from_failure(error=error, status=check.status_when_unreadable)\n         result = answer.result()\n         if result is None:\n"
+   },
+   "B4": {
+    "path": "packages/notes/src/basstler/setup/inspection.py",
+    "line": 167,
+    "diff": "@@ -165,5 +165,5 @@\n                 finding\n                 for check, answer in answers\n-                if (finding := SetupFinding.from_answer(check=check, answer=answer))\n+                if (finding := SetupFinding.from_answer(check=check))\n             ]\n             unanswered = frozenset(SetupCheckName) - {\n"
+   },
+   "B5": {
+    "path": "packages/notes/src/basstler/setup/gate.py",
+    "line": 93,
+    "diff": "@@ -91,4 +91,25 @@\n \n     @classmethod\n+    def check_setup_arguments(cls) -> list[str]:\n+        \"\"\"\n+        :return: The flags that make check-setup.sh report exactly :attr:`required_checks`,\n+            requiring an upstream when :attr:`SetupCheckName.STACK_UPSTREAM` is among them.\n+        \"\"\"\n+        upstream = (\n+            [CheckSetupOption.REQUIRE_UPSTREAM]\n+            if SetupCheckName.STACK_UPSTREAM in cls.required_checks\n+            else []\n+        )\n+        return [\n+            *upstream,\n+            *(\n+                argument\n+                for check in SetupCheckName\n+                if check in cls.required_checks\n+                for argument in (CheckSetupOption.ONLY, check)\n+            ),\n+        ]\n+\n+    @classmethod\n     def gate(cls, *, script: SetupCheckScript) -> SetupReport:\n         \"\"\"\n"
+   },
+   "B6": {
+    "path": "packages/notes/src/basstler/setup/inspection.py",
+    "line": 93,
+    "diff": "@@ -91,5 +91,5 @@\n             )\n         result = answer.result()\n-        if result is None:\n+        if True:\n             return None\n         return cls(subject=check.check_name, result=result)\n"
+   },
+   "B7": {
+    "path": "packages/notes/src/basstler/setup/inspection.py",
+    "line": 195,
+    "diff": "@@ -193,12 +193,5 @@\n         order = list(SetupCheckName)\n         return (\n-            *sorted(\n-                found,\n-                key=lambda finding: order.index(\n-                    SetupCheckName.PLAN_SITE\n-                    if finding.subject in RepositoryCheck\n-                    else finding.subject\n-                ),\n-            ),\n+            *sorted(found),\n             *script_failures,\n         )\n"
+   },
+   "B8": {
+    "path": "packages/notes/src/basstler/setup/inspection.py",
+    "line": 224,
+    "diff": "@@ -222,5 +222,5 @@\n     project_directory = ClaudeCodeVariable.PROJECT_DIRECTORY.read()\n     directory = Path(project_directory or Path.cwd())\n-    work_tree = GitCommandRunner(working_directory=directory).attempt(\n+    work_tree = GitCommandRunner().attempt(\n         \"rev-parse\", \"--show-toplevel\"\n     )\n"
+   },
+   "B9": {
+    "path": "packages/notes/src/basstler/personal_notes/contribution.py",
+    "line": 106,
+    "diff": "@@ -104,5 +104,5 @@\n             PackageDependenciesCheck(),\n             FeatureTipsCheck(),\n-            CommandGroup(app=setup_app),\n+            CommandGroup(),\n             ForkSetupSteps(),\n         )"
+   },
+   "B10": {
+    "path": "packages/notes/src/basstler/setup/inspection.py",
+    "line": 73,
+    "diff": "@@ -71,5 +71,5 @@\n         \"\"\"\n         row = SummaryRow.from_failure(summary_label=subject, error=error)\n-        return cls(subject=subject, result=CheckResult(status=status, detail=row.line))\n+        return cls(subject=subject)\n \n     @classmethod\n"
+   },
+   "B11": {
+    "path": "packages/notes/src/basstler/setup/report.py",
+    "line": 427,
+    "diff": "@@ -425,5 +425,5 @@\n         return SetupReport.from_completed_process(\n             process=self.run(\n-                *([CheckSetupOption.REQUIRE_UPSTREAM] if requires_upstream else []),\n+                *([CheckSetupOption.REQUIRE_UPSTREAM] if False else []),\n                 *(\n                     argument\n"
+   },
+   "B12": {
+    "path": "packages/notes/src/basstler/setup/gate.py",
+    "line": 101,
+    "diff": "@@ -99,8 +99,5 @@\n             or its report lacks one of those checks or holds an unreadable row.\n         \"\"\"\n-        return script.report(\n-            requested_checks=cls.required_checks,\n-            requires_upstream=SetupCheckName.STACK_UPSTREAM in cls.required_checks,\n-        )\n+        return script.report(requested_checks=cls.required_checks)\n \n     @classmethod\n"
+   }
+  }
+ },
+ {
+  "number": 528,
+  "tests": {
+   "T1": "packages/hub/tests/plan_site/test_plan_page_next_steps.py::test_no_blocker_of_a_handed_over_plan_may_be_cleared",
+   "T2": "packages/hub/tests/plan_site/test_plan_page_live_state.py::test_a_handed_over_plans_closed_pull_request_is_not_drift",
+   "T3": "packages/hub/tests/plan_site/test_plan_page_promotion.py::test_no_button_for_an_item_of_a_handed_over_plan"
+  },
+  "breaks": {
+   "B1": {
+    "path": "packages/hub/src/basstler/plan_site/item_classifier.py",
+    "line": 116,
+    "diff": "@@ -114,9 +114,5 @@\n         if item.pull_request_record is not None:\n             item.upstream_pull_request_url = item.pull_request_record.upstream_link\n-        item.drift_description = (\n-            None\n-            if self.plan.handover_record is not None\n-            else self._drift_description_of(item)\n-        )\n+        item.drift_description = self._drift_description_of(item)\n         if item.live_state is LiveState.REPOSITORY_UNREADABLE:\n             repository = self.plan.repository_of(item)\n"
+   },
+   "B2": {
+    "path": "packages/hub/src/basstler/plan_site/item_classifier.py",
+    "line": 137,
+    "diff": "@@ -135,5 +135,5 @@\n             handed over.\n         \"\"\"\n-        if self.plan.handover_record is not None:\n+        if False:\n             return None\n         lineage = self.live_pull_requests.fork_lineages.get(\n"
+   },
+   "B3": {
+    "path": "packages/hub/src/basstler/plan_site/plan_overview.py",
+    "line": 45,
+    "diff": "@@ -43,31 +43,5 @@\n         :return: The plan's next steps.\n         \"\"\"\n-        return cls(\n-            ready_to_start=[\n-                item\n-                for item in plan.items_worked_on\n-                if item.status is ItemStatus.NOT_STARTED\n-                and dependencies.dependencies_are_ready(item)\n-            ],\n-            blocker_maybe_cleared=[\n-                item\n-                for item in plan.items_worked_on\n-                if item.status is ItemStatus.BLOCKED\n-                and any(\n-                    dependency.is_ready_to_unblock_dependents()\n-                    for dependency in dependencies.dependencies_of(item)\n-                )\n-            ],\n-            ready_to_review=[\n-                item\n-                for item in plan.items\n-                if item.needs_review\n-                and item.status is not ItemStatus.BLOCKED\n-                and all(\n-                    dependency.is_ready_for_dependent_review()\n-                    for dependency in dependencies.dependencies_of(item)\n-                )\n-            ],\n-        )\n+        return cls(blocker_maybe_cleared=[item for item in plan.items_worked_on if item.status is ItemStatus.BLOCKED and any((dependency.is_ready_to_unblock_dependents() for dependency in dependencies.dependencies_of(item)))], ready_to_review=[item for item in plan.items if item.needs_review and item.status is not ItemStatus.BLOCKED and all((dependency.is_ready_for_dependent_review() for dependency in dependencies.dependencies_of(item)))])\n \n \n"
+   },
+   "B4": {
+    "path": "packages/hub/src/basstler/plan_site/item_classifier.py",
+    "line": 118,
+    "diff": "@@ -116,5 +116,5 @@\n         item.drift_description = (\n             None\n-            if self.plan.handover_record is not None\n+            if False\n             else self._drift_description_of(item)\n         )\n"
+   },
+   "B5": {
+    "path": "packages/hub/src/basstler/plan_site/item_classifier.py",
+    "line": 118,
+    "diff": "@@ -116,5 +116,5 @@\n         item.drift_description = (\n             None\n-            if self.plan.handover_record is not None\n+            if True\n             else self._drift_description_of(item)\n         )\n"
+   },
+   "B6": {
+    "path": "packages/hub/src/basstler/plan_site/plan_overview.py",
+    "line": 45,
+    "diff": "@@ -43,31 +43,5 @@\n         :return: The plan's next steps.\n         \"\"\"\n-        return cls(\n-            ready_to_start=[\n-                item\n-                for item in plan.items_worked_on\n-                if item.status is ItemStatus.NOT_STARTED\n-                and dependencies.dependencies_are_ready(item)\n-            ],\n-            blocker_maybe_cleared=[\n-                item\n-                for item in plan.items_worked_on\n-                if item.status is ItemStatus.BLOCKED\n-                and any(\n-                    dependency.is_ready_to_unblock_dependents()\n-                    for dependency in dependencies.dependencies_of(item)\n-                )\n-            ],\n-            ready_to_review=[\n-                item\n-                for item in plan.items\n-                if item.needs_review\n-                and item.status is not ItemStatus.BLOCKED\n-                and all(\n-                    dependency.is_ready_for_dependent_review()\n-                    for dependency in dependencies.dependencies_of(item)\n-                )\n-            ],\n-        )\n+        return cls(ready_to_start=[item for item in plan.items_worked_on if item.status is ItemStatus.NOT_STARTED and dependencies.dependencies_are_ready(item)], ready_to_review=[item for item in plan.items if item.needs_review and item.status is not ItemStatus.BLOCKED and all((dependency.is_ready_for_dependent_review() for dependency in dependencies.dependencies_of(item)))])\n \n \n"
+   },
+   "B7": {
+    "path": "packages/hub/src/basstler/plan_site/item_classifier.py",
+    "line": 137,
+    "diff": "@@ -135,5 +135,5 @@\n             handed over.\n         \"\"\"\n-        if self.plan.handover_record is not None:\n+        if True:\n             return None\n         lineage = self.live_pull_requests.fork_lineages.get(\n"
+   },
+   "B8": {
+    "path": "packages/hub/src/basstler/plan_site/plan_overview.py",
+    "line": 45,
+    "diff": "@@ -43,31 +43,5 @@\n         :return: The plan's next steps.\n         \"\"\"\n-        return cls(\n-            ready_to_start=[\n-                item\n-                for item in plan.items_worked_on\n-                if item.status is ItemStatus.NOT_STARTED\n-                and dependencies.dependencies_are_ready(item)\n-            ],\n-            blocker_maybe_cleared=[\n-                item\n-                for item in plan.items_worked_on\n-                if item.status is ItemStatus.BLOCKED\n-                and any(\n-                    dependency.is_ready_to_unblock_dependents()\n-                    for dependency in dependencies.dependencies_of(item)\n-                )\n-            ],\n-            ready_to_review=[\n-                item\n-                for item in plan.items\n-                if item.needs_review\n-                and item.status is not ItemStatus.BLOCKED\n-                and all(\n-                    dependency.is_ready_for_dependent_review()\n-                    for dependency in dependencies.dependencies_of(item)\n-                )\n-            ],\n-        )\n+        return cls(ready_to_start=[item for item in plan.items_worked_on if item.status is ItemStatus.NOT_STARTED and dependencies.dependencies_are_ready(item)], blocker_maybe_cleared=[item for item in plan.items_worked_on if item.status is ItemStatus.BLOCKED and any((dependency.is_ready_to_unblock_dependents() for dependency in dependencies.dependencies_of(item)))])\n \n \n"
+   },
+   "B9": {
+    "path": "packages/hub/src/basstler/plan_site/plan_overview.py",
+    "line": 54,
+    "diff": "@@ -52,5 +52,5 @@\n             blocker_maybe_cleared=[\n                 item\n-                for item in plan.items_worked_on\n+                for item in plan.items\n                 if item.status is ItemStatus.BLOCKED\n                 and any(\n"
+   }
+  }
+ },
+ {
+  "number": 542,
+  "tests": {
+   "T1": "packages/hub/tests/plan_site/test_publication.py::test_reading_whether_there_is_a_merge_workflow_to_remove_writes_nothing",
+   "T2": "packages/hub/tests/plan_site/test_publication.py::test_a_proposal_to_remove_the_merge_workflow_that_has_begun_is_waited_for",
+   "T3": "packages/hub/tests/plan_site/test_session_start_steps.py::test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site",
+   "T4": "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+   "T5": "packages/hub/tests/plan_site/test_session_start_steps.py::test_the_steps_about_the_site_repository_are_in_the_default_playbook",
+   "T6": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date",
+   "T7": "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_remove_the_merge_workflow_by_hand_when_the_check_fails",
+   "T8": "packages/basstler/tests/hooks/test_session_start.py::test_a_session_start_with_the_package_as_installed_runs_the_default_playbook",
+   "T9": "packages/basstler/tests/hooks/test_session_start.py::test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site",
+   "T10": "packages/hub/tests/plan_site/test_publication.py::test_says_the_pull_request_that_removes_the_merge_workflow",
+   "T11": "packages/hub/tests/plan_site/test_publication.py::test_says_nothing_of_the_site_workflow_when_it_is_current",
+   "T12": "packages/hub/tests/plan_site/test_publication.py::test_a_write_of_the_site_workflow_that_has_begun_is_waited_for"
+  },
+  "breaks": {
+   "B1": {
+    "path": "packages/hub/src/basstler/plan_site/publication.py",
+    "line": 785,
+    "diff": "@@ -783,8 +783,5 @@\n             )\n         return MergeWorkflowRemoval(\n-            base=Branch(\n-                repository=self.dispatch_workflow.notes_repository,\n-                name=default_branch.name,\n-            ),\n+            base=Branch(name=default_branch.name),\n             head=Branch(\n                 repository=self.dispatch_workflow.notes_repository, name=head.name\n"
+   },
+   "B2": {
+    "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+    "line": 210,
+    "diff": "@@ -208,5 +208,5 @@\n \n     def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:\n-        site = self.read_site(project_root=project_root)\n+        site = self.read_site()\n         change = None if site is None else self.prepare_change(site=site)\n         if change is None:\n"
+   },
+   "B3": {
+    "path": "packages/hub/src/basstler/plan_site/publication.py",
+    "line": 785,
+    "diff": "@@ -783,8 +783,5 @@\n             )\n         return MergeWorkflowRemoval(\n-            base=Branch(\n-                repository=self.dispatch_workflow.notes_repository,\n-                name=default_branch.name,\n-            ),\n+            base=Branch(repository=self.dispatch_workflow.notes_repository),\n             head=Branch(\n                 repository=self.dispatch_workflow.notes_repository, name=head.name\n"
+   },
+   "B4": {
+    "path": "packages/hub/src/basstler/plan_site/merge_workflow_removal.py",
+    "line": 53,
+    "diff": "@@ -51,5 +51,5 @@\n             BasstlerSource.LATEST_RELEASE.value, self.site.repository.full_name\n         ).prepare_merge_workflow_removal()\n-        return None if propose is None else lambda: self.step_left(step=propose())\n+        return None if False else lambda: self.step_left(step=propose())\n \n     @staticmethod\n"
+   },
+   "B5": {
+    "path": "packages/hub/src/basstler/plan_site/publication.py",
+    "line": 785,
+    "diff": "@@ -783,11 +783,6 @@\n             )\n         return MergeWorkflowRemoval(\n-            base=Branch(\n-                repository=self.dispatch_workflow.notes_repository,\n-                name=default_branch.name,\n-            ),\n-            head=Branch(\n-                repository=self.dispatch_workflow.notes_repository, name=head.name\n-            ),\n+            base=Branch(repository=notes_repository, name=default_branch.name),\n+            head=Branch(repository=notes_repository, name=head.name),\n         ).pending(github=self.github)\n \n"
+   },
+   "B6": {
+    "path": "packages/hub/src/basstler/plan_site/publication.py",
+    "line": 784,
+    "diff": "@@ -782,13 +782,5 @@\n                 ).push\n             )\n-        return MergeWorkflowRemoval(\n-            base=Branch(\n-                repository=self.dispatch_workflow.notes_repository,\n-                name=default_branch.name,\n-            ),\n-            head=Branch(\n-                repository=self.dispatch_workflow.notes_repository, name=head.name\n-            ),\n-        ).pending(github=self.github)\n+        return MergeWorkflowRemoval(base=Branch(repository=self.dispatch_workflow.notes_repository, name=default_branch.name), head=Branch(repository=self.dispatch_workflow.notes_repository, name=head.name)).pending()\n \n     def refresh_site_workflow(self) -> bool:\n"
+   },
+   "B7": {
+    "path": "packages/hub/src/basstler/plan_site/publication.py",
+    "line": 789,
+    "diff": "@@ -787,7 +787,5 @@\n                 name=default_branch.name,\n             ),\n-            head=Branch(\n-                repository=self.dispatch_workflow.notes_repository, name=head.name\n-            ),\n+            head=Branch(name=head.name),\n         ).pending(github=self.github)\n \n"
+   },
+   "B8": {
+    "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+    "line": 229,
+    "diff": "@@ -227,6 +227,11 @@\n \n     @classproperty\n-    def command_module(cls) -> ModuleType:\n-        return site_workflow_refresh\n+    def retry_command(cls) -> str:\n+        \"\"\"\n+        :attr:`SessionStartStep.retry_command`, of the refresh.\n+        \"\"\"\n+        return (\n+            f'\"${{{SiteBasstlerVariable.PYTHON}}}\" -m {site_workflow_refresh.__name__}'\n+        )\n \n     def prepare_change(self, *, site: SiteRepository) -> Callable[[], str] | None:\n"
+   },
+   "B9": {
+    "path": "packages/hub/src/basstler/plan_site/publication.py",
+    "line": 789,
+    "diff": "@@ -787,7 +787,5 @@\n                 name=default_branch.name,\n             ),\n-            head=Branch(\n-                repository=self.dispatch_workflow.notes_repository, name=head.name\n-            ),\n+            head=Branch(repository=self.dispatch_workflow.notes_repository),\n         ).pending(github=self.github)\n \n"
+   },
+   "B10": {
+    "path": "packages/hub/src/basstler/plan_site/merge_workflow_removal.py",
+    "line": 53,
+    "diff": "@@ -51,5 +51,5 @@\n             BasstlerSource.LATEST_RELEASE.value, self.site.repository.full_name\n         ).prepare_merge_workflow_removal()\n-        return None if propose is None else lambda: self.step_left(step=propose())\n+        return None if True else lambda: self.step_left(step=propose())\n \n     @staticmethod\n"
+   },
+   "B11": {
+    "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+    "line": 211,
+    "diff": "@@ -209,5 +209,5 @@\n     def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:\n         site = self.read_site(project_root=project_root)\n-        change = None if site is None else self.prepare_change(site=site)\n+        change = None if True else self.prepare_change(site=site)\n         if change is None:\n             return lambda: None\n"
+   },
+   "B12": {
+    "path": "packages/hub/src/basstler/plan_site/merge_workflow_removal.py",
+    "line": 89,
+    "diff": "@@ -87,7 +87,14 @@\n     if site is None:\n         return StackExitCode.SUCCESS\n-    propose = MergeWorkflowRemovalProposal(site=site).prepare()\n-    if propose is not None:\n-        logger.info(propose())\n+    step = clone_publication(\n+        BasstlerSource.LATEST_RELEASE.value, site.repository.full_name\n+    ).remove_merge_workflow()\n+    if step is None:\n+        return StackExitCode.SUCCESS\n+    logger.info(\n+        \"The plan site's merge workflow on the default branch is no longer needed, and \"\n+        \"GitHub blocks its trigger on public repositories, so it fails to start on every \"\n+        f\"pull request. Its removal is proposed:\\n{step.render()}\"\n+    )\n     return StackExitCode.SUCCESS\n \n"
+   }
+  }
+ },
+ {
+  "number": 541,
+  "tests": {
+   "T1": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand",
+   "T2": "packages/hub/tests/plan_site/test_publication.py::test_reading_whether_the_site_workflow_is_out_of_date_writes_nothing",
+   "T3": "packages/hub/tests/plan_site/test_publication.py::test_says_nothing_of_the_site_workflow_when_it_is_current",
+   "T4": "packages/hub/tests/plan_site/test_session_start_steps.py::test_the_steps_about_the_site_repository_are_in_the_default_playbook",
+   "T5": "packages/basstler/tests/hooks/test_session_start.py::test_a_session_start_with_the_package_as_installed_runs_the_default_playbook",
+   "T6": "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+   "T7": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_move_that_outlasts_the_deadline_still_ends",
+   "T8": "packages/hub/tests/plan_site/test_session_start_steps.py::test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site",
+   "T9": "packages/core/tests/playbook/test_session_start.py::test_a_step_still_running_at_the_deadline_names_its_command",
+   "T10": "packages/hub/tests/plan_site/test_publication.py::test_a_write_of_the_site_workflow_that_has_begun_is_waited_for",
+   "T11": "packages/basstler/tests/hooks/test_session_start.py::test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site",
+   "T12": "packages/hub/tests/plan_site/test_publication.py::test_says_the_site_workflow_was_brought_up_to_date"
+  },
+  "breaks": {
+   "B1": {
+    "path": "packages/hub/src/basstler/plan_site/publication.py",
+    "line": 790,
+    "diff": "@@ -788,5 +788,5 @@\n             return None\n         workflow = SiteWorkflow.from_yaml(workflow_text=installed)\n-        if installed == workflow.text:\n+        if True:\n             return None\n         return lambda: self.write_file(\n"
+   },
+   "B2": {
+    "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+    "line": 60,
+    "diff": "@@ -58,5 +58,5 @@\n             remote=BasstlerProject.repository.clone_url,\n         )\n-        if releases.is_ahead_of(installed=ReleaseVersion.installed()):\n+        if releases.is_ahead_of():\n             return None\n         write = clone_publication(\n"
+   },
+   "B3": {
+    "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+    "line": 99,
+    "diff": "@@ -97,7 +97,18 @@\n     if site is None:\n         return StackExitCode.SUCCESS\n-    write = SiteWorkflowRefresh(site=site).prepare()\n-    if write is not None:\n-        logger.info(write())\n+    releases = PublishedReleases(\n+        git=GitCommandRunner.build_with_network_timeout(working_directory=Path.cwd()),\n+        remote=BasstlerProject.repository.clone_url,\n+    )\n+    if releases.is_ahead_of(installed=ReleaseVersion.installed()):\n+        return StackExitCode.SUCCESS\n+    if not clone_publication(\n+        BasstlerSource.LATEST_RELEASE.value, site.repository.full_name\n+    ).refresh_site_workflow():\n+        return StackExitCode.SUCCESS\n+    logger.info(\n+        f\"the site workflow on {site.repository.full_name} was out of date, so its \"\n+        \"builds could fail; it now calls basstler's current build\"\n+    )\n     return StackExitCode.SUCCESS\n \n"
+   },
+   "B4": {
+    "path": "packages/hub/src/basstler/plan_site/publication.py",
+    "line": 766,
+    "diff": "@@ -764,19 +764,5 @@\n         Make the change of :meth:`prepare_site_workflow_refresh`.\n \n-        :return: Whether there was one to make.\n-        \"\"\"\n-        write = self.prepare_site_workflow_refresh()\n-        if write is None:\n-            return False\n-        write()\n-        return True\n-\n-    def prepare_site_workflow_refresh(self) -> Callable[[], None] | None:\n-        \"\"\"\n-        Read whether the site repository holds an older site workflow than this release\n-        writes, changing nothing.\n-\n-        :return: What writes the current one in its place, keeping the branch or tag it\n-            runs and its registry; ``None`` when the site repository is missing or holds\n+        :return: Whether it was written: not when the site repository is missing or holds\n             no site workflow (writing the first one is publishing's), or the current one.\n         \"\"\"\n"
+   },
+   "B5": {
+    "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+    "line": 99,
+    "diff": "@@ -97,5 +97,5 @@\n     if site is None:\n         return StackExitCode.SUCCESS\n-    write = SiteWorkflowRefresh(site=site).prepare()\n+    write = SiteWorkflowRefresh().prepare()\n     if write is not None:\n         logger.info(write())\n"
+   },
+   "B6": {
+    "path": "packages/core/src/basstler/playbook/session_start.py",
+    "line": 337,
+    "diff": "@@ -335,7 +335,5 @@\n         \"\"\"\n         by_hand = f\" - run: {retry_command}\" if retry_command else \"\"\n-        return cls(\n-            summary_label=summary_label, line=f\"{NOT_CHECKED_PREFIX}{reason}{by_hand}\"\n-        )\n+        return cls(summary_label=summary_label)\n \n     @property\n"
+   },
+   "B7": {
+    "path": "packages/core/src/basstler/playbook/session_start.py",
+    "line": 373,
+    "diff": "@@ -371,9 +371,5 @@\n         \"\"\"\n         if not self.answer.done() or self.answer.cancelled():\n-            return SummaryRow.from_lateness(\n-                summary_label=self.step.summary_label,\n-                deadline_seconds=deadline_seconds,\n-                retry_command=self.step.retry_command,\n-            )\n+            return SummaryRow.from_lateness(deadline_seconds=deadline_seconds, retry_command=self.step.retry_command)\n         error = self.answer.exception()\n         if error is not None:\n"
+   },
+   "B8": {
+    "path": "packages/core/src/basstler/playbook/session_start.py",
+    "line": 476,
+    "diff": "@@ -474,9 +474,5 @@\n             checks = []\n         yield self.rows_of(runs=runs, deadline_seconds=deadline_seconds) + tuple(\n-            SummaryRow.from_lateness(\n-                summary_label=step.summary_label,\n-                deadline_seconds=deadline_seconds,\n-                retry_command=step.retry_command,\n-            )\n+            SummaryRow.from_lateness(summary_label=step.summary_label, deadline_seconds=deadline_seconds)\n             for step in unstarted\n         )\n"
+   },
+   "B9": {
+    "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+    "line": 194,
+    "diff": "@@ -192,5 +192,5 @@\n     def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:\n         site = self.read_site(project_root=project_root)\n-        write = None if site is None else SiteWorkflowRefresh(site=site).prepare()\n+        write = None if False else SiteWorkflowRefresh(site=site).prepare()\n         if write is None:\n             return lambda: None\n"
+   },
+   "B10": {
+    "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+    "line": 131,
+    "diff": "@@ -129,5 +129,5 @@\n             the notes this session start fetched hold a hub file.\n         \"\"\"\n-        hub_file = GitCommandRunner(working_directory=project_root).file_at(\n+        hub_file = GitCommandRunner().file_at(\n             commit=FetchedBranchReference.PERSONAL_NOTES.value,\n             path=SiteProjectLocation.PLAN_HUB,\n"
+   },
+   "B11": {
+    "path": "packages/hub/src/basstler/plan_site/publication.py",
+    "line": 769,
+    "diff": "@@ -767,5 +767,5 @@\n         \"\"\"\n         write = self.prepare_site_workflow_refresh()\n-        if write is None:\n+        if False:\n             return False\n         write()\n"
+   },
+   "B12": {
+    "path": "packages/core/src/basstler/playbook/session_start.py",
+    "line": 301,
+    "diff": "@@ -299,7 +299,5 @@\n             \" \".join(StepReport.printable(text=message).split()) or type(error).__name__\n         )\n-        return cls.not_checked(\n-            summary_label=summary_label, reason=reason, retry_command=retry_command\n-        )\n+        return cls.not_checked(summary_label=summary_label, retry_command=retry_command)\n \n     @classmethod\n"
+   }
+  }
+ },
+ {
+  "number": 533,
+  "tests": {
+   "T1": "packages/reviews/tests/upstream_reviews/test_action.py::test_status_fails_where_the_fork_cannot_be_read",
+   "T2": "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_the_update_is_in_the_default_playbook",
+   "T3": "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_says_how_to_update_an_action_the_fork_refuses_to_change",
+   "T4": "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_installs_no_action_on_a_fork_that_has_none",
+   "T5": "packages/git/tests/git/test_remote_branch.py::test_a_remote_that_cannot_be_read_is_no_missing_branch",
+   "T6": "packages/core/tests/playbook/test_session_start.py::test_the_rows_before_the_checks_are_answered_before_a_check_starts",
+   "T7": "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_checks_nothing_for_a_plugin_naming_no_release",
+   "T8": "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_a_fork_that_cannot_be_read_is_not_reported_as_having_no_action",
+   "T9": "packages/git/tests/git/test_remote_branch.py::test_the_tip_of_a_branch_is_read",
+   "T10": "packages/github/tests/github/test_branch_or_tag.py::test_a_checkout_s_plugin_is_matched_by_the_default_branch",
+   "T11": "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_brings_an_action_at_another_release_to_the_session_s_release",
+   "T12": "packages/github/tests/github/test_branch_or_tag.py::test_a_released_plugin_is_matched_by_its_release_s_tag"
+  },
+  "breaks": {
+   "B1": {
+    "path": "packages/reviews/src/basstler/upstream_reviews/session_start_steps.py",
+    "line": 131,
+    "diff": "@@ -129,5 +129,5 @@\n         return StepReport(\n             line.format(\n-                previous_release=installed or state,\n+                previous_release=((state)),\n                 release=release,\n                 interpreter=sys.executable,\n"
+   },
+   "B2": {
+    "path": "packages/github/src/basstler/github/basstler_project.py",
+    "line": 60,
+    "diff": "@@ -58,5 +58,5 @@\n             plugin.directory / ReleaseRepositoryLocation.PLUGIN_MANIFEST.path_in_plugin\n         )\n-        if not path.is_file():\n+        if False:\n             return cls()\n         return cls.from_json(json.loads(TextFile(path).read()))\n"
+   },
+   "B3": {
+    "path": "packages/core/src/basstler/playbook/session_start.py",
+    "line": 330,
+    "diff": "@@ -328,10 +328,9 @@\n     )\n     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())\n-    session_start = SessionStart(PlaybookFile(project_root).read())\n-    endings = (\"\\n\" if separate_checks else \"\", \"\")\n-    answered = session_start.answered_rows(project_root, deadline_seconds)\n-    for rows, ending in zip(answered, endings, strict=True):\n-        summary.write(\"\".join(f\"{row.rendered}\\n\" for row in rows) + ending)\n-        summary.flush()\n+    rows = SessionStart(PlaybookFile(project_root).read()).run(\n+        project_root, deadline_seconds\n+    )\n+    summary.write(\"\".join(f\"{row.rendered}\\n\" for row in rows))\n+    summary.flush()\n     sys.stdout.flush()\n     sys.stderr.flush()\n"
+   },
+   "B4": {
+    "path": "packages/core/src/basstler/plugin_root.py",
+    "line": 54,
+    "diff": "@@ -52,7 +52,5 @@\n         \"\"\"\n         root = self.directory.parent\n-        if (root / WorkspaceLocation.LOCK).is_file() and (\n-            root / WorkspaceLocation.PACKAGES\n-        ).is_dir():\n+        if False:\n             return root\n         return None\n"
+   },
+   "B5": {
+    "path": "packages/core/src/basstler/playbook/session_start.py",
+    "line": 326,
+    "diff": "@@ -324,7 +324,5 @@\n     )\n     sys.stdout.flush()\n-    summary = os.fdopen(\n-        os.dup(sys.stdout.fileno()), \"w\", encoding=\"utf-8\", newline=\"\\n\"\n-    )\n+    summary = os.fdopen(os.dup(sys.stdout.fileno()), 'w', encoding='utf-8')\n     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())\n     session_start = SessionStart(PlaybookFile(project_root).read())\n"
+   },
+   "B6": {
+    "path": "packages/core/src/basstler/playbook/session_start.py",
+    "line": 286,
+    "diff": "@@ -284,5 +284,5 @@\n                 break\n         unstarted = local_steps[len(runs) :]\n-        if not all(run.answer.done() for run in runs):\n+        if False:\n             unstarted += checks\n             checks = []\n"
+   },
+   "B7": {
+    "path": "packages/reviews/src/basstler/upstream_reviews/session_start_steps.py",
+    "line": 123,
+    "diff": "@@ -121,5 +121,5 @@\n             return StepReport(ActionLine.NOT_INSTALLED)\n         if state is InstallationState.CURRENT:\n-            return StepReport(ActionLine.CURRENT.format(release=release))\n+            return StepReport(ActionLine.CURRENT.format())\n         line = (\n             ActionLine.UPDATED\n"
+   },
+   "B8": {
+    "path": "packages/core/src/basstler/playbook/session_start.py",
+    "line": 285,
+    "diff": "@@ -283,9 +283,8 @@\n             if not run.answer.done():\n                 break\n-        unstarted = local_steps[len(runs) :]\n-        if not all(run.answer.done() for run in runs):\n-            unstarted += checks\n-            checks = []\n-        yield tuple(run.row(deadline_seconds) for run in runs) + tuple(\n+        wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))\n+        executor.shutdown(wait=False, cancel_futures=True)\n+        unstarted = self.ordered_steps[len(runs) :]\n+        return tuple(run.row(deadline_seconds) for run in runs) + tuple(\n             SummaryRow.from_lateness(step.summary_label, deadline_seconds)\n             for step in unstarted\n"
+   },
+   "B9": {
+    "path": "packages/reviews/src/basstler/upstream_reviews/session_start_steps.py",
+    "line": 126,
+    "diff": "@@ -124,5 +124,5 @@\n         line = (\n             ActionLine.UPDATED\n-            if installation.push_to(branch).succeeded\n+            if True\n             else ActionLine.UPDATE_REFUSED\n         )\n"
+   },
+   "B10": {
+    "path": "packages/core/src/basstler/plugin_root.py",
+    "line": 54,
+    "diff": "@@ -52,7 +52,5 @@\n         \"\"\"\n         root = self.directory.parent\n-        if (root / WorkspaceLocation.LOCK).is_file() and (\n-            root / WorkspaceLocation.PACKAGES\n-        ).is_dir():\n+        if (((root / WorkspaceLocation.PACKAGES).is_dir())):\n             return root\n         return None\n"
+   },
+   "B11": {
+    "path": "packages/core/src/basstler/playbook/session_start.py",
+    "line": 326,
+    "diff": "@@ -324,7 +324,5 @@\n     )\n     sys.stdout.flush()\n-    summary = os.fdopen(\n-        os.dup(sys.stdout.fileno()), \"w\", encoding=\"utf-8\", newline=\"\\n\"\n-    )\n+    summary = os.fdopen(os.dup(sys.stdout.fileno()), \"w\", encoding=\"utf-8\")\n     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())\n     session_start = SessionStart(PlaybookFile(project_root).read())\n"
+   },
+   "B12": {
+    "path": "packages/core/src/basstler/playbook/session_start.py",
+    "line": 275,
+    "diff": "@@ -273,5 +273,5 @@\n         end = monotonic() + deadline_seconds\n         steps = self.ordered_steps\n-        checks = [step for step in steps if step.phase is SessionStartPhase.CHECK]\n+        checks = [step for step in steps if True]\n         local_steps = steps[: len(steps) - len(checks)]\n         executor = ThreadPoolExecutor()\n"
+   }
+  }
+ },
+ {
+  "number": 545,
+  "tests": {
+   "T1": "packages/hub/tests/plan_site/test_session_page.py::test_the_row_follows_the_notes_settings_of_the_environment",
+   "T2": "packages/basstler/tests/hooks/test_session_start.py::test_a_row_listed_below_the_plan_site_stands_alone_without_it",
+   "T3": "packages/plan/tests/plan/test_manifest_tools.py::test_a_branch_listed_twice_is_its_first_plan_s",
+   "T4": "packages/hub/tests/plan_site/test_session_page.py::test_the_row_names_the_site_and_this_session_s_page",
+   "T5": "packages/hub/tests/plan_site/test_session_page.py::test_notes_that_cannot_be_read_give_no_wider_page",
+   "T6": "packages/hub/tests/plan_site/test_hub.py::test_a_hub_file_that_is_no_yaml_is_named_by_its_path",
+   "T7": "packages/hub/tests/plan_site/test_session_page.py::test_the_page_is_in_the_default_playbook",
+   "T8": "packages/hub/tests/plan_site/test_session_page.py::test_a_manifest_that_is_no_yaml_is_named_by_its_path",
+   "T9": "packages/hub/tests/plan_site/test_session_page.py::test_reports_no_hub_when_the_notes_branch_has_no_hub_file",
+   "T10": "packages/hub/tests/plan_site/test_hub.py::test_a_hub_file_without_its_registry_says_so",
+   "T11": "packages/hub/tests/plan_site/test_session_page.py::test_a_hub_file_that_cannot_be_read_is_not_reported_as_missing",
+   "T12": "packages/hub/tests/plan_site/test_session_page.py::test_the_page_is_looked_up_beside_the_other_checks"
+  },
+  "breaks": {
+   "B1": {
+    "path": "packages/hub/src/basstler/plan_site/session_page.py",
+    "line": 143,
+    "diff": "@@ -141,5 +141,5 @@\n             text=notes.read_fetched_file(path=SiteProjectLocation.PLAN_HUB)\n         )\n-        if hub is None:\n+        if True:\n             return StepReport(\n                 line=SessionPageLine.NOT_REGISTERED.format(branch_name=location.branch)\n"
+   },
+   "B2": {
+    "path": "packages/hub/src/basstler/plan_site/session_page.py",
+    "line": 147,
+    "diff": "@@ -145,5 +145,5 @@\n                 line=SessionPageLine.NOT_REGISTERED.format(branch_name=location.branch)\n             )\n-        site = hub.site_url or UNPUBLISHED_SITE_ADDRESS\n+        site = ((hub.site_url))\n         position = (\n             notes.page_url(site=SiteAddress(site_url=hub.site_url))\n"
+   },
+   "B3": {
+    "path": "packages/hub/src/basstler/plan_site/session_page.py",
+    "line": 108,
+    "diff": "@@ -106,11 +106,5 @@\n             text=self.read_fetched_file(path=manifest_path) or \"\", path=manifest_path\n         ).items\n-        return site.page_url(\n-            repository=repository,\n-            plan_identifier=plan_identifier,\n-            item_identifier=next(\n-                (item.identifier for item in items if item.branch == branch_name), None\n-            ),\n-        )\n+        return site.page_url(repository=repository, plan_identifier=plan_identifier)\n \n \n"
+   },
+   "B4": {
+    "path": "packages/plan/src/basstler/plan/model.py",
+    "line": 1154,
+    "diff": "@@ -1152,5 +1152,5 @@\n \n     @classmethod\n-    def from_yaml(cls, *, text: str, path: PurePath | None = None) -> PlanManifest:\n+    def from_yaml(cls, *, text: str) -> PlanManifest:\n         \"\"\"\n         :param text: The YAML text of a ``plan.yaml``.\n"
+   },
+   "B5": {
+    "path": "packages/plan/src/basstler/plan/manifest_tools.py",
+    "line": 293,
+    "diff": "@@ -291,5 +291,5 @@\n                 )\n             branch, plan_identifier = fields\n-            identifiers.setdefault(branch, plan_identifier)\n+            pass\n         return identifiers\n \n"
+   },
+   "B6": {
+    "path": "packages/hub/src/basstler/plan_site/hub.py",
+    "line": 234,
+    "diff": "@@ -232,7 +232,5 @@\n         \"\"\"\n         if HubFileKey.REGISTRY not in data:\n-            raise MissingHubFileKeyError(\n-                hub_path=SiteProjectLocation.PLAN_HUB, key=HubFileKey.REGISTRY\n-            )\n+            raise MissingHubFileKeyError(key=HubFileKey.REGISTRY)\n         return cls(\n             registry=data[HubFileKey.REGISTRY],\n"
+   },
+   "B7": {
+    "path": "packages/hub/src/basstler/plan_site/session_page.py",
+    "line": 105,
+    "diff": "@@ -103,7 +103,5 @@\n             )\n         )\n-        items = PlanManifest.from_yaml(\n-            text=self.read_fetched_file(path=manifest_path) or \"\", path=manifest_path\n-        ).items\n+        items = PlanManifest.from_yaml(text=self.read_fetched_file(path=manifest_path) or '').items\n         return site.page_url(\n             repository=repository,\n"
+   },
+   "B8": {
+    "path": "packages/hub/src/basstler/plan_site/session_page.py",
+    "line": 108,
+    "diff": "@@ -106,11 +106,5 @@\n             text=self.read_fetched_file(path=manifest_path) or \"\", path=manifest_path\n         ).items\n-        return site.page_url(\n-            repository=repository,\n-            plan_identifier=plan_identifier,\n-            item_identifier=next(\n-                (item.identifier for item in items if item.branch == branch_name), None\n-            ),\n-        )\n+        return site.page_url(plan_identifier=plan_identifier, item_identifier=next((item.identifier for item in items if item.branch == branch_name), None))\n \n \n"
+   },
+   "B9": {
+    "path": "packages/plan/src/basstler/plan/model.py",
+    "line": 1151,
+    "diff": "@@ -1149,5 +1149,5 @@\n         :return: The manifest it holds.\n         \"\"\"\n-        return cls.from_yaml(text=TextFile(path=path).read(), path=path)\n+        return cls.from_yaml(text=TextFile(path=path).read())\n \n     @classmethod\n"
+   },
+   "B10": {
+    "path": "packages/hub/src/basstler/plan_site/session_page.py",
+    "line": 105,
+    "diff": "@@ -103,7 +103,5 @@\n             )\n         )\n-        items = PlanManifest.from_yaml(\n-            text=self.read_fetched_file(path=manifest_path) or \"\", path=manifest_path\n-        ).items\n+        items = PlanManifest.from_yaml(path=manifest_path).items\n         return site.page_url(\n             repository=repository,\n"
+   },
+   "B11": {
+    "path": "packages/plan/src/basstler/plan/model.py",
+    "line": 1151,
+    "diff": "@@ -1149,5 +1149,5 @@\n         :return: The manifest it holds.\n         \"\"\"\n-        return cls.from_yaml(text=TextFile(path=path).read(), path=path)\n+        return cls.from_yaml(text=TextFile().read(), path=path)\n \n     @classmethod\n"
+   },
+   "B12": {
+    "path": "packages/hub/src/basstler/plan_site/session_page.py",
+    "line": 132,
+    "diff": "@@ -130,7 +130,5 @@\n \n     def run(self, *, project_root: Path) -> StepReport:\n-        location = PersonalNotesLocation.resolve(\n-            project_root=project_root, environment=os.environ\n-        )\n+        location = PersonalNotesLocation.resolve(environment=os.environ)\n         notes = SessionNotes(\n             notes_branch=PersonalNotesBranch(\n"
+   }
+  }
+ },
+ {
+  "number": 529,
+  "tests": {
+   "T1": "packages/basstler/tests/hooks/test_session_start.py::test_the_checks_of_github_are_not_checked_where_the_repository_is_unknown",
+   "T2": "packages/github/tests/github/test_session_start_checks.py::test_a_refused_read_is_raised",
+   "T3": "packages/basstler/tests/hooks/test_session_start.py::test_a_runner_that_fails_leaves_one_row_saying_so",
+   "T4": "packages/github/tests/github/test_session_start_checks.py::test_a_remote_s_credential_never_reaches_the_row",
+   "T5": "packages/github/tests/github/test_session_start_checks.py::test_an_open_issue_says_main_s_tests_are_failing",
+   "T6": "packages/github/tests/github/test_session_start_checks.py::test_no_workflow_is_near_a_ceiling_where_the_budget_sets_none",
+   "T7": "packages/github/tests/github/test_session_start_checks.py::test_no_open_issue_says_none_reports_main_s_tests_failing",
+   "T8": "packages/github/tests/github/test_session_start_checks.py::test_a_repository_that_is_unknown_is_never_reported_as_passing",
+   "T9": "packages/github/tests/github/test_session_start_checks.py::test_the_checks_are_in_the_default_playbook_in_the_order_of_their_rows",
+   "T10": "packages/github/tests/github/test_session_start_checks.py::test_each_workflow_near_a_ceiling_has_a_line_of_its_own"
+  },
+  "breaks": {
+   "B1": {
+    "path": "packages/github/src/basstler/github/session_start_checks.py",
+    "line": 94,
+    "diff": "@@ -92,5 +92,5 @@\n             self.github, repository, budget, datetime.now(UTC)\n         ).flagged\n-        if not flagged:\n+        if False:\n             return StepReport(ActionsUsageLine.WITHIN_BUDGET)\n         return StepReport(\n"
+   },
+   "B2": {
+    "path": "packages/github/src/basstler/github/session_start_checks.py",
+    "line": 94,
+    "diff": "@@ -92,5 +92,5 @@\n             self.github, repository, budget, datetime.now(UTC)\n         ).flagged\n-        if not flagged:\n+        if True:\n             return StepReport(ActionsUsageLine.WITHIN_BUDGET)\n         return StepReport(\n"
+   },
+   "B3": {
+    "path": "packages/github/src/basstler/github/session_start_checks.py",
+    "line": 36,
+    "diff": "@@ -34,5 +34,5 @@\n     \"\"\"\n \n-    github: GitHubReader = field(default_factory=GitHubRestClient)\n+    github: GitHubReader = field()\n     \"\"\"\n     What reads GitHub.\n"
+   },
+   "B4": {
+    "path": "packages/github/src/basstler/github/session_start_checks.py",
+    "line": 89,
+    "diff": "@@ -87,5 +87,5 @@\n     def report_on(self, repository: Repository) -> StepReport:\n         budget = ActionsBudget.load()\n-        if not budget.has_daily_ceilings:\n+        if True:\n             return StepReport(ActionsUsageLine.WITHIN_BUDGET)\n         flagged = UsageReport.measure(\n"
+   },
+   "B5": {
+    "path": "packages/github/src/basstler/github/session_start_checks.py",
+    "line": 89,
+    "diff": "@@ -87,5 +87,5 @@\n     def report_on(self, repository: Repository) -> StepReport:\n         budget = ActionsBudget.load()\n-        if not budget.has_daily_ceilings:\n+        if False:\n             return StepReport(ActionsUsageLine.WITHIN_BUDGET)\n         flagged = UsageReport.measure(\n"
+   },
+   "B6": {
+    "path": "packages/github/src/basstler/github/session_start_checks.py",
+    "line": 134,
+    "diff": "@@ -132,3 +132,3 @@\n         if issue is None:\n             return StepReport(MainTestsLine.PASSING)\n-        return StepReport(MainTestsLine.FAILING.format(issue_url=issue.url))+        return StepReport(MainTestsLine.FAILING.format())"
+   },
+   "B7": {
+    "path": "packages/github/src/basstler/github/session_start_checks.py",
+    "line": 132,
+    "diff": "@@ -130,5 +130,5 @@\n     def report_on(self, repository: Repository) -> StepReport:\n         issue = MainFailureTracker(repository).open_issue(self.github)\n-        if issue is None:\n+        if False:\n             return StepReport(MainTestsLine.PASSING)\n         return StepReport(MainTestsLine.FAILING.format(issue_url=issue.url))"
+   },
+   "B8": {
+    "path": "packages/github/src/basstler/github/session_start_checks.py",
+    "line": 132,
+    "diff": "@@ -130,5 +130,5 @@\n     def report_on(self, repository: Repository) -> StepReport:\n         issue = MainFailureTracker(repository).open_issue(self.github)\n-        if issue is None:\n+        if True:\n             return StepReport(MainTestsLine.PASSING)\n         return StepReport(MainTestsLine.FAILING.format(issue_url=issue.url))"
+   }
+  }
+ },
+ {
+  "number": 536,
+  "tests": {
+   "T1": "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_nothing_where_another_session_finished_the_move_meanwhile",
+   "T2": "packages/basstler/tests/hooks/test_session_start.py::test_the_local_service_s_move_is_listed_below_the_plan_site",
+   "T3": "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_nothing_of_a_service_already_on_this_release",
+   "T4": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_move_survives_the_session_start_that_began_it",
+   "T5": "packages/basstler/tests/hooks/test_session_start.py::test_links_the_plan_under_the_notes_repository_the_site_lists",
+   "T6": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_starting_while_the_old_server_stops_does_not_find_its_port_taken",
+   "T7": "packages/basstler/tests/hooks/test_session_start.py::test_a_session_start_with_the_package_as_installed_runs_the_default_playbook",
+   "T8": "packages/basstler/tests/hooks/test_session_start.py::test_a_local_service_that_cannot_be_read_is_named_below_the_plan_site",
+   "T9": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_starting_during_a_move_leaves_the_service_to_it",
+   "T10": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_move_that_outlasts_the_deadline_still_ends",
+   "T11": "packages/core/tests/playbook/test_session_start.py::test_a_step_with_nothing_to_say_has_no_row",
+   "T12": "packages/basstler/tests/hooks/test_session_start.py::test_a_pointer_holding_a_credential_is_reported_without_showing_it"
+  },
+  "breaks": {
+   "B1": {
+    "path": "packages/hub/src/basstler/plan_site/detached_start.py",
+    "line": 31,
+    "diff": "@@ -29,5 +29,5 @@\n         creation_flags = (\n             subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP\n-            if sys.platform == \"win32\"\n+            if True\n             else 0\n         )\n"
+   },
+   "B2": {
+    "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+    "line": 75,
+    "diff": "@@ -73,5 +73,5 @@\n \n     def run(self, project_root: Path) -> StepReport | None:\n-        if ServiceMove.pending() is None:\n+        if True:\n             return None\n         with TemporaryDirectory() as directory:\n"
+   },
+   "B3": {
+    "path": "packages/core/src/basstler/playbook/session_start.py",
+    "line": 401,
+    "diff": "@@ -399,5 +399,5 @@\n         \"\"\"\n         rows = (run.row(deadline_seconds) for run in runs)\n-        return tuple(row for row in rows if row is not None)\n+        return tuple(row for row in rows if True)\n \n \n"
+   },
+   "B4": {
+    "path": "packages/hub/src/basstler/plan_site/local_commands.py",
+    "line": 322,
+    "diff": "@@ -320,7 +320,5 @@\n         \"\"\"\n         settings = ServeSettings.from_service_command(self.installed.command)\n-        if LocalSiteServer.port_is_taken(settings.port) and not settings.served_by(\n-            self.installed\n-        ):\n+        if ((LocalSiteServer.port_is_taken(settings.port))):\n             raise LocalSitePortTaken(settings.port)\n         replace(\n"
+   },
+   "B5": {
+    "path": "packages/core/src/basstler/playbook/session_start.py",
+    "line": 307,
+    "diff": "@@ -305,5 +305,5 @@\n             return SummaryRow.from_failure(self.step.summary_label, error)\n         report = self.answer.result()\n-        if report is None:\n+        if False:\n             return None\n         return SummaryRow(self.step.summary_label, report.line, report.details)\n"
+   },
+   "B6": {
+    "path": "packages/hub/src/basstler/plan_site/recorded_call.py",
+    "line": 93,
+    "diff": "@@ -91,5 +91,5 @@\n             ),\n         ).run().check_returncode()\n-        while not self.record_path.exists():\n+        while False:\n             time.sleep(POLL_SECONDS)\n         return CallRecord.from_json(json.loads(TextFile(self.record_path).read()))\n"
+   },
+   "B7": {
+    "path": "packages/hub/src/basstler/plan_site/local_commands.py",
+    "line": 305,
+    "diff": "@@ -303,7 +303,5 @@\n         installed = Desktop.of_this_computer().service_kind.installed_for_current_user()\n         if (\n-            release is None\n-            or installed is None\n-            or not installed.should_move_to(release)\n+            False\n         ):\n             return None\n"
+   },
+   "B8": {
+    "path": "packages/hub/src/basstler/plan_site/local_commands.py",
+    "line": 322,
+    "diff": "@@ -320,7 +320,5 @@\n         \"\"\"\n         settings = ServeSettings.from_service_command(self.installed.command)\n-        if LocalSiteServer.port_is_taken(settings.port) and not settings.served_by(\n-            self.installed\n-        ):\n+        if ((not settings.served_by(self.installed))):\n             raise LocalSitePortTaken(settings.port)\n         replace(\n"
+   },
+   "B9": {
+    "path": "packages/hub/src/basstler/plan_site/recorded_call.py",
+    "line": 98,
+    "diff": "@@ -96,5 +96,5 @@\n \n \n-if __name__ == \"__main__\":\n+if True:\n     record_file, *command = ProgramCall.from_command_line(sys.argv[1:], __doc__).words\n     RecordedCall(ProgramCall.from_words(command), Path(record_file)).run()"
+   },
+   "B10": {
+    "path": "packages/hub/src/basstler/plan_site/recorded_call.py",
+    "line": 81,
+    "diff": "@@ -79,16 +79,5 @@\n         :return: How it ended.\n         \"\"\"\n-        ProgramCall(\n-            sys.executable,\n-            (\n-                \"-m\",\n-                detached_start.__name__,\n-                sys.executable,\n-                \"-m\",\n-                __spec__.name,\n-                str(self.record_path),\n-                *self.command.words,\n-            ),\n-        ).run().check_returncode()\n+        pass\n         while not self.record_path.exists():\n             time.sleep(POLL_SECONDS)\n"
+   },
+   "B11": {
+    "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+    "line": 75,
+    "diff": "@@ -73,5 +73,5 @@\n \n     def run(self, project_root: Path) -> StepReport | None:\n-        if ServiceMove.pending() is None:\n+        if False:\n             return None\n         with TemporaryDirectory() as directory:\n"
+   },
+   "B12": {
+    "path": "packages/core/src/basstler/playbook/session_start.py",
+    "line": 159,
+    "diff": "@@ -157,5 +157,5 @@\n \n     @abstractmethod\n-    def run(self, project_root: Path) -> StepReport | None:\n+    def run(self, project_root: Path) -> StepReport:\n         \"\"\"\n         :param project_root: The checkout the session works in.\n"
+   }
+  }
+ }
+]

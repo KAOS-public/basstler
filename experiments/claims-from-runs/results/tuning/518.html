@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the tests prove</title>
+<style>
+:root { --ground:#f6f7f5; --card:#fff; --ink:#1c2321; --quiet:#5b6663; --line:#dbe0dd;
+  --good:#1d6b45; --good-ground:#e3f1e9; --bad:#a3341c; --bad-ground:#fbe9e4;
+  --warn:#7d5600; --warn-ground:#faf0d7; --code:#eef1ef; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --ground:#141917; --card:#1c2320; --ink:#e6ebe8;
+  --quiet:#9aa7a2; --line:#323c38; --good:#7fd0a5; --good-ground:#1b3529; --bad:#f2a18d;
+  --bad-ground:#40211a; --warn:#e8c26a; --warn-ground:#3a2f14; --code:#262f2b; } }
+:root[data-theme=dark] { --ground:#141917; --card:#1c2320; --ink:#e6ebe8;
+  --quiet:#9aa7a2; --line:#323c38; --good:#7fd0a5; --good-ground:#1b3529; --bad:#f2a18d;
+  --bad-ground:#40211a; --warn:#e8c26a; --warn-ground:#3a2f14; --code:#262f2b; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--ground); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+main { max-width:56rem; margin:0 auto; padding:1.5rem 1rem 4rem; }
+h1 { font-size:1.6rem; line-height:1.25; margin:0 0 .25rem; text-wrap:balance; }
+h2 { font-size:1.2rem; margin:2.25rem 0 .25rem; }
+h3 { font-size:1rem; margin:1.25rem 0 .5rem; overflow-wrap:anywhere; }
+p { margin:.25rem 0 .75rem; max-width:44rem; }
+.quiet { color:var(--quiet); }
+.small { font-size:.875rem; }
+code,pre { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.8125rem; }
+code { overflow-wrap:anywhere; }
+pre { background:var(--code); padding:.6rem .75rem; margin:.4rem 0; border-radius:6px;
+  overflow-x:auto; max-height:22rem; }
+.answer { list-style:none; margin:1rem 0; padding:0; }
+.answer li { padding:.45rem 0; border-top:1px solid var(--line); display:flex; gap:.75rem; }
+.answer b { flex:0 0 3rem; text-align:right; font-variant-numeric:tabular-nums; }
+.item { background:var(--card); border:1px solid var(--line); border-radius:8px;
+  padding:.7rem .85rem; margin:.6rem 0; }
+.item p { margin:.25rem 0; }
+.word { font-weight:600; font-size:.8125rem; padding:.1rem .45rem; border-radius:4px;
+  background:var(--code); white-space:nowrap; }
+.good { color:var(--good); background:var(--good-ground); }
+.bad { color:var(--bad); background:var(--bad-ground); }
+.warn { color:var(--warn); background:var(--warn-ground); }
+.removed { color:var(--bad); } .added { color:var(--good); }
+summary { cursor:pointer; padding:.3rem 0; }
+summary:focus-visible { outline:2px solid var(--good); outline-offset:2px; }
+ul.plain { margin:.25rem 0; padding-left:1.1rem; }
+</style>
+</head>
+<body>
+<main id="page"></main>
+<script>
+const claims = {
+ "title": "Pull request #518",
+ "base": "048b74c4bfcb4d0fa165cc1becedac1f9d5a5cc2",
+ "head": "02b561d96fa414972bb4d612088663fd438cb203",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_package_whose_bytecode_is_cached_is_recorded_as_read",
+   "kind": "Fixed",
+   "reason": "Fails on the base on its own assertion, passes on the head.",
+   "change": "added",
+   "assertion": "assert PurePosixPath(\"package/__init__.py\") in record.repository_paths",
+   "failing_value": "assert PurePosixPath('package/__init__.py') in frozenset({PurePosixPath('package/__init__.abi3.so'), PurePosixPath('package/__init__.cpython-313-x86_64-linux-gnu.so'), PurePosixPath('package/__init__.so'), PurePosixPath('package/__pycache__/__init__.cpython-313.pyc')})\n +  where PurePosixPath('package/__init__.py') = PurePosixPath('package/__init__.py')\n +  and   frozenset({PurePosixPath('package/__init__.abi3.so'), PurePosixPath('package/__init__.cpython-313-x86_64-linux-gnu.so'), PurePosixPath('package/__init__.so'), PurePosixPath('package/__pycache__/__init__.cpython-313.pyc')}) = SuiteRecord(suite=PurePosixPath('tests'), repository_paths=frozenset({PurePosixPath('package/__pycache__/__init__.cpyt...__init__.cpython-313-x86_64-linux-gnu.so')}), git_record_paths=frozenset(), unplaced_path_count=0, ran_every_test=True).repository_paths",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::TracedSuiteRun.pytest_status"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_file_every_suite_runs_with_runs_every_suite",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.affected_tests.SuiteSelection` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 5,
+   "all_cases": 5,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.changes_every_suite",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.choice_of",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.choices",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.chosen_suites",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.whole_run_cause"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_file_no_suite_reads_runs_every_suite_unless_told_otherwise",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test cannot be found there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.affected",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.changes_every_suite",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.choice_of",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.choices",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.chosen_suites",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.read_by_a_suite",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.reads_by_record",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.whole_run_cause"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_revision_git_cannot_read_lists_no_files",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.affected_tests.SuiteSelection` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.changed_files_since"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_by_default_runs_every_suite_for_an_unread_file",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.affected_tests.SuiteSelection` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.affected",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.changes_every_suite",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.choice_of",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.choices",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.chosen_suites",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.read_by_a_suite",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.reads_by_record",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.report",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.whole_run_cause",
+    "packages/core/src/basstler/affected_tests.py::run_suites"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports_each",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.affected_tests.SuiteSelection` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.affected",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.changes_every_suite",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.choice_of",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.choices",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.chosen_suites",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.read_by_a_suite",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.reads_by_record",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.reason_of",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.report",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.whole_run_cause",
+    "packages/core/src/basstler/affected_tests.py::run_suites"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_suite_runs_for_a_change_to_what_it_reads",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test cannot be found there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 8,
+   "all_cases": 8,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.affected",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.changes_every_suite",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.choice_of",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.read_by_a_suite",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.reads_by_record",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.whole_run_cause"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_traced_suite_finds_no_bytecode_cached_before_it",
+   "kind": "New",
+   "reason": "Cannot run on the base: `BYTECODE_DIRECTORY` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::TracedSuiteRun.pytest_status"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_traced_suite_writes_no_bytecode",
+   "kind": "New",
+   "reason": "Cannot run on the base: `NO_BYTECODE` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::TracedSuiteRun.pytest_status"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_by_default_a_file_no_suite_reads_runs_every_suite",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.affected_tests.SuiteSelection` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.affected",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.changes_every_suite",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.choice_of",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.choices",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.chosen_suites",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.read_by_a_suite",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.reads_by_record",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.whole_run_cause"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_no_list_of_changed_files_runs_every_suite",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.affected_tests.SuiteSelection` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.choice_of",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.choices",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.chosen_suites",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.whole_run_cause"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_the_files_changed_since_a_revision_are_listed_by_git",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.affected_tests.SuiteSelection` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.changed_files_since"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_basstler_command.py::test_the_command_reports_the_installed_package_version",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "packages/core/src/basstler/environment.py::PythonVariable",
+    "packages/core/src/basstler/locations.py::WholeRunLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 54,
+   "all_cases": 54,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::",
+    "packages/core/src/basstler/affected_tests.py::ChoiceRule",
+    "packages/core/src/basstler/affected_tests.py::GitDiffWord",
+    "packages/core/src/basstler/affected_tests.py::SuiteChoice",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.affected",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.changed_files_since",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.changes_every_suite",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.choice_of",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.choices",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.chosen_suites",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.read_by_a_suite",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.reads_by_record",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.reason_of",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.report",
+    "packages/core/src/basstler/affected_tests.py::SuiteSelection.whole_run_cause",
+    "packages/core/src/basstler/affected_tests.py::UnreadFile",
+    "packages/core/src/basstler/affected_tests.py::run_suites",
+    "packages/core/src/basstler/environment.py::PythonVariable",
+    "packages/core/src/basstler/locations.py::WholeRunLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::run_suites"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::run_suites"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 7,
+   "all_cases": 7,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::TracedSuiteRun.pytest_status"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::TracedSuiteRun.pytest_status",
+    "packages/core/src/basstler/affected_tests.py::run_suites"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "",
+   "is_new": true,
+   "first_line": 1,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "ChoiceRule",
+   "is_new": true,
+   "first_line": 601,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "GitDiffWord",
+   "is_new": true,
+   "first_line": 581,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteSelection",
+   "is_new": true,
+   "first_line": 650,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteSelection.affected",
+   "is_new": true,
+   "first_line": 673,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_file_no_suite_reads_runs_every_suite_unless_told_otherwise",
+    "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_by_default_runs_every_suite_for_an_unread_file",
+    "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports_each",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_runs_for_a_change_to_what_it_reads",
+    "packages/core/tests/test_affected_tests.py::test_by_default_a_file_no_suite_reads_runs_every_suite"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteSelection.changed_files_since",
+   "is_new": true,
+   "first_line": 680,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_revision_git_cannot_read_lists_no_files",
+    "packages/core/tests/test_affected_tests.py::test_the_files_changed_since_a_revision_are_listed_by_git"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 688,
+     "function": "SuiteSelection.changed_files_since",
+     "kind": "a named argument is dropped",
+     "original": "subprocess.run(\n            (\n                GitDiffWord.PROGRAM,\n                GitDiffWord.DIFF,\n                GitDiffWord.NAME_ONLY,\n                GitDiffWord.NO_RENAMES,\n                GitDiffWord.NUL_SEPARATED,\n                f\"{revision}{GitDiffWord.SINCE_MERGE_BASE}{GitDiffWord.HEAD}\",\n            ),\n            cwd=root,\n            capture_output=True,\n            encoding=\"utf-8\",\n        )",
+     "replacement": "subprocess.run((GitDiffWord.PROGRAM, GitDiffWord.DIFF, GitDiffWord.NAME_ONLY, GitDiffWord.NO_RENAMES, GitDiffWord.NUL_SEPARATED, f'{revision}{GitDiffWord.SINCE_MERGE_BASE}{GitDiffWord.HEAD}'), capture_output=True, encoding='utf-8')",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_the_files_changed_since_a_revision_are_listed_by_git",
+     "tests": 64,
+     "seconds": 1.98,
+     "diff": "@@ -686,17 +686,5 @@\n             ``HEAD``, in git's order; none when git cannot list them.\n         \"\"\"\n-        listed = subprocess.run(\n-            (\n-                GitDiffWord.PROGRAM,\n-                GitDiffWord.DIFF,\n-                GitDiffWord.NAME_ONLY,\n-                GitDiffWord.NO_RENAMES,\n-                GitDiffWord.NUL_SEPARATED,\n-                f\"{revision}{GitDiffWord.SINCE_MERGE_BASE}{GitDiffWord.HEAD}\",\n-            ),\n-            cwd=root,\n-            capture_output=True,\n-            encoding=\"utf-8\",\n-        )\n+        listed = subprocess.run((GitDiffWord.PROGRAM, GitDiffWord.DIFF, GitDiffWord.NAME_ONLY, GitDiffWord.NO_RENAMES, GitDiffWord.NUL_SEPARATED, f'{revision}{GitDiffWord.SINCE_MERGE_BASE}{GitDiffWord.HEAD}'), capture_output=True, encoding='utf-8')\n         if listed.returncode:\n             return None\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 698,
+     "function": "SuiteSelection.changed_files_since",
+     "kind": "a flag is flipped",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_the_files_changed_since_a_revision_are_listed_by_git",
+     "tests": 64,
+     "seconds": 1.37,
+     "diff": "@@ -696,5 +696,5 @@\n             ),\n             cwd=root,\n-            capture_output=True,\n+            capture_output=False,\n             encoding=\"utf-8\",\n         )\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 701,
+     "function": "SuiteSelection.changed_files_since",
+     "kind": "the condition always holds",
+     "original": "listed.returncode",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_the_files_changed_since_a_revision_are_listed_by_git",
+     "tests": 64,
+     "seconds": 1.38,
+     "diff": "@@ -699,5 +699,5 @@\n             encoding=\"utf-8\",\n         )\n-        if listed.returncode:\n+        if True:\n             return None\n         return tuple(\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 701,
+     "function": "SuiteSelection.changed_files_since",
+     "kind": "the condition never holds",
+     "original": "listed.returncode",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_revision_git_cannot_read_lists_no_files",
+     "tests": 64,
+     "seconds": 1.87,
+     "diff": "@@ -699,5 +699,5 @@\n             encoding=\"utf-8\",\n         )\n-        if listed.returncode:\n+        if False:\n             return None\n         return tuple(\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 704,
+     "function": "SuiteSelection.changed_files_since",
+     "kind": "the filter is dropped",
+     "original": "text",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_the_files_changed_since_a_revision_are_listed_by_git",
+     "tests": 64,
+     "seconds": 1.38,
+     "diff": "@@ -702,5 +702,5 @@\n             return None\n         return tuple(\n-            PurePosixPath(text) for text in listed.stdout.split(PATH_SEPARATOR) if text\n+            PurePosixPath(text) for text in listed.stdout.split(PATH_SEPARATOR) if True\n         )\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteSelection.changes_every_suite",
+   "is_new": true,
+   "first_line": 753,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_file_every_suite_runs_with_runs_every_suite",
+    "packages/core/tests/test_affected_tests.py::test_a_file_no_suite_reads_runs_every_suite_unless_told_otherwise",
+    "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_by_default_runs_every_suite_for_an_unread_file",
+    "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports_each",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_runs_for_a_change_to_what_it_reads",
+    "packages/core/tests/test_affected_tests.py::test_by_default_a_file_no_suite_reads_runs_every_suite"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 759,
+     "function": "SuiteSelection.changes_every_suite",
+     "kind": "one part of the condition is dropped",
+     "original": "path.name == WorkspaceLocation.METADATA.name or any(\n            path.is_relative_to(location.as_posix()) for location in WholeRunLocation\n        )",
+     "replacement": "((any((path.is_relative_to(location.as_posix()) for location in WholeRunLocation))))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_file_every_suite_runs_with_runs_every_suite[packages/hub/pyproject.toml]",
+     "tests": 64,
+     "seconds": 1.97,
+     "diff": "@@ -757,7 +757,5 @@\n             :class:`~basstler.locations.WholeRunLocation`.\n         \"\"\"\n-        return path.name == WorkspaceLocation.METADATA.name or any(\n-            path.is_relative_to(location.as_posix()) for location in WholeRunLocation\n-        )\n+        return ((any((path.is_relative_to(location.as_posix()) for location in WholeRunLocation))))\n \n     @cached_property\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 759,
+     "function": "SuiteSelection.changes_every_suite",
+     "kind": "one part of the condition is dropped",
+     "original": "path.name == WorkspaceLocation.METADATA.name or any(\n            path.is_relative_to(location.as_posix()) for location in WholeRunLocation\n        )",
+     "replacement": "((path.name == WorkspaceLocation.METADATA.name))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_file_every_suite_runs_with_runs_every_suite[uv.lock]",
+     "tests": 64,
+     "seconds": 1.41,
+     "diff": "@@ -757,7 +757,5 @@\n             :class:`~basstler.locations.WholeRunLocation`.\n         \"\"\"\n-        return path.name == WorkspaceLocation.METADATA.name or any(\n-            path.is_relative_to(location.as_posix()) for location in WholeRunLocation\n-        )\n+        return ((path.name == WorkspaceLocation.METADATA.name))\n \n     @cached_property\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteSelection.choice_of",
+   "is_new": true,
+   "first_line": 777,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_file_every_suite_runs_with_runs_every_suite",
+    "packages/core/tests/test_affected_tests.py::test_a_file_no_suite_reads_runs_every_suite_unless_told_otherwise",
+    "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_by_default_runs_every_suite_for_an_unread_file",
+    "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports_each",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_runs_for_a_change_to_what_it_reads",
+    "packages/core/tests/test_affected_tests.py::test_by_default_a_file_no_suite_reads_runs_every_suite",
+    "packages/core/tests/test_affected_tests.py::test_no_list_of_changed_files_runs_every_suite"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 781,
+     "function": "SuiteSelection.choice_of",
+     "kind": "the condition always holds",
+     "original": "self.whole_run_cause is not None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_runs_for_a_change_to_what_it_reads[packages/hub/tests-packages/hub/src/basstler/plan_site/page.py-a changed file is in an area its tests read by their nature]",
+     "tests": 64,
+     "seconds": 0.92,
+     "diff": "@@ -779,5 +779,5 @@\n         :return: Whether *suite* runs for the changed files, and why.\n         \"\"\"\n-        if self.whole_run_cause is not None:\n+        if True:\n             return SuiteChoice(suite, ChoiceRule.WHOLE_RUN)\n         if self.run.declared_reads_of(suite).git:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 781,
+     "function": "SuiteSelection.choice_of",
+     "kind": "the condition never holds",
+     "original": "self.whole_run_cause is not None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_file_every_suite_runs_with_runs_every_suite[uv.lock]",
+     "tests": 64,
+     "seconds": 1.09,
+     "diff": "@@ -779,5 +779,5 @@\n         :return: Whether *suite* runs for the changed files, and why.\n         \"\"\"\n-        if self.whole_run_cause is not None:\n+        if False:\n             return SuiteChoice(suite, ChoiceRule.WHOLE_RUN)\n         if self.run.declared_reads_of(suite).git:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 783,
+     "function": "SuiteSelection.choice_of",
+     "kind": "the condition always holds",
+     "original": "self.run.declared_reads_of(suite).git",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_runs_for_a_change_to_what_it_reads[packages/hub/tests-packages/hub/src/basstler/plan_site/page.py-a changed file is in an area its tests read by their nature]",
+     "tests": 64,
+     "seconds": 1.05,
+     "diff": "@@ -781,5 +781,5 @@\n         if self.whole_run_cause is not None:\n             return SuiteChoice(suite, ChoiceRule.WHOLE_RUN)\n-        if self.run.declared_reads_of(suite).git:\n+        if True:\n             return SuiteChoice(suite, ChoiceRule.READS_THROUGH_GIT)\n         for path in self.changed_files:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 783,
+     "function": "SuiteSelection.choice_of",
+     "kind": "the condition never holds",
+     "original": "self.run.declared_reads_of(suite).git",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_runs_for_a_change_to_what_it_reads[packages/rules/tests-docs/index.md-it reads the repository through git]",
+     "tests": 64,
+     "seconds": 1.46,
+     "diff": "@@ -781,5 +781,5 @@\n         if self.whole_run_cause is not None:\n             return SuiteChoice(suite, ChoiceRule.WHOLE_RUN)\n-        if self.run.declared_reads_of(suite).git:\n+        if False:\n             return SuiteChoice(suite, ChoiceRule.READS_THROUGH_GIT)\n         for path in self.changed_files:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 787,
+     "function": "SuiteSelection.choice_of",
+     "kind": "the condition always holds",
+     "original": "rule is not None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 64,
+     "seconds": 1.29,
+     "diff": "@@ -785,5 +785,5 @@\n         for path in self.changed_files:\n             rule = self.reads_by_record(suite, path)\n-            if rule is not None:\n+            if True:\n                 return SuiteChoice(suite, rule, path)\n         return SuiteChoice(suite, None)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 787,
+     "function": "SuiteSelection.choice_of",
+     "kind": "the condition never holds",
+     "original": "rule is not None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_runs_for_a_change_to_what_it_reads[packages/hub/tests-packages/hub/src/basstler/plan_site/page.py-a changed file is in an area its tests read by their nature]",
+     "tests": 64,
+     "seconds": 1.07,
+     "diff": "@@ -785,5 +785,5 @@\n         for path in self.changed_files:\n             rule = self.reads_by_record(suite, path)\n-            if rule is not None:\n+            if False:\n                 return SuiteChoice(suite, rule, path)\n         return SuiteChoice(suite, None)\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteSelection.choices",
+   "is_new": true,
+   "first_line": 763,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_file_every_suite_runs_with_runs_every_suite",
+    "packages/core/tests/test_affected_tests.py::test_a_file_no_suite_reads_runs_every_suite_unless_told_otherwise",
+    "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_by_default_runs_every_suite_for_an_unread_file",
+    "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports_each",
+    "packages/core/tests/test_affected_tests.py::test_by_default_a_file_no_suite_reads_runs_every_suite",
+    "packages/core/tests/test_affected_tests.py::test_no_list_of_changed_files_runs_every_suite"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteSelection.chosen_suites",
+   "is_new": true,
+   "first_line": 770,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_file_every_suite_runs_with_runs_every_suite",
+    "packages/core/tests/test_affected_tests.py::test_a_file_no_suite_reads_runs_every_suite_unless_told_otherwise",
+    "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_by_default_runs_every_suite_for_an_unread_file",
+    "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports_each",
+    "packages/core/tests/test_affected_tests.py::test_by_default_a_file_no_suite_reads_runs_every_suite",
+    "packages/core/tests/test_affected_tests.py::test_no_list_of_changed_files_runs_every_suite"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 775,
+     "function": "SuiteSelection.chosen_suites",
+     "kind": "the filter is dropped",
+     "original": "choice.rule",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_file_no_suite_reads_runs_every_suite_unless_told_otherwise[UnreadFile.RUNS_NO_SUITE-False]",
+     "tests": 64,
+     "seconds": 1.58,
+     "diff": "@@ -773,5 +773,5 @@\n         The suites that run, in the run's order.\n         \"\"\"\n-        return tuple(choice.suite for choice in self.choices if choice.rule)\n+        return tuple(choice.suite for choice in self.choices if True)\n \n     def choice_of(self, suite: PytestSuite) -> SuiteChoice:\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteSelection.read_by_a_suite",
+   "is_new": true,
+   "first_line": 730,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_file_no_suite_reads_runs_every_suite_unless_told_otherwise",
+    "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_by_default_runs_every_suite_for_an_unread_file",
+    "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports_each",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_runs_for_a_change_to_what_it_reads",
+    "packages/core/tests/test_affected_tests.py::test_by_default_a_file_no_suite_reads_runs_every_suite"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteSelection.reads_by_record",
+   "is_new": true,
+   "first_line": 738,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_file_no_suite_reads_runs_every_suite_unless_told_otherwise",
+    "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_by_default_runs_every_suite_for_an_unread_file",
+    "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports_each",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_runs_for_a_change_to_what_it_reads",
+    "packages/core/tests/test_affected_tests.py::test_by_default_a_file_no_suite_reads_runs_every_suite"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 746,
+     "function": "SuiteSelection.reads_by_record",
+     "kind": "the condition always holds",
+     "original": "any(path.is_relative_to(area) for area in own_areas)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_runs_for_a_change_to_what_it_reads[packages/git/tests-packages/hub/src/basstler/plan_site/page.py-None]",
+     "tests": 64,
+     "seconds": 1.91,
+     "diff": "@@ -744,5 +744,5 @@\n         \"\"\"\n         own_areas = self.affected.own_areas(suite.distribution)\n-        if any(path.is_relative_to(area) for area in own_areas):\n+        if True:\n             return ChoiceRule.OWN_AREA\n         declared = self.run.declared_reads_of(suite)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 746,
+     "function": "SuiteSelection.reads_by_record",
+     "kind": "the condition never holds",
+     "original": "any(path.is_relative_to(area) for area in own_areas)",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_runs_for_a_change_to_what_it_reads[packages/hub/tests-packages/hub/src/basstler/plan_site/page.py-a changed file is in an area its tests read by their nature]",
+     "tests": 64,
+     "seconds": 1.05,
+     "diff": "@@ -744,5 +744,5 @@\n         \"\"\"\n         own_areas = self.affected.own_areas(suite.distribution)\n-        if any(path.is_relative_to(area) for area in own_areas):\n+        if False:\n             return ChoiceRule.OWN_AREA\n         declared = self.run.declared_reads_of(suite)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 749,
+     "function": "SuiteSelection.reads_by_record",
+     "kind": "the condition always holds",
+     "original": "any(path.is_relative_to(read) for read in declared.paths)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_runs_for_a_change_to_what_it_reads[packages/git/tests-packages/hub/src/basstler/plan_site/page.py-None]",
+     "tests": 64,
+     "seconds": 1.0,
+     "diff": "@@ -747,5 +747,5 @@\n             return ChoiceRule.OWN_AREA\n         declared = self.run.declared_reads_of(suite)\n-        if any(path.is_relative_to(read) for read in declared.paths):\n+        if True:\n             return ChoiceRule.DECLARED_READ\n         return None\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 749,
+     "function": "SuiteSelection.reads_by_record",
+     "kind": "the condition never holds",
+     "original": "any(path.is_relative_to(read) for read in declared.paths)",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_runs_for_a_change_to_what_it_reads[packages/hub/tests-plugin/skills/a/SKILL.md-it declares reading a changed file]",
+     "tests": 64,
+     "seconds": 1.57,
+     "diff": "@@ -747,5 +747,5 @@\n             return ChoiceRule.OWN_AREA\n         declared = self.run.declared_reads_of(suite)\n-        if any(path.is_relative_to(read) for read in declared.paths):\n+        if False:\n             return ChoiceRule.DECLARED_READ\n         return None\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteSelection.reason_of",
+   "is_new": true,
+   "first_line": 812,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports_each"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 817,
+     "function": "SuiteSelection.reason_of",
+     "kind": "the condition always holds",
+     "original": "choice.rule is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 64,
+     "seconds": 1.18,
+     "diff": "@@ -815,5 +815,5 @@\n         :return: Why *choice*'s suite runs or is skipped, in words.\n         \"\"\"\n-        if choice.rule is None:\n+        if True:\n             return \"no changed file is in its own areas or its declared reads\"\n         if choice.changed_file is None:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 817,
+     "function": "SuiteSelection.reason_of",
+     "kind": "the condition never holds",
+     "original": "choice.rule is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 64,
+     "seconds": 1.35,
+     "diff": "@@ -815,5 +815,5 @@\n         :return: Why *choice*'s suite runs or is skipped, in words.\n         \"\"\"\n-        if choice.rule is None:\n+        if False:\n             return \"no changed file is in its own areas or its declared reads\"\n         if choice.changed_file is None:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 819,
+     "function": "SuiteSelection.reason_of",
+     "kind": "the condition always holds",
+     "original": "choice.changed_file is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 64,
+     "seconds": 1.34,
+     "diff": "@@ -817,5 +817,5 @@\n         if choice.rule is None:\n             return \"no changed file is in its own areas or its declared reads\"\n-        if choice.changed_file is None:\n+        if True:\n             return choice.rule\n         return f\"{choice.rule}: `{choice.changed_file}`\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 819,
+     "function": "SuiteSelection.reason_of",
+     "kind": "the condition never holds",
+     "original": "choice.changed_file is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 64,
+     "seconds": 1.35,
+     "diff": "@@ -817,5 +817,5 @@\n         if choice.rule is None:\n             return \"no changed file is in its own areas or its declared reads\"\n-        if choice.changed_file is None:\n+        if False:\n             return choice.rule\n         return f\"{choice.rule}: `{choice.changed_file}`\"\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteSelection.report",
+   "is_new": true,
+   "first_line": 791,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_by_default_runs_every_suite_for_an_unread_file",
+    "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports_each"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 795,
+     "function": "SuiteSelection.report",
+     "kind": "the condition always holds",
+     "original": "self.whole_run_cause is not None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports_each",
+     "tests": 64,
+     "seconds": 1.48,
+     "diff": "@@ -793,5 +793,5 @@\n         :return: Each suite, whether it runs and why, in Markdown.\n         \"\"\"\n-        if self.whole_run_cause is not None:\n+        if True:\n             return f\"### Every suite runs\\n\\nAs {self.whole_run_cause}.\\n\\n\"\n         rows = [\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 795,
+     "function": "SuiteSelection.report",
+     "kind": "the condition never holds",
+     "original": "self.whole_run_cause is not None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 64,
+     "seconds": 1.36,
+     "diff": "@@ -793,5 +793,5 @@\n         :return: Each suite, whether it runs and why, in Markdown.\n         \"\"\"\n-        if self.whole_run_cause is not None:\n+        if False:\n             return f\"### Every suite runs\\n\\nAs {self.whole_run_cause}.\\n\\n\"\n         rows = [\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteSelection.whole_run_cause",
+   "is_new": true,
+   "first_line": 707,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_file_every_suite_runs_with_runs_every_suite",
+    "packages/core/tests/test_affected_tests.py::test_a_file_no_suite_reads_runs_every_suite_unless_told_otherwise",
+    "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_by_default_runs_every_suite_for_an_unread_file",
+    "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports_each",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_runs_for_a_change_to_what_it_reads",
+    "packages/core/tests/test_affected_tests.py::test_by_default_a_file_no_suite_reads_runs_every_suite",
+    "packages/core/tests/test_affected_tests.py::test_no_list_of_changed_files_runs_every_suite"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 712,
+     "function": "SuiteSelection.whole_run_cause",
+     "kind": "the condition always holds",
+     "original": "self.changed_files is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_runs_for_a_change_to_what_it_reads[packages/hub/tests-packages/hub/src/basstler/plan_site/page.py-a changed file is in an area its tests read by their nature]",
+     "tests": 64,
+     "seconds": 2.0,
+     "diff": "@@ -710,5 +710,5 @@\n         Why every suite runs, in words; none when the changed files choose.\n         \"\"\"\n-        if self.changed_files is None:\n+        if True:\n             return \"the changed files could not be listed\"\n         if not self.changed_files:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 712,
+     "function": "SuiteSelection.whole_run_cause",
+     "kind": "the condition never holds",
+     "original": "self.changed_files is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 64,
+     "seconds": 1.22,
+     "diff": "@@ -710,5 +710,5 @@\n         Why every suite runs, in words; none when the changed files choose.\n         \"\"\"\n-        if self.changed_files is None:\n+        if False:\n             return \"the changed files could not be listed\"\n         if not self.changed_files:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 714,
+     "function": "SuiteSelection.whole_run_cause",
+     "kind": "the condition always holds",
+     "original": "not self.changed_files",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_runs_for_a_change_to_what_it_reads[packages/hub/tests-packages/hub/src/basstler/plan_site/page.py-a changed file is in an area its tests read by their nature]",
+     "tests": 64,
+     "seconds": 1.01,
+     "diff": "@@ -712,5 +712,5 @@\n         if self.changed_files is None:\n             return \"the changed files could not be listed\"\n-        if not self.changed_files:\n+        if True:\n             return \"no file changed\"\n         shared = next(\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 714,
+     "function": "SuiteSelection.whole_run_cause",
+     "kind": "the condition never holds",
+     "original": "not self.changed_files",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_no_list_of_changed_files_runs_every_suite[none]",
+     "tests": 64,
+     "seconds": 1.65,
+     "diff": "@@ -712,5 +712,5 @@\n         if self.changed_files is None:\n             return \"the changed files could not be listed\"\n-        if not self.changed_files:\n+        if False:\n             return \"no file changed\"\n         shared = next(\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 717,
+     "function": "SuiteSelection.whole_run_cause",
+     "kind": "the filter is dropped",
+     "original": "self.changes_every_suite(path)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_runs_for_a_change_to_what_it_reads[packages/hub/tests-packages/hub/src/basstler/plan_site/page.py-a changed file is in an area its tests read by their nature]",
+     "tests": 64,
+     "seconds": 1.06,
+     "diff": "@@ -715,5 +715,5 @@\n             return \"no file changed\"\n         shared = next(\n-            (path for path in self.changed_files if self.changes_every_suite(path)),\n+            (path for path in self.changed_files if True),\n             None,\n         )\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 720,
+     "function": "SuiteSelection.whole_run_cause",
+     "kind": "the condition always holds",
+     "original": "shared is not None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_runs_for_a_change_to_what_it_reads[packages/hub/tests-packages/hub/src/basstler/plan_site/page.py-a changed file is in an area its tests read by their nature]",
+     "tests": 64,
+     "seconds": 1.12,
+     "diff": "@@ -718,5 +718,5 @@\n             None,\n         )\n-        if shared is not None:\n+        if True:\n             return f\"`{shared}` changes what every suite installs or runs with\"\n         unread = next(\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 720,
+     "function": "SuiteSelection.whole_run_cause",
+     "kind": "the condition never holds",
+     "original": "shared is not None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_file_every_suite_runs_with_runs_every_suite[uv.lock]",
+     "tests": 64,
+     "seconds": 0.96,
+     "diff": "@@ -718,5 +718,5 @@\n             None,\n         )\n-        if shared is not None:\n+        if False:\n             return f\"`{shared}` changes what every suite installs or runs with\"\n         unread = next(\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 723,
+     "function": "SuiteSelection.whole_run_cause",
+     "kind": "the filter is dropped",
+     "original": "not self.read_by_a_suite(path)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_runs_for_a_change_to_what_it_reads[packages/hub/tests-packages/hub/src/basstler/plan_site/page.py-a changed file is in an area its tests read by their nature]",
+     "tests": 64,
+     "seconds": 1.06,
+     "diff": "@@ -721,5 +721,5 @@\n             return f\"`{shared}` changes what every suite installs or runs with\"\n         unread = next(\n-            (path for path in self.changed_files if not self.read_by_a_suite(path)),\n+            (path for path in self.changed_files if True),\n             None,\n         )\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 726,
+     "function": "SuiteSelection.whole_run_cause",
+     "kind": "the condition always holds",
+     "original": "unread is None or self.unread_file is UnreadFile.RUNS_NO_SUITE",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_file_no_suite_reads_runs_every_suite_unless_told_otherwise[UnreadFile.RUNS_EVERY_SUITE-True]",
+     "tests": 64,
+     "seconds": 1.48,
+     "diff": "@@ -724,5 +724,5 @@\n             None,\n         )\n-        if unread is None or self.unread_file is UnreadFile.RUNS_NO_SUITE:\n+        if True:\n             return None\n         return f\"no suite is recorded reading `{unread}`\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 726,
+     "function": "SuiteSelection.whole_run_cause",
+     "kind": "the condition never holds",
+     "original": "unread is None or self.unread_file is UnreadFile.RUNS_NO_SUITE",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_runs_for_a_change_to_what_it_reads[packages/hub/tests-packages/hub/src/basstler/plan_site/page.py-a changed file is in an area its tests read by their nature]",
+     "tests": 64,
+     "seconds": 0.96,
+     "diff": "@@ -724,5 +724,5 @@\n             None,\n         )\n-        if unread is None or self.unread_file is UnreadFile.RUNS_NO_SUITE:\n+        if False:\n             return None\n         return f\"no suite is recorded reading `{unread}`\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 726,
+     "function": "SuiteSelection.whole_run_cause",
+     "kind": "one part of the condition is dropped",
+     "original": "unread is None or self.unread_file is UnreadFile.RUNS_NO_SUITE",
+     "replacement": "((self.unread_file is UnreadFile.RUNS_NO_SUITE))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suite_runs_for_a_change_to_what_it_reads[packages/hub/tests-packages/hub/src/basstler/plan_site/page.py-a changed file is in an area its tests read by their nature]",
+     "tests": 64,
+     "seconds": 0.98,
+     "diff": "@@ -724,5 +724,5 @@\n             None,\n         )\n-        if unread is None or self.unread_file is UnreadFile.RUNS_NO_SUITE:\n+        if ((self.unread_file is UnreadFile.RUNS_NO_SUITE)):\n             return None\n         return f\"no suite is recorded reading `{unread}`\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 726,
+     "function": "SuiteSelection.whole_run_cause",
+     "kind": "one part of the condition is dropped",
+     "original": "unread is None or self.unread_file is UnreadFile.RUNS_NO_SUITE",
+     "replacement": "((unread is None))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_file_no_suite_reads_runs_every_suite_unless_told_otherwise[UnreadFile.RUNS_NO_SUITE-False]",
+     "tests": 64,
+     "seconds": 1.03,
+     "diff": "@@ -724,5 +724,5 @@\n             None,\n         )\n-        if unread is None or self.unread_file is UnreadFile.RUNS_NO_SUITE:\n+        if ((unread is None)):\n             return None\n         return f\"no suite is recorded reading `{unread}`\"\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "TracedSuiteRun.pytest_status",
+   "is_new": false,
+   "first_line": 513,
+   "tests": [
+    "packages/core/tests/test_affected_tests.py::test_a_package_whose_bytecode_is_cached_is_recorded_as_read",
+    "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each",
+    "packages/core/tests/test_affected_tests.py::test_a_traced_suite_finds_no_bytecode_cached_before_it",
+    "packages/core/tests/test_affected_tests.py::test_a_traced_suite_writes_no_bytecode"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 514,
+     "function": "TracedSuiteRun.pytest_status",
+     "kind": "this part of the change is undone",
+     "original": "        \"\"\"\n        :param variables: The suite's environment, to which the run adds that bytecode\n            is looked for in an empty directory and never written, so every import of a\n            source opens it.\n        \"\"\"\n        with tempfile.TemporaryDirectory() as bytecode_directory:\n            traced = ReadTracer(self.workspace.root).run(\n                self.pytest_call(suite),\n                {\n                    **variables,\n                    PythonVariable.NO_BYTECODE: EnvironmentFlag.TRUE,\n                    PythonVariable.BYTECODE_DIRECTORY: bytecode_directory,\n                },\n                Path.cwd(),\n            )\n",
+     "replacement": "        traced = ReadTracer(self.workspace.root).run(\n            self.pytest_call(suite), variables, Path.cwd()\n        )\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_traced_suite_writes_no_bytecode",
+     "tests": 64,
+     "seconds": 1.04,
+     "diff": "@@ -512,19 +512,7 @@\n \n     def pytest_status(self, suite: PytestSuite, variables: Mapping[str, str]) -> int:\n-        \"\"\"\n-        :param variables: The suite's environment, to which the run adds that bytecode\n-            is looked for in an empty directory and never written, so every import of a\n-            source opens it.\n-        \"\"\"\n-        with tempfile.TemporaryDirectory() as bytecode_directory:\n-            traced = ReadTracer(self.workspace.root).run(\n-                self.pytest_call(suite),\n-                {\n-                    **variables,\n-                    PythonVariable.NO_BYTECODE: EnvironmentFlag.TRUE,\n-                    PythonVariable.BYTECODE_DIRECTORY: bytecode_directory,\n-                },\n-                Path.cwd(),\n-            )\n+        traced = ReadTracer(self.workspace.root).run(\n+            self.pytest_call(suite), variables, Path.cwd()\n+        )\n         traced.reads.record_of(\n             self.suite_directory(suite),\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "UnreadFile",
+   "is_new": true,
+   "first_line": 612,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "run_suites",
+   "is_new": false,
+   "first_line": 847,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+    "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_by_default_runs_every_suite_for_an_unread_file",
+    "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports_each",
+    "packages/core/tests/test_affected_tests.py::test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 888,
+     "function": "run_suites",
+     "kind": "the condition always holds",
+     "original": "changed_since is not None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 64,
+     "seconds": 1.42,
+     "diff": "@@ -886,5 +886,5 @@\n     )\n     suites = run.suites\n-    if changed_since is not None:\n+    if True:\n         selection = SuiteSelection(\n             run,\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 888,
+     "function": "run_suites",
+     "kind": "the condition never holds",
+     "original": "changed_since is not None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports_each",
+     "tests": 64,
+     "seconds": 1.15,
+     "diff": "@@ -886,5 +886,5 @@\n     )\n     suites = run.suites\n-    if changed_since is not None:\n+    if False:\n         selection = SuiteSelection(\n             run,\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 896,
+     "function": "run_suites",
+     "kind": "the call is removed",
+     "original": "append_to_summary(report)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports_each",
+     "tests": 64,
+     "seconds": 1.13,
+     "diff": "@@ -894,5 +894,5 @@\n         report = selection.report()\n         logger.info(report)\n-        append_to_summary(report)\n+        pass\n         suites = selection.chosen_suites\n     failed = [\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 899,
+     "function": "run_suites",
+     "kind": "the filter is dropped",
+     "original": "not run.passes(suite)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+     "tests": 64,
+     "seconds": 1.02,
+     "diff": "@@ -897,5 +897,5 @@\n         suites = selection.chosen_suites\n     failed = [\n-        str(run.suite_directory(suite)) for suite in suites if not run.passes(suite)\n+        str(run.suite_directory(suite)) for suite in suites if True\n     ]\n     if not failed:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 899,
+     "function": "run_suites",
+     "kind": "this part of the change is undone",
+     "original": "        str(run.suite_directory(suite)) for suite in suites if not run.passes(suite)\n",
+     "replacement": "        str(run.suite_directory(suite)) for suite in run.suites if not run.passes(suite)\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports_each",
+     "tests": 64,
+     "seconds": 1.09,
+     "diff": "@@ -897,5 +897,5 @@\n         suites = selection.chosen_suites\n     failed = [\n-        str(run.suite_directory(suite)) for suite in suites if not run.passes(suite)\n+        str(run.suite_directory(suite)) for suite in run.suites if not run.passes(suite)\n     ]\n     if not failed:\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/environment.py",
+   "function": "PythonVariable",
+   "is_new": true,
+   "first_line": 84,
+   "tests": [
+    "packages/basstler/tests/test_basstler_command.py::test_the_command_reports_the_installed_package_version",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/locations.py",
+   "function": "WholeRunLocation",
+   "is_new": true,
+   "first_line": 571,
+   "tests": [
+    "packages/basstler/tests/test_basstler_command.py::test_the_command_reports_the_installed_package_version",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  }
+ ],
+ "test_files_left_out": [
+  "packages/basstler/tests/hooks/test_create_personal_notes_branch.py",
+  "packages/basstler/tests/hooks/test_default_branch_sync_at_session_start.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py",
+  "packages/basstler/tests/skills/test_manifest_staleness_document.py",
+  "packages/basstler/tests/test_shipped_locations.py",
+  "packages/basstler/tests/test_suite_reads_workflow.py",
+  "packages/basstler/tests/test_tests_workflow.py",
+  "packages/basstler/tests/test_windows_tests_workflow.py",
+  "packages/core/tests/playbook/test_skill.py",
+  "packages/core/tests/playbook/test_skills_command.py",
+  "packages/core/tests/test_bash.py",
+  "packages/core/tests/test_environment.py",
+  "packages/core/tests/test_locations.py",
+  "packages/core/tests/test_package_map.py",
+  "packages/core/tests/test_plugin_root.py",
+  "packages/core/tests/test_python_source_file.py",
+  "packages/core/tests/test_shell_configuration.py",
+  "packages/core/tests/test_user_directories_in_tests.py",
+  "packages/core/tests/playbook/test_playbook.py",
+  "packages/core/tests/playbook/test_setup_steps.py",
+  "packages/github/tests/github/test_basstler_project.py",
+  "packages/github/tests/github/test_client.py",
+  "packages/github/tests/github/test_release_version.py",
+  "packages/github/tests/github/test_repository_resources.py",
+  "packages/github/tests/github/test_stack_configuration.py",
+  "packages/github/tests/github/test_writes.py",
+  "packages/github/tests/github/test_actions_budget.py",
+  "packages/github/tests/github/test_actions_usage.py",
+  "packages/hub/tests/plan_site/test_attach_approval.py",
+  "packages/hub/tests/plan_site/test_build_site.py",
+  "packages/hub/tests/plan_site/test_build_start.py",
+  "packages/hub/tests/plan_site/test_build_workflow.py",
+  "packages/hub/tests/plan_site/test_desktop_launcher.py",
+  "packages/hub/tests/plan_site/test_dispatch_check.py",
+  "packages/hub/tests/plan_site/test_entry_point_approval.py",
+  "packages/hub/tests/plan_site/test_hub.py",
+  "packages/hub/tests/plan_site/test_live_item_records.py",
+  "packages/hub/tests/plan_site/test_local_commands.py",
+  "packages/hub/tests/plan_site/test_local_repositories.py",
+  "packages/hub/tests/plan_site/test_local_server.py",
+  "packages/hub/tests/plan_site/test_local_site_recommendation.py",
+  "packages/hub/tests/plan_site/test_logon_task.py",
+  "packages/hub/tests/plan_site/test_merge_workflow_removal.py",
+  "packages/hub/tests/plan_site/test_model_picker.py",
+  "packages/hub/tests/plan_site/test_page_templates.py",
+  "packages/hub/tests/plan_site/test_plans_checkout.py",
+  "packages/hub/tests/plan_site/test_publication.py",
+  "packages/hub/tests/plan_site/test_recommendations.py",
+  "packages/hub/tests/plan_site/test_site_workflow_refresh.py",
+  "packages/hub/tests/plan_site/test_user_service.py",
+  "packages/hub/tests/plan_site/test_whole_site.py",
+  "packages/hub/tests/plan_site/test_browser_isolation.py",
+  "packages/notes/tests/personal_notes/test_git_identity.py",
+  "packages/notes/tests/personal_notes/test_progress_notes.py",
+  "packages/notes/tests/setup/test_configure_upstream.py",
+  "packages/notes/tests/setup/test_dependencies.py",
+  "packages/notes/tests/setup/test_feature_tips.py",
+  "packages/notes/tests/setup/test_plugin_updates.py",
+  "packages/notes/tests/setup/test_steps.py",
+  "packages/notes/tests/personal_notes/test_access.py",
+  "packages/plan/tests/plan/test_check_scope_overlap.py",
+  "packages/plan/tests/plan/test_item_brief.py",
+  "packages/plan/tests/plan/test_item_mode.py",
+  "packages/plan/tests/plan/test_merged_items.py",
+  "packages/plan/tests/plan/test_model.py",
+  "packages/plan/tests/plan/test_model_scale.py",
+  "packages/plan/tests/plan/test_model_scale_command.py",
+  "packages/plan/tests/plan/test_repository_rules_command.py",
+  "packages/plan/tests/plan/test_save_staging.py",
+  "packages/plan/tests/plan/item_bootstrap/test_documents.py",
+  "packages/plan/tests/plan/test_change.py",
+  "packages/plan/tests/plan/test_check_dependency_readiness.py",
+  "packages/review-triage/tests/review_triage/test_stop_hook.py",
+  "packages/review-triage/tests/review_triage/test_viewed_request.py",
+  "packages/review-triage/tests/review_triage/test_viewed_setup.py",
+  "packages/review-triage/tests/review_triage/test_pull_request_triage.py",
+  "packages/reviews/tests/upstream_reviews/test_action.py",
+  "packages/reviews/tests/upstream_reviews/test_command_line.py",
+  "packages/reviews/tests/upstream_reviews/test_rest.py",
+  "packages/reviews/tests/test_docstring_examples.py",
+  "packages/rules/tests/code_rules/test_downstream_requirements.py",
+  "packages/rules/tests/code_rules/test_instructions.py",
+  "packages/rules/tests/code_rules/test_package_boundaries.py",
+  "packages/rules/tests/code_rules/test_pattern_building.py",
+  "packages/stack/tests/maintenance/test_command_line.py",
+  "packages/stack/tests/maintenance/test_upstream_read_route.py",
+  "packages/stack/tests/stack/test_command_line.py",
+  "packages/stack/tests/stack/test_settings.py",
+  "packages/basstler/tests/hooks/test_package_environment_stand_in.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_branch_items.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_check.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_command_line.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_indentless_items.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_open.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_record.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_tracking_issue.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_update.py",
+  "packages/basstler/tests/plan/test_handover_pull_request.py",
+  "packages/basstler/tests/skills/test_setup_skill_rows.py",
+  "packages/basstler/tests/skills/test_skill_document_sizes.py",
+  "packages/basstler/tests/test_cited_names.py",
+  "packages/basstler/tests/test_distribution_build.py",
+  "packages/basstler/tests/test_docstring_examples.py",
+  "packages/basstler/tests/test_plugin_playbook.py",
+  "packages/basstler/tests/test_publish_workflow.py",
+  "packages/basstler/tests/test_scratch_layout.py",
+  "packages/basstler/tests/test_windows_setup_workflow.py",
+  "packages/core/tests/playbook/test_transcript.py",
+  "packages/core/tests/playbook/test_turn_end.py",
+  "packages/core/tests/test_directory_tree.py",
+  "packages/core/tests/test_docstring_examples.py",
+  "packages/core/tests/test_email_address.py",
+  "packages/core/tests/test_package_layout.py",
+  "packages/core/tests/test_python_module.py",
+  "packages/core/tests/test_render_common.py",
+  "packages/core/tests/test_text_file.py",
+  "packages/core/tests/test_class_name.py",
+  "packages/core/tests/test_class_property.py",
+  "packages/core/tests/test_command_line.py",
+  "packages/git/tests/git/test_command_failure.py",
+  "packages/git/tests/git/test_commands.py",
+  "packages/git/tests/git/test_commit_range.py",
+  "packages/git/tests/git/test_remote_branch.py",
+  "packages/git/tests/git/test_worktree.py",
+  "packages/git/tests/git/test_branch.py",
+  "packages/git/tests/git/test_command_options.py",
+  "packages/github/tests/github/test_file_proposal.py",
+  "packages/github/tests/github/test_login_lending.py",
+  "packages/github/tests/github/test_main_failure.py",
+  "packages/github/tests/github/test_published_releases.py",
+  "packages/github/tests/github/test_pull_request_description.py",
+  "packages/github/tests/github/test_pull_request_source.py",
+  "packages/github/tests/github/test_pull_request_state.py",
+  "packages/github/tests/github/test_remote.py",
+  "packages/github/tests/github/test_repository.py",
+  "packages/github/tests/test_docstring_examples.py",
+  "packages/github/tests/github/test_account.py",
+  "packages/github/tests/github/test_check_status.py",
+  "packages/hub/tests/plan_site/test_build_site_across_repositories.py",
+  "packages/hub/tests/plan_site/test_chip_tone.py",
+  "packages/hub/tests/plan_site/test_draft_recheck.py",
+  "packages/hub/tests/plan_site/test_handover_button.py",
+  "packages/hub/tests/plan_site/test_hidden_console.py",
+  "packages/hub/tests/plan_site/test_hub_page.py",
+  "packages/hub/tests/plan_site/test_item_classifier.py",
+  "packages/hub/tests/plan_site/test_listed_repository_plans.py",
+  "packages/hub/tests/plan_site/test_live_progress.py",
+  "packages/hub/tests/plan_site/test_live_states.py",
+  "packages/hub/tests/plan_site/test_local_build.py",
+  "packages/hub/tests/plan_site/test_old_experiment_site.py",
+  "packages/hub/tests/plan_site/test_plan_page_actions.py",
+  "packages/hub/tests/plan_site/test_plan_page_cross_plan.py",
+  "packages/hub/tests/plan_site/test_plan_page_dependency_chips.py",
+  "packages/hub/tests/plan_site/test_plan_page_example.py",
+  "packages/hub/tests/plan_site/test_plan_page_layout.py",
+  "packages/hub/tests/plan_site/test_plan_page_live_state.py",
+  "packages/hub/tests/plan_site/test_plan_page_next_steps.py",
+  "packages/hub/tests/plan_site/test_plan_page_promotion.py",
+  "packages/hub/tests/plan_site/test_private_repositories.py",
+  "packages/hub/tests/plan_site/test_promotion_recheck.py",
+  "packages/hub/tests/plan_site/test_publication_patterns.py",
+  "packages/hub/tests/plan_site/test_recommender_command.py",
+  "packages/hub/tests/plan_site/test_release_notice.py",
+  "packages/hub/tests/plan_site/test_release_update.py",
+  "packages/hub/tests/plan_site/test_shared_token_steps.py",
+  "packages/hub/tests/plan_site/test_site_read.py",
+  "packages/hub/tests/plan_site/test_stylesheet.py",
+  "packages/hub/tests/plan_site/test_token_storage.py",
+  "packages/hub/tests/test_docstring_examples.py",
+  "packages/hub/tests/plan_site/test_local_site.py",
+  "packages/notes/tests/personal_notes/test_branch.py",
+  "packages/notes/tests/review_comments/test_collection.py",
+  "packages/notes/tests/review_comments/test_notes.py",
+  "packages/notes/tests/review_comments/test_owner_words.py",
+  "packages/notes/tests/review_comments/test_session_start.py",
+  "packages/notes/tests/review_criteria/test_catalogue.py",
+  "packages/notes/tests/setup/test_gate.py",
+  "packages/notes/tests/setup/test_report.py",
+  "packages/notes/tests/test_citation_patterns.py",
+  "packages/notes/tests/test_docstring_examples.py",
+  "packages/notes/tests/test_document_references.py",
+  "packages/notes/tests/review_comments/test_records.py",
+  "packages/orchestration/tests/test_docstring_examples.py",
+  "packages/orchestration/tests/orchestration/test_delegation.py",
+  "packages/plan/tests/plan/test_deferred_dependencies.py",
+  "packages/plan/tests/plan/test_dependencies.py",
+  "packages/plan/tests/plan/test_dependency_pull_requests.py",
+  "packages/plan/tests/plan/test_handover.py",
+  "packages/plan/tests/plan/test_item_live_state.py",
+  "packages/plan/tests/plan/test_line_patterns.py",
+  "packages/plan/tests/plan/test_manifest_tools.py",
+  "packages/plan/tests/plan/test_merge.py",
+  "packages/plan/tests/plan/test_moved_modules.py",
+  "packages/plan/tests/plan/test_named_items.py",
+  "packages/plan/tests/plan/test_repository_rules.py",
+  "packages/plan/tests/plan/test_size_check.py",
+  "packages/plan/tests/plan/test_size_limits.py",
+  "packages/plan/tests/plan/test_structure.py",
+  "packages/plan/tests/plan/test_tracking_issue.py",
+  "packages/plan/tests/plan/test_validation.py",
+  "packages/plan/tests/plan/test_work_classification.py",
+  "packages/plan/tests/test_docstring_examples.py",
+  "packages/plan/tests/plan/test_difficulty.py",
+  "packages/recommender/tests/recommender/test_dependent_items.py",
+  "packages/recommender/tests/recommender/test_priority_policy.py",
+  "packages/recommender/tests/recommender/test_task_sources.py",
+  "packages/recommender/tests/recommender/test_work_ranker.py",
+  "packages/recommender/tests/test_docstring_examples.py",
+  "packages/review-triage/tests/review_triage/test_viewed_secret.py",
+  "packages/review-triage/tests/test_docstring_examples.py",
+  "packages/review-triage/tests/review_triage/test_comparison.py",
+  "packages/review-triage/tests/review_triage/test_declaration.py",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py",
+  "packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py",
+  "packages/reviews/tests/upstream_reviews/test_review_reading.py",
+  "packages/reviews/tests/upstream_reviews/test_text_patterns.py",
+  "packages/reviews/tests/upstream_reviews/test_validated_models.py",
+  "packages/reviews/tests/upstream_reviews/test_recorded_pull_request_form.py",
+  "packages/rules/tests/code_modification/test_actions.py",
+  "packages/rules/tests/code_modification/test_file_actions.py",
+  "packages/rules/tests/code_modification/test_module_relocation.py",
+  "packages/rules/tests/code_modification/test_patterns.py",
+  "packages/rules/tests/code_modification/test_references.py",
+  "packages/rules/tests/code_modification/test_specification.py",
+  "packages/rules/tests/code_modification/test_syntax.py",
+  "packages/rules/tests/code_rules/test_address_building.py",
+  "packages/rules/tests/code_rules/test_bash_by_name.py",
+  "packages/rules/tests/code_rules/test_checker.py",
+  "packages/rules/tests/code_rules/test_command_line.py",
+  "packages/rules/tests/code_rules/test_docstring_presence.py",
+  "packages/rules/tests/code_rules/test_fixes.py",
+  "packages/rules/tests/code_rules/test_github_command_line_post.py",
+  "packages/rules/tests/code_rules/test_home_variable.py",
+  "packages/rules/tests/code_rules/test_locale_encoding.py",
+  "packages/rules/tests/code_rules/test_prose_length.py",
+  "packages/rules/tests/code_rules/test_text_file_usage.py",
+  "packages/rules/tests/code_rules/test_text_patterns.py",
+  "packages/rules/tests/code_rules/test_tree_removal.py",
+  "packages/rules/tests/test_docstring_examples.py",
+  "packages/stack/tests/maintenance/test_board.py",
+  "packages/stack/tests/maintenance/test_branch_owner.py",
+  "packages/stack/tests/maintenance/test_check_overview.py",
+  "packages/stack/tests/maintenance/test_commit_checks.py",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py",
+  "packages/stack/tests/maintenance/test_finish_summary.py",
+  "packages/stack/tests/maintenance/test_invoking_checkout.py",
+  "packages/stack/tests/maintenance/test_landed_closing.py",
+  "packages/stack/tests/maintenance/test_promotion.py",
+  "packages/stack/tests/maintenance/test_promotion_context.py",
+  "packages/stack/tests/maintenance/test_push.py",
+  "packages/stack/tests/maintenance/test_report.py",
+  "packages/stack/tests/maintenance/test_restack.py",
+  "packages/stack/tests/maintenance/test_skill.py",
+  "packages/stack/tests/maintenance/test_superseded_merges.py",
+  "packages/stack/tests/maintenance/test_transient_git_setting.py",
+  "packages/stack/tests/maintenance/test_upstream_pull_request_synchronization.py",
+  "packages/stack/tests/maintenance/test_upstream_review_refreshes.py",
+  "packages/stack/tests/pull_request_stack/test_command_line.py",
+  "packages/stack/tests/pull_request_stack/test_restack.py",
+  "packages/stack/tests/stack/test_effective_parent.py",
+  "packages/stack/tests/stack/test_landed_and_skipped.py",
+  "packages/stack/tests/stack/test_landed_branches.py",
+  "packages/stack/tests/stack/test_lifecycle.py",
+  "packages/stack/tests/stack/test_merge_probe.py",
+  "packages/stack/tests/stack/test_model.py",
+  "packages/stack/tests/stack/test_promotability.py",
+  "packages/stack/tests/stack/test_writes.py",
+  "test_support/basstler_testing/test_path_filtered_workflows.py",
+  "test_support/basstler_testing/test_suite_shard.py",
+  "packages/core/tests/test_exit_codes.py",
+  "packages/core/tests/test_json_model.py",
+  "packages/core/tests/test_program_call.py",
+  "packages/core/tests/test_regular_expression.py",
+  "packages/core/tests/test_standard_streams.py",
+  "packages/github/tests/github/test_description_pattern.py",
+  "packages/github/tests/github/test_graphql_listing.py",
+  "packages/github/tests/github/test_issue_listing.py",
+  "packages/github/tests/github/test_post.py",
+  "packages/github/tests/github/test_pull_request_ends.py",
+  "packages/github/tests/github/test_pull_request_form.py",
+  "packages/github/tests/github/test_repository_attachment.py",
+  "packages/github/tests/github/test_repository_details.py",
+  "packages/github/tests/github/test_repository_option.py",
+  "packages/github/tests/github/test_repository_visibility.py",
+  "packages/github/tests/github/test_sticky_comment.py",
+  "packages/github/tests/github/test_token_form.py",
+  "packages/github/tests/github/test_wire_form.py",
+  "packages/hub/tests/plan_site/test_plan_page_header.py",
+  "packages/hub/tests/plan_site/test_published_plan_pages.py",
+  "packages/hub/tests/plan_site/test_site_repository.py",
+  "packages/notes/tests/review_criteria/test_evidence.py",
+  "packages/review-triage/tests/review_triage/test_renames.py",
+  "packages/stack/tests/pull_request_stack/test_reader.py",
+  "packages/stack/tests/stack/test_branch.py"
+ ],
+ "unbroken_files": [],
+ "seconds": {
+  "copies and environments": 15.4,
+  "tests at the head": 144.3,
+  "tests on the base": 19.6,
+  "breaks": 16.2,
+  "all": 195.5
+ }
+};
+
+// Builds one element; texts are always set as text, never as markup.
+function element(name, options = {}, ...children) {
+  const made = document.createElement(name);
+  if (options.class) made.className = options.class;
+  if (options.text !== undefined) made.textContent = options.text;
+  made.append(...children.filter(Boolean));
+  return made;
+}
+const shortName = (test) => test.split("::").slice(1).join("::");
+const fileName = (test) => test.split("::")[0];
+const count = (number, one, many) => `${number} ${number === 1 ? one : many}`;
+const TONES = { "Fixed": "good", "Weakened": "bad", "Failing": "bad", "Crashed before": "good",
+  "Unsettled": "warn", "Not held": "bad", "Not run": "warn", "Old code passes": "warn", "Held": "good" };
+const word = (text) => element("span", { class: `word ${TONES[text] || ""}`, text });
+
+function diff(text) {
+  const block = element("pre");
+  for (const line of text.split("\n")) {
+    const tone = line.startsWith("-") ? "removed" : line.startsWith("+") ? "added" : "";
+    block.append(element("span", { class: tone, text: line + "\n" }));
+  }
+  return block;
+}
+
+function testItem(claim) {
+  const cases = claim.all_cases > 1
+    ? ` ${claim.cases} of its ${claim.all_cases} cases.` : "";
+  return element("div", { class: "item" },
+    element("p", {}, word(claim.kind), " ", element("code", { text: shortName(claim.test) })),
+    element("p", { class: "small", text: claim.reason + cases }),
+    claim.assertion && element("pre", { text: claim.assertion }),
+    claim.failing_value && element("p", { class: "small quiet", text: "On the base it said:" }),
+    claim.failing_value && element("pre", { text: claim.failing_value }),
+    ...claim.details.map((detail) => element("pre", { text: detail })),
+    element("p", { class: "small quiet" }, `${claim.change} · `,
+      element("code", { text: fileName(claim.test) })));
+}
+
+function breakItem(one) {
+  return element("div", { class: "item" },
+    element("p", {}, word(one.verdict), " ", `line ${one.line}: ${one.kind}`),
+    diff(one.diff),
+    element("p", { class: "small quiet", text:
+      one.verdict === "Not held" ? `${count(one.tests, "test that could notice still passes",
+        "tests that could notice all still pass")}.`
+      : one.verdict === "Not run" ? "No test that ran reaches this line."
+      : one.verdict === "Held" ? `Noticed by ${one.noticed_by}` : "" }));
+}
+
+function folded(title, ...children) {
+  return element("details", {}, element("summary", { text: title }), ...children);
+}
+
+const page = document.getElementById("page");
+const tests = (kind) => claims.tests.filter((one) => one.kind === kind);
+const breaks = claims.functions.flatMap((one) => one.breaks);
+const broken = (verdict) => breaks.filter((one) => one.verdict === verdict);
+const tried = broken("Held").length + broken("Not held").length + broken("Unsettled").length;
+
+page.append(
+  element("h1", { text: `${claims.title}: what the tests prove` }),
+  element("p", { class: "quiet small", text: `Base ${claims.base.slice(0, 9)}, head ${claims.head.slice(0, 9)}. `
+    + `Every line below comes from running tests, ${Math.round(claims.seconds.all / 6) / 10} minutes in all.` }));
+
+const answer = element("ul", { class: "answer" });
+for (const [number, text] of [
+  [tests("Fixed").length, "tests fail on the base on their own assertion and pass now: something was fixed or changed"],
+  [tests("Crashed before").length, "tests met an error in the base's code and pass now"],
+  [tests("New").length, "tests cannot run on the base, as what they need is new: they prove no fix"],
+  [tests("Kept").length, "tests run changed lines and pass before and after"],
+  [tests("Weakened").length, "tests check less than before, or now expect something else"],
+  [broken("Not held").length, `of ${tried} deliberate breaks of the changed lines went unnoticed`],
+  [broken("Old code passes").length, "edits could be undone without a test noticing: right for a rewrite, a gap for a fix"],
+  [broken("Not run").length, "more breaks are on lines no test runs"],
+]) answer.append(element("li", {}, element("b", { text: number }), element("span", { text })));
+page.append(answer);
+
+const SECTIONS = [
+  ["Failing", "Failing", "These fail on the head where this ran."],
+  ["Weakened", "Weakened tests", "Read these first: a green result says less than it did."],
+  ["Fixed", "Fixed", "Run on the base's code, each of these fails on its own assertion; on the head it passes. Both were run twice."],
+  ["Crashed before", "Crashed before", "On the base the tested code raised an error before the test could check anything."],
+];
+for (const [kind, title, text] of SECTIONS) {
+  const found = tests(kind);
+  if (!found.length) continue;
+  page.append(element("h2", { text: `${title} (${found.length})` }),
+    element("p", { class: "quiet", text }), ...found.slice(0, 12).map(testItem));
+  if (found.length > 12) page.append(folded(`${found.length - 12} more`, ...found.slice(12).map(testItem)));
+}
+
+page.append(element("h2", { text: `Not held (${broken("Not held").length})` }),
+  element("p", { class: "quiet", text: "Each of these is a changed line broken on purpose, after which every test that runs it, and the other tests in the same files, still passed. Some breaks change nothing that matters; the rest are gaps." }));
+for (const claim of claims.functions) {
+  const missed = claim.breaks.filter((one) => one.verdict === "Not held");
+  if (!missed.length) continue;
+  page.append(element("h3", {}, element("code", { text: `${claim.path.split("/").pop()} ${claim.function}` })),
+    ...missed.map(breakItem));
+}
+
+const undone = broken("Old code passes");
+if (undone.length) page.append(element("h2", { text: `Old code passes too (${undone.length})` }),
+  element("p", { class: "quiet", text: "Each of these edits was undone, and every test that runs the line still passed. That is right for a rewrite meant to change nothing. For an edit that is part of a fix, it means no test holds that edit." }),
+  folded(count(undone.length, "edit", "edits"), ...undone.map(breakItem)));
+
+page.append(element("h2", { text: `Each changed function (${claims.functions.length})` }));
+for (const claim of claims.functions) {
+  const by = (verdict) => claim.breaks.filter((one) => one.verdict === verdict);
+  const tryable = by("Held").length + by("Not held").length + by("Unsettled").length;
+  const state = !claim.tests.length ? "Not run" : by("Not held").length ? "Not held" : tryable ? "Held" : "Kept";
+  page.append(element("div", { class: "item" },
+    element("p", {}, claim.tests.length && !tryable ? null : word(state), " ",
+      element("code", { text: claim.function || "code outside functions" })),
+    element("p", { class: "small", text: [
+      claim.is_new ? "New." : "Edited.",
+      claim.tests.length ? `${count(claim.tests.length, "test runs", "tests run")} its changed lines.` : "No test that ran reaches its changed lines, other than by loading the file.",
+      tryable ? `${by("Held").length} of ${count(tryable, "break", "breaks")} noticed.` : "",
+      by("Old code passes").length ? `${count(by("Old code passes").length, "edit", "edits")} could be undone unnoticed.` : "",
+      by("Unsettled").length ? `${by("Unsettled").length} not settled in time.` : "",
+      by("Not tried").length ? `${by("Not tried").length} not tried in time.` : "",
+      claim.lines_not_run.length ? `Lines no test runs: ${claim.lines_not_run.join(", ")}.` : "",
+    ].filter(Boolean).join(" ") }),
+    element("p", { class: "small quiet" }, element("code", { text: claim.path })),
+    claim.breaks.length ? folded("Every break", ...claim.breaks.map(breakItem)) : null));
+}
+
+page.append(element("h2", { text: "The other tests" }));
+for (const [kind, text] of [["New", "cannot run on the base, as what they need is new"],
+    ["Kept", "pass on both and run changed lines"], ["Not touched", "were edited, pass on both and run no changed line of Python"],
+    ["Unsettled", "did not end the same way twice"]]) {
+  const found = tests(kind);
+  if (found.length) page.append(folded(`${kind}: ${found.length} ${text}`, ...found.map(testItem)));
+}
+
+const notes = element("ul", { class: "plain small quiet" });
+for (const text of [
+  claims.unbroken_files.length && `Not broken, as they are not Python: ${claims.unbroken_files.join(", ")}.`,
+  claims.test_files_left_out.length && `${claims.test_files_left_out.length} test files import the changed code only from far away and were not run, as the time was up. One of them may notice a break shown as not held.`,
+  claims.tests_skipped && `${count(claims.tests_skipped, "test was", "tests were")} skipped on this machine and may notice more elsewhere.`,
+  "Nobody wrote these claims and no language model decided one.",
+]) if (text) notes.append(element("li", { text }));
+page.append(element("h2", { text: "What this does not say" }), notes);
+</script>
+</body>
+</html>

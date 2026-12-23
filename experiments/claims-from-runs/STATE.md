@@ -1,11 +1,13 @@
 # State
 
-Done: the protocol; the tool (`basstler claims`) with its tests; tuning on #498 to #520 under
-way, results in `results/tuning/`.
+The tool is **frozen** at d060f0e54: `packages/review-triage/src/basstler/claims/` does not
+change after it until the measuring is done.
+
+Done: the protocol, the tool and its tests, the tuning on #498 to #520 (`results/tuning/`; those
+up to #510 were run with earlier versions of the breaks).
 
 Next, in this order:
 
-1. Finish the tuning, then freeze the tool: the commit is named in REPORT.md.
-2. `reader_questions.py`, and the reader's answers, before any held-out run.
-3. `measure.py held-out`, then `measure.py bug`, one pull request at a time.
-4. The draws for the checks by hand, the verdicts, `numbers_of_report.py`, REPORT.md, the page.
+1. The reader's answers, before any held-out run.
+2. `measure.py bug` and `measure.py held-out`, one pull request at a time.
+3. `draw.py`, the checks by hand, `numbers_of_report.py`, REPORT.md, the page.
