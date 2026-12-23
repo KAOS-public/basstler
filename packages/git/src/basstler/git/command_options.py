@@ -132,6 +132,12 @@ class GitOption(StrEnum):
     Reads the pattern as a POSIX extended regular expression.
     """
 
+    FAST_FORWARD = "--ff"
+    """
+    Merges by fast-forward where that is possible and with a merge commit elsewhere,
+    whatever the configuration says about either.
+    """
+
     FAST_FORWARD_ONLY = "--ff-only"
     """
     Refuses a merge that is not a fast-forward.
@@ -265,6 +271,11 @@ class GitOption(StrEnum):
     NO_EXTERNAL_DIFF = "--no-ext-diff"
     """
     Ignores any external diff program the configuration names.
+    """
+
+    NO_LOG = "--no-log"
+    """
+    Leaves the subjects of the commits merged out of the merge commit's message.
     """
 
     NO_MERGES = "--no-merges"
