@@ -13,7 +13,7 @@ import statistics
 import sys
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from functools import cached_property
 from pathlib import Path
@@ -22,7 +22,7 @@ from basstler.json_model import ValidatedJSONModel
 from basstler.text_file import TextFile
 
 from measure import MeasuredAction, MeasuredPullRequest
-from semantic_diff.action import Family
+from semantic_diff.action import Effect, Family
 
 # %% groups
 
@@ -54,6 +54,37 @@ class Group(StrEnum):
         :return: Its group.
         """
         return cls(project) if project in set(cls) else cls.OTHERS
+
+
+class SizeClass(StrEnum):
+    """
+    How large a pull request is, by its changed Python lines.
+    """
+
+    SMALL = "at most 30 changed lines"
+    """
+    Read at a glance.
+    """
+
+    MIDDLE = "31 to 300 changed lines"
+    """
+    Neither.
+    """
+
+    LARGE = "more than 300 changed lines"
+    """
+    Long to read.
+    """
+
+    @classmethod
+    def of_line_count(cls, line_count: int) -> SizeClass:
+        """
+        :param line_count: The changed Python lines of a pull request.
+        :return: Its size.
+        """
+        if line_count <= 30:
+            return cls.SMALL
+        return cls.MIDDLE if line_count <= 300 else cls.LARGE
 
 
 # %% a number over the pull requests
@@ -139,6 +170,20 @@ class MeasuredSample:
             for group in Group
             if groups[group]
         }
+
+    def of_size(self, size_class: SizeClass) -> MeasuredSample:
+        """
+        :param size_class: A size.
+        :return: The pull requests of that size.
+        """
+        return replace(
+            self,
+            pull_requests=tuple(
+                one
+                for one in self.pull_requests
+                if SizeClass.of_line_count(one.changed_line_count) is size_class
+            ),
+        )
 
     def spread(
         self, number: Callable[[MeasuredPullRequest], float | None]
@@ -275,6 +320,17 @@ class Summary:
     """
 
     @property
+    def lines_by_effect(self) -> Counter[Effect]:
+        """
+        How many lines the actions with each effect explain.
+        """
+        counts = Counter()
+        for one in self.sample.pull_requests:
+            for action in one.actions:
+                counts[action.effect] += action.line_count
+        return counts
+
+    @property
     def record(self) -> dict[str, object]:
         """
         The numbers as JSON.
@@ -309,6 +365,12 @@ class Summary:
                 group: self.spreads(sample)
                 for group, sample in self.sample.by_group.items()
             },
+            "explained per size": {
+                size_class: self.sample.of_size(size_class)
+                .spread(explained_share)
+                .to_json()
+                for size_class in SizeClass
+            },
             "all pull requests as one": {
                 "changed lines": lines,
                 "share explained": round(
@@ -328,6 +390,10 @@ class Summary:
                 for kind, _ in Counter(action.kind for action in actions).most_common()
             },
             "actions by effect": Counter(action.effect for action in actions),
+            "lines explained by effect": self.lines_by_effect,
+            "actions that shorten nothing": sum(
+                action.line_count <= 0 for action in actions
+            ),
             "lines left by reason": self.left_by_reason(),
             "possible matches": sum(one.possible_match_count for one in every),
         }

@@ -538,6 +538,38 @@
    }
   }
  },
+ "explained per size": {
+  "at most 30 changed lines": {
+   "median": 0.2353,
+   "median_from": 0.0,
+   "median_to": 0.75,
+   "first_quartile": 0.0,
+   "third_quartile": 0.8333,
+   "lowest": 0.0,
+   "highest": 1.0,
+   "count": 25
+  },
+  "31 to 300 changed lines": {
+   "median": 0.0946,
+   "median_from": 0.0328,
+   "median_to": 0.2208,
+   "first_quartile": 0.0125,
+   "third_quartile": 0.2824,
+   "lowest": 0.0,
+   "highest": 0.9394,
+   "count": 33
+  },
+  "more than 300 changed lines": {
+   "median": 0.1112,
+   "median_from": 0.0152,
+   "median_to": 0.1943,
+   "first_quartile": 0.0145,
+   "third_quartile": 0.1902,
+   "lowest": 0.0,
+   "highest": 0.7877,
+   "count": 12
+  }
+ },
  "all pull requests as one": {
   "changed lines": 10467,
   "share explained": 0.244,
@@ -696,6 +728,12 @@
   "changes behaviour": 160,
   "keeps behaviour": 39
  },
+ "lines explained by effect": {
+  "unknown": 1885,
+  "changes behaviour": 585,
+  "keeps behaviour": 84
+ },
+ "actions that shorten nothing": 26,
  "lines left by reason": {
   "comment or docstring, no tests": {
    "lines": 909,
