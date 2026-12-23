@@ -52,7 +52,8 @@ class GitOutputMarker(StrEnum):
     PATH_TERMINATOR = "\0"
     """
     Ends each path git lists under
-    :attr:`basstler.git.command_options.GitOption.NUL_TERMINATED`.
+    :attr:`basstler.git.command_options.GitOption.NUL_TERMINATED`, and each file name
+    ``git grep`` prints under :attr:`basstler.git.command_options.GitOption.NUL_AFTER_FILE_NAME`.
     """
 
     UNCOUNTED_LINES = "-"
@@ -898,8 +899,8 @@ class TransientGitSetting:
 
 class CommitTrailer(StrEnum):
     """
-    The trailer keys basstler writes into the commits it makes, and later recognises
-    those commits by.
+    The trailer keys basstler recognises commits by, most of which it writes into the
+    commits it makes itself.
     """
 
     RESTACKED_PARENT = "Restacked-parent"
@@ -916,6 +917,11 @@ class CommitTrailer(StrEnum):
     """
     The identifier of the upstream-reviews request whose branch the commit is on,
     marking the branch as basstler's own rather than one a person made.
+    """
+
+    CODE_MODIFICATION_PLAN = "Code-Modification-Plan"
+    """
+    Names a code modification plan the commit applied, so review triage can replay it.
     """
 
 
