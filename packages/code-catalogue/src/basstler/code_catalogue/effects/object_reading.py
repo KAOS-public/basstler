@@ -322,11 +322,12 @@ class ObjectReading(UnitState, ABC):
         :param node: The step reading it.
         :return: What it holds.
         """
+        value = self.having_attribute(value, name)
         self.assume(*value.assumptions)
         found = [
             self.attribute_of(shape, value, name, node)
             or self.unknown_attribute(shape, value, name, node)
-            for shape in self.each_way(list(self.exact_shapes(value)) or value.shapes)
+            for shape in self.each_way(value.shapes)
         ]
         if not found:
             return NOTHING
@@ -337,6 +338,45 @@ class ObjectReading(UnitState, ABC):
                 assumptions=joined.assumptions | value.assumptions,
                 reasons=joined.reasons | value.reasons,
             ).decided_by(value.sources)
+        )
+
+    def having_attribute(self, value: Value, name: str) -> Value:
+        """
+        :param value: An object an attribute is read from.
+        :param name: The attribute's name.
+        :return: It as only what has the attribute, the same when nothing it may be
+            surely has.
+        """
+        possible = frozenset(self.exact_shapes(value))
+        having = frozenset(shape for shape in possible if not self.lacks(shape, name))
+        if having == possible or not having:
+            return replace(value, shapes=possible or value.shapes)
+        return replace(
+            value,
+            shapes=having,
+            assumptions=value.assumptions
+            | {Assumption.NO_FAULTS, Assumption.SUBCLASSES_ARE_KNOWN},
+        )
+
+    def lacks(self, shape: Shape, name: str) -> bool:
+        """
+        :param shape: One thing an object may be.
+        :param name: The name of an attribute.
+        :return: Whether it is of a built-in class without it, and no class of the
+            commit that is one has it.
+        """
+        if not isinstance(shape, InstanceShape):
+            return False
+        classes = self.knowledge.classes
+        return self.knowledge.library.lacks_attribute(
+            shape.class_place.qualified_name, name
+        ) and (
+            shape.is_exact
+            or not classes.may_be_overridden(shape.class_place, name)
+            and not any(
+                name in entry.receiver_names or name in entry.body_names
+                for entry in classes.subclasses.get(shape.class_place, ())
+            )
         )
 
     def unknown_attribute(
@@ -503,7 +543,7 @@ class ObjectReading(UnitState, ABC):
             has_code = any(isinstance(base, ClassEntry) for base in known)
             if has_code or described is None:
                 return self.hooked_attribute("__getattr__", shape, value, node)
-            return Value.of(LibraryShape(f"{described.path}.{name}", value))
+            found = Value.of(LibraryShape(f"{described.path}.{name}", value))
         if shape.is_exact:
             return found
         overriding = [
@@ -512,11 +552,14 @@ class ObjectReading(UnitState, ABC):
         ]
         if classes.may_be_overridden(shape.class_place, name):
             overriding.append(Value.unknown(OpenReason.UNKNOWN_BASE))
-        joined = found.joined(*(one for one in overriding if one is not None))
-        return replace(
-            joined,
-            assumptions=joined.assumptions | {Assumption.SUBCLASSES_ARE_KNOWN},
-        )
+        known = [one for one in overriding if one is not None]
+        assumptions = {Assumption.SUBCLASSES_ARE_KNOWN}
+        if known and self.lacks(replace(shape, is_exact=True), name):
+            assumptions.add(Assumption.NO_FAULTS)
+        else:
+            known.append(found)
+        joined = known[0].joined(*known[1:])
+        return replace(joined, assumptions=joined.assumptions | assumptions)
 
     def hooked_attribute(
         self,

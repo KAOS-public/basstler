@@ -39,6 +39,32 @@ from basstler.code_questions.subjects import AffectedThing, Subject
 
 
 @dataclass(frozen=True)
+class EvidenceInFunction:
+    """
+    Evidence with the function it is about.
+    """
+
+    evidence: Evidence
+    """
+    The evidence.
+    """
+
+    function: FunctionFacts
+    """
+    The function.
+    """
+
+    @property
+    def record(self) -> EvidenceRecord:
+        """
+        It as written out.
+        """
+        return self.function.evidence_record(
+            self.evidence.spot, self.evidence.certainty, self.evidence.through
+        )
+
+
+@dataclass(frozen=True)
 class Ground:
     """
     Something a function does or leaves open that decides a condition.
@@ -49,7 +75,7 @@ class Ground:
     What it is, in words.
     """
 
-    evidence: EvidenceRecord | None = None
+    evidence: EvidenceInFunction | None = None
     """
     Where it is, ``None`` when it is no single step.
     """
@@ -66,15 +92,7 @@ class Ground:
         """
         if self.evidence is None:
             return self.description
-        through = self.evidence.through
-        certainty = self.evidence.certainty
-        resting = ", ".join((*certainty.reasons, *certainty.assumptions))
-        return (
-            f"{self.description} at line {self.evidence.lines.first}: "
-            f"{self.evidence.source}"
-            + ("" if through is None else f"  [through {through.qualified_name}]")
-            + f"  ({certainty.level}{f': {resting}' if resting else ''})"
-        )
+        return self.evidence.record.line_about(self.description)
 
 
 @dataclass(frozen=True)
@@ -388,16 +406,7 @@ class AspectCondition(FunctionCondition, ABC):
         called = (
             "a step" if gap.called_name is None else f"the call of {gap.called_name}"
         )
-        return Ground(f"{called} is open", self.record_of(evidence, one))
-
-    @staticmethod
-    def record_of(evidence: Evidence, one: FunctionFacts) -> EvidenceRecord:
-        """
-        :param evidence: Evidence for something a function does.
-        :param one: The function.
-        :return: It as written out.
-        """
-        return one.evidence_record(evidence.spot, evidence.certainty, evidence.through)
+        return Ground(f"{called} is open", EvidenceInFunction(evidence, one))
 
 
 @dataclass(frozen=True, eq=False)
@@ -430,7 +439,7 @@ class EffectCondition(AspectCondition, ABC):
             (sure if is_sure else open_facts).append(
                 Ground(
                     f"{self.word} {effect.description}",
-                    self.record_of(evidence, function),
+                    EvidenceInFunction(evidence, function),
                 )
             )
         return self.concluded(sure, open_facts, function)
@@ -593,7 +602,7 @@ class CallCondition(AspectCondition, ABC):
         if evidence is None:
             return self.concluded((), (), function)
         found = (
-            Ground(f"{self.word} {self.text}", self.record_of(evidence, function)),
+            Ground(f"{self.word} {self.text}", EvidenceInFunction(evidence, function)),
         )
         if evidence.certainty.level is CertaintyLevel.UNKNOWN:
             return self.concluded((), found, function)

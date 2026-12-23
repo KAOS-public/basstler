@@ -68,6 +68,18 @@ class EvidenceRecord(ValidatedJSONModel):
     The function that step calls, ``None`` when the step does it itself.
     """
 
+    def line_about(self, subject: str) -> str:
+        """
+        :param subject: The fact in words.
+        :return: It with where it comes from and how certain it is, on one line.
+        """
+        through = f"  [through {self.through.qualified_name}]" if self.through else ""
+        resting = ", ".join((*self.certainty.reasons, *self.certainty.assumptions))
+        level = f"{self.certainty.level}{f': {resting}' if resting else ''}"
+        return (
+            f"{subject} at line {self.lines.first}: {self.source}{through}  ({level})"
+        )
+
 
 class FactRecord(ValidatedJSONModel):
     """

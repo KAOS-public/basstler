@@ -1779,3 +1779,70 @@ returns = "builtins.NoneType"
 owner = "contextlib.nullcontext"
 names = ["__exit__"]
 returns = "builtins.NoneType"
+
+# --- addresses, archives of settings and the rest --------------------------------------
+
+[[classes]]
+names = ["urllib.parse.SplitResult", "urllib.parse.ParseResult"]
+bases = ["builtins.tuple"]
+is_immutable = true
+
+[[functions]]
+names = ["urllib.parse.urlsplit"]
+returns = "urllib.parse.SplitResult"
+raises = ["ValueError"]
+
+[[functions]]
+names = ["urllib.parse.urlparse"]
+returns = "urllib.parse.ParseResult"
+raises = ["ValueError"]
+
+[[functions]]
+names = ["urllib.parse.SplitResult.geturl", "urllib.parse.ParseResult.geturl"]
+returns = "builtins.str"
+
+[[functions]]
+names = ["urllib.parse.SplitResult._replace", "urllib.parse.ParseResult._replace"]
+returns_receiver_copy = true
+
+[[values]]
+owner = "urllib.parse.SplitResult"
+names = ["scheme", "netloc", "path", "query", "fragment"]
+returns = "builtins.str"
+
+[[values]]
+owner = "urllib.parse.ParseResult"
+names = ["scheme", "netloc", "path", "params", "query", "fragment"]
+returns = "builtins.str"
+
+[[values]]
+names = ["urllib.parse.SplitResult.hostname", "urllib.parse.ParseResult.hostname"]
+returns = "builtins.str | builtins.NoneType"
+
+[[functions]]
+names = ["urllib.parse.urlunsplit", "urllib.parse.urlunparse"]
+returns = "builtins.str"
+iterates = ["0"]
+raises = ["ValueError"]
+
+[[functions]]
+names = ["urllib.parse.parse_qs"]
+returns = "builtins.dict[builtins.str, builtins.list[builtins.str]]"
+raises = ["ValueError"]
+
+[[functions]]
+names = ["urllib.parse.parse_qsl"]
+returns = "builtins.list[builtins.tuple[builtins.str, builtins.str]]"
+raises = ["ValueError"]
+
+[[values]]
+names = ["subprocess.CompletedProcess.stdout", "subprocess.CompletedProcess.stderr"]
+returns = "builtins.str | builtins.bytes | builtins.NoneType"
+
+[[values]]
+names = ["subprocess.CompletedProcess.returncode"]
+returns = "builtins.int"
+
+[[functions]]
+names = ["abc.abstractmethod", "types.MappingProxyType"]
+returns_argument = ["0"]

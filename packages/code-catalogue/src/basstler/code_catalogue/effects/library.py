@@ -383,6 +383,23 @@ class Library:
         }
 
     @staticmethod
+    def lacks_attribute(path: str, name: str) -> bool:
+        """
+        :param path: The dotted path of a class.
+        :param name: The name of an attribute.
+        :return: Whether it is a built-in class whose instances do not have it.
+        """
+        module, _, class_name = path.rpartition(".")
+        built_in = vars(builtins).get(class_name)
+        return (
+            module == BUILTINS
+            and isinstance(built_in, type)
+            and not issubclass(built_in, BaseException)
+            and built_in not in (object, type, super)
+            and name not in dir(built_in)
+        )
+
+    @staticmethod
     @cache
     def canonical(path: str) -> str:
         """

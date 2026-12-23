@@ -936,6 +936,8 @@ class ExpressionReading(CallReading, ABC):
         operands = left.shapes | right.shapes
         if operands and operands <= NUMBERS:
             shapes |= NUMBERS
+        elif given[0] is not None and len(left.shapes) == 1:
+            pass
         elif left.shapes and all(
             isinstance(shape, InstanceShape) and shape.class_place.file is None
             for shape in left.shapes

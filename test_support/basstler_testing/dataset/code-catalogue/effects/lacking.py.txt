@@ -1,0 +1,71 @@
+"""
+Functions reading an attribute that some of the objects they may get lack.
+"""
+
+from enum import StrEnum
+from pathlib import Path
+
+
+class Letter(StrEnum):
+    """
+    A text with a method of its own.
+    """
+
+    FIRST = "a"
+
+    def spelled(self) -> str:
+        """
+        """
+        return "ay"
+
+
+def adds_to_list(given: str | list[int]):
+    """
+    calls: builtins.list.append
+    changes: argument given
+    """
+    given.append(1)
+
+
+def asks_the_subclass(given: str | list[int]):
+    """
+    calls: lacking.Letter.spelled
+    """
+    given.spelled()
+
+
+def adds_under_name(name: str):
+    """
+    calls: builtins.dict.setdefault, builtins.list.append
+    """
+    found: dict[str, list[int]] = {}
+    found.setdefault(name, []).append(1)
+
+
+def adds_if_it_can(given: str | list[int]):
+    """
+    calls: builtins.list.append, builtins.str.upper
+    changes: argument given
+    """
+    try:
+        given.append(1)
+    except AttributeError:
+        given.upper()
+
+
+def makes_below(directory: Path):
+    """
+    calls: pathlib.Path.mkdir, pathlib.PurePath.__truediv__
+    changes: files
+    raises: builtins.OSError or a subclass?, builtins.ValueError or a subclass?
+    """
+    (directory / "below").mkdir()
+
+
+def spells_first():
+    """
+    calls: builtins.next, lacking.Letter.spelled
+    raises: builtins.StopIteration or a subclass?
+    """
+    found = next((letter for letter in Letter if letter), None)
+    return None if found is None else found.spelled()

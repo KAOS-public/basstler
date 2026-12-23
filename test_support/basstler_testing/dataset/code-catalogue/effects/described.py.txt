@@ -1,0 +1,76 @@
+"""
+Functions using parts of the standard library whose description decides what follows.
+"""
+
+import abc
+import subprocess
+import urllib.parse
+from types import MappingProxyType
+
+FIXED = MappingProxyType({"one": 1})
+
+
+def reads_an_address(address: str):
+    """
+    calls: builtins.str.lower, urllib.parse.urlsplit
+    raises: builtins.ValueError or a subclass?
+    """
+    host = urllib.parse.urlsplit(address).hostname
+    return "" if host is None else host.lower()
+
+
+def reads_a_query(address: str):
+    """
+    calls: builtins.str.strip, urllib.parse.parse_qs, urllib.parse.urlsplit
+    raises: builtins.IndexError or a subclass?, builtins.KeyError or a subclass?, builtins.ValueError or a subclass?
+    """
+    given = urllib.parse.parse_qs(urllib.parse.urlsplit(address).query)
+    return given["page"][0].strip()
+
+
+def reads_output():
+    """
+    calls: builtins.bytes.strip, builtins.str.strip, subprocess.run
+    changes: processes
+    raises: builtins.OSError or a subclass?, builtins.ValueError or a subclass?, subprocess.SubprocessError or a subclass?
+    """
+    return subprocess.run(["true"], capture_output=True).stdout.strip()
+
+
+def reads_through_a_proxy():
+    """
+    calls: builtins.dict.get
+    reads: described.FIXED
+    """
+    return FIXED.get("one")
+
+
+class Shape(abc.ABC):
+    """
+    A class with a method each subclass writes.
+    """
+
+    @abc.abstractmethod
+    def area(self) -> float:
+        """
+        raises: builtins.NotImplementedError
+        """
+        raise NotImplementedError
+
+
+class Square(Shape):
+    """
+    A class writing it.
+    """
+
+    def area(self) -> float:
+        """
+        """
+        return 1.0
+
+
+def measures(shape: Shape):
+    """
+    calls: described.Square.area
+    """
+    return shape.area()

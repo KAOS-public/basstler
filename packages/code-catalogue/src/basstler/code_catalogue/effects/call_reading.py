@@ -366,17 +366,21 @@ class CallReading(ObjectReading, ABC):
         :param node: The step calling it.
         :return: What the call gives.
         """
+        value = self.having_attribute(value, name)
         self.assume(*value.assumptions)
         results: list[Value] = []
-        shapes = list(self.exact_shapes(value)) or list(value.shapes)
-        for shape in self.each_way(shapes):
+        for shape in self.each_way(value.shapes):
             method = self.attribute_of(shape, value, name, node)
             if method is not None:
                 method = replace(
                     method,
                     assumptions=method.assumptions
                     | value.assumptions
-                    | ({Assumption.BRANCHES_ARE_TAKEN} if len(shapes) > 1 else set()),
+                    | (
+                        {Assumption.BRANCHES_ARE_TAKEN}
+                        if len(value.shapes) > 1
+                        else set()
+                    ),
                     reasons=method.reasons | value.reasons,
                 )
                 results.append(self.call(method, arguments, node, name))
@@ -1192,7 +1196,7 @@ class CallReading(ObjectReading, ABC):
             self.note_possible_raise(self.exception_path(name), node)
         for value in selected(described.changes):
             self.note_change(value, node, certainty=value.certainty.combined_with(sure))
-            for given in arguments.values:
+            for given in () if described.advances else arguments.values:
                 self.put(
                     value.references,
                     None if "dict" in shape.path else ELEMENT,

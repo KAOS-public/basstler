@@ -20,7 +20,7 @@ from basstler.code_catalogue.effects.facts import (
 from basstler.code_catalogue.effects.observations import Aspect
 from basstler.code_questions.answer import WrittenAnswer
 from basstler.code_questions.condition_text import ConditionText
-from basstler.code_questions.conditions import Ground, Judgement
+from basstler.code_questions.conditions import Judgement
 from basstler.code_questions.exceptions import FunctionNotInCommit
 from basstler.code_questions.questions import CodeQuestion
 
@@ -277,7 +277,7 @@ class FunctionDescription(WrittenAnswer):
         :param evidence: Where, and how certain.
         :return: Both on one line.
         """
-        return Ground(subject, evidence).text
+        return evidence.line_about(subject)
 
 
 @dataclass(frozen=True)

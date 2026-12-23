@@ -7,7 +7,6 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
-from functools import singledispatchmethod
 from typing import Self
 
 from basstler.class_property import classproperty
@@ -67,47 +66,23 @@ class AffectedThing:
     Whether the object itself is changed, which others may know by another name.
     """
 
-    @singledispatchmethod
     @classmethod
     def from_effect(cls, effect: Effect) -> Self:
         """
         :param effect: Something a function reads or changes.
         :return: What it is about.
         """
+        match effect:
+            case ObjectChange():
+                return cls(effect.changed.origin, effect.field, is_changed_object=True)
+            case VariableChange():
+                return cls(effect.variable)
+            case WorldChange():
+                return cls(world_part=effect.part)
+            case SourceRead():
+                holder = None if effect.holder is None else effect.holder.origin
+                return cls.from_source(effect.source, holder)
         raise NotImplementedError(effect)
-
-    @from_effect.register
-    @classmethod
-    def from_object_change(cls, effect: ObjectChange) -> Self:
-        """
-        As :meth:`from_effect`.
-        """
-        return cls(effect.changed.origin, effect.field, is_changed_object=True)
-
-    @from_effect.register
-    @classmethod
-    def from_variable_change(cls, effect: VariableChange) -> Self:
-        """
-        As :meth:`from_effect`.
-        """
-        return cls(effect.variable)
-
-    @from_effect.register
-    @classmethod
-    def from_world_change(cls, effect: WorldChange) -> Self:
-        """
-        As :meth:`from_effect`.
-        """
-        return cls(world_part=effect.part)
-
-    @from_effect.register
-    @classmethod
-    def from_reading(cls, effect: SourceRead) -> Self:
-        """
-        As :meth:`from_effect`.
-        """
-        holder = None if effect.holder is None else effect.holder.origin
-        return cls.from_source(effect.source, holder)
 
     @classmethod
     def from_source(cls, source: ValueSource, holder: Origin | None = None) -> Self:
