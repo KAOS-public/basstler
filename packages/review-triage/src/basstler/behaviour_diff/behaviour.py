@@ -27,6 +27,7 @@ from basstler.behaviour_diff.call_comparison import (
     SourceFinding,
 )
 from basstler.behaviour_diff.functions import ComparedFunction, FunctionComparison
+from basstler.behaviour_diff.probe.settings import RecordingLimits
 from basstler.behaviour_diff.runs import ProbedCheckout, RecordedCall, Recording
 from basstler.behaviour_diff.test_files import ImportGraph, NearbyTests
 from basstler.directory_tree import DirectoryTree
@@ -148,12 +149,19 @@ class TestChoice:
 
     def tests(self, functions: Iterable[ComparedFunction]) -> list[str]:
         """
-        :return: The tests chosen, in order.
+        :return: The tests chosen, the quickest first.
         """
         chosen: set[str] = set()
         for function in functions:
             chosen.update(self.tests_of(function))
-        return sorted(chosen)
+        return self.quickest_first(chosen)
+
+    def quickest_first(self, tests: Iterable[str]) -> list[str]:
+        """
+        :return: *tests*, the quickest first.
+        """
+        seconds = self.recording.test_seconds
+        return sorted(tests, key=lambda test: (seconds[test], test))
 
     def tests_of(self, function: ComparedFunction) -> list[str]:
         """
@@ -164,8 +172,7 @@ class TestChoice:
         for call in self.recording.by_function.get(function.name, ()):
             if call.test:
                 by_test[call.test].append(call)
-        seconds = self.recording.test_seconds
-        ordered = sorted(by_test, key=lambda test: (seconds[test], test))
+        ordered = self.quickest_first(by_test)
         changed_lines = function.changed_lines[1]
         covered: set[int] = set()
         chosen: list[str] = []
@@ -368,6 +375,13 @@ class TestSearch:
     How many times further files are run for a function that is called too rarely.
     """
 
+    limits: RecordingLimits = RecordingLimits(
+        records_values=False, seconds_for_each_file=15
+    )
+    """
+    How much the search records: no values, and a slow file is not run to its end.
+    """
+
     files_at_first: int = 3
     """
     How many files are run for a function at first; each round runs as many more.
@@ -404,7 +418,7 @@ class TestSearch:
                     files=fresh,
                     processes=self.processes,
                     seconds=left,
-                    records_values=False,
+                    limits=self.limits,
                 )
                 joined = Recording(
                     directories=(*joined.directories, *run.directories), places=()
@@ -754,6 +768,7 @@ class BehaviourDiff:
                     tests=list(tests),
                     processes=max(1, self.processes // at_once),
                     seconds=self.run_seconds * at_once / 8,
+                    limits=RecordingLimits(),
                 )
                 for name in ("tests", "tests-again")
             )

@@ -21,6 +21,7 @@ from basstler.behaviour_diff.probe.settings import (
     ENVIRONMENT_FILE,
     ProbeFile,
     ProbeSettings,
+    RecordingLimits,
 )
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
@@ -292,14 +293,14 @@ class ProbedCheckout:
     # %% running
 
     def started_run(
-        self, name: str, *, tests: list[str] | None = None, records_values: bool = True
+        self, name: str, *, tests: list[str] | None = None, limits: RecordingLimits
     ) -> tuple[Path, Path]:
         """
         Begin a run: from here on every process of the environment writes to it.
 
         :param name: The run's name.
         :param tests: The tests that run, ``None`` for all.
-        :param records_values: Whether arguments, results and effects are recorded.
+        :param limits: How much is recorded.
         :return: The run's directory, and the one for its temporary files.
         """
         directory = self.work / name
@@ -311,7 +312,7 @@ class ProbedCheckout:
                 version.recorded_name: key for key, version in self.functions.items()
             },
             tests=tests,
-            records_values=records_values,
+            limits=limits,
         ).write(directory)
         TextFile(path=self.environment / ENVIRONMENT_FILE).write(
             text=directory.as_posix()
@@ -355,7 +356,8 @@ class ProbedCheckout:
         tests: list[str] | None = None,
         processes: int,
         seconds: float,
-        records_values: bool = True,
+        limits: RecordingLimits,
+        options: tuple[str, ...] = (),
     ) -> Recording:
         """
         Run test files, each distribution's in a run of its own as they expect.
@@ -365,11 +367,12 @@ class ProbedCheckout:
         :param tests: The tests of them that run, ``None`` for all.
         :param processes: How many tests run at once.
         :param seconds: How long they may take; what was recorded until then is kept.
-        :param records_values: Whether arguments, results and effects are recorded.
+        :param limits: How much is recorded.
+        :param options: Further options of pytest.
         :return: What the run recorded.
         """
         directory, temporary = self.started_run(
-            name, tests=tests, records_values=records_values
+            name, tests=tests, limits=limits
         )
         suites: dict[str, list[str]] = defaultdict(list)
         for file in files:
@@ -379,6 +382,7 @@ class ProbedCheckout:
             " ".join(
                 (
                     f"'{self.interpreter}' -m pytest {' '.join(paths)} -q",
+                    *options,
                     "-p no:cacheprovider",
                     f"-p {PROBE_PACKAGE}.recorder",
                     f"-n {processes} --basetemp='{temporary.as_posix()}/{number}'",
@@ -415,7 +419,7 @@ class ProbedCheckout:
         :return: What the run recorded, and for each function the answer of
             :func:`basstler.behaviour_diff.probe.replay.replay_all`.
         """
-        directory, temporary = self.started_run(name)
+        directory, temporary = self.started_run(name, limits=RecordingLimits())
         TextFile(path=directory / ProbeFile.REPLAY).write(
             text=json.dumps(
                 [

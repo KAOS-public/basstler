@@ -286,6 +286,21 @@ class CallRecorder:
     The threads the recorder itself runs on now, whose effects are its own.
     """
 
+    seconds_of_files: Counter[str] = field(default_factory=Counter)
+    """
+    How long this process has run the tests of each file.
+    """
+
+    running_file: str = ""
+    """
+    The file of the test that runs now.
+    """
+
+    started_at: float = 0
+    """
+    When that test began.
+    """
+
     # %% starting
 
     def start(self) -> None:
@@ -367,14 +382,14 @@ class CallRecorder:
         self.counts[test, name] += 1
         self.counts["", name] += 1
         if (
-            self.counts[test, name] > self.settings.calls_for_each_test
-            or self.counts["", name] > self.settings.calls_for_each_process
+            self.counts[test, name] > self.settings.limits.calls_for_each_test
+            or self.counts["", name] > self.settings.limits.calls_for_each_process
         ):
             return None
         frame = sys._getframe(1)
         thread = threading.get_ident()
         self.at_work.add(thread)
-        records_values = self.settings.records_values
+        records_values = self.settings.limits.records_values
         values = dict(self.argument_values(frame)) if records_values else {}
         call = ActiveCall(
             name,
@@ -426,7 +441,7 @@ class CallRecorder:
         """
         call = self.calls.get(sys._getframe(1))
         if call is not None:
-            if self.settings.records_values:
+            if self.settings.limits.records_values:
                 call.yielded.append(Snapshotter().snapshot(value))
             self.leave(call)
 
@@ -469,7 +484,7 @@ class CallRecorder:
         self.leave(call)
         thread = threading.get_ident()
         self.at_work.add(thread)
-        written = value if self.settings.records_values else None
+        written = value if self.settings.limits.records_values else None
         json.dump(call.record(kind, written), self.output)
         self.output.write("\n")
         self.output.flush()
@@ -517,7 +532,7 @@ class CallRecorder:
         Whether a recorded call runs now that is not interrupted by the recorder.
         """
         return (
-            self.settings.records_values
+            self.settings.limits.records_values
             and threading.get_ident() not in self.at_work
             and any(self.stacks.values())
         )
@@ -606,15 +621,32 @@ class CallRecorder:
 
     def pytest_collection_modifyitems(self, config: Any, items: list[Any]) -> None:
         """
-        Leave out the tests the run does not name.
+        Leave out the tests the run does not name, and run the others in its order.
         """
         if self.settings.tests is None:
             return
-        named = set(self.settings.tests)
+        named = {test: place for place, test in enumerate(self.settings.tests)}
         config.hook.pytest_deselected(
             items=[item for item in items if item.nodeid not in named]
         )
-        items[:] = [item for item in items if item.nodeid in named]
+        items[:] = sorted(
+            (item for item in items if item.nodeid in named),
+            key=lambda item: named[item.nodeid],
+        )
+
+    def pytest_runtest_protocol(self, item: Any) -> bool | None:
+        """
+        Leave out a test whose file has used up its time.
+        """
+        file = item.nodeid.partition("::")[0]
+        limit = self.settings.limits.seconds_for_each_file
+        now = time.monotonic()
+        if self.running_file:
+            self.seconds_of_files[self.running_file] += now - self.started_at
+        self.running_file, self.started_at = file, now
+        if limit is not None and self.seconds_of_files[file] > limit:
+            return True
+        return None
 
     def pytest_runtest_setup(self, item: Any) -> None:
         """
