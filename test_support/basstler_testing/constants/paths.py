@@ -1602,6 +1602,16 @@ class LocaleEncodingSnippet(PathEnumeration):
     mode.
     """
 
+    TEXT_OPENS = DIRECTORY / "text-opens.py"
+    """
+    Every way of opening a file in text mode, one per marked line.
+    """
+
+    OTHER_OPEN_METHODS = DIRECTORY / "other-open-methods.py"
+    """
+    Methods named as :func:`open` is that open no file.
+    """
+
     IMPORTED_SUBPROCESS = DIRECTORY / "imported-subprocess.py"
     """
     Two calls decoding output in the locale encoding through :mod:`subprocess` imported

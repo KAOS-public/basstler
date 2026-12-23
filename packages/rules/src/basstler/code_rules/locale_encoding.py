@@ -5,6 +5,11 @@ cannot encode most of Unicode, and fixes it to UTF-8.
 
 from __future__ import annotations
 
+import bz2
+import gzip
+import inspect
+import io
+import lzma
 from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
@@ -111,6 +116,16 @@ class ModeLetter(StrEnum):
     """
     Opens the file for text.
     """
+
+FILE_OPEN_KEYWORDS = frozenset(
+    keyword
+    for function in (io.open, gzip.open, bz2.open, lzma.open)
+    for keyword in inspect.signature(function).parameters
+)
+"""
+The keyword arguments the standard library's functions opening a file as text take,
+which include every one of :meth:`pathlib.Path.open`.
+"""
 
 
 # %% the fix
@@ -329,20 +344,23 @@ class BinaryOpen(CodePattern):
 
 class FileOpen(CodePattern):
     """
-    A call of :func:`open`, or of a method named so that is given nothing but constants
-    as :meth:`pathlib.Path.open` is, unlike an opener handed a request; unless it names
-    its encoding.
+    A call of :func:`open`, or of a method named so that is given by position nothing
+    but constants and by keyword nothing but :data:`FILE_OPEN_KEYWORDS`, unlike an
+    opener handed a request; unless it names its encoding.
 
         >>> FileOpen.sources_in(source="open(path); path.open('w'); opener.open(request)")
         ['open(path)', "path.open('w')"]
+        >>> FileOpen.sources_in(source="path.open(mode='w'); browser.open(tab='new')")
+        ["path.open(mode='w')"]
     """
 
     @classproperty
     def matcher(cls) -> matchers.OneOf:
         keyword = matchers.Arg(
-            keyword=matchers.AllOf(
-                matchers.Name(),
-                matchers.DoesNotMatch(matchers.Name(TextKeyword.ENCODING)),
+            keyword=matchers.Name(
+                value=matchers.MatchIfTrue(
+                    lambda name: name in FILE_OPEN_KEYWORDS - {TextKeyword.ENCODING}
+                )
             )
         )
         unpacked_keywords = matchers.Arg(keyword=None, star="**")
