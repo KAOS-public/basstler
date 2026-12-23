@@ -21,17 +21,21 @@ from typing import Self
 
 from basstler.credential_redaction import CredentialRedaction
 from basstler.class_property import classproperty
-from basstler.git.environment import GitVariable
+from basstler.git.environment import GitBasstlerVariable, GitVariable
 from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
 from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
 from basstler.git.command_options import GitOption
 from basstler.git.commit import GitCommit
 from basstler.git.locations import CommitScratchFile
-from basstler.git.remote_traffic import RemoteTraffic
+from basstler.git.remote_traffic import (
+    FiledRemoteTraffic,
+    PipedRemoteTraffic,
+    RemoteTraffic,
+)
 from basstler.git.unfinished_packs import UnfinishedPacks
 from basstler.locations import RepositoryStateFile
 from basstler.network_timeout import NETWORK_TIMEOUT
-from basstler.text_file import TextFile
+from basstler.text_file import UTF_8, TextFile
 
 # %% git's options and output
 
@@ -54,7 +58,8 @@ class GitOutputMarker(StrEnum):
     PATH_TERMINATOR = "\0"
     """
     Ends each path git lists under
-    :attr:`basstler.git.command_options.GitOption.NUL_TERMINATED`.
+    :attr:`basstler.git.command_options.GitOption.NUL_TERMINATED`, and each file name
+    ``git grep`` prints under :attr:`basstler.git.command_options.GitOption.NUL_AFTER_FILE_NAME`.
     """
 
     UNCOUNTED_LINES = "-"
@@ -76,6 +81,22 @@ class GitMergeTreeExitCode(ExitCode):
     CONFLICT = 1
     """
     The merge conflicts in at least one file.
+    """
+
+
+class GitFileMode(StrEnum):
+    """
+    The mode a commit records a file with.
+    """
+
+    REGULAR = "100644"
+    """
+    A file that is only read and written.
+    """
+
+    EXECUTABLE = "100755"
+    """
+    A file that can be run.
     """
 
 
@@ -195,15 +216,12 @@ class GitCommandResult:
     """
     output: str
     """
-    Git's stripped stdout.
+    Git's stdout, stripped unless the command was run to keep its whitespace; a byte
+    that is not UTF-8 is kept as the lone surrogate Python stands in for it.
     """
     error_output: str
     """
     Git's stripped stderr, without any credential in it.
-    """
-    printed_output: str = ""
-    """
-    Git's stdout with the whitespace it opens and ends with.
     """
 
     @classmethod
@@ -214,19 +232,20 @@ class GitCommandResult:
         exit_status: int,
         output: str,
         error_output: str,
+        strip_output: bool,
     ) -> Self:
         """
         :param arguments: The git subcommand and its arguments, as invoked.
         :param exit_status: The status git exited with.
         :param output: What it wrote to stdout.
         :param error_output: What it wrote to stderr.
+        :param strip_output: Whether to leave out the whitespace around the stdout.
         :return: The finished command.
         """
         return cls(
             arguments=arguments,
             exit_status=exit_status,
-            output=output.strip(),
-            printed_output=output,
+            output=output.strip() if strip_output else output,
             error_output=CredentialRedaction.from_environment().redacted(
                 text=error_output.strip()
             ),
@@ -406,7 +425,13 @@ class GitCommandRunner:
 
     silence_check_interval: timedelta = timedelta(seconds=0.2)
     """
-    How often a command under :attr:`network_timeout` is checked for a silent remote.
+    How often a command under a limit is checked for having reached it.
+    """
+
+    network_time_limit: timedelta | None = None
+    """
+    How long a command talking to a remote may take in all, however much it is sent,
+    before it is stopped, ``None`` for no limit.
     """
 
     @classmethod
@@ -414,9 +439,27 @@ class GitCommandRunner:
         """
         :param working_directory: The checkout every command runs in.
         :return: A runner that stops a network command whose remote stays silent for
-            :data:`basstler.network_timeout.NETWORK_TIMEOUT`.
+            :data:`basstler.network_timeout.NETWORK_TIMEOUT`, or that takes that long in
+            all while a session waits for it.
         """
-        return cls(working_directory=working_directory, network_timeout=NETWORK_TIMEOUT)
+        session_waits = GitBasstlerVariable.SESSION_WAITS.is_true()
+        return cls(
+            working_directory=working_directory,
+            network_timeout=NETWORK_TIMEOUT,
+            network_time_limit=NETWORK_TIMEOUT if session_waits else None,
+        )
+
+    def _reason_to_stop(self, *, traffic: RemoteTraffic) -> str | None:
+        """
+        :param traffic: What a running command exchanged with its remote.
+        :return: Which limit the command reached, ``None`` while it may go on.
+        """
+        silence, duration = self.network_timeout, self.network_time_limit
+        if silence is not None and traffic.has_been_silent_for(limit=silence):
+            return f"no answer within {silence.total_seconds():g} s"
+        if duration is not None and traffic.has_lasted(limit=duration):
+            return f"not finished within {duration.total_seconds():g} s"
+        return None
 
     @staticmethod
     def _subcommand(*, arguments: tuple[str, ...]) -> str | None:
@@ -434,7 +477,10 @@ class GitCommandRunner:
         return None
 
     def attempt(
-        self, *arguments: str, environment: Mapping[str, str] | None = None
+        self,
+        *arguments: str,
+        environment: Mapping[str, str] | None = None,
+        strip_output: bool = True,
     ) -> GitCommandResult:
         """
         Run a command whose failure is an expected outcome.
@@ -442,11 +488,13 @@ class GitCommandRunner:
         :param arguments: The git subcommand and its arguments.
         :param environment: Variables to set for this command on top of the process's
             own.
+        :param strip_output: Whether to leave out the whitespace around git's stdout.
         :return: The finished command.
         """
         variables = environment or {}
         talks_to_remote = self._subcommand(arguments=arguments) in set(RemoteSubcommand)
-        if not talks_to_remote or self.network_timeout is None:
+        has_no_limit = self.network_timeout is None and self.network_time_limit is None
+        if not talks_to_remote or has_no_limit:
             process = self._start(*arguments, environment=variables)
             output, error_output = process.communicate()
             return GitCommandResult.of_exited_process(
@@ -454,15 +502,18 @@ class GitCommandRunner:
                 exit_status=process.returncode,
                 output=output,
                 error_output=error_output,
+                strip_output=strip_output,
             )
         unfinished_packs = UnfinishedPacks.in_directory(self._pack_directory())
-        with RemoteTraffic.watched() as traffic:
+        channel = FiledRemoteTraffic if os.name == "nt" else PipedRemoteTraffic
+        with channel.watched() as traffic:
             process = self._start(
                 *arguments,
                 environment={**variables, **traffic.environment},
+                inherited_descriptors=traffic.inherited_descriptors,
                 has_own_session=True,
             )
-            while not traffic.has_been_silent_for(limit=self.network_timeout):
+            while (reason := self._reason_to_stop(traffic=traffic)) is None:
                 try:
                     output, error_output = process.communicate(
                         timeout=self.silence_check_interval.total_seconds()
@@ -474,16 +525,17 @@ class GitCommandRunner:
                     exit_status=process.returncode,
                     output=output,
                     error_output=error_output,
+                    strip_output=strip_output,
                 )
             self._kill_process_tree(process=process)
             process.communicate()
-            if traffic.has_begun_a_pack:
+            if self._writes_a_pack_for(object_count=traffic.received_object_count):
                 unfinished_packs.delete_the_only_one_begun_since()
         return GitCommandResult(
             arguments=arguments,
             exit_status=TimedOutStatus.TIMED_OUT,
             output="",
-            error_output=f"no answer within {self.network_timeout.total_seconds():g} s",
+            error_output=reason,
         )
 
     def _pack_directory(self) -> Path:
@@ -494,15 +546,30 @@ class GitCommandRunner:
         pack_directory = self.attempt("rev-parse", GitOption.GIT_PATH, "objects/pack")
         return self.working_directory / pack_directory.output
 
+    def _writes_a_pack_for(self, *, object_count: int) -> bool:
+        """
+        :param object_count: How many objects a fetch receives.
+        :return: Whether git writes them as a pack, not one by one.
+        """
+        least_objects = 100
+        for key in ("transfer.unpackLimit", "fetch.unpackLimit"):
+            limit = self.attempt("config", GitOption.AS_INTEGER, GitOption.GET, key)
+            if limit.succeeded and int(limit.output) >= 0:
+                least_objects = int(limit.output)
+        return object_count > 0 and object_count >= least_objects
+
     def _start(
         self,
         *arguments: str,
         environment: Mapping[str, str],
+        inherited_descriptors: tuple[int, ...] = (),
         has_own_session: bool = False,
     ) -> subprocess.Popen[str]:
         """
         :param arguments: The git subcommand and its arguments.
         :param environment: Variables to set on top of the process's own.
+        :param inherited_descriptors: This process's file descriptors it can use, the
+            standard ones aside.
         :param has_own_session: Whether it can be stopped with every process it starts.
         :return: The running command, whose output is collected.
         """
@@ -511,8 +578,10 @@ class GitCommandRunner:
             cwd=self.working_directory,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            encoding="utf-8",
+            encoding=UTF_8,
+            errors="surrogateescape",
             env={**os.environ, **environment},
+            pass_fds=inherited_descriptors,
             start_new_session=has_own_session,
         )
 
@@ -645,8 +714,8 @@ class GitCommandRunner:
         :return: Its text without the final newline, or ``None`` when the commit has
             no such file.
         """
-        shown = self.attempt("show", f"{commit}:{PurePosixPath(path)}")
-        return shown.output if shown.succeeded else None
+        shown = self.show_file(commit=commit, path=path)
+        return shown.output.removesuffix("\n") if shown.succeeded else None
 
     def read_file_at(self, *, commit: str, path: str | PurePath) -> str | None:
         """
@@ -654,17 +723,21 @@ class GitCommandRunner:
 
         :raises GitCommandFailed: If git cannot read the commit or the file it holds.
         """
-        text = self.read_whole_file_at(commit=commit, path=path)
-        return None if text is None else text.strip()
-
-    def read_whole_file_at(self, *, commit: str, path: str | PurePath) -> str | None:
-        """
-        :meth:`read_file_at`, with the whitespace the file opens and ends with.
-        """
         if not self.paths_at(path, commit=commit):
             return None
-        shown = self.attempt("show", f"{commit}:{PurePosixPath(path)}")
-        return shown.raise_if_failed().printed_output
+        shown = self.show_file(commit=commit, path=path).raise_if_failed()
+        return shown.output.removesuffix("\n")
+
+    def show_file(self, *, commit: str, path: str | PurePath) -> GitCommandResult:
+        """
+        :param commit: The commit to read from.
+        :param path: The file's path from the commit's root.
+        :return: The command printing the file's text as it is, failed when git cannot
+            read it.
+        """
+        return self.attempt(
+            "show", f"{commit}:{PurePosixPath(path)}", strip_output=False
+        )
 
     def paths_at(
         self, *paths: str | PurePath, commit: str
@@ -692,6 +765,25 @@ class GitCommandRunner:
             if path
         )
 
+    def executable_paths(self, *, commit: str) -> frozenset[PurePosixPath]:
+        """
+        :param commit: The commit to list.
+        :return: The path of every executable file the commit holds.
+        :raises GitCommandFailed: If the commit does not resolve.
+        """
+        listed = self.run(
+            "ls-tree",
+            GitOption.FULL_TREE,
+            GitOption.RECURSIVE,
+            GitOption.NUL_TERMINATED,
+            commit,
+        )
+        return frozenset(
+            PurePosixPath(entry.partition(GitOutputMarker.FIELD_SEPARATOR)[2])
+            for entry in listed.split(GitOutputMarker.PATH_TERMINATOR)
+            if entry.startswith(GitFileMode.EXECUTABLE)
+        )
+
     def commit_files(
         self,
         *,
@@ -703,7 +795,8 @@ class GitCommandRunner:
     ) -> str:
         """
         Commit files on top of a commit without touching the working tree or the index,
-        keeping every file of the parent not given or removed.
+        keeping every file of the parent not given or removed, and an executable file
+        executable.
 
         :param parent: The commit to build on, ``None`` for a commit with no parent.
         :param files: What to write, by path, each without its final newline.
@@ -713,6 +806,7 @@ class GitCommandRunner:
         :param removed_paths: The parent's files the commit leaves out, by path.
         :return: The new commit.
         """
+        executable = self.executable_paths(commit=parent) if parent else frozenset()
         with tempfile.TemporaryDirectory() as scratch:
             index = {
                 GitVariable.INDEX_FILE: (
@@ -724,11 +818,16 @@ class GitCommandRunner:
             for path, text in files.items():
                 TextFile(path=blob_file).write(text=text + "\n")
                 blob = self.run("hash-object", GitOption.WRITE_OBJECT, str(blob_file))
+                mode = (
+                    GitFileMode.EXECUTABLE
+                    if PurePosixPath(path) in executable
+                    else GitFileMode.REGULAR
+                )
                 self.run(
                     "update-index",
                     GitOption.ADD_TO_INDEX,
                     GitOption.CACHE_INFO,
-                    f"100644,{blob},{path}",
+                    f"{mode},{blob},{path}",
                     environment=index,
                 )
             for path in removed_paths:
@@ -925,8 +1024,18 @@ class GitCommandRunner:
 
     def unmerged_paths(self) -> tuple[str, ...]:
         """:return: The paths the integration that just failed left conflicted."""
-        unmerged = self.attempt("diff", GitOption.NAME_ONLY, GitOption.UNMERGED_ONLY)
-        return tuple(path for path in unmerged.output.splitlines() if path)
+        unmerged = self.attempt(
+            "diff",
+            GitOption.NAME_ONLY,
+            GitOption.UNMERGED_ONLY,
+            GitOption.NUL_TERMINATED,
+            strip_output=False,
+        )
+        return tuple(
+            path
+            for path in unmerged.output.split(GitOutputMarker.PATH_TERMINATOR)
+            if path
+        )
 
     def push(self, *, proposed: ProposedPush) -> GitCommandResult:
         """
@@ -1015,8 +1124,8 @@ class TransientGitSetting:
 
 class CommitTrailer(StrEnum):
     """
-    The trailer keys basstler writes into the commits it makes, and later recognises
-    those commits by.
+    The trailer keys basstler recognises commits by, most of which it writes into the
+    commits it makes itself.
     """
 
     RESTACKED_PARENT = "Restacked-parent"
@@ -1033,6 +1142,11 @@ class CommitTrailer(StrEnum):
     """
     The identifier of the upstream-reviews request whose branch the commit is on,
     marking the branch as basstler's own rather than one a person made.
+    """
+
+    CODE_MODIFICATION_PLAN = "Code-Modification-Plan"
+    """
+    Names a code modification plan the commit applied, so review triage can replay it.
     """
 
 

@@ -68,7 +68,8 @@ class BranchPullRequests:
             head_repository = head[PullRequestHeadKey.HEAD_REPOSITORY]
             if (
                 head_repository is None
-                or head_repository[PullRequestHeadKey.FULL_NAME] != repository.full_name
+                or Repository.parse(text=head_repository[PullRequestHeadKey.FULL_NAME])
+                != repository
             ):
                 continue
             branch = head[PullRequestHeadKey.REFERENCE]
