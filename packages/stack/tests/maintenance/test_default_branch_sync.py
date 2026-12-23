@@ -261,6 +261,26 @@ def test_a_file_a_session_branch_ignores_is_not_overwritten_once_the_upstream_tr
     assert forked.commit_at(reference="HEAD") == starting_point
     assert report.checked_out_branch_fast_forwarded == 0
     assert report.checked_out_branch_behind == 1
+    assert "settings.txt" in report.follow_up_rows[-1]
+
+
+def test_a_refused_move_of_the_base_names_the_file_in_the_way(
+    forked: ForkedScratchRepository, tmp_path: Path
+):
+    """
+    The person has to know which file to move before moving the base by hand.
+    """
+    forked.advance_upstream(commit_count=1)
+    other_worktree = tmp_path / "other worktree"
+    forked.repository.run_git(
+        "worktree", "add", "--quiet", other_worktree.as_posix(), DEFAULT_BRANCH
+    )
+    TextFile(path=other_worktree / SHARED_FILE).write(text="an uncommitted edit\n")
+
+    report = sync(forked)
+
+    assert report.outcome is BaseOutcome.LOCAL_UPDATE_REFUSED
+    assert SHARED_FILE in report.outcome_line
 
 
 def test_reports_a_base_that_already_matches(forked: ForkedScratchRepository):

@@ -13,7 +13,7 @@ from pathlib import Path
 
 from basstler.credential_redaction import CredentialRedaction
 from basstler.exit_codes import CommandFailure
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.github.client import GitHubAttemptReader
 from basstler.github.repository import MalformedRepositoryError, Repository
 from basstler.maintenance.fast_forward import (
@@ -62,7 +62,7 @@ class BaseOutcome(StrEnum):
 
     LOCAL_UPDATE_REFUSED = "local-update-refused"
     """
-    The base is checked out with changes git will not overwrite.
+    The base is checked out and git refused to move it over a file standing in the way.
     """
 
     CURRENT = "current"
@@ -139,6 +139,23 @@ class DefaultBranchReport:
     How many commits the checked-out branch is still behind the base.
     """
 
+    refusal_by_git: str = ""
+    """
+    What git said when it refused to fast-forward the base or the checked-out branch,
+    naming the files in the way; empty when it did not.
+    """
+
+    @property
+    def way_past_the_refusal(self) -> str:
+        """
+        :return: Git's refusal in one line, and what to do before moving the branch by
+            hand, which would write over a file git ignores.
+        """
+        return (
+            f"git said: {' '.join(self.refusal_by_git.split())} - move each file it "
+            f"names away first, since a plain 'git merge' overwrites an ignored one"
+        )
+
     dropped_tracking_reference: str = ""
     """
     The tracking ref of the fast-forwarded branch that was deleted because the fork has
@@ -162,8 +179,8 @@ class DefaultBranchReport:
                 )
             case BaseOutcome.LOCAL_UPDATE_REFUSED:
                 return (
-                    f"'{self.base_branch}' is behind {self.upstream} but is checked out "
-                    f"with changes git will not overwrite - left as it is"
+                    f"'{self.base_branch}' is behind {self.upstream} but git refused to "
+                    f"move it - left as it is. {self.way_past_the_refusal}"
                 )
             case BaseOutcome.CURRENT:
                 return f"'{self.base_branch}' already matches {self.upstream}"
@@ -214,9 +231,11 @@ class DefaultBranchReport:
                 f"'{self.fork_remote}' - it would count the fast-forward as unpushed work"
             )
         if self.checked_out_branch_behind:
+            refusal = f". {self.way_past_the_refusal}" if self.refusal_by_git else ""
             rows.append(
                 f"this branch is {self.checked_out_branch_behind} commit(s) behind "
-                f"'{self.base_branch}' - merge or rebase it before planning on a stale base"
+                f"'{self.base_branch}' - merge or rebase it before planning on a stale "
+                f"base{refusal}"
             )
         return tuple(rows)
 
@@ -451,10 +470,13 @@ class DefaultBranchSync:
                     "rev-list", GitOption.COUNT, f"{local_tip}..{upstream_tip}"
                 )
             )
-        if local_tip != upstream_tip and not self.move_local_base(
-            local_tip=local_tip, upstream_tip=upstream_tip
-        ):
-            return self.report(outcome=BaseOutcome.LOCAL_UPDATE_REFUSED)
+        if local_tip != upstream_tip:
+            moved = self.move_local_base(local_tip=local_tip, upstream_tip=upstream_tip)
+            if not moved.succeeded:
+                return self.report(
+                    outcome=BaseOutcome.LOCAL_UPDATE_REFUSED,
+                    refusal_by_git=moved.error_output,
+                )
 
         return self.report(
             outcome=BaseOutcome.FAST_FORWARDED
@@ -479,17 +501,22 @@ class DefaultBranchSync:
         if not branch or branch == self.base_branch or not behind:
             return {"checked_out_branch_behind": behind}
         head = self.git.commit_at(reference="HEAD")
-        if self.git.contains(
-            candidate=head, descendant=base_tip
-        ) and self.fast_forward_worktree(git=self.git, tip=base_tip):
-            return {
-                "checked_out_branch": branch,
-                "checked_out_branch_fast_forwarded": behind,
-                "dropped_tracking_reference": self.drop_stale_tracking_reference(
-                    branch=branch, previous_tip=head, base_tip=base_tip
-                ),
-            }
-        return {"checked_out_branch": branch, "checked_out_branch_behind": behind}
+        still_behind = {
+            "checked_out_branch": branch,
+            "checked_out_branch_behind": behind,
+        }
+        if not self.git.contains(candidate=head, descendant=base_tip):
+            return still_behind
+        moved = self.fast_forward_worktree(git=self.git, tip=base_tip)
+        if not moved.succeeded:
+            return {**still_behind, "refusal_by_git": moved.error_output}
+        return {
+            "checked_out_branch": branch,
+            "checked_out_branch_fast_forwarded": behind,
+            "dropped_tracking_reference": self.drop_stale_tracking_reference(
+                branch=branch, previous_tip=head, base_tip=base_tip
+            ),
+        }
 
     def drop_stale_tracking_reference(
         self, *, branch: str, previous_tip: str, base_tip: str
@@ -523,7 +550,9 @@ class DefaultBranchSync:
         )
         return tracking_reference if deleted.succeeded else ""
 
-    def move_local_base(self, *, local_tip: str | None, upstream_tip: str) -> bool:
+    def move_local_base(
+        self, *, local_tip: str | None, upstream_tip: str
+    ) -> GitCommandResult:
         """
         Fast-forward this clone's base onto the upstream's tip.
 
@@ -533,26 +562,26 @@ class DefaultBranchSync:
 
         :param local_tip: Where the base points now, ``None`` if this clone has none.
         :param upstream_tip: Where it is to point.
-        :return: Whether it moved.
+        :return: The command that moved it, or was refused.
         """
         worktree = self.git.worktree_holding(branch=self.base_branch)
         if worktree is None:
             return self.git.attempt(
                 "update-ref", self.local_reference, upstream_tip, local_tip or ""
-            ).succeeded
+            )
         return self.fast_forward_worktree(
             git=replace(self.git, working_directory=worktree), tip=upstream_tip
         )
 
     @staticmethod
-    def fast_forward_worktree(*, git: GitCommandRunner, tip: str) -> bool:
+    def fast_forward_worktree(*, git: GitCommandRunner, tip: str) -> GitCommandResult:
         """
         Fast-forward the branch a worktree has checked out, with its files, unless that
         would write over an uncommitted change or a file git ignores.
 
         :param git: The runner working in that worktree.
         :param tip: The commit the branch is to point at.
-        :return: Whether it moved.
+        :return: The merge, or git's refusal naming the files in the way.
         """
         return git.attempt(
             "merge",
@@ -561,7 +590,7 @@ class DefaultBranchSync:
             GitOption.NO_OVERWRITE_IGNORED,
             GitOption.QUIET,
             tip,
-        ).succeeded
+        )
 
     def publish_to_fork(self) -> FastForwardOutcome | None:
         """
