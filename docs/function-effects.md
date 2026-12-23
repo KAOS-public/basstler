@@ -9,7 +9,7 @@ basstler code-questions functions "<condition>" --commit <commit>
 ```
 
 `effects` describes one function. `functions` lists every function a condition holds
-for. The functions are read again for each question, which takes between 3 and 55
+for. The functions are read again for each question, which takes between 4 and 66
 seconds for every 10,000 lines of the commit: about six minutes on basstler itself.
 
 ## What is told of a function
@@ -123,20 +123,20 @@ only, so each condition gives two queries: where it surely holds, and where it m
 
 The test suites of basstler and of eight public projects ran under a tracer, and each
 call, exception and change of an argument the tracer saw was looked up in the facts.
-The facts are those of commit `56a9198a`; the basstler that was run and read is commit
+The facts are those of commit `f49a6812`; the basstler that was run and read is commit
 `ce65c7f7`.
 
 | Project | Calls seen | Missed | Assumption broken | Exceptions seen | Missed | Assumption broken | Argument changes seen | Missed | Assumption broken | Seconds for 10,000 lines |
 |---|---|---|---|---|---|---|---|---|---|---|
-| h11 | 537 | 0 | 0 | 44 | 0 | 0 | 123 | 0 | 0 | 23 |
-| click | 4,201 | 8 | 7 | 260 | 0 | 0 | 746 | 0 | 1 | 14 |
+| h11 | 537 | 0 | 0 | 44 | 0 | 0 | 123 | 0 | 0 | 21 |
+| click | 4,201 | 8 | 7 | 260 | 0 | 0 | 746 | 0 | 1 | 15 |
 | packaging | 4,599 | 1 | 110 | 192 | 0 | 2 | 510 | 0 | 4 | 9 |
-| itsdangerous | 234 | 0 | 0 | 22 | 0 | 0 | 35 | 0 | 0 | 3 |
-| idna | 1,271 | 0 | 0 | 117 | 0 | 0 | 70 | 0 | 0 | 11 |
-| tomlkit | 2,380 | 0 | 50 | 139 | 0 | 1 | 334 | 0 | 0 | 16 |
-| jinja2 | 3,263 | 4 | 41 | 200 | 0 | 3 | 793 | 0 | 4 | 54 |
-| more-itertools | 2,180 | 1 | 94 | 328 | 0 | 12 | 176 | 0 | 9 | 5 |
-| basstler | 27,311 | 3 | 272 | 374 | 0 | 1 | 4,943 | 0 | 235 | 16 |
+| itsdangerous | 234 | 0 | 0 | 22 | 0 | 0 | 35 | 0 | 0 | 4 |
+| idna | 1,271 | 0 | 0 | 117 | 0 | 0 | 70 | 0 | 0 | 15 |
+| tomlkit | 2,380 | 0 | 50 | 139 | 0 | 1 | 334 | 0 | 0 | 23 |
+| jinja2 | 3,263 | 4 | 41 | 200 | 0 | 3 | 793 | 0 | 4 | 66 |
+| more-itertools | 2,180 | 1 | 94 | 328 | 0 | 12 | 176 | 0 | 9 | 4 |
+| basstler | 27,311 | 3 | 272 | 374 | 0 | 1 | 4,943 | 0 | 235 | 18 |
 
 "Missed" means the facts said nothing, not even that a step is open. "Assumption broken"
 means the facts rest on "operations are plain", and an operator or a loop did run code of
