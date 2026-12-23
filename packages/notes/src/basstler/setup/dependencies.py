@@ -59,12 +59,8 @@ class PyprojectKey(StrEnum):
 
     ENTRY_POINTS = "entry-points"
     """
-    The table of that table holding the package's entry points, by group.
-    """
-
-    SCRIPTS = "scripts"
-    """
-    The table of that table holding the commands the package installs.
+    The table of that table holding the package's entry points, by group, without the
+    commands it installs.
     """
 
     TOOL = "tool"
@@ -383,14 +379,10 @@ class DependencyDeclaration(RequirementSource):
 
     def entry_points(self) -> frozenset[EntryPoint]:
         """
-        :return: Every entry point it declares, its commands among them.
+        :return: Every entry point it declares, apart from its commands.
         :raises UnreadableDependencyDeclarationError: If the file is absent.
         """
-        project = self._project_table()
-        groups = {
-            **project.get(PyprojectKey.ENTRY_POINTS, {}),
-            SCRIPTS_GROUP: project.get(PyprojectKey.SCRIPTS, {}),
-        }
+        groups = self._project_table().get(PyprojectKey.ENTRY_POINTS, {})
         return frozenset(
             EntryPoint(name=name, value=value, group=group)
             for group, entries in groups.items()
@@ -401,14 +393,16 @@ class DependencyDeclaration(RequirementSource):
     def is_registered_as_declared(self) -> bool:
         """
         Whether the project is installed with the entry points it declares, which an
-        editable install takes over only when it is installed again.
+        editable install takes over only when it is installed again. Its commands are
+        left out: a missing one is noticed when it is run.
         """
         installed = next(
             iter(distributions(name=self.project().distribution_name)), None
         )
-        return (
-            installed is not None
-            and frozenset(installed.entry_points) == self.entry_points()
+        return installed is not None and self.entry_points() == frozenset(
+            entry_point
+            for entry_point in installed.entry_points
+            if entry_point.group != SCRIPTS_GROUP
         )
 
     def _project_table(self) -> dict[str, Any]:
