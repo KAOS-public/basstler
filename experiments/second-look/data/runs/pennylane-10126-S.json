@@ -1,0 +1,143 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 16,
+  "duration_ms": 512697,
+  "total_cost_usd": 0.3589652,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 51471,
+   "cache_read_input_tokens": 532292,
+   "output_tokens": 9980,
+   "output_tokens_details": {
+    "thinking_tokens": 3066
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 51471,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 423,
+     "cache_read_input_tokens": 57519,
+     "cache_creation_input_tokens": 706,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 706
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Fixed a bug where `subcircuit` renamed the caller's rule (reusing it gave a class called `..._decomp`), replaced the duplicated argument forwarding with `partial`, added a test and tidied another; edits are uncommitted.\nAll 29 tests, both documentation examples (via my own doctest runner, as Sybil isn't installed) and `black` pass; `pylint`, `isort` and `tach` aren't installed, so weren't run.\nEach of 16 deliberately broken lines made the tests fail (run on a copy; an earlier timed-out run left one line deleted here, which I restored).\nBefore review, decide on this: rules are registered by class name, so creating a second subcircuit with the same name (e.g. re-running a notebook cell) raises `ValueError`, and reusing a built-in's name would attach to its rules.\nAlso, omitting `register_resources` gives an unclear `AttributeError`; I left it, since `AGENTS.md` asks for minimal validation.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git show HEAD && ls && ls .github AGENTS.md CLAUDE.md 2>/dev/null"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat AGENTS.md CLAUDE.md; cat tach.toml | head -80; grep -n \"ops\\b\\|ops.functions\\|decomposition\" -A4 tach.toml | head -60"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "ls pennylane/core pennylane/core/operator* pennylane/decomposition; cat pennylane/core/operator/operator2.py | sed -n 1,520p"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -n \"def register_resources\" -A200 pennylane/decomposition/decomposition_rule.py | grep -v '^\\d*-\\s*$' | head -90; grep -n \"class DecompositionRule\\|class \\|def add_decomps\\|def __init__\\|self\\.name\\|def name\\|_impl\\|def _auto\\|_decompositions\\[\" pennylane/decomposition/decomposition_rule.py; grep -n \"def add_decomps\" -A90 pennylane/decomposition/decomposition_rule.py; grep -rn \"type(.*(Operator2\\|qfunc\\._impl\\|make_operator\\|def custom_op\" pennylane | head -20"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 354,452p pennylane/decomposition/decomposition_rule.py; cat pennylane/core/operator/meta.py; grep -n \"def __init_subclass__\" -A90 pennylane/core/operator/operator2.py; grep -n \"def _init_arg_types\\|def _init_wires\" -A40 pennylane/core/operator/operator2.py | head -90"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python -m pytest tests/ops/functions/test_subcircuit.py -q 2>&1 | tail -20; timeout 300 python -m pytest pennylane/ops/functions/subcircuit.py -q 2>&1 | tail -30; grep -n \"sybil\\|Sybil\" -B3 -A15 conftest.py | head -60"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "mkdir -p /tmp/ex && cat > /tmp/ex/run.py <<'EOF'\n\"\"\"Run the code-block/pycon examples of the docstring and changelog entry.\"\"\"\nimport doctest, re, sys, textwrap, inspect\nsys.path.insert(0, \"/work/repository\")\nimport pennylane as qp\n\ndef run(name, text):\n    ns = {\"qp\": qp}\n    out = []\n    pat = re.compile(r\"(?m)^([ \\t]*)(?:\\.\\. code-block:: python\\n\\n|```python\\n)\")\n    pos = 0\n    with qp.decomposition.local_decomps():\n        for chunk in re.split(r\"(?m)(?=^[ \\t]*(?:\\.\\. code-block:: python|```python))\", text):\n            lines = chunk.split(\"\\n\")\n            if lines[0].strip() == \"```python\":\n                end = next(i for i in range(1, len(lines)) if lines[i].strip() == \"```\")\n                exec(textwrap.dedent(\"\\n\".join(lines[1:end])), ns)\n                rest = lines[end + 1:]\n            elif lines[0].strip().startswith(\".. code-block\"):\n                ind = len(lines[2]) - len(lines[2].lstrip())\n                i = 2\n                while i < len(lines) and (not lines[i].strip() or len(lines[i]) - len(lines[i].lstrip()) >= ind):\n                    i += 1\n                exec(textwrap.dedent(\"\\n\".join(lines[2:i])), ns)\n                rest = lines[i:]\n            else:\n                rest = lines\n            body = textwrap.dedent(\"\\n\".join(l for l in rest if l.strip() != \"```\"))\n            t = doctest.DocTestParser().get_doctest(body, ns, name, None, 0)\n            r = doctest.DocTestRunner(optionflags=doctest.ELLIPSIS | doctest.NORMALIZE_WHITESPACE)\n            r.run(t, clear_globs=False)\n            ns.update(t.globs)\n            print(name, r.summarize())\n\nrun(\"docstring\", inspect.getdoc(qp.subcircuit))\ncl = open(\"/work/repository/doc/releases/changelog-dev.md\").read()\na = cl.index(\"* Added :func:`pennylane.subcircuit`\"); b = cl.index(\"* Two new numeric Ham\")\nrun(\"changelog\", cl[a:b])\nEOF\ncd /tmp/ex && python run.py\ncat > p.py <<'EOF'\nimport pennylane as qp\nfrom pennylane.core import Operator2\ndef mk(**kw):\n    @qp.subcircuit(dynamic_argnames=\"phi\", **kw)\n    @qp.register_resources({qp.RZ:1})\n    def Op(phi, wires=0):\n        qp.RZ(phi, wires)\n    return Op\nOp = mk()\nprint(Op.dynamic_argnames, Op(1.0), Op.__doc__)\ntry: print(Op(0.1, wires=1).decomposition())\nexcept Exception as e: print(repr(e))\<address>({qp.RZ:1}, name=\"custom\")\ndef Foo(wires): qp.RZ(1, wires)\nA = qp.subcircuit(Foo)\nprint(A.__name__, Foo.name, qp.list_decomps(A))\ntry:\n    B = qp.subcircuit(Foo); print(B.__name__, Foo.name, qp.list_decomps(A), qp.list_decomps(B))\nexcept Exception as e: print(repr(e))\ndef bare(wires): pass\ntry: qp.subcircuit(bare)\nexcept Exception as e: print(repr(e))\nimport pickle, copy\nprint(copy.deepcopy(Op(0.2)))\nEOF\nPYTHONPATH=/work/repository python p.py\ncd /work/repository; grep -rn \"DecompositionRule\" pennylane --include=*.py | grep -v \"^pennylane/decomposition\\|import\\|add_decomps\\|:param\\|list\\[\" | head; grep -rn \"type(.*, (Operator\\|types.new_class\\|__signature__ =\" pennylane | head -20; grep -n \"register_resources\" -B3 pennylane/decomposition/decomposition_rule.py | grep \"def \\|copy\" ; grep -n \"autosummary\\|subcircuit\\|single_qubit_zyz\" -r doc --include=*.rst | head"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'EOF'\np='pennylane/ops/functions/subcircuit.py'\ns=open(p).read()\ns=s.replace('''from inspect import Parameter, Signature, signature\n''','''from copy import copy\nfrom functools import partial\nfrom inspect import Parameter, Signature, signature\n''')\ns=s.replace('''    # registers the decomposition\n    qfunc.name += \"_decomp\"\n    add_decomps(new_operator, qfunc)''','''    # registers the decomposition. The rule is copied so that renaming it does not affect\n    # the object passed in by the caller, which may be used elsewhere\n    rule = copy(qfunc)\n    rule.name = f\"{qfunc.name}_decomp\"\n    add_decomps(new_operator, rule)''')\na=s.index('    if qfunc is not None:\\n')\ns=s[:a]+'''    kwargs = {\n        \"dynamic_argnames\": dynamic_argnames,\n        \"wire_argnames\": wire_argnames,\n        \"compilable_argnames\": compilable_argnames,\n        \"hybrid_argnames\": hybrid_argnames,\n        \"static_argnames\": static_argnames,\n        **cls_attrs,\n    }\n    if qfunc is None:\n        return partial(subcircuit, **kwargs)\n    return _subcircuit(qfunc, **kwargs)\n'''\ns=s.replace(\"**cls_attrs: additional class attributes to set on the created operator class\",\"**cls_attrs: additional class attributes to set on the created operator class, such as\\n            :attr:`~.Operator2.arg_specs`\")\nopen(p,'w').write(s)\np='tests/ops/functions/test_subcircuit.py'\ns=open(p).read()\ns=s.replace(\"decomposition containing of an instance that contains\",\"decomposition of an instance that contains\")\ns=s.replace('''        @qp.register_resources({qp.RZ: 1})\n        def AttrOp(wires):''','''        @qp.register_resources({qp.H: 1})\n        def AttrOp(wires):''')\ns=s.replace('''    def test_adjoint_decomposition(self):''','''    def test_input_rule_is_not_modified(self):\n        \"\"\"Test that the same rule can be used to create several operators, without being\n        renamed.\"\"\"\n\n        @qp.register_resources({qp.H: 1})\n        def ReusedOp(wires):\n            qp.H(wires)\n\n        first = qp.subcircuit(ReusedOp)\n        second = qp.subcircuit(ReusedOp)\n\n        assert ReusedOp.name == \"ReusedOp\"\n        for op_type in (first, second):\n            assert op_type.__name__ == \"ReusedOp\"\n            assert [rule.name for rule in qp.list_decomps(op_type)] == [\"ReusedOp_decomp\"]\n\n    def test_adjoint_decomposition(self):''')\nopen(p,'w').write(s)\nEOF\nF=pennylane/ops/functions/subcircuit.py; T=tests/ops/functions/test_subcircuit.py\npython -m pytest $T -q -p no:cacheprovider 2>&1 | tail -3; (cd /tmp/ex && python run.py)\npylint -rn -sn --persistent=n --rcfile=.pylintrc $F; pylint -rn -sn --persistent=n --rcfile=tests/.pylintrc $T; black --config pyproject.toml --check $F $T; isort --settings-path pyproject.toml --check $F $T; tach check 2>&1 | tail -8; git status --short"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'EOF'\np='tests/ops/functions/test_subcircuit.py'\ns=open(p).read()\ns=s.replace('''            assert [rule.name for rule in qp.list_decomps(op_type)] == [\"ReusedOp_decomp\"]''','''            # the registry is keyed by class name, so both classes share the same rules\n            assert {rule.name for rule in qp.list_decomps(op_type)} == {\"ReusedOp_decomp\"}''')\nopen(p,'w').write(s)\nEOF\ncat > /tmp/ex/mut.py <<'EOF'\nimport pathlib, subprocess\np = pathlib.Path(\"pennylane/ops/functions/subcircuit.py\")\norig = p.read_text()\nmuts = [(\"(self_p, *s.parameters.values())\", \"(self_p,)\"),\n (\"    _init.__signature__ = init_sig\\n\", \"\"),\n (\"Operator2.__init__(self, *args, **kwargs)\", \"Operator2.__init__(self, *args)\"),\n ('attrs = dict(cls_attrs)', 'attrs = {k: v for k, v in cls_attrs.items() if k.endswith(\"argnames\")}'),\n ('    attrs[\"__doc__\"] = qfunc._impl.__doc__\\n', \"\"),\n ('    attrs[\"__module__\"] = qfunc._impl.__module__\\n', \"\"),\n (\"rule = copy(qfunc)\", \"rule = qfunc\"),\n ('f\"{qfunc.name}_decomp\"', \"qfunc.name\"),\n (\"    add_decomps(new_operator, rule)\\n\", \"\"),\n ('wire_argnames=(\"wires\",),\\n', 'wire_argnames=(),\\n'),\n (\"return partial(subcircuit, **kwargs)\", \"return partial(subcircuit)\")]\nmuts += [(f'        \"{n}_argnames\": {n}_argnames,\\n', \"\") for n in (\"dynamic\",\"wire\",\"compilable\",\"hybrid\",\"static\")]\ntry:\n    for a, b in muts:\n        assert a in orig, a\n        p.write_text(orig.replace(a, b, 1))\n        r = subprocess.run([\"python\",\"-m\",\"pytest\",\"-q\",\"-p\",\"no:cacheprovider\",\"tests/ops/functions/test_subcircuit.py\"],capture_output=True,text=True)\n        print(\"caught\" if r.returncode else \"SURVIVED\", repr(a))\nfinally:\n    p.write_text(orig)\nEOF\npython /tmp/ex/mut.py; python -m pytest tests/ops/functions/test_subcircuit.py -q -p no:cacheprovider 2>&1 | tail -3; python -m pylint --version; python -m isort --version | head -1; python -m tach --version; git diff --stat"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 45; cat /tmp/claude-0/-work-repository/99c51854-9a77-4e4b-822e-0ec742c57a5c/tasks/b4deew1ux.output; ps aux | grep -E \"pytest|pylint|isort|tach\" | grep -v grep | cut -c1-200; cd /work/repository; git status --short"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "timeout 100 python -m pytest tests/ops/functions/test_subcircuit.py -q -p no:cacheprovider -k not_modified 2>&1 | grep -v \"^ *$\" | head -40"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'EOF'\np='tests/ops/functions/test_subcircuit.py'\ns=open(p).read()\na=s.index('    def test_input_rule_is_not_modified'); b=s.index('    def test_adjoint_decomposition(self):')\ns=s[:a]+'''    def test_input_rule_is_not_modified(self):\n        \"\"\"Test that the rule passed to ``subcircuit`` is not renamed, so that it can be\n        reused.\"\"\"\n\n        @qp.register_resources({qp.H: 1})\n        def ReusedOp(wires):\n            qp.H(wires)\n\n        for _ in range(2):\n            with qp.decomposition.local_decomps():\n                op_type = qp.subcircuit(ReusedOp)\n\n                assert ReusedOp.name == \"ReusedOp\"\n                assert op_type.__name__ == \"ReusedOp\"\n                assert [rule.name for rule in qp.list_decomps(op_type)] == [\"ReusedOp_decomp\"]\n\n'''+s[b:]\nopen(p,'w').write(s)\nEOF\nT=tests/ops/functions/test_subcircuit.py\ntimeout 60 python -m pytest $T -q -p no:cacheprovider 2>&1 | tail -3 && timeout 100 python /tmp/ex/mut.py; black --config pyproject.toml --check $T pennylane/ops/functions/subcircuit.py; (cd /tmp/ex && timeout 60 python run.py); git status --short"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git diff pennylane/"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -i 's/^        \"hybrid_argnames\": hybrid_argnames,$/&\\n        \"static_argnames\": static_argnames,/' pennylane/ops/functions/subcircuit.py && grep -c '\"static_argnames\": static_argnames' pennylane/ops/functions/subcircuit.py && rm -rf /tmp/ex/copy && mkdir /tmp/ex/copy && cp -r pennylane tests conftest.py pyproject.toml /tmp/ex/copy/ && cd /tmp/ex/copy && PYTHONPATH=/tmp/ex/copy PYTHONUNBUFFERED=1 timeout 110 python ../mut.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /tmp/ex/copy && PYTHONPATH=$PWD timeout 60 python -m pytest tests/ops/functions/test_subcircuit.py -q -p no:cacheprovider 2>&1 | tail -1; PYTHONPATH=$PWD python -c \"import pennylane;print(pennylane.__file__)\"; cd /work/repository; timeout 60 python -m pytest tests/ops/functions/test_subcircuit.py -q -p no:cacheprovider 2>&1 | tail -1; (cd /tmp/ex && timeout 60 python run.py); black --config pyproject.toml --check pennylane/ops/functions/subcircuit.py tests/ops/functions/test_subcircuit.py; git diff --stat"
+   }
+  }
+ ],
+ "seconds": 513.3,
+ "case": "pennylane-10126",
+ "arm": "S",
+ "edits": "diff --git a/pennylane/ops/functions/subcircuit.py b/pennylane/ops/functions/subcircuit.py\nindex 552fec8..21fb3d1 100644\n--- a/pennylane/ops/functions/subcircuit.py\n+++ b/pennylane/ops/functions/subcircuit.py\n@@ -15,6 +15,8 @@ This module contains ``qp.subcircuit``, a factory function to create operators\n using quantum functions.\n \"\"\"\n \n+from copy import copy\n+from functools import partial\n from inspect import Parameter, Signature, signature\n \n from pennylane.core import Operator2\n@@ -45,9 +47,11 @@ def _subcircuit(qfunc: DecompositionRule, **cls_attrs):\n     # creates a new class\n     new_operator = type(qfunc.name, (Operator2,), attrs)\n \n-    # registers the decomposition\n-    qfunc.name += \"_decomp\"\n-    add_decomps(new_operator, qfunc)\n+    # registers the decomposition. The rule is copied so that renaming it does not affect\n+    # the object passed in by the caller, which may be used elsewhere\n+    rule = copy(qfunc)\n+    rule.name = f\"{qfunc.name}_decomp\"\n+    add_decomps(new_operator, rule)\n     return new_operator\n \n \n@@ -81,7 +85,8 @@ def subcircuit(\n             data structures (pytrees). For more details, see :attr:`~.Operator2.hybrid_argnames`\n         static_argnames (Sequence[str]): names of arguments that are static but **not compilable**.\n             For more details, see :attr:`~.Operator2.static_argnames`\n-        **cls_attrs: additional class attributes to set on the created operator class\n+        **cls_attrs: additional class attributes to set on the created operator class, such as\n+            :attr:`~.Operator2.arg_specs`\n \n     Returns:\n         type[~.Operator2]: a new operator class named after the quantum function\n@@ -124,26 +129,14 @@ def subcircuit(\n     0: \u2500\u2500H\u2500\u2500RZ(0.50)\u2500\u2524\n     Gate Count: {Hadamard: 1, RZ: 1}\n     \"\"\"\n-    if qfunc is not None:\n-        return _subcircuit(\n-            qfunc,\n-            dynamic_argnames=dynamic_argnames,\n-            wire_argnames=wire_argnames,\n-            compilable_argnames=compilable_argnames,\n-            hybrid_argnames=hybrid_argnames,\n-            static_argnames=static_argnames,\n-            **cls_attrs,\n-        )\n-\n-    def wrapper(qfunc_):\n-        return _subcircuit(\n-            qfunc_,\n-            dynamic_argnames=dynamic_argnames,\n-            wire_argnames=wire_argnames,\n-            compilable_argnames=compilable_argnames,\n-            hybrid_argnames=hybrid_argnames,\n-            static_argnames=static_argnames,\n-            **cls_attrs,\n-        )\n-\n-    return wrapper\n+    kwargs = {\n+        \"dynamic_argnames\": dynamic_argnames,\n+        \"wire_argnames\": wire_argnames,\n+        \"compilable_argnames\": compilable_argnames,\n+        \"hybrid_argnames\": hybrid_argnames,\n+        \"static_argnames\": static_argnames,\n+        **cls_attrs,\n+    }\n+    if qfunc is None:\n+        return partial(subcircuit, **kwargs)\n+    return _subcircuit(qfunc, **kwargs)\ndiff --git a/tests/ops/functions/test_subcircuit.py b/tests/ops/functions/test_subcircuit.py\nindex a4b78cd..86a2ad6 100644\n--- a/tests/ops/functions/test_subcircuit.py\n+++ b/tests/ops/functions/test_subcircuit.py\n@@ -115,7 +115,7 @@ class TestClassCreation:\n         \"\"\"Extra keyword arguments are passed through as class attributes.\"\"\"\n \n         @qp.subcircuit(custom_attr=42)\n-        @qp.register_resources({qp.RZ: 1})\n+        @qp.register_resources({qp.H: 1})\n         def AttrOp(wires):\n             qp.H(wires)\n \n@@ -190,7 +190,7 @@ class TestDecomposition:\n         _test_decomposition_rule(op, rule)\n \n     def test_decomposition_with_control_flow_matches_qfunc(self):\n-        \"\"\"Test that a decomposition containing of an instance that contains control flow\n+        \"\"\"Test that a decomposition of an instance that contains control flow\n         matches the quantum function body.\"\"\"\n         op = LoopOp(0.5, w=0, n_iters=3)\n         decomp = op.decomposition()\n@@ -208,6 +208,22 @@ class TestDecomposition:\n         rule = qp.list_decomps(op)[0]\n         _test_decomposition_rule(op, rule)\n \n+    def test_input_rule_is_not_modified(self):\n+        \"\"\"Test that the rule passed to ``subcircuit`` is not renamed, so that it can be\n+        reused.\"\"\"\n+\n+        @qp.register_resources({qp.H: 1})\n+        def ReusedOp(wires):\n+            qp.H(wires)\n+\n+        for _ in range(2):\n+            with qp.decomposition.local_decomps():\n+                op_type = qp.subcircuit(ReusedOp)\n+\n+                assert ReusedOp.name == \"ReusedOp\"\n+                assert op_type.__name__ == \"ReusedOp\"\n+                assert [rule.name for rule in qp.list_decomps(op_type)] == [\"ReusedOp_decomp\"]\n+\n     def test_adjoint_decomposition(self):\n         \"\"\"Test that the adjoint of an operator created by ``subcircuit`` decomposes correctly.\"\"\"\n         op = qp.adjoint(FixedOp(0.5, wires=0))\n"
+}
