@@ -217,6 +217,9 @@ class KeywordCalls(ScopedEdit):
         ]
         rest = updated_node.args[len(names) :]
         if not parameters.takes_any_number:
+            if any(not argument.keyword and argument.star != "**" for argument in rest):
+                self.leave_undecided(call=original_node)
+                return updated_node
             return updated_node.with_changes(args=[*named, *rest])
         return updated_node.with_changes(
             args=[
@@ -381,7 +384,8 @@ class KeywordCalls(ScopedEdit):
             UndecidedCall(
                 function=module.code_for_node(call.func),
                 arguments=", ".join(
-                    module.code_for_node(argument.value) for argument in call.args
+                    f"{argument.star}{module.code_for_node(argument.value)}"
+                    for argument in call.args
                 ),
             )
         )

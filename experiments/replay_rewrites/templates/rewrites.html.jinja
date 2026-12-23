@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What main's rewrites cost the open pull requests</title>
+<style>
+:root { --ink: #1b1f24; --soft: #57606a; --paper: #ffffff; --line: #d8dee4; --left: #b3410e; --spared: #2f6f9f; --anyway: #b9c0c8; }
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #e6e9ed; --soft: #a0a9b4; --paper: #14181d; --line: #333b45; --left: #f0884d; --spared: #6cb0e0; --anyway: #59626d; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 system-ui, sans-serif; }
+header, main, footer { max-width: 60rem; margin: 0 auto; padding: 0 1.25rem; }
+header { padding-top: 3.5rem; }
+h1 { font-size: clamp(1.7rem, 5vw, 2.6rem); line-height: 1.15; margin: 0 0 1.5rem; max-width: 46rem; }
+h2 { margin: 3rem 0 .5rem; font-size: 1.4rem; }
+p { max-width: 42rem; margin: .5rem 0; }
+a { color: inherit; }
+.bar { display: flex; height: 1rem; gap: 2px; }
+.bar i { display: block; border-radius: 2px; }
+.left { background: var(--left); }
+.spared { background: var(--spared); }
+.anyway { background: var(--anyway); }
+.pair { display: grid; grid-template-columns: 9.5rem 1fr 3.5rem; gap: .5rem .75rem; align-items: center; margin: 1.5rem 0; font-size: 1.15rem; }
+.pair .bar { height: 2rem; }
+.pair b { text-align: right; }
+.rows { list-style: none; margin: 1.25rem 0 0; padding: 0; }
+.rows li { border-top: 1px solid var(--line); padding: .6rem 0; display: grid; grid-template-columns: minmax(0, 1fr) 16rem 6.5rem; gap: .25rem 1rem; align-items: center; }
+.rows span { overflow-wrap: anywhere; }
+.rows .count { text-align: right; color: var(--soft); white-space: nowrap; }
+.rows strong { color: var(--soft); font-weight: 650; margin-right: .35rem; }
+.rows .main { color: var(--left); }
+.key { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; color: var(--soft); font-size: .95rem; }
+.key i { display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; margin-right: .4rem; }
+footer { margin: 3rem auto; color: var(--soft); font-size: .95rem; }
+@media (max-width: 40rem) {
+  .rows li { grid-template-columns: minmax(0, 1fr) auto; }
+  .rows li > span:first-child { grid-column: 1 / -1; }
+  .pair { grid-template-columns: 1fr 3rem; }
+  .pair span { grid-column: 1 / -1; margin-bottom: -.4rem; }
+}
+</style>
+</head>
+<body>
+{% set spared = cost.spared %}
+{% set merged = spared | sum(attribute="merged") - spared | sum(attribute="before") %}
+{% set repeated = spared | sum(attribute="repeated") - spared | sum(attribute="before") %}
+{% set link = "https://github.com/KAOS-public/basstler/pull/" %}
+{% set rewrite = cost.commits[0] %}
+<header>
+<h1>One rewrite of main cost the open pull requests {{ merged }} conflicting files. Repeating it on them leaves {{ repeated }}.</h1>
+<div class="pair" role="img" aria-label="{{ merged }} files when merged, {{ repeated }} when the rewrite is repeated">
+<span>Merging it</span><div class="bar"><i class="left" style="width: 100%"></i></div><b>{{ merged }}</b>
+<span>Repeating it</span><div class="bar"><i class="left" style="width: {{ (100 * repeated / merged) | round(1) }}%"></i></div><b>{{ repeated }}</b>
+</div>
+<p>The rewrite is <a href="{{ link }}{{ rewrite.pull_request_number }}">#{{ rewrite.pull_request_number }}</a>, which made every method take its arguments by name. It touched {{ spared | length }} of the {{ cost.conflicting | length }} pull requests that conflict with main. Most of them conflict with other work too, so this saves files, not whole pull requests.</p>
+</header>
+<main>
+<h2>Which changes of main made files conflict</h2>
+<p>Files that began to conflict in an open pull request, by the change of main that caused it.</p>
+{% set largest = rewrite.conflicting_files %}
+<ol class="rows">
+{% for commit in cost.commits if loop.index <= 8 or commit.is_rewrite %}
+<li><span><strong{% if commit.is_rewrite %} class="main"{% endif %}><a href="{{ link }}{{ commit.pull_request_number }}">#{{ commit.pull_request_number }}</a></strong>{{ commit.title }}</span><div class="bar"><i class="{{ 'left' if commit.is_rewrite else 'anyway' }}" style="width: {{ (100 * commit.conflicting_files / largest) | round(1) }}%"></i></div><span class="count">{{ commit.conflicting_files }}</span></li>
+{% endfor %}
+</ol>
+<p class="key"><span><i class="left"></i>changed 100 files or more</span><span><i class="anyway"></i>an ordinary change</span></p>
+
+<h2>Each pull request, before and after</h2>
+<p>The files that conflict once #{{ rewrite.pull_request_number }} is merged, and what repeating it does to them.</p>
+<p class="key"><span><i class="spared"></i>gone when it is repeated</span><span><i class="left"></i>still left from it</span><span><i class="anyway"></i>conflicted before it</span></p>
+{% set widest = spared | map(attribute="merged") | max %}
+<ol class="rows">
+{% for each in spared %}
+<li><span><strong><a href="{{ link }}{{ each.number }}">#{{ each.number }}</a></strong>{{ each.title }}</span><div class="bar">{% for kind in ("spared", "left", "anyway") if each[kind] %}<i class="{{ kind }}" style="width: {{ (100 * each[kind] / widest) | round(1) }}%"></i>{% endfor %}</div><span class="count">{{ each.merged }} &rarr; {{ each.repeated }}</span></li>
+{% endfor %}
+</ol>
+</main>
+<footer>Main and the open pull requests as they were on 23 December 2026. Pull requests opened on one another share files, so they are counted more than once.</footer>
+</body>
+</html>

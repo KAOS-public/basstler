@@ -1,0 +1,123 @@
+number	title
+212	Theme and colour options for the plan site, chosen on the page and set as site defaults
+235	Experiment: goal paths, an ordered path of plan items to an outcome
+238	Experiments package: compare receiver inference with mypy, pyright and Pyrefly
+245	Rename a symbol and relocate an import with reversible code modification actions
+299	Review triage: one branch with every open triage pull request, on main
+300	Install basstler from a clone of its workspace in review-triage.sh
+301	Review triage: resolve a namespace package's modules by their project's src directory
+302	Review triage: prove a class attribute moved into a like class mechanical where it is read
+303	Review triage: triage each file from where the viewer last viewed it
+304	Review triage: prove a definition moved under a new name mechanical by which head definition reproduces it
+305	Review triage: keep reason line numbers right in files whose module documentation is left out
+306	Review triage: prove a property read turned into a method call mechanical
+307	Review triage: report the reasons of the judgment that renamed a file's members
+308	Review triage: give a reassigned parameter its annotated class before the reassignment
+309	Mark viewed for every reviewer, on their own schedule
+311	Prove an import respelled to the module a re-export reads from
+312	Keep the files seen viewed on the personal-notes branch
+313	Answer the receivers basstler cannot infer with the classes Pyrefly reveals
+315	Add agentic loops, and mark every pull request a session pushed viewed
+317	Prove an import added only for an identity decorator
+318	Name the reason for every file that needs review
+319	Prove keyword arguments pytest.raises passes on to its callable
+320	Judge python examples in docstrings as code
+322	Read a signature through a decorator the commit defines as an identity
+323	Count docstrings gained or lost as mechanical where a rule says so
+324	Read a signature through a decorator returning a forwarding wrapper
+326	Push the triage's viewed checkpoints with the GitHub credential or over SSH
+328	Split a pull request after every push, adding commits rather than rewriting
+347	Propose a structural plan change as a template naming each edit
+349	Keep a private repository's plans in a comment on each plan's tracking issue
+350	Show the links of a session's plans and pull requests at every turn's end
+370	Refuse an issue whose body follows none of the repository's forms
+371	Split kickoff into pull-request-kickoff and plan-item-kickoff; check a worktree's imports
+372	Add /work-on, routed to the kickoff or resolve skill by recorded state
+374	Work on GitHub issues through /work-on
+376	Group a goal's path into milestones
+377	Let a goal make a milestone wait for another beyond its plans
+378	Share a goal's milestones out into lanes, each with its owner
+379	Let a goal carry a description, links and a note on each milestone
+380	Filter a goal page's milestones and count them by state
+381	Goal features integration: milestones, waits, lanes, description and page filters
+382	Port the goal-paths experiment onto main
+383	Read a commit's CI from its workflow runs when check runs are refused
+396	Experiment: flows as code on the mandate flow
+409	Add basstler info: what one plan item is about and how it fits its plan
+454	Print the create-session call that starts an item under an orchestrator
+455	Plan items: a claim field, read and validated with the manifest
+456	Plan items: release a claim when its item is not started or done
+457	Plan items: save-plan refuses changes to another holder's claim
+458	Plan items: tell whether a claim's holder still shows signs of life
+459	Plan items: a save may take a stale claim, recording the claim it took
+460	Plan items: the plan page shows who holds each item
+461	Plan items: sort a plan's claims into yours, others', stale and not checked
+462	Plan items: session start lists every plan's claims
+464	Give the hooks deciding a tool call one answer to print
+465	Let playbook steps refuse a tool call
+466	Run the playbook's tool-call steps before a tool call
+467	Share what a hook step kind needs before adding a second one
+468	Add record steps that write down what a tool call did
+469	Run the playbook's record steps after a tool call
+470	Record each prompt the user submits through playbook steps
+471	Let a turn-end step keep the turn going once when it breaks
+472	Stamp at each session's start which hooks are live in it
+473	Add basstler hooks check, failing where the hooks are not live
+477	Rename experiment mode to autonomous and keep the mode per repository
+480	Let a person's model scale be their own table of model and effort
+486	Review triage: prove module, definition and file moves mechanical
+487	Review triage: prove keyword-argument changes mechanical
+488	Review triage: prove a rename of a module-level binding or class attribute mechanical
+489	Test review-triage.sh taking a pull request URL and marking files viewed from a fresh clone
+490	Make review triage faster, show its progress and keep mark-viewed quiet
+491	Review triage: prove a rule fix mechanical by recomputing it on the base
+492	Review triage: prove a file mechanical by replaying the code modification plan its commit recorded
+493	Review triage: prove binding renames in Markdown code blocks
+494	Review triage: a Python module that does not parse needs review
+495	Split proven mechanical changes out of a pull request, and leave one sample per rename
+496	A distinct error when a repository's visibility cannot be read
+500	Add the decision kind and its catalogue
+543	Leave paths given to PATH or PYTHONPATH as native text
+559	Make check-setup.sh a call of basstler setup check
+570	Fix a session start test that joined a thread before it had started
+573	Leave a stack's branch alone while another worktree has it checked out
+579	Register each turn-end step on its own
+580	Import only the steps a turn's end runs
+582	Compare the plugin's release with the package's in a session-start step
+583	Remove abandoned environments in a session-start step
+584	Look for missing dependencies in a session-start step
+585	Keep files' blank lines, executable bits and names when reading and writing commits
+598	Merge what another session saved into notes and progress
+599	Edit a plan's items however they are written, and refuse a new plan without any
+600	Fetch and read the notes in Python in setup and the plan commands
+601	Read the stack settings from the notes the session start fetched
+602	Stop session start's notes fetches once the remote is silent for 10 seconds
+603	Follow the pointer to the notes' repository in Python
+604	Find and fetch a session's notes in one process, asking no remote twice that answered
+605	Record merged plan items from the notes the session start fetched
+608	Run the Windows tests as eight shards
+610	Say when the notes branch could not be read instead of that it doesn't exist
+611	Report the cases four code rules name and their checks missed
+612	Keep a copy of unsaved edits before a session start replaces them
+615	Let a session-start step write a section of CLAUDE.local.md
+616	Check the names the notes cite in a session-start step
+617	Keep saved notes from being replaced by a CLAUDE.local.md without them
+618	Load the session rules and the personal notes in session-start steps
+619	Read a clone's default branch in Python as the hooks do
+620	Load the pull request's progress in a session-start step
+621	Say when an excerpt was cut, and show the rate limit as not checked
+623	Read the package boundary check's imports with Python's own parser
+624	Run only the locked versions on a draft pull request
+628	Stop a git command only when its remote falls silent
+631	Install again at the next hook what a pull registers in a clone
+632	Leave uncommitted changes alone where git stashes them for a merge
+634	Skip the files a rule's check cannot find anything in
+635	Add the core pieces review triage builds on
+636	Read the commit a review was submitted against
+637	Work out a project's directories the same with git before 2.31
+638	Hold every package to the rules' own repository tests
+639	Move finding and reading the notes branch into the git package
+640	Keep saves from replacing text a session start could not read
+641	Delete the pack a stopped fetch leaves unfinished
+642	Land four judged fixes in one test run (batch 4)
+643	Close the small gaps the third batch left
