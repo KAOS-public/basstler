@@ -189,6 +189,30 @@ def test_the_value_of_a_parameter_named_for_a_credential_is_left_out(name: str):
 
 
 @pytest.mark.parametrize(
+    "name",
+    [
+        "to\u212aen",
+        "api_\u212aey",
+        "\u017fecret",
+        "pas\u017fword",
+        "s\u0131g",
+        "credent\u0131al",
+        "s\u0130g",
+        "credent\u0130al",
+    ],
+)
+def test_a_parameter_name_is_told_ignoring_the_case_of_every_letter(name: str):
+    """
+    A letter outside ASCII that is one of a word's letters in another case spells it too.
+    """
+    redaction = CredentialRedaction(known_credentials=())
+    address = f"https://host.example/project?{name}="
+    assert redaction.redacted(text=f"{address}{SECRET}&page=2") == (
+        f"{address}{redaction.replacement}&page=2"
+    )
+
+
+@pytest.mark.parametrize(
     "repeated",
     [
         '{"a":"b@c:d","token":"e"},',

@@ -365,7 +365,9 @@ CREDENTIAL_PARAMETER_NAME = RegularExpression.sequence(
     CharacterSet.any_of("?&"),
     RegularExpression.lookahead(
         piece=RegularExpression.sequence(
-            PARAMETER_NAME_CHARACTER.zero_or_more(), "=", PARAMETER_VALUE_CHARACTER
+            PARAMETER_NAME_CHARACTER.case_insensitive().zero_or_more(),
+            "=",
+            PARAMETER_VALUE_CHARACTER,
         )
     ),
     PARAMETER_NAME_CHARACTER.zero_or_more(shortest=True),
@@ -383,7 +385,8 @@ CREDENTIAL_PARAMETER_NAME = RegularExpression.sequence(
 )
 """
 The start of a URL parameter holding a credential, up to its value; that it has one is
-told first, so its name is not read again for every word in it.
+told first, ignoring case as its words are told, so its name is not read again for every
+word in it.
 """
 
 CREDENTIAL_PARAMETER = RegularExpression.sequence(
