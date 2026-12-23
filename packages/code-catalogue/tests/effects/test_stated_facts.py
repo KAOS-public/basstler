@@ -34,11 +34,14 @@ def test_functions_do_what_their_docstrings_state(
         if key.place.qualified_name.startswith(f"{module}.")
         and not isinstance(function.unit.node, ast.Lambda)
     }
-    found = {
-        key.place.qualified_name: StatedFacts.found_of(function)
-        for key, function in functions.items()
-    }
-    assert found == {
+    stated = {
         key.place.qualified_name: StatedFacts.in_docstring(function)
         for key, function in functions.items()
     }
+    found = {
+        key.place.qualified_name: StatedFacts.found_of(function).without_unstated(
+            stated[key.place.qualified_name]
+        )
+        for key, function in functions.items()
+    }
+    assert found == stated

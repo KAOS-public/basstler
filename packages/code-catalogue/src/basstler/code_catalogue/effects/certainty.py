@@ -42,7 +42,8 @@ class Assumption(StrEnum):
 
     ANNOTATIONS_HOLD = "annotations hold"
     """
-    A value is an instance of the type it is annotated with.
+    A value is an instance of the type it is annotated with, and a method is only called
+    on an instance of its class.
     """
 
     SUBCLASSES_ARE_KNOWN = "subclasses are known"

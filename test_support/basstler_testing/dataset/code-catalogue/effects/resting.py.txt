@@ -1,0 +1,173 @@
+"""
+Functions whose facts rest on assumptions, each named beside the fact.
+"""
+
+import textwrap
+from dataclasses import dataclass
+
+
+class Counter:
+    """
+    An object that counts.
+    """
+
+    def __init__(self):
+        """
+        changes: field resting.Counter.count of argument self
+        """
+        self.count = 0
+
+    def add(self):
+        """
+        reads: field resting.Counter.count of argument self
+        changes: field resting.Counter.count of argument self
+        """
+        self.count = self.count + 1
+
+    def __eq__(self, other):
+        """
+        raises: builtins.ValueError
+        """
+        raise ValueError
+
+
+class Declining:
+    """
+    An object that lets the other operand answer.
+    """
+
+    def __add__(self, other):
+        """ """
+        return NotImplemented
+
+
+class Answering:
+    """
+    An object that answers for any other operand.
+    """
+
+    def __add__(self, other):
+        """ """
+        return 1
+
+    def __radd__(self, other):
+        """ """
+        return 1
+
+
+def refuses():
+    """
+    raises: builtins.ValueError
+    """
+    raise ValueError
+
+
+def counts_always():
+    """
+    calls: resting.Counter.__init__, resting.Counter.add
+    reads: field resting.Counter.count of an object it creates
+    resting: field resting.Counter.count of an object it creates on annotations hold
+    complete if: annotations hold, assignments are known, no faults, subclasses are known
+    """
+    Counter().add()
+
+
+def counts_annotated(counter: Counter):
+    """
+    calls: resting.Counter.add
+    reads: field resting.Counter.count of argument counter
+    changes: field resting.Counter.count of argument counter
+    resting: field resting.Counter.count of argument counter on annotations hold and subclasses are known, resting.Counter.add on annotations hold and subclasses are known
+    complete if: annotations hold, assignments are known, no faults, subclasses are known
+    """
+    counter.add()
+
+
+def counts_if_told(is_told):
+    """
+    calls: resting.refuses
+    raises: builtins.ValueError
+    resting: builtins.ValueError on branches are taken, resting.refuses on branches are taken
+    complete if: no faults, operations are plain
+    """
+    if is_told:
+        refuses()
+
+
+def counts_each(items):
+    """
+    calls: resting.refuses
+    raises: builtins.ValueError
+    resting: builtins.ValueError on branches are taken, resting.refuses on branches are taken
+    complete if: no faults, operations are plain
+    """
+    for _ in items:
+        refuses()
+
+
+def finds_in_a_list(items: list[Counter]):
+    """
+    calls: resting.Counter.__eq__
+    raises: builtins.ValueError
+    resting: builtins.ValueError on annotations hold and branches are taken and subclasses are known, resting.Counter.__eq__ on annotations hold and branches are taken and subclasses are known
+    complete if: annotations hold, no faults, operations are plain, subclasses are known
+    """
+    return 1 in items
+
+
+def adds_to_one_that_declines():
+    """
+    calls: resting.Answering.__radd__, resting.Declining.__add__
+    resting: resting.Answering.__radd__ on branches are taken
+    complete if: no faults
+    """
+    return Declining() + Answering()
+
+
+def adds_to_one_that_answers():
+    """
+    calls: resting.Answering.__add__
+    complete if: no faults
+    """
+    return Answering() + Declining()
+
+
+def wraps_annotated(text: str):
+    """
+    calls: textwrap.no_such_function
+    open: outside the commit textwrap.no_such_function
+    complete if: annotations hold, no faults
+    """
+    return textwrap.no_such_function(text)
+
+
+def finds_in_a_written_list(counter: Counter):
+    """
+    calls: resting.Counter.__eq__
+    raises: builtins.ValueError
+    resting: builtins.ValueError on annotations hold and branches are taken and subclasses are known, resting.Counter.__eq__ on annotations hold and branches are taken and subclasses are known
+    complete if: annotations hold, branches are taken, no faults, operations are plain, subclasses are known
+    """
+    return 1 in [counter]
+
+
+def counts_a_copy(counters: list[Counter]):
+    """
+    calls: builtins.list.copy, resting.Counter.add
+    reads: field resting.Counter.count of something held by argument counters
+    changes: field resting.Counter.count of something held by argument counters
+    raises: builtins.IndexError or a subclass?
+    resting: builtins.list.copy on annotations hold and subclasses are known, field resting.Counter.count of something held by argument counters on annotations hold and library is described and subclasses are known, resting.Counter.add on annotations hold and library is described and subclasses are known
+    complete if: annotations hold, assignments are known, library is described, no faults, subclasses are known
+    """
+    counters.copy()[0].add()
+
+
+def creates_by_an_annotated_class(kind: type[Counter]):
+    """
+    calls: resting.Counter.__init__, resting.Counter.add
+    reads: field resting.Counter.count of an object it creates
+    resting: field resting.Counter.count of an object it creates on annotations hold and subclasses are known, resting.Counter.__init__ on annotations hold, resting.Counter.add on annotations hold and subclasses are known
+    complete if: annotations hold, assignments are known, no faults, subclasses are known
+    """
+    kind().add()

@@ -322,6 +322,7 @@ class ExpressionReading(CallReading, ABC):
             ),
             frozenset((reference,)),
             frozenset().union(*(item.sources for item in items)),
+            frozenset().union(*(item.assumptions for item in items)),
         )
 
     def note_kept(self, items: list[Value]) -> None:
@@ -955,6 +956,7 @@ class ExpressionReading(CallReading, ABC):
                     Value(
                         references=self.reached_through(operand.references),
                         sources=operand.sources,
+                        assumptions=operand.assumptions,
                     ),
                 )
             unknown = any(isinstance(shape, UnknownShape) for shape in shapes)
@@ -966,6 +968,7 @@ class ExpressionReading(CallReading, ABC):
                         if unknown
                         else frozenset((reference,)),
                         sources,
+                        left.assumptions | right.assumptions,
                     )
                 )
             )

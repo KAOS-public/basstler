@@ -246,7 +246,8 @@ class CallReading(ObjectReading, ABC):
         ]
         if not results:
             return NOTHING
-        return self.settled(results[0].joined(*results[1:]).decided_by(called.sources))
+        given = results[0].joined(*results[1:]).decided_by(called.sources)
+        return self.settled(given.resting_on(called))
 
     def call_shape(
         self,
@@ -1091,14 +1092,19 @@ class CallReading(ObjectReading, ABC):
             *arguments.values,
             *([] if shape.receiver is None else [shape.receiver]),
         ]
+        may_call_back = path.partition(".")[0] in RUNNING_ANY_CODE or any(
+            map(self.may_lead_back, given)
+        )
+        if not may_call_back:
+            for value in given:
+                self.assume(*value.assumptions)
         return self.call_unknown(
             OpenReason.OUTSIDE_COMMIT,
             arguments,
             node,
             path,
             receiver=shape.receiver,
-            may_call_back=path.partition(".")[0] in RUNNING_ANY_CODE
-            or any(map(self.may_lead_back, given)),
+            may_call_back=may_call_back,
         )
 
     def may_lead_back(self, value: Value) -> bool:
@@ -1289,6 +1295,7 @@ class CallReading(ObjectReading, ABC):
             shapes.add(InstanceShape(DefinitionPlace(shape.path)))
         if described.returns_receiver_copy and shape.receiver is not None:
             shapes |= shape.receiver.shapes
+            held.append(self.element(shape.receiver))
         for mapping in selected(described.keeps_items_of):
             pair = InstanceShape(
                 DefinitionPlace("builtins.tuple"),
@@ -1349,9 +1356,17 @@ class CallReading(ObjectReading, ABC):
             self.put(
                 (reference,),
                 ELEMENT,
-                Value(references=value.references | inside, sources=value.sources),
+                Value(
+                    references=value.references | inside,
+                    sources=value.sources,
+                    assumptions=value.assumptions,
+                ),
             )
-        return Value(shapes, frozenset((reference,)))
+        return Value(
+            shapes,
+            frozenset((reference,)),
+            assumptions=frozenset().union(*(value.assumptions for value in held)),
+        )
 
     def mapped(self, value: Value, position: int) -> Value:
         """
@@ -1669,7 +1684,14 @@ class CallReading(ObjectReading, ABC):
             return None
         if self.is_effectless(method):
             return self.described_result(method)
-        return self.call(method, arguments, node, names[0])
+        return self.call(
+            method.resting_on(
+                replace(value, assumptions=frozenset(value.certainty.assumptions))
+            ),
+            arguments,
+            node,
+            names[0],
+        )
 
     def is_library_collection(self, shape: InstanceShape) -> bool:
         """
@@ -1709,7 +1731,7 @@ class CallReading(ObjectReading, ABC):
         return Value(
             self.knowledge.library.type_shapes(described.returns),
             sources=self.sources_within(shape.receiver),
-        )
+        ).resting_on(shape.receiver)
 
     def use_as_key(self, value: Value, node: ast.AST) -> None:
         """
@@ -1740,7 +1762,12 @@ class CallReading(ObjectReading, ABC):
         )
         with self.perhaps():
             self.operate(
-                Value(shapes, self.reached_through(value.references)),
+                Value(
+                    shapes,
+                    self.reached_through(value.references),
+                    assumptions=value.assumptions,
+                    reasons=value.reasons,
+                ),
                 (name,),
                 UNKNOWN_ARGUMENTS,
                 node,

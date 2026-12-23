@@ -603,6 +603,19 @@ class Value:
         added = self.sources.union(sources)
         return self if added == self.sources else replace(self, sources=added)
 
+    def resting_on(self, other: Value) -> Value:
+        """
+        :param other: A value this one was found through.
+        :return: This value, no more certain than that one.
+        """
+        if other.assumptions <= self.assumptions and other.reasons <= self.reasons:
+            return self
+        return replace(
+            self,
+            assumptions=self.assumptions | other.assumptions,
+            reasons=self.reasons | other.reasons,
+        )
+
     @property
     def is_reached(self) -> bool:
         """
