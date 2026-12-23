@@ -133,7 +133,7 @@ def dataset_plans() -> dict[Path, str]:
     }
 
 
-def publish_registry(
+def publish_hub_registry(
     remote_root: Path,
     plans: dict[Path, str],
     listed: tuple[Repository, ...] = (NOTES_REPOSITORY,),
@@ -148,7 +148,7 @@ def publish_registry(
     :return: *remote_root*.
     """
     hub = PlanHub(
-        registry=str(NOTES_REPOSITORY),
+        hub_registry=str(NOTES_REPOSITORY),
         repositories=[str(repository) for repository in listed],
         site_url=SiteSampleText.SITE_URL.value,
     )
@@ -172,11 +172,13 @@ def hub_site_over(
     remote_root: Path, pull_request_source: RecordedPullRequestSource
 ) -> HubSite:
     """
-    :param remote_root: The directory :func:`publish_registry` filled.
+    :param remote_root: The directory :func:`publish_hub_registry` filled.
     :param pull_request_source: The live state of the plans' pull requests.
-    :return: The site over the registry, ranking by its policy.
+    :return: The site over the hub registry, ranking by its policy.
     """
-    hub = PlanHub.from_registry(registry=NOTES_REPOSITORY, remote_root=str(remote_root))
+    hub = PlanHub.from_hub_registry(
+        hub_registry=NOTES_REPOSITORY, remote_root=str(remote_root)
+    )
     return HubSite(
         address=SiteAddress(site_url=hub.site_url),
         pull_request_source=pull_request_source,
@@ -184,7 +186,7 @@ def hub_site_over(
         publication_scope=EveryRepository(),
         remote_root=str(remote_root),
         priority_policy=HubSite.read_priority_policy(
-            registry=NOTES_REPOSITORY, remote_root=str(remote_root)
+            hub_registry=NOTES_REPOSITORY, remote_root=str(remote_root)
         ),
     )
 
@@ -200,24 +202,24 @@ def published_recommendations(site_directory: Path) -> Recommendations:
 
 
 @pytest.fixture
-def registry_remotes(tmp_path: Path) -> Path:
+def hub_registry_remotes(tmp_path: Path) -> Path:
     """
     A directory standing in for GitHub, where the notes repository's notes hold the
     dataset's plans, a hub file listing that repository, and the policy.
     """
-    return publish_registry(tmp_path / "remotes", dataset_plans())
+    return publish_hub_registry(tmp_path / "remotes", dataset_plans())
 
 
 @pytest.fixture
 def hub_site(
-    registry_remotes: Path, pull_request_source: RecordedPullRequestSource
+    hub_registry_remotes: Path, pull_request_source: RecordedPullRequestSource
 ) -> HubSite:
     """
-    The site over the registry, ranking by its policy, where two issues are open on the
-    notes repository.
+    The site over the hub registry, ranking by its policy, where two issues are open on
+    the notes repository.
     """
     pull_request_source.issues[NOTES_REPOSITORY] = [UNASSIGNED_ISSUE, ASSIGNED_ISSUE]
-    return hub_site_over(registry_remotes, pull_request_source)
+    return hub_site_over(hub_registry_remotes, pull_request_source)
 
 
 @pytest.fixture
@@ -246,26 +248,26 @@ def recommendations(built_site: Path) -> Recommendations:
     return published_recommendations(built_site)
 
 
-# %% the registry's policy
+# %% the hub registry's policy
 
 
-def test_the_registrys_policy_is_read_from_its_notes(registry_remotes: Path):
+def test_the_hub_registrys_policy_is_read_from_its_notes(hub_registry_remotes: Path):
     """
     The policy is the one the notes' file holds.
     """
     policy = HubSite.read_priority_policy(
-        registry=NOTES_REPOSITORY, remote_root=str(registry_remotes)
+        hub_registry=NOTES_REPOSITORY, remote_root=str(hub_registry_remotes)
     )
     assert policy == PriorityPolicy.from_yaml(text=POLICY_TEXT)
 
 
-def test_a_registry_without_a_policy_file_has_no_policy(dataset_remotes: Path):
+def test_a_hub_registry_without_a_policy_file_has_no_policy(dataset_remotes: Path):
     """
     The dataset's notes hold plans and no policy.
     """
     assert (
         HubSite.read_priority_policy(
-            registry=NOTES_REPOSITORY, remote_root=str(dataset_remotes)
+            hub_registry=NOTES_REPOSITORY, remote_root=str(dataset_remotes)
         )
         is None
     )
@@ -325,7 +327,7 @@ def test_a_stage_of_an_item_whose_status_still_says_not_started_gives_the_resolv
             item[ManifestKey.STATUS.key] = ItemStatus.NOT_STARTED.value
     plans[manifest_path] = yaml.safe_dump(manifest)
     site = hub_site_over(
-        publish_registry(tmp_path / "remotes", plans), pull_request_source
+        publish_hub_registry(tmp_path / "remotes", plans), pull_request_source
     )
     site.build(output=tmp_path / "site")
 
@@ -353,7 +355,7 @@ def test_a_task_links_the_page_its_plan_is_published_under(
         if path.is_relative_to(SitePlan.FIRST)
     }
     site = hub_site_over(
-        publish_registry(tmp_path / "remotes", plans), pull_request_source
+        publish_hub_registry(tmp_path / "remotes", plans), pull_request_source
     )
     site.build(output=tmp_path / "site")
 
@@ -698,7 +700,7 @@ def test_builds_at_different_times_of_the_same_ranking_have_the_same_digest(
 
 
 def test_a_build_without_a_policy_publishes_no_ranking(
-    hub_site: HubSite, registry_remotes: Path, tmp_path: Path
+    hub_site: HubSite, hub_registry_remotes: Path, tmp_path: Path
 ):
     """
     The file is not written, and the hub shows no ranking.
@@ -709,7 +711,7 @@ def test_a_build_without_a_policy_publishes_no_ranking(
         pull_request_source=hub_site.pull_request_source,
         hub=hub_site.hub,
         publication_scope=EveryRepository(),
-        remote_root=str(registry_remotes),
+        remote_root=str(hub_registry_remotes),
     ).build(output=output)
     assert not (output / SiteFile.RECOMMENDATIONS).exists()
     assert (
@@ -720,30 +722,30 @@ def test_a_build_without_a_policy_publishes_no_ranking(
 # %% the local site and private repositories
 
 
-def test_the_local_selection_reads_the_registrys_policy(registry_remotes: Path):
+def test_the_local_selection_reads_the_hub_registrys_policy(hub_registry_remotes: Path):
     """
-    The policy is the one the registry's notes hold.
+    The policy is the one the hub registry's notes hold.
     """
     selection = RepositorySelection(
-        registry=NOTES_REPOSITORY, remote_root=str(registry_remotes)
+        hub_registry=NOTES_REPOSITORY, remote_root=str(hub_registry_remotes)
     )
     assert selection.priority_policy() == PriorityPolicy.from_yaml(text=POLICY_TEXT)
 
 
-def test_a_local_selection_without_a_registry_has_no_policy():
+def test_a_local_selection_without_a_hub_registry_has_no_policy():
     """
-    Without a registry there are no notes to read a policy from.
+    Without a hub registry there are no notes to read a policy from.
     """
     assert RepositorySelection().priority_policy() is None
 
 
 @pytest.fixture
-def private_registry_remotes(tmp_path: Path) -> Path:
+def private_hub_registry_remotes(tmp_path: Path) -> Path:
     """
-    A directory standing in for GitHub, where the registry's hub file lists the notes
-    repository and a private one whose one plan has an item ready to start.
+    A directory standing in for GitHub, where the hub registry's hub file lists the
+    notes repository and a private one whose one plan has an item ready to start.
     """
-    remote_root = publish_registry(
+    remote_root = publish_hub_registry(
         tmp_path / "remotes",
         dataset_plans(),
         listed=(NOTES_REPOSITORY, SiteRepository.PRIVATE.value),
@@ -762,16 +764,16 @@ def private_registry_remotes(tmp_path: Path) -> Path:
 
 
 def test_the_local_site_ranks_the_work_of_private_repositories(
-    private_registry_remotes: Path, tmp_path: Path
+    private_hub_registry_remotes: Path, tmp_path: Path
 ):
     """
-    The local build reads the registry's policy and ranks the private plan's item.
+    The local build reads the hub registry's policy and ranks the private plan's item.
     """
     output = tmp_path / "site"
     selection = RepositorySelection(
-        registry=NOTES_REPOSITORY,
+        hub_registry=NOTES_REPOSITORY,
         narrowed_to=(NOTES_REPOSITORY, SiteRepository.PRIVATE.value),
-        remote_root=str(private_registry_remotes),
+        remote_root=str(private_hub_registry_remotes),
     )
     build_local_site(
         selection,
@@ -785,7 +787,7 @@ def test_the_local_site_ranks_the_work_of_private_repositories(
 
 
 def test_the_public_site_never_ranks_the_work_of_a_private_repository(
-    private_registry_remotes: Path,
+    private_hub_registry_remotes: Path,
     pull_request_source: RecordedPullRequestSource,
     tmp_path: Path,
 ):
@@ -794,7 +796,7 @@ def test_the_public_site_never_ranks_the_work_of_a_private_repository(
     ranking.
     """
     site = dataclasses.replace(
-        hub_site_over(private_registry_remotes, pull_request_source),
+        hub_site_over(private_hub_registry_remotes, pull_request_source),
         publication_scope=PublicRepositoriesOnly(
             github=visibility_client(
                 public=[NOTES_REPOSITORY], private=[SiteRepository.PRIVATE.value]

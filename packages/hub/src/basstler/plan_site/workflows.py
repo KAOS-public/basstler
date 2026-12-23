@@ -380,7 +380,7 @@ class SiteWorkflow(PlanSiteWorkflow):
     The basstler branch or release tag whose build it runs.
     """
 
-    registry: Repository
+    hub_registry: Repository
     """
     The repository whose notes hold the complete hub file.
     """
@@ -406,7 +406,7 @@ class SiteWorkflow(PlanSiteWorkflow):
         )
         return cls(
             branch_or_tag=inputs[BasstlerWorkflowInput.BRANCH_OR_TAG],
-            registry=Repository.parse(text=inputs[BuildInput.REGISTRY]),
+            hub_registry=Repository.parse(text=inputs[BuildInput.REGISTRY]),
         )
 
     @property
@@ -419,7 +419,7 @@ class SiteWorkflow(PlanSiteWorkflow):
             ),
             "inputs": {
                 BasstlerWorkflowInput.BRANCH_OR_TAG: self.branch_or_tag,
-                BuildInput.REGISTRY: self.registry.full_name,
+                BuildInput.REGISTRY: self.hub_registry.full_name,
             },
             "secrets": {
                 BuildSecret.READ_TOKEN: f"${{{{ secrets.{PlanSiteSecret.READ_TOKEN} }}}}"

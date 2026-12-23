@@ -24,7 +24,7 @@ from basstler.plan_site.contribution import HubContribution
 from basstler.plan_site.dispatch_check import DispatchCheck
 from basstler.plan_site.exceptions import (
     NotesRepositoryUnresolvedError,
-    RegistryUnreadableError,
+    HubRegistryUnreadableError,
 )
 from basstler.plan_site.hub import PlanHub
 from basstler.plan_site.locations import SiteProjectLocation
@@ -86,7 +86,7 @@ def list_site(
     repository: ScratchRepository,
     *,
     site_url: str | None = SITE.site_url,
-    registry: Repository = NOTES_REPOSITORY,
+    hub_registry: Repository = NOTES_REPOSITORY,
     repositories: tuple[Repository, ...] = (NOTES_REPOSITORY,),
 ) -> None:
     """
@@ -94,12 +94,12 @@ def list_site(
 
     :param repository: The clone whose notes record it.
     :param site_url: The site's address.
-    :param registry: The repository whose copy lists every repository.
+    :param hub_registry: The repository whose copy lists every repository.
     :param repositories: The repositories this copy lists.
     """
     hub = PlanHub(
         site_url=site_url,
-        registry=registry.full_name,
+        hub_registry=hub_registry.full_name,
         repositories=[listed.full_name for listed in repositories],
     )
     repository.update_notes_branch_file(
@@ -227,7 +227,7 @@ def test_every_other_repository_is_reported_beside_the_clone_s_own(
     notes_repository: ScratchRepository, git_calls: list[tuple[str, ...]]
 ):
     """
-    A copy that is the registry's own is not fetched a second time to be read.
+    A copy that is the hub registry's own is not fetched a second time to be read.
     """
     list_site(notes_repository, repositories=(OTHER_REPOSITORY, NOTES_REPOSITORY))
     start_build_on_push(notes_repository)
@@ -243,22 +243,22 @@ def test_every_other_repository_is_reported_beside_the_clone_s_own(
     assert [call[0] for call in git_calls].count("fetch") == 1
 
 
-def test_the_registry_s_own_copy_says_which_repositories_there_are(
+def test_the_hub_registry_s_own_copy_says_which_repositories_there_are(
     notes_repository: ScratchRepository, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
     """
     The clone's copy may list fewer.
     """
-    registry_copy = PlanHub(
-        registry=OTHER_REPOSITORY.full_name,
+    hub_registry_copy = PlanHub(
+        hub_registry=OTHER_REPOSITORY.full_name,
         repositories=[NOTES_REPOSITORY.full_name, OTHER_REPOSITORY.full_name],
     )
     publish_notes(
         tmp_path / "github",
         OTHER_REPOSITORY,
-        {Path(SiteProjectLocation.PLAN_HUB.name): registry_copy.to_text()},
+        {Path(SiteProjectLocation.PLAN_HUB.name): hub_registry_copy.to_text()},
     )
-    list_site(notes_repository, registry=OTHER_REPOSITORY)
+    list_site(notes_repository, hub_registry=OTHER_REPOSITORY)
     start_build_on_push(notes_repository)
     serve_github_from(tmp_path / "github", monkeypatch=monkeypatch)
 
@@ -285,17 +285,17 @@ def serve_github_from(directory: Path, *, monkeypatch: pytest.MonkeyPatch) -> No
         monkeypatch.setenv(name, value)
 
 
-def test_a_registry_that_cannot_be_read_is_not_said_to_list_nothing(
+def test_a_hub_registry_that_cannot_be_read_is_not_said_to_list_nothing(
     notes_repository: ScratchRepository, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
     """
     The check's row then says why the site was not checked.
     """
-    list_site(notes_repository, registry=OTHER_REPOSITORY)
+    list_site(notes_repository, hub_registry=OTHER_REPOSITORY)
     start_build_on_push(notes_repository)
     serve_github_from(tmp_path / "nothing-here", monkeypatch=monkeypatch)
 
-    with pytest.raises(RegistryUnreadableError):
+    with pytest.raises(HubRegistryUnreadableError):
         PlanSiteCheck(client=runs_of(NOTES_REPOSITORY)).result(
             clone=clone_of(notes_repository)
         )

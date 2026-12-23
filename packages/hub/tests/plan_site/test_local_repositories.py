@@ -152,14 +152,14 @@ def test_an_organization_refusing_the_viewers_credential_is_left_out():
 
 
 @pytest.fixture
-def registry_remotes(tmp_path: Path) -> Path:
+def hub_registry_remotes(tmp_path: Path) -> Path:
     """
-    :return: A directory standing in for GitHub, whose registry's hub file lists the
-        registry and a repository the viewer's listing does not hold.
+    :return: A directory standing in for GitHub, whose hub registry's hub file lists the
+        hub registry and a repository the viewer's listing does not hold.
     """
     remote_root = tmp_path / "remotes"
     hub = PlanHub(
-        registry=str(SiteRepository.NOTES.value),
+        hub_registry=str(SiteRepository.NOTES.value),
         repositories=[
             str(SiteRepository.NOTES.value),
             str(SiteRepository.MISSING.value),
@@ -179,14 +179,14 @@ def registry_remotes(tmp_path: Path) -> Path:
 
 
 def test_the_selection_is_the_discovered_repositories_and_the_hubs(
-    github: PagedAnswers, registry_remotes: Path
+    github: PagedAnswers, hub_registry_remotes: Path
 ):
     """
-    The site shows every discovered repository and every one the registry's hub lists,
-    each once.
+    The site shows every discovered repository and every one the hub registry's hub
+    lists, each once.
     """
     selection = RepositorySelection(
-        registry=SiteRepository.NOTES.value, remote_root=str(registry_remotes)
+        hub_registry=SiteRepository.NOTES.value, remote_root=str(hub_registry_remotes)
     )
 
     hub = selection.hub(github=github, site_url=SiteSampleText.SITE_URL.value)
@@ -200,9 +200,11 @@ def test_the_selection_is_the_discovered_repositories_and_the_hubs(
     assert hub.site_url == SiteSampleText.SITE_URL.value
 
 
-def test_without_a_registry_the_selection_is_what_is_discovered(github: PagedAnswers):
+def test_without_a_hub_registry_the_selection_is_what_is_discovered(
+    github: PagedAnswers,
+):
     """
-    With no registry, the site shows the discovered repositories alone.
+    With no hub registry, the site shows the discovered repositories alone.
     """
     hub = RepositorySelection().hub(
         github=github, site_url=SiteSampleText.SITE_URL.value

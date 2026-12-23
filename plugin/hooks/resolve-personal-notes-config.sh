@@ -456,14 +456,14 @@ plan_roadmap_path() {
 # full plan.yaml schema this feeds).
 PLAN_BRANCH_INDEX_PATH="${PLANS_DIR}/_generated/branch-index.tsv"
 
-# PLAN_HUB_PATH: the hub file - the plan site's address, the registry
+# PLAN_HUB_PATH: the hub file - the plan site's address, the hub registry
 # repository holding the complete list of repositories, and that list. Every
 # registered repository's notes carry a copy (see basstler.plan_site.hub).
 PLAN_HUB_PATH="${PLANS_DIR}/_hub.yaml"
 # basstler.plan_site.recommender_command: the `basstler recommender` commands, of
 # which save-plan.sh runs check-plan-focus.
 RECOMMENDER_COMMAND_MODULE="basstler.plan_site.recommender_command"
-# PRIORITY_POLICY_PATH: the priority policy a registry's notes keep beside the hub
+# PRIORITY_POLICY_PATH: the priority policy a hub registry's notes keep beside the hub
 # file (see docs/recommender.md). Mirrors RecommenderProjectLocation.PRIORITY_POLICY
 # in basstler.recommender.locations.
 PRIORITY_POLICY_PATH="${PLANS_DIR}/_priorities.yaml"

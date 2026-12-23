@@ -123,7 +123,7 @@ def test_a_notes_remote_naming_no_repository_has_no_page_on_the_plan_site(
     No address is made up from the remote's URL.
     """
     hub = PlanHub(
-        registry=Repository(owner="owner", name="registry").full_name,
+        hub_registry=Repository(owner="owner", name="registry").full_name,
         site_url=SiteSampleText.SITE_URL.value,
     )
     configured_repository.write(relative_path="README.md", content="scratch repo\n")

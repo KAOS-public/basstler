@@ -47,7 +47,7 @@ def test_the_service_runs_serve_with_the_settings_it_was_installed_with():
     settings = ServeSettings(
         port=9000,
         stale_after_minutes=10,
-        registry=Repository(owner="owner", name="notes"),
+        hub_registry=Repository(owner="owner", name="notes"),
         repository=(
             Repository(owner="owner", name="a"),
             Repository(owner="owner", name="b"),
@@ -61,11 +61,11 @@ def test_the_service_runs_serve_with_the_settings_it_was_installed_with():
     assert bound.kwargs["settings"] == settings
 
 
-def test_a_directory_that_is_no_checkout_names_no_registry(tmp_path: Path):
+def test_a_directory_that_is_no_checkout_names_no_hub_registry(tmp_path: Path):
     """
-    Outside a git checkout, no registry is read from notes.
+    Outside a git checkout, no hub registry is read from notes.
     """
-    assert ServeSettings().registry_of_checkout(project_root=tmp_path) is None
+    assert ServeSettings().hub_registry_of_checkout(project_root=tmp_path) is None
 
 
 # %% where builds are kept
@@ -217,7 +217,7 @@ def test_a_service_of_an_older_release_moves_to_this_one_keeping_its_settings(
     with the ``PATH`` it had.
     """
     settings = ServeSettings(
-        port=9000, registry=Repository.parse(text="owner/registry")
+        port=9000, hub_registry=Repository.parse(text="owner/registry")
     )
     older = SystemdUserService(
         command=replace(settings.service_command(), program="/gone/python"),
@@ -323,7 +323,7 @@ def test_a_logon_task_of_an_older_release_moves_to_this_one_keeping_its_settings
     serving as before.
     """
     settings = ServeSettings(
-        port=9000, registry=Repository.parse(text="owner/registry")
+        port=9000, hub_registry=Repository.parse(text="owner/registry")
     )
     older = LogonTaskService.from_current_user(
         command=replace(settings.service_command(), program="C:\\gone\\python.exe"),
@@ -456,7 +456,7 @@ def test_moving_the_running_service_to_a_port_another_server_holds_is_refused(
             install_service(settings=ServeSettings(port=holder.getsockname()[1]))
 
 
-def test_reading_the_registry_of_a_checkout_builds_no_runner_with_the_network_timeout(
+def test_reading_the_hub_registry_of_a_checkout_builds_no_runner_with_the_network_timeout(
     tmp_path: Path, monkeypatch
 ):
     """
@@ -465,4 +465,4 @@ def test_reading_the_registry_of_a_checkout_builds_no_runner_with_the_network_ti
     """
     forbid_runners_with_network_timeout(monkeypatch)
 
-    ServeSettings.registry_of_checkout(project_root=tmp_path)
+    ServeSettings.hub_registry_of_checkout(project_root=tmp_path)

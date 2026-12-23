@@ -77,7 +77,7 @@ def hub_site(
         address=SiteAddress(site_url=SiteSampleText.SITE_URL),
         pull_request_source=pull_request_source,
         hub=PlanHub(
-            registry=str(NOTES_REPOSITORY),
+            hub_registry=str(NOTES_REPOSITORY),
             repositories=[str(NOTES_REPOSITORY)],
             site_url=SiteSampleText.SITE_URL.value,
         ),

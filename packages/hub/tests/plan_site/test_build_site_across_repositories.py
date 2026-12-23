@@ -73,7 +73,7 @@ def test_a_plan_page_links_a_dependency_in_another_listed_repository(
         address=address,
         pull_request_source=pull_request_source,
         hub=PlanHub(
-            registry=str(NotesRepository.THIS.repository),
+            hub_registry=str(NotesRepository.THIS.repository),
             repositories=[str(NotesRepository.THIS), str(NotesRepository.OTHER)],
         ),
         publication_scope=EveryRepository(),

@@ -14,14 +14,14 @@ from cyclopts import App
 
 from basstler.exit_codes import ExitCode
 from basstler.github.repository import GitHubAddress, Repository
-from basstler.github.repository_option import RepositoryOption
 from basstler.plan.dependencies import PlanDirectory
 from basstler.plan.exceptions import UnknownManifestValue
 from basstler.plan.structure import Plan
 from basstler.plan.validation import PlanValidator
 from basstler.plan_site.__main__ import HubSite, PlanSource
-from basstler.plan_site.exceptions import NoRegistryNamed, RegistryFileMissing
+from basstler.plan_site.exceptions import NoHubRegistryNamed, HubRegistryFileMissing
 from basstler.plan_site.hub import NotesBranch, PlanHub
+from basstler.plan_site.local_build import HubRegistryOption
 from basstler.plan_site.local_commands import ServeSettings
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.recommender.locations import RecommenderProjectLocation
@@ -73,37 +73,42 @@ class HubPriorityPolicy:
     """
 
     @classmethod
-    def from_registry(
-        cls, *, registry: Repository | None, remote_root: str = GitHubAddress.WEB
+    def from_hub_registry(
+        cls, *, hub_registry: Repository | None, remote_root: str = GitHubAddress.WEB
     ) -> HubPriorityPolicy:
         """
-        :param registry: The repository whose notes hold the policy and the hub file,
-            ``None`` for the one the notes of the working directory's checkout name.
+        :param hub_registry: The repository whose notes hold the policy and the hub
+            file, ``None`` for the one the notes of the working directory's checkout
+            name.
         :param remote_root: Where repositories are fetched from, as
             :meth:`Repository.clone_url_under` takes it.
-        :raises NoRegistryNamed: If none is given and that checkout's notes name none.
-        :raises RegistryUnreadableError: If the registry's notes branch cannot be
+        :raises NoHubRegistryNamed: If none is given and that checkout's notes name
+            none.
+        :raises HubRegistryUnreadableError: If the hub registry's notes branch cannot be
             fetched.
-        :raises RegistryFileMissing: If the registry's notes lack either file.
+        :raises HubRegistryFileMissing: If the hub registry's notes lack either file.
         :raises pydantic.ValidationError: If the policy file breaks a rule of the policy.
-        :return: The registry's policy beside its hub file.
+        :return: The hub registry's policy beside its hub file.
         """
-        registry = registry or ServeSettings.registry_of_checkout(
+        hub_registry = hub_registry or ServeSettings.hub_registry_of_checkout(
             project_root=Path.cwd()
         )
-        if registry is None:
-            raise NoRegistryNamed(working_directory=Path.cwd())
+        if hub_registry is None:
+            raise NoHubRegistryNamed(working_directory=Path.cwd())
         policy = HubSite.read_priority_policy(
-            registry=registry, remote_root=remote_root
+            hub_registry=hub_registry, remote_root=remote_root
         )
         if policy is None:
-            raise RegistryFileMissing(
-                registry=registry, path=RecommenderProjectLocation.PRIORITY_POLICY
+            raise HubRegistryFileMissing(
+                hub_registry=hub_registry,
+                path=RecommenderProjectLocation.PRIORITY_POLICY,
             )
-        hub = PlanHub.from_registry(registry=registry, remote_root=remote_root)
+        hub = PlanHub.from_hub_registry(
+            hub_registry=hub_registry, remote_root=remote_root
+        )
         if hub is None:
-            raise RegistryFileMissing(
-                registry=registry, path=SiteProjectLocation.PLAN_HUB
+            raise HubRegistryFileMissing(
+                hub_registry=hub_registry, path=SiteProjectLocation.PLAN_HUB
             )
         return cls(hub=hub, policy=policy)
 
@@ -202,21 +207,23 @@ The ``recommender`` command group.
 
 @recommender_app.command(name="show-policy")
 def show_policy(
-    registry: RepositoryOption = None, remote_root: str = GitHubAddress.WEB.value
+    hub_registry: HubRegistryOption = None, remote_root: str = GitHubAddress.WEB.value
 ) -> RecommenderExitCode:
     """
-    Print the priority policy the registry's notes hold, once it reads as valid.
+    Print the priority policy the hub registry's notes hold, once it reads as valid.
 
-    :param registry: The repository whose notes hold the policy and the hub file, by
-        default the registry the checkout's notes name.
+    :param hub_registry: The repository whose notes hold the policy and the hub file, by
+        default the hub registry the checkout's notes name.
     :param remote_root: Where repositories are fetched from: GitHub, or a directory
         standing in for it.
-    :raises NoRegistryNamed: If no registry is given and the checkout's notes name none.
-    :raises RegistryFileMissing: If the registry's notes lack the policy or the hub file.
+    :raises NoHubRegistryNamed: If no hub registry is given and the checkout's notes
+        name none.
+    :raises HubRegistryFileMissing: If the hub registry's notes lack the policy or the
+        hub file.
     :raises pydantic.ValidationError: If the policy file breaks a rule of the policy.
     """
-    hub_policy = HubPriorityPolicy.from_registry(
-        registry=registry, remote_root=remote_root
+    hub_policy = HubPriorityPolicy.from_hub_registry(
+        hub_registry=hub_registry, remote_root=remote_root
     )
     logger.info(hub_policy.policy.render().rstrip("\n"))
     return RecommenderExitCode.SUCCESS
@@ -224,22 +231,24 @@ def show_policy(
 
 @recommender_app.command(name="check-focus")
 def check_focus(
-    registry: RepositoryOption = None, remote_root: str = GitHubAddress.WEB.value
+    hub_registry: HubRegistryOption = None, remote_root: str = GitHubAddress.WEB.value
 ) -> RecommenderExitCode:
     """
     Name every plan and item, across the hub's repositories, whose ``focus`` is an area
-    the registry's priority policy does not declare.
+    the hub registry's priority policy does not declare.
 
-    :param registry: The repository whose notes hold the policy and the hub file, by
-        default the registry the checkout's notes name.
+    :param hub_registry: The repository whose notes hold the policy and the hub file, by
+        default the hub registry the checkout's notes name.
     :param remote_root: Where repositories are fetched from: GitHub, or a directory
         standing in for it.
-    :raises NoRegistryNamed: If no registry is given and the checkout's notes name none.
-    :raises RegistryFileMissing: If the registry's notes lack the policy or the hub file.
+    :raises NoHubRegistryNamed: If no hub registry is given and the checkout's notes
+        name none.
+    :raises HubRegistryFileMissing: If the hub registry's notes lack the policy or the
+        hub file.
     :raises pydantic.ValidationError: If the policy file breaks a rule of the policy.
     """
-    hub_policy = HubPriorityPolicy.from_registry(
-        registry=registry, remote_root=remote_root
+    hub_policy = HubPriorityPolicy.from_hub_registry(
+        hub_registry=hub_registry, remote_root=remote_root
     )
     return report_undeclared_focus(
         hub_policy.undeclared_focus_for_hub_plans(remote_root=remote_root),

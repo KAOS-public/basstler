@@ -303,7 +303,7 @@ class Publishing:
                 site=self.site,
             ),
             site_workflow=SiteWorkflow(
-                branch_or_tag=BRANCH_OR_TAG, registry=self.notes_repository
+                branch_or_tag=BRANCH_OR_TAG, hub_registry=self.notes_repository
             ),
             github=runs,
             remote_root=self.root.as_uri(),
@@ -764,7 +764,7 @@ def test_an_empty_site_repository_gets_the_workflow_naming_the_notes_repository(
             path=SiteWorkflow.location.as_posix(),
         )
         == SiteWorkflow(
-            branch_or_tag=BRANCH_OR_TAG, registry=published.notes_repository
+            branch_or_tag=BRANCH_OR_TAG, hub_registry=published.notes_repository
         ).text
     )
 
@@ -787,7 +787,7 @@ def test_the_workflow_goes_on_the_site_repository_s_default_branch(publishing):
             path=SiteWorkflow.location.as_posix(),
         )
         == SiteWorkflow(
-            branch_or_tag=BRANCH_OR_TAG, registry=publishing.notes_repository
+            branch_or_tag=BRANCH_OR_TAG, hub_registry=publishing.notes_repository
         ).text
     )
 
@@ -798,7 +798,7 @@ def test_the_site_workflow_calls_basstler_s_build_at_its_branch_or_tag():
     """
     workflow = SiteWorkflow(
         branch_or_tag=BRANCH_OR_TAG,
-        registry=Repository(owner="an-owner", name="a-registry"),
+        hub_registry=Repository(owner="an-owner", name="a-registry"),
     )
 
     job = WorkflowFile.from_yaml(workflow_text=workflow.text).jobs[PlanSiteJob.BUILD]
@@ -815,7 +815,7 @@ def test_a_written_site_workflow_reads_back_as_the_same_workflow():
     """
     workflow = SiteWorkflow(
         branch_or_tag=BRANCH_OR_TAG,
-        registry=Repository(owner="an-owner", name="a-registry"),
+        hub_registry=Repository(owner="an-owner", name="a-registry"),
     )
 
     assert SiteWorkflow.from_yaml(workflow_text=workflow.text) == workflow
@@ -921,7 +921,7 @@ def test_without_a_dispatch_workflow_the_hub_s_site_is_the_recorded_one(
     Without a dispatch workflow, the site the hub file names is the recorded one.
     """
     site = SiteRepository(repository=Repository(owner="an-owner", name="a-board"))
-    hub = PlanHub(registry="an-owner/a-project", site_url=site.site_url)
+    hub = PlanHub(hub_registry="an-owner/a-project", site_url=site.site_url)
     notes_branch = notes_branch_of(fork_checkout)
     notes_branch.write(
         files={SiteProjectLocation.PLAN_HUB.as_posix(): hub.to_text()}, message="List"
@@ -938,16 +938,16 @@ def test_the_notes_repository_is_listed_in_its_own_hub_with_the_site_address(
 ):
     """The notes repository is listed in its own hub with the site address."""
     assert published.hub_on(repository=published.notes_repository) == PlanHub(
-        registry=published.notes_repository.full_name,
+        hub_registry=published.notes_repository.full_name,
         repositories=[published.notes_repository.full_name],
         site_url=published.site.site_url,
     )
 
 
-def test_a_second_repository_is_listed_in_the_registry_named_by_the_site_workflow(
+def test_a_second_repository_is_listed_in_the_hub_registry_named_by_the_site_workflow(
     published, tmp_path
 ):
-    """A second repository is listed in the registry named by the site workflow."""
+    """A second repository is listed in the hub registry named by the site workflow."""
     second = ForkCheckout.create(parent_directory=tmp_path / "second")
     second_repository = Repository(
         owner=published.notes_repository.owner, name="another"
@@ -964,7 +964,7 @@ def test_a_second_repository_is_listed_in_the_registry_named_by_the_site_workflo
     second_publishing.publication(runs=second_publishing.runs_none()).publish()
 
     expected = PlanHub(
-        registry=published.notes_repository.full_name,
+        hub_registry=published.notes_repository.full_name,
         repositories=[
             published.notes_repository.full_name,
             second_repository.full_name,
@@ -1497,10 +1497,10 @@ def test_an_unopened_pull_request_s_reason_is_printed_with_its_step(
 
 FORMER_SITE_WORKFLOW = SiteWorkflow(
     branch_or_tag="v1.2.3",
-    registry=Repository(owner="a-registry-owner", name="a-registry"),
+    hub_registry=Repository(owner="a-registry-owner", name="a-registry"),
 )
 """
-The branch or tag and registry :attr:`DatasetLocation.FORMER_ADDRESS_SITE_WORKFLOW`
+The branch or tag and hub registry :attr:`DatasetLocation.FORMER_ADDRESS_SITE_WORKFLOW`
 names.
 """
 
@@ -1533,7 +1533,7 @@ def test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_w
 ):
     """
     A reusable workflow is not found at an address its repository moved from, so every
-    build would fail; the branch or tag it runs and its registry stay.
+    build would fail; the branch or tag it runs and its hub registry stay.
     """
     written = former_address_site_workflow.publication(
         runs=former_address_site_workflow.runs_none()
@@ -1973,7 +1973,8 @@ def test_a_private_notes_repository_with_a_read_token_is_published(
             path=SiteWorkflow.location.as_posix(),
         )
         == SiteWorkflow(
-            branch_or_tag=BRANCH_OR_TAG, registry=private_publishing.notes_repository
+            branch_or_tag=BRANCH_OR_TAG,
+            hub_registry=private_publishing.notes_repository,
         ).text
     )
     assert UserStep.GIVE_BUILD_READ_ACCESS not in [
@@ -1999,7 +2000,8 @@ def test_an_unreadable_read_token_is_published_and_left_to_the_user_to_check(
             path=SiteWorkflow.location.as_posix(),
         )
         == SiteWorkflow(
-            branch_or_tag=BRANCH_OR_TAG, registry=private_publishing.notes_repository
+            branch_or_tag=BRANCH_OR_TAG,
+            hub_registry=private_publishing.notes_repository,
         ).text
     )
     assert (
@@ -2080,7 +2082,7 @@ def registering_beside_private_work(
     published: Publishing, tmp_path: Path
 ) -> tuple[Publishing, PullRequestOpeningClient]:
     """
-    :return: A public repository about to register on a site whose registry plans on
+    :return: A public repository about to register on a site whose hub registry plans on
         the private :data:`WORK_REPOSITORY`, without the read token, and the client it
         publishes with.
     """
@@ -2120,7 +2122,7 @@ def test_a_private_repository_already_on_the_site_does_not_hold_back_a_registrat
 
     hub = second_publishing.hub_on(repository=second_publishing.notes_repository)
     assert hub.repositories == [
-        hub.registry,
+        hub.hub_registry,
         second_publishing.notes_repository.full_name,
     ]
 
@@ -2170,7 +2172,8 @@ def test_a_repository_whose_details_are_refused_is_published_and_left_to_check(
             path=SiteWorkflow.location.as_posix(),
         )
         == SiteWorkflow(
-            branch_or_tag=BRANCH_OR_TAG, registry=private_publishing.notes_repository
+            branch_or_tag=BRANCH_OR_TAG,
+            hub_registry=private_publishing.notes_repository,
         ).text
     )
     assert (
@@ -2252,7 +2255,7 @@ def test_the_site_workflow_passes_the_read_token_to_the_build():
     """
     workflow = SiteWorkflow(
         branch_or_tag=BRANCH_OR_TAG,
-        registry=Repository(owner="an-owner", name="a-registry"),
+        hub_registry=Repository(owner="an-owner", name="a-registry"),
     )
 
     job = WorkflowFile.from_yaml(workflow_text=workflow.text).jobs[PlanSiteJob.BUILD]

@@ -50,7 +50,7 @@ class FetchedSiteRecord:
     def hub(self) -> PlanHub | None:
         """
         :return: The hub file, ``None`` where the notes hold none or an empty one.
-        :raises MissingHubFileKeyError: If it names no registry.
+        :raises MissingHubFileKeyError: If it names no hub registry.
         """
         return PlanHub.from_yaml(
             text=self.notes.text_of(path=SiteProjectLocation.PLAN_HUB)

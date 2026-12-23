@@ -631,7 +631,7 @@ def test_a_save_prints_the_plan_s_page_on_the_plan_site(
     save_plan_repository.update_notes_branch_file(
         relative_path=SiteProjectLocation.PLAN_HUB,
         content=PlanHub(
-            registry=str(SiteRepository.NOTES.value),
+            hub_registry=str(SiteRepository.NOTES.value),
             site_url=SiteSampleText.SITE_URL.value,
         ).to_text(),
     )
@@ -686,7 +686,7 @@ def test_a_save_starts_the_plan_site_build(save_plan_repository: ScratchReposito
     save_plan_repository.update_notes_branch_file(
         relative_path=SiteProjectLocation.PLAN_HUB,
         content=PlanHub(
-            registry=str(SiteRepository.NOTES.value),
+            hub_registry=str(SiteRepository.NOTES.value),
             site_url=SiteSampleText.SITE_URL.value,
         ).to_text(),
     )

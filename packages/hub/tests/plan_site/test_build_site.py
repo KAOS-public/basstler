@@ -452,7 +452,7 @@ def hub_site(
     """
     listed = (SiteRepository.NOTES.value, SiteRepository.MISSING.value)
     hub = PlanHub(
-        registry=str(NOTES_REPOSITORY),
+        hub_registry=str(NOTES_REPOSITORY),
         repositories=[str(repository) for repository in listed],
     )
     return HubSite(

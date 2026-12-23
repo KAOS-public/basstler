@@ -96,7 +96,7 @@ def fetch_notes(
     )
     files = {
         SiteProjectLocation.PLAN_HUB: PlanHub(
-            registry="owner/registry", site_url=site_url
+            hub_registry="owner/registry", site_url=site_url
         ).to_text(),
         ProjectLocation.PLAN_BRANCH_INDEX: "".join(
             f"{branch_name}\t{PLAN.identifier}\n"

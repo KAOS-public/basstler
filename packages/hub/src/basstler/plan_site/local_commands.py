@@ -24,7 +24,7 @@ from basstler.github.basstler_project import BasstlerProject
 from basstler.github.release_version import PublishedReleases, ReleaseVersion
 from basstler.github.remote import GitHubRemote
 from basstler.github.repository import Repository
-from basstler.github.repository_option import RepositoryArguments, RepositoryOption
+from basstler.github.repository_option import RepositoryArguments
 from basstler.package_map import Distribution
 from basstler.plan_site import local_build
 from basstler.plan_site.desktop_launcher import (
@@ -35,7 +35,7 @@ from basstler.plan_site.desktop_launcher import (
 from basstler.environment import UserDirectoryVariable
 from basstler.plan_site.exceptions import LocalSitePortTaken
 from basstler.plan_site.hub import PlanHub
-from basstler.plan_site.local_build import LocalBuildOption
+from basstler.plan_site.local_build import HubRegistryOption, LocalBuildOption
 from basstler.plan_site.local_server import LocalSiteServer
 from basstler.plan_site.local_site import LocalSite
 from basstler.plan_site.locations import LocalBuildLocation, SiteProjectLocation
@@ -134,7 +134,7 @@ class ServeOption(StrEnum):
 
     PORT = "--port"
     STALE_AFTER_MINUTES = "--stale-after-minutes"
-    REGISTRY = "--registry"
+    REGISTRY = LocalBuildOption.REGISTRY.value
     REPOSITORY = "--repository"
 
 
@@ -155,7 +155,7 @@ class ServeSettings:
     How old a build may be before viewing a page builds again.
     """
 
-    registry: RepositoryOption = None
+    hub_registry: HubRegistryOption = None
     """
     The repository whose notes hold the hub file, by default the one this checkout's
     notes name.
@@ -168,10 +168,10 @@ class ServeSettings:
     """
 
     @staticmethod
-    def registry_of_checkout(*, project_root: Path) -> Repository | None:
+    def hub_registry_of_checkout(*, project_root: Path) -> Repository | None:
         """
         :param project_root: The directory the command runs in.
-        :return: The registry the checkout's notes name, ``None`` when it is no
+        :return: The hub registry the checkout's notes name, ``None`` when it is no
             checkout or its notes hold no hub file.
         """
         git = GitCommandRunner(working_directory=project_root)
@@ -194,9 +194,9 @@ class ServeSettings:
         hub = PlanHub.from_yaml(
             text=notes_branch.read_latest(path=SiteProjectLocation.PLAN_HUB)
         )
-        if hub is None or hub.registry is None:
+        if hub is None or hub.hub_registry is None:
             return None
-        return Repository.parse(text=hub.registry)
+        return Repository.parse(text=hub.hub_registry)
 
     def builds_directory(self, *, environment: Mapping[str, str] = os.environ) -> Path:
         """
@@ -213,15 +213,17 @@ class ServeSettings:
         """
         :return: The options choosing the repositories, as the build takes them.
         """
-        registry = (
-            () if self.registry is None else (ServeOption.REGISTRY, str(self.registry))
+        hub_registry = (
+            ()
+            if self.hub_registry is None
+            else (ServeOption.REGISTRY, str(self.hub_registry))
         )
         narrowed = tuple(
             word
             for repository in self.repository
             for word in (ServeOption.REPOSITORY, str(repository))
         )
-        return (*registry, *narrowed)
+        return (*hub_registry, *narrowed)
 
     def service_command(self) -> ProgramCall:
         """
@@ -271,15 +273,15 @@ class ServeSettings:
             or self.from_service_command(command=installed).port == self.port
         )
 
-    def add_checkout_registry(self) -> ServeSettings:
+    def add_checkout_hub_registry(self) -> ServeSettings:
         """
-        :return: These settings, naming the current checkout's registry when none was
-            given.
+        :return: These settings, naming the current checkout's hub registry when none
+            was given.
         """
-        if self.registry is not None:
+        if self.hub_registry is not None:
             return self
         return replace(
-            self, registry=self.registry_of_checkout(project_root=Path.cwd())
+            self, hub_registry=self.hub_registry_of_checkout(project_root=Path.cwd())
         )
 
 
@@ -363,7 +365,7 @@ def serve(*, settings: Annotated[ServeSettings | None, Parameter()] = None) -> N
         given.
     :raises LocalSitePortTaken: If another server listens on its port.
     """
-    settings = (settings or ServeSettings()).add_checkout_registry()
+    settings = (settings or ServeSettings()).add_checkout_hub_registry()
     if LocalSiteServer.port_is_taken(port=settings.port):
         raise LocalSitePortTaken(port=settings.port)
     build = local_build.SubprocessSiteBuild(
@@ -425,7 +427,7 @@ def install_service(
     :raises LocalSitePortTaken: If a server other than the installed service listens on
         its port.
     """
-    settings = (settings or ServeSettings()).add_checkout_registry()
+    settings = (settings or ServeSettings()).add_checkout_hub_registry()
     desktop = Desktop.from_this_computer()
     service = desktop.service_kind.from_current_user(
         command=settings.service_command(),

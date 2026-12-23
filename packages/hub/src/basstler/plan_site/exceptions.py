@@ -179,13 +179,13 @@ class PublicationPushRefusedError(GitCommandFailed):
 
 
 @dataclass(kw_only=True)
-class RegistryUnreadableError(DataclassException):
+class HubRegistryUnreadableError(DataclassException):
     """
-    Raised when the registry's notes branch cannot be fetched, so the site cannot know
-    which repositories to publish.
+    Raised when the hub registry's notes branch cannot be fetched, so the site cannot
+    know which repositories to publish.
     """
 
-    registry: Repository
+    hub_registry: Repository
     """
     The repository whose notes hold the hub file.
     """
@@ -197,25 +197,26 @@ class RegistryUnreadableError(DataclassException):
 
     private_repository_correction: str
     """
-    How the build comes to read the registry should it be private, as a clause of the
-    correction.
+    How the build comes to read the hub registry should it be private, as a clause of
+    the correction.
     """
 
     def error_message(self) -> str:
-        return f"cannot fetch {self.notes_branch} from the registry {self.registry}"
+        return f"cannot fetch {self.notes_branch} from the hub registry {self.hub_registry}"
 
     def suggest_correction(self) -> str:
         return (
-            f"Check that {self.registry} exists, that it has a {self.notes_branch} "
+            f"Check that {self.hub_registry} exists, that it has a {self.notes_branch} "
             "branch, and that the build's credential can read it: "
             f"{self.private_repository_correction}."
         )
 
 
 @dataclass(kw_only=True)
-class NoRegistryNamed(DataclassException, LookupError):
+class NoHubRegistryNamed(DataclassException, LookupError):
     """
-    Raised when a command is given no registry and the checkout it runs in names none.
+    Raised when a command is given no hub registry and the checkout it runs in names
+    none.
     """
 
     working_directory: Path
@@ -224,10 +225,10 @@ class NoRegistryNamed(DataclassException, LookupError):
     """
 
     def error_message(self) -> str:
-        return f"the notes of the checkout at {self.working_directory} name no registry"
+        return f"the notes of the checkout at {self.working_directory} name no hub registry"
 
     def suggest_correction(self) -> str:
-        return "name the registry with --registry <owner>/<repository>"
+        return "name the hub registry with --registry <owner>/<repository>"
 
 
 @dataclass(kw_only=True)
@@ -254,12 +255,12 @@ class MissingHubFileKeyError(DataclassException, KeyError):
 
 
 @dataclass(kw_only=True)
-class RegistryFileMissing(DataclassException, LookupError):
+class HubRegistryFileMissing(DataclassException, LookupError):
     """
-    Raised when the registry's notes lack a file a command needs.
+    Raised when the hub registry's notes lack a file a command needs.
     """
 
-    registry: Repository
+    hub_registry: Repository
     """
     The repository whose notes were read.
     """
@@ -270,10 +271,10 @@ class RegistryFileMissing(DataclassException, LookupError):
     """
 
     def error_message(self) -> str:
-        return f"the notes of {self.registry} hold no {self.path.as_posix()}"
+        return f"the notes of {self.hub_registry} hold no {self.path.as_posix()}"
 
     def suggest_correction(self) -> str:
-        return f"save {self.path.name} to the notes branch of {self.registry}"
+        return f"save {self.path.name} to the notes branch of {self.hub_registry}"
 
 
 @dataclass(kw_only=True)

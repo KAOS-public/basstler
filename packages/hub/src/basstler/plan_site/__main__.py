@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Build the plan site from the registry's hub file: the hub, each repository's plans with
-their pull requests' live state, and what to work on next ranked by the registry's
-priority policy, if any. What cannot be read is reported and left out. It writes::
+Build the plan site from the hub registry's hub file: the hub, each repository's plans
+with their pull requests' live state, and what its priority policy, if any, ranks to
+work on next. What cannot be read is reported and left out. It writes::
 
     <site>/                          the hub, one card per repository
     <site>/<owner>/<repo>/           that repository's plans
@@ -755,19 +755,19 @@ class HubSite(SiteSection[SiteSummary]):
 
     @staticmethod
     def read_priority_policy(
-        *, registry: Repository, remote_root: str = GitHubAddress.WEB
+        *, hub_registry: Repository, remote_root: str = GitHubAddress.WEB
     ) -> PriorityPolicy | None:
         """
-        :param registry: The repository whose notes hold the hub file.
+        :param hub_registry: The repository whose notes hold the hub file.
         :param remote_root: Where repositories are fetched from, as
             :meth:`Repository.clone_url_under` takes it.
-        :raises RegistryUnreadableError: If the registry's notes branch cannot be
+        :raises HubRegistryUnreadableError: If the hub registry's notes branch cannot be
             fetched.
         :raises pydantic.ValidationError: If the policy file breaks a rule of the policy.
-        :return: The policy the registry's notes hold, ``None`` when they hold none.
+        :return: The policy the hub registry's notes hold, ``None`` when they hold none.
         """
-        policy_text = NotesBranch.read_registry_file(
-            registry=registry,
+        policy_text = NotesBranch.read_hub_registry_file(
+            hub_registry=hub_registry,
             path=RecommenderProjectLocation.PRIORITY_POLICY,
             remote_root=remote_root,
         )
@@ -833,7 +833,10 @@ def main() -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument(
-        "--registry", required=True, help="The repository whose notes hold the hub file"
+        "--registry",
+        dest="hub_registry",
+        required=True,
+        help="The repository whose notes hold the hub file",
     )
     parser.add_argument(
         "--output", required=True, type=Path, help="The directory to write the site to"
@@ -859,19 +862,19 @@ def main() -> int:
         else ResponseStore.from_file(file=arguments.response_store)
     )
 
-    hub = PlanHub.from_registry(
-        registry=Repository.parse(text=arguments.registry),
+    hub = PlanHub.from_hub_registry(
+        hub_registry=Repository.parse(text=arguments.hub_registry),
         remote_root=arguments.remote_root,
     )
     if hub is None:
-        logger.error(f"{arguments.registry} has no hub file on its notes branch.")
+        logger.error(f"{arguments.hub_registry} has no hub file on its notes branch.")
         return 1
     site_url = arguments.site_url or hub.site_url
     if not site_url:
         logger.error("The hub file names no site_url; pass --site-url.")
         return 1
     priority_policy = HubSite.read_priority_policy(
-        registry=Repository.parse(text=arguments.registry),
+        hub_registry=Repository.parse(text=arguments.hub_registry),
         remote_root=arguments.remote_root,
     )
     site = HubSite(

@@ -274,7 +274,7 @@ When the build reads a private repository, follow
 [`plan-site-publication.md`](./plan-site-publication.md).
 
 It then writes the site repository's workflow onto its default branch, lists
-this repository in the hub file of the registry that workflow names (this
+this repository in the hub file of the hub registry that workflow names (this
 repository itself, the first time), and commits the notes branch's dispatch
 workflow, which starts the build on every push to the notes branch. Plan pages
 read every pull request's state live in the browser, so no workflow starts the

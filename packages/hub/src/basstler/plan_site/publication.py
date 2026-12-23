@@ -237,7 +237,7 @@ class PlanSitePublication:
 
     site_workflow: SiteWorkflow
     """
-    The site repository's workflow, whose registry an existing one's replaces.
+    The site repository's workflow, whose hub registry an existing one's replaces.
     """
 
     github: GitHubFullClient
@@ -372,7 +372,9 @@ class PlanSitePublication:
         site_workflow = (
             replace(
                 self.site_workflow,
-                registry=SiteWorkflow.from_yaml(workflow_text=existing).registry,
+                hub_registry=SiteWorkflow.from_yaml(
+                    workflow_text=existing
+                ).hub_registry,
             )
             if existing
             else self.site_workflow
@@ -382,7 +384,7 @@ class PlanSitePublication:
         )
         visibility = self.visibility_of(
             repositories=self.repositories_read_by_build(
-                registry=site_workflow.registry, registered=registered
+                hub_registry=site_workflow.hub_registry, registered=registered
             ),
             notes_details=notes_details,
         )
@@ -409,7 +411,7 @@ class PlanSitePublication:
             message=f"Build the plan site with basstler {site_workflow.branch_or_tag}",
             report=report,
         )
-        hub = self.register(registry=site_workflow.registry, report=report)
+        hub = self.register(hub_registry=site_workflow.hub_registry, report=report)
         self.write(
             branch=self.notes_branch_of(repository=notes_repository),
             workflow=self.dispatch_workflow,
@@ -582,16 +584,16 @@ class PlanSitePublication:
             )
 
     def repositories_read_by_build(
-        self, *, registry: Repository, registered: list[Repository]
+        self, *, hub_registry: Repository, registered: list[Repository]
     ) -> list[Repository]:
         """
-        :param registry: The repository whose notes hold the complete hub file.
+        :param hub_registry: The repository whose notes hold the complete hub file.
         :param registered: The repositories the registration adds.
         :return: Those, followed by every other repository the site's build reads,
             each once.
         """
         hub = PlanHub.from_yaml(
-            text=self.notes_branch_of(repository=registry).read_latest(
+            text=self.notes_branch_of(repository=hub_registry).read_latest(
                 path=SiteProjectLocation.PLAN_HUB
             )
         )
@@ -599,7 +601,7 @@ class PlanSitePublication:
             repository
             for repository in dict.fromkeys(
                 [
-                    registry,
+                    hub_registry,
                     *(
                         Repository.parse(text=text)
                         for text in (hub.repositories if hub else [])
@@ -811,8 +813,9 @@ class PlanSitePublication:
         writes, changing nothing.
 
         :return: What writes the current one in its place, keeping the branch or tag it
-            runs and its registry; ``None`` when the site repository is missing or holds
-            no site workflow (writing the first one is publishing's), or the current one.
+            runs and its hub registry; ``None`` when the site repository is missing or
+            holds no site workflow (writing the first one is publishing's), or the
+            current one.
         """
         site_branch = self.site_branch()
         if site_branch is None:
@@ -831,26 +834,28 @@ class PlanSitePublication:
             "release calls it",
         )
 
-    def register(self, *, registry: Repository, report: PublicationReport) -> PlanHub:
+    def register(
+        self, *, hub_registry: Repository, report: PublicationReport
+    ) -> PlanHub:
         """
-        List the notes repository in the registry's hub file, and give the notes branch
-        the same copy.
+        List the notes repository in the hub registry's hub file, and give the notes
+        branch the same copy.
 
-        :param registry: The repository whose notes hold the complete hub file.
+        :param hub_registry: The repository whose notes hold the complete hub file.
         :param report: Where to record the writes.
         :return: The hub file as written.
         """
         notes_repository = self.dispatch_workflow.notes_repository
         path = SiteProjectLocation.PLAN_HUB.as_posix()
         hub = PlanHub.from_yaml(
-            text=self.notes_branch_of(repository=registry).read_latest(path=path)
+            text=self.notes_branch_of(repository=hub_registry).read_latest(path=path)
         )
         if hub is None:
-            hub = PlanHub(registry=registry.full_name)
+            hub = PlanHub(hub_registry=hub_registry.full_name)
         hub.register(repository=notes_repository.full_name)
         hub.site_url = self.dispatch_workflow.site.site_url
         text = hub.to_text().rstrip("\n")
-        for repository in dict.fromkeys([registry, notes_repository]):
+        for repository in dict.fromkeys([hub_registry, notes_repository]):
             branch = self.notes_branch_of(repository=repository)
             if branch.read_latest(path=path) == text:
                 continue
@@ -940,7 +945,7 @@ def clone_publication(
             notes_repository=notes_repository, notes_branch=notes_branch.name, site=site
         ),
         site_workflow=SiteWorkflow(
-            branch_or_tag=branch_or_tag, registry=notes_repository
+            branch_or_tag=branch_or_tag, hub_registry=notes_repository
         ),
         github=GitHubRestClient(retry_policy=PlanSitePublication.github_retry_policy),
         remote_root=GitHubAddress.clone_root_for(

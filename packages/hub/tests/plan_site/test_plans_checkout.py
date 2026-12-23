@@ -136,7 +136,7 @@ def test_a_repository_whose_plans_cannot_be_checked_out_says_so_on_its_card(
         address=SiteAddress(site_url=SiteSampleText.SITE_URL),
         pull_request_source=RecordedPullRequestSource(),
         hub=PlanHub(
-            registry=str(REGISTRY),
+            hub_registry=str(REGISTRY),
             repositories=[str(REGISTRY)],
             site_url=SiteSampleText.SITE_URL.value,
         ),

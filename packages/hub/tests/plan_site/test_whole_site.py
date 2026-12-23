@@ -1,6 +1,6 @@
 """
 Tests that build the whole plan site from the test dataset, the way the site build
-workflow does: the hub file read off the registry, every listed repository fetched.
+workflow does: the hub file read off the hub registry, every listed repository fetched.
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ import pytest
 from basstler.locations import ProjectLocation
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan_site.__main__ import HubSite, SiteFile, main
-from basstler.plan_site.exceptions import RegistryUnreadableError
+from basstler.plan_site.exceptions import HubRegistryUnreadableError
 from basstler.plan_site.publication_scope import EveryRepository
 from basstler.plan_site.hub import PlanHub, SiteAddress
 
@@ -34,7 +34,7 @@ def remotes(tmp_path: Path) -> Path:
     """
     remote_root = tmp_path / "remotes"
     hub = PlanHub(
-        registry=str(SiteRepository.NOTES.value),
+        hub_registry=str(SiteRepository.NOTES.value),
         repositories=[str(repository.value) for repository in SiteRepository],
         site_url=SiteSampleText.SITE_URL.value,
     )
@@ -55,10 +55,10 @@ def remotes(tmp_path: Path) -> Path:
 @pytest.fixture
 def built_site(remotes: Path, tmp_path: Path) -> Path:
     """
-    The site built from the hub file the registry's notes carry.
+    The site built from the hub file the hub registry's notes carry.
     """
-    hub = PlanHub.from_registry(
-        registry=SiteRepository.NOTES.value, remote_root=str(remotes)
+    hub = PlanHub.from_hub_registry(
+        hub_registry=SiteRepository.NOTES.value, remote_root=str(remotes)
     )
     output = tmp_path / "site"
     HubSite(
@@ -108,14 +108,14 @@ def test_the_hub_names_the_plan_and_the_repository_the_build_left_out(
     assert str(SiteRepository.MISSING.value) in hub_page
 
 
-# %% a registry that cannot be read
+# %% a hub registry that cannot be read
 
 
-def test_the_build_fails_when_the_registry_cannot_be_read(
+def test_the_build_fails_when_the_hub_registry_cannot_be_read(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
     """
-    The build fails when the registry cannot be read.
+    The build fails when the hub registry cannot be read.
     """
     arguments = [
         "plan_site",
@@ -124,5 +124,5 @@ def test_the_build_fails_when_the_registry_cannot_be_read(
         f"--remote-root={tmp_path}",
     ]
     monkeypatch.setattr(sys, "argv", arguments)
-    with pytest.raises(RegistryUnreadableError):
+    with pytest.raises(HubRegistryUnreadableError):
         main()

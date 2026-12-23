@@ -102,7 +102,7 @@ def untracked_plan_repository(
     repository.update_notes_branch_file(
         relative_path=SiteProjectLocation.PLAN_HUB,
         content=PlanHub(
-            registry=str(SiteRepository.NOTES.value),
+            hub_registry=str(SiteRepository.NOTES.value),
             site_url=SiteSampleText.SITE_URL.value,
         ).to_text(),
     )

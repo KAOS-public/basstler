@@ -745,16 +745,17 @@ def test_without_a_hub_only_the_notes_repository_is_published(
     ) == [NOTES_REPOSITORY]
 
 
-def test_every_repository_the_registry_s_hub_lists_is_published(
+def test_every_repository_the_hub_registry_s_hub_lists_is_published(
     fork_checkout: ForkCheckout,
     notes_location: PersonalNotesLocation,
     tmp_path: Path,
 ):
     """
-    The registry's hub file, not the notes' own copy, lists what is published.
+    The hub registry's hub file, not the notes' own copy, lists what is published.
     """
     own_copy = PlanHub(
-        registry=OTHER_REPOSITORY.full_name, repositories=[NOTES_REPOSITORY.full_name]
+        hub_registry=OTHER_REPOSITORY.full_name,
+        repositories=[NOTES_REPOSITORY.full_name],
     )
     RemoteBranch(
         repository=Remote(
@@ -766,14 +767,14 @@ def test_every_repository_the_registry_s_hub_lists_is_published(
         files={SiteProjectLocation.PLAN_HUB.as_posix(): own_copy.to_text()},
         message="List the hub",
     )
-    registry_copy = PlanHub(
-        registry=OTHER_REPOSITORY.full_name,
+    hub_registry_copy = PlanHub(
+        hub_registry=OTHER_REPOSITORY.full_name,
         repositories=[OTHER_REPOSITORY.full_name, NOTES_REPOSITORY.full_name],
     )
     publish_notes(
         tmp_path,
         OTHER_REPOSITORY,
-        {Path(SiteProjectLocation.PLAN_HUB.name): registry_copy.to_text()},
+        {Path(SiteProjectLocation.PLAN_HUB.name): hub_registry_copy.to_text()},
     )
 
     assert PlanHub.published_repositories(

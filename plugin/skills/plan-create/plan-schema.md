@@ -128,7 +128,7 @@ the code or removes duplication without changing behaviour, `feature` adds a cap
 several. An item may name one area of its own, which replaces its plan's. An item that serves
 several areas is split into one item per area; never drop areas until one is left, which hides
 work the item still does. The areas are declared under `focus_areas` in the priority policy
-(`_priorities.yaml` on the registry's notes, see `docs/recommender.md`). A save checks only the
+(`_priorities.yaml` on the hub registry's notes, see `docs/recommender.md`). A save checks only the
 shape of `focus` and warns of an undeclared one; `basstler recommender check-focus` lists them.
 
 `kind`, `focus` and `size` are validated on save. A save refuses a new item without a `kind` while the

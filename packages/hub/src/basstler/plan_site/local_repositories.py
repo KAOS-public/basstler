@@ -264,7 +264,7 @@ class RepositorySelection:
     Which repositories the locally served site publishes.
     """
 
-    registry: Repository | None = None
+    hub_registry: Repository | None = None
     """
     The repository whose notes hold the hub file, ``None`` when there is no hub.
     """
@@ -281,15 +281,15 @@ class RepositorySelection:
 
     def priority_policy(self) -> PriorityPolicy | None:
         """
-        :raises RegistryUnreadableError: If the registry's notes branch cannot be
+        :raises HubRegistryUnreadableError: If the hub registry's notes branch cannot be
             fetched.
-        :return: The policy the registry's notes hold, ``None`` without a registry or a
-            policy.
+        :return: The policy the hub registry's notes hold, ``None`` without a hub
+            registry or a policy.
         """
-        if self.registry is None:
+        if self.hub_registry is None:
             return None
         return HubSite.read_priority_policy(
-            registry=self.registry, remote_root=self.remote_root
+            hub_registry=self.hub_registry, remote_root=self.remote_root
         )
 
     def hub(self, *, github: GitHubWriter, site_url: str) -> PlanHub:
@@ -298,14 +298,16 @@ class RepositorySelection:
         :param site_url: The address the site is served from.
         :return: A hub file publishing the selected repositories on that address.
         """
-        registry_hub = (
-            PlanHub.from_registry(registry=self.registry, remote_root=self.remote_root)
-            if self.registry is not None
+        complete_hub = (
+            PlanHub.from_hub_registry(
+                hub_registry=self.hub_registry, remote_root=self.remote_root
+            )
+            if self.hub_registry is not None
             else None
         )
         notes_branch = (
-            registry_hub.notes_branch
-            if registry_hub is not None
+            complete_hub.notes_branch
+            if complete_hub is not None
             else PersonalNotesSetting.BRANCH.default
         )
         listed = [str(repository) for repository in self.narrowed_to]
@@ -314,9 +316,11 @@ class RepositorySelection:
                 github=github, notes_branch=notes_branch
             )
             listed = [str(repository) for repository in discovery.repositories()]
-            listed += registry_hub.repositories if registry_hub is not None else []
+            listed += complete_hub.repositories if complete_hub is not None else []
         return PlanHub(
-            registry=str(self.registry) if self.registry is not None else None,
+            hub_registry=str(self.hub_registry)
+            if self.hub_registry is not None
+            else None,
             repositories=list(dict.fromkeys(listed)),
             site_url=site_url,
             notes_branch=notes_branch,

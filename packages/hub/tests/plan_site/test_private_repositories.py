@@ -74,7 +74,7 @@ def build(scope: PublicationScope, remotes: Path, output: Path) -> SiteSummary:
         address=SiteAddress(site_url=SiteSampleText.SITE_URL),
         pull_request_source=RecordedPullRequestSource(),
         hub=PlanHub(
-            registry=str(SiteRepository.NOTES.value),
+            hub_registry=str(SiteRepository.NOTES.value),
             repositories=[str(repository) for repository in listed],
         ),
         publication_scope=scope,

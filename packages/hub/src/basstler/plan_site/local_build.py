@@ -1,6 +1,6 @@
 """
 Build the locally served plan site once, private repositories in full, ranking what to
-work on next when the registry's notes hold a priority policy.
+work on next when the hub registry's notes hold a priority policy.
 
 Usage:
     "${BASSTLER_PYTHON}" -m basstler.plan_site.local_build --output <directory> \\
@@ -14,8 +14,9 @@ import subprocess
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
+from typing import Annotated
 
-from cyclopts import App
+from cyclopts import App, Parameter
 
 from basstler.git.commands import TransientGitSetting
 from basstler.github.client import GitHubRestClient, GitHubWriter
@@ -44,6 +45,16 @@ class LocalBuildOption(StrEnum):
 
     OUTPUT = "--output"
     SITE_URL = "--site-url"
+    REGISTRY = "--registry"
+
+
+HubRegistryOption = Annotated[
+    RepositoryOption, Parameter(name=LocalBuildOption.REGISTRY)
+]
+"""
+The hub registry given on the command line: the repository whose notes hold the hub
+file.
+"""
 
 
 def build_local_site(
@@ -120,7 +131,7 @@ def build(
     *,
     output: Path,
     site_url: str,
-    registry: RepositoryOption = None,
+    hub_registry: HubRegistryOption = None,
     repository: RepositoryArguments = (),
 ) -> None:
     """
@@ -129,10 +140,10 @@ def build(
     :param output: The directory to write the site into.
     :param site_url: The address the site is served from, by the server its pages read
         GitHub through.
-    :param registry: The repository whose notes hold the hub file.
+    :param hub_registry: The repository whose notes hold the hub file.
     :param repository: The only repositories to publish, every one when none is named.
     """
-    selection = RepositorySelection(registry=registry, narrowed_to=repository)
+    selection = RepositorySelection(hub_registry=hub_registry, narrowed_to=repository)
     priority_policy = selection.priority_policy()
     ranks = priority_policy is not None
     build_local_site(

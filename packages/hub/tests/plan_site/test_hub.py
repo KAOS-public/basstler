@@ -20,7 +20,7 @@ from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan.model import PlanDocument
 from basstler.plan_site.exceptions import (
     MissingHubFileKeyError,
-    RegistryUnreadableError,
+    HubRegistryUnreadableError,
 )
 from basstler.plan_site.hub import (
     HubCommand,
@@ -57,7 +57,7 @@ def test_register_lists_a_repository_once():
     """
     Register lists a repository once.
     """
-    hub = PlanHub(registry=str(REGISTRY))
+    hub = PlanHub(hub_registry=str(REGISTRY))
 
     assert hub.register(repository=str(REGISTRY))
     assert not hub.register(repository=str(REGISTRY))
@@ -69,12 +69,12 @@ def test_the_hub_file_round_trips(tmp_path: Path):
     The hub file round trips.
     """
     hub = PlanHub(
-        registry=str(REGISTRY),
+        hub_registry=str(REGISTRY),
         repositories=[str(REGISTRY)],
         site_url=SiteSampleText.SITE_URL.value,
     )
     path = tmp_path / SiteProjectLocation.PLAN_HUB.name
-    path.write_text(hub.to_text(), encoding="utf-8")
+    TextFile(path=path).write(text=hub.to_text())
 
     assert PlanHub.load(path=path) == hub
 
@@ -86,50 +86,56 @@ def test_a_missing_hub_file_loads_as_none(tmp_path: Path):
     assert PlanHub.load(path=tmp_path / SiteProjectLocation.PLAN_HUB.name) is None
 
 
-def test_the_hub_file_is_read_off_the_registry_notes_branch(tmp_path: Path):
+def test_the_hub_file_is_read_off_the_hub_registry_notes_branch(tmp_path: Path):
     """
-    The hub file is read off the registry notes branch.
+    The hub file is read off the hub registry notes branch.
     """
-    hub = PlanHub(registry=str(REGISTRY), repositories=[str(REGISTRY)])
+    hub = PlanHub(hub_registry=str(REGISTRY), repositories=[str(REGISTRY)])
     publish_notes(
         tmp_path, REGISTRY, {Path(SiteProjectLocation.PLAN_HUB.name): hub.to_text()}
     )
 
-    assert PlanHub.from_registry(registry=REGISTRY, remote_root=str(tmp_path)) == hub
+    assert (
+        PlanHub.from_hub_registry(hub_registry=REGISTRY, remote_root=str(tmp_path))
+        == hub
+    )
 
 
-def test_a_registry_without_a_hub_file_reads_as_none(tmp_path: Path):
+def test_a_hub_registry_without_a_hub_file_reads_as_none(tmp_path: Path):
     """
-    A registry without a hub file reads as none.
+    A hub registry without a hub file reads as none.
     """
     publish_notes(tmp_path, REGISTRY, {})
 
-    assert PlanHub.from_registry(registry=REGISTRY, remote_root=str(tmp_path)) is None
+    assert (
+        PlanHub.from_hub_registry(hub_registry=REGISTRY, remote_root=str(tmp_path))
+        is None
+    )
 
 
-def test_a_registry_whose_notes_cannot_be_fetched_is_refused(tmp_path: Path):
+def test_a_hub_registry_whose_notes_cannot_be_fetched_is_refused(tmp_path: Path):
     """
-    A registry whose notes cannot be fetched is refused.
+    A hub registry whose notes cannot be fetched is refused.
     """
-    with pytest.raises(RegistryUnreadableError) as refused:
-        PlanHub.from_registry(
-            registry=SiteRepository.MISSING.value, remote_root=str(tmp_path)
+    with pytest.raises(HubRegistryUnreadableError) as refused:
+        PlanHub.from_hub_registry(
+            hub_registry=SiteRepository.MISSING.value, remote_root=str(tmp_path)
         )
-    assert refused.value.registry == SiteRepository.MISSING.value
+    assert refused.value.hub_registry == SiteRepository.MISSING.value
 
 
 @pytest.mark.parametrize(
-    ("notes_branch_name", "is_the_registry_s_copy"),
+    ("notes_branch_name", "is_the_hub_registry_s_copy"),
     [(PersonalNotesSetting.BRANCH.default, True), ("another-notes-branch", False)],
 )
-def test_only_the_registry_s_own_notes_branch_says_itself_what_is_listed(
-    tmp_path: Path, notes_branch_name: str, is_the_registry_s_copy: bool
+def test_only_the_hub_registry_s_own_notes_branch_says_itself_what_is_listed(
+    tmp_path: Path, notes_branch_name: str, is_the_hub_registry_s_copy: bool
 ):
     """
     Another branch of the same repository may hold an older copy.
     """
     copy, published = (
-        PlanHub(registry=str(REGISTRY), repositories=[str(listed.value)])
+        PlanHub(hub_registry=str(REGISTRY), repositories=[str(listed.value)])
         for listed in (SiteRepository.PROJECT, SiteRepository.PRIVATE)
     )
     publish_notes(
@@ -144,19 +150,19 @@ def test_only_the_registry_s_own_notes_branch_says_itself_what_is_listed(
         remote_root=tmp_path.as_posix(),
     )
 
-    answering = copy if is_the_registry_s_copy else published
+    answering = copy if is_the_hub_registry_s_copy else published
     assert [other.full_name for other in others] == answering.repositories
 
 
-def test_an_unreadable_registry_says_how_the_build_reads_a_private_one(
+def test_an_unreadable_hub_registry_says_how_the_build_reads_a_private_one(
     tmp_path: Path,
 ):
     """
-    A private registry fails the same way, so the correction names the read token.
+    A private hub registry fails the same way, so the correction names the read token.
     """
-    with pytest.raises(RegistryUnreadableError) as refused:
-        PlanHub.from_registry(
-            registry=SiteRepository.MISSING.value, remote_root=str(tmp_path)
+    with pytest.raises(HubRegistryUnreadableError) as refused:
+        PlanHub.from_hub_registry(
+            hub_registry=SiteRepository.MISSING.value, remote_root=str(tmp_path)
         )
     assert PlanSiteSecret.private_repository_correction in (
         refused.value.suggest_correction()
@@ -172,7 +178,7 @@ def test_a_fetched_notes_branch_reads_and_checks_out_its_plans(tmp_path: Path):
     """
     manifest_path = Path(SitePlan.FIRST) / PlanDocument.MANIFEST
     publish_notes(
-        tmp_path, REGISTRY, {manifest_path: PLAN_MANIFEST.read_text(encoding="utf-8")}
+        tmp_path, REGISTRY, {manifest_path: TextFile(path=PLAN_MANIFEST).read()}
     )
 
     notes = NotesBranch.fetch(
@@ -184,11 +190,12 @@ def test_a_fetched_notes_branch_reads_and_checks_out_its_plans(tmp_path: Path):
     plans_directory = notes.check_out_plans()
 
     assert notes.read(path=ProjectLocation.PLANS / manifest_path) == (
-        PLAN_MANIFEST.read_text(encoding="utf-8").strip()
+        TextFile(path=PLAN_MANIFEST).read().strip()
     )
-    assert (plans_directory / manifest_path).read_text(
-        encoding="utf-8"
-    ) == PLAN_MANIFEST.read_text(encoding="utf-8")
+    assert (
+        TextFile(path=plans_directory / manifest_path).read()
+        == TextFile(path=PLAN_MANIFEST).read()
+    )
 
 
 def test_a_notes_branch_is_read_with_the_viewers_github_login(tmp_path: Path):
@@ -211,7 +218,7 @@ def test_a_notes_branch_is_read_with_the_viewers_github_login(tmp_path: Path):
     assert helpers.splitlines()[-1] == GitHubLoginLendingRunner.credential_helper
 
 
-def test_a_file_is_read_off_the_registry_notes_branch(tmp_path: Path):
+def test_a_file_is_read_off_the_hub_registry_notes_branch(tmp_path: Path):
     """
     Any file of the notes branch, not only the hub file, as git prints it.
     """
@@ -220,8 +227,8 @@ def test_a_file_is_read_off_the_registry_notes_branch(tmp_path: Path):
     publish_notes(tmp_path, REGISTRY, {manifest_path: manifest})
 
     assert (
-        NotesBranch.read_registry_file(
-            registry=REGISTRY,
+        NotesBranch.read_hub_registry_file(
+            hub_registry=REGISTRY,
             path=ProjectLocation.PLANS / manifest_path,
             remote_root=str(tmp_path),
         )
@@ -229,15 +236,15 @@ def test_a_file_is_read_off_the_registry_notes_branch(tmp_path: Path):
     )
 
 
-def test_a_file_the_registry_notes_branch_lacks_reads_as_none(tmp_path: Path):
+def test_a_file_the_hub_registry_notes_branch_lacks_reads_as_none(tmp_path: Path):
     """
-    A registry whose notes branch is there but holds no such file.
+    A hub registry whose notes branch is there but holds no such file.
     """
     publish_notes(tmp_path, REGISTRY, {})
 
     assert (
-        NotesBranch.read_registry_file(
-            registry=REGISTRY,
+        NotesBranch.read_hub_registry_file(
+            hub_registry=REGISTRY,
             path=ProjectLocation.PLANS / PlanDocument.MANIFEST,
             remote_root=str(tmp_path),
         )
@@ -274,9 +281,8 @@ def commit_plan_change(
     work = Path(repository.clone_url_under(root=str(remote_root))).with_suffix(".work")
     path = work / ProjectLocation.PLANS / relative_path
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        f"{path.read_text(encoding='utf-8') if path.exists() else ''}# {committed_at}\n",
-        encoding="utf-8",
+    TextFile(path=path).write(
+        text=f"{TextFile(path=path).read() if path.exists() else ''}# {committed_at}\n"
     )
     git = GitCommandRunner(working_directory=work)
     git.run("add", "--all")
@@ -393,8 +399,8 @@ def write_hub(directory: Path, site_url: str | None) -> Path:
     :return: The written hub file.
     """
     path = directory / SiteProjectLocation.PLAN_HUB.name
-    path.write_text(
-        PlanHub(registry=str(REGISTRY), site_url=site_url).to_text(), encoding="utf-8"
+    TextFile(path=path).write(
+        text=PlanHub(hub_registry=str(REGISTRY), site_url=site_url).to_text()
     )
     return path
 
@@ -491,7 +497,7 @@ def test_the_page_url_command_fails_when_the_hub_names_no_site(
 # %% a hub file that says too little
 
 
-def test_a_hub_file_without_its_registry_says_so():
+def test_a_hub_file_without_its_hub_registry_says_so():
     """
     The reader is told which file to correct, and what it lacks.
     """

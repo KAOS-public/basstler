@@ -2,7 +2,7 @@
 
 Part of `/setup-personal-notes` step 8.
 
-The build reads the registry, every repository it lists, and every repository
+The build reads the hub registry, every repository it lists, and every repository
 their plans' pull requests are on. If any of them is private, the build needs a
 read-only token, stored on the site repository as `PLAN_SITE_READ_TOKEN`. Without
 that secret, publication writes nothing and prints one step: store such a token,

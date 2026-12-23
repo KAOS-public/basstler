@@ -10,7 +10,7 @@ a repository's hooks, skills and tools for everyone who works on it.
 | Part | Where | What it does |
 |---|---|---|
 | The engine | `basstler-recommender` (`basstler.recommender`) | The policy model, the task sources and the ranking. It reads plans through basstler-plan and pull requests through basstler-github, and knows nothing of the site or of a playbook. |
-| The site | `basstler-hub` (`basstler.plan_site`) | Reads the policy from the registry's notes, runs the ranking in the site build, publishes its result and mounts the `basstler recommender` commands. |
+| The site | `basstler-hub` (`basstler.plan_site`) | Reads the policy from the hub registry's notes, runs the ranking in the site build, publishes its result and mounts the `basstler recommender` commands. |
 
 The engine installs with basstler and does nothing until a policy file exists. With one,
 every build of the plan site ranks what to work on next.
@@ -101,14 +101,14 @@ new work reads "Finish or park one first" instead of its action.
 The hub reads `recommendations.json` past every cache when it opens, and offers the newer
 ranking when the file is newer than the page. Refresh waits for a newer ranking and then
 shows it; it starts no build on the published site. The site served on your own computer
-(`basstler plan-site serve`) ranks too when its registry's notes hold a policy, private
+(`basstler plan-site serve`) ranks too when its hub registry's notes hold a policy, private
 repositories included, and its Refresh builds the site anew first. The published site
 ranks only the public repositories it publishes.
 
 ## The policy file
 
 Every rule the ranking follows comes from one file, `_priorities.yaml`, in the plans
-directory of the notes branch of a person's own registry, next to `_hub.yaml`. The
+directory of the notes branch of a person's own hub registry, next to `_hub.yaml`. The
 recommender itself names no repository, plan, topic or focus area.
 
 A policy that breaks a rule is refused with an error naming the rule and how to fix it,
@@ -157,11 +157,11 @@ policy does not declare, and exits with a status of its own when there is one.
 
 | Command | What it does |
 |---|---|
-| `basstler recommender show-policy` | Reads the registry's policy, checks it and prints it. |
+| `basstler recommender show-policy` | Reads the hub registry's policy, checks it and prints it. |
 | `basstler recommender check-focus` | Checks every hub plan's `focus` against the policy's focus areas. |
 | `basstler recommender check-plan-focus <plan.yaml> --policy <file>` | Checks one plan's `focus` against a policy file. A plan save runs it. |
 
-The first two take `--registry <owner/repository>`; without it they use the registry the
+The first two take `--registry <owner/repository>`; without it they use the hub registry the
 checkout's notes name.
 
 ## Size buckets

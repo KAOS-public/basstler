@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 The plan hub: every repository whose personal-notes branch holds plans, served as one
-site, the hub file naming the site, the registry repository and the repositories.
+site, the hub file naming the site, the hub registry repository and the repositories.
 
 Usage:
     python3 -m basstler.plan_site.hub register --hub <hub.yaml> --repository <owner/repo> \\
@@ -35,7 +35,7 @@ from basstler.plan.structure import Item
 from basstler.plan_site.exceptions import (
     MissingHubFileKeyError,
     PlansCheckoutFailedError,
-    RegistryUnreadableError,
+    HubRegistryUnreadableError,
 )
 from basstler.plan_site.workflows import PlanSiteSecret
 from basstler.shell_configuration import PersonalNotesSetting
@@ -189,7 +189,7 @@ class PlanHub:
     The hub file's content.
     """
 
-    registry: str | None
+    hub_registry: str | None
     """
     The ``owner/repo`` whose notes hold the complete list, ``None`` for a hub no
     repository records.
@@ -228,14 +228,14 @@ class PlanHub:
         """
         :param data: The parsed hub file.
         :return: The hub it describes.
-        :raises MissingHubFileKeyError: If the file names no registry.
+        :raises MissingHubFileKeyError: If the file names no hub registry.
         """
         if HubFileKey.REGISTRY not in data:
             raise MissingHubFileKeyError(
                 hub_path=SiteProjectLocation.PLAN_HUB, key=HubFileKey.REGISTRY
             )
         return cls(
-            registry=data[HubFileKey.REGISTRY],
+            hub_registry=data[HubFileKey.REGISTRY],
             repositories=list(data.get(HubFileKey.REPOSITORIES) or []),
             site_url=data.get(HubFileKey.SITE_URL),
             notes_branch=data.get(HubFileKey.NOTES_BRANCH)
@@ -264,22 +264,22 @@ class PlanHub:
         )
 
     @classmethod
-    def from_registry(
-        cls, *, registry: Repository, remote_root: str = GitHubAddress.WEB
+    def from_hub_registry(
+        cls, *, hub_registry: Repository, remote_root: str = GitHubAddress.WEB
     ) -> PlanHub | None:
         """
-        Read the hub file off the registry's notes branch.
+        Read the hub file off the hub registry's notes branch.
 
-        :param registry: The repository whose notes hold the hub file.
+        :param hub_registry: The repository whose notes hold the hub file.
         :param remote_root: Where repositories are fetched from, as
             :meth:`Repository.clone_url_under` takes it.
-        :return: The hub file, or ``None`` when the registry has none.
-        :raises RegistryUnreadableError: If the registry's notes branch cannot be
+        :return: The hub file, or ``None`` when the hub registry has none.
+        :raises HubRegistryUnreadableError: If the hub registry's notes branch cannot be
             fetched.
         """
         return cls.from_yaml(
-            text=NotesBranch.read_registry_file(
-                registry=registry,
+            text=NotesBranch.read_hub_registry_file(
+                hub_registry=hub_registry,
                 path=SiteProjectLocation.PLAN_HUB,
                 remote_root=remote_root,
             )
@@ -291,7 +291,7 @@ class PlanHub:
         """
         data = {
             HubFileKey.SITE_URL.value: self.site_url,
-            HubFileKey.REGISTRY.value: self.registry,
+            HubFileKey.REGISTRY.value: self.hub_registry,
             HubFileKey.NOTES_BRANCH.value: self.notes_branch,
             HubFileKey.REPOSITORIES.value: self.repositories,
         }
@@ -307,10 +307,10 @@ class PlanHub:
     ) -> list[Repository]:
         """
         :param notes_branch: The notes branch of *notes_repository*.
-        :param notes_repository: The repository whose notes name the registry.
-        :param remote_root: Where the registry is fetched from, as
+        :param notes_repository: The repository whose notes name the hub registry.
+        :param remote_root: Where the hub registry is fetched from, as
             :meth:`Repository.clone_url_under` takes it.
-        :return: *notes_repository*, then every other repository the registry's hub
+        :return: *notes_repository*, then every other repository the hub registry's hub
             file lists.
         """
         own_copy = cls.from_yaml(
@@ -337,21 +337,25 @@ class PlanHub:
         """
         :param notes_repository: The repository whose notes hold this copy.
         :param notes_branch_name: The branch they are on.
-        :param remote_root: Where the registry is fetched from, as
+        :param remote_root: Where the hub registry is fetched from, as
             :meth:`Repository.clone_url_under` takes it.
-        :return: Every repository but *notes_repository* the registry's hub file lists.
-        :raises RegistryUnreadableError: If the registry is another repository whose
-            notes branch cannot be fetched.
+        :return: Every repository but *notes_repository* the hub registry's hub file
+            lists.
+        :raises HubRegistryUnreadableError: If the hub registry is another repository
+            whose notes branch cannot be fetched.
         """
-        registry = Repository.parse(text=self.registry)
-        is_the_registry_s_copy = (
-            registry == notes_repository
+        hub_registry = Repository.parse(text=self.hub_registry)
+        is_the_hub_registry_s_copy = (
+            hub_registry == notes_repository
             and notes_branch_name == PersonalNotesSetting.BRANCH.default
         )
         hub = (
             self
-            if is_the_registry_s_copy
-            else self.from_registry(registry=registry, remote_root=remote_root) or self
+            if is_the_hub_registry_s_copy
+            else self.from_hub_registry(
+                hub_registry=hub_registry, remote_root=remote_root
+            )
+            or self
         )
         listed = dict.fromkeys(Repository.parse(text=name) for name in hub.repositories)
         return [repository for repository in listed if repository != notes_repository]
@@ -466,30 +470,34 @@ class NotesBranch(HasRepository):
         return self.git.file_at(commit=self.tip, path=path)
 
     @classmethod
-    def read_registry_file(
-        cls, *, registry: Repository, path: Path, remote_root: str = GitHubAddress.WEB
+    def read_hub_registry_file(
+        cls,
+        *,
+        hub_registry: Repository,
+        path: Path,
+        remote_root: str = GitHubAddress.WEB,
     ) -> str | None:
         """
-        :param registry: The repository whose notes hold the file.
+        :param hub_registry: The repository whose notes hold the file.
         :param path: A file's path relative to the notes branch's root.
         :param remote_root: Where repositories are fetched from, as
             :meth:`Repository.clone_url_under` takes it.
-        :return: The file's content, or ``None`` when the registry's notes have no such
-            file.
-        :raises RegistryUnreadableError: If the registry's notes branch cannot be
+        :return: The file's content, or ``None`` when the hub registry's notes have no
+            such file.
+        :raises HubRegistryUnreadableError: If the hub registry's notes branch cannot be
             fetched.
         """
         notes_branch = PersonalNotesSetting.BRANCH.default
         with tempfile.TemporaryDirectory() as scratch:
             notes = cls.fetch(
-                repository=registry,
+                repository=hub_registry,
                 branch=notes_branch,
                 remote_root=remote_root,
                 scratch=Path(scratch),
             )
             if notes is None:
-                raise RegistryUnreadableError(
-                    registry=registry,
+                raise HubRegistryUnreadableError(
+                    hub_registry=hub_registry,
                     notes_branch=notes_branch,
                     private_repository_correction=PlanSiteSecret.private_repository_correction,
                 )
@@ -578,7 +586,7 @@ def main() -> int:
     register_parser = subcommands.add_parser(HubCommand.REGISTER)
     register_parser.add_argument("--hub", required=True, type=Path)
     register_parser.add_argument("--repository", required=True)
-    register_parser.add_argument("--registry", default=None)
+    register_parser.add_argument("--registry", dest="hub_registry", default=None)
     register_parser.add_argument("--site-url", default=None)
     register_parser.add_argument("--output", required=True, type=Path)
     page_url_parser = subcommands.add_parser(HubCommand.PAGE_URL)
@@ -625,7 +633,7 @@ def register_repository(arguments: argparse.Namespace) -> int:
     created = hub is None
     if created:
         hub = PlanHub(
-            registry=arguments.registry or arguments.repository,
+            hub_registry=arguments.hub_registry or arguments.repository,
             site_url=arguments.site_url,
         )
     changed = hub.register(repository=arguments.repository) or created
