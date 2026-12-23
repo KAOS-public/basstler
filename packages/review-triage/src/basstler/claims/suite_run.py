@@ -316,7 +316,7 @@ class ProbeSettings:
 
     selected_tests: frozenset[str] | None = None
     """
-    The tests that run, ``None`` for all.
+    The tests that run, each named with or without its parameters, ``None`` for all.
     """
 
     allows_missing_names: bool = False

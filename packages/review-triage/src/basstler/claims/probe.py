@@ -224,7 +224,7 @@ class Probe:
 
     selected_tests: frozenset[str] | None = None
     """
-    The tests that run, ``None`` for all.
+    The tests that run, each named with or without its parameters, ``None`` for all.
     """
 
     test_directories: tuple[str, ...] = ()
@@ -511,10 +511,14 @@ class Probe:
         self.tests_run = True
         if self.selected_tests is None:
             return
-        left_out = [item for item in items if item.nodeid not in self.selected_tests]
+        kept, left_out = [], []
+        for item in items:
+            names = {item.nodeid, item.nodeid.partition("[")[0]}
+            is_left_out = names.isdisjoint(self.selected_tests)
+            (left_out if is_left_out else kept).append(item)
         if left_out:
             config.hook.pytest_deselected(items=left_out)
-            items[:] = [item for item in items if item.nodeid in self.selected_tests]
+            items[:] = kept
 
     def pytest_runtest_setup(self, item: Any) -> None:
         """

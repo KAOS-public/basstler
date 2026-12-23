@@ -42,6 +42,11 @@ RECORDING_SHARE = 0.25
 The part of the time in which test files may start to run at the head.
 """
 
+COMPARING_SHARE = 0.15
+"""
+The part of the time in which tests the change leaves alone may start to run on the base.
+"""
+
 # %% time
 
 
@@ -320,32 +325,40 @@ class Investigation:
         mine = {
             case for case in recorded.endings if case.partition("[")[0] in touched
         }
-        base_files = {TestFiles.file_of(test=test) for test in (*running, *touched)}
+        base_files = [
+            TestFiles.file_of(test=test) for test in (*sorted(touched), *sorted(running))
+        ]
         # The base's own tests, then the head's in the same copy.
-        old_everywhere = ProbeSettings(allows_missing_names=True)
-        kept = ProbeSettings(selected_tests=frozenset(running | mine))
+        touched_alone = ProbeSettings(
+            selected_tests=frozenset(touched), allows_missing_names=True
+        )
+        kept = ProbeSettings(selected_tests=frozenset(running | touched))
         edited_files = {
             TestFiles.file_of(test=one.identifier)
             for one in self.test_change.functions
             if one.base
         }
+        half = max(self.processes // 2, 1)
         with ThreadPoolExecutor(max_workers=2) as pool:
-            half = max(self.processes // 2, 1)
             on_base = pool.submit(
-                base.run, paths=base_files, settings=kept, processes=half
+                base.run,
+                paths=base_files,
+                settings=kept,
+                processes=max(self.processes - 1, 1),
+                seconds_to_start=self.minutes * 60 * COMPARING_SHARE,
             )
             on_head = pool.submit(
                 self.base_tests_on,
                 head=heads[1 % len(heads)],
                 paths=edited_files,
-                settings=old_everywhere,
-                processes=half,
+                settings=touched_alone,
+                processes=1,
             )
             base_result, base_on_head = on_base.result(), on_head.result()
         base.take_tests_of(commit=self.head)
         head_on_base = base.run(
             paths={TestFiles.file_of(test=test) for test in touched},
-            settings=ProbeSettings(allows_missing_names=True),
+            settings=touched_alone,
             processes=self.processes,
         )
         failing = {

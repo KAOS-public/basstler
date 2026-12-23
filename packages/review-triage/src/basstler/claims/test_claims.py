@@ -239,7 +239,8 @@ class TestClaims:
             TestClaimKind.KEPT: "Passes on both, and runs changed lines.",
             TestClaimKind.NOT_TOUCHED: "Passes on both, and runs no changed line of "
             "Python.",
-            TestClaimKind.UNSETTLED: "Did not end the same way when run again.",
+            TestClaimKind.UNSETTLED: "Did not end the same way when run "
+            "again, or did not run on the base in time.",
             TestClaimKind.FAILING: "Does not pass on the head here.",
             TestClaimKind.WEAKENED: "",
         }
@@ -301,6 +302,8 @@ class TestClaims:
                 if case in self.functions_by_test
                 else TestClaimKind.NOT_TOUCHED
             )
+        if change is None and ending is None:
+            return TestClaimKind.UNSETTLED
         kind = BaseFailure(ending=ending).kind
         if kind not in (TestClaimKind.FIXED, TestClaimKind.CRASHED_BEFORE):
             return kind
