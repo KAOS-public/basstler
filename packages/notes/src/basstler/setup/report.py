@@ -16,6 +16,7 @@ from pathlib import Path
 from basstler.bash import Bash
 from basstler.class_property import classproperty
 from basstler.exit_codes import SetupCheckExitCode
+from basstler.personal_notes.fetched_notes import FetchedNotes, NotesFetch
 from basstler.setup.locations import SetupPluginLocation
 from basstler.plugin_root import PluginRoot
 from basstler.setup.exceptions import CheckSetupFailedError
@@ -240,6 +241,12 @@ class CheckResult:
     The human-readable explanation printed alongside the status.
     """
 
+    other_repositories: tuple[CheckResult, ...] = ()
+    """
+    What the check found of repositories other than the clone's own, each reported in a
+    :class:`RepositoryCheck` row.
+    """
+
     @property
     def fields(self) -> str:
         """
@@ -372,6 +379,20 @@ class InspectedClone:
     """
     The plugin the session runs.
     """
+
+    has_fetched_notes: bool = False
+    """
+    Whether the clone fetched its notes just before, as a session start does.
+    """
+
+    def fetched_notes(self) -> FetchedNotes:
+        """
+        :return: The clone's notes branch, fetched at most once in this process.
+        :raises GitCommandFailed: If a remote that may have the branch cannot be read.
+        """
+        return NotesFetch(
+            project_root=self.project_root, is_already_made=self.has_fetched_notes
+        ).answer()
 
 
 @dataclass(frozen=True, kw_only=True)
