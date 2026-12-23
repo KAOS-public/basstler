@@ -18,7 +18,7 @@ from basstler.github.client import (
 )
 from basstler.github.comparison import Comparison
 from basstler.github.constants import MergeableState
-from basstler.github.exceptions import GitHubRequestFailed
+from basstler.github.exceptions import GitHubRateLimitReached, GitHubRequestFailed
 from basstler.github.graphql_listing import AttemptedGraphQLRequest, GraphQLListing
 from basstler.github.issue import AuthoredIssue, IssueListing
 from basstler.github.pull_request_models import (
@@ -83,8 +83,9 @@ class PullRequestSource(ABC):
     def read_failure_of(self, *, repository: Repository) -> GitHubRequestFailed | None:
         """
         :param repository: A repository a plan's items name.
-        :return: The refusal of the token's access to it, or ``None`` if it can be read;
-            ``None`` unless the source finds otherwise.
+        :return: The refusal of the token's access to it, or of any call for now by the
+            rate limit, or ``None`` if it can be read; ``None`` unless the source finds
+            otherwise.
         """
         return None
 
@@ -286,22 +287,26 @@ class GitHubPullRequestSource(PullRequestSource):
         See :meth:`PullRequestSource.read_failure_of`: the refusal of the repository's
         details, asked once and reported when refused.
 
-        :raises GitHubCallFailed: If the read fails other than by a refused access.
+        :raises GitHubCallFailed: If the read fails other than by a refused access or
+            the rate limit.
         """
         if repository in self.repository_details:
             return self.repository_details[repository].failure
         details = self.client.attempt_get(path=f"/{repository.api_path}")
         failure = details.failure
         if failure is not None and not (
-            isinstance(failure, GitHubRequestFailed)
-            and failure.status in READ_ACCESS_STATUSES
+            isinstance(failure, GitHubRateLimitReached)
+            or (
+                isinstance(failure, GitHubRequestFailed)
+                and failure.status in READ_ACCESS_STATUSES
+            )
         ):
             raise failure
         self.repository_details[repository] = details
         if failure is not None:
             logger.warning(
-                f"cannot read {repository}, so its pull requests are left out: "
-                f"{failure.error_message()}"
+                f"{failure.describe_unread_repository(repository=repository)} - its "
+                "pull requests are left out"
             )
         return failure
 
@@ -413,7 +418,9 @@ class GitHubPullRequestSource(PullRequestSource):
         if review_state is None:
             return
         record.review_count = review_state.review_count
-        record.unresolved_review_thread_count = review_state.unresolved_count
+        record.unresolved_review_thread_count = (
+            review_state.thread_page.unresolved_count
+        )
 
     def list_review_states_of(
         self, *, repository: Repository
