@@ -22,9 +22,10 @@ from basstler.review_triage.comparison import (
     ProseComparison,
     PythonComparison,
 )
-from basstler.review_triage.renames import RenameMap
+from basstler.dataclass_instance_enumeration import DataclassInstanceEnum
+from basstler.review_triage.renames import Rename, RenameMap
 
-from .samples import FileSample
+from .samples import FileSample, ReviewTriageDataset
 
 # %% file contents
 
@@ -163,6 +164,115 @@ def test_a_relative_import_reaching_another_module_needs_review():
     assert FileTriager(context=JudgmentContext()).triage(
         change=change
     ) == FileNeedingReview(change=change)
+
+
+# %% added package initializers
+
+
+@pytest.mark.parametrize("text", ["", "\n"])
+def test_an_added_empty_package_initializer_is_mechanical(text: str):
+    """
+    An added empty package initializer is mechanical.
+    """
+    change = FileVersions(path=PurePosixPath("package/__init__.py"), head_text=text)
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == MechanicalFile(
+        change=change, kinds=frozenset({MechanicalChange.EMPTY_PACKAGE})
+    )
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        FileVersions(
+            path=PurePosixPath("package/__init__.py"), head_text="VALUE = 1\n"
+        ),
+        FileVersions(path=PurePosixPath("package/empty.py"), head_text=""),
+    ],
+    ids=["with code", "another module"],
+)
+def test_another_added_file_needs_review(change: FileVersions):
+    """
+    Another added file needs review.
+    """
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == FileNeedingReview(change=change)
+
+
+# %% other text files
+
+
+class FollowedRenameMap(RenameMap, DataclassInstanceEnum):
+    """
+    The renames the samples of other text files follow.
+    """
+
+    MODULE_MOVED = RenameMap(
+        renames=(
+            Rename(
+                old="package.repository",
+                new="package.storage.repository",
+                found_by="test",
+            ),
+        )
+    )
+    """
+    The rename the template sample follows.
+    """
+
+    DEFINITION_MOVED = RenameMap(
+        renames=(
+            Rename(
+                old="package.repository.Repository",
+                new="package.storage.repository.Repository",
+                found_by="test",
+            ),
+        )
+    )
+    """
+    The rename of a definition to the same name in another module.
+    """
+
+
+def test_a_text_file_of_another_type_that_only_follows_a_rename_is_mechanical():
+    """
+    A template whose only change is a module rename is mechanical.
+    """
+    change = FileSample.TEMPLATE_RENAMED.change()
+    assert FileTriager(
+        context=JudgmentContext(renames=FollowedRenameMap.MODULE_MOVED)
+    ).triage(change=change) == MechanicalFile(
+        change=change, kinds=frozenset({MechanicalChange.RENAME})
+    )
+
+
+def test_a_documented_import_of_a_moved_definition_is_mechanical():
+    """
+    An import line in documentation that only follows the module a definition moved
+    to is mechanical, like the import of a Python file.
+    """
+    change = FileSample.DOCUMENTATION_IMPORT_MOVED.change()
+    assert FileTriager(
+        context=JudgmentContext(renames=FollowedRenameMap.DEFINITION_MOVED)
+    ).triage(change=change) == MechanicalFile(
+        change=change, kinds=frozenset({MechanicalChange.RENAME})
+    )
+
+
+def test_a_text_file_of_another_type_whose_whitespace_changes_needs_review():
+    """
+    Whitespace can carry meaning in a file of unknown type, so a renamed line that is
+    also reindented needs review.
+    """
+    change = replace(
+        FileSample.TEMPLATE_RENAMED.change(),
+        head_text=ReviewTriageDataset.TEMPLATE_REINDENTED.read_text(),
+    )
+    assert FileTriager(
+        context=JudgmentContext(renames=FollowedRenameMap.MODULE_MOVED)
+    ).triage(change=change) == FileNeedingReview(change=change)
 
 
 # %% extending the triage

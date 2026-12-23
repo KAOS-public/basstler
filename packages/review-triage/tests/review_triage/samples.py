@@ -13,6 +13,7 @@ from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
 from basstler.text_file import TextFile
 
+from basstler.locations import PathEnumeration
 from basstler_testing.constants.paths import DatasetLocation
 
 # %% one file in two versions
@@ -27,6 +28,7 @@ class FileSample(StrEnum):
     CODE_REFORMATTED = "code-reformatted"
     DOCSTRING_REFLOWED = "docstring-reflowed"
     DOCSTRING_REWORDED = "docstring-reworded"
+    DOCUMENTATION_IMPORT_MOVED = "documentation-import-moved"
     DOCUMENTATION_REFLOWED = "documentation-reflowed"
     DOCUMENTATION_RENAMED = "documentation-renamed"
     IDENTIFIER_RENAMED = "identifier-renamed"
@@ -34,6 +36,7 @@ class FileSample(StrEnum):
     IMPORTS_REORDERED = "imports-reordered"
     RELATIVE_IMPORT_MOVED = "relative-import-moved"
     STRING_LITERAL_RENAMED = "string-literal-renamed"
+    TEMPLATE_RENAMED = "template-renamed"
 
     @property
     def directory(self) -> Path:
@@ -51,8 +54,8 @@ class FileSample(StrEnum):
         head = next(self.directory.glob("head.*"))
         return FileVersions(
             path=PurePosixPath(f"sample{base.suffix}"),
-            base_text=base.read_text(encoding="utf-8"),
-            head_text=head.read_text(encoding="utf-8"),
+            base_text=TextFile(path=base).read(),
+            head_text=TextFile(path=head).read(),
         )
 
 
@@ -72,7 +75,7 @@ class DescriptionSample(StrEnum):
         """
         :return: The description.
         """
-        return (DatasetLocation.REVIEW_TRIAGE / self).read_text(encoding="utf-8")
+        return TextFile(path=DatasetLocation.REVIEW_TRIAGE / self).read()
 
 
 # %% the pull request
@@ -213,3 +216,16 @@ class BaseBranchMergeSample(SampleTrees):
     @classproperty
     def directory_name(cls) -> str:
         return "base-branch-merge"
+
+
+class ReviewTriageDataset(PathEnumeration):
+    """
+    The files and directories of the review triage dataset that are no sample's trees.
+    """
+
+    TEMPLATE_REINDENTED = (
+        DatasetLocation.REVIEW_TRIAGE / "template-renamed" / "reindented.py.jinja"
+    )
+    """
+    The renamed template's head version, its renamed line also indented.
+    """

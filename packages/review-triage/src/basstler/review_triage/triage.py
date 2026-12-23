@@ -14,6 +14,7 @@ from basstler.github.pull_request_changes import (
 )
 from basstler.review_triage.base_branch_merges import BaseBranchMergeDetection
 from basstler.review_triage.comparison import (
+    EmptyPackageAddition,
     FileJudgment,
     FileNeedingReview,
     FileTriager,
@@ -23,6 +24,7 @@ from basstler.review_triage.comparison import (
     MechanicalFile,
     ProseComparison,
     PythonComparison,
+    RenamedTextComparison,
 )
 from basstler.review_triage.declaration import DescriptionDeclaration
 from basstler.review_triage.detection import RenameDetection
@@ -90,7 +92,12 @@ class PullRequestTriager:
     The sources of the pull request's renames, a later source outranking an earlier.
     """
 
-    judgments: tuple[FileJudgment, ...] = (PythonComparison(), ProseComparison())
+    judgments: tuple[FileJudgment, ...] = (
+        PythonComparison(),
+        ProseComparison(),
+        EmptyPackageAddition(),
+        RenamedTextComparison(),
+    )
     """
     The judgments of each file, the first one applying to a file deciding it.
     """

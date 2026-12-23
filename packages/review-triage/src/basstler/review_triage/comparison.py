@@ -11,6 +11,7 @@ from enum import StrEnum
 
 from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
+from basstler.review_triage.commit_tree import PythonFileName
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.renames import RenameMap
 from basstler.locations import FileSuffix
@@ -63,6 +64,11 @@ class MechanicalChange(ChangeKind):
     FORMATTING = "formatting"
     """
     Only the layout of code, docstrings or comments changed.
+    """
+
+    EMPTY_PACKAGE = "empty package"
+    """
+    An empty package initializer was added, making its directory a package.
     """
 
     BASE_BRANCH_MERGE = "base branch merge"
@@ -317,6 +323,45 @@ class PythonComparison(ContentComparison):
         return None
 
 
+@dataclass(frozen=True, kw_only=True)
+class EmptyPackageAddition(FileJudgment):
+    """
+    Judges an added package initializer holding nothing but whitespace as mechanical.
+    """
+
+    def applies_to(self, *, change: FileVersions) -> bool:
+        return (
+            change.base_text is None
+            and change.head_text is not None
+            and change.path.name == PythonFileName.PACKAGE_INITIALIZER
+        )
+
+    def changes(
+        self, *, change: FileVersions, context: JudgmentContext
+    ) -> ChangeKinds | None:
+        if change.head_text.strip():
+            return None
+        return frozenset({MechanicalChange.EMPTY_PACKAGE})
+
+
+@dataclass(frozen=True, kw_only=True)
+class RenamedTextComparison(FileJudgment):
+    """
+    Judges a text file of any other type: mechanical only when the renames alone turn
+    its base version into its head version, since its whitespace may carry meaning.
+    """
+
+    def applies_to(self, *, change: FileVersions) -> bool:
+        return change.base_text is not None and change.head_text is not None
+
+    def changes(
+        self, *, change: FileVersions, context: JudgmentContext
+    ) -> ChangeKinds | None:
+        if context.renames.renamed_prose(text=change.base_text) == change.head_text:
+            return frozenset({MechanicalChange.RENAME})
+        return None
+
+
 # %% judging a file
 
 
@@ -332,7 +377,12 @@ class FileTriager:
     What the judgments may consult about the pull request.
     """
 
-    judgments: tuple[FileJudgment, ...] = (PythonComparison(), ProseComparison())
+    judgments: tuple[FileJudgment, ...] = (
+        PythonComparison(),
+        ProseComparison(),
+        EmptyPackageAddition(),
+        RenamedTextComparison(),
+    )
     """
     The judgments, tried in order.
     """
