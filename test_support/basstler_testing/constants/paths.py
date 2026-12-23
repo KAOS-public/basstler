@@ -439,6 +439,13 @@ class DatasetLocation(PathEnumeration):
     The input of a ``Stop`` hook whose turn ends with only a shell command running.
     """
 
+    SESSION_START_AFTER_COMPACTION = (
+        DIRECTORY / "session-start-hook-input" / "after-compaction.json"
+    )
+    """
+    The input of a ``SessionStart`` hook that runs because the session was compacted.
+    """
+
     MERGE_WORKFLOW_PULL_REQUEST = DIRECTORY / "merge-workflow-pull-request.json"
     """
     The REST response for the pull request proposing to remove the plan site's merge
@@ -707,6 +714,32 @@ class DatasetLocation(PathEnumeration):
     """
     Entries of an item's ``sources`` that are no CSL item of a web page, each under what
     is wrong with it.
+    """
+
+    PLAN_WITHOUT_ITEMS = DIRECTORY / "plan-without-items.yaml"
+    """
+    A plan no item was added to yet, with a section after its empty list of items.
+    """
+
+    PLAN_ITEM_OPENINGS = DIRECTORY / "plan-item-openings.yaml"
+    """
+    A plan whose items open with a quoted id, a commented id, or another key.
+    """
+
+    PLAN_ITEM_COMMENTS = DIRECTORY / "plan-item-comments.yaml"
+    """
+    A plan with a comment below each kind of value, indented deeper than its field.
+    """
+
+    PLAN_ITEMS_IN_BRACKETS = DIRECTORY / "plan-items-in-brackets.yaml"
+    """
+    A plan whose one item is written in braces on one line.
+    """
+
+    PLAN_WITH_UNKNOWN_KEY = DIRECTORY / "plan-with-unknown-key.yaml"
+    """
+    A plan whose one item opens with a comment and nests notes in a key the schema does
+    not name.
     """
 
     PLAN_WITH_EXTERNAL_DEPENDENCIES = DIRECTORY / "plan-with-external-dependencies.yaml"

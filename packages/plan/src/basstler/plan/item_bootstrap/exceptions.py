@@ -92,6 +92,36 @@ class UnknownItemError(BootstrapError):
 
 
 @dataclass(kw_only=True)
+class ItemInBracketsError(BootstrapError):
+    """
+    Raised when the text to edit is written in brackets or braces, or as no list, not
+    over lines of its own.
+    """
+
+    @classproperty
+    def exit_code(cls) -> PlanItemBootstrapExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return PlanItemBootstrapExitCode.ITEM_IN_BRACKETS
+
+    line_number: int
+    """
+    The line of the manifest that text starts on, counted from one.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"line {self.line_number} of plan.yaml writes items in brackets or braces, "
+            "or not as a list, which cannot be edited in place"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Write each item as '- id: <the id>' with every other field on a line of "
+            "its own, save the plan and run the command again."
+        )
+
+
+@dataclass(kw_only=True)
 class IncompleteNewItemError(BootstrapError):
     """
     Raised when an item that does not exist yet is recorded without the fields needed to
