@@ -658,7 +658,7 @@ class Plan(PlannedWork):
             ],
             items=[
                 Item.from_mapping(data=item, plan_focus=focus)
-                for item in data.get(ManifestKey.ITEMS.key, [])
+                for item in data.get(ManifestKey.ITEMS.key) or []
             ],
             tracking_issue=data.get(ManifestKey.TRACKING_ISSUE.key),
             landed_item_count=data.get(ManifestKey.LANDED_ITEM_COUNT.key, 0),

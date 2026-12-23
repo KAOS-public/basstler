@@ -14,7 +14,7 @@ from basstler.github.pull_request_models import (
     CheckResult,
     CheckStatus,
 )
-from basstler.github.repository import Repository
+from basstler.github.repository import MAXIMUM_ANNOTATIONS_PER_PAGE, Repository
 from basstler.github.rest_models import CheckRunAnnotation
 from basstler.github.states import CheckOutcome
 from basstler.regular_expression import (
@@ -188,6 +188,27 @@ class FailureLog:
     What the excerpt was read from.
     """
 
+    omitted_line_count: int = 0
+    """
+    How many lines past :attr:`line_limit` the excerpt leaves out.
+    """
+
+    omits_unread_annotations: bool = False
+    """
+    Whether the check run may have flagged further lines, which were not read.
+    """
+
+    @property
+    def omission_note(self) -> str | None:
+        """
+        :return: The line a report puts below an excerpt that leaves something out,
+            ``None`` below one that does not.
+        """
+        if not self.omitted_line_count:
+            return None
+        count = f"{self.omitted_line_count}{' or more' * self.omits_unread_annotations}"
+        return f"_Cut at {self.line_limit} lines; {count} left out._"
+
     @classproperty
     def line_limit(cls) -> int:
         """
@@ -209,11 +230,31 @@ class FailureLog:
         summary = cls._from_marker(lines=lines, marker=LogMarker.PYTEST_SUMMARY)
         if summary:
             ended = cls._until_marker(lines=summary, marker=LogMarker.ERROR_ANNOTATION)
-            return cls(check_name=check_name, lines=ended[: cls.line_limit])
+            return cls(
+                check_name=check_name,
+                lines=ended[: cls.line_limit],
+                omitted_line_count=cls.omitted_line_count_of(lines=ended),
+            )
         annotations = [line for line in lines if LogMarker.ERROR_ANNOTATION in line]
         if annotations:
-            return cls(check_name=check_name, lines=annotations[: cls.line_limit])
-        return cls(check_name=check_name, lines=lines[-cls.line_limit :])
+            return cls(
+                check_name=check_name,
+                lines=annotations[: cls.line_limit],
+                omitted_line_count=cls.omitted_line_count_of(lines=annotations),
+            )
+        return cls(
+            check_name=check_name,
+            lines=lines[-cls.line_limit :],
+            omitted_line_count=cls.omitted_line_count_of(lines=lines),
+        )
+
+    @classmethod
+    def omitted_line_count_of(cls, *, lines: list[str]) -> int:
+        """
+        :param lines: The lines worth quoting.
+        :return: How many of them are past :attr:`line_limit`.
+        """
+        return max(len(lines) - cls.line_limit, 0)
 
     @classmethod
     def from_annotations(
@@ -221,8 +262,8 @@ class FailureLog:
     ) -> FailureLog:
         """
         :param check_name: The check the job reported for.
-        :param annotations: The lines its check run flagged, ``None`` when they could
-            not be read.
+        :param annotations: The first page of the lines its check run flagged, ``None``
+            when they could not be read.
         :return: The excerpt they make, or an empty one read from nothing.
         """
         if annotations is None:
@@ -231,12 +272,13 @@ class FailureLog:
                 lines=[],
                 source=FailureLogSource.NOTHING_READABLE,
             )
+        lines = [annotation.quoted_line for annotation in annotations]
         return cls(
             check_name=check_name,
-            lines=[annotation.quoted_line for annotation in annotations][
-                : cls.line_limit
-            ],
+            lines=lines[: cls.line_limit],
             source=FailureLogSource.CHECK_ANNOTATIONS,
+            omitted_line_count=cls.omitted_line_count_of(lines=lines),
+            omits_unread_annotations=len(lines) >= MAXIMUM_ANNOTATIONS_PER_PAGE,
         )
 
     @staticmethod

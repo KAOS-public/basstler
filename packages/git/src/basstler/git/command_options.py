@@ -122,6 +122,11 @@ class GitOption(StrEnum):
     Exits with status 2 when no reference matches.
     """
 
+    EXTENDED_REGULAR_EXPRESSION = "--extended-regexp"
+    """
+    Reads the pattern as a POSIX extended regular expression.
+    """
+
     FAST_FORWARD_ONLY = "--ff-only"
     """
     Refuses a merge that is not a fast-forward.
@@ -185,6 +190,11 @@ class GitOption(StrEnum):
     GET = "--get"
     """
     Prints the value of the configuration key named.
+    """
+
+    AS_INTEGER = "--type=int"
+    """
+    Prints a configuration value as a number, a suffix such as ``k`` worked out.
     """
 
     GIT_PATH = "--git-path"
@@ -292,6 +302,11 @@ class GitOption(StrEnum):
     Leaves ``FETCH_HEAD`` to whoever else fetches.
     """
 
+    NUL_AFTER_FILE_NAME = "--null"
+    """
+    Ends each file name in the output with a NUL byte instead of a colon.
+    """
+
     NUL_TERMINATED = "-z"
     """
     Ends each path with :attr:`basstler.git.commands.GitOutputMarker.PATH_TERMINATOR`
@@ -316,6 +331,11 @@ class GitOption(StrEnum):
     ONTO = "--onto"
     """
     Replays the commits onto the commit named next.
+    """
+
+    ONLY_MATCHING = "--only-matching"
+    """
+    Prints only the matched part of each matching line.
     """
 
     PARENT = "-p"
@@ -417,6 +437,11 @@ class GitOption(StrEnum):
     STAGED = "--cached"
     """
     Compares the index instead of the working tree.
+    """
+
+    SHOW_TOP_LEVEL = "--show-toplevel"
+    """
+    Prints the root of the working tree.
     """
 
     SUBJECT_FORMAT = "--format=%s"
