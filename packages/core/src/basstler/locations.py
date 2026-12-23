@@ -274,6 +274,28 @@ class RepositoryStateLocation(RepositoryStateFile):
     """
 
 
+class WorktreeStateLocation(PathEnumeration):
+    """
+    Scratch state kept per worktree, relative to that worktree's own git directory.
+    session-start.sh spells the same names.
+    """
+
+    WRITTEN_LOCAL_INSTRUCTIONS_HASH = (
+        RepositoryStateLocation.DIRECTORY / "written-local-instructions-hash"
+    )
+    """
+    The hash of the ``CLAUDE.local.md`` the last session start wrote.
+    """
+
+    UNSAVED_LOCAL_INSTRUCTIONS = (
+        RepositoryStateLocation.DIRECTORY / "unsaved-local-instructions"
+    )
+    """
+    Copies of each ``CLAUDE.local.md`` that may have held unsaved edits when a session
+    start replaced it.
+    """
+
+
 class BasstlerShellVariable(EnvironmentVariable):
     """
     An environment variable this package's own shell configuration sets.
@@ -546,6 +568,12 @@ class ProjectLocation(ProjectFile):
     PLAYBOOK = Path("basstler_playbook.py")
     """
     The module declaring the project's own playbook, where it has one.
+    """
+
+    LOCAL_INSTRUCTIONS = Path("CLAUDE.local.md")
+    """
+    The clone's private instructions, which the session start writes and save-plan.sh
+    reads a plan out of.
     """
 
     PLAN_BRANCH_INDEX = PLANS / "_generated" / "branch-index.tsv"

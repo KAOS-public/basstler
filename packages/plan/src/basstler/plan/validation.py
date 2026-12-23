@@ -6,7 +6,7 @@ every :class:`~basstler.plan.exceptions.ValidationProblem` it carries at once.
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cached_property
 from typing import Any
 
@@ -181,7 +181,7 @@ class PlanValidator:
         """
         The manifest's items, as loaded.
         """
-        return self.manifest.get(ManifestKey.ITEMS.key, [])
+        return self.manifest.get(ManifestKey.ITEMS.key) or []
 
     @cached_property
     def item_identifiers(self) -> list[str]:
@@ -313,6 +313,17 @@ class PlanValidator:
             self.saved_item_identifiers is not None
             and item_identifier not in self.saved_item_identifiers
         )
+
+    @cached_property
+    def of_saved_copy(self) -> PlanValidator | None:
+        """
+        The validator of the plan as :attr:`plan_directory` holds it, ``None`` when it
+        holds none.
+        """
+        if self.plan_directory is None or not isinstance(self.plan_id, str):
+            return None
+        saved = self.plan_directory.manifest(plan_id=self.plan_id)
+        return None if saved is None else replace(self, manifest=saved.content)
 
     def item_problems(self, *, item: dict[str, Any]) -> list[ValidationProblem]:
         """
@@ -479,15 +490,13 @@ class PlanValidator:
             or not Repository.is_full_name(text=default_repository)
         ):
             return []
-        if (
-            default_repository.casefold()
-            == self.checkout_repository.full_name.casefold()
-        ):
+        repository = Repository.parse(text=default_repository)
+        if repository == self.checkout_repository:
             return []
         return [
             PlanInAnotherRepository(
                 plan_identifier=self.plan_id,
-                default_repository=Repository.parse(text=default_repository),
+                default_repository=repository,
                 checkout_repository=self.checkout_repository,
             )
         ]

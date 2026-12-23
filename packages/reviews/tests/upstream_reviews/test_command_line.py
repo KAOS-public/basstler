@@ -27,7 +27,7 @@ from basstler.github.pull_request_models import (
     UpstreamPullRequestSnapshot,
 )
 from basstler.github.query_documents import QueryVariable
-from basstler.github.repository import Repository
+from basstler.github.repository import MAXIMUM_ANNOTATIONS_PER_PAGE, Repository
 from basstler.github.rest_models import AnnotationLevel, CheckRunAnnotation
 from basstler.github.review_models import (
     PageInfo,
@@ -714,6 +714,24 @@ def test_the_branch_name_and_upstream_are_sent_as_variables():
     }
 
 
+def test_a_branch_is_claimed_in_any_letter_case_of_the_fork_owner():
+    """
+    GitHub names an account regardless of letter case, so the fork's owner may be given
+    in another one than the account was created in.
+    """
+    reader = UpstreamPullRequestReader(
+        client=ReplayingClient(
+            responses=[RecordedResponse.BRANCH_PULL_REQUESTS.load()]
+        ),
+        upstream_repository=UPSTREAM,
+        fork_owner=Example.FORK_OWNER.upper(),
+    )
+
+    number = reader.resolve_pull_request_number(branch=Example.BRANCH)
+
+    assert number == RECORDED_PULL_REQUEST_NUMBER
+
+
 def test_a_branch_of_another_contributor_is_not_claimed():
     """A branch of another contributor is not claimed."""
     client = ReplayingClient(
@@ -1327,6 +1345,28 @@ def test_an_excerpt_is_capped_at_the_line_limit():
     assert len(excerpt.lines) == FailureLog.line_limit
 
 
+@pytest.mark.parametrize(
+    ("first_line", "further_line"),
+    [
+        (LogMarker.PYTEST_SUMMARY, "FAILED test_module.py::test_case"),
+        (LogMarker.ERROR_ANNOTATION, LogMarker.ERROR_ANNOTATION),
+        ("Collecting packages", "Collecting packages"),
+    ],
+    ids=["pytest-summary", "error-annotations", "last-lines"],
+)
+def test_an_excerpt_counts_the_lines_past_the_limit(first_line: str, further_line: str):
+    """
+    Whichever part of the log is quoted, the excerpt counts what it leaves out of it.
+    """
+    lines = [first_line, *[further_line] * (FailureLog.line_limit + 2)]
+
+    excerpt = FailureLog.excerpt(
+        check_name=str(RecordedCheck.FAILING), log="\n".join(lines)
+    )
+
+    assert excerpt.omitted_line_count == 3
+
+
 def test_an_excerpt_names_the_check_its_job_reported_for():
     """An excerpt names the check its job reported for."""
     excerpt = FailureLog.excerpt(
@@ -1378,6 +1418,21 @@ def test_a_check_still_running_has_no_log_read_for_it(current_checks):
     ]
 
 
+@pytest.mark.parametrize("outcome", [CheckOutcome.SKIPPED, CheckOutcome.NEUTRAL])
+def test_a_check_that_was_set_aside_left_no_failure_behind(outcome: CheckOutcome):
+    """
+    A skipped or neutral check did not fail, so the report quotes nothing for it.
+    """
+    set_aside = CheckResult(
+        name=RecordedCheck.FAILING,
+        outcome=outcome,
+        target_url=RecordedCheckOutput.FAILING,
+    )
+    reader = make_failure_log_reader({})
+
+    assert reader.read(checks=CheckStatus.over(results=[set_aside])) == []
+
+
 def test_a_job_log_is_read_from_the_upstream_repository(current_checks):
     """A job log is read from the upstream repository."""
     reader = make_failure_log_reader(
@@ -1406,6 +1461,30 @@ def test_a_job_whose_log_is_refused_is_quoted_from_its_annotations(current_check
     )
     assert excerpt.source is FailureLogSource.CHECK_ANNOTATIONS
     assert excerpt.lines == [annotation.quoted_line for annotation in annotations]
+
+
+@pytest.mark.parametrize(
+    ("annotation_count", "note"),
+    [
+        (FailureLog.line_limit, None),
+        (FailureLog.line_limit + 1, "_Cut at 40 lines; 1 left out._"),
+        (MAXIMUM_ANNOTATIONS_PER_PAGE, "_Cut at 40 lines; 10 or more left out._"),
+    ],
+    ids=["all-quoted", "one-left-out", "page-full"],
+)
+def test_annotations_past_the_line_limit_are_said_to_be_left_out(
+    annotation_count: int, note: str | None
+):
+    """
+    A full page of annotations may be followed by further ones, so their number is the
+    least there are.
+    """
+    excerpt = FailureLog.from_annotations(
+        check_name=str(RecordedCheck.FAILING),
+        annotations=[CheckRunAnnotation.from_json(data=ANNOTATION)] * annotation_count,
+    )
+
+    assert excerpt.omission_note == note
 
 
 def test_a_job_whose_log_and_annotations_are_refused_says_nothing_was_readable(
@@ -1466,6 +1545,24 @@ def test_the_report_quotes_each_log_it_was_given(paginated_client):
 
     assert ReportText.FAILURE_LOGS_HEADING in rendered
     assert excerpt.lines[0] in rendered
+
+
+def test_the_report_says_that_a_log_was_cut(paginated_client):
+    """
+    The note stands below the lines that are quoted.
+    """
+    snapshot = make_reader(paginated_client).read_current_state(
+        pull_request_number=RECORDED_PULL_REQUEST_NUMBER
+    )
+    failure = FailureLog(
+        check_name=str(RecordedCheck.FAILING), lines=["FAILED"], omitted_line_count=5
+    )
+
+    rendered = UpstreamPullRequestReport(
+        snapshot=snapshot, failure_logs=[failure]
+    ).render()
+
+    assert f"FAILED\n```\n\n{failure.omission_note}\n" in rendered
 
 
 @pytest.mark.parametrize(

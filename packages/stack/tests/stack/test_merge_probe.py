@@ -97,6 +97,21 @@ def test_a_conflicting_branch_names_every_conflicting_path(
     assert report["conflicting_paths"] == [shared_file]
 
 
+def test_a_conflicting_path_beyond_ascii_is_named_as_it_is(fork_checkout: ForkCheckout):
+    """
+    The path is one a caller can open, not git's quoted form of it.
+    """
+    checkout = fork_checkout
+    name = "überblick.txt"
+    checkout.commit_on(branch=StackBranch.BASE, name=name, content="the base's\n")
+    checkout.branch_from(name=StackBranch.FEATURE, start_point=f"{StackBranch.BASE}~1")
+    checkout.commit_on(branch=StackBranch.FEATURE, name=name, content="the feature's\n")
+
+    result = probe(checkout, base=StackBranch.BASE, head=StackBranch.FEATURE)
+
+    assert json.loads(result.stdout)["conflicting_paths"] == [name]
+
+
 def test_the_probe_reports_the_commits_it_merged(fork_checkout: ForkCheckout):
     """
     The probe reports the commits it merged.

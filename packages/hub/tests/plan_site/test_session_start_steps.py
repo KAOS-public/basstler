@@ -10,34 +10,62 @@ import signal
 import socket
 import subprocess
 import sys
-import time
-from collections.abc import Callable, Iterator
-from concurrent.futures import Future, ThreadPoolExecutor
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from http import HTTPStatus
 from pathlib import Path
 
 import pytest
 
 import basstler.playbook.session_start
 from basstler.environment import PythonVariable, UserDirectoryVariable
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git.remote import Remote
+from basstler.git.remote_branch import RemoteBranch
 from basstler.github.release_version import ReleaseVersion
+from basstler.github.repository import Repository
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
+from basstler.personal_notes.fetched_notes import NotesFetch
 from basstler.package_map import Distribution
 from basstler.plan_site import local_commands
+from basstler.plan_site.build_start import SiteAccess
+from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan_site.contribution import HubContribution
 from basstler.plan_site.local_commands import Desktop, LocalSiteCommand, ServeSettings
 from basstler.plan_site.local_server import LocalSiteServer
-from basstler.plan_site.session_start_steps import LocalServiceUpdate
+from basstler.plan_site.session_start_steps import (
+    LocalServiceUpdate,
+    MergeWorkflowCleanup,
+    SiteAccessCheck,
+    SiteRepositoryStep,
+    SiteWorkflowUpdate,
+)
+from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.user_service import SystemctlWord, UserService
 from basstler.playbook.contribution import PackageContribution
-from basstler.playbook.session_start import Deadline, StepReport
+from basstler.playbook.playbook import Playbook
+from basstler.playbook.session_start import (
+    SessionStart,
+    SessionStartPhase,
+    StepReport,
+    SummaryRow,
+)
 from basstler.program_call import ProgramCall
+from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.environment import ServiceControllerStubVariable
 from basstler_testing.constants.paths import PlaybookSnippet
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
+from basstler_testing.fork_checkout import ForkCheckout
+from basstler_testing.lost_git_object import lose_file
+from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.installed_release import write_installed_release
+
+from .marked_deadline import PATIENCE_SECONDS, DeadlineOnceMarked, wait_until
+from .site_answering_client import SiteAnsweringClient
 
 SESSION_RELEASE = ReleaseVersion(major=4, minor=8, patch=0)
 """
@@ -253,22 +281,6 @@ class HeldMove:
         return calls_in(self.controller_log)
 
 
-PATIENCE_SECONDS = 120
-"""
-How long a test waits for what is certain to happen, so a slow computer fails none.
-"""
-
-
-def wait_until(condition: Callable[[], bool]) -> None:
-    """
-    :param condition: What to wait for, for at most :data:`PATIENCE_SECONDS`.
-    """
-    give_up = time.monotonic() + PATIENCE_SECONDS
-    while not condition():
-        assert time.monotonic() < give_up
-        time.sleep(0.05)
-
-
 def calls_in(controller_log: Path) -> list[str]:
     """
     :param controller_log: The calls the service's controller was given.
@@ -300,24 +312,6 @@ def let_go(tmp_path: Path) -> Iterator[Path]:
 # %% a move the session start does not wait for
 
 
-@dataclass(frozen=True, kw_only=True)
-class DeadlineOnceHeld(Deadline):
-    """
-    A deadline that passes when the service's controller is given its first call.
-    """
-
-    controller_log: Path
-    """
-    The calls the service's controller was given.
-    """
-
-    def wait_for(self, *answers: Future) -> None:
-        """
-        :meth:`Deadline.wait_for`, until the first call.
-        """
-        wait_until(self.controller_log.exists)
-
-
 @NEEDS_SCRIPT_AS_EXECUTABLE
 def test_a_move_that_outlasts_the_deadline_still_ends(
     service_kind: type[UserService],
@@ -335,7 +329,7 @@ def test_a_move_that_outlasts_the_deadline_still_ends(
 
     with ThreadPoolExecutor() as executor:
         answer = LocalServiceUpdate().answer_by(
-            deadline=DeadlineOnceHeld(end=0.0, controller_log=systemctl_log),
+            deadline=DeadlineOnceMarked(end=0.0, marker=systemctl_log),
             executor=executor,
             project_root=tmp_path,
         )
@@ -443,7 +437,150 @@ def test_a_session_starting_while_the_old_server_stops_does_not_find_its_port_ta
     assert move.finish() == starting_calls(service_kind)
 
 
+# %% the access to the repository the site is built in
+
+
+SITE = SiteRepository(repository=Repository(owner="an-owner", name="a-site"))
+"""
+The site repository the notes of :func:`site_recording_clone` record.
+"""
+
+
+@pytest.fixture
+def site_recording_clone(
+    fork_checkout: ForkCheckout, monkeypatch: pytest.MonkeyPatch
+) -> Path:
+    """
+    :return: A clone whose session start fetched notes listing a plan site.
+    """
+    project_root = fork_checkout.project_root
+    monkeypatch.setenv(ClaudeCodeVariable.PROJECT_DIRECTORY, str(project_root))
+    git = GitCommandRunner(working_directory=project_root)
+    notes = RemoteBranch(
+        repository=Remote(git=git, location=RemoteName.ORIGIN),
+        name=PersonalNotesSetting.BRANCH.default,
+    ).write(
+        files={
+            SiteProjectLocation.PLAN_HUB.as_posix(): (
+                f"registry: {SITE.repository.owner}/notes\nsite_url: {SITE.site_url}"
+            )
+        },
+        message="List the plan site",
+    )
+    git.run("update-ref", FetchedBranchReference.PERSONAL_NOTES.value, notes)
+    return project_root
+
+
+@pytest.mark.parametrize("in_cloud_session", [True, False], ids=["cloud", "local"])
+def test_a_session_that_cannot_read_the_site_repository_is_told_how_to(
+    site_recording_clone: Path, monkeypatch: pytest.MonkeyPatch, in_cloud_session: bool
+):
+    """
+    Each line of the instruction stands on a line of its own.
+    """
+    monkeypatch.setenv(ClaudeCodeVariable.REMOTE, str(in_cloud_session).lower())
+    client = SiteAnsweringClient(refusal=HTTPStatus.FORBIDDEN)
+
+    report = SiteAccessCheck(client=client).run(project_root=site_recording_clone)
+
+    missing = SiteAccess(site=SITE).missing_access(
+        client=client, in_cloud_session=in_cloud_session
+    )
+    assert "\n".join((report.line, *report.details)) == missing
+
+
+def test_a_session_that_can_read_the_site_repository_is_told_nothing(
+    site_recording_clone: Path,
+):
+    """
+    Nothing is left to do before the first plan save.
+    """
+    check = SiteAccessCheck(client=SiteAnsweringClient())
+
+    assert check.run(project_root=site_recording_clone) is None
+
+
+def test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site(
+    notes_repository: ScratchRepository, git_calls: list[tuple[str, ...]]
+):
+    """
+    Most repositories have no plan site, and wait for none.
+    """
+    project_root = notes_repository.project_root
+    NotesFetch(project_root=project_root, is_already_made=False).read()
+    git_calls.clear()
+    client = SiteAnsweringClient(refusal=HTTPStatus.FORBIDDEN)
+
+    for step in (
+        SiteAccessCheck(client=client),
+        SiteWorkflowUpdate(),
+        MergeWorkflowCleanup(),
+    ):
+        assert step.run(project_root=project_root) is None
+
+    assert client.reads == []
+    assert {call[0] for call in git_calls}.isdisjoint({"fetch", "ls-remote"})
+
+
+def test_the_recorded_site_is_read_from_the_notes_already_fetched(
+    site_recording_clone: Path, git_calls: list[tuple[str, ...]]
+):
+    """
+    However many steps need it, the notes' remote is not asked again.
+    """
+    for _ in range(2):
+        assert SiteRepositoryStep.read_site(project_root=site_recording_clone) == SITE
+
+    assert {call[0] for call in git_calls}.isdisjoint({"fetch", "ls-remote"})
+
+
+def test_a_hub_file_the_clone_lost_is_not_said_to_be_missing(
+    site_recording_clone: Path,
+):
+    """
+    The step's row then says why the site was not checked.
+    """
+    lose_file(
+        git=GitCommandRunner(working_directory=site_recording_clone),
+        commit=FetchedBranchReference.PERSONAL_NOTES,
+        path=SiteProjectLocation.PLAN_HUB,
+    )
+
+    with pytest.raises(GitCommandFailed):
+        SiteAccessCheck(client=SiteAnsweringClient()).run(
+            project_root=site_recording_clone
+        )
+
+
+def test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand(
+    tmp_path: Path,
+):
+    """
+    The deadline has passed before the step could begin.
+    """
+    (row,) = SessionStart(playbook=Playbook(components=(SiteWorkflowUpdate(),))).run(
+        project_root=tmp_path, deadline_seconds=0.0
+    )
+
+    assert row == SummaryRow.from_lateness(
+        summary_label=SiteWorkflowUpdate.summary_label,
+        deadline_seconds=0.0,
+        retry_command=SiteWorkflowUpdate.retry_command,
+    )
+    assert row.line.endswith(SiteWorkflowUpdate.retry_command)
+
+
 # %% the default playbook
+
+
+def test_the_steps_about_the_site_repository_are_in_the_default_playbook():
+    """
+    Every session start without a playbook of its own checks the access and keeps
+    the workflows current.
+    """
+    for step in (SiteAccessCheck(), SiteWorkflowUpdate(), MergeWorkflowCleanup()):
+        assert step in HubContribution.playbook_components
+    assert SiteAccessCheck.phase is SessionStartPhase.CHECK
 
 
 def test_the_move_is_in_the_default_playbook():

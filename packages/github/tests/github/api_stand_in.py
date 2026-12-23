@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import json
 import threading
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from http import HTTPStatus
@@ -39,6 +39,33 @@ class CannedResponse(HasEntityTag):
     """
     Whether the response carries a ``Link`` header naming a next page.
     """
+
+    further_headers: Mapping[ResponseHeader, str] = field(default_factory=dict)
+    """
+    The headers the response carries besides those above.
+    """
+
+    withheld_length: int = 0
+    """
+    How many bytes of the body the response announces and never sends, as when the
+    connection drops on the way.
+    """
+
+    @classmethod
+    def rate_limited(
+        cls,
+        *,
+        status: HTTPStatus = HTTPStatus.FORBIDDEN,
+        message: str = "API rate limit exceeded for user ID 1.",
+        headers: Mapping[ResponseHeader, str],
+    ) -> CannedResponse:
+        """
+        :param status: The status GitHub refuses the call with.
+        :param message: What it says.
+        :param headers: The headers telling when to call again.
+        :return: The answer to a call over the rate limit.
+        """
+        return cls(body={"message": message}, status=status, further_headers=headers)
 
     @classmethod
     def bad_gateway(cls) -> CannedResponse:
@@ -207,13 +234,16 @@ class RecordingApiServer:
             )
         )
         payload = b"" if response.body is None else json.dumps(response.body).encode()
-        headers = [("Content-Length", str(len(payload)))]
+        headers = [("Content-Length", str(len(payload) + response.withheld_length))]
         if response.next_page_link:
             headers.append(
                 (ResponseHeader.LINK.value, '<https://example.invalid/2>; rel="next"')
             )
         if response.entity_tag is not None:
             headers.append((ResponseHeader.ENTITY_TAG.value, response.entity_tag))
+        headers.extend(
+            (header.value, value) for header, value in response.further_headers.items()
+        )
         start_response(f"{response.status.value} {response.status.phrase}", headers)
         return [payload]
 
