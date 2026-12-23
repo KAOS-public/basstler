@@ -100,3 +100,16 @@ and 0.93 when readiness is dated by the tests alone. Point 1 is refuted. Holding
 requests gather was not part of the hypothesis; the replay's rows with a hold were added after seeing this.
 The replay dates readiness by the `Tests` workflow alone, as the Windows one of a pull request is skipped
 until the ready mark. Correction to the note above: the four marks were set 2 to 9 seconds before the merge.
+
+**23 December 2026, before the case below was run.** A real batch landed on `main` at 09:04 UTC today: pull
+request 597, merge `30a3c5dad`, took the unchanged heads of 17 pull requests (555 to 558, 562 to 568, 571, 572,
+574 to 577) with one test run and one conflict resolved by hand: 558 and 563 both add a member to `GitOption` in
+`packages/git/src/basstler/git/command_options.py`. It is added as a real case, outside the replayed window, so
+it changes no number judged above. `land batch` is given the same heads on the `main` just before, `f5622eafe`.
+
+Already seen when this was written: the description above, and that 555, 562 to 568, 571, 572 and 574 to 577 merge
+together without a conflict, among 35 open pull requests. Nothing had been read of 597's own commits.
+
+Expected: with the numbers in rising order the command leaves out 563 alone, naming that one file; the other 16 land;
+and its tree differs from the landed one only by what 563 brings. If more is left out, or the trees differ elsewhere,
+the expectation is wrong and is reported so. The tests are not run again for this case: only merging is compared.
