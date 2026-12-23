@@ -72,9 +72,14 @@ function planPageHighlightItem(event, link) {
 }
 
 function planPageRevealLocationHash() {
-  if (window.location.hash) {
-    planPageRevealItem(document.getElementById(window.location.hash.slice(1)));
+  var address = new URL(window.location.href);
+  if (!address.hash) {
+    return;
   }
+  // The browser percent-encodes the hash, so each card's anchor is encoded alike.
+  planPageRevealItem(Array.prototype.find.call(document.querySelectorAll(".item"), function (card) {
+    return new URL("#" + card.id, address).hash === address.hash;
+  }));
 }
 
 function planPageCloseModelPickers() {
@@ -111,11 +116,16 @@ function planPageSelectModel(event, optionElement) {
   });
   optionElement.classList.add("model-picker-option-selected");
   planPageCloseModelPickers();
+  toggleButton.focus();
 }
 
 document.addEventListener("click", planPageCloseModelPickers);
 document.addEventListener("keydown", function (event) {
   if (event.key === "Escape") {
     planPageCloseModelPickers();
+  }
+  if ((event.key === "Enter" || event.key === " ") && event.target.matches(".model-picker-list li")) {
+    event.preventDefault();
+    event.target.click();
   }
 });

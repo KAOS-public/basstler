@@ -10,7 +10,8 @@ import os
 from pathlib import Path
 
 from basstler.locations import BasstlerVariable, PluginLocation
-from basstler.playbook.plugin import HookEvent, HookMatcherGroup, HookRegistrations
+from basstler.playbook.hook_event import HookEvent
+from basstler.playbook.plugin import HookMatcherGroup, HookRegistrations
 from basstler.playbook.turn_end import EndingTurn
 from basstler.text_file import TextFile
 

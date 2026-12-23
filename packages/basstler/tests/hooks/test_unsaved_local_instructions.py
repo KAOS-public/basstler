@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from basstler.locations import PluginLocation, ProjectLocation, WorktreeStateLocation
-from basstler.playbook.plugin import HookEvent
+from basstler.playbook.hook_event import HookEvent
 from basstler.text_file import TextFile
 from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
 from basstler_testing.constants.paths import DatasetLocation, PersonalNotesPath
