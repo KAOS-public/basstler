@@ -1,0 +1,107 @@
+{
+ "notes_commit": "a18333e1cc528e2815084e1f06ee64d679c030e9",
+ "not_started_in_basstler": 379,
+ "not_started_elsewhere": 8,
+ "drawn": [
+  {
+   "plan": "rule-enforcement",
+   "item": "action-guard",
+   "title": "A PreToolUse guard allows, asks or blocks each git and GitHub call by the rules"
+  },
+  {
+   "plan": "plan-graph",
+   "item": "resolve-finding-skill",
+   "title": "A /resolve-finding skill, started by a hook whenever a command reports a finding"
+  },
+  {
+   "plan": "operator-workspaces",
+   "item": "every-hook-event",
+   "title": "A playbook hook can run on every Claude Code hook event"
+  },
+  {
+   "plan": "review-triage",
+   "item": "mark-viewed-own-pull-requests",
+   "title": "Mark viewed on every open pull request of the owner's in one run"
+  },
+  {
+   "plan": "basstler-docs-distributions",
+   "item": "github-page",
+   "title": "basstler-github: the GitHub client and its models"
+  },
+  {
+   "plan": "plan-model-unification",
+   "item": "goal-is-a-dependency-target",
+   "title": "A goal is a dependency target, and every dependency can name an item, a plan or a goal"
+  },
+  {
+   "plan": "work-recommender",
+   "item": "local-site-actions",
+   "title": "The locally served site carries out decisions and feedback with one click"
+  },
+  {
+   "plan": "basstler-packages",
+   "item": "playbook-inheritance",
+   "title": "A project's playbook inherits the default playbook's components unless it overrides or removes them"
+  },
+  {
+   "plan": "basstler-packages",
+   "item": "krrood-sync",
+   "title": "basstler-rules is the rule engine krrood's development tools build on"
+  },
+  {
+   "plan": "basstler-packages",
+   "item": "workflow-model",
+   "title": "One validated model of a GitHub Actions workflow"
+  },
+  {
+   "plan": "basstler-v3",
+   "item": "v2-removal",
+   "title": "Delete v2: the bash layer, plan.yaml tooling, dashboards and old maintenance"
+  },
+  {
+   "plan": "plan-model-unification",
+   "item": "focus-on-every-target",
+   "title": "Focus is declared once, a list on plan, item and goal, inherited from what holds or targets it"
+  },
+  {
+   "plan": "review-model",
+   "item": "review-document",
+   "title": "basstler review-triage document emits the review graph as JSON with a published JSON Schema"
+  },
+  {
+   "plan": "design-review",
+   "item": "duplication-detectors",
+   "title": "Find copied code, repeated value sets, and members several classes share without a base"
+  },
+  {
+   "plan": "operator-workspaces",
+   "item": "windows-host-hook-commands",
+   "title": "Hook and skill commands that run when Claude on Windows drives a package in WSL"
+  },
+  {
+   "plan": "authoring-profile",
+   "item": "profile-cost-experiment",
+   "title": "Measure what the profile costs agents and what it gives the analyses, rule by rule"
+  },
+  {
+   "plan": "session-notes-infrastructure",
+   "item": "session-start-tests-split",
+   "title": "Split the session-start hook tests into modules by concern"
+  },
+  {
+   "plan": "explicit-code-rules",
+   "item": "feature-envy",
+   "title": "Find a method that reads more fields of one argument than of self"
+  },
+  {
+   "plan": "basstler-docs",
+   "item": "documentation-rules",
+   "title": "Documentation rules: page kinds, their templates, voice and chunk size"
+  },
+  {
+   "plan": "review-model",
+   "item": "entity-verdicts",
+   "title": "Give every changed function and class its own verdict and reason"
+  }
+ ]
+}

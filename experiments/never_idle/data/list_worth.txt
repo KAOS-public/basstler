@@ -1,0 +1,67 @@
+1. Test `ReviewCommentNotes.from_clone`, which no test runs, in `packages/notes/src/basstler/review_comments/notes.py`
+2. Mark viewed on every open pull request of the owner's in one run
+3. Document the command `basstler plan-tracking-issue open`, in `packages/plan/src/basstler/plan/tracking_issue_command.py`
+4. In `packages/stack/tests/pull_request_stack/test_reader.py:139`: reads or writes text in the locale encoding, which on Windows cannot encode most of Unicode; pass encoding="utf-8"
+5. basstler-rules is the rule engine krrood's development tools build on
+6. Test `import_plans`, which no test runs; Test `offer_plans`, which no test runs, in `packages/plan/src/basstler/plan/handover_command.py`
+7. Give every changed function and class its own verdict and reason
+8. Test `set_up_mark_viewed`, which no test runs, in `packages/review-triage/src/basstler/review_triage/command_line.py`
+9. Test `collect`, which no test runs, in `packages/notes/src/basstler/review_comments/__main__.py`
+10. A playbook hook can run on every Claude Code hook event
+11. Use the parsed field `CatalogueEntry.confirmed_at`, or stop accepting it; Use the parsed field `Criterion.applies_when`, or stop accepting it; Use the parsed field `Criterion.passes_when`, or stop accepting it, in `packages/notes/src/basstler/review_criteria/catalogue.py`
+12. Delete v2: the bash layer, plan.yaml tooling, dashboards and old maintenance
+13. Test `register_repository`, which no test runs, in `packages/hub/src/basstler/plan_site/hub.py`
+14. In `packages/plan/tests/plan/test_item_brief.py:160`: reads or writes text through the path; use TextFile for encoding="utf-8"
+15. Test `check_access`, which no test runs, in `packages/hub/src/basstler/plan_site/build_start.py`
+16. Tell the reader of `ActionRunFailed` what to do next, in `packages/reviews/src/basstler/upstream_reviews/exceptions.py`
+17. Test `MarkViewedStep.run`, which no test runs, in `packages/review-triage/src/basstler/review_triage/stop_hook.py`
+18. Test `StorageResult.describe`, which no test runs; Test `store_token`, which no test runs, in `packages/hub/src/basstler/plan_site/token_storage.py`
+19. basstler review-triage document emits the review graph as JSON with a published JSON Schema
+20. Correct the reference to `server_port`, in `packages/hub/src/basstler/plan_site/local_server.py`
+21. Focus is declared once, a list on plan, item and goal, inherited from what holds or targets it
+22. Use the parsed field `PullRequestVariables.pull_request_node_identifier`, or stop accepting it, in `packages/review-triage/src/basstler/review_triage/outputs.py`
+23. In `packages/stack/tests/pull_request_stack/test_command_line.py:50`: reads or writes text in the locale encoding, which on Windows cannot encode most of Unicode; pass encoding="utf-8"
+24. Split the session-start hook tests into modules by concern
+25. Document the command `basstler repository-rules remove`, in `packages/plan/src/basstler/plan/repository_rules_command.py`
+26. In `packages/hub/tests/plan_site/test_publication.py:403`: reads or writes text through the path; use TextFile for encoding="utf-8"
+27. Test `HiddenConsoleCall.run_to_exit_code`, which no test runs, in `packages/hub/src/basstler/plan_site/hidden_console.py`
+28. In `packages/plan/tests/plan/test_size_limits.py:208`: reads or writes text through the path; use TextFile for encoding="utf-8"
+29. In `packages/plan/tests/plan/test_item_brief.py:156`: reads or writes text through the path; use TextFile for encoding="utf-8"
+30. In `packages/plan/tests/plan/test_manifest_tools.py:66`: reads or writes text through the path; use TextFile for encoding="utf-8"
+31. basstler-github: the GitHub client and its models
+32. Test `GitHubPullRequestOpener.authorization_headers`, which no test runs, in `packages/plan/src/basstler/plan/item_bootstrap/opening.py`
+33. Page through the check contexts in `packages/github/src/basstler/github/queries/review_threads_page.graphql` instead of reading only the first 100
+34. Find a method that reads more fields of one argument than of self
+35. Make `plugin/hooks/plan-updates-since.sh` record its recheck baseline per plan instead of in the single clone-wide `plan-state-sync-sha` stamp, so rechecking one plan no longer hides another plan's changes
+36. One validated model of a GitHub Actions workflow
+37. Test `promotable`, which no test runs, in `packages/stack/src/basstler/stack/__main__.py`
+38. Test `clone_publication`, which no test runs, in `packages/hub/src/basstler/plan_site/publication.py`
+39. Remove `ItemStatus._missing_`, which nothing uses, in `packages/plan/src/basstler/plan/model.py`
+40. Measure what the profile costs agents and what it gives the analyses, rule by rule
+41. Test `main`, which no test runs, in `packages/notes/src/basstler/personal_notes/progress_notes.py`
+42. A project's playbook inherits the default playbook's components unless it overrides or removes them
+43. In `packages/plan/tests/plan/test_item_brief.py:274`: reads or writes text through the path; use TextFile for encoding="utf-8"
+44. A PreToolUse guard allows, asks or blocks each git and GitHub call by the rules
+45. Test `_format_file`, which no test runs; Test `main`, which no test runs, in `scripts/format_docstrings.py`
+46. Send the pull request creation in `packages/plan/src/basstler/plan/item_bootstrap/opening.py` through the shared GitHub client, so it gets that client's 10-second timeout and reports connection failures as `PullRequestRefusedError`
+47. Hook and skill commands that run when Claude on Windows drives a package in WSL
+48. Test `OpenCommand.run`, which no test runs, in `packages/plan/src/basstler/plan/item_bootstrap/commands.py`
+49. Write the body of `OriginalPullRequest.comment_and_close` once instead of 2 times, in `packages/plan/src/basstler/plan/handover_originals.py`
+50. A /resolve-finding skill, started by a hook whenever a command reports a finding
+51. In `packages/plan/tests/plan/test_merge.py:282`: reads or writes text through the path; use TextFile for encoding="utf-8"
+52. Documentation rules: page kinds, their templates, voice and chunk size
+53. Page `reviewThreads` past the first 100 in packages/github/src/basstler/github/queries/open_pull_request_threads.graphql, or leave the unresolved count unknown when more threads follow
+54. The locally served site carries out decisions and feedback with one click
+55. Test `check`, which no test runs, in `packages/notes/src/basstler/setup/inspection.py`
+56. Find copied code, repeated value sets, and members several classes share without a base
+57. Test `publish`, which no test runs; Test `read`, which no test runs, in `packages/reviews/src/basstler/upstream_reviews/mirror/__main__.py`
+58. A goal is a dependency target, and every dependency can name an item, a plan or a goal
+59. Test `PlanRepositories.from_clone`, which no test runs; Test `answer_hook`, which no test runs, in `packages/hub/src/basstler/plan_site/attach_approval.py`
+60. Test `format_issue_comments`, which no test runs, in `packages/plan/src/basstler/plan/updates_since_support.py`
+61. Test `PersonalNotesSetup.from_clone`, which no test runs, in `packages/notes/src/basstler/setup/personal_notes.py`
+62. Document the command `basstler plan-site update-service`, in `packages/hub/src/basstler/plan_site/local_commands.py`
+63. Write the body of `ScratchWorktree.__exit__` once instead of 2 times, in `packages/notes/src/basstler/personal_notes/branch.py`
+64. Test `StackReport._print_promotable`, which no test runs; Test `StackReport.print_check`, which no test runs, in `packages/stack/src/basstler/stack/report.py`
+65. Use the parsed field `ReferenceSource.citation_key`, or stop accepting it; Use the parsed field `ReferenceSource.citation_type`, or stop accepting it, in `packages/plan/src/basstler/plan/model.py`
+66. Test `ReleaseNotice.keep_checking`, which no test runs, in `packages/hub/src/basstler/plan_site/release_notice.py`
+67. In `packages/reviews/tests/upstream_reviews/test_action.py:211`: reads or writes text through the path; use TextFile for encoding="utf-8"
