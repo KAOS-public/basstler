@@ -142,3 +142,7 @@ before this half was read.
 - *Correction.* Commit `88b296d8` was pushed with findings of `basstler code-rules check`
   in the experiment's scripts, missed because its exit status was hidden. Fixed in the next
   commit; no number changed.
+
+**2026-12-23, report corrected after a fresh judge read all 40 threads.** Added the judge's
+counts, the every-known-end count and the newer unread half; dropped "asked already" as a
+sign; bounded the waiting and 3 of 222 correctly; the plain rule is no longer recommended.

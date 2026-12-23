@@ -1,3 +1,6 @@
+**Not recommended:** nothing measured shows that skipping the question is safe: 6 of 19 such
+steps were overruled, against a limit of 5% (`REPORT.md`).
+
 # Go ahead, or wait for the user?
 
 For a session or an orchestrator, without the command. This is the plain rule: the longer
@@ -20,5 +23,5 @@ Expect to be overruled in about one of three such questions. That is why step 4 
 commit of its own.
 
 Steps 2 to 4 are what was measured, as "the plain rival", apart from waiting for what cannot
-be taken back, which is added as a precaution. Step 1 comes from reading the overruled
-answers afterwards and has not been tested.
+be taken back, which is added as a precaution. Step 1 has not been tested, and the overruled
+answers do not support it.
