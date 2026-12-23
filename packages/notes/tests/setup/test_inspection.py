@@ -5,16 +5,20 @@ Tests for :mod:`basstler.setup.inspection`: running a clone's setup checks side 
 from __future__ import annotations
 
 import dataclasses
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
 
 from basstler.class_property import classproperty
+from basstler.exit_codes import SetupCheckExitCode
+from basstler.git.commands import GitCommandRunner
+from basstler.locations import ClaudeCodeVariable
 from basstler.playbook.session_start import NOT_CHECKED_PREFIX, SummaryRow
 from basstler.plugin_root import PluginRoot
 from basstler.setup.checks import SetupCheck
-from basstler.setup.inspection import SetupFinding, SetupInspection
+from basstler.setup.inspection import SetupFinding, SetupInspection, print_report
 from basstler.setup.report import (
     CheckResult,
     CheckStatus,
@@ -23,7 +27,8 @@ from basstler.setup.report import (
     SetupCheckName,
 )
 
-from basstler_testing.setup_checks import HangingCheck
+from basstler_testing.constants.paths import PlaybookSnippet
+from basstler_testing.setup_checks import HangingCheck, RepositoriesCheck
 
 # %% checks to inspect with
 
@@ -40,27 +45,6 @@ class PassingCheck(SetupCheck):
 
     def result(self, *, clone: InspectedClone) -> CheckResult:
         return CheckResult(status=CheckStatus.OK, detail="passed")
-
-
-@dataclass(frozen=True, kw_only=True)
-class RepositoriesCheck(SetupCheck):
-    """
-    A check that also looks at two other repositories.
-    """
-
-    @classproperty
-    def check_name(cls) -> SetupCheckName:
-        return SetupCheckName.PLAN_SITE
-
-    def result(self, *, clone: InspectedClone) -> CheckResult:
-        return CheckResult(
-            status=CheckStatus.OK,
-            detail="passed",
-            other_repositories=tuple(
-                CheckResult(status=CheckStatus.INFORMATIONAL, detail=detail)
-                for detail in ("one", "another")
-            ),
-        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -193,6 +177,40 @@ def test_what_a_check_found_of_other_repositories_follows_its_own_finding(
         (RepositoryCheck.PLAN_SITE_REPOSITORY, result)
         for result in plan_site.result.other_repositories
     ]
+
+
+@pytest.mark.parametrize(
+    ("requested_check", "repository_rows"),
+    [(RepositoriesCheck.check_name, 2), (SetupCheckName.NOTES_FILE, 0)],
+)
+def test_other_repositories_have_rows_only_with_the_check_that_found_them(
+    requested_check: SetupCheckName,
+    repository_rows: int,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    None of them is this clone's to set up, so none fails the run.
+    """
+    shutil.copytree(
+        PlaybookSnippet.SETUP_CHECK_OTHER_REPOSITORIES, tmp_path, dirs_exist_ok=True
+    )
+    GitCommandRunner(working_directory=tmp_path).run("init", "--quiet")
+    monkeypatch.setenv(ClaudeCodeVariable.PROJECT_DIRECTORY, str(tmp_path))
+
+    exit_code = print_report(
+        requested_checks=frozenset({requested_check}),
+        requires_upstream=False,
+        time_limit_seconds=SetupInspection.time_limit_seconds,
+    )
+
+    subjects = [row.split("\t")[0] for row in capsys.readouterr().out.splitlines()]
+    assert subjects == [
+        requested_check,
+        *[RepositoryCheck.PLAN_SITE_REPOSITORY] * repository_rows,
+    ]
+    assert exit_code is SetupCheckExitCode.SUCCESS
 
 
 # %% what cannot be read

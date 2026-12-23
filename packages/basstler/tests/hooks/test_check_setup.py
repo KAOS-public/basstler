@@ -1365,8 +1365,92 @@ def test_what_a_package_without_the_command_prints_is_no_row(
     del report.results[SetupCheckName.PACKAGE_DEPENDENCIES]
     assert {result.detail for result in report.results.values()} == {
         f"{NOT_CHECKED_PREFIX}basstler setup check could not run: Unknown command "
-        f'"{setup_app.name[0]}". - see {SetupCheckName.PACKAGE_DEPENDENCIES}'
+        f'"{setup_app.name[0]}". - see the project\'s {ProjectLocation.PLAYBOOK.as_posix()}'
     }
+
+
+def test_a_playbook_that_cannot_be_read_is_what_every_check_points_at(
+    check_setup_repository: ScratchRepository,
+):
+    """
+    Nothing is wrong with the package, which the dependencies' row says.
+    """
+    shutil.copytree(
+        PlaybookSnippet.UNDECLARED,
+        check_setup_repository.project_root,
+        dirs_exist_ok=True,
+    )
+
+    report = run_check_setup(check_setup_repository)
+
+    dependencies_result = report.results.pop(SetupCheckName.PACKAGE_DEPENDENCIES)
+    assert dependencies_result.status is CheckStatus.OK
+    assert all(
+        result.detail.endswith(
+            f" - see the project's {ProjectLocation.PLAYBOOK.as_posix()}"
+        )
+        for result in report.results.values()
+    )
+
+
+@pytest.mark.parametrize(
+    "plugin_version", ["0.0.1", None], ids=["another-release", "no-release"]
+)
+def test_a_package_that_cannot_run_is_told_how_to_be_the_plugin_s_release(
+    check_setup_repository: ScratchRepository, plugin_version: str | None
+):
+    """
+    In the words of the command itself, whose row every other one points at.
+    """
+    check_setup_repository.detach_plugin_from_checkout()
+    if plugin_version is not None:
+        check_setup_repository.release_plugin_as(version=plugin_version)
+    by_the_command = run_check_setup(
+        check_setup_repository,
+        requested_checks=frozenset({SetupCheckName.BASSTLER_VERSION}),
+    )
+    shutil.copytree(
+        PlaybookSnippet.UNDECLARED,
+        check_setup_repository.project_root,
+        dirs_exist_ok=True,
+    )
+
+    report = run_check_setup(check_setup_repository)
+
+    version_result = report.results.pop(SetupCheckName.BASSTLER_VERSION)
+    in_python = by_the_command.results[SetupCheckName.BASSTLER_VERSION]
+    # The script names the plugin as Git Bash writes it on Windows.
+    plugin_root = check_setup_repository.plugin_root
+    in_bash = version_result.detail.replace(
+        BashPath(path=plugin_root).text, plugin_root.as_posix(), 1
+    )
+    assert version_result.status is in_python.status is CheckStatus.MISMATCHED
+    assert in_bash == in_python.detail
+    del report.results[SetupCheckName.PACKAGE_DEPENDENCIES]
+    assert all(
+        result.detail.endswith(f" - see {SetupCheckName.BASSTLER_VERSION}")
+        for result in report.results.values()
+    )
+
+
+def test_dependencies_that_are_missing_are_what_every_check_points_at(
+    package_that_cannot_run: ScratchRepository,
+):
+    """
+    Their row says how to install them.
+    """
+    TextFile(path=package_that_cannot_run.package_declaration).write(
+        text=TextFile(path=DatasetLocation.PARTLY_INSTALLED_PROJECT).read()
+    )
+
+    report = run_check_setup(package_that_cannot_run)
+
+    dependencies_result = report.results.pop(SetupCheckName.PACKAGE_DEPENDENCIES)
+    assert dependencies_result.status is CheckStatus.NEEDS_SETUP
+    assert all(
+        result.detail.endswith(f" - see {SetupCheckName.PACKAGE_DEPENDENCIES}")
+        for result in report.results.values()
+    )
 
 
 def test_a_declaration_it_cannot_read_is_said_without_the_package(
