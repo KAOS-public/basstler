@@ -772,6 +772,12 @@ class DatasetLocation(PathEnumeration):
     whose name is spelled with every separator a distribution name may use.
     """
 
+    ENTRY_POINT_REGISTRATIONS = DIRECTORY / "entry-point-registrations"
+    """
+    The installed ``basstler`` distribution registering entry points, in
+    ``installed``, and workspaces declaring the same or others.
+    """
+
     UNINSTALLED_PROJECT = DIRECTORY / "uninstalled-project" / "pyproject.toml"
     """
     The metadata of a project no environment has installed, declaring no dependencies.
