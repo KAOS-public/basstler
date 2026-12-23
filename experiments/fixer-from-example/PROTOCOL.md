@@ -100,4 +100,24 @@ a result, not a reason to change the way it was measured.
 
 ## Deviations
 
-None yet.
+None of the success numbers was changed. What was done differently or decided on the way:
+
+- **Way A after its freeze.** Five faults showed on real files (text over several lines, an
+  unpacked `*items`, lost brackets of a tuple, code spilling over lines, arguments dropped
+  from a call). They were fixed from `eff105de2` on, each with a test. Part one runs the
+  frozen A of `e984c84a4` only. Part two uses the later A.
+- **Path text has 48 places at `de82ea252`, not 34.** The hand-written fixer looks imports
+  up in the installed package; the comparison looks them up in the tree it is run on.
+- **Way B with one, two or all examples** was run once, not three times; those runs decide
+  nothing.
+- **The same commit content twice** (a commit applied again on another branch) counts once,
+  and a call whose only change is the name called counts as a plain rename.
+- **Not searched**: `dataset/rule-fixes` and `dataset/code-learning` (the examples) and
+  `experiments`.
+- **Wrong places shown to the readers** come from `harness/decoys.json` where a rule always
+  writes the same code; that file was written before the first reader ran.
+- **Rules with fewer than ten places** in all were read too, for information. As fixed above
+  they cannot meet the number.
+- **The suite after a rule** was not run in full for every rule, as the whole suite takes about an hour
+  here. The report lists which suites were run for which rule. A test that failed was run again on the
+  tree without the change. The six hand-written fixers were applied the same way, to compare.
