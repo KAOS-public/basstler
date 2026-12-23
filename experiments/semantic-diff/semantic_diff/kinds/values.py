@@ -210,7 +210,8 @@ class AddValue(ValueAction):
             and not transition.repository.mentions_before(name)
         ):
             return Judgement(
-                Effect.KEEPS, "nothing in the repository used the name before"
+                Effect.KEEPS,
+                "nothing used the name before, and no tool looks for a value called so",
             )
         return Judgement(
             Effect.UNKNOWN, "computing it may do something, or the name was used before"

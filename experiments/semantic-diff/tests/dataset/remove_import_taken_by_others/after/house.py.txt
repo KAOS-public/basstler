@@ -1,0 +1,9 @@
+from heater import (
+    warm,
+    json,
+)
+
+
+def heat(room):
+    warm(room)
+    return json.dumps(room)

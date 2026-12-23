@@ -233,7 +233,11 @@ class MovedNames:
         source, target = self.action.source.file, self.action.target.file
         if self.definition.owner is not None or self.action.target.address:
             if self.action.is_within_owner and not node.decorator_list:
-                return self.repeated_name(self.definition.block)
+                return (
+                    self.repeated_name(self.definition.block)
+                    or self.use_while_loading(self.definition.block)
+                    or self.early_names(node)
+                )
             return "its class or function changes"
         if node.decorator_list:
             return "a decorator runs at another moment"
@@ -245,7 +249,9 @@ class MovedNames:
         if repeated:
             return repeated
         if source == target:
-            return self.early_names(node)
+            return self.use_while_loading(self.definition.block) or self.early_names(
+                node
+            )
         state_table, head_table = before.definitions(source), after.definitions(target)
         if head_table is None:
             return "its new file cannot be read"
@@ -258,6 +264,8 @@ class MovedNames:
         for name in sorted(self.names_used(node)):
             if name == node.name:
                 continue
+            if name.startswith("__"):
+                return f"{quoted(name)} is not the same in the new file"
             is_builtin = name in dir(builtins)
             bound_old, bound_new = (
                 name in old_scope.bindings,
@@ -273,16 +281,34 @@ class MovedNames:
                 for scope in (old_scope, new_scope)
             ):
                 return f"{quoted(name)} is bound more than once"
-        if self.transition.repository.mentions_after(f"{source.stem}.{node.name}"):
-            return "its old place is still mentioned"
-        table = after.definitions(source)
-        if (
-            table is not None
-            and node.name not in NameScope.opened_by(table.source.tree).bindings
-            and self.transition.repository.mentions_after(source.stem)
-        ):
+        if self.transition.repository.takes_from_after(source, node.name):
             return "somebody may still look for it in its old file"
-        return self.early_names(node)
+        return (
+            self.use_while_loading(self.definition.block)
+            or self.use_while_loading(head_table.source.tree.body)
+            or self.early_names(node)
+        )
+
+    def use_while_loading(self, block: list[ast.stmt]) -> str | None:
+        """
+        :param block: Statements it stood or stands among.
+        :return: A doubt when one of them uses it as soon as it is reached, not only when a
+            function in it is called.
+        """
+        name = self.definition.name
+        for statement in block:
+            if isinstance(statement, DEFINITION_NODES) and statement.name == name:
+                continue
+            pending: list[ast.AST] = [statement]
+            while pending:
+                node = pending.pop()
+                if isinstance(node, ast.Name) and node.id == name:
+                    return "the code around it uses it while the file is loaded"
+                kept = ast.iter_child_nodes(node)
+                if isinstance(node, FUNCTION_NODES):
+                    kept = (*node.decorator_list, node.args)
+                pending.extend(kept)
+        return None
 
     @staticmethod
     def early_names(node: ast.stmt) -> str | None:

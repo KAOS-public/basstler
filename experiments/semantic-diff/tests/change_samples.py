@@ -127,6 +127,12 @@ class RepositoryOfSamples(Repository):
     def mentions_after(self, text: str) -> bool:
         return self.mentions(self.head, text)
 
+    def mentions_together_after(self, texts: tuple[str, ...]) -> bool:
+        return any(
+            all(self.mentions(CodeBase({path: source}), text) for text in texts)
+            for path, source in self.head.files.items()
+        )
+
     def holds_before(self, text: str) -> bool:
         return any(text in source.text for source in self.base.files.values())
 

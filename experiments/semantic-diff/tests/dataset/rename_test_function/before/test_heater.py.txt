@@ -1,0 +1,3 @@
+def test_warm(room):
+    room.warm()
+    assert room.temperature == 21

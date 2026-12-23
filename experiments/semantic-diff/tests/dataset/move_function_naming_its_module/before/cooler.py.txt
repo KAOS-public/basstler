@@ -1,0 +1,5 @@
+import logging
+
+
+def cool(room):
+    logging.info("cool")

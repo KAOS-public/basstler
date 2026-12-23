@@ -55,6 +55,11 @@ PLAIN_BASES = frozenset({"ABC", "object"})
 The base classes that call no method of a subclass by its name.
 """
 
+COLLECTED_PREFIXES = ("test", "Test", "pytest_", "setup", "teardown")
+"""
+The beginnings of names a test runner looks for.
+"""
+
 # %% where a rename applies
 
 
@@ -397,8 +402,13 @@ class RenameDefinition(Rename):
             return f"{quoted(self.old)} is still mentioned in the repository"
         if repository.mentions_before(self.new):
             return f"{quoted(self.new)} was in the repository before"
-        if self.old.startswith("__"):
-            return "Python itself looks such names up"
+        if self.old.startswith("__") or self.new.startswith("__"):
+            return "Python itself treats such names in its own way"
+        if any(
+            self.old.startswith(prefix) != self.new.startswith(prefix)
+            for prefix in COLLECTED_PREFIXES
+        ):
+            return "a test runner finds functions and classes by such names"
         pieces = [index for index, sign in enumerate(self.old) if sign == "_" and index]
         for index in pieces:
             start, end = self.old[: index + 1], self.old[index:]
@@ -515,9 +525,16 @@ class RenameParameter(Rename):
         repository = transition.repository
         doubt = None
         for place in self.owners:
-            node = transition.before.definition(place).node
+            definition = transition.before.definition(place)
+            node, owner = definition.node, definition.owner
             if RenameDefinition.decorator_names(node) - HARMLESS_DECORATORS:
                 doubt = "a decorator may read the names of the parameters"
+            elif (
+                owner is not None
+                and isinstance(owner.node, ast.ClassDef)
+                and not RenameDefinition.is_plain(owner.node)
+            ):
+                doubt = "a base class may pass the parameter by its name"
             elif node.name.startswith("test"):
                 doubt = "a test runner may fill the parameter by its name"
             elif node.args.kwarg is not None:
@@ -572,12 +589,10 @@ class VariableUse:
                     | ast.MatchStar(name=name)
                 ) if name in {old, new}:
                     return "the name is bound in another way too"
-                case ast.JoinedStr(values=values) if any(
-                    isinstance(one, ast.Constant)
-                    and str(one.value).rstrip().endswith(f"{old}=")
-                    for one in values
+                case ast.Constant(value=str(text)) if (
+                    f"{old}=" in text.replace(" ", "") or f"@{old}" in text
                 ):
-                    return "a string shows the name of the variable"
+                    return "a string holds the name of the variable"
         return None
 
 

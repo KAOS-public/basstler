@@ -1,0 +1,5 @@
+import json
+
+
+def warm(room):
+    room.temperature += 1

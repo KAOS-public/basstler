@@ -1,0 +1,5 @@
+import math
+
+
+def cool(room, degrees):
+    room.temperature -= math.ceil(degrees)

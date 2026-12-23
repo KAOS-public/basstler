@@ -13,6 +13,11 @@ from basstler.git.commit_tree import CommitTree, GitGrepExitCode
 
 from semantic_diff.action import Repository
 
+ALL_PATTERNS = "--all-match"
+"""
+The option of ``git grep`` that only reports files holding every pattern.
+"""
+
 
 @dataclass(frozen=True)
 class CommittedRepository(Repository):
@@ -48,6 +53,22 @@ class CommittedRepository(Repository):
         if key not in self.answers:
             self.answers[key] = tree.mentions(text)
         return self.answers[key]
+
+    def mentions_together_after(self, texts: tuple[str, ...]) -> bool:
+        commit = self.commits.head_commit
+        patterns = [part for text in texts for part in (GitOption.PATTERN, text)]
+        search = self.commits.git.attempt(
+            "grep",
+            GitOption.QUIET,
+            GitOption.WHOLE_WORDS,
+            GitOption.FIXED_STRINGS,
+            ALL_PATTERNS,
+            *patterns,
+            commit,
+        )
+        if search.exit_status == GitGrepExitCode.NO_MATCH:
+            return False
+        return search.raise_if_failed().succeeded
 
     def holds_before(self, text: str) -> bool:
         commit = self.commits.base_commit

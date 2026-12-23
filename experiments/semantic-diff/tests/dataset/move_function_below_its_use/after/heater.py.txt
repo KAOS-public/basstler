@@ -1,0 +1,10 @@
+def warm(room):
+    room.temperature += 1
+
+
+LIMIT = limit()
+
+
+def limit():
+    room = open_room()
+    return room.temperature + 2

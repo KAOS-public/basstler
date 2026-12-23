@@ -1,0 +1,4 @@
+def warm(room):
+    x = room.temperature
+    print(f"{x = }")
+    return x + 1

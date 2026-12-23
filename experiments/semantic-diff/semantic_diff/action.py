@@ -135,6 +135,28 @@ class Repository(ABC):
         """
 
     @abstractmethod
+    def mentions_together_after(self, texts: tuple[str, ...]) -> bool:
+        """
+        :param texts: Words, or several joined by signs.
+        :return: Whether one file of the head commit holds each of them as whole words.
+        """
+
+    def takes_from_after(self, path: PurePosixPath, name: str) -> bool:
+        """
+        :param path: A module of the head commit.
+        :param name: A name it had.
+        :return: Whether a file may still take that name from that module.
+        """
+        is_package = path.stem == "__init__"
+        module = path.parent.name if is_package else path.stem
+        return (
+            self.mentions_after(f"{module}.{name}")
+            or self.mentions_together_after((f"{module} import", name))
+            or self.mentions_together_after((f"import {module}", name))
+            or self.mentions_together_after((f"{module} as", name))
+        )
+
+    @abstractmethod
     def holds_before(self, text: str) -> bool:
         """
         :param text: Any text.

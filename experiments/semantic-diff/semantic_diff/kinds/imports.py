@@ -555,10 +555,7 @@ class RemoveImport(ActionInPlaces, ImportAction):
             if table is None or bound & table.by_name.keys():
                 return Judgement(Effect.UNKNOWN, "the file still uses such a name")
             if any(
-                transition.repository.mentions_after(f"{place.file.stem}.{name}")
-                or transition.repository.mentions_after(
-                    f"{place.file.stem} import {name}"
-                )
+                transition.repository.takes_from_after(place.file, name)
                 for name in bound
             ):
                 return Judgement(Effect.UNKNOWN, "other files take the name from here")
