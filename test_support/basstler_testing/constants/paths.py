@@ -748,6 +748,16 @@ class DatasetLocation(PathEnumeration):
     A package's sources in ``src``, not installed, and a module importing from it.
     """
 
+    MANIFEST_CHANGES = DIRECTORY / "manifest-changes"
+    """
+    A commented plan as written by hand, and the same plan after each change a save makes.
+    """
+
+    PLANS_WRITTEN_WHOLE = MANIFEST_CHANGES / "written-whole"
+    """
+    Plans written in ways that leave no single place to change, one per way.
+    """
+
     PLAN_ITEMS_IN_BRACKETS = DIRECTORY / "plan-items-in-brackets.yaml"
     """
     A plan whose one item is written in braces on one line.
