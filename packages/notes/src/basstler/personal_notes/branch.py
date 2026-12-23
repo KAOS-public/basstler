@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import tempfile
 from abc import ABC, abstractmethod
-from collections.abc import Mapping
+from collections.abc import Container, Mapping
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from pathlib import Path, PurePath, PurePosixPath
@@ -133,19 +133,24 @@ class PersonalNotesBranch:
             remotes.append(upstream_remote)
         return remotes
 
-    def fetch_if_present(self) -> str | None:
+    def fetch_if_present(
+        self, *, unavailable_remotes: Container[str] = ()
+    ) -> str | None:
         """
         Fetch the branch into :attr:`FetchedBranchReference.PERSONAL_NOTES` from the
         first remote that has it, and keep it in that remote's :meth:`source_reference`
         where that can be written.
 
+        :param unavailable_remotes: Remotes known not to serve the branch now, which are
+            not asked.
         :return: That remote, ``None`` when no candidate remote has the branch.
         """
         return next(
             (
                 remote
                 for remote in self.candidate_remotes()
-                if self.fetch_attempt(remote=remote).succeeded
+                if remote not in unavailable_remotes
+                and self.fetch_attempt(remote=remote).succeeded
             ),
             None,
         )
@@ -188,12 +193,30 @@ class PersonalNotesBranch:
             f"{FetchedBranchReference.PERSONAL_NOTES}",
         )
         if fetched.succeeded:
-            self.git.attempt(
-                "update-ref",
-                self.source_reference(remote=remote),
-                FetchedBranchReference.PERSONAL_NOTES,
-            )
+            self._keep_source(remote=remote)
         return fetched
+
+    def take(self, *, reference: str, remote: str) -> None:
+        """
+        Make a copy of the branch fetched elsewhere the last one fetched, as
+        :meth:`fetch_if_present` leaves it.
+
+        :param reference: Where that copy is kept.
+        :param remote: The candidate it was fetched from.
+        """
+        self.git.run("update-ref", FetchedBranchReference.PERSONAL_NOTES, reference)
+        self._keep_source(remote=remote)
+
+    def _keep_source(self, *, remote: str) -> None:
+        """
+        :param remote: The candidate that served the notes just fetched, kept in its
+            :meth:`source_reference` where that can be written.
+        """
+        self.git.attempt(
+            "update-ref",
+            self.source_reference(remote=remote),
+            FetchedBranchReference.PERSONAL_NOTES,
+        )
 
     def fetch(self) -> str:
         """

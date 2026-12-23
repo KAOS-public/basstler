@@ -44,11 +44,61 @@ fi
 # basstler.network_timeout.NETWORK_TIMEOUT, which the package's own fetches take.
 limit_notes_fetches 10
 
-# Before anything reads the notes: origin's pointer may name where they live.
-follow_notes_repository_pointer
+# fetch_notes_in_package: follows origin's pointer to where the notes live and fetches
+# them in one run of the package, which asks no remote twice. Sets what
+# fetch_notes_in_shell sets, or nothing and returns 1 where the package cannot run it.
+fetch_notes_in_package() {
+  local rows label value
+  rows="$("${BASSTLER_PYTHON}" -m "${SESSION_NOTES_MODULE}" \
+    --retry "${SESSION_START_COMMAND}" 2>/dev/null)" || return 1
+  rows="${rows//$'\r'/}"
+  case "${rows}" in
+    pointer$'\t'*) ;;
+    *) return 1 ;;
+  esac
+  while IFS=$'\t' read -r label value; do
+    case "${label}" in
+      pointer) NOTES_REPOSITORY_POINTER_STATE="${value}" ;;
+      pointed) SHOWN_NOTES_REPOSITORY_POINTED="${value}" ;;
+      credential) POINTER_HOLDS_CREDENTIAL=1 ;;
+      remote) SHOWN_NOTES_REMOTE="${value}" ;;
+      access) NOTES_ACCESS="${NOTES_ACCESS:+${NOTES_ACCESS}${LINE_BREAK}}${value}" ;;
+    esac
+  done <<< "${rows}"
+  resolve_notes_remote
+}
+
+# fetch_notes_in_shell: the same where the package is not installed yet, or is of a
+# release without that module. Leaves SHOWN_NOTES_REMOTE empty where no remote has them.
+fetch_notes_in_shell() {
+  follow_notes_repository_pointer
+  if [ "${SHOWN_NOTES_REPOSITORY_POINTED}" != "${NOTES_REPOSITORY_POINTED}" ]; then
+    POINTER_HOLDS_CREDENTIAL=1
+  fi
+  NOTES_ACCESS="$("${BASSTLER_PYTHON}" -m "${NOTES_ACCESS_MODULE}" \
+    --retry "${SESSION_START_COMMAND}" 2>/dev/null || true)"
+  fetch_personal_notes_branch || return 0
+  # One hop only: a notes repository pointing on again is reported, never followed.
+  if [ "${NOTES_REPOSITORY_POINTER_STATE}" = followed ] \
+      && git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${NOTES_REPOSITORY_POINTER_PATH}" 2>/dev/null; then
+    NOTES_REPOSITORY_POINTER_STATE="points-on"
+  fi
+}
+
+LINE_BREAK=$'\n'
+SESSION_START_COMMAND="\"\${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh\""
+SHOWN_NOTES_REPOSITORY_POINTED=""
+POINTER_HOLDS_CREDENTIAL=0
+SHOWN_NOTES_REMOTE=""
+# In a cloud session, how to attach a notes repository it cannot reach; empty otherwise.
+NOTES_ACCESS=""
+fetch_notes_in_package || fetch_notes_in_shell
+
 case "${NOTES_REPOSITORY_POINTER_STATE}" in
   followed)
     SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_followed "${SHOWN_NOTES_REPOSITORY_POINTED}")" ;;
+  points-on)
+    SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_second_pointer "${SHOWN_NOTES_REPOSITORY_POINTED}")" ;;
   names-origin)
     SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_names_origin "${SHOWN_NOTES_REPOSITORY_POINTED}")" ;;
   unreadable)
@@ -57,16 +107,12 @@ case "${NOTES_REPOSITORY_POINTER_STATE}" in
     SUMMARY_NOTES_REPOSITORY="" ;;
 esac
 POINTER_CREDENTIAL_WARNING=""
-if [ "${SHOWN_NOTES_REPOSITORY_POINTED}" != "${NOTES_REPOSITORY_POINTED}" ]; then
+if [ "${POINTER_HOLDS_CREDENTIAL}" = 1 ]; then
   POINTER_CREDENTIAL_WARNING="$(printf '\n    %s' \
     "$(notes_repository_line_credential_in_pointer "${NOTES_REPOSITORY_POINTER_PATH}")")"
 fi
 
-# In a cloud session, how to attach a notes repository it cannot reach; empty otherwise.
-NOTES_ACCESS="$("${BASSTLER_PYTHON}" -m "${NOTES_ACCESS_MODULE}" \
-  --retry "\"\${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh\"" 2>/dev/null || true)"
-
-if ! fetch_personal_notes_branch; then
+if [ -z "${SHOWN_NOTES_REMOTE}" ]; then
   # Said, so a session never starts without its notes and no word why.
   if [ -n "${NOTES_ACCESS}" ] || [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
     printf 'session-start.sh summary:\n'
@@ -79,12 +125,6 @@ if ! fetch_personal_notes_branch; then
     fi
   fi
   exit 0
-fi
-
-# One hop only: a notes repository pointing on again is reported, never followed.
-if [ "${NOTES_REPOSITORY_POINTER_STATE}" = followed ] \
-    && git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${NOTES_REPOSITORY_POINTER_PATH}" 2>/dev/null; then
-  SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_second_pointer "${SHOWN_NOTES_REPOSITORY_POINTED}")"
 fi
 
 # Reads below use PERSONAL_NOTES_REFERENCE, which later fetches leave alone.

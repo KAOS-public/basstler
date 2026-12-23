@@ -36,7 +36,7 @@ from basstler.plan_site.locations import SiteWorkflowLocation, SiteProjectLocati
 from basstler.setup.locations import SetupPluginLocation
 from basstler.plan.locations import PlanPluginLocation
 from basstler.plan_site.environment import SiteBasstlerVariable
-from basstler.personal_notes import access
+from basstler.personal_notes import access, session_notes
 import basstler.github
 import basstler.playbook.session_start
 import basstler_testing
@@ -506,17 +506,25 @@ The personal notes the separate notes repository holds.
 """
 
 
-@pytest.fixture
-def pointing_origin(session_start_repository: ScratchRepository) -> ScratchRepository:
+@pytest.fixture(params=[True, False], ids=["in the package", "in the shell"])
+def pointing_origin(
+    session_start_repository: ScratchRepository, request: pytest.FixtureRequest
+) -> ScratchRepository:
     """
     The scratch repository as a fresh clone of a project whose notes live in a separate
     repository: no setting names the notes remote, and origin's notes branch holds only
     a pointer to the repository holding the notes.
 
     :param session_start_repository: The scratch repository and notes remote.
+    :param request: Whether the package fetches the notes, or cannot, as before its
+        first install, so the shell does.
     :return: The same repository.
     """
     repository = session_start_repository
+    if not request.param:
+        repository.replace_package_module(
+            module=session_notes, stand_in=DatasetLocation.MODULE_FAILING_TO_IMPORT_STUB
+        )
     repository.run_git("config", "--unset", PersonalNotesSetting.REMOTE.git_config_key)
     repository.publish_notes_branch(
         files={

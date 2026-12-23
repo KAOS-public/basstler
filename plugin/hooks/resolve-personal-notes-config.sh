@@ -513,6 +513,9 @@ PLAN_SITE_BUILD_START_MODULE="basstler.plan_site.build_start"
 # basstler.personal_notes.access: in a cloud session, prints how to attach a notes
 # repository other than the checkout's own when the session cannot reach it.
 NOTES_ACCESS_MODULE="basstler.personal_notes.access"
+# basstler.personal_notes.session_notes: follows origin's pointer and fetches the notes a
+# session starts with, printing a row for each thing session-start.sh says about them.
+SESSION_NOTES_MODULE="basstler.personal_notes.session_notes"
 # basstler.personal_notes.git_identity: prints where the notes branch records the
 # git identity of the account this session works as.
 GIT_IDENTITY_MODULE="basstler.personal_notes.git_identity"
