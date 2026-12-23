@@ -709,6 +709,32 @@ class DatasetLocation(PathEnumeration):
     is wrong with it.
     """
 
+    PLAN_WITHOUT_ITEMS = DIRECTORY / "plan-without-items.yaml"
+    """
+    A plan no item was added to yet, with a section after its empty list of items.
+    """
+
+    PLAN_ITEM_OPENINGS = DIRECTORY / "plan-item-openings.yaml"
+    """
+    A plan whose items open with a quoted id, a commented id, or another key.
+    """
+
+    PLAN_ITEM_COMMENTS = DIRECTORY / "plan-item-comments.yaml"
+    """
+    A plan with a comment below each kind of value, indented deeper than its field.
+    """
+
+    PLAN_ITEMS_IN_BRACKETS = DIRECTORY / "plan-items-in-brackets.yaml"
+    """
+    A plan whose one item is written in braces on one line.
+    """
+
+    PLAN_WITH_UNKNOWN_KEY = DIRECTORY / "plan-with-unknown-key.yaml"
+    """
+    A plan whose one item opens with a comment and nests notes in a key the schema does
+    not name.
+    """
+
     PLAN_WITH_EXTERNAL_DEPENDENCIES = DIRECTORY / "plan-with-external-dependencies.yaml"
     """
     A plan whose one item has neither notes nor a branch, but depends on work outside
