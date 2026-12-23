@@ -60,8 +60,8 @@ if local_instructions_have_section PERSONAL-NOTES; then
   HAS_NOTES_SECTION=1
 fi
 if [ "${HAS_NOTES_SECTION}" = "0" ] \
-    && [ -n "$(git show "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" 2>/dev/null)" ] \
-    && [ "$(git rev-parse "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}")" \
+    && [ -n "$(git show "${NOTES_COMMIT}:${NOTES_PATH}" 2>/dev/null)" ] \
+    && [ "$(git rev-parse "${NOTES_COMMIT}:${NOTES_PATH}")" \
       != "$(git rev-parse --verify --quiet "${SAVED_NOTES_REFERENCE}:${NOTES_PATH}")" ]; then
   echo "Nothing was saved: '${NOTES_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') holds notes" >&2
   echo "that CLAUDE.local.md has no section of, so saving would replace notes this session never read." >&2
@@ -92,9 +92,7 @@ else
   ' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > "${CONTENT_FILE}"
 fi
 
-# PERSONAL_NOTES_REFERENCE is shared across worktrees (unlike HEAD/index), so
-# this scratch worktree sees the fetch above.
-add_notes_worktree --detach "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}"
+add_notes_worktree --detach "${SCRATCH_DIR}" "${NOTES_COMMIT}"
 
 mkdir -p "${SCRATCH_DIR}/$(dirname "${NOTES_PATH}")"
 cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${NOTES_PATH}"
