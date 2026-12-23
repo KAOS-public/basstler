@@ -12,6 +12,7 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 from basstler.git.commands import GitCommandRunner
+from basstler.locations import BasstlerVariable
 from basstler.unstack.proof import ProofResult, ProvingCheckout, TestedPaths
 
 from basstler_testing.constants.paths import DatasetLocation
@@ -82,6 +83,20 @@ def test_a_test_that_never_ends_fails_and_the_others_still_run(
         "test_nobody_comes"
     ]
     assert report.unstarted_suites == ()
+
+
+def test_the_callers_installation_is_not_what_is_tested(
+    proving_checkout: ProvingCheckout, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    A session of basstler names its own environment to every command it runs.
+    """
+    monkeypatch.setenv(BasstlerVariable.ENVIRONMENT_DIRECTORY, sys.prefix)
+
+    report = proving_checkout.test(paths=[PurePosixPath("packages/surrounded/tests")])
+
+    assert report.test_count == 1
+    assert report.failures == {}
 
 
 def test_a_suite_that_does_not_start_proves_nothing():

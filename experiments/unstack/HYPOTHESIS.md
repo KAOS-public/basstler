@@ -171,3 +171,9 @@ tests take a fixture that only the left-out `conftest.py` brings into their suit
 not which suite sees it. #619: the file left out uses, as `main` has it, something #619 moves away. The second was a
 mistake of the program, which took "left out" for "in order"; it is corrected and tested. The first stays. The note
 before this one was written at 12:33, not 12:35, and it means eleven pull requests in two batches together.
+
+**23 December 2026, 13:18 UTC: the proofs on `main` so far do not count and are run again.** The session that ran
+them sets `BASSTLER_PYTHON` and two more variables, so some tests used that session's installation of basstler instead
+of the checkout's. It showed when #579 failed 107 tests saying that the installation lacks a requirement; the 27 of
+them tried again without the variables pass. Such a fault can hide a failure as well. The proof now removes the
+variables. The replayed past ones ran with them too and are run again only if time allows.

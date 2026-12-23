@@ -4,6 +4,7 @@ Whether a change put on another commit passes the project's checks and tests the
 
 from __future__ import annotations
 
+import os
 import subprocess
 from collections.abc import Collection, Iterable
 from dataclasses import dataclass
@@ -19,6 +20,12 @@ from basstler.git.commit import GitCommit
 from basstler.git.worktree import ScratchWorktree
 from basstler.locations import WorkspaceLocation
 from basstler.unstack.own_change import OwnChange
+
+OWN_VARIABLES_PREFIX = "BASSTLER_"
+"""
+What the names of the environment variables start with that tell a command which
+installation of basstler to use.
+"""
 
 # %% the checks
 
@@ -310,12 +317,19 @@ class ProvingCheckout(HasGitCommandRunner):
     def _python(self, *words: str) -> subprocess.CompletedProcess[str]:
         """
         :param words: A module and its arguments.
-        :return: How the module's run in the checkout's environment ended.
+        :return: How the module's run in the checkout's environment ended, with nothing
+            naming the installation of basstler that runs this.
         """
+        environment = {
+            name: value
+            for name, value in os.environ.items()
+            if not name.startswith(OWN_VARIABLES_PREFIX)
+        }
         interpreter = self.root / ".venv" / "bin" / "python"
         return subprocess.run(
             [interpreter.as_posix(), "-m", *words],
             cwd=self.root,
+            env=environment,
             capture_output=True,
             encoding="utf-8",
         )
