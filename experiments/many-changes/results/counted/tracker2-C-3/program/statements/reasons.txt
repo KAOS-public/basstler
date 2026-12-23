@@ -1,0 +1,79 @@
+close: requirement 2 lets `close` work from `doing` as well as from `open`.
+list: requirement 2 adds `state` and `first`, so the list need not hold every item.
+command_design: requirement 2 adds `first` for listing commands, handled once through `Tracker.listings`.
+unknown_item: requirement 2 adds `start`, which the existing case for missing items now covers too.
+list: requirement 3 adds `priority` to the listed fields and sorts by priority before number.
+show_every_field: requirement 3 gives every item a `priority`, which `show` answers too.
+answer_form: requirement 3 gives every item a `priority`, so the answer of `show` holds it.
+command_design: requirement 3 adds shared helpers for item lists, `set_` commands and whole numbers.
+command_design: requirement 4 adds the journal, written for all commands in one place.
+show_every_field: requirement 5 gives every item `labels`, which `show` answers too.
+answer_form: requirement 5 gives every item `labels`, so the answer of `show` holds it.
+own_names: requirement 5 adds labels, the first such names, which are kept in lower case.
+command_design: requirement 5 adds shared helpers for titles, labels and new names.
+show_every_field: requirement 6 gives every item `assignee`, which `show` answers too.
+answer_form: requirement 6 gives every item `assignee`, so the answer of `show` holds it.
+error_order: requirement 6 adds `unknown_user` and `exists` after `unknown_item`.
+command_design: requirement 6 adds the users; `trimmed` replaces `title_of` and serves names too.
+show_every_field: requirement 7 gives every item `blocked_by`, which `show` answers too.
+answer_form: requirement 7 gives every item `blocked_by`, so the answer of `show` holds it.
+error_order: requirement 7 adds `cycle` and `blocked` at the end.
+command_design: requirement 7 adds blockers, with one place for changing states and one check for new blockers.
+show_every_field: requirement 8 gives every item `parent`, which `show` answers too.
+answer_form: requirement 8 gives every item `parent`, so the answer of `show` holds it.
+error_order: requirement 8 adds `open_parts` after `blocked`; `create` can now be `unknown_item`, so it has a case.
+unknown_item: requirement 8 lets `create` name an item (`parent`), so it has a case instead of an exemption.
+command_design: requirement 8 adds parents and one place that opens done items with parts that are not done.
+command_design: requirement 9 adds `search`, which shares the choosing of items with `list`.
+show_every_field: requirement 10 gives every item `archived`, which `show` answers too.
+answer_form: requirement 10 gives every item `archived`, so the answer of `show` holds it.
+error_order: requirement 10 adds `archived` directly before `wrong_state`.
+list: requirement 10 leaves archived items out of every list.
+search: requirement 10 leaves archived items out of every search.
+done_gets_no_blocker: requirement 10 refuses an archived item, which is done, with `archived`.
+done_has_done_parts: requirement 10 refuses a command that would open an archived item.
+command_design: requirement 10 adds one place that guards archived items and one that leaves them out of lists.
+show_every_field: requirement 11 gives every item `estimate`, which `show` answers too.
+answer_form: requirement 11 gives every item `estimate`, so the answer of `show` holds it.
+command_design: requirement 11 adds one place for the items whose hours count, and one for percentages.
+journal: requirement 12 gives every entry the field `by`.
+blockers: requirement 12 renames the field that names the blocker from `by` to `blocker`.
+archived_frozen: requirement 12 renames the blocker field to `blocker`; `by` now names a user.
+unknown_user: requirement 12 lets every command name a user in `by`.
+error_order: requirement 12 adds `not_allowed` directly after `unknown_command`.
+answer_form: requirement 12 renames the blocker field of `block` and `unblock` to `blocker`.
+refused_changes_nothing: requirement 12 renames the blocker field of `block` and `unblock` to `blocker`.
+command_design: requirement 12 adds roles and protection, checked in one place, and `by` in the journal.
+error_order: requirement 13 adds `too_much_work` directly after `open_parts`.
+command_design: requirement 13 adds limits on work, checked around the commands in one place.
+blocked: requirement 14 adds `merge`, which closes an item while taking its blockers away.
+command_design: requirement 14 adds `merge` with its own check, and helpers for parts and waiting items.
+answer_form: requirement 15 adds `bulk`, whose refusal for one item also names the item.
+archived_frozen: requirement 15 adds `bulk`, which can give `unarchive` and so is bound item by item.
+command_design: requirement 15 adds `bulk`, its table of commands, and further fields of a refusal.
+show_every_field: requirement 16 gives every item `sprint`, which `show` answers too.
+answer_form: requirement 16 gives every item `sprint`, so the answer of `show` holds it.
+error_order: requirement 16 adds `unknown_sprint` after `unknown_user` and `sprint_full` after `too_much_work`.
+protected: requirement 16 adds `sprint`, which only reads and so is not restricted.
+bulk: requirement 16 adds a limit on hours; it is now said that limits are checked after each single command.
+command_design: requirement 16 adds sprints and their capacity, checked with the limit on work.
+unknown_sprint: requirement 17 closes sprints: a closed one is unknown to every command but `sprint`.
+plan: requirement 17 refuses a closed sprint, also the one the item already has.
+sprint: requirement 17 keeps `sprint` answering for closed sprints.
+command_design: requirement 17 adds closed sprints and `close_sprint`.
+list: requirement 18 makes priority 5 the most urgent, so lists begin with it.
+item_lists: requirement 18 makes priority 5 the most urgent, so lists begin with it.
+set_priority: requirement 18 makes 5 the most urgent priority and 1 the least.
+show_every_field: requirement 18 turns the priorities round, so the urgent one in the case is now 5.
+set_before: requirement 18 turns the priorities round, so the urgent one in the case is now 5.
+journaled: requirement 18 turns the priorities round, so the urgent one in the case is now 5.
+newest_first: requirement 18 turns the priorities round, so the urgent one in the case is now 5.
+blocked: requirement 18 lets a waiting item be `doing`; it still cannot become `done`.
+error_order: requirement 18 lets `start` work on a waiting item, so the case gets `blocked` from `close`.
+protected: requirement 19 lets guests `watch` and `unwatch`, and adds `inbox`, which only reads.
+command_design: requirement 19 adds watching and the inbox.
+assign: requirement 20 removes users; archived items keep the name of a removed one.
+archive: requirement 20 removes users; unarchiving does not give a new user of that name the old item.
+watch: requirement 20 removes users, which ends what they watched.
+inbox: requirement 20 removes users, which drops their notices.
+command_design: requirement 20 adds `remove_user`; the inbox is now among what can be taken back.

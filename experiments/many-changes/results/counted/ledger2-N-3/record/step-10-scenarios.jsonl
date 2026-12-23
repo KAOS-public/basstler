@@ -1,0 +1,56 @@
+{"scenario": "1/1 open deposit withdraw", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 blanks around a new name are dropped", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 length of names", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 amounts that are no whole number of at least one", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 which error comes first", "since": 1, "rule": 1, "passed": true}
+{"scenario": "2/2 transfer moves money", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 withdraw answers left", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 same account and its place in the order", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/1 transfer with wrong amounts and accounts", "since": 2, "rule": 1, "passed": true}
+{"scenario": "3/3 numbers count over all accounts", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/3 only the first entries", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/3 refused commands leave no entry", "since": 3, "rule": 3, "passed": true}
+{"scenario": "4/4 frozen account cannot pay", "since": 4, "rule": 4, "passed": true}
+{"scenario": "4/4 frozen comes before insufficient", "since": 4, "rule": 4, "passed": true}
+{"scenario": "5/5 going below zero", "since": 5, "rule": 5, "passed": true}
+{"scenario": "5/5 limit too low for the balance", "since": 5, "rule": 5, "passed": true}
+{"scenario": "5/5 limits that are no whole number", "since": 5, "rule": 5, "passed": true}
+{"scenario": "5/2 left counts the credit", "since": 5, "rule": 2, "passed": true}
+{"scenario": "5/4 set the limit of a frozen account", "since": 5, "rule": 4, "passed": true}
+{"scenario": "6/6 commands that only read are left out", "since": 6, "rule": 6, "passed": true}
+{"scenario": "6/6 refused commands are left out", "since": 6, "rule": 6, "passed": true}
+{"scenario": "6/3 the first commands of the audit", "since": 6, "rule": 3, "passed": true}
+{"scenario": "7/7 fee of a withdrawal", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 fee of a transfer", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 enough for amount and fee together", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 bank goes below zero and pays no fee", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 bank is there from the start", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/1 wrong rates", "since": 7, "rule": 1, "passed": true}
+{"scenario": "7/2 fee is rounded up", "since": 7, "rule": 2, "passed": true}
+{"scenario": "7/2 left after the fee", "since": 7, "rule": 2, "passed": true}
+{"scenario": "7/3 numbers with fees and fees of zero", "since": 7, "rule": 3, "passed": true}
+{"scenario": "7/5 set_fee answers before", "since": 7, "rule": 5, "passed": true}
+{"scenario": "7/5 fee out of the credit", "since": 7, "rule": 5, "passed": true}
+{"scenario": "7/6 set_fee in the audit", "since": 7, "rule": 6, "passed": true}
+{"scenario": "8/8 order of the accounts", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/8 total of all balances", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/3 the first accounts", "since": 8, "rule": 3, "passed": true}
+{"scenario": "8/6 lists of accounts only read", "since": 8, "rule": 6, "passed": true}
+{"scenario": "9/9 close an empty account", "since": 9, "rule": 9, "passed": true}
+{"scenario": "9/9 every other command is refused", "since": 9, "rule": 9, "passed": true}
+{"scenario": "9/9 closed stands after same account", "since": 9, "rule": 9, "passed": true}
+{"scenario": "9/4 close a frozen account", "since": 9, "rule": 4, "passed": true}
+{"scenario": "10/10 hold release capture", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/10 held money cannot be used", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/10 ended and unknown holds", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/10 an account with a hold is not empty", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/1 hold with wrong amounts and accounts", "since": 10, "rule": 1, "passed": true}
+{"scenario": "10/2 capture answers left", "since": 10, "rule": 2, "passed": true}
+{"scenario": "10/3 newest hold first", "since": 10, "rule": 3, "passed": true}
+{"scenario": "10/3 only capture writes an entry", "since": 10, "rule": 3, "passed": true}
+{"scenario": "10/4 holds of a frozen account", "since": 10, "rule": 4, "passed": true}
+{"scenario": "10/5 hold on credit", "since": 10, "rule": 5, "passed": true}
+{"scenario": "10/6 holds in the audit", "since": 10, "rule": 6, "passed": true}
+{"scenario": "10/7 capture costs no fee", "since": 10, "rule": 7, "passed": true}
+{"scenario": "10/7 holds and the fee", "since": 10, "rule": 7, "passed": true}
+{"scenario": "10/9 closed account has no holds command", "since": 10, "rule": 9, "passed": true}

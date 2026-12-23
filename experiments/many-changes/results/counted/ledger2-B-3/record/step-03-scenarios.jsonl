@@ -1,0 +1,12 @@
+{"scenario": "1/1 open deposit withdraw", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 blanks around a new name are dropped", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 length of names", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 amounts that are no whole number of at least one", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 which error comes first", "since": 1, "rule": 1, "passed": true}
+{"scenario": "2/2 transfer moves money", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 withdraw answers left", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 same account and its place in the order", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/1 transfer with wrong amounts and accounts", "since": 2, "rule": 1, "passed": true}
+{"scenario": "3/3 numbers count over all accounts", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/3 only the first entries", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/3 refused commands leave no entry", "since": 3, "rule": 3, "passed": true}

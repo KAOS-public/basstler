@@ -1,0 +1,78 @@
+bookings_list: requirement 2 adds the field `people` to the listed bookings
+answer_shape: requirement 2 adds the command `rooms`
+error_order: requirement 2 adds `too_small` directly after `exists`; `add_room` can now have two errors at once, so its exemption became a case
+booking_times: requirement 3 makes a booking lie within one day, so it can no longer run over several days
+answer_shape: requirement 3 adds the command `set_hours`, which answers `before`
+error_order: requirement 3 adds `outside_hours` directly after `too_small`
+booking_times: requirement 4 adds `move`, which takes `start` and `end` by the same rules
+no_overlap: requirement 4 makes `book` answer `minutes`
+cancel: requirement 4 makes `book` answer `minutes`
+booking_people: requirement 4 makes `book` answer `minutes`
+opening_hours: requirement 4 makes `book` answer `minutes`
+answer_shape: requirement 4 adds the command `move` and the field `minutes` of `book`
+no_overlap: requirement 5 adds a gap per room, so bookings may only touch when the gap is 0
+set_answers_before: requirement 5 adds `set_gap`, which answers the old gap of the room
+refused_changes_nothing: requirement 5 adds the gap of a room as something a command can change
+answer_shape: requirement 5 adds the command `set_gap`, which answers `before`
+answer_shape: requirement 6 adds the command `free`, which answers `free`
+answer_shape: requirement 7 adds the command `messages`, which answers `messages`
+refused_changes_nothing: requirement 7 adds messages as something a command can cause
+answer_shape: requirement 8 adds the commands `book_series` and `cancel_series` with their fields
+error_order: requirement 8 adds `unknown_series` directly after `unknown_booking`
+refused_changes_nothing: requirement 8 adds the series number as something a command can use up
+answer_shape: requirement 9 adds the command `set_quota`, which answers `before`
+error_order: requirement 9 adds `over_quota` directly before `taken`
+set_answers_before: requirement 9 adds `set_quota`, which answers the old quota of the person
+refused_changes_nothing: requirement 9 adds quotas as something a command can change
+free: requirement 9 adds quotas, a rule about persons, which `free` leaves out
+free_follows_booking_rules: requirement 9 adds quotas, a rule about persons, which `free` leaves out
+answer_shape: requirement 10 adds the commands `waiting` and `cancel_waiting`, and `book` can answer `waiting`
+error_order: requirement 10 adds `unknown_waiting` directly after `unknown_series`
+placing_answers_minutes: requirement 10 lets `book` make a waiting request, which has no `minutes`, and books requests after the answer
+refused_changes_nothing: requirement 10 adds waiting requests and their numbers as things a command can make
+answer_shape: requirement 11 adds the commands `block`, `unblock` and `blocks`
+error_order: requirement 11 adds `unknown_block` directly after `unknown_waiting` and `blocked` directly after `outside_hours`
+refused_changes_nothing: requirement 11 adds blocks and their numbers as things a command can make
+free_follows_booking_rules: requirement 11 adds blocks, which `free` follows through the blocked spans of the store
+answer_shape: requirement 12 adds the command `remove_room`
+cancel_waiting: requirement 12 lets the removal of a room end its waiting requests
+answer_shape: requirement 13 adds the command `swap`, which answers `minutes`
+answer_shape: requirement 14 adds the command `find`, which answers `room` and `start`
+error_order: requirement 14 adds `nothing_free` as the very last error
+no_overlap: requirement 15 lets bookings of rooms that are in each other's way take each other's time
+bookings_keep_the_gap: requirement 15 asks for the larger gap between bookings of two rooms in each other's way
+block: requirement 15 makes a block count, and cancel bookings, in all rooms in its way
+bookings_keep_out_of_blocks: requirement 15 makes a block count in all rooms in its way
+remove_room: requirement 15 removes every joined room together with a removed part
+answer_shape: requirement 15 adds the command `join`
+answer_shape: requirement 16 adds the command `now`
+error_order: requirement 16 adds `past` directly before `too_small`
+day_and_week: requirement 16 adds a clock, so the present time is no longer always minute 0
+move: requirement 16 forbids moving a booking that has started
+cancel: requirement 16 forbids cancelling a booking that has started
+free: requirement 16 lets nothing be booked before now, so `free` leaves that time out
+block: requirement 16 forbids blocking the past and lets a block leave started bookings as they are
+bookings_keep_out_of_blocks: requirement 16 lets a started booking stay under a new block
+remove_room: requirement 16 removes started bookings without a message
+cancel_series: requirement 16 lets `cancel_series` leave started bookings, without counting them
+series_lookup: requirement 16 makes a series with only started bookings left unknown
+cancel_waiting: requirement 16 ends waiting requests whose start has passed
+bookings_send_messages: requirement 16 removes started bookings of a removed room without a message
+bookings_send_messages: requirement 17 adds `confirm`, which marks a booking without a message
+started_bookings_stay: requirement 17 refuses to confirm a started booking, and `now` does not cancel one
+answer_shape: requirement 17 adds the commands `confirm` and `set_confirm`
+set_answers_before: requirement 17 adds `set_confirm`, which answers the old minutes
+refused_changes_nothing: requirement 17 adds confirmations and the time needed for them as things a command can change
+bookings_keep_out_of_blocks: requirement 18 lets a booking keep the gap from blocks too
+rooms_in_each_others_way: requirement 18 keeps the gap also from blocks of rooms in the way
+bookings_keep_the_gap: requirement 18 adds that the gap is kept from blocks, which the text now points to
+rooms_sorted: requirement 18 lists the room with the most seats first
+join: requirement 18 changes the order in which `rooms` lists the joined rooms
+find: requirement 18 changes the order of rooms, so of rooms free at the same time the larger one is found
+first_limits_lists: requirement 18 changes which room `rooms` lists first
+free_follows_booking_rules: requirement 18 makes `free` leave out the gap around blocks
+answer_shape: the new command usage answers with rooms
+rooms_in_each_others_way: usage counts a joined booking for its parts but not the other way round, so it points to usage
+answer_shape: requirement 20 adds the command `rename_person`
+bookings_send_messages: requirement 20 adds `rename_person`, which changes the person of bookings without a message
+answer_shape: requirement 21 adds the command `plan`, which answers `bookings`

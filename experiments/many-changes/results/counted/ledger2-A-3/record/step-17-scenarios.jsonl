@@ -1,0 +1,131 @@
+{"scenario": "1/1 open deposit withdraw", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 blanks around a new name are dropped", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 length of names", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 amounts that are no whole number of at least one", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 which error comes first", "since": 1, "rule": 1, "passed": true}
+{"scenario": "2/2 transfer moves money", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 withdraw answers left", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 same account and its place in the order", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/1 transfer with wrong amounts and accounts", "since": 2, "rule": 1, "passed": true}
+{"scenario": "3/3 numbers count over all accounts", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/3 only the first entries", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/3 refused commands leave no entry", "since": 3, "rule": 3, "passed": true}
+{"scenario": "4/4 frozen account cannot pay", "since": 4, "rule": 4, "passed": true}
+{"scenario": "4/4 frozen comes before insufficient", "since": 4, "rule": 4, "passed": true}
+{"scenario": "5/5 going below zero", "since": 5, "rule": 5, "passed": true}
+{"scenario": "5/5 limit too low for the balance", "since": 5, "rule": 5, "passed": true}
+{"scenario": "5/5 limits that are no whole number", "since": 5, "rule": 5, "passed": true}
+{"scenario": "5/2 left counts the credit", "since": 5, "rule": 2, "passed": true}
+{"scenario": "5/4 set the limit of a frozen account", "since": 5, "rule": 4, "passed": true}
+{"scenario": "6/6 commands that only read are left out", "since": 6, "rule": 6, "passed": true}
+{"scenario": "6/6 refused commands are left out", "since": 6, "rule": 6, "passed": true}
+{"scenario": "6/3 the first commands of the audit", "since": 6, "rule": 3, "passed": true}
+{"scenario": "7/7 fee of a withdrawal", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 fee of a transfer", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 enough for amount and fee together", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 bank goes below zero and pays no fee", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 bank is there from the start", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/1 wrong rates", "since": 7, "rule": 1, "passed": true}
+{"scenario": "7/2 fee is rounded up", "since": 7, "rule": 2, "passed": true}
+{"scenario": "7/2 left after the fee", "since": 7, "rule": 2, "passed": true}
+{"scenario": "7/3 numbers with fees and fees of zero", "since": 7, "rule": 3, "passed": true}
+{"scenario": "7/5 set_fee answers before", "since": 7, "rule": 5, "passed": true}
+{"scenario": "7/5 fee out of the credit", "since": 7, "rule": 5, "passed": true}
+{"scenario": "7/6 set_fee in the audit", "since": 7, "rule": 6, "passed": true}
+{"scenario": "8/8 order of the accounts", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/8 total of all balances", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/3 the first accounts", "since": 8, "rule": 3, "passed": true}
+{"scenario": "8/6 lists of accounts only read", "since": 8, "rule": 6, "passed": true}
+{"scenario": "9/9 close an empty account", "since": 9, "rule": 9, "passed": true}
+{"scenario": "9/9 every other command is refused", "since": 9, "rule": 9, "passed": true}
+{"scenario": "9/9 closed stands after same account", "since": 9, "rule": 9, "passed": true}
+{"scenario": "9/4 close a frozen account", "since": 9, "rule": 4, "passed": false, "first_wrong": {"command": {"do": "close", "account": "ann"}, "expected": {"ok": true}, "found": {"ok": false, "error": "frozen"}}}
+{"scenario": "10/10 hold release capture", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/10 held money cannot be used", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/10 ended and unknown holds", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/10 an account with a hold is not empty", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/1 hold with wrong amounts and accounts", "since": 10, "rule": 1, "passed": true}
+{"scenario": "10/2 capture answers left", "since": 10, "rule": 2, "passed": true}
+{"scenario": "10/3 newest hold first", "since": 10, "rule": 3, "passed": true}
+{"scenario": "10/3 only capture writes an entry", "since": 10, "rule": 3, "passed": true}
+{"scenario": "10/4 holds of a frozen account", "since": 10, "rule": 4, "passed": true}
+{"scenario": "10/5 hold on credit", "since": 10, "rule": 5, "passed": true}
+{"scenario": "10/6 holds in the audit", "since": 10, "rule": 6, "passed": true}
+{"scenario": "10/7 capture costs no fee", "since": 10, "rule": 7, "passed": true}
+{"scenario": "10/7 holds and the fee", "since": 10, "rule": 7, "passed": true}
+{"scenario": "10/9 closed account has no holds command", "since": 10, "rule": 9, "passed": false, "first_wrong": {"command": {"do": "holds", "account": "ann"}, "expected": {"ok": false, "error": "closed"}, "found": {"ok": true, "holds": []}}}
+{"scenario": "11/11 undo step by step to the start", "since": 11, "rule": 11, "passed": true}
+{"scenario": "11/11 numbers are given out again", "since": 11, "rule": 11, "passed": true}
+{"scenario": "11/11 reading and refused commands are not undone", "since": 11, "rule": 11, "passed": true}
+{"scenario": "11/4 undo freezing", "since": 11, "rule": 4, "passed": true}
+{"scenario": "11/6 undone commands leave the audit", "since": 11, "rule": 6, "passed": true}
+{"scenario": "11/7 undo a fee", "since": 11, "rule": 7, "passed": true}
+{"scenario": "11/9 undo closing", "since": 11, "rule": 9, "passed": true}
+{"scenario": "11/10 undo release and capture", "since": 11, "rule": 10, "passed": true}
+{"scenario": "12/12 results of a batch", "since": 12, "rule": 12, "passed": true}
+{"scenario": "12/12 a refused batch changes nothing", "since": 12, "rule": 12, "passed": true}
+{"scenario": "12/12 no batch and no undo inside", "since": 12, "rule": 12, "passed": true}
+{"scenario": "12/12 one undo takes all of it back", "since": 12, "rule": 12, "passed": true}
+{"scenario": "12/1 errors inside a batch", "since": 12, "rule": 1, "passed": true}
+{"scenario": "12/3 entries and numbers of a batch", "since": 12, "rule": 3, "passed": true}
+{"scenario": "12/4 frozen inside a batch", "since": 12, "rule": 4, "passed": true}
+{"scenario": "12/9 close inside a batch", "since": 12, "rule": 9, "passed": true}
+{"scenario": "12/10 holds inside a batch", "since": 12, "rule": 10, "passed": true}
+{"scenario": "13/13 interest for all with money", "since": 13, "rule": 13, "passed": false, "first_wrong": {"command": {"do": "interest", "rate": 150}, "expected": {"ok": true, "paid": 45, "left": null}, "found": {"ok": true, "paid": 45}}}
+{"scenario": "13/13 bank and accounts below zero get nothing", "since": 13, "rule": 13, "passed": false, "first_wrong": {"command": {"do": "interest", "rate": 100}, "expected": {"ok": true, "paid": 10, "left": null}, "found": {"ok": true, "paid": 10}}}
+{"scenario": "13/13 frozen account does not stop interest", "since": 13, "rule": 13, "passed": false, "first_wrong": {"command": {"do": "interest", "rate": 100}, "expected": {"ok": true, "paid": 20, "left": null}, "found": {"ok": true, "paid": 20}}}
+{"scenario": "13/1 wrong rates of interest", "since": 13, "rule": 1, "passed": false, "first_wrong": {"command": {"do": "interest", "rate": 100}, "expected": {"ok": true, "paid": 10, "left": null}, "found": {"ok": true, "paid": 10}}}
+{"scenario": "13/2 interest is rounded down for each account", "since": 13, "rule": 2, "passed": false, "first_wrong": {"command": {"do": "interest", "rate": 100}, "expected": {"ok": true, "paid": 2, "left": null}, "found": {"ok": true, "paid": 2}}}
+{"scenario": "13/3 numbers of the interest entries", "since": 13, "rule": 3, "passed": false, "first_wrong": {"command": {"do": "interest", "rate": 100}, "expected": {"ok": true, "paid": 20, "left": null}, "found": {"ok": true, "paid": 20}}}
+{"scenario": "13/7 interest costs no fee", "since": 13, "rule": 7, "passed": false, "first_wrong": {"command": {"do": "interest", "rate": 1000}, "expected": {"ok": true, "paid": 100, "left": null}, "found": {"ok": true, "paid": 100}}}
+{"scenario": "13/8 interest in the order of the lists", "since": 13, "rule": 8, "passed": false, "first_wrong": {"command": {"do": "interest", "rate": 1000}, "expected": {"ok": true, "paid": 30, "left": null}, "found": {"ok": true, "paid": 30}}}
+{"scenario": "13/10 interest on held money", "since": 13, "rule": 10, "passed": false, "first_wrong": {"command": {"do": "interest", "rate": 1000}, "expected": {"ok": true, "paid": 100, "left": null}, "found": {"ok": true, "paid": 100}}}
+{"scenario": "13/11 undo interest", "since": 13, "rule": 11, "passed": false, "first_wrong": {"command": {"do": "interest", "rate": 100}, "expected": {"ok": true, "paid": 10, "left": null}, "found": {"ok": true, "paid": 10}}}
+{"scenario": "14/14 limit for one day", "since": 14, "rule": 14, "passed": true}
+{"scenario": "14/14 money that left before the limit counts", "since": 14, "rule": 14, "passed": true}
+{"scenario": "14/14 fees do not count", "since": 14, "rule": 14, "passed": true}
+{"scenario": "14/14 entries carry the day", "since": 14, "rule": 14, "passed": true}
+{"scenario": "14/14 over the limit comes before insufficient", "since": 14, "rule": 14, "passed": true}
+{"scenario": "14/1 wrong daily limits", "since": 14, "rule": 1, "passed": true}
+{"scenario": "14/2 left does not mind the daily limit", "since": 14, "rule": 2, "passed": true}
+{"scenario": "14/5 set_daily_limit answers before", "since": 14, "rule": 5, "passed": true}
+{"scenario": "14/10 capture counts and hold does not", "since": 14, "rule": 10, "passed": true}
+{"scenario": "14/11 undo days and daily limits", "since": 14, "rule": 11, "passed": true}
+{"scenario": "14/12 next day in a batch", "since": 14, "rule": 12, "passed": true}
+{"scenario": "15/15 a payment on its day", "since": 15, "rule": 15, "passed": true}
+{"scenario": "15/15 cancel a payment", "since": 15, "rule": 15, "passed": true}
+{"scenario": "15/15 refused payments are dropped", "since": 15, "rule": 15, "passed": true}
+{"scenario": "15/15 day must be later than today", "since": 15, "rule": 15, "passed": true}
+{"scenario": "15/15 payments run in the order of their numbers", "since": 15, "rule": 15, "passed": true}
+{"scenario": "15/1 schedule with wrong amounts and accounts", "since": 15, "rule": 1, "passed": true}
+{"scenario": "15/2 fee of a payment is rounded up", "since": 15, "rule": 2, "passed": true}
+{"scenario": "15/3 payments with the highest number first", "since": 15, "rule": 3, "passed": true}
+{"scenario": "15/3 entries of a payment", "since": 15, "rule": 3, "passed": true}
+{"scenario": "15/4 payment from a frozen account", "since": 15, "rule": 4, "passed": true}
+{"scenario": "15/6 payments in the audit", "since": 15, "rule": 6, "passed": false, "first_wrong": {"command": {"do": "interest", "rate": 100}, "expected": {"ok": true, "paid": 1, "left": null}, "found": {"ok": true, "paid": 1}}}
+{"scenario": "15/7 payment with its fee", "since": 15, "rule": 7, "passed": true}
+{"scenario": "15/9 closing ends the payments on either side", "since": 15, "rule": 9, "passed": true}
+{"scenario": "15/9 schedule with a closed account", "since": 15, "rule": 9, "passed": true}
+{"scenario": "15/10 payment and held money", "since": 15, "rule": 10, "passed": true}
+{"scenario": "15/11 undo schedule and cancel", "since": 15, "rule": 11, "passed": true}
+{"scenario": "15/11 undo a day with payments", "since": 15, "rule": 11, "passed": true}
+{"scenario": "15/12 payments in a batch", "since": 15, "rule": 12, "passed": true}
+{"scenario": "15/14 payments and the daily limit", "since": 15, "rule": 14, "passed": true}
+{"scenario": "16/16 money reaches a frozen account", "since": 16, "rule": 16, "passed": true}
+{"scenario": "16/16 frozen accounts get interest", "since": 16, "rule": 16, "passed": false, "first_wrong": {"command": {"do": "interest", "rate": 100}, "expected": {"ok": true, "paid": 20, "left": null}, "found": {"ok": true, "paid": 20}}}
+{"scenario": "16/16 bank stands first", "since": 16, "rule": 16, "passed": true}
+{"scenario": "16/13 interest still leaves out bank", "since": 16, "rule": 13, "passed": false, "first_wrong": {"command": {"do": "interest", "rate": 100}, "expected": {"ok": true, "paid": 20, "left": null}, "found": {"ok": true, "paid": 20}}}
+{"scenario": "16/16 payment to a frozen account", "since": 16, "rule": 16, "passed": true}
+{"scenario": "16/16 capture is still refused when frozen", "since": 16, "rule": 16, "passed": true}
+{"scenario": "17/17 rename takes everything along", "since": 17, "rule": 17, "passed": true}
+{"scenario": "17/17 the old name can be opened again", "since": 17, "rule": 17, "passed": true}
+{"scenario": "17/17 names that are taken and the bank", "since": 17, "rule": 17, "passed": true}
+{"scenario": "17/17 payments use the new name", "since": 17, "rule": 17, "passed": true}
+{"scenario": "17/1 blanks and length of the new name", "since": 17, "rule": 1, "passed": true}
+{"scenario": "17/3 rename writes no entry", "since": 17, "rule": 3, "passed": true}
+{"scenario": "17/8 a new name moves in the lists", "since": 17, "rule": 8, "passed": true}
+{"scenario": "17/9 rename a closed account", "since": 17, "rule": 9, "passed": true}
+{"scenario": "17/11 undo a rename", "since": 17, "rule": 11, "passed": true}
+{"scenario": "17/12 rename in a batch", "since": 17, "rule": 12, "passed": true}
+{"scenario": "17/14 rename keeps the used daily limit", "since": 17, "rule": 14, "passed": true}
+{"scenario": "17/16 a renamed account stays frozen", "since": 17, "rule": 16, "passed": true}

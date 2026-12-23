@@ -1,0 +1,77 @@
+withdraw: requirement 2 makes every command that takes money out also answer with `left`.
+answers: the withdraw answer in its case now has `left` (requirement 2).
+error_order: requirement 2 adds `same_account` directly after `exists`.
+refusals_change_nothing: requirement 3 says a refused command changes nothing at all, which includes histories and entry numbers.
+error_order: requirement 4 adds `frozen` directly before `insufficient`.
+withdraw: requirement 5 lets a balance go below zero, down to minus the credit limit.
+transfer: requirement 5 lets the balance of `from` go below zero, down to minus its credit limit.
+memory: requirement 7 makes the account `bank` exist from the start.
+withdraw: requirement 7 adds a fee that must be covered too, and lets `bank` go below zero without limit.
+transfer: requirement 7 adds a fee that must be covered too, and lets `bank` go below zero without limit.
+left: requirement 7 makes `left` null for `bank`.
+credit_limit: requirement 7 lets `bank` go below zero without limit, so no limit is too low for its balance.
+recorded: requirement 7 records the fee in further entries after those of the command.
+rounding: requirement 7 makes `withdraw` and `transfer` work out a fee, so they have cases instead of exemptions.
+error_order: requirement 9 adds `reserved` directly after `exists`, `closed` directly after `same_account` and `not_empty` directly after `frozen`.
+unknown_command: requirement 9 makes `close` a command, so its case uses another name that is none.
+accounts: requirement 9 leaves closed accounts out of every list of accounts.
+
+error_order: requirement 10 adds `unknown_hold` directly after `unknown_account`.
+withdraw: requirement 10 makes money on hold unavailable.
+transfer: requirement 10 makes money on hold unavailable.
+fee: requirement 10 makes money on hold unavailable for the fee too.
+credit_limit: requirement 10 counts holds as already gone when a limit is lowered.
+close: requirement 10 refuses to close an account with a hold.
+
+error_order: requirement 11 adds `nothing_to_undo` directly after `unknown_command`.
+recorded: requirement 11 lets `undo` change balances without an entry, taking away those of the command it takes back.
+audit: requirement 11 keeps `undo` and the commands it takes back out of the list.
+close: requirement 11 lets `undo` open a closed account again.
+hold: requirement 11 lets the number of a hold taken back by `undo` be given out again.
+left: requirement 11 has `undo` answer without `left`, also when it takes money away.
+
+answers: requirement 12 adds `at` to the answer of a batch refused because of one of its commands.
+error_order: requirement 12 adds `bad_command` directly after `nothing_to_undo`.
+audit: requirement 12 lists a batch once and not the commands in it.
+left: requirement 12 has `batch` answer with `results` only; the answers in it have `left`.
+
+frozen: requirement 13 has `interest` skip frozen accounts instead of being refused.
+
+
+history: requirement 14 gives each entry the field `day`.
+amounts: requirement 14 lets the `amount` of `set_daily_limit` be 0 or null.
+error_order: requirement 14 adds `over_daily_limit` directly before `insufficient`.
+
+error_order: requirement 15 adds `bad_day` directly after `bad_amount` and `unknown_payment` directly after `unknown_hold`.
+next_day: requirement 15 runs the planned payments of the new day and always answers with `failed`.
+answers: requirement 15 gives the answer of `next_day` the field `failed`.
+undo: requirement 15 adds `failed` to the answer of `next_day` in its case.
+in_batch: requirement 15 adds `failed` to the answers of `next_day` in its case.
+frozen: requirement 15 drops a planned payment that meets a frozen account, while `next_day` is accepted.
+daily_limit: requirement 15 counts planned payments on the day they run and drops those over the limit.
+left: requirement 15 lets `next_day` take money out through payments and answer without `left`.
+
+frozen: requirement 16 lets money reach frozen accounts, interest included; only taking money out is refused.
+interest: requirement 16 pays interest to frozen accounts too.
+account_order: requirement 16 puts `bank` first in every list of accounts.
+accounts: requirement 16 puts `bank` first in the list.
+first: requirement 16 puts `bank` first in the list of accounts in its case.
+bank_account: requirement 16 lets a frozen `bank` get deposits; only taking money out of it is refused.
+fee: requirement 16 lets a fee reach a frozen `bank`.
+planned_payments_run: requirement 16 lets a planned payment reach a frozen account, so its case freezes the sender.
+error_order: requirement 16 refuses a transfer with `frozen` only when the sender is frozen.
+refusals_change_nothing: requirement 16 puts `bank` first in the lists of accounts in its cases.
+undo: requirement 16 lets a frozen account get deposits, so its cases try to take money out, and puts `bank` first.
+error_order: requirement 18 adds `not_allowed` directly after `closed`.
+planned_payments_run: requirement 18 has planned payments need no permission, unlike a `transfer` given alone.
+
+credit_limit: requirement 19 puts the credit limit out of force while there is a minimum.
+withdraw: requirement 19 keeps the minimum in the account, without credit.
+transfer: requirement 19 keeps the minimum in the account, without credit.
+fee: requirement 19 lets the fee not eat into the minimum.
+hold: requirement 19 lets only money above the minimum be held.
+available: requirement 19 takes the minimum, instead of adding the credit, from what is available.
+close: requirement 19 refuses to close an account with a minimum.
+amounts: requirement 19 lets the `amount` of `set_minimum` be 0.
+fee: requirement 20 charges a `split` the fee of one `transfer`.
+rounding: requirement 20 gives the cents left over by rounding the shares of a `split` to some of them.
