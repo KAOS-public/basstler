@@ -99,7 +99,7 @@ git worktree add --detach "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}" --quiet
 
 mkdir -p "${SCRATCH_DIR}/$(dirname "${NOTES_PATH}")"
 cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${NOTES_PATH}"
-git -C "${SCRATCH_DIR}" add "${NOTES_PATH}"
+git -C "${SCRATCH_DIR}" add --force "${NOTES_PATH}"
 
 if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${NOTES_PATH}"; then
   echo "No changes to save - '${NOTES_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') is already up to date."
