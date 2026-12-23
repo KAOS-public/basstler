@@ -3,7 +3,9 @@
 23 December 2026. The hypothesis was committed first: [HYPOTHESIS.md](HYPOTHESIS.md). Nothing here merges on GitHub.
 
 **In one line:** the hypothesis is refuted, and on two real batches of today the command does **no better than merging the batch by
-hand** into one pull request. Its one advantage is that it names which pull request breaks a batch.
+hand** into one pull request. Its one advantage, naming which pull request breaks a batch, was not needed there.
+
+Corrected the same day after an independent check, which repeated the replay with a simulation of its own (55 batches, 0.95).
 
 ## The problem
 
@@ -33,7 +35,11 @@ Replay of the 58 pull requests merged from 20 to 23 December, with GitHub's reco
 | Planted batches in which exactly the culprit is dropped | all, at least 3 | **3 of 3** | met |
 | Landing after a head, the base, the tree or a result changed | always refused | refused in every case tried | met |
 
-Pull requests rarely waited for each other: the 58 fell into 55 batches, the biggest of 3. The two failing trees failed **only on
+The two ratios the hypothesis promised without a target: **1.78** of the recorded hours if `main`'s own run after each batch is
+awaited too, and **0.92** of one by one if a pull request is ready only once its final commit passed.
+
+**Why so little is saved:** one pull request was merged per 83 minutes on average, and a test run takes 18. They fell into 55 batches,
+the biggest of 3. Counting each as ready the moment it was opened still gives 0.93. The two failing trees failed **only on
 Windows**, where this command does not test.
 
 ## The simplest rival: one pull request that merges the batch by hand
@@ -53,21 +59,24 @@ The trees differ only in what 563 and 607 bring. Both conflicts were lists that 
 was the whole fix. Leaving such a pull request out costs a second round: it is brought up to date and tested again, 14 to 27 minutes
 going by the two batches above. The command cannot take a resolution.
 
-One by one, those 34 would have taken about 10 hours (34 times 17.8 minutes; arithmetic, not measured). So **batching pays when many
-wait at once, and doing it by hand already gives that gain**. Neither batch had a culprit, so the command's advantage was not needed.
+One by one, those 34 would have taken about 10 hours (34 times 17.8 minutes; arithmetic, not measured).
+
+**But both batches happened to pass.** The Linux test run of 32 of the 34 members was cancelled on the commit that landed, and 29 never
+passed on any commit. For those the batch was the first full test, and a red one would have had up to 17 suspects. So "by hand is
+as good" rests on two lucky cases.
 
 ## Recommendation
 
-**Drop it as the way to land.** Keep merging batches by hand into one pull request when a dozen wait: it is as fast, covers Windows
-and keeps every change. Keep only the part a person lacks, as small pull requests:
+**Drop it as the way to land.** When a dozen wait, merge them by hand into one pull request: it covers Windows and keeps every
+change. Let each member's own tests finish first, or accept that a red batch names no suspect. Worth keeping, as small pull requests:
 
-1. Bug fix: a suite run uses its own workspace instead of the current directory. Useful alone.
-2. Bug fix: the notes test stops reading the cloud session's variable. Useful alone.
-3. A command that merges a list of pull requests in a scratch copy and names the conflicts. It answers "which can go together"
-   in seconds, before anyone makes the branch by hand.
-4. A command that finds the culprit of a batch, given the failing tests alone. Build it only once a hand-made batch has failed.
+1. **Bug fix, ready on `experiment/suite-run-own-checkout`:** the affected-tests runner, started inside checkout B for checkout A, installs
+   B's code, runs A's tests against it and reports a pass. Seen with A's code broken on purpose: 71 tests passed.
+2. **Bug fix:** the notes test stops reading the cloud session's variable. It changes an existing test, so the owner decides.
+3. **Only once a hand-made batch has failed:** a command that finds the culprit, given the failing tests alone.
 
-`land finish` and the Linux-only full check should not land.
+Merging a list and naming the conflicts needs no command: a loop of about five lines around `git merge-tree` gives the same trees for
+597 and 614 and names the same two files, in 0.2 seconds each (`merge_list.sh`).
 
 The rest is detail.
 
@@ -92,17 +101,16 @@ passed: #486, #500, #543 on main at f5622eafe2d728d18bdaadb458cf2bca61564c58
 
 ## More on the replay
 
-- **Why so little is saved:** 49 of the 58 were marked ready
-  within 2 minutes of the merge, so the queue itself may have decided when they became ready. The record cannot
-  show how long they would have waited otherwise. Ignoring the mark gives 0.93.
-- **The two failing trees** (513 and 534) failed **only on Windows**, as every failure of `main` in those days did. This command
-  tests on Linux only, so it would have landed both.
-- **Making pull requests wait on purpose** reaches half (0.44) with 2 hours of gathering and batches of up to 7; each change then
-  lands 1.7 hours after it is ready instead of 0.4. This was tried after seeing the first result, so it is a lead, not a proof.
+- **The two failing trees** are 513 and 534. Every failure of `main` in those days was on Windows only, so this command would have
+  landed both.
+- **Making pull requests wait on purpose** for 2 hours gives 0.44, with batches of up to 7. Do not count on it: it was tried after seeing
+  the first result, it uses a rule for "ready" also chosen then (tests passed, whatever the ready mark says), 10 of its 20 trees were
+  never tested, it is 0.89 of the recorded hours if `main`'s run after each batch is awaited too, and each change lands 1.7 hours
+  after it is ready instead of 0.4.
 
 ## Where the command did help
 
-Five open pull requests had passed their own tests. On `main` as of this morning (`f5622eafe`) they merge without a conflict,
+Five open pull requests, all still drafts, had passed their own tests. On `main` as of this morning (`f5622eafe`) they merge without a conflict,
 yet 2 of the 16 test suites fail. Nobody planted this:
 
 - **454** passed on 18 December. Its new test calls a class in a way `main` stopped allowing on 21 December.
@@ -110,7 +118,8 @@ yet 2 of the 16 test suites fail. Nobody planted this:
 
 Each fails with `main` alone, so bringing it up to date and testing it would show the same. The full check stopped being practical
 here: one suite took 62 minutes on this busy machine, and the search repeats whole suites. I stopped it after the 16 suites and
-searched with the two failing test files instead, which took 46 seconds.
+searched with the two failing test files instead, which took 46 seconds. In between, 486 had moved: the suites ran on its commit
+`7871c9fcf`, the search on `fb37dbe7e`. Neither culprit is 486.
 
 ## What it costs and does not do
 
@@ -134,7 +143,8 @@ arrangements, not three different breakages. The recorded times, 597, 614, 454 a
 |---|---|---|
 | The replay | `history.json`, `replay.json` | `collect_history.py`, `replay.py` |
 | The planted batches, refusals | `planted/` | `planted_batches.sh`, `notes_suite.sh` |
-| 597 and 614 | `case_597*`, `case_614*`, `hand-made-batches-runs.tsv` | `landed_batch.sh` |
+| 597 and 614 | `case_597*`, `case_614*`, `hand-made-batches-*.tsv` | `landed_batch.sh`, `merge_list.sh` |
+| How far apart they came | `opened.tsv` | `spacing.py` |
 | The five and the 50 open ones | `open_on_23_december/` | `land batch`, `test_file.sh` |
 
 Times on this machine were taken with a load of 7 to 19 on 4 cores, as other work ran beside them. They are rough, and none is used in
