@@ -1,0 +1,42 @@
+start KAOS-public__basstler-105 1950
+done KAOS-public__basstler-105 33
+start KAOS-public__basstler-407 5368
+done KAOS-public__basstler-407 191
+start KAOS-public__basstler-418 1633
+done KAOS-public__basstler-418 94
+start cram2__cognitive_robot_abstract_machine-1066 2134
+done cram2__cognitive_robot_abstract_machine-1066 27
+start cram2__cognitive_robot_abstract_machine-940 7954
+done cram2__cognitive_robot_abstract_machine-940 314
+start cram2__cognitive_robot_abstract_machine-603 1527
+done cram2__cognitive_robot_abstract_machine-603 125
+start cram2__cognitive_robot_abstract_machine-42 1757
+FAIL cram2__cognitive_robot_abstract_machine-42 GitCommandFailed git cat-file --batch failed with 128: fatal: remote error: upload-pack: not our ref 5a9ed053a6b65d341a32d5763b72bc7d84886b8e
+fatal: could not fetch 5a9ed053a6b65d341a32d5763b72bc7d84886b8e from promisor remote
+Suggestion: run `git cat-file --batch` in the checkout to see why git refused it
+start cram2__cognitive_robot_abstract_machine-249 6195
+<unknown>:542: SyntaxWarning: invalid escape sequence '\_'
+<unknown>:510: SyntaxWarning: invalid escape sequence '\_'
+<unknown>:542: SyntaxWarning: invalid escape sequence '\_'
+<unknown>:510: SyntaxWarning: invalid escape sequence '\_'
+<unknown>:244: SyntaxWarning: invalid escape sequence '\i'
+<unknown>:265: SyntaxWarning: invalid escape sequence '\i'
+<unknown>:244: SyntaxWarning: invalid escape sequence '\i'
+<unknown>:265: SyntaxWarning: invalid escape sequence '\i'
+done cram2__cognitive_robot_abstract_machine-249 266
+start cram2__cognitive_robot_abstract_machine-458 1751
+<unknown>:1061: SyntaxWarning: invalid escape sequence '\-'
+<unknown>:1173: SyntaxWarning: invalid escape sequence '\-'
+<unknown>:1250: SyntaxWarning: invalid escape sequence '\['
+<unknown>:1061: SyntaxWarning: invalid escape sequence '\-'
+<unknown>:1173: SyntaxWarning: invalid escape sequence '\-'
+<unknown>:1250: SyntaxWarning: invalid escape sequence '\['
+<unknown>:1061: SyntaxWarning: invalid escape sequence '\-'
+<unknown>:1173: SyntaxWarning: invalid escape sequence '\-'
+<unknown>:1250: SyntaxWarning: invalid escape sequence '\['
+<unknown>:1061: SyntaxWarning: invalid escape sequence '\-'
+<unknown>:1173: SyntaxWarning: invalid escape sequence '\-'
+<unknown>:1250: SyntaxWarning: invalid escape sequence '\['
+done cram2__cognitive_robot_abstract_machine-458 97
+start cram2__cognitive_robot_abstract_machine-1139 1933
+done cram2__cognitive_robot_abstract_machine-1139 446

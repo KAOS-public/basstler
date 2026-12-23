@@ -1,0 +1,799 @@
+#01 KAOS-public__basstler-71 src/basstler/exceptions.py +10
+        6 from __future__ import annotations
+        7 
+        8 from abc import ABC, abstractmethod
+        9 from dataclasses import dataclass
+>> +   10 from pathlib import Path, PurePosixPath
+       11 from typing import Any
+       12 
+       13 from basstler.class_property import classproperty
+       14 from basstler.exit_codes import CommandFailure, StackExitCode
+#02 KAOS-public__basstler-185 tests/github/pull_request_api.py +91
+   +   87     :param status: The status GitHub answers with.
+   +   88     :return: The refused read of its details.
+   +   89     """
+   +   90     return GitHubRequestFailed.for_status(
+>> +   91         status=status,
+   +   92         detail="",
+   +   93         method=HttpMethod.GET,
+   +   94         path=f"/{repository.api_path}",
+   +   95         credential_origin=CredentialProvider.CALLER,
+#03 aio-libs__aiohttp-11876 tests/test_client_ws.py -803
+      799                     b"[{}]", aiohttp.WSMsgType.TEXT, compress=-9
+      800                 )
+      801 
+      802                 await resp.send_frame(b"[{}]", aiohttp.WSMsgType.TEXT, compress=-9)
+>> -  803                 send_frame.assert_called_with(b"[{}]", aiohttp.WSMsgType.TEXT, -9)
+      804 
+      805                 await session.close()
+      806 
+      807 
+#04 KAOS-public__basstler-185 tests/plan_site/test_build_site.py -640
+   -  636         RecordedGitHubClient(
+   -  637             pages={
+   -  638                 listing_path(OPEN_PULL_REQUEST.repository): [
+   -  639                     [api_pull_request_at_head(PullRequestState.OPEN)]
+>> -  640                 ],
+   -  641                 commit_report_path(CommitReport.CHECK_RUNS): [
+   -  642                     json.loads(
+   -  643                         RecordedCommitChecks.ONE_CHECK_RUN_FAILING.value.read_text()
+   -  644                     )
+#05 KAOS-public__basstler-118 tests/hooks/test_personal_settings_sync.py +235
+   +  231 
+   +  232 
+   +  233 def test_records_the_settings_stamp_in_the_git_directory(
+   +  234     settings_repository: ScratchRepository,
+>> +  235 ):
+   +  236     settings_repository.update_notes_branch_file(
+   +  237         PersonalNotesPath.SETTINGS_ON_NOTES_BRANCH, PERSONAL_SETTINGS
+   +  238     )
+   +  239 
+#06 cram2__cognitive_robot_abstract_machine-212 test/semantic_digital_twin_test/test_semantic_annotations/test_factories.py -701
+      697         )
+      698         self.assertEqual(len(points), 10)
+      699 
+      700         min_point, max_point = table.min_max_points
+>> -  701         assert all(p.reference_frame == table.root for p in points)
+      702         assert all(p.x >= min_point.x for p in points)
+      703         assert all(p.x <= max_point.x for p in points)
+      704         assert all(p.y >= min_point.y for p in points)
+      705         assert all(p.y <= max_point.y for p in points)
+#07 cram2__cognitive_robot_abstract_machine-154 test/semantic_digital_twin_test/test_robots/test_world_pr2.py +343
+      339     assert cylinder_bot_diff_world.state[diff_drive.y.id].jerk == 0.0
+      340     assert cylinder_bot_diff_world.state[diff_drive.y.id].acceleration == 0.0
+      341     assert cylinder_bot_diff_world.state[diff_drive.y.id].velocity == 0.0
+   +  342     assert np.allclose(
+>> +  343         cylinder_bot_diff_world.state[diff_drive.y.id].position,
+   +  344         100 * dt**3 * np.sin(100 * dt**3),
+   +  345         atol=1e-3,
+   +  346     )
+      347 
+#08 KAOS-public__basstler-124 src/basstler/plan/item_bootstrap/vocabulary.py +60
+       56     Matches one entry of a block sequence, which YAML lets sit either indented under its
+       57     key or flush with it.
+       58     """
+       59 
+>> +   60     TOP_LEVEL_KEY = re.compile(r"^[^\s-]")
+       61     """
+   +   62     Matches a top-level ``plan.yaml`` key, which is where the last item block ends. A
+   +   63     sequence entry flush with its key starts with ``-`` and is not one.
+       64     """
+#09 KAOS-public__basstler-185 tests/plan_site/test_build_site.py -549
+   -  545                 PullRequestField.ASSIGNEES: [
+   -  546                     {AccountField.LOGIN: login} for login in logins
+   -  547                 ]
+   -  548             },
+>> -  549         )
+   -  550     )
+   -  551     assert record.assignees == logins
+   -  552 
+   -  553 
+#10 cram2__cognitive_robot_abstract_machine-117 semantic_digital_twin/src/semantic_digital_twin/world_description/world_entity.py +718
+   +  714     @classmethod
+   +  715     def _item_to_json(cls, item: Any):
+   +  716         if isinstance(item, WorldEntityWithID):
+   +  717             result = to_json(item.id)
+>> +  718         else:
+   +  719             result = to_json(item)
+      720         return result
+      721 
+      722     @classmethod
+#11 KAOS-public__basstler-185 tests/test_pull_request_source.py +141
+   +  137                     [api_pull_request_at_head(PullRequestState.CLOSED)]
+   +  138                 ]
+   +  139             },
+   +  140         )
+>> +  141     )
+   +  142     assert source.pull_request(OPEN_PULL_REQUEST).check_state is None
+   +  143 
+   +  144 
+   +  145 def test_github_source_reads_an_issue_url():
+#12 KAOS-public__basstler-128 src/basstler/code_rules/docstring_presence.py +9
+        5 from __future__ import annotations
+        6 
+   +    7 import abc
+        8 import ast
+>> +    9 import importlib
+   +   10 import sys
+       11 from collections.abc import Iterator
+       12 from dataclasses import dataclass
+       13 from enum import StrEnum
+#13 cram2__cognitive_robot_abstract_machine-117 semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py -4217
+   - 4213     __tablename__ = "KinematicStructureEntityDAO"
+   - 4214 
+   - 4215     database_id: Mapped[builtins.int] = mapped_column(
+   - 4216         ForeignKey(WorldEntityWithIDDAO.database_id),
+>> - 4217         primary_key=True,
+   - 4218         use_existing_column=True,
+   - 4219     )
+   - 4220 
+   - 4221     index: Mapped[typing.Optional[builtins.int]] = mapped_column(
+#14 cram2__cognitive_robot_abstract_machine-719 test/robokudo_test/test_open_vocabulary_object_detection_annotator.py +283
+   +  279             (
+   +  280                 Color.BLUE(),
+   +  281                 Color.GREEN(),
+   +  282                 Color.RED(),
+>> +  283                 Color.MAGENTA(),
+   +  284                 Color.CYAN(),
+   +  285                 Color.BLUE(),
+   +  286             )
+   +  287         )
+#15 KAOS-public__basstler-345 packages/hub/tests/plan_site/test_local_commands.py -18
+       14 
+       15 from basstler.github.repository import Repository
+       16 from basstler.plan_site import local_commands
+       17 from basstler.plan_site.desktop_launcher import DesktopLauncher
+>> -   18 from basstler.plan_site.environment import UserDirectoryVariable
+       19 from basstler.plan_site.exceptions import LocalSitePortTaken
+       20 from basstler.plan_site.local_commands import (
+       21     LocalSiteCommand,
+       22     ServeOption,
+#16 cram2__cognitive_robot_abstract_machine-117 semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py -4241
+   - 4237 
+   - 4238     database_id: Mapped[builtins.int] = mapped_column(
+   - 4239         ForeignKey(KinematicStructureEntityDAO.database_id),
+   - 4240         primary_key=True,
+>> - 4241         use_existing_column=True,
+   - 4242     )
+   - 4243 
+   - 4244     visual_id: Mapped[int] = mapped_column(
+   - 4245         ForeignKey("ShapeCollectionDAO.database_id", use_alter=True),
+#17 cram2__cognitive_robot_abstract_machine-154 semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py -975
+   -  971     __tablename__ = "SpatialRelationDAO"
+   -  972 
+   -  973     database_id: Mapped[builtins.int] = mapped_column(
+   -  974         Integer, primary_key=True, use_existing_column=True
+>> -  975     )
+   -  976 
+   -  977     polymorphic_type: Mapped[str] = mapped_column(
+   -  978         String(255), nullable=False, use_existing_column=True
+   -  979     )
+#18 KAOS-public__basstler-185 src/basstler/plan_site/item_classifier.py +15
+       11 from basstler.plan.dependencies import DependencyResolver
+       12 from basstler.plan.model import ItemStatus
+       13 from basstler.plan_site.cards import ItemAction, ResolveAction, StartNowAction
+       14 from basstler.plan_site.plan import Item, Plan
+>> +   15 from basstler.plan_site.workflows import PlanSiteSecret
+       16 from basstler.pull_request_state import (
+       17     LiveState,
+       18     PullRequestRecord,
+   +   19     LivePullRequests,
+#19 python-poetry__poetry-11301 tests/puzzle/test_solver.py +5879
+   + 5875             {"3.9": "1.0", "3.12": "2.0"},
+   + 5876         ),
+   + 5877     ],
+   + 5878     ids=["impossible-conflict", "disjoint-pin-markers"],
+>> + 5879 )
+   + 5880 def test_solver_limits_override_markers_to_the_owners_extras(
+   + 5881     package: ProjectPackage,
+   + 5882     pool: RepositoryPool,
+   + 5883     repo: Repository,
+#20 cram2__cognitive_robot_abstract_machine-117 semantic_digital_twin/src/semantic_digital_twin/world.py +42
+       38     DuplicateWorldEntityError,
+       39     WorldEntityNotFoundError,
+       40     AlreadyBelongsToAWorldError,
+       41     MissingWorldModificationContextError,
+>> +   42     WorldEntityWithIDNotFoundError,
+       43 )
+       44 from .robots.abstract_robot import AbstractRobot
+       45 from .spatial_computations.forward_kinematics import ForwardKinematicsManager
+       46 from .spatial_computations.ik_solver import InverseKinematicsSolver
+#21 cram2__cognitive_robot_abstract_machine-117 semantic_digital_twin/src/semantic_digital_twin/semantic_annotations/semantic_annotations.py -113
+      109 
+      110 
+      111 @dataclass(eq=False)
+      112 class Drawer(SemanticAnnotation):
+>> -  113     container: Container
+   -  114     handle: Handle
+      115 
+      116 
+      117 ############################### subclasses to Furniture
+#22 KAOS-public__basstler-71 src/basstler/setup/personal_notes.py +27
+       23 from dataclasses import dataclass
+       24 from enum import StrEnum
+       25 from pathlib import Path
+       26 
+>> +   27 from basstler.bash import Bash
+       28 from basstler.class_property import classproperty
+       29 from basstler.email_address import EmailAddress
+       30 from basstler.environment import GitHubCredentialVariable
+       31 from basstler.exceptions import MalformedEmailAddressError
+#23 celery__celery-9799 t/integration/test_mem_leak_in_exception_handling.py +47
+   +   43             """Task that raises an unhandled RuntimeError exception."""
+   +   44             raise RuntimeError("Unhandled exception for memory leak test")
+   +   45 
+   +   46         @self.app.task(bind=True, max_retries=3)
+>> +   47         def task_retry_then_fail(self):
+   +   48             """Task that retries multiple times and eventually fails with unhandled exception."""
+   +   49             if self.request.retries < self.max_retries:
+   +   50                 raise self.retry(countdown=0.001)
+   +   51             raise RuntimeError("Final retry failure - unhandled exception")
+#24 cram2__cognitive_robot_abstract_machine-309 src/pycram/external_interfaces/sparql_queries/pouring.py +83
+   +   79  			   ?a owl:allValuesFrom ?union.
+   +   80  			 }
+   +   81  			 ?f rdf:first*/rdf:rest* ?a.
+   +   82 			  ?r rdf:first*/rdf:rest* ?f.
+>> +   83 			  ?i owl:intersectionOf ?r.
+   +   84 			  ?inter owl:someValuesFrom ?i.
+   +   85 			  ?param rdfs:subClassOf ?inter.
+   +   86 			  ?param rdfs:subClassOf pour:PouringAngle.
+   +   87 			  ?param rdfs:subClassOf ?degree1.
+#25 cram2__cognitive_robot_abstract_machine-309 src/pycram/external_interfaces/sparql_queries/pouring.py +91
+   +   87 			  ?param rdfs:subClassOf ?degree1.
+   +   88 			  ?degree1 owl:onProperty qudt:valueQuantity.
+   +   89 			  ?degree1 owl:maxQualifiedCardinality ?res.
+   +   90                     }""" % (foodobject)
+>> +   91     full_query = (prefix + query)
+   +   92     sparql.setQuery(full_query)
+   +   93     results = sparql.queryAndConvert()
+   +   94     return results["results"]["bindings"][0]["res"]["value"] if results["results"]["bindings"] else "90"
+   +   95 
+#26 celery__celery-10567 t/unit/apps/test_worker.py +62
+   +   58         # Apps that never set the newer setting keep the old one's behaviour.
+   +   59         worker = self._worker(
+   +   60             broker_connection_retry_on_startup=None,
+   +   61             broker_connection_retry=True,
+>> +   62         )
+   +   63         connection = Mock(name='connection')
+   +   64 
+   +   65         with patch.object(self.app, 'connection_for_write') as conn_for_write:
+   +   66             conn_for_write.return_value.__enter__ = Mock(return_value=connection)
+#27 cram2__cognitive_robot_abstract_machine-117 semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py -4188
+   - 4184 
+   - 4185     __tablename__ = "DegreeOfFreedomMappingDAO"
+   - 4186 
+   - 4187     database_id: Mapped[builtins.int] = mapped_column(
+>> - 4188         ForeignKey(WorldEntityWithIDDAO.database_id),
+   - 4189         primary_key=True,
+   - 4190         use_existing_column=True,
+   - 4191     )
+   - 4192 
+#28 KAOS-public__basstler-71 src/basstler/exceptions.py -15
+       11 from typing import Any
+       12 
+       13 from basstler.class_property import classproperty
+       14 from basstler.exit_codes import CommandFailure, StackExitCode
+>> -   15 from basstler.locations import PluginLocation
+       16 
+       17 
+       18 class DataclassException(Exception, ABC):
+       19     """
+#29 cram2__cognitive_robot_abstract_machine-117 semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py -4163
+   - 4159 
+   - 4160 
+   - 4161 class ActuatorDAO(
+   - 4162     WorldEntityWithIDDAO,
+>> - 4163     DataAccessObject[semantic_digital_twin.world_description.world_entity.Actuator],
+   - 4164 ):
+   - 4165 
+   - 4166     __tablename__ = "ActuatorDAO"
+   - 4167 
+#30 cram2__cognitive_robot_abstract_machine-814 coraplex/src/coraplex/plans/node_info.py +13
+   +    9 from coraplex.datastructures.enums import NodeDetailNotation
+   +   10 from krrood.class_diagrams.attribute_introspector import DataclassOnlyIntrospector
+   +   11 from krrood.entity_query_language.core.variable import Variable
+   +   12 from krrood.entity_query_language.query.match import Match
+>> +   13 from krrood.patterns.specificity_ranking import SpecificityRule
+   +   14 from krrood.patterns.subclass_safe_generic import SubClassSafeGeneric
+   +   15 from semantic_digital_twin.spatial_types import Pose
+   +   16 from semantic_digital_twin.world_description.world_entity import (
+   +   17     Body,
+#31 scikit-learn__scikit-learn-32826 sklearn/tests/test_min_dependencies_readme.py +138
+   +  134         for t in tags.split(", "):
+   +  135             min_depencies_tag_to_packages_without_version[t].append(package)
+   +  136 
+   +  137     pyproject_section_to_min_dependencies_tag = {
+>> +  138         "build-system.requires": "build",
+   +  139         "project.dependencies": "install",
+   +  140     }
+   +  141     for tag in min_depencies_tag_to_packages_without_version:
+   +  142         section = f"project.optional-dependencies.{tag}"
+#32 KAOS-public__basstler-71 tests/setup/test_personal_notes.py +274
+   +  270     setup_repository: ScratchRepository, tmp_path: Path
+   +  271 ):
+   +  272     stubs = ExecutableStubDirectory.create(tmp_path)
+   +  273     stubs.install("bash")
+>> +  274     call_log = tmp_path / "bash-calls.log"
+   +  275     setup = setup_for(
+   +  276         setup_repository,
+   +  277         environment=setup_repository.runner_environment(
+   +  278             **{
+#33 cram2__cognitive_robot_abstract_machine-814 coraplex/src/coraplex/plans/node_info.py +46
+   +   42         if rule is not None:
+   +   43             return rule.render(value, nested, self)
+   +   44         if is_dataclass(value):
+   +   45             return self.render_description(value, nested)
+>> +   46         return str(value)
+   +   47 
+   +   48     def render_description(self, description: Any, nested: bool) -> str:
+   +   49         """
+   +   50         :param description: A dataclass instance, such as a sub-action of a composite
+#34 python-poetry__poetry-11301 tests/puzzle/test_solver.py +6021
+   + 6017 
+   + 6018     for platform, selected in (
+   + 6019         ("x86_64", {"adapter", "intel-lib"}),
+   + 6020         ("aarch64", {"adapter", "arm-lib"}),
+>> + 6021         ("s390x", set()),
+   + 6022     ):
+   + 6023         assert {
+   + 6024             candidate.name
+   + 6025             for candidate, info in solved.items()
+#35 pallets__flask-5812 src/flask/ctx.py +458
+   +  454         ctx = _cv_app.get(None)
+      455 
+   +  456         if ctx is None or self._cv_token is None:
+   +  457             raise RuntimeError(
+>> +  458                 f"Cannot pop this context ({self!r}), there is no active context."
+   +  459             )
+      460 
+   +  461         if ctx is not self:
+   +  462             raise RuntimeError(
+#36 scikit-learn__scikit-learn-32826 sklearn/tests/test_min_dependencies_readme.py +38
+   +   34 TOY_MATCHING_PYPROJECT_SECTIONS_WITH_UPPER_BOUND = """
+   +   35 [project]
+   +   36 dependencies = ["joblib>=1.3.0,<2.0", "scipy>=1.10.0"]
+   +   37 [project.optional-dependencies]
+>> +   38 build = ["scipy>=1.10.0,<1.19.0"]
+   +   39 install = ["joblib>=1.3.0,<2.0", "scipy>=1.10.0"]
+   +   40 maintenance = ["conda-lock==3.0.1"]
+   +   41 [build-system]
+   +   42 requires = ["scipy>=1.10.0,<1.19.0"]
+#37 celery__celery-9799 celery/app/trace.py +193
+      189         """Handle retry exception."""
+      190         # the exception raised is the Retry semi-predicate,
+      191         # and it's exc' attribute is the original exception raised (if any).
+      192         type_, _, tb = sys.exc_info()
+>> +  193         einfo = None
+      194         try:
+      195             reason = self.retval
+      196             einfo = ExceptionInfo((type_, reason, tb))
+      197             if store_errors:
+#38 KAOS-public__basstler-13 tests/test_upstream_reviews.py -433
+      429         assert thread.comments[0].url in rendered
+      430 
+      431 
+      432 def test_an_outdated_thread_is_marked_as_such(current_state):
+>> -  433     rendered = UnresolvedThreadReport(current_state).render()
+      434 
+      435     assert ThreadMarker.OUTDATED in rendered
+      436 
+      437 
+#39 scikit-learn__scikit-learn-32809 examples/release_highlights/plot_release_highlights_1_8_0.py +181
+   +  177 fig.suptitle("Reliability Diagrams per Class")
+   +  178 fig.supxlabel("Mean Predicted Probability")
+   +  179 fig.supylabel("Fraction of Class")
+   +  180 fig.legend(*axes[0].get_legend_handles_labels(), loc=(0.72, 0.5))
+>> +  181 plt.subplots_adjust(right=0.7)
+   +  182 _ = fig.show()
+   +  183 
+   +  184 # %%
+   +  185 # Efficiency improvements in linear models
+#40 aio-libs__aiohttp-11876 tests/test_client_session.py +1052
+   + 1048         """Mock signature"""
+   + 1049 
+   + 1050     async def on_request_end_callback(
+   + 1051         session: ClientSession,
+>> + 1052         trace_config_ctx: SimpleNamespace,
+   + 1053         params: TraceRequestEndParams,
+   + 1054     ) -> None:
+   + 1055         """Mock signature"""
+   + 1056 
+#41 cram2__cognitive_robot_abstract_machine-117 semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py +1684
+   + 1680 
+   + 1681     __mapper_args__ = {
+   + 1682         "polymorphic_identity": "KinematicStructureEntityDAO",
+   + 1683         "inherit_condition": database_id == WorldEntityWithIDDAO.database_id,
+>> + 1684     }
+   + 1685 
+   + 1686 
+   + 1687 class BodyDAO(
+   + 1688     KinematicStructureEntityDAO,
+#42 cram2__cognitive_robot_abstract_machine-309 src/pycram/external_interfaces/sparql_queries/cutting.py +112
+   +  108 							?rep_node owl:minQualifiedCardinality ?val.
+   +  109 						}
+   +  110 						BIND("at least 1" AS ?res)
+   +  111 					  }
+>> +  112 					}
+   +  113     """ % (verb, verb)
+   +  114     full_query = (prefix + query)
+   +  115     sparql.setQuery(prefix + query)
+   +  116     results = sparql.queryAndConvert()
+#43 KAOS-public__basstler-3 tests/test_create_personal_notes_branch_sh.py +14
+   +   10 import pytest
+   +   11 
+   +   12 from basstler.locations import PluginLocation
+   +   13 
+>> +   14 from .constants import ScratchBranch
+   +   15 from .scratch_repository import ScratchRepository
+   +   16 
+   +   17 
+   +   18 @pytest.fixture
+#44 cram2__cognitive_robot_abstract_machine-117 semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py +1751
+   + 1747 
+   + 1748 
+   + 1749 class RegionDAO(
+   + 1750     KinematicStructureEntityDAO,
+>> + 1751     DataAccessObject[semantic_digital_twin.world_description.world_entity.Region],
+   + 1752 ):
+   + 1753 
+   + 1754     __tablename__ = "RegionDAO"
+   + 1755 
+#45 python-poetry__poetry-11301 src/poetry/puzzle/provider.py +84
+   +   80     package: Package, extras: Collection[NormalizedName]
+   +   81 ) -> dict[NormalizedName, list[Dependency]]:
+   +   82     """Group dependencies by extra, following references to the package's own extras."""
+   +   83     expanded: dict[NormalizedName, list[Dependency]] = {}
+>> +   84     pending = sorted(extras)
+   +   85 
+   +   86     while pending:
+   +   87         name = pending.pop()
+   +   88         if name in expanded:
+#46 cram2__cognitive_robot_abstract_machine-117 semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py -4233
+   - 4229 
+   - 4230 
+   - 4231 class BodyDAO(
+   - 4232     KinematicStructureEntityDAO,
+>> - 4233     DataAccessObject[semantic_digital_twin.world_description.world_entity.Body],
+   - 4234 ):
+   - 4235 
+   - 4236     __tablename__ = "BodyDAO"
+   - 4237 
+#47 cram2__cognitive_robot_abstract_machine-309 src/pycram/external_interfaces/sparql_queries/pouring.py +152
+   +  148 			  ?param rdfs:subClassOf ?inter.
+   +  149 			  ?param rdfs:subClassOf pour:PouringDuration.
+   +  150 			  ?param rdfs:subClassOf ?degree1.
+   +  151 			  ?degree1 owl:onProperty qudt:valueQuantity.
+>> +  152 			  ?degree1 owl:maxQualifiedCardinality ?res.
+   +  153                     }
+   +  154     """ % (foodobject)
+   +  155     full_query = (prefix + query)
+   +  156     sparql.setQuery(full_query)
+#48 cram2__cognitive_robot_abstract_machine-117 semantic_digital_twin/src/semantic_digital_twin/world_description/connections.py +157
+      153 
+      154     @classmethod
+      155     def _from_json(cls, data: Dict[str, Any], **kwargs) -> Self:
+   +  156         tracker = WorldEntityWithIDKwargsTracker.from_kwargs(kwargs)
+>> +  157         parent = tracker.get_world_entity_with_id(id=from_json(data["parent_id"]))
+   +  158         child = tracker.get_world_entity_with_id(id=from_json(data["child_id"]))
+      159         return cls(
+      160             name=PrefixedName.from_json(data["name"]),
+      161             parent=parent,
+#49 KAOS-public__basstler-185 tests/plan/test_check_dependency_readiness.py +8
+        4 """
+        5 
+        6 from __future__ import annotations
+        7 
+>> +    8 from http import HTTPStatus
+        9 from typing import Any
+       10 
+       11 import pytest
+       12 
+#50 cram2__cognitive_robot_abstract_machine-117 semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py -4147
+   - 4143     __tablename__ = "WorldEntityWithIDDAO"
+   - 4144 
+   - 4145     database_id: Mapped[builtins.int] = mapped_column(
+   - 4146         ForeignKey(WorldEntityDAO.database_id),
+>> - 4147         primary_key=True,
+   - 4148         use_existing_column=True,
+   - 4149     )
+   - 4150 
+   - 4151     id: Mapped[sqlalchemy.sql.sqltypes.UUID] = mapped_column(
+#51 aio-libs__aiohttp-11876 tests/test_client_session.py +1064
+   + 1060         params: TraceRequestRedirectParams,
+   + 1061     ) -> None:
+   + 1062         """Mock signature"""
+   + 1063 
+>> + 1064     async def on_request_exception_callback(
+   + 1065         session: ClientSession,
+   + 1066         trace_config_ctx: SimpleNamespace,
+   + 1067         params: TraceRequestExceptionParams,
+   + 1068     ) -> None:
+#52 KAOS-public__basstler-71 tests/test_bash.py +19
+   +   15 
+   +   16 from basstler.bash import Bash, LocatedProgram
+   +   17 from basstler.environment import OperatingSystemVariable
+   +   18 from basstler.exceptions import BashNotFoundError
+>> +   19 from basstler.locations import ClaudeCodeVariable
+   +   20 
+   +   21 from .constants.environment import FileMode
+   +   22 
+   +   23 # %% the layout
+#53 KAOS-public__basstler-185 tests/github/pull_request_api.py +73
+   +   69     return {
+   +   70         f"/{repository.api_path}": json.loads(
+   +   71             DatasetLocation.REPOSITORY_NOT_FORK.read_text()
+   +   72         )
+>> +   73     }
+   +   74 
+   +   75 
+   +   76 def pull_request_path(reference: PullRequestReference) -> str:
+   +   77     """
+#54 cram2__cognitive_robot_abstract_machine-154 semantic_digital_twin/src/semantic_digital_twin/reasoning/predicates.py -255
+      251     return intersection.volume / body_volume
+      252 
+      253 
+      254 @dataclass
+>> -  255 class SpatialRelation(Symbol, ABC):
+      256     """
+   -  257     Check if the KSE is spatially related to the other KSE if you are looking from the point of semantic annotation.
+   -  258     The comparison is done using the centers of mass computed from the KSE's collision geometry.
+      259     """
+#55 KAOS-public__basstler-185 tests/plan_site/test_build_site.py -584
+   -  580     record = source.pull_request(OPEN_PULL_REQUEST)
+   -  581     assert record == PullRequestRecord.from_api(listed)
+      582 
+      583 
+>> -  584 def test_github_source_reads_an_unlisted_pull_request_on_its_own():
+   -  585     unlisted = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True})
+   -  586     source = GitHubPullRequestSource(
+   -  587         RecordedGitHubClient(
+   -  588             responses={pull_request_path(OPEN_PULL_REQUEST): unlisted},
+#56 pandas-dev__pandas-65372 pandas/tests/groupby/test_reductions.py +1675
+   + 1671 
+   + 1672     ser = Series(pd.arrays.FloatingArray(values, mask))
+   + 1673     df = DataFrame({"A": [1] * 5, "B": ser})
+   + 1674 
+>> + 1675     gb = df.groupby("A")["B"]
+   + 1676     result = getattr(gb, method)(skipna=skipna)
+   + 1677 
+   + 1678     if using_nan_is_na:
+   + 1679         expected = Series(
+#57 KAOS-public__basstler-3 tests/test_create_personal_notes_branch_sh.py +57
+   +   53         "ls-remote",
+   +   54         "--exit-code",
+   +   55         "--heads",
+   +   56         str(branch_creation_repository.notes_remote_path),
+>> +   57         ScratchBranch.PERSONAL_NOTES,
+   +   58     )
+   +   59     assert published.returncode == 0
+       60 
+#58 KAOS-public__basstler-185 tests/plan_site/test_build_site.py -576
+   -  572 
+   -  573 def test_github_source_answers_a_listed_pull_request_from_the_listing():
+   -  574     listed = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True})
+   -  575     source = GitHubPullRequestSource(
+>> -  576         RecordedGitHubClient(
+   -  577             pages={listing_path(OPEN_PULL_REQUEST.repository): [[listed]]}
+   -  578         )
+      579     )
+   -  580     record = source.pull_request(OPEN_PULL_REQUEST)
+#59 cram2__cognitive_robot_abstract_machine-719 test/robokudo_test/test_open_vocabulary_object_detection_annotator.py +161
+   +  157     annotator.descriptor.parameters.global_with_depth = color_to_depth_ratio is not None
+   +  158     annotator.get_cas().set(CASViews.COLOR2DEPTH_RATIO, color_to_depth_ratio)
+   +  159     mask = annotator.segment_anything_model.predict.return_value[
+   +  160         0
+>> +  161     ].masks.data.cpu.return_value.numpy.return_value[0]
+   +  162     expected_mask = mask * numpy.iinfo(numpy.uint8).max
+   +  163 
+   +  164     assert annotator.compute() == Status.SUCCESS
+   +  165 
+#60 pallets__flask-5818 src/flask/app.py +296
+   +  292                 )
+   +  293                 or (
+   +  294                     # class annotation
+   +  295                     inspect.isclass(param.annotation)
+>> +  296                     and issubclass(param.annotation, AppContext)
+   +  297                 )
+   +  298             ):
+   +  299                 warnings.warn(
+   +  300                     f"The '{method.__name__}' method now takes 'ctx: AppContext'"
+#61 python-poetry__poetry-11301 tests/puzzle/test_solver.py +5868
+   + 5864                 'leaf>=2; extra == "foo"',
+   + 5865                 'leaf<2; extra == "foo" and (python_version < "3.10" or extra == "bar")',
+   + 5866             ],
+   + 5867             {"3.12": "2.0"},
+>> + 5868         ),
+   + 5869         (
+   + 5870             ">=3.9,<3.13",
+   + 5871             [
+   + 5872                 'leaf<2; extra == "foo" and (python_version < "3.10" or extra == "bar")',
+#62 cram2__cognitive_robot_abstract_machine-719 test/robokudo_test/test_open_vocabulary_object_detection_annotator.py +384
+   +  380         "robokudo.annotators.open_vocabulary_object_detection_annotator.SegmentAnythingModel",
+   +  381         constructor,
+   +  382     )
+   +  383     descriptor = OpenVocabularyObjectDetectionAnnotator.Descriptor()
+>> +  384     descriptor.parameters.precision_mode = True
+   +  385     annotator = OpenVocabularyObjectDetectionAnnotator(
+   +  386         numpy_image_annotator.name, descriptor
+   +  387     )
+   +  388     assert annotator.name == numpy_image_annotator.name
+#63 cram2__cognitive_robot_abstract_machine-117 test/giskardpy_test/test_motion_statechart/test_json_parsing.py +265
+      261     json_data = msc.to_json()
+      262     json_str = json.dumps(json_data)
+      263     new_json_data = json.loads(json_str)
+      264 
+>> +  265     tracker = WorldEntityWithIDKwargsTracker.from_world(pr2_world_setup)
+      266     kwargs = tracker.create_kwargs()
+      267     msc_copy = MotionStatechart.from_json(new_json_data, **kwargs)
+      268 
+      269     kin_sim = Executor(
+#64 KAOS-public__basstler-128 src/basstler/code_rules/docstring_presence.py +139
+   +  135 
+   +  136     def undocumented_definitions(
+   +  137         self,
+   +  138         path: Path,
+>> +  139         parent: ast.AST,
+   +  140         scope: tuple[str, ...] | None,
+   +  141         imported: ImportedModule,
+   +  142     ) -> Iterator[CodeRuleViolation]:
+   +  143         """
+#65 celery__celery-9799 t/integration/test_mem_leak_in_exception_handling.py +227
+   +  223     gc.collect()
+   +  224     baseline_memory = get_memory_usage()
+   +  225 
+   +  226     # Run tasks with complex exception stacks
+>> +  227     for _ in range(200):
+   +  228         try:
+   +  229             test_instance.task_nested_exception_stack.apply()
+   +  230         except Exception:
+   +  231             pass
+#66 cram2__cognitive_robot_abstract_machine-154 semantic_digital_twin/src/semantic_digital_twin/orm/ormatic_interface.py -981
+   -  977     polymorphic_type: Mapped[str] = mapped_column(
+   -  978         String(255), nullable=False, use_existing_column=True
+   -  979     )
+   -  980 
+>> -  981     body_id: Mapped[int] = mapped_column(
+   -  982         ForeignKey("KinematicStructureEntityDAO.database_id", use_alter=True),
+   -  983         nullable=True,
+   -  984         use_existing_column=True,
+   -  985     )
+#67 KAOS-public__basstler-71 tests/test_bash.py +16
+   +   12 from pathlib import Path
+   +   13 
+   +   14 import pytest
+   +   15 
+>> +   16 from basstler.bash import Bash, LocatedProgram
+   +   17 from basstler.environment import OperatingSystemVariable
+   +   18 from basstler.exceptions import BashNotFoundError
+   +   19 from basstler.locations import ClaudeCodeVariable
+   +   20 
+#68 KAOS-public__basstler-128 tests/code_rules/test_docstring_presence.py +58
+       54 def test_a_module_without_a_docstring_is_reported():
+       55     """
+       56     A module's missing docstring is reported at its first line.
+       57     """
+>> +   58     module_first_line = 1
+   +   59 
+       60     assert undocumented_first_lines(DocstringSnippet.NO_MODULE_DOCSTRING) == [
+   +   61         module_first_line
+       62     ]
+#69 aio-libs__aiohttp-11876 tests/test_client_ws.py -385
+      381                 m_req.return_value = loop.create_future()
+      382                 m_req.return_value.set_result(mresp)
+   -  383                 writer = mock.Mock()
+      384                 WebSocketWriter.return_value = writer
+>> -  385                 writer.close = mock.AsyncMock()
+      386 
+      387                 session = aiohttp.ClientSession()
+      388                 resp = await session.ws_connect("http://test.org")
+      389                 assert not resp.closed
+#70 cram2__cognitive_robot_abstract_machine-719 test/robokudo_test/test_open_vocabulary_object_detection_annotator.py +279
+   +  275 @pytest.mark.parametrize(
+   +  276     "mask_index,color",
+   +  277     list(
+   +  278         enumerate(
+>> +  279             (
+   +  280                 Color.BLUE(),
+   +  281                 Color.GREEN(),
+   +  282                 Color.RED(),
+   +  283                 Color.MAGENTA(),
+#71 scikit-learn__scikit-learn-32826 sklearn/tests/test_min_dependencies_readme.py +238
+      234 @pytest.mark.parametrize(
+   +  235     "example_non_matching_pyproject, error_msg",
+   +  236     [
+   +  237         (
+>> +  238             TOY_WRONG_SYMBOL_PYPROJECT_SECTIONS,
+   +  239             ".* does not match expected regex .*. "
+   +  240             "Only >= and == are supported for version requirements",
+   +  241         ),
+   +  242         (
+#72 KAOS-public__basstler-185 tests/plan_site/test_plan_page_layout.py -152
+      148     renderer = PlanPage(
+      149         stylesheet_url=STYLESHEET_URL,
+      150         plan=plan,
+      151         roadmap_text="",
+>> -  152         pull_requests_by_repository=pull_requests_by_repository,
+      153     )
+      154     output = renderer.render().html
+      155     assert output.index("Ready to review") > output.index("Ready to start")
+      156 
+#73 KAOS-public__basstler-185 tests/plan_site/test_build_site.py +488
+   +  484     assert (tmp_path / str(NOTES_REPOSITORY) / SitePlan.FIRST / SiteFile.PAGE).exists()
+      485 
+      486 
+   +  487 def test_build_fails_when_a_repository_s_read_fails_other_than_by_refused_access(
+>> +  488     dataset_notes: NotesBranch, tmp_path: Path
+   +  489 ):
+   +  490     with pytest.raises(GitHubRequestFailed) as failed:
+   +  491         unreadable_elsewhere_site(dataset_notes, HTTPStatus.UNAUTHORIZED).build(
+   +  492             tmp_path
+#74 cram2__cognitive_robot_abstract_machine-719 test/robokudo_test/test_open_vocabulary_object_detection_annotator.py +141
+   +  137     annotator.processor.post_process_grounded_object_detection.return_value = [
+   +  138         {
+   +  139             DetectionResultField.BOXES: torch.Tensor([[1, 1, width - 1, height - 1]]),
+   +  140             DetectionResultField.SCORES: torch.Tensor([1]),
+>> +  141             DetectionResultField.LABELS: torch.tensor([0]),
+   +  142         }
+   +  143     ]
+   +  144     return annotator
+   +  145 
+#75 pallets__flask-5818 src/flask/app.py +307
+   +  303                     DeprecationWarning,
+   +  304                     stacklevel=2,
+   +  305                 )
+   +  306                 setattr(cls, method.__name__, remove_ctx(method))
+>> +  307                 setattr(Flask, method.__name__, add_ctx(base_method))
+   +  308 
+      309     def __init__(
+      310         self,
+      311         import_name: str,
+#76 cram2__cognitive_robot_abstract_machine-154 pycram/src/pycram/orm/ormatic_interface.py +3089
+     3085 class SpatialRelationDAO(
+   + 3086     Base,
+   + 3087     DataAccessObject[
+   + 3088         semantic_digital_twin.reasoning.predicates.KinematicStructureEntitySpatialRelation
+>> + 3089     ],
+     3090 ):
+     3091 
+     3092     __tablename__ = "SpatialRelationDAO"
+     3093 
+#77 KAOS-public__basstler-345 packages/core/tests/test_user_directories_in_tests.py +8
+   +    4 
+   +    5 from __future__ import annotations
+   +    6 
+   +    7 import os
+>> +    8 from pathlib import Path
+   +    9 
+   +   10 from basstler.environment import UserDirectoryVariable
+   +   11 
+   +   12 # %% the user's directories
+#78 KAOS-public__basstler-71 tests/test_bash.py +36
+   +   32     directory.mkdir(parents=True, exist_ok=True)
+   +   33     path = directory / program
+   +   34     path.touch()
+   +   35     path.chmod(FileMode.EXECUTABLE)
+>> +   36     return path
+   +   37 
+   +   38 
+   +   39 def search_path(*directories: Path) -> str:
+   +   40     """
+#79 pallets__flask-5812 src/flask/app.py +1304
+     1300         :param response: a :attr:`response_class` object.
+     1301         :return: a new response object or the same, has to be an
+     1302                  instance of :attr:`response_class`.
+     1303         """
+>> + 1304         ctx = _cv_app.get()
+     1305 
+     1306         for func in ctx._after_request_functions:
+     1307             response = self.ensure_sync(func)(response)
+     1308 
+#80 KAOS-public__basstler-345 packages/core/src/basstler/environment.py +196
+   +  192     """
+   +  193     Where programs read the user's configuration from.
+   +  194     """
+   +  195 
+>> +  196     DATA_HOME = "XDG_DATA_HOME", Path(".local") / "share"
+   +  197     """
+   +  198     Where programs keep the user's data, desktop entries included.
+   +  199     """
+   +  200 
