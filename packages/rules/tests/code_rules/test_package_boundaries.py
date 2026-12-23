@@ -113,6 +113,9 @@ def parsed_paths(monkeypatch) -> list[Path]:
     parse = EditablePythonSourceFile.parse
 
     def recording_parse(source_file: EditablePythonSourceFile) -> libcst.Module:
+        """
+        Parse as before, noting the file.
+        """
         paths.append(source_file.path)
         return parse(source_file)
 
