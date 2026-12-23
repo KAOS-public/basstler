@@ -244,11 +244,12 @@ class PythonComparison(ContentComparison):
             if base.code(renames=renames) != head_code:
                 return None
             kinds.add(MechanicalChange.RENAME)
-        if base.import_statements != head.import_statements:
-            if not base.imports(renames=renames).agrees_with(
-                other=head.imports(renames=RenameMap())
-            ):
-                return None
+        imports_differ = base.import_statements != head.import_statements
+        if not base.name_bindings(
+            renames=renames if imports_differ else RenameMap()
+        ).agrees_with(other=head.name_bindings(renames=RenameMap())):
+            return None
+        if imports_differ:
             kinds.add(MechanicalChange.IMPORTS)
         prose_pairs = [
             *zip(base.documentation, head.documentation, strict=True),

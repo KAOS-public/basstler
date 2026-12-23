@@ -123,13 +123,13 @@ class IdentifierRenamer(ast.NodeVisitor):
         super().generic_visit(node)
 
 
-# %% one import binding
+# %% the names a file binds
 
 
 @dataclass(frozen=True, kw_only=True)
-class ImportBinding:
+class NameBinding:
     """
-    A name an import statement binds, and what it binds it to.
+    A name a file binds, and what an import statement binds it to.
     """
 
     bound_name: str
@@ -137,12 +137,13 @@ class ImportBinding:
     The name the rest of the file refers to.
     """
 
-    source: str
+    source: str | None = None
     """
-    The dotted path of the module or module member the statement imports.
+    The dotted path of the module or module member an import statement imports, ``None``
+    for a name bound by other code.
     """
 
-    bound_path: str
+    bound_path: str | None = None
     """
     The dotted path of what the name is bound to: :attr:`source`, or its top package
     when a module is imported without an alias.
@@ -151,36 +152,36 @@ class ImportBinding:
     def may_bind(self, *, name: str) -> bool:
         """
         :param name: A name the file may refer to.
-        :return: Whether the import binds it, as a star import may bind any name.
+        :return: Whether this binds it, as a star import may bind any name.
         """
         return self.bound_name in (name, STAR)
 
 
 @dataclass(frozen=True, kw_only=True)
-class ImportBindings:
+class NameBindings:
     """
-    Every name a file's import statements bind.
+    Every name a file binds, by its import statements and by its other code.
     """
 
-    bindings: tuple[ImportBinding, ...]
+    bindings: tuple[NameBinding, ...]
     """
-    The bindings, in the order their import statements occur in the file.
+    The bindings, in the order they occur in the file.
     """
 
     def sources_of(self, *, bound_name: str) -> frozenset[str]:
         """
-        :param bound_name: A name the imports may bind.
-        :return: Everything the statements that may bind it import.
+        :param bound_name: A name the file may bind.
+        :return: Everything the import statements that may bind it import.
         """
         return frozenset(
             binding.source
             for binding in self.bindings
-            if binding.may_bind(name=bound_name)
+            if binding.source is not None and binding.may_bind(name=bound_name)
         )
 
-    def successive_paths_of(self, *, bound_name: str) -> list[str]:
+    def successive_paths_of(self, *, bound_name: str) -> list[str | None]:
         """
-        :param bound_name: A name the imports may bind.
+        :param bound_name: A name the file may bind.
         :return: What it may be bound to, one after the other.
         """
         return [
@@ -192,11 +193,11 @@ class ImportBindings:
             )
         ]
 
-    def agrees_with(self, *, other: ImportBindings) -> bool:
+    def agrees_with(self, *, other: NameBindings) -> bool:
         """
         :param other: The bindings of another version of the file.
-        :return: Whether every name both may bind is bound from the same sources, in the
-            same order, by both.
+        :return: Whether every name both may import is bound from the same sources, in
+            the same order, by both.
         """
         bound_names = {
             binding.bound_name for binding in (*self.bindings, *other.bindings)
@@ -291,52 +292,71 @@ class PythonSource:
             and isinstance(statement.value.value, str)
         )
 
-    def imports(self, *, renames: RenameMap) -> ImportBindings:
+    def name_bindings(self, *, renames: RenameMap) -> NameBindings:
         """
         :param renames: The renames to apply first.
-        :return: The names the file's imports bind, other than those of ``__future__``.
+        :return: The names the file binds, other than by imports of ``__future__``.
         """
-        bindings: list[ImportBinding] = []
-        for statement in self.import_statements_in(
-            tree=self.renamed_tree(renames=renames)
-        ):
-            if isinstance(statement, ast.Import):
-                bindings += [
-                    ImportBinding(
+        return NameBindings(
+            bindings=tuple(
+                binding
+                for node in self.nodes_in_order(tree=self.renamed_tree(renames=renames))
+                for binding in self.bindings_of(node=node)
+            )
+        )
+
+    @staticmethod
+    def bindings_of(*, node: ast.AST) -> Iterator[NameBinding]:
+        """
+        :param node: One node of the file's syntax tree.
+        :return: The names it binds itself, its children left aside.
+        """
+        match node:
+            case ast.ImportFrom(module=module) if module == FUTURE_MODULE:
+                return
+            case ast.ImportFrom(module=module, names=aliases, level=level):
+                for alias in aliases:
+                    source = f"{'.' * level}{module or ''}.{alias.name}"
+                    yield NameBinding(
+                        bound_name=alias.asname or alias.name,
+                        source=source,
+                        bound_path=source,
+                    )
+            case ast.Import(names=aliases):
+                for alias in aliases:
+                    top_package = alias.name.split(".")[0]
+                    yield NameBinding(
                         bound_name=alias.asname or top_package,
                         source=alias.name,
                         bound_path=alias.name if alias.asname else top_package,
                     )
-                    for alias in statement.names
-                    for top_package in [alias.name.split(".")[0]]
-                ]
-                continue
-            module = "." * statement.level + (statement.module or "")
-            bindings += [
-                ImportBinding(
-                    bound_name=alias.asname or alias.name,
-                    source=f"{module}.{alias.name}",
-                    bound_path=f"{module}.{alias.name}",
-                )
-                for alias in statement.names
-            ]
-        return ImportBindings(bindings=tuple(bindings))
+            case (
+                ast.Name(id=name, ctx=ast.Store() | ast.Del())
+                | ast.FunctionDef(name=name)
+                | ast.AsyncFunctionDef(name=name)
+                | ast.ClassDef(name=name)
+                | ast.ExceptHandler(name=str(name))
+                | ast.MatchAs(name=str(name))
+                | ast.MatchStar(name=str(name))
+                | ast.MatchMapping(rest=str(name))
+            ):
+                yield NameBinding(bound_name=name)
 
     @staticmethod
-    def import_statements_in(*, tree: ast.Module) -> list[ast.Import | ast.ImportFrom]:
+    def nodes_in_order(*, tree: ast.Module) -> list[ast.stmt | ast.expr]:
         """
         :param tree: The syntax tree of a file.
-        :return: Its import statements, other than those of ``__future__``, in the order
-            they occur in the file.
+        :return: Its nodes that have a position, in the order they occur in the file.
         """
         return sorted(
             (
                 node
                 for node in ast.walk(tree)
-                if isinstance(node, ast.Import)
-                or (isinstance(node, ast.ImportFrom) and node.module != FUTURE_MODULE)
+                if isinstance(
+                    node, (ast.stmt, ast.expr, ast.excepthandler, ast.pattern)
+                )
             ),
-            key=lambda statement: (statement.lineno, statement.col_offset),
+            key=lambda node: (node.lineno, node.col_offset),
         )
 
     @cached_property
@@ -345,7 +365,12 @@ class PythonSource:
         The file's import statements, other than those of ``__future__``, dumped as text
         in the order they occur.
         """
-        return "\n".join(map(ast.dump, self.import_statements_in(tree=self.tree)))
+        return "\n".join(
+            ast.dump(node)
+            for node in self.nodes_in_order(tree=self.tree)
+            if isinstance(node, ast.Import)
+            or (isinstance(node, ast.ImportFrom) and node.module != FUTURE_MODULE)
+        )
 
     @cached_property
     def documentation(self) -> tuple[str, ...]:

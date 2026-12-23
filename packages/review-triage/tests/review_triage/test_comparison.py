@@ -133,6 +133,34 @@ def test_reordered_imports_binding_each_name_as_before_are_mechanical(
     )
 
 
+@pytest.mark.parametrize(
+    "sample",
+    [
+        FileSample.IMPORT_MOVED_PAST_ASSIGNMENT,
+        FileSample.STAR_IMPORT_MOVED_PAST_DEFINITION,
+    ],
+)
+def test_an_import_moved_past_code_binding_its_name_needs_review(sample: FileSample):
+    """
+    An import moved past an assignment or a definition of a name it may bind needs
+    review.
+    """
+    change = sample.change()
+    assert FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(
+        change=change
+    )
+
+
+def test_an_import_moved_past_code_binding_other_names_is_mechanical():
+    """
+    An import moved past code that binds none of its names changes the layout only.
+    """
+    change = FileSample.IMPORT_MOVED_PAST_UNRELATED_CODE.change()
+    assert FileTriager(renames=RenameMap()).triage(change=change) == MechanicalFile(
+        change=change, kinds=frozenset({MechanicalChange.FORMATTING})
+    )
+
+
 # %% whole files
 
 
