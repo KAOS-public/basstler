@@ -133,10 +133,10 @@ local state. It sits beside the v2 tools above until the items replacing them re
   root, and each pull request as GitHub reports it with the merged pull requests between
   it and the branch it builds on (`landed_bases`). A base whose pull request merged is
   followed to where it landed.
-- `basstler stack restack <branch>` or `--pull-request N` rebases each chain of the stack
-  with `git rebase --update-refs` in a worktree of its own. It pushes every moved branch
-  in one atomic push, leased on the commit it fetched, and retargets each pull request
-  whose base landed. A conflict is reported on the branch whose commit conflicts, never
+- `basstler stack restack <branch>` or `--pull-request N` rebases the commits of each branch
+  of the stack in a worktree of their own, which moves no branch. It pushes every moved
+  branch in one atomic push, leased on the commit it fetched, moves the checkout's copy of
+  what it published, and retargets each pull request whose base landed. A conflict is reported on the branch whose commit conflicts, never
   resolved; the branches above it are reported blocked. A branch that has to move while
   another worktree has it checked out, or is rebasing or bisecting it, stays where it is and
   is reported as `checked-out-elsewhere`, with git's message naming that worktree. The
