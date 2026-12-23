@@ -1192,6 +1192,12 @@ class GitHubCommandLinePostSnippet(PathEnumeration):
     Command lines commenting, opening an issue and reviewing, marked as violations.
     """
 
+    POSTING_COMMANDS_IN_OTHER_FORMS = DIRECTORY / "posting-commands-in-other-forms.py"
+    """
+    Such command lines written as one string or with options between the words, marked
+    as violations, beside others that post nothing.
+    """
+
     READING_COMMANDS = DIRECTORY / "reading-commands.py"
     """
     Command lines that read issues and pull requests, and the words of a subcommand out
