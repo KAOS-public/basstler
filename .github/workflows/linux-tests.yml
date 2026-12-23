@@ -18,6 +18,11 @@ on:
         type: string
         required: false
         default: ""
+      run-shards:
+        description: Whether this Python's shards run at all.
+        type: boolean
+        required: false
+        default: true
 
 permissions:
   contents: read
@@ -25,6 +30,7 @@ permissions:
 jobs:
   test:
     name: pytest (shard ${{ matrix.shard }})
+    if: inputs.run-shards
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
