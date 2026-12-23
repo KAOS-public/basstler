@@ -294,8 +294,17 @@ class KeywordCalls(ScopedEdit):
         orders = self.original.field_orders(class_name=class_name)
         if not is_keyword_only or not any(orders):
             return None
-        names = self.rewritten.agreeing(
-            orders=orders, function=class_name, count=count
+        fields = {
+            name
+            for each in self.rewritten.lineage(class_name=class_name)
+            for name in each.fields
+        }
+        names = (
+            orders[0]
+            if len(orders) == 1 and fields.issuperset(orders[0][:count])
+            else self.rewritten.agreeing(
+                orders=orders, function=class_name, count=count
+            )
         )
         if names is None:
             self.leave_undecided(call=call)

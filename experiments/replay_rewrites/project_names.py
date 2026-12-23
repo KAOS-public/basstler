@@ -10,6 +10,7 @@ from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, replace
 from functools import cache, cached_property
+from typing import Self
 
 # %% reading an expression
 
@@ -327,18 +328,62 @@ class ProjectNames:
     The path and the names of each module, those whose definitions count first in front.
     """
 
-    reader: ModuleNames | None = None
+    classes: dict[str, tuple[ClassNames, ...]]
     """
-    The module whose imports settle which of several classes a name means.
+    The classes each name may mean.
+    """
+
+    methods: dict[str, tuple[ParameterList, ...]]
+    """
+    The parameters of every method of each name.
+    """
+
+    positional_calls: Counter[tuple[str, str]]
+    """
+    How often each receiver and function is called with an argument by position.
+    """
+
+    keyword_calls: dict[tuple[str, str], tuple[frozenset[str], ...]]
+    """
+    The arguments each call of a receiver and function names, of those naming any.
     """
 
     @classmethod
-    def from_sources(cls, *, sources: Mapping[str, str]) -> ProjectNames:
+    def from_modules(cls, *, modules: tuple[tuple[str, ModuleNames], ...]) -> Self:
+        """
+        :param modules: The path and the names of each module.
+        :return: All their names.
+        """
+        classes, methods = defaultdict(list), defaultdict(list)
+        keyword_calls = defaultdict(list)
+        positional_calls = Counter()
+        for _, module in modules:
+            for each in module.classes:
+                classes[each.name].append(each)
+                for name, parameters in each.methods.items():
+                    methods[name].append(parameters)
+            for call in module.calls:
+                if call.is_positional:
+                    positional_calls[call.receiver, call.function] += 1
+                if call.keywords:
+                    keyword_calls[call.receiver, call.function].append(call.keywords)
+        return cls(
+            modules=modules,
+            classes={name: tuple(found) for name, found in classes.items()},
+            methods={name: tuple(found) for name, found in methods.items()},
+            positional_calls=positional_calls,
+            keyword_calls={
+                called: tuple(found) for called, found in keyword_calls.items()
+            },
+        )
+
+    @classmethod
+    def from_sources(cls, *, sources: Mapping[str, str]) -> Self:
         """
         :param sources: Each module's source, by its path.
         :return: Their names.
         """
-        return cls(
+        return cls.from_modules(
             modules=tuple(
                 (path, ModuleNames.from_source(source))
                 for path, source in sources.items()
@@ -351,7 +396,7 @@ class ProjectNames:
         :return: These names, and behind them the classes of the modules without the
             calls they make.
         """
-        return ProjectNames(
+        return ProjectNames.from_modules(
             modules=(
                 *self.modules,
                 *(
@@ -367,7 +412,18 @@ class ProjectNames:
         :return: These names as that module means them: a class it defines or imports
             is that one, not another of the same name.
         """
-        return replace(self, reader=ModuleNames.from_source(source))
+        reader = ModuleNames.from_source(source)
+        meant = {
+            name: self.classes_by_module[module, name]
+            for name, module in reader.imported_from.items()
+            if (module, name) in self.classes_by_module
+        } | {
+            each.name: each
+            for each in reader.classes
+        }
+        return replace(
+            self, classes=self.classes | {name: (each,) for name, each in meant.items()}
+        )
 
     @cached_property
     def classes_by_module(self) -> dict[tuple[str, str], ClassNames]:
@@ -384,79 +440,11 @@ class ProjectNames:
         }
 
     @cached_property
-    def classes(self) -> dict[str, tuple[ClassNames, ...]]:
-        """
-        The classes of each name, only the one the reading module means where that is
-        known.
-        """
-        found = defaultdict(list)
-        for _, module in self.modules:
-            for each in module.classes:
-                found[each.name].append(each)
-        meant = {}
-        if self.reader is not None:
-            meant = {
-                name: self.classes_by_module[module, name]
-                for name, module in self.reader.imported_from.items()
-                if (module, name) in self.classes_by_module
-            } | {
-                each.name: next(
-                    (
-                        known
-                        for known in found[each.name]
-                        if known.fields == each.fields
-                        and known.methods.keys() == each.methods.keys()
-                    ),
-                    each,
-                )
-                for each in self.reader.classes
-            }
-        return {name: tuple(classes) for name, classes in found.items()} | {
-            name: (each,) for name, each in meant.items()
-        }
-
-    @cached_property
-    def methods(self) -> dict[str, tuple[ParameterList, ...]]:
-        """
-        The parameters of every method of each name.
-        """
-        found = defaultdict(list)
-        for _, module in self.modules:
-            for each in module.classes:
-                for name, parameters in each.methods.items():
-                    found[name].append(parameters)
-        return {name: tuple(parameters) for name, parameters in found.items()}
-
-    @cached_property
-    def positional_calls(self) -> Counter[tuple[str, str]]:
-        """
-        How often each receiver and function is called with an argument by position.
-        """
-        return Counter(
-            (call.receiver, call.function)
-            for _, module in self.modules
-            for call in module.calls
-            if call.is_positional
-        )
-
-    @cached_property
     def positionally_called(self) -> frozenset[str]:
         """
         The functions some call passes an argument by position, whatever the receiver.
         """
         return frozenset(function for _, function in self.positional_calls)
-
-    @cached_property
-    def keyword_calls(self) -> dict[tuple[str, str], tuple[frozenset[str], ...]]:
-        """
-        The arguments each call of a receiver and function names, of those naming any.
-        """
-        found = defaultdict(list)
-        for _, module in self.modules:
-            for call in module.calls:
-                if call.keywords:
-                    found[call.receiver, call.function].append(call.keywords)
-        return {key: tuple(keywords) for key, keywords in found.items()}
 
     def agreeing(
         self, *, orders: Iterable[tuple[str, ...]], function: str, count: int
