@@ -23,7 +23,12 @@ from basstler.environment import PythonVariable
 from basstler.exit_codes import ShellConfigurationExitCode
 from basstler.playbook.plugin import PackageModuleCommand
 from basstler.directory_tree import DirectoryTree
-from basstler.locations import PackageLocation, PathEnumeration, PluginLocation
+from basstler.locations import (
+    BasstlerVariable,
+    PackageLocation,
+    PathEnumeration,
+    PluginLocation,
+)
 from basstler.shell_configuration import ShellConfigurationFunction
 from basstler.text_file import TextFile
 
@@ -337,6 +342,33 @@ class PulledClone:
     A ``PATH`` finding the ``uv`` stub.
     """
 
+    @property
+    def environment(self) -> dict[str, str]:
+        """
+        The variables that make the ``uv`` stub install what the pull registers.
+        """
+        return {
+            PythonVariable.IMPORT_PATH: str(self.installed_entry_points.parent.parent),
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: self.executable_search_path,
+            StubVariable.UV_CALL_LOG: str(self.call_log),
+            StubVariable.UV_WATCHED_FILE: str(
+                InstalledRegistrations.AFTER_THE_PULL.value
+            ),
+            StubVariable.UV_WATCHED_FILE_COPY: str(self.installed_entry_points),
+        }
+
+    @property
+    def failing_install(self) -> dict[str, str]:
+        """
+        The variables that make the ``uv`` stub fail, leaving what is installed as it is.
+        """
+        return {
+            StubVariable.UV_STATUS: "1",
+            StubVariable.UV_WATCHED_FILE: str(
+                InstalledRegistrations.BEFORE_THE_PULL.value
+            ),
+        }
+
     def run_hook(self, **environment: str) -> subprocess.CompletedProcess[str]:
         """
         :param environment: Variables to set for the run.
@@ -347,19 +379,36 @@ class PulledClone:
             PackageModuleCommand.hook_flag,
             MODULE_WITH_HELP,
             "--help",
-            **{
-                PythonVariable.IMPORT_PATH: str(
-                    self.installed_entry_points.parent.parent
-                ),
-                SearchPathVariable.EXECUTABLE_SEARCH_PATH: self.executable_search_path,
-                StubVariable.UV_CALL_LOG: str(self.call_log),
-                StubVariable.UV_WATCHED_FILE: str(
-                    InstalledRegistrations.AFTER_THE_PULL.value
-                ),
-                StubVariable.UV_WATCHED_FILE_COPY: str(self.installed_entry_points),
-                **environment,
-            },
+            **{**self.environment, **environment},
         )
+
+    @property
+    def environment_directory(self) -> str:
+        """
+        The package's environment, as the hooks name it.
+        """
+        return self.repository.configuration_value(
+            variable_name=BasstlerVariable.ENVIRONMENT_DIRECTORY
+        )
+
+    def start_session(self) -> None:
+        """
+        Install what the package is missing, as a session start does.
+        """
+        self.repository.configuration_output(
+            command=ShellConfigurationFunction.ENSURE_BASSTLER_PACKAGE,
+            **self.environment,
+        )
+
+    def wait_for_install(self) -> None:
+        """
+        Wait until the install a hook leaves to a process of its own has ended.
+        """
+        lock = install_lock(self.repository)
+        deadline = time.monotonic() + 120
+        while self.install_count == 0 or lock.exists():
+            assert time.monotonic() < deadline, "no install ended"
+            time.sleep(0.1)
 
     @property
     def install_count(self) -> int:
@@ -417,7 +466,7 @@ def pulled_clone(
         executable_search_path=uv_stub_path(stub_bin, tmp_path),
     )
     declare_entry_points(entry_point_repository, workspace="as-installed")
-    assert clone.run_hook().returncode == 0
+    clone.start_session()
     assert clone.install_count == 0
     declare_entry_points(entry_point_repository, workspace="added")
     return clone
@@ -438,83 +487,148 @@ def declare_entry_points(repository: ScratchRepository, *, workspace: str) -> No
     )
 
 
-def test_a_hook_installs_once_what_a_pull_registers(pulled_clone: PulledClone):
+def assert_ran(result: subprocess.CompletedProcess[str]) -> None:
     """
-    An entry point the clone declares since the install takes effect at the next hook,
-    without a session start between them, and the hook after it installs nothing.
+    :param result: A finished hook, which must have run its module.
     """
-    installs_after_each_hook = []
-
-    for _ in range(2):
-        result = pulled_clone.run_hook()
-        assert f"basstler.{MODULE_WITH_HELP}" in result.stdout, result.stderr
-        installs_after_each_hook.append(pulled_clone.install_count)
-
-    assert installs_after_each_hook == [1, 1]
+    assert result.returncode == 0, result.stderr
+    assert f"basstler.{MODULE_WITH_HELP}" in result.stdout
 
 
-def test_two_hooks_started_together_after_a_pull_install_once_and_both_run(
-    pulled_clone: PulledClone, running_shell_process_id: int
-):
-    """
-    Both hooks find the clone changed and wait for the install lock; the second to get
-    it finds the package installed by the first.
-    """
-    lock = hold_install_lock(pulled_clone.repository, running_shell_process_id)
-
-    with ThreadPoolExecutor() as hooks:
-        runs = [hooks.submit(pulled_clone.run_hook) for _ in range(2)]
-        # Long enough for both to reach the lock; the outcome is the same if not.
-        time.sleep(2)
-        DirectoryTree(root=lock).remove()
-        results = [run.result() for run in runs]
-
-    for result in results:
-        assert result.returncode == 0, result.stderr
-        assert f"basstler.{MODULE_WITH_HELP}" in result.stdout
-    assert pulled_clone.install_count == 1
-
-
-def test_a_failed_install_after_a_pull_is_said_at_each_hook_and_tried_at_the_first(
+def test_a_hook_after_a_pull_runs_and_has_what_the_pull_registers_installed_after_it(
     pulled_clone: PulledClone,
 ):
     """
-    The first hook stops with the reason; the next ones repeat it and run the package as
-    it is installed, without installing again.
+    An entry point the clone declares since the install is installed without a session
+    start, once, and the hook after that has nothing to say.
     """
-    failing = {StubVariable.UV_STATUS: "1"}
+    first = pulled_clone.run_hook()
+    assert_ran(first)
+    assert pulled_clone.environment_directory in first.stderr
+    pulled_clone.wait_for_install()
 
-    first = pulled_clone.run_hook(**failing)
-    second = pulled_clone.run_hook(**failing)
+    following = pulled_clone.run_hook()
 
-    assert (first.returncode, first.stdout) == (1, "")
-    assert second.returncode == 0
-    assert f"basstler.{MODULE_WITH_HELP}" in second.stdout
-    assert first.stderr.startswith("could not install ")
-    assert second.stderr == first.stderr
+    assert_ran(following)
+    assert following.stderr == ""
     assert pulled_clone.install_count == 1
 
 
-def test_a_session_start_tries_an_install_that_failed_at_a_hook_again(
+def test_two_hooks_started_together_after_a_pull_both_run_and_install_once(
+    pulled_clone: PulledClone,
+):
+    """
+    Neither hook waits for the install the other one asks for.
+    """
+    with ThreadPoolExecutor() as hooks:
+        runs = [hooks.submit(pulled_clone.run_hook) for _ in range(2)]
+        results = [run.result() for run in runs]
+
+    for result in results:
+        assert_ran(result)
+    pulled_clone.wait_for_install()
+    assert_ran(pulled_clone.run_hook())
+    assert pulled_clone.install_count == 1
+
+
+def test_a_hook_after_a_pull_does_not_wait_for_an_install_still_running(
+    pulled_clone: PulledClone, running_shell_process_id: int
+):
+    """
+    The process holding the lock never ends, so a hook that waited would give up.
+    """
+    hold_install_lock(pulled_clone.repository, running_shell_process_id)
+
+    result = pulled_clone.run_hook(**{ConfigurationVariable.INSTALL_WAIT_SECONDS: "1"})
+
+    assert_ran(result)
+    assert pulled_clone.environment_directory in result.stderr
+    assert pulled_clone.install_count == 0
+
+
+def test_a_hook_after_a_pull_runs_where_the_install_lock_cannot_be_made(
+    pulled_clone: PulledClone,
+):
+    """
+    A file where the locks are kept refuses the lock as a read-only directory does, for
+    whichever user runs the test.
+    """
+    lock = install_lock(pulled_clone.repository)
+    DirectoryTree(root=lock.parent).remove()
+    lock.parent.touch()
+
+    result = pulled_clone.run_hook(**{ConfigurationVariable.INSTALL_WAIT_SECONDS: "1"})
+
+    assert_ran(result)
+    assert lock.as_posix() in result.stderr
+    assert pulled_clone.install_count == 0
+
+
+def test_a_failed_install_after_a_pull_is_said_at_the_next_hook_and_not_repeated(
+    pulled_clone: PulledClone,
+):
+    """
+    Each hook runs the package as it is installed; the one after the failure says why.
+    """
+    assert_ran(pulled_clone.run_hook(**pulled_clone.failing_install))
+    pulled_clone.wait_for_install()
+    following = pulled_clone.run_hook(**pulled_clone.failing_install)
+
+    assert_ran(following)
+    assert following.stderr.startswith("could not install ")
+    assert pulled_clone.install_count == 1
+
+
+def test_a_session_start_tries_an_install_that_failed_after_a_hook_again(
     pulled_clone: PulledClone,
 ):
     """
     A failure is left to the next session start, not kept for good.
     """
-    pulled_clone.run_hook(**{StubVariable.UV_STATUS: "1"})
+    pulled_clone.run_hook(**pulled_clone.failing_install)
+    pulled_clone.wait_for_install()
 
-    pulled_clone.repository.configuration_output(
-        command=ShellConfigurationFunction.ENSURE_BASSTLER_PACKAGE,
-        **{
-            SearchPathVariable.EXECUTABLE_SEARCH_PATH: (
-                pulled_clone.executable_search_path
-            ),
-            StubVariable.UV_CALL_LOG: str(pulled_clone.call_log),
-        },
-    )
+    pulled_clone.start_session()
 
     assert pulled_clone.install_count == 2
     assert pulled_clone.run_hook().stderr == ""
+
+
+@pytest.mark.parametrize(
+    ("lock_age_in_seconds", "exit_status", "install_count"), [(0, 1, 0), (300, 0, 1)]
+)
+def test_a_lock_naming_no_holder_is_taken_over_once_it_is_old(
+    entry_point_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+    lock_age_in_seconds: int,
+    exit_status: int,
+    install_count: int,
+):
+    """
+    A new one is being taken just now; an old one is what a full disk leaves.
+    """
+    installed_source_file(entry_point_repository).unlink()
+    lock = install_lock(entry_point_repository)
+    lock.mkdir(parents=True)
+    taken = time.time() - lock_age_in_seconds
+    os.utime(lock, (taken, taken))
+    call_log = tmp_path / "uv-calls"
+    call_log.touch()
+
+    result = run_entry_point(
+        entry_point_repository,
+        MODULE_WITH_HELP,
+        "--help",
+        **{
+            ConfigurationVariable.INSTALL_WAIT_SECONDS: "0",
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: uv_stub_path(stub_bin, tmp_path),
+            StubVariable.UV_CALL_LOG: str(call_log),
+        },
+    )
+
+    assert result.returncode == exit_status, result.stderr
+    assert len(TextFile(path=call_log).read().splitlines()) == install_count
 
 
 HOOK_PYTHON_STARTS = 2
