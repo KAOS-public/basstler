@@ -106,6 +106,37 @@ def test_each_page_is_asked_for_by_every_connections_cursor_until_none_has_more(
     ]
 
 
+def test_a_connection_read_to_its_end_is_not_read_again_from_its_start():
+    """
+    A connection past its end answers an empty page without a cursor, and is still asked
+    for by its last one while the other connection goes on.
+    """
+    answers = RecordedAnswers(
+        results=[
+            AttemptedGraphQLRequest(
+                result={"first": page_info(True, "a"), "second": page_info(False, "b")}
+            ),
+            AttemptedGraphQLRequest(
+                result={"first": page_info(True, "c"), "second": page_info(False, None)}
+            ),
+            AttemptedGraphQLRequest(
+                result={
+                    "first": page_info(False, "d"),
+                    "second": page_info(False, None),
+                }
+            ),
+        ]
+    )
+
+    LISTING.attempt_pages(attempt=lambda request: answers.attempt(request=request))
+
+    assert [request.variables for request in answers.requests] == [
+        {"owner": "owner", "first_cursor": None, "second_cursor": None},
+        {"owner": "owner", "first_cursor": "a", "second_cursor": "b"},
+        {"owner": "owner", "first_cursor": "c", "second_cursor": "b"},
+    ]
+
+
 def test_a_refused_page_ends_the_listing_with_the_pages_read_before_it():
     """
     A refusal keeps the pages already read and says what GitHub refused with.
