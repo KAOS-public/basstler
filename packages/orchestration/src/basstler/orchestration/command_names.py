@@ -23,3 +23,7 @@ class OrchestrationCommand(BasstlerCommand):
     """
     Print the delegation a child session of an orchestrator session is started with.
     """
+    DECIDE_AHEAD = "decide-ahead"
+    """
+    Say whether a question waits for the user, and print its record.
+    """

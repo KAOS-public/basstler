@@ -1,0 +1,12 @@
+{{ rule.handling }}: {{ rule }}
+
+{% if rule.handling is sameas handling.WAIT %}
+- Waiting for you: {{ question.text }}{% if question.recommended_option %} Recommended: {{ question.recommended_option }}.{% endif %}{% for option in question.other_options %} Or: {{ option }}.{% endfor %}
+
+{% else %}
+- {{ "Decided" if rule.handling is sameas handling.DECIDE else "Started, your answer still counts" }}: {{ question.text }} Taken: {{ question.recommended_option }}.
+  - To undo: {{ started_work.commit_count }} commits, {{ started_work.changed_line_count }} changed lines, `git revert --no-edit {{ started_work.start_commit[:12] }}..{{ started_work.last_commit[:12] }}`.
+{% for option in question.other_options %}
+  - To overrule, answer: "Instead: {{ option }}"
+{% endfor %}
+{% endif %}

@@ -19,3 +19,10 @@ class OrchestrationLocation(PathEnumeration):
     The user's delegation to an orchestrator session, as a child session's system prompt
     carries it.
     """
+
+    QUESTION_RECORD_TEMPLATE = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "question_record.md.jinja"
+    )
+    """
+    What the user reads about a question a session went ahead of or waits for.
+    """

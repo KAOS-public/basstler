@@ -95,3 +95,29 @@ the data is; 9 of them are among the newer 35 with an answer. So that part is no
 unseen. Guards: the facts are noted by a reader who sees no answers, the answers were noted
 by another reader and stay unread until the rules are settled, and the result is also
 given without the threads the author had read.
+
+## Notes
+
+**2026-12-23, rules settled on the older half; the newer half not looked at yet.**
+
+- *What the older half shows.* The owner took something else in 8 of 21 answered
+  questions, far from the hoped 20%. No fact in `FACTS_GUIDE.md` tells these apart. The
+  first rules do worse than chance: what they let go ahead was changed in 5 of 6 cases,
+  while the choices basstler reserves to the user (mostly "here or in another pull
+  request") were changed least, in 3 of 15.
+- *Settled rules*, now the command's (`question_sorting.py`): wait on the never list,
+  without a recommendation, when only the owner knows, or when it cannot be undone;
+  **decide** when the recommended option only leaves work to another pull request and no
+  user meets the difference; **start** otherwise. The one lead behind *decide* is weak: 3
+  of 20 changed against 16 of 50. The first rules stay in the measurement.
+- *An answer that leaves no trace.* When a session had already taken the option it
+  recommended, an agreeing owner often just resolves the thread. Counting visible answers
+  alone therefore makes the owner look more contrary than they are. A second count is
+  added, "every known end": such an option that landed with its pull request held. H1, H2
+  and H4 are still judged on the 40 answers where the owner's word is seen, as committed;
+  the second count is given beside them.
+- *Correction.* The table above counts by the reader of the answers; by the blind reader
+  of the facts a few recommendations are classed differently. The measuring script uses
+  the blind reader's.
+- 222 of the 253 written-down lines are choices; the other 31 state facts and are left out
+  of H5.
