@@ -317,10 +317,16 @@ class CallsFailingOne:
     The words of every call, in the order made.
     """
 
+    directories: list[Path | None] = field(default_factory=list)
+    """
+    The directory each call was started in, none for the current one.
+    """
+
     def __call__(
-        self, words: Sequence[str], **_: object
+        self, words: Sequence[str], *, cwd: Path | None = None, **_: object
     ) -> subprocess.CompletedProcess[str]:
         self.made.append(tuple(words))
+        self.directories.append(cwd)
         status = (
             PytestExitStatus.TESTS_FAILED
             if tuple(words) == self.failing
@@ -386,6 +392,21 @@ def test_a_failed_browser_install_fails_its_suite(
         False,
         [suite_run.sync_call(suite=hub_suite).words, browser],
     )
+
+
+@pytest.mark.usefixtures("fake_installed_playwright")
+def test_a_suite_runs_in_the_workspace_it_belongs_to(
+    suite_run: SuiteRun, hub_suite: PytestSuite, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    ``uv`` installs the workspace of the directory it is started in, whichever workspace
+    the suite is of.
+    """
+    calls = stub_calls(monkeypatch, failing=())
+
+    suite_run.passes(suite=hub_suite)
+
+    assert calls.directories == [suite_run.workspace.root] * 3
 
 
 @pytest.mark.usefixtures("fake_installed_playwright")

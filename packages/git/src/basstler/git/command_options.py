@@ -192,6 +192,11 @@ class GitOption(StrEnum):
     Answers in the exit status whether the first commit is contained in the second.
     """
 
+    IS_BARE_REPOSITORY = "--is-bare-repository"
+    """
+    Answers whether the repository has no working tree.
+    """
+
     LATEST_COMMIT_ONLY = "--depth=1"
     """
     Fetches only the latest commit of each reference, without its history.
@@ -225,6 +230,11 @@ class GitOption(StrEnum):
     NEW_BRANCH = "-b"
     """
     Creates the branch named next and checks it out.
+    """
+
+    NO_CHECKOUT = "--no-checkout"
+    """
+    Clones without checking anything out.
     """
 
     NO_COLOR = "--no-color"
@@ -387,6 +397,11 @@ class GitOption(StrEnum):
     SET_UPSTREAM = "-u"
     """
     Makes the pushed branch track the remote branch.
+    """
+
+    SHARED = "--shared"
+    """
+    Clones by reading the source's objects in place instead of copying them.
     """
 
     SHOW_CURRENT = "--show-current"

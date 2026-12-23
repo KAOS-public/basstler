@@ -714,10 +714,11 @@ class HistoryReplay:
             (attempt.span for attempt in self.main_attempts),
             key=lambda span: span.start,
         ):
-            if joined and span.start <= joined[-1].end:
-                last = joined.pop()
-                span = TimeSpan(start=last.start, end=max(last.end, span.end))
-            joined.append(span)
+            if not joined or span.start > joined[-1].end:
+                joined.append(span)
+                continue
+            last = joined.pop()
+            joined.append(TimeSpan(start=last.start, end=max(last.end, span.end)))
         return sum(span.hours for span in joined)
 
     def simulate(

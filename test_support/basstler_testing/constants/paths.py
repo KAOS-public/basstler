@@ -122,6 +122,12 @@ class DatasetLocation(PathEnumeration):
     The dataset directory itself.
     """
 
+    LANDING = DIRECTORY / "landing"
+    """
+    An example project whose modules are its tests, and the changes pull requests make
+    to it, a directory of whole files for each.
+    """
+
     NOTES_CITING_RETIRED_NAMES = (
         DIRECTORY / "document-references" / "notes-citing-retired-names.md"
     )

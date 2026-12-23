@@ -497,12 +497,15 @@ class SuiteRun:
                 )
             ),
         }
-        if subprocess.run(self.sync_call(suite=suite).words, env=variables).returncode:
+        root = self.workspace.root
+        if subprocess.run(
+            self.sync_call(suite=suite).words, cwd=root, env=variables
+        ).returncode:
             return False
         if (
             environment.has_playwright
             and subprocess.run(
-                self.browser_call(suite=suite).words, env=variables
+                self.browser_call(suite=suite).words, cwd=root, env=variables
             ).returncode
         ):
             return False
@@ -517,7 +520,9 @@ class SuiteRun:
         :return: The status pytest exited with.
         """
         return subprocess.run(
-            self.pytest_call(suite=suite).words, env=variables
+            self.pytest_call(suite=suite).words,
+            cwd=self.workspace.root,
+            env=variables,
         ).returncode
 
 
@@ -547,7 +552,7 @@ class TracedSuiteRun(SuiteRun):
                     PythonVariable.NO_BYTECODE: EnvironmentFlag.TRUE,
                     PythonVariable.BYTECODE_DIRECTORY: bytecode_directory,
                 },
-                directory=Path.cwd(),
+                directory=self.workspace.root,
             )
         traced.reads.record_of(
             suite=self.suite_directory(suite=suite),

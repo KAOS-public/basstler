@@ -149,10 +149,12 @@ class HistoryCollector:
         ).splitlines()
         with ThreadPoolExecutor(max_workers=8) as pool:
             return RecordedHistory(
-                pull_requests=tuple(pool.map(self.read_merge, merges))
+                pull_requests=tuple(
+                    pool.map(lambda listed: self.read_merge(listed=listed), merges)
+                )
             )
 
-    def read_merge(self, listed: str) -> MergedPullRequest:
+    def read_merge(self, *, listed: str) -> MergedPullRequest:
         """
         :param listed: A merge commit's hash and subject.
         :return: The pull request it merged, with its recorded test runs.
