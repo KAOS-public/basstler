@@ -39,9 +39,9 @@ change Python functions. The aims were fixed before anything was built (`PROTOCO
 | 4. The same page twice, and under 5 minutes for the median pull request | the same bytes for 6 of 6 pull requests tried; **1 min 57 s**, slowest 4 min 11 s | **met** |
 
 - **Aim 1.** #527, #530, #541, #551 and #552 fail. #547 is not counted, because no test runs
-  what it changes. Between 15 and 26 of the 295 changed
-  functions (5 to 9%) are run by no test at all; why this is a range is said below. The range goes
-  below 70%, so another set of pull requests could miss the aim.
+  what it changes. The 95% range goes below 70%, so another set of pull requests could miss the
+  aim. Between 15 and 26 of the 295 changed functions (5 to 9%) are run by no test at all; why
+  this is not one number is said below.
 - **Aim 2.** 30 of the 36 steps were checked by reading the code, and 6 with a second,
   separately written recorder. Two of the 25 pages are empty; without them the median is 63.
 - **Aim 3.** 12 pull requests, 60 questions, 120 answers in each group. The gain is probably
@@ -66,7 +66,7 @@ and not a result.
 ## What was not measured
 
 - **All tests of every pull request.** To learn what *any* test runs, the whole test suites were
-  run for 8 pull requests, among them the four whose result was in doubt (#530, #547, #551,
+  run for 5 pull requests: #527 and the four whose result was in doubt (#530, #547, #551,
   #552). They were stopped before eight more that still have functions to look for (#529, #533,
   #534, #536, #541, #542, #553, #554). Aim 1 is 19 of 24 whatever those would show.
 - **The second run** was made for 6 pull requests (#522, #525, #528, #538, #539, #549), where the
