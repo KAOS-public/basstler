@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import cached_property
@@ -209,7 +209,13 @@ class ManualEdit:
 # %% groups
 
 
-def canonical(*, rewrite: Rewrite) -> tuple[str, str, tuple[str, ...]]:
+type Identity = tuple[str, str, tuple[str, ...]]
+"""
+The pattern, the rewrite and the imports of edits that are the same.
+"""
+
+
+def canonical(*, rewrite: Rewrite) -> Identity:
     """
     :return: The pattern and rewrite with holes numbered in the order they stand.
     """
@@ -259,35 +265,73 @@ def is_done_by_hand_written(*, edit: ManualEdit) -> bool:
     )
 
 
-def edits_of(*, repository: Repository) -> Iterator[ManualEdit]:
+@dataclass(frozen=True, kw_only=True)
+class ChangedFile:
     """
-    :return: Every small edit of the pull requests.
+    One file one commit changed.
+    """
+
+    pull_request_number: int
+    """
+    The pull request that holds the commit.
+    """
+
+    commit: str
+    """
+    The commit.
+    """
+
+    old_path: str
+    """
+    The file before it.
+    """
+
+    new_path: str
+    """
+    The file after it.
+    """
+
+    def edits(self, *, repository: Repository) -> Iterator[ManualEdit]:
+        """
+        :return: Every small edit of the file.
+        """
+        path = Path(self.old_path)
+        before, after = (
+            libcst.parse_module(repository.git("show", f"{commit}:{name}"))
+            for commit, name in (
+                (f"{self.commit}^", self.old_path),
+                (self.commit, self.new_path),
+            )
+        )
+        target = RuleTarget.from_module(module=before, path=path)
+        versions = CodeVersions(
+            before=target.names,
+            after=ModuleNames(shape=SyntaxShape.from_node(node=after), path=path),
+        )
+        for edit in versions.edits():
+            if edit.size <= MOST_NODES:
+                yield ManualEdit(
+                    pull_request_number=self.pull_request_number,
+                    commit=self.commit,
+                    path=self.old_path,
+                    target=target,
+                    edit=edit,
+                )
+
+
+def files_of(*, repository: Repository) -> Iterator[ChangedFile]:
+    """
+    :return: Every Python file each commit of the pull requests changed.
     """
     for number, commit in repository.commits():
         for old_path, new_path in repository.changed_files(commit=commit):
-            if SKIPPED_PARTS.intersection(Path(old_path).parts):
-                continue
-            path = Path(old_path)
-            target = RuleTarget.from_module(
-                module=libcst.parse_module(
-                    repository.git("show", f"{commit}^:{old_path}")
-                ),
-                path=path,
-            )
-            after = libcst.parse_module(repository.git("show", f"{commit}:{new_path}"))
-            versions = CodeVersions(
-                before=target.names,
-                after=ModuleNames(shape=SyntaxShape.from_node(node=after), path=path),
-            )
-            for edit in versions.edits():
-                if edit.size <= MOST_NODES:
-                    yield ManualEdit(
-                        pull_request_number=number,
-                        commit=commit,
-                        path=old_path,
-                        target=target,
-                        edit=edit,
-                    )
+            if not SKIPPED_PARTS.intersection(Path(old_path).parts):
+                yield ChangedFile(
+                    pull_request_number=number,
+                    commit=commit,
+                    old_path=old_path,
+                    new_path=new_path,
+                )
 
 
 def later_outcome(*, rule: RewriteRule, edit: ManualEdit) -> str:
@@ -307,48 +351,51 @@ def later_outcome(*, rule: RewriteRule, edit: ManualEdit) -> str:
 
 
 if __name__ == "__main__":
-    source, output = Path(sys.argv[1]), Path(sys.argv[2])
-    groups: dict[tuple[str, str, tuple[str, ...]], list[ManualEdit]] = defaultdict(list)
-    left_out: dict[str, int] = defaultdict(int)
-    renames: set[tuple[str, str, tuple[str, ...]]] = set()
+    clone, output = Repository(root=Path(sys.argv[1])), Path(sys.argv[2])
+    left_out: Counter[str] = Counter()
+    renames: set[Identity] = set()
+    found_in: dict[Identity, list[tuple[ChangedFile, int]]] = defaultdict(list)
     read = 0
-    for found in edits_of(repository=Repository(root=source)):
-        read += 1
-        if found.form is None:
-            left_out["names nothing explains"] += 1
-            continue
-        identity = canonical(rewrite=found.form.rewrite)
-        groups[identity].append(found)
-        if is_plain_rename(rewrite=found.form.rewrite):
-            renames.add(identity)
+    for changed_file in files_of(repository=clone):
+        for position, manual_edit in enumerate(changed_file.edits(repository=clone)):
+            read += 1
+            if manual_edit.form is None:
+                left_out["edits with names nothing explains"] += 1
+                continue
+            identity = canonical(rewrite=manual_edit.form.rewrite)
+            found_in[identity].append((changed_file, position))
+            if is_plain_rename(rewrite=manual_edit.form.rewrite):
+                renames.add(identity)
     records = []
-    for identity, edits in groups.items():
-        mined = [edit for edit in edits if edit.pull_request_number in MINED]
-        if len(mined) < FEWEST_EDITS:
+    for identity, places in found_in.items():
+        mined_count = sum(file.pull_request_number in MINED for file, _ in places)
+        if mined_count < FEWEST_EDITS:
             continue
         if identity in renames:
             left_out["groups that are plain renames"] += 1
             continue
-        if is_done_by_hand_written(edit=mined[0]):
+        first, second, *later = (
+            list(file.edits(repository=clone))[position] for file, position in places
+        )
+        if is_done_by_hand_written(edit=first):
             left_out["groups a hand-written fixer makes"] += 1
             continue
-        learned = LearnedRewrites.from_edits(edits=[edit.edit for edit in mined[:2]])
-        name = f"group-{len(records) + 1:02}"
-        TextFile(path=output / f"{name}.py").write(
+        learned = LearnedRewrites.from_edits(edits=[first.edit, second.edit])
+        group_name = f"group-{len(records) + 1:02}"
+        TextFile(path=output / f"{group_name}.py").write(
             text=RuleSource(rule=learned.rule, correction_count=2).text
         )
         records.append(
             {
-                "name": name,
+                "name": group_name,
                 "pattern": identity[0],
                 "rewrite": identity[1],
                 "imports": identity[2],
-                "learned_from": [edit.record for edit in mined[:2]],
+                "learned_from": [first.record, second.record],
                 "later": [
                     edit.record
                     | {"outcome": later_outcome(rule=learned.rule, edit=edit)}
-                    for edit in edits
-                    if edit not in mined[:2]
+                    for edit in later
                 ],
             }
         )

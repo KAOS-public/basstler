@@ -262,18 +262,20 @@ class Rewrite:
             for keyword, argument in wanted.by_keyword.items()
             if keyword not in expected.by_keyword
         ]
-        arguments: list[libcst.Arg] = []
+        positional = [
+            node.with_changes(comma=libcst.MaybeSentinel.DEFAULT)
+            for argument in wanted.positional
+            for node in argument.built_items(substitution=substitution)
+        ]
+        if len(positional) == len(actual.positional):
+            positional = [
+                old.node.with_changes(value=new.value, star=new.star)
+                for old, new in zip(actual.positional, positional, strict=True)
+            ]
+        arguments: list[libcst.Arg] = positional
         for argument in actual.arguments:
             keyword = argument.fields[NodeField.KEYWORD]
             if keyword is None and argument.fields["star"] != "**":
-                index = len([other for other in arguments if other.keyword is None])
-                if index < len(wanted.positional):
-                    value = self.argument(
-                        shape=wanted.positional[index], substitution=substitution
-                    ).value
-                    arguments.append(argument.node.with_changes(value=value))
-                    continue
-                arguments.append(argument.node)
                 continue
             if keyword is None or keyword.name not in expected.by_keyword:
                 arguments.append(argument.node)

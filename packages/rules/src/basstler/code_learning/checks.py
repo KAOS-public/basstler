@@ -10,17 +10,19 @@ import difflib
 import sys
 import tempfile
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from functools import cached_property
+from importlib.util import find_spec
 from pathlib import Path
 
 import libcst
 from pydantic import TypeAdapter
 
 from basstler.code_learning.edits import CodeVersions
-from basstler.code_learning.shapes import SyntaxShape
+from basstler.code_learning.module_names import ImportedName
 from basstler.code_learning.rules import LearnedRule, RuleTarget
+from basstler.code_learning.shapes import SyntaxShape
 from basstler.code_modification.source_file import EditablePythonSourceFile
 from basstler.code_rules.fixes import UnfixablePlace
 from basstler.json_model import ValidatedJSONModel
@@ -196,6 +198,53 @@ class NameLinter:
 
 
 @dataclass(frozen=True, kw_only=True)
+class ImportableModules:
+    """
+    What code of a repository can import: the repository's own files, and what is
+    installed.
+    """
+
+    paths: tuple[Path, ...]
+    """
+    The repository's Python files.
+    """
+
+    def file_of(self, *, module: str) -> Path | None:
+        """
+        :param module: A dotted module name.
+        :return: The repository's file that holds it, ``None`` where it has none.
+        """
+        directory = tuple(module.split("."))
+        return next(
+            (
+                path
+                for path in self.paths
+                if path.with_suffix("").parts[-len(directory) :] == directory
+                or path.parts[-len(directory) - 1 :] == (*directory, "__init__.py")
+            ),
+            None,
+        )
+
+    def holds(self, *, imported: ImportedName) -> bool:
+        """
+        :return: Whether *imported* can be imported, as far as the files tell without
+            running any.
+        """
+        path = self.file_of(module=imported.module)
+        if path is not None:
+            names = RuleTarget.from_path(path=path).names
+            return (
+                imported.member is None
+                or imported.member in names.assigned
+                or imported.member in names.imported
+                or self.file_of(module=imported.qualified_name) is not None
+            )
+        top = imported.module.split(".")[0]
+        is_own = any(top in path.parts[:-1] for path in self.paths)
+        return not is_own and find_spec(top) is not None
+
+
+@dataclass(frozen=True, kw_only=True)
 class PlaceChange:
     """
     One place a rule changes, as text.
@@ -365,6 +414,11 @@ class RepositoryRun:
     The files the rule found something in.
     """
 
+    searched: tuple[Path, ...]
+    """
+    Every file it looked in.
+    """
+
     @classmethod
     def from_paths(cls, *, rule: LearnedRule, paths: Sequence[Path]) -> RepositoryRun:
         """
@@ -372,7 +426,10 @@ class RepositoryRun:
         :return: What *rule* does to them.
         """
         found = (FileChange.from_file(rule=rule, path=path) for path in paths)
-        return cls(changes=tuple(change for change in found if change is not None))
+        return cls(
+            changes=tuple(change for change in found if change is not None),
+            searched=tuple(paths),
+        )
 
     @property
     def places(self) -> tuple[PlaceChange, ...]:
@@ -392,7 +449,8 @@ class RepositoryRun:
         """
         :return: What is wrong with the changed files that was not wrong before: code
             that does not parse, a name nothing defines, an import nothing uses any
-            more, and a file the rule never finishes.
+            more, one of something that is not there, and a file the rule never
+            finishes.
         """
         changed = [change for change in self.changes if change.after != change.before]
         found = [
@@ -411,4 +469,28 @@ class RepositoryRun:
             found.extend(
                 f"{change.path.as_posix()}: {problem}" for problem in (new - old)
             )
+            if all(problem.startswith("F") for problem in new):
+                found.extend(self.missing_imports(change=change))
         return found
+
+    def missing_imports(self, *, change: FileChange) -> Iterator[str]:
+        """
+        :param change: A changed file that parses.
+        :return: What is wrong with each import it has that it had not before.
+        """
+        modules = ImportableModules(paths=self.searched)
+        before, after = (
+            RuleTarget.from_module(
+                module=libcst.parse_module(source), path=change.path
+            ).names.imported
+            for source in (change.before, change.after)
+        )
+        for name, imported in after.items():
+            if (
+                name not in before
+                and not imported.is_relative
+                and not modules.holds(imported=imported)
+            ):
+                yield (
+                    f"{change.path.as_posix()}: nothing provides `{imported.statement}`"
+                )

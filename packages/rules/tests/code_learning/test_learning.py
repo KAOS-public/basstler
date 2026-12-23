@@ -66,6 +66,39 @@ def test_what_a_correction_passes_on_becomes_a_hole():
     )
 
 
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        ("print(page, name)", "print(name)"),
+        ("print(page)", "print(page, 1)"),
+        ("print(page, name, sep=mark)", "print(name, page, page, sep=mark)"),
+    ],
+)
+def test_a_call_gets_the_arguments_the_example_leaves_it(before, after):
+    """
+    Arguments the correction drops go and those it adds come.
+    """
+    versions = CodeVersions.from_sources(before=before, after=after)
+    (rewrite,) = LearnedRewrites.from_examples(examples=[versions]).rule.rewrites
+
+    assert rewrite.rewritten(source=before) == after
+
+
+def test_a_value_both_unpacked_and_passed_whole_is_kept_as_written():
+    """
+    ``*names`` stands for any number of arguments, ``names`` for one: no hole is both.
+    """
+    versions = CodeVersions.from_sources(
+        before="print(*names)", after="print([*names], names)"
+    )
+    (rewrite,) = LearnedRewrites.from_examples(examples=[versions]).rule.rewrites
+
+    assert rewrite.rewritten(source="print(*names, sep=mark)") == (
+        "print([*names], names, sep=mark)"
+    )
+    assert rewrite.rewritten(source="print(*others)") is None
+
+
 def test_two_corrections_of_different_length_give_any_number_of_arguments():
     """
     Two and three joined parts come to one rewrite of any number of them.
@@ -201,6 +234,25 @@ def test_a_name_the_new_code_leaves_undefined_is_a_problem(tmp_path):
     run = RepositoryRun.from_paths(rule=rule, paths=[path])
 
     assert run.problems() == [f"{path.as_posix()}: F821: Undefined name `text`"]
+
+
+def test_an_import_of_something_that_is_not_there_is_a_problem(tmp_path):
+    """
+    A repository without the class the new code uses is told so.
+    """
+    path = tmp_path / "module.py"
+    TextFile(path=path).write(text="value = str(page)\n")
+    rewrite = Rewrite(
+        before="str(PAGE)",
+        after="Page.address(PAGE)",
+        holes=("PAGE",),
+        imports=("from pages import Page",),
+    )
+    run = RepositoryRun.from_paths(rule=RewriteRule(rewrites=(rewrite,)), paths=[path])
+
+    assert run.problems() == [
+        f"{path.as_posix()}: nothing provides `from pages import Page`"
+    ]
 
 
 def test_a_rule_written_to_a_file_reads_back_the_same(tmp_path):

@@ -299,7 +299,9 @@ class EditOpener:
         """
         :return: The largest pieces of code both sides hold, in the order of the source.
         """
-        wanted = {shape for shape in self.values(shape=after)}
+        wanted = set(self.values(shape=after)) - self.unpacked_and_whole(
+            before=before, after=after
+        )
         found: list[SyntaxShape] = []
         covered: set[int] = set()
         for shape in self.values(shape=before):
@@ -311,6 +313,26 @@ class EditOpener:
             if shape not in found:
                 found.append(shape)
         return found
+
+    @staticmethod
+    def unpacked_and_whole(
+        *, before: SyntaxShape, after: SyntaxShape
+    ) -> set[SyntaxShape]:
+        """
+        :return: The code that is unpacked at one place and taken whole at another: a
+            hole for it would stand for any number of values at the first and for one at
+            the second.
+        """
+        unpacked: set[SyntaxShape] = set()
+        whole: set[SyntaxShape] = set()
+        for shape in (*before.descendants(), *after.descendants()):
+            is_unpacking = (
+                shape.kind is libcst.StarredElement or shape.fields.get("star") == "*"
+            )
+            for name, child in shape.children:
+                is_unpacked = is_unpacking and name == NodeField.VALUE
+                (unpacked if is_unpacked else whole).add(child)
+        return unpacked & whole
 
     def as_written(self) -> OpenEdit:
         """
