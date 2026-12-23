@@ -24,8 +24,13 @@ from basstler.behaviour_diff.value_difference import (
     RunText,
     RunTextRemover,
     ValueComparison,
+    ValueDifference,
 )
-from basstler.behaviour_diff.value_text import DifferenceText, ValueText
+from basstler.behaviour_diff.value_text import (
+    DifferenceText,
+    DifferenceTexts,
+    ValueText,
+)
 
 from .conftest import Replay
 
@@ -170,6 +175,22 @@ def test_of_a_long_text_only_the_differing_lines_are_shown():
     text = DifferenceText.of(difference)
 
     assert (text.before, text.after) == ("b", "B")
+
+
+def test_what_a_call_does_besides_returning_is_shown_together():
+    effects = [["os.mkdir", "new"], ["os.remove", "old"]]
+    differences = tuple(
+        ValueDifference(
+            path=(OutcomePart.EFFECTS, f"[{number}]"),
+            before=ABSENT,
+            after={NodeKey.KIND: NodeKind.LIST, NodeKey.ITEMS: effect},
+        )
+        for number, effect in enumerate(effects)
+    )
+
+    (text,) = DifferenceTexts(differences=differences).texts()
+
+    assert text.after == 'os.mkdir: "new"\nos.remove: "old"'
 
 
 def test_a_value_is_written_much_as_python_writes_it():

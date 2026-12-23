@@ -4,11 +4,14 @@ What is recorded of a call made with arguments given as data.
 
 from __future__ import annotations
 
+from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
 
-from basstler.behaviour_diff.probe.recorder import EffectKind, OutcomeKind
+from basstler.behaviour_diff.probe.recorder import CallRecorder, EffectKind, OutcomeKind
+from basstler.behaviour_diff.probe.settings import ProbeSettings, RecordingLimits
 from basstler.behaviour_diff.probe.snapshot import NodeKey, NodeKind, Snapshotter
 from basstler.behaviour_diff.probe.rebuild import RebuildObstacle, rebuild
 
@@ -179,3 +182,26 @@ def test_made_up_inputs_differ_from_the_recorded_one(replay_sample: Replay):
     _, made_up = replay_sample("before", "halves", recorded, makes_inputs=True)
 
     assert {each["number"] for each in made_up} == {10, 8, 0, -9}
+
+
+# %% choosing the tests that run
+
+
+@dataclass(frozen=True)
+class NamedTest:
+    nodeid: str
+
+
+def test_a_file_that_used_up_its_time_is_left():
+    limits = RecordingLimits(seconds_for_each_file=15)
+    plugin = CallRecorder(
+        settings=ProbeSettings("", {}, limits=limits),
+        seconds_of_files=Counter({"slow.py": 20}),
+    )
+
+    left_out = {
+        test: plugin.pytest_runtest_protocol(NamedTest(test))
+        for test in ("slow.py::first", "quick.py::first")
+    }
+
+    assert left_out == {"slow.py::first": True, "quick.py::first": None}

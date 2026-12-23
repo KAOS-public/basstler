@@ -236,5 +236,42 @@ class DifferenceTexts:
                     after=f"{ending.after} {written.of(after)}",
                 )
             )
+        effects = [each for each in shown if self.is_whole_effect(each)]
+        shown = [each for each in shown if each not in effects]
         texts.extend(map(DifferenceText.of, shown))
+        if effects:
+            before, after = (
+                "\n".join(map(self.effect_text, sides)) or "nothing"
+                for sides in (
+                    [each.before for each in effects if each.before != ABSENT],
+                    [each.after for each in effects if each.after != ABSENT],
+                )
+            )
+            texts.append(
+                DifferenceText(
+                    part="what it did besides returning", before=before, after=after
+                )
+            )
         return tuple(texts[: self.most])
+
+    @staticmethod
+    def is_whole_effect(difference: ValueDifference) -> bool:
+        """
+        :return: Whether a difference is an effect only one side has, or two unlike ones.
+        """
+        return difference.path[0] == OutcomePart.EFFECTS and len(difference.path) == 2
+
+    @staticmethod
+    def effect_text(effect: Any) -> str:
+        """
+        :param effect: The snapshot of an effect's kind and detail.
+        :return: The kind, and what it was done to.
+        """
+        if NodeKey.FIELDS in effect:
+            ((kind, detail),) = effect[NodeKey.FIELDS].items()
+        else:
+            kind, detail = effect[NodeKey.ITEMS]
+        subject = detail
+        if isinstance(detail, dict) and detail[NodeKey.KIND] == NodeKind.TUPLE:
+            subject = next(iter(detail[NodeKey.ITEMS]), detail)
+        return f"{kind}: {ValueText().of(subject)}"
