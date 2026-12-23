@@ -1,5 +1,7 @@
 """Formats the given files."""
 
+from __future__ import annotations
+
 import subprocess
 import sys
 

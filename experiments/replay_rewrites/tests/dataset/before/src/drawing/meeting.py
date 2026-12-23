@@ -1,5 +1,7 @@
 """Arranges a meeting."""
 
+from __future__ import annotations
+
 from drawing import shapes
 from drawing.names import Circle
 

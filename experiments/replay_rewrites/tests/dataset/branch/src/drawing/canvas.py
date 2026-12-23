@@ -1,5 +1,7 @@
 """Draws the shapes."""
 
+from __future__ import annotations
+
 from drawing.shapes import Circle
 
 

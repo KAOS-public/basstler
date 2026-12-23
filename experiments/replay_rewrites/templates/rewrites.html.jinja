@@ -54,7 +54,7 @@ footer { margin: 3rem auto; color: var(--soft); font-size: .95rem; }
 <span>Merging it</span><div class="bar"><i class="left" style="width: 100%"></i></div><b>{{ merged }}</b>
 <span>Repeating it</span><div class="bar"><i class="left" style="width: {{ (100 * repeated / merged) | round(1) }}%"></i></div><b>{{ repeated }}</b>
 </div>
-<p>The rewrite is <a href="{{ link }}{{ rewrite.pull_request_number }}">#{{ rewrite.pull_request_number }}</a>, which made every method take its arguments by name. It touched {{ spared | length }} of the {{ cost.conflicting | length }} pull requests that conflict with main. Most of them conflict with other work too, so this saves files, not whole pull requests: only <a href="{{ link }}455">#455</a> and <a href="{{ link }}496">#496</a> end up to date with every test passing.</p>
+<p>The rewrite is <a href="{{ link }}{{ rewrite.pull_request_number }}">#{{ rewrite.pull_request_number }}</a>, which made every method take its arguments by name. It touched {{ spared | length }} of the {{ cost.conflicting | length }} pull requests that conflict with main. Most of them conflict with other work too, so this saves files, not whole pull requests: only <a href="{{ link }}455">#455</a> and <a href="{{ link }}496">#496</a> end up to date with the tests of what they touch passing.</p>
 </header>
 <main>
 <h2>Which changes of main made files conflict</h2>

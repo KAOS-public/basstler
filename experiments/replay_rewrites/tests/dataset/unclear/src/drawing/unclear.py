@@ -1,5 +1,7 @@
 """A shape nobody can tell the kind of."""
 
+from __future__ import annotations
+
 
 def first(shapes: list) -> object:
     """The first one, moved."""

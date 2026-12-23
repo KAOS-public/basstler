@@ -1,5 +1,7 @@
 """Shapes on a canvas."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 
 
@@ -25,11 +27,11 @@ class Circle(Placed, Coloured):
     radius: int
 
     @classmethod
-    def from_diameter(cls, *, diameter: int) -> "Circle":
+    def from_diameter(cls, *, diameter: int) -> Circle:
         """Build a red one."""
         return cls(colour="red", left=0, top=0, radius=diameter // 2)
 
-    def moved(self, *, right: int, down: int) -> "Circle":
+    def moved(self, *, right: int, down: int) -> Circle:
         """Move it."""
         return Circle(
             colour=self.colour,
@@ -38,6 +40,6 @@ class Circle(Placed, Coloured):
             radius=self.radius,
         )
 
-    def turned(self, *, degrees: int) -> "Circle":
+    def turned(self, *, degrees: int) -> Circle:
         """Turn it, which nobody sees."""
         return self
