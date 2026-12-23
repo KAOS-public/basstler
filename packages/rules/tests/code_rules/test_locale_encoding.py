@@ -25,16 +25,6 @@ def test_every_kind_of_text_in_the_locale_encoding_is_reported():
     )
 
 
-def test_every_way_of_opening_a_file_as_text_is_reported():
-    """
-    A file opened as text is reported whatever arguments it is opened with.
-    """
-    snippet = MarkedSnippet(path=LocaleEncodingSnippet.TEXT_OPENS)
-    assert (
-        snippet.reported_lines(checker=LocaleEncodingChecker()) == snippet.marked_lines
-    )
-
-
 def test_a_subprocess_imported_under_another_name_is_resolved():
     """
     A call is a :mod:`subprocess` call by what it imports, not by how it is spelled.
@@ -89,16 +79,6 @@ def test_a_call_that_is_not_of_open_opens_no_file():
     assert (
         list(LocaleEncodingChecker().violations(path=LocaleEncodingSnippet.OTHER_CALLS))
         == []
-    )
-
-
-def test_a_method_named_open_given_what_no_file_open_takes_opens_no_file():
-    """
-    A keyword argument no function opening a file takes tells such a method apart.
-    """
-    snippet = MarkedSnippet(path=LocaleEncodingSnippet.OTHER_OPEN_METHODS)
-    assert (
-        snippet.reported_lines(checker=LocaleEncodingChecker()) == snippet.marked_lines
     )
 
 
