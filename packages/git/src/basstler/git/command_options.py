@@ -207,9 +207,24 @@ class GitOption(StrEnum):
     Fetches only the latest commit of each reference, without its history.
     """
 
+    LINE_NUMBERS = "--line-number"
+    """
+    Prints the number of each matching line.
+    """
+
     LIST = "--list"
     """
     Lists the tags instead of creating one.
+    """
+
+    SOURCE = "--source"
+    """
+    Name the commit whose attribute files are read, instead of the checked out ones.
+    """
+
+    MERGE_BASE = "--merge-base"
+    """
+    Merges as if the commit given were the two sides' common ancestor.
     """
 
     MERGED = "--merged"
@@ -255,6 +270,11 @@ class GitOption(StrEnum):
     NO_EXTERNAL_DIFF = "--no-ext-diff"
     """
     Ignores any external diff program the configuration names.
+    """
+
+    NO_FILE_NAMES = "-h"
+    """
+    Prints the matching lines without the file each is in.
     """
 
     NO_MERGES = "--no-merges"
@@ -422,6 +442,11 @@ class GitOption(StrEnum):
     TAGS = "--tags"
     """
     Lists only tags.
+    """
+
+    TEXT_FILES_ONLY = "-I"
+    """
+    Leaves binary files out of a search.
     """
 
     TRACKED_FILES_ONLY = "--untracked-files=no"

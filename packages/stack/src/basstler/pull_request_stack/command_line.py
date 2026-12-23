@@ -1,12 +1,13 @@
 """
 The ``basstler stack`` commands: printing a stack read from its pull requests' bases,
-and restacking it.
+restacking it, and sorting every open pull request.
 """
 
 from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
 
@@ -20,11 +21,15 @@ from basstler.git.commands import GitCommandRunner
 from basstler.git.remote import Remote
 from basstler.github.client import GitHubReader, GitHubRestClient
 from basstler.github.repository import PullRequestReference, Repository
+from basstler.open_pull_requests.reading import OpenPileReader
+from basstler.open_pull_requests.report import PileReport
+from basstler.open_pull_requests.sorting import PullRequestSorter
 from basstler.pull_request_stack.command_names import StackCommand
 from basstler.pull_request_stack.model import PullRequestStack
 from basstler.pull_request_stack.reader import PullRequestStackReader
 from basstler.pull_request_stack.restack import StackRestack
 from basstler.standard_streams import StandardStreamHandler
+from basstler.text_file import TextFile
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -112,7 +117,8 @@ class StackRequest:
 
 stack_app = App(
     name=StackCommand.group,
-    help="Read a stack of pull requests from their bases, and restack it.",
+    help="Read stacks of pull requests from their bases, restack them, and sort every "
+    "open pull request.",
 )
 """
 The ``stack`` command group.
@@ -190,4 +196,46 @@ def restack(
     logger.info(json.dumps(to_json(report), indent=2))
     if report.needs_attention:
         return StackExitCode.BRANCH_NEEDS_ATTENTION
+    return StackExitCode.SUCCESS
+
+
+@stack_app.command(name=StackCommand.SORT_OPEN)
+def sort_open(
+    *,
+    repository_name: Annotated[str | None, Parameter(name="--repository")] = None,
+    remote_name: Annotated[str, Parameter(name="--remote")] = "origin",
+    page: Path | None = None,
+    data: Path | None = None,
+) -> StackExitCode:
+    """
+    Sort every open pull request into the few groups that are settled together, and
+    print what to do about each group with what was found for each pull request.
+
+    :param repository_name: Whose pull requests to read, as ``owner/name``; the
+        remote's by default.
+    :param remote_name: The remote of the current checkout the pull requests' commits
+        are fetched from; no branch and no file is touched.
+    :param page: Where to write the groups as an HTML page.
+    :param data: Where to write the sorted pull requests as JSON.
+    :return: :attr:`StackExitCode.SUCCESS`; a failure raises instead.
+    """
+    remote = Remote(
+        git=GitCommandRunner(working_directory=Path.cwd()), location=remote_name
+    )
+    repository = Repository.from_name_or_remote(
+        name=repository_name, git=remote.git, remote=remote_name
+    )
+    pile = OpenPileReader(
+        repository=repository, client=GitHubRestClient(), remote=remote
+    ).read()
+    report = PileReport(
+        repository=repository,
+        pile=PullRequestSorter().sort(pile=pile),
+        read_at=datetime.now(tz=UTC),
+    )
+    logger.info(report.text)
+    if page is not None:
+        TextFile(path=page).write(text=report.html)
+    if data is not None:
+        TextFile(path=data).write(text=json.dumps(report.to_json(), indent=1))
     return StackExitCode.SUCCESS

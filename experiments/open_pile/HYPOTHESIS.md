@@ -89,3 +89,47 @@ content, checks or conflicts.
 experiment that 95 % of the merge conflicts involve a pull request open for more than two weeks. That
 says almost nothing: about 90 % of *all* the pairs compared there involve one. It is withdrawn, and
 nothing here rests on it. The merge rates (56 % within a day, 8 % in the week after the first) stand.
+
+**23 December 2026, 10:00 UTC: the rules are frozen in the commit that adds this note.** They were
+settled on the even-numbered pull requests alone. No odd-numbered one has been looked at one by one,
+with the exceptions named below.
+
+The rules, asked in this order; the first that applies decides:
+
+1. *Already there*: merging the change into `main`, or into another open pull request that is to land
+   and merges cleanly, changes no file; or another open pull request holds all its commits and only
+   collects others (it joins two or more, and at most a third of its lines are its own).
+2. *Never merges*: its description says so before the first heading.
+3. *Waits*: opened on the branch of another open one, or holding its commits.
+4. *Overtaken*: opened on a branch that is not on `main` and has no open pull request; or more than 20 %
+   of its lines **and** more than 50 lines conflict with `main`. Conflicts a script can redo, places
+   where both sides only add lines, and files whose folder moved are not counted.
+5. *Too large*: more than 1,500 changed lines (an hour at 25 lines a minute).
+6. *A session can finish it*: a smaller conflict, or checks that failed, were stopped, never ran or are
+   still running, or no change yet.
+7. *Ready*: everything else.
+
+Conflicts are decided by git's own merge in memory, never by a label or by what GitHub says of a
+draft.
+
+What was changed while settling: a rule for a base branch nobody opened (#328), the 50 lines (#314),
+the order of 2 and 3 (#382), and what counts as a collection. For the last, three odd-numbered pull
+requests were seen by their commit lists because even-numbered ones are part of them: #299, #381
+and #495. #313 is known to share its base branch with #328.
+
+*What the even half says about H3, so nobody is surprised:* over all three distances the rules and the
+simple rule are level (both 72 %). Success on the odd half is not expected.
+
+*H4, fixed now.* GitHub's record names only the *last* base of a pull request, and a base moves to `main`
+when its parent lands. Read from it, every merged pull request looks unstacked, and the answer is
+already in the question. So the position in a stack and the size are read from the recorded
+branch moves instead: which open pull requests a branch held when it was opened, and its lines one day
+later. On the even half, "built on another open pull request" got stuck in 26 of 29 cases against 10 of
+85, "1,500 lines or more" in 16 of 24 against 20 of 90. Tested on the odd half: the first alone, the
+second alone, and either of the two. The totals by size had been seen for both halves before; those by
+stack position only for the even half.
+
+*Readers for H2.* 25 of the odd-numbered open pull requests are drawn with Python's
+`random.Random(20261223).sample`. Every reader gets the group descriptions of the page, the order of the
+rules in words, the title, the description, and a clone to run git in, but not the command, its answer
+or this file.

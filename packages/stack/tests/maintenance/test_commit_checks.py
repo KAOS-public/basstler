@@ -93,6 +93,37 @@ def test_a_commit_nothing_reported_on_is_not_reported():
     assert repository.check_state(commit=HEAD_SHA) is CombinedCheckState.NOT_REPORTED
 
 
+def test_every_check_of_a_commit_is_read_by_name():
+    """
+    The checks behind the verdict are those the pull request's own state names.
+    """
+    repository = a_repository_reporting(
+        RecordedRestResponse.CHECK_RUNS, RecordedRestResponse.STATUS
+    )
+    expected = (
+        make_reader(pull_request_responses())
+        .read_current_state(pull_request_number=NUMBER)
+        .checks
+    )
+
+    checks = repository.check_status(commit=HEAD_SHA)
+
+    assert {check.name for check in checks.results} == {
+        check.name for check in expected.results
+    }
+
+
+def test_a_commit_nothing_reported_on_has_no_checks():
+    """
+    No checks are told apart from checks that failed.
+    """
+    repository = a_repository_reporting(
+        RecordedRestResponse.CHECK_RUNS_NONE, RecordedRestResponse.STATUS_NONE
+    )
+
+    assert repository.check_status(commit=HEAD_SHA) is None
+
+
 # %% route types
 
 

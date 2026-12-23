@@ -1,0 +1,523 @@
+[
+ {
+  "number": 10,
+  "merged": true,
+  "weeks_before": 1,
+  "asked_at": "2026-10-26T00:38:41+00:00",
+  "group": "too large",
+  "evidence": [
+   "1,858 lines in 29 files; one sitting is about 1,500.",
+   "Its folders cut it into 2 parts: .github, src (1,188 lines), tests (670 lines). Which part needs which is not known.",
+   "Conflicts with main in 57 of its 1,858 lines: tests.yml, constants.py."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 10,
+  "merged": true,
+  "weeks_before": 2,
+  "asked_at": "2026-10-19T00:38:41+00:00",
+  "group": "too large",
+  "evidence": [
+   "1,858 lines in 29 files; one sitting is about 1,500.",
+   "Its folders cut it into 2 parts: .github, src (1,188 lines), tests (670 lines). Which part needs which is not known."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 12,
+  "merged": false,
+  "weeks_before": 1,
+  "asked_at": "2026-10-26T00:44:41+00:00",
+  "group": "overtaken",
+  "evidence": [
+   "Conflicts with main in 47 of the 56 files it changes, and in 59% of its lines.",
+   "Landed there since: #75, #76, #74 and 26 more.",
+   "Dropping it loses 258 lines that main has nowhere, of the 315 it brought."
+  ],
+  "simple_rule_is_right": false,
+  "rules_are_right": true
+ },
+ {
+  "number": 12,
+  "merged": false,
+  "weeks_before": 2,
+  "asked_at": "2026-10-19T00:44:41+00:00",
+  "group": "overtaken",
+  "evidence": [
+   "Conflicts with main in 35 of the 56 files it changes, and in 39% of its lines.",
+   "Landed there since: #5, #2, #3 and 1 more.",
+   "Dropping it loses 278 lines that main has nowhere, of the 315 it brought."
+  ],
+  "simple_rule_is_right": false,
+  "rules_are_right": true
+ },
+ {
+  "number": 18,
+  "merged": true,
+  "weeks_before": 1,
+  "asked_at": "2026-10-25T23:46:26+00:00",
+  "group": "ready",
+  "evidence": [
+   "Merges cleanly into main, and its checks passed.",
+   "29 landings on main came after the state they ran on."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 18,
+  "merged": true,
+  "weeks_before": 2,
+  "asked_at": "2026-10-18T23:46:26+00:00",
+  "group": "too large",
+  "evidence": [
+   "1,507 lines in 14 files; one sitting is about 1,500.",
+   "Its folders cut it into 2 parts: plugin, src (769 lines), tests (738 lines). Which part needs which is not known."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 44,
+  "merged": true,
+  "weeks_before": 1,
+  "asked_at": "2026-10-25T23:38:25+00:00",
+  "group": "overtaken",
+  "evidence": [
+   "Conflicts with main in 7 of the 7 files it changes, and in 97% of its lines.",
+   "Landed there since: #68, #66, #61 and 8 more.",
+   "Dropping it loses 417 lines that main has nowhere, of the 425 it brought."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": false
+ },
+ {
+  "number": 46,
+  "merged": false,
+  "weeks_before": 1,
+  "asked_at": "2026-10-26T00:18:19+00:00",
+  "group": "overtaken",
+  "evidence": [
+   "Conflicts with main in 3 of the 5 files it changes, and in 100% of its lines.",
+   "Landed there since: #66, #17, #6.",
+   "Dropping it loses 286 lines that main has nowhere, of the 287 it brought."
+  ],
+  "simple_rule_is_right": false,
+  "rules_are_right": true
+ },
+ {
+  "number": 142,
+  "merged": true,
+  "weeks_before": 1,
+  "asked_at": "2026-11-14T13:07:19+00:00",
+  "group": "overtaken",
+  "evidence": [
+   "Conflicts with main in 5 of the 16 files it changes, and in 21% of its lines.",
+   "Landed there since: #210, #154, #199 and 3 more.",
+   "Dropping it loses 294 lines that main has nowhere, of the 295 it brought."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": false
+ },
+ {
+  "number": 142,
+  "merged": true,
+  "weeks_before": 2,
+  "asked_at": "2026-11-07T13:07:19+00:00",
+  "group": "ready",
+  "evidence": [
+   "Merges cleanly into main, and its checks passed.",
+   "5 landings on main came after the state they ran on."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 214,
+  "merged": false,
+  "weeks_before": 1,
+  "asked_at": "2026-12-12T13:39:24+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #300."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 214,
+  "merged": false,
+  "weeks_before": 2,
+  "asked_at": "2026-12-05T13:39:24+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #300."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 214,
+  "merged": false,
+  "weeks_before": 4,
+  "asked_at": "2026-11-21T13:39:24+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #270."
+  ],
+  "simple_rule_is_right": false,
+  "rules_are_right": true
+ },
+ {
+  "number": 222,
+  "merged": true,
+  "weeks_before": 1,
+  "asked_at": "2026-11-14T16:57:06+00:00",
+  "group": "waits",
+  "evidence": [
+   "Holds the commits of #220, though it is opened on main."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 226,
+  "merged": false,
+  "weeks_before": 1,
+  "asked_at": "2026-12-12T13:39:25+00:00",
+  "group": "too large",
+  "evidence": [
+   "5,540 lines in 126 files; one sitting is about 1,500.",
+   "Its folders cut it into 5 parts: docs, packages/core, packages/git and 6 more (1,394 lines), packages/review-triage/src/basstler/review_triage: definitions.py, detection.py, file_moves.py and 5 more (1,497 lines), packages/review-triage/src/basstler: review_triage/subclass_substitutions.py, review_triage/triage.py, templates (283 lines), packages/review-triage/tests/review_triage: conftest.py, samples.py, test_base_branch_merges.py and 8 more (1,422 lines), packages/review-triage/tests/review_triage/test_subclass_substitutions.py, packages/reviews, test_support (944 lines). Which part needs which is not known.",
+   "Conflicts with main in 43 of its 5,540 lines: pull_request_changes.py, renames.py."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": false
+ },
+ {
+  "number": 226,
+  "merged": false,
+  "weeks_before": 2,
+  "asked_at": "2026-12-05T13:39:25+00:00",
+  "group": "too large",
+  "evidence": [
+   "5,540 lines in 126 files; one sitting is about 1,500.",
+   "Its folders cut it into 5 parts: docs, packages/core, packages/git and 6 more (1,394 lines), packages/review-triage/src/basstler/review_triage: definitions.py, detection.py, file_moves.py and 5 more (1,497 lines), packages/review-triage/src/basstler: review_triage/subclass_substitutions.py, review_triage/triage.py, templates (283 lines), packages/review-triage/tests/review_triage: conftest.py, samples.py, test_base_branch_merges.py and 8 more (1,422 lines), packages/review-triage/tests/review_triage/test_subclass_substitutions.py, packages/reviews, test_support (944 lines). Which part needs which is not known.",
+   "Conflicts with main in 37 of its 5,540 lines: renames.py."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": false
+ },
+ {
+  "number": 226,
+  "merged": false,
+  "weeks_before": 4,
+  "asked_at": "2026-11-21T13:39:25+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #270."
+  ],
+  "simple_rule_is_right": false,
+  "rules_are_right": true
+ },
+ {
+  "number": 228,
+  "merged": false,
+  "weeks_before": 1,
+  "asked_at": "2026-12-12T13:39:28+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #300."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 228,
+  "merged": false,
+  "weeks_before": 2,
+  "asked_at": "2026-12-05T13:39:28+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #300."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 228,
+  "merged": false,
+  "weeks_before": 4,
+  "asked_at": "2026-11-21T13:39:28+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #270."
+  ],
+  "simple_rule_is_right": false,
+  "rules_are_right": true
+ },
+ {
+  "number": 240,
+  "merged": false,
+  "weeks_before": 1,
+  "asked_at": "2026-12-11T20:52:49+00:00",
+  "group": "waits",
+  "evidence": [
+   "Opened on the branch of #238."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": false
+ },
+ {
+  "number": 240,
+  "merged": false,
+  "weeks_before": 2,
+  "asked_at": "2026-12-04T20:52:49+00:00",
+  "group": "waits",
+  "evidence": [
+   "Opened on the branch of #238."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": false
+ },
+ {
+  "number": 240,
+  "merged": false,
+  "weeks_before": 4,
+  "asked_at": "2026-11-20T20:52:49+00:00",
+  "group": "waits",
+  "evidence": [
+   "Opened on the branch of #238."
+  ],
+  "simple_rule_is_right": false,
+  "rules_are_right": false
+ },
+ {
+  "number": 254,
+  "merged": false,
+  "weeks_before": 1,
+  "asked_at": "2026-12-12T13:39:31+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #300."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 254,
+  "merged": false,
+  "weeks_before": 2,
+  "asked_at": "2026-12-05T13:39:31+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #300."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 254,
+  "merged": false,
+  "weeks_before": 4,
+  "asked_at": "2026-11-21T13:39:31+00:00",
+  "group": "waits",
+  "evidence": [
+   "Opened on the branch of #253.",
+   "3 have to land before it, #226 first."
+  ],
+  "simple_rule_is_right": false,
+  "rules_are_right": false
+ },
+ {
+  "number": 260,
+  "merged": true,
+  "weeks_before": 1,
+  "asked_at": "2026-11-20T09:56:54+00:00",
+  "group": "too large",
+  "evidence": [
+   "3,350 lines in 50 files; one sitting is about 1,500.",
+   "Its folders cut it into 3 parts: AGENTS.md, plugin, src/basstler/bash.py and 8 more (1,224 lines), src/basstler: regular_expression.py, render_common.py, review_triage and 3 more (779 lines), tests (1,347 lines). Which part needs which is not known."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 262,
+  "merged": false,
+  "weeks_before": 1,
+  "asked_at": "2026-12-11T20:52:48+00:00",
+  "group": "waits",
+  "evidence": [
+   "Opened on the branch of #226."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": false
+ },
+ {
+  "number": 262,
+  "merged": false,
+  "weeks_before": 2,
+  "asked_at": "2026-12-04T20:52:48+00:00",
+  "group": "waits",
+  "evidence": [
+   "Opened on the branch of #226."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": false
+ },
+ {
+  "number": 262,
+  "merged": false,
+  "weeks_before": 4,
+  "asked_at": "2026-11-20T20:52:48+00:00",
+  "group": "waits",
+  "evidence": [
+   "Opened on the branch of #226."
+  ],
+  "simple_rule_is_right": false,
+  "rules_are_right": false
+ },
+ {
+  "number": 266,
+  "merged": false,
+  "weeks_before": 1,
+  "asked_at": "2026-12-12T13:39:34+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #300."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 266,
+  "merged": false,
+  "weeks_before": 2,
+  "asked_at": "2026-12-05T13:39:34+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #300."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 266,
+  "merged": false,
+  "weeks_before": 4,
+  "asked_at": "2026-11-21T13:39:34+00:00",
+  "group": "waits",
+  "evidence": [
+   "Opened on the branch of #265.",
+   "4 have to land before it, #226 first."
+  ],
+  "simple_rule_is_right": false,
+  "rules_are_right": false
+ },
+ {
+  "number": 270,
+  "merged": false,
+  "weeks_before": 1,
+  "asked_at": "2026-12-12T13:39:35+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #300."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 270,
+  "merged": false,
+  "weeks_before": 2,
+  "asked_at": "2026-12-05T13:39:35+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #300."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 270,
+  "merged": false,
+  "weeks_before": 4,
+  "asked_at": "2026-11-21T13:39:35+00:00",
+  "group": "too large",
+  "evidence": [
+   "22,205 lines in 465 files; one sitting is about 1,500.",
+   "It collects #214, #222, #226, #227, #228, #253, #265, whose branches are its parts.",
+   "Conflicts with main in 880 of its 22,205 lines: bash_by_name.py, locale_encoding.py, tree_removal.py and 6 more."
+  ],
+  "simple_rule_is_right": false,
+  "rules_are_right": false
+ },
+ {
+  "number": 298,
+  "merged": true,
+  "weeks_before": 1,
+  "asked_at": "2026-11-24T13:55:17+00:00",
+  "group": "ready",
+  "evidence": [
+   "Merges cleanly into main, and its checks passed.",
+   "0 landings on main came after the state they ran on."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 310,
+  "merged": true,
+  "weeks_before": 1,
+  "asked_at": "2026-12-13T12:03:47+00:00",
+  "group": "ready",
+  "evidence": [
+   "Merges cleanly into main, and its checks passed.",
+   "61 landings on main came after the state they ran on."
+  ],
+  "simple_rule_is_right": false,
+  "rules_are_right": true
+ },
+ {
+  "number": 310,
+  "merged": true,
+  "weeks_before": 2,
+  "asked_at": "2026-12-06T12:03:47+00:00",
+  "group": "ready",
+  "evidence": [
+   "Merges cleanly into main, and its checks passed.",
+   "43 landings on main came after the state they ran on."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 314,
+  "merged": true,
+  "weeks_before": 1,
+  "asked_at": "2026-12-13T13:27:11+00:00",
+  "group": "session can finish",
+  "evidence": [
+   "Conflicts with main in 6 of its 10 lines: review-triage.yml, review-triage.md."
+  ],
+  "simple_rule_is_right": false,
+  "rules_are_right": true
+ },
+ {
+  "number": 314,
+  "merged": true,
+  "weeks_before": 2,
+  "asked_at": "2026-12-06T13:27:11+00:00",
+  "group": "ready",
+  "evidence": [
+   "Merges cleanly into main, and its checks passed.",
+   "43 landings on main came after the state they ran on."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ }
+]

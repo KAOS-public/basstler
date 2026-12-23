@@ -28,3 +28,7 @@ class StackCommand(BasstlerCommand):
     """
     Rebase every branch of a stack onto what it builds on and publish what moved.
     """
+    SORT_OPEN = "sort-open"
+    """
+    Sort every open pull request into the few groups that are settled together.
+    """

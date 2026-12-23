@@ -114,6 +114,20 @@ class RepositoryLabels(ABC):
 
 
 @dataclass(frozen=True, kw_only=True)
+class CommitCheckReader(ABC):
+    """
+    Reading every check reported on one commit.
+    """
+
+    @abstractmethod
+    def check_status(self, *, commit: str) -> CheckStatus | None:
+        """
+        :param commit: The commit the checks ran on.
+        :return: Its checks with the verdict over them, ``None`` when none reported.
+        """
+
+
+@dataclass(frozen=True, kw_only=True)
 class CredentialHolder(ABC):
     """
     Telling whose credential a client calls GitHub with.
@@ -304,7 +318,12 @@ class PullRequestListState(PullRequestListingSpecification, Enum):
 
 @dataclass(frozen=True, kw_only=True)
 class GitHubRepository(
-    HasRepository, ForkPullRequests, CommitChecks, RepositoryLabels, CredentialHolder
+    HasRepository,
+    ForkPullRequests,
+    CommitChecks,
+    CommitCheckReader,
+    RepositoryLabels,
+    CredentialHolder,
 ):
     """
     Every pull-request and label call this tooling makes, against one repository.
@@ -371,7 +390,7 @@ class GitHubRepository(
             )
         )
 
-    def check_state(self, *, commit: str) -> CombinedCheckState:
+    def check_status(self, *, commit: str) -> CheckStatus | None:
         runs = [
             run
             for page in self.client.get_pages(
@@ -394,7 +413,10 @@ class GitHubRepository(
             )
             for status in RestCombinedStatusPage.from_json(data=page).statuses
         ]
-        checks = CheckStatus.over(results=runs + statuses)
+        return CheckStatus.over(results=runs + statuses)
+
+    def check_state(self, *, commit: str) -> CombinedCheckState:
+        checks = self.check_status(commit=commit)
         return CombinedCheckState.NOT_REPORTED if checks is None else checks.state
 
     @staticmethod
