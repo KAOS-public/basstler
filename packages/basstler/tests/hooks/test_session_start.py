@@ -1676,18 +1676,17 @@ def test_names_the_install_lock_it_cannot_make(
     """
     A file where the locks are kept refuses the lock as a read-only directory does.
     """
-    lock = Path(
-        session_start_repository.configuration_value(
-            variable_name=ConfigurationVariable.INSTALL_LOCK
-        )
+    lock = session_start_repository.configuration_value(
+        variable_name=ConfigurationVariable.INSTALL_LOCK
     )
-    lock.parent.parent.mkdir(parents=True, exist_ok=True)
-    lock.parent.touch()
+    lock_directory = Path(lock).parent
+    lock_directory.parent.mkdir(parents=True, exist_ok=True)
+    lock_directory.touch()
 
     result = publish_and_run(session_start_repository)
 
     assert result.returncode == 0, result.stderr
-    assert lock.as_posix() in summary_value(result.stdout, SummaryLine.DEPENDENCIES)
+    assert lock in summary_value(result.stdout, SummaryLine.DEPENDENCIES)
 
 
 def test_reports_that_it_could_not_check_when_the_declaration_will_not_parse(
