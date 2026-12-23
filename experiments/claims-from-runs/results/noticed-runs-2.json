@@ -1,0 +1,64 @@
+[
+ {
+  "number": 533,
+  "path": "packages/core/src/basstler/playbook/session_start.py",
+  "function": "start_session",
+  "line": 311,
+  "kind": "a flag is flipped",
+  "tests": [
+   "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check"
+  ],
+  "without_break": ".                                                                        [100%]\n1 passed in 0.84s",
+  "with_break": "/tmp/basstler-worktree-d1nz5nkt/packages/core/tests/playbook/test_session_start.py:270: AssertionError: printed\n=========================== short test summary info ============================\nFAILED packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check\n1 failed in 0.71s"
+ },
+ {
+  "number": 533,
+  "path": "packages/core/src/basstler/playbook/session_start.py",
+  "function": "SessionStartPhase",
+  "line": 68,
+  "kind": "a number is one higher",
+  "tests": [
+   "packages/basstler/tests/hooks/test_session_start.py::test_the_setup_check_waits_for_a_step_slower_than_itself",
+   "packages/basstler/tests/hooks/test_session_start.py::test_the_steps_bringing_things_up_to_date_run_before_the_setup_check"
+  ],
+  "without_break": "..                                                                       [100%]\n2 passed in 13.31s",
+  "with_break": "/tmp/basstler-worktree-d1nz5nkt/packages/basstler/tests/hooks/test_session_start.py:2929: AssertionError: assert '1 check(s) n...rsonal-notes:' == 'ok'\n=========================== short test summary info ============================\nFAILED packages/basstler/tests/hooks/test_session_start.py::test_the_setup_check_waits_for_a_step_slower_than_itself\n1 failed, 1 passed in 12.55s"
+ },
+ {
+  "number": 533,
+  "path": "packages/reviews/src/basstler/upstream_reviews/session_start_steps.py",
+  "function": "UpstreamReviewsActionUpdate.phase",
+  "line": 88,
+  "kind": "None is returned instead",
+  "tests": [
+   "packages/basstler/tests/hooks/test_session_start.py::test_a_session_start_with_the_package_as_installed_runs_the_default_playbook"
+  ],
+  "without_break": ".                                                                        [100%]\n1 passed in 7.23s",
+  "with_break": "/tmp/basstler-worktree-d1nz5nkt/packages/basstler/tests/hooks/test_session_start.py:2961: assert '  steps:' not in 'session-sta...ere later)\\n'\n=========================== short test summary info ============================\nFAILED packages/basstler/tests/hooks/test_session_start.py::test_a_session_start_with_the_package_as_installed_runs_the_default_playbook\n1 failed in 6.96s"
+ },
+ {
+  "number": 533,
+  "path": "packages/reviews/src/basstler/upstream_reviews/session_start_steps.py",
+  "function": "UpstreamReviewsActionUpdate.summary_label",
+  "line": 92,
+  "kind": "None is returned instead",
+  "tests": [
+   "packages/basstler/tests/hooks/test_session_start.py::test_the_steps_bringing_things_up_to_date_run_before_the_setup_check",
+   "packages/basstler/tests/hooks/test_session_start.py::test_a_session_start_with_the_package_as_installed_runs_the_default_playbook"
+  ],
+  "without_break": "..                                                                       [100%]\n2 passed in 13.75s",
+  "with_break": "=========================== short test summary info ============================\nFAILED packages/basstler/tests/hooks/test_session_start.py::test_the_steps_bringing_things_up_to_date_run_before_the_setup_check\nFAILED packages/basstler/tests/hooks/test_session_start.py::test_a_session_start_with_the_package_as_installed_runs_the_default_playbook\n2 failed in 13.54s"
+ },
+ {
+  "number": 533,
+  "path": "packages/reviews/src/basstler/upstream_reviews/session_start_steps.py",
+  "function": "UpstreamReviewsActionUpdate.summary_label",
+  "line": 92,
+  "kind": "a text is changed",
+  "tests": [
+   "packages/basstler/tests/hooks/test_session_start.py::test_the_steps_bringing_things_up_to_date_run_before_the_setup_check"
+  ],
+  "without_break": ".                                                                        [100%]\n1 passed in 7.91s",
+  "with_break": "/tmp/basstler-worktree-d1nz5nkt/test_support/basstler_testing/hooks/session_start_summary.py:389: AssertionError: no 'reviews Action' line in this summary report:\n=========================== short test summary info ============================\nFAILED packages/basstler/tests/hooks/test_session_start.py::test_the_steps_bringing_things_up_to_date_run_before_the_setup_check\n1 failed in 7.50s"
+ }
+]

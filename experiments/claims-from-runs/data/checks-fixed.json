@@ -10,7 +10,10 @@
    "test": "packages/github/tests/github/test_client.py::test_a_read_that_never_gets_an_answer_is_asked_again_only_as_often_as_allowed",
    "change": "added",
    "assertion": "assert len(client.calls) == 1 + client.retry_policy.retries",
-   "failing_value": "assert 1 == (1 + 3)\n +  where 1 = len(['/user'])\n +    where ['/user'] = ConnectionDroppingClient(api_root='http://127.0.0.1:45675', retry_policy=RetryPolicy(retries=3, first_delay=datetime.timedelta(0), delay_factor=2.0), response_store=None, token='example-token', unanswered_call_count=100, calls=['/user']).calls\n +  and   3 = RetryPolicy(retries=3, first_delay=datetime.timedelta(0), delay_factor=2.0).retries\n +    where RetryPolicy(retries=3, first_delay=datetime.timedelta(0), delay_factor=2.0) = ConnectionDroppingClient(api_root='http://127.0.0.1:45675', retry_policy=RetryPolicy(retries=3, first_delay=datetime.timedelta(0), delay_factor=2.0), response_store=None, token='example-token', unanswered_call_count=100, calls=['/user']).retry_policy"
+   "failing_value": "assert 1 == (1 + 3)\n +  where 1 = len(['/user'])\n +    where ['/user'] = ConnectionDroppingClient(api_root='http://127.0.0.1:45675', retry_policy=RetryPolicy(retries=3, first_delay=datetime.timedelta(0), delay_factor=2.0), response_store=None, token='example-token', unanswered_call_count=100, calls=['/user']).calls\n +  and   3 = RetryPolicy(retries=3, first_delay=datetime.timedelta(0), delay_factor=2.0).retries\n +    where RetryPolicy(retries=3, first_delay=datetime.timedelta(0), delay_factor=2.0) = ConnectionDroppingClient(api_root='http://127.0.0.1:45675', retry_policy=RetryPolicy(retries=3, first_delay=datetime.timedelta(0), delay_factor=2.0), response_store=None, token='example-token', unanswered_call_count=100, calls=['/user']).retry_policy",
+   "right": true,
+   "why": "Plain pytest fails on the base's code on the assertion shown and passes on the head; no name the test uses is missing on the base.",
+   "evidence": "results/fixed-runs/432.txt"
   },
   {
    "id": 2,
@@ -21,7 +24,10 @@
    "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_drops_a_tracking_ref_the_fork_has_no_branch_for_when_fast_forwarding",
    "change": "added",
    "assertion": "assert (",
-   "failing_value": "assert 'd79aaaf113041524d464489942bafca2a5c6ef42' is None\n +  where 'd79aaaf113041524d464489942bafca2a5c6ef42' = commit_or_none('refs/remotes/origin/a-session-branch')\n +    where commit_or_none = GitCommandRunner(working_directory=PosixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/project')).commit_or_none\n +      where GitCommandRunner(working_directory=PosixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/project')) = ScratchRepository(project_root=PosixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/project'...xPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/personal-notes.git'), work_remote_path=None).git\n +        where ScratchRepository(project_root=PosixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/project'...xPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/personal-notes.git'), work_remote_path=None) = ForkedScratchRepository(repository=ScratchRepository(project_root=PosixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_...sixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/github/an-upstream-owner/a-project.git'))).repository\n +    and   'refs/remotes/origin/a-session-branch' = ForkedScratchRepository(repository=ScratchRepository(project_root=PosixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_...sixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/github/an-upstream-owner/a-project.git'))).session_branch_tracking_reference"
+   "failing_value": "assert 'd79aaaf113041524d464489942bafca2a5c6ef42' is None\n +  where 'd79aaaf113041524d464489942bafca2a5c6ef42' = commit_or_none('refs/remotes/origin/a-session-branch')\n +    where commit_or_none = GitCommandRunner(working_directory=PosixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/project')).commit_or_none\n +      where GitCommandRunner(working_directory=PosixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/project')) = ScratchRepository(project_root=PosixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/project'...xPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/personal-notes.git'), work_remote_path=None).git\n +        where ScratchRepository(project_root=PosixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/project'...xPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/personal-notes.git'), work_remote_path=None) = ForkedScratchRepository(repository=ScratchRepository(project_root=PosixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_...sixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/github/an-upstream-owner/a-project.git'))).repository\n +    and   'refs/remotes/origin/a-session-branch' = ForkedScratchRepository(repository=ScratchRepository(project_root=PosixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_...sixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/github/an-upstream-owner/a-project.git'))).session_branch_tracking_reference",
+   "right": true,
+   "why": "Plain pytest fails on the base's code on the assertion shown and passes on the head; no name the test uses is missing on the base.",
+   "evidence": "results/fixed-runs/413.txt"
   },
   {
    "id": 3,
@@ -32,7 +38,10 @@
    "test": "packages/hub/tests/plan_site/test_plan_page_promotion.py::test_no_button_for_an_item_of_a_handed_over_plan",
    "change": "added",
    "assertion": "assert promotion_of_first_item(page) is None",
-   "failing_value": "assert PromotionButton(upstream_repository=Repository(owner='an-upstream-owner', name='a-project'), form_url='https://github....nd=1&title=A%20title&body=Full%20detail%3A%20https%3A%2F%2Fgithub.com%2Fa-fork-owner%2Fa-fork%2Fpull%2F1', blockers=[]) is None\n +  where PromotionButton(upstream_repository=Repository(owner='an-upstream-owner', name='a-project'), form_url='https://github....nd=1&title=A%20title&body=Full%20detail%3A%20https%3A%2F%2Fgithub.com%2Fa-fork-owner%2Fa-fork%2Fpull%2F1', blockers=[]) = promotion_of_first_item(PlanPage(published_plan_pages=None, stylesheet_url='https://example.org/site.css', api_root=<GitHubAddress.API: 'https...e, landed_item_count=0, focus=[], handover_record=HandoverRecord(receiver_login='receiver', pull_request_url=None)))})))"
+   "failing_value": "assert PromotionButton(upstream_repository=Repository(owner='an-upstream-owner', name='a-project'), form_url='https://github....nd=1&title=A%20title&body=Full%20detail%3A%20https%3A%2F%2Fgithub.com%2Fa-fork-owner%2Fa-fork%2Fpull%2F1', blockers=[]) is None\n +  where PromotionButton(upstream_repository=Repository(owner='an-upstream-owner', name='a-project'), form_url='https://github....nd=1&title=A%20title&body=Full%20detail%3A%20https%3A%2F%2Fgithub.com%2Fa-fork-owner%2Fa-fork%2Fpull%2F1', blockers=[]) = promotion_of_first_item(PlanPage(published_plan_pages=None, stylesheet_url='https://example.org/site.css', api_root=<GitHubAddress.API: 'https...e, landed_item_count=0, focus=[], handover_record=HandoverRecord(receiver_login='receiver', pull_request_url=None)))})))",
+   "right": true,
+   "why": "Plain pytest fails on the base's code on the assertion shown and passes on the head; no name the test uses is missing on the base.",
+   "evidence": "results/fixed-runs/528.txt"
   },
   {
    "id": 4,
@@ -43,7 +52,10 @@
    "test": "tests/stack/test_landed_branches.py::test_a_landed_branch_is_found_though_the_board_also_names_a_branch_the_fork_lost",
    "change": "added",
    "assertion": "assert LandedBranches.from_checkout(configuration).contains(StackBranch.PARENT)",
-   "failing_value": "assert False\n +  where False = contains(<StackBranch.PARENT: 'a-parent'>)\n +    where contains = LandedBranches(configuration=Configuration(in_review_label=<StackLabel.IN_REVIEW: 'in-review'>, rebase_label=<StackLab...main', upstream_location=<RemoteName.UPSTREAM: 'upstream'>), landed_references=frozenset({'refs/remotes/origin/main'})).contains\n +      where LandedBranches(configuration=Configuration(in_review_label=<StackLabel.IN_REVIEW: 'in-review'>, rebase_label=<StackLab...main', upstream_location=<RemoteName.UPSTREAM: 'upstream'>), landed_references=frozenset({'refs/remotes/origin/main'})) = from_checkout(Configuration(in_review_label=<StackLabel.IN_REVIEW: 'in-review'>, rebase_label=<StackLabel.REBASE: 'rebase'>, needs_r...am_remote=<RemoteName.UPSTREAM: 'upstream'>, upstream_base='main', upstream_location=<RemoteName.UPSTREAM: 'upstream'>))\n +        where from_checkout = LandedBranches.from_checkout\n +    and   <StackBranch.PARENT: 'a-parent'> = StackBranch.PARENT"
+   "failing_value": "assert False\n +  where False = contains(<StackBranch.PARENT: 'a-parent'>)\n +    where contains = LandedBranches(configuration=Configuration(in_review_label=<StackLabel.IN_REVIEW: 'in-review'>, rebase_label=<StackLab...main', upstream_location=<RemoteName.UPSTREAM: 'upstream'>), landed_references=frozenset({'refs/remotes/origin/main'})).contains\n +      where LandedBranches(configuration=Configuration(in_review_label=<StackLabel.IN_REVIEW: 'in-review'>, rebase_label=<StackLab...main', upstream_location=<RemoteName.UPSTREAM: 'upstream'>), landed_references=frozenset({'refs/remotes/origin/main'})) = from_checkout(Configuration(in_review_label=<StackLabel.IN_REVIEW: 'in-review'>, rebase_label=<StackLabel.REBASE: 'rebase'>, needs_r...am_remote=<RemoteName.UPSTREAM: 'upstream'>, upstream_base='main', upstream_location=<RemoteName.UPSTREAM: 'upstream'>))\n +        where from_checkout = LandedBranches.from_checkout\n +    and   <StackBranch.PARENT: 'a-parent'> = StackBranch.PARENT",
+   "right": true,
+   "why": "Plain pytest fails on the base's code on the assertion shown and passes on the head; no name the test uses is missing on the base.",
+   "evidence": "results/fixed-runs/247.txt"
   },
   {
    "id": 5,
@@ -54,7 +66,10 @@
    "test": "tests/stack/test_landed_branches.py::test_refreshing_fails_when_the_upstream_cannot_be_reached",
    "change": "added",
    "assertion": "with pytest.raises(GitCommandFailed):",
-   "failing_value": "DID NOT RAISE GitCommandFailed"
+   "failing_value": "DID NOT RAISE GitCommandFailed",
+   "right": true,
+   "why": "Plain pytest fails on the base's code on the assertion shown and passes on the head; no name the test uses is missing on the base.",
+   "evidence": "results/fixed-runs/247.txt"
   },
   {
    "id": 6,
@@ -65,7 +80,10 @@
    "test": "tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread",
    "change": "added",
    "assertion": "assert [",
-   "failing_value": "assert ['/repos/an-u...per_page=100'] == []\n  \n  Left contains one more item: '/repos/an-upstream-owner/a-project/pulls?state=open&per_page=100'\n  Use -v to get more diff"
+   "failing_value": "assert ['/repos/an-u...per_page=100'] == []\n  \n  Left contains one more item: '/repos/an-upstream-owner/a-project/pulls?state=open&per_page=100'\n  Use -v to get more diff",
+   "right": true,
+   "why": "Plain pytest fails on the base's code on the assertion shown and passes on the head; no name the test uses is missing on the base.",
+   "evidence": "results/fixed-runs/268.txt"
   },
   {
    "id": 7,
@@ -76,7 +94,10 @@
    "test": "packages/hub/tests/plan_site/test_plan_page_next_steps.py::test_no_blocker_of_a_handed_over_plan_may_be_cleared",
    "change": "added",
    "assertion": "assert renderer.render().overview.blocker_maybe_cleared == []",
-   "failing_value": "assert ['c'] == []\n  \n  Left contains one more item: 'c'\n  Use -v to get more diff"
+   "failing_value": "assert ['c'] == []\n  \n  Left contains one more item: 'c'\n  Use -v to get more diff",
+   "right": true,
+   "why": "Plain pytest fails on the base's code on the assertion shown and passes on the head; no name the test uses is missing on the base.",
+   "evidence": "results/fixed-runs/528.txt"
   },
   {
    "id": 8,
@@ -87,7 +108,10 @@
    "test": "tests/plan/test_handover_pull_request.py::test_each_plan_in_the_description_links_to_its_section_of_the_guide",
    "change": "added",
    "assertion": "assert all(",
-   "failing_value": "assert False\n +  where False = all(<generator object test_each_plan_in_the_description_links_to_its_section_of_the_guide.<locals>.<genexpr> at 0x7f85bf5307c0>)"
+   "failing_value": "assert False\n +  where False = all(<generator object test_each_plan_in_the_description_links_to_its_section_of_the_guide.<locals>.<genexpr> at 0x7f85bf5307c0>)",
+   "right": true,
+   "why": "Plain pytest fails on the base's code on the assertion shown and passes on the head; no name the test uses is missing on the base.",
+   "evidence": "results/fixed-runs/281.txt"
   },
   {
    "id": 9,
@@ -98,7 +122,10 @@
    "test": "tests/stack/test_landed_branches.py::test_refreshing_fails_when_the_fork_cannot_be_reached",
    "change": "added",
    "assertion": "with pytest.raises(GitCommandFailed):",
-   "failing_value": "DID NOT RAISE GitCommandFailed"
+   "failing_value": "DID NOT RAISE GitCommandFailed",
+   "right": true,
+   "why": "Plain pytest fails on the base's code on the assertion shown and passes on the head; no name the test uses is missing on the base.",
+   "evidence": "results/fixed-runs/247.txt"
   },
   {
    "id": 10,
@@ -109,7 +136,10 @@
    "test": "packages/review-triage/tests/review_triage/test_pull_request_triage.py::test_an_import_respelled_to_another_module_that_still_exists_needs_review",
    "change": "added",
    "assertion": "assert {file.change.path for file in triage.files_needing_review} == {",
-   "failing_value": "assert {PurePosixPat...es/point.py')} == {PurePosixPat...es/point.py')}\n  \n  Extra items in the right set:\n  PurePosixPath('caller.py')\n  Use -v to get more diff"
+   "failing_value": "assert {PurePosixPat...es/point.py')} == {PurePosixPat...es/point.py')}\n  \n  Extra items in the right set:\n  PurePosixPath('caller.py')\n  Use -v to get more diff",
+   "right": true,
+   "why": "Plain pytest fails on the base's code on the assertion shown and passes on the head; no name the test uses is missing on the base.",
+   "evidence": "results/fixed-runs/310.txt"
   },
   {
    "id": 11,
@@ -120,7 +150,10 @@
    "test": "packages/core/tests/playbook/test_session_start.py::test_a_change_of_the_checkout_not_begun_by_the_deadline_never_begins",
    "change": "added",
    "assertion": "assert rows == (SummaryRow.from_lateness(change.summary_label, DEADLINE_SECONDS),)",
-   "failing_value": "assert () == (SummaryRow(s... details=()),)\n  \n  Right contains one more item: SummaryRow(summary_label='checkout', line='not checked - no answer within 0.5 s', details=())\n  Use -v to get more diff"
+   "failing_value": "assert () == (SummaryRow(s... details=()),)\n  \n  Right contains one more item: SummaryRow(summary_label='checkout', line='not checked - no answer within 0.5 s', details=())\n  Use -v to get more diff",
+   "right": false,
+   "why": "Its helper class CheckoutChange derives from CheckoutChangingStep, which the base lacks. The tool's stand-in for the missing name drops out of the class's bases, so the step is no step, no row is made, and the assertion fails for that reason only. It is New.",
+   "evidence": "results/fixed-runs/534.txt"
   },
   {
    "id": 12,
@@ -131,7 +164,11 @@
    "test": "tests/git/test_command_failure.py::test_the_message_names_the_command_its_status_and_what_git_said_then_the_suggestion",
    "change": "added",
    "assertion": "assert str(failure) == (",
-   "failing_value": "assert 'git fetch or...8: it refused' == 'git fetch or...nSuggestion: '\n  \n  Skipping 33 identical leading characters in diff, use -v to show\n  -  it refused\n  ?            -\n  +  it refused\n  - Suggestion: "
+   "failing_value": "assert 'git fetch or...8: it refused' == 'git fetch or...nSuggestion: '\n  \n  Skipping 33 identical leading characters in diff, use -v to show\n  -  it refused\n  ?            -\n  +  it refused\n  - Suggestion: ",
+   "right": true,
+   "why": "Plain pytest fails on the base's code on the assertion shown and passes on the head; no name the test uses is missing on the base.",
+   "note": "a changed behaviour rather than a bug fix",
+   "evidence": "results/fixed-runs/247.txt"
   },
   {
    "id": 13,
@@ -142,7 +179,10 @@
    "test": "packages/hub/tests/plan_site/test_plan_page_live_state.py::test_a_handed_over_plans_closed_pull_request_is_not_drift",
    "change": "added",
    "assertion": "assert summary.drift_items == []",
-   "failing_value": "assert ['a'] == []\n  \n  Left contains one more item: 'a'\n  Use -v to get more diff"
+   "failing_value": "assert ['a'] == []\n  \n  Left contains one more item: 'a'\n  Use -v to get more diff",
+   "right": true,
+   "why": "Plain pytest fails on the base's code on the assertion shown and passes on the head; no name the test uses is missing on the base.",
+   "evidence": "results/fixed-runs/528.txt"
   },
   {
    "id": 14,
@@ -153,7 +193,10 @@
    "test": "packages/review-triage/tests/review_triage/test_pull_request_triage.py::test_a_module_name_kept_as_a_file_of_the_head_is_no_rename",
    "change": "added",
    "assertion": "assert RenameDetection().decisions(module_name_kept) == RenameDecisions(())",
-   "failing_value": "assert RenameDecisio...d=frozenset()) == RenameDecisio...d=frozenset())\n  \n  Omitting 1 identical items, use -vv to show\n  Differing attributes:\n  ['accepted']\n  \n  Drill down into differing attribute accepted:\n    accepted: (Rename(old='types', new='point', found_by=RenameDetection()),) != ()\n    Left contains one more item: Rename(old='types', new='point', found_by=RenameDetection())\n    Use -v to get more diff"
+   "failing_value": "assert RenameDecisio...d=frozenset()) == RenameDecisio...d=frozenset())\n  \n  Omitting 1 identical items, use -vv to show\n  Differing attributes:\n  ['accepted']\n  \n  Drill down into differing attribute accepted:\n    accepted: (Rename(old='types', new='point', found_by=RenameDetection()),) != ()\n    Left contains one more item: Rename(old='types', new='point', found_by=RenameDetection())\n    Use -v to get more diff",
+   "right": true,
+   "why": "Plain pytest fails on the base's code on the assertion shown and passes on the head; no name the test uses is missing on the base.",
+   "evidence": "results/fixed-runs/310.txt"
   },
   {
    "id": 15,
@@ -164,7 +207,10 @@
    "test": "packages/basstler/tests/hooks/test_check_setup.py::test_an_access_check_that_fails_is_reported_unverified_with_its_error",
    "change": "added",
    "assertion": "assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE",
-   "failing_value": "assert <SetupCheckExitCode.SUCCESS: 0> is <SetupCheckExitCode.SETUP_INCOMPLETE: 1>\n +  where <SetupCheckExitCode.SUCCESS: 0> = SetupReport(exit_code=<SetupCheckExitCode.SUCCESS: 0>, results={<SetupCheck.TOOLING_FILES: 'tooling_files'>: CheckResu... /tmp/basstler-claims-2ex2o5n5/tests/test_an_access_check_that_fail0/project/CLAUDE.local.md')}, repository_results=[]).exit_code\n +  and   <SetupCheckExitCode.SETUP_INCOMPLETE: 1> = SetupCheckExitCode.SETUP_INCOMPLETE"
+   "failing_value": "assert <SetupCheckExitCode.SUCCESS: 0> is <SetupCheckExitCode.SETUP_INCOMPLETE: 1>\n +  where <SetupCheckExitCode.SUCCESS: 0> = SetupReport(exit_code=<SetupCheckExitCode.SUCCESS: 0>, results={<SetupCheck.TOOLING_FILES: 'tooling_files'>: CheckResu... /tmp/basstler-claims-2ex2o5n5/tests/test_an_access_check_that_fail0/project/CLAUDE.local.md')}, repository_results=[]).exit_code\n +  and   <SetupCheckExitCode.SETUP_INCOMPLETE: 1> = SetupCheckExitCode.SETUP_INCOMPLETE",
+   "right": true,
+   "why": "Plain pytest fails on the base's code on the assertion shown and passes on the head; no name the test uses is missing on the base.",
+   "evidence": "results/fixed-runs/546.txt"
   },
   {
    "id": 16,
@@ -175,7 +221,11 @@
    "test": "tests/git/test_command_failure.py::test_a_failed_local_command_suggests_running_it_to_see_why",
    "change": "added",
    "assertion": "assert failure.suggest_correction() != a_failure_of(\"fetch\").suggest_correction()",
-   "failing_value": "assert '' != ''\n +  where '' = suggest_correction()\n +    where suggest_correction = GitCommandFailed(status=128, detail='it refused', arguments=('for-each-ref', '--merged=upstream/main')).suggest_correction\n +  and   '' = suggest_correction()\n +    where suggest_correction = GitCommandFailed(status=128, detail='it refused', arguments=('fetch',)).suggest_correction\n +      where GitCommandFailed(status=128, detail='it refused', arguments=('fetch',)) = a_failure_of('fetch')"
+   "failing_value": "assert '' != ''\n +  where '' = suggest_correction()\n +    where suggest_correction = GitCommandFailed(status=128, detail='it refused', arguments=('for-each-ref', '--merged=upstream/main')).suggest_correction\n +  and   '' = suggest_correction()\n +    where suggest_correction = GitCommandFailed(status=128, detail='it refused', arguments=('fetch',)).suggest_correction\n +      where GitCommandFailed(status=128, detail='it refused', arguments=('fetch',)) = a_failure_of('fetch')",
+   "right": true,
+   "why": "Plain pytest fails on the base's code on the assertion shown and passes on the head; no name the test uses is missing on the base.",
+   "note": "a new behaviour rather than a bug fix",
+   "evidence": "results/fixed-runs/247.txt"
   },
   {
    "id": 17,
@@ -186,7 +236,10 @@
    "test": "tests/stack/test_landed_branches.py::test_listing_landed_branches_fails_when_the_upstream_base_was_never_fetched",
    "change": "added",
    "assertion": "with pytest.raises(GitCommandFailed):",
-   "failing_value": "DID NOT RAISE GitCommandFailed"
+   "failing_value": "DID NOT RAISE GitCommandFailed",
+   "right": true,
+   "why": "Plain pytest fails on the base's code on the assertion shown and passes on the head; no name the test uses is missing on the base.",
+   "evidence": "results/fixed-runs/247.txt"
   },
   {
    "id": 18,
@@ -197,7 +250,10 @@
    "test": "packages/reviews/tests/upstream_reviews/test_action.py::test_status_fails_where_the_fork_cannot_be_read",
    "change": "added",
    "assertion": "assert status == ActionExitCode.GIT_COMMAND_FAILED",
-   "failing_value": "assert <ActionExitCode.SUCCESS: 0> == <ActionExitCode.GIT_COMMAND_FAILED: 1>\n +  where <ActionExitCode.GIT_COMMAND_FAILED: 1> = ActionExitCode.GIT_COMMAND_FAILED"
+   "failing_value": "assert <ActionExitCode.SUCCESS: 0> == <ActionExitCode.GIT_COMMAND_FAILED: 1>\n +  where <ActionExitCode.GIT_COMMAND_FAILED: 1> = ActionExitCode.GIT_COMMAND_FAILED",
+   "right": true,
+   "why": "Plain pytest fails on the base's code on the assertion shown and passes on the head; no name the test uses is missing on the base.",
+   "evidence": "results/fixed-runs/533.txt"
   }
  ]
 }

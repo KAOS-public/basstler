@@ -1,0 +1,26 @@
+##### ON THE BASE'S CODE
+$ pytest packages/core/tests/playbook/test_session_start.py::test_a_change_of_the_checkout_not_begun_by_the_deadline_never_begins
+set to (): ['basstler.playbook.session_start:CheckoutChangingStep']
+
+==================================== ERRORS ====================================
+_____ ERROR collecting packages/core/tests/playbook/test_session_start.py ______
+packages/core/tests/playbook/test_session_start.py:33: in <module>
+    from basstler_testing.session_start_steps import (
+test_support/basstler_testing/session_start_steps.py:135: in <module>
+    class CheckoutChange(CheckoutChangingStep):
+E   TypeError: tuple expected at most 1 argument, got 3
+=========================== short test summary info ============================
+ERROR packages/core/tests/playbook/test_session_start.py - TypeError: tuple e...
+1 error in 0.02s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+ERROR: found no collectors for /tmp/basstler-worktree-_jx3g0ru/packages/core/tests/playbook/test_session_start.py::test_a_change_of_the_checkout_not_begun_by_the_deadline_never_begins
+
+
+
+##### ON THE HEAD
+$ pytest packages/core/tests/playbook/test_session_start.py::test_a_change_of_the_checkout_not_begun_by_the_deadline_never_begins
+set to (): []
+.                                                                        [100%]
+1 passed in 1.70s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+

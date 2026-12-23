@@ -1,0 +1,21 @@
+##### ON THE BASE'S CODE
+$ pytest tests/plan/test_handover_pull_request.py::test_each_plan_in_the_description_links_to_its_section_of_the_guide
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_each_plan_in_the_description_links_to_its_section_of_the_guide ______
+tests/plan/test_handover_pull_request.py:347: in test_each_plan_in_the_description_links_to_its_section_of_the_guide
+    assert all(
+E   assert False
+E    +  where False = all(<generator object test_each_plan_in_the_description_links_to_its_section_of_the_guide.<locals>.<genexpr> at 0x7fd5e84ea4d0>)
+=========================== short test summary info ============================
+FAILED tests/plan/test_handover_pull_request.py::test_each_plan_in_the_description_links_to_its_section_of_the_guide
+1 failed in 1.14s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+##### ON THE HEAD
+$ pytest tests/plan/test_handover_pull_request.py::test_each_plan_in_the_description_links_to_its_section_of_the_guide
+.                                                                        [100%]
+1 passed in 0.97s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+

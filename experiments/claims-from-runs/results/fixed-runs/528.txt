@@ -1,0 +1,71 @@
+##### ON THE BASE'S CODE
+$ pytest packages/hub/tests/plan_site/test_plan_page_live_state.py::test_a_handed_over_plans_closed_pull_request_is_not_drift
+set to (): []
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_a_handed_over_plans_closed_pull_request_is_not_drift ___________
+packages/hub/tests/plan_site/test_plan_page_live_state.py:164: in test_a_handed_over_plans_closed_pull_request_is_not_drift
+    assert summary.drift_items == []
+E   AssertionError: assert ['a'] == []
+E     
+E     Left contains one more item: 'a'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED packages/hub/tests/plan_site/test_plan_page_live_state.py::test_a_handed_over_plans_closed_pull_request_is_not_drift
+1 failed in 0.08s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+$ pytest packages/hub/tests/plan_site/test_plan_page_next_steps.py::test_no_blocker_of_a_handed_over_plan_may_be_cleared
+set to (): []
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_no_blocker_of_a_handed_over_plan_may_be_cleared _____________
+packages/hub/tests/plan_site/test_plan_page_next_steps.py:138: in test_no_blocker_of_a_handed_over_plan_may_be_cleared
+    assert renderer.render().overview.blocker_maybe_cleared == []
+E   AssertionError: assert ['c'] == []
+E     
+E     Left contains one more item: 'c'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED packages/hub/tests/plan_site/test_plan_page_next_steps.py::test_no_blocker_of_a_handed_over_plan_may_be_cleared
+1 failed in 0.10s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+$ pytest packages/hub/tests/plan_site/test_plan_page_promotion.py::test_no_button_for_an_item_of_a_handed_over_plan
+set to (): []
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_no_button_for_an_item_of_a_handed_over_plan _______________
+packages/hub/tests/plan_site/test_plan_page_promotion.py:122: in test_no_button_for_an_item_of_a_handed_over_plan
+    assert promotion_of_first_item(page) is None
+E   AssertionError: assert PromotionButton(upstream_repository=Repository(owner='an-upstream-owner', name='a-project'), form_url='https://github....nd=1&title=A%20title&body=Full%20detail%3A%20https%3A%2F%2Fgithub.com%2Fa-fork-owner%2Fa-fork%2Fpull%2F1', blockers=[]) is None
+E    +  where PromotionButton(upstream_repository=Repository(owner='an-upstream-owner', name='a-project'), form_url='https://github....nd=1&title=A%20title&body=Full%20detail%3A%20https%3A%2F%2Fgithub.com%2Fa-fork-owner%2Fa-fork%2Fpull%2F1', blockers=[]) = promotion_of_first_item(PlanPage(published_plan_pages=None, stylesheet_url='https://example.org/site.css', api_root=<GitHubAddress.API: 'https...e, landed_item_count=0, focus=[], handover_record=HandoverRecord(receiver_login='receiver', pull_request_url=None)))})))
+=========================== short test summary info ============================
+FAILED packages/hub/tests/plan_site/test_plan_page_promotion.py::test_no_button_for_an_item_of_a_handed_over_plan
+1 failed in 0.10s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+##### ON THE HEAD
+$ pytest packages/hub/tests/plan_site/test_plan_page_live_state.py::test_a_handed_over_plans_closed_pull_request_is_not_drift
+set to (): []
+.                                                                        [100%]
+1 passed in 0.12s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+$ pytest packages/hub/tests/plan_site/test_plan_page_next_steps.py::test_no_blocker_of_a_handed_over_plan_may_be_cleared
+set to (): []
+.                                                                        [100%]
+1 passed in 0.09s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+$ pytest packages/hub/tests/plan_site/test_plan_page_promotion.py::test_no_button_for_an_item_of_a_handed_over_plan
+set to (): []
+.                                                                        [100%]
+1 passed in 0.07s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+

@@ -1,0 +1,99 @@
+##### ON THE BASE'S CODE
+$ pytest tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread
+tree-u76mwr6p/tests/plan/test_item_brief.py:321: in test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread
+    assert [
+E   AssertionError: assert ['/repos/an-u...per_page=100'] == []
+E     
+E     Left contains one more item: '/repos/an-upstream-owner/a-project/pulls?state=open&per_page=100'
+E     Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+id: test-plan
+title: A plan whose item is briefed
+tracking_issue: 7
+item:
+  id: briefed-item
+  title: The item being briefed
+  branch: briefed-branch
+  track: track-1
+  status: not_started
+  recommended_model: sonnet
+  depends_on:
+  - merged-dependency
+  - draft-dependency
+  - other-plan/foreign-ready
+  notes: What the briefed item's session needs to know.
+dependencies:
+- identifier: merged-dependency
+  title: A dependency whose pull request has merged
+  live_state: not_found
+  is_ready: false
+- identifier: draft-dependency
+  title: A dependency whose pull request is still a draft
+  live_state: not_found
+  is_ready: false
+- identifier: other-plan/foreign-ready
+  title: A foreign item whose pull request is out of draft
+  live_state: repository_unreadable
+  is_ready: false
+repository_rules:
+- id: reliable
+  text: A failure is reported where the user sees it, never silent.
+- id: deterministic
+  text: The same inputs give the same result.
+standing_rules:
+- Every item keeps its pull request in draft until its author has reviewed it.
+- A rule long enough to wrap onto a second line, so the brief has to join it back into one
+  entry.
+----------------------------- Captured stderr call -----------------------------
+cannot read other/owner-repo, so its pull requests are left out: GET /repos/other/owner-repo failed with 404 using the token the client was given: 
+------------------------------ Captured log call -------------------------------
+WARNING  basstler.github.pull_request_source:pull_request_source.py:214 cannot read other/owner-repo, so its pull requests are left out: GET /repos/other/owner-repo failed with 404 using the token the client was given: 
+INFO     basstler.plan.item_brief:item_brief.py:277 id: test-plan
+title: A plan whose item is briefed
+tracking_issue: 7
+item:
+  id: briefed-item
+  title: The item being briefed
+  branch: briefed-branch
+  track: track-1
+  status: not_started
+  recommended_model: sonnet
+  depends_on:
+  - merged-dependency
+  - draft-dependency
+  - other-plan/foreign-ready
+  notes: What the briefed item's session needs to know.
+dependencies:
+- identifier: merged-dependency
+  title: A dependency whose pull request has merged
+  live_state: not_found
+  is_ready: false
+- identifier: draft-dependency
+  title: A dependency whose pull request is still a draft
+  live_state: not_found
+  is_ready: false
+- identifier: other-plan/foreign-ready
+  title: A foreign item whose pull request is out of draft
+  live_state: repository_unreadable
+  is_ready: false
+repository_rules:
+- id: reliable
+  text: A failure is reported where the user sees it, never silent.
+- id: deterministic
+  text: The same inputs give the same result.
+standing_rules:
+- Every item keeps its pull request in draft until its author has reviewed it.
+- A rule long enough to wrap onto a second line, so the brief has to join it back into one
+  entry.
+=========================== short test summary info ============================
+FAILED tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread
+1 failed in 0.26s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+##### ON THE HEAD
+$ pytest tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread
+.                                                                        [100%]
+1 passed in 0.28s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+

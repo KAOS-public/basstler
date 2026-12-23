@@ -1,0 +1,146 @@
+##### ON THE BASE'S CODE
+$ pytest tests/git/test_command_failure.py::test_a_failed_local_command_suggests_running_it_to_see_why
+set to (): ['basstler.git.commands:RemoteSubcommand']
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_a_failed_local_command_suggests_running_it_to_see_why __________
+tests/git/test_command_failure.py:35: in test_a_failed_local_command_suggests_running_it_to_see_why
+    assert failure.suggest_correction() != a_failure_of("fetch").suggest_correction()
+E   AssertionError: assert '' != ''
+E    +  where '' = suggest_correction()
+E    +    where suggest_correction = GitCommandFailed(status=128, detail='it refused', arguments=('for-each-ref', '--merged=upstream/main')).suggest_correction
+E    +  and   '' = suggest_correction()
+E    +    where suggest_correction = GitCommandFailed(status=128, detail='it refused', arguments=('fetch',)).suggest_correction
+E    +      where GitCommandFailed(status=128, detail='it refused', arguments=('fetch',)) = a_failure_of('fetch')
+=========================== short test summary info ============================
+FAILED tests/git/test_command_failure.py::test_a_failed_local_command_suggests_running_it_to_see_why
+1 failed in 0.03s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+$ pytest tests/git/test_command_failure.py::test_the_message_names_the_command_its_status_and_what_git_said_then_the_suggestion
+set to (): ['basstler.git.commands:RemoteSubcommand']
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_the_message_names_the_command_its_status_and_what_git_said_then_the_suggestion _
+tests/git/test_command_failure.py:42: in test_the_message_names_the_command_its_status_and_what_git_said_then_the_suggestion
+    assert str(failure) == (
+E   AssertionError: assert 'git fetch or...8: it refused' == 'git fetch or...nSuggestion: '
+E     
+E     Skipping 33 identical leading characters in diff, use -v to show
+E     -  it refused
+E     ?            -
+E     +  it refused
+E     - Suggestion:
+=========================== short test summary info ============================
+FAILED tests/git/test_command_failure.py::test_the_message_names_the_command_its_status_and_what_git_said_then_the_suggestion
+1 failed in 0.04s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+$ pytest tests/stack/test_landed_branches.py::test_a_landed_branch_is_found_though_the_board_also_names_a_branch_the_fork_lost
+set to (): ['basstler.stack.checkout:ForkRefresh']
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_a_landed_branch_is_found_though_the_board_also_names_a_branch_the_fork_lost _
+/tmp/basstler-worktree-x1uoj7qb/tests/stack/test_landed_branches.py:157: in test_a_landed_branch_is_found_though_the_board_also_names_a_branch_the_fork_lost
+    assert LandedBranches.from_checkout(configuration).contains(StackBranch.PARENT)
+E   AssertionError: assert False
+E    +  where False = contains(<StackBranch.PARENT: 'a-parent'>)
+E    +    where contains = LandedBranches(configuration=Configuration(in_review_label=<StackLabel.IN_REVIEW: 'in-review'>, rebase_label=<StackLab...main', upstream_location=<RemoteName.UPSTREAM: 'upstream'>), landed_references=frozenset({'refs/remotes/origin/main'})).contains
+E    +      where LandedBranches(configuration=Configuration(in_review_label=<StackLabel.IN_REVIEW: 'in-review'>, rebase_label=<StackLab...main', upstream_location=<RemoteName.UPSTREAM: 'upstream'>), landed_references=frozenset({'refs/remotes/origin/main'})) = from_checkout(Configuration(in_review_label=<StackLabel.IN_REVIEW: 'in-review'>, rebase_label=<StackLabel.REBASE: 'rebase'>, needs_r...am_remote=<RemoteName.UPSTREAM: 'upstream'>, upstream_base='main', upstream_location=<RemoteName.UPSTREAM: 'upstream'>))
+E    +        where from_checkout = LandedBranches.from_checkout
+E    +    and   <StackBranch.PARENT: 'a-parent'> = StackBranch.PARENT
+=========================== short test summary info ============================
+FAILED tests/stack/test_landed_branches.py::test_a_landed_branch_is_found_though_the_board_also_names_a_branch_the_fork_lost
+1 failed in 0.44s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+$ pytest tests/stack/test_landed_branches.py::test_listing_landed_branches_fails_when_the_upstream_base_was_never_fetched
+set to (): ['basstler.stack.checkout:ForkRefresh']
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_listing_landed_branches_fails_when_the_upstream_base_was_never_fetched __
+/tmp/basstler-worktree-x1uoj7qb/tests/stack/test_landed_branches.py:207: in test_listing_landed_branches_fails_when_the_upstream_base_was_never_fetched
+    with pytest.raises(GitCommandFailed):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE GitCommandFailed
+=========================== short test summary info ============================
+FAILED tests/stack/test_landed_branches.py::test_listing_landed_branches_fails_when_the_upstream_base_was_never_fetched
+1 failed in 0.38s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+$ pytest tests/stack/test_landed_branches.py::test_refreshing_fails_when_the_fork_cannot_be_reached
+set to (): ['basstler.stack.checkout:ForkRefresh']
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_refreshing_fails_when_the_fork_cannot_be_reached _____________
+/tmp/basstler-worktree-x1uoj7qb/tests/stack/test_landed_branches.py:185: in test_refreshing_fails_when_the_fork_cannot_be_reached
+    with pytest.raises(GitCommandFailed):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE GitCommandFailed
+=========================== short test summary info ============================
+FAILED tests/stack/test_landed_branches.py::test_refreshing_fails_when_the_fork_cannot_be_reached
+1 failed in 0.40s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+$ pytest tests/stack/test_landed_branches.py::test_refreshing_fails_when_the_upstream_cannot_be_reached
+set to (): ['basstler.stack.checkout:ForkRefresh']
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_refreshing_fails_when_the_upstream_cannot_be_reached ___________
+/tmp/basstler-worktree-x1uoj7qb/tests/stack/test_landed_branches.py:196: in test_refreshing_fails_when_the_upstream_cannot_be_reached
+    with pytest.raises(GitCommandFailed):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE GitCommandFailed
+=========================== short test summary info ============================
+FAILED tests/stack/test_landed_branches.py::test_refreshing_fails_when_the_upstream_cannot_be_reached
+1 failed in 0.41s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+##### ON THE HEAD
+$ pytest tests/git/test_command_failure.py::test_a_failed_local_command_suggests_running_it_to_see_why
+set to (): []
+.                                                                        [100%]
+1 passed in 0.02s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+$ pytest tests/git/test_command_failure.py::test_the_message_names_the_command_its_status_and_what_git_said_then_the_suggestion
+set to (): []
+.                                                                        [100%]
+1 passed in 0.03s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+$ pytest tests/stack/test_landed_branches.py::test_a_landed_branch_is_found_though_the_board_also_names_a_branch_the_fork_lost
+set to (): []
+.                                                                        [100%]
+1 passed in 0.48s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+$ pytest tests/stack/test_landed_branches.py::test_listing_landed_branches_fails_when_the_upstream_base_was_never_fetched
+set to (): []
+.                                                                        [100%]
+1 passed in 0.37s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+$ pytest tests/stack/test_landed_branches.py::test_refreshing_fails_when_the_fork_cannot_be_reached
+set to (): []
+.                                                                        [100%]
+1 passed in 0.39s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+$ pytest tests/stack/test_landed_branches.py::test_refreshing_fails_when_the_upstream_cannot_be_reached
+set to (): []
+.                                                                        [100%]
+1 passed in 0.38s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+

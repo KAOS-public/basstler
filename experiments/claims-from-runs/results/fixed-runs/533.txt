@@ -1,0 +1,27 @@
+##### ON THE BASE'S CODE
+$ pytest packages/reviews/tests/upstream_reviews/test_action.py::test_status_fails_where_the_fork_cannot_be_read
+set to (): []
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_status_fails_where_the_fork_cannot_be_read ________________
+packages/reviews/tests/upstream_reviews/test_action.py:676: in test_status_fails_where_the_fork_cannot_be_read
+    assert status == ActionExitCode.GIT_COMMAND_FAILED
+E   assert <ActionExitCode.SUCCESS: 0> == <ActionExitCode.GIT_COMMAND_FAILED: 1>
+E    +  where <ActionExitCode.GIT_COMMAND_FAILED: 1> = ActionExitCode.GIT_COMMAND_FAILED
+----------------------------- Captured stdout call -----------------------------
+missing
+------------------------------ Captured log call -------------------------------
+INFO     basstler.upstream_reviews.action.__main__:__main__.py:146 missing
+=========================== short test summary info ============================
+FAILED packages/reviews/tests/upstream_reviews/test_action.py::test_status_fails_where_the_fork_cannot_be_read
+1 failed in 0.21s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+##### ON THE HEAD
+$ pytest packages/reviews/tests/upstream_reviews/test_action.py::test_status_fails_where_the_fork_cannot_be_read
+set to (): []
+.                                                                        [100%]
+1 passed in 0.18s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+

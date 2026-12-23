@@ -11,7 +11,17 @@
    "function": "SetupInspection.findings",
    "line": 199,
    "kind": "the condition never holds",
-   "diff": "@@ -197,5 +197,5 @@\n                 key=lambda finding: order.index(\n                     SetupCheckName.PLAN_SITE\n-                    if finding.subject in RepositoryCheck\n+                    if False\n                     else finding.subject\n                 ),\n"
+   "diff": "@@ -197,5 +197,5 @@\n                 key=lambda finding: order.index(\n                     SetupCheckName.PLAN_SITE\n-                    if finding.subject in RepositoryCheck\n+                    if False\n                     else finding.subject\n                 ),\n",
+   "right": false,
+   "category": "noticed",
+   "why": "test_the_command_prints_a_row_for_every_other_repository_as_the_script_does sorts such a row, whose subject is not in the order list, so index raises.",
+   "checked_by_running": {
+    "tests": [
+     "packages/basstler/tests/hooks/test_check_setup.py::test_the_command_prints_a_row_for_every_other_repository_as_the_script_does"
+    ],
+    "without_break": "1 passed in 5.34s",
+    "with_break": "1 failed in 5.39s"
+   }
   },
   {
    "id": 2,
@@ -23,7 +33,17 @@
    "function": "SetupInspection.findings",
    "line": 188,
    "kind": "a named argument is dropped",
-   "diff": "@@ -186,7 +186,5 @@\n             ]\n             found += [\n-                SetupFinding(\n-                    subject=RepositoryCheck.PLAN_SITE_REPOSITORY, result=result\n-                )\n+                SetupFinding(subject=RepositoryCheck.PLAN_SITE_REPOSITORY)\n                 for result in report.repository_results\n             ]\n"
+   "diff": "@@ -186,7 +186,5 @@\n             ]\n             found += [\n-                SetupFinding(\n-                    subject=RepositoryCheck.PLAN_SITE_REPOSITORY, result=result\n-                )\n+                SetupFinding(subject=RepositoryCheck.PLAN_SITE_REPOSITORY)\n                 for result in report.repository_results\n             ]\n",
+   "right": false,
+   "category": "noticed",
+   "why": "test_the_command_prints_a_row_for_every_other_repository_as_the_script_does runs the command with such a row, where the missing required result raises.",
+   "checked_by_running": {
+    "tests": [
+     "packages/basstler/tests/hooks/test_check_setup.py::test_the_command_prints_a_row_for_every_other_repository_as_the_script_does"
+    ],
+    "without_break": "1 passed in 5.33s",
+    "with_break": "1 failed in 5.38s"
+   }
   },
   {
    "id": 3,
@@ -35,7 +55,10 @@
    "function": "SessionStart.answered_rows",
    "line": 297,
    "kind": "a flag is flipped",
-   "diff": "@@ -295,5 +295,5 @@\n         ]\n         wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))\n-        executor.shutdown(wait=False, cancel_futures=True)\n+        executor.shutdown(wait=False, cancel_futures=False)\n         yield tuple(run.row(deadline_seconds) for run in runs)\n \n"
+   "diff": "@@ -295,5 +295,5 @@\n         ]\n         wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))\n-        executor.shutdown(wait=False, cancel_futures=True)\n+        executor.shutdown(wait=False, cancel_futures=False)\n         yield tuple(run.row(deadline_seconds) for run in runs)\n \n",
+   "right": false,
+   "category": "same",
+   "why": "The process ends with os._exit right after the last rows, so leftover work never matters; only with more hanging checks than the pool has threads (at least five, the default playbook has two) would queued checks differ, and there the original is the one that raises CancelledError."
   },
   {
    "id": 4,
@@ -47,7 +70,10 @@
    "function": "start_session",
    "line": 311,
    "kind": "a number is one higher",
-   "diff": "@@ -309,5 +309,5 @@\n @app.default\n def start_session(\n-    deadline_seconds: float = 20.0, separate_checks: bool = False\n+    deadline_seconds: float = 21.0, separate_checks: bool = False\n ) -> NoReturn:\n     \"\"\"\n"
+   "diff": "@@ -309,5 +309,5 @@\n @app.default\n def start_session(\n-    deadline_seconds: float = 20.0, separate_checks: bool = False\n+    deadline_seconds: float = 21.0, separate_checks: bool = False\n ) -> NoReturn:\n     \"\"\"\n",
+   "right": false,
+   "category": "speed",
+   "why": "The default wait is 21 instead of 20 seconds, which only lets a hanging step be waited for one second longer."
   },
   {
    "id": 5,
@@ -59,7 +85,10 @@
    "function": "SessionStart.answered_rows",
    "line": 297,
    "kind": "the call is removed",
-   "diff": "@@ -295,5 +295,5 @@\n         ]\n         wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))\n-        executor.shutdown(wait=False, cancel_futures=True)\n+        pass\n         yield tuple(run.row(deadline_seconds) for run in runs)\n \n"
+   "diff": "@@ -295,5 +295,5 @@\n         ]\n         wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))\n-        executor.shutdown(wait=False, cancel_futures=True)\n+        pass\n         yield tuple(run.row(deadline_seconds) for run in runs)\n \n",
+   "right": false,
+   "category": "same",
+   "why": "The process ends with os._exit right after the last rows, so leftover work never matters; only with more hanging checks than the pool has threads (at least five, the default playbook has two) would queued checks differ, and there the original is the one that raises CancelledError."
   },
   {
    "id": 6,
@@ -71,7 +100,10 @@
    "function": "PlanSitePublication.remove_merge_workflow",
    "line": 717,
    "kind": "a named argument is dropped",
-   "diff": "@@ -715,5 +715,5 @@\n         :return: The step merging the proposal, ``None`` when there is none to make.\n         \"\"\"\n-        propose = self.prepare_merge_workflow_removal(notes_details=notes_details)\n+        propose = self.prepare_merge_workflow_removal()\n         return None if propose is None else propose()\n \n"
+   "diff": "@@ -715,5 +715,5 @@\n         :return: The step merging the proposal, ``None`` when there is none to make.\n         \"\"\"\n-        propose = self.prepare_merge_workflow_removal(notes_details=notes_details)\n+        propose = self.prepare_merge_workflow_removal()\n         return None if propose is None else propose()\n \n",
+   "right": false,
+   "category": "speed",
+   "why": "The details the only caller passes are read again from the same GitHub address, so one more request is made and the result is the same."
   },
   {
    "id": 7,
@@ -83,7 +115,18 @@
    "function": "SetupCheckScript.run",
    "line": 399,
    "kind": "a named argument is dropped",
-   "diff": "@@ -397,16 +397,5 @@\n             status means only that something still needs setting up.\n         \"\"\"\n-        return subprocess.run(\n-            Bash.locate(environment=self.environment).command(\n-                self.clone.plugin_root.path_of(\n-                    location=SetupPluginLocation.SETUP_CHECK_SCRIPT\n-                ),\n-                *arguments,\n-            ),\n-            cwd=self.clone.project_root,\n-            env=dict(self.environment),\n-            capture_output=True,\n-            encoding=\"utf-8\",\n-        )\n+        return subprocess.run(Bash.locate(environment=self.environment).command(self.clone.plugin_root.path_of(location=SetupPluginLocation.SETUP_CHECK_SCRIPT), *arguments), cwd=self.clone.project_root, capture_output=True, encoding='utf-8')\n \n     def report(\n"
+   "diff": "@@ -397,16 +397,5 @@\n             status means only that something still needs setting up.\n         \"\"\"\n-        return subprocess.run(\n-            Bash.locate(environment=self.environment).command(\n-                self.clone.plugin_root.path_of(\n-                    location=SetupPluginLocation.SETUP_CHECK_SCRIPT\n-                ),\n-                *arguments,\n-            ),\n-            cwd=self.clone.project_root,\n-            env=dict(self.environment),\n-            capture_output=True,\n-            encoding=\"utf-8\",\n-        )\n+        return subprocess.run(Bash.locate(environment=self.environment).command(self.clone.plugin_root.path_of(location=SetupPluginLocation.SETUP_CHECK_SCRIPT), *arguments), cwd=self.clone.project_root, capture_output=True, encoding='utf-8')\n \n     def report(\n",
+   "right": false,
+   "category": "noticed",
+   "why": "test_runs_every_hook_script_in_the_bash_claude_code_is_configured_with and test_stops_with_check_setup_failed_when_check_setup_sh_reports_nothing pass variables only through this environment and fail without it.",
+   "checked_by_running": {
+    "tests": [
+     "packages/basstler/tests/setup/test_personal_notes.py::test_runs_every_hook_script_in_the_bash_claude_code_is_configured_with",
+     "packages/basstler/tests/setup/test_personal_notes.py::test_stops_with_check_setup_failed_when_check_setup_sh_reports_nothing"
+    ],
+    "without_break": "2 passed in 8.23s",
+    "with_break": "2 failed in 0.79s"
+   }
   },
   {
    "id": 8,
@@ -95,7 +138,10 @@
    "function": "CheckoutChangingStep.answer_by",
    "line": 209,
    "kind": "one part of the condition is dropped",
-   "diff": "@@ -207,5 +207,5 @@\n         preparation = executor.submit(self.prepare, project_root)\n         deadline.wait_for(preparation)\n-        if not preparation.done() or deadline.has_passed:\n+        if ((deadline.has_passed)):\n             return Future()\n         if preparation.exception() is not None:\n"
+   "diff": "@@ -207,5 +207,5 @@\n         preparation = executor.submit(self.prepare, project_root)\n         deadline.wait_for(preparation)\n-        if not preparation.done() or deadline.has_passed:\n+        if ((deadline.has_passed)):\n             return Future()\n         if preparation.exception() is not None:\n",
+   "right": false,
+   "category": "same",
+   "why": "A wait that ends with the preparation still running ended by its timeout, so the deadline has passed too and the remaining check still returns."
   },
   {
    "id": 9,
@@ -107,7 +153,10 @@
    "function": "Deadline.has_passed",
    "line": 129,
    "kind": "the boundary moves by one",
-   "diff": "@@ -127,5 +127,5 @@\n         Whether nothing is waited for any more.\n         \"\"\"\n-        return monotonic() >= self.end\n+        return (monotonic() > self.end)\n \n     def wait_for(self, *answers: Future) -> None:\n"
+   "diff": "@@ -127,5 +127,5 @@\n         Whether nothing is waited for any more.\n         \"\"\"\n-        return monotonic() >= self.end\n+        return (monotonic() > self.end)\n \n     def wait_for(self, *answers: Future) -> None:\n",
+   "right": false,
+   "category": "same",
+   "why": "It differs only when the clock reads exactly the deadline's float value, which no caller can observe."
   },
   {
    "id": 10,
@@ -119,7 +168,17 @@
    "function": "start_session",
    "line": 311,
    "kind": "a flag is flipped",
-   "diff": "@@ -309,5 +309,5 @@\n @app.default\n def start_session(\n-    deadline_seconds: float = 20.0, separate_checks: bool = False\n+    deadline_seconds: float = 20.0, separate_checks: bool = True\n ) -> NoReturn:\n     \"\"\"\n"
+   "diff": "@@ -309,5 +309,5 @@\n @app.default\n def start_session(\n-    deadline_seconds: float = 20.0, separate_checks: bool = False\n+    deadline_seconds: float = 20.0, separate_checks: bool = True\n ) -> NoReturn:\n     \"\"\"\n",
+   "right": false,
+   "category": "noticed",
+   "why": "Run without the flag, the command would print an empty line between the local steps' rows and the checks' rows, and a test compares the exact output of such a run.",
+   "checked_by_running": {
+    "tests": [
+     "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check"
+    ],
+    "without_break": "1 passed in 0.84s",
+    "with_break": "1 failed in 0.71s"
+   }
   },
   {
    "id": 11,
@@ -131,7 +190,10 @@
    "function": "Deadline.wait_for",
    "line": 135,
    "kind": "a number is one higher",
-   "diff": "@@ -133,5 +133,5 @@\n         :param answers: What to wait for until all are done or the deadline passes.\n         \"\"\"\n-        wait(answers, timeout=max(0.0, self.end - monotonic()))\n+        wait(answers, timeout=max(1.0, self.end - monotonic()))\n \n \n"
+   "diff": "@@ -133,5 +133,5 @@\n         :param answers: What to wait for until all are done or the deadline passes.\n         \"\"\"\n-        wait(answers, timeout=max(0.0, self.end - monotonic()))\n+        wait(answers, timeout=max(1.0, self.end - monotonic()))\n \n \n",
+   "right": false,
+   "category": "speed",
+   "why": "With under a second left the run may wait up to one second instead of the rest, so mainly the time taken changes; a changing step still never begins after the deadline."
   },
   {
    "id": 12,
@@ -143,7 +205,10 @@
    "function": "SessionStart.answered_rows",
    "line": 296,
    "kind": "a number is one higher",
-   "diff": "@@ -294,5 +294,5 @@\n             StepRun(step, executor.submit(step.run, project_root)) for step in checks\n         ]\n-        wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))\n+        wait([run.answer for run in runs], timeout=max(1.0, end - monotonic()))\n         executor.shutdown(wait=False, cancel_futures=True)\n         yield tuple(run.row(deadline_seconds) for run in runs)\n"
+   "diff": "@@ -294,5 +294,5 @@\n             StepRun(step, executor.submit(step.run, project_root)) for step in checks\n         ]\n-        wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))\n+        wait([run.answer for run in runs], timeout=max(1.0, end - monotonic()))\n         executor.shutdown(wait=False, cancel_futures=True)\n         yield tuple(run.row(deadline_seconds) for run in runs)\n",
+   "right": false,
+   "category": "speed",
+   "why": "Only when less than one second of the deadline is left do the checks get up to one more second, so the run ends at most a second later."
   },
   {
    "id": 13,
@@ -155,7 +220,10 @@
    "function": "PluginRoot.source_checkout",
    "line": 54,
    "kind": "one part of the condition is dropped",
-   "diff": "@@ -52,7 +52,5 @@\n         \"\"\"\n         root = self.directory.parent\n-        if (root / WorkspaceLocation.LOCK).is_file() and (\n-            root / WorkspaceLocation.PACKAGES\n-        ).is_dir():\n+        if (((root / WorkspaceLocation.PACKAGES).is_dir())):\n             return root\n         return None\n"
+   "diff": "@@ -52,7 +52,5 @@\n         \"\"\"\n         root = self.directory.parent\n-        if (root / WorkspaceLocation.LOCK).is_file() and (\n-            root / WorkspaceLocation.PACKAGES\n-        ).is_dir():\n+        if (((root / WorkspaceLocation.PACKAGES).is_dir())):\n             return root\n         return None\n",
+   "right": true,
+   "category": "gap",
+   "why": "A plugin copied into a folder that has a packages directory but no uv.lock, such as a JavaScript monorepo, is taken for a basstler checkout, so the fork's Action is moved to the main branch or the user is told to pull a checkout."
   },
   {
    "id": 14,
@@ -167,7 +235,10 @@
    "function": "PluginUpdatesReport.run",
    "line": 51,
    "kind": "one part of the condition is dropped",
-   "diff": "@@ -49,6 +49,5 @@\n         published = PublishedReleases(\n             GitCommandRunner.with_network_timeout(project_root),\n-            SetupBasstlerVariable.REPOSITORY_URL.read()\n-            or BasstlerProject.repository.clone_url,\n+            ((SetupBasstlerVariable.REPOSITORY_URL.read())),\n         )\n         return StepReport(\n"
+   "diff": "@@ -49,6 +49,5 @@\n         published = PublishedReleases(\n             GitCommandRunner.with_network_timeout(project_root),\n-            SetupBasstlerVariable.REPOSITORY_URL.read()\n-            or BasstlerProject.repository.clone_url,\n+            ((SetupBasstlerVariable.REPOSITORY_URL.read())),\n         )\n         return StepReport(\n",
+   "right": true,
+   "category": "gap",
+   "why": "In an ordinary session BASSTLER_REPOSITORY_URL is unset (the hook sets it without exporting it), so git gets None as the remote and the plugin updates row becomes a failure; every test sets the variable."
   },
   {
    "id": 15,
@@ -179,7 +250,10 @@
    "function": "UpstreamReviewsActionUpdate.report_on",
    "line": 131,
    "kind": "one part of the condition is dropped",
-   "diff": "@@ -129,5 +129,5 @@\n         return StepReport(\n             line.format(\n-                previous_release=installed or state,\n+                previous_release=((installed)),\n                 release=release,\n                 interpreter=sys.executable,\n"
+   "diff": "@@ -129,5 +129,5 @@\n         return StepReport(\n             line.format(\n-                previous_release=installed or state,\n+                previous_release=((installed)),\n                 release=release,\n                 interpreter=sys.executable,\n",
+   "right": false,
+   "category": "wording",
+   "why": "Only for an Action workflow edited by hand so that it names no branch or tag does the summary line say 'None' instead of 'stale'; what is done stays the same."
   },
   {
    "id": 16,
@@ -191,7 +265,10 @@
    "function": "PluginRoot.source_checkout",
    "line": 54,
    "kind": "one part of the condition is dropped",
-   "diff": "@@ -52,7 +52,5 @@\n         \"\"\"\n         root = self.directory.parent\n-        if (root / WorkspaceLocation.LOCK).is_file() and (\n-            root / WorkspaceLocation.PACKAGES\n-        ).is_dir():\n+        if (((root / WorkspaceLocation.LOCK).is_file())):\n             return root\n         return None\n"
+   "diff": "@@ -52,7 +52,5 @@\n         \"\"\"\n         root = self.directory.parent\n-        if (root / WorkspaceLocation.LOCK).is_file() and (\n-            root / WorkspaceLocation.PACKAGES\n-        ).is_dir():\n+        if (((root / WorkspaceLocation.LOCK).is_file())):\n             return root\n         return None\n",
+   "right": true,
+   "category": "gap",
+   "why": "A plugin copied into a Python project that has a uv.lock but no packages directory is taken for a basstler checkout, so the fork's Action is moved to the main branch or the user is told to pull a checkout."
   },
   {
    "id": 17,
@@ -203,7 +280,17 @@
    "function": "SetupInspection.findings",
    "line": 188,
    "kind": "a named argument is dropped",
-   "diff": "@@ -186,7 +186,5 @@\n             ]\n             found += [\n-                SetupFinding(\n-                    subject=RepositoryCheck.PLAN_SITE_REPOSITORY, result=result\n-                )\n+                SetupFinding(result=result)\n                 for result in report.repository_results\n             ]\n"
+   "diff": "@@ -186,7 +186,5 @@\n             ]\n             found += [\n-                SetupFinding(\n-                    subject=RepositoryCheck.PLAN_SITE_REPOSITORY, result=result\n-                )\n+                SetupFinding(result=result)\n                 for result in report.repository_results\n             ]\n",
+   "right": false,
+   "category": "noticed",
+   "why": "test_the_command_prints_a_row_for_every_other_repository_as_the_script_does runs the command with such a row, where the missing required subject raises.",
+   "checked_by_running": {
+    "tests": [
+     "packages/basstler/tests/hooks/test_check_setup.py::test_the_command_prints_a_row_for_every_other_repository_as_the_script_does"
+    ],
+    "without_break": "1 passed in 6.62s",
+    "with_break": "1 failed in 5.06s"
+   }
   },
   {
    "id": 18,
@@ -215,7 +302,10 @@
    "function": "CheckoutChangingStep.answer_by",
    "line": 209,
    "kind": "one part of the condition is dropped",
-   "diff": "@@ -207,5 +207,5 @@\n         preparation = executor.submit(self.prepare, project_root)\n         deadline.wait_for(preparation)\n-        if not preparation.done() or deadline.has_passed:\n+        if ((not preparation.done())):\n             return Future()\n         if preparation.exception() is not None:\n"
+   "diff": "@@ -207,5 +207,5 @@\n         preparation = executor.submit(self.prepare, project_root)\n         deadline.wait_for(preparation)\n-        if not preparation.done() or deadline.has_passed:\n+        if ((not preparation.done())):\n             return Future()\n         if preparation.exception() is not None:\n",
+   "right": false,
+   "category": "same",
+   "why": "Only a preparation finishing in the instant between the deadline check and the wait's end differs, starting the change microseconds late; no practical situation shows it."
   },
   {
    "id": 19,
@@ -227,7 +317,18 @@
    "function": "SiteWorkflowUpdate.prepare",
    "line": 194,
    "kind": "the condition never holds",
-   "diff": "@@ -192,5 +192,5 @@\n     def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:\n         site = self.read_site(project_root=project_root)\n-        write = None if site is None else SiteWorkflowRefresh(site=site).prepare()\n+        write = None if False else SiteWorkflowRefresh(site=site).prepare()\n         if write is None:\n             return lambda: None\n"
+   "diff": "@@ -192,5 +192,5 @@\n     def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:\n         site = self.read_site(project_root=project_root)\n-        write = None if site is None else SiteWorkflowRefresh(site=site).prepare()\n+        write = None if False else SiteWorkflowRefresh(site=site).prepare()\n         if write is None:\n             return lambda: None\n",
+   "right": true,
+   "category": "gap",
+   "why": "The named test passes with the break too, as an unreleased build stops earlier. For a released build that is the newest, in a repository with no plan site, the step reads the repository of None and raises, so every session start shows a failed \"site workflow\" row.",
+   "checked_by_running": {
+    "tests": [
+     "packages/hub/tests/plan_site/test_session_start_steps.py::test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site"
+    ],
+    "without_break": "1 passed in 0.76s",
+    "with_break": "1 passed in 0.77s"
+   },
+   "first_judged": "noticed"
   }
  ]
 }

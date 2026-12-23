@@ -1,0 +1,31 @@
+##### ON THE BASE'S CODE
+$ pytest packages/basstler/tests/hooks/test_check_setup.py::test_an_access_check_that_fails_is_reported_unverified_with_its_error
+set to (): []
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_an_access_check_that_fails_is_reported_unverified_with_its_error[cloud] _
+packages/basstler/tests/hooks/test_check_setup.py:413: in test_an_access_check_that_fails_is_reported_unverified_with_its_error
+    assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
+E   AssertionError: assert <SetupCheckExitCode.SUCCESS: 0> is <SetupCheckExitCode.SETUP_INCOMPLETE: 1>
+E    +  where <SetupCheckExitCode.SUCCESS: 0> = SetupReport(exit_code=<SetupCheckExitCode.SUCCESS: 0>, results={<SetupCheck.TOOLING_FILES: 'tooling_files'>: CheckResu...ted at /tmp/pytest-of-root/pytest-86/test_an_access_check_that_fail0/project/CLAUDE.local.md')}, repository_results=[]).exit_code
+E    +  and   <SetupCheckExitCode.SETUP_INCOMPLETE: 1> = SetupCheckExitCode.SETUP_INCOMPLETE
+_ test_an_access_check_that_fails_is_reported_unverified_with_its_error[local] _
+packages/basstler/tests/hooks/test_check_setup.py:413: in test_an_access_check_that_fails_is_reported_unverified_with_its_error
+    assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
+E   AssertionError: assert <SetupCheckExitCode.SUCCESS: 0> is <SetupCheckExitCode.SETUP_INCOMPLETE: 1>
+E    +  where <SetupCheckExitCode.SUCCESS: 0> = SetupReport(exit_code=<SetupCheckExitCode.SUCCESS: 0>, results={<SetupCheck.TOOLING_FILES: 'tooling_files'>: CheckResu...ted at /tmp/pytest-of-root/pytest-86/test_an_access_check_that_fail1/project/CLAUDE.local.md')}, repository_results=[]).exit_code
+E    +  and   <SetupCheckExitCode.SETUP_INCOMPLETE: 1> = SetupCheckExitCode.SETUP_INCOMPLETE
+=========================== short test summary info ============================
+FAILED packages/basstler/tests/hooks/test_check_setup.py::test_an_access_check_that_fails_is_reported_unverified_with_its_error[cloud]
+FAILED packages/basstler/tests/hooks/test_check_setup.py::test_an_access_check_that_fails_is_reported_unverified_with_its_error[local]
+2 failed in 4.21s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+##### ON THE HEAD
+$ pytest packages/basstler/tests/hooks/test_check_setup.py::test_an_access_check_that_fails_is_reported_unverified_with_its_error
+set to (): []
+..                                                                       [100%]
+2 passed in 4.89s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+

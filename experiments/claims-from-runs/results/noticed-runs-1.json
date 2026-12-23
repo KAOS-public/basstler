@@ -1,0 +1,244 @@
+[
+ {
+  "number": 542,
+  "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+  "function": "MergeWorkflowCleanup.summary_label",
+  "line": 245,
+  "kind": "None is returned instead",
+  "tests": [
+   "packages/basstler/tests/hooks/test_session_start.py::test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site"
+  ],
+  "without_break": ".                                                                        [100%]\n1 passed in 9.19s",
+  "with_break": "/tmp/basstler-worktree-hkm2khv2/packages/basstler/tests/hooks/test_session_start.py:2767: assert '  git identi...eft unchanged' == \"    site acc...'WorkflowKey'\"\n=========================== short test summary info ============================\nFAILED packages/basstler/tests/hooks/test_session_start.py::test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site\n1 failed in 8.84s"
+ },
+ {
+  "number": 542,
+  "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+  "function": "MergeWorkflowCleanup.summary_label",
+  "line": 245,
+  "kind": "a text is changed",
+  "tests": [
+   "packages/basstler/tests/hooks/test_session_start.py::test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site"
+  ],
+  "without_break": ".                                                                        [100%]\n1 passed in 8.56s",
+  "with_break": "/tmp/basstler-worktree-hkm2khv2/packages/basstler/tests/hooks/test_session_start.py:2774: assert '  git identi...eft unchanged' == '    XXmerge ...kflow_removal'\n=========================== short test summary info ============================\nFAILED packages/basstler/tests/hooks/test_session_start.py::test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site\n1 failed in 8.47s"
+ },
+ {
+  "number": 534,
+  "path": "packages/notes/src/basstler/setup/session_start_steps.py",
+  "function": "PluginUpdatesReport.phase",
+  "line": 37,
+  "kind": "None is returned instead",
+  "tests": [
+   "packages/basstler/tests/hooks/test_session_start.py::test_every_step_s_row_stands_in_its_place_in_the_summary"
+  ],
+  "without_break": ".                                                                        [100%]\n1 passed in 6.38s",
+  "with_break": "/tmp/basstler-worktree-ftdzou1y/packages/basstler/tests/hooks/test_session_start.py:2911: AssertionError: assert ['plan site',... 'steps', ...] == [<SummaryLine...pdates'>, ...]\n=========================== short test summary info ============================\nFAILED packages/basstler/tests/hooks/test_session_start.py::test_every_step_s_row_stands_in_its_place_in_the_summary\n1 failed in 5.55s"
+ },
+ {
+  "number": 534,
+  "path": "packages/notes/src/basstler/setup/session_start_steps.py",
+  "function": "PluginUpdatesReport.summary_label",
+  "line": 41,
+  "kind": "None is returned instead",
+  "tests": [
+   "packages/basstler/tests/hooks/test_session_start.py::test_every_step_s_row_stands_in_its_place_in_the_summary"
+  ],
+  "without_break": ".                                                                        [100%]\n1 passed in 5.49s",
+  "with_break": "/tmp/basstler-worktree-ftdzou1y/packages/basstler/tests/hooks/test_session_start.py:2911: AssertionError: assert ['plan site',... 'steps', ...] == [<SummaryLine...pdates'>, ...]\n=========================== short test summary info ============================\nFAILED packages/basstler/tests/hooks/test_session_start.py::test_every_step_s_row_stands_in_its_place_in_the_summary\n1 failed in 5.57s"
+ },
+ {
+  "number": 534,
+  "path": "packages/notes/src/basstler/setup/session_start_steps.py",
+  "function": "PluginUpdatesReport.summary_label",
+  "line": 41,
+  "kind": "a text is changed",
+  "tests": [
+   "packages/basstler/tests/hooks/test_session_start.py::test_every_step_s_row_stands_in_its_place_in_the_summary"
+  ],
+  "without_break": ".                                                                        [100%]\n1 passed in 5.50s",
+  "with_break": "/tmp/basstler-worktree-ftdzou1y/packages/basstler/tests/hooks/test_session_start.py:2911: AssertionError: assert ['plan site',...onments', ...] == [<SummaryLine...pdates'>, ...]\n=========================== short test summary info ============================\nFAILED packages/basstler/tests/hooks/test_session_start.py::test_every_step_s_row_stands_in_its_place_in_the_summary\n1 failed in 5.45s"
+ },
+ {
+  "number": 534,
+  "path": "packages/stack/src/basstler/maintenance/session_start_steps.py",
+  "function": "DefaultBranchCatchUp.phase",
+  "line": 35,
+  "kind": "None is returned instead",
+  "tests": [
+   "packages/basstler/tests/hooks/test_session_start.py::test_every_step_s_row_stands_in_its_place_in_the_summary"
+  ],
+  "without_break": ".                                                                        [100%]\n1 passed in 5.54s",
+  "with_break": "/tmp/basstler-worktree-ftdzou1y/packages/basstler/tests/hooks/test_session_start.py:2911: AssertionError: assert ['plan site',... 'steps', ...] == [<SummaryLine...pdates'>, ...]\n=========================== short test summary info ============================\nFAILED packages/basstler/tests/hooks/test_session_start.py::test_every_step_s_row_stands_in_its_place_in_the_summary\n1 failed in 5.53s"
+ },
+ {
+  "number": 430,
+  "path": "packages/plan/src/basstler/plan/structure.py",
+  "function": "Plan.from_mapping",
+  "line": 617,
+  "kind": "a named argument is dropped",
+  "tests": [
+   "packages/recommender/tests/recommender/test_priority_policy.py::test_a_plan_focus_the_policy_does_not_declare_is_reported_once_for_the_plan"
+  ],
+  "without_break": ".                                                                        [100%]\n1 passed in 0.54s",
+  "with_break": "/tmp/basstler-worktree-t6xjzoqg/packages/recommender/tests/recommender/test_priority_policy.py:208: AssertionError: assert (UnknownManif...ntifier='a'),) == (UnknownManif...tifier=None),)\n=========================== short test summary info ============================\nFAILED packages/recommender/tests/recommender/test_priority_policy.py::test_a_plan_focus_the_policy_does_not_declare_is_reported_once_for_the_plan\n1 failed in 0.22s"
+ },
+ {
+  "number": 430,
+  "path": "packages/plan/src/basstler/plan/structure.py",
+  "function": "Item.from_mapping",
+  "line": 409,
+  "kind": "a named argument is dropped",
+  "tests": [
+   "packages/plan/tests/plan/test_work_classification.py::test_an_item_reads_its_kind"
+  ],
+  "without_break": ".                                                                        [100%]\n1 passed in 0.07s",
+  "with_break": "/tmp/basstler-worktree-t6xjzoqg/packages/plan/tests/plan/test_work_classification.py:181: AssertionError: assert None == <WorkKind.BUG: 'bug'>\n=========================== short test summary info ============================\nFAILED packages/plan/tests/plan/test_work_classification.py::test_an_item_reads_its_kind\n1 failed in 0.04s"
+ },
+ {
+  "number": 430,
+  "path": "packages/plan/src/basstler/plan/structure.py",
+  "function": "Item.from_mapping",
+  "line": 409,
+  "kind": "a named argument is dropped",
+  "tests": [
+   "packages/plan/tests/plan/test_work_classification.py::test_an_item_without_a_focus_serves_its_plans",
+   "packages/plan/tests/plan/test_work_classification.py::test_an_item_focus_replaces_its_plans"
+  ],
+  "without_break": "..                                                                       [100%]\n2 passed in 0.06s",
+  "with_break": "=========================== short test summary info ============================\nFAILED packages/plan/tests/plan/test_work_classification.py::test_an_item_without_a_focus_serves_its_plans\nFAILED packages/plan/tests/plan/test_work_classification.py::test_an_item_focus_replaces_its_plans\n2 failed in 0.03s"
+ },
+ {
+  "number": 552,
+  "path": "packages/notes/src/basstler/setup/inspection.py",
+  "function": "SetupInspection.findings",
+  "line": 188,
+  "kind": "a named argument is dropped",
+  "tests": [
+   "packages/basstler/tests/hooks/test_check_setup.py::test_the_command_prints_a_row_for_every_other_repository_as_the_script_does"
+  ],
+  "without_break": ".                                                                        [100%]\n1 passed in 6.62s",
+  "with_break": "/tmp/basstler-worktree-70eaj7n3/packages/basstler/tests/hooks/test_check_setup.py:1546: assert [] == ['tooling_fil...efault)', ...]\n=========================== short test summary info ============================\nFAILED packages/basstler/tests/hooks/test_check_setup.py::test_the_command_prints_a_row_for_every_other_repository_as_the_script_does\n1 failed in 5.06s"
+ },
+ {
+  "number": 552,
+  "path": "packages/notes/src/basstler/setup/inspection.py",
+  "function": "SetupInspection.findings",
+  "line": 188,
+  "kind": "a named argument is dropped",
+  "tests": [
+   "packages/basstler/tests/hooks/test_check_setup.py::test_the_command_prints_a_row_for_every_other_repository_as_the_script_does"
+  ],
+  "without_break": ".                                                                        [100%]\n1 passed in 5.33s",
+  "with_break": "/tmp/basstler-worktree-70eaj7n3/packages/basstler/tests/hooks/test_check_setup.py:1546: assert [] == ['tooling_fil...efault)', ...]\n=========================== short test summary info ============================\nFAILED packages/basstler/tests/hooks/test_check_setup.py::test_the_command_prints_a_row_for_every_other_repository_as_the_script_does\n1 failed in 5.38s"
+ },
+ {
+  "number": 552,
+  "path": "packages/notes/src/basstler/setup/inspection.py",
+  "function": "SetupInspection.findings",
+  "line": 199,
+  "kind": "the condition never holds",
+  "tests": [
+   "packages/basstler/tests/hooks/test_check_setup.py::test_the_command_prints_a_row_for_every_other_repository_as_the_script_does"
+  ],
+  "without_break": ".                                                                        [100%]\n1 passed in 5.34s",
+  "with_break": "/tmp/basstler-worktree-70eaj7n3/packages/basstler/tests/hooks/test_check_setup.py:1546: assert [] == ['tooling_fil...efault)', ...]\n=========================== short test summary info ============================\nFAILED packages/basstler/tests/hooks/test_check_setup.py::test_the_command_prints_a_row_for_every_other_repository_as_the_script_does\n1 failed in 5.39s"
+ },
+ {
+  "number": 552,
+  "path": "packages/notes/src/basstler/setup/report.py",
+  "function": "SetupCheckScript.run",
+  "line": 399,
+  "kind": "a named argument is dropped",
+  "tests": [
+   "packages/basstler/tests/setup/test_personal_notes.py::test_runs_every_hook_script_in_the_bash_claude_code_is_configured_with",
+   "packages/basstler/tests/setup/test_personal_notes.py::test_stops_with_check_setup_failed_when_check_setup_sh_reports_nothing"
+  ],
+  "without_break": "..                                                                       [100%]\n2 passed in 8.23s",
+  "with_break": "=========================== short test summary info ============================\nFAILED packages/basstler/tests/setup/test_personal_notes.py::test_runs_every_hook_script_in_the_bash_claude_code_is_configured_with\nFAILED packages/basstler/tests/setup/test_personal_notes.py::test_stops_with_check_setup_failed_when_check_setup_sh_reports_nothing\n2 failed in 0.79s"
+ },
+ {
+  "number": 552,
+  "path": "packages/notes/src/basstler/setup/report.py",
+  "function": "CheckSetupOption",
+  "line": 349,
+  "kind": "a text is changed",
+  "tests": [
+   "packages/basstler/tests/hooks/test_check_setup.py::test_a_gate_reports_exactly_the_checks_its_skill_needs"
+  ],
+  "without_break": "......                                                                   [100%]\n6 passed in 7.51s",
+  "with_break": "FAILED packages/basstler/tests/hooks/test_check_setup.py::test_a_gate_reports_exactly_the_checks_its_skill_needs[PlanItemResolve]\nFAILED packages/basstler/tests/hooks/test_check_setup.py::test_a_gate_reports_exactly_the_checks_its_skill_needs[PullRequestResolve]\nFAILED packages/basstler/tests/hooks/test_check_setup.py::test_a_gate_reports_exactly_the_checks_its_skill_needs[UpstreamReviews]\n6 failed in 1.41s"
+ },
+ {
+  "number": 552,
+  "path": "packages/notes/src/basstler/setup/report.py",
+  "function": "CheckSetupOption",
+  "line": 354,
+  "kind": "a text is changed",
+  "tests": [
+   "packages/basstler/tests/hooks/test_check_setup.py::test_reading_upstream_reviews_stops_without_a_named_upstream"
+  ],
+  "without_break": ".                                                                        [100%]\n1 passed in 1.70s",
+  "with_break": "/tmp/basstler-worktree-70eaj7n3/packages/notes/src/basstler/setup/report.py:313: basstler.setup.exceptions.CheckSetupFailedError: check-setup.sh exited with status 2; reported no row for tooling_files, session_start_hook, claude_local_md_ignored, notes_repository_access, notes_branch, stack_upstream, upstream_reviews_action, package_dependencies, basstler_version, claude_local_md\n=========================== short test summary info ============================\nFAILED packages/basstler/tests/hooks/test_check_setup.py::test_reading_upstream_reviews_stops_without_a_named_upstream\n1 failed in 0.72s"
+ },
+ {
+  "number": 541,
+  "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+  "function": "SiteWorkflowUpdate.prepare",
+  "line": 194,
+  "kind": "the condition never holds",
+  "tests": [
+   "packages/hub/tests/plan_site/test_session_start_steps.py::test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site"
+  ],
+  "without_break": ".                                                                        [100%]\n1 passed in 0.76s",
+  "with_break": ".                                                                        [100%]\n1 passed in 0.77s"
+ },
+ {
+  "number": 541,
+  "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+  "function": "LocalServiceLine",
+  "line": 47,
+  "kind": "a text is changed",
+  "tests": [
+   "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_how_to_move_the_local_sites_service_by_hand_when_it_fails"
+  ],
+  "without_break": ".                                                                        [100%]\n1 passed in 0.38s",
+  "with_break": "/tmp/basstler-worktree-iteern7w/packages/hub/tests/plan_site/test_session_start_steps.py:153: assert StepReport(li...', details=()) == StepReport(li...', details=())\n=========================== short test summary info ============================\nFAILED packages/hub/tests/plan_site/test_session_start_steps.py::test_says_how_to_move_the_local_sites_service_by_hand_when_it_fails\n1 failed in 0.41s"
+ },
+ {
+  "number": 541,
+  "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+  "function": "SiteWorkflowUpdate.phase",
+  "line": 177,
+  "kind": "None is returned instead",
+  "tests": [
+   "packages/basstler/tests/hooks/test_session_start.py::test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site"
+  ],
+  "without_break": ".                                                                        [100%]\n1 passed in 8.92s",
+  "with_break": "/tmp/basstler-worktree-iteern7w/packages/basstler/tests/hooks/test_session_start.py:2847: assert '    could no...kflow_removal' == \"    site acc...'WorkflowKey'\"\n=========================== short test summary info ============================\nFAILED packages/basstler/tests/hooks/test_session_start.py::test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site\n1 failed in 8.20s"
+ },
+ {
+  "number": 541,
+  "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+  "function": "SiteWorkflowUpdate.summary_label",
+  "line": 181,
+  "kind": "None is returned instead",
+  "tests": [
+   "packages/basstler/tests/hooks/test_session_start.py::test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site"
+  ],
+  "without_break": ".                                                                        [100%]\n1 passed in 8.22s",
+  "with_break": "/tmp/basstler-worktree-iteern7w/packages/basstler/tests/hooks/test_session_start.py:2847: assert '    could no...kflow_removal' == \"    site acc...'WorkflowKey'\"\n=========================== short test summary info ============================\nFAILED packages/basstler/tests/hooks/test_session_start.py::test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site\n1 failed in 8.41s"
+ },
+ {
+  "number": 541,
+  "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+  "function": "SiteWorkflowUpdate.summary_label",
+  "line": 181,
+  "kind": "a text is changed",
+  "tests": [
+   "packages/basstler/tests/hooks/test_session_start.py::test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site"
+  ],
+  "without_break": ".                                                                        [100%]\n1 passed in 8.33s",
+  "with_break": "/tmp/basstler-worktree-iteern7w/packages/basstler/tests/hooks/test_session_start.py:2848: assert '    could no...kflow_removal' == '    XXsite w...kflow_refresh'\n=========================== short test summary info ============================\nFAILED packages/basstler/tests/hooks/test_session_start.py::test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site\n1 failed in 8.64s"
+ }
+]

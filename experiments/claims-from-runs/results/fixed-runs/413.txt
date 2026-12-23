@@ -1,0 +1,27 @@
+##### ON THE BASE'S CODE
+$ pytest packages/stack/tests/maintenance/test_default_branch_sync.py::test_drops_a_tracking_ref_the_fork_has_no_branch_for_when_fast_forwarding
+set to None: []
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_drops_a_tracking_ref_the_fork_has_no_branch_for_when_fast_forwarding ___
+/tmp/basstler-worktree-kx9b5w8i/packages/stack/tests/maintenance/test_default_branch_sync.py:116: in test_drops_a_tracking_ref_the_fork_has_no_branch_for_when_fast_forwarding
+    assert (
+E   AssertionError: assert '539b24beeec6c10cc3c13e5fdd3b77bfa7bdfc3e' is None
+E    +  where '539b24beeec6c10cc3c13e5fdd3b77bfa7bdfc3e' = commit_or_none('refs/remotes/origin/a-session-branch')
+E    +    where commit_or_none = GitCommandRunner(working_directory=PosixPath('/tmp/pytest-of-root/pytest-59/test_drops_a_tracking_ref_the_0/project')).commit_or_none
+E    +      where GitCommandRunner(working_directory=PosixPath('/tmp/pytest-of-root/pytest-59/test_drops_a_tracking_ref_the_0/project')) = ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-59/test_drops_a_tracking_ref_the_0/project'), not...h=PosixPath('/tmp/pytest-of-root/pytest-59/test_drops_a_tracking_ref_the_0/personal-notes.git'), work_remote_path=None).git
+E    +        where ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-59/test_drops_a_tracking_ref_the_0/project'), not...h=PosixPath('/tmp/pytest-of-root/pytest-59/test_drops_a_tracking_ref_the_0/personal-notes.git'), work_remote_path=None) = ForkedScratchRepository(repository=ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-59/test_drops_...ath=PosixPath('/tmp/pytest-of-root/pytest-59/test_drops_a_tracking_ref_the_0/github/an-upstream-owner/a-project.git'))).repository
+E    +    and   'refs/remotes/origin/a-session-branch' = ForkedScratchRepository(repository=ScratchRepository(project_root=PosixPath('/tmp/pytest-of-root/pytest-59/test_drops_...ath=PosixPath('/tmp/pytest-of-root/pytest-59/test_drops_a_tracking_ref_the_0/github/an-upstream-owner/a-project.git'))).session_branch_tracking_reference
+=========================== short test summary info ============================
+FAILED packages/stack/tests/maintenance/test_default_branch_sync.py::test_drops_a_tracking_ref_the_fork_has_no_branch_for_when_fast_forwarding
+1 failed in 0.56s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+##### ON THE HEAD
+$ pytest packages/stack/tests/maintenance/test_default_branch_sync.py::test_drops_a_tracking_ref_the_fork_has_no_branch_for_when_fast_forwarding
+set to None: []
+.                                                                        [100%]
+1 passed in 0.66s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+

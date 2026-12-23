@@ -1,0 +1,52 @@
+##### ON THE BASE'S CODE
+$ pytest packages/review-triage/tests/review_triage/test_pull_request_triage.py::test_a_module_name_kept_as_a_file_of_the_head_is_no_rename
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_a_module_name_kept_as_a_file_of_the_head_is_no_rename __________
+packages/review-triage/tests/review_triage/test_pull_request_triage.py:99: in test_a_module_name_kept_as_a_file_of_the_head_is_no_rename
+    assert RenameDetection().decisions(module_name_kept) == RenameDecisions(())
+E   AssertionError: assert RenameDecisio...d=frozenset()) == RenameDecisio...d=frozenset())
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['accepted']
+E     
+E     Drill down into differing attribute accepted:
+E       accepted: (Rename(old='types', new='point', found_by=RenameDetection()),) != ()
+E       Left contains one more item: Rename(old='types', new='point', found_by=RenameDetection())
+E       Use -v to get more diff
+=========================== short test summary info ============================
+FAILED packages/review-triage/tests/review_triage/test_pull_request_triage.py::test_a_module_name_kept_as_a_file_of_the_head_is_no_rename
+1 failed in 0.13s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+$ pytest packages/review-triage/tests/review_triage/test_pull_request_triage.py::test_an_import_respelled_to_another_module_that_still_exists_needs_review
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_an_import_respelled_to_another_module_that_still_exists_needs_review ___
+packages/review-triage/tests/review_triage/test_pull_request_triage.py:110: in test_an_import_respelled_to_another_module_that_still_exists_needs_review
+    assert {file.change.path for file in triage.files_needing_review} == {
+E   AssertionError: assert {PurePosixPat...es/point.py')} == {PurePosixPat...es/point.py')}
+E     
+E     Extra items in the right set:
+E     PurePosixPath('caller.py')
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED packages/review-triage/tests/review_triage/test_pull_request_triage.py::test_an_import_respelled_to_another_module_that_still_exists_needs_review
+1 failed in 0.09s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+##### ON THE HEAD
+$ pytest packages/review-triage/tests/review_triage/test_pull_request_triage.py::test_a_module_name_kept_as_a_file_of_the_head_is_no_rename
+.                                                                        [100%]
+1 passed in 0.09s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+
+$ pytest packages/review-triage/tests/review_triage/test_pull_request_triage.py::test_an_import_respelled_to_another_module_that_still_exists_needs_review
+.                                                                        [100%]
+1 passed in 0.15s
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+

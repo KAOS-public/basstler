@@ -1,0 +1,32 @@
+held-out: 11 of 32 measured; tests {'New': 58, 'Not touched': 3, 'Fixed': 6, 'Kept': 788, 'Failing': 2, 'Weakened': 4}
+  breaks: {'Held': 298, 'Old code passes': 9, 'Not held': 19, 'Not run': 45, 'Unsettled': 5}
+bug: 20 of 20 measured; tests {'New': 68, 'Kept': 1004, 'Fixed': 12, 'Crashed before': 9, 'Failing': 2, 'Unsettled': 10, 'Not touched': 1}
+  breaks: {'Held': 275, 'Not run': 62, 'Not held': 51, 'Old code passes': 9, 'Unsettled': 9}
+1. bug pull requests with a Fixed: 6 of 20 = 30% (95%: 15% to 52%)
+   Fixed or Crashed before: 9 of 20 = 45% (95%: 26% to 66%)
+   none in #244: {'New': 1, 'Kept': 103}
+   none in #256: {}
+   none in #259: {'New': 6, 'Kept': 52}
+   none in #277: {'New': 1, 'Kept': 10}
+   none in #279: {'Kept': 38}
+   none in #284: {'New': 5, 'Kept': 6}
+   none in #286: {'New': 3, 'Kept': 3}
+   none in #292: {}
+   none in #296: {'Crashed before': 1, 'New': 13, 'Kept': 99}
+   none in #331: {'New': 10, 'Kept': 65}
+   none in #402: {'New': 9, 'Kept': 34}
+   none in #428: {'New': 3, 'Kept': 11}
+   none in #429: {'Crashed before': 1, 'New': 3, 'Kept': 15, 'Failing': 2}
+   none in #430: {'Crashed before': 5, 'Kept': 214, 'Unsettled': 10}
+2. Fixed claims right: 17 of 18 = 94% (95%: 74% to 99%)
+3. Not held breaks real: 4 of 19 = 21% (95%: 9% to 43%)
+   in the bug pull requests: 11 of 30 = 37% (95%: 22% to 54%)
+   by the usual way only: 3 of 28 = 11% (95%: 4% to 27%)
+4. minutes: median 4.5, 0.3 to 9.1, 11 pull requests; under 10: 11
+way chosen: 376 breaks, 331 tried in 16 minutes, 19 not held (19 the chosen way makes too), about 4 real, 0.25 real a minute
+way usual: 469 breaks, 419 tried in 18 minutes, 39 not held (11 the chosen way makes too), about 5 real, 0.29 real a minute
+reader, tests (said, runs): {('New', 'New'): 51, ('New', 'Fixed'): 1, ('New', 'no run'): 9, ('Fixed', 'Fixed'): 4, ('New', 'Kept'): 3, ('New', 'Weakened'): 1, ('New', 'Not touched'): 1}
+  right: 55 of 61 = 90% (95%: 80% to 95%)
+reader, breaks (said, runs): {('Held', 'Held'): 65, ('Not held', 'Not held'): 4, ('Held', 'Not run'): 3, ('Held', 'Not held'): 2, ('Not held', 'Old code passes'): 2, ('Not held', 'Held'): 2, ('Not held', 'Not run'): 3}
+  right: 69 of 73 = 95% (95%: 87% to 98%)
+  of the unnoticed breaks, the reader named: 4 of 6 = 67% (95%: 30% to 90%)
