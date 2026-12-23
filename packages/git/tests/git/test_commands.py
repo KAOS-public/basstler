@@ -44,6 +44,31 @@ def test_file_round_trips_non_ascii_text(tmp_path: Path) -> None:
     assert git.file_at(commit=commit, path="notes.txt") == text
 
 
+# %% whitespace around a file's text
+
+
+@pytest.mark.parametrize(
+    "text", ["  an indented first line", "\na blank first line", "a blank last line\n"]
+)
+def test_a_file_reads_back_with_the_whitespace_around_its_text(
+    tmp_path: Path, text: str
+) -> None:
+    """
+    Only the final newline is left out, the one committing the text adds.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+
+    commit = git.commit_files(
+        parent=None, files={"notes.txt": text}, message="Add notes"
+    )
+
+    assert git.file_at(commit=commit, path="notes.txt") == text
+    assert git.read_file_at(commit=commit, path="notes.txt") == text
+
+
 # %% a committed file's mode
 
 

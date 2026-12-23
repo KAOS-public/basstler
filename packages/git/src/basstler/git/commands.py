@@ -188,7 +188,7 @@ class GitCommandResult:
     """
     output: str
     """
-    Git's stripped stdout.
+    Git's stdout, stripped unless the command was run to keep its whitespace.
     """
     error_output: str
     """
@@ -392,7 +392,10 @@ class GitCommandRunner:
         return None
 
     def attempt(
-        self, *arguments: str, environment: Mapping[str, str] | None = None
+        self,
+        *arguments: str,
+        environment: Mapping[str, str] | None = None,
+        strip_output: bool = True,
     ) -> GitCommandResult:
         """
         Run a command whose failure is an expected outcome.
@@ -400,6 +403,7 @@ class GitCommandRunner:
         :param arguments: The git subcommand and its arguments.
         :param environment: Variables to set for this command on top of the process's
             own.
+        :param strip_output: Whether to leave out the whitespace around git's stdout.
         :return: The finished command.
         """
         talks_to_remote = self._subcommand(arguments=arguments) in set(RemoteSubcommand)
@@ -433,7 +437,7 @@ class GitCommandRunner:
         return GitCommandResult(
             arguments=arguments,
             exit_status=process.returncode,
-            output=output.strip(),
+            output=output.strip() if strip_output else output,
             error_output=CredentialRedaction.from_environment().redacted(
                 text=error_output.strip()
             ),
@@ -558,8 +562,8 @@ class GitCommandRunner:
         :return: Its text without the final newline, or ``None`` when the commit has
             no such file.
         """
-        shown = self.attempt("show", f"{commit}:{PurePosixPath(path)}")
-        return shown.output if shown.succeeded else None
+        shown = self.show_file(commit=commit, path=path)
+        return shown.output.removesuffix("\n") if shown.succeeded else None
 
     def read_file_at(self, *, commit: str, path: str | PurePath) -> str | None:
         """
@@ -569,7 +573,19 @@ class GitCommandRunner:
         """
         if not self.paths_at(path, commit=commit):
             return None
-        return self.run("show", f"{commit}:{PurePosixPath(path)}")
+        shown = self.show_file(commit=commit, path=path).raise_if_failed()
+        return shown.output.removesuffix("\n")
+
+    def show_file(self, *, commit: str, path: str | PurePath) -> GitCommandResult:
+        """
+        :param commit: The commit to read from.
+        :param path: The file's path from the commit's root.
+        :return: The command printing the file's text as it is, failed when git cannot
+            read it.
+        """
+        return self.attempt(
+            "show", f"{commit}:{PurePosixPath(path)}", strip_output=False
+        )
 
     def paths_at(
         self, *paths: str | PurePath, commit: str
