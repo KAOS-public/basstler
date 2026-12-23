@@ -113,6 +113,19 @@ class ValidatedJSONModel(JSONModel, JSONSerializable):
         """
         return TypeAdapter(type(self)).dump_python(self, mode="json", by_alias=True)
 
+    @classmethod
+    def omitted_fields(cls, *, data: Mapping[str, Any]) -> list[str]:
+        """
+        :param data: An object of the data.
+        :return: The fields without a default whose key the object does not hold.
+        """
+        return [
+            name
+            for name, field_info in cls.__pydantic_fields__.items()
+            if field_info.is_required()
+            and data.keys().isdisjoint(cls.entry_keys(name=name, field_info=field_info))
+        ]
+
     @classproperty
     def read_keys(cls) -> frozenset[str]:
         """

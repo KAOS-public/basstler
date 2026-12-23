@@ -12,7 +12,7 @@ import pytest
 
 from basstler.git.commands import GitCommandFailed
 from basstler.github.client import GitHubPath, GitHubRestClient
-from basstler.github.pull_request_record import AccountField
+from basstler.github.account import GitHubAccount
 from basstler.github.repository import Repository
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.personal_notes.access import NotesRepositoryAccess
@@ -202,7 +202,9 @@ def test_a_colleague_s_own_identity_is_the_one_compared(
     )
     recorded_repository.serve_notes_remote_as(clone_url=SEPARATE_NOTES.clone_url)
     client = PathAnsweringClient(
-        answers={str(GitHubPath.AUTHENTICATED_USER): {AccountField.LOGIN: COLLEAGUE}}
+        answers={
+            str(GitHubPath.AUTHENTICATED_USER): GitHubAccount(login=COLLEAGUE).to_json()
+        }
     )
 
     result = GitIdentityCheck(client=client).result(clone=clone_of(recorded_repository))

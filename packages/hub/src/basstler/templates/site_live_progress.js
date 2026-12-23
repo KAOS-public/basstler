@@ -12,14 +12,14 @@ function siteListLiveStates(listingUrl, numbers) {
       })
       .then(function (pullRequests) {
         pullRequests.forEach(function (pullRequest) {
-          states[pullRequest["{{ vocabulary.pull_request_field.NUMBER.key }}"]] = siteLiveStateOf(pullRequest);
+          states[pullRequest.number] = siteLiveStateOf(pullRequest);
         });
         var unread = numbers.some(function (number) {
           return !(number in states);
         });
         var last = pullRequests[pullRequests.length - 1];
         if (unread && pullRequests.length === {{ vocabulary.pull_requests_per_page }}
-          && last["{{ vocabulary.pull_request_field.NUMBER.key }}"] > oldest) {
+          && last.number > oldest) {
           return readPage(page + 1);
         }
       });

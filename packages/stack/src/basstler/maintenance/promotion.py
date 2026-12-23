@@ -14,9 +14,6 @@ from typing import Any
 
 from basstler.github.constants import MaintenanceText
 from basstler.github.pull_request_description import PullRequestDescription
-from basstler.github.pull_request_record import (
-    PullRequestField,
-)
 from basstler.github.repository_access import ForkPullRequests, PullRequestWriter
 from basstler.github.tooling_labels import GitHubLabel
 from basstler.github.branch_pull_request import BranchPullRequest
@@ -144,23 +141,15 @@ def promote(
     for branch in stack.awaiting_promotion_link():
         number = branch.pull_request_number
         pull_request = fork.pull_request(number=number)
-        labels = PullRequestField.LABELS.read(record=pull_request, number=number)
+        labels = pull_request.label_names
         if GitHubLabel.PROMOTION_LINK_SENT in labels or withheld in labels:
             continue
-        description = PullRequestDescription(
-            text=str(
-                PullRequestField.BODY.read(record=pull_request, number=number) or ""
-            )
-        )
+        description = PullRequestDescription(text=pull_request.body)
         summary = summaries.find_pull_request_summary(number=number)
         link = PromotionLink.build(
             configuration=stack.configuration,
             branch=branch.name,
-            title=summary.title
-            or str(
-                PullRequestField.TITLE.read(record=pull_request, number=number)
-                or branch.name
-            ),
+            title=summary.title or pull_request.title or branch.name,
             body=summary.upstream_description(
                 fork_pull_request_url=stack.configuration.fork_repository.pull_request_url(
                     number=number

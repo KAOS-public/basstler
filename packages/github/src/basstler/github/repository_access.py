@@ -13,6 +13,7 @@ from enum import Enum, StrEnum
 from typing import Any
 
 from basstler.git.branch import Branch
+from basstler.github.account import GitHubAccount
 from basstler.github.client import GitHubClient, GitHubPath, GitHubRestClient
 from basstler.github.issue import ClosingReason, IssueClosing, IssueComment
 from basstler.github.label import LabelReplacement, NewLabel, RepositoryLabel
@@ -21,9 +22,8 @@ from basstler.github.pull_request import PullRequestDescription
 from basstler.github.pull_request_ends import PullRequestEnds
 from basstler.github.pull_request_models import CheckStatus
 from basstler.github.pull_request_record import (
-    AccountField,
     CommitChecks,
-    PullRequestRecord,
+    RestPullRequestDetails,
 )
 from basstler.github.repository import HasRepository, Repository
 from basstler.github.rest_models import (
@@ -47,11 +47,11 @@ class PullRequestReader(ABC):
     """
 
     @abstractmethod
-    def open_pull_requests(self) -> list[PullRequestRecord]:
+    def open_pull_requests(self) -> list[RestPullRequestDetails]:
         """:return: Every open pull request on the fork."""
 
     @abstractmethod
-    def pull_request(self, *, number: int) -> PullRequestRecord:
+    def pull_request(self, *, number: int) -> RestPullRequestDetails:
         """:param number: The pull request to read.
         :return: That pull request."""
 
@@ -330,11 +330,11 @@ class GitHubRepository(
         """
         return cls(repository=repository, client=GitHubRestClient())
 
-    def open_pull_requests(self) -> list[PullRequestRecord]:
+    def open_pull_requests(self) -> list[RestPullRequestDetails]:
         """:return: Every open pull request on the repository, oldest page first."""
         return self._pull_requests_in_state(state=PullRequestListState.OPEN)
 
-    def all_pull_requests(self) -> list[PullRequestRecord]:
+    def all_pull_requests(self) -> list[RestPullRequestDetails]:
         """:return: Every pull request on the repository, open or closed."""
         return self._pull_requests_in_state(state=PullRequestListState.ALL)
 
@@ -345,17 +345,20 @@ class GitHubRepository(
 
     def _pull_requests_in_state(
         self, *, state: PullRequestListState
-    ) -> list[PullRequestRecord]:
+    ) -> list[RestPullRequestDetails]:
         """
         Read every page of pull requests in one state.
 
         :param state: Which pull requests to list.
         :return: Them, oldest page first.
         """
-        return self._every_entry(
-            path=GitHubRepositoryPath.PULL_REQUESTS,
-            filters={ListingParameter.STATE: state.state_parameter_value},
-        )
+        return [
+            RestPullRequestDetails.from_json(data=entry)
+            for entry in self._every_entry(
+                path=GitHubRepositoryPath.PULL_REQUESTS,
+                filters={ListingParameter.STATE: state.state_parameter_value},
+            )
+        ]
 
     def labels(self) -> set[str]:
         return {
@@ -406,7 +409,7 @@ class GitHubRepository(
 
     def authenticated_login(self) -> str:
         account = self.client.get(path=str(GitHubPath.AUTHENTICATED_USER))
-        return str(account[AccountField.LOGIN])
+        return GitHubAccount.from_json(data=account).login
 
     def _every_entry(
         self, *, path: GitHubRepositoryPath, filters: Mapping[ListingParameter, str]
@@ -440,11 +443,13 @@ class GitHubRepository(
         """
         return f"/{self.repository.api_path}{path}"
 
-    def pull_request(self, *, number: int) -> PullRequestRecord:
+    def pull_request(self, *, number: int) -> RestPullRequestDetails:
         """:param number: The pull request to read.
         :return: That pull request."""
-        return self.client.get(
-            path=self._path(path=f"{GitHubRepositoryPath.PULL_REQUESTS}/{number}")
+        return RestPullRequestDetails.from_json(
+            data=self.client.get(
+                path=self._path(path=f"{GitHubRepositoryPath.PULL_REQUESTS}/{number}")
+            )
         )
 
     def replace_labels(self, *, number: int, labels: Sequence[str]) -> None:

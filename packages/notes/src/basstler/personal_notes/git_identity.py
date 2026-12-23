@@ -21,7 +21,7 @@ from basstler.exit_codes import StackExitCode
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
 from basstler.github.client import GitHubAttemptClient, GitHubPath, GitHubRestClient
-from basstler.github.pull_request_record import AccountField
+from basstler.github.account import GitHubAccount
 from basstler.github.repository import Repository
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.personal_notes.locations import PersonalNotesProjectLocation
@@ -154,7 +154,9 @@ class GitIdentityRecord:
             return cls(notes_repository=notes_repository, login=None)
         account = client.attempt_get(path=str(GitHubPath.AUTHENTICATED_USER))
         login = (
-            None if account.failure is not None else account.body[AccountField.LOGIN]
+            None
+            if account.failure is not None
+            else GitHubAccount.from_json(data=account.body).login
         )
         return cls(notes_repository=notes_repository, login=login)
 

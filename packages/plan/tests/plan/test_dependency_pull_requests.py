@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from basstler.github.pull_request_record import PullRequestField, PullRequestHeadKey
+from basstler.github.pull_request_record import PullRequestHead
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.repository_access import PullRequestListState
@@ -88,15 +88,9 @@ def an_upstream_pull_request(
     """
     return api_pull_request(
         PullRequestReference(repository=upstream, number=number),
-        {
-            PullRequestField.HEAD: {
-                PullRequestHeadKey.REFERENCE: branch,
-                PullRequestHeadKey.HEAD_REPOSITORY: {
-                    PullRequestHeadKey.FULL_NAME: head_repository.full_name
-                },
-                PullRequestHeadKey.COMMIT: SiteSampleText.HEAD_COMMIT.value,
-            }
-        },
+        head=PullRequestHead(
+            branch=branch, repository=head_repository, commit=SiteSampleText.HEAD_COMMIT
+        ),
     )
 
 

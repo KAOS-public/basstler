@@ -17,9 +17,6 @@ import pytest
 from playwright.sync_api import Page, Request, Route, expect
 
 from basstler.github.client import PageParameter
-from basstler.github.pull_request_record import (
-    PullRequestField,
-)
 from basstler.github.pull_request_state import LiveState
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.states import RestPullRequestState
@@ -50,8 +47,8 @@ from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 from .test_build_site import NOTES_REPOSITORY
 
 MERGED_NOW = {
-    PullRequestField.STATE: RestPullRequestState.CLOSED.value,
-    PullRequestField.MERGED_AT: "2026-11-05T10:00:00Z",
+    "state": RestPullRequestState.CLOSED.value,
+    "merged_at": "2026-11-05T10:00:00Z",
 }
 """
 What GitHub lists for a pull request merged since the build.
@@ -231,7 +228,7 @@ def test_a_pull_request_merged_since_the_build_counts_on_the_hub(
     """
     A pull request merged since the build counts on the hub.
     """
-    merged = api_pull_request(OPEN_PULL_REQUEST, MERGED_NOW)
+    merged = api_pull_request(OPEN_PULL_REQUEST, **MERGED_NOW)
 
     open_with_listings(browser_page, hub_page(tmp_path), listings_with(merged))
 
@@ -247,7 +244,7 @@ def test_a_pull_request_merged_since_the_build_counts_on_the_repository_index(
     """
     A pull request merged since the build counts on the repository index.
     """
-    merged = api_pull_request(OPEN_PULL_REQUEST, MERGED_NOW)
+    merged = api_pull_request(OPEN_PULL_REQUEST, **MERGED_NOW)
     (repository,) = built.repositories
     first_plan = next(plan for plan in repository.plans if plan.id == SitePlan.FIRST)
 
@@ -272,8 +269,8 @@ def test_a_card_whose_items_are_all_done_live_is_marked_complete(
     """
     A card whose items are all done live is marked complete.
     """
-    merged = api_pull_request(OPEN_PULL_REQUEST, MERGED_NOW)
-    elsewhere_merged = api_pull_request(ELSEWHERE_PULL_REQUEST, MERGED_NOW)
+    merged = api_pull_request(OPEN_PULL_REQUEST, **MERGED_NOW)
+    elsewhere_merged = api_pull_request(ELSEWHERE_PULL_REQUEST, **MERGED_NOW)
     (repository,) = built.repositories
     first_plan = next(plan for plan in repository.plans if plan.id == SitePlan.FIRST)
 
@@ -320,7 +317,7 @@ def test_each_repository_is_listed_with_one_request(
     """
     Each repository is listed with one request.
     """
-    draft = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True})
+    draft = api_pull_request(OPEN_PULL_REQUEST, draft=True)
 
     requests = open_with_listings(
         browser_page, hub_page(tmp_path), listings_with(draft)
@@ -352,7 +349,7 @@ def test_a_pull_request_on_a_later_page_is_read_from_it(
             -1,
         )
     ]
-    merged = api_pull_request(OPEN_PULL_REQUEST, MERGED_NOW)
+    merged = api_pull_request(OPEN_PULL_REQUEST, **MERGED_NOW)
     pages = {1: newer, 2: [merged]}
 
     open_with_listings(

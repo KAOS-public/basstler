@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 from datetime import datetime
 from http import HTTPStatus
+from typing import Any
 
 import pytest
 
@@ -16,10 +17,12 @@ from basstler.github.pull_request_description import (
     PullRequestDescription,
     UpstreamPullRequestLink,
 )
+from basstler.github.account import GitHubAccount
+from basstler.github.label import RepositoryLabel
 from basstler.github.pull_request_record import (
-    AccountField,
-    PullRequestField,
-    PullRequestHeadKey,
+    BaseRepository,
+    PullRequestBaseBranch,
+    RestPullRequestDetails,
 )
 from basstler.github.exceptions import (
     MalformedPullRequestDataError,
@@ -30,7 +33,7 @@ from basstler.github.pull_request_state import (
     LiveState,
     PullRequestRecord,
 )
-from basstler.github.repository import Repository
+from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.states import RestPullRequestState
 from basstler.github.tooling_labels import GitHubLabel
 from basstler_testing.constants.paths import DatasetLocation
@@ -178,8 +181,8 @@ def test_from_mapping_reads_the_upstream_pull_request_its_description_links():
 
     record = PullRequestRecord.from_mapping(
         data={
-            PullRequestField.STATE.key: RestPullRequestState.OPEN,
-            PullRequestField.BODY.key: body,
+            "state": RestPullRequestState.OPEN,
+            "body": body,
         }
     )
 
@@ -192,7 +195,7 @@ def test_from_mapping_links_no_upstream_pull_request_without_a_description():
     """
     assert (
         PullRequestRecord.from_mapping(
-            data={PullRequestField.STATE.key: RestPullRequestState.OPEN}
+            data={"state": RestPullRequestState.OPEN}
         ).upstream_link
         is None
     )
@@ -369,15 +372,26 @@ def test_pull_request_data_parsing_rejects_an_entry_that_is_not_a_mapping():
 # %% reading a pull request from the GitHub API
 
 
+def an_answered_pull_request(
+    reference: PullRequestReference, **details: Any
+) -> RestPullRequestDetails:
+    """
+    :param reference: The pull request the API describes.
+    :param details: The fields to replace.
+    :return: What is read of the API's answer.
+    """
+    return RestPullRequestDetails.from_json(data=api_pull_request(reference, **details))
+
+
 def test_from_api_reads_label_names():
     """
     From api reads label names.
     """
     labels = [GitHubLabel.BUG.value, GitHubLabel.MERGED.value]
     record = PullRequestRecord.from_api(
-        api_record=api_pull_request(
+        pull_request=an_answered_pull_request(
             MERGED_PULL_REQUEST,
-            {PullRequestField.LABELS: [{"name": label} for label in labels]},
+            labels=[RepositoryLabel(name=label) for label in labels],
         )
     )
     assert record.labels == labels
@@ -389,9 +403,10 @@ def test_from_api_reads_the_base_and_title():
     """
     base, title = "a-parent", "A title"
     record = PullRequestRecord.from_api(
-        api_record=api_pull_request(
+        pull_request=an_answered_pull_request(
             OPEN_PULL_REQUEST,
-            {PullRequestField.BASE: {"ref": base}, PullRequestField.TITLE: title},
+            base=PullRequestBaseBranch(branch=base),
+            title=title,
         )
     )
     assert (record.base, record.title) == (base, title)
@@ -401,24 +416,18 @@ def test_from_api_reads_the_base_and_title():
     ("base", "merges_into_default_branch"),
     [
         (
-            {
-                PullRequestHeadKey.REFERENCE: "main",
-                PullRequestHeadKey.HEAD_REPOSITORY: {
-                    PullRequestHeadKey.DEFAULT_BRANCH: "main"
-                },
-            },
+            PullRequestBaseBranch(
+                branch="main", repository=BaseRepository(default_branch="main")
+            ),
             True,
         ),
         (
-            {
-                PullRequestHeadKey.REFERENCE: "a-parent",
-                PullRequestHeadKey.HEAD_REPOSITORY: {
-                    PullRequestHeadKey.DEFAULT_BRANCH: "main"
-                },
-            },
+            PullRequestBaseBranch(
+                branch="a-parent", repository=BaseRepository(default_branch="main")
+            ),
             False,
         ),
-        ({PullRequestHeadKey.REFERENCE: "main"}, None),
+        (PullRequestBaseBranch(branch="main"), None),
     ],
 )
 def test_from_api_reads_whether_the_base_is_the_default_branch(
@@ -428,7 +437,7 @@ def test_from_api_reads_whether_the_base_is_the_default_branch(
     A base whose repository is not described leaves it unknown.
     """
     record = PullRequestRecord.from_api(
-        api_record=api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.BASE: base})
+        pull_request=an_answered_pull_request(OPEN_PULL_REQUEST, base=base)
     )
     assert record.merges_into_default_branch is merges_into_default_branch
 
@@ -439,12 +448,10 @@ def test_from_api_reads_a_merge():
     """
     merged_at = "2026-10-01T12:00:00+00:00"
     record = PullRequestRecord.from_api(
-        api_record=api_pull_request(
+        pull_request=an_answered_pull_request(
             MERGED_PULL_REQUEST,
-            {
-                PullRequestField.STATE: RestPullRequestState.CLOSED.value,
-                PullRequestField.MERGED_AT: merged_at,
-            },
+            state=RestPullRequestState.CLOSED.value,
+            merged_at=merged_at,
         )
     )
     assert record.was_merged
@@ -455,41 +462,17 @@ def test_from_api_reads_the_head_commit():
     """
     From api reads the head commit.
     """
-    commit = SiteSampleText.HEAD_COMMIT.value
+    pull_request = an_answered_pull_request(OPEN_PULL_REQUEST)
+    record = PullRequestRecord.from_api(pull_request=pull_request)
+    assert record.head_commit == SiteSampleText.HEAD_COMMIT
+
+
+def test_from_api_reads_the_assignees():
+    """
+    From api reads the assignees.
+    """
+    assignees = [GitHubAccount(login=SiteSampleText.ASSIGNEE)]
     record = PullRequestRecord.from_api(
-        api_record=api_pull_request(
-            OPEN_PULL_REQUEST,
-            {PullRequestField.HEAD: {PullRequestHeadKey.COMMIT: commit}},
-        )
+        pull_request=an_answered_pull_request(OPEN_PULL_REQUEST, assignees=assignees)
     )
-    assert record.head_commit == commit
-
-
-def test_from_api_without_a_head_reads_no_head_commit():
-    """
-    From api without a head reads no head commit.
-    """
-    assert (
-        PullRequestRecord.from_api(
-            api_record=api_pull_request(OPEN_PULL_REQUEST)
-        ).head_commit
-        is None
-    )
-
-
-def test_from_api_reads_the_assignee_logins():
-    """
-    From api reads the assignee logins.
-    """
-    logins = [SiteSampleText.ASSIGNEE.value]
-    record = PullRequestRecord.from_api(
-        api_record=api_pull_request(
-            OPEN_PULL_REQUEST,
-            {
-                PullRequestField.ASSIGNEES: [
-                    {AccountField.LOGIN: login} for login in logins
-                ]
-            },
-        )
-    )
-    assert record.assignees == logins
+    assert record.assignees == assignees

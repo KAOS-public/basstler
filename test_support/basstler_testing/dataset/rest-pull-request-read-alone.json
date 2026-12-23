@@ -1,0 +1,36 @@
+{
+    "additions": 27,
+    "assignees": [],
+    "base": {
+        "ref": "main",
+        "repo": {
+            "default_branch": "main",
+            "full_name": "KAOS-public/basstler"
+        },
+        "sha": "1876a3fa1d17b4789aa79d496ba89d0298b36d1e"
+    },
+    "body": "The plan column of a handover pull request linked to `#plan-<id>`, but those anchors only exist in `HANDOVER.md`, so in the description the links went nowhere.\n\n- In the description the links now open the plan's section of the guide on the handover branch; inside the guide they stay page anchors.\n- A new test asserts each plan's link in the offered description.\n\nRelease: unlabelled for a patch (bug fix, no change to commands or files).\n\nMade with AI assistance",
+    "deletions": 2,
+    "draft": false,
+    "head": {
+        "ref": "fix-handover-plan-links",
+        "repo": {
+            "full_name": "KAOS-public/basstler"
+        },
+        "sha": "ba00cd24bef162c8f9f9fcd9c0c1bf1abea11c8d"
+    },
+    "html_url": "https://github.com/KAOS-public/basstler/pull/281",
+    "labels": [
+        {
+            "color": "d73a4a",
+            "description": "Something isn't working",
+            "name": "bug"
+        }
+    ],
+    "mergeable_state": "unknown",
+    "merged_at": "2026-11-21T18:57:32Z",
+    "number": 281,
+    "requested_reviewers": [],
+    "state": "closed",
+    "title": "Link a handover pull request's plans to the guide's sections"
+}

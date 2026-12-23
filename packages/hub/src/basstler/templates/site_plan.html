@@ -24,8 +24,8 @@
           <span class="chip {{ vocabulary.chip_tone.READY }}">{{ vocabulary.experiment_label.VERDICT }}</span>
           {% endif %}
           {% if record %}
-          {% for login in record.assignees %}
-          <span class="chip chip-idle">@{{ login }}</span>
+          {% for assignee in record.assignees %}
+          <span class="chip chip-idle">@{{ assignee.login }}</span>
           {% endfor %}
           {% endif %}
         </div>

@@ -7,12 +7,10 @@ pr-data-fetching.md gives the file's shape and how a session gathers it.
 
 from __future__ import annotations
 
-import dataclasses
-from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
-from typing import Any
+from typing import Annotated, Any, Self
 
 from basstler.github.account import GitHubAccount
 from basstler.github.constants import MergeableState
@@ -22,17 +20,12 @@ from basstler.github.exceptions import (
     MissingMergeTimestampError,
 )
 from basstler.github.pull_request_description import PullRequestDescription
-from basstler.github.pull_request_record import (
-    PullRequestField,
-    PullRequestHead,
-    PullRequestHeadKey,
-)
-from basstler.github.pull_request_record import (
-    PullRequestRecord as PullRequestAPIRecord,
-)
+from basstler.github.pull_request_record import RestPullRequestDetails
 from basstler.github.repository import Repository
 from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.github.tooling_labels import GitHubLabel
+from basstler.github.web_url import AbsentAsEmpty
+from basstler.json_model import ValidatedJSONModel
 
 # %% classified state
 
@@ -117,6 +110,50 @@ class LiveState(StrEnum):
 # %% pr_data.json records
 
 
+class PullRequestDataEntry(ValidatedJSONModel):
+    """
+    One entry of ``pr_data.json``.
+    """
+
+    state: RestPullRequestState
+    """
+    Whether the pull request is open or closed.
+    """
+
+    draft: bool = False
+    """
+    Whether it is a draft.
+    """
+
+    merged_at: datetime | None = None
+    """
+    When GitHub merged it, ``None`` for one it never merged.
+    """
+
+    labels: list[str] = field(default_factory=list)
+    """
+    The names of its labels.
+    """
+
+    body: Annotated[str, AbsentAsEmpty()] = ""
+    """
+    Its description.
+    """
+
+    @classmethod
+    def from_json(cls, *, data: dict[str, Any], read: object = None) -> Self:
+        """
+        :meth:`.ValidatedJSONModel.from_json`, whose closed entry must hold
+        ``merged_at``, ``null`` included.
+
+        :raises MissingMergeTimestampError: If a closed entry omits it.
+        """
+        entry = super().from_json(data=data, read=read)
+        if entry.state is RestPullRequestState.CLOSED and "merged_at" not in data:
+            raise MissingMergeTimestampError()
+        return entry
+
+
 @dataclass(kw_only=True)
 class PullRequestRecord:
     """
@@ -158,9 +195,9 @@ class PullRequestRecord:
     read from does not say.
     """
 
-    assignees: list[str] = field(default_factory=list)
+    assignees: list[GitHubAccount] = field(default_factory=list)
     """
-    The logins of the accounts the pull request is assigned to.
+    The accounts the pull request is assigned to.
     """
 
     base: str | None = None
@@ -243,94 +280,37 @@ class PullRequestRecord:
 
         :raises MissingMergeTimestampError: If a closed entry omits ``merged_at``.
         """
-        state = RestPullRequestState(data[PullRequestField.STATE.key])
-        if (
-            state is RestPullRequestState.CLOSED
-            and PullRequestField.MERGED_AT.key not in data
-        ):
-            raise MissingMergeTimestampError()
-        merged_at = data.get(PullRequestField.MERGED_AT.key)
+        entry = PullRequestDataEntry.from_json(data=data)
         return cls(
-            state=state,
-            draft=data.get(PullRequestField.DRAFT.key, False),
-            merged_at=datetime.fromisoformat(merged_at) if merged_at else None,
-            labels=list(data.get(PullRequestField.LABELS.key) or []),
-            upstream_link=PullRequestDescription(
-                text=data.get(PullRequestField.BODY.key) or ""
-            ).upstream_link,
+            state=entry.state,
+            draft=entry.draft,
+            merged_at=entry.merged_at,
+            labels=entry.labels,
+            upstream_link=PullRequestDescription(text=entry.body).upstream_link,
         )
 
     @classmethod
-    def from_api(cls, *, api_record: PullRequestAPIRecord) -> PullRequestRecord:
+    def from_api(cls, *, pull_request: RestPullRequestDetails) -> PullRequestRecord:
         """
-        Read one pull request object as the REST pulls API answers it.
+        Read one pull request as the REST pulls API answers it.
 
-        :param api_record: The pull request, as the API describes it.
+        :param pull_request: The pull request, as the API describes it.
         :return: The fields the plan site classifies it by.
         """
-        number = PullRequestField.NUMBER.read(record=api_record)
-        record = cls.from_mapping(
-            data={
-                pull_request_field.key: pull_request_field.read(
-                    record=api_record, number=number
-                )
-                for pull_request_field in (
-                    PullRequestField.STATE,
-                    PullRequestField.DRAFT,
-                    PullRequestField.MERGED_AT,
-                    PullRequestField.LABELS,
-                    PullRequestField.BODY,
-                )
-            }
-        )
-        mergeable_state = PullRequestField.MERGEABLE_STATE.read(
-            record=api_record, number=number
-        )
-        reviewer_logins = PullRequestField.REQUESTED_REVIEWERS.read(
-            record=api_record, number=number
-        )
-        changed_lines = [
-            PullRequestField.ADDITIONS.read(record=api_record, number=number),
-            PullRequestField.DELETIONS.read(record=api_record, number=number),
-        ]
-        return dataclasses.replace(
-            record,
-            mergeable_state=(
-                None if mergeable_state is None else MergeableState(mergeable_state)
-            ),
-            changed_line_count=None if None in changed_lines else sum(changed_lines),
-            head_commit=PullRequestHead.commit_in(record=api_record),
-            assignees=PullRequestField.ASSIGNEES.read(record=api_record, number=number)
-            or [],
-            requested_reviewers=(
-                None
-                if reviewer_logins is None
-                else [GitHubAccount(login=login) for login in reviewer_logins]
-            ),
-            base=PullRequestField.BASE.read(record=api_record, number=number),
-            title=PullRequestField.TITLE.read(record=api_record, number=number),
-            merges_into_default_branch=cls.merges_into_default_branch_of(
-                api_record=api_record
-            ),
-        )
-
-    @staticmethod
-    def merges_into_default_branch_of(
-        *, api_record: PullRequestAPIRecord
-    ) -> bool | None:
-        """
-        :param api_record: The pull request, as the API describes it.
-        :return: Whether its base is its repository's default branch, ``None`` when the
-            record does not describe the base's repository.
-        """
-        base = api_record.get(PullRequestField.BASE.key)
-        if not isinstance(base, Mapping):
-            return None
-        repository = base.get(PullRequestHeadKey.HEAD_REPOSITORY)
-        if not isinstance(repository, Mapping):
-            return None
-        return base.get(PullRequestHeadKey.REFERENCE) == repository.get(
-            PullRequestHeadKey.DEFAULT_BRANCH
+        return cls(
+            state=pull_request.state,
+            draft=pull_request.draft,
+            merged_at=pull_request.merged_at,
+            labels=pull_request.label_names,
+            upstream_link=PullRequestDescription(text=pull_request.body).upstream_link,
+            mergeable_state=pull_request.mergeable_state,
+            changed_line_count=pull_request.changed_line_count,
+            head_commit=pull_request.head.commit,
+            assignees=pull_request.assignees,
+            requested_reviewers=pull_request.requested_reviewers,
+            base=pull_request.base.branch,
+            title=pull_request.title,
+            merges_into_default_branch=pull_request.base.is_default_branch,
         )
 
     @property

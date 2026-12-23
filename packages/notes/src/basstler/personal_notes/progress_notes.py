@@ -18,9 +18,7 @@ from basstler.environment import GitHubCredentialVariable
 from basstler.git.commands import GitCommandRunner
 from basstler.github.client import GitHubRestClient
 from basstler.github.pull_request_record import (
-    PullRequestField,
-    PullRequestHeadKey,
-    PullRequestRecord,
+    RestPullRequestDetails,
 )
 from basstler.github.repository import Repository
 from basstler.github.repository_access import GitHubRepository
@@ -53,7 +51,7 @@ class BranchPullRequests:
 
     @classmethod
     def from_pull_requests(
-        cls, *, pull_requests: list[PullRequestRecord], repository: Repository
+        cls, *, pull_requests: list[RestPullRequestDetails], repository: Repository
     ) -> BranchPullRequests:
         """
         :param pull_requests: Every pull request of the repository, in any state.
@@ -64,16 +62,11 @@ class BranchPullRequests:
         open_branches: set[str] = set()
         branches_with_pull_requests: set[str] = set()
         for pull_request in pull_requests:
-            head = pull_request[PullRequestField.HEAD.key]
-            head_repository = head[PullRequestHeadKey.HEAD_REPOSITORY]
-            if (
-                head_repository is None
-                or head_repository[PullRequestHeadKey.FULL_NAME] != repository.full_name
-            ):
+            if pull_request.head.repository != repository:
                 continue
-            branch = head[PullRequestHeadKey.REFERENCE]
+            branch = pull_request.head.branch
             branches_with_pull_requests.add(branch)
-            if pull_request[PullRequestField.STATE.key] == RestPullRequestState.OPEN:
+            if pull_request.state is RestPullRequestState.OPEN:
                 open_branches.add(branch)
         return cls(
             open_branches=frozenset(open_branches),

@@ -14,9 +14,6 @@ from typing import Any
 
 from playwright.sync_api import Page, Route, expect
 
-from basstler.github.pull_request_record import (
-    PullRequestField,
-)
 from basstler.github.pull_request_state import LiveState
 from basstler.github.repository import PullRequestReference
 from basstler.github.states import RestPullRequestState
@@ -47,8 +44,8 @@ The first plan's item whose pull request is an open draft when the site is built
 """
 
 MERGED_NOW = {
-    PullRequestField.STATE: RestPullRequestState.CLOSED.value,
-    PullRequestField.MERGED_AT: "2026-11-05T10:00:00Z",
+    "state": RestPullRequestState.CLOSED.value,
+    "merged_at": "2026-11-05T10:00:00Z",
 }
 """
 What GitHub answers for a pull request merged since the build.
@@ -109,7 +106,7 @@ def answers_with(
     return {
         MERGED_PULL_REQUEST: (
             HTTPStatus.OK,
-            api_pull_request(MERGED_PULL_REQUEST, MERGED_NOW),
+            api_pull_request(MERGED_PULL_REQUEST, **MERGED_NOW),
         ),
         OPEN_PULL_REQUEST: open_pull_request,
         ELSEWHERE_PULL_REQUEST: (
@@ -144,7 +141,7 @@ def test_a_pull_request_marked_ready_shows_ready(
     A pull request marked ready shows ready.
     """
     site.build(output=tmp_path)
-    ready = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: False})
+    ready = api_pull_request(OPEN_PULL_REQUEST, draft=False)
 
     open_first_plan_page(browser_page, tmp_path, answers_with((HTTPStatus.OK, ready)))
 
@@ -164,7 +161,7 @@ def test_a_pull_request_merged_since_the_build_marks_its_item_done(
     A pull request merged since the build marks its item done.
     """
     site.build(output=tmp_path)
-    merged = api_pull_request(OPEN_PULL_REQUEST, MERGED_NOW)
+    merged = api_pull_request(OPEN_PULL_REQUEST, **MERGED_NOW)
     built = Path(tmp_path / str(NOTES_REPOSITORY) / SitePlan.FIRST / SiteFile.PAGE)
     browser_page.goto(built.as_uri())
     done_before = int(status_count(browser_page, ItemStatus.DONE).inner_text())
@@ -190,7 +187,7 @@ def test_a_pull_request_closed_unmerged_shows_closed(
     """
     site.build(output=tmp_path)
     closed = api_pull_request(
-        OPEN_PULL_REQUEST, {PullRequestField.STATE: RestPullRequestState.CLOSED.value}
+        OPEN_PULL_REQUEST, state=RestPullRequestState.CLOSED.value
     )
 
     open_first_plan_page(browser_page, tmp_path, answers_with((HTTPStatus.OK, closed)))
@@ -210,7 +207,7 @@ def test_a_page_github_answered_in_full_says_it_is_live(
     A page github answered in full says it is live.
     """
     site.build(output=tmp_path)
-    draft = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True})
+    draft = api_pull_request(OPEN_PULL_REQUEST, draft=True)
     opened_at = datetime(2031, 2, 3, 4, 5, 6, tzinfo=UTC)
     browser_page.clock.set_fixed_time(opened_at)
 

@@ -22,9 +22,6 @@ from basstler.git.commands import (
     ProposedPush,
 )
 from basstler.github.constants import MaintenanceText, MergeableState
-from basstler.github.pull_request_record import (
-    PullRequestField,
-)
 from basstler.github.repository_access import ForkPullRequests
 from basstler.maintenance.posts import MaintenanceHandBackPost
 from basstler.stack.commit_move import (
@@ -556,11 +553,8 @@ class WithholdBranchStillConflicting(RestackStep):
         label = restacking.configuration.needs_resolution_label
         if label not in branch.labels:
             return None
-        state = PullRequestField.MERGEABLE_STATE.read(
-            record=restacking.fork.pull_request(number=branch.pull_request_number),
-            number=branch.pull_request_number,
-        )
-        if state == MergeableState.DIRTY:
+        pull_request = restacking.fork.pull_request(number=branch.pull_request_number)
+        if pull_request.mergeable_state is MergeableState.DIRTY:
             return restacking.concluded(
                 outcome=RestackOutcome.WITHHELD,
                 explanation="still conflicted against its base since a previous pass",

@@ -166,7 +166,7 @@ class PullRequestNumber(WireForm[PullRequestReference]):
         return owned.number
 
 
-# %% a repository named by its full name
+# %% a repository on its own
 
 
 class RepositoryFullName(WireForm[Repository]):
@@ -179,3 +179,19 @@ class RepositoryFullName(WireForm[Repository]):
 
     def write(self, *, owned: Repository) -> str:
         return owned.full_name
+
+
+class RepositoryResource(WireForm[Repository], ObjectReader):
+    """
+    A repository written as the resource describing it, which holds its full name.
+    """
+
+    @property
+    def read_keys(self) -> frozenset[str]:
+        return frozenset({"full_name"})
+
+    def read(self, *, value: Any, read: HasRepository | None) -> Repository:
+        return Repository.parse(text=value["full_name"])
+
+    def write(self, *, owned: Repository) -> dict[str, str]:
+        return {"full_name": owned.full_name}

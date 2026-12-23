@@ -13,7 +13,6 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from basstler.class_property import classproperty
-from basstler.github.pull_request_record import PullRequestField
 from basstler.github.pull_request_state import (
     ForkLineage,
     PullRequestRecord,
@@ -108,7 +107,7 @@ def test_a_pull_request_marked_ready_since_the_build_enables_its_button(
     The live state the page reads, not the built one, decides the button.
     """
     site.build(output=tmp_path)
-    ready = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: False})
+    ready = api_pull_request(OPEN_PULL_REQUEST, draft=False)
 
     open_first_plan_page(browser_page, tmp_path, answers_with((HTTPStatus.OK, ready)))
 
@@ -128,7 +127,7 @@ def test_a_pull_request_still_a_draft_keeps_its_button_disabled(
     A pull request still a draft keeps its button disabled.
     """
     site.build(output=tmp_path)
-    draft = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True})
+    draft = api_pull_request(OPEN_PULL_REQUEST, draft=True)
 
     open_first_plan_page(browser_page, tmp_path, answers_with((HTTPStatus.OK, draft)))
 
@@ -153,7 +152,7 @@ def test_a_pull_request_turned_back_into_a_draft_disables_its_button(
         state=RestPullRequestState.OPEN, draft=False, base=LINEAGE.fork_default_branch
     )
     site.build(output=tmp_path)
-    draft = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True})
+    draft = api_pull_request(OPEN_PULL_REQUEST, draft=True)
 
     open_first_plan_page(browser_page, tmp_path, answers_with((HTTPStatus.OK, draft)))
 
@@ -187,7 +186,7 @@ def open_failing_item_card(browser_page: Page, output: Path):
     :param output: The built site's root directory.
     :return: The open item's card, its pull request answered as out of draft.
     """
-    ready = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: False})
+    ready = api_pull_request(OPEN_PULL_REQUEST, draft=False)
     open_first_plan_page(browser_page, output, answers_with((HTTPStatus.OK, ready)))
     return open_item_card(browser_page)
 
@@ -266,7 +265,7 @@ def test_overriding_failed_checks_keeps_a_draft_disabled(
     Overriding failed checks keeps a draft disabled.
     """
     site.build(output=tmp_path)
-    draft = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True})
+    draft = api_pull_request(OPEN_PULL_REQUEST, draft=True)
     open_first_plan_page(browser_page, tmp_path, answers_with((HTTPStatus.OK, draft)))
     card = open_item_card(browser_page)
 

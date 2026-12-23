@@ -14,6 +14,7 @@ import pytest
 
 from basstler.environment import GitHubCredentialVariable
 from basstler.git.commands import GitCommandRunner
+from basstler.github.pull_request_record import RestPullRequestDetails
 from basstler.github.repository import Repository
 from basstler.github.repository_access import GitHubRepository
 from basstler.personal_notes.progress_notes import (
@@ -24,6 +25,7 @@ from basstler.personal_notes.progress_notes import (
     UnreadableRemoteError,
 )
 
+from basstler.text_file import TextFile
 from basstler_testing.constants.notes import ProgressBranch
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.scratch_repository import (
@@ -31,9 +33,12 @@ from basstler_testing.scratch_repository import (
     initialize_bare_repository,
 )
 
-PULL_REQUESTS = json.loads(
-    DatasetLocation.PULL_REQUESTS_BY_BRANCH.read_text(encoding="utf-8")
-)
+PULL_REQUESTS = [
+    RestPullRequestDetails.from_json(data=pull_request)
+    for pull_request in json.loads(
+        TextFile(path=DatasetLocation.PULL_REQUESTS_BY_BRANCH).read()
+    )
+]
 """
 Pull requests of ``owner/repo``: one branch open, one merged, one reopened after a
 closed attempt, and two from elsewhere.

@@ -14,7 +14,7 @@ import basstler.maintenance.restack_procedure
 from basstler.stack.commit_move import BranchAncestry
 from basstler.github.pull_request_record import (
     CommitChecks,
-    PullRequestRecord,
+    RestPullRequestDetails,
 )
 from basstler.github.states import CombinedCheckState
 from basstler.maintenance.board import BoardExport
@@ -149,8 +149,8 @@ def a_stack(
 
 
 def an_export(
-    records: Iterable[PullRequestRecord],
-    upstream_records: Iterable[PullRequestRecord] = (),
+    records: Iterable[RestPullRequestDetails],
+    upstream_records: Iterable[RestPullRequestDetails] = (),
     checks: CommitChecks | None = None,
 ) -> BoardExport:
     """

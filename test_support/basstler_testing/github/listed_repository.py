@@ -9,14 +9,16 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field as dataclasses_field
 from enum import StrEnum
 
+from basstler.github.label import RepositoryLabel
 from basstler.github.pull_request_record import (
     CommitChecks,
-    PullRequestField,
-    PullRequestHeadKey,
+    PullRequestBaseBranch,
+    PullRequestHead,
+    RestPullRequestDetails,
 )
 from basstler.github.repository import Repository
 from basstler.github.repository_access import PullRequestReader
-from basstler.github.states import CombinedCheckState
+from basstler.github.states import CombinedCheckState, RestPullRequestState
 
 from basstler_testing.fork_checkout import UPSTREAM_BASE
 from basstler_testing.github.pull_request_samples import PullRequestHeadRepository
@@ -70,7 +72,7 @@ def an_api_record(
     head_repository: Repository | None = PullRequestHeadRepository.FORK.value,
     title: str | None = None,
     head_commit: str = HeadCommit.UNCHECKED,
-) -> dict:
+) -> RestPullRequestDetails:
     """
     :param number: The pull request number.
     :param head: The head branch reference.
@@ -81,25 +83,20 @@ def an_api_record(
     :param head_repository: The repository the head lives in, ``None`` once deleted.
     :param title: The pull request's title.
     :param head_commit: The commit the head points at.
-    :return: One pull request in the shape the REST API returns it.
+    :return: The pull request, as read from the REST API.
     """
-    return {
-        PullRequestField.NUMBER.key: number,
-        PullRequestField.HEAD.key: {
-            PullRequestHeadKey.REFERENCE: head,
-            PullRequestHeadKey.HEAD_REPOSITORY: (
-                None
-                if head_repository is None
-                else {PullRequestHeadKey.FULL_NAME: head_repository.full_name}
-            ),
-            PullRequestHeadKey.COMMIT: head_commit,
-        },
-        PullRequestField.BASE.key: {"ref": base},
-        PullRequestField.DRAFT.key: draft,
-        PullRequestField.LABELS.key: [{"name": name} for name in labels or []],
-        PullRequestField.BODY.key: body,
-        PullRequestField.TITLE.key: title,
-    }
+    return RestPullRequestDetails(
+        number=number,
+        state=RestPullRequestState.OPEN,
+        draft=draft,
+        head=PullRequestHead(
+            branch=head, repository=head_repository, commit=head_commit
+        ),
+        base=PullRequestBaseBranch(branch=base),
+        labels=[RepositoryLabel(name=name) for name in labels or []],
+        body=body,
+        title=title,
+    )
 
 
 # %% a repository listing them
@@ -112,17 +109,13 @@ class ListedRepository(ChecksReportedOn, PullRequestReader):
     records.
     """
 
-    records: tuple[dict, ...] = ()
+    records: tuple[RestPullRequestDetails, ...] = ()
     """
     Its open pull requests, as the REST API returns them.
     """
 
-    def open_pull_requests(self) -> list[dict]:
+    def open_pull_requests(self) -> list[RestPullRequestDetails]:
         return list(self.records)
 
-    def pull_request(self, *, number: int) -> dict:
-        return next(
-            record
-            for record in self.records
-            if record[PullRequestField.NUMBER.key] == number
-        )
+    def pull_request(self, *, number: int) -> RestPullRequestDetails:
+        return next(record for record in self.records if record.number == number)
