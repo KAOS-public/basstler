@@ -1611,6 +1611,35 @@ def test_installs_what_is_missing_though_the_record_says_nothing_is(
     ]
 
 
+def test_a_complete_environment_another_session_installs_into_is_not_called_complete(
+    session_start_repository: ScratchRepository, running_shell_process_id: int
+):
+    """
+    The record is of the environment before that install, so it is not relied on.
+    """
+    marker = Path(
+        session_start_repository.configuration_value(
+            variable_name=ConfigurationVariable.INSTALL_MARKER
+        )
+    )
+    marker.parent.mkdir(parents=True)
+    TextFile(path=marker).write(text=f"{running_shell_process_id}\n")
+
+    result = run_with_playbook(
+        session_start_repository,
+        PlaybookSnippet.PACKAGE_STEPS,
+        environment={ConfigurationVariable.INSTALL_WAIT_SECONDS: "0"},
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert summary_value(result.stdout, SummaryLine.DEPENDENCIES) == summary_message(
+        SummaryMessage.DEPENDENCIES_INSTALL_RUNNING,
+        session_start_repository.configuration_value(
+            variable_name=ConfigurationVariable.INSTALL_LOCK
+        ),
+    )
+
+
 def test_a_failed_install_shows_no_credential_of_the_package_s_repository(
     session_start_repository: ScratchRepository, tmp_path: Path
 ):

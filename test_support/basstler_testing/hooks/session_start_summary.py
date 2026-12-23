@@ -271,6 +271,11 @@ class SummaryMessage(StrEnum):
     missing.
     """
 
+    DEPENDENCIES_INSTALL_RUNNING = "dependencies_line_install_running"
+    """
+    Another process held the install lock for longer than a session start waits.
+    """
+
     DEPENDENCIES_ALREADY_INSTALLED = "dependencies_line_already_installed"
     """
     The package's environment already had every requirement, so nothing was installed.
