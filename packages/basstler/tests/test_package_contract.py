@@ -52,7 +52,10 @@ from basstler.regular_expression import (
     Wildcard,
 )
 from basstler.shell_configuration import PersonalNotesSetting
-from basstler.shell_configuration import FetchedBranchReference
+from basstler.shell_configuration import (
+    FetchedBranchReference,
+    NotesSourceReference,
+)
 
 from basstler_testing.constants.environment import (
     ConfigurationVariable,
@@ -518,6 +521,28 @@ def test_the_shell_fetches_the_notes_branch_where_the_package_reads_it():
         configuration_value(ConfigurationVariable.PERSONAL_NOTES_REFERENCE)
         == FetchedBranchReference.PERSONAL_NOTES
     )
+
+
+@pytest.mark.parametrize(
+    ("variable", "reference"),
+    [
+        (
+            ConfigurationVariable.CONFIGURED_NOTES_SOURCE,
+            NotesSourceReference.CONFIGURED_REMOTE,
+        ),
+        (
+            ConfigurationVariable.UPSTREAM_NOTES_SOURCES,
+            NotesSourceReference.UPSTREAM_REMOTES,
+        ),
+    ],
+)
+def test_the_shell_keeps_what_each_remote_served_where_the_package_reads_it(
+    variable: ConfigurationVariable, reference: NotesSourceReference
+):
+    """
+    The package tells which remote served the notes from the refs the shell's fetch keeps.
+    """
+    assert configuration_value(variable) == reference
 
 
 def test_the_shell_keeps_progress_notes_where_the_package_reads_them():

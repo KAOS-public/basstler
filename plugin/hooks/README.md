@@ -61,7 +61,9 @@ are the hook scripts here, which also work one at a time:
 "${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh" && cat CLAUDE.local.md   # verify
 ```
 
-`check-setup.sh` prints one row per check and exits non-zero if anything still needs doing.
+`check-setup.sh` prints one row per check and exits non-zero if anything still needs doing. It
+answers before the `basstler` package is installed; once it is, `basstler setup check` prints the
+same findings, and says `not checked` where a file cannot be read.
 
 Every session start also gives the `basstler` package an environment of the project's own,
 under `~/.local/share/basstler/environments` (`$BASSTLER_HOME/environments` when set), with every
@@ -74,7 +76,7 @@ whether the plugin and the package are one release, and its `environments:` line
 environments of projects that are gone, which it removes.
 
 Every session start prints its own summary, so none of the three things below has to be
-remembered. Its `setup:` line runs `check-setup.sh` and names any check that still needs setup;
+remembered. Its `setup:` line names any check that still needs setup or could not be verified;
 its `plan:` line distinguishes *no plans are tracked here* from *plans exist and no item tracks
 this branch* — the second being the cue to add the item before starting work, not after; its
 `git identity:` line names whose commits this clone will author. All three lines appear only
@@ -90,6 +92,13 @@ once a personal-notes branch exists, so a clone that uses none of this stays sil
 
 Only content between the markers is ever saved. Headers and markers are regenerated every session,
 so editing them has no effect.
+
+Every session start writes `CLAUDE.local.md` anew, also the one after a compaction. When the old file
+may hold unsaved edits - it is neither what the last session start wrote nor what this one writes - a
+copy of it is kept first and the summary's `unsaved edits:` line names it, so an edit you did not save
+can be put back. An edit that is already saved may be copied too, when something else in the file
+changed. The newest 20 copies are kept in this worktree's git directory, under
+`basstler/unsaved-local-instructions/`.
 
 ## Git identity
 
@@ -283,7 +292,8 @@ the narrative that doesn't belong in structured data.
 - Know which Python dependencies are absent →
   [`packages/notes/src/basstler/setup/dependencies.py`](../../packages/notes/src/basstler/setup/dependencies.py), which prints the
   requirement specifiers the distributions' `packages/<part>/pyproject.toml` files declare - an
-  installed copy's metadata, outside a checkout - and the interpreter does not have. Those
+  installed copy's metadata, outside a checkout - and the interpreter does not have, or has with
+  other entry points than its `pyproject.toml` declares now. Those
   declarations are the one place a tooling dependency is written down, so no
   script names a distribution of its own: `check-setup.sh` reports what is missing and
   `session-start.sh` installs it, both through the `missing_dependencies` helper in
@@ -390,6 +400,8 @@ is reported and tried again at the next turn.
   run `save-personal-settings.sh` yourself.
 - The git identity sync only ever fills a gap: it writes repository-local config, and only when the
   clone has none of its own. Global config is never written.
+- An edited `CLAUDE.local.md` is replaced only once a copy of it is kept; when it cannot be copied, the
+  file is left as it is and the summary says so.
 - `CLAUDE.local.md` and `.claude/settings.local.json` are gitignored; the recheck and settings stamps live
   under the git directory's `basstler/`, so no working tree ever shows them.
 - Always operates on this repo's project root, resolved from the scripts' own location on disk —

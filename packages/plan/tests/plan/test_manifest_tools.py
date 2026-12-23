@@ -13,7 +13,8 @@ import yaml
 
 import basstler.plan.manifest_tools
 from basstler.plan.dependencies import PlanDirectory
-from basstler.plan.exceptions import PlanValidationError
+from basstler.locations import ProjectLocation
+from basstler.plan.exceptions import MalformedBranchIndexError, PlanValidationError
 from basstler.github.repository import Repository
 from basstler.plan.manifest_tools import (
     BranchIndex,
@@ -31,6 +32,7 @@ from basstler.plan.model import (
     ManifestKey,
     PlanDocument,
 )
+
 
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.fixture_plans import (
@@ -140,6 +142,56 @@ def test_skips_items_with_no_branch(tmp_path):
         ).render()
         == ""
     )
+
+
+def test_the_index_names_the_plan_of_each_of_its_branches(tmp_path):
+    """
+    The index names the plan of each of its branches.
+    """
+    _write_plan(tmp_path / "plans", "plan-a", "  - branch: branch-1\n")
+    _write_plan(tmp_path / "plans", "plan-b", "  - branch: branch-10\n")
+    index = BranchIndex(
+        scratch_directory=tmp_path,
+        plans_directory=Path("plans"),
+        manifest_filename=PlanDocument.MANIFEST,
+    ).render()
+
+    assert BranchIndex.plan_identifiers_by_branch(text=index) == {
+        "branch-1": "plan-a",
+        "branch-10": "plan-b",
+    }
+
+
+def test_a_blank_line_of_the_index_names_no_branch():
+    """
+    The hooks' own lookup skips it too.
+    """
+    assert BranchIndex.plan_identifiers_by_branch(
+        text="branch-1\tplan-a\n\nbranch-2\tplan-b\n"
+    ) == {"branch-1": "plan-a", "branch-2": "plan-b"}
+
+
+def test_a_branch_listed_twice_is_its_first_plan_s():
+    """
+    As in the hooks' own lookup.
+    """
+    assert BranchIndex.plan_identifiers_by_branch(
+        text="branch-1\tplan-a\nbranch-1\tplan-b\n"
+    ) == {"branch-1": "plan-a"}
+
+
+@pytest.mark.parametrize("line", ["branch-2 plan-b", "branch-2\tplan-b\textra"])
+def test_a_malformed_line_of_the_index_is_named(line: str):
+    """
+    The reader is told which file to correct, and which line of it.
+    """
+    with pytest.raises(MalformedBranchIndexError) as raised:
+        BranchIndex.plan_identifiers_by_branch(text=f"branch-1\tplan-a\n{line}\n")
+
+    assert raised.value == MalformedBranchIndexError(
+        index_path=ProjectLocation.PLAN_BRANCH_INDEX, line=line
+    )
+    assert ProjectLocation.PLAN_BRANCH_INDEX.as_posix() in str(raised.value)
 
 
 def test_empty_when_no_plans_exist(tmp_path):

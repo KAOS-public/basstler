@@ -8,6 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from cyclopts import App
+from cyclopts.types import ExistingPath
 
 from basstler.code_modification.source_file import EditablePythonSourceFile
 from basstler.code_rules.checker import CheckerSuite, StagedLines
@@ -27,6 +28,15 @@ from basstler.standard_streams import StandardStreamHandler
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its commands print through.
+"""
+
+
+NO_LINE_CHECKED_MESSAGE = (
+    "No line was checked: stage the change, or give --all-lines with the Python or "
+    "pyproject.toml files to check."
+)
+"""
+What ``check`` prints when it found no line to check.
 """
 
 
@@ -61,7 +71,7 @@ The ``code-rules`` command group.
 
 @code_rules_app.command(name=CodeRulesCommand.CHECK)
 def check(
-    paths: list[Path] | None = None, *, all_lines: bool = False
+    paths: list[ExistingPath] | None = None, *, all_lines: bool = False
 ) -> CodeRulesExitCode:
     """
     Report the code in *paths* that breaks a rule a checker enforces.
@@ -76,7 +86,10 @@ def check(
         checkers=ProjectCodeRules.from_project(project_root=Path.cwd()).checkers,
         staged=None if all_lines else staged,
     )
-    violations = checker_suite.violations(paths=paths or staged.files)
+    checked_paths = paths or staged.files
+    if not checker_suite.has_lines_to_check(paths=checked_paths):
+        logger.info(NO_LINE_CHECKED_MESSAGE)
+    violations = checker_suite.violations(paths=checked_paths)
     for violation in violations:
         logger.error(violation.render())
     if violations:
