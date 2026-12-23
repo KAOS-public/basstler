@@ -44,6 +44,7 @@ from basstler.plan.model import ManifestKey, PlanItem, PlanManifest
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.stack import RemoteName, StackBranch
 from basstler_testing.fork_checkout import ForkCheckout
+from basstler_testing.github.pull_request_api import rate_limited
 from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.upstream_reviews.recorded_rest_pull_request import (
@@ -390,6 +391,22 @@ def test_an_unreadable_repository_is_named_with_its_refusal():
 
     assert readings[LiveStateKey.CHECKS] == UncheckedSection.unreadable(
         repository=UPSTREAM, failure=REFUSAL
+    )
+
+
+def test_a_repository_met_by_the_rate_limit_is_named_with_when_to_read_it_again():
+    """
+    It was not checked, which is not to say that it cannot be read.
+    """
+    limit = rate_limited(UPSTREAM)
+
+    readings = read(
+        pull_requests=RecordedPullRequestSource(read_failures={UPSTREAM: limit})
+    ).readings
+
+    assert readings[LiveStateKey.CHECKS] == UncheckedSection(
+        reason=f"{UPSTREAM} was not checked: {limit.error_message()}. "
+        "Run the command again after 2027-01-01 12:30:00 UTC."
     )
 
 

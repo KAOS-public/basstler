@@ -7,8 +7,10 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from datetime import datetime
 from http import HTTPStatus
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from krrood.exceptions import DataclassException
 
@@ -17,9 +19,18 @@ from basstler.credential_origin import CredentialOrigin
 from basstler.exceptions import ExternalCallFailed
 from basstler.exit_codes import CommandFailure, StackExitCode
 
+if TYPE_CHECKING:
+    from basstler.github.repository import Repository
+
 REDIRECTION_STATUSES = range(HTTPStatus.MULTIPLE_CHOICES, HTTPStatus.BAD_REQUEST)
 """
 Every status of the 3xx class, with which the API answers a path naming a moved resource.
+"""
+
+RATE_LIMIT_NAME = "rate limit"
+"""
+What the message of a 403 calls the limit when it is the reason, and not a missing
+permission.
 """
 
 
@@ -93,11 +104,25 @@ class GitHubRequestFailed(GitHubCallFailed, ExternalCallFailed):
         method: str,
         path: str,
         credential_origin: CredentialOrigin,
+        retry_time: datetime | None = None,
     ) -> GitHubRequestFailed:
         """
-        :return: The refusal, a :class:`GitHubCredentialRejected` for a 401 and a
-            :class:`GitHubRepositoryMoved` for a redirection.
+        :param retry_time: When GitHub says to call again, ``None`` when it does not.
+        :return: The refusal, a :class:`GitHubCredentialRejected` for a 401, a
+            :class:`GitHubRepositoryMoved` for a redirection and a
+            :class:`GitHubRateLimitReached` for a call over the rate limit.
         """
+        if status == HTTPStatus.TOO_MANY_REQUESTS or (
+            status == HTTPStatus.FORBIDDEN and RATE_LIMIT_NAME in detail.lower()
+        ):
+            return GitHubRateLimitReached(
+                status=status,
+                detail=detail,
+                method=method,
+                path=path,
+                credential_origin=credential_origin,
+                retry_time=retry_time,
+            )
         refusal = cls
         if status == HTTPStatus.UNAUTHORIZED:
             refusal = GitHubCredentialRejected
@@ -119,6 +144,49 @@ class GitHubRequestFailed(GitHubCallFailed, ExternalCallFailed):
             f"{self.call} failed with {self.status} using "
             f"{self.credential_origin.describe_credential()}: "
             f"{self.detail}"
+        )
+
+    def describe_unread_repository(self, *, repository: Repository) -> str:
+        """
+        :param repository: The repository whose read ended in this failure.
+        :return: That it was not read, and why.
+        """
+        return f"{repository} cannot be read: {self.error_message()}"
+
+
+@dataclass(kw_only=True)
+class GitHubRateLimitReached(GitHubRequestFailed):
+    """
+    Raised when the API answers nothing more for now, which says nothing about what the
+    call asked for.
+    """
+
+    retry_time: datetime | None
+    """
+    When GitHub says to call again, ``None`` when it does not say.
+    """
+
+    def error_message(self) -> str:
+        """:meth:`GitHubRequestFailed.error_message`, saying the rate limit was reached."""
+        return (
+            f"{self.call} was not answered: GitHub's rate limit is reached for "
+            f"{self.credential_origin.describe_credential()}"
+        )
+
+    def suggest_correction(self) -> str:
+        """:meth:`ExternalCallFailed.suggest_correction`, saying when to call again."""
+        if self.retry_time is None:
+            return "Run the command again in an hour, by when GitHub renews the limit."
+        return f"Run the command again after {self.retry_time:%Y-%m-%d %H:%M:%S} UTC."
+
+    def describe_unread_repository(self, *, repository: Repository) -> str:
+        """
+        :meth:`GitHubRequestFailed.describe_unread_repository`, which may well be
+        readable.
+        """
+        return (
+            f"{repository} was not checked: {self.error_message()}. "
+            f"{self.suggest_correction()}"
         )
 
 

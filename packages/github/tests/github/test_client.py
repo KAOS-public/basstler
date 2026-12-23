@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from http import HTTPStatus
 from typing import Any
@@ -24,12 +24,14 @@ from basstler.github.client import (
     ResponseStore,
     RetryPolicy,
     UnauthenticatedGitHubRestClient,
+    ResponseHeader,
 )
 from basstler.github.constants import GitHubExecutable
 from basstler.github.credential import CredentialProvider, GitHubCredential
 from basstler.github.exceptions import (
     GitHubCredentialRejected,
     GitHubCredentialUnavailableError,
+    GitHubRateLimitReached,
     GitHubRepositoryMoved,
     GitHubRequestFailed,
     GitHubRequestTimedOut,
@@ -647,6 +649,93 @@ def test_a_rejected_credential_is_its_own_failure(api_server, client):
 
     with pytest.raises(GitHubCredentialRejected):
         client.get(path="/user")
+
+
+def limit_reached(
+    api_server: RecordingApiServer, answer: CannedResponse
+) -> GitHubRequestFailed:
+    """
+    :param api_server: The stand-in that refuses the read.
+    :param answer: What it refuses the read with.
+    :return: The failure of the read.
+    """
+    api_server.responses[str(USER)] = answer
+    client = GitHubRestClient(token=TOKEN, api_root=api_server.root)
+    return client.attempt_get(path=USER.target).failure
+
+
+@pytest.mark.parametrize(
+    ("status", "message"),
+    [
+        (HTTPStatus.FORBIDDEN, "API rate limit exceeded for user ID 1."),
+        (HTTPStatus.FORBIDDEN, "You have exceeded a secondary rate limit."),
+        (HTTPStatus.TOO_MANY_REQUESTS, "Too many requests."),
+    ],
+)
+def test_a_call_over_the_rate_limit_is_its_own_failure(
+    api_server, status: HTTPStatus, message: str
+):
+    """
+    GitHub tells it from a missing permission by its message alone, or by the status.
+    """
+    failure = limit_reached(
+        api_server,
+        CannedResponse.rate_limited(status=status, message=message, headers={}),
+    )
+
+    assert type(failure) is GitHubRateLimitReached
+    assert failure.retry_time is None
+
+
+def test_a_missing_permission_is_not_the_rate_limit(api_server):
+    """
+    The last call the limit allows can be refused for another reason.
+    """
+    failure = limit_reached(
+        api_server,
+        CannedResponse.rate_limited(
+            message="Resource not accessible by personal access token",
+            headers={ResponseHeader.REMAINING_CALLS: "0"},
+        ),
+    )
+
+    assert type(failure) is GitHubRequestFailed
+
+
+def test_a_used_up_limit_says_when_it_is_renewed(api_server):
+    """
+    The time is the one the answer's header gives.
+    """
+    renewal = datetime(2027, 1, 1, 12, 30, tzinfo=UTC)
+
+    failure = limit_reached(
+        api_server,
+        CannedResponse.rate_limited(
+            headers={
+                ResponseHeader.REMAINING_CALLS: "0",
+                ResponseHeader.LIMIT_RENEWAL: str(int(renewal.timestamp())),
+            }
+        ),
+    )
+
+    assert failure.retry_time == renewal
+
+
+def test_a_wait_asked_for_is_counted_from_the_answer(api_server):
+    """
+    ``Retry-After`` goes before the renewal of a limit that is not used up.
+    """
+    wait = timedelta(seconds=90)
+    asked = datetime.now(UTC)
+
+    failure = limit_reached(
+        api_server,
+        CannedResponse.rate_limited(
+            headers={ResponseHeader.RETRY_AFTER: str(int(wait.total_seconds()))}
+        ),
+    )
+
+    assert asked + wait <= failure.retry_time <= datetime.now(UTC) + wait
 
 
 def test_a_read_of_a_moved_repository_raises_that_it_moved(api_server, client):
