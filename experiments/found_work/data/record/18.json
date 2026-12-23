@@ -7,6 +7,8 @@
   "tests": [
     "packages/basstler/tests/plan/item_bootstrap/test_open.py::test_opening_an_item_whose_dependency_has_just_merged_records_the_work"
   ],
+  "expected_failure": "PlanNotWrittenError: the plan save reported success, but plan 'test-plan' on the personal-notes branch does not carry the edit to plan.yaml",
   "seen": "No past run is proven to have shown this error: the notes branch keeps no command output, and I did not search GitHub for the message successfully (not checked). What the plan history (origin/claude/personal-notes) shows is how close it comes: of 57 commits since 2026-11-19 that gave an already tracked item its pull request number, 10, for 10 different items, came within an hour after 'Record merged plan items' had released one of that item's dependencies, the shortest about 3 minutes (e.g. 309ae979c, 271505b44, 80c0f327d). Those 10 escaped only because a session start recorded the merge first; outside a plan's own save, session start is the only thing that records merges. I counted by comparing each plan.yaml before and after every commit. Checks on the test: the only failure in its file (10 others pass); it passes when confirm_written is replaced by a no-op, so nothing else makes it fail. Open pull requests that change documents.py (#639, #600, #374) do not touch confirm_written or save, by reading their diffs; I did not run the test on their heads. #643 changes opening.py and also adds to test_open.py, and does not repair this. `basstler code-rules check` reports one finding on the new test: it takes the call of WorkOpener.open for opening a text file, as it does for the 12 existing such calls in that file; #643's description says #611 (open) corrects that checker mistake. ruff passes.",
-  "expected_failure": "PlanNotWrittenError: the plan save reported success, but plan 'test-plan' on the personal-notes branch does not carry the edit to plan.yaml"
+  "state": "accepted",
+  "note": "fails on 1fe7a39d6"
 }
