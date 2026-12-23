@@ -154,3 +154,14 @@ found by counting the tests, and is fixed.
 
 "But for a small part" was computed for the even half: none of the 23, on `main` or at the start of the stack.
 No result of the odd half has been read, except step 1 and step 2 on `main` as said above.
+
+**23 December 2026, 12:35 UTC: two faults of the method, found while the proofs ran, and a second look at today.**
+
+- The proof had no time limit. #602 gives up on a silent remote after 10 seconds; without that change its own test
+  waits for ever, and so did the proof. One test may now take 300 seconds, then it counts as failed.
+- "Own change" also held what a branch had merged from `main` when the branch below it had not merged that yet. Of the
+  70 recorded ones this concerns #491 (3,074 lines, really 1,174) and #495 (5,638, really 3,740). Asked again, both
+  give the same answer on `main`. At the start of the stack both now conflict even with everything below them, so
+  they and #238 above them leave the count of C there. The recorded search is not run again.
+- `data/two_hours_later.json` is the finished command's answer at 12:32 UTC, after two batches of eleven pull requests
+  had merged. It was not planned here; it shows how fast an answer goes stale.
