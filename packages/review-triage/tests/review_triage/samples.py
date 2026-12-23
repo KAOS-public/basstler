@@ -329,6 +329,20 @@ class SubclassSubstitutionSample(SampleTrees):
         return "subclass-substitution"
 
 
+class SubclassSubstitutionTypeCheckSample(SampleTrees):
+    """
+    A pull request moving a property of a class down into a new subclass, a caller that
+    checks whether a value is of the class now checking for the subclass.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "subclass-substitution-type-check"
+
+
 # %% the base branch merged after a review
 
 

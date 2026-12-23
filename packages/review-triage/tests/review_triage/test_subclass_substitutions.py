@@ -19,7 +19,10 @@ from basstler.review_triage.triage import PullRequestTriager
 
 from basstler_testing.scratch_repository import ScratchRepository
 from .conftest import committed_pull_request
-from .samples import SubclassSubstitutionSample
+from .samples import (
+    SubclassSubstitutionSample,
+    SubclassSubstitutionTypeCheckSample,
+)
 from basstler.text_file import TextFile
 
 # %% the sample
@@ -175,6 +178,24 @@ def test_a_caller_of_a_subclass_doing_more_needs_review(
             changes=subclass_substitution, head_text=head_text
         )
     )
+    assert SubclassSubstitutionFile.CALLER.path in {
+        file.change.path for file in triage.files_needing_review
+    }
+
+
+def test_a_caller_checking_for_the_subclass_needs_review(
+    scratch_repository: ScratchRepository,
+):
+    """
+    A caller that checked whether a value is of the class accepts fewer values once it
+    checks for the subclass, so it needs review.
+    """
+    changes = committed_pull_request(
+        scratch_repository,
+        SubclassSubstitutionTypeCheckSample.BASE_TREE,
+        SubclassSubstitutionTypeCheckSample.HEAD_TREE,
+    )
+    triage = PullRequestTriager().triage(changes=changes)
     assert SubclassSubstitutionFile.CALLER.path in {
         file.change.path for file in triage.files_needing_review
     }
