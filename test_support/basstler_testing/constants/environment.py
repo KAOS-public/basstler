@@ -174,6 +174,17 @@ class ConfigurationVariable(StrEnum):
     """
 
 
+class TemporaryDirectoryVariable(EnvironmentVariable):
+    """
+    The variable that moves where programs make their temporary files.
+    """
+
+    TEMPORARY_DIRECTORY = "TMPDIR"
+    """
+    The directory, read on Linux and macOS.
+    """
+
+
 class SearchPathVariable(EnvironmentVariable):
     """
     The search-path variables a test sets or reads for a subprocess.

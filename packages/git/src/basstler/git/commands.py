@@ -21,13 +21,17 @@ from typing import Self
 
 from basstler.credential_redaction import CredentialRedaction
 from basstler.class_property import classproperty
-from basstler.git.environment import GitVariable
+from basstler.git.environment import GitBasstlerVariable, GitVariable
 from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
 from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
 from basstler.git.command_options import GitOption
 from basstler.git.commit import GitCommit
 from basstler.git.locations import CommitScratchFile
-from basstler.git.remote_traffic import RemoteTraffic
+from basstler.git.remote_traffic import (
+    FiledRemoteTraffic,
+    PipedRemoteTraffic,
+    RemoteTraffic,
+)
 from basstler.locations import RepositoryStateFile
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
@@ -400,7 +404,13 @@ class GitCommandRunner:
 
     silence_check_interval: timedelta = timedelta(seconds=0.2)
     """
-    How often a command under :attr:`network_timeout` is checked for a silent remote.
+    How often a command under a limit is checked for having reached it.
+    """
+
+    network_time_limit: timedelta | None = None
+    """
+    How long a command talking to a remote may take in all, however much it is sent,
+    before it is stopped, ``None`` for no limit.
     """
 
     @classmethod
@@ -408,9 +418,27 @@ class GitCommandRunner:
         """
         :param working_directory: The checkout every command runs in.
         :return: A runner that stops a network command whose remote stays silent for
-            :data:`basstler.network_timeout.NETWORK_TIMEOUT`.
+            :data:`basstler.network_timeout.NETWORK_TIMEOUT`, or that takes that long in
+            all while a session waits for it.
         """
-        return cls(working_directory=working_directory, network_timeout=NETWORK_TIMEOUT)
+        session_waits = GitBasstlerVariable.SESSION_WAITS.is_true()
+        return cls(
+            working_directory=working_directory,
+            network_timeout=NETWORK_TIMEOUT,
+            network_time_limit=NETWORK_TIMEOUT if session_waits else None,
+        )
+
+    def _reason_to_stop(self, *, traffic: RemoteTraffic) -> str | None:
+        """
+        :param traffic: What a running command exchanged with its remote.
+        :return: Which limit the command reached, ``None`` while it may go on.
+        """
+        silence, duration = self.network_timeout, self.network_time_limit
+        if silence is not None and traffic.has_been_silent_for(limit=silence):
+            return f"no answer within {silence.total_seconds():g} s"
+        if duration is not None and traffic.has_lasted(limit=duration):
+            return f"not finished within {duration.total_seconds():g} s"
+        return None
 
     @staticmethod
     def _subcommand(*, arguments: tuple[str, ...]) -> str | None:
@@ -440,7 +468,8 @@ class GitCommandRunner:
         """
         variables = environment or {}
         talks_to_remote = self._subcommand(arguments=arguments) in set(RemoteSubcommand)
-        if not talks_to_remote or self.network_timeout is None:
+        has_no_limit = self.network_timeout is None and self.network_time_limit is None
+        if not talks_to_remote or has_no_limit:
             process = self._start(*arguments, environment=variables)
             output, error_output = process.communicate()
             return GitCommandResult.of_exited_process(
@@ -449,13 +478,15 @@ class GitCommandRunner:
                 output=output,
                 error_output=error_output,
             )
-        with RemoteTraffic.watched() as traffic:
+        channel = FiledRemoteTraffic if os.name == "nt" else PipedRemoteTraffic
+        with channel.watched() as traffic:
             process = self._start(
                 *arguments,
                 environment={**variables, **traffic.environment},
+                inherited_descriptors=traffic.inherited_descriptors,
                 has_own_session=True,
             )
-            while not traffic.has_been_silent_for(limit=self.network_timeout):
+            while (reason := self._reason_to_stop(traffic=traffic)) is None:
                 try:
                     output, error_output = process.communicate(
                         timeout=self.silence_check_interval.total_seconds()
@@ -474,18 +505,21 @@ class GitCommandRunner:
             arguments=arguments,
             exit_status=TimedOutStatus.TIMED_OUT,
             output="",
-            error_output=f"no answer within {self.network_timeout.total_seconds():g} s",
+            error_output=reason,
         )
 
     def _start(
         self,
         *arguments: str,
         environment: Mapping[str, str],
+        inherited_descriptors: tuple[int, ...] = (),
         has_own_session: bool = False,
     ) -> subprocess.Popen[str]:
         """
         :param arguments: The git subcommand and its arguments.
         :param environment: Variables to set on top of the process's own.
+        :param inherited_descriptors: This process's file descriptors it can use, the
+            standard ones aside.
         :param has_own_session: Whether it can be stopped with every process it starts.
         :return: The running command, whose output is collected.
         """
@@ -496,6 +530,7 @@ class GitCommandRunner:
             stderr=subprocess.PIPE,
             encoding="utf-8",
             env={**os.environ, **environment},
+            pass_fds=inherited_descriptors,
             start_new_session=has_own_session,
         )
 
