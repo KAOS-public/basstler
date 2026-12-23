@@ -1,0 +1,121 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 12,
+  "duration_ms": 197714,
+  "total_cost_usd": 0.3052592,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 45241,
+   "cache_read_input_tokens": 303652,
+   "output_tokens": 9389,
+   "output_tokens_details": {
+    "thinking_tokens": 3080
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 45241,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 300,
+     "cache_read_input_tokens": 51710,
+     "cache_creation_input_tokens": 285,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 285
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Fixed: ASCII punctuation stayed on query terms (`alpha,` matched unrelated chunks), and the jieba dictionary went to the wrong place when `XDG_DATA_HOME` is set (index creation failed; Windows path fixed too, untested).\nAlso removed unrelated platform-marker churn from `uv.lock`, and added tests for both bugs; the six touched-area test files, ruff, mypy on the changed source and `uv lock --check` pass.\nStill open: existing ngram FTS indexes aren't rebuilt on upgrade, only when compaction next runs on that table, so old data may keep missing matches until then.\nSay so in the PR or add a one-time rebuild; the index listing I checked doesn't expose the tokenizer, so detecting old indexes needs a separate marker. Changes are uncommitted.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git show HEAD && ls && cat AGENTS.md CLAUDE.md CONTRIBUTING.md 2>/dev/null | head -250"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD -- . ':!uv.lock' ':!tests' "
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "ls; ls AGENTS.md CLAUDE.md CONTRIBUTING.md; cat AGENTS.md CLAUDE.md 2>/dev/null | head -120; git show HEAD -- uv.lock | head -150"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -rnE \"query_type=.fts|create_fts_index|FTS_PARAMS|fts_params|lancedb\\.connect|connect_async|_has_fts|has_fts|\\.table\\.search|_rebuild_fts_index|trigger_reindex|MultiMatch|hybrid\" src --include=*.py | grep -v \"^src/xagent/web/api/kb.py:.*hybrid\" | head -90; pip show lancedb 2>/dev/null | head -2; grep -rn \"jieba\\|LANCE\\|lancedb\" docker example.env scripts .github 2>/dev/null | head -20"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/src/xagent/core/tools/core/RAG_tools && sed -n 1455,1545p storage/lancedb_stores.py; sed -n 1590,1665p storage/lancedb_stores.py; sed -n 2325,2440p storage/lancedb_stores.py; sed -n 2540,2760p kb/collection_handle.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository && python -c \"import lancedb,lance,jieba;print(lancedb.__version__, jieba.__file__)\"; pip list 2>/dev/null | grep -iE \"^(py)?lance\"; timeout 110 python -m pytest -q -p no:cacheprovider tests/core/tools/core/RAG_tools/LanceDB/test_jieba_dictionary.py tests/core/tools/core/RAG_tools/kb/test_collection_handle_search.py tests/core/tools/core/RAG_tools/retrieval/test_search_sparse.py tests/core/tools/core/RAG_tools/storage/test_lancedb_stores.py tests/core/tools/core/RAG_tools/utils/test_lancedb_query_utils.py tests/providers/vector_store/test_lancedb.py 2>&1 | tail -30"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python -c \"import lancedb;print(lancedb.__version__, lancedb.__file__)\"; pip list 2>/dev/null | grep -iE \"lance|jieba\"; timeout 110 python -m pytest -q -p no:cacheprovider -W ignore tests/core/tools/core/RAG_tools/LanceDB/test_jieba_dictionary.py tests/core/tools/core/RAG_tools/kb/test_collection_handle_search.py tests/core/tools/core/RAG_tools/retrieval/test_search_sparse.py tests/core/tools/core/RAG_tools/storage/test_lancedb_stores.py tests/core/tools/core/RAG_tools/utils/test_lancedb_query_utils.py tests/providers/vector_store/test_lancedb.py 2>&1 | grep -E \"passed|failed|FAIL|Error\" | tail -20\ncd src/xagent/core/tools/core/RAG_tools; sed -n 2760,2910p kb/collection_handle.py; grep -n \"_substring_fallback\" -A90 kb/collection_handle.py | sed -n '/def _substring_fallback/,+95p'"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository && timeout 580 python -m pytest -q -W ignore -p no:cacheprovider tests/core/tools/core/RAG_tools/LanceDB/test_jieba_dictionary.py tests/core/tools/core/RAG_tools/kb/test_collection_handle_search.py tests/core/tools/core/RAG_tools/retrieval/test_search_sparse.py tests/core/tools/core/RAG_tools/storage/test_lancedb_stores.py tests/core/tools/core/RAG_tools/utils/test_lancedb_query_utils.py tests/providers/vector_store/test_lancedb.py > /tmp/t.log 2>&1; echo $?; tail -5 /tmp/t.log\ncat > /tmp/probe.py <<'E'\nimport os,sys,tempfile,shutil,jieba,lancedb\nfrom pathlib import Path\nfrom lancedb.query import MatchQuery\ndef put(h):\n    d=Path(h)/\"jieba\"/\"default\"; d.mkdir(parents=True,exist_ok=True); shutil.copy(Path(jieba.__file__).parent/\"dict.txt\",d)\ndef run(cfg):\n    db=lancedb.connect(tempfile.mkdtemp())\n    t=db.create_table(\"t\",[{\"text\":x} for x in [\"alpha, beta\",\"gamma, delta\",\"C++ guide\",\"C sharp\",\"COVID-19 report\",\"room 19\",\"what? no.\",\"end. here\"]])\n    t.create_fts_index(\"text\",replace=True,**cfg)\n    return t\nmode=sys.argv[1]\nif mode==\"xdg\":\n    x=tempfile.mkdtemp(); os.environ[\"XDG_DATA_HOME\"]=x; os.environ[\"HOME\"]=tempfile.mkdtemp()\n    put(os.environ[\"HOME\"]+\"/.local/share/lance/language_models\")\n    try: run({\"base_tokenizer\":\"jieba/default\"}); print(\"HOME path used\")\n    except Exception as e: print(\"XDG fail:\",str(e)[:300])\nelse:\n    h=tempfile.mkdtemp(); os.environ[\"LANCE_LANGUAGE_MODEL_HOME\"]=h; put(h)\n    t=run({\"base_tokenizer\":\"jieba/default\",\"with_position\":True})\n    for q in [\"alpha,\",\"what?\",\"here.\",\"C++\",\"COVID-19\",\",\",\"(beta)\"]:\n        print(repr(q),[r[\"text\"] for r in t.search(MatchQuery(q,\"text\"),query_type=\"fts\").to_list()])\n    print(t.list_indices()); i=t.list_indices()[0]; print([a for a in dir(i) if not a.startswith(\"_\")]); print(getattr(i,\"index_details\",None)); print(t.index_stats(i.name))\n    t2=run({\"base_tokenizer\":\"ngram\",\"ngram_min_length\":2,\"prefix_only\":True,\"with_position\":True}); print(getattr(t2.list_indices()[0],\"index_details\",None))\nE\npython /tmp/probe.py main 2>&1 | tail -30; python /tmp/probe.py xdg 2>&1 | tail -5",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/fix.py <<'E'\nfrom pathlib import Path\ndef sub(f,a,b):\n    p=Path(f); s=p.read_text(); assert s.count(a)==1,(f,a); p.write_text(s.replace(a,b))\nq=\"src/xagent/core/tools/core/RAG_tools/utils/lancedb_query_utils.py\"\nsub(q,'''_FTS_TERM_SEPARATORS = re.compile(\n    r\"[\\\\s\uff0c\u3002\uff01\uff1f\uff1b\uff1a\u3001\uff08\uff09\u3010\u3011\u300c\u300d\u300e\u300f\u300a\u300b\u3008\u3009\u201c\u201d\u2018\u2019\u2014\u2026\uff5e]+\"\n)''','''_FTS_TERM_SEPARATORS = re.compile(\n    r\"\"\"[\\\\s\uff0c\u3002\uff01\uff1f\uff1b\uff1a\u3001\uff08\uff09\u3010\u3011\u300c\u300d\u300e\u300f\u300a\u300b\u3008\u3009\u201c\u201d\u2018\u2019\u2014\u2026\uff5e,;:!?\"'`()\\\\[\\\\]{}<>/\\\\\\\\|=*]+\"\"\"\n)''')\nsub(q,'''    Whitespace and CJK punctuation are themselves indexed tokens (lance folds\n    ``\uff0c`` onto ASCII ``,``), so leaving them in a term matches every chunk that\n    contains one. ASCII punctuation stays: ``COVID-19`` and ``C++`` are single\n    tokens in the index and splitting them makes the query miss entirely.\n''','''    Whitespace and punctuation are themselves indexed tokens (lance folds\n    ``\uff0c`` onto ASCII ``,``), so leaving them in a term matches every chunk that\n    contains one. ``+ # - _ & %`` and inner periods stay: ``COVID-19`` and\n    ``C++`` are single tokens in the index and splitting them makes the query\n    miss entirely. Periods are trimmed only from the ends of a term.\n''')\nsub(q,'''    terms = [\n        term\n        for term in _FTS_TERM_SEPARATORS.split(query_text)\n        if re.search(r\"\\\\w\", term)\n    ]''','''    terms = [\n        term.strip(\".\")\n        for term in _FTS_TERM_SEPARATORS.split(query_text)\n        if re.search(r\"\\\\w\", term)\n    ]''')\nd=\"src/xagent/core/tools/core/RAG_tools/LanceDB/jieba_dictionary.py\"\nsub(d,'''import shutil\nimport threading''','''import shutil\nimport sys\nimport threading''')\nsub(d,'''_DEFAULT_MODEL_HOME = Path.home() / \".local\" / \"share\" / \"lance\" / \"language_models\"\n''','')\nsub(d,'''    return Path(configured) if configured else _DEFAULT_MODEL_HOME\n''','''    if configured:\n        return Path(configured)\n    return _local_data_dir() / \"lance\" / \"language_models\"\n\n\ndef _local_data_dir() -> Path:\n    \"\"\"Mirror Rust's ``dirs::data_local_dir``, which lance resolves against.\"\"\"\n    if sys.platform == \"win32\":\n        local = os.environ.get(\"LOCALAPPDATA\")\n        return Path(local) if local else Path.home() / \"AppData\" / \"Local\"\n    if sys.platform == \"darwin\":\n        return Path.home() / \"Library\" / \"Application Support\"\n    xdg = os.environ.get(\"XDG_DATA_HOME\", \"\")\n    return Path(xdg) if os.path.isabs(xdg) else Path.home() / \".local\" / \"share\"\n''')\nE\npython /tmp/fix.py && cat tests/core/tools/core/RAG_tools/LanceDB/test_jieba_dictionary.py; cat tests/core/tools/core/RAG_tools/utils/test_lancedb_query_utils.py | tail -55; which uv; git diff HEAD~1 --stat -- uv.lock"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/fix2.py <<'E'\nfrom pathlib import Path\nimport re,subprocess\ndef sub(f,a,b):\n    p=Path(f); s=p.read_text(); assert s.count(a)==1,(f,a); p.write_text(s.replace(a,b))\nq=\"src/xagent/core/tools/core/RAG_tools/utils/lancedb_query_utils.py\"\nsub(q,'''!?\"'`()''','''!?\"`()''')\nsub(q,'term.strip(\".\")','term.strip(\".\\'\")')\nsub(q,\"Periods are trimmed only from the ends of a term.\",\"Periods and apostrophes are trimmed only from a term's ends.\")\nt=\"tests/core/tools/core/RAG_tools/utils/test_lancedb_query_utils.py\"\nsub(t,'''def test_build_fts_query_keeps_single_term_and_column():''','''def test_build_fts_query_drops_sentence_punctuation():\n    \"\"\"ASCII punctuation is indexed too, so a term must not carry it along.\"\"\"\n    assert _terms(\"Hello, world. (beta)? 'gamma' TCP/IP!\") == [\n        (term, \"text\") for term in [\"Hello\", \"world\", \"beta\", \"gamma\", \"TCP\", \"IP\"]\n    ]\n\n\ndef test_build_fts_query_keeps_single_term_and_column():''')\nj=\"tests/core/tools/core/RAG_tools/LanceDB/test_jieba_dictionary.py\"\nsub(j,'''def test_ensure_jieba_dictionary_leaves''','''@pytest.mark.skipif(sys.platform != \"linux\", reason=\"XDG is Linux-only\")\ndef test_ensure_jieba_dictionary_follows_xdg_data_home(monkeypatch, tmp_path: Path):\n    \"\"\"lance looks under XDG_DATA_HOME when it is set.\"\"\"\n    monkeypatch.delenv(\"LANCE_LANGUAGE_MODEL_HOME\", raising=False)\n    monkeypatch.setenv(\"XDG_DATA_HOME\", str(tmp_path))\n\n    ensure_jieba_dictionary()\n\n    home = tmp_path / \"lance\" / \"language_models\"\n    assert (home / \"jieba\" / \"default\" / \"dict.txt\").is_file()\n\n\ndef test_ensure_jieba_dictionary_leaves''')\nsub(j,\"import logging\\n\",\"import logging\\nimport sys\\n\")\n# drop platform markers added to unrelated uv.lock entries\nold=subprocess.check_output([\"git\",\"show\",\"HEAD~1:uv.lock\"],text=True)\np=Path(\"uv.lock\"); new=p.read_text()\nimport difflib\na,b=old.splitlines(True),new.splitlines(True); out=[]\nstrip=lambda l: re.sub(r', marker = \"sys_platform [!=]= \\'darwin\\'\"',\"\",l)\nfor tag,i1,i2,j1,j2 in difflib.SequenceMatcher(None,a,b,autojunk=False).get_opcodes():\n    if tag==\"replace\" and i2-i1==j2-j1 and [strip(l) for l in b[j1:j2]]==a[i1:i2]: out+=a[i1:i2]\n    else: out+=b[j1:j2]\np.write_text(\"\".join(out))\nE\npython /tmp/fix2.py && git diff HEAD~1 --stat -- uv.lock; uv lock --check --offline 2>&1 | tail -3\npython /tmp/probe.py main 2>/dev/null | head -0\npython - <<'E' 2>/dev/null\nimport os,tempfile,lancedb\nx=tempfile.mkdtemp(); os.environ[\"XDG_DATA_HOME\"]=x\nfrom xagent.core.tools.core.RAG_tools.LanceDB.jieba_dictionary import ensure_jieba_dictionary\nfrom xagent.core.tools.core.RAG_tools.utils.lancedb_query_utils import build_fts_query\nensure_jieba_dictionary()\nt=lancedb.connect(tempfile.mkdtemp()).create_table(\"t\",[{\"text\":s} for s in [\"alpha, beta\",\"gamma, delta\",\"C++ guide\",\"COVID-19 report\"]])\nt.create_fts_index(\"text\",base_tokenizer=\"jieba/default\",with_position=True)\nfor q in [\"alpha,\",\"(C++)?\",\"COVID-19.\"]: print(q,[r[\"text\"] for r in t.search(build_fts_query(q),query_type=\"fts\").to_list()])\nE\ntimeout 580 python -m pytest -q -W ignore -p no:cacheprovider tests/core/tools/core/RAG_tools/LanceDB/test_jieba_dictionary.py tests/core/tools/core/RAG_tools/kb/test_collection_handle_search.py tests/core/tools/core/RAG_tools/retrieval/test_search_sparse.py tests/core/tools/core/RAG_tools/storage/test_lancedb_stores.py tests/core/tools/core/RAG_tools/utils/test_lancedb_query_utils.py tests/providers/vector_store/test_lancedb.py > /tmp/t.log 2>&1; echo $?; tail -4 /tmp/t.log; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "F=\"$(git diff --name-only | grep py$)\"; ruff check $F; ruff format --check $F; mypy $(echo \"$F\" | grep ^src) 2>&1 | tail -3"
+   }
+  }
+ ],
+ "seconds": 198.3,
+ "case": "xagent-2421",
+ "arm": "R",
+ "edits": "diff --git a/src/xagent/core/tools/core/RAG_tools/LanceDB/jieba_dictionary.py b/src/xagent/core/tools/core/RAG_tools/LanceDB/jieba_dictionary.py\nindex 07ee7ed..5efa939 100644\n--- a/src/xagent/core/tools/core/RAG_tools/LanceDB/jieba_dictionary.py\n+++ b/src/xagent/core/tools/core/RAG_tools/LanceDB/jieba_dictionary.py\n@@ -5,19 +5,32 @@ from __future__ import annotations\n import logging\n import os\n import shutil\n+import sys\n import threading\n from pathlib import Path\n \n logger = logging.getLogger(__name__)\n \n-_DEFAULT_MODEL_HOME = Path.home() / \".local\" / \"share\" / \"lance\" / \"language_models\"\n _once = threading.Lock()\n _done = False\n \n \n def _language_model_home() -> Path:\n     configured = os.environ.get(\"LANCE_LANGUAGE_MODEL_HOME\")\n-    return Path(configured) if configured else _DEFAULT_MODEL_HOME\n+    if configured:\n+        return Path(configured)\n+    return _local_data_dir() / \"lance\" / \"language_models\"\n+\n+\n+def _local_data_dir() -> Path:\n+    \"\"\"Mirror Rust's ``dirs::data_local_dir``, which lance resolves against.\"\"\"\n+    if sys.platform == \"win32\":\n+        local = os.environ.get(\"LOCALAPPDATA\")\n+        return Path(local) if local else Path.home() / \"AppData\" / \"Local\"\n+    if sys.platform == \"darwin\":\n+        return Path.home() / \"Library\" / \"Application Support\"\n+    xdg = os.environ.get(\"XDG_DATA_HOME\", \"\")\n+    return Path(xdg) if os.path.isabs(xdg) else Path.home() / \".local\" / \"share\"\n \n \n def ensure_jieba_dictionary() -> None:\ndiff --git a/src/xagent/core/tools/core/RAG_tools/utils/lancedb_query_utils.py b/src/xagent/core/tools/core/RAG_tools/utils/lancedb_query_utils.py\nindex 256ccdf..6c3e232 100644\n--- a/src/xagent/core/tools/core/RAG_tools/utils/lancedb_query_utils.py\n+++ b/src/xagent/core/tools/core/RAG_tools/utils/lancedb_query_utils.py\n@@ -149,7 +149,7 @@ def list_embeddings_table_names(conn: Any, prefix: str = \"embeddings_\") -> list[\n \n \n _FTS_TERM_SEPARATORS = re.compile(\n-    r\"[\\s\uff0c\u3002\uff01\uff1f\uff1b\uff1a\u3001\uff08\uff09\u3010\u3011\u300c\u300d\u300e\u300f\u300a\u300b\u3008\u3009\u201c\u201d\u2018\u2019\u2014\u2026\uff5e]+\"\n+    r\"\"\"[\\s\uff0c\u3002\uff01\uff1f\uff1b\uff1a\u3001\uff08\uff09\u3010\u3011\u300c\u300d\u300e\u300f\u300a\u300b\u3008\u3009\u201c\u201d\u2018\u2019\u2014\u2026\uff5e,;:!?\"`()\\[\\]{}<>/\\\\|=*]+\"\"\"\n )\n \n \n@@ -158,13 +158,14 @@ def build_fts_query(\n ) -> Optional[BooleanQuery]:\n     \"\"\"Build an OR-of-terms FTS query, or ``None`` when the text has no terms.\n \n-    Whitespace and CJK punctuation are themselves indexed tokens (lance folds\n+    Whitespace and punctuation are themselves indexed tokens (lance folds\n     ``\uff0c`` onto ASCII ``,``), so leaving them in a term matches every chunk that\n-    contains one. ASCII punctuation stays: ``COVID-19`` and ``C++`` are single\n-    tokens in the index and splitting them makes the query miss entirely.\n+    contains one. ``+ # - _ & %`` and inner periods stay: ``COVID-19`` and\n+    ``C++`` are single tokens in the index and splitting them makes the query\n+    miss entirely. Periods and apostrophes are trimmed only from a term's ends.\n     \"\"\"\n     terms = [\n-        term\n+        term.strip(\".'\")\n         for term in _FTS_TERM_SEPARATORS.split(query_text)\n         if re.search(r\"\\w\", term)\n     ]\ndiff --git a/tests/core/tools/core/RAG_tools/LanceDB/test_jieba_dictionary.py b/tests/core/tools/core/RAG_tools/LanceDB/test_jieba_dictionary.py\nindex d004008..dd29132 100644\n--- a/tests/core/tools/core/RAG_tools/LanceDB/test_jieba_dictionary.py\n+++ b/tests/core/tools/core/RAG_tools/LanceDB/test_jieba_dictionary.py\n@@ -4,6 +4,7 @@ from __future__ import annotations\n \n import builtins\n import logging\n+import sys\n from pathlib import Path\n \n import jieba\n@@ -30,6 +31,18 @@ def test_ensure_jieba_dictionary_copies_the_package_dictionary(model_home: Path)\n     assert sorted(p.name for p in target.parent.iterdir()) == [\"dict.txt\"]\n \n \n+@pytest.mark.skipif(sys.platform != \"linux\", reason=\"XDG is Linux-only\")\n+def test_ensure_jieba_dictionary_follows_xdg_data_home(monkeypatch, tmp_path: Path):\n+    \"\"\"lance looks under XDG_DATA_HOME when it is set.\"\"\"\n+    monkeypatch.delenv(\"LANCE_LANGUAGE_MODEL_HOME\", raising=False)\n+    monkeypatch.setenv(\"XDG_DATA_HOME\", str(tmp_path))\n+\n+    ensure_jieba_dictionary()\n+\n+    home = tmp_path / \"lance\" / \"language_models\"\n+    assert (home / \"jieba\" / \"default\" / \"dict.txt\").is_file()\n+\n+\n def test_ensure_jieba_dictionary_leaves_an_existing_file_alone(model_home: Path):\n     target = model_home / \"jieba\" / \"default\" / \"dict.txt\"\n     target.parent.mkdir(parents=True)\ndiff --git a/tests/core/tools/core/RAG_tools/utils/test_lancedb_query_utils.py b/tests/core/tools/core/RAG_tools/utils/test_lancedb_query_utils.py\nindex 7f52212..b4b509a 100644\n--- a/tests/core/tools/core/RAG_tools/utils/test_lancedb_query_utils.py\n+++ b/tests/core/tools/core/RAG_tools/utils/test_lancedb_query_utils.py\n@@ -42,6 +42,13 @@ def test_build_fts_query_keeps_ascii_punctuation_inside_a_term(query_text: str):\n     assert _terms(query_text) == [(query_text, \"text\")]\n \n \n+def test_build_fts_query_drops_sentence_punctuation():\n+    \"\"\"ASCII punctuation is indexed too, so a term must not carry it along.\"\"\"\n+    assert _terms(\"Hello, world. (beta)? 'gamma' TCP/IP!\") == [\n+        (term, \"text\") for term in [\"Hello\", \"world\", \"beta\", \"gamma\", \"TCP\", \"IP\"]\n+    ]\n+\n+\n def test_build_fts_query_keeps_single_term_and_column():\n     assert _terms(\"incident\", \"body\") == [(\"incident\", \"body\")]\n \n"
+}
