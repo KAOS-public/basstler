@@ -843,6 +843,50 @@ class ScopeReader:
             }
         return names
 
+    def names_always_bound(self, statements: list[ast.stmt]) -> frozenset[str]:
+        """
+        :param statements: The body of a class, or a block of it.
+        :return: The names a definition, an import or an assignment in it has bound
+            whenever its end is reached.
+        """
+        bound: frozenset[str] = frozenset()
+        for node in statements:
+            if isinstance(node, ast.If):
+                bound |= self.names_always_bound(node.body) & self.names_always_bound(
+                    node.orelse
+                )
+            elif isinstance(node, (ast.Try, ast.TryStar)):
+                ends = [
+                    self.names_always_bound([*node.body, *node.orelse]),
+                    *(self.names_always_bound(one.body) for one in node.handlers),
+                ]
+                bound |= frozenset.intersection(*ends)
+                bound |= self.names_always_bound(node.finalbody)
+            elif isinstance(node, DefinitionNode):
+                bound |= {node.name}
+            elif isinstance(node, ast.AnnAssign) and node.value is None:
+                continue
+            elif isinstance(node, AssignmentNode):
+                bound |= {name.id for name in self.assigned_names(node)}
+            else:
+                bound |= {one.bound_name for one in self.names_imported_by(node)}
+            bound -= self.names_deleted_in(node)
+        return bound
+
+    @staticmethod
+    def names_deleted_in(statement: ast.stmt) -> set[str]:
+        """
+        :param statement: A statement.
+        :return: The names it or a block of it deletes.
+        """
+        if isinstance(statement, DefinitionNode):
+            return set()
+        return {
+            name.id
+            for name in ast.walk(statement)
+            if isinstance(name, ast.Name) and isinstance(name.ctx, ast.Del)
+        }
+
     @staticmethod
     def binding_expressions(node: ast.AST) -> list[ast.expr]:
         """

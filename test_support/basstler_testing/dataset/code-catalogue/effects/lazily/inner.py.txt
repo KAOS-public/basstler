@@ -1,0 +1,3 @@
+"""
+A module that the package has as an attribute once something has loaded it.
+"""

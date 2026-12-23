@@ -44,7 +44,7 @@ able to turn out either way. The assumptions are:
 | subclasses are known | No class outside the commit overrides the method. |
 | assignments are known | A field without an annotation holds only what the commit puts there. |
 | library is described | The standard library does what basstler's description says. |
-| operations are plain | An operator or attribute read on a value of unknown class runs no code of interest. |
+| operations are plain | An operator, loop, conversion, comparison or attribute access on a value of unknown class runs no code of the commit. |
 | branches are taken | Each condition on the way there can turn out as needed. |
 | no faults | No step fails for a wrong type, a missing name, or a lack of memory. |
 
@@ -108,6 +108,8 @@ only, so each condition gives two queries: where it surely holds, and where it m
 - When Python deletes an object. What its `__del__` does is told of the function creating
   the object, as unknown.
 - That an exception or the time a step takes says something of a result.
+- Code a method of Python's file classes runs when Python closes a forgotten file.
+- Code run by registering a class with `ABCMeta.register`, or by a `weakref` callback.
 - Names a star import brings, and modules imported from a directory no `pyproject.toml`
   declares: they are unknown.
 

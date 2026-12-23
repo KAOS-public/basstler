@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import ast
 from abc import ABC, abstractmethod
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, replace
 from functools import cache
 
@@ -67,7 +67,7 @@ from basstler.code_catalogue.resolution import (
     NameTarget,
     Resolution,
 )
-from basstler.code_catalogue.scopes import QualifiedNamePart, ReadingContext
+from basstler.code_catalogue.scopes import ImportPath, QualifiedNamePart, ReadingContext
 
 ENUMERATION = "enum.Enum"
 """
@@ -131,20 +131,21 @@ class ObjectReading(UnitState, ABC):
             return Value.of(ModuleShape(place))
         if units:
             functions = Value(frozenset(FunctionShape(unit.key) for unit in units))
-            is_replaced = any(unit.is_replaced for unit in units)
-            return self.decorated(functions) if is_replaced else functions
+            return self.perhaps_replaced(functions, units)
         return self.module_value(place)
 
     @staticmethod
-    def decorated(functions: Value) -> Value:
+    def perhaps_replaced(functions: Value, units: Iterable[CodeUnit]) -> Value:
         """
-        :param functions: Functions a decorator may have put something in the place of.
-        :return: What their name holds.
+        :param functions: The functions defined by a name.
+        :param units: The same as the commit writes them.
+        :return: What the name holds, where something else may be in their place.
         """
+        reasons = {unit.replacement for unit in units if unit.replacement is not None}
         return replace(
             functions,
-            shapes=functions.shapes | {UnknownShape(OpenReason.DECORATED)},
-            reasons=functions.reasons | {OpenReason.DECORATED},
+            shapes=functions.shapes | {UnknownShape(reason) for reason in reasons},
+            reasons=functions.reasons | reasons,
         )
 
     @staticmethod
@@ -546,26 +547,54 @@ class ObjectReading(UnitState, ABC):
         module = self.knowledge.units_by_place[shape.place][0].reader.module.scopes
         found = ModuleResolver(module, imports).member((name,))
         if isinstance(found, UnknownReason):
-            given = self.asked_of_module(shape.place, node)
+            given = self.asked_of_module(shape.place, name, node)
             if given is not None:
                 return given
         return self.note_source(self.target_value(found), node)
 
-    def asked_of_module(self, module: DefinitionPlace, node: ast.AST) -> Value | None:
+    def asked_of_module(
+        self, module: DefinitionPlace, name: str, node: ast.AST
+    ) -> Value | None:
         """
         Follow the function of a module that answers the reading of a missing name.
 
         :param module: The module.
+        :param name: The name, which a package also has once its module is loaded.
         :param node: The step reading the name.
-        :return: What the function gives, ``None`` when the module has none.
+        :return: What the name holds, ``None`` when the module has no such function.
         """
         place = self.member_place(module, "__getattr__")
-        name = Value.of(InstanceShape(DefinitionPlace("builtins.str")))
-        given = [
-            self.call_function(unit, None, (name,), node)
-            for unit in self.each_way(self.knowledge.units_by_place.get(place, ()))
-        ]
-        return given[0].joined(*given[1:]) if given else None
+        units = self.knowledge.units_by_place.get(place, ())
+        if not units:
+            return None
+        written = Value.of(InstanceShape(DefinitionPlace("builtins.str")))
+        inner = self.module_within(module, name)
+        with self.skipped_if(inner is not None):
+            given = [
+                self.call_function(unit, None, (written,), node)
+                for unit in self.each_way(units)
+            ]
+        loaded = [] if inner is None else [Value.of(ModuleShape(inner))]
+        return given[0].joined(*given[1:], *loaded)
+
+    def module_within(
+        self, package: DefinitionPlace, name: str
+    ) -> DefinitionPlace | None:
+        """
+        :param package: A module of the commit.
+        :param name: The name of a module it may hold.
+        :return: The place of that module, ``None`` when the commit has none.
+        """
+        parts = self.member_place(package, name).qualified_name.split(
+            QualifiedNamePart.SEPARATOR
+        )
+        found = self.unit.reader.imports.imported(
+            ImportPath(tuple(parts), module_length=len(parts)),
+            self.unit.reader.module.file,
+        )
+        if isinstance(found, UnknownReason) or found.file is None:
+            return None
+        return DefinitionPlace(found.qualified_name, found.file)
 
     def member(
         self, shape: InstanceShape | ClassShape, value: Value, name: str, node: ast.AST
@@ -697,7 +726,7 @@ class ObjectReading(UnitState, ABC):
 
         :param held: What a class body assigns the attribute.
         :param method: The descriptor's method for that use.
-        :param arguments: What Python passes it.
+        :param arguments: What Python passes it, first the object of the attribute.
         :param node: The step using the attribute.
         :return: What the descriptors give, ``None`` when none has the method.
         """
@@ -718,21 +747,32 @@ class ObjectReading(UnitState, ABC):
                     if isinstance(base, ClassEntry)
                     else ()
                 )
-                found += [
-                    self.call_function(
-                        unit,
-                        replace(
-                            self.instance(shape, held),
-                            references=frozenset((UNDECIDED_OBJECT,)),
-                        ),
-                        arguments,
-                        node,
-                    )
-                    for unit in self.each_way(units)
-                ]
+                may_be_hidden = method == "__get__" and not self.sets_attributes(shape)
+                descriptor = replace(
+                    self.instance(shape, held),
+                    references=frozenset((UNDECIDED_OBJECT,)),
+                    reasons=frozenset(),
+                ).resting_on(self.decided_by_class(arguments[0]))
+                with self.skipped_if(may_be_hidden):
+                    found += [
+                        self.call_function(unit, descriptor, arguments, node)
+                        for unit in self.each_way(units)
+                    ]
                 if units:
                     break
         return found[0].joined(*found[1:]) if found else None
+
+    def sets_attributes(self, descriptor: InstanceShape) -> bool:
+        """
+        :param descriptor: A descriptor of the commit.
+        :return: Whether Python asks it even where the object holds a value of its own
+            by the attribute's name.
+        """
+        return any(
+            isinstance(base, ClassEntry)
+            and ("__set__" in base.functions or "__delete__" in base.functions)
+            for base in self.knowledge.classes.lookup_order(descriptor.class_place)
+        )
 
     def member_of_described(
         self, base: DescribedBase, value: Value, name: str
@@ -788,6 +828,9 @@ class ObjectReading(UnitState, ABC):
             return Value.unknown(OpenReason.UNKNOWN_CLASS)
         if units:
             return self.function_member(entry, shape, value, units, node)
+        if name in entry.undecided_names and name not in entry.receiver_names:
+            self.leave_open(OpenReason.COMPUTED, node, name)
+            return Value.unknown(OpenReason.COMPUTED)
         nested = self.knowledge.classes.entries.get(place)
         if nested is not None:
             return self.class_value(place)
@@ -953,7 +996,9 @@ class ObjectReading(UnitState, ABC):
                 sources=value.sources,
             )
             if unit.is_property and is_instance:
-                found.append(self.call_function(unit, receiver, None, node))
+                found.append(
+                    self.call_function(unit, receiver.resting_on(value), None, node)
+                )
                 continue
             if unit.is_class_method:
                 receiver = Value.of(
@@ -967,10 +1012,9 @@ class ObjectReading(UnitState, ABC):
             function = Value.of(
                 FunctionShape(unit.key, receiver=receiver if is_bound else None)
             )
-            if unit.is_replaced:
+            if unit.replacement is not None:
                 self.read_replaced(unit, value, node)
-                function = self.decorated(function)
-            found.append(function)
+            found.append(self.perhaps_replaced(function, (unit,)))
         return found[0].joined(*found[1:]) if found else NOTHING
 
     def read_replaced(self, unit: CodeUnit, value: Value, node: ast.AST) -> None:
@@ -991,7 +1035,8 @@ class ObjectReading(UnitState, ABC):
                     InstanceShape(place), references=frozenset((UNDECIDED_OBJECT,))
                 )
                 self.ask_descriptor(made, "__get__", asked, node)
-        self.leave_open(OpenReason.DECORATED, node, unit.node.name)
+        if unit.replacement is not None:
+            self.leave_open(unit.replacement, node, unit.node.name)
 
     # %%% changing objects
 
@@ -1190,6 +1235,26 @@ class ObjectReading(UnitState, ABC):
         :return: The object as that alone.
         """
         return replace(value, shapes=frozenset((shape,)))
+
+    @staticmethod
+    def decided_by_class(value: Value) -> Value:
+        """
+        :param value: An object whose class decides what a step runs.
+        :return: The same, resting on what must hold for the class to be the one told.
+        """
+        is_exact = all(
+            shape.is_exact
+            for shape in value.shapes
+            if isinstance(shape, InstanceShape | ClassShape)
+        )
+        return (
+            value
+            if is_exact
+            else replace(
+                value,
+                assumptions=value.assumptions | {Assumption.SUBCLASSES_ARE_KNOWN},
+            )
+        )
 
     def element(self, value: Value) -> Value:
         """

@@ -10,6 +10,7 @@ from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from functools import cached_property
 
+from basstler.code_catalogue.effects.certainty import OpenReason
 from basstler.code_catalogue.effects.values import Suspension, UnitKey
 from basstler.code_catalogue.python_source import ParsedSource
 from basstler.code_catalogue.reader import DefinitionReader
@@ -173,9 +174,9 @@ class CodeUnit:
     Which further function of a property it is, ``None`` for any other unit.
     """
 
-    is_replaced: bool = False
+    replacement: OpenReason | None = None
     """
-    Whether a decorator may put something else in its place.
+    Why something else may be in its place, ``None`` when nothing can.
     """
 
     @property
@@ -497,7 +498,7 @@ class CodeCollector:
         inside = generic.body(path, self.module.scope_reader.function_scope(node, path))
         meanings: set[DecoratorMeaning] = set()
         property_part = None
-        is_replaced = False
+        replacement = None
         for decorator in node.decorator_list:
             written = ParsedSource.dotted_path(decorator) or ()
             if len(written) == 2 and written[1] in tuple(PropertyPart):
@@ -505,7 +506,7 @@ class CodeCollector:
                 continue
             meaning = self.meaning_of(decorator, context)
             if meaning is None:
-                is_replaced = True
+                replacement = OpenReason.DECORATED
                 continue
             meanings.add(meaning)
         key = UnitKey(self.place(path), node.lineno, node.col_offset)
@@ -520,7 +521,7 @@ class CodeCollector:
                 class_place,
                 frozenset(meanings),
                 property_part,
-                is_replaced,
+                replacement,
             )
         )
         self.collect_in(node.body, inside, key, None)

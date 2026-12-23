@@ -902,11 +902,14 @@ class ExpressionReading(CallReading, ABC):
         receiver = self.own_receiver() if not written.args else None
         if receiver is None:
             return Value.unknown(OpenReason.UNKNOWN_BASE)
+        receiver = self.decided_by_class(receiver)
         shape = receiver.ordered_shapes[0]
         place = shape.class_place
         classes = self.knowledge.classes
         found: dict[object, Value] = {}
-        for start in (place, *(one.place for one in classes.subclasses.get(place, ()))):
+        for start in self.each_way(
+            (place, *(one.place for one in classes.subclasses.get(place, ())))
+        ):
             order = list(classes.lookup_order(start))
             after = next(
                 (
@@ -922,12 +925,11 @@ class ExpressionReading(CallReading, ABC):
                 order[after + 1 :], shape, receiver, node
             )
             found.setdefault(identity, value)
-        if len(found) > 1:
-            self.assume(Assumption.SUBCLASSES_ARE_KNOWN)
+        self.assume(Assumption.SUBCLASSES_ARE_KNOWN)
         values = list(found.values())
         if not values:
             return Value.unknown(OpenReason.UNKNOWN_BASE)
-        return values[0].joined(*values[1:])
+        return values[0].joined(*values[1:]).resting_on(receiver)
 
     def member_after(
         self,

@@ -473,7 +473,7 @@ class CallReading(ObjectReading, ABC):
             else None
         )
         if method is not None and method.shapes:
-            return self.call(method, arguments, node, "__call__")
+            return self.call(method.resting_on(called), arguments, node, "__call__")
         return self.call_unknown(OpenReason.UNKNOWN_CLASS, arguments, node)
 
     # %%% calling the commit's code
@@ -485,12 +485,14 @@ class CallReading(ObjectReading, ABC):
         arguments: tuple[Value, ...] | None,
         node: ast.AST,
     ) -> Value:
+        relied_on = NOTHING if receiver is None else self.decided_by_class(receiver)
+        self.assume(*relied_on.assumptions)
         given = self.call_alternatives(
             [unit],
             receiver,
             CallArguments(arguments or ()),
             node,
-            PROVED,
+            Certainty.resting_on(relied_on.assumptions, relied_on.reasons),
         )
         return NOTHING if given is None else given
 
@@ -1092,9 +1094,9 @@ class CallReading(ObjectReading, ABC):
             assumptions=frozenset(certainty.assumptions),
             reasons=frozenset(certainty.reasons),
         )
-        if any(unit.is_replaced for unit in units):
-            called = self.decorated(called)
-        return self.call(called, arguments, node, units[0].node.name)
+        return self.call(
+            self.perhaps_replaced(called, units), arguments, node, units[0].node.name
+        )
 
     def fill_described(
         self,
@@ -2416,13 +2418,12 @@ class CallReading(ObjectReading, ABC):
                             node,
                         )
                     written = [one for one in ORDER_METHODS if one in base.functions]
-                    return (
-                        self.member(
-                            shape, self.instance(shape, value), written[0], node
-                        )
-                        if written
-                        else None
+                    if not written:
+                        return None
+                    found = self.member(
+                        shape, self.instance(shape, value), written[0], node
                     )
+                    return found and found.resting_on(value)
                 if is_defined:
                     found = self.member(
                         replace(shape, is_exact=True)
@@ -2433,7 +2434,8 @@ class CallReading(ObjectReading, ABC):
                         node,
                     )
                     return found and replace(
-                        found, assumptions=found.assumptions | assumed
+                        found.resting_on(value),
+                        assumptions=found.assumptions | value.assumptions | assumed,
                     )
         return None
 
@@ -2704,7 +2706,7 @@ class CallReading(ObjectReading, ABC):
         for tried in (name, name.replace("__", "__a", 1)):
             method = self.attribute_of(shape, manager, tried, node)
             if method is not None and method.shapes:
-                return method
+                return method.resting_on(manager)
         return None
 
     def catches_around_yield(self, key: UnitKey) -> bool:

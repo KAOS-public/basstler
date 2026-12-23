@@ -1,0 +1,215 @@
+"""
+Members a class or a package has only in some runs.
+"""
+
+import sys
+from typing import TYPE_CHECKING
+
+import lazily
+
+SEEN = []
+
+
+def seen():
+    """
+    calls: builtins.list.append
+    changes: conditional.SEEN
+    reads: conditional.SEEN
+    """
+    SEEN.append(1)
+
+
+class Base:
+    def run(self):
+        """
+        calls: conditional.seen
+        changes: conditional.SEEN
+        reads: conditional.SEEN
+        """
+        seen()
+
+    def stop(self):
+        """
+        """
+
+    def halt(self):
+        """
+        """
+
+    @property
+    def length(self):
+        """
+        calls: conditional.seen
+        changes: conditional.SEEN
+        reads: conditional.SEEN
+        """
+        return seen()
+
+
+class Conditional(Base):
+    if sys.version_info < (3, 0):
+
+        def __init__(self):
+            """
+            """
+
+        def run(self):
+            """
+            """
+
+        stop = seen
+        length = 3
+
+        @property
+        def size(self):
+            """
+            """
+            return 1
+
+    if TYPE_CHECKING:
+
+        def halt(self):
+            """
+            """
+
+    else:
+
+        def halt(self):
+            """
+            """
+
+
+def runs_what_may_be_inherited():
+    """
+    calls: conditional.Conditional.__init__?, conditional.Conditional.run?
+    open: computed __init__, computed run
+    """
+    Conditional().run()
+
+
+def stops_with_what_may_be_inherited():
+    """
+    calls: conditional.Conditional.__init__?
+    open: computed __init__, computed stop
+    """
+    Conditional().stop()
+
+
+def halts_with_one_of_two():
+    """
+    calls: conditional.Conditional.__init__?, conditional.Conditional.halt
+    open: computed __init__
+    """
+    Conditional().halt()
+
+
+def reads_a_property_that_may_be_missing():
+    """
+    calls: conditional.Conditional.__init__?, conditional.Conditional.size?
+    open: computed __init__, computed size
+    """
+    return Conditional().size
+
+
+def reads_a_value_that_may_be_missing():
+    """
+    calls: conditional.Conditional.__init__?
+    open: computed __init__, computed length
+    """
+    return Conditional().length
+
+
+class Rebound(Base):
+    def run(self):
+        """
+        """
+
+    del run
+
+    def stop(self):
+        """
+        """
+
+    stop = seen
+
+
+def runs_what_is_deleted_again():
+    """
+    calls: conditional.Rebound.run?
+    open: computed run
+    """
+    Rebound().run()
+
+
+def stops_with_what_is_bound_again():
+    """
+    calls: conditional.Rebound.stop?
+    open: computed stop
+    """
+    Rebound().stop()
+
+
+class Storing:
+    """
+    A descriptor that Python asks only where the object holds nothing by its name.
+    """
+
+    def __get__(self, instance, owner):
+        """
+        """
+        return 1
+
+
+class Holding(Storing):
+    """
+    A descriptor that Python always asks.
+    """
+
+    def __set__(self, instance, value):
+        """
+        """
+
+
+class Holder:
+    stored = Storing()
+    guarded = Holding()
+
+
+def reads_what_may_be_stored(holder: Holder):
+    """
+    calls: conditional.Storing.__get__
+    resting: conditional.Storing.__get__ on annotations hold and branches are taken and subclasses are known
+    """
+    return holder.stored
+
+
+def reads_through_what_is_always_asked(holder: Holder):
+    """
+    calls: conditional.Storing.__get__
+    resting: conditional.Storing.__get__ on annotations hold and subclasses are known
+    """
+    return holder.guarded
+
+
+def reads_a_module_that_may_be_loaded():
+    """
+    calls: lazily.__getattr__
+    resting: lazily.__getattr__ on branches are taken
+    """
+    return lazily.inner
+
+
+def reads_a_name_the_package_lacks():
+    """
+    calls: lazily.__getattr__
+    """
+    return lazily.other
+
+
+def imports_a_module_that_may_be_loaded():
+    """
+    calls: lazily, lazily.__getattr__, lazily.inner
+    """
+    from lazily import inner
+
+    return inner

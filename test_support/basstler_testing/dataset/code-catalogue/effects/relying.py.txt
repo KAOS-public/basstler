@@ -1,0 +1,171 @@
+"""
+Functions whose object is only said by an annotation to be of a class, so nothing they run
+through it is proved.
+"""
+
+
+class Descriptor:
+    def __get__(self, instance, owner):
+        """
+        """
+        return 1
+
+    def __set__(self, instance, value):
+        """
+        """
+
+
+class Holder:
+    described = Descriptor()
+
+    @property
+    def measured(self):
+        """
+        """
+        return 1
+
+    @measured.setter
+    def measured(self, value):
+        """
+        """
+
+    def __call__(self):
+        """
+        """
+
+    def __enter__(self):
+        """
+        """
+
+    def __exit__(self, *raised):
+        """
+        """
+
+    def __iter__(self):
+        """
+        calls: builtins.iter
+        """
+        return iter(())
+
+
+class Hooked:
+    def __getattr__(self, name):
+        """
+        """
+        return 1
+
+    def __setattr__(self, name, value):
+        """
+        """
+
+    def __delattr__(self, name):
+        """
+        """
+
+
+def reads_through_a_descriptor(holder: Holder):
+    """
+    calls: relying.Descriptor.__get__
+    resting: relying.Descriptor.__get__ on annotations hold and subclasses are known
+    """
+    return holder.described
+
+
+def assigns_through_a_descriptor(holder: Holder):
+    """
+    calls: relying.Descriptor.__set__
+    resting: relying.Descriptor.__set__ on annotations hold and subclasses are known
+    """
+    holder.described = 1
+
+
+def reads_a_property(holder: Holder):
+    """
+    calls: relying.Holder.measured
+    resting: relying.Holder.measured on annotations hold and subclasses are known
+    """
+    return holder.measured
+
+
+def assigns_a_property(holder: Holder):
+    """
+    calls: relying.Holder.measured
+    resting: relying.Holder.measured on annotations hold and subclasses are known
+    """
+    holder.measured = 1
+
+
+def calls_it(holder: Holder):
+    """
+    calls: relying.Holder.__call__
+    resting: relying.Holder.__call__ on annotations hold and subclasses are known
+    """
+    holder()
+
+
+def enters_it(holder: Holder):
+    """
+    calls: relying.Holder.__enter__, relying.Holder.__exit__
+    resting: relying.Holder.__enter__ on annotations hold and subclasses are known, relying.Holder.__exit__ on annotations hold and subclasses are known
+    """
+    with holder:
+        pass
+
+
+def takes_it_apart(holder: Holder):
+    """
+    calls: relying.Holder.__iter__
+    raises: builtins.ValueError or a subclass?
+    resting: relying.Holder.__iter__ on annotations hold and subclasses are known
+    """
+    (first,) = holder
+    return first
+
+
+def reads_a_property_of_one_of_several(holders: list[Holder]):
+    """
+    calls: relying.Holder.measured
+    raises: builtins.IndexError or a subclass?
+    resting: relying.Holder.measured on annotations hold and subclasses are known
+    """
+    return holders[0].measured
+
+
+def reads_what_is_hooked(hooked: Hooked):
+    """
+    calls: relying.Hooked.__getattr__
+    resting: relying.Hooked.__getattr__ on annotations hold and subclasses are known
+    """
+    return hooked.anything
+
+
+def assigns_what_is_hooked(hooked: Hooked):
+    """
+    calls: relying.Hooked.__setattr__
+    resting: relying.Hooked.__setattr__ on annotations hold and subclasses are known
+    """
+    hooked.anything = 1
+
+
+def deletes_what_is_hooked(hooked: Hooked):
+    """
+    calls: relying.Hooked.__delattr__
+    resting: relying.Hooked.__delattr__ on annotations hold and subclasses are known
+    """
+    del hooked.anything
+
+
+def reads_a_property_of_what_it_makes():
+    """
+    calls: relying.Holder.measured
+    """
+    return Holder().measured
+
+
+class Inheriting(Holder):
+    def measures(self):
+        """
+        calls: relying.Holder.measured
+        resting: relying.Holder.measured on annotations hold and subclasses are known
+        """
+        return super().measured

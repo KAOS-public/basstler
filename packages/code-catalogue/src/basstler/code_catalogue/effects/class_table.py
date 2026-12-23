@@ -7,9 +7,10 @@ from __future__ import annotations
 
 import ast
 from collections.abc import Iterable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cached_property
 
+from basstler.code_catalogue.effects.certainty import OpenReason
 from basstler.code_catalogue.effects.code_units import (
     ClassCode,
     CodeUnit,
@@ -18,7 +19,7 @@ from basstler.code_catalogue.effects.code_units import (
 from basstler.code_catalogue.effects.library import OBJECT, Library
 from basstler.code_catalogue.references import DefinitionPlace
 from basstler.code_catalogue.resolution import NameTarget
-from basstler.code_catalogue.scopes import FunctionNode, ReadingContext
+from basstler.code_catalogue.scopes import FunctionBinding, FunctionNode, ReadingContext
 
 HARMLESS_CLASS_DECORATORS = frozenset(
     (
@@ -120,13 +121,41 @@ class ClassEntry:
         return self.code.place
 
     @cached_property
+    def undecided_names(self) -> frozenset[str]:
+        """
+        The names its body binds only under a condition, deletes again, or gives to
+        something else than the function it defines by it.
+        """
+        reader = self.code.reader.module.scope_reader
+        bound_again = {
+            name
+            for name, bindings in self.code.body.scopes[0].bindings.items()
+            if len(bindings) > 1
+            and not all(isinstance(one, FunctionBinding) for one in bindings)
+        }
+        always_bound = reader.names_always_bound(self.code.node.body)
+        return (self.body_names - always_bound) | bound_again
+
+    @cached_property
+    def members(self) -> tuple[CodeUnit, ...]:
+        """
+        :attr:`units`, each told whether the class may hold something else by its name.
+        """
+        return tuple(
+            replace(unit, replacement=OpenReason.COMPUTED)
+            if unit.node.name in self.undecided_names
+            else unit
+            for unit in self.units
+        )
+
+    @cached_property
     def functions(self) -> dict[str, tuple[CodeUnit, ...]]:
         """
         The functions its body defines by each name, a property's setter and deleter
         left out.
         """
         found: dict[str, tuple[CodeUnit, ...]] = {}
-        for unit in self.units:
+        for unit in self.members:
             if unit.property_part is None:
                 found[unit.node.name] = (*found.get(unit.node.name, ()), unit)
         return found
@@ -158,7 +187,7 @@ class ClassEntry:
         return next(
             (
                 unit
-                for unit in self.units
+                for unit in self.members
                 if unit.property_part is part and unit.node.name == name
             ),
             None,

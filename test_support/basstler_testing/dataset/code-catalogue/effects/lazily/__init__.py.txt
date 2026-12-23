@@ -1,0 +1,9 @@
+"""
+A package that answers the reading of names it does not have.
+"""
+
+
+def __getattr__(name):
+    """
+    """
+    return name

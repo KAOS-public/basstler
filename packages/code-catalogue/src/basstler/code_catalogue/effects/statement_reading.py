@@ -974,14 +974,14 @@ class StatementReading(ExpressionReading):
             for shape in value.shapes
             if isinstance(shape, FunctionShape)
         ]
-        if any(unit.is_replaced for unit in units):
+        if any(unit.replacement is not None for unit in units):
             self.note_used_as_value(value)
             replaced = value
             for decorator, written in zip(
                 reversed(decorators), reversed(node.decorator_list), strict=True
             ):
                 replaced = self.call(decorator, CallArguments((replaced,)), written)
-            value = self.decorated(value)
+            value = self.perhaps_replaced(value, units)
         if self.class_bodies:
             self.path.variables[node.name] = value
             return
@@ -1201,7 +1201,9 @@ class StatementReading(ExpressionReading):
         )
         if isinstance(module, NameTarget):
             self.asked_of_module(
-                DefinitionPlace(module.qualified_name, module.file), node
+                DefinitionPlace(module.qualified_name, module.file),
+                path.parts[-1],
+                node,
             )
 
     def run_module(self, target: Resolution, node: ast.Import | ast.ImportFrom) -> None:
