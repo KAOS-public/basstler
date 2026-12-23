@@ -121,3 +121,9 @@ changes that were hidden as noise.
 - 2026-12-23: the tests known to call a function can be as few as one, which flatters the
   tool. A planted change they do not catch is therefore also held against the twelve test
   files nearest to its function, run whole for at most 90 seconds.
+- 2026-12-23: of the second measurement of the earlier pull requests only #527 was made, with
+  3ce398666's tool, at a load of 2 (`results/again/`). #523 and the planted changes with a
+  search of their own were left out.
+- 2026-12-23: the first count of the nearby test files took a test file that no longer loads for
+  one that catches nothing. Four changes of #551 were counted again with that repaired, all four
+  as caught.

@@ -1,6 +1,6 @@
 # Behaviour diff: what changed code now does
 
-**In one line:** the page is right almost every time, but basstler's own tests already catch
+**In one line:** a difference on the page is almost always real, but basstler's own tests already catch
 as many changes as it shows. Do not land it as a check.
 
 **Problem.** A diff shows how the text of a function changed. A reviewer wants to know what the
@@ -27,7 +27,7 @@ change a function, 120 functions in all. In brackets the range the true share ve
 | 1. A difference, or the same on 3 calls or more, for at least 50% of the changed functions | 81 of 120 = 68% (59% to 75%) | met |
 | 2. At least 80% of 60 or more planted changes shown | 73 of 83 = 88% (79% to 93%) | met |
 | 3. At most 5% of the functions edited without effect shown as different | 1 of 120 = 1% (0% to 5%) | met |
-| 4. Under 10 minutes for each pull request | 31 of 32; #527 took 13 min 45 s on a busy machine | refuted |
+| 4. Under 10 minutes for each pull request | 31 of 32; #527 took 13 min 45 s on a busy machine (load 9 to 10 on 4 cores), and 5 min 46 s when measured again on a quiet one (load 2) | refuted by the first measurement, which counts |
 
 A *planted change* is a small change of behaviour made on purpose, such as a condition turned
 around. **The point was the gain over the tests, and there is none:**
@@ -48,6 +48,11 @@ miss, it is refuted**, at least for a project tested as thoroughly as basstler.
 - **Noise judged wrongly**: one function edited without effect, and one of the 49 shown as
   different on the real pull requests (#551). Both texts hold basstler's own version number.
   None of the 10 missed changes was hidden as noise.
+- **The answer depends on how busy the machine is.** The search for tests ends after 200 seconds.
+  For #527 the first run showed 4 differences in 17 functions, the run on the quiet machine 16. The
+  12 new ones are real: tokens are now masked in messages. For two of them the first run had
+  said "same" on 3 and 5 calls, which was wrong comfort. Only #527 was measured twice, so how
+  often this happens is not known. The table holds the first run.
 - **Why 10 were missed**: in four, tests could not even be loaded, so there was no call; in two, the
   inputs differed, probably by the version number; two drop a setting for stopping background work,
   which no result shows; in two, no recorded call had an input for which it matters.
@@ -59,7 +64,7 @@ miss, it is refuted**, at least for a project tested as thoroughly as basstler.
   can hold settings of the machine.
 - It **crashed on three pull requests** it was not tuned on (#533, #545, #554). Each was repaired, the
   last at the second try, so the numbers come from several versions of the tool. Measuring the
-  earlier ones again with the last version was planned and not done.
+  earlier ones again with the last version was planned and done for #527 only.
 - Not measured: #523 (1977 functions changed mechanically); functions a real pull request only moved
   or reformatted, as there were none; 21 of 104 planted changes, left out at random when time ran
   out; planted changes with the command's own search for tests; whether a reviewer understands a
@@ -73,7 +78,7 @@ miss, it is refuted**, at least for a project tested as thoroughly as basstler.
 **Do not land it now.** What may be worth something is the page as a help for reading. Show pages
 like the one of #525 to a reviewer first. If they help, go on with way A alone, in three small pull
 requests: record the calls of given functions in a test run; pair the calls of two commits and
-hide the noise, the version number too; the page and the command. If they do not help, drop it.
+hide the noise, the version number too; the page and the command, which must say when the search was cut short. If they do not help, drop it.
 
 ## Check the numbers
 
