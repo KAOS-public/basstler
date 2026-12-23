@@ -1477,5 +1477,419 @@
    "tests/test_apps.py::TestAppCapabilityGating::test_registered_extension_does_not_imply_apps",
    "tests/test_apps.py::TestAppCapabilityGating::test_runtime_app_reaches_only_new_sessions"
   ]
+ },
+ "711575a7acd14a08dc46b58f5a9fbe31536b0939": {
+  "date": "2026-11-10",
+  "title": "fix(tasks): retain results after tool removal (#5507)",
+  "tests": [
+   "tests/tasks/server/test_task_result_persistence.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": [
+   "tests/tasks/server/test_task_result_persistence.py::test_completed_result_survives_tool_removal",
+   "tests/tasks/server/test_task_result_persistence.py::test_result_conversion_failure_is_masked"
+  ]
+ },
+ "e9adf5c63586b112ac761c9628e5f5f7362c5343": {
+  "date": "2026-11-10",
+  "title": "fix(client): close partial group connections on cancellation (#5519)",
+  "tests": [
+   "tests/client/group/test_client_group.py"
+  ],
+  "regressions": {},
+  "ran": 35,
+  "repaired": [
+   "tests/client/group/test_client_group.py::test_cancelled_entry_disconnects_connected_members"
+  ]
+ },
+ "2c48fcbe14e4bb19816d55a2925e4855a5c5a4cf": {
+  "date": "2026-11-10",
+  "title": "Fix #5559: Configuration helpers still discard explicit port=0 (#5562)",
+  "tests": [
+   "tests/cli/test_mcp_server_config_integration.py",
+   "tests/utilities/test_cli.py"
+  ],
+  "regressions": {},
+  "ran": 34,
+  "repaired": [
+   "tests/cli/test_mcp_server_config_integration.py::TestRunServer::test_run_server_forwards_port_zero",
+   "tests/utilities/test_cli.py::TestLoadAndMergeConfig::test_port_zero_override_is_kept"
+  ]
+ },
+ "cb0a1387ad06eff37c8cc95bdef23356a6ad33c7": {
+  "date": "2026-11-10",
+  "title": "fix(server): serve Mcp-Param validation from a wire-schema cache (#5666)",
+  "tests": [
+   "tests/server/test_mcp_param_schema_cache.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "repaired": [
+   "tests/server/test_mcp_param_schema_cache.py::test_add_transform_drops_schemas_seeded_before_it",
+   "tests/server/test_mcp_param_schema_cache.py::test_auth_scoped_listing_does_not_evict_other_schemas",
+   "tests/server/test_mcp_param_schema_cache.py::test_hook_installed",
+   "tests/server/test_mcp_param_schema_cache.py::test_listing_covers_mounted_tools",
+   "tests/server/test_mcp_param_schema_cache.py::test_listing_refresh_replaces_stale_entries",
+   "tests/server/test_mcp_param_schema_cache.py::test_local_tool_available_before_any_listing",
+   "tests/server/test_mcp_param_schema_cache.py::test_provider_add_transform_drops_seeded_schemas",
+   "tests/server/test_mcp_param_schema_cache.py::test_reseed_after_removal_sorts_versions_semantically",
+   "tests/server/test_mcp_param_schema_cache.py::test_seed_serves_highest_version_not_last_registered",
+   "tests/server/test_mcp_param_schema_cache.py::test_seed_skipped_when_server_transform_rewrites_schema",
+   "tests/server/test_mcp_param_schema_cache.py::test_tools_call_does_not_run_list_middleware",
+   "tests/server/test_mcp_param_schema_cache.py::test_transformed_schema_is_served",
+   "tests/server/test_mcp_param_schema_cache.py::test_version_scoped_removal_keeps_surviving_version"
+  ]
+ },
+ "60cba2394334ba6ec24d3a0e4d1f3fab9ea065ee": {
+  "date": "2026-11-10",
+  "title": "fix(oauth-proxy): answer a repeated consent approval with the same redirect (#5775)",
+  "tests": [
+   "tests/server/auth/test_oauth_consent_flow.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "ad5092ac60733acc7c1a26c883ad841d2488f2ff": {
+  "date": "2026-11-10",
+  "title": "fix(auth): authorize hashed app-tool names and synthesized Prefab resources (#5841)",
+  "tests": [
+   "tests/server/auth/test_authorization.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "9755e1097a0415e8de33ab4b655ae962c5fb9cb0": {
+  "date": "2026-11-10",
+  "title": "Drop backend serverInfo from proxied tool and prompt results (#5911)",
+  "tests": [
+   "tests/server/providers/proxy/test_server_metadata.py"
+  ],
+  "regressions": {},
+  "ran": 48,
+  "repaired": [
+   "tests/server/providers/proxy/test_server_metadata.py::test_results_carry_the_gateway_server_info_stamp[prompts/get-auto]",
+   "tests/server/providers/proxy/test_server_metadata.py::test_results_carry_the_gateway_server_info_stamp[prompts/get-legacy]",
+   "tests/server/providers/proxy/test_server_metadata.py::test_results_carry_the_gateway_server_info_stamp[tools/call-auto]",
+   "tests/server/providers/proxy/test_server_metadata.py::test_results_carry_the_gateway_server_info_stamp[tools/call-legacy]",
+   "tests/server/providers/proxy/test_server_metadata.py::test_results_keep_the_backend_stamp_under_upstream_identity[resources/read-auto]",
+   "tests/server/providers/proxy/test_server_metadata.py::test_results_keep_the_backend_stamp_under_upstream_identity[resources/read-legacy]"
+  ]
+ },
+ "713f24791aa3790e86bee0e07bc1f6bd1d4998a9": {
+  "date": "2026-11-10",
+  "title": "Stop FastMCP callable caches from retaining dropped tools (#6147)",
+  "tests": [
+   "tests/server/test_callable_cache_lifetime.py"
+  ],
+  "regressions": {},
+  "ran": 12,
+  "repaired": [
+   "tests/server/test_callable_cache_lifetime.py::test_bound_method_cache_is_owned_by_its_instance",
+   "tests/server/test_callable_cache_lifetime.py::test_callable_cache_does_not_retain_a_dropped_closure[body-errors]",
+   "tests/server/test_callable_cache_lifetime.py::test_callable_cache_does_not_retain_a_dropped_closure[dependencies]",
+   "tests/server/test_callable_cache_lifetime.py::test_callable_cache_does_not_retain_a_dropped_closure[session-id]",
+   "tests/server/test_callable_cache_lifetime.py::test_callable_cache_does_not_retain_a_dropped_closure[type-adapter]",
+   "tests/server/test_callable_cache_lifetime.py::test_dependency_wrapper_caches_each_thread_option_separately",
+   "tests/server/test_callable_cache_lifetime.py::test_dropped_servers_leave_no_fastmcp_owned_tool_closures",
+   "tests/server/test_callable_cache_lifetime.py::test_method_without_instance_namespace_is_not_retained",
+   "tests/server/test_callable_cache_lifetime.py::test_partial_adapter_is_reused_without_retaining_its_bound_payload"
+  ]
+ },
+ "c33f3dea02c52454f5e364d5b4d4eecad3f1a1d4": {
+  "date": "2026-11-10",
+  "title": "feat(auth): Add KeystoneTokenVerifier (#6264)",
+  "tests": [
+   "tests/server/auth/providers/test_keystone.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "089ff09a3f33708e73f82f6ddc723cde045ac1f6": {
+  "date": "2026-11-10",
+  "title": "Bound error-stat cardinality in ErrorHandlingMiddleware (#5537)",
+  "tests": [
+   "tests/server/middleware/test_error_handling.py"
+  ],
+  "regressions": {},
+  "ran": 62,
+  "repaired": [
+   "tests/server/middleware/test_error_handling.py::TestErrorHandlingMiddleware::test_get_error_stats_bounds_distinct_methods"
+  ]
+ },
+ "bf95d12dfbe06c56c28cca089238814fb03d33f7": {
+  "date": "2026-11-10",
+  "title": "Keep the client timeout from capping the HTTP read timeout (#5690)",
+  "tests": [
+   "tests/integration_tests/test_timeout_fix.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": [
+   "tests/integration_tests/test_timeout_fix.py::test_tool_call_timeout_may_exceed_client_timeout"
+  ]
+ },
+ "dc9849dbf1019c3b8b0b1748e4dc82bef70f42f0": {
+  "date": "2026-11-10",
+  "title": "fix(json-schema): keep x-unsupported-pattern when a format is set (#5731)",
+  "tests": [
+   "tests/utilities/test_json_schema_type_unsupported_pattern.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "repaired": [
+   "tests/utilities/test_json_schema_type_unsupported_pattern.py::test_pattern_marker_with_a_non_string_format",
+   "tests/utilities/test_json_schema_type_unsupported_pattern.py::test_pattern_marker_with_a_string_format"
+  ]
+ },
+ "6451faa597194d01395cdd8bad46e9e128a010df": {
+  "date": "2026-11-10",
+  "title": "fix(openapi): hydrate data for wrapped non-object responses with validate_output=False (#5784)",
+  "tests": [
+   "tests/server/providers/openapi/test_openapi_features.py"
+  ],
+  "regressions": {},
+  "ran": 41,
+  "repaired": [
+   "tests/server/providers/openapi/test_openapi_features.py::TestValidateOutput::test_validate_output_false_preserves_wrap_result_flag",
+   "tests/server/providers/openapi/test_openapi_features.py::TestValidateOutput::test_validate_output_false_wrapped_array_hydrates_data"
+  ]
+ },
+ "b7c6568552d24ddbdd2c2d74c9d77fe3a55cb622": {
+  "date": "2026-11-10",
+  "title": "fix(client): preserve a caller-provided OAuth httpx client factory when verify is set (#5849)",
+  "tests": [
+   "tests/client/transports/test_transports.py"
+  ],
+  "regressions": {},
+  "ran": 36,
+  "repaired": [
+   "tests/client/transports/test_transports.py::TestSSLVerify::test_client_verify_preserves_custom_oauth_factory[SSETransport-https://example.com/sse]",
+   "tests/client/transports/test_transports.py::TestSSLVerify::test_client_verify_preserves_custom_oauth_factory[StreamableHttpTransport-https://example.com/mcp]",
+   "tests/client/transports/test_transports.py::TestSSLVerify::test_client_verify_preserves_factory_with_dynamic_attributes[SSETransport-https://example.com/sse]",
+   "tests/client/transports/test_transports.py::TestSSLVerify::test_client_verify_preserves_factory_with_dynamic_attributes[StreamableHttpTransport-https://example.com/mcp]"
+  ]
+ },
+ "cad607472858e329151de79a437e3c631194da21": {
+  "date": "2026-11-10",
+  "title": "Send the whole body when a body $ref with siblings cannot be flattened (#5893)",
+  "tests": [
+   "tests/server/providers/openapi/test_body_ref_siblings.py"
+  ],
+  "regressions": {},
+  "ran": 18,
+  "repaired": [
+   "tests/server/providers/openapi/test_body_ref_siblings.py::test_ref_to_additional_properties_target_keeps_the_ref",
+   "tests/server/providers/openapi/test_body_ref_siblings.py::test_ref_to_any_of_target_keeps_the_ref",
+   "tests/server/providers/openapi/test_body_ref_siblings.py::test_ref_to_one_of_target_keeps_the_ref",
+   "tests/server/providers/openapi/test_body_ref_siblings.py::test_ref_to_pattern_properties_target_keeps_the_ref",
+   "tests/server/providers/openapi/test_body_ref_siblings.py::test_ref_with_all_of_to_additional_properties_target_keeps_the_ref"
+  ]
+ },
+ "044a5195685167909917156d2d889743569bea25": {
+  "date": "2026-11-10",
+  "title": "Stop PingMiddleware erroring when the client has no back-channel (#5901)",
+  "tests": [
+   "tests/server/middleware/test_ping.py"
+  ],
+  "regressions": {},
+  "ran": 18,
+  "repaired": [
+   "tests/server/middleware/test_ping.py::TestPingLoop::test_ping_loop_stops_without_back_channel",
+   "tests/server/middleware/test_ping.py::TestPingMiddlewareWithoutBackChannel::test_http_without_back_channel[False-auto]",
+   "tests/server/middleware/test_ping.py::TestPingMiddlewareWithoutBackChannel::test_http_without_back_channel[True-auto]",
+   "tests/server/middleware/test_ping.py::TestPingMiddlewareWithoutBackChannel::test_http_without_back_channel[True-legacy]",
+   "tests/server/middleware/test_ping.py::TestPingMiddlewareWithoutBackChannel::test_in_memory_modern_client"
+  ]
+ },
+ "e5176c9d729024ed2753119808dec5a33bac5423": {
+  "date": "2026-11-10",
+  "title": "Keep constraints on scalar schema references (#6041)",
+  "tests": [
+   "tests/utilities/json_schema_type/test_reference_constraints.py"
+  ],
+  "regressions": {},
+  "ran": 35,
+  "repaired": [
+   "tests/utilities/json_schema_type/test_reference_constraints.py::test_constraints_on_transitive_scalar_reference",
+   "tests/utilities/json_schema_type/test_reference_constraints.py::test_reference_constraints_do_not_change_other_uses[False]",
+   "tests/utilities/json_schema_type/test_reference_constraints.py::test_reference_constraints_do_not_change_other_uses[True]",
+   "tests/utilities/json_schema_type/test_reference_constraints.py::test_scalar_reference_constraints[definition0-siblings0-abc-abcd-False]",
+   "tests/utilities/json_schema_type/test_reference_constraints.py::test_scalar_reference_constraints[definition0-siblings0-abc-abcd-True]",
+   "tests/utilities/json_schema_type/test_reference_constraints.py::test_scalar_reference_constraints[definition11-siblings11-2-3-False]",
+   "tests/utilities/json_schema_type/test_reference_constraints.py::test_scalar_reference_constraints[definition11-siblings11-2-3-True]",
+   "tests/utilities/json_schema_type/test_reference_constraints.py::test_scalar_reference_constraints[definition12-siblings12-2-2.5-False]",
+   "tests/utilities/json_schema_type/test_reference_constraints.py::test_scalar_reference_constraints[definition12-siblings12-2-2.5-True]",
+   "tests/utilities/json_schema_type/test_reference_constraints.py::test_scalar_reference_constraints[definition13-siblings13-2026-10-26T00:00:00Z-2026-10-26T00:00:00.000000+00:00-False]",
+   "tests/utilities/json_schema_type/test_reference_constraints.py::test_scalar_reference_constraints[definition13-siblings13-2026-10-26T00:00:00Z-2026-10-26T00:00:00.000000+00:00-True]",
+   "tests/utilities/json_schema_type/test_reference_constraints.py::test_scalar_reference_constraints[definition2-siblings2-az-ab-False]",
+   "tests/utilities/json_schema_type/test_reference_constraints.py::test_scalar_reference_constraints[definition2-siblings2-az-ab-True]",
+   "tests/utilities/json_schema_type/test_reference_constraints.py::test_scalar_reference_constraints[definition4-siblings4-5-6-False]",
+   "tests/utilities/json_schema_type/test_reference_constraints.py::test_scalar_reference_constraints[definition4-siblings4-5-6-True]",
+   "tests/utilities/json_schema_type/test_reference_constraints.py::test_scalar_reference_constraints[definition7-siblings7-6-4-False]",
+   "tests/utilities/json_schema_type/test_reference_constraints.py::test_scalar_reference_constraints[definition7-siblings7-6-4-True]",
+   "tests/utilities/json_schema_type/test_reference_constraints.py::test_scalar_reference_constraints[definition9-siblings9-2-4-False]",
+   "tests/utilities/json_schema_type/test_reference_constraints.py::test_scalar_reference_constraints[definition9-siblings9-2-4-True]"
+  ]
+ },
+ "02c121cbeca260f130ba215d49e87b56be88e15f": {
+  "date": "2026-11-10",
+  "title": "fix(config): apply tool transforms before tag filters on single servers (#6214)",
+  "tests": [
+   "tests/test_mcp_config.py"
+  ],
+  "regressions": {},
+  "ran": 51,
+  "repaired": [
+   "tests/test_mcp_config.py::test_single_server_transform_added_tags_filtering_in_memory"
+  ]
+ },
+ "2a8f333737066b910a97667b8e1e6578225e7f15": {
+  "date": "2026-11-10",
+  "title": "fix: keep additionalProperties on object schemas without a type (#6127)",
+  "tests": [
+   "tests/utilities/json_schema_type/test_advanced.py"
+  ],
+  "regressions": {},
+  "ran": 80,
+  "repaired": [
+   "tests/utilities/json_schema_type/test_advanced.py::TestAdditionalProperties::test_untyped_empty_properties_with_additional_returns_dict",
+   "tests/utilities/json_schema_type/test_advanced.py::TestAdditionalProperties::test_untyped_object_with_additional_keeps_extra_fields"
+  ]
+ },
+ "7f3192e56bf97e1d467e8d4b3a6785ad594d2b78": {
+  "date": "2026-11-09",
+  "title": "Support Annotated dependencies (#6378)",
+  "tests": [
+   "tests/server/test_annotated_dependencies.py"
+  ],
+  "regressions": {},
+  "ran": 5,
+  "repaired": [
+   "tests/server/test_annotated_dependencies.py::test_builtin_dependencies_provide_values_as_annotations"
+  ]
+ },
+ "c39aa6f5392fb2fb6d36ba0044a1cf27cff0801f": {
+  "date": "2026-11-09",
+  "title": "Keep colon-terminated prose lines in docstring tool descriptions (#6372)",
+  "tests": [
+   "tests/utilities/test_docstring_parsing.py"
+  ],
+  "regressions": {
+   "f6cfbf7893ba5f9b8580c9d6881edb8627697023": {
+    "date": "2026-10-08",
+    "title": "fix(docstrings): don't leak Returns/Raises into description for parameterless functions (#5067)",
+    "tests": [
+     "tests/utilities/test_docstring_parsing.py::TestEdgeCases::test_colon_line_in_prose_is_not_a_section",
+     "tests/utilities/test_docstring_parsing.py::TestEdgeCases::test_custom_heading_in_prose_is_not_a_section",
+     "tests/utilities/test_docstring_parsing.py::TestParsedFunctionIntegration::test_colon_line_in_prose_reaches_tool_listing"
+    ],
+    "same failure": true,
+    "message": "AssertionError: assert 'Choose an execution mode.' == 'Choose an ex...al privileges'\n  \n  - Choose an execution mode.\n  ?                          -\n  + Choose an execution mode.\n  - \n  - if bSudoMode:\n  -     Elevated privileges\n  - else:\n  -     Normal privileges",
+    "message at the change": "AssertionError: assert 'Choose an execution mode.' == 'Choose an ex...al privileges'\n  \n  - Choose an execution mode.\n  ?                          -\n  + Choose an execution mode.\n  - \n  - if bSudoMode:\n  -     Elevated privileges\n  - else:\n  -     Normal privileges"
+   }
+  },
+  "ran": 44,
+  "repaired": [
+   "tests/utilities/test_docstring_parsing.py::TestEdgeCases::test_colon_line_in_prose_is_not_a_section",
+   "tests/utilities/test_docstring_parsing.py::TestEdgeCases::test_custom_heading_in_prose_is_not_a_section",
+   "tests/utilities/test_docstring_parsing.py::TestParsedFunctionIntegration::test_colon_line_in_prose_reaches_tool_listing"
+  ]
+ },
+ "2fdd341b3fe3077bf1a7097a20d86cf5e976a15a": {
+  "date": "2026-11-09",
+  "title": "Send {} for required OpenAPI object bodies with no fields (#6340)",
+  "tests": [
+   "tests/server/providers/openapi/test_object_request_bodies.py"
+  ],
+  "regressions": {},
+  "ran": 42,
+  "repaired": [
+   "tests/server/providers/openapi/test_object_request_bodies.py::test_required_json_object_with_omitted_properties_sends_empty_object[True-arguments0-expected0-3.0.3]",
+   "tests/server/providers/openapi/test_object_request_bodies.py::test_required_json_object_with_omitted_properties_sends_empty_object[True-arguments0-expected0-3.1.0]"
+  ]
+ },
+ "c4c58b14add6dd07e3f98702156241240608a153": {
+  "date": "2026-11-09",
+  "title": "fix(auth): preserve empty authority on custom-scheme redirect URIs (#6347)",
+  "tests": [
+   "tests/server/auth/test_redirect_validation.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "7039f79079cff6a2f7b1a2cb6eca6f6fd0f9e5e0": {
+  "date": "2026-11-09",
+  "title": "fix(search): rebuild the BM25 index when the tool name set changes (#6282)",
+  "tests": [
+   "tests/server/transforms/test_search.py"
+  ],
+  "regressions": {},
+  "ran": 43,
+  "repaired": [
+   "tests/server/transforms/test_search.py::TestBM25Search::test_search_rebuilds_when_names_change_but_searchable_text_matches"
+  ]
+ },
+ "e8f81f03e50e798c6df6ccc962684bcfc56283d0": {
+  "date": "2026-11-04",
+  "title": "fix: preserve CRLF descriptions in generated CLI parameter help (#6075)",
+  "tests": [
+   "tests/cli/test_generate_cli.py",
+   "tests/cli/test_generate_cli_help.py"
+  ],
+  "regressions": {},
+  "ran": 100,
+  "repaired": [
+   "tests/cli/test_generate_cli.py::TestResolveToolParamFlags::test_colliding_params_emit_explicit_flag_and_execute",
+   "tests/cli/test_generate_cli.py::TestToolFunctionSource::test_complex_object_parameter",
+   "tests/cli/test_generate_cli_help.py::test_parameter_help_preserves_explicit_flags[\\r\\n]",
+   "tests/cli/test_generate_cli_help.py::test_parameter_help_preserves_explicit_flags[\\r]",
+   "tests/cli/test_generate_cli_help.py::test_parameter_help_preserves_line_endings[\\r\\n]",
+   "tests/cli/test_generate_cli_help.py::test_parameter_help_preserves_line_endings[\\r]"
+  ]
+ },
+ "6ad09c8d758919747887bd1d63af17d7606fad1c": {
+  "date": "2026-11-03",
+  "title": "Preserve 4.1 skills type checks and resource-only manifest migration (#6305)",
+  "tests": [
+   "tests/skills/test_deprecated_paths.py"
+  ],
+  "regressions": {},
+  "ran": 19,
+  "repaired": [
+   "tests/skills/test_deprecated_paths.py::test_41_skill_pydantic_field_and_instance_checks",
+   "tests/skills/test_deprecated_paths.py::test_manifest_warning_preserves_resource_only_access",
+   "tests/skills/test_deprecated_paths.py::test_skill_resources_require_authored_file_contents[SkillFileResource]",
+   "tests/skills/test_deprecated_paths.py::test_skill_resources_require_authored_file_contents[SkillManifestResource]",
+   "tests/skills/test_deprecated_paths.py::test_wire_skill_does_not_satisfy_an_authoring_subclass",
+   "tests/skills/test_deprecated_paths.py::test_wire_skill_is_not_an_authored_catalog_value"
+  ]
+ },
+ "bc855f3854dfe19ca602131440cdfabf4e5acaac": {
+  "date": "2026-11-03",
+  "title": "Add a strict SkillsDirectoryProvider to fastmcp.skills.provider (#6278)",
+  "tests": [
+   "tests/skills/test_directory_provider.py"
+  ],
+  "regressions": {},
+  "ran": 16,
+  "repaired": []
+ },
+ "901575873111515457755df6872d7b0ccdf9407b": {
+  "date": "2026-11-02",
+  "title": "fix(client): report a lost connection instead of 'Client is not connected' (#6259)",
+  "tests": [
+   "tests/client/client/test_session.py"
+  ],
+  "regressions": {},
+  "ran": 15,
+  "repaired": [
+   "tests/client/client/test_session.py::TestLostConnectionInsideContext::test_call_after_session_task_fails_reports_its_error",
+   "tests/client/client/test_session.py::TestLostConnectionInsideContext::test_call_while_transport_unwinds_reports_closed_connection"
+  ]
  }
 }

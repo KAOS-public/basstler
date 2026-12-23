@@ -333,5 +333,347 @@
   "ran": 1,
   "probed": {},
   "repaired": []
+ },
+ "0ceca6ae4b90840676172672b66e429c31e7b060": {
+  "date": "2026-12-21",
+  "title": "fix(run-state): preserve native tool names when saving pending approvals (#6888)",
+  "tests": [
+   "tests/test_native_tool_resume_binding.py"
+  ],
+  "regressions": {},
+  "ran": 74,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-20": "failed",
+   "2026-12-15": "failed",
+   "2026-12-07": "failed",
+   "2026-10-01": "failed",
+   "2026-08-01": "did not run"
+  },
+  "repaired": [
+   "tests/test_native_tool_resume_binding.py::test_pending_native_call_survives_rename_during_save[approve-patch]",
+   "tests/test_native_tool_resume_binding.py::test_pending_native_call_survives_rename_during_save[approve-shell]",
+   "tests/test_native_tool_resume_binding.py::test_pending_native_call_survives_rename_during_save[reject-patch]",
+   "tests/test_native_tool_resume_binding.py::test_pending_native_call_survives_rename_during_save[reject-shell]"
+  ]
+ },
+ "e7804c7f678235755f61bd47a3e01e05fec828cd": {
+  "date": "2026-12-21",
+  "title": "fix(sandbox): drain pending UnixLocal PTY launches during cleanup (#6872)",
+  "tests": [
+   "tests/sandbox/test_unix_local.py"
+  ],
+  "regressions": {
+   "a3ebdf3d6f7da4dcf820565f082fc5ef7bf3faf1": {
+    "date": "2026-12-21",
+    "title": "fix(a2a): reject malformed agent card entries before RPC dispatch (#6870)",
+    "tests": [
+     "tests/sandbox/test_unix_local.py::TestUnixLocalPty::test_pipe_cleanup_does_not_wait_for_another_sessions_tty[shutdown]"
+    ],
+    "same failure": false,
+    "message": "assert None == -<Signals.SIGKILL: 9>\n +  where None = <Process 31656>.returncode\n +    where <Process 31656> = _UnixPtyProcessEntry(process=<Process 31656>, tty=False, primary_fd=None, last_used=18344.851523497, output_chunks=deq...efined at <work>/trees/agents1/src/agents/sandbox/sandboxes/unix_local.py:713>>).process\n +  and   <Signals.SIGKILL: 9> = signal.SIGKILL",
+    "message at the change": "assert None == -<Signals.SIGKILL: 9>\n +  where None = <Process 3227>.returncode\n +    where <Process 3227> = _UnixPtyProcessEntry(process=<Process 3227>, tty=False, primary_fd=None, last_used=18417.148593921, output_chunks=dequ...efined at <work>/trees/agents1/src/agents/sandbox/sandboxes/unix_local.py:713>>).process\n +  and   <Signals.SIGKILL: 9> = signal.SIGKILL"
+   }
+  },
+  "ran": 98,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-20": "passed"
+  },
+  "repaired": [
+   "tests/sandbox/test_unix_local.py::TestUnixLocalPty::test_cleanup_during_pty_launch[cancel_stop_then_shutdown-False]",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalPty::test_cleanup_during_pty_launch[shutdown-False]",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalPty::test_cleanup_during_pty_launch[shutdown-True]",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalPty::test_cleanup_during_pty_launch[stop-False]",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalPty::test_cleanup_during_pty_launch[stop-True]",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalPty::test_detached_watcher_cannot_reap_exiting_group_leader",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalPty::test_interrupted_pty_launch_after_leader_exit[detached]",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalPty::test_interrupted_pty_launch_after_leader_exit[pipe]",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalPty::test_interrupted_pty_launch_after_leader_exit[terminal]",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalPty::test_late_write_preserves_reused_pty_id",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalPty::test_output_deadline_does_not_publish_detached_pty[start]",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalPty::test_output_deadline_does_not_publish_detached_pty[write]",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalPty::test_pipe_cleanup_does_not_wait_for_another_sessions_tty[shutdown]",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalPty::test_pty_start_rejected_until_cleanup_finishes[shutdown]",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalPty::test_pty_start_rejected_until_cleanup_finishes[stop]",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalPty::test_shutdown_waits_for_detached_pty[drain]",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalPty::test_shutdown_waits_for_detached_pty[eviction-exited-leader]",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalPty::test_shutdown_waits_for_detached_pty[eviction]",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalPty::test_stop_during_pty_preparation_prevents_spawn"
+  ]
+ },
+ "94ccefd60d0ee215bee038a73184260cd43b6fdc": {
+  "date": "2026-12-21",
+  "title": "fix(realtime): keep tool dispatch aligned with successful agent updates (#6873)",
+  "tests": [
+   "tests/realtime/test_openai_realtime.py",
+   "tests/realtime/test_session.py"
+  ],
+  "regressions": {},
+  "ran": 346,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-20": "failed",
+   "2026-12-15": "failed",
+   "2026-12-07": "failed",
+   "2026-09-30": "failed",
+   "2026-07-31": "did not run"
+  },
+  "repaired": [
+   "tests/realtime/test_openai_realtime.py::TestConnectionLifecycle::test_agent_update_write_failure[before_write]",
+   "tests/realtime/test_openai_realtime.py::TestConnectionLifecycle::test_agent_update_write_failure[cancel]",
+   "tests/realtime/test_openai_realtime.py::TestConnectionLifecycle::test_agent_update_write_failure[error]",
+   "tests/realtime/test_openai_realtime.py::TestConnectionLifecycle::test_failed_handoff_write_reports_terminal_error[False]",
+   "tests/realtime/test_openai_realtime.py::TestConnectionLifecycle::test_failed_handoff_write_reports_terminal_error[True]",
+   "tests/realtime/test_openai_realtime.py::TestConnectionLifecycle::test_reader_waits_for_agent_update_write[True]",
+   "tests/realtime/test_session.py::TestEventHandling::test_function_call_event_runs_async_by_default",
+   "tests/realtime/test_session.py::TestEventHandling::test_function_call_event_triggers_tool_handling",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_agent_update_submission_order[cancel]",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_agent_update_submission_order[close]",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_agent_update_submission_order[success]",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_custom_worker_marks_blocking_listener_delivery",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_failed_update_keeps_previous_tool_route",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_handoff_received_during_update_submits_after_sender_returns[False]",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_handoff_received_during_update_submits_after_sender_returns[True]",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_handoff_retry_resumes_at_failed_send[output]",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_handoff_retry_resumes_at_failed_send[settings]",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_handoff_retry_resumes_at_failed_send[settings_superseded]",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_inline_calls_during_submission_use_last_committed_route[False]",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_inline_calls_during_submission_use_last_committed_route[True]",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_inline_enablement_cannot_wait_on_its_sender",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_inline_tool_rejects_only_reentrant_agent_update",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_listener_reentry_does_not_block_independent_updates[False]",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_listener_reentry_does_not_block_independent_updates[True]",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_new_response_invalidates_feedback_before_submission_settles[False]",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_new_response_invalidates_feedback_before_submission_settles[True]",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_only_successful_update_supersedes_slow_preparation[False]",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_only_successful_update_supersedes_slow_preparation[True]",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_response_during_submission_uses_replacement_guardrails[False]",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_response_during_submission_uses_replacement_guardrails[True]",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_scripted_update_error_preserves_agent",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_sender_waiting_for_timed_inline_tool_rejects_reentry[False]",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_sender_waiting_for_timed_inline_tool_rejects_reentry[True]",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_suspended_handoff_cannot_replace_newer_agent",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_turn_end_cannot_overtake_start_waiting_for_submission[False]",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_turn_end_cannot_overtake_start_waiting_for_submission[True]",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_update_while_scripted_worker_is_delivering_inline_calls[False]",
+   "tests/realtime/test_session.py::TestUpdateAgentFunctionality::test_update_while_scripted_worker_is_delivering_inline_calls[True]"
+  ]
+ },
+ "1bfadc3ba9ec11a5c2830dedf6e563b76b4ada3e": {
+  "date": "2026-12-21",
+  "title": "fix(schema): preserve annotated root references in strict tool schemas (#6857)",
+  "tests": [
+   "tests/test_strict_schema.py"
+  ],
+  "regressions": {},
+  "ran": 92,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-20": "failed",
+   "2026-12-15": "failed",
+   "2026-12-07": "failed",
+   "2026-09-30": "failed",
+   "2026-08-01": "failed"
+  },
+  "repaired": [
+   "tests/test_strict_schema.py::test_function_tool_preserves_annotated_root_ref[direct]",
+   "tests/test_strict_schema.py::test_function_tool_preserves_annotated_root_ref[singleton-allOf]",
+   "tests/test_strict_schema.py::test_self_only_root_ref_is_rejected[alias]",
+   "tests/test_strict_schema.py::test_self_only_root_ref_is_rejected[annotated]",
+   "tests/test_strict_schema.py::test_self_only_root_ref_is_rejected[bare]",
+   "tests/test_strict_schema.py::test_self_only_root_ref_is_rejected[nested-allOf]",
+   "tests/test_strict_schema.py::test_self_only_root_ref_is_rejected[singleton-allOf]",
+   "tests/test_strict_schema.py::test_single_all_of_root_ref_checks_retained_pointers",
+   "tests/test_strict_schema.py::test_single_all_of_root_ref_rejects_parent_constraint"
+  ]
+ },
+ "85b6b38b8a535a5b4239bad428e851d3eff81279": {
+  "date": "2026-12-21",
+  "title": "fix(realtime): prevent approved tool calls from starting after stream end (#6868)",
+  "tests": [
+   "tests/realtime/test_session_approvals.py"
+  ],
+  "regressions": {},
+  "ran": 41,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-19": "failed",
+   "2026-12-14": "failed",
+   "2026-12-05": "failed",
+   "2026-09-30": "failed",
+   "2026-07-31": "did not run"
+  },
+  "repaired": [
+   "tests/realtime/test_session_approvals.py::TestToolCallExecution::test_approved_redelivery_after_cancelled_filter[stream-ended]",
+   "tests/realtime/test_session_approvals.py::TestToolCallExecution::test_queued_approval_after_disconnect[stream-ended]",
+   "tests/realtime/test_session_approvals.py::TestToolCallExecution::test_stream_end_during_approval_resume[input-guardrail]",
+   "tests/realtime/test_session_approvals.py::TestToolCallExecution::test_stream_end_during_approval_resume[revoked-redelivery]",
+   "tests/realtime/test_session_approvals.py::TestToolCallExecution::test_stream_end_during_approval_resume[revoked]"
+  ]
+ },
+ "a3ebdf3d6f7da4dcf820565f082fc5ef7bf3faf1": {
+  "date": "2026-12-21",
+  "title": "fix(a2a): reject malformed agent card entries before RPC dispatch (#6870)",
+  "tests": [
+   "tests/extensions/a2a/test_client.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "730c3e9d2c5ac43bcaed9c5c6851e2cc0d3b8990": {
+  "date": "2026-12-21",
+  "title": "fix: replay of delivered patch results and MCP approvals on resume (#6862)",
+  "tests": [
+   "integration_tests/packaging/test_run_state_compatibility.py",
+   "tests/mcp/test_mcp_approval.py",
+   "tests/test_agent_runner.py",
+   "tests/test_run_state.py",
+   "tests/test_run_state_compatibility_corpus.py"
+  ],
+  "regressions": {},
+  "ran": 1076,
+  "probed": {},
+  "repaired": []
+ },
+ "569ed3cecda6096d45ca0dd8286467bbc6a194c9": {
+  "date": "2026-12-21",
+  "title": "fix(realtime): scope model overrides to a single connection (#6866)",
+  "tests": [
+   "tests/realtime/test_openai_realtime.py"
+  ],
+  "regressions": {},
+  "ran": 167,
+  "probed": {
+   "2026-12-20": "failed",
+   "2026-12-18": "failed",
+   "2026-12-14": "failed",
+   "2026-12-05": "failed",
+   "2026-09-30": "failed",
+   "2026-07-31": "did not run"
+  },
+  "repaired": [
+   "tests/realtime/test_openai_realtime.py::TestConnectionLifecycle::test_model_override_is_scoped_to_one_run[runner]",
+   "tests/realtime/test_openai_realtime.py::TestConnectionLifecycle::test_model_override_is_scoped_to_one_run[transport]"
+  ]
+ },
+ "d88bdeb6aaff29326ecc743c104199eaca17ed88": {
+  "date": "2026-12-21",
+  "title": "fix(models): reject cancelled Responses before tool execution (#6864)",
+  "tests": [
+   "tests/models/test_any_llm_model.py",
+   "tests/models/test_openai_responses.py"
+  ],
+  "regressions": {},
+  "ran": 353,
+  "probed": {
+   "2026-12-20": "failed",
+   "2026-12-18": "failed",
+   "2026-12-14": "failed",
+   "2026-12-05": "failed",
+   "2026-09-30": "failed",
+   "2026-07-30": "did not run"
+  },
+  "repaired": [
+   "tests/models/test_any_llm_model.py::test_any_llm_responses_path_rejects_failed_terminal_status[cancelled]",
+   "tests/models/test_openai_responses.py::test_get_response_rejects_failed_terminal_response_status[cancelled]",
+   "tests/models/test_openai_responses.py::test_runner_accounts_for_terminal_responses_usage[http-cancelled]",
+   "tests/models/test_openai_responses.py::test_runner_rejects_cancelled_response_before_tool_execution[completed]",
+   "tests/models/test_openai_responses.py::test_runner_rejects_cancelled_response_before_tool_execution[incomplete]"
+  ]
+ },
+ "e02b373b66787b0757ba80273f7750037d139c1a": {
+  "date": "2026-12-21",
+  "title": "fix(sandbox): preserve filename whitespace in directory listings (#6860)",
+  "tests": [
+   "tests/sandbox/test_parse_utils.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "probed": {
+   "2026-12-20": "failed",
+   "2026-12-17": "did not run",
+   "2026-12-14": "did not run",
+   "2026-12-04": "did not run",
+   "2026-09-29": "did not run",
+   "2026-07-31": "did not run"
+  },
+  "repaired": [
+   "tests/sandbox/test_parse_utils.py::test_base_ls_preserves_filename_whitespace"
+  ]
+ },
+ "dc5035536fd64e1c4ee17f7faa31cf1ec02ea506": {
+  "date": "2026-12-20",
+  "title": "fix(mcp): honor retry backoff for ambiguous tool errors (#6842)",
+  "tests": [
+   "tests/mcp/test_streamable_http_session_recovery.py"
+  ],
+  "regressions": {},
+  "ran": 97,
+  "probed": {
+   "2026-12-20": "failed",
+   "2026-12-17": "failed",
+   "2026-12-13": "failed",
+   "2026-12-04": "failed",
+   "2026-09-29": "failed",
+   "2026-07-30": "did not run"
+  },
+  "repaired": [
+   "tests/mcp/test_streamable_http_session_recovery.py::test_complete_rpc_errors_observe_backoff_before_each_retry[-32000]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_complete_rpc_errors_observe_backoff_before_each_retry[-32001]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_delayed_isolated_retry_stops_when_the_shared_session_closes[backoff]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_delayed_isolated_retry_stops_when_the_shared_session_closes[initialize]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_delayed_isolated_retry_stops_when_the_shared_session_closes[reconnect]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_isolated_close_failure_respects_retry_limit_and_cancellation[1-failure]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_isolated_close_failure_respects_retry_limit_and_cancellation[1-success]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_isolated_close_failure_respects_retry_limit_and_cancellation[2-cancel]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_isolated_discovery_checks_connection_before_each_page[True]"
+  ]
+ },
+ "8e4f9c5542e32eef17f4cf7a2ac9e19eff3fd44c": {
+  "date": "2026-12-20",
+  "title": "fix(streaming): retain reported usage when a read fails after completion (#6839)",
+  "tests": [
+   "tests/models/test_responses_stream_diagnostics.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "probed": {
+   "2026-12-19": "failed",
+   "2026-12-16": "failed",
+   "2026-12-13": "failed",
+   "2026-12-03": "failed",
+   "2026-09-28": "failed",
+   "2026-07-30": "did not run"
+  },
+  "repaired": [
+   "tests/models/test_responses_stream_diagnostics.py::test_disconnect_after_completion_retains_usage_without_running_tools[False-False-valid]",
+   "tests/models/test_responses_stream_diagnostics.py::test_disconnect_after_completion_retains_usage_without_running_tools[True-False-absent]",
+   "tests/models/test_responses_stream_diagnostics.py::test_disconnect_after_completion_retains_usage_without_running_tools[True-False-valid]",
+   "tests/models/test_responses_stream_diagnostics.py::test_disconnect_after_completion_retains_usage_without_running_tools[True-True-absent]",
+   "tests/models/test_responses_stream_diagnostics.py::test_disconnect_after_completion_retains_usage_without_running_tools[True-True-valid]"
+  ]
+ },
+ "948fa82c21757341a048fcd53fa34863490b0ada": {
+  "date": "2026-12-20",
+  "title": "fix(mcp): avoid hashing non-string required entries (#6835)",
+  "tests": [
+   "tests/mcp/test_mcp_util.py"
+  ],
+  "regressions": {},
+  "ran": 153,
+  "probed": {
+   "2026-12-19": "failed",
+   "2026-12-16": "failed",
+   "2026-12-13": "failed",
+   "2026-12-02": "failed",
+   "2026-09-28": "failed",
+   "2026-07-29": "did not run"
+  },
+  "repaired": [
+   "tests/mcp/test_mcp_util.py::test_strict_mcp_required_names_ignore_numbers_before_hashing"
+  ]
  }
 }

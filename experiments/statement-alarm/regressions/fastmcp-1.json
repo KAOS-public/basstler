@@ -1784,5 +1784,522 @@
    "tests/utilities/json_schema_type/test_advanced.py::test_escaped_reference_tokens[a/b-a%7E1b]",
    "tests/utilities/json_schema_type/test_advanced.py::test_escaped_reference_tokens[caf\\xe9-caf%C3%A9]"
   ]
+ },
+ "9f5d434a853c43ba35a05643315af348c761fdbe": {
+  "date": "2026-11-10",
+  "title": "Preserve typed additional properties in hydrated tool results (#5779)",
+  "tests": [
+   "tests/client/client/test_error_handling.py",
+   "tests/client/test_result_hydration.py",
+   "tests/utilities/json_schema_type/test_advanced.py",
+   "tests/utilities/json_schema_type/test_typed_extra_fields.py"
+  ],
+  "regressions": {
+   "2c3a2deb9b98ee6f2f17ac35e1b775331a0206b0": {
+    "date": "2026-11-02",
+    "title": "fix: name root self-references after the generated root class (#5671)",
+    "tests": [
+     "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[Node-dataclass-direct-nullable-union]",
+     "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[Node-dataclass-direct-ref]",
+     "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[Node-dataclass-direct-titled-union]",
+     "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[Node-typed-extras-direct-nullable-union]",
+     "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[Node-typed-extras-direct-ref]",
+     "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[Node-typed-extras-direct-titled-union]",
+     "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-dataclass-direct-nullable-union]",
+     "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-dataclass-direct-ref]",
+     "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-dataclass-direct-titled-union]",
+     "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-dataclass-union-nullable-union]",
+     "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-dataclass-union-ref]",
+     "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-dataclass-union-titled-union]",
+     "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-typed-extras-direct-nullable-union]",
+     "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-typed-extras-direct-ref]",
+     "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-typed-extras-direct-titled-union]",
+     "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-typed-extras-union-nullable-union]",
+     "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-typed-extras-union-ref]",
+     "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-typed-extras-union-titled-union]"
+    ],
+    "same failure": true,
+    "message": "pydantic.errors.PydanticUserError: `TypeAdapter[typing.Optional[fastmcp.utilities.json_schema_type.Node]]` is not fully defined; you should define `typing.Optional[fastmcp.utilities.json_schema_type.Node]` and all referenced types, then call `.rebuild()` on the instance.\n\nFor further information visit https://errors.pydantic.dev/2.14/u/class-not-fully-defined",
+    "message at the change": "pydantic.errors.PydanticUserError: `TypeAdapter[typing.Optional[fastmcp.utilities.json_schema_type.Node]]` is not fully defined; you should define `typing.Optional[fastmcp.utilities.json_schema_type.Node]` and all referenced types, then call `.rebuild()` on the instance.\n\nFor further information visit https://errors.pydantic.dev/2.14/u/class-not-fully-defined"
+   }
+  },
+  "ran": 193,
+  "repaired": [
+   "tests/client/client/test_error_handling.py::TestErrorHandling::test_invalid_typed_extra_leaves_parser_data_unset",
+   "tests/client/test_result_hydration.py::TestStructuredResultHydration::test_typed_extras_survive_titled_recursive_results[Node]",
+   "tests/client/test_result_hydration.py::TestStructuredResultHydration::test_typed_extras_survive_titled_recursive_results[Order Item (v2)]",
+   "tests/client/test_result_hydration.py::test_typed_extra_fields_survive_tool_result_hydration[list]",
+   "tests/client/test_result_hydration.py::test_typed_extra_fields_survive_tool_result_hydration[model]",
+   "tests/client/test_result_hydration.py::test_typed_extra_fields_survive_tool_result_hydration[nested]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_non_string_title_names_generated_classes_root[dataclass]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_non_string_title_names_generated_classes_root[extras-allowed]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_non_string_title_names_generated_classes_root[typed-extras]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_titled_wrapper_root_recursive_extras[ref]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_titled_wrapper_root_recursive_extras[union]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[Node-dataclass-direct-nullable-union]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[Node-dataclass-direct-ref]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[Node-dataclass-direct-titled-union]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[Node-dataclass-union-nullable-union]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[Node-dataclass-union-ref]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[Node-dataclass-union-titled-union]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[Node-typed-extras-direct-nullable-union]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[Node-typed-extras-direct-ref]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[Node-typed-extras-direct-titled-union]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[Node-typed-extras-union-nullable-union]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[Node-typed-extras-union-ref]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[Node-typed-extras-union-titled-union]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-dataclass-direct-nullable-union]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-dataclass-direct-ref]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-dataclass-direct-titled-union]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-dataclass-union-nullable-union]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-dataclass-union-ref]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-dataclass-union-titled-union]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-typed-extras-direct-nullable-union]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-typed-extras-direct-ref]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-typed-extras-direct-titled-union]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-typed-extras-union-nullable-union]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-typed-extras-union-ref]",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_wrapper_root_self_reference_resolves[None-typed-extras-union-titled-union]",
+   "tests/utilities/json_schema_type/test_typed_extra_fields.py::test_declared_reserved_names_do_not_override_extra_field_validation",
+   "tests/utilities/json_schema_type/test_typed_extra_fields.py::test_typed_extra_fields_are_preserved_and_hydrated[extra_schema0-12-12]",
+   "tests/utilities/json_schema_type/test_typed_extra_fields.py::test_typed_extra_fields_are_preserved_and_hydrated[extra_schema1-True-True]",
+   "tests/utilities/json_schema_type/test_typed_extra_fields.py::test_typed_extra_fields_are_preserved_and_hydrated[extra_schema2-2026-10-10-expected2]",
+   "tests/utilities/json_schema_type/test_typed_extra_fields.py::test_typed_extra_fields_are_preserved_and_hydrated[extra_schema3-value3-expected3]",
+   "tests/utilities/json_schema_type/test_typed_extra_fields.py::test_typed_extra_fields_hydrate_declared_defaults",
+   "tests/utilities/json_schema_type/test_typed_extra_fields.py::test_typed_extra_fields_resolve_references",
+   "tests/utilities/json_schema_type/test_typed_extra_fields.py::test_typed_extra_fields_resolve_root_references[Named Node-Node]",
+   "tests/utilities/json_schema_type/test_typed_extra_fields.py::test_typed_extra_fields_resolve_root_references[Named Node-Order Item (v2)]",
+   "tests/utilities/json_schema_type/test_typed_extra_fields.py::test_typed_extra_fields_resolve_root_references[None-Node]",
+   "tests/utilities/json_schema_type/test_typed_extra_fields.py::test_typed_extra_fields_resolve_root_references[None-Order Item (v2)]",
+   "tests/utilities/json_schema_type/test_typed_extra_fields.py::test_typed_extra_fields_validate_their_schema",
+   "tests/utilities/json_schema_type/test_typed_extra_fields.py::test_typed_extra_models_resolve_declared_root_references[Named Node-Node]",
+   "tests/utilities/json_schema_type/test_typed_extra_fields.py::test_typed_extra_models_resolve_declared_root_references[Named Node-Order Item (v2)]",
+   "tests/utilities/json_schema_type/test_typed_extra_fields.py::test_typed_extra_models_resolve_declared_root_references[None-Node]",
+   "tests/utilities/json_schema_type/test_typed_extra_fields.py::test_typed_extra_models_resolve_declared_root_references[None-Order Item (v2)]"
+  ]
+ },
+ "dbe544caf955bf2499ac052ce0598f8c6a7af629": {
+  "date": "2026-11-10",
+  "title": "fix(server): serialize structured prompt arguments before middleware (#5805)",
+  "tests": [
+   "tests/server/test_server.py"
+  ],
+  "regressions": {},
+  "ran": 25,
+  "repaired": [
+   "tests/server/test_server.py::test_render_prompt_serializes_non_string_arguments_for_middleware"
+  ]
+ },
+ "0acc6ee4597fd2ad7a7d59dabe7b09b5f57a711f": {
+  "date": "2026-11-10",
+  "title": "fix(resources): honor Pydantic field aliases in resource templates (#6054)",
+  "tests": [
+   "tests/resources/test_resource_template.py"
+  ],
+  "regressions": {},
+  "ran": 238,
+  "repaired": [
+   "tests/resources/test_resource_template.py::TestResourceTemplateAliases::test_alias_matching_another_parameter_name",
+   "tests/resources/test_resource_template.py::TestResourceTemplateAliases::test_field_alias_for_path_parameter",
+   "tests/resources/test_resource_template.py::TestResourceTemplateAliases::test_field_alias_for_query_parameter",
+   "tests/resources/test_resource_template.py::TestResourceTemplateAliases::test_validation_alias_preserves_type_coercion"
+  ]
+ },
+ "70271c154c2932b0cb41114b31336a6ae9658acf": {
+  "date": "2026-11-10",
+  "title": "fix(json-schema): decode RFC 6901 escapes when extracting $defs names (#6180)",
+  "tests": [
+   "tests/utilities/openapi/test_parser.py",
+   "tests/utilities/test_json_schema.py"
+  ],
+  "regressions": {},
+  "ran": 109,
+  "repaired": []
+ },
+ "6646771593b417884e1d8a165851beed4a5337d9": {
+  "date": "2026-11-10",
+  "title": "Validate positional array prefixes separately from their tails (#6146)",
+  "tests": [
+   "tests/utilities/json_schema_type/test_prefix_items.py"
+  ],
+  "regressions": {},
+  "ran": 35,
+  "repaired": [
+   "tests/utilities/json_schema_type/test_prefix_items.py::test_client_data_keeps_a_valid_prefix_with_a_typed_tail",
+   "tests/utilities/json_schema_type/test_prefix_items.py::test_exported_schema_agrees_with_positional_validation[False-constraints0]",
+   "tests/utilities/json_schema_type/test_prefix_items.py::test_exported_schema_agrees_with_positional_validation[False-constraints1]",
+   "tests/utilities/json_schema_type/test_prefix_items.py::test_exported_schema_agrees_with_positional_validation[True-constraints0]",
+   "tests/utilities/json_schema_type/test_prefix_items.py::test_exported_schema_agrees_with_positional_validation[True-constraints1]",
+   "tests/utilities/json_schema_type/test_prefix_items.py::test_exported_schema_agrees_with_positional_validation[items2-constraints0]",
+   "tests/utilities/json_schema_type/test_prefix_items.py::test_exported_schema_agrees_with_positional_validation[items2-constraints1]",
+   "tests/utilities/json_schema_type/test_prefix_items.py::test_prefix_items_accept_missing_positions[value1-tail2]",
+   "tests/utilities/json_schema_type/test_prefix_items.py::test_prefix_items_accept_missing_positions[value2-tail2]",
+   "tests/utilities/json_schema_type/test_prefix_items.py::test_prefix_items_do_not_use_the_tail_schema[value1]",
+   "tests/utilities/json_schema_type/test_prefix_items.py::test_prefix_items_do_not_use_the_tail_schema[value2]",
+   "tests/utilities/json_schema_type/test_prefix_items.py::test_prefix_items_do_not_use_the_tail_schema[value3]",
+   "tests/utilities/json_schema_type/test_prefix_items.py::test_prefix_items_reject_an_invalid_present_position[tail0]",
+   "tests/utilities/json_schema_type/test_prefix_items.py::test_prefix_items_reject_an_invalid_present_position[tail1]",
+   "tests/utilities/json_schema_type/test_prefix_items.py::test_prefix_items_resolve_references_and_validate_json",
+   "tests/utilities/json_schema_type/test_prefix_items.py::test_strict_validation_keeps_list_container_semantics"
+  ]
+ },
+ "cdec3a9c7ba6080d2f4da99d09db29a7f4d9b555": {
+  "date": "2026-11-10",
+  "title": "fix(auth): keep revocation ownership separate from user identity (#6404)",
+  "tests": [
+   "tests/server/auth/oauth_proxy/test_revocation.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "0a9a4823800586c93777b770ec24183516e125fc": {
+  "date": "2026-11-10",
+  "title": "Fix unbounded Apps dev log retention (#5549)",
+  "tests": [
+   "tests/cli/test_apps_dev_server.py"
+  ],
+  "regressions": {},
+  "ran": 250,
+  "repaired": [
+   "tests/cli/test_apps_dev_server.py::TestMessageLog::test_byte_and_entry_limits_truncate_large_bodies",
+   "tests/cli/test_apps_dev_server.py::TestMessageLog::test_entry_count_eviction_keeps_ids_monotonic",
+   "tests/cli/test_apps_dev_server.py::TestMessageLog::test_unanswered_request_correlation_is_bounded",
+   "tests/cli/test_apps_dev_server.py::TestPages::test_proxy_omits_browser_cookies_and_origin"
+  ]
+ },
+ "ee713912c709c108a773c0b4faab487441104892": {
+  "date": "2026-11-10",
+  "title": "Honor Code Mode search limits after BM25 ranking (#5715)",
+  "tests": [
+   "tests/experimental/transforms/test_code_mode_search_limits.py"
+  ],
+  "regressions": {},
+  "ran": 12,
+  "repaired": [
+   "tests/experimental/transforms/test_code_mode_search_limits.py::test_search_applies_limits_after_ranking[5-override4-55]",
+   "tests/experimental/transforms/test_code_mode_search_limits.py::test_search_applies_limits_after_ranking[5-override5-60]",
+   "tests/experimental/transforms/test_code_mode_search_limits.py::test_search_applies_limits_after_ranking[None-override0-60]",
+   "tests/experimental/transforms/test_code_mode_search_limits.py::test_search_applies_limits_after_ranking[None-override1-55]",
+   "tests/experimental/transforms/test_code_mode_search_limits.py::test_search_reads_a_negative_limit_as_a_count[-1]",
+   "tests/experimental/transforms/test_code_mode_search_limits.py::test_search_reads_a_negative_limit_as_a_count[-5]"
+  ]
+ },
+ "19c349f74641be3e84f3556b71d5ffe765e82ef8": {
+  "date": "2026-11-10",
+  "title": "Relay the client's sampling result unchanged through proxies (#5747)",
+  "tests": [
+   "tests/server/providers/proxy/test_proxy_client.py"
+  ],
+  "regressions": {},
+  "ran": 30,
+  "repaired": [
+   "tests/server/providers/proxy/test_proxy_client.py::TestProxyClient::test_forward_sampling_request",
+   "tests/server/providers/proxy/test_proxy_client.py::TestProxyClient::test_forward_sampling_response_unchanged[image]",
+   "tests/server/providers/proxy/test_proxy_client.py::TestProxyClient::test_forward_sampling_response_unchanged[text]"
+  ]
+ },
+ "d6566c515022caf5397ae15832e269a02571c513": {
+  "date": "2026-11-10",
+  "title": "Roll back the tool stamp when a tool registration is rejected (#5798)",
+  "tests": [
+   "tests/server/providers/local_provider_tools/test_decorator.py"
+  ],
+  "regressions": {},
+  "ran": 26,
+  "repaired": [
+   "tests/server/providers/local_provider_tools/test_decorator.py::TestDecoratorMetadataNotLeftBehind::test_function_is_registerable_on_another_server_after_rejection",
+   "tests/server/providers/local_provider_tools/test_decorator.py::TestDecoratorMetadataNotLeftBehind::test_pre_existing_stamp_survives_a_rejection",
+   "tests/server/providers/local_provider_tools/test_decorator.py::TestDecoratorMetadataNotLeftBehind::test_rejected_registration_removes_the_stamp"
+  ]
+ },
+ "6dcec217f02042bcec357446d4d765ae7a7d53b7": {
+  "date": "2026-11-10",
+  "title": "fix(cli): forward path, stateless and log-level to SDK MCPServer servers (#5870)",
+  "tests": [
+   "tests/cli/test_run.py"
+  ],
+  "regressions": {},
+  "ran": 69,
+  "repaired": [
+   "tests/cli/test_run.py::TestV1ServerAsync::test_run_v1_server_applies_log_level",
+   "tests/cli/test_run.py::TestV1ServerAsync::test_run_v1_server_forwards_cli_options",
+   "tests/cli/test_run.py::TestV1ServerAsync::test_run_v1_server_http_with_path_and_stateless",
+   "tests/cli/test_run.py::TestV1ServerAsync::test_run_v1_server_sse_with_path",
+   "tests/cli/test_run.py::TestV1ServerAsync::test_run_v1_server_stateless_without_path",
+   "tests/cli/test_run.py::TestV1ServerAsync::test_run_v1_server_streamable_http_with_path"
+  ]
+ },
+ "0c9f5f7a2bb6203dc32127237ddfcba6de3d45b4": {
+  "date": "2026-11-10",
+  "title": "Register templated MCPMixin resources as resource templates (#5895)",
+  "tests": [
+   "tests/contrib/test_mcp_mixin.py"
+  ],
+  "regressions": {},
+  "ran": 39,
+  "repaired": [
+   "tests/contrib/test_mcp_mixin.py::TestMCPMixinResourceTemplates::test_template_enabled_false_skips_registration",
+   "tests/contrib/test_mcp_mixin.py::TestMCPMixinResourceTemplates::test_template_params_forwarded",
+   "tests/contrib/test_mcp_mixin.py::TestMCPMixinResourceTemplates::test_templated_uri_registers_template[Custom separator]",
+   "tests/contrib/test_mcp_mixin.py::TestMCPMixinResourceTemplates::test_templated_uri_registers_template[Default separator]",
+   "tests/contrib/test_mcp_mixin.py::TestMCPMixinResourceTemplates::test_templated_uri_registers_template[No prefix]"
+  ]
+ },
+ "c9f64de499fabf46b41032a7aa87c309d33deab6": {
+  "date": "2026-11-10",
+  "title": "Document that a custom httpx_client_factory owns its timeout (#5923)",
+  "tests": [
+   "tests/client/test_streamable_http.py"
+  ],
+  "regressions": {},
+  "ran": 18,
+  "repaired": []
+ },
+ "6c6b34e402fe32bd178b5e9abd6601e27bd0fb1e": {
+  "date": "2026-11-10",
+  "title": "fix(json-schema): keep tools/list working when a root $ref resolves to a boolean schema (#6185)",
+  "tests": [
+   "tests/server/middleware/test_dereference.py",
+   "tests/utilities/test_json_schema.py"
+  ],
+  "regressions": {},
+  "ran": 84,
+  "repaired": [
+   "tests/server/middleware/test_dereference.py::TestDereferenceRefsMiddleware::test_root_ref_to_boolean_schema_does_not_fail_listing",
+   "tests/utilities/test_json_schema.py::TestDereferenceRefs::test_falls_back_for_root_ref_to_boolean_schema",
+   "tests/utilities/test_json_schema.py::TestDereferenceRefs::test_falls_back_for_root_ref_to_false_schema_without_siblings",
+   "tests/utilities/test_json_schema.py::TestDereferenceRefs::test_falls_back_for_root_ref_to_non_schema_json_value"
+  ]
+ },
+ "f911b5841727891b6e894b3f53bfaeb95d3a5fb3": {
+  "date": "2026-11-10",
+  "title": "Isolate filesystem component construction failures (#6210)",
+  "tests": [
+   "tests/fs/test_extraction_failures.py",
+   "tests/fs/test_provider.py"
+  ],
+  "regressions": {},
+  "ran": 38,
+  "repaired": [
+   "tests/fs/test_extraction_failures.py::test_discovery_records_extraction_failure[prompt]",
+   "tests/fs/test_extraction_failures.py::test_discovery_records_extraction_failure[resource-template]",
+   "tests/fs/test_extraction_failures.py::test_discovery_records_extraction_failure[tool]",
+   "tests/fs/test_extraction_failures.py::test_extraction_failure_keeps_other_tools_callable[prompt-reload]",
+   "tests/fs/test_extraction_failures.py::test_extraction_failure_keeps_other_tools_callable[prompt-startup]",
+   "tests/fs/test_extraction_failures.py::test_extraction_failure_keeps_other_tools_callable[resource-template-reload]",
+   "tests/fs/test_extraction_failures.py::test_extraction_failure_keeps_other_tools_callable[resource-template-startup]",
+   "tests/fs/test_extraction_failures.py::test_extraction_failure_keeps_other_tools_callable[tool-reload]",
+   "tests/fs/test_extraction_failures.py::test_extraction_failure_keeps_other_tools_callable[tool-startup]",
+   "tests/fs/test_provider.py::TestFileSystemProviderReloadMode::test_warning_cleared_when_fixed",
+   "tests/fs/test_provider.py::TestFileSystemProviderReloadMode::test_warning_deduplication_same_file",
+   "tests/fs/test_provider.py::TestFileSystemProviderReloadMode::test_warning_on_file_change"
+  ]
+ },
+ "b483b827f94d684b4f83e96b7e9450d3879087af": {
+  "date": "2026-11-09",
+  "title": "Fix skill discovery for nested supporting files (#6310)",
+  "tests": [
+   "tests/skills/test_list_skill_resources.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "repaired": [
+   "tests/skills/test_list_skill_resources.py::test_discovery_on_a_legacy_provider[resources]",
+   "tests/skills/test_list_skill_resources.py::test_independent_skills_can_share_a_path_prefix[False]",
+   "tests/skills/test_list_skill_resources.py::test_independent_skills_can_share_a_path_prefix[True]",
+   "tests/skills/test_list_skill_resources.py::test_supporting_skill_files_are_not_discovered[-catalog]",
+   "tests/skills/test_list_skill_resources.py::test_supporting_skill_files_are_not_discovered[-directory]",
+   "tests/skills/test_list_skill_resources.py::test_supporting_skill_files_are_not_discovered[team/-catalog]",
+   "tests/skills/test_list_skill_resources.py::test_supporting_skill_files_are_not_discovered[team/-directory]",
+   "tests/skills/test_list_skill_resources.py::test_sync_installs_supporting_skill_files",
+   "tests/skills/test_list_skill_resources.py::test_unusable_manifest_keeps_candidates[False]",
+   "tests/skills/test_list_skill_resources.py::test_unusable_manifest_keeps_candidates[True]"
+  ]
+ },
+ "c50209da718612dae9d2266acff39c74e4fa372a": {
+  "date": "2026-11-09",
+  "title": "Require Python 3.11 (#6377)",
+  "tests": [
+   "tests/scripts/test_auto_close_needs_mre.py",
+   "tests/server/middleware/test_logging.py",
+   "tests/server/test_log_level.py",
+   "tests/server/test_logging.py",
+   "tests/test_backlog_status.py",
+   "tests/test_issue_ranking.py",
+   "tests/test_public_triage.py",
+   "tests/utilities/json_schema_type/test_constraints.py"
+  ],
+  "regressions": {},
+  "ran": 141,
+  "repaired": []
+ },
+ "e9bf8640d780f5b8e1e26c9ec170e2f5c3da8d19": {
+  "date": "2026-11-09",
+  "title": "fix(auth): collapse a repeated `iss` in the client redirect (#6352)",
+  "tests": [
+   "tests/server/auth/test_redirect_validation.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "e9d3117b338f2e9cf2958f6f8cd921a854b757a6": {
+  "date": "2026-11-09",
+  "title": "Mask prompt handler exceptions when mask_error_details=True (#6277)",
+  "tests": [
+   "tests/client/client/test_error_handling.py",
+   "tests/server/middleware/test_error_handling.py",
+   "tests/server/test_protocol_eras.py"
+  ],
+  "regressions": {},
+  "ran": 146,
+  "repaired": [
+   "tests/client/client/test_error_handling.py::TestErrorHandling::test_general_prompt_exceptions_are_masked_when_enabled[False]",
+   "tests/client/client/test_error_handling.py::TestErrorHandling::test_general_prompt_exceptions_are_masked_when_enabled[True]",
+   "tests/server/middleware/test_error_handling.py::test_prompt_handler_failure_remains_internal[False-True-auto]",
+   "tests/server/middleware/test_error_handling.py::test_prompt_handler_failure_remains_internal[False-True-legacy]",
+   "tests/server/middleware/test_error_handling.py::test_prompt_handler_failure_remains_internal[True-True-auto]",
+   "tests/server/middleware/test_error_handling.py::test_prompt_handler_failure_remains_internal[True-True-legacy]",
+   "tests/server/test_protocol_eras.py::test_prompt_error_masked_when_masking_enabled[2026-07-28]",
+   "tests/server/test_protocol_eras.py::test_prompt_error_masked_when_masking_enabled[auto]",
+   "tests/server/test_protocol_eras.py::test_prompt_error_masked_when_masking_enabled[legacy]"
+  ]
+ },
+ "1b1bcf7f5a421cfb32285b456827d690e77637b8": {
+  "date": "2026-11-09",
+  "title": "Report the stop reason from sampling handlers when no tools are offered (#6342)",
+  "tests": [
+   "tests/client/sampling/handlers/test_anthropic_handler.py",
+   "tests/client/sampling/handlers/test_google_genai_handler.py",
+   "tests/client/sampling/handlers/test_openai_handler.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": []
+ },
+ "dbbe96f6a9cff6e290dc9c8948887a605a24e8bb": {
+  "date": "2026-11-09",
+  "title": "Redact passwords from the worker's backend URL (#6113)",
+  "tests": [
+   "tests/cli/test_tasks.py"
+  ],
+  "regressions": {},
+  "ran": 37,
+  "repaired": []
+ },
+ "4cc16efa0a138d651486a2181668eb2656ea3c13": {
+  "date": "2026-11-04",
+  "title": "Disambiguate colliding parameter flags in generate-cli (#6311)",
+  "tests": [
+   "tests/cli/test_generate_cli.py"
+  ],
+  "regressions": {},
+  "ran": 94,
+  "repaired": []
+ },
+ "383760ffa336c03b121aafbf03fdd89bb1ad8342": {
+  "date": "2026-11-03",
+  "title": "Deprecate the 4.1 skills API for removal in 4.3 (#6280)",
+  "tests": [
+   "tests/server/providers/test_skill_main_files.py",
+   "tests/server/providers/test_skill_supporting_reads.py",
+   "tests/server/providers/test_skills_provider.py",
+   "tests/server/providers/test_skills_vendor_providers.py",
+   "tests/skills/test_deprecated_paths.py",
+   "tests/utilities/test_skills.py"
+  ],
+  "regressions": {},
+  "ran": 177,
+  "repaired": [
+   "tests/skills/test_deprecated_paths.py::test_41_wire_model_spellings_build_an_mcp_skill",
+   "tests/skills/test_deprecated_paths.py::test_custom_main_file_is_told_to_rename",
+   "tests/skills/test_deprecated_paths.py::test_list_skill_resources_reaches_a_41_style_server",
+   "tests/skills/test_deprecated_paths.py::test_old_client_helpers_warn_and_keep_working",
+   "tests/skills/test_deprecated_paths.py::test_old_directory_provider_warns_and_keeps_serving",
+   "tests/skills/test_deprecated_paths.py::test_old_skill_provider_warns_with_the_fix_and_keeps_serving",
+   "tests/skills/test_deprecated_paths.py::test_vendor_presets_name_their_folder",
+   "tests/skills/test_deprecated_paths.py::test_warning_says_when_every_folder_already_passes",
+   "tests/utilities/test_skills.py::TestDeprecation::test_each_helper_warns_once_with_its_replacement"
+  ]
+ },
+ "53965ef05d3e9685e78bf7988b6b4e4b7cff087a": {
+  "date": "2026-11-03",
+  "title": "Accept structured skill metadata and allowed-tools lists (#6292)",
+  "tests": [
+   "tests/experimental/skills/test_snapshot.py",
+   "tests/skills/test_models.py",
+   "tests/skills/test_skill.py"
+  ],
+  "regressions": {},
+  "ran": 89,
+  "repaired": [
+   "tests/skills/test_models.py::test_frontmatter_rejects_invalid_known_optional_fields[allowed-tools-None-allowed-tools must be a string or a list]",
+   "tests/skills/test_models.py::test_frontmatter_rejects_invalid_known_optional_fields[allowed-tools-value5-allowed-tools must be a string or a list]",
+   "tests/skills/test_models.py::test_frontmatter_rejects_invalid_known_optional_fields[metadata-None-metadata must be a mapping]",
+   "tests/skills/test_models.py::test_frontmatter_rejects_invalid_known_optional_fields[metadata-value3-metadata must be a mapping]",
+   "tests/skills/test_skill.py::test_from_files_accepts_structured_metadata_and_tool_lists"
+  ]
+ },
+ "28e5e39742c51c47beb15096905f5bc7371c2852": {
+  "date": "2026-11-02",
+  "title": "fix(middleware): map exception subclasses in ErrorHandlingMiddleware (#6257)",
+  "tests": [
+   "tests/server/middleware/test_error_handling.py"
+  ],
+  "regressions": {},
+  "ran": 61,
+  "repaired": [
+   "tests/server/middleware/test_error_handling.py::TestErrorHandlingMiddleware::test_transform_error_classifies_subclasses",
+   "tests/server/middleware/test_error_handling.py::test_tool_argument_validation_maps_to_invalid_params[concat-arguments0-auto]",
+   "tests/server/middleware/test_error_handling.py::test_tool_argument_validation_maps_to_invalid_params[concat-arguments0-legacy]",
+   "tests/server/middleware/test_error_handling.py::test_tool_argument_validation_maps_to_invalid_params[submit-arguments1-auto]",
+   "tests/server/middleware/test_error_handling.py::test_tool_argument_validation_maps_to_invalid_params[submit-arguments1-legacy]"
+  ]
+ },
+ "15de7f090134de2bdc2e0ca79a6ca08a0f2f3f3e": {
+  "date": "2026-11-02",
+  "title": "fix(telemetry): record mounted and nested server spans as INTERNAL (#6252)",
+  "tests": [
+   "tests/server/telemetry/test_provider_tracing.py"
+  ],
+  "regressions": {},
+  "ran": 9,
+  "repaired": [
+   "tests/server/telemetry/test_provider_tracing.py::TestOneServerSpanPerRequest::test_mounted_call_over_a_client",
+   "tests/server/telemetry/test_provider_tracing.py::TestOneServerSpanPerRequest::test_nested_mounts_in_process",
+   "tests/server/telemetry/test_provider_tracing.py::TestOneServerSpanPerRequest::test_tool_calling_a_tool"
+  ]
+ },
+ "a5634e3b6b66a72343254957f51789684527bcaa": {
+  "date": "2026-11-02",
+  "title": "Match resource templates that spell out a literal query (#6248)",
+  "tests": [
+   "tests/resources/test_resource_template.py"
+  ],
+  "regressions": {},
+  "ran": 218,
+  "repaired": [
+   "tests/resources/test_resource_template.py::TestLiteralQueryInTemplate::test_template_with_literal_query_is_readable[direct]",
+   "tests/resources/test_resource_template.py::TestLiteralQueryInTemplate::test_template_with_literal_query_is_readable[mount]",
+   "tests/resources/test_resource_template.py::TestLiteralQueryInTemplate::test_template_with_literal_query_is_readable[proxy]",
+   "tests/resources/test_resource_template.py::TestMalformedURITemplates::test_literal_query_in_template_round_trips_empty_value",
+   "tests/resources/test_resource_template.py::TestMalformedURITemplates::test_literal_query_in_template_round_trips_reserved_value",
+   "tests/resources/test_resource_template.py::TestMalformedURITemplates::test_literal_query_in_template_still_matches",
+   "tests/resources/test_resource_template.py::TestMalformedURITemplates::test_literal_query_in_template_with_two_keys"
+  ]
+ },
+ "150a1c763fe8c263ed72737b38073cc3e8286321": {
+  "date": "2026-11-02",
+  "title": "Reuse the stdio session after a cancelled startup (#6243)",
+  "tests": [
+   "tests/client/client/test_session.py",
+   "tests/client/test_stdio.py"
+  ],
+  "regressions": {},
+  "ran": 59,
+  "repaired": [
+   "tests/client/test_stdio.py::TestKeepAlive::test_cancelled_initial_connect_can_reuse_starting_session"
+  ]
  }
 }

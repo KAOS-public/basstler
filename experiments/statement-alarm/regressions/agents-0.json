@@ -1187,5 +1187,312 @@
    "tests/mcp/test_mcp_server_manager.py::test_manager_unwinds_sequential_connections_after_failed_only_reconnect[full-reconnect]",
    "tests/mcp/test_mcp_server_manager.py::test_manager_unwinds_sequential_connections_after_failed_only_reconnect[shutdown]"
   ]
+ },
+ "892d4ae5a57f785f18c8ada1bfd930bdc0387a29": {
+  "date": "2026-12-06",
+  "title": "fix: skip empty AnyLLM reasoning blocks (#6482)",
+  "tests": [
+   "tests/models/test_any_llm_model.py"
+  ],
+  "regressions": {},
+  "ran": 108,
+  "repaired": [
+   "tests/models/test_any_llm_model.py::test_any_llm_reasoning_objects_prefer_content_attributes_over_iterable_pairs[]",
+   "tests/models/test_any_llm_model.py::test_any_llm_stream_skips_empty_reasoning_blocks"
+  ]
+ },
+ "f5b9a6e8a1efd5d8fe8f3407ac1bce84775ae158": {
+  "date": "2026-12-05",
+  "title": "fix(sessions): skip JSON null rows when popping SQLite history (#6449)",
+  "tests": [
+   "tests/memory/test_openai_responses_compaction_session.py",
+   "tests/memory/test_session.py"
+  ],
+  "regressions": {},
+  "ran": 172,
+  "repaired": [
+   "tests/memory/test_openai_responses_compaction_session.py::TestOpenAIResponsesCompactionSession::test_run_compaction_restores_sqlite_history_after_partial_clear[True]",
+   "tests/memory/test_session.py::test_sqlite_session_pop_item_skips_corrupt_most_recent[null]",
+   "tests/memory/test_session.py::test_sqlite_session_pop_item_skips_middle_null_row"
+  ]
+ },
+ "78f9953c66b8d1c1699b721e182d83d2bb9e6761": {
+  "date": "2026-12-05",
+  "title": "fix(sandbox): preserve absolute commands in Unix local shell scripts (#6448)",
+  "tests": [
+   "tests/sandbox/test_unix_local.py"
+  ],
+  "regressions": {},
+  "ran": 64,
+  "repaired": [
+   "tests/sandbox/test_unix_local.py::test_unix_local_exec_preserves_absolute_command_in_shell_source[absolute-login-shell]",
+   "tests/sandbox/test_unix_local.py::test_unix_local_exec_preserves_absolute_command_in_shell_source[custom-bash]",
+   "tests/sandbox/test_unix_local.py::test_unix_local_exec_preserves_absolute_command_in_shell_source[default-shell]",
+   "tests/sandbox/test_unix_local.py::test_unix_local_shell_tool_preserves_absolute_command_in_shell_source"
+  ]
+ },
+ "2f8a270dc9f580098a5eac33d0755655ef2467c4": {
+  "date": "2026-12-04",
+  "title": "fix(models): explain unexpected responses to non-streaming Chat Completions calls (#6426)",
+  "tests": [
+   "tests/models/test_chatcompletions_stream_eof.py"
+  ],
+  "regressions": {},
+  "ran": 22,
+  "repaired": [
+   "tests/models/test_chatcompletions_stream_eof.py::test_non_streaming_run_rejects_unexpected_sse[buffered]",
+   "tests/models/test_chatcompletions_stream_eof.py::test_non_streaming_run_rejects_unexpected_sse[live]"
+  ]
+ },
+ "fb6c641974f5bc9090ba71b99a794a17012a1163": {
+  "date": "2026-12-03",
+  "title": "fix: escape terminal control characters in run error details (#6395)",
+  "tests": [
+   "tests/test_pretty_print.py"
+  ],
+  "regressions": {},
+  "ran": 17,
+  "repaired": [
+   "tests/test_pretty_print.py::test_run_error_details_str_escapes_terminal_controls"
+  ]
+ },
+ "e272023f0953a9adb63085f1dde6c3d62eb966de": {
+  "date": "2026-12-02",
+  "title": "fix(sandbox): enforce ZIP member limits while reading the directory index (#6365)",
+  "tests": [
+   "tests/sandbox/test_extract.py"
+  ],
+  "regressions": {},
+  "ran": 59,
+  "repaired": []
+ },
+ "83e8a87550be52649b5b024e29ae83c4687cb846": {
+  "date": "2026-12-02",
+  "title": "fix(sandbox): keep workspace symlinks working during snapshot restore (#6330)",
+  "tests": [
+   "tests/sandbox/test_tar_utils.py",
+   "tests/sandbox/test_unix_local.py"
+  ],
+  "regressions": {},
+  "ran": 135,
+  "repaired": [
+   "tests/sandbox/test_tar_utils.py::test_safe_extract_tarfile_windows_platform_compatibility[False]",
+   "tests/sandbox/test_tar_utils.py::test_safe_extract_tarfile_windows_platform_compatibility[True]",
+   "tests/sandbox/test_unix_local.py::test_hydrate_workspace_retains_opened_parent"
+  ]
+ },
+ "f7603124ff4e4d4f1628265082131293946df7ec": {
+  "date": "2026-12-02",
+  "title": "fix(sandbox): wait for Docker named-pipe uploads to finish (#6377)",
+  "tests": [
+   "tests/sandbox/test_docker.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": []
+ },
+ "7d4a0445f8141bca867299f5857d14a62e5e7db6": {
+  "date": "2026-12-02",
+  "title": "fix(sandbox): restore checksum-verified GCSFuse setup (#6345)",
+  "tests": [
+   "tests/extensions/sandbox/test_blaxel.py",
+   "tests/extensions/sandbox/test_gcsfuse_install.py"
+  ],
+  "regressions": {},
+  "ran": 269,
+  "repaired": [
+   "tests/extensions/sandbox/test_blaxel.py::TestMountsModule::test_activate_gcs_installs_verified_gcsfuse[apk-False]",
+   "tests/extensions/sandbox/test_blaxel.py::TestMountsModule::test_activate_gcs_installs_verified_gcsfuse[apk-True]",
+   "tests/extensions/sandbox/test_blaxel.py::TestMountsModule::test_activate_gcs_installs_verified_gcsfuse[apt-False]",
+   "tests/extensions/sandbox/test_blaxel.py::TestMountsModule::test_activate_gcs_installs_verified_gcsfuse[apt-True]",
+   "tests/extensions/sandbox/test_blaxel.py::TestMountsModule::test_activate_gcs_stops_on_checksum_failure[False]",
+   "tests/extensions/sandbox/test_blaxel.py::TestMountsModule::test_activate_gcs_stops_on_checksum_failure[True]",
+   "tests/extensions/sandbox/test_gcsfuse_install.py::test_gcsfuse_installer_uses_published_pin[apk-amd64]",
+   "tests/extensions/sandbox/test_gcsfuse_install.py::test_gcsfuse_installer_uses_published_pin[apk-arm64]",
+   "tests/extensions/sandbox/test_gcsfuse_install.py::test_gcsfuse_installer_uses_published_pin[apt-amd64]",
+   "tests/extensions/sandbox/test_gcsfuse_install.py::test_gcsfuse_installer_uses_published_pin[apt-arm64]",
+   "tests/extensions/sandbox/test_gcsfuse_install.py::test_gcsfuse_installer_verifies_before_installing[apk-none]",
+   "tests/extensions/sandbox/test_gcsfuse_install.py::test_gcsfuse_installer_verifies_before_installing[apk-package]",
+   "tests/extensions/sandbox/test_gcsfuse_install.py::test_gcsfuse_installer_verifies_before_installing[apt-key]",
+   "tests/extensions/sandbox/test_gcsfuse_install.py::test_gcsfuse_installer_verifies_before_installing[apt-none]",
+   "tests/extensions/sandbox/test_gcsfuse_install.py::test_gcsfuse_installer_verifies_before_installing[apt-package]",
+   "tests/extensions/sandbox/test_gcsfuse_install.py::test_gcsfuse_installer_verifies_before_installing[apt-wrong-archive]"
+  ]
+ },
+ "d5a7db6e8aa9d8850c646633fcfaba17a102e5f8": {
+  "date": "2026-12-02",
+  "title": "fix(memory): preserve readable encrypted history on SQLite pop (#6350)",
+  "tests": [
+   "tests/extensions/memory/test_encrypt_session.py"
+  ],
+  "regressions": {
+   "b62fc86afc2ef1d96f1307cb685c5f2cea64dc86": {
+    "date": "2026-12-02",
+    "title": "fix(memory): handle malformed encrypted session records (#6329)",
+    "tests": [
+     "tests/extensions/memory/test_encrypt_session.py::test_encrypted_session_skips_malformed_envelope_payload[non-ascii]"
+    ],
+    "same failure": true,
+    "message": "Failed: DID NOT RAISE InvalidToken",
+    "message at the change": "Failed: DID NOT RAISE InvalidToken"
+   }
+  },
+  "ran": 78,
+  "repaired": [
+   "tests/extensions/memory/test_encrypt_session.py::test_encrypted_session_skips_malformed_envelope_payload[non-ascii]",
+   "tests/extensions/memory/test_encrypt_session.py::test_encrypted_session_skips_malformed_envelope_payload[surrogate]"
+  ]
+ },
+ "b62fc86afc2ef1d96f1307cb685c5f2cea64dc86": {
+  "date": "2026-12-02",
+  "title": "fix(memory): handle malformed encrypted session records (#6329)",
+  "tests": [
+   "tests/extensions/memory/test_encrypt_session.py"
+  ],
+  "regressions": {
+   "0f87da2bf16b6b1fbc8dd3d8f36f57d298475a5d": {
+    "date": "2026-09-25",
+    "title": "fix(memory): preserve encrypted SQLite history on wrong-key pops (#5083)",
+    "tests": [
+     "tests/extensions/memory/test_encrypt_session.py::test_encrypted_session_skips_malformed_envelope_payload[non-ascii]"
+    ],
+    "same failure": true,
+    "message": "cryptography.fernet.InvalidToken",
+    "message at the change": "cryptography.fernet.InvalidToken"
+   }
+  },
+  "ran": 76,
+  "repaired": [
+   "tests/extensions/memory/test_encrypt_session.py::test_encrypted_session_skips_malformed_envelope_payload[list]",
+   "tests/extensions/memory/test_encrypt_session.py::test_encrypted_session_skips_malformed_envelope_payload[non-ascii]",
+   "tests/extensions/memory/test_encrypt_session.py::test_encrypted_session_skips_malformed_envelope_payload[null]",
+   "tests/extensions/memory/test_encrypt_session.py::test_encrypted_session_skips_malformed_envelope_payload[number]",
+   "tests/extensions/memory/test_encrypt_session.py::test_encrypted_session_skips_malformed_envelope_payload[object]",
+   "tests/extensions/memory/test_encrypt_session.py::test_encrypted_session_skips_malformed_envelope_payload[surrogate]",
+   "tests/extensions/memory/test_encrypt_session.py::test_encrypted_session_skips_undecodable_record[json]",
+   "tests/extensions/memory/test_encrypt_session.py::test_encrypted_session_skips_undecodable_record[utf8]"
+  ]
+ },
+ "cd86644cf35a83cc5078120ff17f8d63c922eb94": {
+  "date": "2026-12-02",
+  "title": "fix(sandbox): check declared skill availability without downloading files (#6318)",
+  "tests": [
+   "tests/sandbox/capabilities/test_skills_capability.py"
+  ],
+  "regressions": {
+   "6d1e385d7010dec25cbbbbf5ab8ee4a80dcc9091": {
+    "date": "2026-11-30",
+    "title": "Omit missing eager skills from sandbox instructions (#6278)",
+    "tests": [
+     "tests/sandbox/capabilities/test_skills_capability.py::TestSkillsInstructions::test_declared_skill_stays_available_when_listing_misses_it[failed-listing]",
+     "tests/sandbox/capabilities/test_skills_capability.py::TestSkillsInstructions::test_declared_skill_stays_available_when_listing_misses_it[shallow-listing]"
+    ],
+    "same failure": false,
+    "message": "assert 6 == 0\n +  where 6 = <test_skills_capability._SkillsSession object at 0x7f828c68bf50>.bytes_read",
+    "message at the change": "assert 6 == 0\n +  where 6 = <test_skills_capability._SkillsSession object at 0x7f18a4c252b0>.bytes_read"
+   }
+  },
+  "ran": 211,
+  "repaired": [
+   "tests/sandbox/capabilities/test_skills_capability.py::TestSkillsInstructions::test_declared_skill_stays_available_when_listing_misses_it[failed-listing]",
+   "tests/sandbox/capabilities/test_skills_capability.py::TestSkillsInstructions::test_declared_skill_stays_available_when_listing_misses_it[shallow-listing]"
+  ]
+ },
+ "0d4a52b56f84d6c8e894574769b0da5755b7e92d": {
+  "date": "2026-12-02",
+  "title": "Keep parallel agent tool usage separate in task and turn spans (#6323)",
+  "tests": [
+   "tests/test_agent_tracing.py",
+   "tests/test_streamed_retry_terminal_usage.py"
+  ],
+  "regressions": {},
+  "ran": 76,
+  "repaired": [
+   "tests/test_agent_tracing.py::test_agent_tool_task_and_turn_usage[parallel-nested_run-run]",
+   "tests/test_agent_tracing.py::test_agent_tool_task_and_turn_usage[parallel-nested_run-run_streamed]",
+   "tests/test_agent_tracing.py::test_agent_tool_task_and_turn_usage[parallel-nested_streamed-run]",
+   "tests/test_agent_tracing.py::test_agent_tool_task_and_turn_usage[parallel-nested_streamed-run_streamed]"
+  ]
+ },
+ "6ebedaaec4032519978e099a8e4eb69dd5410f7c": {
+  "date": "2026-12-02",
+  "title": "Skip stored nulls when reading session history (#6319)",
+  "tests": [
+   "tests/extensions/memory/test_advanced_sqlite_session.py",
+   "tests/extensions/memory/test_dapr_session.py",
+   "tests/extensions/memory/test_mongodb_session.py",
+   "tests/extensions/memory/test_redis_session.py",
+   "tests/extensions/memory/test_sqlalchemy_session.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": []
+ },
+ "5f8efbd3f6f7f44d6d11f4fbd1b8b437d512fad7": {
+  "date": "2026-12-01",
+  "title": "Always write the current RunState schema (#6298)",
+  "tests": [
+   "tests/deferred_session_writes/test_pending_write.py",
+   "tests/mcp/test_mcp_resume_binding.py",
+   "tests/sandbox/test_docker.py",
+   "tests/test_agent_as_tool.py",
+   "tests/test_agent_scoped_approvals.py",
+   "tests/test_handoff_guardrail_nested_resume.py",
+   "tests/test_handoff_input_guardrails.py",
+   "tests/test_run_impl_resume_paths.py",
+   "tests/test_run_state.py",
+   "tests/test_run_state_pending_input.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": []
+ },
+ "f977cb16e00c4f80bbd9cb74e7aa4f78aaf839aa": {
+  "date": "2026-12-01",
+  "title": "Keep ordinary RunState checkpoints readable by older SDKs (#6295)",
+  "tests": [
+   "tests/deferred_session_writes/test_pending_write.py",
+   "tests/mcp/test_mcp_resume_binding.py",
+   "tests/sandbox/test_docker.py",
+   "tests/test_handoff_guardrail_nested_resume.py",
+   "tests/test_handoff_input_guardrails.py",
+   "tests/test_run_impl_resume_paths.py",
+   "tests/test_run_state.py",
+   "tests/test_run_state_hook_identity.py",
+   "tests/test_run_state_pending_input.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": []
+ },
+ "d1251cee56bc6e2dc6bf32beb00cec01c8dca5ff": {
+  "date": "2026-11-30",
+  "title": "Let Chat Completions callers opt in to Gemini content-filter refusals (#6290)",
+  "tests": [
+   "tests/models/test_openai_chatcompletions.py"
+  ],
+  "regressions": {},
+  "ran": 112,
+  "repaired": [
+   "tests/models/test_openai_chatcompletions.py::test_content_filter_without_message_or_delta[True-content_filter-Response withheld by the provider's content filter.-buffered]",
+   "tests/models/test_openai_chatcompletions.py::test_content_filter_without_message_or_delta[True-content_filter-Response withheld by the provider's content filter.-nonstream]",
+   "tests/models/test_openai_chatcompletions.py::test_content_filter_without_message_or_delta[True-content_filter-Response withheld by the provider's content filter.-stream]",
+   "tests/models/test_openai_chatcompletions.py::test_content_filter_without_message_or_delta[True-content_filter: OTHER-Response withheld by the provider's content filter (OTHER).-buffered]",
+   "tests/models/test_openai_chatcompletions.py::test_content_filter_without_message_or_delta[True-content_filter: OTHER-Response withheld by the provider's content filter (OTHER).-nonstream]",
+   "tests/models/test_openai_chatcompletions.py::test_content_filter_without_message_or_delta[True-content_filter: OTHER-Response withheld by the provider's content filter (OTHER).-stream]",
+   "tests/models/test_openai_chatcompletions.py::test_content_filter_without_message_or_delta[True-content_filter: private\\ntext-Response withheld by the provider's content filter.-buffered]",
+   "tests/models/test_openai_chatcompletions.py::test_content_filter_without_message_or_delta[True-content_filter: private\\ntext-Response withheld by the provider's content filter.-nonstream]",
+   "tests/models/test_openai_chatcompletions.py::test_content_filter_without_message_or_delta[True-content_filter: private\\ntext-Response withheld by the provider's content filter.-stream]",
+   "tests/models/test_openai_chatcompletions.py::test_content_filter_without_message_or_delta[True-content_filtered--buffered]",
+   "tests/models/test_openai_chatcompletions.py::test_content_filter_without_message_or_delta[True-content_filtered--nonstream]",
+   "tests/models/test_openai_chatcompletions.py::test_content_filter_without_message_or_delta[True-content_filtered--stream]",
+   "tests/models/test_openai_chatcompletions.py::test_extended_content_filter_preserves_output[output0-partial-False]",
+   "tests/models/test_openai_chatcompletions.py::test_extended_content_filter_preserves_output[output0-partial-True]",
+   "tests/models/test_openai_chatcompletions.py::test_extended_content_filter_preserves_output[output1-original refusal-False]",
+   "tests/models/test_openai_chatcompletions.py::test_extended_content_filter_preserves_output[output1-original refusal-True]",
+   "tests/models/test_openai_chatcompletions.py::test_extended_content_filter_preserves_output[output2-tool output-False]",
+   "tests/models/test_openai_chatcompletions.py::test_extended_content_filter_preserves_output[output2-tool output-True]",
+   "tests/models/test_openai_chatcompletions.py::test_extended_content_filter_raises_for_empty_message"
+  ]
  }
 }

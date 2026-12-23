@@ -443,5 +443,213 @@
   "repaired": [
    "tests/test_chip.py::test_changing_colors_after_removing_tailwind_classes"
   ]
+ },
+ "3782b2672ec60a256132941d601a25b0d9e3bd0c": {
+  "date": "2026-12-14",
+  "title": "Keep two quick selections in ui.select(multiple=True) on a slow connection (#6592)",
+  "tests": [
+   "tests/test_select.py"
+  ],
+  "regressions": {},
+  "ran": 42,
+  "probed": {
+   "2026-12-12": "failed",
+   "2026-12-09": "failed",
+   "2026-11-25": "failed",
+   "2026-09-27": "did not run",
+   "2026-03-23": "did not run"
+  },
+  "repaired": [
+   "tests/test_select.py::test_multi_select"
+  ]
+ },
+ "3ad1d6edd58cdadae01435faf28560a305ac67db": {
+  "date": "2026-12-14",
+  "title": "Fix props with nested lists or dicts (#6595)",
+  "tests": [
+   "tests/test_element.py"
+  ],
+  "regressions": {},
+  "ran": 84,
+  "probed": {
+   "2026-12-11": "failed",
+   "2026-12-08": "failed",
+   "2026-11-24": "failed",
+   "2026-09-24": "did not run",
+   "2026-03-23": "did not run"
+  },
+  "repaired": [
+   "tests/test_element.py::test_props_parsing[:rules=[v => /[a-z\\\\]]+/.test(v)] dense-expected39]",
+   "tests/test_element.py::test_props_parsing[:rules=[v => [1, 2].includes(v) || \"no\"] dense-expected38]",
+   "tests/test_element.py::test_props_parsing[:x=[\"a] b\"] dense-expected36]",
+   "tests/test_element.py::test_props_parsing[:x={\"a\": {\"b\": null}}-expected37]",
+   "tests/test_element.py::test_props_parsing[options=[[1, 2], [3, 4]]-expected33]",
+   "tests/test_element.py::test_props_parsing[x=[\"a]\", \"b\"] y={'c': '}'}-expected35]",
+   "tests/test_element.py::test_props_parsing[x={\"a\": {\"b\": 1}} dense-expected34]",
+   "tests/test_element.py::test_props_parsing_rejects_non_literals[x=[[1, a], 2]]",
+   "tests/test_element.py::test_props_parsing_rejects_non_literals[x={\"a\": null}]",
+   "tests/test_element.py::test_props_parsing_rejects_non_literals[x={\"a\": {\"b\": null}} dense]",
+   "tests/test_element.py::test_props_parsing_rejects_non_literals[x={[1]: 2}]"
+  ]
+ },
+ "e5aa0f2a5136f02034d07924087d73b80910b049": {
+  "date": "2026-12-14",
+  "title": "Fix table Markdown rendering for non-string column labels and multi-line cells (#6597)",
+  "tests": [
+   "tests/test_markdown_response.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "efb962b247acb61c194c8866be2b27a6b9e38831": {
+  "date": "2026-12-14",
+  "title": "Decode percent-encoded paths in ui.sub_pages (#6598)",
+  "tests": [
+   "tests/test_sub_pages.py"
+  ],
+  "regressions": {},
+  "ran": 84,
+  "probed": {
+   "2026-12-11": "failed",
+   "2026-12-08": "failed",
+   "2026-11-24": "failed",
+   "2026-09-22": "did not run",
+   "2026-03-23": "did not run"
+  },
+  "repaired": [
+   "tests/test_sub_pages.py::test_percent_encoded_path_parameters[/user/100%2520-100%20--link]",
+   "tests/test_sub_pages.py::test_percent_encoded_path_parameters[/user/100%2520-100%20--navigate_to]",
+   "tests/test_sub_pages.py::test_percent_encoded_path_parameters[/user/100%2520-100%20--prefixed_url]",
+   "tests/test_sub_pages.py::test_percent_encoded_path_parameters[/user/100%2520-100%20--url]",
+   "tests/test_sub_pages.py::test_percent_encoded_path_parameters[/user/J%C3%BCrgen-J\\xfcrgen--link]",
+   "tests/test_sub_pages.py::test_percent_encoded_path_parameters[/user/J%C3%BCrgen-J\\xfcrgen--navigate_to]",
+   "tests/test_sub_pages.py::test_percent_encoded_path_parameters[/user/J%C3%BCrgen-J\\xfcrgen--prefixed_url]",
+   "tests/test_sub_pages.py::test_percent_encoded_path_parameters[/user/J%C3%BCrgen-J\\xfcrgen--url]",
+   "tests/test_sub_pages.py::test_percent_encoded_path_parameters[/user/John%20Doe-John Doe--link]",
+   "tests/test_sub_pages.py::test_percent_encoded_path_parameters[/user/John%20Doe-John Doe--navigate_to]",
+   "tests/test_sub_pages.py::test_percent_encoded_path_parameters[/user/John%20Doe-John Doe--prefixed_url]",
+   "tests/test_sub_pages.py::test_percent_encoded_path_parameters[/user/John%20Doe-John Doe--url]",
+   "tests/test_sub_pages.py::test_percent_encoded_path_parameters[/user/a%3Fb%23c?x=1-a?b#c-x=1-link]",
+   "tests/test_sub_pages.py::test_percent_encoded_path_parameters[/user/a%3Fb%23c?x=1-a?b#c-x=1-navigate_to]",
+   "tests/test_sub_pages.py::test_percent_encoded_path_parameters[/user/a%3Fb%23c?x=1-a?b#c-x=1-prefixed_url]",
+   "tests/test_sub_pages.py::test_percent_encoded_path_parameters[/user/a%3Fb%23c?x=1-a?b#c-x=1-url]"
+  ]
+ },
+ "63ec53c2fa9b54de207fda4a08d7fd96ae32b7a9": {
+  "date": "2026-12-12",
+  "title": "Keep the text of lines that are less indented than the first line (#6593)",
+  "tests": [
+   "tests/test_helpers.py"
+  ],
+  "regressions": {},
+  "ran": 22,
+  "probed": {
+   "2026-12-11": "failed",
+   "2026-12-07": "failed",
+   "2026-11-23": "failed",
+   "2026-09-18": "did not run",
+   "2026-03-22": "did not run"
+  },
+  "repaired": [
+   "tests/test_helpers.py::test_remove_indentation[    a\\nb-    a\\nb]",
+   "tests/test_helpers.py::test_remove_indentation[\\n        return result\\n    print(result)\\n-    return result\\nprint(result)]",
+   "tests/test_helpers.py::test_remove_indentation[\\n    1. Install it\\n  Then restart-  1. Install it\\nThen restart]"
+  ]
+ },
+ "15ff98ef14be4ce82f0a84269720dcc45a15b1e5": {
+  "date": "2026-12-12",
+  "title": "Keep a shared auto-generated file route until its last holder releases it (#6591)",
+  "tests": [
+   "tests/test_image.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "33fd5a9bb69f04db6624faa80abfaae5b5103201": {
+  "date": "2026-12-11",
+  "title": "Let `ui.markdown` pass options to markdown2 extras (#6577)",
+  "tests": [
+   "tests/test_markdown.py"
+  ],
+  "regressions": {},
+  "ran": 8,
+  "probed": {
+   "2026-12-10": "failed",
+   "2026-12-07": "failed",
+   "2026-11-20": "failed",
+   "2026-09-16": "did not run",
+   "2026-03-17": "did not run"
+  },
+  "repaired": [
+   "tests/test_markdown.py::test_default_extras",
+   "tests/test_markdown.py::test_extras_mapping"
+  ]
+ },
+ "43f2fedab3039c8a7778b3c238fdc98a21a7c209": {
+  "date": "2026-12-11",
+  "title": "Merge commit from fork",
+  "tests": [
+   "tests/test_image.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "a0c9cc12c31622d8cb743b9cca04ab7dda76d26a": {
+  "date": "2026-12-11",
+  "title": "Keep other clients' subscriptions when a client is deleted (#6590)",
+  "tests": [
+   "tests/test_event.py"
+  ],
+  "regressions": {},
+  "ran": 23,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-05": "failed",
+   "2026-11-19": "failed",
+   "2026-09-15": "did not run",
+   "2026-03-17": "did not run"
+  },
+  "repaired": [
+   "tests/test_event.py::test_deleting_a_client_keeps_the_same_callback_for_other_clients"
+  ]
+ },
+ "fd8ed7033b14d0b9890defe49d8539058ce62cc7": {
+  "date": "2026-12-11",
+  "title": "Fix style strings with semicolons inside values (#6584)",
+  "tests": [
+   "tests/test_element.py"
+  ],
+  "regressions": {},
+  "ran": 63,
+  "probed": {
+   "2026-12-08": "failed",
+   "2026-12-04": "failed",
+   "2026-11-14": "failed",
+   "2026-09-14": "did not run",
+   "2026-03-16": "did not run"
+  },
+  "repaired": [
+   "tests/test_element.py::test_style",
+   "tests/test_element.py::test_style_parsing[background-image: url(data:image/png;base64,iVBORw0KGgo=); color: red-expected5]",
+   "tests/test_element.py::test_style_parsing[background: url(\"data:image/svg+xml;utf8,<svg style='fill:rgb(0,0,0);stroke:red'/>\"); color: red-expected7]",
+   "tests/test_element.py::test_style_parsing[font-family: 'a;b', serif-expected6]"
+  ]
+ },
+ "21be93be69517a839b48fbd261fe7b3453521788": {
+  "date": "2026-12-11",
+  "title": "Replace orjson with meteorjson (#6587)",
+  "tests": [
+   "tests/test_json.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
  }
 }

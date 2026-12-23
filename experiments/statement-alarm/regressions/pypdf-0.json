@@ -2794,5 +2794,947 @@
   "repaired": [
    "tests/test_doc_common.py::test_flatten__page_tree_maximum_page_entries"
   ]
+ },
+ "06593f993789a4b573dd955730c1a7051128bb2a": {
+  "date": "2026-10-28",
+  "title": "SEC: Detect EOF when reading standard xref table trailer (#4289)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 205,
+  "repaired": []
+ },
+ "f176db1a1f7f9af3e472e69a843ef1175653b044": {
+  "date": "2026-10-28",
+  "title": "SEC: Fix loop detection when cloning DictionaryObject (#4288)",
+  "tests": [
+   "tests/generic/test_data_structures.py"
+  ],
+  "regressions": {},
+  "ran": 41,
+  "repaired": [
+   "tests/generic/test_data_structures.py::test_dictionary_object__clone__cycle_detection"
+  ]
+ },
+ "c7d391c2d70d76f899f12dd1b8b320d62773d5fc": {
+  "date": "2026-10-28",
+  "title": "PI: Speed up transformation matrix handling for layout mode text extraction (#4282)",
+  "tests": [
+   "tests/text_extraction/test_layout_mode.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/text_extraction/test_layout_mode.py::test_add_tm__matrix_multiplications"
+  ]
+ },
+ "70eab9bcbfae5b6cbfa18d1c559be26169dd69f0": {
+  "date": "2026-10-27",
+  "title": "PI: Speed up parse_bfchar (#4273)",
+  "tests": [
+   "tests/test_cmap.py"
+  ],
+  "regressions": {},
+  "ran": 31,
+  "repaired": [
+   "tests/test_cmap.py::test_parse_bfchar__speed"
+  ]
+ },
+ "4ef744f96e5ebe6780ae637f657578f5de446450": {
+  "date": "2026-10-27",
+  "title": "ROB: Skip an embedded file specification that is not a dictionary (#4256)",
+  "tests": [
+   "tests/generic/test_files.py"
+  ],
+  "regressions": {},
+  "ran": 47,
+  "repaired": [
+   "tests/generic/test_files.py::test_embedded_file__load_absent_or_null_entries[null-file-specification]",
+   "tests/generic/test_files.py::test_embedded_file__load_malformed_tree[file-specification-is-no-dictionary]",
+   "tests/generic/test_files.py::test_embedded_file__load_malformed_tree[kid-file-specification-is-no-dictionary]",
+   "tests/generic/test_files.py::test_embedded_file__load_malformed_tree__strict[file-specification-is-no-dictionary]",
+   "tests/generic/test_files.py::test_embedded_file__load_malformed_tree__strict[kid-file-specification-is-no-dictionary]"
+  ]
+ },
+ "945216fb51835a534ee6712bab34fe24fa91e11e": {
+  "date": "2026-10-27",
+  "title": "ROB: Keep the text state when a text state operator has no operand in layout mode (#4232)",
+  "tests": [
+   "tests/test_text_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 91,
+  "repaired": [
+   "tests/test_text_extraction.py::test_layout_mode_text_state_operator_without_operands[TL]",
+   "tests/test_text_extraction.py::test_layout_mode_text_state_operator_without_operands[Tc]",
+   "tests/test_text_extraction.py::test_layout_mode_text_state_operator_without_operands[Ts]",
+   "tests/test_text_extraction.py::test_layout_mode_text_state_operator_without_operands[Tw]",
+   "tests/test_text_extraction.py::test_layout_mode_text_state_operator_without_operands[Tz]"
+  ]
+ },
+ "d1894af08967f41e539e88bedc6d2b94dc485dfe": {
+  "date": "2026-10-27",
+  "title": "BUG: Resolve indirect widths in CID font /W arrays (#4267)",
+  "tests": [
+   "tests/generic/test_font.py"
+  ],
+  "regressions": {},
+  "ran": 33,
+  "repaired": [
+   "tests/generic/test_font.py::test_font__collect_cid_character_widths__indirect_widths"
+  ]
+ },
+ "82b91951dc74496bb3efe6465434f041bb6a5e6b": {
+  "date": "2026-10-27",
+  "title": "SEC: Use the validated page count after decrypting a document (#4270)",
+  "tests": [
+   "tests/test_doc_common.py"
+  ],
+  "regressions": {},
+  "ran": 89,
+  "repaired": [
+   "tests/test_doc_common.py::test_get_num_pages__forged_count_after_decrypt"
+  ]
+ },
+ "a93fe3a901fd00af38f0a105c3ba7175fa72dcb4": {
+  "date": "2026-10-27",
+  "title": "SEC: Limit total number of cross-reference stream entries (#4269)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 204,
+  "repaired": [
+   "tests/test_reader.py::test_read_pdf15_xref_stream__entry_limit[False]",
+   "tests/test_reader.py::test_read_pdf15_xref_stream__entry_limit[True]",
+   "tests/test_reader.py::test_read_pdf15_xref_stream__entry_limit__prev",
+   "tests/test_reader.py::test_read_pdf15_xref_stream__negative_count"
+  ]
+ },
+ "64270258c0eced720f7960aecf8cef31afd39f8d": {
+  "date": "2026-10-27",
+  "title": "SEC: Avoid excessive error messages (#4265)",
+  "tests": [
+   "tests/generic/test_data_structures.py",
+   "tests/test_page.py",
+   "tests/test_reader.py",
+   "tests/test_text_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 424,
+  "repaired": [
+   "tests/generic/test_data_structures.py::test_dictionary_object__read_from_stream__error_handling"
+  ]
+ },
+ "db3cafb9bd378bab517cc33d0fc83f51c40e5b9f": {
+  "date": "2026-10-26",
+  "title": "MAINT: Revert: Reject unsupported key lengths in the /Encrypt dictionary",
+  "tests": [
+   "tests/test_encryption.py"
+  ],
+  "regressions": {},
+  "ran": 106,
+  "repaired": []
+ },
+ "6a4caa10613282666301ddfe71128eff9ddb29cd": {
+  "date": "2026-10-26",
+  "title": "BUG: Decode Unicode glyph names in font encodings (#4257)",
+  "tests": [
+   "tests/test_cmap.py"
+  ],
+  "regressions": {},
+  "ran": 30,
+  "repaired": [
+   "tests/test_cmap.py::test_get_encoding__unicode_glyph_names[/u1D6FD-\\U0001d6fd]"
+  ]
+ },
+ "b891fef37000cd86baa6e9848a3387d080b3b03e": {
+  "date": "2026-10-26",
+  "title": "PI: Read flat page label number trees once for all pages (#4251)",
+  "tests": [
+   "tests/test_page_labels.py"
+  ],
+  "regressions": {},
+  "ran": 70,
+  "repaired": []
+ },
+ "2311602284028d47fa28dc66ef1392c8fc9efae2": {
+  "date": "2026-10-26",
+  "title": "PI: Collect the named destinations once when resolving links (#4249)",
+  "tests": [
+   "tests/generic/test_link.py",
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 211,
+  "repaired": [
+   "tests/generic/test_link.py::test_named_reference_link_patch_reference",
+   "tests/test_writer.py::test_resolve_links__named_destinations[False]",
+   "tests/test_writer.py::test_resolve_links__named_destinations[True]"
+  ]
+ },
+ "63b9b30098e3dfa9e4ecc08b917b818140733ea0": {
+  "date": "2026-10-26",
+  "title": "ROB: Don't raise TypeError on a /Nums with a non-numeric key (#4199)",
+  "tests": [
+   "tests/test_page_labels.py"
+  ],
+  "regressions": {},
+  "ran": 55,
+  "repaired": [
+   "tests/test_page_labels.py::test_get_label_from_nums__non_numeric_key[/invalid-key-'/invalid-key']",
+   "tests/test_page_labels.py::test_get_label_from_nums__non_numeric_key[invalid key-'invalid key']",
+   "tests/test_page_labels.py::test_get_label_from_nums__non_numeric_key[key0-{}]"
+  ]
+ },
+ "0791807e542e040879136e7f6c41c5e950482065": {
+  "date": "2026-10-25",
+  "title": "ROB: Tolerate malformed /DecodeParms and CCITT decode parameters (#4213)",
+  "tests": [
+   "tests/generic/test_base.py",
+   "tests/test_filters.py"
+  ],
+  "regressions": {},
+  "ran": 89,
+  "repaired": [
+   "tests/test_filters.py::test_ccitt_get_parameters__invalid_types[black-is-1-number]",
+   "tests/test_filters.py::test_ccitt_get_parameters__invalid_types[columns-string]",
+   "tests/test_filters.py::test_ccitt_get_parameters__invalid_types[k-name]",
+   "tests/test_filters.py::test_ccitt_get_parameters__invalid_types[rows-name]",
+   "tests/test_filters.py::test_ccitt_get_parameters__skip_null_and_invalid_entries",
+   "tests/test_filters.py::test_decode_stream_data__ccitt_fax_decode_without_height",
+   "tests/test_filters.py::test_decode_stream_data__non_dictionary_decode_parms"
+  ]
+ },
+ "eafe1057e1d0b1cc82e37bca3917c2fc70e27877": {
+  "date": "2026-10-25",
+  "title": "ROB: Skip non-dictionary outline nodes when appending a document (#4234)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 203,
+  "repaired": [
+   "tests/test_writer.py::test_append__skips_outline_nodes_that_are_not_dictionaries[child-array]",
+   "tests/test_writer.py::test_append__skips_outline_nodes_that_are_not_dictionaries[first-number]",
+   "tests/test_writer.py::test_append__skips_outline_nodes_that_are_not_dictionaries[next-string]",
+   "tests/test_writer.py::test_append__skips_outline_nodes_that_are_not_dictionaries[outlines-array]",
+   "tests/test_writer.py::test_append__skips_outline_nodes_that_are_not_dictionaries[outlines-number]"
+  ]
+ },
+ "53cf2b692435b609fca8f1c5cb579388cf5734ed": {
+  "date": "2026-10-25",
+  "title": "ROB: Treat a BT inside a text object as a text matrix reset in layout mode (#4242)",
+  "tests": [
+   "tests/test_text_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 86,
+  "repaired": [
+   "tests/test_text_extraction.py::test_layout_mode_bt_inside_a_text_object[nested-bt-takes-the-et]",
+   "tests/test_text_extraction.py::test_layout_mode_bt_inside_a_text_object[nested-text-object]",
+   "tests/test_text_extraction.py::test_layout_mode_bt_inside_a_text_object[text-before-and-after]"
+  ]
+ },
+ "82c3c3f3a81a712de06b69252163abdf7d09d4c5": {
+  "date": "2026-10-23",
+  "title": "DOC: Block incremental writes of encrypted documents (#4246)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 198,
+  "repaired": [
+   "tests/test_writer.py::test_write__incremental__encrypted_source"
+  ]
+ },
+ "451e8b7d5e01f471c7f1222737f89d9d3f35de3f": {
+  "date": "2026-10-23",
+  "title": "BUG: Accept strings in viewer preference names (#4238)",
+  "tests": [
+   "tests/generic/test_viewerpref.py"
+  ],
+  "regressions": {},
+  "ran": 64,
+  "repaired": [
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[direction-/Direction--NameObject]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[direction-/Direction--str]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[direction-/Direction-Invalid-NameObject]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[direction-/Direction-Invalid-str]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[duplex-/Duplex--NameObject]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[duplex-/Duplex--str]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[duplex-/Duplex-Invalid-NameObject]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[duplex-/Duplex-Invalid-str]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[non_fullscreen_pagemode-/NonFullScreenPageMode--NameObject]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[non_fullscreen_pagemode-/NonFullScreenPageMode--str]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[non_fullscreen_pagemode-/NonFullScreenPageMode-Invalid-NameObject]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[non_fullscreen_pagemode-/NonFullScreenPageMode-Invalid-str]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[print_area-/PrintArea--NameObject]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[print_area-/PrintArea--str]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[print_area-/PrintArea-Invalid-NameObject]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[print_area-/PrintArea-Invalid-str]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[print_clip-/PrintClip--NameObject]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[print_clip-/PrintClip--str]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[print_clip-/PrintClip-Invalid-NameObject]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[print_clip-/PrintClip-Invalid-str]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[print_scaling-/PrintScaling--NameObject]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[print_scaling-/PrintScaling--str]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[print_scaling-/PrintScaling-Invalid-NameObject]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[print_scaling-/PrintScaling-Invalid-str]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[view_area-/ViewArea--NameObject]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[view_area-/ViewArea--str]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[view_area-/ViewArea-Invalid-NameObject]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[view_area-/ViewArea-Invalid-str]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[view_clip-/ViewClip--NameObject]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[view_clip-/ViewClip--str]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[view_clip-/ViewClip-Invalid-NameObject]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[view_clip-/ViewClip-Invalid-str]"
+  ]
+ },
+ "b890401e0025afcc9ecb6cc6acba691ea7b085c8": {
+  "date": "2026-10-22",
+  "title": "ROB: Do not fail on odd-length UTF-16-BE strings ending below 0x80 (#4236)",
+  "tests": [
+   "tests/test_text_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 83,
+  "repaired": [
+   "tests/test_text_extraction.py::test_get_text_operands__unicode_decode_error[truncated_ascii_byte_replace]",
+   "tests/test_text_extraction.py::test_get_text_operands__unicode_decode_error[truncated_byte_replace]",
+   "tests/test_text_extraction.py::test_text_state_params__unicode_decode_error[truncated_ascii_byte_replace]",
+   "tests/test_text_extraction.py::test_text_state_params__unicode_decode_error[truncated_byte_replace]"
+  ]
+ },
+ "fd379e69be44dd91acb5f1d62ba1179e9cbc20ca": {
+  "date": "2026-10-22",
+  "title": "DEV: Update to PyPy 3.12 and pinned requirements (#4244)",
+  "tests": [
+   "tests/test_generic.py",
+   "tests/test_images.py",
+   "tests/test_workflows.py",
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 434,
+  "repaired": []
+ },
+ "94533a4b010cd1440bdfa8cc33b08aed619a3f40": {
+  "date": "2026-10-21",
+  "title": "ROB: Handle a TD operator with a missing or non-numeric ty (#4233)",
+  "tests": [
+   "tests/test_text_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 78,
+  "repaired": [
+   "tests/test_text_extraction.py::test_td_operator_with_missing_or_non_numeric_operands[names]",
+   "tests/test_text_extraction.py::test_td_operator_with_missing_or_non_numeric_operands[no-operands]",
+   "tests/test_text_extraction.py::test_td_operator_with_missing_or_non_numeric_operands[non-numeric-ty]",
+   "tests/test_text_extraction.py::test_td_operator_with_missing_or_non_numeric_operands[one-operand]"
+  ]
+ },
+ "68a0e5046cc9e14a6c24a21a713f3c7fbde18b4b": {
+  "date": "2026-10-21",
+  "title": "SEC: Avoid repeated full file loads (#4240)",
+  "tests": [
+   "tests/test_reader.py",
+   "tests/test_utils.py"
+  ],
+  "regressions": {},
+  "ran": 374,
+  "repaired": []
+ },
+ "a3061e34b169d34478d520f5f049c53cfb1482b2": {
+  "date": "2026-10-21",
+  "title": "SEC: Limit size of standard xref table (#4239)",
+  "tests": [
+   "tests/test_reader.py",
+   "tests/test_utils.py"
+  ],
+  "regressions": {},
+  "ran": 371,
+  "repaired": []
+ },
+ "b7eb7b9d6253876b2f0078651450ca1d4e0cb06b": {
+  "date": "2026-10-21",
+  "title": "BUG: Decode UniGB-UTF16 CMaps as UTF-16BE (#4231)",
+  "tests": [
+   "tests/test_cmap.py"
+  ],
+  "regressions": {},
+  "ran": 27,
+  "repaired": []
+ },
+ "885e7430cdf96b55b4ebaf2515e6efe46c396834": {
+  "date": "2026-10-20",
+  "title": "ROB: Reject unsupported key lengths in the /Encrypt dictionary (#4226)",
+  "tests": [
+   "tests/test_encryption.py"
+  ],
+  "regressions": {},
+  "ran": 105,
+  "repaired": [
+   "tests/test_encryption.py::test_encryption_dictionary__invalid_key_length[over_128_bits]",
+   "tests/test_encryption.py::test_encryption_dictionary__invalid_key_length[unaligned_length]",
+   "tests/test_encryption.py::test_encryption_dictionary__invalid_key_length[unsupported_248_bits]",
+   "tests/test_encryption.py::test_encryption_dictionary__invalid_key_length[zero_length]"
+  ]
+ },
+ "3f9c7f42f988ffab3b3f7d257592390cd592b48c": {
+  "date": "2026-10-20",
+  "title": "ROB: Reject negative bfrange source ranges in /ToUnicode CMaps (#4225)",
+  "tests": [
+   "tests/test_cmap.py"
+  ],
+  "regressions": {},
+  "ran": 27,
+  "repaired": [
+   "tests/test_cmap.py::test_parse_bfrange__negative_source_range"
+  ]
+ },
+ "85c46ab70b65fdf9a3a56a984f654d0bd620d354": {
+  "date": "2026-10-20",
+  "title": "ROB: Raise PdfReadError for malformed /ObjStm /N and /First headers (#4216)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 197,
+  "repaired": [
+   "tests/test_reader.py::test_issue4215__malformed_first_raises_pdfreaderror[/Foo]",
+   "tests/test_reader.py::test_issue4215__malformed_first_raises_pdfreaderror[None]",
+   "tests/test_reader.py::test_issue4215__malformed_n_raises_pdfreaderror[/Foo]",
+   "tests/test_reader.py::test_issue4215__malformed_n_raises_pdfreaderror[<< /a 1 >>]",
+   "tests/test_reader.py::test_issue4215__malformed_n_raises_pdfreaderror[None]",
+   "tests/test_reader.py::test_issue4215__malformed_n_raises_pdfreaderror[[1 2]]"
+  ]
+ },
+ "a91817ac1f8d98c0a50540c6333ed9ca99f163ea": {
+  "date": "2026-10-20",
+  "title": "BUG: Keep 8-bit DeviceRGB image mode (#4230)",
+  "tests": [
+   "tests/generic/test_image_xobject.py"
+  ],
+  "regressions": {},
+  "ran": 28,
+  "repaired": [
+   "tests/generic/test_image_xobject.py::test_device_rgb_mode_is_not_overwritten"
+  ]
+ },
+ "b32df1d4cad45ce58fdddcbf9ebcbe166c0a822d": {
+  "date": "2026-10-20",
+  "title": "ROB: Validate the /Encrypt dictionary when opening an encrypted file (#4197)",
+  "tests": [
+   "tests/test_encryption.py"
+  ],
+  "regressions": {},
+  "ran": 101,
+  "repaired": [
+   "tests/test_encryption.py::test_crypt_filter_without_cfm_is_unsupported",
+   "tests/test_encryption.py::test_malformed_encryption_dictionary[r2-user-password.pdf-replacements0-/O entry of the encryption dictionary is missing]",
+   "tests/test_encryption.py::test_malformed_encryption_dictionary[r2-user-password.pdf-replacements1-/U entry of the encryption dictionary is missing]",
+   "tests/test_encryption.py::test_malformed_encryption_dictionary[r2-user-password.pdf-replacements11-/Encrypt entry of the trailer is not a dictionary]",
+   "tests/test_encryption.py::test_malformed_encryption_dictionary[r2-user-password.pdf-replacements2-/R entry of the encryption dictionary is missing]",
+   "tests/test_encryption.py::test_malformed_encryption_dictionary[r2-user-password.pdf-replacements3-/P entry of the encryption dictionary is missing]",
+   "tests/test_encryption.py::test_malformed_encryption_dictionary[r2-user-password.pdf-replacements4-/R entry of the encryption dictionary is not a number]",
+   "tests/test_encryption.py::test_malformed_encryption_dictionary[r2-user-password.pdf-replacements5-/O entry of the encryption dictionary is not a string]",
+   "tests/test_encryption.py::test_malformed_encryption_dictionary[r4-user-password.pdf-replacements10-/StmF entry of the encryption dictionary is not a name]",
+   "tests/test_encryption.py::test_malformed_encryption_dictionary[r4-user-password.pdf-replacements6-/Length entry of the encryption dictionary is not a number]",
+   "tests/test_encryption.py::test_malformed_encryption_dictionary[r4-user-password.pdf-replacements7-Crypt filter /StdCF is missing from /CF or not a dictionary]",
+   "tests/test_encryption.py::test_malformed_encryption_dictionary[r4-user-password.pdf-replacements8-Crypt filter /StdCF is missing from /CF or not a dictionary]",
+   "tests/test_encryption.py::test_malformed_encryption_dictionary[r4-user-password.pdf-replacements9-/CF entry of the encryption dictionary is not a dictionary]",
+   "tests/test_encryption.py::test_malformed_id_entry_is_ignored[replacements0-Ignoring malformed /ID entry of the trailer]",
+   "tests/test_encryption.py::test_malformed_id_entry_is_ignored[replacements1-Ignoring malformed /ID entry of the trailer]",
+   "tests/test_encryption.py::test_malformed_id_entry_is_ignored[replacements2-Ignoring non-string first /ID entry of the trailer]",
+   "tests/test_encryption.py::test_read_non_boolean_encrypt_metadata",
+   "tests/test_encryption.py::test_read_non_string_oe_entry",
+   "tests/test_encryption.py::test_v4_encryption_without_crypt_filters"
+  ]
+ },
+ "6295e77bdfe22de1027dd88ce5b0637692a0ce8a": {
+  "date": "2026-10-20",
+  "title": "ROB: Guard against negative /N, /First and entry offsets in object streams (#4224)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 190,
+  "repaired": [
+   "tests/test_reader.py::test_get_object_from_stream__invalid_values[huge_first]",
+   "tests/test_reader.py::test_get_object_from_stream__invalid_values[negative_entry_offset]",
+   "tests/test_reader.py::test_get_object_from_stream__invalid_values[negative_first]",
+   "tests/test_reader.py::test_get_object_from_stream__invalid_values[negative_n]"
+  ]
+ },
+ "cd3e646675ca517e59784a2d90858adfb6cb0cee": {
+  "date": "2026-10-20",
+  "title": "ROB: Treat a non-numeric text-state operand as missing in layout mode (#4214)",
+  "tests": [
+   "tests/test_text_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 74,
+  "repaired": [
+   "tests/test_text_extraction.py::test_layout_mode_text_operator_with_a_non_numeric_operand[/X /Y Td]",
+   "tests/test_text_extraction.py::test_layout_mode_text_operator_with_a_non_numeric_operand[/X 0 0 1 0 0 Tm]",
+   "tests/test_text_extraction.py::test_layout_mode_text_operator_with_a_non_numeric_operand[/X TL T*]",
+   "tests/test_text_extraction.py::test_layout_mode_text_operator_with_a_non_numeric_operand[/X Tc]",
+   "tests/test_text_extraction.py::test_layout_mode_text_operator_with_a_non_numeric_operand[/X Ts]",
+   "tests/test_text_extraction.py::test_layout_mode_text_operator_with_a_non_numeric_operand[/X Tw]",
+   "tests/test_text_extraction.py::test_layout_mode_text_operator_with_a_non_numeric_operand[/X Tz]"
+  ]
+ },
+ "46a72d81849f69094043c8fe832de6067ea684aa": {
+  "date": "2026-10-20",
+  "title": "ROB: Treat garbage after startxref as PdfReadError (#4212)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 186,
+  "repaired": [
+   "tests/test_reader.py::test_find_previous_startxref_pos_recovery_variants",
+   "tests/test_reader.py::test_startxref_same_line_garbage_raises_pdfreaderror[ ]",
+   "tests/test_reader.py::test_startxref_same_line_garbage_raises_pdfreaderror[++1]",
+   "tests/test_reader.py::test_startxref_same_line_garbage_raises_pdfreaderror[+]",
+   "tests/test_reader.py::test_startxref_same_line_garbage_raises_pdfreaderror[--1]",
+   "tests/test_reader.py::test_startxref_same_line_garbage_raises_pdfreaderror[-]",
+   "tests/test_reader.py::test_startxref_same_line_garbage_raises_pdfreaderror[1_]",
+   "tests/test_reader.py::test_startxref_same_line_garbage_raises_pdfreaderror[1__0]",
+   "tests/test_reader.py::test_startxref_same_line_garbage_raises_pdfreaderror[1x]",
+   "tests/test_reader.py::test_startxref_same_line_garbage_raises_pdfreaderror[\\xdf]",
+   "tests/test_reader.py::test_startxref_same_line_garbage_raises_pdfreaderror[]",
+   "tests/test_reader.py::test_startxref_same_line_garbage_raises_pdfreaderror[_1]",
+   "tests/test_reader.py::test_startxref_same_line_integer_conversion_limit"
+  ]
+ },
+ "81f774e9599ca3adb31388f1cf94d6527d88c54d": {
+  "date": "2026-10-20",
+  "title": "ROB: Handle a Tf operator with a missing size or no operands in layout mode (#4228)",
+  "tests": [
+   "tests/test_text_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 67,
+  "repaired": [
+   "tests/test_text_extraction.py::test_layout_mode_tf_with_a_missing_size_keeps_the_previous_size",
+   "tests/test_text_extraction.py::test_layout_mode_tf_with_no_operands_does_not_crash"
+  ]
+ },
+ "09dd269d7be176ba6cd6951eb3e45b0195cb60d9": {
+  "date": "2026-10-19",
+  "title": "ROB: Give a clear error for an out-of-range XMP date (#4201)",
+  "tests": [
+   "tests/test_xmp.py"
+  ],
+  "regressions": {},
+  "ran": 68,
+  "repaired": [
+   "tests/test_xmp.py::test_converter_date_out_of_range[0000-01-01T00:00:00Z-date_parts0]",
+   "tests/test_xmp.py::test_converter_date_out_of_range[2024-01-01T00:00:60.123456Z-date_parts5]",
+   "tests/test_xmp.py::test_converter_date_out_of_range[2024-01-01T00:60:00Z-date_parts4]",
+   "tests/test_xmp.py::test_converter_date_out_of_range[2024-01-01T24:00:00Z-date_parts3]",
+   "tests/test_xmp.py::test_converter_date_out_of_range[2024-02-31-date_parts7]",
+   "tests/test_xmp.py::test_converter_date_out_of_range[2024-02-31T10:00:00+00:30-date_parts6]",
+   "tests/test_xmp.py::test_converter_date_out_of_range[2024-02-31T10:00:00Z-date_parts2]",
+   "tests/test_xmp.py::test_converter_date_out_of_range[2024-13-01T00:00:00Z-date_parts1]"
+  ]
+ },
+ "cf2dabb9bd14aebbb04e924d0c0e5737a938b97f": {
+  "date": "2026-10-19",
+  "title": "BUG: Preserve all annotation quadrilaterals when merging pages (#4223)",
+  "tests": [
+   "tests/test_page.py"
+  ],
+  "regressions": {},
+  "ran": 98,
+  "repaired": [
+   "tests/test_page.py::test_merge_page_preserves_annotation_quad_points[multiple-quads]",
+   "tests/test_page.py::test_merge_page_preserves_annotation_quad_points[rotated]",
+   "tests/test_page.py::test_merge_page_preserves_annotation_quad_points[translated]"
+  ]
+ },
+ "32fd5fbbce7616ff5a6a506c69ea986fd2861692": {
+  "date": "2026-10-19",
+  "title": "ROB: Handle non-dictionary parents in DictionaryObject.get_inherited (#4211)",
+  "tests": [
+   "tests/test_generic.py"
+  ],
+  "regressions": {},
+  "ran": 179,
+  "repaired": [
+   "tests/test_generic.py::test_get_inherited_malformed_parent"
+  ]
+ },
+ "e4ad9f0f773d96442994f43a53735fd40b8f1115": {
+  "date": "2026-10-19",
+  "title": "ROB: Show no text for a ' or \" operator without a string in layout mode (#4203)",
+  "tests": [
+   "tests/test_text_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 65,
+  "repaired": [
+   "tests/test_text_extraction.py::test_quote_operator_with_too_few_operands_is_skipped",
+   "tests/test_text_extraction.py::test_quote_operator_without_a_string_shows_no_text['-Hello\\nWorld]",
+   "tests/test_text_extraction.py::test_quote_operator_without_a_string_shows_no_text[1 2 5 \"-Hello\\nWorld]",
+   "tests/test_text_extraction.py::test_quote_operator_without_a_string_shows_no_text[5 '-Hello\\nWorld]"
+  ]
+ },
+ "512d8eb94eb04be1d1c90504e6da2dcef8679e07": {
+  "date": "2026-10-17",
+  "title": "SEC: Only open /DCTDecode image data with the Pillow JPEG plugin (#4222)",
+  "tests": [
+   "tests/generic/test_image_xobject.py"
+  ],
+  "regressions": {},
+  "ran": 27,
+  "repaired": [
+   "tests/generic/test_image_xobject.py::test_xobj_to_image__dct_decode_requires_jpeg[BMP]",
+   "tests/generic/test_image_xobject.py::test_xobj_to_image__dct_decode_requires_jpeg[GIF]",
+   "tests/generic/test_image_xobject.py::test_xobj_to_image__dct_decode_requires_jpeg[PNG]",
+   "tests/generic/test_image_xobject.py::test_xobj_to_image__dct_decode_requires_jpeg[TIFF]"
+  ]
+ },
+ "5ef728f0e16d225c853e89f861ba0a67402fe3f2": {
+  "date": "2026-10-16",
+  "title": "SEC: Improve performance and limit field work (#4219)",
+  "tests": [
+   "tests/test_doc_common.py"
+  ],
+  "regressions": {},
+  "ran": 88,
+  "repaired": [
+   "tests/test_doc_common.py::test_get_fields__field_count",
+   "tests/test_doc_common.py::test_get_fields__field_count__nested",
+   "tests/test_doc_common.py::test_get_fields__nesting_depth",
+   "tests/test_doc_common.py::test_get_fields__speed",
+   "tests/test_doc_common.py::test_get_fields__stack_deprecation"
+  ]
+ },
+ "18bd2981a74479483a0b9507602c58a63d6c9b12": {
+  "date": "2026-10-16",
+  "title": "SEC: Limit stream parsing work (#4218)",
+  "tests": [
+   "tests/generic/test_data_structures.py",
+   "tests/test_generic.py"
+  ],
+  "regressions": {},
+  "ran": 217,
+  "repaired": []
+ },
+ "1d64c39ea5e7a02156a400961118e4605592fe14": {
+  "date": "2026-10-14",
+  "title": "ENH: Allow custom fit modes for named destinations (#4181)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 197,
+  "repaired": [
+   "tests/test_writer.py::test_add_named_destination__fit_h_uses_the_page_top[none-fit-a4]",
+   "tests/test_writer.py::test_add_named_destination__fit_h_uses_the_page_top[none-fit-letter]",
+   "tests/test_writer.py::test_add_named_destination__fit_h_uses_the_page_top[none-fit-offset-origin]",
+   "tests/test_writer.py::test_add_named_destination__fit_h_uses_the_page_top[none-fit-small]",
+   "tests/test_writer.py::test_add_named_destination_with_fit[fit-box-h-null]",
+   "tests/test_writer.py::test_add_named_destination_with_fit[fit-box-h-top]",
+   "tests/test_writer.py::test_add_named_destination_with_fit[fit-box-v-left]",
+   "tests/test_writer.py::test_add_named_destination_with_fit[fit-box-v-null]",
+   "tests/test_writer.py::test_add_named_destination_with_fit[fit-box]",
+   "tests/test_writer.py::test_add_named_destination_with_fit[fit-h-null]",
+   "tests/test_writer.py::test_add_named_destination_with_fit[fit-h-top]",
+   "tests/test_writer.py::test_add_named_destination_with_fit[fit-page]",
+   "tests/test_writer.py::test_add_named_destination_with_fit[fit-rectangle]",
+   "tests/test_writer.py::test_add_named_destination_with_fit[fit-v-left]",
+   "tests/test_writer.py::test_add_named_destination_with_fit[fit-v-null]",
+   "tests/test_writer.py::test_add_named_destination_with_fit[xyz-coordinates]",
+   "tests/test_writer.py::test_add_named_destination_with_fit[xyz-null]",
+   "tests/test_writer.py::test_add_named_destination_with_fit[xyz-zero-and-null]"
+  ]
+ },
+ "f2f158a2b051818f4981b34ff15d1ca67b324611": {
+  "date": "2026-10-14",
+  "title": "BUG: Treat NUL as whitespace in ArrayObject (#4198)",
+  "tests": [
+   "tests/test_generic.py"
+  ],
+  "regressions": {},
+  "ran": 178,
+  "repaired": [
+   "tests/test_generic.py::test_read_array_with_nul_whitespace"
+  ]
+ },
+ "4a296e43c59fde5efeafc2d057581155d9558268": {
+  "date": "2026-10-14",
+  "title": "BUG: Avoid overwriting unread objects in add_form_topname (#4190)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 169,
+  "repaired": [
+   "tests/test_reader.py::test_form_topname_allocation_bounds[cached-nonzero-generation-False]",
+   "tests/test_reader.py::test_form_topname_allocation_bounds[cached-nonzero-generation-True]",
+   "tests/test_reader.py::test_form_topname_allocation_bounds[declared-range-False]",
+   "tests/test_reader.py::test_form_topname_allocation_bounds[declared-range-True]",
+   "tests/test_reader.py::test_form_topname_allocation_bounds[missing-size-False]",
+   "tests/test_reader.py::test_form_topname_allocation_bounds[missing-size-True]",
+   "tests/test_reader.py::test_form_topname_allocation_bounds[underreported-size-False]",
+   "tests/test_reader.py::test_form_topname_allocation_bounds[underreported-size-True]",
+   "tests/test_reader.py::test_form_topname_preserves_unread_objects[nonzero-generation]",
+   "tests/test_reader.py::test_form_topname_preserves_unread_objects[object-stream]",
+   "tests/test_reader.py::test_form_topname_preserves_unread_objects[sparse]",
+   "tests/test_reader.py::test_form_topname_preserves_unread_objects[unread-annots]",
+   "tests/test_reader.py::test_form_topname_preserves_unread_objects[unread-content]",
+   "tests/test_reader.py::test_form_topname_preserves_unread_objects[unread-font]"
+  ]
+ },
+ "3ec2d08c078c80a0f62132a56f6b5ea4f51944d3": {
+  "date": "2026-10-13",
+  "title": "ROB: Tolerate malformed /Resources and /Contents in layout mode (#4172)",
+  "tests": [
+   "tests/test_text_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 61,
+  "repaired": [
+   "tests/test_text_extraction.py::test_page_object__layout_mode_fonts__malformed_font_resource",
+   "tests/test_text_extraction.py::test_page_object__layout_mode_fonts__malformed_hierarchy[parent-not-a-dictionary]",
+   "tests/test_text_extraction.py::test_page_object__layout_mode_fonts__malformed_hierarchy[parent-null]",
+   "tests/test_text_extraction.py::test_page_object__layout_mode_fonts__malformed_hierarchy[resources-not-a-dictionary]",
+   "tests/test_text_extraction.py::test_page_object__layout_mode_fonts__malformed_hierarchy[resources-null]",
+   "tests/test_text_extraction.py::test_page_object__layout_mode_text__malformed_contents[contents-not-a-stream]",
+   "tests/test_text_extraction.py::test_page_object__layout_mode_text__malformed_contents[contents-null]",
+   "tests/test_text_extraction.py::test_page_object__layout_mode_text__without_contents"
+  ]
+ },
+ "ccd8dc470e13915d384fb8b4c93a351cc1d79ae6": {
+  "date": "2026-10-13",
+  "title": "ROB: Bound leading comment handling in read_object (#4150)",
+  "tests": [
+   "tests/test_generic.py",
+   "tests/test_utils.py"
+  ],
+  "regressions": {},
+  "ran": 349,
+  "repaired": []
+ },
+ "0a8580708507018541f3363f90dfdb6133d2e037": {
+  "date": "2026-10-13",
+  "title": "ROB: Skip TJ array items that are neither strings nor numbers (#4186)",
+  "tests": [
+   "tests/test_text_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 53,
+  "repaired": [
+   "tests/test_text_extraction.py::test_tj_array_item_that_is_neither_a_string_nor_a_number_is_skipped[/X]",
+   "tests/test_text_extraction.py::test_tj_array_item_that_is_neither_a_string_nor_a_number_is_skipped[<</A 1>>]",
+   "tests/test_text_extraction.py::test_tj_array_item_that_is_neither_a_string_nor_a_number_is_skipped[[(x)]]"
+  ]
+ },
+ "bfdeff032bb77ec59ce9832b349ec01c9165067b": {
+  "date": "2026-10-13",
+  "title": "ROB: Treat a non-numeric text operand as missing in extract_text (#4175)",
+  "tests": [
+   "tests/test_text_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 50,
+  "repaired": [
+   "tests/test_text_extraction.py::test_text_operator_with_a_non_numeric_operand[/X 5 Td]",
+   "tests/test_text_extraction.py::test_text_operator_with_a_non_numeric_operand[/X TL]",
+   "tests/test_text_extraction.py::test_text_operator_with_a_non_numeric_operand[/X Tw]",
+   "tests/test_text_extraction.py::test_text_operator_with_a_non_numeric_operand[/X Tz]"
+  ]
+ },
+ "42c5f114b88f54e1baf338d36e4889d6f71fe746": {
+  "date": "2026-10-13",
+  "title": "BUG: Read an indirect page box on a writer page (#4179)",
+  "tests": [
+   "tests/test_page.py"
+  ],
+  "regressions": {},
+  "ran": 93,
+  "repaired": [
+   "tests/test_page.py::test_get_rectangle__indirect_box_on_a_writer_page"
+  ]
+ },
+ "55ffd5013ad08eedb4c09727815762eb1f1eb62a": {
+  "date": "2026-10-13",
+  "title": "BUG: Do not crash on an /Outlines reference to a free object (#4177)",
+  "tests": [
+   "tests/test_doc_common.py"
+  ],
+  "regressions": {},
+  "ran": 83,
+  "repaired": [
+   "tests/test_doc_common.py::test_outline__outlines_entry_references_a_free_object"
+  ]
+ },
+ "c9c35b4471c2eb5fe078094f6c816e69d4ed25a0": {
+  "date": "2026-10-12",
+  "title": "SEC: Prevent cyclic tree handling (#4188)",
+  "tests": [
+   "tests/generic/test_data_structures.py",
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 208,
+  "repaired": []
+ },
+ "8ed783efc5e18c907b0d9b0ff92de43c3e7f89e9": {
+  "date": "2026-10-12",
+  "title": "BUG: Apply the sign of zero-hour XMP timezone offsets (#4182)",
+  "tests": [
+   "tests/test_xmp.py"
+  ],
+  "regressions": {},
+  "ran": 60,
+  "repaired": [
+   "tests/test_xmp.py::test_converter_date_minute_offsets[2024-01-01T00:15:00+00:30-expected6]",
+   "tests/test_xmp.py::test_converter_date_minute_offsets[2024-01-02T03:04:05+00:15-expected0]",
+   "tests/test_xmp.py::test_converter_date_minute_offsets[2024-01-02T03:04:05+00:30-expected1]",
+   "tests/test_xmp.py::test_converter_date_minute_offsets[2024-01-02T03:04:05+00:45-expected2]",
+   "tests/test_xmp.py::test_read_xmp_date_with_positive_zero_hour_offset"
+  ]
+ },
+ "b3f28fa8e1184aa319f62339dfeaaf7c3422eb0c": {
+  "date": "2026-10-12",
+  "title": "MAINT: Enforce B904 (#4140)",
+  "tests": [
+   "tests/test_page.py",
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 245,
+  "repaired": []
+ },
+ "b5557f06cc4675245a206a1a66cd866e2f453261": {
+  "date": "2026-10-12",
+  "title": "BUG: Only read the colour operator from a text field's default appearance (#4158)",
+  "tests": [
+   "tests/generic/test_appearance_stream.py",
+   "tests/generic/test_color.py"
+  ],
+  "regressions": {},
+  "ran": 47,
+  "repaired": [
+   "tests/generic/test_appearance_stream.py::test_parse_default_appearance[color-with-wrong-operand-count]",
+   "tests/generic/test_appearance_stream.py::test_parse_default_appearance[empty]",
+   "tests/generic/test_appearance_stream.py::test_parse_default_appearance[font-and-gray]",
+   "tests/generic/test_appearance_stream.py::test_parse_default_appearance[graphics-state-operator]",
+   "tests/generic/test_appearance_stream.py::test_parse_default_appearance[last-color-wins]",
+   "tests/generic/test_appearance_stream.py::test_parse_default_appearance[last-font-wins]",
+   "tests/generic/test_appearance_stream.py::test_parse_default_appearance[no-tf]",
+   "tests/generic/test_appearance_stream.py::test_parse_default_appearance[non-ascii-font-name]",
+   "tests/generic/test_appearance_stream.py::test_parse_default_appearance[number-with-leading-period]",
+   "tests/generic/test_appearance_stream.py::test_parse_default_appearance[stray-delimiter]",
+   "tests/generic/test_appearance_stream.py::test_parse_default_appearance[stroking-color-and-other-operators-ignored]",
+   "tests/generic/test_appearance_stream.py::test_parse_default_appearance[tf-with-non-numeric-size]",
+   "tests/generic/test_appearance_stream.py::test_parse_default_appearance[tf-without-font-name]",
+   "tests/generic/test_appearance_stream.py::test_parse_default_appearance[tf-without-size]",
+   "tests/generic/test_appearance_stream.py::test_parse_default_appearance[unterminated-string]",
+   "tests/generic/test_appearance_stream.py::test_text_annotation_default_appearance_with_other_operators[graphics-state-operator]",
+   "tests/generic/test_appearance_stream.py::test_text_annotation_default_appearance_with_other_operators[no-tf]",
+   "tests/generic/test_color.py::test_color[sequence0-None-]",
+   "tests/generic/test_color.py::test_color[sequence1-None-]",
+   "tests/generic/test_color.py::test_color[sequence10-G-]",
+   "tests/generic/test_color.py::test_color[sequence11-gs-]",
+   "tests/generic/test_color.py::test_color[sequence2-None-]",
+   "tests/generic/test_color.py::test_color[sequence3-None-0.4 g]",
+   "tests/generic/test_color.py::test_color[sequence4-None-0.2 0.2 0.8 rg]",
+   "tests/generic/test_color.py::test_color[sequence5-None-0.8 0.64 0.3 1 k]",
+   "tests/generic/test_color.py::test_color[sequence6-g-0.4 g]",
+   "tests/generic/test_color.py::test_color[sequence7-rg-0.2 0.2 0.8 rg]",
+   "tests/generic/test_color.py::test_color[sequence8-k-0.8 0.64 0.3 1 k]",
+   "tests/generic/test_color.py::test_color[sequence9-g-]"
+  ]
+ },
+ "ece7730074487ef647dcaa941a5b10177fab7a15": {
+  "date": "2026-10-12",
+  "title": "ROB: Extract text with zero width in layout mode (#4174)",
+  "tests": [
+   "tests/test_text_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 46,
+  "repaired": [
+   "tests/test_text_extraction.py::test_layout_mode_text_with_zero_font_size"
+  ]
+ },
+ "80a84d4be6022d910874ccb0d2365400f3f0e185": {
+  "date": "2026-10-09",
+  "title": "SEC: Limit work per stream (filter count, accumulated decoding work) (#4173)",
+  "tests": [
+   "tests/test_filters.py"
+  ],
+  "regressions": {},
+  "ran": 73,
+  "repaired": [
+   "tests/test_filters.py::test_decode_stream_data__data_limit",
+   "tests/test_filters.py::test_decode_stream_data__filter_limit"
+  ]
+ },
+ "c64a4e4a73c8464fa24f7cd43e039aebfcc8cafb": {
+  "date": "2026-10-09",
+  "title": "ROB: Skip a Tj operator whose operand is not a string (#4171)",
+  "tests": [
+   "tests/test_text_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 45,
+  "repaired": [
+   "tests/test_text_extraction.py::test_tj_operator_without_a_string_is_skipped"
+  ]
+ },
+ "921d77833e58d2c52699a39ae38f7da4bb28491e": {
+  "date": "2026-10-08",
+  "title": "ROB: Accept an %%EOF marker that is not at the start of a line (#4136)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 152,
+  "repaired": [
+   "tests/test_reader.py::test_eof_marker_not_at_line_start[non-strict-crlf]",
+   "tests/test_reader.py::test_eof_marker_not_at_line_start[non-strict-marker-on-own-line-after-indentation]",
+   "tests/test_reader.py::test_eof_marker_not_at_line_start[non-strict-offset-on-own-line-newline-after-marker]",
+   "tests/test_reader.py::test_eof_marker_not_at_line_start[non-strict-offset-on-own-line]",
+   "tests/test_reader.py::test_eof_marker_not_at_line_start[non-strict-offset-on-startxref-line-newline-after-marker]",
+   "tests/test_reader.py::test_eof_marker_not_at_line_start[non-strict-offset-on-startxref-line]",
+   "tests/test_reader.py::test_eof_marker_not_at_line_start[non-strict-space-before-marker]",
+   "tests/test_reader.py::test_eof_marker_not_at_line_start[strict-crlf]",
+   "tests/test_reader.py::test_eof_marker_not_at_line_start[strict-marker-on-own-line-after-indentation]",
+   "tests/test_reader.py::test_eof_marker_not_at_line_start[strict-offset-on-own-line-newline-after-marker]",
+   "tests/test_reader.py::test_eof_marker_not_at_line_start[strict-offset-on-own-line]",
+   "tests/test_reader.py::test_eof_marker_not_at_line_start[strict-offset-on-startxref-line-newline-after-marker]",
+   "tests/test_reader.py::test_eof_marker_not_at_line_start[strict-offset-on-startxref-line]",
+   "tests/test_reader.py::test_eof_marker_not_at_line_start[strict-space-before-marker]"
+  ]
+ },
+ "1a6b0502e26d2430b6370f8ebf7a647ba2623a4f": {
+  "date": "2026-10-08",
+  "title": "ROB: Skip a TJ operator whose operand is not an array (#4166)",
+  "tests": [
+   "tests/test_text_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 44,
+  "repaired": [
+   "tests/test_text_extraction.py::test_tj_operator_without_an_array_is_skipped"
+  ]
+ },
+ "5b6a77a3dae3dc0521ca265176cb9e1cd2097d2e": {
+  "date": "2026-10-08",
+  "title": "PI: Parse an embedded CFF font program once per stream (#4164)",
+  "tests": [
+   "tests/test_cmap.py"
+  ],
+  "regressions": {},
+  "ran": 26,
+  "repaired": []
  }
 }

@@ -610,5 +610,105 @@
   "regressions": {},
   "ran": 0,
   "repaired": []
+ },
+ "00e0bff0d316a6c85e6ba7236225813fb701d414": {
+  "date": "2026-10-16",
+  "title": "Improve diagnostic for positional-only related overload error (#22210)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 343,
+  "repaired": [
+   "test-data/unit/check-overloading.test::mypy::test::testcheck::TypeCheckSuite::check-overloading::test::testOverloadImplementationArgumentNames",
+   "test-data/unit/check-python38.test::mypy::test::testcheck::TypeCheckSuite::check-python38::test::testOverloadWithPositionalOnlySelf"
+  ]
+ },
+ "457f9138fb9a7078d3ceb87dcd8b9ff58ad770fa": {
+  "date": "2026-10-15",
+  "title": "Bypass class attribute lookup for PEP 695 typevars (#20292)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 143,
+  "repaired": [
+   "test-data/unit/check-python312.test::mypy::test::testcheck::TypeCheckSuite::check-python312::test::testPEP695TypeVarReusedName"
+  ]
+ },
+ "8ed851015901574d992778b3b3f783f48b5e514b": {
+  "date": "2026-10-14",
+  "title": "[mypyc] Add internal flag to control python target (#22073)",
+  "tests": [
+   "mypyc/test/test_emit.py",
+   "mypyc/test/test_emitclass.py",
+   "mypyc/test/test_emitfunc.py",
+   "mypyc/test/test_exceptions.py",
+   "mypyc/test/test_irbuild.py",
+   "mypyc/test/test_lowering.py",
+   "mypyc/test/test_optimizations.py",
+   "mypyc/test/test_refcount.py",
+   "mypyc/test/test_target_python.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "f5d467a7b127345cf0b993eacccf92362d67520c": {
+  "date": "2026-10-13",
+  "title": "Prevent crash on partial type inferred by a nested expression (#22190)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 62,
+  "repaired": [
+   "test-data/unit/check-python38.test::mypy::test::testcheck::TypeCheckSuite::check-python38::test::testPartialTypeResolvedByCallInAssignmentRvalueDict",
+   "test-data/unit/check-python38.test::mypy::test::testcheck::TypeCheckSuite::check-python38::test::testPartialTypeResolvedByWalrusInAssignmentRvalueList"
+  ]
+ },
+ "a9928e30cb152ba940a2dd38794648ac078f5747": {
+  "date": "2026-10-13",
+  "title": "[mypyc] Skip recursive setup for frame-private nested functions (#22187)",
+  "tests": [
+   "mypyc/test/test_generator_spills.py"
+  ],
+  "regressions": {},
+  "ran": 11,
+  "repaired": [
+   "mypyc/test/test_generator_spills.py::TestGeneratorSpills::test_nested_generator_private_helper_stays_on_frame",
+   "mypyc/test/test_generator_spills.py::TestGeneratorSpills::test_redefined_nested_helper_has_single_storage_location"
+  ]
+ },
+ "fe98edcf3009840243a3658f702fefbaf0eef385": {
+  "date": "2026-10-12",
+  "title": "Fix new style union aliases with not ready items (#22172)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 233,
+  "repaired": [
+   "test-data/unit/check-newsemanal.test::mypy::test::testcheck::TypeCheckSuite::check-newsemanal::test::testNewAnalyzerTypeAnnotationCycle4",
+   "test-data/unit/check-newsemanal.test::mypy::test::testcheck::TypeCheckSuite::check-newsemanal::test::testUnionNewSyntaxDeepDeferral",
+   "test-data/unit/check-newsemanal.test::mypy::test::testcheck::TypeCheckSuite::check-newsemanal::test::testUnionNewSyntaxImportCycleNoCrash",
+   "test-data/unit/check-newsemanal.test::mypy::test::testcheck::TypeCheckSuite::check-newsemanal::test::testUnionNewSyntaxUndefinedAttrNoCrash",
+   "test-data/unit/check-newsemanal.test::mypy::test::testcheck::TypeCheckSuite::check-newsemanal::test::testUnionNewSyntaxUndefinedAttrRegular",
+   "test-data/unit/check-newsemanal.test::mypy::test::testcheck::TypeCheckSuite::check-newsemanal::test::testUnionNewSyntaxUndefinedAttrRegularReassign"
+  ]
+ },
+ "69dcb3820f973a6e1effcb2b7cbe779181bf382f": {
+  "date": "2026-10-12",
+  "title": "Do not use types as error contexts during type checking (#22156)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 892,
+  "repaired": [
+   "test-data/unit/check-classes.test::mypy::test::testcheck::TypeCheckSuite::check-classes::test::testTypeVarDefaultErrorLocation",
+   "test-data/unit/check-functions.test::mypy::test::testcheck::TypeCheckSuite::check-functions::test::testAllowCovariantArgumentInLambda",
+   "test-data/unit/check-functions.test::mypy::test::testcheck::TypeCheckSuite::check-functions::test::testGenericContextLambdaNoError"
+  ]
  }
 }
