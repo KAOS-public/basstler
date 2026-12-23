@@ -1,0 +1,326 @@
+[
+ {
+  "step": 0,
+  "pull_request": 553,
+  "function": "Deadline.has_passed",
+  "caller": "SessionStart.run",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "the call on line 448 of the caller, read together with the calls before it"
+ },
+ {
+  "step": 1,
+  "pull_request": 551,
+  "function": "Prepares the test",
+  "caller": "the test",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "every test starts with its fixtures, drawn as Prepares the test"
+ },
+ {
+  "step": 2,
+  "pull_request": 528,
+  "function": "RepositorySite.publish",
+  "caller": "RepositorySite.build",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "the call on line 434 of the caller, read together with the calls before it"
+ },
+ {
+  "step": 3,
+  "pull_request": 554,
+  "function": "git_value",
+  "caller": "PersonalNotesSettingSpecification.resolve_with_source",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "the call on line 297 of the caller, read together with the calls before it"
+ },
+ {
+  "step": 4,
+  "pull_request": 529,
+  "function": "RepositoryCheck.run",
+  "caller": "the test",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "test calls check.run right after its fixtures"
+ },
+ {
+  "step": 5,
+  "pull_request": 529,
+  "function": "Repository.from_configured_remote",
+  "caller": "RepositoryCheck.run",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "the call on line 47 of the caller, read together with the calls before it"
+ },
+ {
+  "step": 6,
+  "pull_request": 531,
+  "function": "GitCommandRunner.contains",
+  "caller": "ForkBaseFastForward.onto",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "the call on line 158 of the caller, read together with the calls before it"
+ },
+ {
+  "step": 7,
+  "pull_request": 533,
+  "function": "Bash.locate",
+  "caller": "the test",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "upstream_row runs a hook script through Bash after install_action ran the program"
+ },
+ {
+  "step": 8,
+  "pull_request": 554,
+  "function": "StandardStreamHandler.logger_for",
+  "caller": "Starts python -m basstler.setup.steps install-upstream-reviews-action --branch-or-tag",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "module level logger, after the imports"
+ },
+ {
+  "step": 9,
+  "pull_request": 540,
+  "function": "PlaybookFile.path",
+  "caller": "PlaybookFile.read",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "the call on line 121 of the caller, read together with the calls before it"
+ },
+ {
+  "step": 10,
+  "pull_request": 552,
+  "function": "classproperty.__get__",
+  "caller": "the test",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "check.check_name in the assertion, after findings_of"
+ },
+ {
+  "step": 11,
+  "pull_request": 527,
+  "function": "PatternPart.compiled",
+  "caller": "CredentialRedaction.redacted",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "the call on line 125 of the caller, read together with the calls before it"
+ },
+ {
+  "step": 12,
+  "pull_request": 542,
+  "function": "SiteWorkflowUpdate.phase",
+  "caller": "classproperty.__get__",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "removed: ordered_steps read step.phase, defined by SiteWorkflowUpdate at the base; the head moved it to its new base class"
+ },
+ {
+  "step": 13,
+  "pull_request": 527,
+  "function": "main",
+  "caller": "the test",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "main() after BoardCommand.invoked_as"
+ },
+ {
+  "step": 14,
+  "pull_request": 541,
+  "function": "ArgumentDeclaration.label",
+  "caller": "classproperty.__get__",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "a second tracer that shares no code with the tool, as reading alone cannot tell the order in which modules load"
+ },
+ {
+  "step": 15,
+  "pull_request": 551,
+  "function": "WrittenLocalInstructionsCheck.result",
+  "caller": "the test",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "result() right after the fixture"
+ },
+ {
+  "step": 16,
+  "pull_request": 527,
+  "function": "StandardStreamHandler.emit",
+  "caller": "main",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "the call on line 216 of the caller, read together with the calls before it"
+ },
+ {
+  "step": 17,
+  "pull_request": 528,
+  "function": "Repository.__str__",
+  "caller": "RepositorySite.build",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "the call on line 441 of the caller, read together with the calls before it"
+ },
+ {
+  "step": 18,
+  "pull_request": 551,
+  "function": "UnreadableDependencyDeclarationError.exit_code",
+  "caller": "classproperty.__get__",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "a second tracer that shares no code with the tool, as reading alone cannot tell the order in which modules load"
+ },
+ {
+  "step": 19,
+  "pull_request": 552,
+  "function": "RepositorySite.skipped_page_of",
+  "caller": "RepositorySite.build",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "the call on line 437 of the caller, read together with the calls before it"
+ },
+ {
+  "step": 20,
+  "pull_request": 552,
+  "function": "build_local_site",
+  "caller": "the test",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "build_local_site after api_root_under, an argument built before it"
+ },
+ {
+  "step": 21,
+  "pull_request": 553,
+  "function": "SetupVerdict.phase",
+  "caller": "classproperty.__get__",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "a second tracer that shares no code with the tool, as reading alone cannot tell the order in which modules load"
+ },
+ {
+  "step": 22,
+  "pull_request": 527,
+  "function": "classproperty.__get__",
+  "caller": "main",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "the call on line 371 of the caller, read together with the calls before it"
+ },
+ {
+  "step": 23,
+  "pull_request": 541,
+  "function": "PlaybookFile.path",
+  "caller": "PlaybookFile.read",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "the call on line 121 of the caller, read together with the calls before it"
+ },
+ {
+  "step": 24,
+  "pull_request": 542,
+  "function": "ChangingStep.answer_by",
+  "caller": "SessionStart.answered_rows",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "the call on line 465 of the caller, read together with the calls before it"
+ },
+ {
+  "step": 25,
+  "pull_request": 528,
+  "function": "NextSteps.of_plan",
+  "caller": "PlanPage.render",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "the call on line 156 of the caller, read together with the calls before it"
+ },
+ {
+  "step": 26,
+  "pull_request": 533,
+  "function": "classproperty.__get__",
+  "caller": "PackageContribution.installed_playbook_components",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "the call on line 64 of the caller, read together with the calls before it"
+ },
+ {
+  "step": 27,
+  "pull_request": 536,
+  "function": "PlaybookFile.path",
+  "caller": "PlaybookFile.read",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "the call on line 121 of the caller, read together with the calls before it"
+ },
+ {
+  "step": 28,
+  "pull_request": 545,
+  "function": "HubContribution.playbook_components",
+  "caller": "classproperty.__get__",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "a second tracer that shares no code with the tool, as reading alone cannot tell the order in which modules load"
+ },
+ {
+  "step": 29,
+  "pull_request": 541,
+  "function": "Playbook.components_of",
+  "caller": "ProjectCodeRules.from_project",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "the call on line 54 of the caller, read together with the calls before it"
+ },
+ {
+  "step": 30,
+  "pull_request": 527,
+  "function": "GitCommandResult.raise_if_failed",
+  "caller": "GitCommandRunner.run",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "the call on line 410 of the caller, read together with the calls before it"
+ },
+ {
+  "step": 31,
+  "pull_request": 529,
+  "function": "CharacterSet.any_of",
+  "caller": "Loads modules, which runs code itself",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "a second tracer that shares no code with the tool, as reading alone cannot tell the order in which modules load"
+ },
+ {
+  "step": 32,
+  "pull_request": 551,
+  "function": "ToolingFilesCheck.check_name",
+  "caller": "classproperty.__get__",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "a second tracer that shares no code with the tool, as reading alone cannot tell the order in which modules load"
+ },
+ {
+  "step": 33,
+  "pull_request": 548,
+  "function": "MergeWorkflowRemovalProposal.prepare",
+  "caller": "SiteRepositoryChange.prepare",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "removed: the function the base's prepare handed over, run by change() on the base's line 214"
+ },
+ {
+  "step": 34,
+  "pull_request": 525,
+  "function": "classproperty.__get__",
+  "caller": "SessionStart.run",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "the call on line 256 of the caller, read together with the calls before it"
+ },
+ {
+  "step": 35,
+  "pull_request": 527,
+  "function": "StandardStreamHandler.emit",
+  "caller": "main",
+  "called_there": true,
+  "in_that_order": true,
+  "settled_by": "the call on line 370 of the caller, read together with the calls before it"
+ }
+]

@@ -1,0 +1,638 @@
+[
+ {
+  "pull_request": 553,
+  "commit": "c4d7e108ccca5a8969d886e34754d2a3deca0e6c",
+  "test": "packages/notes/tests/setup/test_session_start_steps.py::test_the_verdict_is_waited_for_past_the_deadline",
+  "callers": [
+   "packages/core/src/basstler/playbook/session_start.py::SessionStart.run"
+  ],
+  "step_before": "packages/core/src/basstler/class_property.py::classproperty.__get__",
+  "step": "packages/core/src/basstler/playbook/session_start.py::Deadline.has_passed",
+  "title": "Whether nothing is waited for any more",
+  "called_at_line": 448,
+  "count": 1,
+  "marks": [],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 551,
+  "commit": "115745a898c9b294724b542403634949186251e3",
+  "test": "packages/notes/tests/setup/test_checks.py::test_instructions_never_written_need_setup",
+  "callers": [],
+  "step_before": "",
+  "step": "Prepares the test",
+  "title": "Prepares the test",
+  "called_at_line": 0,
+  "count": 1,
+  "marks": [],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 528,
+  "commit": "c6cea071e34bbdb6db6409305b3358ab0edc8930",
+  "test": "packages/hub/tests/plan_site/test_local_build.py::test_every_page_of_the_local_build_reads_github_through_the_server",
+  "callers": [
+   "packages/hub/src/basstler/plan_site/local_build.py::build_local_site",
+   "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build",
+   "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build_repository",
+   "packages/hub/src/basstler/plan_site/__main__.py::RepositorySite.build"
+  ],
+  "step_before": "packages/hub/src/basstler/plan_site/__main__.py::RepositorySite.skipped_page_of",
+  "step": "packages/hub/src/basstler/plan_site/__main__.py::RepositorySite.publish",
+  "title": "Render one valid plan",
+  "called_at_line": 434,
+  "count": 2,
+  "marks": [],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 554,
+  "commit": "e586fcf49c4d2cd0b73c9add36da50b861d3b2f2",
+  "test": "packages/notes/tests/setup/test_configure_upstream.py::test_an_action_at_another_release_needs_setup",
+  "callers": [
+   "Starts python -m basstler.setup.steps install-upstream-reviews-action --branch-or-tag",
+   "packages/notes/src/basstler/setup/steps.py::main",
+   "packages/core/src/basstler/shell_configuration.py::PersonalNotesSettingSpecification.resolve",
+   "packages/core/src/basstler/shell_configuration.py::PersonalNotesSettingSpecification.resolve_with_source"
+  ],
+  "step_before": "",
+  "step": "packages/core/src/basstler/shell_configuration.py::git_value",
+  "title": "Read a value git can answer for a clone, or nothing when it has no answer",
+  "called_at_line": 297,
+  "count": 1,
+  "marks": [],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 529,
+  "commit": "9e66eaac42cd89a4793d36b8b7f202285a11c3e0",
+  "test": "packages/github/tests/github/test_session_start_checks.py::test_a_refused_read_is_raised[main tests]",
+  "callers": [],
+  "step_before": "Prepares the test",
+  "step": "packages/github/src/basstler/github/session_start_checks.py::RepositoryCheck.run",
+  "title": "Run of RepositoryCheck",
+  "called_at_line": 0,
+  "count": 1,
+  "marks": [
+   "added"
+  ],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 529,
+  "commit": "9e66eaac42cd89a4793d36b8b7f202285a11c3e0",
+  "test": "packages/github/tests/github/test_session_start_checks.py::test_no_workflow_is_near_a_ceiling_where_the_budget_sets_none",
+  "callers": [
+   "packages/github/src/basstler/github/session_start_checks.py::RepositoryCheck.run"
+  ],
+  "step_before": "",
+  "step": "packages/github/src/basstler/github/repository.py::Repository.from_configured_remote",
+  "title": "Gives the repository the URL the checkout configures for remote names, not git's rewrite of that URL",
+  "called_at_line": 47,
+  "count": 1,
+  "marks": [],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 531,
+  "commit": "e4e9f2eae68be5c420b0d5c655334d074f84c7ff",
+  "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_fast_forwards_a_stale_base_and_the_fork_behind_it",
+  "callers": [
+   "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.catch_up_checkout",
+   "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.run",
+   "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.publish_to_fork",
+   "packages/stack/src/basstler/maintenance/fast_forward.py::ForkBaseFastForward.onto"
+  ],
+  "step_before": "4 more steps",
+  "step": "packages/git/src/basstler/git/commands.py::GitCommandRunner.contains",
+  "title": "Gives whether candidate is an ancestor of descendant",
+  "called_at_line": 158,
+  "count": 1,
+  "marks": [],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 533,
+  "commit": "8a4c2d236816af49430dafe83fdb81207c05ae01",
+  "test": "packages/notes/tests/setup/test_configure_upstream.py::test_an_action_at_another_release_needs_setup",
+  "callers": [],
+  "step_before": "Starts python -m basstler.setup.steps install-upstream-reviews-action --branch-or-tag",
+  "step": "packages/core/src/basstler/bash.py::Bash.locate",
+  "title": "Find the bash to run scripts in: the one Claude Code is configured with, else the first on the search path \u2026",
+  "called_at_line": 0,
+  "count": 1,
+  "marks": [],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 554,
+  "commit": "e586fcf49c4d2cd0b73c9add36da50b861d3b2f2",
+  "test": "packages/notes/tests/setup/test_configure_upstream.py::test_an_action_at_another_release_needs_setup",
+  "callers": [
+   "Starts python -m basstler.setup.steps install-upstream-reviews-action --branch-or-tag"
+  ],
+  "step_before": "Loads modules, which runs code itself",
+  "step": "packages/core/src/basstler/standard_streams.py::StandardStreamHandler.logger_for",
+  "title": "A module's logger, under a package logger that writes through this handler",
+  "called_at_line": 54,
+  "count": 1,
+  "marks": [],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 540,
+  "commit": "6acb183c08aeaabe926395aca750c382c588fe21",
+  "test": "packages/rules/tests/code_rules/test_command_line.py::test_checking_fails_when_code_breaks_a_rule",
+  "callers": [
+   "packages/rules/src/basstler/code_rules/command_line.py::check",
+   "packages/rules/src/basstler/code_rules/ruleset.py::ProjectCodeRules.from_project",
+   "packages/core/src/basstler/playbook/playbook.py::PlaybookFile.read"
+  ],
+  "step_before": "",
+  "step": "packages/core/src/basstler/playbook/playbook.py::PlaybookFile.path",
+  "title": "Where the module is, whether or not it exists",
+  "called_at_line": 121,
+  "count": 1,
+  "marks": [],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 552,
+  "commit": "d0c1ed7d8a9882220600dc5ffe9c7e581bf15068",
+  "test": "packages/notes/tests/setup/test_inspection.py::test_a_check_that_raises_costs_its_own_finding_only[optional]",
+  "callers": [],
+  "step_before": "packages/notes/src/basstler/setup/report.py::SetupCheckScript.report",
+  "step": "packages/core/src/basstler/class_property.py::classproperty.__get__",
+  "title": "Gives the value for the owning class, or this descriptor while it is abstract",
+  "called_at_line": 0,
+  "count": 1,
+  "marks": [],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 527,
+  "commit": "f9e9fa1b29ca643f95d7e3ce93cffa42b1624bba",
+  "test": "packages/stack/tests/stack/test_merge_probe.py::test_a_branch_the_remote_does_not_have_is_a_failed_git_command",
+  "callers": [
+   "Starts python -m basstler.stack.__main__ merge-probe --remote",
+   "packages/stack/src/basstler/stack/__main__.py::main",
+   "packages/stack/src/basstler/stack/__main__.py::merge_probe",
+   "packages/stack/src/basstler/stack/merge_probe.py::MergeProbe.run",
+   "packages/git/src/basstler/git/commands.py::GitCommandRunner.run",
+   "packages/git/src/basstler/git/commands.py::GitCommandResult.raise_if_failed",
+   "packages/core/src/basstler/exceptions.py::ExternalCallFailed.error_message",
+   "packages/core/src/basstler/credential_redaction.py::CredentialRedaction.redacted"
+  ],
+  "step_before": "",
+  "step": "packages/core/src/basstler/regular_expression.py::PatternPart.compiled",
+  "title": "Gives the pattern for text, where a line anchor matches at every line",
+  "called_at_line": 125,
+  "count": 1,
+  "marks": [],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 542,
+  "commit": "02261e2b8f40cd409d52d82a3f9d602523d75c6a",
+  "test": "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+  "callers": [
+   "packages/core/src/basstler/playbook/session_start.py::SessionStart.run",
+   "packages/core/src/basstler/playbook/session_start.py::SessionStart.answered_rows",
+   "packages/core/src/basstler/playbook/session_start.py::SessionStart.ordered_steps",
+   "packages/core/src/basstler/class_property.py::classproperty.__get__"
+  ],
+  "step_before": "",
+  "step": "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteWorkflowUpdate.phase",
+  "title": "Phase of SiteWorkflowUpdate",
+  "called_at_line": 36,
+  "count": 1,
+  "marks": [
+   "removed"
+  ],
+  "is_indirect": true
+ },
+ {
+  "pull_request": 527,
+  "commit": "f9e9fa1b29ca643f95d7e3ce93cffa42b1624bba",
+  "test": "packages/stack/tests/maintenance/test_command_line.py::test_a_board_whose_upstream_the_fork_s_action_cannot_read_is_its_own_exit_status",
+  "callers": [],
+  "step_before": "packages/core/src/basstler/class_property.py::classproperty.__get__",
+  "step": "packages/stack/src/basstler/maintenance/__main__.py::main",
+  "title": "Run the command line and say, in words, what its status means",
+  "called_at_line": 0,
+  "count": 1,
+  "marks": [],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 541,
+  "commit": "f61aeaf785dd597cd2e1a1a5ae4032fa65edd428",
+  "test": "packages/rules/tests/code_rules/test_command_line.py::test_checking_fails_when_code_breaks_a_rule",
+  "callers": [
+   "packages/rules/src/basstler/code_rules/command_line.py::check",
+   "packages/rules/src/basstler/code_rules/ruleset.py::ProjectCodeRules.from_project",
+   "packages/core/src/basstler/playbook/playbook.py::PlaybookFile.read",
+   "packages/core/src/basstler/playbook/contribution.py::PackageContribution.installed_playbook_components",
+   "packages/core/src/basstler/playbook/contribution.py::PackageContribution.installed_package_contributions",
+   "Loads modules, which runs code itself",
+   "packages/core/src/basstler/class_property.py::classproperty.__get__"
+  ],
+  "step_before": "packages/review-triage/src/basstler/review_triage/declaration.py::DescriptionDeclaration.label",
+  "step": "packages/review-triage/src/basstler/review_triage/declaration.py::ArgumentDeclaration.label",
+  "title": "Label of ArgumentDeclaration",
+  "called_at_line": 36,
+  "count": 2,
+  "marks": [
+   "called in another order"
+  ],
+  "is_indirect": true
+ },
+ {
+  "pull_request": 551,
+  "commit": "115745a898c9b294724b542403634949186251e3",
+  "test": "packages/notes/tests/setup/test_checks.py::test_instructions_never_written_need_setup",
+  "callers": [],
+  "step_before": "Prepares the test",
+  "step": "packages/notes/src/basstler/setup/checks.py::WrittenLocalInstructionsCheck.result",
+  "title": "Result of WrittenLocalInstructionsCheck",
+  "called_at_line": 0,
+  "count": 1,
+  "marks": [
+   "added"
+  ],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 527,
+  "commit": "f9e9fa1b29ca643f95d7e3ce93cffa42b1624bba",
+  "test": "packages/reviews/tests/upstream_reviews/test_mirror.py::test_refreshing_a_fork_without_the_mirror_says_how_to_install_it",
+  "callers": [
+   "packages/reviews/src/basstler/upstream_reviews/mirror/__main__.py::main"
+  ],
+  "step_before": "packages/reviews/src/basstler/upstream_reviews/mirror/__main__.py::refresh",
+  "step": "packages/core/src/basstler/standard_streams.py::StandardStreamHandler.emit",
+  "title": "Write record's message, and a line break, to its standard stream, and flush it",
+  "called_at_line": 216,
+  "count": 1,
+  "marks": [],
+  "is_indirect": true
+ },
+ {
+  "pull_request": 528,
+  "commit": "c6cea071e34bbdb6db6409305b3358ab0edc8930",
+  "test": "packages/hub/tests/plan_site/test_local_build.py::test_every_page_of_the_local_build_reads_github_through_the_server",
+  "callers": [
+   "packages/hub/src/basstler/plan_site/local_build.py::build_local_site",
+   "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build",
+   "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build_repository",
+   "packages/hub/src/basstler/plan_site/__main__.py::RepositorySite.build"
+  ],
+  "step_before": "packages/hub/src/basstler/plan_site/__main__.py::RepositorySite.publish",
+  "step": "packages/github/src/basstler/github/repository.py::Repository.__str__",
+  "title": "Gives full_name",
+  "called_at_line": 441,
+  "count": 2,
+  "marks": [],
+  "is_indirect": true
+ },
+ {
+  "pull_request": 551,
+  "commit": "115745a898c9b294724b542403634949186251e3",
+  "test": "packages/hub/tests/plan_site/test_local_build.py::test_the_local_build_renders_every_valid_plan_of_the_selected_repositories",
+  "callers": [
+   "packages/hub/src/basstler/plan_site/local_build.py::build_local_site",
+   "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build",
+   "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build_repository",
+   "packages/hub/src/basstler/plan_site/__main__.py::RepositorySite.build",
+   "packages/hub/src/basstler/plan_site/__main__.py::RepositorySite.skipped_page_of",
+   "packages/core/src/basstler/playbook/contribution.py::PackageContribution.installed_playbook_components",
+   "packages/core/src/basstler/playbook/contribution.py::PackageContribution.installed_package_contributions",
+   "Loads modules, which runs code itself",
+   "packages/core/src/basstler/class_property.py::classproperty.__get__"
+  ],
+  "step_before": "packages/hub/src/basstler/plan_site/session_page.py::SessionPageReport.phase",
+  "step": "packages/notes/src/basstler/setup/dependencies.py::UnreadableDependencyDeclarationError.exit_code",
+  "title": "Gives the status this kind of error ends a command with",
+  "called_at_line": 36,
+  "count": 2,
+  "marks": [
+   "added"
+  ],
+  "is_indirect": true
+ },
+ {
+  "pull_request": 552,
+  "commit": "d0c1ed7d8a9882220600dc5ffe9c7e581bf15068",
+  "test": "packages/hub/tests/plan_site/test_local_build.py::test_every_page_of_the_local_build_reads_github_through_the_server",
+  "callers": [
+   "packages/hub/src/basstler/plan_site/local_build.py::build_local_site",
+   "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build",
+   "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build_repository",
+   "packages/hub/src/basstler/plan_site/__main__.py::RepositorySite.build"
+  ],
+  "step_before": "packages/hub/src/basstler/plan_site/__main__.py::PlanSource.every_plan_in",
+  "step": "packages/hub/src/basstler/plan_site/__main__.py::RepositorySite.skipped_page_of",
+  "title": "Gives why it is left out of the site, logging it, or None when its manifest passes validation, or fails it \u2026",
+  "called_at_line": 437,
+  "count": 3,
+  "marks": [],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 552,
+  "commit": "d0c1ed7d8a9882220600dc5ffe9c7e581bf15068",
+  "test": "packages/hub/tests/plan_site/test_local_build.py::test_every_page_of_the_local_build_reads_github_through_the_server",
+  "callers": [],
+  "step_before": "packages/hub/src/basstler/plan_site/local_server.py::LocalSiteServer.api_root_under",
+  "step": "packages/hub/src/basstler/plan_site/local_build.py::build_local_site",
+  "title": "Build local site",
+  "called_at_line": 0,
+  "count": 1,
+  "marks": [],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 553,
+  "commit": "c4d7e108ccca5a8969d886e34754d2a3deca0e6c",
+  "test": "packages/rules/tests/code_rules/test_command_line.py::test_checking_fails_when_code_breaks_a_rule",
+  "callers": [
+   "packages/rules/src/basstler/code_rules/command_line.py::check",
+   "packages/rules/src/basstler/code_rules/ruleset.py::ProjectCodeRules.from_project",
+   "packages/core/src/basstler/playbook/playbook.py::PlaybookFile.read",
+   "packages/core/src/basstler/playbook/contribution.py::PackageContribution.installed_playbook_components",
+   "packages/core/src/basstler/playbook/contribution.py::PackageContribution.installed_package_contributions",
+   "Loads modules, which runs code itself",
+   "packages/core/src/basstler/class_property.py::classproperty.__get__"
+  ],
+  "step_before": "packages/notes/src/basstler/setup/session_start_steps.py::SetupVerdict.summary_label",
+  "step": "packages/notes/src/basstler/setup/session_start_steps.py::SetupVerdict.phase",
+  "title": "Phase of SetupVerdict",
+  "called_at_line": 36,
+  "count": 2,
+  "marks": [
+   "added"
+  ],
+  "is_indirect": true
+ },
+ {
+  "pull_request": 527,
+  "commit": "f9e9fa1b29ca643f95d7e3ce93cffa42b1624bba",
+  "test": "packages/stack/tests/stack/test_merge_probe.py::test_a_branch_the_remote_does_not_have_is_a_failed_git_command",
+  "callers": [
+   "Starts python -m basstler.stack.__main__ merge-probe --remote",
+   "packages/stack/src/basstler/stack/__main__.py::main"
+  ],
+  "step_before": "packages/core/src/basstler/standard_streams.py::StandardStreamHandler.emit",
+  "step": "packages/core/src/basstler/class_property.py::classproperty.__get__",
+  "title": "Gives the value for the owning class, or this descriptor while it is abstract",
+  "called_at_line": 371,
+  "count": 1,
+  "marks": [],
+  "is_indirect": true
+ },
+ {
+  "pull_request": 541,
+  "commit": "f61aeaf785dd597cd2e1a1a5ae4032fa65edd428",
+  "test": "packages/rules/tests/code_rules/test_command_line.py::test_checking_fails_when_code_breaks_a_rule",
+  "callers": [
+   "packages/rules/src/basstler/code_rules/command_line.py::check",
+   "packages/rules/src/basstler/code_rules/ruleset.py::ProjectCodeRules.from_project",
+   "packages/core/src/basstler/playbook/playbook.py::PlaybookFile.read"
+  ],
+  "step_before": "",
+  "step": "packages/core/src/basstler/playbook/playbook.py::PlaybookFile.path",
+  "title": "Where the module is, whether or not it exists",
+  "called_at_line": 121,
+  "count": 1,
+  "marks": [],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 542,
+  "commit": "02261e2b8f40cd409d52d82a3f9d602523d75c6a",
+  "test": "packages/hub/tests/plan_site/test_publication.py::test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails",
+  "callers": [
+   "packages/core/src/basstler/playbook/session_start.py::SessionStart.run",
+   "packages/core/src/basstler/playbook/session_start.py::SessionStart.answered_rows"
+  ],
+  "step_before": "packages/core/src/basstler/playbook/session_start.py::Deadline.has_passed",
+  "step": "packages/core/src/basstler/playbook/session_start.py::ChangingStep.answer_by",
+  "title": "Answer by of ChangingStep",
+  "called_at_line": 465,
+  "count": 1,
+  "marks": [],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 528,
+  "commit": "c6cea071e34bbdb6db6409305b3358ab0edc8930",
+  "test": "packages/hub/tests/plan_site/test_local_build.py::test_every_page_of_the_local_build_reads_github_through_the_server",
+  "callers": [
+   "packages/hub/src/basstler/plan_site/local_build.py::build_local_site",
+   "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build",
+   "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build_repository",
+   "packages/hub/src/basstler/plan_site/__main__.py::RepositorySite.build",
+   "packages/hub/src/basstler/plan_site/__main__.py::RepositorySite.publish",
+   "packages/hub/src/basstler/plan_site/plan_page.py::PlanPage.render"
+  ],
+  "step_before": "packages/hub/src/basstler/plan_site/item_classifier.py::ItemClassifier.classify",
+  "step": "packages/hub/src/basstler/plan_site/plan_overview.py::NextSteps.of_plan",
+  "title": "Gives the plan's next steps",
+  "called_at_line": 156,
+  "count": 2,
+  "marks": [
+   "changed inside"
+  ],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 533,
+  "commit": "8a4c2d236816af49430dafe83fdb81207c05ae01",
+  "test": "packages/rules/tests/code_rules/test_command_line.py::test_checking_fails_when_code_breaks_a_rule",
+  "callers": [
+   "packages/rules/src/basstler/code_rules/command_line.py::check",
+   "packages/rules/src/basstler/code_rules/ruleset.py::ProjectCodeRules.of_project",
+   "packages/core/src/basstler/playbook/playbook.py::PlaybookFile.read",
+   "packages/core/src/basstler/playbook/contribution.py::PackageContribution.installed_playbook_components"
+  ],
+  "step_before": "packages/core/src/basstler/playbook/contribution.py::PackageContribution.installed_package_contributions",
+  "step": "packages/core/src/basstler/class_property.py::classproperty.__get__",
+  "title": "Gives the value for the owning class, or this descriptor while it is abstract",
+  "called_at_line": 64,
+  "count": 10,
+  "marks": [],
+  "is_indirect": true
+ },
+ {
+  "pull_request": 536,
+  "commit": "de82ea2520fa565358caae6a2cad2eac87efc9c7",
+  "test": "packages/rules/tests/code_rules/test_command_line.py::test_checking_fails_when_code_breaks_a_rule",
+  "callers": [
+   "packages/rules/src/basstler/code_rules/command_line.py::check",
+   "packages/rules/src/basstler/code_rules/ruleset.py::ProjectCodeRules.of_project",
+   "packages/core/src/basstler/playbook/playbook.py::PlaybookFile.read"
+  ],
+  "step_before": "",
+  "step": "packages/core/src/basstler/playbook/playbook.py::PlaybookFile.path",
+  "title": "Where the module is, whether or not it exists",
+  "called_at_line": 121,
+  "count": 1,
+  "marks": [],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 545,
+  "commit": "23de9b6ba627fb347c388377b5b830d1433b369d",
+  "test": "packages/rules/tests/code_rules/test_command_line.py::test_checking_fails_when_code_breaks_a_rule",
+  "callers": [
+   "packages/rules/src/basstler/code_rules/command_line.py::check",
+   "packages/rules/src/basstler/code_rules/ruleset.py::ProjectCodeRules.from_project",
+   "packages/core/src/basstler/playbook/playbook.py::PlaybookFile.read",
+   "packages/core/src/basstler/playbook/contribution.py::PackageContribution.installed_playbook_components",
+   "packages/core/src/basstler/playbook/contribution.py::PackageContribution.installed_package_contributions",
+   "Loads modules, which runs code itself",
+   "packages/core/src/basstler/class_property.py::classproperty.__get__"
+  ],
+  "step_before": "packages/hub/src/basstler/plan_site/session_start_steps.py::MergeWorkflowCleanup.command_module",
+  "step": "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components",
+  "title": "Playbook components of HubContribution",
+  "called_at_line": 36,
+  "count": 1,
+  "marks": [
+   "changed inside"
+  ],
+  "is_indirect": true
+ },
+ {
+  "pull_request": 541,
+  "commit": "f61aeaf785dd597cd2e1a1a5ae4032fa65edd428",
+  "test": "packages/rules/tests/code_rules/test_command_line.py::test_checking_fails_when_code_breaks_a_rule",
+  "callers": [
+   "packages/rules/src/basstler/code_rules/command_line.py::check",
+   "packages/rules/src/basstler/code_rules/ruleset.py::ProjectCodeRules.from_project"
+  ],
+  "step_before": "packages/core/src/basstler/playbook/playbook.py::PlaybookFile.read",
+  "step": "packages/core/src/basstler/playbook/playbook.py::Playbook.components_of",
+  "title": "Gives the playbook's components of that kind, in order",
+  "called_at_line": 54,
+  "count": 1,
+  "marks": [],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 527,
+  "commit": "f9e9fa1b29ca643f95d7e3ce93cffa42b1624bba",
+  "test": "packages/stack/tests/stack/test_merge_probe.py::test_a_branch_the_remote_does_not_have_is_a_failed_git_command",
+  "callers": [
+   "Starts python -m basstler.stack.__main__ merge-probe --remote",
+   "packages/stack/src/basstler/stack/__main__.py::main",
+   "packages/stack/src/basstler/stack/__main__.py::merge_probe",
+   "packages/stack/src/basstler/stack/merge_probe.py::MergeProbe.run",
+   "packages/git/src/basstler/git/commands.py::GitCommandRunner.run"
+  ],
+  "step_before": "packages/git/src/basstler/git/commands.py::GitCommandRunner.attempt",
+  "step": "packages/git/src/basstler/git/commands.py::GitCommandResult.raise_if_failed",
+  "title": "Gives this result, when the command succeeded",
+  "called_at_line": 410,
+  "count": 2,
+  "marks": [],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 529,
+  "commit": "9e66eaac42cd89a4793d36b8b7f202285a11c3e0",
+  "test": "packages/hub/tests/plan_site/test_local_build.py::test_the_local_build_renders_every_valid_plan_of_the_selected_repositories",
+  "callers": [
+   "packages/hub/src/basstler/plan_site/local_build.py::build_local_site",
+   "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build",
+   "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build_repository",
+   "packages/hub/src/basstler/plan_site/__main__.py::RepositorySite.build",
+   "packages/hub/src/basstler/plan_site/__main__.py::RepositorySite.skipped_page_of",
+   "packages/core/src/basstler/playbook/contribution.py::PackageContribution.installed_playbook_components",
+   "packages/core/src/basstler/playbook/contribution.py::PackageContribution.installed_package_contributions",
+   "Loads modules, which runs code itself"
+  ],
+  "step_before": "packages/core/src/basstler/regular_expression.py::RegularExpression.either",
+  "step": "packages/core/src/basstler/regular_expression.py::CharacterSet.any_of",
+  "title": "Any of of CharacterSet",
+  "called_at_line": 65,
+  "count": 1,
+  "marks": [
+   "added"
+  ],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 551,
+  "commit": "115745a898c9b294724b542403634949186251e3",
+  "test": "packages/hub/tests/plan_site/test_local_build.py::test_the_local_build_renders_every_valid_plan_of_the_selected_repositories",
+  "callers": [
+   "packages/hub/src/basstler/plan_site/local_build.py::build_local_site",
+   "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build",
+   "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build_repository",
+   "packages/hub/src/basstler/plan_site/__main__.py::RepositorySite.build",
+   "packages/hub/src/basstler/plan_site/__main__.py::RepositorySite.skipped_page_of",
+   "packages/core/src/basstler/playbook/contribution.py::PackageContribution.installed_playbook_components",
+   "packages/core/src/basstler/playbook/contribution.py::PackageContribution.installed_package_contributions",
+   "Loads modules, which runs code itself",
+   "packages/core/src/basstler/class_property.py::classproperty.__get__"
+  ],
+  "step_before": "packages/notes/src/basstler/setup/dependencies.py::UnreadableDependencyDeclarationError.exit_code",
+  "step": "packages/notes/src/basstler/setup/checks.py::ToolingFilesCheck.check_name",
+  "title": "Check name of ToolingFilesCheck",
+  "called_at_line": 36,
+  "count": 2,
+  "marks": [
+   "added"
+  ],
+  "is_indirect": true
+ },
+ {
+  "pull_request": 548,
+  "commit": "f4977c98f333560f25605c117bbe0212b7e64123",
+  "test": "packages/hub/tests/plan_site/test_publication.py::test_a_proposal_to_remove_the_merge_workflow_that_has_begun_is_waited_for",
+  "callers": [
+   "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryChange.prepare"
+  ],
+  "step_before": "",
+  "step": "packages/hub/src/basstler/plan_site/merge_workflow_removal.py::MergeWorkflowRemovalProposal.prepare",
+  "title": "Runs code it was handed by: Read whether there is a merge workflow to remove, changing nothing",
+  "called_at_line": 214,
+  "count": 1,
+  "marks": [
+   "removed"
+  ],
+  "is_indirect": false
+ },
+ {
+  "pull_request": 525,
+  "commit": "3bd828f66d1bb9abaaa635cd3ba794660efd18c6",
+  "test": "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+  "callers": [
+   "packages/core/src/basstler/playbook/session_start.py::SessionStart.run"
+  ],
+  "step_before": "packages/core/src/basstler/playbook/session_start.py::SessionStart.ordered_steps",
+  "step": "packages/core/src/basstler/class_property.py::classproperty.__get__",
+  "title": "Gives the value for the owning class, or this descriptor while it is abstract",
+  "called_at_line": 256,
+  "count": 2,
+  "marks": [],
+  "is_indirect": true
+ },
+ {
+  "pull_request": 527,
+  "commit": "f9e9fa1b29ca643f95d7e3ce93cffa42b1624bba",
+  "test": "packages/stack/tests/stack/test_merge_probe.py::test_a_branch_the_remote_does_not_have_is_a_failed_git_command",
+  "callers": [
+   "Starts python -m basstler.stack.__main__ merge-probe --remote",
+   "packages/stack/src/basstler/stack/__main__.py::main"
+  ],
+  "step_before": "packages/stack/src/basstler/stack/__main__.py::merge_probe",
+  "step": "packages/core/src/basstler/standard_streams.py::StandardStreamHandler.emit",
+  "title": "Write record's message, and a line break, to its standard stream, and flush it",
+  "called_at_line": 370,
+  "count": 1,
+  "marks": [],
+  "is_indirect": true
+ }
+]
