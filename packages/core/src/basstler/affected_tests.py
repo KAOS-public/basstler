@@ -15,12 +15,14 @@ import subprocess
 import sys
 import sysconfig
 import tempfile
+import threading
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from functools import cached_property, reduce
 from enum import Enum, IntEnum, StrEnum
 from pathlib import Path, PurePosixPath
+from types import TracebackType
 
 import rustworkx
 from cyclopts import App
@@ -355,6 +357,75 @@ class SuiteInstallation:
 
 
 @dataclass(frozen=True, kw_only=True)
+class BackgroundInstaller:
+    """
+    Runs the programs installing environments in the background, one at a time, and ends
+    the one running when it is left.
+    """
+
+    leaving: threading.Event = field(default_factory=threading.Event)
+    """
+    Set once no install is needed any more.
+    """
+
+    worker: ThreadPoolExecutor = field(
+        default_factory=lambda: ThreadPoolExecutor(max_workers=1)
+    )
+    """
+    The one thread the installs wait for.
+    """
+
+    seconds_between_looks: float = 0.1
+    """
+    How long a running program is left alone before looking whether it ended.
+    """
+
+    def __enter__(self) -> BackgroundInstaller:
+        """
+        :return: The installer, for the installs to be handed to its :attr:`worker`.
+        """
+        return self
+
+    def __exit__(
+        self,
+        exception_type: type[BaseException] | None,
+        exception: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        """
+        Drop the installs still waiting and end the running one.
+        """
+        self.leaving.set()
+        self.worker.shutdown(cancel_futures=True)
+
+    def run_program(
+        self, *, call: ProgramCall, variables: Mapping[str, str]
+    ) -> SuiteInstallation:
+        """
+        Run one installing program, keeping what it prints from the output of the tests
+        running meanwhile.
+        """
+        with (
+            tempfile.TemporaryFile(
+                mode="w+", encoding="utf-8", errors="backslashreplace"
+            ) as printed,
+            subprocess.Popen(
+                call.words, env=variables, stdout=printed, stderr=subprocess.STDOUT
+            ) as program,
+        ):
+            while program.poll() is None and not self.leaving.wait(
+                timeout=self.seconds_between_looks
+            ):
+                continue
+            program.kill()
+            program.wait()
+            printed.seek(0)
+            # A Windows console's encoding lacks the characters progress bars use.
+            output = printed.read().encode("ascii", errors="replace").decode("ascii")
+        return SuiteInstallation(succeeded=program.returncode == 0, output=output)
+
+
+@dataclass(frozen=True, kw_only=True)
 class SuiteRun:
     """
     A run of every suite of a workspace, each in its distribution's own environment.
@@ -513,13 +584,25 @@ class SuiteRun:
             ),
         }
 
-    def install(self, *, distribution: Distribution) -> SuiteInstallation:
+    @staticmethod
+    def install_announcement(*, distribution: str) -> str:
+        """
+        :return: What is shown when installing *distribution*'s environment starts.
+        """
+        return f"Installing the environment of {distribution}"
+
+    def install(
+        self, *, distribution: Distribution, installer: BackgroundInstaller
+    ) -> SuiteInstallation:
         """
         Install the environment of *distribution*'s suites, and the browser if their
         tests need it.
+
+        :param installer: What runs the installing programs.
         """
+        logger.info(self.install_announcement(distribution=distribution))
         variables = self.environment_variables_of(distribution=distribution)
-        sync = self.run_installer(
+        sync = installer.run_program(
             call=self.sync_call(distribution=distribution), variables=variables
         )
         if (
@@ -527,32 +610,10 @@ class SuiteRun:
             or not self.environment_of(distribution=distribution).has_playwright
         ):
             return sync
-        browser = self.run_installer(
+        browser = installer.run_program(
             call=self.browser_call(distribution=distribution), variables=variables
         )
         return replace(browser, output=f"{sync.output}{browser.output}")
-
-    @staticmethod
-    def run_installer(
-        *, call: ProgramCall, variables: Mapping[str, str]
-    ) -> SuiteInstallation:
-        """
-        Run one installing program, keeping what it prints from the output of the tests
-        running meanwhile.
-        """
-        installer = subprocess.run(
-            call.words,
-            env=variables,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            encoding="utf-8",
-            errors="backslashreplace",
-        )
-        # A Windows console's encoding lacks the characters progress bars are drawn with.
-        output = installer.stdout.encode("ascii", errors="replace")
-        return SuiteInstallation(
-            succeeded=installer.returncode == 0, output=output.decode("ascii")
-        )
 
     def failed_suites(self, *, suites: Sequence[PytestSuite]) -> FailedSuites:
         """
@@ -561,9 +622,11 @@ class SuiteRun:
 
         :return: Those that failed, or whose environment did not install.
         """
-        with ThreadPoolExecutor(max_workers=1) as installer:
+        with BackgroundInstaller() as installer:
             installations = {
-                distribution: installer.submit(self.install, distribution=distribution)
+                distribution: installer.worker.submit(
+                    self.install, distribution=distribution, installer=installer
+                )
                 for distribution in dict.fromkeys(
                     suite.distribution for suite in suites
                 )
