@@ -222,7 +222,7 @@ while :; do
       || echo "Saving all the same: the priority policy never refuses a save." >&2
   fi
 
-  git -C "${SCRATCH_DIR}" add --all -- \
+  git -C "${SCRATCH_DIR}" add --force --all -- \
     "${PLANS_DIR}" \
     "${PLAN_BRANCH_INDEX_PATH}"
 
