@@ -261,3 +261,43 @@ def catches_everything(callback):
         pass
     raise_nothing = 1
     return raise_nothing
+
+
+class Outcome:
+    """
+    What came of something that may have failed.
+    """
+
+    failure: Refused | None = None
+    """
+    How it failed, ``None`` when it did not.
+    """
+
+    def raises_what_it_checked(self):
+        """
+        reads: field raising.Outcome.failure of argument self
+        raises: raising.Refused or a subclass
+        """
+        if self.failure is not None:
+            raise self.failure
+
+    def raises_what_it_did_not_check(self):
+        """
+        reads: field raising.Outcome.failure of argument self
+        raises: raising.Refused or a subclass
+        """
+        raise self.failure
+
+
+def raises_nothing_that_can_be_raised():
+    """
+    raises: builtins.TypeError
+    """
+    raise None
+
+
+def raises_a_number(value: int):
+    """
+    raises: builtins.TypeError
+    """
+    raise value

@@ -583,7 +583,14 @@ class StatementReading(ExpressionReading):
         :param node: The step.
         """
         self.assume(*value.assumptions)
-        for shape in value.ordered_shapes:
+        raisable = [one for one in value.ordered_shapes if self.may_be_raised(one)]
+        if value.shapes and not raisable:
+            self.note(
+                ExceptionRaised(DefinitionPlace("builtins.TypeError")),
+                node,
+                value.certainty,
+            )
+        for shape in raisable:
             certainty = value.certainty
             if isinstance(shape, ClassShape):
                 self.construct(shape, CallArguments(), node, certainty)
@@ -600,6 +607,22 @@ class StatementReading(ExpressionReading):
                 )
                 continue
             self.note(raised, node, certainty)
+
+    def may_be_raised(self, shape: Shape) -> bool:
+        """
+        :param shape: What something may be.
+        :return: Whether Python can raise it, unless it is known to refuse.
+        """
+        if not isinstance(shape, InstanceShape) or shape.class_place.file is not None:
+            return True
+        classes = self.knowledge.classes
+        inheriting = (
+            () if shape.is_exact else classes.subclasses.get(shape.class_place, ())
+        )
+        return any(
+            classes.is_subclass(place, DefinitionPlace(BASE_EXCEPTION)) is not False
+            for place in (shape.class_place, *(entry.place for entry in inheriting))
+        )
 
     @follow.register
     def follow_assertion(self, node: ast.Assert) -> None:

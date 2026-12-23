@@ -22,7 +22,7 @@ stated*. No fact told as proved was false. Three claims fell:
   of an unrelated mapping class of basstler, so 2,853 functions are said to raise
   `UndeclaredDistribution`. *Corrected since*: a subclass is left out when its header says
   it holds something else than the annotation does. `if self.failure is not None: raise self.failure` is said to
-  raise `NoneType`, in 649 functions.
+  raise `NoneType`, in 649 functions. *Corrected since*.
 - **"Does not change" can be false without a warning.** `apply(items, print)` is said to
   change no streams, and nothing is said to be open. The same happened to every function
   passed on that no description covers. *Corrected since*: such steps are now told or open.
