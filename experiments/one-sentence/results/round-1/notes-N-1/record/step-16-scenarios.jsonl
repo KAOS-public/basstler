@@ -1,0 +1,74 @@
+{"scenario": "check and titles of a good text; text without recipes; blanks at line ends and after marks do not count", "since": 1, "rule": 1, "passed": true}
+{"scenario": "line numbers count empty lines; mark alone is missing text also before the first title; ingredient or step before the first title", "since": 1, "rule": 1, "passed": true}
+{"scenario": "line without a mark is unknown; titles reports only the first wrong line", "since": 1, "rule": 1, "passed": true}
+{"scenario": "show prints tidily; show puts ingredients before steps and an empty line between recipes; show without recipes", "since": 2, "rule": 2, "passed": true}
+{"scenario": "bad amounts", "since": 2, "rule": 2, "passed": true}
+{"scenario": "missing name comes before bad amount", "since": 2, "rule": 2, "passed": true}
+{"scenario": "show reports wrong lines as in requirement 1", "since": 2, "rule": 1, "passed": true}
+{"scenario": "usage messages; wrong call is reported before wrong text; show with an error prints nothing of its result", "since": 3, "rule": 3, "passed": true}
+{"scenario": "commands are written exactly", "since": 3, "rule": 3, "passed": true}
+{"scenario": "printing amounts; halves are rounded upwards exactly; tiny amounts are printed as 0.01", "since": 4, "rule": 4, "passed": true}
+{"scenario": "mixed numbers; wrong decimals; large amounts stay exact", "since": 4, "rule": 4, "passed": true}
+{"scenario": "wrong fractions", "since": 4, "rule": 4, "passed": true}
+{"scenario": "duplicate titles; names are printed with single spaces; same ingredient several times in a recipe", "since": 5, "rule": 5, "passed": true}
+{"scenario": "steps are not names", "since": 5, "rule": 5, "passed": true}
+{"scenario": "names gathers and sorts; names compares in small letters by Unicode number; names without ingredients", "since": 6, "rule": 6, "passed": true}
+{"scenario": "names spells as at the first place", "since": 6, "rule": 5, "passed": true}
+{"scenario": "names follows the error rules", "since": 6, "rule": 3, "passed": true}
+{"scenario": "buy adds amounts with the same unit; buy leaves out the bare name if there is an amount; buy spells all lines as at the first place", "since": 7, "rule": 7, "passed": true}
+{"scenario": "buy adds exactly and rounds only the sum", "since": 7, "rule": 4, "passed": true}
+{"scenario": "buy sorts by name, then no unit first, then units", "since": 7, "rule": 6, "passed": true}
+{"scenario": "buy of nothing", "since": 7, "rule": 6, "passed": true}
+{"scenario": "buy treats equal names as one", "since": 7, "rule": 5, "passed": true}
+{"scenario": "buy reports a wrong text", "since": 7, "rule": 3, "passed": true}
+{"scenario": "show prints serves below the title; bad values of serves", "since": 8, "rule": 8, "passed": true}
+{"scenario": "messages for a serves line in order; keys are written exactly", "since": 8, "rule": 8, "passed": true}
+{"scenario": "scale example; scale uses the servings of each recipe; scale keeps units", "since": 9, "rule": 9, "passed": true}
+{"scenario": "scale with bad servings; scale without serves", "since": 9, "rule": 9, "passed": true}
+{"scenario": "scale calculates exactly", "since": 9, "rule": 4, "passed": true}
+{"scenario": "scale follows the order of errors", "since": 9, "rule": 3, "passed": true}
+{"scenario": "scale without recipes", "since": 9, "rule": 6, "passed": true}
+{"scenario": "time example; show prints times in hours and minutes; total of times", "since": 10, "rule": 10, "passed": true}
+{"scenario": "bad values of time", "since": 10, "rule": 10, "passed": true}
+{"scenario": "time line follows the rules for keys", "since": 10, "rule": 8, "passed": true}
+{"scenario": "show keeps the order of information lines", "since": 10, "rule": 8, "passed": true}
+{"scenario": "scale leaves the time alone", "since": 10, "rule": 9, "passed": true}
+{"scenario": "time is not sorted and may be empty", "since": 10, "rule": 6, "passed": true}
+{"scenario": "time follows the error rules", "since": 10, "rule": 3, "passed": true}
+{"scenario": "time prints titles with single spaces", "since": 10, "rule": 5, "passed": true}
+{"scenario": "json example; json key order and empty lists; json without recipes", "since": 11, "rule": 11, "passed": true}
+{"scenario": "json escapes only quote, backslash and tab", "since": 11, "rule": 11, "passed": true}
+{"scenario": "json amounts have the digits of show", "since": 11, "rule": 4, "passed": true}
+{"scenario": "json prints names with single spaces", "since": 11, "rule": 5, "passed": true}
+{"scenario": "json follows the error rules", "since": 11, "rule": 3, "passed": true}
+{"scenario": "only one recipe in every command so far; argument after only is always the title", "since": 12, "rule": 12, "passed": true}
+{"scenario": "title after only is a name", "since": 12, "rule": 5, "passed": true}
+{"scenario": "only with a title that is missing in the text; wrong lines of other recipes are reported with only", "since": 12, "rule": 12, "passed": true}
+{"scenario": "missing title and option given twice; other recipes without serves do not matter with only", "since": 12, "rule": 12, "passed": true}
+{"scenario": "rest of the call is checked without the option", "since": 12, "rule": 12, "passed": true}
+{"scenario": "empty lists with only", "since": 12, "rule": 6, "passed": true}
+{"scenario": "buy with only spells as in the chosen recipe", "since": 12, "rule": 7, "passed": true}
+{"scenario": "show and json print tags; tags counts recipes; tagged prints titles", "since": 13, "rule": 13, "passed": true}
+{"scenario": "bad values of tags", "since": 13, "rule": 13, "passed": true}
+{"scenario": "tags are names", "since": 13, "rule": 5, "passed": true}
+{"scenario": "tags line follows the rules for keys", "since": 13, "rule": 8, "passed": true}
+{"scenario": "tags is sorted and tagged is not", "since": 13, "rule": 6, "passed": true}
+{"scenario": "tags and tagged with empty lists", "since": 13, "rule": 6, "passed": true}
+{"scenario": "tags and tagged follow the error rules", "since": 13, "rule": 3, "passed": true}
+{"scenario": "tags and tagged with only", "since": 13, "rule": 12, "passed": true}
+{"scenario": "scale prints tags", "since": 13, "rule": 9, "passed": true}
+{"scenario": "optional ingredients in show and scale; optional ingredients in json; names lists optional ingredients", "since": 14, "rule": 14, "passed": true}
+{"scenario": "buy with and without optional ingredients; faults of optional ingredients", "since": 14, "rule": 14, "passed": true}
+{"scenario": "arguments of buy", "since": 14, "rule": 14, "passed": true}
+{"scenario": "optional lines do not decide the spelling in buy", "since": 14, "rule": 7, "passed": true}
+{"scenario": "buy with only optional ingredients", "since": 14, "rule": 6, "passed": true}
+{"scenario": "buy --all with only", "since": 14, "rule": 12, "passed": true}
+{"scenario": "buy example with grams and kilograms; size of the sum decides the unit; first buy example with joined units", "since": 15, "rule": 15, "passed": true}
+{"scenario": "other units stay apart; show, scale and json keep the units; buy --all joins units too", "since": 15, "rule": 15, "passed": true}
+{"scenario": "exact sum decides the unit before rounding", "since": 15, "rule": 4, "passed": true}
+{"scenario": "lines are sorted by the printed unit", "since": 15, "rule": 6, "passed": true}
+{"scenario": "check prints every wrong line once; wrong title line starts a recipe; wrong ingredient or step makes information too late", "since": 16, "rule": 16, "passed": true}
+{"scenario": "key with a bad value has been given; other commands report only the first wrong line", "since": 16, "rule": 16, "passed": true}
+{"scenario": "check with only prints all wrong lines of the text", "since": 16, "rule": 12, "passed": true}
+{"scenario": "home mark is not yet known", "since": 1, "rule": 1, "passed": true}
+{"scenario": "braces are not yet special", "since": 2, "rule": 2, "passed": true}

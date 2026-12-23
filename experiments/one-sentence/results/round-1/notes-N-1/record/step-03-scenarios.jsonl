@@ -1,0 +1,13 @@
+{"scenario": "check and titles of a good text; text without recipes; blanks at line ends and after marks do not count", "since": 1, "rule": 1, "passed": true}
+{"scenario": "line numbers count empty lines; mark alone is missing text also before the first title; ingredient or step before the first title", "since": 1, "rule": 1, "passed": true}
+{"scenario": "line without a mark is unknown; titles reports only the first wrong line", "since": 1, "rule": 1, "passed": true}
+{"scenario": "check stops at the first wrong line", "since": 1, "rule": 1, "passed": true}
+{"scenario": "show prints tidily; show puts ingredients before steps and an empty line between recipes; show without recipes", "since": 2, "rule": 2, "passed": true}
+{"scenario": "bad amounts", "since": 2, "rule": 2, "passed": true}
+{"scenario": "decimals and fractions are not yet amounts", "since": 2, "rule": 2, "passed": true}
+{"scenario": "missing name comes before bad amount", "since": 2, "rule": 2, "passed": true}
+{"scenario": "show reports wrong lines as in requirement 1", "since": 2, "rule": 1, "passed": true}
+{"scenario": "usage messages; wrong call is reported before wrong text; show with an error prints nothing of its result", "since": 3, "rule": 3, "passed": true}
+{"scenario": "commands are written exactly", "since": 3, "rule": 3, "passed": true}
+{"scenario": "home mark is not yet known", "since": 1, "rule": 1, "passed": true}
+{"scenario": "braces are not yet special", "since": 2, "rule": 2, "passed": true}
