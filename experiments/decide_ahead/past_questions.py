@@ -35,6 +35,16 @@ class ExperimentFile(PathEnumeration):
     Decisions sessions took themselves and wrote in a pull request's description.
     """
 
+    PAGE_TEMPLATE = Path(__file__).parent / "questions.html.jinja"
+    """
+    The template of the page.
+    """
+
+    PAGE = Path(__file__).parent / "questions.html"
+    """
+    The page that shows the past questions by kind.
+    """
+
 
 # %% what was noted without knowing the answer
 
@@ -282,7 +292,7 @@ class Answer(ValidatedJSONModel):
     """
 
 
-class PastChoice(ABC):
+class PastChoice(ValidatedJSONModel, ABC):
     """
     A choice whose facts were noted, and what the owner made of it.
     """
@@ -322,15 +332,36 @@ class PastChoice(ABC):
         return self.facts.question(title=self.title)
 
 
-class PastQuestion(PastChoice, ValidatedJSONModel):
+class End(StrEnum):
+    """
+    Whether a question turned out to need the owner.
+    """
+
+    HELD = "the recommended option held"
+    """
+    The owner took it, or it landed unopposed.
+    """
+
+    CHANGED = "the owner wanted something else"
+    """
+    Going ahead would have been undone.
+    """
+
+    NOTHING_RECOMMENDED = "nothing was recommended"
+    """
+    There was nothing to go ahead with.
+    """
+
+    NOT_KNOWN = "no answer to be seen"
+    """
+    The thread does not show what became of it.
+    """
+
+
+class PastQuestion(PastChoice):
     """
     A question a session put to the owner in a review thread.
     """
-
-    part: Part
-    title: str
-    url: str
-    facts: Facts
 
     pull_request: int
     """
@@ -376,6 +407,17 @@ class PastQuestion(PastChoice, ValidatedJSONModel):
         return None
 
     @property
+    def end(self) -> End:
+        """
+        Whether the question turned out to need the owner.
+        """
+        if self.facts.recommendation is RecommendationKind.NONE:
+            return End.NOTHING_RECOMMENDED
+        if self.was_changed is None:
+            return End.NOT_KNOWN
+        return End.CHANGED if self.was_changed else End.HELD
+
+    @property
     def waiting_time(self) -> timedelta | None:
         """
         From the question to the owner's own answer, ``None`` without one in the thread.
@@ -383,6 +425,20 @@ class PastQuestion(PastChoice, ValidatedJSONModel):
         if self.answer.source is not AnswerSource.OWNER:
             return None
         return self.answer.answered_at - self.asked_at
+
+    @property
+    def saved_waiting(self) -> timedelta | None:
+        """
+        The waiting that starting ahead would have saved: only for an option that was
+        proposed, not yet taken, and that the owner then took.
+        """
+        if (
+            self.facts.recommendation is RecommendationKind.STATED
+            and self.owner_answered
+            and self.was_changed is False
+        ):
+            return self.waiting_time
+        return None
 
     @property
     def redoing_time(self) -> timedelta | None:
@@ -424,15 +480,10 @@ class OwnerReaction(StrEnum):
     """
 
 
-class WrittenDecision(PastChoice, ValidatedJSONModel):
+class WrittenDecision(PastChoice):
     """
     A decision a session took itself and wrote in its pull request's description.
     """
-
-    part: Part
-    title: str
-    url: str
-    facts: Facts
 
     is_decision: bool
     """

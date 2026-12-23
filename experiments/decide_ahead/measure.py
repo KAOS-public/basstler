@@ -1,13 +1,12 @@
 """
 Recompute every number of the report from ``data/``::
 
-    python -m experiments.decide_ahead.measure older newer
+    python -m experiments.decide_ahead.measure
 """
 
 from __future__ import annotations
 
 import logging
-import sys
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -45,6 +44,13 @@ class Sorter(ABC):
         :return: What a session would have done with it.
         """
 
+    def ahead(self, *, choices: Iterable[PastChoice]) -> list[PastChoice]:
+        """
+        :param choices: The choices to sort.
+        :return: Those a session would not have waited for.
+        """
+        return [c for c in choices if self.handling(choice=c) is not Handling.WAIT]
+
 
 class PlainRival(Sorter):
     """
@@ -66,6 +72,9 @@ class ReservedList(PlainRival):
     """
 
     def handling(self, *, choice: PastChoice) -> Handling:
+        """
+        As :meth:`PlainRival.handling`, but a reserved choice waits.
+        """
         if choice.facts.reserved:
             return Handling.WAIT
         return super().handling(choice=choice)
@@ -77,6 +86,9 @@ class FirstRules(ReservedList):
     """
 
     def handling(self, *, choice: PastChoice) -> Handling:
+        """
+        As :meth:`ReservedList.handling`, but more choices wait, and some are decided.
+        """
         if (
             choice.facts.only_owner_knows
             or choice.facts.undo is not UndoReach.SAME_BRANCH
@@ -125,9 +137,13 @@ class Share:
         outcomes = [choice.was_changed for choice in choices]
         return cls(count=sum(outcomes), total=len(outcomes))
 
-    def __str__(self) -> str:
+    @property
+    def range(self) -> tuple[float, float]:
+        """
+        The lowest and highest true rate this count fits with, at 95% (Wilson's range).
+        """
         if not self.total:
-            return "0 of 0"
+            return 0.0, 1.0
         z = NormalDist().inv_cdf(0.975)
         rate = self.count / self.total
         center = rate + z**2 / (2 * self.total)
@@ -135,9 +151,18 @@ class Share:
             z * (rate * (1 - rate) / self.total + z**2 / (4 * self.total**2)) ** 0.5
         )
         scale = 1 + z**2 / self.total
+        return (center - spread) / scale, (center + spread) / scale
+
+    def __str__(self) -> str:
+        """
+        The count, its rate and its range.
+        """
+        if not self.total:
+            return "0 of 0"
+        low, high = self.range
         return (
-            f"{self.count} of {self.total} ({rate:.0%}, 95% range "
-            f"{(center - spread) / scale:.0%} to {(center + spread) / scale:.0%})"
+            f"{self.count} of {self.total} ({self.count / self.total:.0%}, "
+            f"95% range {low:.0%} to {high:.0%})"
         )
 
 
@@ -199,6 +224,7 @@ class PartMeasures:
             logger.info(f"H2/H4/H5 on: {sample}")
             for sorter in (PlainRival(), ReservedList(), FirstRules(), SettledRules()):
                 self._print_sorted(sorter=sorter, choices=choices)
+        self._print_recommendation_kinds(answered=answered)
         self._print_all_sorted()
         self._print_times(answered=answered)
 
@@ -212,13 +238,27 @@ class PartMeasures:
             handling: [c for c in choices if sorter.handling(choice=c) is handling]
             for handling in Handling
         }
-        ahead = by_handling[Handling.DECIDE] + by_handling[Handling.START]
-        logger.info(
-            f"  {type(sorter).__name__}: ahead changed {Share.of_changed(choices=ahead)}"
-        )
+        ahead = Share.of_changed(choices=sorter.ahead(choices=choices))
+        logger.info(f"  {type(sorter).__name__}: ahead changed {ahead}")
         for handling, sorted_choices in by_handling.items():
             changed = Share.of_changed(choices=sorted_choices)
             logger.info(f"    {handling}: {changed.count}/{changed.total} changed")
+
+    def _print_recommendation_kinds(self, *, answered: list[PastQuestion]) -> None:
+        """
+        Print how the two ways to recommend fared, and the waiting that going ahead
+        would have saved: that for an option only proposed, and then taken.
+
+        :param answered: The questions with the owner's word seen.
+        """
+        for kind in (RecommendationKind.STATED, RecommendationKind.DEFAULT):
+            of_kind = [q for q in answered if q.facts.recommendation is kind]
+            asked = sum(q.facts.recommendation is kind for q in self.questions)
+            logger.info(
+                f"{kind}: {asked} questions, changed {Share.of_changed(choices=of_kind)}"
+            )
+        saved = [q.saved_waiting for q in answered if q.saved_waiting]
+        logger.info(f"Waiting that going ahead would have saved: {hours(saved)}")
 
     def _print_all_sorted(self) -> None:
         """
@@ -250,19 +290,19 @@ class PartMeasures:
             )
 
 
-def main(*, parts: tuple[Part, ...]) -> None:
+def main() -> None:
     """
-    :param parts: The parts to measure, each on its own.
+    Print the numbers of each half, then of both together.
     """
-    for part in parts:
-        logger.info(f"\n== {part} ==")
+    for parts in ((Part.OLDER,), (Part.NEWER,), tuple(Part)):
+        logger.info(f"\n== {' and '.join(parts)} ==")
         PartMeasures(
-            questions=tuple(q for q in PastQuestion.read_all() if q.part is part),
-            decisions=tuple(d for d in WrittenDecision.read_all() if d.part is part),
+            questions=tuple(q for q in PastQuestion.read_all() if q.part in parts),
+            decisions=tuple(d for d in WrittenDecision.read_all() if d.part in parts),
         ).print_all()
 
 
 if __name__ == "__main__":
     logger.addHandler(StandardStreamHandler())
     logger.setLevel(logging.INFO)
-    main(parts=tuple(Part(argument) for argument in sys.argv[1:]))
+    main()

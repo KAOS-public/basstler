@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+{# The page of the past questions; `python -m experiments.decide_ahead.page` renders it. #}
+{% set end_classes = {End.HELD: "held", End.CHANGED: "changed", End.NOTHING_RECOMMENDED: "nothing", End.NOT_KNOWN: "unknown"} %}
+{% set end_labels = {End.HELD: "Did not need the owner", End.CHANGED: "Needed the owner", End.NOTHING_RECOMMENDED: "Nothing recommended", End.NOT_KNOWN: "No answer to be seen"} %}
+{% set kind_titles = {"decide": "Decide and write it down", "start": "Start, ask, undo if needed", "wait": "Wait for the answer"} %}
+{% macro percent(share) %}{{ "%.0f"|format(100 * share.count / share.total) }}%{% endmacro %}
+{% macro duration(time) %}{% set hours = time.total_seconds() / 3600 %}{% if hours < 1 %}{{ "%.0f"|format(hours * 60) }} min{% else %}{{ "%.1f"|format(hours) }} h{% endif %}{% endmacro %}
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which questions needed an answer?</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface: #ffffff; --ink: #191919; --soft-ink: #666666; --line: #e3e3e1;
+  --held: #257de0; --changed: #f47230; --nothing: #a3a3a0; --unknown: #d9d9d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: #191919; --ink: #efefef; --soft-ink: #9c9c9c; --line: #343432;
+    --held: #338ced; --changed: #e76624; --nothing: #777774; --unknown: #474745;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #191919; --ink: #efefef; --soft-ink: #9c9c9c; --line: #343432;
+  --held: #338ced; --changed: #e76624; --nothing: #777774; --unknown: #474745;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 1rem; text-wrap: balance; }
+h2 { font-size: 1.25rem; margin: 3rem 0 .4rem; }
+p { max-width: 44rem; margin: .5rem 0; }
+.soft { color: var(--soft-ink); }
+a { color: inherit; text-underline-offset: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: 1rem 0; font-size: .875rem; }
+.legend i, td i { display: inline-block; width: .7rem; height: .7rem; border-radius: 2px; margin-right: .4rem; }
+.held { background: var(--held); } .changed { background: var(--changed); }
+.nothing { background: var(--nothing); } .unknown { background: var(--unknown); }
+.kind { display: grid; grid-template-columns: 15rem 1fr; gap: .25rem 1rem; align-items: center; margin: .9rem 0; }
+.kind small { display: block; color: var(--soft-ink); }
+.bar { display: flex; gap: 2px; height: 1.4rem; }
+.bar span { min-width: 3px; }
+.bar span:last-child { border-radius: 0 4px 4px 0; }
+.counts { grid-column: 2; font-size: .875rem; color: var(--soft-ink); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: .5rem .8rem .5rem 0; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; color: var(--soft-ink); }
+.number { white-space: nowrap; }
+.track { position: relative; width: 14rem; height: 1.3rem; background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat; }
+.track b { position: absolute; top: .5rem; height: .3rem; border-radius: 2px; background: var(--changed); opacity: .4; }
+.track u { position: absolute; top: .3rem; width: .7rem; height: .7rem; margin-left: -.35rem; border-radius: 50%; background: var(--changed); box-shadow: 0 0 0 2px var(--surface); }
+.filters { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin: 1rem 0; font-size: .9rem; }
+select { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--soft-ink); border-radius: 4px; padding: .25rem .4rem; margin-left: .3rem; }
+[hidden] { display: none; }
+@media (max-width: 40rem) {
+  .kind { grid-template-columns: 1fr; } .counts { grid-column: 1; }
+}
+</style>
+</head>
+<body>
+<main>
+{% set plain = all_results[0] %}
+{% set rules = all_results[1] %}
+{% set newer_plain = newer_results[0] %}
+{% set newer_rules = newer_results[1] %}
+<h1>Which questions needed an answer? Rules could not tell beforehand</h1>
+<p>Sessions working on basstler put {{ page.questions|length }} questions to the owner in
+review threads. In {{ plain.questions|length }} of them an option was recommended and the
+owner's answer can be seen. The owner wanted something else in
+{{ plain.questions|selectattr("was_changed")|list|length }}: about one in three.</p>
+<p>The rules of <code>decide-ahead</code> sort a question before it is asked. On the newer
+questions, which they had not been settled on, they did exactly as well as the plain rule
+&ldquo;start with the recommended option, unless it is on the never list&rdquo;:
+{{ newer_rules.changed.count }} of {{ newer_rules.changed.total }} started for nothing, against
+{{ newer_plain.changed.count }} of {{ newer_plain.changed.total }}. So the plain rule is
+recommended, not the command.</p>
+
+<h2>The past questions by kind</h2>
+<p class="soft">What the rules would have done with each question, and how it ended.
+&ldquo;Did not need the owner&rdquo; means the recommended option was taken, or landed without
+an objection; whether the owner agreed or only trusted it cannot be known.</p>
+<div class="legend">
+{% for end in End %}
+  <span><i class="{{ end_classes[end] }}"></i>{{ end_labels[end] }}</span>
+{% endfor %}
+</div>
+{% for kind in page.kinds %}
+<div class="kind">
+  <div>{{ kind_titles[kind.handling] }}<small>{{ kind.questions|length }} questions</small></div>
+  <div class="bar" style="width: {{ "%.1f"|format(100 * kind.questions|length / (page.kinds|map(attribute="questions")|map("length")|max)) }}%">
+  {% for end in End if kind.count_of_end[end] %}
+    <span class="{{ end_classes[end] }}" style="flex: {{ kind.count_of_end[end] }}" title="{{ end_labels[end] }}: {{ kind.count_of_end[end] }} of {{ kind.questions|length }}"></span>
+  {% endfor %}
+  </div>
+  <div class="counts">
+  {%- for end in End if kind.count_of_end[end] %}{{ kind.count_of_end[end] }} {{ end_labels[end]|lower }}{{ "" if loop.last else " · " }}{% endfor -%}
+  </div>
+</div>
+{% endfor %}
+
+<h2>Going ahead without waiting: how often for nothing, and the waiting saved</h2>
+<p class="soft">Only the {{ plain.questions|length }} questions where the owner's answer is seen.
+The dot is the share of started work the owner wanted otherwise; the band is where the true
+share lies with 95% certainty. Saved waiting counts only options not yet taken when the
+question was asked, with the answer's time known.</p>
+<div class="scroll">
+<table>
+<thead><tr><th>Way to sort</th><th>Went ahead</th><th>Wanted otherwise</th><th>0% to 100%</th><th>Waiting saved</th></tr></thead>
+<tbody>
+{% for result in all_results %}
+{% set low, high = result.changed.range %}
+<tr>
+  <td>{{ result.title }}</td>
+  <td class="number">{{ result.changed.total }} of {{ result.questions|length }}</td>
+  <td class="number">{{ result.changed.count }} ({{ percent(result.changed) }})</td>
+  <td><div class="track" title="{{ result.changed }}"><b style="left: {{ "%.1f"|format(100 * low) }}%; width: {{ "%.1f"|format(100 * (high - low)) }}%"></b><u style="left: {{ "%.1f"|format(100 * result.changed.count / result.changed.total) }}%"></u></div></td>
+  <td class="number">{{ "%.0f"|format(result.saved_hours) }} h</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<p>basstler's own list points the wrong way here: the choices it lets a session make were
+overruled more often than the ones it keeps for the user, which were mostly &ldquo;in this pull
+request or a later one?&rdquo;.</p>
+<p>The saving is small either way: about {{ "%.0f"|format(plain.saved_hours) }} hours over two
+months, and the session may have worked on something else meanwhile. What sessions decided
+themselves and only wrote down was overruled far less: {{ decisions_changed.count }} of
+{{ decisions_changed.total }}. That is a lowest estimate, as a description may have been
+corrected later, and nobody can tell whether the owner read each of them.</p>
+
+<h2>Every question</h2>
+<div class="filters">
+  <label>Kind <select id="kind"><option value="">all</option>{% for kind in page.kinds %}<option value="{{ kind.handling }}">{{ kind.handling }}</option>{% endfor %}</select></label>
+  <label>How it ended <select id="end"><option value="">all</option>{% for end in End %}<option value="{{ end_classes[end] }}">{{ end_labels[end]|lower }}</option>{% endfor %}</select></label>
+  <span class="soft" id="shown" aria-live="polite">{{ page.questions|length }} questions</span>
+</div>
+<div class="scroll">
+<table id="questions">
+<thead><tr><th>Question</th><th>Kind, and why</th><th>How it ended</th><th>Waited</th></tr></thead>
+<tbody>
+{% for kind in page.kinds %}
+{% for question in kind.questions %}
+<tr data-kind="{{ kind.handling }}" data-end="{{ end_classes[question.end] }}">
+  <td><a href="{{ question.url }}">{{ question.title }}</a> <span class="soft">#{{ question.pull_request }}</span></td>
+  <td><strong>{{ kind.handling }}</strong>: {{ question.past_question.sorting_rule.value }}</td>
+  <td><i class="{{ end_classes[question.end] }}"></i>{{ end_labels[question.end] }}</td>
+  <td class="number">{% if question.waiting_time is not none %}{{ duration(question.waiting_time) }}{% else %}<span class="soft">not known</span>{% endif %}</td>
+</tr>
+{% endfor %}
+{% endfor %}
+</tbody>
+</table>
+</div>
+</main>
+<script>
+const filters = {kind: document.getElementById("kind"), end: document.getElementById("end")};
+function filterQuestions() {
+  let shown = 0;
+  for (const row of document.querySelectorAll("#questions tbody tr")) {
+    row.hidden = Object.entries(filters).some(([key, filter]) => filter.value && filter.value !== row.dataset[key]);
+    shown += !row.hidden;
+  }
+  document.getElementById("shown").textContent = `${shown} questions`;
+}
+for (const filter of Object.values(filters)) filter.addEventListener("change", filterQuestions);
+</script>
+</body>
+</html>

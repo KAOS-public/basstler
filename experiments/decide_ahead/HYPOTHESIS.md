@@ -121,3 +121,24 @@ given without the threads the author had read.
   the blind reader's.
 - 222 of the 253 written-down lines are choices; the other 31 state facts and are left out
   of H5.
+
+**2026-12-23, tested once on the newer half.** The rules were pushed (commit `88b296d8`)
+before this half was read.
+
+| Hypothesis | Needed | Measured | Verdict |
+| --- | --- | --- | --- |
+| H1 | 80% taken | 26 of 40 (65%) | refuted |
+| H2 | half go ahead, at most 5% of them changed | 19 of 19 go ahead, 6 changed (32%) | refuted |
+| H3 | redone faster than waited in 80% | 5 of 8 | refuted |
+| H4 | 5 points fewer changed than the plain rival | the same 6 of 19 | refuted |
+| H5 | at most 5% changed; *wait* holds twice its share of them | 3 of 222; none of the 3 is in *wait* | first part holds, second refuted |
+
+- H3 is counted over both halves (3 of 3 older, 2 of 5 newer); no rule was settled on it.
+- All 14 answers noted as "something else" were read again: the notes are right. Two of
+  them, 4304840781 and 4306550173, are one question asked twice, so it is 13 of 39
+  distinct questions.
+- *Seen only afterwards, so not a result:* in 7 of the 14 the owner's comment had already
+  asked for something, and the session recommended leaving it as it was.
+- *Correction.* Commit `88b296d8` was pushed with findings of `basstler code-rules check`
+  in the experiment's scripts, missed because its exit status was hidden. Fixed in the next
+  commit; no number changed.

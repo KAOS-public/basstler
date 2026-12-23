@@ -1,0 +1,1370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which questions needed an answer?</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface: #ffffff; --ink: #191919; --soft-ink: #666666; --line: #e3e3e1;
+  --held: #257de0; --changed: #f47230; --nothing: #a3a3a0; --unknown: #d9d9d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: #191919; --ink: #efefef; --soft-ink: #9c9c9c; --line: #343432;
+    --held: #338ced; --changed: #e76624; --nothing: #777774; --unknown: #474745;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #191919; --ink: #efefef; --soft-ink: #9c9c9c; --line: #343432;
+  --held: #338ced; --changed: #e76624; --nothing: #777774; --unknown: #474745;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 1rem; text-wrap: balance; }
+h2 { font-size: 1.25rem; margin: 3rem 0 .4rem; }
+p { max-width: 44rem; margin: .5rem 0; }
+.soft { color: var(--soft-ink); }
+a { color: inherit; text-underline-offset: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: 1rem 0; font-size: .875rem; }
+.legend i, td i { display: inline-block; width: .7rem; height: .7rem; border-radius: 2px; margin-right: .4rem; }
+.held { background: var(--held); } .changed { background: var(--changed); }
+.nothing { background: var(--nothing); } .unknown { background: var(--unknown); }
+.kind { display: grid; grid-template-columns: 15rem 1fr; gap: .25rem 1rem; align-items: center; margin: .9rem 0; }
+.kind small { display: block; color: var(--soft-ink); }
+.bar { display: flex; gap: 2px; height: 1.4rem; }
+.bar span { min-width: 3px; }
+.bar span:last-child { border-radius: 0 4px 4px 0; }
+.counts { grid-column: 2; font-size: .875rem; color: var(--soft-ink); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: .5rem .8rem .5rem 0; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; color: var(--soft-ink); }
+.number { white-space: nowrap; }
+.track { position: relative; width: 14rem; height: 1.3rem; background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat; }
+.track b { position: absolute; top: .5rem; height: .3rem; border-radius: 2px; background: var(--changed); opacity: .4; }
+.track u { position: absolute; top: .3rem; width: .7rem; height: .7rem; margin-left: -.35rem; border-radius: 50%; background: var(--changed); box-shadow: 0 0 0 2px var(--surface); }
+.filters { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin: 1rem 0; font-size: .9rem; }
+select { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--soft-ink); border-radius: 4px; padding: .25rem .4rem; margin-left: .3rem; }
+[hidden] { display: none; }
+@media (max-width: 40rem) {
+  .kind { grid-template-columns: 1fr; } .counts { grid-column: 1; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Which questions needed an answer? Rules could not tell beforehand</h1>
+<p>Sessions working on basstler put 197 questions to the owner in
+review threads. In 40 of them an option was recommended and the
+owner's answer can be seen. The owner wanted something else in
+14: about one in three.</p>
+<p>The rules of <code>decide-ahead</code> sort a question before it is asked. On the newer
+questions, which they had not been settled on, they did exactly as well as the plain rule
+&ldquo;start with the recommended option, unless it is on the never list&rdquo;:
+6 of 19 started for nothing, against
+6 of 19. So the plain rule is
+recommended, not the command.</p>
+
+<h2>The past questions by kind</h2>
+<p class="soft">What the rules would have done with each question, and how it ended.
+&ldquo;Did not need the owner&rdquo; means the recommended option was taken, or landed without
+an objection; whether the owner agreed or only trusted it cannot be known.</p>
+<div class="legend">
+  <span><i class="held"></i>Did not need the owner</span>
+  <span><i class="changed"></i>Needed the owner</span>
+  <span><i class="nothing"></i>Nothing recommended</span>
+  <span><i class="unknown"></i>No answer to be seen</span>
+</div>
+<div class="kind">
+  <div>Decide and write it down<small>40 questions</small></div>
+  <div class="bar" style="width: 37.4%">
+    <span class="held" style="flex: 24" title="Did not need the owner: 24 of 40"></span>
+    <span class="changed" style="flex: 7" title="Needed the owner: 7 of 40"></span>
+    <span class="unknown" style="flex: 9" title="No answer to be seen: 9 of 40"></span>
+  </div>
+  <div class="counts">24 did not need the owner · 7 needed the owner · 9 no answer to be seen</div>
+</div>
+<div class="kind">
+  <div>Start, ask, undo if needed<small>107 questions</small></div>
+  <div class="bar" style="width: 100.0%">
+    <span class="held" style="flex: 63" title="Did not need the owner: 63 of 107"></span>
+    <span class="changed" style="flex: 24" title="Needed the owner: 24 of 107"></span>
+    <span class="unknown" style="flex: 20" title="No answer to be seen: 20 of 107"></span>
+  </div>
+  <div class="counts">63 did not need the owner · 24 needed the owner · 20 no answer to be seen</div>
+</div>
+<div class="kind">
+  <div>Wait for the answer<small>50 questions</small></div>
+  <div class="bar" style="width: 46.7%">
+    <span class="held" style="flex: 14" title="Did not need the owner: 14 of 50"></span>
+    <span class="changed" style="flex: 1" title="Needed the owner: 1 of 50"></span>
+    <span class="nothing" style="flex: 34" title="Nothing recommended: 34 of 50"></span>
+    <span class="unknown" style="flex: 1" title="No answer to be seen: 1 of 50"></span>
+  </div>
+  <div class="counts">14 did not need the owner · 1 needed the owner · 34 nothing recommended · 1 no answer to be seen</div>
+</div>
+
+<h2>Going ahead without waiting: how often for nothing, and the waiting saved</h2>
+<p class="soft">Only the 40 questions where the owner's answer is seen.
+The dot is the share of started work the owner wanted otherwise; the band is where the true
+share lies with 95% certainty. Saved waiting counts only options not yet taken when the
+question was asked, with the answer's time known.</p>
+<div class="scroll">
+<table>
+<thead><tr><th>Way to sort</th><th>Went ahead</th><th>Wanted otherwise</th><th>0% to 100%</th><th>Waiting saved</th></tr></thead>
+<tbody>
+<tr>
+  <td>Plain rule: start with the recommended option</td>
+  <td class="number">39 of 40</td>
+  <td class="number">14 (36%)</td>
+  <td><div class="track" title="14 of 39 (36%, 95% range 23% to 52%)"><b style="left: 22.7%; width: 28.8%"></b><u style="left: 35.9%"></u></div></td>
+  <td class="number">40 h</td>
+</tr>
+<tr>
+  <td>The command&#39;s rules</td>
+  <td class="number">37 of 40</td>
+  <td class="number">14 (38%)</td>
+  <td><div class="track" title="14 of 37 (38%, 95% range 24% to 54%)"><b style="left: 24.1%; width: 29.8%"></b><u style="left: 37.8%"></u></div></td>
+  <td class="number">39 h</td>
+</tr>
+<tr>
+  <td>The first rules, before they were settled</td>
+  <td class="number">13 of 40</td>
+  <td class="number">8 (62%)</td>
+  <td><div class="track" title="8 of 13 (62%, 95% range 36% to 82%)"><b style="left: 35.5%; width: 46.8%"></b><u style="left: 61.5%"></u></div></td>
+  <td class="number">0 h</td>
+</tr>
+<tr>
+  <td>basstler&#39;s list of choices kept for the user</td>
+  <td class="number">13 of 40</td>
+  <td class="number">8 (62%)</td>
+  <td><div class="track" title="8 of 13 (62%, 95% range 36% to 82%)"><b style="left: 35.5%; width: 46.8%"></b><u style="left: 61.5%"></u></div></td>
+  <td class="number">0 h</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>basstler's own list points the wrong way here: the choices it lets a session make were
+overruled more often than the ones it keeps for the user, which were mostly &ldquo;in this pull
+request or a later one?&rdquo;.</p>
+<p>The saving is small either way: about 40 hours over two
+months, and the session may have worked on something else meanwhile. What sessions decided
+themselves and only wrote down was overruled far less: 3 of
+222. That is a lowest estimate, as a description may have been
+corrected later, and nobody can tell whether the owner read each of them.</p>
+
+<h2>Every question</h2>
+<div class="filters">
+  <label>Kind <select id="kind"><option value="">all</option><option value="decide">decide</option><option value="start">start</option><option value="wait">wait</option></select></label>
+  <label>How it ended <select id="end"><option value="">all</option><option value="held">did not need the owner</option><option value="changed">needed the owner</option><option value="nothing">nothing recommended</option><option value="unknown">no answer to be seen</option></select></label>
+  <span class="soft" id="shown" aria-live="polite">197 questions</span>
+</div>
+<div class="scroll">
+<table id="questions">
+<thead><tr><th>Question</th><th>Kind, and why</th><th>How it ended</th><th>Waited</th></tr></thead>
+<tbody>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/1#discussion_r4304843060">Read the version from plugin.json at build, or drop that description section</a> <span class="soft">#1</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number">10.4 h</td>
+</tr>
+<tr data-kind="decide" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/1#discussion_r4306546926">Move the older module constants into enums here or separately</a> <span class="soft">#1</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number">2.2 h</td>
+</tr>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/1#discussion_r4306548238">Fold setup automation into an existing item and start copying plans</a> <span class="soft">#1</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number">42 min</td>
+</tr>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/1#discussion_r4306937239">Sweep the test modules&#39; constants into the shared constants file too</a> <span class="soft">#1</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/6#discussion_r4309071516">Generate the HTML pages from Python in a separate plan item</a> <span class="soft">#6</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/32#discussion_r4367493513">Convert the other test suites to the git command runner</a> <span class="soft">#32</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/56#discussion_r4368229428">Add a shared validating URL type as its own item</a> <span class="soft">#56</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/56#discussion_r4368229550">Introduce a commit type across the package or keep strings</a> <span class="soft">#56</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/68#discussion_r4371591815">Move the remaining promotion functions into classes too</a> <span class="soft">#68</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/48#discussion_r4372831275">Merge the two GitHub clients and their exit codes</a> <span class="soft">#48</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/48#discussion_r4372897157">Convert the older document references to relative links in a follow-up</a> <span class="soft">#48</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/83#discussion_r4433621977">Clean up the same redundant path value access elsewhere</a> <span class="soft">#83</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/156#discussion_r4503269302">Clean up the remaining payload key enums in a separate change</a> <span class="soft">#156</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/158#discussion_r4504482739">Let GitHub writers accept and serialize body models themselves</a> <span class="soft">#158</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number">11.1 h</td>
+</tr>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/140#discussion_r4508240136">Turn the hub file&#39;s parsing into a validated model here</a> <span class="soft">#140</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/140#discussion_r4508242152">Give workflow templates dataclasses of values in a separate change</a> <span class="soft">#140</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number">16 min</td>
+</tr>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/141#discussion_r4513765291">Split the large plan page class further in a separate cleanup</a> <span class="soft">#141</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/185#discussion_r4516081421">Add a plan item for splitting the large plan site modules</a> <span class="soft">#185</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/191#discussion_r4523500987">Record listings as structured models in tests in another change</a> <span class="soft">#191</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/154#discussion_r4562543869">Wait for the workspace split to infer module placement from folders</a> <span class="soft">#154</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number">30 min</td>
+</tr>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/213#discussion_r4573483477">Rename the other existing methods named by a bare preposition</a> <span class="soft">#213</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/213#discussion_r4577542670">Rename the remaining preposition-named methods here too</a> <span class="soft">#213</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/215#discussion_r4581034037">Design a generic specification base separately or in this change</a> <span class="soft">#215</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/215#discussion_r4581036418">Settle explicit partial descriptions of GitHub objects as a separate design</a> <span class="soft">#215</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/215#discussion_r4581039838">Remodel the remaining GitHub code in its own plan item</a> <span class="soft">#215</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/222#discussion_r4607961726">Move all checkers to libcst, here or in a follow-up</a> <span class="soft">#222</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/215#discussion_r4608115304">Merge two pull request models and move outside repository fields</a> <span class="soft">#215</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/222#discussion_r4612499758">Whether to write code patterns in a higher-level query language later</a> <span class="soft">#222</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/222#discussion_r4613748836">Whether to replace line numbers in the other tests here too</a> <span class="soft">#222</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/220#discussion_r4647502693">Whether to convert older tests that still assert line numbers</a> <span class="soft">#220</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/289#discussion_r4658300757">Whether to add a model of package indexes to the source</a> <span class="soft">#289</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/290#discussion_r4659975102">Whether to add a mixin for the plugin root field</a> <span class="soft">#290</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/412#discussion_r4813382862">Whether the repository mixin means belonging or any association</a> <span class="soft">#412</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/419#discussion_r4824607932">Whether to plan a literature study on finishing versus switching topics</a> <span class="soft">#419</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/419#discussion_r4830845749">Whether the written repository mixin comes here or in another item</a> <span class="soft">#419</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/418#discussion_r4884074711">Leave difficulty declared twice or freeze the item class</a> <span class="soft">#418</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number">3.9 h</td>
+</tr>
+<tr data-kind="decide" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/418#discussion_r4886610779">Whether to still freeze the item class as a separate item</a> <span class="soft">#418</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/422#discussion_r4893730301">Whether to propose a plan item making all classes krrood symbols</a> <span class="soft">#422</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/422#discussion_r4893730503">Whether the published task shares a base with the ranked task</a> <span class="soft">#422</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="decide" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/485#discussion_r5008863127">Whether to plan runnable examples proving each fix&#39;s behaviour change</a> <span class="soft">#485</span></td>
+  <td><strong>decide</strong>: it only leaves work for later, and no user meets the difference</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/1#discussion_r4304840781">Share success and usage exit codes, give each command its own range</a> <span class="soft">#1</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/1#discussion_r4306550173">Give each command&#39;s failures their own exit code range</a> <span class="soft">#1</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/1#discussion_r4306712736">Keep hatchling as build backend or return to setuptools</a> <span class="soft">#1</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number">16 min</td>
+</tr>
+<tr data-kind="start" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/6#discussion_r4316252136">Keep the bound generic with a hub summary card</a> <span class="soft">#6</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/6#discussion_r4316253186">Keep the underscored hub file among plans or move it out</a> <span class="soft">#6</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/32#discussion_r4367493232">Keep the new design rule in personal notes or a tracked file</a> <span class="soft">#32</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number">33 min</td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/32#discussion_r4367494752">Accept brief plugin and package version skew, ship plugin in wheel later</a> <span class="soft">#32</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number">32 min</td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/32#discussion_r4367494948">Pin the example workflow to a release or follow main</a> <span class="soft">#32</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number">27 min</td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/32#discussion_r4367741787">Rename the workflow&#39;s abbreviated input, which breaks existing callers</a> <span class="soft">#32</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/16#discussion_r4368766898">Build the branch-based maintenance workflow caller as its own item</a> <span class="soft">#16</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/15#discussion_r4368829231">Turn log prose, help text and a URL template into enums</a> <span class="soft">#15</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/15#discussion_r4368829472">Remove the never-filled check status field instead of renaming it</a> <span class="soft">#15</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/15#discussion_r4368895652">Delete the unused check field instead of typing it as enum</a> <span class="soft">#15</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/48#discussion_r4372831873">Put the dashboard token savings into a new plan item</a> <span class="soft">#48</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/81#discussion_r4376723240">Add a plan item making the maintenance command reparent pull requests</a> <span class="soft">#81</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/81#discussion_r4376723747">Add a plan item reporting failed checks from the maintenance command</a> <span class="soft">#81</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/77#discussion_r4377146970">Add a docstring to an override, or change the rule</a> <span class="soft">#77</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/97#discussion_r4435802495">Add an empty base class for all command option enums</a> <span class="soft">#97</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/97#discussion_r4435802646">Keep the command line class as is, without a shared base</a> <span class="soft">#97</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/104#discussion_r4436649864">Keep the class-scoped type parameter or an importable module-level one</a> <span class="soft">#104</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/115#discussion_r4437963014">Rebuild the site on merge; derive item statuses in version three</a> <span class="soft">#115</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/122#discussion_r4441591254">Add a check limiting docstring length, and choose the limit</a> <span class="soft">#122</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/122#discussion_r4441826902">Catch network errors with try-except when opening the pull request</a> <span class="soft">#122</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/125#discussion_r4442882408">Shorten the publishing step of the setup skill or leave it</a> <span class="soft">#125</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/126#discussion_r4443291296">Keep the hook running the module, not the installed script</a> <span class="soft">#126</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/129#discussion_r4448946037">Read the failed run&#39;s log to name the exact cause</a> <span class="soft">#129</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/130#discussion_r4453556894">Make the request failure carry its credential and explain itself</a> <span class="soft">#130</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/130#discussion_r4453557745">Keep the unreadable reading a result, not also an exception</a> <span class="soft">#130</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/130#discussion_r4453558354">Keep reading the command option directly instead of parsing with cyclopts</a> <span class="soft">#130</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/136#discussion_r4466549938">Add a pull request path method to the repository class</a> <span class="soft">#136</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/146#discussion_r4486634678">Take one GitHub client instead of two in the reading method</a> <span class="soft">#146</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/155#discussion_r4501735528">Add a tag type beside the branch type for references</a> <span class="soft">#155</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/156#discussion_r4503428010">Keep the outcome mapping on the verdict, not the shared outcome</a> <span class="soft">#156</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/150#discussion_r4503750072">Refetch the board for each command or cache it within a pass</a> <span class="soft">#150</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/150#discussion_r4503750185">Keep the external tool&#39;s abbreviated argument name in the instruction</a> <span class="soft">#150</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/150#discussion_r4503750395">Remove retired names at the next major release; note it now</a> <span class="soft">#150</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/158#discussion_r4504482384">Rename every remaining url field to target_url</a> <span class="soft">#158</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/161#discussion_r4506504634">Keep the redirect status range instead of the standard library property</a> <span class="soft">#161</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/143#discussion_r4506748072">Keep the rules file as a validated pydantic model</a> <span class="soft">#143</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/169#discussion_r4508258682">Check a plan&#39;s repository against the clone&#39;s origin remote</a> <span class="soft">#169</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/169#discussion_r4508258964">Keep the name checkout_repository or choose another word</a> <span class="soft">#169</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/171#discussion_r4510845305">Keep the session start hook exiting zero when notes are unreachable</a> <span class="soft">#171</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/180#discussion_r4512990380">Report a missing local login as information or as failed setup</a> <span class="soft">#180</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/187#discussion_r4544715816">Tolerate a broken sibling plan or stop the save with an error</a> <span class="soft">#187</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/199#discussion_r4557943514">Reconstruct counts of earlier landed items from the notes history</a> <span class="soft">#199</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/216#discussion_r4580587727">Add general action and tool base classes besides the skill base</a> <span class="soft">#216</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/222#discussion_r4580961480">Keep or drop the override decorator on the checker method</a> <span class="soft">#222</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/215#discussion_r4581028003">Recommend skipping or doing the review triage setup step</a> <span class="soft">#215</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/215#discussion_r4581035218">Keep the command name enum instead of the argparse command base</a> <span class="soft">#215</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/250#discussion_r4601312938">Keep approval patterns as class properties or a configuration dataclass</a> <span class="soft">#250</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/248#discussion_r4601833704">Give the fork pull request actions one shared method name</a> <span class="soft">#248</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/248#discussion_r4601834314">Show unreadable landed branches in the finish summary as well</a> <span class="soft">#248</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/222#discussion_r4607961979">Skip the standalone helper in the rule; leave lossy reading alone</a> <span class="soft">#222</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/215#discussion_r4608111699">Add a checker suggesting fields repeated across classes</a> <span class="soft">#215</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/215#discussion_r4608115783">Give the two branch reference shapes a common base</a> <span class="soft">#215</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/215#discussion_r4608116729">Tie the stored secret&#39;s name more tightly to the requested secret</a> <span class="soft">#215</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/215#discussion_r4608117722">Keep manual file steps when GitHub refuses the write</a> <span class="soft">#215</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/215#discussion_r4608118614">Let the next setup run fast-forward the fork itself</a> <span class="soft">#215</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/222#discussion_r4612497460">Make each code pattern a subclass declaring its matcher</a> <span class="soft">#222</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/222#discussion_r4612498132">Whether fixes should use tree transformers or keep the current actions</a> <span class="soft">#222</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/215#discussion_r4613497277">Keep or drop the small class around a secret&#39;s name</a> <span class="soft">#215</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number">2.2 h</td>
+</tr>
+<tr data-kind="start" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/215#discussion_r4615351595">Keep or drop the small class around a secret&#39;s name</a> <span class="soft">#215</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/269#discussion_r4636856530">Whether a plan handover is a pull request or an issue</a> <span class="soft">#269</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/142#discussion_r4652549387">Which class should own the checkout repository refusal</a> <span class="soft">#142</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/279#discussion_r4653077474">Whether to narrow the listing&#39;s return type to dictionaries</a> <span class="soft">#279</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number">1.7 h</td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/288#discussion_r4657958204">Whether to unify the written and the resolved imported module names</a> <span class="soft">#288</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number">9 min</td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/288#discussion_r4658725733">Whether to add a library for module names and import graphs</a> <span class="soft">#288</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/260#discussion_r4660686086">Whether to add examples to the lookaround method docstrings</a> <span class="soft">#260</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/260#discussion_r4660686236">Whether compiling a pattern without multiline mode should be possible</a> <span class="soft">#260</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/260#discussion_r4660686673">Compare or adopt a pattern library instead of the in-house builder</a> <span class="soft">#260</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/260#discussion_r4660896733">Whether patterns used only as test helpers need their own tests</a> <span class="soft">#260</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/260#discussion_r4660897063">Keep the own pattern builder or try a library</a> <span class="soft">#260</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/260#discussion_r4664160018">Keep the own pattern builder or adopt a library</a> <span class="soft">#260</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/260#discussion_r4665112789">Whether to rewrite five more docstring examples that call sub</a> <span class="soft">#260</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/260#discussion_r4665298943">Whether to move the non-whitespace member beside the whitespace one</a> <span class="soft">#260</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/331#discussion_r4726370693">Whether to model the visibility reader with the krrood role class</a> <span class="soft">#331</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/387#discussion_r4802054256">Whether comment collection at session start should run in the background</a> <span class="soft">#387</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/388#discussion_r4806881668">Whether size bucket labels stay text or become an enum</a> <span class="soft">#388</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/369#discussion_r4811228724">Whether to store a step&#39;s number or compute it</a> <span class="soft">#369</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/369#discussion_r4811229240">Whether an extending skill should link its base&#39;s documents directly</a> <span class="soft">#369</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/412#discussion_r4813382800">How a topic links to its writing project, and where</a> <span class="soft">#412</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number">19 min</td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/412#discussion_r4813383176">Whether saving a plan should refuse an undeclared focus again</a> <span class="soft">#412</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/412#discussion_r4813665602">Whether to plan renaming registry to hub_registry everywhere</a> <span class="soft">#412</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/406#discussion_r4813789711">Whether the brief&#39;s limits stay constants or become field defaults</a> <span class="soft">#406</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number">12.6 h</td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/419#discussion_r4824584091">Whether to weigh dependents in other repositories through a policy number</a> <span class="soft">#419</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number">4.6 h</td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/419#discussion_r4824584841">How to record expected against actual results of plan items</a> <span class="soft">#419</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number">4.6 h</td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/419#discussion_r4824585897">Whether an authored issue should be a role over issue</a> <span class="soft">#419</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number">4.6 h</td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/419#discussion_r4824589148">Whether extras should plug into the site through registered contributions</a> <span class="soft">#419</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number">6.0 h</td>
+</tr>
+<tr data-kind="start" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/419#discussion_r4824591994">Whether the published ranking holds command text or its parts</a> <span class="soft">#419</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number">6.4 h</td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/419#discussion_r4824594686">Which command a stale not-started item gets, and whether to flag it</a> <span class="soft">#419</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/419#discussion_r4824605416">Whether to turn all three task classes into roles</a> <span class="soft">#419</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/419#discussion_r4830448533">Whether the published ranking holds command text or its parts</a> <span class="soft">#419</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/419#discussion_r4830450367">Whether to type the record&#39;s assignees as accounts here too</a> <span class="soft">#419</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/419#discussion_r4830454141">Whether to add a repository mixin that writes the field</a> <span class="soft">#419</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/407#discussion_r4832227882">Whether to also save the mirrored upstream review in the notes</a> <span class="soft">#407</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/423#discussion_r4884004696">Whether the dependency role should use the krrood role class</a> <span class="soft">#423</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/408#discussion_r4886782758">Whether the JSON output should also hold derived properties</a> <span class="soft">#408</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/422#discussion_r4893724374">Whether site file names should be built from the suffix enum</a> <span class="soft">#422</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/422#discussion_r4893729059">How tasks without a focus area are handled in this change</a> <span class="soft">#422</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/422#discussion_r4893729271">Which plan item gets the finish-more-than-you-start daily queue</a> <span class="soft">#422</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/422#discussion_r4893730103">Whether the ranked task stores its rank as a field</a> <span class="soft">#422</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/478#discussion_r4990418297">Whether the checker returns a list or a mapping by path</a> <span class="soft">#478</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/484#discussion_r4990921832">Whether a separate error for unreadable visibility goes here or elsewhere</a> <span class="soft">#484</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/484#discussion_r4990922193">Whether the comment link declares its written form itself</a> <span class="soft">#484</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/483#discussion_r4995479595">Whether to rename the reader class that is no GitHub reader</a> <span class="soft">#483</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/485#discussion_r5008862722">Whether the removal checker is named for directory or file trees</a> <span class="soft">#485</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="start" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/485#discussion_r5008863253">Whether directory removal should accept an error handler</a> <span class="soft">#485</span></td>
+  <td><strong>start</strong>: it can be taken back on the branch</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/1#discussion_r4306548490">Drop the exported Python path from the shell configuration, or leave it</a> <span class="soft">#1</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number">2.1 h</td>
+</tr>
+<tr data-kind="wait" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/1#discussion_r4306549494">Model commands as typed invocations, separate from requests, as own item</a> <span class="soft">#1</span></td>
+  <td><strong>wait</strong>: only the user knows the answer</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number">33 min</td>
+</tr>
+<tr data-kind="wait" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/1#discussion_r4306713641">Move the plans first, using the plugin, and finish them here</a> <span class="soft">#1</span></td>
+  <td><strong>wait</strong>: only the user decides on this subject</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/15#discussion_r4368684830">Remove a stack method that only tests call</a> <span class="soft">#15</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/15#discussion_r4368830083">Derive in-review from upstream facts here or as its own item</a> <span class="soft">#15</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/63#discussion_r4370761383">Also rebuild the plan site on pull request events</a> <span class="soft">#63</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="unknown">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/65#discussion_r4371078203">Keep or drop the file merging the owner&#39;s commit addresses</a> <span class="soft">#65</span></td>
+  <td><strong>wait</strong>: only the user knows the answer</td>
+  <td><i class="unknown"></i>No answer to be seen</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/65#discussion_r4371078477">Add a short contributing file stating the contribution licence</a> <span class="soft">#65</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/75#discussion_r4373130606">Move one older module-level function into a class as well</a> <span class="soft">#75</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/82#discussion_r4376325488">Bind the restack trailer to the merged commit&#39;s hash</a> <span class="soft">#82</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/83#discussion_r4433621305">Keep five entries per section, share the value, or change it</a> <span class="soft">#83</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/83#discussion_r4433621691">Choose how many conflicting files the summary names</a> <span class="soft">#83</span></td>
+  <td><strong>wait</strong>: only the user knows the answer</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/126#discussion_r4442896463">Mark overrides explicitly, and leave the upstream port undone for now</a> <span class="soft">#126</span></td>
+  <td><strong>wait</strong>: only the user decides on this subject</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/139#discussion_r4486038817">Plan the unified attempt and reaction pattern as its own work</a> <span class="soft">#139</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number">12 min</td>
+</tr>
+<tr data-kind="wait" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/155#discussion_r4501586406">Open an issue when main fails, and choose which parts</a> <span class="soft">#155</span></td>
+  <td><strong>wait</strong>: only the user knows the answer</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number">26 min</td>
+</tr>
+<tr data-kind="wait" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/150#discussion_r4503788891">Keep refusing pushes that fold a child branch into its parent</a> <span class="soft">#150</span></td>
+  <td><strong>wait</strong>: only the user knows the answer</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/158#discussion_r4504479483">Use one import name for the validated dataclass everywhere</a> <span class="soft">#158</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number">11.9 h</td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/158#discussion_r4504480141">Run the hooks in the developer&#39;s environment to avoid repeated dependencies</a> <span class="soft">#158</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/158#discussion_r4504482275">Merge the two workflow run listing models here or later</a> <span class="soft">#158</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/158#discussion_r4504482599">Rewrite the test input without the unused type key</a> <span class="soft">#158</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number">12.4 h</td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/143#discussion_r4506748511">Choose the syntax for setting several plan rules at once</a> <span class="soft">#143</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number">5.7 h</td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/170#discussion_r4511778104">Warn about or refuse publishing private plans, and narrow the token</a> <span class="soft">#170</span></td>
+  <td><strong>wait</strong>: only the user decides on this subject</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/191#discussion_r4523500553">Use path types for committed files here or separately</a> <span class="soft">#191</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/194#discussion_r4542824395">Keep or drop the assertion that access advice is absent</a> <span class="soft">#194</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/210#discussion_r4570713040">Remove the crossings listing command that nothing calls any more</a> <span class="soft">#210</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/209#discussion_r4575434952">Copy only the skill command, or model and skill together</a> <span class="soft">#209</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/222#discussion_r4580960242">Move the other modules onto the shared text file class</a> <span class="soft">#222</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number">44.5 h</td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/215#discussion_r4581027399">Plan marking files viewed since each reviewer&#39;s last review</a> <span class="soft">#215</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/222#discussion_r4606197771">Exempt a standalone helper and support lossy reads in text files</a> <span class="soft">#222</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/222#discussion_r4607961281">Convert the other checkers to pattern matching in this change</a> <span class="soft">#222</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/215#discussion_r4608119044">Plan automatic viewed marking since the reviewer&#39;s last review</a> <span class="soft">#215</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/222#discussion_r4612495942">Remove a syntax helper that only its test still uses</a> <span class="soft">#222</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/142#discussion_r4652549524">What the owner wants changed about the command-line parameter annotations</a> <span class="soft">#142</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/275#discussion_r4653644844">How the session&#39;s pull request class should relate to the shared model</a> <span class="soft">#275</span></td>
+  <td><strong>wait</strong>: only the user knows the answer</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/275#discussion_r4654003318">How to tie the checkout and the repository together</a> <span class="soft">#275</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/288#discussion_r4657958568">What the owner considers duplicated in the importing module field</a> <span class="soft">#288</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number">8 min</td>
+</tr>
+<tr data-kind="wait" data-end="changed">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/289#discussion_r4658300149">Whether to drop the trial upload to TestPyPI</a> <span class="soft">#289</span></td>
+  <td><strong>wait</strong>: only the user decides on this subject</td>
+  <td><i class="changed"></i>Needed the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/260#discussion_r4660686381">Rename the capture group or give the input key one source</a> <span class="soft">#260</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number">8.7 h</td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/260#discussion_r4660896879">Where four shared pattern constants should live</a> <span class="soft">#260</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/260#discussion_r4665299672">Publish the regular expression module as its own distribution, and its name</a> <span class="soft">#260</span></td>
+  <td><strong>wait</strong>: only the user decides on this subject</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/358#discussion_r4772554620">Whether the guard keeps reading the parent&#39;s private flag</a> <span class="soft">#358</span></td>
+  <td><strong>wait</strong>: only the user decides on this subject</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/412#discussion_r4813382754">Whether to also remove the unstarted plan item on team policies</a> <span class="soft">#412</span></td>
+  <td><strong>wait</strong>: only the user knows the answer</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/412#discussion_r4813382956">Whether to unify the remote root field here or separately</a> <span class="soft">#412</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/406#discussion_r4824334760">Whether to plan a krrood warning base and its adoption</a> <span class="soft">#406</span></td>
+  <td><strong>wait</strong>: only the user decides on this subject</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/406#discussion_r4824335088">Whether to add a plan item unifying the section classes</a> <span class="soft">#406</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/419#discussion_r4830453436">Whether reviews the owner has not read count differently in ranking</a> <span class="soft">#419</span></td>
+  <td><strong>wait</strong>: only the user knows the answer</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/422#discussion_r4893729525">Which plan item gets the cheaper local refresh</a> <span class="soft">#422</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/422#discussion_r4893729744">Whether owner preferences only break ranking ties, as a new item</a> <span class="soft">#422</span></td>
+  <td><strong>wait</strong>: only the user knows the answer</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="held">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/422#discussion_r4893730735">Whether to extend a plan item to a generic krrood identifier mixin</a> <span class="soft">#422</span></td>
+  <td><strong>wait</strong>: only the user decides on this subject</td>
+  <td><i class="held"></i>Did not need the owner</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+<tr data-kind="wait" data-end="nothing">
+  <td><a href="https://github.com/KAOS-public/basstler/pull/422#discussion_r4893731137">Which plan item lets the site override focus area shares</a> <span class="soft">#422</span></td>
+  <td><strong>wait</strong>: no option is recommended</td>
+  <td><i class="nothing"></i>Nothing recommended</td>
+  <td class="number"><span class="soft">not known</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</main>
+<script>
+const filters = {kind: document.getElementById("kind"), end: document.getElementById("end")};
+function filterQuestions() {
+  let shown = 0;
+  for (const row of document.querySelectorAll("#questions tbody tr")) {
+    row.hidden = Object.entries(filters).some(([key, filter]) => filter.value && filter.value !== row.dataset[key]);
+    shown += !row.hidden;
+  }
+  document.getElementById("shown").textContent = `${shown} questions`;
+}
+for (const filter of Object.values(filters)) filter.addEventListener("change", filterQuestions);
+</script>
+</body>
+</html>
