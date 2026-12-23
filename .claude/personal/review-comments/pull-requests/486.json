@@ -1,6 +1,6 @@
 {
   "number": 486,
-  "read_at": "2026-12-22T13:17:03.812645Z",
+  "read_at": "2026-12-23T09:15:16.659195Z",
   "threads": {
     "4993586875": {
       "id": "4993586875",
@@ -101,7 +101,7 @@
     },
     "4994065123": {
       "id": "4994065123",
-      "isResolved": false,
+      "isResolved": true,
       "isOutdated": true,
       "path": "packages/github/src/basstler/github/rest_models.py",
       "line": null,
@@ -348,6 +348,16 @@
           "diffHunk": "@@ -166,6 +289,26 @@ def agrees_with(self, other: ImportBindings) -> bool:\n         )\n \n \n+# %% a run of lines\n+\n+\n+@dataclass(frozen=True)\n+class LineSpan:",
           "createdAt": "2026-12-22T12:43:25Z",
           "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5017281636"
+        },
+        {
+          "databaseId": 5030269207,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "unfreeze it and subclass bounds",
+          "diffHunk": "@@ -166,6 +289,26 @@ def agrees_with(self, other: ImportBindings) -> bool:\n         )\n \n \n+# %% a run of lines\n+\n+\n+@dataclass(frozen=True)\n+class LineSpan:",
+          "createdAt": "2026-12-23T09:14:27Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5030269207"
         }
       ]
     },
@@ -411,7 +421,7 @@
     },
     "4994346274": {
       "id": "4994346274",
-      "isResolved": false,
+      "isResolved": true,
       "isOutdated": true,
       "path": "packages/review-triage/tests/review_triage/conftest.py",
       "line": null,
