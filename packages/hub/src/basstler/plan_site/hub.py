@@ -107,6 +107,11 @@ class SiteAddress:
     Where the site's pages read pull requests' live states from GitHub's REST API.
     """
 
+    listed_repositories: tuple[Repository, ...] = ()
+    """
+    The repositories the hub file lists, each spelled as its pages' addresses spell it.
+    """
+
     @property
     def hub_url(self) -> str:
         """
@@ -116,10 +121,15 @@ class SiteAddress:
 
     def repository_url(self, *, repository: Repository | str) -> str:
         """
-        :param repository: The repository, as ``owner/repo``.
-        :return: The address of that repository's index of plans.
+        :param repository: The repository, as ``owner/repo`` in any letter case.
+        :return: The address of that repository's index of plans, spelled as the site
+            spells it, since a site's addresses do tell letter case apart.
         """
-        return f"{self.hub_url}{repository}/"
+        named = Repository.parse(text=str(repository))
+        spelled = next(
+            (listed for listed in self.listed_repositories if listed == named), named
+        )
+        return f"{self.hub_url}{spelled}/"
 
     def plan_url(self, *, repository: Repository | str, plan_identifier: str) -> str:
         """
@@ -236,11 +246,30 @@ class PlanHub:
             )
         return cls(
             registry=data[HubFileKey.REGISTRY],
-            repositories=list(data.get(HubFileKey.REPOSITORIES) or []),
+            repositories=cls.distinct_names(
+                names=data.get(HubFileKey.REPOSITORIES) or []
+            ),
             site_url=data.get(HubFileKey.SITE_URL),
             notes_branch=data.get(HubFileKey.NOTES_BRANCH)
             or PersonalNotesSetting.BRANCH.default,
         )
+
+    @staticmethod
+    def distinct_names(*, names: list[str]) -> list[str]:
+        """
+        :param names: Repositories as ``owner/repo``.
+        :return: Each repository once, as it is spelled first; a further spelling of it
+            is warned about.
+        """
+        listed_names: dict[Repository, str] = {}
+        for name in names:
+            listed_name = listed_names.setdefault(Repository.parse(text=name), name)
+            if listed_name != name:
+                logger.warning(
+                    f"{SiteProjectLocation.PLAN_HUB.as_posix()} lists {listed_name} and {name}, "
+                    f"which are one repository; it is shown once, as {listed_name}."
+                )
+        return list(listed_names.values())
 
     @classmethod
     def from_yaml(cls, *, text: str | None) -> PlanHub | None:
@@ -313,28 +342,73 @@ class PlanHub:
         :return: *notes_repository*, then every other repository the registry's hub
             file lists.
         """
-        # Only the registry's copy lists every repository; this one names the registry.
         own_copy = cls.from_yaml(
             text=notes_branch.read_latest(path=SiteProjectLocation.PLAN_HUB)
         )
         if own_copy is None:
             return [notes_repository]
-        hub = (
-            cls.from_registry(
-                registry=Repository.parse(text=own_copy.registry),
+        return [
+            notes_repository,
+            *own_copy.other_published_repositories(
+                notes_repository=notes_repository,
+                notes_branch_name=notes_branch.name,
                 remote_root=remote_root,
-            )
-            or own_copy
+            ),
+        ]
+
+    def other_published_repositories(
+        self,
+        *,
+        notes_repository: Repository,
+        notes_branch_name: str,
+        remote_root: str = GitHubAddress.WEB,
+    ) -> list[Repository]:
+        """
+        :param notes_repository: The repository whose notes hold this copy.
+        :param notes_branch_name: The branch they are on.
+        :param remote_root: Where the registry is fetched from, as
+            :meth:`Repository.clone_url_under` takes it.
+        :return: Every repository but *notes_repository* the registry's hub file lists.
+        :raises RegistryUnreadableError: If the registry is another repository whose
+            notes branch cannot be fetched.
+        """
+        registry = Repository.parse(text=self.registry)
+        is_the_registry_s_copy = (
+            registry == notes_repository
+            and notes_branch_name == PersonalNotesSetting.BRANCH.default
         )
-        listed = [Repository.parse(text=name) for name in hub.repositories]
-        return list(dict.fromkeys([notes_repository, *listed]))
+        hub = (
+            self
+            if is_the_registry_s_copy
+            else self.from_registry(registry=registry, remote_root=remote_root) or self
+        )
+        listed = dict.fromkeys(Repository.parse(text=name) for name in hub.repositories)
+        return [repository for repository in listed if repository != notes_repository]
+
+    @property
+    def listed_repositories(self) -> tuple[Repository, ...]:
+        """
+        :attr:`repositories`, parsed.
+        """
+        return tuple(Repository.parse(text=name) for name in self.repositories)
+
+    @property
+    def site_address(self) -> SiteAddress | None:
+        """
+        The address the site is served from, ``None`` before one was chosen.
+        """
+        if not self.site_url:
+            return None
+        return SiteAddress(
+            site_url=self.site_url, listed_repositories=self.listed_repositories
+        )
 
     def register(self, *, repository: str) -> bool:
         """
         :param repository: The ``owner/repo`` to list.
         :return: Whether it was not listed before.
         """
-        if repository in self.repositories:
+        if Repository.parse(text=repository) in self.listed_repositories:
             return False
         self.repositories.append(repository)
         return True
@@ -574,11 +648,11 @@ def print_page_url(arguments: argparse.Namespace) -> int:
     :return: The exit status: 1 when the hub file names no site.
     """
     hub = PlanHub.load(path=arguments.hub)
-    if hub is None or not hub.site_url:
+    if hub is None or hub.site_address is None:
         logger.error(f"{arguments.hub} names no plan site.")
         return 1
     logger.info(
-        SiteAddress(site_url=hub.site_url).page_url(
+        hub.site_address.page_url(
             repository=arguments.repository,
             plan_identifier=arguments.plan,
             item_identifier=arguments.item,

@@ -4,6 +4,7 @@ Reads and writes text in another encoding than UTF-8, named or left to the local
 
 from __future__ import annotations
 
+import gzip
 import subprocess
 from pathlib import Path
 
@@ -25,3 +26,5 @@ page.read_text(encoding="cp65001")
 page.read_text(encoding=chosen_encoding)
 subprocess.run(["git", "log"], encoding="utf-8", errors="replace")
 subprocess.run(["git", "log"], encoding=None, errors=None)
+gzip.open("notes.gz", "rt", encoding=None)  # violation
+gzip.open("notes.gz", "rt", encoding="utf8")

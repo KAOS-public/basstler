@@ -97,6 +97,17 @@ class UpstreamReviewsActionUpdate(SessionStartStep):
         )
         if branch_or_tag is None:
             return StepReport(line=ActionLine.RELEASE_NOT_NAMED)
+        return self.report_on(
+            installation=ActionInstallation(branch_or_tag=branch_or_tag),
+            branch=self.fork_branch(project_root=project_root),
+        )
+
+    @staticmethod
+    def fork_branch(*, project_root: Path) -> RemoteBranch[GitHubRemote]:
+        """
+        :param project_root: The clone of the fork.
+        :return: The fork's Action branch.
+        """
         fork = GitHubRemote(
             git=GitCommandRunner.build_with_network_timeout(
                 working_directory=project_root
@@ -105,10 +116,7 @@ class UpstreamReviewsActionUpdate(SessionStartStep):
                 project_root=project_root, environment=os.environ
             ),
         )
-        return self.report_on(
-            installation=ActionInstallation(branch_or_tag=branch_or_tag),
-            branch=RemoteBranch(repository=fork, name=ActionBranch.NAME),
-        )
+        return RemoteBranch(repository=fork, name=ActionBranch.NAME)
 
     @staticmethod
     def report_on(

@@ -4,7 +4,9 @@ Reads and writes text where adding an encoding may give other text, or fail.
 
 from __future__ import annotations
 
+import gzip
 import subprocess
+from bz2 import open as open_compressed
 from pathlib import Path
 
 page = Path("page.html")
@@ -20,3 +22,5 @@ open(page, **options)  # violation
 open(page, *arguments)  # violation
 page.read_text(**options)  # violation
 subprocess.run(["git", "log"], text=True, **options)  # violation
+gzip.open("notes.gz", "rt", encoding="latin-1")  # violation
+open_compressed("notes.bz2", mode="wt", encoding="ascii")  # violation
