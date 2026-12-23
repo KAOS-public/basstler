@@ -25,6 +25,7 @@ from cyclopts import App
 from basstler.class_property import classproperty
 from basstler.credential_redaction import CredentialRedaction
 from basstler.exit_codes import StackExitCode
+from basstler.interruption import InterruptibleThreads
 from basstler.locations import ClaudeCodeVariable
 from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.exceptions import ReportLineNotPrintable
@@ -499,9 +500,10 @@ def start_session(deadline_seconds: float = 20.0) -> NoReturn:
     session_start = SessionStart(
         playbook=PlaybookFile(project_root=project_root).read()
     )
-    rows = session_start.run(
-        project_root=project_root, deadline_seconds=deadline_seconds
-    )
+    with InterruptibleThreads():
+        rows = session_start.run(
+            project_root=project_root, deadline_seconds=deadline_seconds
+        )
     summary.write("".join(f"{row.rendered}\n" for row in rows))
     summary.flush()
     sys.stdout.flush()
