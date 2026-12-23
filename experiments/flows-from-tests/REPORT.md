@@ -1,5 +1,7 @@
 # Flows from tests: report
 
+An independent judge says to drop it instead of trying another round: see [JUDGE.md](JUDGE.md).
+
 ## The problem
 
 A diff lists changed functions by file. A reviewer wants to start from what the program does:
