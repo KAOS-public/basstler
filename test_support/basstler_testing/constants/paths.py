@@ -2025,6 +2025,11 @@ class SuiteInstallProgram(PathEnumeration):
     Prints why it failed and exits with an error.
     """
 
+    PRINTING_DIRECTORY = DIRECTORY / "printing_directory_install.py"
+    """
+    Prints the directory it runs in.
+    """
+
 
 class StraceTrace(PathEnumeration):
     """
