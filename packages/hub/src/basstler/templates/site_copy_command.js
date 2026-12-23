@@ -1,24 +1,15 @@
-// What each button showing a result reads otherwise, and the timer that restores it.
-var siteShownCopyResults = new WeakMap();
-
 function siteCopyCommand(button, command, succeededLabel, missingLabel) {
+  var originalLabel = button.textContent;
   var resetTimeoutMilliseconds = 1800;
 
   function showResult(className, label) {
-    var shown = siteShownCopyResults.get(button);
-    var originalLabel = shown ? shown.originalLabel : button.textContent;
-    if (shown) {
-      clearTimeout(shown.resetTimer);
-    }
     button.classList.remove("action-button-copied", "action-button-failed");
     button.classList.add(className);
     button.textContent = label;
-    var resetTimer = setTimeout(function () {
-      siteShownCopyResults.delete(button);
+    setTimeout(function () {
       button.classList.remove(className);
       button.textContent = originalLabel;
     }, resetTimeoutMilliseconds);
-    siteShownCopyResults.set(button, { originalLabel: originalLabel, resetTimer: resetTimer });
   }
 
   function onCopySucceeded() {
