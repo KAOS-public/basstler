@@ -584,7 +584,10 @@ def test_a_hook_after_a_pull_runs_where_the_install_lock_cannot_be_made(
     result = pulled_clone.run_hook(**{ConfigurationVariable.INSTALL_WAIT_SECONDS: "1"})
 
     assert_ran(result)
-    assert lock.as_posix() in result.stderr
+    lock_text = pulled_clone.repository.configuration_value(
+        variable_name=ConfigurationVariable.INSTALL_LOCK
+    )
+    assert lock_text in result.stderr
     assert pulled_clone.install_count == 0
 
 
@@ -980,8 +983,11 @@ def test_a_failed_install_names_the_error_and_its_cause_rather_than_a_hint(
         },
     )
 
+    source = entry_point_repository.configuration_output(
+        command=ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE
+    ).strip()
     assert (
-        f"error: stub uv refused to install {entry_point_repository.checkout_root}"
+        f"error: stub uv refused to install {source}"
         " Caused by: stub uv was told to fail - run: "
     ) in result.stderr
 
