@@ -1,0 +1,25 @@
+{
+ "run_by_any_test": [
+  "packages/core/src/basstler/credential_redaction.py::CredentialRedaction.redacted_command",
+  "packages/core/src/basstler/exceptions.py::ExternalCallFailed.error_message",
+  "packages/git/src/basstler/git/commands.py::GitCommandFailed.call",
+  "packages/git/src/basstler/git/commands.py::GitCommandFailed.suggest_correction",
+  "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.fetch_if_reachable",
+  "packages/github/src/basstler/github/repository.py::MalformedRepositoryError.__str__",
+  "packages/hub/src/basstler/plan_site/exceptions.py::NotesRepositoryUnresolvedError.error_message",
+  "packages/hub/src/basstler/plan_site/exceptions.py::PublicationPushRefusedError.suggest_correction",
+  "packages/notes/src/basstler/personal_notes/exceptions.py::NotesBranchMissingError.error_message",
+  "packages/notes/src/basstler/personal_notes/progress_notes.py::UnreadableRemoteError.reason",
+  "packages/notes/src/basstler/personal_notes/progress_notes.py::UnreadableRemoteError.suggest_correction",
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.point_notes_remote",
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.verify_notes_remote_access",
+  "packages/plan/src/basstler/plan/exceptions.py::OriginNamesNoRepository.error_message",
+  "packages/plan/src/basstler/plan/item_bootstrap/exceptions.py::BranchAlreadyPublishedError.error_message",
+  "packages/reviews/src/basstler/upstream_reviews/exceptions.py::ActionNotInstalled.error_message",
+  "packages/reviews/src/basstler/upstream_reviews/exceptions.py::MirrorNotInstalled.error_message",
+  "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchReport.render"
+ ],
+ "suites_run": [
+  "head packages/basstler/tests"
+ ]
+}

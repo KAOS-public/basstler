@@ -1,9 +1,9 @@
 # State
 
-Done: protocol; the tool (`packages/review-triage/src/basstler/flows_from_tests/`), its tests,
-the command `basstler flows <base> <head>`; `record_pull_requests.py` (runs the tool's steps on
-merged pull requests and keeps pickles) and `draw_pages.py` (pages from the pickles).
+Done: everything in `PROTOCOL.md`, with the deviations listed there. `REPORT.md` has the result:
+measures 1 and 4 met, 2 and 3 refuted.
 
-Tuned on #498-520 and frozen (`TUNING.md`).
+Not done: the whole suites of #529, #533, #534, #536, #541, #542, #553 and #554. They can only
+narrow the share of changed functions no test runs, now 15 to 26 of 295.
 
-Next: record #521-560 once, whole suites, 36 random steps by hand, the reader test, REPORT.md.
+Next, if it goes on: the three steps under *Recommendation* in `REPORT.md`.

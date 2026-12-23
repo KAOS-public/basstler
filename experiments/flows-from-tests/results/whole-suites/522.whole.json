@@ -1,0 +1,6 @@
+{
+ "run_by_any_test": [
+  "packages/core/src/basstler/affected_tests.py::SuiteRun.pytest_call"
+ ],
+ "suites_run": []
+}

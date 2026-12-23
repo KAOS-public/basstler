@@ -1,0 +1,8 @@
+{
+ "run_by_any_test": [
+  "packages/hub/src/basstler/plan_site/item_classifier.py::ItemClassifier._classify_pull_request",
+  "packages/hub/src/basstler/plan_site/item_classifier.py::ItemClassifier._promotion_for",
+  "packages/hub/src/basstler/plan_site/plan_overview.py::NextSteps.of_plan"
+ ],
+ "suites_run": []
+}

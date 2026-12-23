@@ -1,0 +1,19 @@
+{
+ "run_by_any_test": [
+  "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components",
+  "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.check_setup_arguments",
+  "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.gate",
+  "packages/notes/src/basstler/setup/inspection.py::SetupFinding.from_answer",
+  "packages/notes/src/basstler/setup/inspection.py::SetupFinding.from_failure",
+  "packages/notes/src/basstler/setup/inspection.py::SetupFinding.summary_line",
+  "packages/notes/src/basstler/setup/inspection.py::SetupInspection.findings",
+  "packages/notes/src/basstler/setup/report.py::SetupCheckScript.report"
+ ],
+ "suites_run": [
+  "base packages/basstler/tests",
+  "head packages/basstler/tests",
+  "head packages/hub/tests",
+  "head packages/plan/tests",
+  "head packages/recommender/tests"
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "run_by_any_test": [],
+ "suites_run": [
+  "head packages/basstler/tests"
+ ]
+}

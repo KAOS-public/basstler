@@ -107,4 +107,5 @@ that cannot be built counts as a failure, not as a missing value.
 - **What the readers with the page saw.** They got the page as text, with the small diffs of
   its changed steps opened and every fold left folded.
 - **Order of the whole suites.** On the held-out pull requests they ran first for #530, #547,
-  #551 and #552, the ones whose result could still change, then for the rest.
+  #551 and #552, the ones whose result could still change, then for the rest. They were stopped
+  after #528 for lack of time; the share of functions no test runs is therefore a range.

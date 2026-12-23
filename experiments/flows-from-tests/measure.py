@@ -115,13 +115,22 @@ if __name__ == "__main__":
     rows, sizes = [], {}
     for record in records:
         changed = record.observation.change.functions
+        surveyed = len(record.observation.reached_names)
         whole = Path(sys.argv[1]) / f"{record.number}.whole.json"
-        run_by_any_test = json.loads(TextFile(path=whole).read())["run_by_any_test"]
+        # Where the whole suites did not run, the survey bounds what any test runs.
+        least = most = (
+            len(json.loads(TextFile(path=whole).read())["run_by_any_test"])
+            if whole.exists()
+            else surveyed
+        )
+        if not whole.exists():
+            most = len(changed)
         row = {
             "number": record.number,
             "changed": len(changed),
-            "run_by_any_test": len(run_by_any_test),
-            "found_by_survey": len(record.observation.reached_names),
+            "run_by_any_test": least,
+            "run_by_any_test_at_most": most,
+            "found_by_survey": surveyed,
             "seconds": round(record.seconds),
         }
         for choice, folding in product(record.flows, FOLDINGS):
@@ -137,14 +146,20 @@ if __name__ == "__main__":
     counted = [row for row in rows if row["changed"]]
     tested = [row for row in counted if row["run_by_any_test"]]
     changed = sum(row["changed"] for row in rows)
-    unrun = changed - sum(row["run_by_any_test"] for row in rows)
+    most_unrun = changed - sum(row["run_by_any_test"] for row in rows)
+    least_unrun = changed - sum(row["run_by_any_test_at_most"] for row in rows)
     print(f"{len(rows)} records, {len(counted)} counted, {len(tested)} tested")
-    print(f"changed functions no test runs: {unrun}/{changed}")
+    print(f"changed functions no test runs: {least_unrun} to {most_unrun} of {changed}")
     print("median seconds", statistics.median(row["seconds"] for row in counted))
     print("slowest", max(row["seconds"] for row in rows))
     for choice in records[0].flows:
-        met = [row for row in tested if row[choice] >= 0.8 * row["run_by_any_test"]]
-        print(f"{choice}: {len(met)}/{len(tested)} reach 80%", end="; ")
+        least_met, most_met = (
+            sum(row[choice] >= 0.8 * row[bound] for row in tested)
+            for bound in ("run_by_any_test_at_most", "run_by_any_test")
+        )
+        print(
+            f"{choice}: {least_met} to {most_met} of {len(tested)} reach 80%", end="; "
+        )
         for folding in FOLDINGS:
             key = f"{choice} {type(folding).__name__} lines"
             lines = [row[key] for row in counted]

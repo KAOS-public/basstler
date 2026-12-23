@@ -1,0 +1,37 @@
+{
+ "run_by_any_test": [
+  "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components",
+  "packages/notes/src/basstler/setup/checks.py::FeatureTipsCheck.check_name",
+  "packages/notes/src/basstler/setup/checks.py::FeatureTipsCheck.result",
+  "packages/notes/src/basstler/setup/checks.py::IgnoredLocalInstructionsCheck.check_name",
+  "packages/notes/src/basstler/setup/checks.py::IgnoredLocalInstructionsCheck.result",
+  "packages/notes/src/basstler/setup/checks.py::PackageDependenciesCheck.check_name",
+  "packages/notes/src/basstler/setup/checks.py::PackageDependenciesCheck.result",
+  "packages/notes/src/basstler/setup/checks.py::SessionStartHookCheck.check_name",
+  "packages/notes/src/basstler/setup/checks.py::SessionStartHookCheck.result",
+  "packages/notes/src/basstler/setup/checks.py::ToolingFilesCheck.check_name",
+  "packages/notes/src/basstler/setup/checks.py::ToolingFilesCheck.result",
+  "packages/notes/src/basstler/setup/checks.py::WrittenLocalInstructionsCheck.check_name",
+  "packages/notes/src/basstler/setup/checks.py::WrittenLocalInstructionsCheck.result",
+  "packages/notes/src/basstler/setup/feature_tips.py::FeatureTipsSetup.from_current_user",
+  "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.check_setup_arguments",
+  "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.required_checks",
+  "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.shared_checks",
+  "packages/notes/src/basstler/setup/gate.py::PlanSavingSkill.additional_checks",
+  "packages/notes/src/basstler/setup/gate.py::PullRequestResolve.additional_checks",
+  "packages/notes/src/basstler/setup/gate.py::UpstreamReviews.additional_checks",
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.create_notes_branch",
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.run_check_setup",
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.seed_notes",
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.verify_notes_remote_access",
+  "packages/notes/src/basstler/setup/report.py::SetupCheckScript.run",
+  "packages/notes/src/basstler/setup/report.py::SetupReport.from_completed_process",
+  "packages/notes/src/basstler/setup/report.py::SetupReport.is_readable"
+ ],
+ "suites_run": [
+  "head packages/basstler/tests",
+  "head packages/hub/tests",
+  "head packages/plan/tests",
+  "head packages/recommender/tests"
+ ]
+}

@@ -36,10 +36,11 @@ change Python functions. The aims were fixed before anything was built (`PROTOCO
 | 1. Five flows reach 80% of the changed functions that tests run, for at least 70% of pull requests | 19 of 24, **79%** (95% range 60 to 91%) | **met** |
 | 2. The median page shows at most 40 steps, and 36 steps drawn at random are all true | **56 steps**; 36 of 36 true | **refuted**, by its size |
 | 3. Readers with the page give at least 15 points more right answers than readers with the diff only | 97% against 87%, **+10 points** (95% range 2 to 22) | **refuted** |
-| 4. The same page twice, and under 5 minutes for the median pull request | the same bytes for @SAME@; **1 min 57 s**, slowest 4 min 11 s | **met** |
+| 4. The same page twice, and under 5 minutes for the median pull request | the same bytes for 6 of 6 pull requests tried; **1 min 57 s**, slowest 4 min 11 s | **met** |
 
 - **Aim 1.** #527, #530, #541, #551 and #552 fail. #547 is not counted, because no test runs
-  what it changes. @UNRUN@ of 295 changed functions are run by no test at all. The range goes
+  what it changes. Between 15 and 26 of the 295 changed
+  functions (5 to 9%) are run by no test at all; why this is a range is said below. The range goes
   below 70%, so another set of pull requests could miss the aim.
 - **Aim 2.** 30 of the 36 steps were checked by reading the code, and 6 with a second,
   separately written recorder. Two of the 25 pages are empty; without them the median is 63.
@@ -56,11 +57,22 @@ The ways not kept, on the same pull requests:
 | --- | --- | --- | --- |
 | **highest start first** | **calls on the way, and the ones beside them** | 19 of 24 | 56 |
 | highest start first | only the calls on the way to a change | 19 of 24 | 45 |
-| most changed functions first | calls on the way, and the ones beside them | @CF@ of 24 | 45 |
-| most changed functions first | only the calls on the way to a change | @CF@ of 24 | 34 |
+| most changed functions first | calls on the way, and the ones beside them | 19 or 20 of 24 | 45 |
+| most changed functions first | only the calls on the way to a change | 19 or 20 of 24 | 34 |
 
 The last way would have met the size aim. That is known only after looking, so it is a lead
 and not a result.
+
+## What was not measured
+
+- **All tests of every pull request.** To learn what *any* test runs, the whole test suites were
+  run for 8 pull requests, among them the four whose result was in doubt (#530, #547, #551,
+  #552). They were stopped before eight more that still have functions to look for (#529, #533,
+  #534, #536, #541, #542, #553, #554). Aim 1 is 19 of 24 whatever those would show.
+- **The second run** was made for 6 pull requests (#522, #525, #528, #538, #539, #549), where the
+  plan asked for at least 5. It was stopped before #534 and #553.
+- **People.** The readers were language model agents, not human reviewers, and they got the page
+  as text.
 
 ## What it does not do
 
@@ -96,5 +108,6 @@ If that round meets the aims, split it into these pull requests:
 
 `record_pull_requests.py` records the pull requests, `record_whole_suites.py` finds what any
 test runs, and `measure.py` prints aims 1, 2 and 4. The records are too big to keep here
-(606 MB); `results/` holds what was read from them, the pages as JSON and the 36 steps.
+(606 MB); `results/` holds what was read from them, the pages as JSON, the 36 steps and
+`measured.txt`, the output of `measure.py`.
 `reader-test/` holds the questions, answers and marks, and `reader_test.py score` scores them.

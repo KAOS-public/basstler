@@ -1,0 +1,8 @@
+{
+ "run_by_any_test": [
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.point_notes_remote"
+ ],
+ "suites_run": [
+  "head packages/basstler/tests"
+ ]
+}
