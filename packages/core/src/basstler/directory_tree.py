@@ -32,6 +32,12 @@ class DirectoryTree:
     left in place instead of raising.
     """
 
+    leave_refused_entries: bool = False
+    """
+    Whether every entry that refuses removal is left as it is, for whatever reason, such
+    as a file Windows keeps because a program has it open.
+    """
+
     def remove(self) -> None:
         """
         Delete the tree, making each entry that refuses deletion writable first; a tree
@@ -57,6 +63,8 @@ class DirectoryTree:
         :param refusal: Why it refused; raised again unless it is a permission error or
             :attr:`ignore_non_permission_errors` is set.
         """
+        if self.leave_refused_entries:
+            return
         if not isinstance(refusal, PermissionError):
             if self.ignore_non_permission_errors:
                 return
