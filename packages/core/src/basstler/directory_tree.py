@@ -8,7 +8,7 @@ import os
 import shutil
 import stat
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 # %% the tree
@@ -32,6 +32,12 @@ class DirectoryTree:
     left in place instead of raising.
     """
 
+    leave_refused_entries: bool = False
+    """
+    Whether every entry that refuses removal is left as it is, for whatever reason, such
+    as a file Windows keeps because a program has it open.
+    """
+
     def remove(self) -> None:
         """
         Delete the tree, making each entry that refuses deletion writable first; a tree
@@ -50,18 +56,55 @@ class DirectoryTree:
         self, *, removal: Callable[[str], object], path: str, refusal: BaseException
     ) -> None:
         """
-        Make *path* and the directory holding it writable, then remove it again.
+        Make *path* and the directory of the tree holding it writable, then remove it
+        again.
 
-        :param removal: The function that refused to remove *path*.
-        :param path: The entry it refused.
-        :param refusal: Why it refused; raised again unless it is a permission error or
-            :attr:`ignore_non_permission_errors` is set.
+        :param removal: The function that refused to open or remove *path*.
+        :param path: The entry it refused; one that is gone is left at that.
+        :param refusal: Why it refused; raised again unless it is a permission error a
+            changed mode may cure or :attr:`ignore_non_permission_errors` is set.
         """
+        if self.leave_refused_entries or isinstance(refusal, FileNotFoundError):
+            return
         if not isinstance(refusal, PermissionError):
             if self.ignore_non_permission_errors:
                 return
             raise refusal
-        writable = stat.S_IRWXU
-        os.chmod(os.path.dirname(path), writable)
-        os.chmod(path, writable)
-        removal(path)
+        entry = Path(path)
+        # The directory holding the root is outside the tree.
+        holders = () if entry == self.root else (entry.parent,)
+        made_writable = [
+            changed
+            for changed in (*holders, entry)
+            if self.make_writable(entry=changed)
+        ]
+        if removal not in (os.open, os.scandir, os.lstat):
+            removal(path)
+            return
+        if not made_writable:
+            raise refusal
+        replace(self, root=entry).remove()
+
+    @staticmethod
+    def make_writable(*, entry: Path) -> bool:
+        """
+        Let the owner read, change and enter an entry, unless its mode is also that of
+        something outside the tree.
+
+        :param entry: The entry.
+        :return: Whether its mode was changed.
+        """
+        status = entry.lstat()
+        # Only Windows asks for a writable file to delete one, whatever its other names.
+        has_other_names = (
+            os.name != "nt" and not stat.S_ISDIR(status.st_mode) and status.st_nlink > 1
+        )
+        writable = stat.S_IMODE(status.st_mode) | stat.S_IRWXU
+        if (
+            stat.S_ISLNK(status.st_mode)
+            or has_other_names
+            or writable == stat.S_IMODE(status.st_mode)
+        ):
+            return False
+        entry.chmod(writable)
+        return True

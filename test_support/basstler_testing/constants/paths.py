@@ -748,6 +748,22 @@ class DatasetLocation(PathEnumeration):
     A package's sources in ``src``, not installed, and a module importing from it.
     """
 
+    MANIFEST_CHANGES = DIRECTORY / "manifest-changes"
+    """
+    A commented plan as written by hand, and the same plan after each change a save makes.
+    """
+
+    LANDED_ITEMS_COUNTED_ABOVE_THE_ITEMS = MANIFEST_CHANGES / "counted-above-the-items"
+    """
+    Plans with one landed item and no count of them yet, one directory per way of
+    writing the key of the items, each with the plan before and after a save.
+    """
+
+    PLANS_WRITTEN_WHOLE = MANIFEST_CHANGES / "written-whole"
+    """
+    Plans written in ways that leave no single place to change, one per way.
+    """
+
     PLAN_ITEMS_IN_BRACKETS = DIRECTORY / "plan-items-in-brackets.yaml"
     """
     A plan whose one item is written in braces on one line.
@@ -820,6 +836,11 @@ class DatasetLocation(PathEnumeration):
     """
     A directory that reads as installed distributions once it is on ``sys.path``, holding one
     whose name is spelled with every separator a distribution name may use.
+    """
+
+    MODULE_MISSING_A_DEPENDENCY = DIRECTORY / "module_missing_a_dependency.py"
+    """
+    A module that cannot be imported, as after an install that broke halfway.
     """
 
     ENTRY_POINT_REGISTRATIONS = DIRECTORY / "entry-point-registrations"
@@ -1622,6 +1643,12 @@ class PlaybookSnippet(PathEnumeration):
     A project whose playbook module declares a step that takes a while to write what
     :attr:`DatasetLocation.SETUP_CHECK_READING_THE_UPDATE_STUB` reads, and the setup
     verdict.
+    """
+
+    GIT_NETWORK_LIMIT = DIRECTORY / "git-network-limit"
+    """
+    A project whose playbook module declares one session-start check, which reports how
+    long a git network command may take in all.
     """
 
     SETUP_VERDICT = DIRECTORY / "setup-verdict"
