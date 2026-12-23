@@ -231,3 +231,8 @@ class ReviewTriageDataset(PathEnumeration):
     """
     The renamed template's head version, its renamed line also indented.
     """
+
+    RULE_SETTINGS = DatasetLocation.REVIEW_TRIAGE / "rules"
+    """
+    The checkouts, each holding a ``pyproject.toml``, the rule settings are read from.
+    """
