@@ -1,0 +1,9 @@
+{"scenario": "receive adds up per place and stock lists the places", "since": 1, "rule": 1, "passed": true}
+{"scenario": "places sort by character codes with hyphen and digits", "since": 1, "rule": 1, "passed": true}
+{"scenario": "other or missing do is an unknown command", "since": 1, "rule": 1, "passed": true}
+{"scenario": "fields not described are ignored", "since": 1, "rule": 1, "passed": true}
+{"scenario": "a place emptied by take or move is not listed", "since": 2, "rule": 1, "passed": true}
+{"scenario": "move answers both places", "since": 2, "rule": 2, "passed": true}
+{"scenario": "take more than the place holds is refused and changes nothing", "since": 2, "rule": 2, "passed": true}
+{"scenario": "move more than the place holds is refused and changes nothing", "since": 2, "rule": 2, "passed": true}
+{"scenario": "move to the same place is refused, enough pieces or not", "since": 2, "rule": 2, "passed": true}
