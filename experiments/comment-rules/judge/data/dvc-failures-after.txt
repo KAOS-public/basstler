@@ -1,0 +1,12 @@
+ERROR tests/unit/fs/test_fs.py
+ERROR tests/unit/output/test_load.py
+ERROR tests/unit/remote/test_oss.py
+ERROR tests/unit/remote/test_remote.py
+ERROR tests/unit/remote/test_webdav.py
+ERROR tests/unit/remote/test_webhdfs.py
+FAILED tests/unit/fs/test_tree.py::test_get_cloud_fs
+FAILED tests/unit/repo/experiments/test_executor_status.py::test_celery_queue_failure_status
+FAILED tests/unit/repo/experiments/test_executor_status.py::test_celery_queue_success_status
+FAILED tests/unit/stage/test_loader_pipeline_file.py::test_fill_from_lock_use_appropriate_checksum
+FAILED tests/unit/stage/test_serialize_pipeline_lock.py::test_dump_nondefault_hash
+FAILED tests/unit/test_info.py::test_remotes

@@ -1,0 +1,17 @@
+import json, subprocess
+C=['db6c4a221','3ca65ea2a','d049f4f4f','5ee490074','259990024','8c0bd31f6','36f06de45']
+def load(c,f):
+    r=subprocess.run(['git','show',f'{c}:experiments/comment-rules/data/{f}'],capture_output=True,encoding='utf-8')
+    return [json.loads(l) for l in r.stdout.splitlines()]
+for f in ['author-verdicts.jsonl','verdicts.jsonl','samples.jsonl']:
+    prev={}
+    for c in C:
+        cur={x['identifier']:x for x in load(c,f)}
+        removed=[k for k in prev if k not in cur]
+        if f=='samples.jsonl':
+            key=lambda x:(x['finding']['rule'],x['finding']['path'],x['finding']['first_line'])
+        else:
+            key=lambda x:x['accept']
+        changed=[k for k in prev if k in cur and key(prev[k])!=key(cur[k])]
+        print(f,c,len(cur),'removed',len(removed),'changed',len(changed),changed[:8])
+        prev=cur

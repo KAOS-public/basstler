@@ -1,0 +1,17 @@
+out = []
+def log(*a): out.append(a)
+def f():
+    n = 0
+    while n < 4:
+        n += 1
+        if n % 2:
+            total = 0
+            for x in range(3):
+                total += x
+            log(total)
+            log('done')
+    else:
+        log('else', n)
+
+f()
+print(out)

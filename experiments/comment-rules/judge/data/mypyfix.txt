@@ -1,0 +1,1 @@
+mypy files 78 of 78 seconds 255

@@ -1,0 +1,11 @@
+out = []
+def log(*a): out.append(a)
+def f(a):
+    if not(a):
+        x = 1; y = 2
+        for i in (x, y): log(i)
+        log(3); log(4)
+        log(5)
+
+f(0); f(1)
+print(out)

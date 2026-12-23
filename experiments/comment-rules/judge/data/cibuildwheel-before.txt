@@ -1,0 +1,8 @@
+SKIPPED [1] unit_test/oci_container_test.py:430: need --run-podman option to run
+SKIPPED [1] unit_test/oci_container_test.py:526: need --run-podman option to run
+SKIPPED [1] unit_test/oci_container_test.py:619: need --run-podman option to run
+SKIPPED [7] unit_test/oci_container_test.py:778: need --run-podman option to run
+FAILED unit_test/venv_test.py::test_virtualenv_pip_cert_graalpy - AssertionEr...
+FAILED unit_test/venv_test.py::test_virtualenv_pip_cert[3.9-True] - Assertion...
+FAILED unit_test/venv_test.py::test_virtualenv_host_call_ignores_target_env
+3 failed, 1086 passed, 71 skipped in 15.80s

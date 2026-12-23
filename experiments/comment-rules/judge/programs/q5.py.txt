@@ -1,0 +1,7 @@
+def f(a):
+    if a:  # pragma: no cover
+        for x in (1,):
+            print(x)
+        print(2)
+        print(3)
+f(1); f(0)

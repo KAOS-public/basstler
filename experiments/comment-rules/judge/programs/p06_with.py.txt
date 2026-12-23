@@ -1,0 +1,20 @@
+out = []
+def log(*a): out.append(a)
+import contextlib
+@contextlib.contextmanager
+def cm():
+    log('enter'); yield; log('exit')
+def f(a):
+    with cm():
+        if a:
+            total = 0
+            for x in range(3):
+                total += x
+            log(total)
+            log('done')
+        else:
+            return 'e'
+    log('after with')
+
+log(f(True), f(False))
+print(out)

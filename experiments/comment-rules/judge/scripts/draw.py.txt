@@ -1,0 +1,28 @@
+import json, random, collections, itertools, pathlib, sys
+R=pathlib.Path('<checkout>/experiments/comment-rules/data')
+L=lambda f:[json.loads(l) for l in (R/f).read_text(encoding='utf-8').splitlines()]
+F=L('findings.jsonl'); S=L('samples.jsonl')
+drawn={(x['finding']['rule'],x['finding']['project_name'],x['finding']['path'],x['finding']['first_line']) for x in S}
+projects=[p['name'] for p in json.load(open(R/'projects.json'))['projects']]
+out=[]
+for rule,n in [('abbreviated-name',25),('nested-main-branch',25),('primitive-for-concept',15)]:
+    g=random.Random(f'judge-{rule}-20261223')
+    pool=[f for f in F if f['rule']==rule and (rule,f['project_name'],f['path'],f['first_line']) not in drawn]
+    lists=[]
+    for p in projects:
+        l=[f for f in pool if f['project_name']==p]; g.shuffle(l); lists.append(l)
+    chosen=[f for t in itertools.zip_longest(*lists) for f in t if f][:n]
+    for i,f in enumerate(chosen,1):
+        out.append(dict(identifier=f'{rule}-J-{i:02}',**f))
+pathlib.Path('judge-sample.jsonl').write_text(''.join(json.dumps(x)+'\n' for x in out),encoding='utf-8')
+def show(x,before,after):
+    lines=(pathlib.Path('clones')/x['project_name']/x['path']).read_text(encoding='utf-8').splitlines()
+    s=max(x['first_line']-1-before,0); e=min(len(lines),x['last_line']+after)
+    print(f"\n##### {x['identifier']} {x['project_name']} {x['path']}:{x['first_line']}-{x['last_line']}\n  {x['description']}")
+    for i in range(s,e):
+        if x['last_line']-x['first_line']>50 and x['first_line']+40<i<x['last_line']-8: continue
+        print(f"{'>>' if i+1==x['first_line'] else '  '}{i+1:5} {lines[i][:150]}")
+if len(sys.argv)>1:
+    rule,a,b=sys.argv[1],int(sys.argv[2]),int(sys.argv[3])
+    B,A=dict(abbrev=(4,4),nested=(10,3),prim=(8,8))[sys.argv[4]]
+    for x in [o for o in out if o['rule']==rule][a:b]: show(x,B,A)

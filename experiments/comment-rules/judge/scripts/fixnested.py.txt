@@ -1,0 +1,18 @@
+import sys,json,ast,pathlib,time
+from basstler.code_modification.source_file import EditablePythonSourceFile
+from basstler.code_rules.fixes import SourceFixer
+from basstler.code_rules.nested_main_branch import NestedMainBranchChecker
+from basstler.text_file import TextFile
+F='<checkout>/experiments/comment-rules/data/findings.jsonl'
+root=pathlib.Path(sys.argv[1]); name=sys.argv[2]
+fixer=SourceFixer(checkers=(NestedMainBranchChecker(),))
+paths=dict.fromkeys(f['path'] for f in map(json.loads,open(F,encoding='utf-8')) if f['rule']=='nested-main-branch' and f['project_name']==name)
+changed=0; t=time.time()
+for p in paths:
+    s=EditablePythonSourceFile(path=root/p)
+    try: code=fixer.fix_module(source_file=s).result.code
+    except Exception as e: print(name,p,'RAISED',type(e).__name__); continue
+    TextFile(path=s.path).write(text=code); changed+=1
+    try: ast.parse(code)
+    except SyntaxError as e: print(name,p,'SYNTAX ERROR line',e.lineno)
+print(name,'files',changed,'of',len(paths),'seconds',int(time.time()-t))

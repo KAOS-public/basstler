@@ -1,0 +1,14 @@
+out = []
+def log(*a): out.append(a)
+def f(a):
+    if a:
+        for x in (1,):
+            s = """abc
+    def"""
+        log(s)
+        log(f'''{x}
+          y''')
+        log('q')
+
+f(1)
+print(out)

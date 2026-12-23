@@ -1,0 +1,14 @@
+out = []
+def log(*a): out.append(a)
+def f(a,b):
+    if a:
+        log('a')
+        if b:
+            total = 0
+            for x in range(3):
+                total += x
+            log(total)
+            log('done')
+
+[f(a,b) for a in (0,1) for b in (0,1)]
+print(out)

@@ -1,0 +1,22 @@
+out = []
+def log(*a): out.append(a)
+def f(s):
+    if n := len(s):
+        total = 0
+        for x in range(3):
+            total += x
+        log(total)
+        log('done')
+        log('n', n)
+    
+def g(s):
+    if (m := len(s)) > 1:
+        total = 0
+        for x in range(3):
+            total += x
+        log(total)
+        log('done')
+        log(m)
+
+f(''); f('ab'); g('a'); g('abc')
+print(out)

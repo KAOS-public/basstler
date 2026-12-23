@@ -1,0 +1,14 @@
+out = []
+def log(*a): out.append(a)
+def f(a):
+    yield 'start'
+    if a:
+        total = 0
+        for x in range(3):
+            total += x
+        log(total)
+        log('done')
+        yield 'x'
+
+log(list(f(True)), list(f(False)))
+print(out)

@@ -1,0 +1,8 @@
+def f(a):
+    if (not a.real
+            > 1):
+        for x in (1,):
+            print(x)
+        print(2)
+        print(3)
+f(3); f(0)

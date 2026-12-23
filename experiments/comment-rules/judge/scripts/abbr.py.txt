@@ -1,0 +1,56 @@
+import json,re,collections,ast
+R='<checkout>/experiments/comment-rules/data/'
+F=[x for x in map(json.loads,open(R+'findings.jsonl',encoding='utf-8')) if x['rule']=='abbreviated-name']
+words=collections.Counter(); names=collections.Counter(); first=collections.Counter()
+for f in F:
+    m=re.match(r'`([^`]+)` abbreviates (.*); spell it out',f['description'])
+    ws=re.findall(r'as `([^`]+)`',m.group(2))
+    names[m.group(1)]+=1
+    for w in set(ws): words[w]+=1
+    first[ws[0]]+=1
+n=len(F); print(n)
+c=0
+for w,k in words.most_common(25): c+=k; print(w,k,f'{100*k/n:.1f}%')
+top=[w for w,_ in words.most_common(10)]
+print('any top10',sum(1 for f in F if any(f'as `{w}`' in f['description'] for w in top))/n)
+for grp,s in {'python/stdlib conventional':'env envs dir dirs args arg cfg cmd msg params param func exc src dst dest kw repo tmp conn ctx obj attr attrs'.split()}.items():
+    print(grp,sum(1 for f in F if any(f'as `{w}`' in f['description'] for w in s))/n)
+# whole name equals one abbreviation
+print('whole name is the abbreviation',sum(1 for f in F if re.match(r'`_*(\w+?)_*`',f['description']).group(1).lower() in words)/n)
+print(names.most_common(20))
+import pathlib
+kinds=collections.Counter(); C=pathlib.Path('clones'); cache={}
+public=collections.Counter()
+for f in F:
+    p=C/f['project_name']/f['path']
+    if p not in cache:
+        cache[p]=ast.parse(p.read_text(encoding='utf-8'))
+        idx={}
+        def walk(node,infunc,inclass):
+            for ch in ast.iter_child_nodes(node):
+                if isinstance(ch,(ast.FunctionDef,ast.AsyncFunctionDef)):
+                    idx.setdefault((ch.lineno,ch.name),('function/method',ch.name,infunc))
+                    a=ch.args
+                    for x in a.posonlyargs+a.args+a.kwonlyargs:
+                        idx.setdefault((x.lineno,x.arg),('parameter',ch.name,infunc))
+                    walk(ch,True,False)
+                elif isinstance(ch,ast.ClassDef):
+                    idx.setdefault((ch.lineno,ch.name),('class',ch.name,infunc)); walk(ch,infunc,True)
+                else:
+                    if isinstance(ch,ast.Name) and isinstance(ch.ctx,ast.Store):
+                        idx.setdefault((ch.lineno,ch.id),('local' if infunc else ('field' if inclass else 'module'),'',infunc))
+                    if isinstance(ch,ast.ExceptHandler) and ch.name: idx.setdefault((ch.lineno,ch.name),('local','',infunc))
+                    walk(ch,infunc,inclass)
+        walk(cache[p],False,False); cache[p]=idx
+    nm=re.match(r'`([^`]+)`',f['description']).group(1)
+    k=cache[p].get((f['first_line'],nm))
+    if not k: kinds['other']+=1; continue
+    kind,fn,nested=k
+    kinds[kind]+=1
+    if kind=='local': public['local variable']+=1
+    else:
+        under = nm.startswith('_') or (kind=='parameter' and fn.startswith('_') and not fn.startswith('__'))
+        public['private-named' if under else 'importable without leading underscore']+=1
+print({k:(v,round(100*v/n,1)) for k,v in kinds.most_common()})
+print({k:(v,round(100*v/n,1)) for k,v in public.most_common()})
+# set by a protocol or config

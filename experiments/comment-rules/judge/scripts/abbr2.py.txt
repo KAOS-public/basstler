@@ -1,0 +1,22 @@
+import json,re,collections,pathlib,ast
+exec(open('abbr.py').read().split("print(n)")[0].split("words=collections")[0])
+n=len(F); C=pathlib.Path('clones')
+print(collections.Counter(f['project_name'] for f in F).most_common())
+def nm(f): return re.match(r'`([^`]+)`',f['description']).group(1)
+t=[f for f in F if nm(f)=='tmp_path']; print('tmp_path',len(t),collections.Counter((f['project_name'],f['path'].split('/')[0]) for f in t).most_common(8))
+tests=[f for f in F if re.search(r'(^|/)(tests?|testing|unit_test|conftest\.py|test_[^/]*)(/|$)|conftest|_test\.py|pytest',f['path'])]
+print('in test-like paths',len(tests),len(tests)/n)
+# names that contain a class name / class-suffix of the same project
+classes={}
+for p in {f['project_name'] for f in F}:
+    words=collections.Counter()
+    for py in (C/p).rglob('*.py'):
+        for m in re.finditer(r'^\s*class (\w+)',py.read_text(encoding='utf-8',errors='replace'),re.M):
+            for w in re.findall(r'[A-Z]+(?=[A-Z][a-z]|\d|\b|_)|[A-Z]?[a-z]+|[A-Z]+',m.group(1)): words[w.lower()]+=1
+    classes[p]=words
+def abbrs(f): return re.findall(r'as `([^`]+)`',f['description'])
+dom=sum(1 for f in F if any(classes[f['project_name']][w]>=1 for w in abbrs(f)))
+dom3=sum(1 for f in F if any(classes[f['project_name']][w]>=3 for w in abbrs(f)))
+print('abbrev appears in a class name of the project',dom/n,'in >=3 classes',dom3/n)
+for p in ['mypy','tox','dvc','pdm','mitmproxy','hatch','briefcase','mkdocs']:
+    print(p,[(w,classes[p][w]) for w in ['expr','stmt','env','repo','ctx','msg','arg','conf','dict','dir','attr','dep','func','cmd','exc'] if classes[p][w]])

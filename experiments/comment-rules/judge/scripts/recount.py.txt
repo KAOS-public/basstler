@@ -1,0 +1,20 @@
+import json, collections, pathlib
+d=pathlib.Path('<checkout>/experiments/comment-rules/data')
+L=lambda f:[json.loads(l) for l in (d/f).read_text(encoding='utf-8').splitlines()]
+a={x['identifier']:x['accept'] for x in L('author-verdicts.jsonl')}
+s={x['identifier']:x['accept'] for x in L('verdicts.jsonl')}
+S=L('samples.jsonl')
+g=collections.defaultdict(list)
+for x in S: g[(x['finding']['rule'],int(x['identifier'].split('-')[-2]))].append(x['identifier'])
+for k,v in sorted(g.items()):
+    print(k,len(v),'author',sum(a[i] for i in v),'sonnet',sum(s[i] for i in v),'same',sum(a[i]==s[i] for i in v),'both',sum(a[i] and s[i] for i in v))
+F=L('findings.jsonl'); c=collections.Counter(x['rule'] for x in F)
+lines=sum(x['lines'] for x in L('counts.jsonl'))
+print('lines',lines,len(L('counts.jsonl')))
+for r,n in c.most_common(): print(r,n,round(1000*n/lines,2),'basstler',sum(1 for x in F if x['rule']==r and x['project_name']=='basstler'))
+fx=L('fixed-files.jsonl'); print('fixed',sum(x['fixed_places'] for x in fx),len({x['project_name'] for x in fx}))
+for x in L('suite-runs.jsonl'): print(x)
+keys=[(x['finding']['rule'],x['finding']['project_name'],x['finding']['path'],x['finding']['first_line']) for x in S]; print('dupes',len(keys)-len(set(keys)))
+# per project of samples
+for r in c:
+    print(r, collections.Counter(x['finding']['project_name'] for x in S if x['finding']['rule']==r))

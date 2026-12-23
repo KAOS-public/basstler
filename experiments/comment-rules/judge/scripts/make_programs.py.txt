@@ -1,0 +1,42 @@
+import pathlib
+W = """        total = 0
+        for x in range(3):
+            total += x
+        log(total)
+        log('done')
+"""
+def W_(n): return "".join(" "*n + l[8:] + "\n" for l in W.splitlines())
+P = {}
+H = "out = []\ndef log(*a): out.append(a)\n"
+def prog(name, body, run): P[name] = H + body + "\n" + run + "\nprint(out)\n"
+
+prog("p01_late_exit_else", "def f(a):\n    if a:\n"+W_(8)+"    else:\n        log('else')\n        return 'no'\n    log('after')\n    return 'yes'\n", "log(f(True), f(False))")
+prog("p02_code_after_if_is_skipped_no", "def f(a):\n    if a:\n"+W_(8)+"    log('tail')\n", "f(True); f(False)")
+prog("p03_for_else", "def f(items):\n    for i in items:\n        if i:\n"+W_(12)+"    else:\n        log('loop else')\n", "f([1,0,1]); f([])")
+prog("p04_while_else_break", "def f():\n    n = 0\n    while n < 4:\n        n += 1\n        if n % 2:\n"+W_(12)+"    else:\n        log('else', n)\n", "f()")
+prog("p05_try_finally", "def f(a):\n    try:\n        log('try')\n        if a:\n"+W_(12)+"        else:\n            return 1\n    finally:\n        log('finally')\n    return 2\n", "log(f(True), f(False))")
+prog("p06_with", "import contextlib\n@contextlib.contextmanager\ndef cm():\n    log('enter'); yield; log('exit')\ndef f(a):\n    with cm():\n        if a:\n"+W_(12)+"        else:\n            return 'e'\n    log('after with')\n", "log(f(True), f(False))")
+prog("p07_generator", "def f(a):\n    yield 'start'\n    if a:\n"+W_(8)+"        yield 'x'\n", "log(list(f(True)), list(f(False)))")
+prog("p08_generator_value", "def g(a):\n    if a:\n"+W_(8)+"        yield 1\n        return 'val'\ndef f(a):\n    r = yield from g(a)\n    log('result', r)\n", "list(f(True)); list(f(False))")
+prog("p09_async", "import asyncio\nasync def f(a):\n    if a:\n"+W_(8)+"        await asyncio.sleep(0)\n        return 5\n", "log(asyncio.run(f(True)), asyncio.run(f(False)))")
+prog("p10_async_generator", "import asyncio\nasync def f(a):\n    if a:\n"+W_(8)+"        yield 1\nasync def m(): log([x async for x in f(True)], [x async for x in f(False)])\n", "asyncio.run(m())")
+prog("p11_walrus", "def f(s):\n    if n := len(s):\n"+W_(8)+"        log('n', n)\n    \ndef g(s):\n    if (m := len(s)) > 1:\n"+W_(8)+"        log(m)\n", "f(''); f('ab'); g('a'); g('abc')")
+prog("p12_custom_bool_eq_lt", "class O:\n    def __init__(s, n): s.n=n\n    def __bool__(s): log('bool', s.n); return s.n>0\n    def __eq__(s,o): log('eq'); return False\n    def __ne__(s,o): log('ne'); return False\n    def __lt__(s,o): log('lt'); return NotImplemented if o is None else False\n    def __contains__(s,x): log('contains'); return s.n>0\ndef f(o):\n    if o:\n"+W_(8)+"\ndef g(o):\n    if o == 1:\n"+W_(8)+"\ndef h(o):\n    if o < 5:\n"+W_(8)+"\ndef i(o):\n    if 3 in o:\n"+W_(8)+"\ndef j(o):\n    if not o:\n"+W_(8), "[k(O(n)) for k in (f,g,h,i,j) for n in (0,1)]")
+prog("p13_nan_chain", "nan = float('nan')\ndef f(a):\n    if a < 1:\n"+W_(8)+"\ndef g(a):\n    if 0 < a < 2:\n"+W_(8)+"\ndef h(a):\n    if {1} <= a:\n"+W_(8), "f(nan); f(0); g(nan); g(1); h({2}); h({1,2})")
+prog("p14_bool_ops", "def t(v):\n    log('t', v); return v\ndef f(a,b):\n    if t(a) and t(b):\n"+W_(8)+"\ndef g(a,b):\n    if not t(a) or t(b):\n"+W_(8), "[k(a,b) for k in (f,g) for a in (0,1) for b in (0,1)]")
+prog("p15_comments_docstrings", "def f(a):\n    \"\"\"Doc of f.\"\"\"\n    if a:  # header comment\n        # first\n        def inner():\n            \"\"\"Inner\n            docstring.\"\"\"\n            return '''multi\n        line'''\n        log(inner(), inner.__doc__)\n        for x in (1,):\n            log(x)  # trailing\n        # foot comment\n    else:  # else comment\n        # in else\n        return\n    log('tail')\n", "f(True); f(False); log(f.__doc__)")
+prog("p16_not_multiline_parens", "class A: b = 0\ndef f(a):\n    if (not a\n            .b):\n"+W_(8), "f(A())")
+prog("p17_match", "def f(a):\n    match a:\n        case 1:\n            if a:\n"+W_(16)+"            else:\n                return 'x'\n            log('case tail')\n        case _:\n            log('other')\n    log('after match')\n", "log(f(1), f(True), f(2))")
+prog("p18_nested_two_levels", "def f(a,b):\n    if a:\n        log('a')\n        if b:\n"+W_(12), "[f(a,b) for a in (0,1) for b in (0,1)]")
+prog("p19_nested_function_return_value", "def f(a):\n    if a:\n        def g():\n            return 1\n        for x in (g(),):\n            log(x)\n        log('z')\n        log('w')\n", "log(f(0), f(1))")
+prog("p20_elif_in_loop_break", "def f(items):\n    for i in items:\n        if i is not None:\n            if i == 2:\n                break\n            elif i == 1:\n                continue\n            log(i)\n            log('k')\n        \n", "f([None,0,1,3,2,4])")
+prog("p21_tabs", "def f(a):\n\tif a:\n\t\tfor x in (1,):\n\t\t\tlog(x)\n\t\tlog(2)\n\t\tlog(3)\n", "f(1); f(0)")
+prog("p22_loop_return_implicit_value", "def f(items):\n    for i in items:\n        if i > 0:\n"+W_(12)+"            return i\n", "log(f([0,0]), f([0,2]))")
+prog("p23_header_type_ignore_else_value", "def f(a):\n    if a is None:\n        return 0\n    if a:\n"+W_(8)+"        return 1\n", "log(f(None), f(0), f(1))")
+prog("p24_not_not_and_semicolon", "def f(a):\n    if not(a):\n        x = 1; y = 2\n        for i in (x, y): log(i)\n        log(3); log(4)\n        log(5)\n", "f(0); f(1)")
+prog("p25_backslash_condition", "def f(a):\n    if a is \\\n            None:\n"+W_(8), "f(None); f(1)")
+prog("p26_formfeed_fstring_multiline", "def f(a):\n    if a:\n        for x in (1,):\n            s = \"\"\"abc\n    def\"\"\"\n        log(s)\n        log(f'''{x}\n          y''')\n        log('q')\n", "f(1)")
+prog("p27_in_class_body_raise", "class C:\n    flag = True\n    if flag:\n        for x in (1,):\n            log(x)\n        log(2)\n        log(3)\n        log(4)\n    else:\n        raise ValueError\n    z = 1\n", "log(C.z)")
+prog("p28_global_nonlocal", "g = 0\ndef f(a):\n    if a:\n        global g\n        for x in (1,):\n            g += x\n        log(g)\n        log(g)\n", "f(1); f(0); log(g)")
+for k,v in P.items():
+    pathlib.Path(k+'.py').write_text(v, encoding='utf-8')

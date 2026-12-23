@@ -1,0 +1,15 @@
+def f(a, b, c):
+    for i in a:
+        if i:
+            if b:
+                for x in c:
+                    if x:
+                        for y in c:
+                            print(y)
+                        print(1)
+                        print(2)
+                print(3)
+            else:
+                raise ValueError
+    print(4)
+f([1,1],1,[0,1])

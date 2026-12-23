@@ -1,0 +1,13 @@
+out = []
+def log(*a): out.append(a)
+def f(a):
+    if a is \
+            None:
+        total = 0
+        for x in range(3):
+            total += x
+        log(total)
+        log('done')
+
+f(None); f(1)
+print(out)

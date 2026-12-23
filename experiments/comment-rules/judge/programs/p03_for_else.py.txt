@@ -1,0 +1,15 @@
+out = []
+def log(*a): out.append(a)
+def f(items):
+    for i in items:
+        if i:
+            total = 0
+            for x in range(3):
+                total += x
+            log(total)
+            log('done')
+    else:
+        log('loop else')
+
+f([1,0,1]); f([])
+print(out)

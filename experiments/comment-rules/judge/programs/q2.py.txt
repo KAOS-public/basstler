@@ -1,0 +1,10 @@
+def f(a):
+    if (
+        not a
+        in (1, 2)
+    ):
+        for x in (1,):
+            print(x)
+        print(2)
+        print(3)
+f(3); f(1)

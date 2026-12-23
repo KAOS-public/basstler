@@ -1,0 +1,16 @@
+out = []
+def log(*a): out.append(a)
+class C:
+    flag = True
+    if flag:
+        for x in (1,):
+            log(x)
+        log(2)
+        log(3)
+        log(4)
+    else:
+        raise ValueError
+    z = 1
+
+log(C.z)
+print(out)

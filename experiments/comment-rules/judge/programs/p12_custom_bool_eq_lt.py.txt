@@ -1,0 +1,51 @@
+out = []
+def log(*a): out.append(a)
+class O:
+    def __init__(s, n): s.n=n
+    def __bool__(s): log('bool', s.n); return s.n>0
+    def __eq__(s,o): log('eq'); return False
+    def __ne__(s,o): log('ne'); return False
+    def __lt__(s,o): log('lt'); return NotImplemented if o is None else False
+    def __contains__(s,x): log('contains'); return s.n>0
+def f(o):
+    if o:
+        total = 0
+        for x in range(3):
+            total += x
+        log(total)
+        log('done')
+
+def g(o):
+    if o == 1:
+        total = 0
+        for x in range(3):
+            total += x
+        log(total)
+        log('done')
+
+def h(o):
+    if o < 5:
+        total = 0
+        for x in range(3):
+            total += x
+        log(total)
+        log('done')
+
+def i(o):
+    if 3 in o:
+        total = 0
+        for x in range(3):
+            total += x
+        log(total)
+        log('done')
+
+def j(o):
+    if not o:
+        total = 0
+        for x in range(3):
+            total += x
+        log(total)
+        log('done')
+
+[k(O(n)) for k in (f,g,h,i,j) for n in (0,1)]
+print(out)

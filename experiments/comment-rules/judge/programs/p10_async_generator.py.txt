@@ -1,0 +1,15 @@
+out = []
+def log(*a): out.append(a)
+import asyncio
+async def f(a):
+    if a:
+        total = 0
+        for x in range(3):
+            total += x
+        log(total)
+        log('done')
+        yield 1
+async def m(): log([x async for x in f(True)], [x async for x in f(False)])
+
+asyncio.run(m())
+print(out)

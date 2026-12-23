@@ -1,0 +1,22 @@
+out = []
+def log(*a): out.append(a)
+def f(a):
+    """Doc of f."""
+    if a:  # header comment
+        # first
+        def inner():
+            """Inner
+            docstring."""
+            return '''multi
+        line'''
+        log(inner(), inner.__doc__)
+        for x in (1,):
+            log(x)  # trailing
+        # foot comment
+    else:  # else comment
+        # in else
+        return
+    log('tail')
+
+f(True); f(False); log(f.__doc__)
+print(out)

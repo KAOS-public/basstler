@@ -1,0 +1,2 @@
+packages/rules/tests/code_rules/test_instructions.py:54: reads or writes text through the path; use TextFile for encoding="utf-8"; `basstler code-rules fix` fixes it
+packages/rules/tests/code_rules/test_instructions.py:182: reads or writes text through the path; use TextFile for encoding="utf-8"; `basstler code-rules fix` fixes it

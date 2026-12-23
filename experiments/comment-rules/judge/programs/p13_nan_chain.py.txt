@@ -1,0 +1,29 @@
+out = []
+def log(*a): out.append(a)
+nan = float('nan')
+def f(a):
+    if a < 1:
+        total = 0
+        for x in range(3):
+            total += x
+        log(total)
+        log('done')
+
+def g(a):
+    if 0 < a < 2:
+        total = 0
+        for x in range(3):
+            total += x
+        log(total)
+        log('done')
+
+def h(a):
+    if {1} <= a:
+        total = 0
+        for x in range(3):
+            total += x
+        log(total)
+        log('done')
+
+f(nan); f(0); g(nan); g(1); h({2}); h({1,2})
+print(out)

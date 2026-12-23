@@ -1,0 +1,19 @@
+out = []
+def log(*a): out.append(a)
+def f(a):
+    try:
+        log('try')
+        if a:
+            total = 0
+            for x in range(3):
+                total += x
+            log(total)
+            log('done')
+        else:
+            return 1
+    finally:
+        log('finally')
+    return 2
+
+log(f(True), f(False))
+print(out)

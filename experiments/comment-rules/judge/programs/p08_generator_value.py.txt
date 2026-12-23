@@ -1,0 +1,17 @@
+out = []
+def log(*a): out.append(a)
+def g(a):
+    if a:
+        total = 0
+        for x in range(3):
+            total += x
+        log(total)
+        log('done')
+        yield 1
+        return 'val'
+def f(a):
+    r = yield from g(a)
+    log('result', r)
+
+list(f(True)); list(f(False))
+print(out)

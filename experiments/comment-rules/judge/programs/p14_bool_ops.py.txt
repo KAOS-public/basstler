@@ -1,0 +1,22 @@
+out = []
+def log(*a): out.append(a)
+def t(v):
+    log('t', v); return v
+def f(a,b):
+    if t(a) and t(b):
+        total = 0
+        for x in range(3):
+            total += x
+        log(total)
+        log('done')
+
+def g(a,b):
+    if not t(a) or t(b):
+        total = 0
+        for x in range(3):
+            total += x
+        log(total)
+        log('done')
+
+[k(a,b) for k in (f,g) for a in (0,1) for b in (0,1)]
+print(out)

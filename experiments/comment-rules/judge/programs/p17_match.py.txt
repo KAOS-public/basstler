@@ -1,0 +1,20 @@
+out = []
+def log(*a): out.append(a)
+def f(a):
+    match a:
+        case 1:
+            if a:
+                total = 0
+                for x in range(3):
+                    total += x
+                log(total)
+                log('done')
+            else:
+                return 'x'
+            log('case tail')
+        case _:
+            log('other')
+    log('after match')
+
+log(f(1), f(True), f(2))
+print(out)

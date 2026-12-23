@@ -1,0 +1,13 @@
+out = []
+def log(*a): out.append(a)
+def f(a):
+    if a:
+        def g():
+            return 1
+        for x in (g(),):
+            log(x)
+        log('z')
+        log('w')
+
+log(f(0), f(1))
+print(out)
