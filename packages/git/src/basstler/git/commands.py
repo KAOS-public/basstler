@@ -9,7 +9,6 @@ rewritten is decided in one place rather than at each call site.
 from __future__ import annotations
 
 import os
-import signal
 import subprocess
 import tempfile
 from collections.abc import Collection, Mapping
@@ -28,11 +27,13 @@ from basstler.git.command_options import GitOption
 from basstler.git.commit import GitCommit
 from basstler.git.exceptions import SettingKeyWithEqualsSign
 from basstler.git.locations import CommitScratchFile
+from basstler.git.process_tree import StoppedProcessTree
 from basstler.git.remote_traffic import (
     FiledRemoteTraffic,
     PipedRemoteTraffic,
     RemoteTraffic,
 )
+from basstler.interruption import InterruptibleThreads
 from basstler.locations import RepositoryStateFile
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import UTF_8, TextFile
@@ -198,6 +199,19 @@ class GitCommandTimedOut(GitCommandFailed):
     """
     Raised when a git network command gets no answer within the time allowed.
     """
+
+    def suggest_correction(self) -> str:
+        """
+        :meth:`GitCommandFailed.suggest_correction`, for a remote that answers too
+        slowly or not at all.
+        """
+        command = CredentialRedaction.from_environment().redacted_command(
+            command=f"git {' '.join(self.arguments)}"
+        )
+        return (
+            f"check the connection to the remote, then run `{command}`, which has no "
+            "time limit of its own"
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -452,8 +466,11 @@ class GitCommandRunner:
     def _reason_to_stop(self, *, traffic: RemoteTraffic) -> str | None:
         """
         :param traffic: What a running command exchanged with its remote.
-        :return: Which limit the command reached, ``None`` while it may go on.
+        :return: Which limit the command reached, or that this process was interrupted,
+            ``None`` while it may go on.
         """
+        if InterruptibleThreads.interrupted.is_set():
+            return "interrupted"
         silence, duration = self.network_timeout, self.network_time_limit
         if silence is not None and traffic.has_been_silent_for(limit=silence):
             return f"no answer within {silence.total_seconds():g} s"
@@ -512,22 +529,21 @@ class GitCommandRunner:
                 inherited_descriptors=traffic.inherited_descriptors,
                 has_own_session=True,
             )
-            while (reason := self._reason_to_stop(traffic=traffic)) is None:
-                try:
-                    output, error_output = process.communicate(
-                        timeout=self.silence_check_interval.total_seconds()
+            with process, StoppedProcessTree(process=process):
+                while (reason := self._reason_to_stop(traffic=traffic)) is None:
+                    try:
+                        output, error_output = process.communicate(
+                            timeout=self.silence_check_interval.total_seconds()
+                        )
+                    except subprocess.TimeoutExpired:
+                        continue
+                    return GitCommandResult.of_exited_process(
+                        arguments=arguments,
+                        exit_status=process.returncode,
+                        output=output,
+                        error_output=error_output,
+                        strip_output=strip_output,
                     )
-                except subprocess.TimeoutExpired:
-                    continue
-                return GitCommandResult.of_exited_process(
-                    arguments=arguments,
-                    exit_status=process.returncode,
-                    output=output,
-                    error_output=error_output,
-                    strip_output=strip_output,
-                )
-            self._kill_process_tree(process=process)
-            process.communicate()
         return GitCommandResult(
             arguments=arguments,
             exit_status=TimedOutStatus.TIMED_OUT,
@@ -561,21 +577,6 @@ class GitCommandRunner:
             pass_fds=inherited_descriptors,
             start_new_session=has_own_session,
         )
-
-    @staticmethod
-    def _kill_process_tree(*, process: subprocess.Popen[str]) -> None:
-        """
-        Stop a command and every process it started, which hold its output open.
-
-        :param process: The command, started in a session of its own where the
-            platform has sessions.
-        """
-        if os.name == "nt":
-            subprocess.run(
-                ["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True
-            )
-            return
-        os.killpg(process.pid, signal.SIGKILL)
 
     def run(self, *arguments: str, environment: Mapping[str, str] | None = None) -> str:
         """

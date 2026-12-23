@@ -130,6 +130,12 @@ class ShellConfigurationFunction(StrEnum):
     Prints on one line the command :attr:`BASSTLER_INSTALL_COMMAND` sets.
     """
 
+    PACKAGE_DEPENDENCIES_REPORT = "package_dependencies_report"
+    """
+    Prints whether the package's requirements are installed, as the status and the detail
+    of a row of the setup report.
+    """
+
     BASSTLER_BRANCH_OR_TAG = "basstler_branch_or_tag"
     """
     Prints the basstler branch or tag the package is installed at outside a checkout:

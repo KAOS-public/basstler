@@ -7,9 +7,15 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from enum import IntEnum
+from enum import IntEnum, unique
+from signal import SIGINT
 
 from basstler.class_property import classproperty
+
+INTERRUPTED_EXIT_STATUS = 128 + SIGINT
+"""
+The status of a command Ctrl-C ended, as shells report it.
+"""
 
 
 class ExitCode(IntEnum):
@@ -173,6 +179,7 @@ class SetupCheckExitCode(ExitCode):
         return frozenset({cls.SUCCESS, cls.SETUP_INCOMPLETE})
 
 
+@unique
 class PersonalNotesSetupExitCode(ExitCode):
     """
     What the personal-notes setup's exit status tells a caller.
@@ -209,6 +216,11 @@ class PersonalNotesSetupExitCode(ExitCode):
     """
     check-setup.sh failed, or printed a report missing a check or holding a row this
     package cannot read; its standard error is in the setup's own.
+    """
+
+    NOTES_UNREADABLE = 6
+    """
+    What the notes hold could not be read, so nothing was written.
     """
 
 

@@ -102,9 +102,9 @@ could end up in a commit. Offer to add `CLAUDE.local.md` and
 
 Steps 4 and 5 cover the `notes_branch`, `notes_file`, `git_identity`,
 `package_dependencies` and `claude_local_md` rows, and the pull request
-labels `check-setup.sh` cannot see. Everything mechanical about them is one
-command that needs no session. This step only collects its arguments; ask
-each question only when its row is `needs-setup`.
+labels `check-setup.sh` cannot see. This step only collects the arguments of
+step 5's one command: ask each question only when its row is `needs-setup`. If
+the package's install failed, still ask where the notes live: step 5 needs it.
 
 - **Where the notes live** (`notes_branch`). Is the notes remote the user's
   own fork, or a shared upstream they can't push to? A git remote URL doesn't
@@ -120,9 +120,9 @@ each question only when its row is `needs-setup`.
   as their own.
 - **Starter notes** (`notes_file`). Offer to seed the new notes from
   [`starter-notes.md`](./starter-notes.md): conventions every session in the
-  repository follows, which they own and can edit. Default to yes. An empty
-  file is fine too. The pull-request rules are not among them: they hold only
-  while a skill that links [`pull-request-rules.md`](../pull-request-rules.md) runs.
+  repository follows, theirs to edit. Default to yes; an empty file is fine.
+  The pull-request rules are not among them: they hold only while a skill that
+  links [`pull-request-rules.md`](../pull-request-rules.md) runs.
 - **Their git identity** (`git_identity`). Ask for the name and email their
   commits should carry. Never take them from this clone's git config, which
   in a fresh session is the agent's own identity.
@@ -140,8 +140,7 @@ CLAUDE_PERSONAL_NOTES_BRANCH=<branch, only if not claude/personal-notes>
 CLAUDE_PERSONAL_NOTES_PATH=<path, only if not .claude/personal/notes.md>
 ```
 
-Point them at their environment's docs for where that list lives (for
-Claude Code on the web:
+Point them at their environment's docs for that list (Claude Code on the web:
 <https://code.claude.com/docs/en/claude-code-on-the-web>), and at
 [`personal-notes.env.example`](../../hooks/personal-notes.env.example) and
 [`configure-personal-notes.sh`](../../hooks/configure-personal-notes.sh).
@@ -161,9 +160,8 @@ ask only if they want something else.
 `basstler.sh` installs the package before running the module when the
 `package_dependencies` row is `needs-setup`, and waits for an install a session
 start is still running. When the package still cannot run, it exits 1 with one
-line on standard error that says why and what to run, and prints no
-`check-setup.sh` report. That exit is not the setup's own status 1. Report the
-line, do once what it says, then run step 5 again.
+line on standard error that says why and what to run, and no `check-setup.sh`
+report, unlike the setup's own status 1. Report the line, do once what it says, then run step 5 again.
 
 Before writing anything it refuses (exit 3) a remote someone else owns unless
 it holds a notes branch the user may push to, which they join. It records the
@@ -173,7 +171,8 @@ installs the package with what it requires and writes `CLAUDE.local.md`. Then it
 reports the labels this tooling uses that the repository lacks, and ends with
 `check-setup.sh`'s report, whose status it exits with: 0 when nothing is left,
 1 when something is or could not be verified.
-Exit 4 means a hook script failed; its own output above says why. Exit 5
+Exit 4 means a hook script failed, exit 6 that the notes could not be read;
+the output above says why. Exit 5
 means `check-setup.sh` itself failed, or printed a report missing a check or
 holding a row the package cannot read; the error names its status, the rows
 and its standard error.

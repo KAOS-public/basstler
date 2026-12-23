@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import os
 import random
+import signal
 import subprocess
 import sys
 import time
@@ -21,6 +22,7 @@ from basstler.git.commands import (
     GitCommandResult,
     GitCommandRunner,
     GitCommandTimedOut,
+    TimedOutStatus,
 )
 from basstler.git.command_options import GitOption
 from basstler.environment import EnvironmentFlag
@@ -30,6 +32,7 @@ from basstler.locations import RepositoryStateLocation
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
 
+import basstler_testing.interrupted_process
 import basstler_testing.leaving_process
 from basstler_testing.constants.environment import TemporaryDirectoryVariable
 from basstler_testing.constants.paths import DatasetLocation
@@ -37,6 +40,7 @@ from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.lost_git_object import lose_file
 from basstler_testing.silent_server import silent_server
+from basstler_testing.interruption import InterruptedCommand
 from basstler_testing.slow_remote import SlowTransport, SlowUploadPack
 from basstler_testing.waiting import wait_until
 
@@ -416,6 +420,22 @@ def test_a_network_command_that_hangs_ends_at_the_timeout(tmp_path: Path) -> Non
         result.raise_if_failed()
 
 
+def test_a_command_stopped_at_the_timeout_does_not_blame_the_credential() -> None:
+    """
+    A remote that refused it would have answered.
+    """
+    timed_out = GitCommandTimedOut(
+        status=TimedOutStatus.TIMED_OUT,
+        detail="no answer within 10 s",
+        arguments=("fetch", "origin"),
+    )
+
+    correction = timed_out.suggest_correction()
+
+    assert "credential" not in correction
+    assert "`git fetch origin`" in correction
+
+
 def test_a_fetch_behind_a_configuration_option_ends_at_the_timeout(
     tmp_path: Path,
 ) -> None:
@@ -713,3 +733,48 @@ def test_a_process_that_ends_in_the_middle_of_a_fetch_leaves_no_file_behind(
 
     assert leaving.returncode == 1
     assert list(temporary_directory.iterdir()) == []
+
+
+# %% a process that is interrupted while the command it watches runs
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows has no process group to interrupt"
+)
+def test_a_fetch_stops_when_the_process_waiting_for_it_is_interrupted(
+    slow_repository: Path, impatient_reader: GitCommandRunner, tmp_path: Path
+) -> None:
+    """
+    Git runs in a session of its own, which Ctrl-C in the terminal does not reach.
+    """
+    temporary_directory = tmp_path / "temporary"
+    temporary_directory.mkdir()
+    # Git otherwise unpacks so few objects one by one, without a pack.
+    impatient_reader.run("config", "fetch.unpackLimit", "1")
+    git_directory = impatient_reader.working_directory / ".git"
+    upload_pack = SlowUploadPack(
+        repository=slow_repository, bytes_before_silence=sys.maxsize
+    )
+
+    with SlowTransport.LOCAL.serve(
+        upload_pack=upload_pack, reader=impatient_reader
+    ) as address:
+        interrupted = InterruptedCommand.run(
+            [
+                sys.executable,
+                basstler_testing.interrupted_process.__file__,
+                impatient_reader.working_directory.as_posix(),
+                address,
+            ],
+            directory=tmp_path,
+            environment={
+                **os.environ,
+                TemporaryDirectoryVariable.TEMPORARY_DIRECTORY: temporary_directory.as_posix(),
+            },
+            is_underway=lambda: any(git_directory.glob("objects/pack/tmp_pack_*")),
+        )
+
+    assert interrupted.exit_status == -signal.SIGINT
+    assert impatient_reader.commit_or_none(reference="refs/remotes/slow/notes") is None
+    assert list(temporary_directory.iterdir()) == []
+    assert list(git_directory.rglob("*.lock")) == []

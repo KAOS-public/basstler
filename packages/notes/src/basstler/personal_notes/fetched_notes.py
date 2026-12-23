@@ -6,7 +6,7 @@ process that needs it.
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePath
 
 from basstler.git.commands import GitCommandRunner
@@ -66,6 +66,12 @@ class NotesFetch(SharedRead[FetchedNotes]):
     it holds none.
     """
 
+    remote: str | None = None
+    """
+    The remote the notes are kept on, a name or a URL, ``None`` for the one the clone's
+    configuration names.
+    """
+
     def read(self) -> FetchedNotes:
         """
         :meth:`SharedRead.read`.
@@ -75,10 +81,11 @@ class NotesFetch(SharedRead[FetchedNotes]):
         git = GitCommandRunner.build_with_network_timeout(
             working_directory=self.project_root
         )
+        configured = PersonalNotesLocation.resolve(
+            project_root=self.project_root, environment=os.environ
+        )
         branch = PersonalNotesBranch(
-            location=PersonalNotesLocation.resolve(
-                project_root=self.project_root, environment=os.environ
-            ),
+            location=replace(configured, remote=self.remote or configured.remote),
             git=git,
         )
         fetched_before = git.commit_or_none(

@@ -568,20 +568,6 @@ class DatasetLocation(PathEnumeration):
     hook script.
     """
 
-    DISPATCH_CHECK_NEEDS_SETUP_STUB = STUBS / "dispatch_check_needs_setup.py"
-    """
-    A module standing in for :mod:`basstler.plan_site.dispatch_check`, reporting a
-    dispatch that needs setup.
-    """
-
-    DISPATCH_CHECK_WITH_OTHER_REPOSITORY_STUB = (
-        STUBS / "dispatch_check_with_other_repository.py"
-    )
-    """
-    A module standing in for :mod:`basstler.plan_site.dispatch_check`, reporting a
-    dispatch that starts the build and a second repository that does not.
-    """
-
     BUILD_START_STUB = STUBS / "build_start_prints_its_name.py"
     """
     A module standing in for :mod:`basstler.plan_site.build_start`, printing its name.
@@ -599,20 +585,6 @@ class DatasetLocation(PathEnumeration):
     identity path of a colleague who does not own the notes repository.
     """
 
-    BUILD_START_NEEDS_ACCESS_STUB = STUBS / "build_start_needs_access.py"
-    """
-    A module standing in for :mod:`basstler.plan_site.build_start`, saying this session
-    cannot start the build yet.
-    """
-
-    BUILD_START_NEEDS_ACCESS_WINDOWS_LINES_STUB = (
-        STUBS / "build_start_needs_access_windows_lines.py"
-    )
-    """
-    :attr:`BUILD_START_NEEDS_ACCESS_STUB` with its lines ending in a carriage return and
-    a line feed, as Python writes them on Windows.
-    """
-
     DEPENDENCIES_MISSING_WINDOWS_LINES_STUB = (
         STUBS / "dependencies_missing_windows_lines.py"
     )
@@ -622,21 +594,19 @@ class DatasetLocation(PathEnumeration):
     them on Windows.
     """
 
-    BUILD_START_FAILS_STUB = STUBS / "build_start_fails.py"
-    """
-    A module standing in for :mod:`basstler.plan_site.build_start`, failing before it can
-    tell whether the session can start the build.
-    """
-
-    BUILD_START_HAS_ACCESS_STUB = STUBS / "build_start_has_access.py"
-    """
-    A module standing in for :mod:`basstler.plan_site.build_start`, saying nothing: the
-    session can start the build.
-    """
-
     FAILING_CHECK_SETUP_STUB = STUBS / "check_setup_fails.sh"
     """
     A script standing in for check-setup.sh, failing before it prints a report.
+    """
+
+    WINDOWS_LINES = DIRECTORY / "windows-lines"
+    """
+    The directory a Python finding it on its path prints Windows' line ends for.
+    """
+
+    MODULE_FAILING_TO_IMPORT_STUB = STUBS / "module_failing_to_import.py"
+    """
+    A module that cannot be imported, as one of a package only half installed.
     """
 
     INTERPRETER_LOGGING_ITS_RUNS_STUB = STUBS / "interpreter_logging_its_runs.sh"
@@ -648,17 +618,6 @@ class DatasetLocation(PathEnumeration):
     SITE_WORKFLOW_REFRESH_OUTPUT = DIRECTORY / "site-workflow-refresh-output.txt"
     """
     What the real command prints once it wrote the current site workflow.
-    """
-
-    SETUP_CHECK_FAILING_STUB = STUBS / "check_setup_failing.sh"
-    """
-    Stands in for a check-setup.sh that stops before its first row.
-    """
-
-    SETUP_CHECK_READING_THE_UPDATE_STUB = STUBS / "check_setup_reads_the_update.sh"
-    """
-    A script standing in for the setup check, which needs setup until the file of
-    :class:`basstler_testing.session_start_steps.SlowUpdate` is written.
     """
 
     PULL_REQUEST_SOURCE_RECORDING = STUBS / "pull_request_source_from_recording.py"
@@ -676,18 +635,6 @@ class DatasetLocation(PathEnumeration):
     """
     A module standing in for :mod:`basstler.personal_notes.access`, printing its name as
     the missing access.
-    """
-
-    NOTES_ACCESS_FAILS_STUB = STUBS / "notes_access_fails.py"
-    """
-    A module standing in for :mod:`basstler.personal_notes.access`, failing before it can
-    tell whether the session reaches the notes repository.
-    """
-
-    NOTES_ACCESS_REACHED_STUB = STUBS / "notes_access_has_access.py"
-    """
-    A module standing in for :mod:`basstler.personal_notes.access`, saying nothing: the
-    session reaches the notes repository.
     """
 
     REVIEW_TRIAGE = DIRECTORY / "review-triage"
@@ -1685,11 +1632,34 @@ class PlaybookSnippet(PathEnumeration):
     installed package.
     """
 
+    SESSION_START_SLOW_CHANGE = DIRECTORY / "session-start-slow-change"
+    """
+    A project whose playbook module declares one step, whose change of the checkout takes
+    a while.
+    """
+
     SESSION_START_SLOW_UPDATE = DIRECTORY / "session-start-slow-update"
     """
-    A project whose playbook module declares a step that takes a while to write what
-    :attr:`DatasetLocation.SETUP_CHECK_READING_THE_UPDATE_STUB` reads, and the setup
-    verdict.
+    A project whose playbook module declares a step that takes a while to write what its
+    only setup check reads, and the setup verdict.
+    """
+
+    SETUP_CHECK_HANGING = DIRECTORY / "setup-check-hanging"
+    """
+    A project whose playbook module declares the default components, one setup check
+    replaced by a check that hangs.
+    """
+
+    SETUP_CHECK_OTHER_REPOSITORIES = DIRECTORY / "setup-check-other-repositories"
+    """
+    A project whose playbook module declares one setup check alone, which also reports on
+    other repositories.
+    """
+
+    SETUP_CHECK_WITHOUT_NOTES = DIRECTORY / "setup-check-without-notes"
+    """
+    A project whose playbook module declares the default components without the setup
+    checks of the notes branch and the notes file.
     """
 
     GIT_NETWORK_LIMIT = DIRECTORY / "git-network-limit"
