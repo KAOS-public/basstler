@@ -74,7 +74,7 @@ siteRecheckWhenShown(siteRecountProgress);
     <ul class="model-picker-list" role="listbox">
       {% for scale in model_scales %}
       {%- set choice = scale.choices[action.difficulty] %}
-      <li role="option" tabindex="0" data-model="{{ choice.model.value }}" data-effort="{{ choice.effort.value }}" onclick="planPageSelectModel(event, this)"{% if scale == owner_model_scale %} class="model-picker-option-selected"{% endif %}>{{ scale.label }}: <span class="model-picker-choice">{{ choice.label }}</span></li>
+      <li role="option" data-model="{{ choice.model.value }}" data-effort="{{ choice.effort.value }}" onclick="planPageSelectModel(event, this)"{% if scale == owner_model_scale %} class="model-picker-option-selected"{% endif %} tabindex="0">{{ scale.label }}: <span class="model-picker-choice">{{ choice.label }}</span></li>
       {% endfor %}
     </ul>
   </span>
