@@ -8,7 +8,9 @@ from pathlib import PurePosixPath
 
 import pytest
 
+from basstler.claims.break_trial import ChosenBreak
 from basstler.claims.breaks import BreakChoice, BreakKind, CodeBreak
+from basstler.claims.document import BreakVerdict
 from basstler.claims.source_change import ChangedCode, CodeText
 from basstler.text_file import TextFile
 from basstler_testing.constants.paths import DatasetLocation
@@ -127,3 +129,27 @@ def test_the_check_that_lengths_agree_is_never_broken(way: BreakChoice) -> None:
         for one in way.breaks_of(code=code)
         if one.kind in (BreakKind.ARGUMENT_DROPPED, BreakKind.FLAG_FLIPPED)
     ]
+
+
+def test_an_edit_undone_unnoticed_is_told_apart_from_a_break(code: ChangedCode) -> None:
+    """
+    The old code may be as right as the new one, a deliberate break never is.
+    """
+    verdicts = {
+        one.code_break.kind: one.verdict(is_noticed=False, is_every_test=True)
+        for one in ChosenBreak.all_of(files=[code], ways=[BreakChoice.CHOSEN])
+    }
+    assert verdicts.pop(BreakKind.UNDONE) is BreakVerdict.OLD_CODE_PASSES
+    assert set(verdicts.values()) == {BreakVerdict.UNNOTICED}
+
+
+def test_edits_are_undone_after_every_other_break(code: ChangedCode) -> None:
+    """
+    Time may run out, and an undone edit says the least.
+    """
+    kinds = [
+        one.code_break.kind
+        for one in ChosenBreak.all_of(files=[code], ways=[BreakChoice.CHOSEN])
+    ]
+    undone = kinds.count(BreakKind.UNDONE)
+    assert kinds[-undone:] == [BreakKind.UNDONE] * undone

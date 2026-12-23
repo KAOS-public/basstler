@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from queue import Queue
 
-from basstler.claims.breaks import BreakChoice, CodeBreak
+from basstler.claims.breaks import BreakChoice, BreakKind, CodeBreak
 from basstler.claims.document import BreakResult, BreakVerdict
 from basstler.claims.source_change import ChangedCode
 from basstler.claims.suite_run import (
@@ -61,7 +61,7 @@ class ChosenBreak:
     ) -> tuple[ChosenBreak, ...]:
         """
         :return: The breaks of *files* made by any of *ways*, each once, one of every
-            function before the second of any.
+            function before the second of any, and the edits undone last.
         """
         places: dict[tuple[PurePosixPath, int, int, str], ChosenBreak] = {}
         for code in files:
@@ -79,10 +79,23 @@ class ChosenBreak:
         for position, chosen in enumerate(places.values()):
             function = (chosen.code_break.path, chosen.code_break.function)
             turns[function] = turns.get(function, 0) + 1
-            ordered.append((turns[function], position, chosen))
-        return tuple(
-            chosen for _, _, chosen in sorted(ordered, key=lambda one: one[:2])
-        )
+            is_undoing = chosen.code_break.kind is BreakKind.UNDONE
+            ordered.append((is_undoing, turns[function], position, chosen))
+        return tuple(chosen for *_, chosen in sorted(ordered, key=lambda one: one[:3]))
+
+    def verdict(self, *, is_noticed: bool, is_every_test: bool) -> BreakVerdict:
+        """
+        :param is_noticed: Whether a test failed with the break.
+        :param is_every_test: Whether every test that could notice was run.
+        :return: What that says of the break.
+        """
+        if is_noticed:
+            return BreakVerdict.NOTICED
+        if not is_every_test:
+            return BreakVerdict.UNSETTLED
+        if self.code_break.kind is BreakKind.UNDONE:
+            return BreakVerdict.OLD_CODE_PASSES
+        return BreakVerdict.UNNOTICED
 
     def result(
         self,
@@ -307,15 +320,10 @@ class BreakTrial:
             checkout=checkout, chosen=chosen, tests=found.tests, position=position
         )
         idle.put(checkout)
-        verdict = (
-            BreakVerdict.NOTICED
-            if noticed_by
-            else BreakVerdict.UNNOTICED
-            if found.is_every_test
-            else BreakVerdict.UNSETTLED
-        )
         return chosen.result(
-            verdict=verdict,
+            verdict=chosen.verdict(
+                is_noticed=bool(noticed_by), is_every_test=found.is_every_test
+            ),
             noticed_by=noticed_by,
             tests=len(found.tests),
             seconds=time.monotonic() - started,

@@ -61,7 +61,7 @@ const shortName = (test) => test.split("::").slice(1).join("::");
 const fileName = (test) => test.split("::")[0];
 const count = (number, one, many) => `${number} ${number === 1 ? one : many}`;
 const TONES = { "Fixed": "good", "Weakened": "bad", "Failing": "bad", "Crashed before": "good",
-  "Unsettled": "warn", "Not held": "bad", "Not run": "warn", "Held": "good" };
+  "Unsettled": "warn", "Not held": "bad", "Not run": "warn", "Old code passes": "warn", "Held": "good" };
 const word = (text) => element("span", { class: `word ${TONES[text] || ""}`, text });
 
 function diff(text) {
@@ -106,7 +106,7 @@ const page = document.getElementById("page");
 const tests = (kind) => claims.tests.filter((one) => one.kind === kind);
 const breaks = claims.functions.flatMap((one) => one.breaks);
 const broken = (verdict) => breaks.filter((one) => one.verdict === verdict);
-const tried = breaks.length - broken("Not run").length - broken("Not tried").length;
+const tried = broken("Held").length + broken("Not held").length + broken("Unsettled").length;
 
 page.append(
   element("h1", { text: `${claims.title}: what the tests prove` }),
@@ -121,6 +121,7 @@ for (const [number, text] of [
   [tests("Kept").length, "tests run changed lines and pass before and after"],
   [tests("Weakened").length, "tests check less than before, or now expect something else"],
   [broken("Not held").length, `of ${tried} deliberate breaks of the changed lines went unnoticed`],
+  [broken("Old code passes").length, "edits could be undone without a test noticing: right for a rewrite, a gap for a fix"],
   [broken("Not run").length, "more breaks are on lines no test runs"],
 ]) answer.append(element("li", {}, element("b", { text: number }), element("span", { text })));
 page.append(answer);
@@ -148,10 +149,15 @@ for (const claim of claims.functions) {
     ...missed.map(breakItem));
 }
 
+const undone = broken("Old code passes");
+if (undone.length) page.append(element("h2", { text: `Old code passes too (${undone.length})` }),
+  element("p", { class: "quiet", text: "Each of these edits was undone, and every test that runs the line still passed. That is right for a rewrite meant to change nothing. For an edit that is part of a fix, it means no test holds that edit." }),
+  folded(count(undone.length, "edit", "edits"), ...undone.map(breakItem)));
+
 page.append(element("h2", { text: `Each changed function (${claims.functions.length})` }));
 for (const claim of claims.functions) {
   const by = (verdict) => claim.breaks.filter((one) => one.verdict === verdict);
-  const tryable = claim.breaks.length - by("Not run").length - by("Not tried").length;
+  const tryable = by("Held").length + by("Not held").length + by("Unsettled").length;
   const state = !claim.tests.length ? "Not run" : by("Not held").length ? "Not held" : tryable ? "Held" : "Kept";
   page.append(element("div", { class: "item" },
     element("p", {}, claim.tests.length && !tryable ? null : word(state), " ",
@@ -160,6 +166,7 @@ for (const claim of claims.functions) {
       claim.is_new ? "New." : "Edited.",
       claim.tests.length ? `${count(claim.tests.length, "test runs", "tests run")} its changed lines.` : "No test that ran reaches its changed lines, other than by loading the file.",
       tryable ? `${by("Held").length} of ${count(tryable, "break", "breaks")} noticed.` : "",
+      by("Old code passes").length ? `${count(by("Old code passes").length, "edit", "edits")} could be undone unnoticed.` : "",
       by("Unsettled").length ? `${by("Unsettled").length} not settled in time.` : "",
       by("Not tried").length ? `${by("Not tried").length} not tried in time.` : "",
       claim.lines_not_run.length ? `Lines no test runs: ${claim.lines_not_run.join(", ")}.` : "",

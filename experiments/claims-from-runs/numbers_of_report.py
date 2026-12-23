@@ -20,7 +20,12 @@ from basstler.text_file import TextFile
 from draw import CheckedClaims, documents
 from sample import EXPERIMENT, Group, SampledPullRequest
 
-TRIED = (BreakVerdict.NOTICED, BreakVerdict.UNNOTICED, BreakVerdict.UNSETTLED)
+TRIED = (
+    BreakVerdict.NOTICED,
+    BreakVerdict.UNNOTICED,
+    BreakVerdict.OLD_CODE_PASSES,
+    BreakVerdict.UNSETTLED,
+)
 """
 The verdicts of breaks tests were run on.
 """

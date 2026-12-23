@@ -135,6 +135,11 @@ class BreakVerdict(StrEnum):
     Every test that runs the broken line still passes.
     """
 
+    OLD_CODE_PASSES = "Old code passes"
+    """
+    An edit was undone and every test still passes: right for a rewrite, a gap for a fix.
+    """
+
     NOT_RUN = "Not run"
     """
     No test runs the line.
