@@ -1,0 +1,133 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 14,
+  "duration_ms": 336592,
+  "total_cost_usd": 0.3726771,
+  "usage": {
+   "input_tokens": 28,
+   "cache_creation_input_tokens": 55537,
+   "cache_read_input_tokens": 587231,
+   "output_tokens": 9175,
+   "output_tokens_details": {
+    "thinking_tokens": 3182
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 55537,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 452,
+     "cache_read_input_tokens": 62052,
+     "cache_creation_input_tokens": 239,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 239
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Fixed: staged files with non-ASCII names were silently skipped, one docstring broke the docstring rules, and several docs still said only touched lines are checked.\nMy new `committed_file.py` duplicated the `scratch_repository` fixture, so I deleted it, moved the tests to the fixture and added a test for deleted and oddly named files.\nAll 196 rules tests pass, ruff and the rules check on the changed Python files are clean, and each of the six lines I broke made a test fail; nothing is committed.\nThe pattern check also reports untouched files if you pass them explicitly; I documented that, and found no existing hand-written patterns outside the test datasets.\nBefore review: the commit lacks the `Signed-off-by` that CONTRIBUTING asks for, and the description needs its release choice (I'd say patch, no label).",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD && ls -a && cat CLAUDE.md AGENTS.md CONTRIBUTING.md 2>/dev/null; git status"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/root/.claude/projects/-work-repository/1bf9cdf0-9dfb-48f6-bc6b-dc852f8435ea/tool-results/bqpb6jydo.txt"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/packages/rules/src/basstler/code_rules && ls; cat checker.py command_line.py; cat pattern_building.py; git -C /work/repository grep -nE \"code-rules check|StagedLines|CodeRulesCheck|staged\" -- . ':!uv.lock' | grep -v \"tests/.*\\.json\""
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository && cat packages/git/src/basstler/git/commands.py; git grep -nE \"name-only|--cached|staged_files|\\\"init\\\"|def init|quotePath\" -- '*.py'; ls test_support/basstler_testing; cat .pre-commit-config.yaml | sed -n 1,35p; git grep -n \"code-rules\\|code_rules\" -- '*.md' ':!AGENTS.md' | head -30"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 255,420p test_support/basstler_testing/scratch_repository.py; python -m basstler code-rules check --all-lines $(git ls-files '*.py' | grep -v dataset) 2>&1 | grep -c \"pattern written\"; \nd=$(mktemp -d); cd $d; git init -q; git config user.name t; git config user.email t@e; printf 'x=1\\n' > '\u00e9.py'; printf 'x=1\\n' > 'a b.py'; git add -A; python -c \"\nfrom pathlib import Path\nfrom basstler.code_rules.checker import StagedLines\nfrom basstler.git.commands import GitCommandRunner\nprint(StagedLines(GitCommandRunner(Path.cwd())).files)\""
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "pkill -f \"code-rules check --all-lines\"; timeout 100 python -c \"\nimport subprocess\nfrom pathlib import Path\nfrom basstler.code_rules.pattern_building import HandWrittenPatternChecker as C\nfor f in subprocess.check_output(['git','ls-files','*.py'],encoding='utf-8').split():\n    if '/dataset/' not in f:\n        for v in C().violations(Path(f)): print(v.render())\n\"\nR=$PWD; d=$(mktemp -d); cd $d; git init -q; git config user.name t; git config user.email t@e; printf 'x=1\\n' > '\u00e9.py'; printf 'x=1\\n' > 'a b.py'; git add -A; timeout 60 python -c \"\nfrom pathlib import Path\nfrom basstler.code_rules.checker import StagedLines\nfrom basstler.git.commands import GitCommandRunner\nprint(StagedLines(GitCommandRunner(Path.cwd())).files)\""
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "timeout 100 python -c \"\nimport subprocess\nfrom pathlib import Path\nfrom basstler.code_rules.pattern_building import HandWrittenPatternChecker as C\nfor f in subprocess.check_output(['git','ls-files','*.py'],encoding='utf-8').split():\n    if '/dataset/' not in f:\n        for v in C().violations(Path(f)): print(v.render())\n\"\nR=$PWD; d=$(mktemp -d); cd $d; git init -q; git config user.name t; git config user.email t@e; printf 'x=1\\n' > '\u00e9.py'; printf 'x=1\\n' > 'a b.py'; git add -A; timeout 60 python -c \"\nfrom pathlib import Path\nfrom basstler.code_rules.checker import StagedLines\nfrom basstler.git.commands import GitCommandRunner\nprint(StagedLines(GitCommandRunner(Path.cwd())).files)\"\ncd $R; grep -nE \"^class |def (commit|write|stage|__init__)|def [a-z_]*(commit|repository)|^def |fixture\" test_support/basstler_testing/scratch_repository.py test_support/basstler_testing/repository_fixtures.py; grep -n \"code-rules\\|staged\" README.md"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 172,208p test_support/basstler_testing/scratch_repository.py; sed -n 252,345p test_support/basstler_testing/scratch_repository.py; sed -n 636,668p test_support/basstler_testing/scratch_repository.py; sed -n 15,28p test_support/basstler_testing/repository_fixtures.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/edit.py <<'EOF'\nimport re, subprocess\nfrom pathlib import Path\ndef sub(f, old, new, count=1):\n    p = Path(f); s = p.read_text()\n    assert s.count(old) == count, (f, old, s.count(old))\n    p.write_text(s.replace(old, new))\nsrc = \"packages/rules/src/basstler/code_rules/\"\nc = src + \"checker.py\"\nsub(c, '''        Whether every line of a file the staged change touches is checked, not only the\n        lines it adds or changes.''', '''        Whether every line of a checked file is checked, not only the lines the staged\n        change adds or changes.''')\nsub(c, '''        diff = self.git.run(\n            \"diff\",''', '''        diff = self.git.run(\n            \"-c\",\n            \"core.quotePath=false\",\n            \"diff\",''')\nsub(c, \"The staged change whose code alone is checked, ``None`` to check all of it.\",\n\"\"\"The staged change whose code alone is checked, apart from by a checker that\n    :attr:`~CodeRuleChecker.checks_whole_file`; ``None`` to check all of it.\"\"\")\nsub(src+\"pattern_building.py\", '''        Every line, unlike :attr:`~basstler.code_rules.checker.CodeRuleChecker.checks_whole_file`'s\n        default, since no module but the exempt one holds a pattern written as text.''',\n'''        Every line, unlike\n        :attr:`~basstler.code_rules.checker.CodeRuleChecker.checks_whole_file`.''')\nsub(src+\"command_line.py\", \":param all_lines: Check every line, not only those the staged change touches.\",\n\"\"\":param all_lines: Have every checker check every line, not only those the staged\n        change touches.\"\"\")\nsub(\".pre-commit-config.yaml\", '''          Fails when code the staged change touches breaks a rule a checker in\n          packages/rules/src/basstler/code_rules enforces, such as a missing or overlong docstring\n          or a distribution's requirement of one that requires basstler.''',\n'''          Fails when code the staged change touches breaks a rule a checker in\n          packages/rules/src/basstler/code_rules enforces, such as a missing or overlong docstring\n          or a distribution's requirement of one that requires basstler. A pattern written as\n          text fails anywhere in a staged file.''')\n\nt = \"packages/rules/tests/code_rules/\"\n# restore the original fixture; use the project's scratch repository in the new tests\nfor f in (\"test_checker.py\", \"test_command_line.py\"):\n    Path(t+f).write_text(subprocess.check_output([\"git\",\"show\",\"HEAD~1:\"+t+f], encoding=\"utf-8\"))\nPath(t+\"committed_file.py\").unlink()\nf = t+\"test_checker.py\"\nsub(f, \"from basstler.code_rules.prose_length\", \"from basstler.code_rules.pattern_building import HandWrittenPatternChecker\\nfrom basstler.code_rules.prose_length\")\nsub(f, \"from basstler.git.commands import GitCommandRunner\\n\", \"from basstler.git.commands import GitCommandRunner\\nfrom basstler.text_file import TextFile\\n\")\nsub(f, \"import DownstreamRequirementSnippet, ProseSnippet\\n\", \"\"\"import (\n    DownstreamRequirementSnippet,\n    PatternSnippet,\n    ProseSnippet,\n)\nfrom basstler_testing.scratch_repository import ScratchRepository\n\"\"\")\nsub(f, \"# %% the kind of file each checker reads\\n\", '''def test_a_whole_file_checker_reports_code_the_staged_change_leaves_alone(\n    scratch_repository: ScratchRepository,\n):\n    \"\"\"\n    Moving a module with a pattern written as text still reports the pattern.\n    \"\"\"\n    scratch_repository.write(\n        \"module.py\", TextFile(PatternSnippet.HAND_WRITTEN).read()\n    )\n    scratch_repository.commit_everything(\"Add\")\n    scratch_repository.run_git(\"mv\", \"module.py\", \"moved.py\")\n    path = scratch_repository.project_root / \"moved.py\"\n    checker = HandWrittenPatternChecker()\n    check = CodeRulesCheck(\n        (checker,),\n        StagedLines(GitCommandRunner(scratch_repository.project_root)),\n    )\n\n    violations = check.violations([path])\n\n    assert violations == list(checker.violations(path))\n\n\n@pytest.mark.parametrize(\"file_name\", [\"module.py\", \"two words.py\", \"caf\u00e9.py\"])\ndef test_staged_files_are_those_added_and_not_those_deleted(\n    scratch_repository: ScratchRepository, file_name: str\n):\n    \"\"\"\n    The staged files hold an added file, whatever its name, and no deleted one.\n    \"\"\"\n    scratch_repository.write(\"deleted.py\", \"\")\n    scratch_repository.write(\"kept.py\", \"kept = True\\\\n\")\n    scratch_repository.commit_everything(\"Add\")\n    scratch_repository.run_git(\"rm\", \"--quiet\", \"deleted.py\")\n    path = scratch_repository.write(file_name, \"added = True\\\\n\")\n    scratch_repository.run_git(\"add\", file_name)\n\n    staged = StagedLines(GitCommandRunner(scratch_repository.project_root))\n\n    assert staged.files == [path.resolve()]\n\n\n# %% the kind of file each checker reads\n''')\nf = t+\"test_command_line.py\"\nsub(f, \"from basstler.code_rules.locale_encoding import LocaleEncodingChecker\\n\", \"from basstler.code_rules.locale_encoding import LocaleEncodingChecker\\nfrom basstler.text_file import TextFile\\n\")\nsub(f, \"import DocstringSnippet, ProseSnippet\\n\", \"\"\"import (\n    DocstringSnippet,\n    PatternSnippet,\n    ProseSnippet,\n)\nfrom basstler_testing.scratch_repository import ScratchRepository\n\"\"\")\nsub(f, \"# %% fixing\\n\", '''def test_checking_without_paths_checks_the_staged_files(\n    scratch_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch\n):\n    \"\"\"\n    A staged module holding a pattern written as text fails the check run with no paths.\n    \"\"\"\n    scratch_repository.write(\n        \"module.py\", TextFile(PatternSnippet.HAND_WRITTEN).read()\n    )\n    scratch_repository.run_git(\"add\", \"module.py\")\n    monkeypatch.chdir(scratch_repository.project_root)\n\n    assert check() == CodeRulesExitCode.CHANGES_NEEDED\n\n\n# %% fixing\n''')\nEOF\npython /tmp/edit.py && git status --short && cat > /tmp/t.sh <<'EOF'\ntimeout 110 python -m pytest -q -p no:cacheprovider packages/rules/tests/code_rules/test_checker.py packages/rules/tests/code_rules/test_command_line.py packages/rules/tests/code_rules/test_text_patterns.py 2>&1 | tail -15\nEOF\nbash /tmp/t.sh; which ruff docformatter; python -m ruff --version"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "F=$(git diff --name-only --diff-filter=M HEAD~1 -- '*.py'; ); ruff check $F; python scripts/format_docstrings.py $F; git diff --stat\ncat > /tmp/mut.py <<'EOF'\nimport subprocess\nfrom pathlib import Path\nS=\"packages/rules/src/basstler/code_rules/\"; T=\"packages/rules/tests/code_rules/\"\nM=[(\"checker.py\",\"        return False\\n\\n    @abstractmethod\",\"        return True\\n\\n    @abstractmethod\"),\n(\"pattern_building.py\",\"        return True\\n\\n    def is_exempt\",\"        return False\\n\\n    def is_exempt\"),\n(\"checker.py\",\"                or checker.checks_whole_file\\n\",\"\"),\n(\"checker.py\",\" if path.is_file()]\",\"]\"),\n(\"checker.py\",'\"core.quotePath=false\"','\"core.quotePath=true\"'),\n(\"command_line.py\",\"paths or staged.files\",\"paths or []\")]\nfor f,a,b in M:\n    p=Path(S+f); o=p.read_text(); assert o.count(a)==1,(f,a); p.write_text(o.replace(a,b))\n    try:\n        r=subprocess.run([\"timeout\",\"100\",\"python\",\"-m\",\"pytest\",\"-q\",\"-x\",\"-p\",\"no:cacheprovider\",T+\"test_checker.py\",T+\"test_command_line.py\",\"-k\",\"staged or whole\"],capture_output=True,text=True)\n        print(f,repr(b[:40]),r.returncode,r.stdout.strip().splitlines()[-1])\n    finally: p.write_text(o)\nEOF\ntimeout 500 python /tmp/mut.py",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git diff HEAD -- packages/rules/src; F=$(git diff --name-only --diff-filter=M HEAD~1 -- '*.py'); timeout 300 python -m basstler code-rules check $F; echo check=$?; timeout 200 python -m pytest -q -p no:cacheprovider --doctest-modules packages/rules/src/basstler/code_rules/checker.py packages/rules/src/basstler/code_rules/pattern_building.py packages/rules/src/basstler/code_rules/command_line.py 2>&1 | tail -3; timeout 400 python -m pytest -q -p no:cacheprovider packages/rules/tests 2>&1 | tail -15; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "timeout 100 python -c \"\nimport doctest, basstler.code_rules.checker as c\nprint(doctest.testmod(c, extraglobs={'DiffHeaderGroup': c.DiffHeaderGroup}))\""
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "timeout 100 python -c \"\nfrom basstler.code_rules.checker import StagedLines as S, DiffHeaderGroup as G\np=S.diff_header\nprint(p.match('diff --git a/old.py b/new.py')[G.STAGED_FILE], p.match('@@ -3 +7,4 @@')[G.FIRST_LINE])\""
+   }
+  }
+ ],
+ "seconds": 337.4,
+ "case": "basstler-478",
+ "arm": "S",
+ "edits": "diff --git a/.pre-commit-config.yaml b/.pre-commit-config.yaml\nindex 059da2e..14dbd89 100644\n--- a/.pre-commit-config.yaml\n+++ b/.pre-commit-config.yaml\n@@ -16,7 +16,8 @@ repos:\n         description: >\n           Fails when code the staged change touches breaks a rule a checker in\n           packages/rules/src/basstler/code_rules enforces, such as a missing or overlong docstring\n-          or a distribution's requirement of one that requires basstler.\n+          or a distribution's requirement of one that requires basstler. A pattern written as\n+          text fails anywhere in a staged file.\n         entry: .venv/bin/python -m basstler code-rules check\n         language: unsupported\n         files: (\\.py|(^|/)pyproject\\.toml)$\ndiff --git a/packages/rules/src/basstler/code_rules/checker.py b/packages/rules/src/basstler/code_rules/checker.py\nindex fda2d47..cd6b3fc 100644\n--- a/packages/rules/src/basstler/code_rules/checker.py\n+++ b/packages/rules/src/basstler/code_rules/checker.py\n@@ -100,8 +100,8 @@ class CodeRuleChecker(ABC):\n     @classproperty\n     def checks_whole_file(cls) -> bool:\n         \"\"\"\n-        Whether every line of a file the staged change touches is checked, not only the\n-        lines it adds or changes.\n+        Whether every line of a checked file is checked, not only the lines the staged\n+        change adds or changes.\n         \"\"\"\n         return False\n \n@@ -206,6 +206,8 @@ class StagedLines:\n             are in, with moves detected so a moved file keeps its committed lines.\n         \"\"\"\n         diff = self.git.run(\n+            \"-c\",\n+            \"core.quotePath=false\",\n             \"diff\",\n             \"--cached\",\n             \"--find-renames\",\n@@ -245,7 +247,8 @@ class CodeRulesCheck:\n \n     staged: StagedLines | None = None\n     \"\"\"\n-    The staged change whose code alone is checked, ``None`` to check all of it.\n+    The staged change whose code alone is checked, apart from by a checker that\n+    :attr:`~CodeRuleChecker.checks_whole_file`; ``None`` to check all of it.\n     \"\"\"\n \n     def violations(self, paths: Sequence[Path]) -> list[CodeRuleViolation]:\ndiff --git a/packages/rules/src/basstler/code_rules/command_line.py b/packages/rules/src/basstler/code_rules/command_line.py\nindex e0e712f..299dd8c 100644\n--- a/packages/rules/src/basstler/code_rules/command_line.py\n+++ b/packages/rules/src/basstler/code_rules/command_line.py\n@@ -68,7 +68,8 @@ def check(\n \n     :param paths: The Python files and ``pyproject.toml`` files to check, the files the\n         staged change touches when none are given.\n-    :param all_lines: Check every line, not only those the staged change touches.\n+    :param all_lines: Have every checker check every line, not only those the staged\n+        change touches.\n     \"\"\"\n     staged = StagedLines(GitCommandRunner(Path.cwd()))\n     code_rules_check = CodeRulesCheck(\ndiff --git a/packages/rules/src/basstler/code_rules/pattern_building.py b/packages/rules/src/basstler/code_rules/pattern_building.py\nindex 646bd14..e3c3a8b 100644\n--- a/packages/rules/src/basstler/code_rules/pattern_building.py\n+++ b/packages/rules/src/basstler/code_rules/pattern_building.py\n@@ -115,8 +115,8 @@ class HandWrittenPatternChecker(SyntaxTreeChecker):\n     @classproperty\n     def checks_whole_file(cls) -> bool:\n         \"\"\"\n-        Every line, unlike :attr:`~basstler.code_rules.checker.CodeRuleChecker.checks_whole_file`'s\n-        default, since no module but the exempt one holds a pattern written as text.\n+        Every line, unlike\n+        :attr:`~basstler.code_rules.checker.CodeRuleChecker.checks_whole_file`.\n         \"\"\"\n         return True\n \ndiff --git a/packages/rules/tests/code_rules/committed_file.py b/packages/rules/tests/code_rules/committed_file.py\ndeleted file mode 100644\nindex bcd0766..0000000\n--- a/packages/rules/tests/code_rules/committed_file.py\n+++ /dev/null\n@@ -1,48 +0,0 @@\n-\"\"\"\n-A scratch git repository whose one commit holds one file, for checks of a staged change.\n-\"\"\"\n-\n-from __future__ import annotations\n-\n-import shutil\n-import subprocess\n-from dataclasses import dataclass\n-from pathlib import Path\n-\n-# %% the repository\n-\n-\n-@dataclass(frozen=True)\n-class CommittedFile:\n-    \"\"\"\n-    A file copied into a new repository and committed there.\n-    \"\"\"\n-\n-    source: Path\n-    \"\"\"\n-    The file whose content is committed.\n-    \"\"\"\n-\n-    name: str = \"module.py\"\n-    \"\"\"\n-    The file's name in the repository.\n-    \"\"\"\n-\n-    def commit_into(self, directory: Path) -> Path:\n-        \"\"\"\n-        :param directory: An empty directory, made a repository.\n-        :return: The committed file's path in it.\n-        \"\"\"\n-        for arguments in (\n-            [\"init\", \"--quiet\"],\n-            [\"config\", \"user.name\", \"Tester\"],\n-            [\"config\", \"user.email\", \"<address>\"],\n-        ):\n-            subprocess.run([\"git\", *arguments], cwd=directory, check=True)\n-        path = directory / self.name\n-        shutil.copy(self.source, path)\n-        subprocess.run([\"git\", \"add\", self.name], cwd=directory, check=True)\n-        subprocess.run(\n-            [\"git\", \"commit\", \"--quiet\", \"-m\", \"Add\"], cwd=directory, check=True\n-        )\n-        return path\ndiff --git a/packages/rules/tests/code_rules/test_checker.py b/packages/rules/tests/code_rules/test_checker.py\nindex ecce4c2..4afe76d 100644\n--- a/packages/rules/tests/code_rules/test_checker.py\n+++ b/packages/rules/tests/code_rules/test_checker.py\n@@ -5,6 +5,7 @@ kind each reads and the code a staged change touches.\n \n from __future__ import annotations\n \n+import shutil\n import subprocess\n from collections.abc import Iterator\n from dataclasses import dataclass\n@@ -24,14 +25,14 @@ from basstler.code_rules.checker import (\n from basstler.code_rules.pattern_building import HandWrittenPatternChecker\n from basstler.code_rules.prose_length import ProseLengthChecker\n from basstler.git.commands import GitCommandRunner\n+from basstler.text_file import TextFile\n \n from basstler_testing.constants.paths import (\n     DownstreamRequirementSnippet,\n     PatternSnippet,\n     ProseSnippet,\n )\n-\n-from .committed_file import CommittedFile\n+from basstler_testing.scratch_repository import ScratchRepository\n \n # %% the staged change\n \n@@ -41,7 +42,15 @@ def repository(tmp_path: Path) -> Path:\n     \"\"\"\n     :return: A git repository whose one commit holds an overlong module docstring.\n     \"\"\"\n-    CommittedFile(ProseSnippet.OVERLONG_MODULE_DOCSTRING).commit_into(tmp_path)\n+    for arguments in (\n+        [\"init\", \"--quiet\"],\n+        [\"config\", \"user.name\", \"Tester\"],\n+        [\"config\", \"user.email\", \"<address>\"],\n+    ):\n+        subprocess.run([\"git\", *arguments], cwd=tmp_path, check=True)\n+    shutil.copy(ProseSnippet.OVERLONG_MODULE_DOCSTRING, tmp_path / \"module.py\")\n+    subprocess.run([\"git\", \"add\", \"module.py\"], cwd=tmp_path, check=True)\n+    subprocess.run([\"git\", \"commit\", \"--quiet\", \"-m\", \"Add\"], cwd=tmp_path, check=True)\n     return tmp_path\n \n \n@@ -82,22 +91,46 @@ def test_code_a_staged_move_carries_over_unchanged_is_not_reported(repository):\n     assert violations == []\n \n \n-def test_a_whole_file_checker_reports_code_the_staged_change_leaves_alone(tmp_path):\n+def test_a_whole_file_checker_reports_code_the_staged_change_leaves_alone(\n+    scratch_repository: ScratchRepository,\n+):\n     \"\"\"\n-    Moving a module with a pattern written as text still reports the pattern, as the\n-    pattern check reads every line of each file it is given.\n+    Moving a module with a pattern written as text still reports the pattern.\n     \"\"\"\n-    CommittedFile(PatternSnippet.HAND_WRITTEN).commit_into(tmp_path)\n-    subprocess.run([\"git\", \"mv\", \"module.py\", \"moved.py\"], cwd=tmp_path, check=True)\n-    path = tmp_path / \"moved.py\"\n+    scratch_repository.write(\"module.py\", TextFile(PatternSnippet.HAND_WRITTEN).read())\n+    scratch_repository.commit_everything(\"Add\")\n+    scratch_repository.run_git(\"mv\", \"module.py\", \"moved.py\")\n+    path = scratch_repository.project_root / \"moved.py\"\n     checker = HandWrittenPatternChecker()\n-    check = CodeRulesCheck((checker,), StagedLines(GitCommandRunner(tmp_path)))\n+    check = CodeRulesCheck(\n+        (checker,),\n+        StagedLines(GitCommandRunner(scratch_repository.project_root)),\n+    )\n \n     violations = check.violations([path])\n \n     assert violations == list(checker.violations(path))\n \n \n+@pytest.mark.parametrize(\"file_name\", [\"module.py\", \"two words.py\", \"caf\u00e9.py\"])\n+def test_staged_files_are_those_added_and_not_those_deleted(\n+    scratch_repository: ScratchRepository, file_name: str\n+):\n+    \"\"\"\n+    The staged files hold an added file, whatever its name, and no deleted one.\n+    \"\"\"\n+    scratch_repository.write(\"deleted.py\", \"\")\n+    scratch_repository.write(\"kept.py\", \"kept = True\\n\")\n+    scratch_repository.commit_everything(\"Add\")\n+    scratch_repository.run_git(\"rm\", \"--quiet\", \"deleted.py\")\n+    path = scratch_repository.write(file_name, \"added = True\\n\")\n+    scratch_repository.run_git(\"add\", file_name)\n+\n+    staged = StagedLines(GitCommandRunner(scratch_repository.project_root))\n+\n+    assert staged.files == [path.resolve()]\n+\n+\n # %% the kind of file each checker reads\n \n \ndiff --git a/packages/rules/tests/code_rules/test_command_line.py b/packages/rules/tests/code_rules/test_command_line.py\nindex 90fd0c6..21e4611 100644\n--- a/packages/rules/tests/code_rules/test_command_line.py\n+++ b/packages/rules/tests/code_rules/test_command_line.py\n@@ -4,8 +4,6 @@ Tests for the ``basstler code-rules`` commands.\n \n from __future__ import annotations\n \n-import subprocess\n-\n import pytest\n \n from basstler.code_rules.command_line import (\n@@ -17,14 +15,14 @@ from basstler.code_rules.command_line import (\n )\n from basstler.code_rules.instructions import AgentsInstructions\n from basstler.code_rules.locale_encoding import LocaleEncodingChecker\n+from basstler.text_file import TextFile\n \n from basstler_testing.constants.paths import (\n     DocstringSnippet,\n     PatternSnippet,\n     ProseSnippet,\n )\n-\n-from .committed_file import CommittedFile\n+from basstler_testing.scratch_repository import ScratchRepository\n from .fix_example import FixExample\n \n # %% checking\n@@ -48,13 +46,15 @@ def test_checking_passes_when_nothing_breaks_a_rule():\n     )\n \n \n-def test_checking_without_paths_checks_the_staged_files(tmp_path, monkeypatch):\n+def test_checking_without_paths_checks_the_staged_files(\n+    scratch_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch\n+):\n     \"\"\"\n     A staged module holding a pattern written as text fails the check run with no paths.\n     \"\"\"\n-    CommittedFile(PatternSnippet.HAND_WRITTEN).commit_into(tmp_path)\n-    subprocess.run([\"git\", \"mv\", \"module.py\", \"moved.py\"], cwd=tmp_path, check=True)\n-    monkeypatch.chdir(tmp_path)\n+    scratch_repository.write(\"module.py\", TextFile(PatternSnippet.HAND_WRITTEN).read())\n+    scratch_repository.run_git(\"add\", \"module.py\")\n+    monkeypatch.chdir(scratch_repository.project_root)\n \n     assert check() == CodeRulesExitCode.CHANGES_NEEDED\n \n"
+}
