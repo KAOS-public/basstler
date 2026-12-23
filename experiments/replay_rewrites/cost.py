@@ -254,7 +254,7 @@ class RewriteCost:
         for row in table(name="rivals.tsv"):
             is_finished = (
                 not row["stopped_at"]
-                if row["way"] == "small steps"
+                if row["way"].startswith("small steps")
                 else row["conflicting"] == "0"
             )
             if is_finished:

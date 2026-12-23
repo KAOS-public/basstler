@@ -26,8 +26,8 @@ It works in a clone of its own and pushes nothing. About 25 seconds:
     .venv/bin/python experiments/replay_rewrites/replay.py refs/pull/496/head /tmp/refreshed-496
 
 It says what it stepped across, where it could not tell, where it stopped and which files are left
-for you. Two finished results are pushed as proof: `experiment/refreshed-496` and
-`experiment/refreshed-455`.
+for you. Two finished results are pushed as proof: `experiment/refreshed-496`, and
+`experiment/refreshed-455`, which also needed the merge driver described below.
 
 ## The result against the numbers written first
 
@@ -48,29 +48,36 @@ next change, #614. The other 8 stop because #523 also held changes made by hand 
 moved import), which no program repeats.
 
 **What was wrong.** In #456 and #457 one class was given another's argument name, silently; that
-is repaired, with a test. @REMAIN@
+is repaired, with a test. What remains: in the same two, `held.write(...)` still
+passes its argument by position, and 4 and 7 tests fail. The command names that place as one it
+could not tell, so nothing is hidden, but a person has to fix it. #455 and #496 pass every test of
+the packages they touch.
 
 **What it does save: files.** This was not a hypothesis; it was measured afterwards on every
 pull request behind #523.
 
 | Files that began to conflict with #523 | |
 |---|---|
-| merging it | @MERGED@ in @COUNT@ pull requests |
-| merging it with mergiraf | @MERGIRAF@ |
-| repeating it | @REPEATED@ |
+| merging it | 690, in 64 pull requests |
+| merging it with mergiraf | 605, in 54 pull requests |
+| repeating it | 172 |
 
-On the test half alone it is @TEST@. Stacked pull requests share files, so the same file is counted
-several times; the share is what carries over.
+On the test half alone it is 597 merged and 154 repeated. Pull requests opened on one another share
+files, so one file is counted several times; the share is what carries over. In 7 other pull
+requests repeating leaves one file more than merging. The page's list of main's changes says 699 for
+#523: that counts files that began to conflict, without taking off the few that stopped.
 
 ## The simpler rivals
 
 - **git's own options** (whitespace, other diff methods, rename limits) and **small steps** (one
   commit of main at a time): none comes through.
 - **mergiraf**, a merge driver, which is a program git calls to merge a file, here one that knows
-  Python's syntax. In small steps 8 come through. The 4 that crossed #523 (#455 to #458) are all
+  Python's syntax. In small steps 8 come through, or 7 when main is merged into
+  the branch instead of the branch into main. The 4 that crossed #523 (#455 to #458) are all
   **broken**: git reports no conflict, and most of their tests do not even load, because calls still
   pass by position what main takes by name. The other 4 (#615 to #617, #621) were behind ordinary
-  changes only, and the results tested, @MGOK@
+  changes only; of these #621 passes the tests of the packages it touches, and #617 passes all that
+  finished.
 - **Drivers working on words or on syntax** (wiggle, weave): 1 and 2 come through.
 - **One fresh agent** was not measured: this session cannot start one. Its instructions are written.
 
@@ -80,7 +87,7 @@ several times; the share is what carries over.
   cost most of them, 161 files.
 - It misses methods handed over without a call (`map(X.read, ...)`) and says nothing about them.
 - No fresh reader has compared the results yet, only tests and a count of lost words
-  (`lost_words.py`, nothing lost that matters). @TESTED@
+  (`lost_words.py`, nothing lost that matters).
 - The numbers come from one rewrite and about two dozen families of one repository. A share in them
   is good to about 25 points either way.
 
@@ -101,7 +108,12 @@ and letting `basstler code-rules fix` be that program.
 ## Data
 
 Every number above is printed by `cost.py` from `data/`, except H4's, printed by
-`reproduction.py`. The tables come from `measure.py` (how far each came), `files_left.py` (files
-around #523) and `check_result.py` (tests). `conflicts.tsv`, `rivals.tsv` and
-`mergiraf_files_left.tsv` were made with `git merge-tree` in throwaway scripts that are not kept.
-`replays.tsv` holds the first run (`frozen`) and the one after the repair (`repaired`).
+`reproduction.py`. What made each table, on a clone holding the sample's heads:
+
+- `conflicts.tsv`: `conflicts.py`. `files_left.tsv`: `files_left.py`, before the repair.
+- `replays.tsv`: `measure.py`, the first run (`frozen`) and the one after the repair (`repaired`).
+- `tests.tsv`: `check_result.py`.
+- `rivals.tsv`: `git merge-tree --write-tree` with each option or driver; "branch first" is
+  `measure.py --merge-only` on the 21 pull requests mergiraf got furthest with.
+- A driver is one that git's own configuration names, as mergiraf's page describes; with it set,
+  the same scripts measure it. `mergiraf_files_left.tsv` was made so.

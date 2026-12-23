@@ -127,3 +127,13 @@ beside it, with mergiraf as the merge driver for every merge. On the nine, the l
 through (496) and mergiraf 4 (455, 456, 457, 496); mergiraf in small steps without any replay also
 brings 4 through (455 to 458). In the test half only 347 and 464 to 473 reach #523 and lack it, so
 only they are run; for every other pull request the replay makes the same merges as the small steps.
+
+**23 December, 13:05 UTC, what came of it.** The times of the two notes above are wrong; the commits
+that added them have the right ones, about 12:14 and 12:18 UTC.
+
+- H0 to H4 are all refuted; `REPORT.md` has each number beside the one written here.
+- The first run gave #456 and #457 a wrong argument name (`model.PlanManifest`), and the program
+  stopped with an error on calls such as `f(a, *rest)`. Both were repaired *after* that run, each with
+  a test. H2 is judged on the first run; the run after the repair is reported beside it.
+- How many files repeating #523 spares was not among the hypotheses. It was measured afterwards,
+  because whole pull requests hardly ever come through, and is to be read as a finding to test again.
