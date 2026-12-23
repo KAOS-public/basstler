@@ -214,6 +214,17 @@ class UnitState:
     What it was seen to do.
     """
 
+    may_catch_at_yield: bool = False
+    """
+    Whether an exception thrown in where the unit yields may stay in it.
+    """
+
+    first_names: dict[ObjectReference, ObjectReference] = field(default_factory=dict)
+    """
+    Each object created here that a module or class body binds, as the first name it was
+    given there.
+    """
+
     guards: tuple[Guard, ...] = ()
     """
     What stands around the point, innermost first.
@@ -462,6 +473,16 @@ class UnitState:
                 self.contents_told.pop(reference.origin, None)
                 self.content_changes += 1
 
+    def put_deciding(self, value: Value) -> None:
+        """
+        Record that what decides whether the program gets here decides what is in an
+        object.
+
+        :param value: The object, which is changed here.
+        """
+        if self.path.deciding:
+            self.put(value.references, None, NOTHING)
+
     def held_in(self, reference: ObjectReference, attribute: str | None) -> Value:
         """
         :param reference: An object.
@@ -490,7 +511,9 @@ class UnitState:
         if not found:
             return within
         joined = found[0].joined(*found[1:])
-        if not isinstance(reference.origin, CreatedOrigin):
+        if not isinstance(reference.origin, CreatedOrigin) or not any(
+            one.shapes or one.references for one in found
+        ):
             joined = joined.joined(within)
         if len(joined.references) > 1:
             joined = replace(

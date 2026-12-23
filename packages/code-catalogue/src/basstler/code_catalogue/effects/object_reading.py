@@ -26,6 +26,7 @@ from basstler.code_catalogue.effects.code_units import (
     PropertyPart,
 )
 from basstler.code_catalogue.effects.knowledge import (
+    CREATED_OBJECT,
     AttributeTopic,
     ModuleValueTopic,
     VariableTopic,
@@ -178,12 +179,17 @@ class ObjectReading(UnitState, ABC):
         known = self.one_of_several(
             self.knowledge.value(ModuleValueTopic(place), self.unit.key)
         )
+        own = ObjectReference(ModuleValueOrigin(place))
+        if len(known.references) > 1:
+            known = replace(
+                known, reasons=known.reasons | {OpenReason.SEVERAL_VALUES_STORED}
+            )
         shapes = known.shapes or frozenset((UnknownShape(OpenReason.UNKNOWN_NAME),))
         return self.settled(
             Value(
                 shapes,
-                frozenset((ObjectReference(ModuleValueOrigin(place)),)),
-                frozenset((ModuleValueSource(place),)),
+                (known.references - {CREATED_OBJECT}) | {own},
+                known.sources | {ModuleValueSource(place)},
                 known.assumptions,
                 known.reasons,
             )
@@ -437,6 +443,7 @@ class ObjectReading(UnitState, ABC):
         name: str,
         node: ast.AST,
         certainty: Certainty | None = None,
+        places_held: frozenset[ObjectReference] = frozenset(),
     ) -> Value:
         """
         :param place: The field's place.
@@ -445,11 +452,12 @@ class ObjectReading(UnitState, ABC):
         :param name: Its name.
         :param node: The step reading it.
         :param certainty: How certain the field read is, that of the holder without.
+        :param places_held: The objects that may hold what is read, the holder without.
         :return: What it holds there.
         """
         held = [
             self.held_in(reference, name)
-            for reference in holder.references or (UNDECIDED_OBJECT,)
+            for reference in places_held or holder.references or (UNDECIDED_OBJECT,)
         ]
         within = held[0].joined(*held[1:])
         source = FieldSource(place)
@@ -924,6 +932,7 @@ class ObjectReading(UnitState, ABC):
                 value,
                 name,
                 node,
+                places_held=self.places_held(entry, value, name, assigned),
             )
         if not is_instance and self.is_enumeration(entry.place):
             return Value.of(InstanceShape(entry.place))
@@ -948,6 +957,35 @@ class ObjectReading(UnitState, ABC):
             value,
             name,
             node,
+            places_held=self.places_held(entry, value, name, assigned),
+        )
+
+    def places_held(
+        self, entry: ClassEntry, value: Value, name: str, assigned: Value
+    ) -> frozenset[ObjectReference]:
+        """
+        :param entry: The class that binds an attribute.
+        :param value: The object the attribute is read from.
+        :param name: The attribute's name.
+        :param assigned: Everything it is assigned.
+        :return: The objects that may hold what is read: the object, the class or both.
+        """
+        own = value.references or frozenset((UNDECIDED_OBJECT,))
+        is_changeable = any(
+            not self.is_immutable(shape)
+            and not (
+                isinstance(shape, InstanceShape)
+                and self.is_enumeration(shape.class_place)
+            )
+            for shape in assigned.shapes
+        )
+        if name not in entry.shared_names or not is_changeable:
+            return own
+        shared = self.class_value(entry.place).references
+        if name in entry.receiver_names or name in entry.fields:
+            return own | shared
+        return shared.union(
+            one for one in own if name in self.contents.get(one.origin, {})
         )
 
     def bound_to(
@@ -1122,6 +1160,7 @@ class ObjectReading(UnitState, ABC):
             self.note(
                 ObjectChange(reference, field), node, certainty or value.certainty
             )
+        self.put_deciding(value)
 
     def assign_attribute(
         self,

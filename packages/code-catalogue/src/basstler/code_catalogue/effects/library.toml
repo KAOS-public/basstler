@@ -41,7 +41,11 @@ bases = ["pathlib.Path"]
 is_immutable = true
 
 [[classes]]
-names = ["builtins.object", "abc.ABC", "typing.Generic", "typing.Protocol", "typing.Hashable", "typing.Sized", "collections.abc.Hashable", "collections.abc.Sized", "collections.abc.Callable", "typing.Callable", "contextlib.ContextDecorator"]
+names = ["builtins.object", "abc.ABC", "typing.Generic", "typing.Protocol", "contextlib.ContextDecorator"]
+
+[[classes]]
+names = ["typing.Hashable", "typing.Sized", "collections.abc.Hashable", "collections.abc.Sized", "collections.abc.Callable", "typing.Callable"]
+is_recognized_by_methods = true
 
 [[classes]]
 names = ["builtins.list", "builtins.bytearray", "collections.deque"]
@@ -89,16 +93,19 @@ bases = ["collections.abc.Collection"]
 
 [[classes]]
 names = ["collections.abc.Iterable", "collections.abc.Container", "collections.abc.AsyncIterable"]
+is_recognized_by_methods = true
 held = "element"
 
 [[classes]]
 names = ["collections.abc.Iterator", "collections.abc.Reversible", "collections.abc.Collection"]
 bases = ["collections.abc.Iterable"]
+is_recognized_by_methods = true
 held = "element"
 
 [[classes]]
 names = ["collections.abc.Generator"]
 bases = ["collections.abc.Iterator"]
+is_recognized_by_methods = true
 held = "element"
 
 [[classes]]

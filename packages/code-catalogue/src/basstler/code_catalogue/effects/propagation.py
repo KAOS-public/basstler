@@ -15,7 +15,7 @@ from basstler.code_catalogue.effects.certainty import (
     OpenReason,
 )
 from basstler.code_catalogue.effects.knowledge import CREATED_OBJECT
-from basstler.code_catalogue.effects.library import BASE_EXCEPTION
+from basstler.code_catalogue.effects.library import BASE_EXCEPTION, ITERATION_END
 from basstler.code_catalogue.effects.observations import (
     Aspect,
     CallEdge,
@@ -226,6 +226,23 @@ class UnitFacts:
 
 
 @dataclass(frozen=True)
+class LeavingException:
+    """
+    An exception that gets past something.
+    """
+
+    raised: ExceptionRaised
+    """
+    The exception outside.
+    """
+
+    certainty: Certainty
+    """
+    How certain it is to get there.
+    """
+
+
+@dataclass(frozen=True)
 class GuardedExit:
     """
     Decides which exceptions get past what stands around a step.
@@ -238,19 +255,36 @@ class GuardedExit:
 
     def exception_leaving(
         self, raised: ExceptionRaised, certainty: Certainty, guards: tuple[Guard, ...]
-    ) -> Certainty | None:
+    ) -> LeavingException | None:
         """
         :param raised: An exception.
         :param certainty: How certain it is to be raised.
         :param guards: What stands around the step.
-        :return: How certain it is to leave, ``None`` when it does not.
+        :return: What leaves, ``None`` when nothing does.
         """
         for guard in guards:
+            if guard.ends_suspended_unit:
+                raised = self.leaving_suspended_unit(raised)
+                continue
             passing = self.past_handlers(raised, guard)
             if passing is None:
                 return None
             certainty = certainty.combined_with(passing)
-        return certainty
+        return LeavingException(raised, certainty)
+
+    def leaving_suspended_unit(self, raised: ExceptionRaised) -> ExceptionRaised:
+        """
+        :param raised: An exception in a generator or coroutine.
+        :return: What it is outside.
+        """
+        is_replaced = self.reading.classes.is_subclass(
+            raised.class_place, DefinitionPlace(ITERATION_END)
+        )
+        return (
+            ExceptionRaised(DefinitionPlace("builtins.RuntimeError"))
+            if is_replaced
+            else raised
+        )
 
     def past_handlers(self, raised: ExceptionRaised, guard: Guard) -> Certainty | None:
         """
@@ -259,6 +293,7 @@ class GuardedExit:
         :return: How certain it is to get past, ``None`` when it does not.
         """
         reasons = {OpenReason.MAY_BE_DISCARDED} if guard.may_discard else set()
+        assumed = (Assumption.BRANCHES_ARE_TAKEN,) if guard.may_replace else ()
         classes = self.reading.classes
         for handler in guard.handlers:
             if handler.caught is None:
@@ -278,7 +313,7 @@ class GuardedExit:
             )
             if None in matches or is_partly:
                 reasons.add(OpenReason.UNDECIDED_HANDLER)
-        return Certainty.resting_on((), reasons)
+        return Certainty.resting_on(assumed, reasons)
 
     @staticmethod
     def gap_leaving(gap: Gap, guards: tuple[Guard, ...]) -> Gap | None:
@@ -287,11 +322,20 @@ class GuardedExit:
         :param guards: What stands around the step.
         :return: What it leaves open outside them, ``None`` when nothing.
         """
-        catches_all = any(
-            DefinitionPlace(BASE_EXCEPTION) in (handler.caught or ())
-            and not handler.raises_again
+        deciding = (
+            next(
+                (
+                    handler
+                    for handler in guard.handlers
+                    if handler.raises_again
+                    or DefinitionPlace(BASE_EXCEPTION) in (handler.caught or ())
+                ),
+                None,
+            )
             for guard in guards
-            for handler in guard.handlers
+        )
+        catches_all = any(
+            handler is not None and not handler.raises_again for handler in deciding
         )
         if not catches_all or Aspect.RAISES not in gap.aspects:
             return gap
@@ -439,9 +483,11 @@ class CalledFrom:
         certainty = evidence.certainty.combined_with(self.occurrence.certainty)
         guards = self.occurrence.guards
         if isinstance(fact, ExceptionRaised) and guards:
-            certainty = self.leaving.exception_leaving(fact, certainty, guards)
-            if certainty is None:
+            left = self.leaving.exception_leaving(fact, certainty, guards)
+            if left is None:
                 return
+            certainty = left.certainty
+            shared = self.shared_facts.shared(left.raised)
         if isinstance(fact, Gap) and guards:
             fact = self.leaving.gap_leaving(fact, guards)
             if fact is None:
@@ -572,13 +618,16 @@ class CommitFacts:
         """
         facts = UnitFacts(assumptions=set(observed.assumptions))
         for (effect, guards), occurrence in observed.effects.items():
-            certainty: Certainty | None = occurrence.certainty
+            certainty = occurrence.certainty
             if isinstance(effect, ExceptionRaised):
-                certainty = leaving.exception_leaving(effect, certainty, guards)
+                left_with = leaving.exception_leaving(effect, certainty, guards)
+                if left_with is None:
+                    continue
+                effect, certainty = left_with.raised, left_with.certainty
             is_own = isinstance(effect, ObjectChange) and isinstance(
                 effect.changed.origin, CreatedOrigin
             )
-            if certainty is not None and not is_own:
+            if not is_own:
                 facts.improved(
                     self.shared_facts.shared(effect),
                     Evidence(occurrence.spot, certainty),

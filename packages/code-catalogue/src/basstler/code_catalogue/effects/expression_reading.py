@@ -52,11 +52,13 @@ from basstler.code_catalogue.effects.values import (
     UNDECIDED_OBJECT,
     ArgumentShape,
     ClassShape,
+    CreatedOrigin,
     EnclosingVariableOrigin,
     FunctionShape,
     InstanceShape,
     LibraryShape,
     ModuleValueOrigin,
+    ObjectReference,
     Shape,
     Shapes,
     UnitKey,
@@ -443,7 +445,13 @@ class ExpressionReading(CallReading, ABC):
             for generator in node.generators:
                 iterated = self.evaluate(generator.iter)
                 self.path = self.path.branch(iterated.sources)
-                item = self.iterate(iterated, generator.iter)
+                item = self.iterate(
+                    iterated,
+                    generator.iter,
+                    ArgumentUse.ITERATE_ASYNCHRONOUSLY
+                    if generator.is_async
+                    else ArgumentUse.ITERATE,
+                )
                 self.bind(generator.target, item)
                 for condition in generator.ifs:
                     self.path, _ignored = self.split(condition)
@@ -461,6 +469,11 @@ class ExpressionReading(CallReading, ABC):
             for name, value in self.path.variables.items()
             if name not in bound and name not in around.variables
         }
+        for one in ast.walk(node):
+            if isinstance(one, ast.NamedExpr) and one.target.id in around.variables:
+                kept[one.target.id] = around.variables[one.target.id].joined(
+                    self.path.variables.get(one.target.id, NOTHING)
+                )
         self.path = replace(around, variables={**around.variables, **kept})
         return given
 
@@ -1234,22 +1247,22 @@ class ExpressionReading(CallReading, ABC):
         """
         first = self.evaluate(node.left)
         second = self.evaluate(node.comparators[0])
-        self.compare(first, node.ops[0], second, node)
-        sources = self.sources_within(first) | self.sources_within(second)
+        given = self.compare(first, node.ops[0], second, node)
+        sources = given | self.sources_within(first) | self.sources_within(second)
         with self.perhaps():
             left = second
             for operator, written in zip(
                 node.ops[1:], node.comparators[1:], strict=True
             ):
                 right = self.evaluate(written)
-                self.compare(left, operator, right, node)
+                sources |= self.compare(left, operator, right, node)
                 sources |= self.sources_within(right)
                 left = right
         return Value(frozenset((TRUTH,)), sources=sources)
 
     def compare(
         self, left: Value, operator: ast.cmpop, right: Value, node: ast.AST
-    ) -> None:
+    ) -> frozenset[ValueSource]:
         """
         Follow one comparison.
 
@@ -1257,20 +1270,24 @@ class ExpressionReading(CallReading, ABC):
         :param operator: The operator.
         :param right: Its right operand.
         :param node: The step.
+        :return: What decides the answer besides the operands.
         """
         if isinstance(operator, (ast.In, ast.NotIn)):
-            self.look_for(left, right, node)
-            return
+            return self.look_for(left, right, node)
         name = COMPARISON_METHODS.get(type(operator))
         if name is None:
-            return
+            return frozenset()
         reflected = REFLECTED_METHODS[name]
         also = ("__eq__",) if name == "__ne__" else ()
         given = self.operate(left, (name, *also), CallArguments((right,)), node)
+        sources = (given or NOTHING).sources
         if not self.may_ask_right(left, given, right):
-            return
+            return sources
         with self.perhaps():
-            self.operate(right, (reflected, *also), CallArguments((left,)), node)
+            answer = self.operate(
+                right, (reflected, *also), CallArguments((left,)), node
+            )
+        return sources | (answer or NOTHING).sources
 
     def may_ask_right(self, left: Value, given: Value | None, right: Value) -> bool:
         """
@@ -1317,14 +1334,18 @@ class ExpressionReading(CallReading, ABC):
             )
         )
 
-    def look_for(self, item: Value, container: Value, node: ast.AST) -> None:
+    def look_for(
+        self, item: Value, container: Value, node: ast.AST
+    ) -> frozenset[ValueSource]:
         """
         Follow an ``in``.
 
         :param item: What is looked for.
         :param container: Where.
         :param node: The step.
+        :return: What decides the answer besides them.
         """
+        sources: set[ValueSource] = set()
         for shape in self.each_way(container.ordered_shapes):
             one = self.instance(shape, container)
             is_own = isinstance(shape, (ClassShape, SuspendedShape)) or (
@@ -1336,7 +1357,7 @@ class ExpressionReading(CallReading, ABC):
                 and not self.is_handled_by_collection(shape, ("__contains__",))
             )
             if is_own:
-                self.ask_whether_holds(one, CallArguments((item,)), node)
+                sources |= self.ask_whether_holds(one, CallArguments((item,)), node)
             elif not isinstance(shape, InstanceShape) or self.is_open(shape):
                 self.assume(Assumption.OPERATIONS_ARE_PLAIN)
                 if isinstance(shape, ArgumentShape):
@@ -1344,11 +1365,12 @@ class ExpressionReading(CallReading, ABC):
                         DeferredUse(shape.name, ArgumentUse.OPERATOR, ("__contains__",))
                     )
             else:
-                self.look_in(item, one, shape, node)
+                sources |= self.look_in(item, one, shape, node)
+        return frozenset(sources)
 
     def look_in(
         self, item: Value, container: Value, shape: InstanceShape, node: ast.AST
-    ) -> None:
+    ) -> frozenset[ValueSource]:
         """
         Follow an ``in`` with a collection of the library.
 
@@ -1356,7 +1378,9 @@ class ExpressionReading(CallReading, ABC):
         :param container: The collection.
         :param shape: What it is.
         :param node: The step.
+        :return: What decides the answer besides them.
         """
+        given = None
         is_by_hash = self.is_mapping(shape) or self.knowledge.classes.is_subclass(
             shape.class_place, DefinitionPlace("collections.abc.Set")
         )
@@ -1364,8 +1388,9 @@ class ExpressionReading(CallReading, ABC):
             self.use_as_key(item, node)
         else:
             with self.perhaps():
-                self.operate(item, ("__eq__",), UNKNOWN_ARGUMENTS, node)
+                given = self.operate(item, ("__eq__",), UNKNOWN_ARGUMENTS, node)
         self.operate_on_held(container, ("__eq__",), node)
+        return (given or NOTHING).sources
 
     # %%% conditions
 
@@ -1548,19 +1573,7 @@ class ExpressionReading(CallReading, ABC):
             :param shapes: What a value may be.
             :return: What of it is an instance of one of the classes.
             """
-            found: set[Shape] = set()
-            for shape in shapes:
-                for place in places:
-                    known = (
-                        classes.is_subclass(shape.class_place, place)
-                        if isinstance(shape, InstanceShape)
-                        else None
-                    )
-                    if known:
-                        found.add(shape)
-                    elif not isinstance(shape, InstanceShape) or not shape.is_exact:
-                        found.add(InstanceShape(place, is_exact=False))
-            return frozenset(found)
+            return self.instances_among(shapes, places)
 
         def differing(shapes: Shapes) -> Shapes:
             """
@@ -1581,6 +1594,29 @@ class ExpressionReading(CallReading, ABC):
 
         self.narrow(when_true, test.args[0], matching)
         self.narrow(when_false, test.args[0], differing)
+
+    def instances_among(
+        self, shapes: Shapes, places: tuple[DefinitionPlace, ...]
+    ) -> Shapes:
+        """
+        :param shapes: What a value may be.
+        :param places: Several classes.
+        :return: What of it is an instance of one of the classes.
+        """
+        found: set[Shape] = set()
+        for shape in shapes:
+            for place in places:
+                if not isinstance(shape, InstanceShape):
+                    found.add(InstanceShape(place, is_exact=False))
+                    continue
+                is_recognized = self.knowledge.classes.recognizes(
+                    shape.class_place, place
+                )
+                if is_recognized is not False:
+                    found.add(shape)
+                if not is_recognized and not shape.is_exact:
+                    found.add(InstanceShape(place, is_exact=False))
+        return frozenset(found)
 
     def decide_their_instances(self, places: tuple[DefinitionPlace, ...]) -> bool:
         """
@@ -1703,6 +1739,7 @@ class ExpressionReading(CallReading, ABC):
         """
         given = Value.of(NONE_TYPE) if node.value is None else self.evaluate(node.value)
         self.give(given)
+        self.may_catch_at_yield |= any(guard.may_catch for guard in self.guards)
         if DecoratorMeaning.CONTEXT_MANAGER in self.unit.decorated_as:
             self.leave_open(
                 OpenReason.THROWN_IN,
@@ -1717,7 +1754,12 @@ class ExpressionReading(CallReading, ABC):
         """
         :param node: An expression giving all items of another to the caller.
         """
-        self.give(self.iterate(self.evaluate(node.value), node))
+        inner = self.evaluate(node.value)
+        self.give(self.iterate(inner, node))
+        self.may_catch_at_yield |= any(guard.may_catch for guard in self.guards) or any(
+            not isinstance(shape, SuspendedShape) or self.catches_at_yield(shape.unit)
+            for shape in inner.shapes
+        )
         return Value.unknown(OpenReason.UNKNOWN_CLASS)
 
     def give(self, value: Value) -> None:
@@ -1853,12 +1895,12 @@ class ExpressionReading(CallReading, ABC):
         )
         if self.class_bodies:
             place = self.class_bodies[-1].place
-            self.knowledge.add(ModuleValueTopic(self.member_place(place, name)), value)
+            self.bind_in_module(self.member_place(place, name), value)
             self.knowledge.add(AttributeTopic(name, place), value)
         elif name in self.unit.global_names:
             place = self.member_place(module, name)
             self.note(VariableChange(ModuleValueOrigin(place)), node)
-            self.knowledge.add(ModuleValueTopic(place), value)
+            self.bind_in_module(place, value)
             return
         elif name in self.unit.nonlocal_names:
             owner = self.knowledge.owner_of(self.unit, name)
@@ -1867,15 +1909,41 @@ class ExpressionReading(CallReading, ABC):
                 self.knowledge.add(VariableTopic(owner, name), value)
             return
         elif isinstance(self.unit.node, ast.Module):
-            self.knowledge.add(ModuleValueTopic(self.member_place(module, name)), value)
+            self.bind_in_module(self.member_place(module, name), value)
         elif name in self.unit.local_names and (
             self.unit.key in self.knowledge.enclosing_units
         ):
-            self.knowledge.add(VariableTopic(self.unit.key, name), value)
+            self.knowledge.add(
+                VariableTopic(self.unit.key, name), replace(value, sources=frozenset())
+            )
         self.path.variables[name] = value
         for block in self.tried_blocks:
             known = block.assigned.get(name)
             block.assigned[name] = value if known is None else known.joined(value)
+
+    def bind_in_module(self, place: DefinitionPlace, value: Value) -> None:
+        """
+        Tell every unit what a module or class body binds a name to.
+
+        :param place: The name's place.
+        :param value: What it is assigned.
+        """
+        known_as = replace(
+            value,
+            references=frozenset(
+                self.first_names.get(reference, reference)
+                for reference in value.references
+            ),
+            sources=(
+                frozenset() if isinstance(self.unit.node, ast.Module) else value.sources
+            ),
+        )
+        self.knowledge.add(ModuleValueTopic(place), known_as)
+        for reference in value.references:
+            if isinstance(reference.origin, CreatedOrigin):
+                self.first_names.setdefault(
+                    reference, ObjectReference(ModuleValueOrigin(place))
+                )
 
     def annotated_shapes(self, annotation: ast.expr, context: ReadingContext) -> Shapes:
         """

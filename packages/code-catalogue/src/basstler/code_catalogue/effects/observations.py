@@ -60,6 +60,24 @@ class Guard:
     Whether something else may keep an exception from leaving.
     """
 
+    may_replace: bool = False
+    """
+    Whether other code runs before an exception leaves, which may raise another one.
+    """
+
+    ends_suspended_unit: bool = False
+    """
+    Whether it is the end of a generator or coroutine, where Python replaces an exception
+    that would look like its regular end.
+    """
+
+    @property
+    def may_catch(self) -> bool:
+        """
+        Whether some exception does not get past it.
+        """
+        return self.may_discard or bool(self.handlers)
+
 
 # %% effects
 
@@ -463,6 +481,16 @@ class ArgumentUse(StrEnum):
     Uses it in a ``with`` statement.
     """
 
+    ENTER_ASYNCHRONOUSLY = "enter asynchronously"
+    """
+    Uses it in an ``async with`` statement.
+    """
+
+    ITERATE_ASYNCHRONOUSLY = "iterate asynchronously"
+    """
+    Iterates over it with ``async for``.
+    """
+
     AWAIT = "await"
     """
     Awaits it.
@@ -565,6 +593,18 @@ class UnitSummary:
     """
     What it does with arguments of unknown class.
     """
+
+    may_catch_at_yield: bool = False
+    """
+    Whether a generator may keep an exception thrown in where it yields.
+    """
+
+    @property
+    def sources(self) -> frozenset[ValueSource]:
+        """
+        Everything outside the unit that can decide what it returns or yields.
+        """
+        return self.result.sources | self.elements.sources | self.held.sources
 
 
 @dataclass

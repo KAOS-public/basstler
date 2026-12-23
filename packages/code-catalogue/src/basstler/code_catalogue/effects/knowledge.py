@@ -23,6 +23,7 @@ from basstler.code_catalogue.effects.values import (
     ArgumentShape,
     CreatedOrigin,
     FunctionShape,
+    ModuleValueOrigin,
     InstanceShape,
     LibraryShape,
     ObjectReference,
@@ -32,6 +33,11 @@ from basstler.code_catalogue.effects.values import (
     UnitKey,
     UnknownShape,
     Value,
+    ValueSource,
+    WorldSource,
+    UndecidedSource,
+    FieldSource,
+    ModuleValueSource,
 )
 from basstler.code_catalogue.references import DefinitionPlace
 
@@ -43,6 +49,13 @@ class Topic:
     """
     Something one unit shows and another depends on.
     """
+
+    def shared(self, value: Value) -> Value:
+        """
+        :param value: What a unit shows of it.
+        :return: What of that holds in every unit.
+        """
+        return SharedValue.of(value)
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,6 +80,20 @@ class ModuleValueTopic(Topic):
     """
     The name's qualified name and file.
     """
+
+    def shared(self, value: Value) -> Value:
+        """
+        As :meth:`Topic.shared`, but other names of the object stay known.
+        """
+        return replace(
+            SharedValue.of(value),
+            references=frozenset(
+                reference
+                for reference in ReturnedValue.references(value.references)
+                if isinstance(reference.origin, (CreatedOrigin, ModuleValueOrigin))
+            ),
+            sources=SharedValue.sources(value.sources),
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,6 +123,14 @@ class VariableTopic(Topic):
     """
     The variable's name.
     """
+
+    def shared(self, value: Value) -> Value:
+        """
+        As :meth:`Topic.shared`, but what decides the value stays known.
+        """
+        return replace(
+            SharedValue.of(value), sources=SharedValue.sources(value.sources)
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -149,6 +184,18 @@ class SharedValue:
         """
         return Value(
             cls.shapes(value.shapes, depth), assumptions=cls.assumptions(value)
+        )
+
+    @staticmethod
+    def sources(sources: frozenset[ValueSource]) -> frozenset[ValueSource]:
+        """
+        :param sources: What decides a value in one unit.
+        :return: What decides it, as any unit knows it.
+        """
+        known_everywhere = (ModuleValueSource, WorldSource, FieldSource)
+        return frozenset(
+            source if isinstance(source, known_everywhere) else UndecidedSource()
+            for source in sources
         )
 
     @classmethod
@@ -475,7 +522,7 @@ class CommitKnowledge(ABC):
         :param value: One more value it may have.
         """
         known = self.answers.get(topic, NOTHING)
-        self.tell(topic, known.joined(SharedValue.of(value)))
+        self.tell(topic, known.joined(topic.shared(value)))
 
     def depth_told(self, key: UnitKey) -> int:
         """

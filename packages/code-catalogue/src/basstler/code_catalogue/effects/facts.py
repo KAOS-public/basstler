@@ -35,7 +35,12 @@ from basstler.code_catalogue.effects.propagation import (
     UnitFacts,
 )
 from basstler.code_catalogue.effects.reaching import CallPaths
-from basstler.code_catalogue.effects.values import UnitKey, UnknownShape, ValueSource
+from basstler.code_catalogue.effects.values import (
+    UndecidedSource,
+    UnitKey,
+    UnknownShape,
+    ValueSource,
+)
 from basstler.code_catalogue.python_source import LineSpan
 from basstler.code_catalogue.references import DefinitionPlace
 from basstler.json_model import ValidatedJSONModel
@@ -276,8 +281,7 @@ class FunctionFacts:
         """
         Everything outside it that can decide what it returns or yields.
         """
-        summary = self.summary
-        return summary.result.sources | summary.elements.sources | summary.held.sources
+        return self.summary.sources - {UndecidedSource()}
 
     @property
     def result_is_open(self) -> bool:
@@ -285,7 +289,9 @@ class FunctionFacts:
         Whether something unknown can decide its result too.
         """
         summary = self.summary
-        return bool(self.gaps) or any(
+        if self.gaps or UndecidedSource() in summary.sources:
+            return True
+        return any(
             isinstance(shape, UnknownShape)
             for value in (summary.result, summary.elements)
             for shape in value.shapes

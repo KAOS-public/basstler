@@ -319,6 +319,17 @@ class WorldSource(ValueSource):
         return self.part.value
 
 
+@dataclass(frozen=True, slots=True)
+class UndecidedSource(ValueSource):
+    """
+    Something the source does not decide.
+    """
+
+    @property
+    def description(self) -> str:
+        return "something undecided"
+
+
 # %% what is known of a value's class
 
 

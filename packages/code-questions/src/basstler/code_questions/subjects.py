@@ -66,6 +66,11 @@ class AffectedThing:
     Whether the object itself is changed, which others may know by another name.
     """
 
+    is_held_by_origin: bool = False
+    """
+    Whether that is something the object holds, not the object.
+    """
+
     @classmethod
     def from_effect(cls, effect: Effect) -> Self:
         """
@@ -74,7 +79,12 @@ class AffectedThing:
         """
         match effect:
             case ObjectChange():
-                return cls(effect.changed.origin, effect.field, is_changed_object=True)
+                return cls(
+                    effect.changed.origin,
+                    effect.field,
+                    is_changed_object=True,
+                    is_held_by_origin=effect.changed.is_within,
+                )
             case VariableChange():
                 return cls(effect.variable)
             case WorldChange():
@@ -107,10 +117,13 @@ class AffectedThing:
     @property
     def may_have_other_names(self) -> bool:
         """
-        Whether it is a changed object that only the callers know the origin of.
+        Whether it is a changed object that may also be known as something else.
         """
-        return self.is_changed_object and isinstance(
-            self.origin, (ArgumentOrigin, EnclosingVariableOrigin, UndecidedOrigin)
+        return self.is_changed_object and (
+            self.is_held_by_origin
+            or isinstance(
+                self.origin, (ArgumentOrigin, EnclosingVariableOrigin, UndecidedOrigin)
+            )
         )
 
 

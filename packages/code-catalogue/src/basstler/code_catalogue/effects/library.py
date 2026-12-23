@@ -70,6 +70,11 @@ class LibraryClass(LibraryRecord):
     Whether nothing can change an instance.
     """
 
+    is_recognized_by_methods: bool = False
+    """
+    Whether :func:`isinstance` takes any object with the right methods for an instance.
+    """
+
     held: str | None = None
     """
     What iterating over an instance gives: its ``element`` or ``key``; ``None`` where
@@ -394,6 +399,16 @@ EXCEPTION_BASES = {
 }
 """
 The bases of every builtin exception, whose own code calls and changes nothing.
+"""
+
+ITERATION_END = f"{BUILTINS}.{StopIteration.__name__}"
+"""
+The exception that ends an iteration.
+"""
+
+EXCEPTION_GROUP = f"{BUILTINS}.{BaseExceptionGroup.__name__}"
+"""
+The class of every group of exceptions.
 """
 
 BASE_EXCEPTION = f"{BUILTINS}.{BaseException.__name__}"

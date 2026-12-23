@@ -31,7 +31,7 @@ from basstler.code_catalogue.effects.expression_reading import (
     TriedBlock,
 )
 from basstler.code_catalogue.effects.knowledge import ReturnedValue, SummaryTopic
-from basstler.code_catalogue.effects.library import BASE_EXCEPTION
+from basstler.code_catalogue.effects.library import BASE_EXCEPTION, EXCEPTION_GROUP
 from basstler.code_catalogue.effects.observations import (
     ArgumentUse,
     Aspect,
@@ -154,6 +154,8 @@ class StatementReading(ExpressionReading):
             self.run_statements(node.body)
             self.knowledge.tell(SummaryTopic(self.unit.key), self.summary())
             return
+        if self.unit.yields or isinstance(node, ast.AsyncFunctionDef):
+            self.guards = (Guard(ends_suspended_unit=True),)
         self.bind_parameters()
         if isinstance(node, ast.Lambda):
             self.returned = self.evaluate(node.body)
@@ -303,6 +305,7 @@ class StatementReading(ExpressionReading):
             ReturnedValue.of(self.yielded, depth),
             stored,
             frozenset(self.deferred),
+            self.may_catch_at_yield,
         )
 
     def annotated_result(self, value: Value) -> Value:
@@ -719,16 +722,9 @@ class StatementReading(ExpressionReading):
             return replace(
                 subject, shapes=frozenset((UnknownShape(OpenReason.UNKNOWN_CLASS),))
             )
-        classes = self.knowledge.classes
-        kept = {
-            shape
-            for shape in subject.shapes
-            if isinstance(shape, InstanceShape)
-            and any(classes.is_subclass(shape.class_place, one) for one in places)
-        }
         return replace(
             subject,
-            shapes=frozenset(kept)
+            shapes=self.instances_among(subject.shapes, places)
             or frozenset(InstanceShape(place, is_exact=False) for place in places),
         )
 
@@ -747,7 +743,14 @@ class StatementReading(ExpressionReading):
             Take the next item.
             """
             self.path = self.path.branch(self.sources_within(iterated))
-            self.bind(node.target, self.iterate(iterated, node.iter))
+            use = (
+                ArgumentUse.ITERATE_ASYNCHRONOUSLY
+                if isinstance(node, ast.AsyncFor)
+                else ArgumentUse.ITERATE
+            )
+            item = self.iterate(iterated, node.iter, use)
+            self.path.deciding |= self.sources_within(item)
+            self.bind(node.target, item)
 
         self.repeat(node, begin, lambda path: path)
 
@@ -782,7 +785,7 @@ class StatementReading(ExpressionReading):
             before the round.
         """
         around = self.path
-        head = around
+        head = following = around
         exits = LoopExits()
         for number in range(ROUNDS + 1):
             exits = LoopExits()
@@ -809,8 +812,13 @@ class StatementReading(ExpressionReading):
         after = finish(replace(head, variables=dict(head.variables)))
         self.path = replace(
             after,
-            is_conditional=after.is_conditional or bool(exits.breaks),
-            deciding=after.deciding.union(*(path.deciding for path in exits.breaks)),
+            is_conditional=after.is_conditional
+            or bool(exits.breaks)
+            or following.has_lost_paths,
+            has_lost_paths=after.has_lost_paths or following.has_lost_paths,
+            deciding=after.deciding.union(
+                following.deciding, *(path.deciding for path in exits.breaks)
+            ),
         )
         self.run_statements(node.orelse)
         self.path = around.joined([self.path, *exits.breaks])
@@ -828,8 +836,8 @@ class StatementReading(ExpressionReading):
             self.handler(one, isinstance(node, ast.TryStar)) for one in node.handlers
         )
         final = (
-            (Guard(may_discard=True),)
-            if node.finalbody and self.leaves(node.finalbody)
+            (Guard(may_discard=self.leaves(node.finalbody), may_replace=True),)
+            if node.finalbody
             else ()
         )
         whole = TriedBlock()
@@ -848,7 +856,10 @@ class StatementReading(ExpressionReading):
             ends.append(self.path)
             for written, handler in zip(node.handlers, handlers, strict=True):
                 self.path = self.interrupted(around, block)
-                self.follow_handler(written, handler)
+                if isinstance(node, ast.TryStar):
+                    self.follow_group_handler(written, handler)
+                else:
+                    self.follow_handler(written, handler)
                 ends.append(self.path)
         self.tried_blocks.pop()
         joined = around.joined(ends)
@@ -916,15 +927,47 @@ class StatementReading(ExpressionReading):
                 if node.type is None
                 else self.classes_named(node.type)
             )
+        name = self.name_kept(node)
         raises_again = any(
             isinstance(one, ast.Raise)
             and (
                 one.exc is None
-                or (isinstance(one.exc, ast.Name) and one.exc.id == node.name)
+                or (isinstance(one.exc, ast.Name) and one.exc.id == name)
             )
             for one in ast.walk(node)
         )
         return Handler(None if is_group else caught, raises_again)
+
+    def follow_group_handler(self, node: ast.ExceptHandler, handler: Handler) -> None:
+        """
+        Follow an ``except*`` clause, whose exceptions leave it within a group.
+
+        :param node: The clause.
+        :param handler: What it catches.
+        """
+        if any(isinstance(one, (ast.Raise, ast.Call)) for one in ast.walk(node)):
+            self.note(
+                ExceptionRaised(DefinitionPlace(EXCEPTION_GROUP), is_exact=False),
+                node,
+                Certainty.resting_on((), (OpenReason.MAY_BE_DISCARDED,)),
+            )
+        with self.within(Guard(may_discard=True)):
+            self.follow_handler(node, handler)
+
+    @staticmethod
+    def name_kept(node: ast.ExceptHandler) -> str | None:
+        """
+        :param node: An ``except`` clause.
+        :return: The name that is the caught exception all through the clause, ``None``
+            when there is none.
+        """
+        is_bound_again = any(
+            isinstance(one, ast.Name)
+            and one.id == node.name
+            and not isinstance(one.ctx, ast.Load)
+            for one in ast.walk(node)
+        )
+        return None if is_bound_again else node.name
 
     def follow_handler(self, node: ast.ExceptHandler, handler: Handler) -> None:
         """
@@ -946,7 +989,7 @@ class StatementReading(ExpressionReading):
                 Value(shapes, frozenset((UNDECIDED_OBJECT,)), self.path.deciding),
                 node,
             )
-        self.handled_names.append(node.name)
+        self.handled_names.append(self.name_kept(node))
         self.run_statements(node.body)
         self.handled_names.pop()
         if node.name is not None:
@@ -958,14 +1001,19 @@ class StatementReading(ExpressionReading):
         """
         :param node: A statement running code around its block.
         """
-        self.follow_managers(list(node.items), node.body)
+        self.follow_managers(
+            list(node.items), node.body, isinstance(node, ast.AsyncWith)
+        )
 
-    def follow_managers(self, items: list[ast.withitem], body: list[ast.stmt]) -> None:
+    def follow_managers(
+        self, items: list[ast.withitem], body: list[ast.stmt], is_asynchronous: bool
+    ) -> None:
         """
         Follow a block with context managers around it.
 
         :param items: The context managers, outermost first.
         :param body: The block.
+        :param is_asynchronous: Whether the statement awaits them.
         """
         if not items:
             self.run_statements(body)
@@ -974,17 +1022,17 @@ class StatementReading(ExpressionReading):
         around = self.path
         guard = self.suppressing_guard(item.context_expr)
         value = self.evaluate(item.context_expr)
-        given, may_discard = self.enter(value, item.context_expr)
-        if guard is None and may_discard:
-            guard = Guard(may_discard=True)
+        given, may_discard = self.enter(value, item.context_expr, is_asynchronous)
+        if guard is None:
+            guard = Guard(may_discard=may_discard, may_replace=True)
         block = TriedBlock()
         self.tried_blocks.append(block)
         if item.optional_vars is not None:
             self.bind(item.optional_vars, given)
-        with self.within(*(() if guard is None else (guard,))):
-            self.follow_managers(others, body)
+        with self.within(guard):
+            self.follow_managers(others, body, is_asynchronous)
         self.tried_blocks.pop()
-        if guard is not None:
+        if guard.may_catch:
             self.path = around.joined([self.path, self.interrupted(around, block)])
 
     def suppressing_guard(self, written: ast.expr) -> Guard | None:

@@ -1,0 +1,133 @@
+"""
+Objects known by several names: attributes of a class that all its instances share, and
+second names of a module value.
+"""
+
+import collections.abc
+import dataclasses
+
+
+# %% attributes of a class
+
+
+class Register:
+    entries_shared = []
+
+    def __init__(self):
+        """
+        changes: field shared_attributes.Register.entries_own of argument self
+        """
+        self.entries_own = []
+
+    def add_to_shared(self):
+        """
+        calls: builtins.list.append
+        reads: field shared_attributes.Register.entries_shared of argument self
+        changes: something held by shared_attributes.Register
+        """
+        self.entries_shared.append(1)
+
+    def add_to_own(self):
+        """
+        calls: builtins.list.append
+        reads: field shared_attributes.Register.entries_own of argument self
+        changes: something held by argument self
+        """
+        self.entries_own.append(1)
+
+
+def adds_through_new_instance():
+    """
+    calls: shared_attributes.Register.__init__, shared_attributes.Register.add_to_shared
+    reads: field shared_attributes.Register.entries_shared of an object it creates
+    changes: something held by shared_attributes.Register
+    """
+    Register().add_to_shared()
+
+
+def adds_to_new_instance():
+    """
+    calls: shared_attributes.Register.__init__, shared_attributes.Register.add_to_own
+    reads: field shared_attributes.Register.entries_own of an object it creates
+    """
+    Register().add_to_own()
+
+
+class NarrowRegister(Register):
+    pass
+
+
+def adds_through_subclass():
+    """
+    calls: builtins.list.append
+    reads: field shared_attributes.Register.entries_shared of shared_attributes.NarrowRegister
+    changes: something held by shared_attributes.Register
+    """
+    NarrowRegister.entries_shared.append(2)
+
+
+@dataclasses.dataclass
+class Collected:
+    numbers: list = dataclasses.field(default_factory=list)
+
+
+def adds_to_new_dataclass():
+    """
+    calls: builtins.list, builtins.list.append
+    reads: field shared_attributes.Collected.numbers of an object it creates
+    """
+    Collected().numbers.append(1)
+
+
+# %% second names
+
+
+FIRST_NAME = []
+
+SECOND_NAME = FIRST_NAME
+
+
+def adds_through_second_name():
+    """
+    calls: builtins.list.append
+    reads: shared_attributes.SECOND_NAME
+    changes: shared_attributes.FIRST_NAME, shared_attributes.SECOND_NAME
+    """
+    SECOND_NAME.append(1)
+
+
+# %% classes that recognize others by their methods
+
+
+class Listing:
+    def __iter__(self):
+        """
+        calls: builtins.iter, builtins.list.append
+        reads: shared_attributes.FIRST_NAME
+        changes: shared_attributes.FIRST_NAME
+        """
+        FIRST_NAME.append(2)
+        return iter(())
+
+
+def lists_when_iterable(is_listing):
+    """
+    calls: builtins.isinstance, builtins.list, shared_attributes.Listing.__iter__
+    reads: shared_attributes.FIRST_NAME
+    changes: shared_attributes.FIRST_NAME
+    """
+    listing = Listing() if is_listing else 1
+    if isinstance(listing, collections.abc.Iterable):
+        list(listing)
+
+
+def lists_when_matched(is_listing):
+    """
+    calls: builtins.list, shared_attributes.Listing.__iter__
+    reads: shared_attributes.FIRST_NAME
+    changes: shared_attributes.FIRST_NAME
+    """
+    listing = Listing() if is_listing else 1
+    match listing:
+        case collections.abc.Iterable():
+            list(listing)

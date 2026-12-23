@@ -10,6 +10,8 @@ NAMES = []
 
 LIMIT = 3
 
+OTHER_NAMES = NAMES
+
 
 class Missing(LookupError):
     """
@@ -180,3 +182,86 @@ def returns_a_field(counter: Counter):
     no: result_from(asking.NAMES)
     """
     return counter.count
+
+
+def adds_through_other_name():
+    """
+    yes: changes(asking.NAMES), changes(asking.OTHER_NAMES), changes(module_state)
+    no: changes(outside)
+    """
+    OTHER_NAMES.append("added")
+
+
+def says_whether_variable_is_set():
+    """
+    yes: result_from(environment)
+    """
+    return "HOME" in os.environ
+
+
+def lists_when_variable_is_set():
+    """
+    yes: result_from(environment)
+    """
+
+    def gives_one():
+        """
+        yes: result_from(environment)
+        """
+        if os.getenv("HOME"):
+            yield 1
+
+    return list(gives_one())
+
+
+def clears_when_variable_is_set():
+    """
+    yes: result_from(environment)
+    """
+    numbers = [1]
+    if os.getenv("HOME"):
+        numbers.clear()
+    return len(numbers)
+
+
+def orders_by_variable():
+    """
+    yes: result_from(environment)
+    """
+    numbers = [2, 1]
+    numbers.sort(key=lambda number: number if os.getenv("HOME") else 0)
+    return numbers[0]
+
+
+def returns_what_inner_function_sets():
+    """
+    yes: result_from(environment)
+    """
+    value = None
+
+    def sets_value():
+        """
+        yes: changes(anything)
+        """
+        nonlocal value
+        value = os.getenv("HOME")
+
+    sets_value()
+    return value
+
+
+def returns_argument_through_inner_function(name):
+    """
+    unknown: result_from('argument name')
+    """
+    value = None
+
+    def sets_value():
+        """
+        yes: changes(anything)
+        """
+        nonlocal value
+        value = name
+
+    sets_value()
+    return value

@@ -7,6 +7,7 @@ from __future__ import annotations
 import ast
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Hashable, Iterable, Iterator, Mapping
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, field, replace
 from types import MappingProxyType
 
@@ -290,10 +291,14 @@ class CallReading(ObjectReading, ABC):
         :return: What the call gives.
         """
         self.assume(*called.assumptions)
+        deciding = self.path.deciding
+        if len(called.shapes) > 1:
+            self.path.deciding |= called.sources
         results = [
             self.call_shape(shape, called, arguments, node, called_name)
             for shape in self.each_way(called.ordered_shapes)
         ]
+        self.path.deciding = deciding
         if not results:
             return NOTHING
         given = results[0].joined(*results[1:]).decided_by(called.sources)
@@ -834,20 +839,24 @@ class CallReading(ObjectReading, ABC):
 
     def ask_whether_holds(
         self, container: Value, arguments: CallArguments, node: ast.AST
-    ) -> None:
+    ) -> frozenset[ValueSource]:
         """
         Follow the code of a container that is asked whether it holds something.
 
         :param container: The container.
         :param arguments: What is looked for.
         :param node: The step asking.
+        :return: What decides the answer besides them.
         """
+        sources: set[ValueSource] = set()
         for shape in self.each_way(container.ordered_shapes):
             one = self.instance(shape, container)
             given = self.operate(one, ("__contains__",), arguments, node)
             if given is None:
                 with self.perhaps():
-                    self.iterate(one, node)
+                    given = self.iterate(one, node)
+            sources |= given.sources
+        return frozenset(sources)
 
     def use_attribute(self, value: Value, deferred: DeferredUse, node: ast.AST) -> None:
         """
@@ -882,6 +891,18 @@ class CallReading(ObjectReading, ABC):
         :param node: The step passing it.
         """
         self.enter(value, node)
+
+    def use_by_entering_asynchronously(
+        self, value: Value, deferred: DeferredUse, node: ast.AST
+    ) -> None:
+        """
+        Follow a called unit using its argument in an ``async with`` statement.
+
+        :param value: The argument.
+        :param deferred: The use.
+        :param node: The step passing it.
+        """
+        self.enter(value, node, is_asynchronous=True)
 
     def use_by_awaiting(
         self, value: Value, deferred: DeferredUse, node: ast.AST
@@ -1526,6 +1547,8 @@ class CallReading(ObjectReading, ABC):
         )
         for name in described.raises if may_raise else ():
             self.note_possible_raise(self.exception_path(name), node)
+        for value in selected(described.advances):
+            self.put_deciding(value)
         for value in selected(described.changes):
             self.note_change(value, node, certainty=value.certainty.combined_with(sure))
             for given in () if described.advances else arguments.values:
@@ -1562,7 +1585,12 @@ class CallReading(ObjectReading, ABC):
             (described.spreads, ArgumentUse.SPREAD),
             (described.advances, ArgumentUse.ADVANCE),
         )
-        with self.skipped_if(described.may_leave_elements):
+        surroundings = (
+            self.ended_by("builtins.StopIteration")
+            if described.advances and arguments.positional[1:]
+            else nullcontext()
+        )
+        with self.skipped_if(described.may_leave_elements), surroundings:
             items = [
                 self.iterate(value, node, use)
                 for names, use in iterated
@@ -1587,11 +1615,16 @@ class CallReading(ObjectReading, ABC):
                 if described.repeats_with_answer:
                     answers += self.repeated_answers(called, given, answers[-1], node)
                     answers += selected(described.starts_from)
+        ordering: list[Value] = []
         for called in selected(described.calls_with_receiver):
             if not self.is_none(called):
                 held = self.element(shape.receiver)
                 with self.perhaps():
-                    self.call(called, CallArguments((held,)), node)
+                    ordering.append(self.call(called, CallArguments((held,)), node))
+        for value in (*items, *answers, *ordering):
+            sources |= self.sources_within(value)
+        for value in selected(described.changes) if ordering else ():
+            self.put(value.references, None, NOTHING.decided_by(sources))
         if described.always_raises is not None:
             self.note(
                 ExceptionRaised(
@@ -1937,7 +1970,7 @@ class CallReading(ObjectReading, ABC):
             )
         if len(arguments.positional) < 3:
             return self.attribute(arguments.positional[0], name, node)
-        with self.within(catching("builtins.AttributeError")):
+        with self.ended_by("builtins.AttributeError"):
             found = self.attribute(arguments.positional[0], name, node)
         return found.joined(*arguments.positional[2:])
 
@@ -1953,7 +1986,7 @@ class CallReading(ObjectReading, ABC):
         if name is None:
             self.assume(Assumption.OPERATIONS_ARE_PLAIN)
         elif arguments.positional:
-            with self.within(catching("builtins.AttributeError")):
+            with self.ended_by("builtins.AttributeError"):
                 self.attribute(arguments.positional[0], name, node)
         return Value(
             frozenset((InstanceShape(DefinitionPlace("builtins.bool")),)),
@@ -2156,10 +2189,16 @@ class CallReading(ObjectReading, ABC):
             seen to run.
         """
         self.assume(*value.assumptions)
-        given = [
-            self.operate_on(shape, value, names, arguments, node)
-            for shape in self.each_way(value.ordered_shapes)
-        ]
+        surroundings = (
+            self.ended_by("builtins.TypeError")
+            if names == LENGTH_METHODS
+            else nullcontext()
+        )
+        with surroundings:
+            given = [
+                self.operate_on(shape, value, names, arguments, node)
+                for shape in self.each_way(value.ordered_shapes)
+            ]
         found = [one for one in given if one is not None]
         return found[0].joined(*found[1:]) if found else None
 
@@ -2210,7 +2249,9 @@ class CallReading(ObjectReading, ABC):
                 return None
             if len(names) > 1:
                 with self.perhaps():
-                    self.operate_on(shape, value, LENGTH_METHODS, arguments, node)
+                    self.operate(
+                        self.instance(shape, value), LENGTH_METHODS, arguments, node
+                    )
             return self.iterate_shape(shape, value, node, ArgumentUse.ITERATE)
         if self.is_effectless(method):
             return self.described_result(method, node)
@@ -2581,7 +2622,9 @@ class CallReading(ObjectReading, ABC):
         names = (
             ("__reversed__",)
             if use is ArgumentUse.REVERSE
-            else ("__iter__", "__aiter__")
+            else ("__aiter__",)
+            if use is ArgumentUse.ITERATE_ASYNCHRONOUSLY
+            else ("__iter__",)
         )
         method = self.special_method(shape, value, names, node)
         if method is not None:
@@ -2589,7 +2632,7 @@ class CallReading(ObjectReading, ABC):
             with self.skipped_if(
                 use in (ArgumentUse.ITERATE_LATER, ArgumentUse.REVERSE)
             ):
-                given = self.elements_given(iterator, node)
+                given = self.elements_given(iterator, node, use)
         else:
             by_position = self.special_method(shape, value, ("__getitem__",), node)
             if by_position is not None and shape.class_place.file is not None:
@@ -2599,23 +2642,42 @@ class CallReading(ObjectReading, ABC):
                         self.operate(value, ("__len__",), CallArguments(), node)
                 with (
                     self.skipped_if(is_later),
-                    self.within(catching("builtins.IndexError")),
+                    self.ended_by("builtins.IndexError"),
                 ):
                     given = self.call(by_position, UNKNOWN_ARGUMENTS, node)
         self.pending.discard(step)
         return given
 
-    def elements_given(self, iterator: Value, node: ast.AST) -> Value:
+    def elements_given(self, iterator: Value, node: ast.AST, use: ArgumentUse) -> Value:
         """
         :param iterator: What an object's own code gives to be iterated over.
         :param node: The step iterating over it.
+        :param use: How it is iterated over.
         :return: What the iterator gives.
         """
-        with self.within(catching("builtins.StopIteration")):
-            following = self.operate(
-                iterator, ("__next__", "__anext__"), CallArguments(), node
-            )
+        if use is ArgumentUse.ITERATE_ASYNCHRONOUSLY:
+            with self.ended_by("builtins.StopAsyncIteration"):
+                following = self.operate(
+                    iterator, ("__anext__",), CallArguments(), node
+                )
+                if following is not None:
+                    return self.wait_for(following, node)
+            return self.iterate(iterator, node, use)
+        with self.ended_by("builtins.StopIteration"):
+            following = self.operate(iterator, ("__next__",), CallArguments(), node)
         return self.iterate(iterator, node) if following is None else following
+
+    @contextmanager
+    def ended_by(self, class_path: str) -> Iterator[None]:
+        """
+        Read code that Python runs until it raises an exception of some class.
+
+        :param class_path: That class, whose exceptions Python then discards.
+        """
+        reached = self.path.is_reached
+        with self.within(catching(class_path)):
+            yield
+        self.path.is_reached = reached
 
     def is_copied_at_once(self, shape: InstanceShape) -> bool:
         """
@@ -2688,12 +2750,15 @@ class CallReading(ObjectReading, ABC):
             self.assume(Assumption.OPERATIONS_ARE_PLAIN)
         return self.run(unit, passed, node, certainty, gives_elements)
 
-    def enter(self, value: Value, node: ast.AST) -> tuple[Value, bool]:
+    def enter(
+        self, value: Value, node: ast.AST, is_asynchronous: bool = False
+    ) -> tuple[Value, bool]:
         """
         Follow a ``with`` statement running code around its block.
 
         :param value: The context manager.
         :param node: The step using it.
+        :param is_asynchronous: Whether the statement awaits it.
         :return: What it gives the block, and whether it may discard an exception.
         """
         self.assume(*value.assumptions)
@@ -2703,14 +2768,29 @@ class CallReading(ObjectReading, ABC):
             list(self.exact_shapes(value)) or value.ordered_shapes
         ):
             manager = self.instance(shape, value)
+            is_reached = self.path.is_reached
             if isinstance(shape, SuspendedShape):
                 found.append(self.resume(shape, value, node, gives_elements=True))
-                may_discard |= self.catches_around_yield(shape.unit)
+                may_discard |= self.catches_at_yield(shape.unit)
+                self.path.is_reached = is_reached
                 continue
             if isinstance(shape, ArgumentShape):
-                self.deferred.add(DeferredUse(shape.name, ArgumentUse.ENTER))
-            entering = self.manager_method(shape, manager, "__enter__", node)
-            leaving = self.manager_method(shape, manager, "__exit__", node)
+                self.deferred.add(
+                    DeferredUse(
+                        shape.name,
+                        ArgumentUse.ENTER_ASYNCHRONOUSLY
+                        if is_asynchronous
+                        else ArgumentUse.ENTER,
+                    )
+                )
+            entering, leaving = (
+                self.manager_method(shape, manager, name, node)
+                for name in (
+                    ("__aenter__", "__aexit__")
+                    if is_asynchronous
+                    else ("__enter__", "__exit__")
+                )
+            )
             if entering is None or leaving is None:
                 found.append(
                     self.call_unknown(
@@ -2724,8 +2804,16 @@ class CallReading(ObjectReading, ABC):
                 )
                 may_discard = True
                 continue
-            found.append(self.call(entering, CallArguments(), node, "__enter__"))
+            entered = self.call(entering, CallArguments(), node, "__enter__")
+            is_reached = self.path.is_reached
             result = self.call(leaving, UNKNOWN_ARGUMENTS, node, "__exit__")
+            if is_asynchronous:
+                result = self.wait_for(result, node)
+                self.path.is_reached = is_reached
+                entered = self.wait_for(entered, node)
+            else:
+                self.path.is_reached = is_reached
+            found.append(entered)
             may_discard |= not self.is_none(result) and bool(result.shapes)
         return (found[0].joined(*found[1:]) if found else NOTHING), may_discard
 
@@ -2735,31 +2823,24 @@ class CallReading(ObjectReading, ABC):
         """
         :param shape: What a context manager is.
         :param manager: The context manager.
-        :param name: ``__enter__`` or ``__exit__``, whose asynchronous form is tried
-            too.
+        :param name: The method's name.
         :param node: The step using it.
         :return: That method, ``None`` when it is unknown.
         """
         if not isinstance(shape, InstanceShape):
             return None
-        for tried in (name, name.replace("__", "__a", 1)):
-            method = self.attribute_of(shape, manager, tried, node)
-            if method is not None and method.shapes:
-                return method.resting_on(manager)
-        return None
+        method = self.attribute_of(shape, manager, name, node)
+        if method is None or not method.shapes:
+            return None
+        return method.resting_on(manager)
 
-    def catches_around_yield(self, key: UnitKey) -> bool:
+    def catches_at_yield(self, key: UnitKey) -> bool:
         """
-        :param key: A generator function used as a context manager.
-        :return: Whether it may discard an exception of the block it runs around.
+        :param key: A generator function.
+        :return: Whether it may keep an exception thrown in where it yields.
         """
-        return any(
-            isinstance(node, (ast.Yield, ast.YieldFrom))
-            for tried in ast.walk(self.knowledge.units[key].node)
-            if isinstance(tried, ast.Try) and tried.handlers
-            for statement in tried.body
-            for node in ast.walk(statement)
-        )
+        summary = self.summary_of(self.knowledge.units[key])
+        return summary is not None and summary.may_catch_at_yield
 
     def wait_for(self, value: Value, node: ast.AST) -> Value:
         """
@@ -2848,6 +2929,8 @@ USES = MappingProxyType(
         ArgumentUse.REVERSE: CallReading.use_by_iterating,
         ArgumentUse.SPREAD: CallReading.use_by_iterating,
         ArgumentUse.ENTER: CallReading.use_by_entering,
+        ArgumentUse.ENTER_ASYNCHRONOUSLY: CallReading.use_by_entering_asynchronously,
+        ArgumentUse.ITERATE_ASYNCHRONOUSLY: CallReading.use_by_iterating,
         ArgumentUse.AWAIT: CallReading.use_by_awaiting,
         ArgumentUse.CHANGE_IN_PLACE: CallReading.use_by_changing,
     }

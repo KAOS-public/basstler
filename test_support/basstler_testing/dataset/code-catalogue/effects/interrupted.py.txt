@@ -1,0 +1,389 @@
+"""
+Code that runs only when nothing before it ended the function, replaced an exception or
+kept it, and code that Python runs for ``async with`` and ``async for``.
+"""
+
+from contextlib import contextmanager
+
+
+# %% what is recorded
+
+
+STEPS_RUN = []
+
+
+def record_step(name):
+    """
+    calls: builtins.list.append
+    reads: interrupted.STEPS_RUN
+    changes: interrupted.STEPS_RUN
+    """
+    STEPS_RUN.append(name)
+
+
+# %% code after a loop that may end the function
+
+
+def returns_from_loop(count):
+    """
+    calls: builtins.range, interrupted.record_step
+    reads: interrupted.STEPS_RUN
+    changes: interrupted.STEPS_RUN
+    resting: interrupted.STEPS_RUN on branches are taken, interrupted.STEPS_RUN on branches are taken and library is described, interrupted.record_step on branches are taken
+    """
+    for number in range(count):
+        if number:
+            return number
+        return None
+    record_step("after")
+
+
+def raises_in_loop(numbers):
+    """
+    calls: builtins.ValueError, interrupted.record_step
+    reads: interrupted.STEPS_RUN
+    changes: interrupted.STEPS_RUN
+    raises: builtins.ValueError
+    resting: builtins.ValueError on branches are taken, interrupted.STEPS_RUN on branches are taken, interrupted.STEPS_RUN on branches are taken and library is described, interrupted.record_step on branches are taken
+    """
+    for number in numbers:
+        raise ValueError(number)
+    record_step("after")
+
+
+# %% exceptions caught and raised again
+
+
+def raises_again_before_catching_all():
+    """
+    calls: builtins.KeyError
+    raises: builtins.KeyError
+    """
+    try:
+        raise KeyError("lost")
+    except KeyError:
+        raise
+    except BaseException:
+        return None
+
+
+def raises_name_bound_anew():
+    """
+    calls: builtins.KeyError, builtins.ValueError
+    raises: builtins.ValueError
+    """
+    try:
+        raise KeyError("lost")
+    except KeyError as problem:
+        problem = ValueError("other")
+        raise problem
+
+
+# %% exceptions replaced on their way out
+
+
+def fails_while_cleaning_up(text):
+    """
+    calls: builtins.KeyError, builtins.int
+    raises: builtins.KeyError, builtins.OverflowError or a subclass?, builtins.ValueError or a subclass?
+    resting: builtins.KeyError on branches are taken
+    """
+    try:
+        raise KeyError(text)
+    finally:
+        int(text)
+
+
+class ClosingFails:
+    def __enter__(self):
+        """
+        """
+        return self
+
+    def __exit__(self, kind, problem, trace):
+        """
+        calls: builtins.OSError
+        raises: builtins.OSError
+        """
+        raise OSError("closing")
+
+
+def leaves_failing_block():
+    """
+    calls: builtins.KeyError, interrupted.ClosingFails.__enter__, interrupted.ClosingFails.__exit__, interrupted.record_step
+    reads: interrupted.STEPS_RUN
+    changes: interrupted.STEPS_RUN
+    raises: builtins.KeyError, builtins.OSError
+    resting: builtins.KeyError on branches are taken, interrupted.STEPS_RUN on library is described
+    """
+    with ClosingFails():
+        record_step("inside")
+        raise KeyError("inside")
+
+
+def finishes_failing_block():
+    """
+    calls: interrupted.ClosingFails.__enter__, interrupted.ClosingFails.__exit__, interrupted.record_step
+    reads: interrupted.STEPS_RUN
+    changes: interrupted.STEPS_RUN
+    raises: builtins.OSError
+    resting: interrupted.STEPS_RUN on library is described
+    """
+    with ClosingFails():
+        record_step("inside")
+    record_step("after")
+
+
+# %% generators that keep an exception
+
+
+class Discarding:
+    def __enter__(self):
+        """
+        """
+        return self
+
+    def __exit__(self, kind, problem, trace):
+        """
+        """
+        return True
+
+
+@contextmanager
+def discards_through_manager():
+    """
+    calls: interrupted.Discarding.__enter__, interrupted.Discarding.__exit__
+    open: thrown in
+    """
+    with Discarding():
+        yield
+
+
+def goes_on_after_discarding():
+    """
+    calls: builtins.KeyError, interrupted.discards_through_manager, interrupted.record_step
+    reads: interrupted.STEPS_RUN
+    changes: interrupted.STEPS_RUN
+    raises: builtins.KeyError?
+    resting: builtins.KeyError on branches are taken, interrupted.STEPS_RUN on branches are taken, interrupted.STEPS_RUN on branches are taken and library is described, interrupted.record_step on branches are taken
+    """
+    with discards_through_manager():
+        raise KeyError("inside")
+    record_step("after")
+
+
+def yields_while_discarding():
+    """
+    calls: interrupted.Discarding.__enter__, interrupted.Discarding.__exit__
+    """
+    with Discarding():
+        yield
+
+
+@contextmanager
+def discards_through_inner():
+    """
+    calls: interrupted.yields_while_discarding
+    """
+    yield from yields_while_discarding()
+
+
+def goes_on_after_inner_discarding():
+    """
+    calls: builtins.KeyError, interrupted.discards_through_inner, interrupted.record_step
+    reads: interrupted.STEPS_RUN
+    changes: interrupted.STEPS_RUN
+    raises: builtins.KeyError?
+    """
+    with discards_through_inner():
+        raise KeyError("inside")
+    record_step("after")
+
+
+# %% iterators that only end
+
+
+class EndsAtOnce:
+    def __iter__(self):
+        """
+        """
+        return self
+
+    def __next__(self):
+        """
+        raises: builtins.StopIteration
+        """
+        raise StopIteration
+
+
+def goes_on_after_empty_loop():
+    """
+    calls: interrupted.EndsAtOnce.__iter__, interrupted.EndsAtOnce.__next__, interrupted.record_step
+    reads: interrupted.STEPS_RUN
+    changes: interrupted.STEPS_RUN
+    resting: interrupted.EndsAtOnce.__iter__ on branches are taken, interrupted.EndsAtOnce.__next__ on annotations hold and branches are taken and subclasses are known, interrupted.STEPS_RUN on library is described
+    """
+    for _ in EndsAtOnce():
+        record_step("inside")
+    record_step("after")
+
+
+def takes_first_or_nothing():
+    """
+    calls: builtins.next, interrupted.EndsAtOnce.__next__, interrupted.record_step
+    reads: interrupted.STEPS_RUN
+    changes: interrupted.STEPS_RUN
+    raises: builtins.StopIteration or a subclass?
+    """
+    first = next(EndsAtOnce(), None)
+    record_step("after")
+    return first
+
+
+# %% asynchronous statements
+
+
+class Session:
+    async def __aenter__(self):
+        """
+        calls: interrupted.record_step
+        reads: interrupted.STEPS_RUN
+        changes: interrupted.STEPS_RUN
+        """
+        record_step("open")
+        return self
+
+    async def __aexit__(self, kind, problem, trace):
+        """
+        calls: interrupted.record_step
+        reads: interrupted.STEPS_RUN
+        changes: interrupted.STEPS_RUN
+        """
+        record_step("close")
+
+
+async def opens_session():
+    """
+    calls: interrupted.Session.__aenter__, interrupted.Session.__aexit__
+    reads: interrupted.STEPS_RUN
+    changes: interrupted.STEPS_RUN
+    """
+    async with Session() as session:
+        return session
+
+
+class Countdown:
+    def __aiter__(self):
+        """
+        """
+        return self
+
+    async def __anext__(self):
+        """
+        calls: interrupted.record_step
+        reads: interrupted.STEPS_RUN
+        changes: interrupted.STEPS_RUN
+        raises: builtins.StopAsyncIteration
+        """
+        record_step("count")
+        raise StopAsyncIteration
+
+
+async def counts_down():
+    """
+    calls: interrupted.Countdown.__aiter__, interrupted.Countdown.__anext__, interrupted.record_step
+    reads: interrupted.STEPS_RUN
+    changes: interrupted.STEPS_RUN
+    resting: interrupted.Countdown.__aiter__ on branches are taken, interrupted.Countdown.__anext__ on annotations hold and branches are taken and subclasses are known, interrupted.STEPS_RUN on library is described
+    """
+    async for _ in Countdown():
+        pass
+    record_step("after")
+
+
+async def lists_countdown():
+    """
+    calls: interrupted.Countdown.__aiter__, interrupted.Countdown.__anext__
+    reads: interrupted.STEPS_RUN
+    changes: interrupted.STEPS_RUN
+    """
+    return [number async for number in Countdown()]
+
+
+async def opens_any_session(session):
+    """
+    open: unknown class __enter__
+    """
+    async with session:
+        pass
+
+
+async def opens_given_session():
+    """
+    calls: interrupted.Session.__aenter__, interrupted.Session.__aexit__, interrupted.opens_any_session
+    reads: interrupted.STEPS_RUN
+    changes: interrupted.STEPS_RUN
+    """
+    await opens_any_session(Session())
+
+
+# %% names bound inside a comprehension
+
+
+def keeps_last_of_comprehension(numbers):
+    """
+    calls: builtins.len, interrupted.record_step
+    reads: interrupted.STEPS_RUN
+    changes: interrupted.STEPS_RUN
+    """
+    last = len
+    [(last := record_step) for number in numbers]
+    last("found")
+
+
+# %% exceptions replaced by Python
+
+
+def ends_wrongly():
+    """
+    raises: builtins.RuntimeError
+    """
+    raise StopIteration
+    yield
+
+
+def lists_what_ends_wrongly():
+    """
+    calls: builtins.list, interrupted.ends_wrongly
+    raises: builtins.RuntimeError
+    """
+    return list(ends_wrongly())
+
+
+async def awaits_wrong_end():
+    """
+    raises: builtins.RuntimeError
+    """
+    raise StopIteration
+
+
+def raises_group_again():
+    """
+    calls: builtins.KeyError
+    raises: builtins.BaseExceptionGroup or a subclass?, builtins.KeyError?
+    """
+    try:
+        raise KeyError("inside")
+    except* KeyError:
+        raise
+
+
+def raises_other_within_group():
+    """
+    calls: builtins.KeyError, builtins.ValueError
+    raises: builtins.BaseExceptionGroup or a subclass?, builtins.KeyError?, builtins.ValueError?
+    """
+    try:
+        raise KeyError("inside")
+    except* KeyError:
+        raise ValueError("other")

@@ -43,6 +43,11 @@ STRUCTURAL_BASES = frozenset(("typing.Protocol", "typing_extensions.Protocol"))
 The bases of a class whose instances need not inherit from it.
 """
 
+FIELD_DESCRIPTIONS = frozenset(("dataclasses.field",))
+"""
+The functions a class body calls to describe a field instead of binding its value.
+"""
+
 HARMLESS_METACLASSES = frozenset(("abc.ABCMeta", "builtins.type"))
 """
 The metaclasses that add no code of their own to a class.
@@ -225,6 +230,19 @@ class ClassEntry:
             for name, one in self.fields.items()
             if one.context is self.code.body and one.default is None
         }
+
+    @cached_property
+    def shared_names(self) -> frozenset[str]:
+        """
+        The names its body binds to something that all instances hold.
+        """
+        made_for_each = {
+            name
+            for name, one in self.fields.items()
+            if isinstance(one.default, ast.Call)
+            and self.is_among(FIELD_DESCRIPTIONS, one.default.func, one.context)
+        }
+        return self.body_names - made_for_each
 
     @cached_property
     def receiver_names(self) -> frozenset[str]:
@@ -554,6 +572,23 @@ class ClassTable:
             entry.is_among(STRUCTURAL_BASES, base, entry.code.generic)
             for base in entry.code.node.bases
         )
+
+    def recognizes(self, place: DefinitionPlace, base: DefinitionPlace) -> bool | None:
+        """
+        :param place: A class.
+        :param base: A class.
+        :return: Whether :func:`isinstance` takes instances of the first for instances of
+            the second, ``None`` when the source does not decide it.
+        """
+        inherits = self.is_subclass(place, base)
+        described = self.library.classes.get(base.qualified_name)
+        if inherits is False and (
+            self.is_structural(base)
+            or described is not None
+            and described.is_recognized_by_methods
+        ):
+            return None
+        return inherits
 
     @cached_property
     def partly_known_members(self) -> dict[str, tuple[ClassEntry, ...]]:
