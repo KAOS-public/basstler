@@ -8,6 +8,7 @@ import os
 import sys
 from concurrent.futures import Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass
+from datetime import timedelta
 from pathlib import Path
 from typing import Annotated, NoReturn
 
@@ -15,6 +16,7 @@ from cyclopts import App, Parameter
 
 from basstler.exit_codes import SetupCheckExitCode
 from basstler.git.commands import GitCommandRunner
+from basstler.interruption import InterruptibleThreads
 from basstler.locations import ClaudeCodeVariable
 from basstler.playbook.playbook import PlaybookFile
 from basstler.playbook.session_start import NOT_CHECKED_PREFIX, SummaryRow
@@ -272,11 +274,12 @@ def check(
     :param time_limit_seconds: How long the checks are waited for; until each has
         answered where it is not given.
     """
-    exit_code = print_report(
-        requested_checks=frozenset(only or SetupCheckName),
-        requires_upstream=require_upstream,
-        time_limit_seconds=time_limit_seconds,
-    )
+    with InterruptibleThreads(time_to_end=timedelta(seconds=1)):
+        exit_code = print_report(
+            requested_checks=frozenset(only or SetupCheckName),
+            requires_upstream=require_upstream,
+            time_limit_seconds=time_limit_seconds,
+        )
     sys.stdout.flush()
     sys.stderr.flush()
     # A check that hangs keeps its thread, which an ordinary exit would wait for.
