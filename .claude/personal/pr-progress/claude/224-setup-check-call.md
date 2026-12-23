@@ -4,9 +4,9 @@ Plan
 - Every setup check a class sharing the session start's reads; check-setup.sh a call of the command.
 
 Done
-- Both judges' points on #555 to #559 fixed, merged upward and pushed: #555 6a0353d5, #556 a780d8f2, #557 908e67d0, #558 b343c065, #559 35867960. Windows tests started on all five.
-- The suites the changes reach pass on these heads, and the descriptions are published. Windows tests pass on all but #558, whose run was still going at 08:30 UTC.
+- Every point of three judgements fixed and pushed: #555 6a0353d5, #556 a780d8f2, #557 908e67d0, #558 b343c065, #559 0104349f. #555 to #558 are judged fit and pass the Windows tests.
+- #559's last fix: the notes setup reads the notes itself where a project's playbook leaves their checks out. Every suite passes on it. Descriptions corrected and published.
 
 Next
-- A third look by a judge; fix what it finds on the branch that owns it and merge upward.
+- The orchestrator starts #559's Windows tests and has it judged again.
 - After this piece, a pull request of its own removing the command lines and shell variables only tests use, which the owner agreed to.
