@@ -15,7 +15,7 @@ from basstler.maintenance.default_branch_sync import (
     DefaultBranchSync,
 )
 from basstler.playbook.session_start import (
-    CheckoutChangingStep,
+    ChangingStep,
     SessionStartPhase,
     StepReport,
 )
@@ -24,7 +24,7 @@ from basstler.playbook.session_start import (
 
 
 @dataclass(frozen=True, kw_only=True)
-class DefaultBranchCatchUp(CheckoutChangingStep):
+class DefaultBranchCatchUp(ChangingStep):
     """
     Fast-forwards the default branch every session starts from, and the fork's copy of
     it, to the upstream.

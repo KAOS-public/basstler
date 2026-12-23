@@ -278,20 +278,13 @@ class HandoverPullRequest(PullRequestReference):
             f"+{self.head_reference}:{self.fetched_head_reference}",
         )
         directory = PurePosixPath(PlanHandoverLocation.PULL_REQUEST_DIRECTORY)
-        paths = git.run(
-            "ls-tree",
-            GitOption.RECURSIVE,
-            GitOption.NAME_ONLY,
-            self.fetched_head_reference,
-            directory.as_posix(),
-        ).splitlines()
         return PlanHandover.from_files(
             files={
-                PurePosixPath(path).relative_to(directory): git.run(
+                path.relative_to(directory): git.run(
                     "show", f"{self.fetched_head_reference}:{path}"
                 )
                 + "\n"
-                for path in paths
+                for path in git.paths_at(directory, commit=self.fetched_head_reference)
             }
         )
 

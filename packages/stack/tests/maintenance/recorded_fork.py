@@ -193,6 +193,17 @@ class RecordingPullRequests(ForkPullRequests):
         )
         return f"{PromotionSampleText.COMMENT_LINK_PREFIX}{len(self.comments)}"
 
+    def comment_bodies(self, *, number: int) -> list[str]:
+        """
+        :param number: The pull request whose comments to read.
+        :return: The Markdown of each comment recorded on it, in order.
+        """
+        return [
+            comment.body
+            for comment in self.comments
+            if comment.pull_request_number == number
+        ]
+
     def set_description(self, *, number: int, body: str) -> None:
         """
         :param number: The pull request to write.

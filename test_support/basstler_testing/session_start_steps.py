@@ -16,7 +16,7 @@ from threading import Barrier, Event
 
 from basstler.class_property import classproperty
 from basstler.playbook.session_start import (
-    CheckoutChangingStep,
+    ChangingStep,
     SessionStartPhase,
     SessionStartStep,
     StepReport,
@@ -153,7 +153,7 @@ class SlowUpdate(LocalStep):
 
 
 @dataclass(frozen=True, kw_only=True)
-class CheckoutChange(CheckoutChangingStep):
+class CheckoutChange(ChangingStep):
     """
     A step whose change of the checkout, and the preparation before it, each take as
     long as they are given.
@@ -285,6 +285,20 @@ class WaitingStep(LocalStep):
 
 
 @dataclass(frozen=True, kw_only=True)
+class RepeatableWaitingStep(WaitingStep):
+    """
+    A waiting step a command does by hand.
+    """
+
+    @classproperty
+    def retry_command(cls) -> str:
+        """
+        :attr:`SessionStartStep.retry_command`, of this step.
+        """
+        return "do-by-hand"
+
+
+@dataclass(frozen=True, kw_only=True)
 class WaitingCheck(WaitingStep, Check):
     """
     A check answering only once what it waits for lets it.
@@ -296,3 +310,29 @@ class WaitingCheck(WaitingStep, Check):
         :attr:`SessionStartStep.summary_label` of a waiting check.
         """
         return "waiting check"
+
+
+@dataclass(frozen=True, kw_only=True)
+class SlowCheck(Check):
+    """
+    A check whose answer is waited for past the deadline.
+    """
+
+    seconds: float
+    """
+    How long it takes.
+    """
+
+    @classproperty
+    def outlasts_deadline(cls) -> bool:
+        """
+        :attr:`SessionStartStep.outlasts_deadline`, of this check.
+        """
+        return True
+
+    def run(self, *, project_root: Path) -> StepReport:
+        """
+        :meth:`LocalStep.run`, after :attr:`seconds`.
+        """
+        time.sleep(self.seconds)
+        return super().run(project_root=project_root)

@@ -19,7 +19,7 @@ from basstler.regular_expression import (
     CharacterSet,
     RegularExpression,
 )
-from basstler.setup.report import CheckStatus, RepositoryCheck, SetupCheck
+from basstler.setup.report import CheckStatus, RepositoryCheck, SetupCheckName
 
 from basstler_testing.constants.paths import (
     RepositoryLocation,
@@ -89,4 +89,4 @@ def test_every_row_the_setup_skill_names_is_one_check_setup_reports(word: str):
     """
     A word before *row* is either a check the script reports or a status it gives.
     """
-    assert word in {*SetupCheck, *RepositoryCheck, *CheckStatus}
+    assert word in {*SetupCheckName, *RepositoryCheck, *CheckStatus}

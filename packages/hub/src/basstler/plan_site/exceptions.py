@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
-from pathlib import Path
+from pathlib import Path, PurePath
 from typing import TYPE_CHECKING
 
 from krrood.exceptions import DataclassException
@@ -20,6 +20,7 @@ from basstler.github.exceptions import GitHubCallFailed
 from basstler.github.repository import GitHubAddress, Repository
 
 if TYPE_CHECKING:
+    from basstler.plan_site.hub import HubFileKey
     from basstler.plan_site.site_read import SiteReadFix
 
 # %% publishing the site
@@ -227,6 +228,29 @@ class NoRegistryNamed(DataclassException, LookupError):
 
     def suggest_correction(self) -> str:
         return "name the registry with --registry <owner>/<repository>"
+
+
+@dataclass(kw_only=True)
+class MissingHubFileKeyError(DataclassException, KeyError):
+    """
+    Raised when a hub file lacks a key it cannot be read without.
+    """
+
+    hub_path: PurePath
+    """
+    The hub file, relative to the notes branch's root.
+    """
+
+    key: HubFileKey
+    """
+    The key it lacks.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.hub_path.as_posix()} has no '{self.key}'"
+
+    def suggest_correction(self) -> str:
+        return f"add '{self.key}' to it on the notes branch"
 
 
 @dataclass(kw_only=True)

@@ -16,7 +16,7 @@ from basstler.setup.report import (
     CheckStatus,
     ReportRowField,
     RepositoryCheck,
-    SetupCheck,
+    SetupCheckName,
     SetupReport,
 )
 
@@ -39,14 +39,14 @@ def row(check: str, result: CheckResult) -> str:
     return f"{check}{ReportRowField.SEPARATOR}{result.fields}"
 
 
-def every_check_reported(*left_out: SetupCheck) -> list[str]:
+def every_check_reported(*left_out: SetupCheckName) -> list[str]:
     """
     :param left_out: The checks to print no row for.
     :return: One passing row for every other check, in the order they are declared.
     """
     return [
         row(check, CheckResult(status=CheckStatus.OK, detail=f"{check} is set up"))
-        for check in SetupCheck
+        for check in SetupCheckName
         if check not in left_out
     ]
 
@@ -80,13 +80,13 @@ def test_every_repository_row_is_read_in_the_order_printed():
     report = SetupReport.from_completed_process(
         process=finished(
             row(
-                SetupCheck.PLAN_SITE,
+                SetupCheckName.PLAN_SITE,
                 CheckResult(status=CheckStatus.OK, detail="the own one"),
             ),
             row(RepositoryCheck.PLAN_SITE_REPOSITORY, first),
             row(RepositoryCheck.PLAN_SITE_REPOSITORY, second),
         ),
-        requested_checks=frozenset({SetupCheck.PLAN_SITE}),
+        requested_checks=frozenset({SetupCheckName.PLAN_SITE}),
     )
 
     assert report.repository_results == [first, second]
@@ -100,7 +100,7 @@ def test_a_repository_row_is_not_a_fixed_check():
 
     report = SetupReport.from_completed_process(
         process=finished(
-            row(SetupCheck.PLAN_SITE, plan_site),
+            row(SetupCheckName.PLAN_SITE, plan_site),
             row(
                 RepositoryCheck.PLAN_SITE_REPOSITORY,
                 CheckResult(
@@ -108,10 +108,10 @@ def test_a_repository_row_is_not_a_fixed_check():
                 ),
             ),
         ),
-        requested_checks=frozenset({SetupCheck.PLAN_SITE}),
+        requested_checks=frozenset({SetupCheckName.PLAN_SITE}),
     )
 
-    assert report.results == {SetupCheck.PLAN_SITE: plan_site}
+    assert report.results == {SetupCheckName.PLAN_SITE: plan_site}
 
 
 def test_a_report_of_every_check_is_read_whole():
@@ -122,7 +122,7 @@ def test_a_report_of_every_check_is_read_whole():
         process=finished(*every_check_reported())
     )
 
-    assert set(report.results) == set(SetupCheck)
+    assert set(report.results) == set(SetupCheckName)
 
 
 def test_only_the_requested_checks_need_a_row():
@@ -132,11 +132,11 @@ def test_only_the_requested_checks_need_a_row():
     notes_branch = CheckResult(status=CheckStatus.NEEDS_SETUP, detail="no notes branch")
 
     report = SetupReport.from_completed_process(
-        process=finished(row(SetupCheck.NOTES_BRANCH, notes_branch)),
-        requested_checks=frozenset({SetupCheck.NOTES_BRANCH}),
+        process=finished(row(SetupCheckName.NOTES_BRANCH, notes_branch)),
+        requested_checks=frozenset({SetupCheckName.NOTES_BRANCH}),
     )
 
-    assert report.results == {SetupCheck.NOTES_BRANCH: notes_branch}
+    assert report.results == {SetupCheckName.NOTES_BRANCH: notes_branch}
 
 
 # %% refusing a failed or incomplete report
@@ -177,12 +177,12 @@ def test_a_report_missing_a_requested_row_is_refused():
     with pytest.raises(CheckSetupFailedError) as refusal:
         SetupReport.from_completed_process(
             process=finished(
-                *every_check_reported(SetupCheck.NOTES_BRANCH),
+                *every_check_reported(SetupCheckName.NOTES_BRANCH),
                 standard_error=STANDARD_ERROR,
             )
         )
 
-    assert refusal.value.missing_checks == [SetupCheck.NOTES_BRANCH]
+    assert refusal.value.missing_checks == [SetupCheckName.NOTES_BRANCH]
     assert refusal.value.standard_error == STANDARD_ERROR
 
 
@@ -193,9 +193,9 @@ def test_a_report_missing_a_requested_row_is_refused():
             "no_such_check",
             CheckResult(status=CheckStatus.OK, detail="an unknown check"),
         ),
-        f"{SetupCheck.NOTES_FILE}{ReportRowField.SEPARATOR}no-such-status"
+        f"{SetupCheckName.NOTES_FILE}{ReportRowField.SEPARATOR}no-such-status"
         f"{ReportRowField.SEPARATOR}an unknown status",
-        f"{SetupCheck.NOTES_FILE}{ReportRowField.SEPARATOR}{CheckStatus.OK}",
+        f"{SetupCheckName.NOTES_FILE}{ReportRowField.SEPARATOR}{CheckStatus.OK}",
     ],
     ids=["unknown check", "unknown status", "no detail"],
 )

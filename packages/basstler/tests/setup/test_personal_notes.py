@@ -34,7 +34,7 @@ from basstler.setup.personal_notes import (
     SetupOption,
     SetupRequest,
 )
-from basstler.setup.report import CheckStatus, SetupCheck, SetupReport
+from basstler.setup.report import CheckStatus, SetupCheckName, SetupReport
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler_testing.constants.environment import (
     BashStubVariable,
@@ -349,7 +349,8 @@ def test_runs_every_hook_script_in_the_bash_claude_code_is_configured_with(
         PluginLocation.SESSION_START_SCRIPT,
     ]
     # session start's base-branch sync reads the stack configuration through
-    # ``bash -c``, which runs in the configured bash too
+    # ``bash -c``, before the setup's own report runs check-setup.sh: all in the
+    # configured bash
     assert call_log.read_text(encoding="utf-8").splitlines() == [
         *(
             str(setup.plugin_root.path_of(location=script))
@@ -472,8 +473,8 @@ def test_finishes_everything_else_when_given_no_identity(
 
     assert exit_code is PersonalNotesSetupExitCode.SETUP_INCOMPLETE
     report = check_setup_report(setup_repository)
-    assert report.results[SetupCheck.GIT_IDENTITY].status is CheckStatus.NEEDS_SETUP
-    assert report.results[SetupCheck.NOTES_FILE].status is CheckStatus.OK
+    assert report.results[SetupCheckName.GIT_IDENTITY].status is CheckStatus.NEEDS_SETUP
+    assert report.results[SetupCheckName.NOTES_FILE].status is CheckStatus.OK
 
 
 # %% a check-setup.sh run that fails
