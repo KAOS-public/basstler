@@ -95,3 +95,23 @@ in the same direction. The writer of the finders also builds the rounds; the jud
 readers do not know the author's opinion.
 
 ## Notes
+
+### 2026-12-23, before the first look at the test half
+
+The finders are frozen at commit `974f9c20`; from here on they run on the test half as they
+are. What changed from the table above while settling them on the settling half:
+
+- Two finders were added: `unread-setting` (a setting the project parses and no code reads)
+  and `undocumented-command` (a command no document, script or workflow names).
+- `unreached definition` became `unused-definition` and proposes only what no code, test or
+  document names: a fresh reader called removing what tests still use not worth it 5 of 5
+  times.
+- `untested-function` proposes only functions that decide something and do more than word a
+  message: the same reader called the others not worth a pull request.
+- Not built: a check that paths named in documents exist (every hit on the settling half
+  named a file of another repository), a plan's goal without an item, an item called done
+  whose claim does not hold on main, a test that cannot fail, and a rule said to be
+  checkable without a check. The report says what that leaves out.
+- The clean sample project had a real defect of mine that no finder saw (its command printed
+  the country instead of the price). It is fixed; it shows that "nothing worth doing is left"
+  means "none of these finders finds anything", not "nothing is wrong".
