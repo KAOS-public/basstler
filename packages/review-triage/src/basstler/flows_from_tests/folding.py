@@ -210,8 +210,8 @@ class PathOnly(Folding):
 
 class PathAndNeighbours(Folding):
     """
-    Shows the calls that lead to a changed step and the calls just before and after
-    each of them.
+    Shows the calls that lead to a changed step and the calls just before and after each
+    of them.
     """
 
     def shown_beside(self, *, on_path: list[bool]) -> list[bool]:

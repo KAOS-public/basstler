@@ -1,9 +1,11 @@
 """
-A pytest plugin that writes down in which order functions are first called, by their nearest
-caller, to check the drawn steps. It shares no code with the tool it checks.
+A pytest plugin that writes down in which order functions are first called, by their
+nearest caller, to check the drawn steps. It shares no code with the tool it checks.
 
-In a copy of the repository at the commit, with this file's directory on PYTHONPATH:
-TRACED_ROOT=$PWD TRACED_CALLS=calls.json PYTHONHASHSEED=0 python -m pytest -p second_tracer <test>
+In a copy of the repository at the commit, with this file's directory on PYTHONPATH::
+
+    TRACED_ROOT=$PWD TRACED_CALLS=calls.json PYTHONHASHSEED=0 \\
+        python -m pytest -p second_tracer <test>
 """
 
 from __future__ import annotations

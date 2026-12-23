@@ -1,9 +1,8 @@
 """
-Find which changed functions any test of the whole suites runs: those the tool's survey
-missed are looked for in every other test that can reach them.
+Find which changed functions any test runs.
 
-The tool runs every test of the packages that hold a changed function, and a sample of the
-packages depending on them; only the latter have tests left to run here.
+The tool's survey runs every test of the changed packages and a sample of the packages
+depending on them, so only the latter have tests left to run here.
 
 Usage: python experiments/flows-from-tests/record_whole_suites.py <records>
 """

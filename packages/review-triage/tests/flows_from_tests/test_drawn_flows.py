@@ -35,10 +35,16 @@ COMPARISON = TreeComparison(changed_functions=shop_change().functions)
 
 
 def marks_below(compared):
+    """
+    :return: The name and the marks of each step directly below *compared*.
+    """
     return [(child.step.name, child.marks) for child in compared.children]
 
 
 def test_added_removed_and_edited_steps_are_marked_in_place(tmp_path):
+    """
+    Two recorded sales are compared step by step.
+    """
     (tmp_path / "base").mkdir()
     (tmp_path / "head").mkdir()
     compared = COMPARISON.compared(
@@ -52,6 +58,9 @@ def test_added_removed_and_edited_steps_are_marked_in_place(tmp_path):
 
 
 def test_steps_that_change_places_are_marked():
+    """
+    Only the step that moved past the others is marked.
+    """
     compared = COMPARISON.compared(
         base=step("x", step("a"), step("b"), step("c")),
         head=step("x", step("b"), step("c"), step("a")),
@@ -65,6 +74,9 @@ def test_steps_that_change_places_are_marked():
 
 
 def test_a_removed_step_stands_where_the_base_took_it():
+    """
+    A removed step keeps its place between its neighbours.
+    """
     compared = COMPARISON.compared(
         base=step("x", step("a"), step("gone"), step("b")),
         head=step("x", step("a"), step("b")),
@@ -74,6 +86,9 @@ def test_a_removed_step_stands_where_the_base_took_it():
 
 
 def test_a_test_the_base_lacks_marks_changed_functions_alone():
+    """
+    A new test does not make every step it takes an added one.
+    """
     compared = COMPARISON.compared(
         base=None,
         head=step("x", step(ShopFunction.SUM_UP), step(ShopFunction.VOUCHER)),
@@ -96,6 +111,9 @@ def test_a_test_the_base_lacks_marks_changed_functions_alone():
     ],
 )
 def test_unchanged_steps_are_folded(folding, expected):
+    """
+    Each folding hides the steps it finds of no interest.
+    """
     compared = COMPARISON.compared(
         base=None,
         head=step(
@@ -114,6 +132,9 @@ def test_unchanged_steps_are_folded(folding, expected):
 
 
 def test_a_changed_step_is_opened_the_first_time_only():
+    """
+    The way to a change already shown stays closed.
+    """
     compared = COMPARISON.compared(
         base=None,
         head=step(
@@ -135,7 +156,14 @@ def test_a_changed_step_is_opened_the_first_time_only():
 
 @pytest.fixture
 def shop_document_of():
+    """
+    :return: What writes the document of one flow from its steps on base and head.
+    """
+
     def document_of(base, head):
+        """
+        :return: The document of the flow taking *base* and *head*.
+        """
         base_tree, head_tree = (
             None if entry is None else step("python", entry, kind=StepKind.PROGRAM)
             for entry in (base, head)
@@ -170,6 +198,9 @@ def shop_document_of():
 
 @pytest.fixture
 def shop_document(shop_document_of):
+    """
+    :return: The document of a sale only the head records.
+    """
     return shop_document_of(
         None,
         step(ShopFunction.SELL, step(ShopFunction.SUM_UP, step(ShopFunction.PRICE))),
@@ -177,12 +208,18 @@ def shop_document(shop_document_of):
 
 
 def test_a_changed_function_no_test_runs_is_listed(shop_document):
+    """
+    A changed function without a flow is not hidden.
+    """
     assert [change.code_name for change in shop_document.not_run] == [
         "Till.give_voucher"
     ]
 
 
 def test_steps_are_named_by_their_documentation_or_their_name(shop_document):
+    """
+    A step without a docstring is worded from its name.
+    """
     sell = shop_document.flows[0].lines[0]
     sum_up = sell.lines[0]
 
@@ -194,12 +231,18 @@ def test_steps_are_named_by_their_documentation_or_their_name(shop_document):
 
 
 def test_a_changed_step_says_what_was_seen_to_call_it(shop_document):
+    """
+    The callers come from every test tried.
+    """
     price = shop_document.flows[0].lines[0].lines[0].lines[0]
 
     assert [caller.code_name for caller in price.change.callers] == ["Till.sum_up"]
 
 
 def test_a_removed_call_the_base_names_is_not_indirect(shop_document_of):
+    """
+    The caller's text before the change counts too.
+    """
     base = step(ShopFunction.SELL, step(ShopFunction.PRINT))
     document = shop_document_of(base, step(ShopFunction.SELL))
     removed = document.flows[0].lines[0].lines[0]
@@ -209,6 +252,9 @@ def test_a_removed_call_the_base_names_is_not_indirect(shop_document_of):
 
 
 def test_the_page_holds_every_changed_function(shop_document):
+    """
+    The page and the JSON document tell of the same changes.
+    """
     page = FlowsPage(document=shop_document, title="A sale").html()
 
     for function in shop_change().functions.values():

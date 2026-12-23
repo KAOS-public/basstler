@@ -2,8 +2,8 @@
 Prepare and score the test whether readers understand a change better with its flows.
 
 Usage: python experiments/flows-from-tests/reader_test.py draw <records> <materials>
-python experiments/flows-from-tests/reader_test.py shuffle <reader test>
-python experiments/flows-from-tests/reader_test.py score <reader test>
+python experiments/flows-from-tests/reader_test.py shuffle <reader test> python
+experiments/flows-from-tests/reader_test.py score <reader test>
 """
 
 from __future__ import annotations

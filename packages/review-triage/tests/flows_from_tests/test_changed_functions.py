@@ -16,6 +16,9 @@ from .shop import BASE, SELLING, ShopFunction, shop_change
 
 
 def test_each_function_whose_code_differs_is_listed_with_what_happened_to_it():
+    """
+    Added, removed and edited functions are told apart.
+    """
     kinds = {name: function.kind for name, function in shop_change().functions.items()}
 
     assert kinds == {
@@ -26,6 +29,9 @@ def test_each_function_whose_code_differs_is_listed_with_what_happened_to_it():
 
 
 def test_documentation_comments_and_layout_change_no_function():
+    """
+    Only a difference in the code itself counts.
+    """
     text = BASE.text(SELLING)
     reworded = text.replace("Say hello.", "Greet the customer.").replace(
         "return price + 1", "return (  # the tax\n            price + 1\n        )"
@@ -39,6 +45,9 @@ def test_documentation_comments_and_layout_change_no_function():
 
 
 def test_a_function_of_a_removed_file_is_removed():
+    """
+    A file only the base holds takes its functions with it.
+    """
     change = SourceChange(
         files=(FileVersions(path=SELLING, base_text=BASE.text(SELLING)),)
     )
@@ -49,6 +58,9 @@ def test_a_function_of_a_removed_file_is_removed():
 
 
 def test_a_moved_file_with_the_same_code_changes_no_function():
+    """
+    A new path alone is no change of a function.
+    """
     moved = PurePosixPath("packages/shop/src/shop/till.py")
     text = BASE.text(SELLING)
     change = SourceChange(
@@ -64,6 +76,9 @@ def test_a_moved_file_with_the_same_code_changes_no_function():
 
 
 def test_the_difference_shows_the_functions_own_lines_alone():
+    """
+    The lines of other functions in the file stay out.
+    """
     price = shop_change().functions[ShopFunction.PRICE]
 
     assert price.difference() == (

@@ -32,7 +32,15 @@ class PageElement:
     """
 
     tag: str
+    """
+    The name of its tag.
+    """
+
     attributes: dict[str, str | None]
+    """
+    What its tag says.
+    """
+
     contents: list[PageElement | str] = field(default_factory=list)
     """
     What it holds.
@@ -45,19 +53,31 @@ class PageReader(HTMLParser):
     """
 
     def __init__(self) -> None:
+        """
+        Start with an empty page.
+        """
         super().__init__()
         self.open_elements = [PageElement("page", {})]
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        """
+        Open an element inside the last open one.
+        """
         element = PageElement(tag, dict(attrs))
         self.open_elements[-1].contents.append(element)
         if tag not in VOID_TAGS:
             self.open_elements.append(element)
 
     def handle_endtag(self, tag: str) -> None:
+        """
+        Close the last open element.
+        """
         self.open_elements.pop()
 
     def handle_data(self, data: str) -> None:
+        """
+        Add text to the last open element.
+        """
         self.open_elements[-1].contents.append(data)
 
 

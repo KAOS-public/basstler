@@ -20,6 +20,9 @@ from .shop import HEAD, ShopFunction, shop_catalog, step
 
 
 def candidate(name, height, *functions, step_count=1):
+    """
+    :return: A test entering at *height* that runs *functions*.
+    """
     return CandidateTest(
         identifier=name,
         heights=dict.fromkeys(functions, height),
@@ -39,18 +42,27 @@ WIDE_TEST = candidate("wide", EntryHeight.PUBLIC, "a", "b")
     ],
 )
 def test_each_way_of_choosing_starts_with_what_it_prefers(choice, expected):
+    """
+    One starts with the highest entry, the other with the most functions.
+    """
     chosen = choice.chosen(candidates=(WIDE_TEST, PROGRAM_TEST))
 
     assert tuple(each.identifier for each in chosen) == expected
 
 
 def test_no_more_tests_are_chosen_than_allowed():
+    """
+    The limit holds even when functions are left over.
+    """
     candidates = [candidate(name, EntryHeight.TOP, name) for name in "abc"]
 
     assert len(EntryFirst(most_flows=2).chosen(candidates=candidates)) == 2
 
 
 def test_the_smaller_tree_decides_between_equals():
+    """
+    Of two tests alike in all else, the shorter flow is taken.
+    """
     small = candidate("z", EntryHeight.TOP, "a", step_count=2)
     large = candidate("b", EntryHeight.TOP, "a", step_count=9)
 
@@ -58,6 +70,9 @@ def test_the_smaller_tree_decides_between_equals():
 
 
 def test_how_high_a_test_enters_is_read_from_what_it_calls_first():
+    """
+    The first call into the program decides the height.
+    """
     tree = step(
         "test",
         step("python -m shop.receipt", kind=StepKind.PROGRAM),

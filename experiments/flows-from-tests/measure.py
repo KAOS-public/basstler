@@ -39,15 +39,55 @@ class DrawnAtRandom:
     """
 
     pull_request: int
+    """
+    Its number.
+    """
+
     commit: str
+    """
+    The head it was recorded at.
+    """
+
     test: str
+    """
+    The test whose flow holds it.
+    """
+
     callers: tuple[str, ...]
+    """
+    The steps above it, the outermost first.
+    """
+
     step_before: str
+    """
+    The line above it on the same level, empty for the first one.
+    """
+
     step: str
+    """
+    The file and the name of what is called.
+    """
+
     title: str
+    """
+    How the page words it.
+    """
+
     called_at_line: int
+    """
+    The line of the caller it is called at.
+    """
+
     count: int
+    """
+    How often it is taken there.
+    """
+
     marks: tuple[str, ...]
+    """
+    What the change did to it.
+    """
+
     is_indirect: bool
     """
     What the page says about it.

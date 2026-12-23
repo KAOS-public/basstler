@@ -14,10 +14,16 @@ from .shop import BASE, HEAD, SELLING, ShopFunction
 
 
 def names_below(tree):
+    """
+    :return: The names of the steps directly below *tree*.
+    """
     return [child.name for child in tree.children]
 
 
 def test_steps_are_kept_in_the_order_they_are_first_taken(tmp_path):
+    """
+    A step taken again adds to the count of its first line.
+    """
     sell = BASE.record(tmp_path).children[0]
 
     assert sell.name == ShopFunction.SELL
@@ -29,6 +35,9 @@ def test_steps_are_kept_in_the_order_they_are_first_taken(tmp_path):
 
 
 def test_repeated_calls_are_one_step_that_says_how_often_it_ran(tmp_path):
+    """
+    Two articles are priced in one step.
+    """
     sum_up = HEAD.record(tmp_path).children[0].children[0]
 
     assert names_below(sum_up) == [ShopFunction.PRICE]
@@ -36,6 +45,9 @@ def test_repeated_calls_are_one_step_that_says_how_often_it_ran(tmp_path):
 
 
 def test_a_program_a_step_starts_is_drawn_below_it_with_what_it_runs(tmp_path):
+    """
+    The calls of a child process join the tree of the test.
+    """
     printed = BASE.record(tmp_path).children[0].children[2]
 
     program = printed.children[0]
@@ -48,6 +60,9 @@ def test_a_program_a_step_starts_is_drawn_below_it_with_what_it_runs(tmp_path):
 
 
 def test_a_step_knows_the_line_that_calls_it(tmp_path):
+    """
+    The recorded line holds the call itself.
+    """
     greet = BASE.record(tmp_path).children[0].children[0]
 
     assert BASE.text(SELLING).splitlines()[greet.line - 1].strip() == "self.greet()"
@@ -71,4 +86,7 @@ def test_a_step_knows_the_line_that_calls_it(tmp_path):
     ],
 )
 def test_a_program_is_named_without_what_differs_between_runs(words, label):
+    """
+    Temporary paths and options stay out of the name.
+    """
     assert ProgramWords(words).label() == label
