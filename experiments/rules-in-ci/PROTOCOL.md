@@ -74,3 +74,9 @@ Before the freeze, before any fresh pull request was checked:
 - **Which rules.** The text of every rule is the same in AGENTS.md at the base of all 40 fresh pull requests, on main and at 43039df31,
   so no report can break a rule that did not exist yet. The *checkers* are those of 43039df31, not of the base: they find more
   of what the same texts forbid.
+- **Building set cut short.** Both forms were tried on 27 pull requests from #505 to #560, then building stopped to save usage. #523 (813 files)
+  was stopped after ten minutes without an answer, so the workflow's step got a limit of two minutes.
+- **Form B is run from its own branch**, with a script that switches off the rules without a checker: `measure/compare_commits.py`. Its
+  comparison of about 2,500 lines is not copied here.
+- **Where the forms run.** `measure/replay.py` gives each pull request a commit whose first parent is its base, as GitHub's merge commit has
+  it, installs the pull request's own packages, takes the rules from this branch and runs the workflow's step word for word.
