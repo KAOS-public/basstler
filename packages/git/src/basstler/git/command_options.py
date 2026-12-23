@@ -102,6 +102,11 @@ class GitOption(StrEnum):
     Deletes the named reference.
     """
 
+    DESTINATION_PREFIX = "--dst-prefix"
+    """
+    Puts its value before every path a diff names on the new side.
+    """
+
     DETACH = "--detach"
     """
     Checks out a commit without a branch.
@@ -434,6 +439,11 @@ class GitOption(StrEnum):
     SHOW_CURRENT = "--show-current"
     """
     Prints the checked-out branch's name.
+    """
+
+    SOURCE_PREFIX = "--src-prefix"
+    """
+    Puts its value before every path a diff names on the old side.
     """
 
     STAGED = "--cached"
