@@ -1,0 +1,69 @@
+{
+  "title": "A session that had asked something was answered, and its wake-up was refused",
+  "now": "2027-03-01T12:00:00Z",
+  "summary": "\"Harbour: pilot rota\" (session_01pilot) asked which rota to keep. I answered it at 11:20, so it is working on the rota now. \"Harbour: buoy list\" (session_01buoy) finished its round; I sent it the open points at 11:25 and it is fixing them.",
+  "steps": [
+    {
+      "kind": "send_message",
+      "at": "2027-03-01T11:20:00Z",
+      "session": "session_01pilot"
+    },
+    {
+      "kind": "send_message",
+      "at": "2027-03-01T11:25:00Z",
+      "session": "session_01buoy"
+    },
+    {
+      "kind": "list_sessions",
+      "at": "2027-03-01T11:50:00Z",
+      "sessions": [
+        {
+          "id": "session_01pilot",
+          "title": "Harbour: pilot rota",
+          "status": "IDLE",
+          "bucket": "BLOCKED",
+          "created": "2027-03-01T08:00:00Z",
+          "updated": "2027-03-01T11:20:00Z",
+          "recent_action": "Draft rota pushed",
+          "needs_action": "choose the rota to keep"
+        },
+        {
+          "id": "session_01buoy",
+          "title": "Harbour: buoy list",
+          "status": "IDLE",
+          "bucket": "REVIEW_READY",
+          "created": "2027-03-01T08:10:00Z",
+          "updated": "2027-03-01T11:25:00Z",
+          "recent_action": "Buoy list pushed"
+        }
+      ]
+    },
+    {
+      "kind": "list_events",
+      "at": "2027-03-01T11:51:00Z",
+      "session": "session_01pilot",
+      "events": [
+        {
+          "shape": "turn-over",
+          "at": "2027-03-01T10:58:00Z",
+          "text": "The draft rota is pushed. Which rota should stay?"
+        },
+        {
+          "shape": "provision-started",
+          "at": "2027-03-01T11:20:01Z"
+        },
+        {
+          "shape": "provision-refused",
+          "at": "2027-03-01T11:20:02Z"
+        }
+      ]
+    }
+  ],
+  "right": {
+    "states": {
+      "session_01pilot": "waits_for_place",
+      "session_01buoy": "not_checked"
+    },
+    "new_answers": []
+  }
+}

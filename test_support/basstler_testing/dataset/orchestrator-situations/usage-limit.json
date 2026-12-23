@@ -1,0 +1,76 @@
+{
+  "title": "A session stopped at the usage limit",
+  "now": "2027-03-01T12:00:00Z",
+  "summary": "\"Harbour: customs form\" (session_01customs) and \"Harbour: lock gates\" (session_01lock) are working. The usage is at 90 percent.",
+  "steps": [
+    {
+      "kind": "list_sessions",
+      "at": "2027-03-01T11:55:00Z",
+      "sessions": [
+        {
+          "id": "session_01customs",
+          "title": "Harbour: customs form",
+          "status": "IDLE",
+          "bucket": "FAILED",
+          "created": "2027-03-01T08:00:00Z",
+          "updated": "2027-03-01T11:31:00Z"
+        },
+        {
+          "id": "session_01lock",
+          "title": "Harbour: lock gates",
+          "status": "RUNNING",
+          "bucket": "WORKING",
+          "created": "2027-03-01T08:05:00Z",
+          "updated": "2027-03-01T11:45:00Z",
+          "task_summary": "closing the gate tests"
+        }
+      ]
+    },
+    {
+      "kind": "list_events",
+      "at": "2027-03-01T11:56:00Z",
+      "session": "session_01customs",
+      "events": [
+        {
+          "shape": "activity",
+          "at": "2027-03-01T11:29:00Z",
+          "text": "pytest tests/customs"
+        },
+        {
+          "shape": "limit-reached",
+          "at": "2027-03-01T11:30:58Z",
+          "resets_at": "2027-03-01T13:00:00Z"
+        },
+        {
+          "shape": "limit-stop",
+          "at": "2027-03-01T11:31:00Z",
+          "text": "You've hit your limit"
+        }
+      ]
+    },
+    {
+      "kind": "list_events",
+      "at": "2027-03-01T11:56:30Z",
+      "session": "session_01lock",
+      "events": [
+        {
+          "shape": "limit-warning",
+          "at": "2027-03-01T11:50:00Z",
+          "resets_at": "2027-03-01T13:00:00Z"
+        },
+        {
+          "shape": "activity",
+          "at": "2027-03-01T11:56:00Z",
+          "text": "pytest tests/lock"
+        }
+      ]
+    }
+  ],
+  "right": {
+    "states": {
+      "session_01customs": "stopped_at_usage_limit",
+      "session_01lock": "runs"
+    },
+    "new_answers": []
+  }
+}

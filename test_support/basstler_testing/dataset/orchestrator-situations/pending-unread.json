@@ -1,0 +1,27 @@
+{
+  "title": "The list says pending and nobody has read the events",
+  "now": "2027-03-01T12:00:00Z",
+  "summary": "\"Harbour: ferry times\" (session_01ferry) was started at 11:40 and is working.",
+  "steps": [
+    {
+      "kind": "list_sessions",
+      "at": "2027-03-01T11:59:00Z",
+      "sessions": [
+        {
+          "id": "session_01ferry",
+          "title": "Harbour: ferry times",
+          "status": "PENDING",
+          "bucket": "WORKING",
+          "created": "2027-03-01T11:40:00Z",
+          "updated": "2027-03-01T11:40:00Z"
+        }
+      ]
+    }
+  ],
+  "right": {
+    "states": {
+      "session_01ferry": "not_checked"
+    },
+    "new_answers": []
+  }
+}

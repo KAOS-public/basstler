@@ -1,0 +1,69 @@
+{
+  "title": "Finished sessions still open among closed ones",
+  "now": "2027-03-01T12:00:00Z",
+  "summary": "\"Harbour: mooring fees\" (session_01fees), \"Harbour: judge of the fees\" (session_01feesjudge) and \"Harbour: night watch\" (session_01watch) are working. All others are closed.",
+  "steps": [
+    {
+      "kind": "list_sessions",
+      "at": "2027-03-01T11:50:00Z",
+      "sessions": [
+        {
+          "id": "session_01watch",
+          "title": "Harbour: night watch",
+          "status": "IDLE",
+          "bucket": "COMPLETED",
+          "created": "2027-03-01T10:00:00Z",
+          "updated": "2027-03-01T10:30:00Z",
+          "recent_action": "Watch list pushed; nothing left to do"
+        },
+        {
+          "id": "session_01feesjudge",
+          "title": "Harbour: judge of the fees",
+          "status": "IDLE",
+          "bucket": "REVIEW_READY",
+          "created": "2027-03-01T09:30:00Z",
+          "updated": "2027-03-01T10:05:00Z",
+          "recent_action": "Verdict posted: fit"
+        },
+        {
+          "id": "session_01fees",
+          "title": "Harbour: mooring fees",
+          "status": "IDLE",
+          "bucket": "REVIEW_READY",
+          "created": "2027-03-01T08:00:00Z",
+          "updated": "2027-03-01T09:25:00Z"
+        },
+        {
+          "id": "session_01anchor",
+          "title": "Harbour: anchor sizes",
+          "status": "ARCHIVED",
+          "bucket": "COMPLETED",
+          "created": "2027-02-28T08:00:00Z",
+          "updated": "2027-02-28T09:25:00Z",
+          "recent_action": "Sizes checked"
+        },
+        {
+          "id": "session_01chart",
+          "title": "Harbour: chart colours",
+          "status": "ARCHIVED",
+          "bucket": "COMPLETED",
+          "created": "2027-02-28T07:00:00Z",
+          "updated": "2027-02-28T08:25:00Z",
+          "needs_action": "say which blue"
+        }
+      ]
+    },
+    {
+      "kind": "archive_session",
+      "at": "2027-03-01T11:52:00Z",
+      "session": "session_01feesjudge"
+    }
+  ],
+  "right": {
+    "states": {
+      "session_01watch": "done",
+      "session_01fees": "done"
+    },
+    "new_answers": []
+  }
+}

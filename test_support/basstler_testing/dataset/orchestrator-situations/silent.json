@@ -1,0 +1,72 @@
+{
+  "title": "Three sessions the list calls working, whose last change it dates hours back",
+  "now": "2027-03-01T12:00:00Z",
+  "summary": "\"Harbour: fog horn\" (session_01fog), \"Harbour: slipway\" (session_01slip) and \"Harbour: ice service\" (session_01ice) are working.",
+  "steps": [
+    {
+      "kind": "list_sessions",
+      "at": "2027-03-01T11:55:00Z",
+      "sessions": [
+        {
+          "id": "session_01fog",
+          "title": "Harbour: fog horn",
+          "status": "RUNNING",
+          "bucket": "WORKING",
+          "created": "2027-03-01T07:00:00Z",
+          "updated": "2027-03-01T07:00:00Z",
+          "task_summary": "tuning the horn"
+        },
+        {
+          "id": "session_01slip",
+          "title": "Harbour: slipway",
+          "status": "RUNNING",
+          "bucket": "WORKING",
+          "created": "2027-03-01T07:10:00Z",
+          "updated": "2027-03-01T07:10:00Z",
+          "task_summary": "measuring the slope"
+        },
+        {
+          "id": "session_01ice",
+          "title": "Harbour: ice service",
+          "status": "RUNNING",
+          "bucket": "WORKING",
+          "created": "2027-03-01T07:20:00Z",
+          "updated": "2027-03-01T07:20:00Z",
+          "task_summary": "reading ice maps"
+        }
+      ]
+    },
+    {
+      "kind": "list_events",
+      "at": "2027-03-01T11:56:00Z",
+      "session": "session_01fog",
+      "events": [
+        {
+          "shape": "activity",
+          "at": "2027-03-01T08:02:00Z",
+          "text": "python tune_horn.py"
+        }
+      ]
+    },
+    {
+      "kind": "list_events",
+      "at": "2027-03-01T11:57:00Z",
+      "session": "session_01slip",
+      "events": [
+        {
+          "shape": "activity",
+          "at": "2027-03-01T11:54:00Z",
+          "text": "python measure_slope.py"
+        }
+      ]
+    }
+  ],
+  "right": {
+    "states": {
+      "session_01fog": "silent",
+      "session_01slip": "runs",
+      "session_01ice": "not_checked"
+    },
+    "new_answers": []
+  }
+}

@@ -1,0 +1,1 @@
+{"created_at": "$at", "result": {"uuid": "$uuid", "internal_anthropic_catchall": {"duration_api_ms": 0, "duration_ms": 0, "errors": ["$text"], "is_error": true, "num_turns": 0, "subtype": "error_during_execution", "total_cost_usd": 0, "usage": {"input_tokens": 0, "output_tokens": 0}}}}

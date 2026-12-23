@@ -1,0 +1,1 @@
+{"created_at": "$at", "env_manager_log": {"uuid": "$uuid", "internal_anthropic_catchall": {"data": {"category": "init", "content": "Environment runner started", "extra": {"expected_steps": "provision,clone,setup_script,start_cc", "session_mode": "new", "step_id": "provision", "step_status": "completed"}, "level": "info", "timestamp": "$at"}}}}

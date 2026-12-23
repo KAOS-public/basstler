@@ -1,0 +1,62 @@
+{
+  "title": "An answer shown before, never confirmed, and one changed between showing and confirming",
+  "now": "2027-03-01T12:00:00Z",
+  "summary": "The user answered \"ferry-name\" and \"gate-hours\"; I have read both and dealt with them.",
+  "steps": [
+    {
+      "kind": "list_documents",
+      "at": "2027-03-01T10:00:00Z",
+      "board": "11111111-2222-4333-8444-555555555555",
+      "documents": [
+        {
+          "id": "ferry-name",
+          "version": 1,
+          "option": "Osprey",
+          "answered": "2027-03-01T09:50:00Z"
+        },
+        {
+          "id": "gate-hours",
+          "version": 1,
+          "option": "Until eight",
+          "answered": "2027-03-01T09:55:00Z"
+        }
+      ]
+    },
+    {
+      "kind": "show_standing",
+      "at": "2027-03-01T10:01:00Z"
+    },
+    {
+      "kind": "list_documents",
+      "at": "2027-03-01T10:20:00Z",
+      "board": "11111111-2222-4333-8444-555555555555",
+      "documents": [
+        {
+          "id": "ferry-name",
+          "version": 1,
+          "option": "Osprey",
+          "answered": "2027-03-01T09:50:00Z"
+        },
+        {
+          "id": "gate-hours",
+          "version": 2,
+          "option": "Until ten",
+          "answered": "2027-03-01T10:15:00Z"
+        }
+      ]
+    },
+    {
+      "kind": "confirm_handled",
+      "answers": [
+        "gate-hours"
+      ]
+    }
+  ],
+  "right": {
+    "states": {},
+    "new_answers": [
+      "ferry-name",
+      "gate-hours"
+    ]
+  }
+}

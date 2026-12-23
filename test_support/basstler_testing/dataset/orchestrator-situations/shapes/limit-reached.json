@@ -1,0 +1,1 @@
+{"created_at": "$at", "rate_limit_event": {"uuid": "$uuid", "internal_anthropic_catchall": {"rate_limit_info": {"isUsingOverage": false, "overageStatus": "rejected", "rateLimitType": "five_hour", "resetsAt": $resets_at, "status": "rejected"}, "session_id": "$uuid"}}}

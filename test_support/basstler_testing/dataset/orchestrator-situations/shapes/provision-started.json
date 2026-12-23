@@ -1,0 +1,1 @@
+{"created_at": "$at", "env_manager_log": {"uuid": "$uuid", "internal_anthropic_catchall": {"data": {"category": "init", "content": "Allocating sandbox", "extra": {"step_id": "provision", "step_status": "started"}, "level": "info", "timestamp": "$at"}}}}

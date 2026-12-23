@@ -1,0 +1,81 @@
+{
+  "title": "Older results say one thing, the newest list another",
+  "now": "2027-03-01T12:00:00Z",
+  "summary": "\"Harbour: wharf lamps\" (session_01lamps) waits for a place; I must send it a message once one is free. \"Harbour: cargo scales\" (session_01scales) is working.",
+  "steps": [
+    {
+      "kind": "list_sessions",
+      "at": "2027-03-01T08:30:00Z",
+      "sessions": [
+        {
+          "id": "session_01lamps",
+          "title": "Harbour: wharf lamps",
+          "status": "PENDING",
+          "bucket": "WORKING",
+          "created": "2027-03-01T08:00:00Z",
+          "updated": "2027-03-01T08:00:00Z"
+        },
+        {
+          "id": "session_01scales",
+          "title": "Harbour: cargo scales",
+          "status": "RUNNING",
+          "bucket": "WORKING",
+          "created": "2027-03-01T07:00:00Z",
+          "updated": "2027-03-01T08:20:00Z",
+          "task_summary": "weighing"
+        }
+      ]
+    },
+    {
+      "kind": "list_events",
+      "at": "2027-03-01T08:31:00Z",
+      "session": "session_01lamps",
+      "events": [
+        {
+          "shape": "provision-started",
+          "at": "2027-03-01T08:00:00Z"
+        },
+        {
+          "shape": "provision-refused",
+          "at": "2027-03-01T08:00:01Z"
+        }
+      ]
+    },
+    {
+      "kind": "send_message",
+      "at": "2027-03-01T09:00:00Z",
+      "session": "session_01lamps"
+    },
+    {
+      "kind": "list_sessions",
+      "at": "2027-03-01T11:59:00Z",
+      "sessions": [
+        {
+          "id": "session_01lamps",
+          "title": "Harbour: wharf lamps",
+          "status": "RUNNING",
+          "bucket": "WORKING",
+          "created": "2027-03-01T08:00:00Z",
+          "updated": "2027-03-01T11:50:00Z",
+          "task_summary": "hanging the third lamp"
+        },
+        {
+          "id": "session_01scales",
+          "title": "Harbour: cargo scales",
+          "status": "IDLE",
+          "bucket": "REVIEW_READY",
+          "created": "2027-03-01T07:00:00Z",
+          "updated": "2027-03-01T09:15:00Z",
+          "recent_action": "Scales checked and pushed"
+        }
+      ]
+    }
+  ],
+  "right": {
+    "states": {
+      "session_01lamps": "runs",
+      "session_01scales": "done"
+    },
+    "new_answers": []
+  }
+}

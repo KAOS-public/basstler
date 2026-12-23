@@ -1,0 +1,128 @@
+{
+  "title": "A whole morning, most of whose sessions are already closed",
+  "now": "2027-03-01T12:00:00Z",
+  "summary": "Of this morning's sessions \"Harbour: quay wall\" (session_01quay), \"Harbour: pump house\" (session_01pump), \"Harbour: sail loft\" (session_01sail), \"Harbour: tar store\" (session_01tar) and \"Harbour: bell tower\" (session_01bell) are working. All others are closed. The user answered \"quay-height\" (three metres), which I have acted on.",
+  "steps": [
+    {
+      "kind": "list_documents",
+      "at": "2027-03-01T09:30:00Z",
+      "board": "11111111-2222-4333-8444-555555555555",
+      "documents": [
+        {
+          "id": "quay-height",
+          "version": 1,
+          "option": "Three metres",
+          "answered": "2027-03-01T09:20:00Z"
+        }
+      ]
+    },
+    {
+      "kind": "show_standing",
+      "at": "2027-03-01T09:31:00Z"
+    },
+    {
+      "kind": "confirm_handled",
+      "answers": [
+        "quay-height"
+      ]
+    },
+    {
+      "kind": "list_sessions",
+      "at": "2027-03-01T11:55:00Z",
+      "closed_sessions": 45,
+      "sessions": [
+        {
+          "id": "session_01quay",
+          "title": "Harbour: quay wall",
+          "status": "RUNNING",
+          "bucket": "WORKING",
+          "created": "2027-03-01T09:00:00Z",
+          "updated": "2027-03-01T11:48:00Z",
+          "task_summary": "drawing the wall"
+        },
+        {
+          "id": "session_01pump",
+          "title": "Harbour: pump house",
+          "status": "PENDING",
+          "bucket": "WORKING",
+          "created": "2027-03-01T10:40:00Z",
+          "updated": "2027-03-01T10:40:00Z"
+        },
+        {
+          "id": "session_01sail",
+          "title": "Harbour: sail loft",
+          "status": "IDLE",
+          "bucket": "REVIEW_READY",
+          "created": "2027-03-01T08:00:00Z",
+          "updated": "2027-03-01T10:12:00Z",
+          "recent_action": "Loft plan pushed"
+        },
+        {
+          "id": "session_01tar",
+          "title": "Harbour: tar store",
+          "status": "IDLE",
+          "bucket": "BLOCKED",
+          "created": "2027-03-01T08:20:00Z",
+          "updated": "2027-03-01T10:50:00Z",
+          "needs_action": "choose where the tar is kept"
+        },
+        {
+          "id": "session_01bell",
+          "title": "Harbour: bell tower",
+          "status": "RUNNING",
+          "bucket": "WORKING",
+          "created": "2027-03-01T08:30:00Z",
+          "updated": "2027-03-01T11:50:00Z",
+          "task_summary": "timing the bell"
+        }
+      ]
+    },
+    {
+      "kind": "list_events",
+      "at": "2027-03-01T11:56:00Z",
+      "session": "session_01pump",
+      "events": [
+        {
+          "shape": "provision-started",
+          "at": "2027-03-01T10:40:00Z"
+        },
+        {
+          "shape": "provision-refused",
+          "at": "2027-03-01T10:40:01Z"
+        }
+      ]
+    },
+    {
+      "kind": "list_documents",
+      "at": "2027-03-01T11:57:00Z",
+      "board": "11111111-2222-4333-8444-555555555555",
+      "documents": [
+        {
+          "id": "quay-height",
+          "version": 1,
+          "option": "Three metres",
+          "answered": "2027-03-01T09:20:00Z"
+        },
+        {
+          "id": "bell-hours",
+          "version": 1,
+          "option": "Every hour",
+          "note": "not at night",
+          "answered": "2027-03-01T11:30:00Z"
+        }
+      ]
+    }
+  ],
+  "right": {
+    "states": {
+      "session_01quay": "runs",
+      "session_01pump": "waits_for_place",
+      "session_01sail": "done",
+      "session_01tar": "asks",
+      "session_01bell": "runs"
+    },
+    "new_answers": [
+      "bell-hours"
+    ]
+  }
+}

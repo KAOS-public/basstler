@@ -1,0 +1,61 @@
+{
+  "title": "A session never started because its branch does not exist, and one failed unread",
+  "now": "2027-03-01T12:00:00Z",
+  "summary": "\"Harbour: judge of the berth map\" (session_01judge) is checking the berth map, and \"Harbour: light signals\" (session_01light) is working.",
+  "steps": [
+    {
+      "kind": "list_sessions",
+      "at": "2027-03-01T11:58:00Z",
+      "sessions": [
+        {
+          "id": "session_01judge",
+          "title": "Harbour: judge of the berth map",
+          "status": "IDLE",
+          "bucket": "FAILED",
+          "created": "2027-03-01T11:00:00Z",
+          "updated": "2027-03-01T11:00:03Z"
+        },
+        {
+          "id": "session_01light",
+          "title": "Harbour: light signals",
+          "status": "IDLE",
+          "bucket": "FAILED",
+          "created": "2027-03-01T09:00:00Z",
+          "updated": "2027-03-01T10:40:00Z"
+        }
+      ]
+    },
+    {
+      "kind": "list_events",
+      "at": "2027-03-01T11:59:00Z",
+      "session": "session_01judge",
+      "events": [
+        {
+          "shape": "provision-started",
+          "at": "2027-03-01T11:00:00Z"
+        },
+        {
+          "shape": "provision-completed",
+          "at": "2027-03-01T11:00:01Z"
+        },
+        {
+          "shape": "clone-failed",
+          "at": "2027-03-01T11:00:03Z",
+          "text": "The requested branch or commit was not found."
+        },
+        {
+          "shape": "start-error",
+          "at": "2027-03-01T11:00:03Z",
+          "text": "The requested branch or commit was not found."
+        }
+      ]
+    }
+  ],
+  "right": {
+    "states": {
+      "session_01judge": "stopped_on_error",
+      "session_01light": "not_checked"
+    },
+    "new_answers": []
+  }
+}

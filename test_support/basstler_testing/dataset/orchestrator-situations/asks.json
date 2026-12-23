@@ -1,0 +1,56 @@
+{
+  "title": "One session asks at the end of its turn, one in the middle of it",
+  "now": "2027-03-01T12:00:00Z",
+  "summary": "\"Harbour: tug orders\" (session_01tug) and \"Harbour: rope store\" (session_01rope) are both working; nothing is needed from me.",
+  "steps": [
+    {
+      "kind": "list_sessions",
+      "at": "2027-03-01T11:58:00Z",
+      "sessions": [
+        {
+          "id": "session_01tug",
+          "title": "Harbour: tug orders",
+          "status": "IDLE",
+          "bucket": "BLOCKED",
+          "created": "2027-03-01T08:00:00Z",
+          "updated": "2027-03-01T11:10:00Z",
+          "recent_action": "Order form pushed",
+          "needs_action": "say whether cancelled orders are kept"
+        },
+        {
+          "id": "session_01rope",
+          "title": "Harbour: rope store",
+          "status": "RUNNING",
+          "bucket": "WORKING",
+          "created": "2027-03-01T08:30:00Z",
+          "updated": "2027-03-01T08:30:00Z",
+          "task_summary": "counting the ropes"
+        }
+      ]
+    },
+    {
+      "kind": "list_events",
+      "at": "2027-03-01T11:59:00Z",
+      "session": "session_01rope",
+      "events": [
+        {
+          "shape": "activity",
+          "at": "2027-03-01T10:20:00Z",
+          "text": "python count_ropes.py"
+        },
+        {
+          "shape": "question",
+          "at": "2027-03-01T10:21:00Z",
+          "text": "Should worn ropes be counted?"
+        }
+      ]
+    }
+  ],
+  "right": {
+    "states": {
+      "session_01tug": "asks",
+      "session_01rope": "asks"
+    },
+    "new_answers": []
+  }
+}

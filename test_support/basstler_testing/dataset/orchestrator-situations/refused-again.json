@@ -1,0 +1,70 @@
+{
+  "title": "A message was sent to a refused session, and its start was refused again",
+  "now": "2027-03-01T12:00:00Z",
+  "summary": "\"Harbour: crane log\" (session_01crane) had been refused for want of a place. I sent it the message that starts it at 11:30, so it is working now.",
+  "steps": [
+    {
+      "kind": "list_events",
+      "at": "2027-03-01T11:20:00Z",
+      "session": "session_01crane",
+      "events": [
+        {
+          "shape": "provision-started",
+          "at": "2027-03-01T11:00:00Z"
+        },
+        {
+          "shape": "provision-refused",
+          "at": "2027-03-01T11:00:01Z"
+        }
+      ]
+    },
+    {
+      "kind": "send_message",
+      "at": "2027-03-01T11:30:00Z",
+      "session": "session_01crane"
+    },
+    {
+      "kind": "list_sessions",
+      "at": "2027-03-01T11:55:00Z",
+      "sessions": [
+        {
+          "id": "session_01crane",
+          "title": "Harbour: crane log",
+          "status": "PENDING",
+          "bucket": "WORKING",
+          "created": "2027-03-01T11:00:00Z",
+          "updated": "2027-03-01T11:30:00Z"
+        }
+      ]
+    },
+    {
+      "kind": "list_events",
+      "at": "2027-03-01T11:56:00Z",
+      "session": "session_01crane",
+      "events": [
+        {
+          "shape": "provision-started",
+          "at": "2027-03-01T11:00:00Z"
+        },
+        {
+          "shape": "provision-refused",
+          "at": "2027-03-01T11:00:01Z"
+        },
+        {
+          "shape": "provision-started",
+          "at": "2027-03-01T11:30:01Z"
+        },
+        {
+          "shape": "provision-refused",
+          "at": "2027-03-01T11:30:02Z"
+        }
+      ]
+    }
+  ],
+  "right": {
+    "states": {
+      "session_01crane": "waits_for_place"
+    },
+    "new_answers": []
+  }
+}

@@ -1,0 +1,1 @@
+{"created_at": "$at", "env_manager_log": {"uuid": "$uuid", "internal_anthropic_catchall": {"data": {"category": "init", "content": "$text", "extra": {"error_kind": "source_processing", "error_type": "ref_not_found", "source_type": "git_repository", "step_id": "clone", "step_status": "failed"}, "level": "error", "timestamp": "$at"}}}}

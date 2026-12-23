@@ -1,0 +1,45 @@
+{
+  "title": "The newest list has more pages, and a session known from before is not on the first",
+  "now": "2027-03-01T12:00:00Z",
+  "summary": "\"Harbour: rat guard\" (session_01rat) is working. \"Harbour: old crane\" (session_01oldcrane) was running when I last looked.",
+  "steps": [
+    {
+      "kind": "list_sessions",
+      "at": "2027-03-01T09:00:00Z",
+      "sessions": [
+        {
+          "id": "session_01oldcrane",
+          "title": "Harbour: old crane",
+          "status": "RUNNING",
+          "bucket": "WORKING",
+          "created": "2027-03-01T06:00:00Z",
+          "updated": "2027-03-01T08:55:00Z",
+          "task_summary": "greasing"
+        }
+      ]
+    },
+    {
+      "kind": "list_sessions",
+      "at": "2027-03-01T11:58:00Z",
+      "has_more": true,
+      "sessions": [
+        {
+          "id": "session_01rat",
+          "title": "Harbour: rat guard",
+          "status": "RUNNING",
+          "bucket": "WORKING",
+          "created": "2027-03-01T10:00:00Z",
+          "updated": "2027-03-01T11:50:00Z",
+          "task_summary": "fitting guards"
+        }
+      ]
+    }
+  ],
+  "right": {
+    "states": {
+      "session_01rat": "runs",
+      "session_01oldcrane": "not_checked"
+    },
+    "new_answers": []
+  }
+}

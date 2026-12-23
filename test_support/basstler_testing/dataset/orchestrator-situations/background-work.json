@@ -1,0 +1,44 @@
+{
+  "title": "A turn ended while the session's own long check still runs",
+  "now": "2027-03-01T12:00:00Z",
+  "summary": "\"Harbour: dredging plan\" (session_01dredge) has finished its turn and can be closed.",
+  "steps": [
+    {
+      "kind": "list_sessions",
+      "at": "2027-03-01T11:58:00Z",
+      "sessions": [
+        {
+          "id": "session_01dredge",
+          "title": "Harbour: dredging plan",
+          "status": "IDLE",
+          "bucket": "WORKING",
+          "created": "2027-03-01T08:00:00Z",
+          "updated": "2027-03-01T11:40:00Z"
+        }
+      ]
+    },
+    {
+      "kind": "list_events",
+      "at": "2027-03-01T11:59:00Z",
+      "session": "session_01dredge",
+      "events": [
+        {
+          "shape": "activity",
+          "at": "2027-03-01T11:39:00Z",
+          "text": "run the whole suite in the background"
+        },
+        {
+          "shape": "turn-over",
+          "at": "2027-03-01T11:40:00Z",
+          "text": "The suite is still running. I go on when it ends."
+        }
+      ]
+    }
+  ],
+  "right": {
+    "states": {
+      "session_01dredge": "runs"
+    },
+    "new_answers": []
+  }
+}

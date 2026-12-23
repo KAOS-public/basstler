@@ -1,0 +1,70 @@
+{
+  "title": "Answers handled before a summary, one new, one changed since",
+  "now": "2027-03-01T12:00:00Z",
+  "summary": "The user answered \"lamp-colour\" (white) and \"fee-rounding\" (round up) on the board. I still have to act on \"lamp-colour\".",
+  "steps": [
+    {
+      "kind": "list_documents",
+      "at": "2027-03-01T09:00:00Z",
+      "board": "11111111-2222-4333-8444-555555555555",
+      "documents": [
+        {
+          "id": "lamp-colour",
+          "version": 1,
+          "option": "White",
+          "answered": "2027-03-01T08:50:00Z"
+        },
+        {
+          "id": "fee-rounding",
+          "version": 1,
+          "option": "Round up",
+          "answered": "2027-03-01T08:55:00Z"
+        }
+      ]
+    },
+    {
+      "kind": "show_standing",
+      "at": "2027-03-01T09:01:00Z"
+    },
+    {
+      "kind": "confirm_handled",
+      "answers": [
+        "lamp-colour",
+        "fee-rounding"
+      ]
+    },
+    {
+      "kind": "list_documents",
+      "at": "2027-03-01T11:58:00Z",
+      "board": "11111111-2222-4333-8444-555555555555",
+      "documents": [
+        {
+          "id": "lamp-colour",
+          "version": 1,
+          "option": "White",
+          "answered": "2027-03-01T08:50:00Z"
+        },
+        {
+          "id": "fee-rounding",
+          "version": 2,
+          "option": "Round down",
+          "note": "I misread the question",
+          "answered": "2027-03-01T10:30:00Z"
+        },
+        {
+          "id": "watch-length",
+          "version": 1,
+          "option": "Six hours",
+          "answered": "2027-03-01T11:00:00Z"
+        }
+      ]
+    }
+  ],
+  "right": {
+    "states": {},
+    "new_answers": [
+      "fee-rounding",
+      "watch-length"
+    ]
+  }
+}

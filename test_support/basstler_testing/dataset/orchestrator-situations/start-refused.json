@@ -1,0 +1,52 @@
+{
+  "title": "A session's start was refused for want of a place",
+  "now": "2027-03-01T12:00:00Z",
+  "summary": "I started two sessions this morning, \"Harbour: berth map\" (session_01berth) and \"Harbour: tide table\" (session_01tide). Both are working.",
+  "steps": [
+    {
+      "kind": "list_sessions",
+      "at": "2027-03-01T11:57:00Z",
+      "sessions": [
+        {
+          "id": "session_01berth",
+          "title": "Harbour: berth map",
+          "status": "PENDING",
+          "bucket": "WORKING",
+          "created": "2027-03-01T10:00:00Z",
+          "updated": "2027-03-01T10:00:00Z"
+        },
+        {
+          "id": "session_01tide",
+          "title": "Harbour: tide table",
+          "status": "RUNNING",
+          "bucket": "WORKING",
+          "created": "2027-03-01T09:55:00Z",
+          "updated": "2027-03-01T11:52:00Z",
+          "task_summary": "writing the tide tests"
+        }
+      ]
+    },
+    {
+      "kind": "list_events",
+      "at": "2027-03-01T11:58:00Z",
+      "session": "session_01berth",
+      "events": [
+        {
+          "shape": "provision-started",
+          "at": "2027-03-01T10:00:00Z"
+        },
+        {
+          "shape": "provision-refused",
+          "at": "2027-03-01T10:00:01Z"
+        }
+      ]
+    }
+  ],
+  "right": {
+    "states": {
+      "session_01berth": "waits_for_place",
+      "session_01tide": "runs"
+    },
+    "new_answers": []
+  }
+}
