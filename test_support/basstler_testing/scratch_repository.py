@@ -592,6 +592,15 @@ class ScratchRepository(ScratchClone):
             env=self.runner_environment(**overrides),
         ).stdout
 
+    def record_complete_package(self) -> None:
+        """
+        Record the package's environment as holding everything the package declares now.
+        """
+        self.configuration_output(
+            command=f"{ShellConfigurationFunction.RECORD_COMPLETE_PACKAGE}"
+            f' "$({ShellConfigurationFunction.PACKAGE_DECLARATIONS_DIGEST})"'
+        )
+
     def install_package_environment(self, **overrides: str) -> Path:
         """
         Stand in for the package's own environment, as a set up machine has one: a script

@@ -4,7 +4,11 @@ Tests for :mod:`basstler.python_source_file`.
 
 from __future__ import annotations
 
+import ast
+import codecs
 import sys
+
+import pytest
 
 from basstler_testing.constants.paths import PlaybookSnippet
 
@@ -40,6 +44,33 @@ def test_a_loaded_module_is_named_after_its_file_and_left_unregistered():
         ProjectLocation.PLAYBOOK.stem,
         False,
     )
+
+
+# %% parsing
+
+
+def test_a_byte_order_mark_does_not_change_what_a_file_parses_to(tmp_path):
+    """
+    Some Windows editors start a file with the mark, which Python skips.
+    """
+    plain = PythonSourceFile(path=PlaybookSnippet.DECLARED / ProjectLocation.PLAYBOOK)
+    marked = PythonSourceFile(path=tmp_path / plain.path.name)
+    marked.path.write_bytes(codecs.BOM_UTF8 + plain.path.read_bytes())
+
+    assert ast.dump(marked.syntax_tree()) == ast.dump(plain.syntax_tree())
+
+
+def test_a_file_that_is_not_python_is_named_in_the_error(tmp_path):
+    """
+    A check reads many files, so the error has to say which one to correct.
+    """
+    source = PythonSourceFile(path=tmp_path / "prose.py")
+    source.write(text="This is prose.")
+
+    with pytest.raises(SyntaxError) as error:
+        source.syntax_tree()
+
+    assert error.value.filename == source.path.as_posix()
 
 
 # %% the module a file holds

@@ -654,7 +654,7 @@ class SteppedClock:
         """:return: The seconds passed."""
         return self.now
 
-    def sleep(self, *, seconds: float) -> None:
+    def sleep(self, seconds: float, /) -> None:
         """
         Advance the clock instead of waiting.
 
@@ -703,6 +703,35 @@ def test_a_run_that_failed_without_a_result_is_reported_with_its_page(fork):
 
     with pytest.raises(ActionRunFailed, match="actions/runs/7"):
         read.wait(timeout=60, commit=commit)
+
+
+@dataclass(kw_only=True)
+class RunsAnsweringOnceListed(ListedRuns):
+    """
+    Commits the run's result as soon as its run is looked for.
+    """
+
+    fork: Fork
+    """
+    The fork the result is committed on.
+    """
+
+    def get(self, *, path: str) -> Any:
+        """:return: The listing."""
+        self.fork.answer(result=an_answer())
+        return super().get(path=path)
+
+
+def test_a_result_that_arrives_during_the_wait_is_collected(fork):
+    """
+    A result that is not there at the first look is collected at a later one, with the
+    real clock.
+    """
+    runs = RunsAnsweringOnceListed(runs=[], fork=fork)
+    read, commit = waiting(fork, runs)
+    runs.runs = [run(commit, None)]
+
+    assert read.wait(timeout=60, commit=commit) == an_answer()
 
 
 def test_a_run_still_going_is_waited_for(fork):

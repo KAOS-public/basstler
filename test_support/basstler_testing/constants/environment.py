@@ -226,6 +226,11 @@ class FileMode(IntEnum):
     A directory everyone can list and enter but no one can add to or delete from.
     """
 
+    READ_ONLY_FILE = 0o444
+    """
+    A file everyone can read but no one can write to.
+    """
+
 
 class InterpreterName(StrEnum):
     """
@@ -322,6 +327,17 @@ class ShellExitStatus(IntEnum):
     COMMAND_NOT_FOUND = 127
     """
     A command bash was asked to run does not exist.
+    """
+
+
+class SessionStartStepVariable(StrEnum):
+    """
+    The environment variables the session-start steps of the tests read.
+    """
+
+    CHECKED_FILE = "BASSTLER_TESTING_CHECKED_FILE"
+    """
+    The file a check says whether it is there.
     """
 
 
