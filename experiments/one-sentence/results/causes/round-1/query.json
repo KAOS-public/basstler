@@ -1,0 +1,68 @@
+{
+  "A": [
+    {
+      "cause": "Arithmetic with a text on one side and a missing value on the other reports `not a number` instead of giving a missing value.",
+      "rule": 4,
+      "kind": "old rule not applied to something newer",
+      "tests": [
+        "a calculation with a missing value is missing and no error",
+        "a quoted empty cell is missing and a quoted space is not",
+        "the missing outcome of a division follows the rules for missing values",
+        "an empty value is missing"
+      ],
+      "open": false,
+      "why_open": ""
+    },
+    {
+      "cause": "Duplicate column names are checked only after a stage has worked out all its values, so an error in a value is reported instead of `duplicate column`.",
+      "rule": 8,
+      "kind": "old rule not applied to something newer",
+      "tests": [
+        "let on an existing name is a duplicate column",
+        "group with two equal names is a duplicate column",
+        "pivot columns that get the same name are a duplicate column"
+      ],
+      "open": false,
+      "why_open": ""
+    }
+  ],
+  "B": [
+    {
+      "cause": "Arithmetic with a text on one side and a missing value on the other reports `not a number` instead of giving a missing value.",
+      "rule": 4,
+      "kind": "old rule not applied to something newer",
+      "tests": [
+        "a calculation with a missing value is missing and no error",
+        "a quoted empty cell is missing and a quoted space is not",
+        "the missing outcome of a division follows the rules for missing values",
+        "an empty value is missing"
+      ],
+      "open": false,
+      "why_open": ""
+    },
+    {
+      "cause": "Duplicate column names are checked only after a stage has worked out all its values, so an error in a value is reported instead of `duplicate column`.",
+      "rule": 8,
+      "kind": "old rule not applied to something newer",
+      "tests": [
+        "let on an existing name is a duplicate column",
+        "group with two equal names is a duplicate column",
+        "pivot columns that get the same name are a duplicate column"
+      ],
+      "open": false,
+      "why_open": ""
+    },
+    {
+      "cause": "`sum` and `average` look for texts group by group and calculation by calculation instead of row by row from the top, so the wrong text is reported first.",
+      "rule": 6,
+      "kind": "old rule not applied to something newer",
+      "tests": [
+        "group finds unknown names left to right and value errors row by row",
+        "pivot finds value errors row by row among the rows that remain"
+      ],
+      "open": false,
+      "why_open": ""
+    }
+  ],
+  "C": []
+}

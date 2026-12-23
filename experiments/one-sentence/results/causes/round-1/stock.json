@@ -1,0 +1,38 @@
+{
+ "A": [
+  {
+   "cause": "`price` accepts a price of 0, although an amount must be at least 1.",
+   "rule": 4,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "a price is an amount under its own field"
+   ],
+   "open": false,
+   "why_open": ""
+  },
+  {
+   "cause": "An error that an entry of a list causes after the fields of the entries were checked is answered without `line`.",
+   "rule": 7,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "a delivery that does not fit names the line and its room",
+    "a recipe naming the kit itself is refused with its line"
+   ],
+   "open": false,
+   "why_open": ""
+  }
+ ],
+ "B": [
+  {
+   "cause": "An error that an entry of a list causes after the fields of the entries were checked is answered without `line`.",
+   "rule": 7,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "a recipe naming the kit itself is refused with its line"
+   ],
+   "open": false,
+   "why_open": ""
+  }
+ ],
+ "C": []
+}

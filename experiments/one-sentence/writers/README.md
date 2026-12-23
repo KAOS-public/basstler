@@ -21,7 +21,9 @@ Everything here happened before the first counted run.
 | stock: the stock of a shop, asked in JSON lines | 152 | 4, all made clear | 0 |
 | layout: text into columns, tables and pages | 153 | 7, one left (cannot be seen in an answer) | 1: a list in columns at width 21. The text decided for the reference (6 characters are left, 8 are needed); the test now uses width 25 |
 
-The reference programs are not in this folder until the counted runs are over.
+`scripts/<program>-tests.py` wrote the tests; the one corrected layout test was changed in `tests.jsonl` only.
+
+The reference programs are in `../reference/`. They were added after round 1. A run cannot see them: the whole repository is hidden from it.
 
 ## The third reader
 

@@ -1,0 +1,20 @@
+{
+ "layout/A": "layout-N-1",
+ "layout/B": "layout-A-1",
+ "layout/C": "layout-P-1",
+ "notes/A": "notes-P-1",
+ "notes/B": "notes-N-1",
+ "notes/C": "notes-A-1",
+ "query/A": "query-P-1",
+ "query/B": "query-A-1",
+ "query/C": "query-N-1",
+ "shifts/A": "shifts-N-1",
+ "shifts/B": "shifts-A-1",
+ "shifts/C": "shifts-P-1",
+ "spans/A": "spans-P-1",
+ "spans/B": "spans-A-1",
+ "spans/C": "spans-N-1",
+ "stock/A": "stock-P-1",
+ "stock/B": "stock-A-1",
+ "stock/C": "stock-N-1"
+}

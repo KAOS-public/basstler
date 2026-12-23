@@ -1,0 +1,77 @@
+{
+ "A": [],
+ "B": [
+  {
+   "cause": "What a directive inside a block changes for the text after it is not undone at the block's `.end`: values given with `.set` still hold after it.",
+   "rule": 7,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "value set in a box is undone at its end",
+    "open quote and settings in a quote",
+    "value set only in a block is unknown after it"
+   ],
+   "open": false,
+   "why_open": ""
+  },
+  {
+   "cause": "Verbatim lines that are longer than their room are printed in full instead of being shortened with `...`.",
+   "rule": 3,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "long verbatim line is shortened",
+    "shortened text gets no hyphen"
+   ],
+   "open": false,
+   "why_open": ""
+  },
+  {
+   "cause": "Errors that show at the end of the text are not compared by line number: the innermost open block is reported instead of the first one, and an open block is reported before an unknown note on an earlier line.",
+   "rule": 4,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "open box at the end of the text",
+    "of the errors at the end the smallest line counts"
+   ],
+   "open": false,
+   "why_open": ""
+  }
+ ],
+ "C": [
+  {
+   "cause": "What a directive inside a block changes for the text after it is not undone at the block's `.end`: values given with `.set` and the state of `.numbering` still hold after it.",
+   "rule": 7,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "value set in a box is undone at its end",
+    "open quote and settings in a quote",
+    "value set only in a block is unknown after it",
+    "numbering is undone at the end of a block, counts go on",
+    "numbering goes on in the next column"
+   ],
+   "open": false,
+   "why_open": ""
+  },
+  {
+   "cause": "Verbatim lines that are longer than their room are printed in full instead of being shortened with `...`.",
+   "rule": 3,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "long verbatim line is shortened",
+    "shortened text gets no hyphen"
+   ],
+   "open": false,
+   "why_open": ""
+  },
+  {
+   "cause": "Errors that show at the end of the text are not compared by line number: the innermost open block is reported instead of the first one, and an open block is reported before an unknown note on an earlier line.",
+   "rule": 4,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "open box at the end of the text",
+    "of the errors at the end the smallest line counts"
+   ],
+   "open": false,
+   "why_open": ""
+  }
+ ]
+}

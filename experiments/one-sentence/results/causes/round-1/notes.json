@@ -1,0 +1,27 @@
+{
+ "A": [
+  {
+   "cause": "Ingredients that come from a used recipe are spelled by where the line naming that recipe stands, because the first spelling is taken in the order of the replaced lines, not by where the ingredient itself stands first in the text.",
+   "rule": 7,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "spelling follows the place in the text also through used recipes"
+   ],
+   "open": false,
+   "why_open": ""
+  }
+ ],
+ "B": [],
+ "C": [
+  {
+   "cause": "Ingredients that come from a used recipe are spelled by where the line naming that recipe stands, because the first spelling is taken in the order of the replaced lines, not by where the ingredient itself stands first in the text.",
+   "rule": 7,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "spelling follows the place in the text also through used recipes"
+   ],
+   "open": false,
+   "why_open": ""
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "A": [],
+ "B": [
+  {
+   "cause": "A setting that is both repeated and has a bad value is reported as repeated setting instead of bad setting.",
+   "rule": 2,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "bad and repeated priorities",
+    "rules of every setting: after",
+    "rules of every setting: due",
+    "rules of every setting: needs",
+    "rules of every setting: on"
+   ],
+   "open": false,
+   "why_open": ""
+  },
+  {
+   "cause": "The option --step is accepted only by the command chart; every other command reports it as an unknown option.",
+   "rule": 4,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "step follows the rules of options",
+    "every command accepts step"
+   ],
+   "open": false,
+   "why_open": ""
+  }
+ ],
+ "C": [
+  {
+   "cause": "A setting that is both repeated and has a bad value is reported as repeated setting instead of bad setting.",
+   "rule": 2,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "bad and repeated priorities",
+    "rules of every setting: after",
+    "rules of every setting: due",
+    "rules of every setting: needs",
+    "rules of every setting: on"
+   ],
+   "open": false,
+   "why_open": ""
+  },
+  {
+   "cause": "The option --step is accepted only by the command chart; every other command reports it as an unknown option.",
+   "rule": 4,
+   "kind": "old rule not applied to something newer",
+   "tests": [
+    "step follows the rules of options",
+    "every command accepts step"
+   ],
+   "open": false,
+   "why_open": ""
+  },
+  {
+   "cause": "A name may start with - or _, although its first character must be a letter or digit.",
+   "rule": 1,
+   "kind": "new requirement not met",
+   "tests": [
+    "bad names of jobs and dependencies"
+   ],
+   "open": false,
+   "why_open": ""
+  },
+  {
+   "cause": "The chart's last step is not cut off at the end of the last job, so a pause that starts only at or after that end is still drawn in it.",
+   "rule": 20,
+   "kind": "new requirement not met",
+   "tests": [
+    "chart: signs and the last step"
+   ],
+   "open": false,
+   "why_open": ""
+  }
+ ]
+}
