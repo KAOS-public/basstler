@@ -92,6 +92,15 @@ def test_validation_accepts_a_well_formed_manifest():
     PlanValidator(manifest=minimal_plan()).validate()  # must not raise
 
 
+def test_validation_accepts_items_left_empty():
+    """
+    YAML reads a bare ``items:`` as nothing, which is a plan without items.
+    """
+    manifest = minimal_plan(**{ManifestKey.ITEMS.key: None})
+
+    assert PlanValidator(manifest=manifest).problems == []
+
+
 def test_validation_rejects_wrong_schema_version():
     """
     Validation rejects wrong schema version.

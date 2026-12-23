@@ -96,3 +96,35 @@ def test_setting_a_field_keeps_prose_that_reads_like_it(manifest_text: str):
         only_item(manifest_text=patched).content[ManifestKey.NOTES.key]
         == only_item(manifest_text=noted).content[ManifestKey.NOTES.key]
     )
+
+
+# %% a plan without items
+
+
+ITEM_BLOCK = ManifestKey.IDENTIFIER.render(value="first-item", opening_the_item=True)
+"""
+A rendered block of one item, which holds its id alone.
+"""
+
+
+@pytest.mark.parametrize("written_items", ["items: []", "items: [ ]", "items:"])
+def test_the_first_item_is_added_in_place_of_no_items(written_items: str):
+    """
+    The plan reads as before with that one item, whatever section follows its items, and
+    keeps the comment beside them.
+    """
+    manifest_text = (
+        TextFile(path=DatasetLocation.PLAN_WITHOUT_ITEMS)
+        .read()
+        .replace("items: []", written_items)
+    )
+
+    extended = ManifestText.from_text(manifest_text=manifest_text).add_item(
+        block=ITEM_BLOCK
+    )
+
+    assert yaml.safe_load(extended) == {
+        **yaml.safe_load(manifest_text),
+        ManifestKey.ITEMS.key: yaml.safe_load(ITEM_BLOCK),
+    }
+    assert "  # the first item comes next\n" in extended

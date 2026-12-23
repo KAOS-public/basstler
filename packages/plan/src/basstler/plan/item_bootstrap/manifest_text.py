@@ -8,6 +8,8 @@ import itertools
 from dataclasses import dataclass
 from typing import Any
 
+import yaml
+
 from basstler.plan.item_bootstrap.exceptions import (
     TopLevelKeyMissingError,
     UnknownItemError,
@@ -51,6 +53,20 @@ class ManifestText:
         The manifest's raw text.
         """
         return "\n".join(self.lines)
+
+    @property
+    def items_node(self) -> yaml.Node | None:
+        """
+        What YAML reads the manifest's items from, ``None`` when it does not set them.
+        """
+        return next(
+            (
+                value
+                for key, value in yaml.compose(self.text, Loader=yaml.SafeLoader).value
+                if key.value == ManifestKey.ITEMS.key
+            ),
+            None,
+        )
 
     def item_block_bounds(self) -> list[tuple[int, int]]:
         """
@@ -382,8 +398,26 @@ class ManifestText:
             renders it.
         :return: The extended manifest text.
         """
+        items = self.items_node
+        if items is not None and not items.value:
+            return self.replace_empty_items(items=items, block=block)
         bounds = self.item_block_bounds()
         insertion = bounds[-1][1] if bounds else len(self.lines)
         tail = "\n".join(self.lines[insertion:])
         head = "\n".join(self.lines[:insertion]).rstrip("\n")
         return f"{head}\n\n{block}{tail}"
+
+    def replace_empty_items(self, *, items: yaml.Node, block: str) -> str:
+        """
+        Put a first item in place of an empty list or of nothing, keeping the key's
+        comment.
+
+        :param items: The empty value of the manifest's items.
+        :param block: The rendered block of the item.
+        :return: The extended manifest text.
+        """
+        text = self.text
+        key = text[: items.start_mark.index].rstrip()
+        comment, _, tail = text[items.end_mark.index :].partition("\n")
+        separator = "\n" if tail.strip() else ""
+        return f"{key}{comment}\n{block}{separator}{tail}"
