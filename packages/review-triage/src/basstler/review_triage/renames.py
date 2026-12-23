@@ -352,6 +352,24 @@ class RenameMap:
             for component in identifier.split(DOTTED_NAME_SEPARATOR)
         )
 
+    def identifier_renamed(self, *, identifier: str) -> str:
+        """
+        :param identifier: A name, or a dotted path of names.
+        :return: :meth:`renamed_identifier`, worked out anew.
+        """
+        prefix = ""
+        for module in self.renamed_modules:
+            if identifier == module or identifier.startswith(
+                module + DOTTED_NAME_SEPARATOR
+            ):
+                prefix = self.replacements[module]
+                identifier = identifier.removeprefix(module)
+                break
+        return prefix + DOTTED_NAME_SEPARATOR.join(
+            self.replacements.get(component, component)
+            for component in identifier.split(DOTTED_NAME_SEPARATOR)
+        )
+
     def original_identifier(self, *, identifier: str) -> str:
         """
         :param identifier: A name the head commit uses.

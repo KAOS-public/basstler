@@ -551,6 +551,17 @@ class PythonSource:
             if isinstance(node, ast.Name)
         )
 
+    def referenced_names(self, *, renames: RenameMap) -> frozenset[str]:
+        """
+        :param renames: The renames to apply first.
+        :return: The bare names the file's code, imports aside, refers to.
+        """
+        return frozenset(
+            node.id
+            for node in ast.walk(self.code_tree(renames=renames))
+            if isinstance(node, ast.Name)
+        )
+
     @cached_property
     def import_bindings(self) -> ImportBindings:
         """

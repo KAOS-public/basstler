@@ -8,7 +8,8 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 from http import HTTPStatus
-from pathlib import Path, PurePosixPath
+from pathlib import PurePosixPath
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -40,19 +41,21 @@ from basstler.github.rest_models import RestReview
 from basstler.github.review_models import Author, PageInfo
 from basstler.review_triage.locations import ReviewTriageLocation
 from basstler.review_triage.detection import RenameDetection
+from basstler.review_triage.outputs import ViewedFile
 from basstler.review_triage.outputs import (
     FilesPageRequest,
     ListedFile,
     ListedFilesAnswer,
     ListedFilesPage,
     ListedPullRequest,
-    ViewedFile,
 )
 from basstler.review_triage.renames import Rename, RenameMap
 from basstler.review_triage.triage import TriageOutcome
+
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.github.path_answering_client import refusal
 from basstler_testing.scratch_repository import ScratchRepository
+from basstler.text_file import TextFile
 
 from .samples import DescriptionSample, PullRequestSample, SampleTrees
 
@@ -171,6 +174,14 @@ class FileListingWriter(GitHubWriter):
     """
 
     @property
+    def markings(self) -> list[GraphQLRequest]:
+        """
+        Every request sent other than the queries for the listing, oldest first.
+        """
+        listing = TextFile(path=ReviewTriageLocation.PULL_REQUEST_FILES).read()
+        return [request for request in self.sent if request.query != listing]
+
+    @property
     def marked_paths(self) -> list[PurePosixPath]:
         """
         The path of every file a mutation marked viewed, in the order they were sent.
@@ -224,6 +235,36 @@ class RefusingWriter(GitHubWriter):
 
     def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         return refusal(self.status, write.method, write.path)
+
+
+@dataclass(kw_only=True)
+class FlakyWriter(FileListingWriter):
+    """
+    Lists the pull request's files, and answers the first markings with a server error.
+    """
+
+    failures: int = 0
+    """
+    How many of the first markings are answered with a server error.
+    """
+
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
+        answer = super().attempt_send(write=write)
+        if write in self.markings and len(self.markings) <= self.failures:
+            return refusal(HTTPStatus.BAD_GATEWAY, write.method, write.path)
+        return answer
+
+
+def flaky_listing_of(triage: TriageOutcome, failures: int) -> FlakyWriter:
+    """
+    :param triage: A triaged pull request.
+    :param failures: How many of the first markings fail.
+    :return: A listing of every file it changes that fails the first markings.
+    """
+    listing = listing_of(triage)
+    return FlakyWriter(
+        head_commit=listing.head_commit, pages=listing.pages, failures=failures
+    )
 
 
 WORKFLOW_REPOSITORY_DETAILS: dict[str, Any] = json.loads(

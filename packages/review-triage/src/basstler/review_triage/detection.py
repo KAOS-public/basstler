@@ -7,6 +7,7 @@ from __future__ import annotations
 import difflib
 import tokenize
 from dataclasses import dataclass
+from functools import cache
 
 from basstler.class_property import classproperty
 from basstler.github.pull_request_changes import PullRequestChanges
@@ -74,6 +75,32 @@ class RenameDetection(RenameSource):
                     ),
                     candidates=candidates,
                 )
+
+    @staticmethod
+    @cache
+    def file_candidates(*, base: PythonSource, head: PythonSource) -> RenameCandidates:
+        """
+        :param base: The file's base version.
+        :param head: The file's head version.
+        :return: Each identifier the head version puts in place of another; not to be
+            modified, as it is kept for the next call.
+        """
+        candidates = RenameCandidates()
+        lines = difflib.SequenceMatcher(
+            a=base.text.splitlines(), b=head.text.splitlines(), autojunk=False
+        )
+        for tag, base_start, base_end, head_start, head_end in lines.get_opcodes():
+            if tag == "replace":
+                RenameDetection.collect_tokens(
+                    base_tokens=base.tokens_on_lines(
+                        first=base_start + 1, end=base_end + 1
+                    ),
+                    head_tokens=head.tokens_on_lines(
+                        first=head_start + 1, end=head_end + 1
+                    ),
+                    candidates=candidates,
+                )
+        return candidates
 
     @staticmethod
     def collect_tokens(

@@ -15,6 +15,7 @@ from basstler.review_triage.definitions import DefinitionIndex, SourceDefinition
 from basstler.text_file import TextFile
 
 from basstler.locations import PathEnumeration
+
 from basstler_testing.constants.paths import DatasetLocation
 
 # %% one file in two versions
@@ -216,6 +217,20 @@ class DefinitionMoveSample(SampleTrees):
     @classproperty
     def directory_name(cls) -> str:
         return "definition-move"
+
+
+class DefinitionMoveSameModulePathSample(SampleTrees):
+    """
+    A pull request moving a module's function into a module of the same dotted path that
+    it adds in a package kept under ``packages/``.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "definition-move-same-module-path"
 
 
 class DocumentedConstantMoveSample(SampleTrees):
