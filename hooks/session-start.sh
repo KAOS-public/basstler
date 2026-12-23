@@ -18,6 +18,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 git -C "${CLAUDE_PROJECT_DIR:-.}" rev-parse --is-inside-work-tree > /dev/null 2>&1 || exit 0
 source "${SCRIPT_DIR}/resolve-personal-notes-config.sh"
 source "${SCRIPT_DIR}/session-start-messages.sh"
+# Limits what one git network command of the package may take in all, so a slow download
+# does not cost the other rows (basstler.git.environment.GitBasstlerVariable.SESSION_WAITS).
+export BASSTLER_SESSION_WAITS=true
 
 # Tell later commands where the plugin is (CLAUDE_ENV_FILE is SessionStart-only). Claude
 # Code can replace the plugin's directory by a renamed sibling (basstler~g2) while the
@@ -154,6 +157,8 @@ ensure_basstler_environment() {
     locked)
       SUMMARY_DEPENDENCIES="$(dependencies_line_install_running \
         "${BASSTLER_INSTALL_LOCK}")" ;;
+    lock-unavailable)
+      SUMMARY_DEPENDENCIES="$(basstler_package_failure_line)" ;;
     release-not-named)
       SUMMARY_DEPENDENCIES="$(dependencies_line_release_not_named "${PLUGIN_ROOT}")" ;;
     *)
