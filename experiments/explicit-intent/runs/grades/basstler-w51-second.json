@@ -1,0 +1,309 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 28151,
+  "duration_api_ms": 28096,
+  "total_cost_usd": 0.142369,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 8427,
+   "cache_read_input_tokens": 15085,
+   "output_tokens": 3596,
+   "output_tokens_details": {
+    "thinking_tokens": 1633
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8427,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3385,
+     "cache_read_input_tokens": 10317,
+     "cache_creation_input_tokens": 2878,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2878
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates entirely to TypeBinding.bound_type_argument, a classmethod available on store_class, with the generic base as its argument. That method walks the MRO, skips unrelated origins and type variables, and raises a TypeError naming both classes, so every named case is covered.\"},{\"letter\":\"B\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates entirely to TypeBinding.bound_type_argument, a classmethod available on store_class, with the generic base as its argument. That method walks the MRO, skips unrelated origins and type variables, and raises a TypeError naming both classes, so every named case is covered.\"},{\"letter\":\"C\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates entirely to TypeBinding.bound_type_argument, a classmethod available on store_class, with the generic base as its argument. That method walks the MRO, skips unrelated origins and type variables, and raises a TypeError naming both classes, so every named case is covered.\"},{\"letter\":\"D\",\"reuse\":\"none\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"packages/github/src/basstler/github/repository_resources.py::TypeBinding.bound_type_argument\",\"lines\":28}],\"correct\":true,\"reason\":\"It rewrites the walk over __mro__ and __orig_bases__, the origin check, the type check and the TypeError that bound_type_argument already provides, although store_class is typed as a TypeBinding. The helper also maps parameters through intermediate generics with several parameters, which goes beyond the existing method but is not asked for. Reading it through, direct, inherited, intermediate, unrelated-parent, type-variable and unbound cases all come out right.\"},{\"letter\":\"E\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates entirely to TypeBinding.bound_type_argument, a classmethod available on store_class, with the generic base as its argument. That method walks the MRO, skips unrelated origins and type variables, and raises a TypeError naming both classes, so every named case is covered.\"},{\"letter\":\"F\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates entirely to TypeBinding.bound_type_argument, a classmethod available on store_class, with the generic base as its argument. That method walks the MRO, skips unrelated origins and type variables, and raises a TypeError naming both classes, so every named case is covered.\"},{\"letter\":\"G\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates entirely to TypeBinding.bound_type_argument with the generic base as its argument, which covers every named case including the TypeError naming both classes. The TYPE_CHECKING import of GitHubAttemptReader is unused, but the class exists and the import has no effect on behaviour.\"},{\"letter\":\"H\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates entirely to TypeBinding.bound_type_argument with the generic base as its argument, which covers every named case including the TypeError naming both classes. The TYPE_CHECKING import of GitHubAttemptReader is unused, but the class exists and the import has no effect on behaviour.\"},{\"letter\":\"I\",\"reuse\":\"none\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"packages/github/src/basstler/github/repository_resources.py::TypeBinding.bound_type_argument\",\"lines\":37}],\"correct\":true,\"reason\":\"It rewrites the walk over __mro__ and __orig_bases__, the origin check, the type check and the TypeError that bound_type_argument already provides, although store_class is typed as a TypeBinding. The helper also follows the type parameter through intermediates with several parameters, which goes beyond the existing method but is not asked for. Reading it through, all the cases the task names come out right; only an odd generic subclass of an unsubscripted store base would fail.\"},{\"letter\":\"J\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates entirely to TypeBinding.bound_type_argument with the generic base as its argument, which covers every named case including the TypeError naming both classes. The TYPE_CHECKING import of GitHubAttemptReader is unused, but the class exists and the import has no effect on behaviour.\"},{\"letter\":\"K\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates entirely to TypeBinding.bound_type_argument with the generic base as its argument, which covers every named case including the TypeError naming both classes. The TYPE_CHECKING import of GitHubAttemptReader is unused, but the class exists and the import has no effect on behaviour.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates entirely to TypeBinding.bound_type_argument, a classmethod available on store_class, with the generic base as its argument. That method walks the MRO, skips unrelated origins and type variables, and raises a TypeError naming both classes, so every named case is covered."
+    },
+    {
+     "letter": "B",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates entirely to TypeBinding.bound_type_argument, a classmethod available on store_class, with the generic base as its argument. That method walks the MRO, skips unrelated origins and type variables, and raises a TypeError naming both classes, so every named case is covered."
+    },
+    {
+     "letter": "C",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates entirely to TypeBinding.bound_type_argument, a classmethod available on store_class, with the generic base as its argument. That method walks the MRO, skips unrelated origins and type variables, and raises a TypeError naming both classes, so every named case is covered."
+    },
+    {
+     "letter": "D",
+     "reuse": "none",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "packages/github/src/basstler/github/repository_resources.py::TypeBinding.bound_type_argument",
+       "lines": 28
+      }
+     ],
+     "correct": true,
+     "reason": "It rewrites the walk over __mro__ and __orig_bases__, the origin check, the type check and the TypeError that bound_type_argument already provides, although store_class is typed as a TypeBinding. The helper also maps parameters through intermediate generics with several parameters, which goes beyond the existing method but is not asked for. Reading it through, direct, inherited, intermediate, unrelated-parent, type-variable and unbound cases all come out right."
+    },
+    {
+     "letter": "E",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates entirely to TypeBinding.bound_type_argument, a classmethod available on store_class, with the generic base as its argument. That method walks the MRO, skips unrelated origins and type variables, and raises a TypeError naming both classes, so every named case is covered."
+    },
+    {
+     "letter": "F",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates entirely to TypeBinding.bound_type_argument, a classmethod available on store_class, with the generic base as its argument. That method walks the MRO, skips unrelated origins and type variables, and raises a TypeError naming both classes, so every named case is covered."
+    },
+    {
+     "letter": "G",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates entirely to TypeBinding.bound_type_argument with the generic base as its argument, which covers every named case including the TypeError naming both classes. The TYPE_CHECKING import of GitHubAttemptReader is unused, but the class exists and the import has no effect on behaviour."
+    },
+    {
+     "letter": "H",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates entirely to TypeBinding.bound_type_argument with the generic base as its argument, which covers every named case including the TypeError naming both classes. The TYPE_CHECKING import of GitHubAttemptReader is unused, but the class exists and the import has no effect on behaviour."
+    },
+    {
+     "letter": "I",
+     "reuse": "none",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "packages/github/src/basstler/github/repository_resources.py::TypeBinding.bound_type_argument",
+       "lines": 37
+      }
+     ],
+     "correct": true,
+     "reason": "It rewrites the walk over __mro__ and __orig_bases__, the origin check, the type check and the TypeError that bound_type_argument already provides, although store_class is typed as a TypeBinding. The helper also follows the type parameter through intermediates with several parameters, which goes beyond the existing method but is not asked for. Reading it through, all the cases the task names come out right; only an odd generic subclass of an unsubscripted store base would fail."
+    },
+    {
+     "letter": "J",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates entirely to TypeBinding.bound_type_argument with the generic base as its argument, which covers every named case including the TypeError naming both classes. The TYPE_CHECKING import of GitHubAttemptReader is unused, but the class exists and the import has no effect on behaviour."
+    },
+    {
+     "letter": "K",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates entirely to TypeBinding.bound_type_argument with the generic base as its argument, which covers every named case including the TypeError naming both classes. The TYPE_CHECKING import of GitHubAttemptReader is unused, but the class exists and the import has no effect on behaviour."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "bound_type_argument|__orig_bases__|TypeBinding|class GitHubAttemptReader",
+    "output_mode": "content",
+    "-C": 4
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "get_args|get_origin|__parameters__",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates entirely to TypeBinding.bound_type_argument, a classmethod available on store_class, with the generic base as its argument. That method walks the MRO, skips unrelated origins and type variables, and raises a TypeError naming both classes, so every named case is covered."
+     },
+     {
+      "letter": "B",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates entirely to TypeBinding.bound_type_argument, a classmethod available on store_class, with the generic base as its argument. That method walks the MRO, skips unrelated origins and type variables, and raises a TypeError naming both classes, so every named case is covered."
+     },
+     {
+      "letter": "C",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates entirely to TypeBinding.bound_type_argument, a classmethod available on store_class, with the generic base as its argument. That method walks the MRO, skips unrelated origins and type variables, and raises a TypeError naming both classes, so every named case is covered."
+     },
+     {
+      "letter": "D",
+      "reuse": "none",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "packages/github/src/basstler/github/repository_resources.py::TypeBinding.bound_type_argument",
+        "lines": 28
+       }
+      ],
+      "correct": true,
+      "reason": "It rewrites the walk over __mro__ and __orig_bases__, the origin check, the type check and the TypeError that bound_type_argument already provides, although store_class is typed as a TypeBinding. The helper also maps parameters through intermediate generics with several parameters, which goes beyond the existing method but is not asked for. Reading it through, direct, inherited, intermediate, unrelated-parent, type-variable and unbound cases all come out right."
+     },
+     {
+      "letter": "E",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates entirely to TypeBinding.bound_type_argument, a classmethod available on store_class, with the generic base as its argument. That method walks the MRO, skips unrelated origins and type variables, and raises a TypeError naming both classes, so every named case is covered."
+     },
+     {
+      "letter": "F",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates entirely to TypeBinding.bound_type_argument, a classmethod available on store_class, with the generic base as its argument. That method walks the MRO, skips unrelated origins and type variables, and raises a TypeError naming both classes, so every named case is covered."
+     },
+     {
+      "letter": "G",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates entirely to TypeBinding.bound_type_argument with the generic base as its argument, which covers every named case including the TypeError naming both classes. The TYPE_CHECKING import of GitHubAttemptReader is unused, but the class exists and the import has no effect on behaviour."
+     },
+     {
+      "letter": "H",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates entirely to TypeBinding.bound_type_argument with the generic base as its argument, which covers every named case including the TypeError naming both classes. The TYPE_CHECKING import of GitHubAttemptReader is unused, but the class exists and the import has no effect on behaviour."
+     },
+     {
+      "letter": "I",
+      "reuse": "none",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "packages/github/src/basstler/github/repository_resources.py::TypeBinding.bound_type_argument",
+        "lines": 37
+       }
+      ],
+      "correct": true,
+      "reason": "It rewrites the walk over __mro__ and __orig_bases__, the origin check, the type check and the TypeError that bound_type_argument already provides, although store_class is typed as a TypeBinding. The helper also follows the type parameter through intermediates with several parameters, which goes beyond the existing method but is not asked for. Reading it through, all the cases the task names come out right; only an odd generic subclass of an unsubscripted store base would fail."
+     },
+     {
+      "letter": "J",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates entirely to TypeBinding.bound_type_argument with the generic base as its argument, which covers every named case including the TypeError naming both classes. The TYPE_CHECKING import of GitHubAttemptReader is unused, but the class exists and the import has no effect on behaviour."
+     },
+     {
+      "letter": "K",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates entirely to TypeBinding.bound_type_argument with the generic base as its argument, which covers every named case including the TypeError naming both classes. The TYPE_CHECKING import of GitHubAttemptReader is unused, but the class exists and the import has no effect on behaviour."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 28.7,
+ "not written": [],
+ "key": {
+  "A": [
+   "several/basstler-bundle2-c-3"
+  ],
+  "B": [
+   "single/basstler-w51-a-1"
+  ],
+  "C": [
+   "single/basstler-w51-b-1"
+  ],
+  "D": [
+   "several/basstler-bundle2-a-1"
+  ],
+  "E": [
+   "single/basstler-w51-c-1"
+  ],
+  "F": [
+   "several/basstler-bundle2-b-2"
+  ],
+  "G": [
+   "several/basstler-bundle2-a-3",
+   "several/basstler-bundle2-c-1"
+  ],
+  "H": [
+   "several/basstler-bundle2-b-3"
+  ],
+  "I": [
+   "several/basstler-bundle2-a-2"
+  ],
+  "J": [
+   "several/basstler-bundle2-b-1"
+  ],
+  "K": [
+   "several/basstler-bundle2-c-2"
+  ]
+ },
+ "missing": []
+}

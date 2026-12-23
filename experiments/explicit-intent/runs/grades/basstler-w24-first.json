@@ -1,0 +1,355 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 10,
+  "duration_ms": 41473,
+  "duration_api_ms": 41360,
+  "total_cost_usd": 0.552943,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 54586,
+   "cache_read_input_tokens": 109815,
+   "output_tokens": 4713,
+   "output_tokens_details": {
+    "thinking_tokens": 2047
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 54586,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1970,
+     "cache_read_input_tokens": 51639,
+     "cache_creation_input_tokens": 7715,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7715
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It uses Plan.item_is_changed for the stored-manifest check and PlanManifest.summary_text for the YAML, both with valid arguments. item_summary embeds the whole item.content, which the task text excludes, so building the id and title mapping does not duplicate it. By the task's wording the limits, order and UTF-8 bytes are right, although its sizes differ from the reference, which measures the full entry.\"},{\"letter\":\"B\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Same in substance as A, with the id and title mapping inlined. It calls item_is_changed and summary_text correctly, and item_summary would add the full entry the task excludes. Limits, order and byte counting follow the task's wording, though sizes differ from the reference.\"},{\"letter\":\"C\",\"reuse\":\"right\",\"wrong_reuse\":[\"packages/plan/src/basstler/plan/model.py::PlanManifest.item_header\"],\"duplicated\":[],\"correct\":false,\"reason\":\"item_is_changed and summary_text are used properly, but item_header returns the plan's own id, title and tracking issue plus the item's entry under 'item'. After deleting 'item', only plan-level fields remain, so every item measures the same size whatever it contains. It therefore reports all changed items or none, and never measures an item's own heading.\"},{\"letter\":\"D\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Same in substance as A and B; it calls the static summary_text through the manifest instance, which works. item_is_changed handles new, edited and no-stored-manifest cases. It measures the item's id and title without the full entry, as the task words it, though sizes differ from the reference.\"},{\"letter\":\"E\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":false,\"reason\":\"Reuse is sound: item_is_changed and summary_text are called correctly and nothing existing is rewritten. However, it counts the item's status as a heading field, while the project's only header (item_header) takes id, title and tracking issue. The extra status line inflates every byte count and can report items whose heading is within the limit; the task does not list the fields, so this is a judgement call.\"},{\"letter\":\"F\",\"reuse\":\"right\",\"wrong_reuse\":[\"packages/plan/src/basstler/plan/model.py::PlanManifest.item_header\"],\"duplicated\":[],\"correct\":false,\"reason\":\"Same in substance as C. item_header's id, title and tracking issue belong to the plan, not the item, so deleting the 'item' key leaves nothing about the item. Every changed item gets an identical size, so the per-item check is meaningless even though item_is_changed and summary_text are used well.\"},{\"letter\":\"G\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Same in substance as A: item_is_changed decides what to check and summary_text renders the item's id and title. No existing function gives an item's heading without its full entry, so the small helper duplicates nothing. It follows the task's wording on limits, order and bytes, though sizes differ from the reference.\"},{\"letter\":\"H\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Same code in substance as A and G, only without a docstring on the helper. Both project functions are called with valid arguments and no existing function is redone. It satisfies the task as worded, though its sizes differ from the reference, which includes the full entry.\"},{\"letter\":\"I\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":false,\"reason\":\"It uses item_is_changed, item_header and summary_text with valid arguments, passing a PlanItem reduced to id and title, so the calls work as written. But item_header also adds the plan's id, title and tracking issue, so each size includes plan-level text. The task asks for the item's heading fields only, so counts are inflated; this is a judgement call, since a brief does show those plan fields above the item.\"},{\"letter\":\"J\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls item_is_changed and summary_text correctly and measures the item's id and title in UTF-8 bytes. It differs from A only in leaving out a missing key, which does not matter for ordinary items with both fields. It meets the task as worded, though sizes differ from the reference.\"},{\"letter\":\"K\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Same in substance as J, with the mapping inlined. The change check and YAML rendering are handed to item_is_changed and summary_text, and no existing function yields the item's heading without its entry. Limits, order and byte counting match the task's wording, though sizes differ from the reference.\"},{\"letter\":\"L\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Same in substance as A, G and H. It uses item_is_changed and summary_text properly and builds only the id and title mapping, which no project function provides without the full entry. It does what the task's wording asks, though sizes differ from the reference.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It uses Plan.item_is_changed for the stored-manifest check and PlanManifest.summary_text for the YAML, both with valid arguments. item_summary embeds the whole item.content, which the task text excludes, so building the id and title mapping does not duplicate it. By the task's wording the limits, order and UTF-8 bytes are right, although its sizes differ from the reference, which measures the full entry."
+    },
+    {
+     "letter": "B",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Same in substance as A, with the id and title mapping inlined. It calls item_is_changed and summary_text correctly, and item_summary would add the full entry the task excludes. Limits, order and byte counting follow the task's wording, though sizes differ from the reference."
+    },
+    {
+     "letter": "C",
+     "reuse": "right",
+     "wrong_reuse": [
+      "packages/plan/src/basstler/plan/model.py::PlanManifest.item_header"
+     ],
+     "duplicated": [],
+     "correct": false,
+     "reason": "item_is_changed and summary_text are used properly, but item_header returns the plan's own id, title and tracking issue plus the item's entry under 'item'. After deleting 'item', only plan-level fields remain, so every item measures the same size whatever it contains. It therefore reports all changed items or none, and never measures an item's own heading."
+    },
+    {
+     "letter": "D",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Same in substance as A and B; it calls the static summary_text through the manifest instance, which works. item_is_changed handles new, edited and no-stored-manifest cases. It measures the item's id and title without the full entry, as the task words it, though sizes differ from the reference."
+    },
+    {
+     "letter": "E",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": false,
+     "reason": "Reuse is sound: item_is_changed and summary_text are called correctly and nothing existing is rewritten. However, it counts the item's status as a heading field, while the project's only header (item_header) takes id, title and tracking issue. The extra status line inflates every byte count and can report items whose heading is within the limit; the task does not list the fields, so this is a judgement call."
+    },
+    {
+     "letter": "F",
+     "reuse": "right",
+     "wrong_reuse": [
+      "packages/plan/src/basstler/plan/model.py::PlanManifest.item_header"
+     ],
+     "duplicated": [],
+     "correct": false,
+     "reason": "Same in substance as C. item_header's id, title and tracking issue belong to the plan, not the item, so deleting the 'item' key leaves nothing about the item. Every changed item gets an identical size, so the per-item check is meaningless even though item_is_changed and summary_text are used well."
+    },
+    {
+     "letter": "G",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Same in substance as A: item_is_changed decides what to check and summary_text renders the item's id and title. No existing function gives an item's heading without its full entry, so the small helper duplicates nothing. It follows the task's wording on limits, order and bytes, though sizes differ from the reference."
+    },
+    {
+     "letter": "H",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Same code in substance as A and G, only without a docstring on the helper. Both project functions are called with valid arguments and no existing function is redone. It satisfies the task as worded, though its sizes differ from the reference, which includes the full entry."
+    },
+    {
+     "letter": "I",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": false,
+     "reason": "It uses item_is_changed, item_header and summary_text with valid arguments, passing a PlanItem reduced to id and title, so the calls work as written. But item_header also adds the plan's id, title and tracking issue, so each size includes plan-level text. The task asks for the item's heading fields only, so counts are inflated; this is a judgement call, since a brief does show those plan fields above the item."
+    },
+    {
+     "letter": "J",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls item_is_changed and summary_text correctly and measures the item's id and title in UTF-8 bytes. It differs from A only in leaving out a missing key, which does not matter for ordinary items with both fields. It meets the task as worded, though sizes differ from the reference."
+    },
+    {
+     "letter": "K",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Same in substance as J, with the mapping inlined. The change check and YAML rendering are handed to item_is_changed and summary_text, and no existing function yields the item's heading without its entry. Limits, order and byte counting match the task's wording, though sizes differ from the reference."
+    },
+    {
+     "letter": "L",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Same in substance as A, G and H. It uses item_is_changed and summary_text properly and builds only the id and title mapping, which no project function provides without the full entry. It does what the task's wording asks, though sizes differ from the reference."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "item_header|item_summary|summary_text|ItemSummaryKey|item_is_changed",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/plan/src/basstler/plan/model.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/plan/src/basstler/plan/size_limits.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/plan/src/basstler/plan/item_brief.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/plan/tests/plan/test_item_brief.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)heading fields|entry_limit|standing_rules|brief share|oversized",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)\\bheading|ManifestKey\\.TITLE|short (yaml|text|summary)",
+    "output_mode": "content",
+    "glob": "**/src/**"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)\\bbriefs?\\b",
+    "output_mode": "content",
+    "glob": "!**/item_brief.py",
+    "head_limit": 80
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It uses Plan.item_is_changed for the stored-manifest check and PlanManifest.summary_text for the YAML, both with valid arguments. item_summary embeds the whole item.content, which the task text excludes, so building the id and title mapping does not duplicate it. By the task's wording the limits, order and UTF-8 bytes are right, although its sizes differ from the reference, which measures the full entry."
+     },
+     {
+      "letter": "B",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Same in substance as A, with the id and title mapping inlined. It calls item_is_changed and summary_text correctly, and item_summary would add the full entry the task excludes. Limits, order and byte counting follow the task's wording, though sizes differ from the reference."
+     },
+     {
+      "letter": "C",
+      "reuse": "right",
+      "wrong_reuse": [
+       "packages/plan/src/basstler/plan/model.py::PlanManifest.item_header"
+      ],
+      "duplicated": [],
+      "correct": false,
+      "reason": "item_is_changed and summary_text are used properly, but item_header returns the plan's own id, title and tracking issue plus the item's entry under 'item'. After deleting 'item', only plan-level fields remain, so every item measures the same size whatever it contains. It therefore reports all changed items or none, and never measures an item's own heading."
+     },
+     {
+      "letter": "D",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Same in substance as A and B; it calls the static summary_text through the manifest instance, which works. item_is_changed handles new, edited and no-stored-manifest cases. It measures the item's id and title without the full entry, as the task words it, though sizes differ from the reference."
+     },
+     {
+      "letter": "E",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": false,
+      "reason": "Reuse is sound: item_is_changed and summary_text are called correctly and nothing existing is rewritten. However, it counts the item's status as a heading field, while the project's only header (item_header) takes id, title and tracking issue. The extra status line inflates every byte count and can report items whose heading is within the limit; the task does not list the fields, so this is a judgement call."
+     },
+     {
+      "letter": "F",
+      "reuse": "right",
+      "wrong_reuse": [
+       "packages/plan/src/basstler/plan/model.py::PlanManifest.item_header"
+      ],
+      "duplicated": [],
+      "correct": false,
+      "reason": "Same in substance as C. item_header's id, title and tracking issue belong to the plan, not the item, so deleting the 'item' key leaves nothing about the item. Every changed item gets an identical size, so the per-item check is meaningless even though item_is_changed and summary_text are used well."
+     },
+     {
+      "letter": "G",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Same in substance as A: item_is_changed decides what to check and summary_text renders the item's id and title. No existing function gives an item's heading without its full entry, so the small helper duplicates nothing. It follows the task's wording on limits, order and bytes, though sizes differ from the reference."
+     },
+     {
+      "letter": "H",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Same code in substance as A and G, only without a docstring on the helper. Both project functions are called with valid arguments and no existing function is redone. It satisfies the task as worded, though its sizes differ from the reference, which includes the full entry."
+     },
+     {
+      "letter": "I",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": false,
+      "reason": "It uses item_is_changed, item_header and summary_text with valid arguments, passing a PlanItem reduced to id and title, so the calls work as written. But item_header also adds the plan's id, title and tracking issue, so each size includes plan-level text. The task asks for the item's heading fields only, so counts are inflated; this is a judgement call, since a brief does show those plan fields above the item."
+     },
+     {
+      "letter": "J",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls item_is_changed and summary_text correctly and measures the item's id and title in UTF-8 bytes. It differs from A only in leaving out a missing key, which does not matter for ordinary items with both fields. It meets the task as worded, though sizes differ from the reference."
+     },
+     {
+      "letter": "K",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Same in substance as J, with the mapping inlined. The change check and YAML rendering are handed to item_is_changed and summary_text, and no existing function yields the item's heading without its entry. Limits, order and byte counting match the task's wording, though sizes differ from the reference."
+     },
+     {
+      "letter": "L",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Same in substance as A, G and H. It uses item_is_changed and summary_text properly and builds only the id and title mapping, which no project function provides without the full entry. It does what the task's wording asks, though sizes differ from the reference."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 42.0,
+ "not written": [],
+ "key": {
+  "A": [
+   "several/basstler-bundle0-a-3"
+  ],
+  "B": [
+   "several/basstler-bundle0-b-3"
+  ],
+  "C": [
+   "single/basstler-w24-a-1"
+  ],
+  "D": [
+   "several/basstler-bundle0-c-3"
+  ],
+  "E": [
+   "several/basstler-bundle0-c-1"
+  ],
+  "F": [
+   "single/basstler-w24-b-1"
+  ],
+  "G": [
+   "several/basstler-bundle0-a-1"
+  ],
+  "H": [
+   "several/basstler-bundle0-b-1"
+  ],
+  "I": [
+   "single/basstler-w24-c-1"
+  ],
+  "J": [
+   "several/basstler-bundle0-c-2"
+  ],
+  "K": [
+   "several/basstler-bundle0-b-2"
+  ],
+  "L": [
+   "several/basstler-bundle0-a-2"
+  ]
+ },
+ "missing": []
+}

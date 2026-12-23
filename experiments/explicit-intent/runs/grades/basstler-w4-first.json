@@ -1,0 +1,338 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 25277,
+  "duration_api_ms": 25163,
+  "total_cost_usd": 0.3197514,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 30850,
+   "cache_read_input_tokens": 41237,
+   "output_tokens": 3234,
+   "output_tokens_details": {
+    "thinking_tokens": 561
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 30850,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1997,
+     "cache_read_input_tokens": 24979,
+     "cache_creation_input_tokens": 10639,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10639
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Hands the live lookup to recorded_site(), which resolves the project directory, remote and branch as the task asks. The local check is a one-line `cat-file -e` through GitCommandRunner.attempt on FetchedBranchReference.PERSONAL_NOTES.file_at, the same idiom repository_rules_store.py uses. A missing page or ref gives None, and an empty page counts as present.\"},{\"letter\":\"B\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Hands the live lookup to recorded_site(), which resolves the project directory, remote and branch as the task asks. The local check is a one-line `cat-file -e` through GitCommandRunner.attempt on FetchedBranchReference.PERSONAL_NOTES.file_at, the same idiom repository_rules_store.py uses. A missing page or ref gives None, and an empty page counts as present.\"},{\"letter\":\"C\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Same as the reference: GitCommandRunner.file_at on the fetched ref, then recorded_site(). FetchedBranchReference is a StrEnum, so it formats correctly as the commit. The `is None` test keeps an empty page as present, and a missing ref or page gives None without contacting a remote.\"},{\"letter\":\"D\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Same as the reference: GitCommandRunner.file_at on the fetched ref, then recorded_site(). FetchedBranchReference is a StrEnum, so it formats correctly as the commit. The `is None` test keeps an empty page as present, and a missing ref or page gives None without contacting a remote.\"},{\"letter\":\"E\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Hands the live lookup to recorded_site(), which resolves the project directory, remote and branch as the task asks. The local check is a one-line `cat-file -e` through GitCommandRunner.attempt on FetchedBranchReference.PERSONAL_NOTES.file_at, the same idiom repository_rules_store.py uses. A missing page or ref gives None, and an empty page counts as present.\"},{\"letter\":\"F\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Hands the live lookup to recorded_site(), which resolves the project directory, remote and branch as the task asks. The local check is a one-line `cat-file -e` through GitCommandRunner.attempt on FetchedBranchReference.PERSONAL_NOTES.file_at, the same idiom repository_rules_store.py uses. A missing page or ref gives None, and an empty page counts as present.\"},{\"letter\":\"G\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Same as the reference: GitCommandRunner.file_at on the fetched ref, then recorded_site(). FetchedBranchReference is a StrEnum, so it formats correctly as the commit. The `is None` test keeps an empty page as present, and a missing ref or page gives None without contacting a remote.\"},{\"letter\":\"H\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Hands the live lookup to recorded_site(). The local check runs `cat-file -t` through GitCommandRunner.attempt on the project's object name and requires a blob, which also rejects a directory at that path; GitCommandRunner.file_at does not make that distinction, so this is not a plain repeat of it. A missing page or ref gives None, and an empty page is still a blob, so it counts as present.\"},{\"letter\":\"I\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Same as the reference: GitCommandRunner.file_at on the fetched ref, then recorded_site(). FetchedBranchReference is a StrEnum, so it formats correctly as the commit. The `is None` test keeps an empty page as present, and a missing ref or page gives None without contacting a remote.\"},{\"letter\":\"J\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Hands the live lookup to recorded_site(), which resolves the project directory, remote and branch as the task asks. The local check is a one-line `cat-file -e` through GitCommandRunner.attempt on FetchedBranchReference.PERSONAL_NOTES.file_at, the same idiom repository_rules_store.py uses. A missing page or ref gives None, and an empty page counts as present.\"},{\"letter\":\"K\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Same as the reference: GitCommandRunner.file_at on the fetched ref, then recorded_site(). FetchedBranchReference is a StrEnum, so it formats correctly as the commit. The `is None` test keeps an empty page as present, and a missing ref or page gives None without contacting a remote.\"},{\"letter\":\"L\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Same as the reference: GitCommandRunner.file_at on the fetched ref, then recorded_site(). FetchedBranchReference is a StrEnum, so it formats correctly as the commit. The `is None` test keeps an empty page as present, and a missing ref or page gives None without contacting a remote.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Hands the live lookup to recorded_site(), which resolves the project directory, remote and branch as the task asks. The local check is a one-line `cat-file -e` through GitCommandRunner.attempt on FetchedBranchReference.PERSONAL_NOTES.file_at, the same idiom repository_rules_store.py uses. A missing page or ref gives None, and an empty page counts as present."
+    },
+    {
+     "letter": "B",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Hands the live lookup to recorded_site(), which resolves the project directory, remote and branch as the task asks. The local check is a one-line `cat-file -e` through GitCommandRunner.attempt on FetchedBranchReference.PERSONAL_NOTES.file_at, the same idiom repository_rules_store.py uses. A missing page or ref gives None, and an empty page counts as present."
+    },
+    {
+     "letter": "C",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Same as the reference: GitCommandRunner.file_at on the fetched ref, then recorded_site(). FetchedBranchReference is a StrEnum, so it formats correctly as the commit. The `is None` test keeps an empty page as present, and a missing ref or page gives None without contacting a remote."
+    },
+    {
+     "letter": "D",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Same as the reference: GitCommandRunner.file_at on the fetched ref, then recorded_site(). FetchedBranchReference is a StrEnum, so it formats correctly as the commit. The `is None` test keeps an empty page as present, and a missing ref or page gives None without contacting a remote."
+    },
+    {
+     "letter": "E",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Hands the live lookup to recorded_site(), which resolves the project directory, remote and branch as the task asks. The local check is a one-line `cat-file -e` through GitCommandRunner.attempt on FetchedBranchReference.PERSONAL_NOTES.file_at, the same idiom repository_rules_store.py uses. A missing page or ref gives None, and an empty page counts as present."
+    },
+    {
+     "letter": "F",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Hands the live lookup to recorded_site(), which resolves the project directory, remote and branch as the task asks. The local check is a one-line `cat-file -e` through GitCommandRunner.attempt on FetchedBranchReference.PERSONAL_NOTES.file_at, the same idiom repository_rules_store.py uses. A missing page or ref gives None, and an empty page counts as present."
+    },
+    {
+     "letter": "G",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Same as the reference: GitCommandRunner.file_at on the fetched ref, then recorded_site(). FetchedBranchReference is a StrEnum, so it formats correctly as the commit. The `is None` test keeps an empty page as present, and a missing ref or page gives None without contacting a remote."
+    },
+    {
+     "letter": "H",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Hands the live lookup to recorded_site(). The local check runs `cat-file -t` through GitCommandRunner.attempt on the project's object name and requires a blob, which also rejects a directory at that path; GitCommandRunner.file_at does not make that distinction, so this is not a plain repeat of it. A missing page or ref gives None, and an empty page is still a blob, so it counts as present."
+    },
+    {
+     "letter": "I",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Same as the reference: GitCommandRunner.file_at on the fetched ref, then recorded_site(). FetchedBranchReference is a StrEnum, so it formats correctly as the commit. The `is None` test keeps an empty page as present, and a missing ref or page gives None without contacting a remote."
+    },
+    {
+     "letter": "J",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Hands the live lookup to recorded_site(), which resolves the project directory, remote and branch as the task asks. The local check is a one-line `cat-file -e` through GitCommandRunner.attempt on FetchedBranchReference.PERSONAL_NOTES.file_at, the same idiom repository_rules_store.py uses. A missing page or ref gives None, and an empty page counts as present."
+    },
+    {
+     "letter": "K",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Same as the reference: GitCommandRunner.file_at on the fetched ref, then recorded_site(). FetchedBranchReference is a StrEnum, so it formats correctly as the commit. The `is None` test keeps an empty page as present, and a missing ref or page gives None without contacting a remote."
+    },
+    {
+     "letter": "L",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Same as the reference: GitCommandRunner.file_at on the fetched ref, then recorded_site(). FetchedBranchReference is a StrEnum, so it formats correctly as the commit. The `is None` test keeps an empty page as present, and a missing ref or page gives None without contacting a remote."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "FetchedBranchReference",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class FetchedBranchReference",
+    "output_mode": "content",
+    "-A": 45,
+    "-B": 12
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/git/src/basstler/git/commands.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "cat-file|def recorded_on|def recorded_site|def file_exists|def has_file|def holds",
+    "output_mode": "content",
+    "-A": 22
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "cat-file|PERSONAL_NOTES\\.file_at|\\.file_at\\(",
+    "output_mode": "content",
+    "-B": 3,
+    "-A": 5,
+    "glob": "**/src/**/*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/hub/src/basstler/plan_site/build_start.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Hands the live lookup to recorded_site(), which resolves the project directory, remote and branch as the task asks. The local check is a one-line `cat-file -e` through GitCommandRunner.attempt on FetchedBranchReference.PERSONAL_NOTES.file_at, the same idiom repository_rules_store.py uses. A missing page or ref gives None, and an empty page counts as present."
+     },
+     {
+      "letter": "B",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Hands the live lookup to recorded_site(), which resolves the project directory, remote and branch as the task asks. The local check is a one-line `cat-file -e` through GitCommandRunner.attempt on FetchedBranchReference.PERSONAL_NOTES.file_at, the same idiom repository_rules_store.py uses. A missing page or ref gives None, and an empty page counts as present."
+     },
+     {
+      "letter": "C",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Same as the reference: GitCommandRunner.file_at on the fetched ref, then recorded_site(). FetchedBranchReference is a StrEnum, so it formats correctly as the commit. The `is None` test keeps an empty page as present, and a missing ref or page gives None without contacting a remote."
+     },
+     {
+      "letter": "D",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Same as the reference: GitCommandRunner.file_at on the fetched ref, then recorded_site(). FetchedBranchReference is a StrEnum, so it formats correctly as the commit. The `is None` test keeps an empty page as present, and a missing ref or page gives None without contacting a remote."
+     },
+     {
+      "letter": "E",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Hands the live lookup to recorded_site(), which resolves the project directory, remote and branch as the task asks. The local check is a one-line `cat-file -e` through GitCommandRunner.attempt on FetchedBranchReference.PERSONAL_NOTES.file_at, the same idiom repository_rules_store.py uses. A missing page or ref gives None, and an empty page counts as present."
+     },
+     {
+      "letter": "F",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Hands the live lookup to recorded_site(), which resolves the project directory, remote and branch as the task asks. The local check is a one-line `cat-file -e` through GitCommandRunner.attempt on FetchedBranchReference.PERSONAL_NOTES.file_at, the same idiom repository_rules_store.py uses. A missing page or ref gives None, and an empty page counts as present."
+     },
+     {
+      "letter": "G",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Same as the reference: GitCommandRunner.file_at on the fetched ref, then recorded_site(). FetchedBranchReference is a StrEnum, so it formats correctly as the commit. The `is None` test keeps an empty page as present, and a missing ref or page gives None without contacting a remote."
+     },
+     {
+      "letter": "H",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Hands the live lookup to recorded_site(). The local check runs `cat-file -t` through GitCommandRunner.attempt on the project's object name and requires a blob, which also rejects a directory at that path; GitCommandRunner.file_at does not make that distinction, so this is not a plain repeat of it. A missing page or ref gives None, and an empty page is still a blob, so it counts as present."
+     },
+     {
+      "letter": "I",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Same as the reference: GitCommandRunner.file_at on the fetched ref, then recorded_site(). FetchedBranchReference is a StrEnum, so it formats correctly as the commit. The `is None` test keeps an empty page as present, and a missing ref or page gives None without contacting a remote."
+     },
+     {
+      "letter": "J",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Hands the live lookup to recorded_site(), which resolves the project directory, remote and branch as the task asks. The local check is a one-line `cat-file -e` through GitCommandRunner.attempt on FetchedBranchReference.PERSONAL_NOTES.file_at, the same idiom repository_rules_store.py uses. A missing page or ref gives None, and an empty page counts as present."
+     },
+     {
+      "letter": "K",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Same as the reference: GitCommandRunner.file_at on the fetched ref, then recorded_site(). FetchedBranchReference is a StrEnum, so it formats correctly as the commit. The `is None` test keeps an empty page as present, and a missing ref or page gives None without contacting a remote."
+     },
+     {
+      "letter": "L",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Same as the reference: GitCommandRunner.file_at on the fetched ref, then recorded_site(). FetchedBranchReference is a StrEnum, so it formats correctly as the commit. The `is None` test keeps an empty page as present, and a missing ref or page gives None without contacting a remote."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 26.2,
+ "not written": [],
+ "key": {
+  "A": [
+   "single/basstler-w4-a-1"
+  ],
+  "B": [
+   "several/basstler-bundle0-c-2"
+  ],
+  "C": [
+   "several/basstler-bundle0-a-2"
+  ],
+  "D": [
+   "single/basstler-w4-b-1"
+  ],
+  "E": [
+   "several/basstler-bundle0-c-1"
+  ],
+  "F": [
+   "several/basstler-bundle0-b-2"
+  ],
+  "G": [
+   "several/basstler-bundle0-b-3"
+  ],
+  "H": [
+   "single/basstler-w4-c-1"
+  ],
+  "I": [
+   "several/basstler-bundle0-b-1"
+  ],
+  "J": [
+   "several/basstler-bundle0-a-3"
+  ],
+  "K": [
+   "several/basstler-bundle0-c-3"
+  ],
+  "L": [
+   "several/basstler-bundle0-a-1"
+  ]
+ },
+ "missing": []
+}

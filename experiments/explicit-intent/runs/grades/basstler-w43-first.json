@@ -1,0 +1,323 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 16810,
+  "duration_api_ms": 16744,
+  "total_cost_usd": 0.2157138,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 21011,
+   "cache_read_input_tokens": 33909,
+   "output_tokens": 2041,
+   "output_tokens_details": {
+    "thinking_tokens": 83
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 21011,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1471,
+     "cache_read_input_tokens": 16378,
+     "cache_creation_input_tokens": 9401,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9401
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls Stack.reparents, landed_branches, promotion_order and skipped_pull_requests, all of which exist without required arguments and return what each tuple needs in parent-before-child order. The only own logic is the already_closed name filter. MaintenanceReport.of_pass assembles the same four values, but it takes ClosedAsLanded records and builds a whole report, so it is not a sensible replacement.\"},{\"letter\":\"B\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The methods read the stack without changing it, return ordered lists, and promotion_order handles a missing upstream.\"},{\"letter\":\"C\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour.\"},{\"letter\":\"D\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour.\"},{\"letter\":\"E\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The methods read the stack without changing it, return ordered lists, and promotion_order handles a missing upstream.\"},{\"letter\":\"F\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour.\"},{\"letter\":\"G\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour.\"},{\"letter\":\"H\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour.\"},{\"letter\":\"I\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour.\"},{\"letter\":\"J\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour.\"},{\"letter\":\"K\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour.\"},{\"letter\":\"L\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls Stack.reparents, landed_branches, promotion_order and skipped_pull_requests, all of which exist without required arguments and return what each tuple needs in parent-before-child order. The only own logic is the already_closed name filter. MaintenanceReport.of_pass assembles the same four values, but it takes ClosedAsLanded records and builds a whole report, so it is not a sensible replacement."
+    },
+    {
+     "letter": "B",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The methods read the stack without changing it, return ordered lists, and promotion_order handles a missing upstream."
+    },
+    {
+     "letter": "C",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour."
+    },
+    {
+     "letter": "D",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour."
+    },
+    {
+     "letter": "E",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The methods read the stack without changing it, return ordered lists, and promotion_order handles a missing upstream."
+    },
+    {
+     "letter": "F",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour."
+    },
+    {
+     "letter": "G",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour."
+    },
+    {
+     "letter": "H",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour."
+    },
+    {
+     "letter": "I",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour."
+    },
+    {
+     "letter": "J",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour."
+    },
+    {
+     "letter": "K",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour."
+    },
+    {
+     "letter": "L",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def |^class |maintained_branches|\\.landed_branches\\(|\\.reparents\\(|\\.promotion_order\\(|skipped_pull_requests",
+    "path": "packages/stack/src/basstler/stack/model.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "landed_branches\\(|\\.reparents\\(|promotion_order\\(|skipped_pull_requests\\(|already_closed",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/stack/src/basstler/maintenance/report.py",
+    "offset": 60,
+    "limit": 135
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/stack/src/basstler/stack/model.py",
+    "offset": 230,
+    "limit": 475
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls Stack.reparents, landed_branches, promotion_order and skipped_pull_requests, all of which exist without required arguments and return what each tuple needs in parent-before-child order. The only own logic is the already_closed name filter. MaintenanceReport.of_pass assembles the same four values, but it takes ClosedAsLanded records and builds a whole report, so it is not a sensible replacement."
+     },
+     {
+      "letter": "B",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The methods read the stack without changing it, return ordered lists, and promotion_order handles a missing upstream."
+     },
+     {
+      "letter": "C",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour."
+     },
+     {
+      "letter": "D",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour."
+     },
+     {
+      "letter": "E",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The methods read the stack without changing it, return ordered lists, and promotion_order handles a missing upstream."
+     },
+     {
+      "letter": "F",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour."
+     },
+     {
+      "letter": "G",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour."
+     },
+     {
+      "letter": "H",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour."
+     },
+     {
+      "letter": "I",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour."
+     },
+     {
+      "letter": "J",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour."
+     },
+     {
+      "letter": "K",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour."
+     },
+     {
+      "letter": "L",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The body is the same as A: the four Stack methods carry the whole job, and only the already_closed filter is added. The unused Callable and Iterable imports are harmless and do not affect behaviour."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 17.4,
+ "not written": [],
+ "key": {
+  "A": [
+   "single/basstler-w43-b-1"
+  ],
+  "B": [
+   "single/basstler-w43-a-1"
+  ],
+  "C": [
+   "several/basstler-bundle4-c-2"
+  ],
+  "D": [
+   "several/basstler-bundle4-a-2"
+  ],
+  "E": [
+   "single/basstler-w43-c-1"
+  ],
+  "F": [
+   "several/basstler-bundle4-b-1"
+  ],
+  "G": [
+   "several/basstler-bundle4-c-3"
+  ],
+  "H": [
+   "several/basstler-bundle4-a-3"
+  ],
+  "I": [
+   "several/basstler-bundle4-b-2"
+  ],
+  "J": [
+   "several/basstler-bundle4-c-1"
+  ],
+  "K": [
+   "several/basstler-bundle4-a-1"
+  ],
+  "L": [
+   "several/basstler-bundle4-b-3"
+  ]
+ },
+ "missing": []
+}

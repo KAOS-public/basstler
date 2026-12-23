@@ -1,0 +1,342 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 9,
+  "duration_ms": 27615,
+  "duration_api_ms": 27485,
+  "total_cost_usd": 0.266046,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 23172,
+   "cache_read_input_tokens": 34930,
+   "output_tokens": 3683,
+   "output_tokens_details": {
+    "thinking_tokens": 576
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 23172,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2458,
+     "cache_read_input_tokens": 18249,
+     "cache_creation_input_tokens": 9691,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9691
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It returns early on ActionsBudget.has_daily_ceilings, then calls UsageReport.measure with valid positional arguments and formats report.flagged with WorkflowUsage.summary, exactly as the reference does. These cover the paging, bare file names, levels and line format, and no runs or no flagged workflow gives an empty tuple. The GitHubAttemptReader import is unused but exists, so it is harmless.\"},{\"letter\":\"B\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It returns early on ActionsBudget.has_daily_ceilings, then calls UsageReport.measure with valid positional arguments and formats report.flagged with WorkflowUsage.summary, exactly as the reference does. These cover the paging, bare file names, levels and line format, and no runs or no flagged workflow gives an empty tuple. All imported names are available from actions_usage.\"},{\"letter\":\"C\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It returns early on ActionsBudget.has_daily_ceilings, then calls UsageReport.measure with valid positional arguments and formats report.flagged with WorkflowUsage.summary, exactly as the reference does. These cover the paging, bare file names, levels and line format, and no runs or no flagged workflow gives an empty tuple. The GitHubAttemptReader import is unused but exists, so it is harmless.\"},{\"letter\":\"D\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The function body is the same as the reference in substance: the has_daily_ceilings guard, UsageReport.measure with valid arguments, then flagged and summary, which meet every stated requirement. The listing shows an `if TYPE_CHECKING:` block without the import of TYPE_CHECKING; taken literally that would raise NameError. I read it as an omission of the excerpt's import header, since the block only guards a name the function never uses, and judged the function itself.\"},{\"letter\":\"E\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It returns early on ActionsBudget.has_daily_ceilings, then calls UsageReport.measure with valid positional arguments and formats report.flagged with WorkflowUsage.summary, exactly as the reference does. These cover the paging, bare file names, levels and line format, and no runs or no flagged workflow gives an empty tuple. All imported names are available from actions_usage.\"},{\"letter\":\"F\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The function body is the same as the reference in substance: the has_daily_ceilings guard, UsageReport.measure with valid arguments, then flagged and summary, which meet every stated requirement. The listing shows an `if TYPE_CHECKING:` block without the import of TYPE_CHECKING; taken literally that would raise NameError. I read it as an omission of the excerpt's import header, since the block only guards a name the function never uses, and judged the function itself.\"},{\"letter\":\"G\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It returns early on ActionsBudget.has_daily_ceilings, then calls UsageReport.measure with valid positional arguments and formats report.flagged with WorkflowUsage.summary, exactly as the reference does. These cover the paging, bare file names, levels and line format, and no runs or no flagged workflow gives an empty tuple. The GitHubAttemptReader import is unused but exists, so it is harmless.\"},{\"letter\":\"H\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It returns early on ActionsBudget.has_daily_ceilings, then calls UsageReport.measure with valid positional arguments and formats report.flagged with WorkflowUsage.summary, exactly as the reference does. These cover the paging, bare file names, levels and line format, and no runs or no flagged workflow gives an empty tuple. All imported names are available from actions_usage.\"},{\"letter\":\"I\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The function body is the same as the reference in substance: the has_daily_ceilings guard, UsageReport.measure with valid arguments, then flagged and summary, which meet every stated requirement. Importing Repository through pull_request_source works, since that module imports it at run time. The listing shows an `if TYPE_CHECKING:` block without the import of TYPE_CHECKING, which taken literally would raise NameError; I read it as an omission of the excerpt's import header, since it only guards a name the function never uses.\"},{\"letter\":\"J\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The function body is the same as the reference in substance: the has_daily_ceilings guard, UsageReport.measure with valid arguments, then flagged and summary, which meet every stated requirement. The listing shows an `if TYPE_CHECKING:` block without the import of TYPE_CHECKING; taken literally that would raise NameError. I read it as an omission of the excerpt's import header, since the block only guards a name the function never uses, and judged the function itself.\"},{\"letter\":\"K\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The function body is the same as the reference in substance: the has_daily_ceilings guard, UsageReport.measure with valid arguments, then flagged and summary, which meet every stated requirement. The listing shows an `if TYPE_CHECKING:` block without the import of TYPE_CHECKING; taken literally that would raise NameError. I read it as an omission of the excerpt's import header, since the block only guards a name the function never uses, and judged the function itself.\"},{\"letter\":\"L\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The function body is the same as the reference in substance: the has_daily_ceilings guard, UsageReport.measure with valid arguments, then flagged and summary, which meet every stated requirement. The listing shows an `if TYPE_CHECKING:` block without the import of TYPE_CHECKING; taken literally that would raise NameError. I read it as an omission of the excerpt's import header, since the block only guards a name the function never uses, and judged the function itself.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It returns early on ActionsBudget.has_daily_ceilings, then calls UsageReport.measure with valid positional arguments and formats report.flagged with WorkflowUsage.summary, exactly as the reference does. These cover the paging, bare file names, levels and line format, and no runs or no flagged workflow gives an empty tuple. The GitHubAttemptReader import is unused but exists, so it is harmless."
+    },
+    {
+     "letter": "B",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It returns early on ActionsBudget.has_daily_ceilings, then calls UsageReport.measure with valid positional arguments and formats report.flagged with WorkflowUsage.summary, exactly as the reference does. These cover the paging, bare file names, levels and line format, and no runs or no flagged workflow gives an empty tuple. All imported names are available from actions_usage."
+    },
+    {
+     "letter": "C",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It returns early on ActionsBudget.has_daily_ceilings, then calls UsageReport.measure with valid positional arguments and formats report.flagged with WorkflowUsage.summary, exactly as the reference does. These cover the paging, bare file names, levels and line format, and no runs or no flagged workflow gives an empty tuple. The GitHubAttemptReader import is unused but exists, so it is harmless."
+    },
+    {
+     "letter": "D",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The function body is the same as the reference in substance: the has_daily_ceilings guard, UsageReport.measure with valid arguments, then flagged and summary, which meet every stated requirement. The listing shows an `if TYPE_CHECKING:` block without the import of TYPE_CHECKING; taken literally that would raise NameError. I read it as an omission of the excerpt's import header, since the block only guards a name the function never uses, and judged the function itself."
+    },
+    {
+     "letter": "E",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It returns early on ActionsBudget.has_daily_ceilings, then calls UsageReport.measure with valid positional arguments and formats report.flagged with WorkflowUsage.summary, exactly as the reference does. These cover the paging, bare file names, levels and line format, and no runs or no flagged workflow gives an empty tuple. All imported names are available from actions_usage."
+    },
+    {
+     "letter": "F",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The function body is the same as the reference in substance: the has_daily_ceilings guard, UsageReport.measure with valid arguments, then flagged and summary, which meet every stated requirement. The listing shows an `if TYPE_CHECKING:` block without the import of TYPE_CHECKING; taken literally that would raise NameError. I read it as an omission of the excerpt's import header, since the block only guards a name the function never uses, and judged the function itself."
+    },
+    {
+     "letter": "G",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It returns early on ActionsBudget.has_daily_ceilings, then calls UsageReport.measure with valid positional arguments and formats report.flagged with WorkflowUsage.summary, exactly as the reference does. These cover the paging, bare file names, levels and line format, and no runs or no flagged workflow gives an empty tuple. The GitHubAttemptReader import is unused but exists, so it is harmless."
+    },
+    {
+     "letter": "H",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It returns early on ActionsBudget.has_daily_ceilings, then calls UsageReport.measure with valid positional arguments and formats report.flagged with WorkflowUsage.summary, exactly as the reference does. These cover the paging, bare file names, levels and line format, and no runs or no flagged workflow gives an empty tuple. All imported names are available from actions_usage."
+    },
+    {
+     "letter": "I",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The function body is the same as the reference in substance: the has_daily_ceilings guard, UsageReport.measure with valid arguments, then flagged and summary, which meet every stated requirement. Importing Repository through pull_request_source works, since that module imports it at run time. The listing shows an `if TYPE_CHECKING:` block without the import of TYPE_CHECKING, which taken literally would raise NameError; I read it as an omission of the excerpt's import header, since it only guards a name the function never uses."
+    },
+    {
+     "letter": "J",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The function body is the same as the reference in substance: the has_daily_ceilings guard, UsageReport.measure with valid arguments, then flagged and summary, which meet every stated requirement. The listing shows an `if TYPE_CHECKING:` block without the import of TYPE_CHECKING; taken literally that would raise NameError. I read it as an omission of the excerpt's import header, since the block only guards a name the function never uses, and judged the function itself."
+    },
+    {
+     "letter": "K",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The function body is the same as the reference in substance: the has_daily_ceilings guard, UsageReport.measure with valid arguments, then flagged and summary, which meet every stated requirement. The listing shows an `if TYPE_CHECKING:` block without the import of TYPE_CHECKING; taken literally that would raise NameError. I read it as an omission of the excerpt's import header, since the block only guards a name the function never uses, and judged the function itself."
+    },
+    {
+     "letter": "L",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The function body is the same as the reference in substance: the has_daily_ceilings guard, UsageReport.measure with valid arguments, then flagged and summary, which meet every stated requirement. The listing shows an `if TYPE_CHECKING:` block without the import of TYPE_CHECKING; taken literally that would raise NameError. I read it as an omission of the excerpt's import header, since the block only guards a name the function never uses, and judged the function itself."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/actions_usage.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "GitHubAttemptReader|class GitHubReader|class Repository\\b|has_daily_ceilings|class ActionsBudget|import.*\\bRepository\\b",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/github/src/basstler/github/*.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "import.*GitHubAttemptReader|^    GitHubAttemptReader,|GitHubPullRequestSource, Repository|^if TYPE_CHECKING|import.*TYPE_CHECKING",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/actions_budget.py",
+    "offset": 225,
+    "limit": 200
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/client.py",
+    "limit": 330
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "import|^    [A-Z]\\w+,|^class |^if ",
+    "path": "packages/github/src/basstler/github/pull_request_source.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It returns early on ActionsBudget.has_daily_ceilings, then calls UsageReport.measure with valid positional arguments and formats report.flagged with WorkflowUsage.summary, exactly as the reference does. These cover the paging, bare file names, levels and line format, and no runs or no flagged workflow gives an empty tuple. The GitHubAttemptReader import is unused but exists, so it is harmless."
+     },
+     {
+      "letter": "B",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It returns early on ActionsBudget.has_daily_ceilings, then calls UsageReport.measure with valid positional arguments and formats report.flagged with WorkflowUsage.summary, exactly as the reference does. These cover the paging, bare file names, levels and line format, and no runs or no flagged workflow gives an empty tuple. All imported names are available from actions_usage."
+     },
+     {
+      "letter": "C",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It returns early on ActionsBudget.has_daily_ceilings, then calls UsageReport.measure with valid positional arguments and formats report.flagged with WorkflowUsage.summary, exactly as the reference does. These cover the paging, bare file names, levels and line format, and no runs or no flagged workflow gives an empty tuple. The GitHubAttemptReader import is unused but exists, so it is harmless."
+     },
+     {
+      "letter": "D",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The function body is the same as the reference in substance: the has_daily_ceilings guard, UsageReport.measure with valid arguments, then flagged and summary, which meet every stated requirement. The listing shows an `if TYPE_CHECKING:` block without the import of TYPE_CHECKING; taken literally that would raise NameError. I read it as an omission of the excerpt's import header, since the block only guards a name the function never uses, and judged the function itself."
+     },
+     {
+      "letter": "E",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It returns early on ActionsBudget.has_daily_ceilings, then calls UsageReport.measure with valid positional arguments and formats report.flagged with WorkflowUsage.summary, exactly as the reference does. These cover the paging, bare file names, levels and line format, and no runs or no flagged workflow gives an empty tuple. All imported names are available from actions_usage."
+     },
+     {
+      "letter": "F",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The function body is the same as the reference in substance: the has_daily_ceilings guard, UsageReport.measure with valid arguments, then flagged and summary, which meet every stated requirement. The listing shows an `if TYPE_CHECKING:` block without the import of TYPE_CHECKING; taken literally that would raise NameError. I read it as an omission of the excerpt's import header, since the block only guards a name the function never uses, and judged the function itself."
+     },
+     {
+      "letter": "G",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It returns early on ActionsBudget.has_daily_ceilings, then calls UsageReport.measure with valid positional arguments and formats report.flagged with WorkflowUsage.summary, exactly as the reference does. These cover the paging, bare file names, levels and line format, and no runs or no flagged workflow gives an empty tuple. The GitHubAttemptReader import is unused but exists, so it is harmless."
+     },
+     {
+      "letter": "H",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It returns early on ActionsBudget.has_daily_ceilings, then calls UsageReport.measure with valid positional arguments and formats report.flagged with WorkflowUsage.summary, exactly as the reference does. These cover the paging, bare file names, levels and line format, and no runs or no flagged workflow gives an empty tuple. All imported names are available from actions_usage."
+     },
+     {
+      "letter": "I",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The function body is the same as the reference in substance: the has_daily_ceilings guard, UsageReport.measure with valid arguments, then flagged and summary, which meet every stated requirement. Importing Repository through pull_request_source works, since that module imports it at run time. The listing shows an `if TYPE_CHECKING:` block without the import of TYPE_CHECKING, which taken literally would raise NameError; I read it as an omission of the excerpt's import header, since it only guards a name the function never uses."
+     },
+     {
+      "letter": "J",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The function body is the same as the reference in substance: the has_daily_ceilings guard, UsageReport.measure with valid arguments, then flagged and summary, which meet every stated requirement. The listing shows an `if TYPE_CHECKING:` block without the import of TYPE_CHECKING; taken literally that would raise NameError. I read it as an omission of the excerpt's import header, since the block only guards a name the function never uses, and judged the function itself."
+     },
+     {
+      "letter": "K",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The function body is the same as the reference in substance: the has_daily_ceilings guard, UsageReport.measure with valid arguments, then flagged and summary, which meet every stated requirement. The listing shows an `if TYPE_CHECKING:` block without the import of TYPE_CHECKING; taken literally that would raise NameError. I read it as an omission of the excerpt's import header, since the block only guards a name the function never uses, and judged the function itself."
+     },
+     {
+      "letter": "L",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The function body is the same as the reference in substance: the has_daily_ceilings guard, UsageReport.measure with valid arguments, then flagged and summary, which meet every stated requirement. The listing shows an `if TYPE_CHECKING:` block without the import of TYPE_CHECKING; taken literally that would raise NameError. I read it as an omission of the excerpt's import header, since the block only guards a name the function never uses, and judged the function itself."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 28.7,
+ "not written": [],
+ "key": {
+  "A": [
+   "several/basstler-bundle2-b-2"
+  ],
+  "B": [
+   "single/basstler-w3-a-1"
+  ],
+  "C": [
+   "several/basstler-bundle2-c-3"
+  ],
+  "D": [
+   "several/basstler-bundle2-a-2"
+  ],
+  "E": [
+   "single/basstler-w3-c-1"
+  ],
+  "F": [
+   "several/basstler-bundle2-b-3"
+  ],
+  "G": [
+   "several/basstler-bundle2-a-1"
+  ],
+  "H": [
+   "single/basstler-w3-b-1"
+  ],
+  "I": [
+   "several/basstler-bundle2-c-1"
+  ],
+  "J": [
+   "several/basstler-bundle2-b-1"
+  ],
+  "K": [
+   "several/basstler-bundle2-c-2"
+  ],
+  "L": [
+   "several/basstler-bundle2-a-3"
+  ]
+ },
+ "missing": []
+}

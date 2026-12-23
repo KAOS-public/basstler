@@ -1,0 +1,318 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 15384,
+  "duration_api_ms": 15272,
+  "total_cost_usd": 0.3129666,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 32286,
+   "cache_read_input_tokens": 66333,
+   "output_tokens": 2069,
+   "output_tokens_details": {
+    "thinking_tokens": 79
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 32286,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1282,
+     "cache_read_input_tokens": 26846,
+     "cache_creation_input_tokens": 10208,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10208
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The manifest.items order, the status and the None filter give exactly the required entries, and nothing is mutated.\"},{\"letter\":\"B\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless.\"},{\"letter\":\"C\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless.\"},{\"letter\":\"D\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless.\"},{\"letter\":\"E\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The manifest.items order, the status and the None filter give exactly the required entries, and nothing is mutated.\"},{\"letter\":\"F\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless.\"},{\"letter\":\"G\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless.\"},{\"letter\":\"H\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless.\"},{\"letter\":\"I\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless.\"},{\"letter\":\"J\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless.\"},{\"letter\":\"K\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The manifest.items order, the status and the None filter give exactly the required entries, and nothing is mutated.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The manifest.items order, the status and the None filter give exactly the required entries, and nothing is mutated."
+    },
+    {
+     "letter": "B",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless."
+    },
+    {
+     "letter": "C",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless."
+    },
+    {
+     "letter": "D",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless."
+    },
+    {
+     "letter": "E",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The manifest.items order, the status and the None filter give exactly the required entries, and nothing is mutated."
+    },
+    {
+     "letter": "F",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless."
+    },
+    {
+     "letter": "G",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless."
+    },
+    {
+     "letter": "H",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless."
+    },
+    {
+     "letter": "I",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless."
+    },
+    {
+     "letter": "J",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless."
+    },
+    {
+     "letter": "K",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The manifest.items order, the status and the None filter give exactly the required entries, and nothing is mutated."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/plan/src/basstler/plan/model.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^class Repository|pull_request_number is not None|ItemStatus\\.DONE|class PlanDocument|def .*(pending|unfinished|open_pull)",
+    "output_mode": "content",
+    "type": "py"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "**/github/repository.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "pull_request_number is (not )?None|ItemStatus\\.DONE|repository_of\\(",
+    "output_mode": "content",
+    "glob": "**/src/**/*.py",
+    "context": 4
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class Repository|def parse",
+    "output_mode": "content",
+    "-A": 22,
+    "path": "packages/github/src/basstler/github/repository.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/root/.claude/projects/-tmp-claude-0-s-632741852600-<work>-base-basstler-source/142edd67-7e32-45c5-82f7-f76a969863e4/tool-results/toolu_01ARNzAEvvi3ZQgbxxSM6Eti.txt"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The manifest.items order, the status and the None filter give exactly the required entries, and nothing is mutated."
+     },
+     {
+      "letter": "B",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless."
+     },
+     {
+      "letter": "C",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless."
+     },
+     {
+      "letter": "D",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless."
+     },
+     {
+      "letter": "E",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The manifest.items order, the status and the None filter give exactly the required entries, and nothing is mutated."
+     },
+     {
+      "letter": "F",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless."
+     },
+     {
+      "letter": "G",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless."
+     },
+     {
+      "letter": "H",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless."
+     },
+     {
+      "letter": "I",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless."
+     },
+     {
+      "letter": "J",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The body is the same as the reference; the extra PlanDocument import exists and is harmless."
+     },
+     {
+      "letter": "K",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PlanManifest.repository_of for the own-or-default repository, which handles missing and empty entries. The manifest.items order, the status and the None filter give exactly the required entries, and nothing is mutated."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 15.9,
+ "not written": [],
+ "key": {
+  "A": [
+   "single/basstler-w65-b-1"
+  ],
+  "B": [
+   "several/basstler-bundle3-b-3"
+  ],
+  "C": [
+   "several/basstler-bundle3-c-1"
+  ],
+  "D": [
+   "several/basstler-bundle3-c-3"
+  ],
+  "E": [
+   "single/basstler-w65-c-1"
+  ],
+  "F": [
+   "several/basstler-bundle3-a-2"
+  ],
+  "G": [
+   "several/basstler-bundle3-a-1"
+  ],
+  "H": [
+   "several/basstler-bundle3-b-1",
+   "several/basstler-bundle3-b-2"
+  ],
+  "I": [
+   "several/basstler-bundle3-c-2"
+  ],
+  "J": [
+   "several/basstler-bundle3-a-3"
+  ],
+  "K": [
+   "single/basstler-w65-a-1"
+  ]
+ },
+ "missing": []
+}

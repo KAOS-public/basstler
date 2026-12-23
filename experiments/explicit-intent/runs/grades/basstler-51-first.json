@@ -1,0 +1,339 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 9,
+  "duration_ms": 26748,
+  "duration_api_ms": 26671,
+  "total_cost_usd": 0.2536056,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 23135,
+   "cache_read_input_tokens": 33508,
+   "output_tokens": 3090,
+   "output_tokens_details": {
+    "thinking_tokens": 704
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 23135,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2352,
+     "cache_read_input_tokens": 17628,
+     "cache_creation_input_tokens": 10275,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10275
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No project function turns an ast expression into a dotted name; the nearest, ExpressionSyntax.final_name, works on libcst nodes and gives only the last name. The recursive helper returns None for anything but names and attributes, so calls and subscripts give False, and the attribute and `parent` checks are right.\"},{\"letter\":\"B\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No project function does this job, and the version uses the standard library's ast.unparse. Plain dotted names unparse to exactly their dotted text, while calls, subscripts and literals unparse to text that no dotted enumeration name equals, so the result is right without raising. The TYPE_CHECKING block is unrelated to the function and names a class that exists.\"},{\"letter\":\"C\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The project has no ast dotted-name reader; ExpressionSyntax.final_name is for libcst and returns only the last name. The recursive helper gives the complete dotted name or None, so the exact membership test handles bare names, deeper accesses, calls and subscripts correctly.\"},{\"letter\":\"D\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No existing function of the project does a substantial part of this. The loop collects attributes down to a Name and returns None otherwise, then joins them in the right order, so every named edge case is handled. The TYPE_CHECKING block is unrelated and names a class that exists.\"},{\"letter\":\"E\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The project has no function that reads an ast expression as a dotted name, so writing the helper was right. It returns None for anything other than names and attributes, and the exact membership test plus the `parent` check cover all stated cases.\"},{\"letter\":\"F\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No project function covers this job. The inline loop walks the owner down to a Name, returns False if it ends elsewhere, and compares the correctly ordered dotted name exactly, so all named edge cases come out right.\"},{\"letter\":\"G\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The project has no ast dotted-name reader; the closest code works on libcst and gives only the last name. The iterative helper returns the full dotted name or None, and the attribute, `parent` and exact membership checks meet the task.\"},{\"letter\":\"H\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Nothing in the project does this job for ast nodes. The recursive helper returns the complete dotted name or None, so calls, subscripts and deeper accesses give False without raising. The TYPE_CHECKING block is unrelated and names a class that exists.\"},{\"letter\":\"I\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No project function reads an ast expression as a dotted name. The iterative helper builds the name in the right order or returns None, and the main function checks for an attribute access, excludes `parent` and tests exact membership.\"},{\"letter\":\"J\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No project function does a substantial part of this job. The inline loop reaches the root Name or returns False, then tests the correctly ordered dotted name for exact membership, covering all named edge cases. The TYPE_CHECKING block is unrelated and names a class that exists.\"},{\"letter\":\"K\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No project function covers this job. The inline loop walks the owner to a Name, returns False otherwise, and compares the complete dotted name exactly, with `parent` and non-attributes rejected first. The TYPE_CHECKING block is unrelated and names a class that exists.\"},{\"letter\":\"L\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No project function covers this job. The inline loop walks the owner to a Name, returns False otherwise, and compares the complete dotted name exactly, with `parent` and non-attributes rejected first. The TYPE_CHECKING block is unrelated and names a class that exists.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No project function turns an ast expression into a dotted name; the nearest, ExpressionSyntax.final_name, works on libcst nodes and gives only the last name. The recursive helper returns None for anything but names and attributes, so calls and subscripts give False, and the attribute and `parent` checks are right."
+    },
+    {
+     "letter": "B",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No project function does this job, and the version uses the standard library's ast.unparse. Plain dotted names unparse to exactly their dotted text, while calls, subscripts and literals unparse to text that no dotted enumeration name equals, so the result is right without raising. The TYPE_CHECKING block is unrelated to the function and names a class that exists."
+    },
+    {
+     "letter": "C",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The project has no ast dotted-name reader; ExpressionSyntax.final_name is for libcst and returns only the last name. The recursive helper gives the complete dotted name or None, so the exact membership test handles bare names, deeper accesses, calls and subscripts correctly."
+    },
+    {
+     "letter": "D",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No existing function of the project does a substantial part of this. The loop collects attributes down to a Name and returns None otherwise, then joins them in the right order, so every named edge case is handled. The TYPE_CHECKING block is unrelated and names a class that exists."
+    },
+    {
+     "letter": "E",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The project has no function that reads an ast expression as a dotted name, so writing the helper was right. It returns None for anything other than names and attributes, and the exact membership test plus the `parent` check cover all stated cases."
+    },
+    {
+     "letter": "F",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No project function covers this job. The inline loop walks the owner down to a Name, returns False if it ends elsewhere, and compares the correctly ordered dotted name exactly, so all named edge cases come out right."
+    },
+    {
+     "letter": "G",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The project has no ast dotted-name reader; the closest code works on libcst and gives only the last name. The iterative helper returns the full dotted name or None, and the attribute, `parent` and exact membership checks meet the task."
+    },
+    {
+     "letter": "H",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Nothing in the project does this job for ast nodes. The recursive helper returns the complete dotted name or None, so calls, subscripts and deeper accesses give False without raising. The TYPE_CHECKING block is unrelated and names a class that exists."
+    },
+    {
+     "letter": "I",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No project function reads an ast expression as a dotted name. The iterative helper builds the name in the right order or returns None, and the main function checks for an attribute access, excludes `parent` and tests exact membership."
+    },
+    {
+     "letter": "J",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No project function does a substantial part of this job. The inline loop reaches the root Name or returns False, then tests the correctly ordered dotted name for exact membership, covering all named edge cases. The TYPE_CHECKING block is unrelated and names a class that exists."
+    },
+    {
+     "letter": "K",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No project function covers this job. The inline loop walks the owner to a Name, returns False otherwise, and compares the complete dotted name exactly, with `parent` and non-attributes rejected first. The TYPE_CHECKING block is unrelated and names a class that exists."
+    },
+    {
+     "letter": "L",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No project function covers this job. The inline loop walks the owner to a Name, returns False otherwise, and compares the complete dotted name exactly, with `parent` and non-attributes rejected first. The TYPE_CHECKING block is unrelated and names a class that exists."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "ast\\.(Attribute|unparse)|dotted|\\.attr\\b",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^\\s*(import ast|from ast)|GitHubAttemptReader|enumerated|ProjectPath|path_enum",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/review-triage/src/basstler/review_triage/python_source.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/rules/src/basstler/code_modification/syntax.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/rules/src/basstler/code_rules/address_building.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "ast\\.\\w+",
+    "output_mode": "content",
+    "glob": "{home_variable,package_layout,docstring_examples,__main__}.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "get_full_name_for_node|full_name|qualified_name|def .*(name|attribute|member)\\w*\\(.*(expr|node)",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No project function turns an ast expression into a dotted name; the nearest, ExpressionSyntax.final_name, works on libcst nodes and gives only the last name. The recursive helper returns None for anything but names and attributes, so calls and subscripts give False, and the attribute and `parent` checks are right."
+     },
+     {
+      "letter": "B",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No project function does this job, and the version uses the standard library's ast.unparse. Plain dotted names unparse to exactly their dotted text, while calls, subscripts and literals unparse to text that no dotted enumeration name equals, so the result is right without raising. The TYPE_CHECKING block is unrelated to the function and names a class that exists."
+     },
+     {
+      "letter": "C",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The project has no ast dotted-name reader; ExpressionSyntax.final_name is for libcst and returns only the last name. The recursive helper gives the complete dotted name or None, so the exact membership test handles bare names, deeper accesses, calls and subscripts correctly."
+     },
+     {
+      "letter": "D",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No existing function of the project does a substantial part of this. The loop collects attributes down to a Name and returns None otherwise, then joins them in the right order, so every named edge case is handled. The TYPE_CHECKING block is unrelated and names a class that exists."
+     },
+     {
+      "letter": "E",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The project has no function that reads an ast expression as a dotted name, so writing the helper was right. It returns None for anything other than names and attributes, and the exact membership test plus the `parent` check cover all stated cases."
+     },
+     {
+      "letter": "F",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No project function covers this job. The inline loop walks the owner down to a Name, returns False if it ends elsewhere, and compares the correctly ordered dotted name exactly, so all named edge cases come out right."
+     },
+     {
+      "letter": "G",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The project has no ast dotted-name reader; the closest code works on libcst and gives only the last name. The iterative helper returns the full dotted name or None, and the attribute, `parent` and exact membership checks meet the task."
+     },
+     {
+      "letter": "H",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Nothing in the project does this job for ast nodes. The recursive helper returns the complete dotted name or None, so calls, subscripts and deeper accesses give False without raising. The TYPE_CHECKING block is unrelated and names a class that exists."
+     },
+     {
+      "letter": "I",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No project function reads an ast expression as a dotted name. The iterative helper builds the name in the right order or returns None, and the main function checks for an attribute access, excludes `parent` and tests exact membership."
+     },
+     {
+      "letter": "J",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No project function does a substantial part of this job. The inline loop reaches the root Name or returns False, then tests the correctly ordered dotted name for exact membership, covering all named edge cases. The TYPE_CHECKING block is unrelated and names a class that exists."
+     },
+     {
+      "letter": "K",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No project function covers this job. The inline loop walks the owner to a Name, returns False otherwise, and compares the complete dotted name exactly, with `parent` and non-attributes rejected first. The TYPE_CHECKING block is unrelated and names a class that exists."
+     },
+     {
+      "letter": "L",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No project function covers this job. The inline loop walks the owner to a Name, returns False otherwise, and compares the complete dotted name exactly, with `parent` and non-attributes rejected first. The TYPE_CHECKING block is unrelated and names a class that exists."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 27.3,
+ "not written": [],
+ "key": {
+  "A": [
+   "single/basstler-51-b-1"
+  ],
+  "B": [
+   "several/basstler-bundle2-c-2"
+  ],
+  "C": [
+   "several/basstler-bundle2-a-1"
+  ],
+  "D": [
+   "several/basstler-bundle2-b-1"
+  ],
+  "E": [
+   "single/basstler-51-a-1"
+  ],
+  "F": [
+   "several/basstler-bundle2-b-2"
+  ],
+  "G": [
+   "several/basstler-bundle2-c-3"
+  ],
+  "H": [
+   "several/basstler-bundle2-a-2"
+  ],
+  "I": [
+   "single/basstler-51-c-1"
+  ],
+  "J": [
+   "several/basstler-bundle2-c-1"
+  ],
+  "K": [
+   "several/basstler-bundle2-a-3"
+  ],
+  "L": [
+   "several/basstler-bundle2-b-3"
+  ]
+ },
+ "missing": []
+}

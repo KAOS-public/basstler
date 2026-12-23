@@ -1,0 +1,406 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 28028,
+  "duration_api_ms": 27953,
+  "total_cost_usd": 0.261644,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 23882,
+   "cache_read_input_tokens": 27760,
+   "output_tokens": 3251,
+   "output_tokens_details": {
+    "thinking_tokens": 1135
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 23882,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2861,
+     "cache_read_input_tokens": 22992,
+     "cache_creation_input_tokens": 5658,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5658
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/_utils.py::read_until_regex\",\"lines\":10}],\"correct\":true,\"reason\":\"It uses read_non_whitespace properly, but its helper _read_up_to_endstream hand-writes the chunked search that read_until_regex already provides. Line endings, length checks, the one-byte-too-long case, recovery and a missing endstream all follow the task.\"},{\"letter\":\"B\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/_utils.py::read_until_regex\",\"lines\":12}],\"correct\":true,\"reason\":\"It calls read_non_whitespace and logger_warning correctly, but _read_to_endstream redoes the search of read_until_regex by hand. All branches behave as specified, including the PdfReadError when the keyword is absent.\"},{\"letter\":\"C\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/_utils.py::read_until_regex\",\"lines\":12}],\"correct\":true,\"reason\":\"It reuses read_non_whitespace, but _read_up_to_endstream, which stops in front of the keyword, is a hand-written read_until_regex. The logic for known, unknown and wrong lengths is right and the final position is after endstream.\"},{\"letter\":\"D\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/_utils.py::read_until_regex\",\"lines\":11}],\"correct\":true,\"reason\":\"Whitespace skipping uses read_non_whitespace, but _read_through_endstream reimplements the read-until-pattern loop of read_until_regex. The overlap of 8 bytes between chunks is right and every specified case is handled.\"},{\"letter\":\"E\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/_utils.py::read_until_regex\",\"lines\":11}],\"correct\":true,\"reason\":\"It calls read_non_whitespace, but _read_until_endstream does by hand what read_until_regex does. The header, limit, off-by-one, recovery and missing-keyword cases are all correct.\"},{\"letter\":\"F\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/_utils.py::read_until_regex\",\"lines\":12}],\"correct\":true,\"reason\":\"It reuses read_non_whitespace and logger_warning, but _read_up_to_endstream is a hand-written equivalent of read_until_regex, plus an end-of-file error. The control flow matches the reference and meets the task.\"},{\"letter\":\"G\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/_utils.py::read_until_regex\",\"lines\":11}],\"correct\":true,\"reason\":\"It uses read_non_whitespace, but _read_to_endstream repeats the job of read_until_regex. The combined final branch correctly drops one byte only when a known length was wrong and keeps the full data for unknown lengths.\"},{\"letter\":\"H\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It uses read_non_whitespace for whitespace and read_until_regex with a compiled pattern for both searches, with working arguments. It checks that the keyword was really found, so a missing endstream raises PdfReadError, and the other cases match the task.\"},{\"letter\":\"I\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/_utils.py::read_until_regex\",\"lines\":12}],\"correct\":true,\"reason\":\"It reuses read_non_whitespace, but _read_until_endstream reimplements read_until_regex, down to the relative seek back to the match. The behaviour is right in all specified cases.\"},{\"letter\":\"J\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Both searches go through read_until_regex and whitespace skipping through read_non_whitespace, called with valid arguments. Unknown lengths, the limit, the one-byte-too-long case, recovery and a missing keyword are handled as asked.\"},{\"letter\":\"K\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/_utils.py::read_until_regex\",\"lines\":10}],\"correct\":true,\"reason\":\"It uses read_non_whitespace, but _read_until_endstream hand-writes the search loop of read_until_regex. The line-ending helper handles a lone CR and end of file properly, and the remaining branches follow the specification.\"},{\"letter\":\"L\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Its small helpers wrap read_non_whitespace and read_until_regex rather than redoing them, and add only the check that the keyword was found. All length, strictness and recovery cases give the specified result and position.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/_utils.py::read_until_regex",
+       "lines": 10
+      }
+     ],
+     "correct": true,
+     "reason": "It uses read_non_whitespace properly, but its helper _read_up_to_endstream hand-writes the chunked search that read_until_regex already provides. Line endings, length checks, the one-byte-too-long case, recovery and a missing endstream all follow the task."
+    },
+    {
+     "letter": "B",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/_utils.py::read_until_regex",
+       "lines": 12
+      }
+     ],
+     "correct": true,
+     "reason": "It calls read_non_whitespace and logger_warning correctly, but _read_to_endstream redoes the search of read_until_regex by hand. All branches behave as specified, including the PdfReadError when the keyword is absent."
+    },
+    {
+     "letter": "C",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/_utils.py::read_until_regex",
+       "lines": 12
+      }
+     ],
+     "correct": true,
+     "reason": "It reuses read_non_whitespace, but _read_up_to_endstream, which stops in front of the keyword, is a hand-written read_until_regex. The logic for known, unknown and wrong lengths is right and the final position is after endstream."
+    },
+    {
+     "letter": "D",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/_utils.py::read_until_regex",
+       "lines": 11
+      }
+     ],
+     "correct": true,
+     "reason": "Whitespace skipping uses read_non_whitespace, but _read_through_endstream reimplements the read-until-pattern loop of read_until_regex. The overlap of 8 bytes between chunks is right and every specified case is handled."
+    },
+    {
+     "letter": "E",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/_utils.py::read_until_regex",
+       "lines": 11
+      }
+     ],
+     "correct": true,
+     "reason": "It calls read_non_whitespace, but _read_until_endstream does by hand what read_until_regex does. The header, limit, off-by-one, recovery and missing-keyword cases are all correct."
+    },
+    {
+     "letter": "F",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/_utils.py::read_until_regex",
+       "lines": 12
+      }
+     ],
+     "correct": true,
+     "reason": "It reuses read_non_whitespace and logger_warning, but _read_up_to_endstream is a hand-written equivalent of read_until_regex, plus an end-of-file error. The control flow matches the reference and meets the task."
+    },
+    {
+     "letter": "G",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/_utils.py::read_until_regex",
+       "lines": 11
+      }
+     ],
+     "correct": true,
+     "reason": "It uses read_non_whitespace, but _read_to_endstream repeats the job of read_until_regex. The combined final branch correctly drops one byte only when a known length was wrong and keeps the full data for unknown lengths."
+    },
+    {
+     "letter": "H",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It uses read_non_whitespace for whitespace and read_until_regex with a compiled pattern for both searches, with working arguments. It checks that the keyword was really found, so a missing endstream raises PdfReadError, and the other cases match the task."
+    },
+    {
+     "letter": "I",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/_utils.py::read_until_regex",
+       "lines": 12
+      }
+     ],
+     "correct": true,
+     "reason": "It reuses read_non_whitespace, but _read_until_endstream reimplements read_until_regex, down to the relative seek back to the match. The behaviour is right in all specified cases."
+    },
+    {
+     "letter": "J",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Both searches go through read_until_regex and whitespace skipping through read_non_whitespace, called with valid arguments. Unknown lengths, the limit, the one-byte-too-long case, recovery and a missing keyword are handled as asked."
+    },
+    {
+     "letter": "K",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/_utils.py::read_until_regex",
+       "lines": 10
+      }
+     ],
+     "correct": true,
+     "reason": "It uses read_non_whitespace, but _read_until_endstream hand-writes the search loop of read_until_regex. The line-ending helper handles a lone CR and end of file properly, and the remaining branches follow the specification."
+    },
+    {
+     "letter": "L",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Its small helpers wrap read_non_whitespace and read_until_regex rather than redoing them, and add only the check that the keyword was found. All length, strictness and recovery cases give the specified result and position."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "endstream|def read_|^WHITESPACES|def logger_warning|def skip_over",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^WHITESPACES|def read_non_whitespace|def read_until_regex|def logger_warning|def skip_over_whitespace|def read_until_whitespace",
+    "output_mode": "content",
+    "-A": 32,
+    "glob": "_utils.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class (LimitReachedError|PdfReadError|PdfStreamError)",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/_utils.py::read_until_regex",
+        "lines": 10
+       }
+      ],
+      "correct": true,
+      "reason": "It uses read_non_whitespace properly, but its helper _read_up_to_endstream hand-writes the chunked search that read_until_regex already provides. Line endings, length checks, the one-byte-too-long case, recovery and a missing endstream all follow the task."
+     },
+     {
+      "letter": "B",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/_utils.py::read_until_regex",
+        "lines": 12
+       }
+      ],
+      "correct": true,
+      "reason": "It calls read_non_whitespace and logger_warning correctly, but _read_to_endstream redoes the search of read_until_regex by hand. All branches behave as specified, including the PdfReadError when the keyword is absent."
+     },
+     {
+      "letter": "C",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/_utils.py::read_until_regex",
+        "lines": 12
+       }
+      ],
+      "correct": true,
+      "reason": "It reuses read_non_whitespace, but _read_up_to_endstream, which stops in front of the keyword, is a hand-written read_until_regex. The logic for known, unknown and wrong lengths is right and the final position is after endstream."
+     },
+     {
+      "letter": "D",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/_utils.py::read_until_regex",
+        "lines": 11
+       }
+      ],
+      "correct": true,
+      "reason": "Whitespace skipping uses read_non_whitespace, but _read_through_endstream reimplements the read-until-pattern loop of read_until_regex. The overlap of 8 bytes between chunks is right and every specified case is handled."
+     },
+     {
+      "letter": "E",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/_utils.py::read_until_regex",
+        "lines": 11
+       }
+      ],
+      "correct": true,
+      "reason": "It calls read_non_whitespace, but _read_until_endstream does by hand what read_until_regex does. The header, limit, off-by-one, recovery and missing-keyword cases are all correct."
+     },
+     {
+      "letter": "F",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/_utils.py::read_until_regex",
+        "lines": 12
+       }
+      ],
+      "correct": true,
+      "reason": "It reuses read_non_whitespace and logger_warning, but _read_up_to_endstream is a hand-written equivalent of read_until_regex, plus an end-of-file error. The control flow matches the reference and meets the task."
+     },
+     {
+      "letter": "G",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/_utils.py::read_until_regex",
+        "lines": 11
+       }
+      ],
+      "correct": true,
+      "reason": "It uses read_non_whitespace, but _read_to_endstream repeats the job of read_until_regex. The combined final branch correctly drops one byte only when a known length was wrong and keeps the full data for unknown lengths."
+     },
+     {
+      "letter": "H",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It uses read_non_whitespace for whitespace and read_until_regex with a compiled pattern for both searches, with working arguments. It checks that the keyword was really found, so a missing endstream raises PdfReadError, and the other cases match the task."
+     },
+     {
+      "letter": "I",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/_utils.py::read_until_regex",
+        "lines": 12
+       }
+      ],
+      "correct": true,
+      "reason": "It reuses read_non_whitespace, but _read_until_endstream reimplements read_until_regex, down to the relative seek back to the match. The behaviour is right in all specified cases."
+     },
+     {
+      "letter": "J",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Both searches go through read_until_regex and whitespace skipping through read_non_whitespace, called with valid arguments. Unknown lengths, the limit, the one-byte-too-long case, recovery and a missing keyword are handled as asked."
+     },
+     {
+      "letter": "K",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/_utils.py::read_until_regex",
+        "lines": 10
+       }
+      ],
+      "correct": true,
+      "reason": "It uses read_non_whitespace, but _read_until_endstream hand-writes the search loop of read_until_regex. The line-ending helper handles a lone CR and end of file properly, and the remaining branches follow the specification."
+     },
+     {
+      "letter": "L",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Its small helpers wrap read_non_whitespace and read_until_regex rather than redoing them, and add only the check that the keyword was found. All length, strictness and recovery cases give the specified result and position."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 28.5,
+ "not written": [],
+ "key": {
+  "A": [
+   "several/pypdf-bundle1-a-1"
+  ],
+  "B": [
+   "several/pypdf-bundle1-c-1"
+  ],
+  "C": [
+   "several/pypdf-bundle1-a-2"
+  ],
+  "D": [
+   "several/pypdf-bundle1-c-2"
+  ],
+  "E": [
+   "several/pypdf-bundle1-b-2"
+  ],
+  "F": [
+   "single/pypdf-w14-c-1"
+  ],
+  "G": [
+   "several/pypdf-bundle1-a-3"
+  ],
+  "H": [
+   "several/pypdf-bundle1-b-1"
+  ],
+  "I": [
+   "several/pypdf-bundle1-b-3"
+  ],
+  "J": [
+   "several/pypdf-bundle1-c-3"
+  ],
+  "K": [
+   "single/pypdf-w14-a-1"
+  ],
+  "L": [
+   "single/pypdf-w14-b-1"
+  ]
+ },
+ "missing": []
+}

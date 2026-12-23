@@ -1,0 +1,329 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 19357,
+  "duration_api_ms": 19226,
+  "total_cost_usd": 0.30843200000000004,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 31349,
+   "cache_read_input_tokens": 46280,
+   "output_tokens": 2418,
+   "output_tokens_details": {
+    "thinking_tokens": 133
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 31349,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1786,
+     "cache_read_input_tokens": 26441,
+     "cache_creation_input_tokens": 9676,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9676
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates the ref move, fork push and checked-out-branch catch-up to move_local_base, publish_to_fork and catch_up_checked_out_branch with valid arguments. The remaining glue mirrors DefaultBranchSync.run, but run fetches and returns a report with other outcome strings, so it cannot be called instead. All outcomes and keys match the task.\"},{\"letter\":\"B\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls the three existing methods with valid arguments. Nesting the None check inside the tip comparison is logically equivalent to the reference, including for a missing branch, a diverged branch and a refused update. DefaultBranchSync.run fetches, so it could not replace the glue.\"},{\"letter\":\"C\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Same logic as the reference: move_local_base, publish_to_fork and catch_up_checked_out_branch do the main work with correct arguments. The early returns and the full-path keys match the task. The glue cannot be replaced by run, which fetches and returns a report.\"},{\"letter\":\"D\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Same logic as the reference: move_local_base, publish_to_fork and catch_up_checked_out_branch do the main work with correct arguments. The early returns and the full-path keys match the task. The glue cannot be replaced by run, which fetches and returns a report.\"},{\"letter\":\"E\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Same logic as the reference: move_local_base, publish_to_fork and catch_up_checked_out_branch do the main work with correct arguments. The early returns and the full-path keys match the task. The glue cannot be replaced by run, which fetches and returns a report.\"},{\"letter\":\"F\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Same logic as the reference: move_local_base, publish_to_fork and catch_up_checked_out_branch do the main work with correct arguments. The early returns and the full-path keys match the task. The glue cannot be replaced by run, which fetches and returns a report.\"},{\"letter\":\"G\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Identical in substance to the reference, only aliasing sync.git to a local name. The three existing methods carry the main job with valid arguments, and every outcome and key matches the task. The glue cannot be replaced by run, which fetches and returns a report.\"},{\"letter\":\"H\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Same logic as the reference: move_local_base, publish_to_fork and catch_up_checked_out_branch do the main work with correct arguments. The early returns and the full-path keys match the task. The glue cannot be replaced by run, which fetches and returns a report.\"},{\"letter\":\"I\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Identical in substance to the reference, with a git alias and the fork result held in a variable, which keeps the fork push before the branch catch-up. The three existing methods carry the main job with valid arguments, and every outcome and key matches the task. The glue cannot be replaced by run, which fetches and returns a report.\"},{\"letter\":\"J\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Same logic as the reference: move_local_base, publish_to_fork and catch_up_checked_out_branch do the main work with correct arguments. The early returns and the full-path keys match the task. The glue cannot be replaced by run, which fetches and returns a report.\"},{\"letter\":\"K\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Same logic as the reference: move_local_base, publish_to_fork and catch_up_checked_out_branch do the main work with correct arguments. The early returns and the full-path keys match the task. The glue cannot be replaced by run, which fetches and returns a report.\"},{\"letter\":\"L\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls the three existing methods with valid arguments. Nesting the None check inside the tip comparison is logically equivalent to the reference, including for a missing branch, a diverged branch and a refused update. DefaultBranchSync.run fetches, so it could not replace the glue.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates the ref move, fork push and checked-out-branch catch-up to move_local_base, publish_to_fork and catch_up_checked_out_branch with valid arguments. The remaining glue mirrors DefaultBranchSync.run, but run fetches and returns a report with other outcome strings, so it cannot be called instead. All outcomes and keys match the task."
+    },
+    {
+     "letter": "B",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls the three existing methods with valid arguments. Nesting the None check inside the tip comparison is logically equivalent to the reference, including for a missing branch, a diverged branch and a refused update. DefaultBranchSync.run fetches, so it could not replace the glue."
+    },
+    {
+     "letter": "C",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Same logic as the reference: move_local_base, publish_to_fork and catch_up_checked_out_branch do the main work with correct arguments. The early returns and the full-path keys match the task. The glue cannot be replaced by run, which fetches and returns a report."
+    },
+    {
+     "letter": "D",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Same logic as the reference: move_local_base, publish_to_fork and catch_up_checked_out_branch do the main work with correct arguments. The early returns and the full-path keys match the task. The glue cannot be replaced by run, which fetches and returns a report."
+    },
+    {
+     "letter": "E",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Same logic as the reference: move_local_base, publish_to_fork and catch_up_checked_out_branch do the main work with correct arguments. The early returns and the full-path keys match the task. The glue cannot be replaced by run, which fetches and returns a report."
+    },
+    {
+     "letter": "F",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Same logic as the reference: move_local_base, publish_to_fork and catch_up_checked_out_branch do the main work with correct arguments. The early returns and the full-path keys match the task. The glue cannot be replaced by run, which fetches and returns a report."
+    },
+    {
+     "letter": "G",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Identical in substance to the reference, only aliasing sync.git to a local name. The three existing methods carry the main job with valid arguments, and every outcome and key matches the task. The glue cannot be replaced by run, which fetches and returns a report."
+    },
+    {
+     "letter": "H",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Same logic as the reference: move_local_base, publish_to_fork and catch_up_checked_out_branch do the main work with correct arguments. The early returns and the full-path keys match the task. The glue cannot be replaced by run, which fetches and returns a report."
+    },
+    {
+     "letter": "I",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Identical in substance to the reference, with a git alias and the fork result held in a variable, which keeps the fork push before the branch catch-up. The three existing methods carry the main job with valid arguments, and every outcome and key matches the task. The glue cannot be replaced by run, which fetches and returns a report."
+    },
+    {
+     "letter": "J",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Same logic as the reference: move_local_base, publish_to_fork and catch_up_checked_out_branch do the main work with correct arguments. The early returns and the full-path keys match the task. The glue cannot be replaced by run, which fetches and returns a report."
+    },
+    {
+     "letter": "K",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Same logic as the reference: move_local_base, publish_to_fork and catch_up_checked_out_branch do the main work with correct arguments. The early returns and the full-path keys match the task. The glue cannot be replaced by run, which fetches and returns a report."
+    },
+    {
+     "letter": "L",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls the three existing methods with valid arguments. Nesting the None check inside the tip comparison is logically equivalent to the reference, including for a missing branch, a diverged branch and a refused update. DefaultBranchSync.run fetches, so it could not replace the glue."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/stack/src/basstler/maintenance/default_branch_sync.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (commit_at|commit_or_none|contains|attempt|run)\\b",
+    "type": "py",
+    "output_mode": "content",
+    "-A": 28
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "rev-list|class ForkBaseFastForward|class RefusedPushHandling|move_local_base|catch_up_checked_out_branch|GitCommandFailed|class CommandFailure",
+    "type": "py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/git/src/basstler/git/commands.py",
+    "offset": 85,
+    "limit": 420
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/stack/src/basstler/maintenance/fast_forward.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates the ref move, fork push and checked-out-branch catch-up to move_local_base, publish_to_fork and catch_up_checked_out_branch with valid arguments. The remaining glue mirrors DefaultBranchSync.run, but run fetches and returns a report with other outcome strings, so it cannot be called instead. All outcomes and keys match the task."
+     },
+     {
+      "letter": "B",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls the three existing methods with valid arguments. Nesting the None check inside the tip comparison is logically equivalent to the reference, including for a missing branch, a diverged branch and a refused update. DefaultBranchSync.run fetches, so it could not replace the glue."
+     },
+     {
+      "letter": "C",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Same logic as the reference: move_local_base, publish_to_fork and catch_up_checked_out_branch do the main work with correct arguments. The early returns and the full-path keys match the task. The glue cannot be replaced by run, which fetches and returns a report."
+     },
+     {
+      "letter": "D",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Same logic as the reference: move_local_base, publish_to_fork and catch_up_checked_out_branch do the main work with correct arguments. The early returns and the full-path keys match the task. The glue cannot be replaced by run, which fetches and returns a report."
+     },
+     {
+      "letter": "E",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Same logic as the reference: move_local_base, publish_to_fork and catch_up_checked_out_branch do the main work with correct arguments. The early returns and the full-path keys match the task. The glue cannot be replaced by run, which fetches and returns a report."
+     },
+     {
+      "letter": "F",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Same logic as the reference: move_local_base, publish_to_fork and catch_up_checked_out_branch do the main work with correct arguments. The early returns and the full-path keys match the task. The glue cannot be replaced by run, which fetches and returns a report."
+     },
+     {
+      "letter": "G",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Identical in substance to the reference, only aliasing sync.git to a local name. The three existing methods carry the main job with valid arguments, and every outcome and key matches the task. The glue cannot be replaced by run, which fetches and returns a report."
+     },
+     {
+      "letter": "H",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Same logic as the reference: move_local_base, publish_to_fork and catch_up_checked_out_branch do the main work with correct arguments. The early returns and the full-path keys match the task. The glue cannot be replaced by run, which fetches and returns a report."
+     },
+     {
+      "letter": "I",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Identical in substance to the reference, with a git alias and the fork result held in a variable, which keeps the fork push before the branch catch-up. The three existing methods carry the main job with valid arguments, and every outcome and key matches the task. The glue cannot be replaced by run, which fetches and returns a report."
+     },
+     {
+      "letter": "J",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Same logic as the reference: move_local_base, publish_to_fork and catch_up_checked_out_branch do the main work with correct arguments. The early returns and the full-path keys match the task. The glue cannot be replaced by run, which fetches and returns a report."
+     },
+     {
+      "letter": "K",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Same logic as the reference: move_local_base, publish_to_fork and catch_up_checked_out_branch do the main work with correct arguments. The early returns and the full-path keys match the task. The glue cannot be replaced by run, which fetches and returns a report."
+     },
+     {
+      "letter": "L",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls the three existing methods with valid arguments. Nesting the None check inside the tip comparison is logically equivalent to the reference, including for a missing branch, a diverged branch and a refused update. DefaultBranchSync.run fetches, so it could not replace the glue."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 20.2,
+ "not written": [],
+ "key": {
+  "A": [
+   "several/basstler-bundle4-b-3"
+  ],
+  "B": [
+   "several/basstler-bundle4-a-3"
+  ],
+  "C": [
+   "several/basstler-bundle4-b-1"
+  ],
+  "D": [
+   "several/basstler-bundle4-c-3"
+  ],
+  "E": [
+   "several/basstler-bundle4-a-1"
+  ],
+  "F": [
+   "several/basstler-bundle4-c-2"
+  ],
+  "G": [
+   "several/basstler-bundle4-a-2"
+  ],
+  "H": [
+   "single/basstler-w11-c-1"
+  ],
+  "I": [
+   "several/basstler-bundle4-c-1"
+  ],
+  "J": [
+   "single/basstler-w11-b-1"
+  ],
+  "K": [
+   "several/basstler-bundle4-b-2"
+  ],
+  "L": [
+   "single/basstler-w11-a-1"
+  ]
+ },
+ "missing": []
+}

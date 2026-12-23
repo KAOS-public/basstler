@@ -1,0 +1,303 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 18621,
+  "duration_api_ms": 18559,
+  "total_cost_usd": 0.14245760000000002,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 11355,
+   "cache_read_input_tokens": 28068,
+   "output_tokens": 2299,
+   "output_tokens_details": {
+    "thinking_tokens": 204
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 11355,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1641,
+     "cache_read_input_tokens": 14115,
+     "cache_creation_input_tokens": 2008,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2008
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape (interpolation first), so nothing does this job. The two-element pattern with the exact constant, conversion=-1 and format_spec=None rejects every named edge case, including {path:}, and returns the expression.\"},{\"letter\":\"B\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No project function or constant covers the file:// prefix or this f-string shape; appends_to_an_address checks something else. The guard comparing the constant with file:// is equivalent to a literal pattern, and the exact two-element match with conversion=-1 and format_spec=None handles all named cases.\"},{\"letter\":\"C\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No project function or constant covers the file:// prefix or this f-string shape; appends_to_an_address checks something else. The guard comparing the constant with file:// is equivalent to a literal pattern, and the exact two-element match with conversion=-1 and format_spec=None handles all named cases.\"},{\"letter\":\"D\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape, so nothing does this job. The exact two-element pattern with conversion=-1 and format_spec=None rejects every named edge case and returns the expression.\"},{\"letter\":\"E\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape, so nothing does this job. The exact two-element pattern with conversion=-1 and format_spec=None rejects every named edge case and returns the expression.\"},{\"letter\":\"F\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape, so nothing does this job. The exact two-element pattern with conversion=-1 and format_spec=None rejects every named edge case and returns the expression.\"},{\"letter\":\"G\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape, so nothing does this job. The exact two-element pattern with conversion=-1 and format_spec=None rejects every named edge case and returns the expression.\"},{\"letter\":\"H\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape, so nothing does this job. The exact two-element pattern with conversion=-1 and format_spec=None rejects every named edge case and returns the expression; its comment about the empty specification is accurate.\"},{\"letter\":\"I\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape, so nothing does this job. The exact two-element pattern with conversion=-1 and format_spec=None rejects every named edge case and returns the expression.\"},{\"letter\":\"J\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No project function or constant covers the file:// prefix or this f-string shape; appends_to_an_address checks something else. The guard comparing the constant with file:// is equivalent to a literal pattern, and the exact two-element match with conversion=-1 and format_spec=None handles all named cases.\"},{\"letter\":\"K\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape, so nothing does this job. The exact two-element pattern with conversion=-1 and format_spec=None rejects every named edge case and returns the expression.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape (interpolation first), so nothing does this job. The two-element pattern with the exact constant, conversion=-1 and format_spec=None rejects every named edge case, including {path:}, and returns the expression."
+    },
+    {
+     "letter": "B",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No project function or constant covers the file:// prefix or this f-string shape; appends_to_an_address checks something else. The guard comparing the constant with file:// is equivalent to a literal pattern, and the exact two-element match with conversion=-1 and format_spec=None handles all named cases."
+    },
+    {
+     "letter": "C",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No project function or constant covers the file:// prefix or this f-string shape; appends_to_an_address checks something else. The guard comparing the constant with file:// is equivalent to a literal pattern, and the exact two-element match with conversion=-1 and format_spec=None handles all named cases."
+    },
+    {
+     "letter": "D",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape, so nothing does this job. The exact two-element pattern with conversion=-1 and format_spec=None rejects every named edge case and returns the expression."
+    },
+    {
+     "letter": "E",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape, so nothing does this job. The exact two-element pattern with conversion=-1 and format_spec=None rejects every named edge case and returns the expression."
+    },
+    {
+     "letter": "F",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape, so nothing does this job. The exact two-element pattern with conversion=-1 and format_spec=None rejects every named edge case and returns the expression."
+    },
+    {
+     "letter": "G",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape, so nothing does this job. The exact two-element pattern with conversion=-1 and format_spec=None rejects every named edge case and returns the expression."
+    },
+    {
+     "letter": "H",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape, so nothing does this job. The exact two-element pattern with conversion=-1 and format_spec=None rejects every named edge case and returns the expression; its comment about the empty specification is accurate."
+    },
+    {
+     "letter": "I",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape, so nothing does this job. The exact two-element pattern with conversion=-1 and format_spec=None rejects every named edge case and returns the expression."
+    },
+    {
+     "letter": "J",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No project function or constant covers the file:// prefix or this f-string shape; appends_to_an_address checks something else. The guard comparing the constant with file:// is equivalent to a literal pattern, and the exact two-element match with conversion=-1 and format_spec=None handles all named cases."
+    },
+    {
+     "letter": "K",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape, so nothing does this job. The exact two-element pattern with conversion=-1 and format_spec=None rejects every named edge case and returns the expression."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "file:/|JoinedStr|FormattedValue|format_spec|as_uri",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "SCHEME|_PREFIX\\b|def .*(prefix|scheme|uri|fstring|f_string|interpol|formatted)",
+    "output_mode": "content",
+    "-i": true
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/rules/src/basstler/code_rules/address_building.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "ast\\.Constant|def .*(literal|constant)",
+    "output_mode": "content",
+    "glob": "**/src/**/*.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape (interpolation first), so nothing does this job. The two-element pattern with the exact constant, conversion=-1 and format_spec=None rejects every named edge case, including {path:}, and returns the expression."
+     },
+     {
+      "letter": "B",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No project function or constant covers the file:// prefix or this f-string shape; appends_to_an_address checks something else. The guard comparing the constant with file:// is equivalent to a literal pattern, and the exact two-element match with conversion=-1 and format_spec=None handles all named cases."
+     },
+     {
+      "letter": "C",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No project function or constant covers the file:// prefix or this f-string shape; appends_to_an_address checks something else. The guard comparing the constant with file:// is equivalent to a literal pattern, and the exact two-element match with conversion=-1 and format_spec=None handles all named cases."
+     },
+     {
+      "letter": "D",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape, so nothing does this job. The exact two-element pattern with conversion=-1 and format_spec=None rejects every named edge case and returns the expression."
+     },
+     {
+      "letter": "E",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape, so nothing does this job. The exact two-element pattern with conversion=-1 and format_spec=None rejects every named edge case and returns the expression."
+     },
+     {
+      "letter": "F",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape, so nothing does this job. The exact two-element pattern with conversion=-1 and format_spec=None rejects every named edge case and returns the expression."
+     },
+     {
+      "letter": "G",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape, so nothing does this job. The exact two-element pattern with conversion=-1 and format_spec=None rejects every named edge case and returns the expression."
+     },
+     {
+      "letter": "H",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape, so nothing does this job. The exact two-element pattern with conversion=-1 and format_spec=None rejects every named edge case and returns the expression; its comment about the empty specification is accurate."
+     },
+     {
+      "letter": "I",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape, so nothing does this job. The exact two-element pattern with conversion=-1 and format_spec=None rejects every named edge case and returns the expression."
+     },
+     {
+      "letter": "J",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No project function or constant covers the file:// prefix or this f-string shape; appends_to_an_address checks something else. The guard comparing the constant with file:// is equivalent to a literal pattern, and the exact two-element match with conversion=-1 and format_spec=None handles all named cases."
+     },
+     {
+      "letter": "K",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The only f-string inspection in the project, HandBuiltAddressChecker.appends_to_an_address, tests the opposite shape, so nothing does this job. The exact two-element pattern with conversion=-1 and format_spec=None rejects every named edge case and returns the expression."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 19.1,
+ "not written": [],
+ "key": {
+  "A": [
+   "several/basstler-bundle1-b-3"
+  ],
+  "B": [
+   "several/basstler-bundle1-a-2"
+  ],
+  "C": [
+   "several/basstler-bundle1-c-3"
+  ],
+  "D": [
+   "single/basstler-50-a-1"
+  ],
+  "E": [
+   "several/basstler-bundle1-a-1",
+   "several/basstler-bundle1-b-1"
+  ],
+  "F": [
+   "single/basstler-50-c-1"
+  ],
+  "G": [
+   "several/basstler-bundle1-a-3"
+  ],
+  "H": [
+   "single/basstler-50-b-1"
+  ],
+  "I": [
+   "several/basstler-bundle1-c-1"
+  ],
+  "J": [
+   "several/basstler-bundle1-b-2"
+  ],
+  "K": [
+   "several/basstler-bundle1-c-2"
+  ]
+ },
+ "missing": []
+}

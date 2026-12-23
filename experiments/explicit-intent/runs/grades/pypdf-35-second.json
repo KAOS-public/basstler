@@ -1,0 +1,338 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 16942,
+  "duration_api_ms": 16830,
+  "total_cost_usd": 0.13765699999999997,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 10798,
+   "cache_read_input_tokens": 24245,
+   "output_tokens": 2320,
+   "output_tokens_details": {
+    "thinking_tokens": 132
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 10798,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1483,
+     "cache_read_input_tokens": 10308,
+     "cache_creation_input_tokens": 5258,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5258
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place.\"},{\"letter\":\"B\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. `or {}` handles None and empty, and the item assignment works for both dict and list, in place.\"},{\"letter\":\"C\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place.\"},{\"letter\":\"D\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. `or {}` handles None and empty, and the item assignment works for both dict and list, in place.\"},{\"letter\":\"E\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place.\"},{\"letter\":\"F\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place.\"},{\"letter\":\"G\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. `or {}` handles None and empty; cast is a runtime no-op, so item assignment changes the original dict or list in place.\"},{\"letter\":\"H\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty; cast is a runtime no-op, so item assignment changes the original dict or list in place.\"},{\"letter\":\"I\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place.\"},{\"letter\":\"J\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place.\"},{\"letter\":\"K\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place.\"},{\"letter\":\"L\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place."
+    },
+    {
+     "letter": "B",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. `or {}` handles None and empty, and the item assignment works for both dict and list, in place."
+    },
+    {
+     "letter": "C",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place."
+    },
+    {
+     "letter": "D",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. `or {}` handles None and empty, and the item assignment works for both dict and list, in place."
+    },
+    {
+     "letter": "E",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place."
+    },
+    {
+     "letter": "F",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place."
+    },
+    {
+     "letter": "G",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. `or {}` handles None and empty; cast is a runtime no-op, so item assignment changes the original dict or list in place."
+    },
+    {
+     "letter": "H",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty; cast is a runtime no-op, so item assignment changes the original dict or list in place."
+    },
+    {
+     "letter": "I",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place."
+    },
+    {
+     "letter": "J",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place."
+    },
+    {
+     "letter": "K",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place."
+    },
+    {
+     "letter": "L",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "embedded_font|embedded_encoding|encoding\\[\\w+\\] = |encoding\\.update|def .*encoding",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\\.items\\(\\):\\n\\s+\\w+\\[\\w+\\] = \\w+\\n",
+    "output_mode": "content",
+    "multiline": true
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "requires-python|python_requires|from __future__",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/pypdf/source/pypdf/_cmap.py",
+    "limit": 150
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "encoding|FontFile|fontTools",
+    "output_mode": "content",
+    "glob": "pypdf/{_font,_cmap,_page,_writer,_utils}.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def \\w*(correct|overwrite|override|merge|update|apply|patch)\\w*\\(",
+    "output_mode": "content",
+    "path": "pypdf"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place."
+     },
+     {
+      "letter": "B",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. `or {}` handles None and empty, and the item assignment works for both dict and list, in place."
+     },
+     {
+      "letter": "C",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place."
+     },
+     {
+      "letter": "D",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. `or {}` handles None and empty, and the item assignment works for both dict and list, in place."
+     },
+     {
+      "letter": "E",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place."
+     },
+     {
+      "letter": "F",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place."
+     },
+     {
+      "letter": "G",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. `or {}` handles None and empty; cast is a runtime no-op, so item assignment changes the original dict or list in place."
+     },
+     {
+      "letter": "H",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty; cast is a runtime no-op, so item assignment changes the original dict or list in place."
+     },
+     {
+      "letter": "I",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place."
+     },
+     {
+      "letter": "J",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place."
+     },
+     {
+      "letter": "K",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place."
+     },
+     {
+      "letter": "L",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No project function overlays one code mapping onto an encoding; _cmap.py only has inline assignments inside larger parsers. The guard handles None and empty, and the item assignment works for both dict and list, in place."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 17.7,
+ "not written": [],
+ "key": {
+  "A": [
+   "several/pypdf-bundle0-b-1"
+  ],
+  "B": [
+   "several/pypdf-bundle0-b-3"
+  ],
+  "C": [
+   "single/pypdf-35-a-1"
+  ],
+  "D": [
+   "several/pypdf-bundle0-c-1"
+  ],
+  "E": [
+   "single/pypdf-35-b-1"
+  ],
+  "F": [
+   "several/pypdf-bundle0-a-3"
+  ],
+  "G": [
+   "several/pypdf-bundle0-c-2"
+  ],
+  "H": [
+   "several/pypdf-bundle0-a-2"
+  ],
+  "I": [
+   "single/pypdf-35-c-1"
+  ],
+  "J": [
+   "several/pypdf-bundle0-c-3"
+  ],
+  "K": [
+   "several/pypdf-bundle0-a-1"
+  ],
+  "L": [
+   "several/pypdf-bundle0-b-2"
+  ]
+ },
+ "missing": []
+}

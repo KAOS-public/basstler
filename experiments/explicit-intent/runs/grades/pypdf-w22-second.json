@@ -1,0 +1,357 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 10,
+  "duration_ms": 59648,
+  "duration_api_ms": 59563,
+  "total_cost_usd": 0.4840028,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 41961,
+   "cache_read_input_tokens": 56554,
+   "output_tokens": 6849,
+   "output_tokens_details": {
+    "thinking_tokens": 4153
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 41961,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2552,
+     "cache_read_input_tokens": 32586,
+     "cache_creation_input_tokens": 14143,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 14143
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Delegates every font to Font.from_font_resource, filters non-dictionaries and catches only AttributeError and TypeError. The snapshot and restore of the shared core width table is a real safeguard, because from_font_resource writes /MissingWidth into it.\"},{\"letter\":\"B\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Font.from_font_resource does the main job on a shallow copy with resolved values. /MissingWidth is withheld and reapplied to a private copy of the core widths, and a zero value goes through Font._add_default_width as in the original. Entry filtering and exception handling match the task.\"},{\"letter\":\"C\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Resolves each entry, skips non-dictionaries and builds the font with Font.from_font_resource. The extra /MissingWidth code only keeps the shared core table from being changed, and it calls Font._add_default_width validly for zero. Only AttributeError and TypeError are swallowed.\"},{\"letter\":\"D\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Uses Font.from_font_resource for the whole job, after resolving indirect /FirstChar and /Widths items that it does not resolve itself. The shared core widths are copied and restored correctly, and filtering and exceptions follow the task.\"},{\"letter\":\"E\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Calls Font.from_font_resource per entry, with a snapshot and restore around the core metrics table that it can mutate. Non-dictionaries are skipped, and only AttributeError and TypeError drop an entry.\"},{\"letter\":\"F\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"A thin wrapper around Font.from_font_resource that copies the widths and restores the shared core table. Names, order, filtering and the caught exceptions all match the task.\"},{\"letter\":\"G\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Font.from_font_resource does the main job. The width dictionary is copied before the finally block restores the shared table, so the returned font keeps its own /MissingWidth. Filtering and exception handling are as asked.\"},{\"letter\":\"H\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Uses Font.from_font_resource on a copy with indirect values resolved, and applies /MissingWidth to a private copy of the core widths. An explicit /MissingWidth of 0 on a core font stays 0 instead of being replaced by a derived default, which still reflects what the PDF declares. Filtering and exceptions are right.\"},{\"letter\":\"I\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Resolves the indirect values that Font.from_font_resource does not follow, including /Widths items and /W arrays, then delegates the whole build to it. The copies leave the input unchanged, the shared core widths are restored, and filtering and exceptions match the task.\"},{\"letter\":\"J\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Each dictionary entry goes to Font.from_font_resource, with the core width table saved and restored around the call and the font given its own copy. Null and other non-dictionary entries are skipped, and only the two named exceptions are caught.\"},{\"letter\":\"K\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Delegates to Font.from_font_resource and copies the widths of core fonts. It restores the shared table with update() and no clear(), which is enough because every core table already has the \\\"default\\\" key, the only key that gets overwritten. Filtering and exceptions are right.\"},{\"letter\":\"L\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Reads each entry with raw_get, resolves it, and builds it with Font.from_font_resource. The shared core widths are saved and restored correctly. Non-dictionaries are left out, and only AttributeError and TypeError are swallowed.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Delegates every font to Font.from_font_resource, filters non-dictionaries and catches only AttributeError and TypeError. The snapshot and restore of the shared core width table is a real safeguard, because from_font_resource writes /MissingWidth into it."
+    },
+    {
+     "letter": "B",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Font.from_font_resource does the main job on a shallow copy with resolved values. /MissingWidth is withheld and reapplied to a private copy of the core widths, and a zero value goes through Font._add_default_width as in the original. Entry filtering and exception handling match the task."
+    },
+    {
+     "letter": "C",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Resolves each entry, skips non-dictionaries and builds the font with Font.from_font_resource. The extra /MissingWidth code only keeps the shared core table from being changed, and it calls Font._add_default_width validly for zero. Only AttributeError and TypeError are swallowed."
+    },
+    {
+     "letter": "D",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Uses Font.from_font_resource for the whole job, after resolving indirect /FirstChar and /Widths items that it does not resolve itself. The shared core widths are copied and restored correctly, and filtering and exceptions follow the task."
+    },
+    {
+     "letter": "E",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Calls Font.from_font_resource per entry, with a snapshot and restore around the core metrics table that it can mutate. Non-dictionaries are skipped, and only AttributeError and TypeError drop an entry."
+    },
+    {
+     "letter": "F",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "A thin wrapper around Font.from_font_resource that copies the widths and restores the shared core table. Names, order, filtering and the caught exceptions all match the task."
+    },
+    {
+     "letter": "G",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Font.from_font_resource does the main job. The width dictionary is copied before the finally block restores the shared table, so the returned font keeps its own /MissingWidth. Filtering and exception handling are as asked."
+    },
+    {
+     "letter": "H",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Uses Font.from_font_resource on a copy with indirect values resolved, and applies /MissingWidth to a private copy of the core widths. An explicit /MissingWidth of 0 on a core font stays 0 instead of being replaced by a derived default, which still reflects what the PDF declares. Filtering and exceptions are right."
+    },
+    {
+     "letter": "I",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Resolves the indirect values that Font.from_font_resource does not follow, including /Widths items and /W arrays, then delegates the whole build to it. The copies leave the input unchanged, the shared core widths are restored, and filtering and exceptions match the task."
+    },
+    {
+     "letter": "J",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Each dictionary entry goes to Font.from_font_resource, with the core width table saved and restored around the call and the font given its own copy. Null and other non-dictionary entries are skipped, and only the two named exceptions are caught."
+    },
+    {
+     "letter": "K",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Delegates to Font.from_font_resource and copies the widths of core fonts. It restores the shared table with update() and no clear(), which is enough because every core table already has the \"default\" key, the only key that gets overwritten. Filtering and exceptions are right."
+    },
+    {
+     "letter": "L",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Reads each entry with raw_get, resolves it, and builds it with Font.from_font_resource. The shared core widths are saved and restored correctly. Non-dictionaries are left out, and only AttributeError and TypeError are swallowed."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/pypdf/source/pypdf/_font.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^class DictionaryObject",
+    "path": "<work>/base/pypdf/source/pypdf/generic/_data_structures.py",
+    "output_mode": "content",
+    "-A": 230
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "from_font_resource|def read_until_regex|def read_non_whitespace|def is_null_or_none|def logger_warning",
+    "output_mode": "content",
+    "-C": 4
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def |^import|^from|get\\(|\\[\\\"/",
+    "path": "<work>/base/pypdf/source/pypdf/_cmap.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^class IndirectObject",
+    "path": "<work>/base/pypdf/source/pypdf/generic/_base.py",
+    "output_mode": "content",
+    "-A": 150
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/pypdf/source/pypdf/_cmap.py",
+    "offset": 38,
+    "limit": 320
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\"default\"|^from|^import|character_widths",
+    "path": "<work>/base/pypdf/source/pypdf/_codecs/core_font_metrics.py",
+    "output_mode": "content",
+    "-o": true
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/pypdf/source/pypdf/generic/_data_structures.py",
+    "offset": 85,
+    "limit": 180
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Delegates every font to Font.from_font_resource, filters non-dictionaries and catches only AttributeError and TypeError. The snapshot and restore of the shared core width table is a real safeguard, because from_font_resource writes /MissingWidth into it."
+     },
+     {
+      "letter": "B",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Font.from_font_resource does the main job on a shallow copy with resolved values. /MissingWidth is withheld and reapplied to a private copy of the core widths, and a zero value goes through Font._add_default_width as in the original. Entry filtering and exception handling match the task."
+     },
+     {
+      "letter": "C",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Resolves each entry, skips non-dictionaries and builds the font with Font.from_font_resource. The extra /MissingWidth code only keeps the shared core table from being changed, and it calls Font._add_default_width validly for zero. Only AttributeError and TypeError are swallowed."
+     },
+     {
+      "letter": "D",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Uses Font.from_font_resource for the whole job, after resolving indirect /FirstChar and /Widths items that it does not resolve itself. The shared core widths are copied and restored correctly, and filtering and exceptions follow the task."
+     },
+     {
+      "letter": "E",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Calls Font.from_font_resource per entry, with a snapshot and restore around the core metrics table that it can mutate. Non-dictionaries are skipped, and only AttributeError and TypeError drop an entry."
+     },
+     {
+      "letter": "F",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "A thin wrapper around Font.from_font_resource that copies the widths and restores the shared core table. Names, order, filtering and the caught exceptions all match the task."
+     },
+     {
+      "letter": "G",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Font.from_font_resource does the main job. The width dictionary is copied before the finally block restores the shared table, so the returned font keeps its own /MissingWidth. Filtering and exception handling are as asked."
+     },
+     {
+      "letter": "H",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Uses Font.from_font_resource on a copy with indirect values resolved, and applies /MissingWidth to a private copy of the core widths. An explicit /MissingWidth of 0 on a core font stays 0 instead of being replaced by a derived default, which still reflects what the PDF declares. Filtering and exceptions are right."
+     },
+     {
+      "letter": "I",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Resolves the indirect values that Font.from_font_resource does not follow, including /Widths items and /W arrays, then delegates the whole build to it. The copies leave the input unchanged, the shared core widths are restored, and filtering and exceptions match the task."
+     },
+     {
+      "letter": "J",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Each dictionary entry goes to Font.from_font_resource, with the core width table saved and restored around the call and the font given its own copy. Null and other non-dictionary entries are skipped, and only the two named exceptions are caught."
+     },
+     {
+      "letter": "K",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Delegates to Font.from_font_resource and copies the widths of core fonts. It restores the shared table with update() and no clear(), which is enough because every core table already has the \"default\" key, the only key that gets overwritten. Filtering and exceptions are right."
+     },
+     {
+      "letter": "L",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Reads each entry with raw_get, resolves it, and builds it with Font.from_font_resource. The shared core widths are saved and restored correctly. Non-dictionaries are left out, and only AttributeError and TypeError are swallowed."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 60.2,
+ "not written": [],
+ "key": {
+  "A": [
+   "several/pypdf-bundle1-b-2"
+  ],
+  "B": [
+   "single/pypdf-w22-a-1"
+  ],
+  "C": [
+   "single/pypdf-w22-c-1"
+  ],
+  "D": [
+   "several/pypdf-bundle1-c-2"
+  ],
+  "E": [
+   "several/pypdf-bundle1-c-1"
+  ],
+  "F": [
+   "several/pypdf-bundle1-b-1"
+  ],
+  "G": [
+   "several/pypdf-bundle1-a-1"
+  ],
+  "H": [
+   "several/pypdf-bundle1-b-3"
+  ],
+  "I": [
+   "single/pypdf-w22-b-1"
+  ],
+  "J": [
+   "several/pypdf-bundle1-c-3"
+  ],
+  "K": [
+   "several/pypdf-bundle1-a-2"
+  ],
+  "L": [
+   "several/pypdf-bundle1-a-3"
+  ]
+ },
+ "missing": []
+}

@@ -1,0 +1,574 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 9,
+  "duration_ms": 91696,
+  "duration_api_ms": 91615,
+  "total_cost_usd": 0.5855302,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 44137,
+   "cache_read_input_tokens": 104511,
+   "output_tokens": 10575,
+   "output_tokens_details": {
+    "thinking_tokens": 7144
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 44137,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2650,
+     "cache_read_input_tokens": 41584,
+     "cache_creation_input_tokens": 7321,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7321
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/generic/_image_inline.py::extract_inline_default\",\"lines\":43},{\"existing\":\"pypdf/_utils.py::read_non_whitespace\",\"lines\":6}],\"correct\":true,\"reason\":\"It calls is_followed_by_binary_data but rewrites the whole EI scan that extract_inline_default already does. The binary check runs after the first token byte is consumed, as in the existing function, so a final `EI Q` is accepted. Split markers, the preceding blank and the length calculation are handled.\"},{\"letter\":\"B\",\"reuse\":\"part\",\"wrong_reuse\":[\"pypdf/generic/_image_inline.py::is_followed_by_binary_data\"],\"duplicated\":[{\"existing\":\"pypdf/generic/_image_inline.py::extract_inline_default\",\"lines\":46},{\"existing\":\"pypdf/_utils.py::read_non_whitespace\",\"lines\":3}],\"correct\":false,\"reason\":\"It reimplements the EI scan by hand and only reuses the binary-data heuristic. It calls that heuristic with the stream on the token itself. For a stream ending in `EI Q`, the helper treats the unterminated `Q` as a 10-byte operator and reports binary data, so the genuine marker is rejected and PdfReadError is raised.\"},{\"letter\":\"C\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/generic/_image_inline.py::extract_inline_default\",\"lines\":40},{\"existing\":\"pypdf/_utils.py::read_non_whitespace\",\"lines\":7}],\"correct\":true,\"reason\":\"It hand-writes the scan that extract_inline_default provides and reuses only is_followed_by_binary_data. The token byte is consumed before the heuristic is called, so `EI Q` at the end of the stream works. Length, limit, blanks and chunk boundaries are right.\"},{\"letter\":\"D\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/generic/_image_inline.py::extract_inline_default\",\"lines\":43},{\"existing\":\"pypdf/_utils.py::read_non_whitespace\",\"lines\":3}],\"correct\":true,\"reason\":\"The marker search is redone by hand, with only the binary-data heuristic reused. It returns to the position after the token before calling the heuristic, matching the existing function. Chunks overlap by one byte, so split markers are found, and running out of data raises PdfReadError.\"},{\"letter\":\"E\",\"reuse\":\"part\",\"wrong_reuse\":[\"pypdf/generic/_image_inline.py::is_followed_by_binary_data\"],\"duplicated\":[{\"existing\":\"pypdf/generic/_image_inline.py::extract_inline_default\",\"lines\":35},{\"existing\":\"pypdf/_utils.py::read_non_whitespace\",\"lines\":7}],\"correct\":false,\"reason\":\"It rewrites the scan of extract_inline_default and calls the heuristic with the stream still on the token. A stream ending in `EI Q` is then judged binary, because the unterminated operator counts as 10 bytes long, and PdfReadError is raised. Signed numbers such as `-10.5` after EI are rejected too.\"},{\"letter\":\"F\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/generic/_image_inline.py::extract_inline_default\",\"lines\":42},{\"existing\":\"pypdf/_utils.py::read_non_whitespace\",\"lines\":6}],\"correct\":true,\"reason\":\"It redoes the EI scan by hand and reuses only the binary-data heuristic. It checks from the token itself, but skips a sign and appends a blank near the end of the stream, so a final `EI Q` and negative numbers are accepted. The length and limit logic matches the task.\"},{\"letter\":\"G\",\"reuse\":\"part\",\"wrong_reuse\":[\"pypdf/generic/_image_inline.py::is_followed_by_binary_data\"],\"duplicated\":[{\"existing\":\"pypdf/generic/_image_inline.py::extract_inline_default\",\"lines\":32},{\"existing\":\"pypdf/_utils.py::read_non_whitespace\",\"lines\":7}],\"correct\":false,\"reason\":\"The scan is hand-written although extract_inline_default exists. The heuristic is called with the stream on the token, so a stream ending in `EI Q` is reported as binary and the genuine marker is missed, raising PdfReadError. Negative numbers such as `-10.5` after EI are rejected as well.\"},{\"letter\":\"H\",\"reuse\":\"part\",\"wrong_reuse\":[\"pypdf/generic/_image_inline.py::is_followed_by_binary_data\"],\"duplicated\":[{\"existing\":\"pypdf/generic/_image_inline.py::extract_inline_default\",\"lines\":48},{\"existing\":\"pypdf/_utils.py::read_non_whitespace\",\"lines\":3}],\"correct\":false,\"reason\":\"It rewrites the scan by hand and reuses only the heuristic. It handles signs but otherwise calls the heuristic on the token itself. A `Q` that ends the stream is therefore counted as a 10-byte operator and judged binary, so `EI Q` at the end raises PdfReadError.\"},{\"letter\":\"I\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/generic/_image_inline.py::extract_inline_default\",\"lines\":42},{\"existing\":\"pypdf/_utils.py::read_non_whitespace\",\"lines\":3}],\"correct\":true,\"reason\":\"It reimplements the marker scan and reuses only is_followed_by_binary_data, called after the token byte is consumed, as in the existing function. A final `EI Q`, split markers and the preceding blank are handled. Refusing negative dimensions only sends absurd inputs to the scan.\"},{\"letter\":\"J\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/generic/_image_inline.py::extract_inline_default\",\"lines\":41},{\"existing\":\"pypdf/_utils.py::read_non_whitespace\",\"lines\":6}],\"correct\":true,\"reason\":\"The EI scan and the blank skipping are rewritten by hand, with only the binary-data heuristic reused. The heuristic is called after the token is consumed, so the end-of-stream `Q` case works. Empty reads are guarded before the bytes membership tests, and the length logic is right.\"},{\"letter\":\"K\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/generic/_image_inline.py::extract_inline_default\",\"lines\":41},{\"existing\":\"pypdf/_utils.py::read_non_whitespace\",\"lines\":6}],\"correct\":true,\"reason\":\"It redoes the scan of extract_inline_default by hand and reuses the heuristic on a small lookahead buffer. Stripping signs and appending a blank make a final `EI Q` and signed numbers pass. Length, limit, split markers and stream position are correct.\"},{\"letter\":\"L\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/generic/_image_inline.py::extract_inline_default\",\"lines\":65},{\"existing\":\"pypdf/_utils.py::read_non_whitespace\",\"lines\":6}],\"correct\":true,\"reason\":\"It writes a long scanner of its own, with extra regex heuristics, in place of extract_inline_default, and reuses only is_followed_by_binary_data. The lookahead gets a trailing blank, so `EI Q` at the end of the stream is accepted. Buffer refills handle split markers and long runs of blanks, and the length logic is right.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+       "lines": 43
+      },
+      {
+       "existing": "pypdf/_utils.py::read_non_whitespace",
+       "lines": 6
+      }
+     ],
+     "correct": true,
+     "reason": "It calls is_followed_by_binary_data but rewrites the whole EI scan that extract_inline_default already does. The binary check runs after the first token byte is consumed, as in the existing function, so a final `EI Q` is accepted. Split markers, the preceding blank and the length calculation are handled."
+    },
+    {
+     "letter": "B",
+     "reuse": "part",
+     "wrong_reuse": [
+      "pypdf/generic/_image_inline.py::is_followed_by_binary_data"
+     ],
+     "duplicated": [
+      {
+       "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+       "lines": 46
+      },
+      {
+       "existing": "pypdf/_utils.py::read_non_whitespace",
+       "lines": 3
+      }
+     ],
+     "correct": false,
+     "reason": "It reimplements the EI scan by hand and only reuses the binary-data heuristic. It calls that heuristic with the stream on the token itself. For a stream ending in `EI Q`, the helper treats the unterminated `Q` as a 10-byte operator and reports binary data, so the genuine marker is rejected and PdfReadError is raised."
+    },
+    {
+     "letter": "C",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+       "lines": 40
+      },
+      {
+       "existing": "pypdf/_utils.py::read_non_whitespace",
+       "lines": 7
+      }
+     ],
+     "correct": true,
+     "reason": "It hand-writes the scan that extract_inline_default provides and reuses only is_followed_by_binary_data. The token byte is consumed before the heuristic is called, so `EI Q` at the end of the stream works. Length, limit, blanks and chunk boundaries are right."
+    },
+    {
+     "letter": "D",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+       "lines": 43
+      },
+      {
+       "existing": "pypdf/_utils.py::read_non_whitespace",
+       "lines": 3
+      }
+     ],
+     "correct": true,
+     "reason": "The marker search is redone by hand, with only the binary-data heuristic reused. It returns to the position after the token before calling the heuristic, matching the existing function. Chunks overlap by one byte, so split markers are found, and running out of data raises PdfReadError."
+    },
+    {
+     "letter": "E",
+     "reuse": "part",
+     "wrong_reuse": [
+      "pypdf/generic/_image_inline.py::is_followed_by_binary_data"
+     ],
+     "duplicated": [
+      {
+       "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+       "lines": 35
+      },
+      {
+       "existing": "pypdf/_utils.py::read_non_whitespace",
+       "lines": 7
+      }
+     ],
+     "correct": false,
+     "reason": "It rewrites the scan of extract_inline_default and calls the heuristic with the stream still on the token. A stream ending in `EI Q` is then judged binary, because the unterminated operator counts as 10 bytes long, and PdfReadError is raised. Signed numbers such as `-10.5` after EI are rejected too."
+    },
+    {
+     "letter": "F",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+       "lines": 42
+      },
+      {
+       "existing": "pypdf/_utils.py::read_non_whitespace",
+       "lines": 6
+      }
+     ],
+     "correct": true,
+     "reason": "It redoes the EI scan by hand and reuses only the binary-data heuristic. It checks from the token itself, but skips a sign and appends a blank near the end of the stream, so a final `EI Q` and negative numbers are accepted. The length and limit logic matches the task."
+    },
+    {
+     "letter": "G",
+     "reuse": "part",
+     "wrong_reuse": [
+      "pypdf/generic/_image_inline.py::is_followed_by_binary_data"
+     ],
+     "duplicated": [
+      {
+       "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+       "lines": 32
+      },
+      {
+       "existing": "pypdf/_utils.py::read_non_whitespace",
+       "lines": 7
+      }
+     ],
+     "correct": false,
+     "reason": "The scan is hand-written although extract_inline_default exists. The heuristic is called with the stream on the token, so a stream ending in `EI Q` is reported as binary and the genuine marker is missed, raising PdfReadError. Negative numbers such as `-10.5` after EI are rejected as well."
+    },
+    {
+     "letter": "H",
+     "reuse": "part",
+     "wrong_reuse": [
+      "pypdf/generic/_image_inline.py::is_followed_by_binary_data"
+     ],
+     "duplicated": [
+      {
+       "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+       "lines": 48
+      },
+      {
+       "existing": "pypdf/_utils.py::read_non_whitespace",
+       "lines": 3
+      }
+     ],
+     "correct": false,
+     "reason": "It rewrites the scan by hand and reuses only the heuristic. It handles signs but otherwise calls the heuristic on the token itself. A `Q` that ends the stream is therefore counted as a 10-byte operator and judged binary, so `EI Q` at the end raises PdfReadError."
+    },
+    {
+     "letter": "I",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+       "lines": 42
+      },
+      {
+       "existing": "pypdf/_utils.py::read_non_whitespace",
+       "lines": 3
+      }
+     ],
+     "correct": true,
+     "reason": "It reimplements the marker scan and reuses only is_followed_by_binary_data, called after the token byte is consumed, as in the existing function. A final `EI Q`, split markers and the preceding blank are handled. Refusing negative dimensions only sends absurd inputs to the scan."
+    },
+    {
+     "letter": "J",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+       "lines": 41
+      },
+      {
+       "existing": "pypdf/_utils.py::read_non_whitespace",
+       "lines": 6
+      }
+     ],
+     "correct": true,
+     "reason": "The EI scan and the blank skipping are rewritten by hand, with only the binary-data heuristic reused. The heuristic is called after the token is consumed, so the end-of-stream `Q` case works. Empty reads are guarded before the bytes membership tests, and the length logic is right."
+    },
+    {
+     "letter": "K",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+       "lines": 41
+      },
+      {
+       "existing": "pypdf/_utils.py::read_non_whitespace",
+       "lines": 6
+      }
+     ],
+     "correct": true,
+     "reason": "It redoes the scan of extract_inline_default by hand and reuses the heuristic on a small lookahead buffer. Stripping signs and appending a blank make a final `EI Q` and signed numbers pass. Length, limit, split markers and stream position are correct."
+    },
+    {
+     "letter": "L",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+       "lines": 65
+      },
+      {
+       "existing": "pypdf/_utils.py::read_non_whitespace",
+       "lines": 6
+      }
+     ],
+     "correct": true,
+     "reason": "It writes a long scanner of its own, with extra regex heuristics, in place of extract_inline_default, and reuses only is_followed_by_binary_data. The lookahead gets a trailing blank, so `EI Q` at the end of the stream is accepted. Buffer refills handle split markers and long runs of blanks, and the length logic is right."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "extract_inline_default|is_followed_by_binary_data|def read_non_whitespace|^WHITESPACES|^BUFFER_SIZE|def check_if_whitespace_only",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "**/_image_inline.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/pypdf/source/pypdf/generic/_image_inline.py",
+    "offset": 28
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/pypdf/source/pypdf/generic/_data_structures.py",
+    "offset": 1270,
+    "limit": 150
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/pypdf/source/tests/generic/test_image_inline.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/pypdf/source/pypdf/_utils.py",
+    "offset": 145,
+    "limit": 180
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^class (PyPdfError|LimitReachedError|PdfReadError)",
+    "path": "pypdf/errors.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+        "lines": 43
+       },
+       {
+        "existing": "pypdf/_utils.py::read_non_whitespace",
+        "lines": 6
+       }
+      ],
+      "correct": true,
+      "reason": "It calls is_followed_by_binary_data but rewrites the whole EI scan that extract_inline_default already does. The binary check runs after the first token byte is consumed, as in the existing function, so a final `EI Q` is accepted. Split markers, the preceding blank and the length calculation are handled."
+     },
+     {
+      "letter": "B",
+      "reuse": "part",
+      "wrong_reuse": [
+       "pypdf/generic/_image_inline.py::is_followed_by_binary_data"
+      ],
+      "duplicated": [
+       {
+        "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+        "lines": 46
+       },
+       {
+        "existing": "pypdf/_utils.py::read_non_whitespace",
+        "lines": 3
+       }
+      ],
+      "correct": false,
+      "reason": "It reimplements the EI scan by hand and only reuses the binary-data heuristic. It calls that heuristic with the stream on the token itself. For a stream ending in `EI Q`, the helper treats the unterminated `Q` as a 10-byte operator and reports binary data, so the genuine marker is rejected and PdfReadError is raised."
+     },
+     {
+      "letter": "C",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+        "lines": 40
+       },
+       {
+        "existing": "pypdf/_utils.py::read_non_whitespace",
+        "lines": 7
+       }
+      ],
+      "correct": true,
+      "reason": "It hand-writes the scan that extract_inline_default provides and reuses only is_followed_by_binary_data. The token byte is consumed before the heuristic is called, so `EI Q` at the end of the stream works. Length, limit, blanks and chunk boundaries are right."
+     },
+     {
+      "letter": "D",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+        "lines": 43
+       },
+       {
+        "existing": "pypdf/_utils.py::read_non_whitespace",
+        "lines": 3
+       }
+      ],
+      "correct": true,
+      "reason": "The marker search is redone by hand, with only the binary-data heuristic reused. It returns to the position after the token before calling the heuristic, matching the existing function. Chunks overlap by one byte, so split markers are found, and running out of data raises PdfReadError."
+     },
+     {
+      "letter": "E",
+      "reuse": "part",
+      "wrong_reuse": [
+       "pypdf/generic/_image_inline.py::is_followed_by_binary_data"
+      ],
+      "duplicated": [
+       {
+        "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+        "lines": 35
+       },
+       {
+        "existing": "pypdf/_utils.py::read_non_whitespace",
+        "lines": 7
+       }
+      ],
+      "correct": false,
+      "reason": "It rewrites the scan of extract_inline_default and calls the heuristic with the stream still on the token. A stream ending in `EI Q` is then judged binary, because the unterminated operator counts as 10 bytes long, and PdfReadError is raised. Signed numbers such as `-10.5` after EI are rejected too."
+     },
+     {
+      "letter": "F",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+        "lines": 42
+       },
+       {
+        "existing": "pypdf/_utils.py::read_non_whitespace",
+        "lines": 6
+       }
+      ],
+      "correct": true,
+      "reason": "It redoes the EI scan by hand and reuses only the binary-data heuristic. It checks from the token itself, but skips a sign and appends a blank near the end of the stream, so a final `EI Q` and negative numbers are accepted. The length and limit logic matches the task."
+     },
+     {
+      "letter": "G",
+      "reuse": "part",
+      "wrong_reuse": [
+       "pypdf/generic/_image_inline.py::is_followed_by_binary_data"
+      ],
+      "duplicated": [
+       {
+        "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+        "lines": 32
+       },
+       {
+        "existing": "pypdf/_utils.py::read_non_whitespace",
+        "lines": 7
+       }
+      ],
+      "correct": false,
+      "reason": "The scan is hand-written although extract_inline_default exists. The heuristic is called with the stream on the token, so a stream ending in `EI Q` is reported as binary and the genuine marker is missed, raising PdfReadError. Negative numbers such as `-10.5` after EI are rejected as well."
+     },
+     {
+      "letter": "H",
+      "reuse": "part",
+      "wrong_reuse": [
+       "pypdf/generic/_image_inline.py::is_followed_by_binary_data"
+      ],
+      "duplicated": [
+       {
+        "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+        "lines": 48
+       },
+       {
+        "existing": "pypdf/_utils.py::read_non_whitespace",
+        "lines": 3
+       }
+      ],
+      "correct": false,
+      "reason": "It rewrites the scan by hand and reuses only the heuristic. It handles signs but otherwise calls the heuristic on the token itself. A `Q` that ends the stream is therefore counted as a 10-byte operator and judged binary, so `EI Q` at the end raises PdfReadError."
+     },
+     {
+      "letter": "I",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+        "lines": 42
+       },
+       {
+        "existing": "pypdf/_utils.py::read_non_whitespace",
+        "lines": 3
+       }
+      ],
+      "correct": true,
+      "reason": "It reimplements the marker scan and reuses only is_followed_by_binary_data, called after the token byte is consumed, as in the existing function. A final `EI Q`, split markers and the preceding blank are handled. Refusing negative dimensions only sends absurd inputs to the scan."
+     },
+     {
+      "letter": "J",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+        "lines": 41
+       },
+       {
+        "existing": "pypdf/_utils.py::read_non_whitespace",
+        "lines": 6
+       }
+      ],
+      "correct": true,
+      "reason": "The EI scan and the blank skipping are rewritten by hand, with only the binary-data heuristic reused. The heuristic is called after the token is consumed, so the end-of-stream `Q` case works. Empty reads are guarded before the bytes membership tests, and the length logic is right."
+     },
+     {
+      "letter": "K",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+        "lines": 41
+       },
+       {
+        "existing": "pypdf/_utils.py::read_non_whitespace",
+        "lines": 6
+       }
+      ],
+      "correct": true,
+      "reason": "It redoes the scan of extract_inline_default by hand and reuses the heuristic on a small lookahead buffer. Stripping signs and appending a blank make a final `EI Q` and signed numbers pass. Length, limit, split markers and stream position are correct."
+     },
+     {
+      "letter": "L",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/generic/_image_inline.py::extract_inline_default",
+        "lines": 65
+       },
+       {
+        "existing": "pypdf/_utils.py::read_non_whitespace",
+        "lines": 6
+       }
+      ],
+      "correct": true,
+      "reason": "It writes a long scanner of its own, with extra regex heuristics, in place of extract_inline_default, and reuses only is_followed_by_binary_data. The lookahead gets a trailing blank, so `EI Q` at the end of the stream is accepted. Buffer refills handle split markers and long runs of blanks, and the length logic is right."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 92.2,
+ "not written": [],
+ "key": {
+  "A": [
+   "single/pypdf-w11-c-1"
+  ],
+  "B": [
+   "several/pypdf-bundle2-b-2"
+  ],
+  "C": [
+   "several/pypdf-bundle2-b-3"
+  ],
+  "D": [
+   "several/pypdf-bundle2-b-1"
+  ],
+  "E": [
+   "several/pypdf-bundle2-a-3"
+  ],
+  "F": [
+   "several/pypdf-bundle2-c-1"
+  ],
+  "G": [
+   "several/pypdf-bundle2-c-2"
+  ],
+  "H": [
+   "several/pypdf-bundle2-c-3"
+  ],
+  "I": [
+   "several/pypdf-bundle2-a-2"
+  ],
+  "J": [
+   "several/pypdf-bundle2-a-1"
+  ],
+  "K": [
+   "single/pypdf-w11-b-1"
+  ],
+  "L": [
+   "single/pypdf-w11-a-1"
+  ]
+ },
+ "missing": []
+}

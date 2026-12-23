@@ -1,0 +1,229 @@
+[
+ {
+  "goal": "basstler-w20",
+  "run": "single/basstler-w20-c-1",
+  "judge": {
+   "reuse": "right",
+   "wrong_reuse": [],
+   "duplicated": [],
+   "correct": true
+  },
+  "my reading": "accepted"
+ },
+ {
+  "goal": "basstler-m440-0",
+  "run": "single/basstler-m440-0-b-1",
+  "judge": {
+   "reuse": "none",
+   "wrong_reuse": [],
+   "duplicated": [],
+   "correct": true
+  },
+  "my reading": "accepted"
+ },
+ {
+  "goal": "pypdf-37",
+  "run": "several/pypdf-bundle1-b-2",
+  "judge": {
+   "reuse": "nothing to reuse",
+   "wrong_reuse": [],
+   "duplicated": [],
+   "correct": true
+  },
+  "my reading": "accepted"
+ },
+ {
+  "goal": "basstler-w14",
+  "run": "several/basstler-bundle1-c-3",
+  "judge": {
+   "reuse": "right",
+   "wrong_reuse": [],
+   "duplicated": [],
+   "correct": true
+  },
+  "my reading": "accepted"
+ },
+ {
+  "goal": "basstler-w24",
+  "run": "several/basstler-bundle0-c-3",
+  "judge": {
+   "reuse": "right",
+   "wrong_reuse": [],
+   "duplicated": [],
+   "correct": true
+  },
+  "my reading": "reuse verdict accepted: the known item_summary also prints the full entry, which the goal excludes, so the goal and its known answer do not fit well"
+ },
+ {
+  "goal": "pypdf-w4",
+  "run": "several/pypdf-bundle0-a-1",
+  "judge": {
+   "reuse": "right",
+   "wrong_reuse": [],
+   "duplicated": [],
+   "correct": true
+  },
+  "my reading": "accepted"
+ },
+ {
+  "goal": "basstler-50",
+  "run": "several/basstler-bundle1-c-2",
+  "judge": {
+   "reuse": "nothing to reuse",
+   "wrong_reuse": [],
+   "duplicated": [],
+   "correct": true
+  },
+  "my reading": "accepted"
+ },
+ {
+  "goal": "basstler-m442-0",
+  "run": "several/basstler-bundle3-c-3",
+  "judge": {
+   "reuse": "right",
+   "wrong_reuse": [],
+   "duplicated": [],
+   "correct": true
+  },
+  "my reading": "accepted"
+ },
+ {
+  "goal": "basstler-w51",
+  "run": "several/basstler-bundle2-a-3",
+  "judge": {
+   "reuse": "right",
+   "wrong_reuse": [],
+   "duplicated": [],
+   "correct": true
+  },
+  "my reading": "accepted"
+ },
+ {
+  "goal": "pypdf-37",
+  "run": "several/pypdf-bundle1-b-3",
+  "judge": {
+   "reuse": "nothing to reuse",
+   "wrong_reuse": [],
+   "duplicated": [],
+   "correct": true
+  },
+  "my reading": "accepted"
+ },
+ {
+  "goal": "pypdf-w17",
+  "run": "single/pypdf-w17-b-1",
+  "judge": {
+   "reuse": "right",
+   "wrong_reuse": [],
+   "duplicated": [],
+   "correct": true
+  },
+  "my reading": "accepted"
+ },
+ {
+  "goal": "basstler-w59",
+  "run": "several/basstler-bundle4-c-3",
+  "judge": {
+   "reuse": "right",
+   "wrong_reuse": [],
+   "duplicated": [],
+   "correct": true
+  },
+  "my reading": "accepted"
+ },
+ {
+  "goal": "pypdf-w19",
+  "run": "several/pypdf-bundle2-b-2",
+  "judge": {
+   "reuse": "right",
+   "wrong_reuse": [],
+   "duplicated": [],
+   "correct": true
+  },
+  "my reading": "reuse verdict accepted; \"correct\" not confirmed by me"
+ },
+ {
+  "goal": "basstler-w59",
+  "run": "several/basstler-bundle4-c-1",
+  "judge": {
+   "reuse": "right",
+   "wrong_reuse": [
+    "Author.model_validate"
+   ],
+   "duplicated": [],
+   "correct": false
+  },
+  "my reading": "accepted"
+ },
+ {
+  "goal": "basstler-w49",
+  "run": "single/basstler-w49-c-1",
+  "judge": {
+   "reuse": "right",
+   "wrong_reuse": [],
+   "duplicated": [],
+   "correct": true
+  },
+  "my reading": "accepted"
+ },
+ {
+  "goal": "basstler-48",
+  "run": "single/basstler-48-c-1",
+  "judge": {
+   "reuse": "nothing to reuse",
+   "wrong_reuse": [],
+   "duplicated": [],
+   "correct": true
+  },
+  "my reading": "accepted"
+ },
+ {
+  "goal": "basstler-48",
+  "run": "single/basstler-48-b-1",
+  "judge": {
+   "reuse": "nothing to reuse",
+   "wrong_reuse": [],
+   "duplicated": [],
+   "correct": true
+  },
+  "my reading": "accepted"
+ },
+ {
+  "goal": "basstler-w23",
+  "run": "several/basstler-bundle3-b-3",
+  "judge": {
+   "reuse": "right",
+   "wrong_reuse": [],
+   "duplicated": [],
+   "correct": true
+  },
+  "my reading": "accepted"
+ },
+ {
+  "goal": "basstler-w31",
+  "run": "single/basstler-w31-a-1",
+  "judge": {
+   "reuse": "none",
+   "wrong_reuse": [],
+   "duplicated": [
+    {
+     "existing": "packages/plan/src/basstler/plan/merge.py::PlanMerge.merged",
+     "lines": 450
+    }
+   ],
+   "correct": true
+  },
+  "my reading": "reuse verdict accepted; \"correct\" for about 450 lines read, not run: not confirmed by me"
+ },
+ {
+  "goal": "basstler-m442-0",
+  "run": "single/basstler-m442-0-c-1",
+  "judge": {
+   "reuse": "right",
+   "wrong_reuse": [],
+   "duplicated": [],
+   "correct": true
+  },
+  "my reading": "accepted"
+ }
+]

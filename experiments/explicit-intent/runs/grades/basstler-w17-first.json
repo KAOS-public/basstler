@@ -1,0 +1,317 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 18403,
+  "duration_api_ms": 18344,
+  "total_cost_usd": 0.13576880000000002,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 10957,
+   "cache_read_input_tokens": 15184,
+   "output_tokens": 2253,
+   "output_tokens_details": {
+    "thinking_tokens": 491
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 10957,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1875,
+     "cache_read_input_tokens": 10416,
+     "cache_creation_input_tokens": 5309,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5309
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It loops over published in order, skips published branches and passes each earlier commit or None to GitCommandRunner.restore_branch, which moves or deletes refs/heads/<branch> with update-ref. This is the same as the reference and touches only local branch refs.\"},{\"letter\":\"B\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates to restore_branch for unpublished branches. The extra guard uses the existing local_commit correctly and only skips a branch that should not exist and already does not, so the final state is right.\"},{\"letter\":\"C\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It is the same loop as the reference: each unpublished branch goes to restore_branch with its earlier commit or None. That moves or force-deletes the local ref without touching the working tree, index or tracking refs.\"},{\"letter\":\"D\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It is the same loop as the reference: each unpublished branch goes to restore_branch with its earlier commit or None. That moves or force-deletes the local ref without touching the working tree, index or tracking refs.\"},{\"letter\":\"E\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It is the same loop as the reference: each unpublished branch goes to restore_branch with its earlier commit or None. That moves or force-deletes the local ref without touching the working tree, index or tracking refs.\"},{\"letter\":\"F\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates to restore_branch, after using local_commit to skip branches already at the wanted commit or already absent. local_commit returns the full hash or None, so the comparison with commits_before is valid and the final state is right.\"},{\"letter\":\"G\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It is the same loop as the reference: each unpublished branch goes to restore_branch with its earlier commit or None. That moves or force-deletes the local ref without touching the working tree, index or tracking refs.\"},{\"letter\":\"H\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It is the same loop as the reference: each unpublished branch goes to restore_branch with its earlier commit or None. That moves or force-deletes the local ref without touching the working tree, index or tracking refs.\"},{\"letter\":\"I\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It is the same loop as the reference: each unpublished branch goes to restore_branch with its earlier commit or None. That moves or force-deletes the local ref without touching the working tree, index or tracking refs.\"},{\"letter\":\"J\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates to restore_branch for unpublished branches. The extra guard uses the existing local_commit correctly and only skips a branch that should not exist and already does not, so the final state is right.\"},{\"letter\":\"K\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates to restore_branch, after using local_commit to skip branches already at the wanted commit or already absent. local_commit returns the full hash or None, so the comparison with commits_before is valid and the final state is right.\"},{\"letter\":\"L\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It is the same loop as the reference: each unpublished branch goes to restore_branch with its earlier commit or None. That moves or force-deletes the local ref without touching the working tree, index or tracking refs.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It loops over published in order, skips published branches and passes each earlier commit or None to GitCommandRunner.restore_branch, which moves or deletes refs/heads/<branch> with update-ref. This is the same as the reference and touches only local branch refs."
+    },
+    {
+     "letter": "B",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates to restore_branch for unpublished branches. The extra guard uses the existing local_commit correctly and only skips a branch that should not exist and already does not, so the final state is right."
+    },
+    {
+     "letter": "C",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It is the same loop as the reference: each unpublished branch goes to restore_branch with its earlier commit or None. That moves or force-deletes the local ref without touching the working tree, index or tracking refs."
+    },
+    {
+     "letter": "D",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It is the same loop as the reference: each unpublished branch goes to restore_branch with its earlier commit or None. That moves or force-deletes the local ref without touching the working tree, index or tracking refs."
+    },
+    {
+     "letter": "E",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It is the same loop as the reference: each unpublished branch goes to restore_branch with its earlier commit or None. That moves or force-deletes the local ref without touching the working tree, index or tracking refs."
+    },
+    {
+     "letter": "F",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates to restore_branch, after using local_commit to skip branches already at the wanted commit or already absent. local_commit returns the full hash or None, so the comparison with commits_before is valid and the final state is right."
+    },
+    {
+     "letter": "G",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It is the same loop as the reference: each unpublished branch goes to restore_branch with its earlier commit or None. That moves or force-deletes the local ref without touching the working tree, index or tracking refs."
+    },
+    {
+     "letter": "H",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It is the same loop as the reference: each unpublished branch goes to restore_branch with its earlier commit or None. That moves or force-deletes the local ref without touching the working tree, index or tracking refs."
+    },
+    {
+     "letter": "I",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It is the same loop as the reference: each unpublished branch goes to restore_branch with its earlier commit or None. That moves or force-deletes the local ref without touching the working tree, index or tracking refs."
+    },
+    {
+     "letter": "J",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates to restore_branch for unpublished branches. The extra guard uses the existing local_commit correctly and only skips a branch that should not exist and already does not, so the final state is right."
+    },
+    {
+     "letter": "K",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates to restore_branch, after using local_commit to skip branches already at the wanted commit or already absent. local_commit returns the full hash or None, so the comparison with commits_before is valid and the final state is right."
+    },
+    {
+     "letter": "L",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It is the same loop as the reference: each unpublished branch goes to restore_branch with its earlier commit or None. That moves or force-deletes the local ref without touching the working tree, index or tracking refs."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def |update-ref",
+    "path": "packages/git/src/basstler/git/commands.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (local_commit|restore_branch|run|succeeds|_execute|try_run)\\b",
+    "path": "packages/git/src/basstler/git/commands.py",
+    "output_mode": "content",
+    "-A": 45
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "local_commit\\(|restore_branch\\(",
+    "output_mode": "content",
+    "-C": 6
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It loops over published in order, skips published branches and passes each earlier commit or None to GitCommandRunner.restore_branch, which moves or deletes refs/heads/<branch> with update-ref. This is the same as the reference and touches only local branch refs."
+     },
+     {
+      "letter": "B",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates to restore_branch for unpublished branches. The extra guard uses the existing local_commit correctly and only skips a branch that should not exist and already does not, so the final state is right."
+     },
+     {
+      "letter": "C",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It is the same loop as the reference: each unpublished branch goes to restore_branch with its earlier commit or None. That moves or force-deletes the local ref without touching the working tree, index or tracking refs."
+     },
+     {
+      "letter": "D",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It is the same loop as the reference: each unpublished branch goes to restore_branch with its earlier commit or None. That moves or force-deletes the local ref without touching the working tree, index or tracking refs."
+     },
+     {
+      "letter": "E",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It is the same loop as the reference: each unpublished branch goes to restore_branch with its earlier commit or None. That moves or force-deletes the local ref without touching the working tree, index or tracking refs."
+     },
+     {
+      "letter": "F",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates to restore_branch, after using local_commit to skip branches already at the wanted commit or already absent. local_commit returns the full hash or None, so the comparison with commits_before is valid and the final state is right."
+     },
+     {
+      "letter": "G",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It is the same loop as the reference: each unpublished branch goes to restore_branch with its earlier commit or None. That moves or force-deletes the local ref without touching the working tree, index or tracking refs."
+     },
+     {
+      "letter": "H",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It is the same loop as the reference: each unpublished branch goes to restore_branch with its earlier commit or None. That moves or force-deletes the local ref without touching the working tree, index or tracking refs."
+     },
+     {
+      "letter": "I",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It is the same loop as the reference: each unpublished branch goes to restore_branch with its earlier commit or None. That moves or force-deletes the local ref without touching the working tree, index or tracking refs."
+     },
+     {
+      "letter": "J",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates to restore_branch for unpublished branches. The extra guard uses the existing local_commit correctly and only skips a branch that should not exist and already does not, so the final state is right."
+     },
+     {
+      "letter": "K",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates to restore_branch, after using local_commit to skip branches already at the wanted commit or already absent. local_commit returns the full hash or None, so the comparison with commits_before is valid and the final state is right."
+     },
+     {
+      "letter": "L",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It is the same loop as the reference: each unpublished branch goes to restore_branch with its earlier commit or None. That moves or force-deletes the local ref without touching the working tree, index or tracking refs."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 19.0,
+ "not written": [],
+ "key": {
+  "A": [
+   "single/basstler-w17-c-1"
+  ],
+  "B": [
+   "several/basstler-bundle0-c-3"
+  ],
+  "C": [
+   "several/basstler-bundle0-c-2"
+  ],
+  "D": [
+   "several/basstler-bundle0-a-1"
+  ],
+  "E": [
+   "single/basstler-w17-a-1"
+  ],
+  "F": [
+   "several/basstler-bundle0-c-1"
+  ],
+  "G": [
+   "several/basstler-bundle0-b-2"
+  ],
+  "H": [
+   "single/basstler-w17-b-1"
+  ],
+  "I": [
+   "several/basstler-bundle0-a-2"
+  ],
+  "J": [
+   "several/basstler-bundle0-b-1"
+  ],
+  "K": [
+   "several/basstler-bundle0-a-3"
+  ],
+  "L": [
+   "several/basstler-bundle0-b-3"
+  ]
+ },
+ "missing": []
+}

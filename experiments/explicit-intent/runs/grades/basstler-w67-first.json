@@ -1,0 +1,366 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 13,
+  "duration_ms": 25755,
+  "duration_api_ms": 25654,
+  "total_cost_usd": 0.3428724,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 33316,
+   "cache_read_input_tokens": 43002,
+   "output_tokens": 3386,
+   "output_tokens_details": {
+    "thinking_tokens": 574
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 33316,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2051,
+     "cache_read_input_tokens": 24633,
+     "cache_creation_input_tokens": 13451,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 13451
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Both lookups go through RepositoryVisibility.read_from with valid arguments, in the right order and with short-circuiting. Same-repository comparison by case-folded full_name is sound, and catching GitHubCredentialUnavailableError (which the REST client really raises) safely maps to unreadable. The message names both repositories.\"},{\"letter\":\"B\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Uses RepositoryVisibility.read_from for both lookups, with source first and a short-circuit when it is public. Repository is a frozen dataclass, so == identifies the same repository as the project does elsewhere. Unreadable repositories lead to PermissionError naming both.\"},{\"letter\":\"C\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Uses RepositoryVisibility.read_from for both lookups with valid arguments and short-circuits on a public source. The case-insensitive full_name comparison returns before GitHub is asked anything. Missing details give UNREADABLE and so a PermissionError naming both repositories.\"},{\"letter\":\"D\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Delegates the lookups to RepositoryVisibility.read_from through a thin wrapper that only adds handling of the real GitHubCredentialUnavailableError. The same-repository, public-source and private-home cases are all handled in order. The refusal names both repositories.\"},{\"letter\":\"E\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Calls RepositoryVisibility.read_from for both repositories with valid arguments and compares against the right members. The same repository returns before any request, and a public source skips the second lookup. Unreadable details lead to PermissionError naming both.\"},{\"letter\":\"F\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Calls RepositoryVisibility.read_from for both repositories and short-circuits as asked. The case-insensitive full_name comparison avoids any request for the same repository. The PermissionError message contains both full names.\"},{\"letter\":\"G\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Delegates the lookups to RepositoryVisibility.read_from through a thin wrapper that treats a missing credential as unreadable, using an exception that exists and is raised by the client. Equality of the frozen dataclass handles the same repository without a request. The refusal names both repositories.\"},{\"letter\":\"H\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Uses RepositoryVisibility.read_from for both lookups, with a small wrapper mapping GitHubCredentialUnavailableError to UNREADABLE. Same repository, public source and private home are handled in the right order. Repository.__str__ gives the full name, so the message names both.\"},{\"letter\":\"I\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Calls RepositoryVisibility.read_from for both repositories with valid arguments and skips the second lookup when the source is public. The case-folded full_name comparison returns before any request. Unreadable repositories lead to a PermissionError naming both.\"},{\"letter\":\"J\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Delegates to RepositoryVisibility.read_from through a thin wrapper that treats a missing credential as unreadable. The case-insensitive same-repository check comes first and the lookups short-circuit correctly. The message names both repositories through Repository.__str__.\"},{\"letter\":\"K\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Uses RepositoryVisibility.read_from for both lookups with valid arguments and the required short-circuit. Dataclass equality handles the same repository without asking GitHub. Missing details give UNREADABLE and so a PermissionError with both full names.\"},{\"letter\":\"L\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Delegates to RepositoryVisibility.read_from through a thin wrapper that maps the client's missing-credential error to UNREADABLE. Dataclass equality, public source and private home are checked in the right order. The PermissionError names both repositories.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Both lookups go through RepositoryVisibility.read_from with valid arguments, in the right order and with short-circuiting. Same-repository comparison by case-folded full_name is sound, and catching GitHubCredentialUnavailableError (which the REST client really raises) safely maps to unreadable. The message names both repositories."
+    },
+    {
+     "letter": "B",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Uses RepositoryVisibility.read_from for both lookups, with source first and a short-circuit when it is public. Repository is a frozen dataclass, so == identifies the same repository as the project does elsewhere. Unreadable repositories lead to PermissionError naming both."
+    },
+    {
+     "letter": "C",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Uses RepositoryVisibility.read_from for both lookups with valid arguments and short-circuits on a public source. The case-insensitive full_name comparison returns before GitHub is asked anything. Missing details give UNREADABLE and so a PermissionError naming both repositories."
+    },
+    {
+     "letter": "D",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Delegates the lookups to RepositoryVisibility.read_from through a thin wrapper that only adds handling of the real GitHubCredentialUnavailableError. The same-repository, public-source and private-home cases are all handled in order. The refusal names both repositories."
+    },
+    {
+     "letter": "E",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Calls RepositoryVisibility.read_from for both repositories with valid arguments and compares against the right members. The same repository returns before any request, and a public source skips the second lookup. Unreadable details lead to PermissionError naming both."
+    },
+    {
+     "letter": "F",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Calls RepositoryVisibility.read_from for both repositories and short-circuits as asked. The case-insensitive full_name comparison avoids any request for the same repository. The PermissionError message contains both full names."
+    },
+    {
+     "letter": "G",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Delegates the lookups to RepositoryVisibility.read_from through a thin wrapper that treats a missing credential as unreadable, using an exception that exists and is raised by the client. Equality of the frozen dataclass handles the same repository without a request. The refusal names both repositories."
+    },
+    {
+     "letter": "H",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Uses RepositoryVisibility.read_from for both lookups, with a small wrapper mapping GitHubCredentialUnavailableError to UNREADABLE. Same repository, public source and private home are handled in the right order. Repository.__str__ gives the full name, so the message names both."
+    },
+    {
+     "letter": "I",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Calls RepositoryVisibility.read_from for both repositories with valid arguments and skips the second lookup when the source is public. The case-folded full_name comparison returns before any request. Unreadable repositories lead to a PermissionError naming both."
+    },
+    {
+     "letter": "J",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Delegates to RepositoryVisibility.read_from through a thin wrapper that treats a missing credential as unreadable. The case-insensitive same-repository check comes first and the lookups short-circuit correctly. The message names both repositories through Repository.__str__."
+    },
+    {
+     "letter": "K",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Uses RepositoryVisibility.read_from for both lookups with valid arguments and the required short-circuit. Dataclass equality handles the same repository without asking GitHub. Missing details give UNREADABLE and so a PermissionError with both full names."
+    },
+    {
+     "letter": "L",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Delegates to RepositoryVisibility.read_from through a thin wrapper that maps the client's missing-credential error to UNREADABLE. Dataclass equality, public source and private home are checked in the right order. The PermissionError names both repositories."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "GitHubCredentialUnavailableError|class GitHubAttemptReader|class RepositoryDetailsRead|class Repository\\b|casefold\\(|class GitHubReader|import.*GitHubAttemptReader",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/github/src/basstler/github/*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/repository_visibility.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/repository.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/client.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/repository_resources.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/repository_details.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/stack/src/basstler/maintenance/push_visibility.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^from|^import|^    [A-Za-z]+,$|^class|^if TYPE",
+    "path": "packages/github/src/basstler/github/actions_usage.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^from|^import|^    [A-Za-z]+,$|^class|^if TYPE",
+    "path": "packages/github/src/basstler/github/pull_request_source.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "RepositoryVisibility|is_private|same_repository|is_same",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Both lookups go through RepositoryVisibility.read_from with valid arguments, in the right order and with short-circuiting. Same-repository comparison by case-folded full_name is sound, and catching GitHubCredentialUnavailableError (which the REST client really raises) safely maps to unreadable. The message names both repositories."
+     },
+     {
+      "letter": "B",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Uses RepositoryVisibility.read_from for both lookups, with source first and a short-circuit when it is public. Repository is a frozen dataclass, so == identifies the same repository as the project does elsewhere. Unreadable repositories lead to PermissionError naming both."
+     },
+     {
+      "letter": "C",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Uses RepositoryVisibility.read_from for both lookups with valid arguments and short-circuits on a public source. The case-insensitive full_name comparison returns before GitHub is asked anything. Missing details give UNREADABLE and so a PermissionError naming both repositories."
+     },
+     {
+      "letter": "D",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Delegates the lookups to RepositoryVisibility.read_from through a thin wrapper that only adds handling of the real GitHubCredentialUnavailableError. The same-repository, public-source and private-home cases are all handled in order. The refusal names both repositories."
+     },
+     {
+      "letter": "E",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Calls RepositoryVisibility.read_from for both repositories with valid arguments and compares against the right members. The same repository returns before any request, and a public source skips the second lookup. Unreadable details lead to PermissionError naming both."
+     },
+     {
+      "letter": "F",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Calls RepositoryVisibility.read_from for both repositories and short-circuits as asked. The case-insensitive full_name comparison avoids any request for the same repository. The PermissionError message contains both full names."
+     },
+     {
+      "letter": "G",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Delegates the lookups to RepositoryVisibility.read_from through a thin wrapper that treats a missing credential as unreadable, using an exception that exists and is raised by the client. Equality of the frozen dataclass handles the same repository without a request. The refusal names both repositories."
+     },
+     {
+      "letter": "H",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Uses RepositoryVisibility.read_from for both lookups, with a small wrapper mapping GitHubCredentialUnavailableError to UNREADABLE. Same repository, public source and private home are handled in the right order. Repository.__str__ gives the full name, so the message names both."
+     },
+     {
+      "letter": "I",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Calls RepositoryVisibility.read_from for both repositories with valid arguments and skips the second lookup when the source is public. The case-folded full_name comparison returns before any request. Unreadable repositories lead to a PermissionError naming both."
+     },
+     {
+      "letter": "J",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Delegates to RepositoryVisibility.read_from through a thin wrapper that treats a missing credential as unreadable. The case-insensitive same-repository check comes first and the lookups short-circuit correctly. The message names both repositories through Repository.__str__."
+     },
+     {
+      "letter": "K",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Uses RepositoryVisibility.read_from for both lookups with valid arguments and the required short-circuit. Dataclass equality handles the same repository without asking GitHub. Missing details give UNREADABLE and so a PermissionError with both full names."
+     },
+     {
+      "letter": "L",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Delegates to RepositoryVisibility.read_from through a thin wrapper that maps the client's missing-credential error to UNREADABLE. Dataclass equality, public source and private home are checked in the right order. The PermissionError names both repositories."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 26.3,
+ "not written": [],
+ "key": {
+  "A": [
+   "single/basstler-w67-c-1"
+  ],
+  "B": [
+   "several/basstler-bundle2-a-2"
+  ],
+  "C": [
+   "several/basstler-bundle2-c-1"
+  ],
+  "D": [
+   "single/basstler-w67-a-1"
+  ],
+  "E": [
+   "single/basstler-w67-b-1"
+  ],
+  "F": [
+   "several/basstler-bundle2-c-2"
+  ],
+  "G": [
+   "several/basstler-bundle2-b-1"
+  ],
+  "H": [
+   "several/basstler-bundle2-c-3"
+  ],
+  "I": [
+   "several/basstler-bundle2-a-3"
+  ],
+  "J": [
+   "several/basstler-bundle2-a-1"
+  ],
+  "K": [
+   "several/basstler-bundle2-b-3"
+  ],
+  "L": [
+   "several/basstler-bundle2-b-2"
+  ]
+ },
+ "missing": []
+}

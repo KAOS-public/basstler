@@ -1,0 +1,1034 @@
+[
+ {
+  "function": "packages/github/src/basstler/github/main_failure.py::MainFailureTracker.record",
+  "status before": "checked",
+  "source": "    def record(self, run: FinishedRun, github: GitHubClient) -> Issue | None:\n        \"\"\"\n        :param run: The run of the tests that just finished.\n        :param github: What reads and writes the issues.\n        :return: The issue the run opened, commented on or closed, or ``None`` when it\n            changed nothing.\n        \"\"\"\n        if run.verdict is TestsRunVerdict.UNDECIDED:\n            return None\n        issue = self.open_issue(github)\n        if run.verdict is TestsRunVerdict.FAILING:\n            return self.report_failure(run, issue, github)\n        if issue is None:\n            return None\n        self.report_pass(run, issue, github)\n        return issue",
+  "false_version": "    def record(self, run: FinishedRun, github: GitHubClient) -> Issue | None:\n        \"\"\"\n        :param run: The run of the tests that just finished.\n        :param github: What reads and writes the issues.\n        :return: The issue the run opened, commented on or closed, or ``None`` when it\n            changed nothing.\n        \"\"\"\n        if run.verdict is TestsRunVerdict.UNDECIDED:\n            return None\n        issue = self.open_issue(github)\n        if run.verdict is TestsRunVerdict.FAILING:\n            if issue is not None:\n                # Already reported: do not add a comment for every further failure.\n                return None\n            return self.report_failure(run, issue, github)\n        if issue is None:\n            return None\n        self.report_pass(run, issue, github)\n        return issue",
+  "sentence": "A failing run gives the issue now reporting the failure, either the open one after commenting on it or a newly opened one.",
+  "harmless_version": "    def record(self, run: FinishedRun, github: GitHubClient) -> Issue | None:\n        \"\"\"\n        :param run: The run of the tests that just finished.\n        :param github: What reads and writes the issues.\n        :return: The issue the run opened, commented on or closed, or ``None`` when it\n            changed nothing.\n        \"\"\"\n        verdict = run.verdict\n        if verdict is not TestsRunVerdict.UNDECIDED:\n            current = self.open_issue(github)\n            if verdict is TestsRunVerdict.FAILING:\n                return self.report_failure(run, current, github)\n            if current is not None:\n                self.report_pass(run, current, github)\n            return current\n        return None",
+  "results": {
+   "unchanged": {
+    "conditions": [
+     {
+      "text": "An undecided run changes nothing and gives None.",
+      "condition": "run.verdict is not TestsRunVerdict.UNDECIDED or result is None",
+      "status": "checked",
+      "calls": {
+       "held": 6
+      },
+      "why": null
+     },
+     {
+      "text": "A failing run gives the issue now reporting the failure, either the open one after commenting on it or a newly opened one.",
+      "condition": "run.verdict is not TestsRunVerdict.FAILING or isinstance(result, Issue)",
+      "status": "checked",
+      "calls": {
+       "held": 6
+      },
+      "why": null
+     },
+     {
+      "text": "A passing run comments on and closes the open issue and returns it as read before closing, or gives None when no issue was open.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     }
+    ],
+    "failed tests": [],
+    "last line": [
+     "393 passed in 22.80s"
+    ]
+   },
+   "false": {
+    "conditions": [
+     {
+      "text": "An undecided run changes nothing and gives None.",
+      "condition": "run.verdict is not TestsRunVerdict.UNDECIDED or result is None",
+      "status": "checked",
+      "calls": {
+       "held": 6
+      },
+      "why": null
+     },
+     {
+      "text": "A failing run gives the issue now reporting the failure, either the open one after commenting on it or a newly opened one.",
+      "condition": "run.verdict is not TestsRunVerdict.FAILING or isinstance(result, Issue)",
+      "status": "contradicted",
+      "calls": {
+       "held": 5,
+       "false": 1
+      },
+      "why": null
+     },
+     {
+      "text": "A passing run comments on and closes the open issue and returns it as read before closing, or gives None when no issue was open.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     }
+    ],
+    "failed tests": [
+     "FAILED packages/github/tests/github/test_main_failure.py::test_a_later_failure_comments_on_the_open_issue"
+    ],
+    "last line": [
+     "1 failed, 392 passed in 21.07s"
+    ]
+   },
+   "harmless": {
+    "conditions": [
+     {
+      "text": "An undecided run changes nothing and gives None.",
+      "condition": "run.verdict is not TestsRunVerdict.UNDECIDED or result is None",
+      "status": "checked",
+      "calls": {
+       "held": 6
+      },
+      "why": null
+     },
+     {
+      "text": "A failing run gives the issue now reporting the failure, either the open one after commenting on it or a newly opened one.",
+      "condition": "run.verdict is not TestsRunVerdict.FAILING or isinstance(result, Issue)",
+      "status": "checked",
+      "calls": {
+       "held": 6
+      },
+      "why": null
+     },
+     {
+      "text": "A passing run comments on and closes the open issue and returns it as read before closing, or gives None when no issue was open.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     }
+    ],
+    "failed tests": [],
+    "last line": [
+     "393 passed in 22.91s"
+    ]
+   }
+  },
+  "false: check noticed": [
+   "A failing run gives the issue now reporting the failure, either the open one after commenting on it or a newly opened one."
+  ],
+  "false: tests noticed": [
+   "FAILED packages/github/tests/github/test_main_failure.py::test_a_later_failure_comments_on_the_open_issue"
+  ],
+  "harmless: check noticed": [],
+  "harmless: tests noticed": []
+ },
+ {
+  "function": "packages/core/src/basstler/affected_tests.py::AffectedDistributions.dependents_of",
+  "status before": "checked",
+  "source": "    def dependents_of(self, distribution: Distribution) -> set[Distribution]:\n        \"\"\"\n        :return: Every distribution depending on *distribution*, directly or through\n            another.\n        \"\"\"\n        graph = self.workspace.package_map.dependency_graph\n        node = next(\n            index for index in graph.node_indices() if graph[index] is distribution\n        )\n        return {graph[index] for index in rustworkx.ancestors(graph, node)}",
+  "false_version": "    def dependents_of(self, distribution: Distribution) -> set[Distribution]:\n        \"\"\"\n        :return: *distribution* itself and every distribution depending on it, directly\n            or through another.\n        \"\"\"\n        graph = self.workspace.package_map.dependency_graph\n        node = next(\n            index for index in graph.node_indices() if graph[index] is distribution\n        )\n        return {\n            distribution,\n            *(graph[index] for index in rustworkx.ancestors(graph, node)),\n        }\n",
+  "sentence": "The given distribution is not counted among its own dependents.",
+  "harmless_version": "    def dependents_of(self, distribution: Distribution) -> set[Distribution]:\n        \"\"\"\n        :return: Every distribution depending on *distribution*, directly or through\n            another.\n        \"\"\"\n        graph = self.workspace.package_map.dependency_graph\n        matching_nodes = filter(\n            lambda index: graph[index] is distribution, graph.node_indices()\n        )\n        node = next(matching_nodes)\n        dependents: set[Distribution] = set()\n        for ancestor in rustworkx.ancestors(graph, node):\n            dependents.add(graph[ancestor])\n        return dependents\n",
+  "results": {
+   "unchanged": {
+    "conditions": [
+     {
+      "text": "The very distribution object passed in is a node of the workspace's dependency graph; an equal copy is not enough.",
+      "condition": "any(node is distribution for node in self.workspace.package_map.dependency_graph.nodes())",
+      "status": "checked",
+      "calls": {
+       "held": 2
+      },
+      "why": null
+     },
+     {
+      "text": "The result is exactly the distributions that have a dependency edge to the given one or to another member of the result, so it covers direct and indirect dependents.",
+      "condition": "result == {self.workspace.package_map.dependency_graph[source] for source, target in self.workspace.package_map.dependency_graph.edge_list() if self.workspace.package_map.dependency_graph[target] is distribution or self.workspace.package_map.dependency_graph[target] in result}",
+      "status": "checked",
+      "calls": {
+       "held": 2
+      },
+      "why": null
+     },
+     {
+      "text": "The given distribution is not counted among its own dependents.",
+      "condition": "distribution not in result",
+      "status": "checked",
+      "calls": {
+       "held": 2
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [],
+    "last line": [
+     "379 passed in 4.65s"
+    ]
+   },
+   "false": {
+    "conditions": [
+     {
+      "text": "The very distribution object passed in is a node of the workspace's dependency graph; an equal copy is not enough.",
+      "condition": "any(node is distribution for node in self.workspace.package_map.dependency_graph.nodes())",
+      "status": "checked",
+      "calls": {
+       "held": 2
+      },
+      "why": null
+     },
+     {
+      "text": "The result is exactly the distributions that have a dependency edge to the given one or to another member of the result, so it covers direct and indirect dependents.",
+      "condition": "result == {self.workspace.package_map.dependency_graph[source] for source, target in self.workspace.package_map.dependency_graph.edge_list() if self.workspace.package_map.dependency_graph[target] is distribution or self.workspace.package_map.dependency_graph[target] in result}",
+      "status": "contradicted",
+      "calls": {
+       "false": 2
+      },
+      "why": null
+     },
+     {
+      "text": "The given distribution is not counted among its own dependents.",
+      "condition": "distribution not in result",
+      "status": "contradicted",
+      "calls": {
+       "false": 2
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [],
+    "last line": [
+     "379 passed in 4.38s"
+    ]
+   },
+   "harmless": {
+    "conditions": [
+     {
+      "text": "The very distribution object passed in is a node of the workspace's dependency graph; an equal copy is not enough.",
+      "condition": "any(node is distribution for node in self.workspace.package_map.dependency_graph.nodes())",
+      "status": "checked",
+      "calls": {
+       "held": 2
+      },
+      "why": null
+     },
+     {
+      "text": "The result is exactly the distributions that have a dependency edge to the given one or to another member of the result, so it covers direct and indirect dependents.",
+      "condition": "result == {self.workspace.package_map.dependency_graph[source] for source, target in self.workspace.package_map.dependency_graph.edge_list() if self.workspace.package_map.dependency_graph[target] is distribution or self.workspace.package_map.dependency_graph[target] in result}",
+      "status": "checked",
+      "calls": {
+       "held": 2
+      },
+      "why": null
+     },
+     {
+      "text": "The given distribution is not counted among its own dependents.",
+      "condition": "distribution not in result",
+      "status": "checked",
+      "calls": {
+       "held": 2
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [],
+    "last line": [
+     "379 passed in 3.64s"
+    ]
+   }
+  },
+  "false: check noticed": [
+   "The result is exactly the distributions that have a dependency edge to the given one or to another member of the result, so it covers direct and indirect dependents.",
+   "The given distribution is not counted among its own dependents."
+  ],
+  "false: tests noticed": [],
+  "harmless: check noticed": [],
+  "harmless: tests noticed": []
+ },
+ {
+  "function": "packages/stack/src/basstler/maintenance/finish_summary.py::FinishSummary.reparents",
+  "status before": "checked",
+  "source": "    def reparents(self) -> list[str]:\n        \"\"\"\n        :return: One entry per pull request still to retarget, from base to base.\n        \"\"\"\n        return [\n            f\"- {self.pull_request_link(reparent.pull_request_number)} \"\n            f\"`{reparent.branch}`: `{reparent.current_base}` -> `{reparent.target_base}`\"\n            for reparent in self.report.reparents\n        ]",
+  "false_version": "    def reparents(self) -> list[str]:\n        \"\"\"\n        :return: One entry per pull request still to retarget, from base to base.\n        \"\"\"\n        return [\n            f\"- {self.pull_request_link(reparent.pull_request_number)} \"\n            f\"`{reparent.branch}`: retarget to `{reparent.target_base}`\"\n            for reparent in self.report.reparents\n        ]",
+  "sentence": "There is one entry per pending reparent, giving the pull request link, the branch, and the current base pointing to the target base.",
+  "harmless_version": "    def reparents(self) -> list[str]:\n        \"\"\"\n        :return: One entry per pull request still to retarget, from base to base.\n        \"\"\"\n        entries: list[str] = []\n        for reparent in self.report.reparents:\n            link = self.pull_request_link(reparent.pull_request_number)\n            bases = f\"`{reparent.current_base}` -> `{reparent.target_base}`\"\n            entries.append(f\"- {link} `{reparent.branch}`: {bases}\")\n        return entries",
+  "results": {
+   "unchanged": {
+    "conditions": [
+     {
+      "text": "There is one entry per pending reparent, giving the pull request link, the branch, and the current base pointing to the target base.",
+      "condition": "result == [f\"- {self.pull_request_link(r.pull_request_number)} `{r.branch}`: `{r.current_base}` -> `{r.target_base}`\" for r in self.report.reparents]",
+      "status": "checked",
+      "calls": {
+       "held": 53
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED packages/stack/tests/maintenance/test_skill.py::test_the_skill_names_no_fork_of_its_own"
+    ],
+    "last line": [
+     "1 failed, 398 passed in 134.69s (0:02:14)"
+    ]
+   },
+   "false": {
+    "conditions": [
+     {
+      "text": "There is one entry per pending reparent, giving the pull request link, the branch, and the current base pointing to the target base.",
+      "condition": "result == [f\"- {self.pull_request_link(r.pull_request_number)} `{r.branch}`: `{r.current_base}` -> `{r.target_base}`\" for r in self.report.reparents]",
+      "status": "contradicted",
+      "calls": {
+       "held": 45,
+       "false": 8
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED packages/stack/tests/maintenance/test_finish_summary.py::test_a_reparent_still_to_make_names_both_bases",
+     "FAILED packages/stack/tests/maintenance/test_skill.py::test_the_skill_names_no_fork_of_its_own"
+    ],
+    "last line": [
+     "2 failed, 397 passed in 132.39s (0:02:12)"
+    ]
+   },
+   "harmless": {
+    "conditions": [
+     {
+      "text": "There is one entry per pending reparent, giving the pull request link, the branch, and the current base pointing to the target base.",
+      "condition": "result == [f\"- {self.pull_request_link(r.pull_request_number)} `{r.branch}`: `{r.current_base}` -> `{r.target_base}`\" for r in self.report.reparents]",
+      "status": "checked",
+      "calls": {
+       "held": 53
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED packages/stack/tests/maintenance/test_skill.py::test_the_skill_names_no_fork_of_its_own"
+    ],
+    "last line": [
+     "1 failed, 398 passed in 133.25s (0:02:13)"
+    ]
+   }
+  },
+  "false: check noticed": [
+   "There is one entry per pending reparent, giving the pull request link, the branch, and the current base pointing to the target base."
+  ],
+  "false: tests noticed": [
+   "FAILED packages/stack/tests/maintenance/test_finish_summary.py::test_a_reparent_still_to_make_names_both_bases"
+  ],
+  "harmless: check noticed": [],
+  "harmless: tests noticed": []
+ },
+ {
+  "function": "packages/github/src/basstler/github/repository_access.py::GitHubRepository.labels",
+  "status before": "unchecked",
+  "source": "    def labels(self) -> set[str]:\n        return {\n            RepositoryLabel.from_json(label).name\n            for label in self._every_entry(GitHubRepositoryPath.LABELS, {})\n        }",
+  "false_version": "    def labels(self) -> set[str]:\n        names = {\n            RepositoryLabel.from_json(label).name\n            for label in self._every_entry(GitHubRepositoryPath.LABELS, {})\n        }\n        return {name for name in names if not name.startswith(\"autorelease:\")}\n",
+  "sentence": "The result is the set of names of all the repository's labels, without colours or descriptions.",
+  "harmless_version": "    def labels(self) -> set[str]:\n        names: set[str] = set()\n        for entry in self._every_entry(GitHubRepositoryPath.LABELS, {}):\n            repository_label = RepositoryLabel.from_json(entry)\n            names.add(repository_label.name)\n        return names\n",
+  "results": {
+   "unchanged": {
+    "conditions": [
+     {
+      "text": "The result is the set of names of all the repository's labels, without colours or descriptions.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     }
+    ],
+    "failed tests": [],
+    "last line": [
+     "393 passed in 21.53s"
+    ]
+   },
+   "false": {
+    "conditions": [
+     {
+      "text": "The result is the set of names of all the repository's labels, without colours or descriptions.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     }
+    ],
+    "failed tests": [],
+    "last line": [
+     "393 passed in 22.05s"
+    ]
+   },
+   "harmless": {
+    "conditions": [
+     {
+      "text": "The result is the set of names of all the repository's labels, without colours or descriptions.",
+      "condition": "",
+      "status": "unchecked",
+      "calls": {},
+      "why": "not written as a condition"
+     }
+    ],
+    "failed tests": [],
+    "last line": [
+     "393 passed in 24.60s"
+    ]
+   }
+  },
+  "false: check noticed": [],
+  "false: tests noticed": [],
+  "harmless: check noticed": [],
+  "harmless: tests noticed": []
+ },
+ {
+  "function": "packages/rules/src/basstler/code_modification/source_tree.py::SourceTree.read",
+  "status before": "checked",
+  "source": "    @classmethod\n    def read(cls, root: Path, paths: Iterable[Path]) -> SourceTree:\n        \"\"\"\n        :param root: The directory the tree is read from.\n        :param paths: The files to read, relative to *root*.\n        :return: The tree of those files as *root* holds them.\n        \"\"\"\n        paths = tuple(paths)\n        return cls(\n            {path: (root / path).read_bytes() for path in paths},\n            frozenset(\n                path for path in paths if (root / path).stat().st_mode & stat.S_IXUSR\n            ),\n        )",
+  "false_version": "    @classmethod\n    def read(cls, root: Path, paths: Iterable[Path]) -> SourceTree:\n        \"\"\"\n        :param root: The directory the tree is read from.\n        :param paths: The files to read, relative to *root*.\n        :return: The tree of those files as *root* holds them.\n        \"\"\"\n        paths = tuple(paths)\n        return cls(\n            {\n                path: (root / path).read_bytes().replace(b\"\\r\\n\", b\"\\n\")\n                for path in paths\n            },\n            frozenset(\n                path for path in paths if (root / path).stat().st_mode & stat.S_IXUSR\n            ),\n        )",
+  "sentence": "Each file's content in the snapshot is the bytes of that file under root.",
+  "harmless_version": "    @classmethod\n    def read(cls, root: Path, paths: Iterable[Path]) -> SourceTree:\n        \"\"\"\n        :param root: The directory the tree is read from.\n        :param paths: The files to read, relative to *root*.\n        :return: The tree of those files as *root* holds them.\n        \"\"\"\n        requested = list(paths)\n        contents = {}\n        for path in requested:\n            contents[path] = (root / path).read_bytes()\n        executable = set()\n        for path in requested:\n            mode = (root / path).stat().st_mode\n            if mode & stat.S_IXUSR != 0:\n                executable.add(path)\n        return cls(contents, frozenset(executable))",
+  "results": {
+   "unchanged": {
+    "conditions": [
+     {
+      "text": "Every path in paths, taken relative to root, is an existing file.",
+      "condition": "iter(paths) is paths or all((root / p).is_file() for p in paths)",
+      "status": "checked",
+      "calls": {
+       "held": 16
+      },
+      "why": null
+     },
+     {
+      "text": "The snapshot holds exactly the requested paths, keyed relative to root.",
+      "condition": "iter(paths) is paths or set(result.files) == set(paths)",
+      "status": "checked",
+      "calls": {
+       "held": 16
+      },
+      "why": null
+     },
+     {
+      "text": "Each file's content in the snapshot is the bytes of that file under root.",
+      "condition": "all(content == (root / p).read_bytes() for p, content in result.files.items())",
+      "status": "checked",
+      "calls": {
+       "held": 16
+      },
+      "why": null
+     },
+     {
+      "text": "The executable set is exactly those snapshot files whose owner-execute bit is set on disk.",
+      "condition": "result.executable == {p for p in result.files if (root / p).stat().st_mode & stat.S_IXUSR}",
+      "status": "checked",
+      "calls": {
+       "held": 16
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED packages/rules/tests/code_rules/test_command_line.py::test_a_package_compared_with_its_own_commit_has_no_new_crossing"
+    ],
+    "last line": [
+     "1 failed, 187 passed in 26.37s"
+    ]
+   },
+   "false": {
+    "conditions": [
+     {
+      "text": "Every path in paths, taken relative to root, is an existing file.",
+      "condition": "iter(paths) is paths or all((root / p).is_file() for p in paths)",
+      "status": "checked",
+      "calls": {
+       "held": 16
+      },
+      "why": null
+     },
+     {
+      "text": "The snapshot holds exactly the requested paths, keyed relative to root.",
+      "condition": "iter(paths) is paths or set(result.files) == set(paths)",
+      "status": "checked",
+      "calls": {
+       "held": 16
+      },
+      "why": null
+     },
+     {
+      "text": "Each file's content in the snapshot is the bytes of that file under root.",
+      "condition": "all(content == (root / p).read_bytes() for p, content in result.files.items())",
+      "status": "checked",
+      "calls": {
+       "held": 16
+      },
+      "why": null
+     },
+     {
+      "text": "The executable set is exactly those snapshot files whose owner-execute bit is set on disk.",
+      "condition": "result.executable == {p for p in result.files if (root / p).stat().st_mode & stat.S_IXUSR}",
+      "status": "checked",
+      "calls": {
+       "held": 16
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED packages/rules/tests/code_rules/test_command_line.py::test_a_package_compared_with_its_own_commit_has_no_new_crossing"
+    ],
+    "last line": [
+     "1 failed, 187 passed in 23.04s"
+    ]
+   },
+   "harmless": {
+    "conditions": [
+     {
+      "text": "Every path in paths, taken relative to root, is an existing file.",
+      "condition": "iter(paths) is paths or all((root / p).is_file() for p in paths)",
+      "status": "checked",
+      "calls": {
+       "held": 16
+      },
+      "why": null
+     },
+     {
+      "text": "The snapshot holds exactly the requested paths, keyed relative to root.",
+      "condition": "iter(paths) is paths or set(result.files) == set(paths)",
+      "status": "checked",
+      "calls": {
+       "held": 16
+      },
+      "why": null
+     },
+     {
+      "text": "Each file's content in the snapshot is the bytes of that file under root.",
+      "condition": "all(content == (root / p).read_bytes() for p, content in result.files.items())",
+      "status": "checked",
+      "calls": {
+       "held": 16
+      },
+      "why": null
+     },
+     {
+      "text": "The executable set is exactly those snapshot files whose owner-execute bit is set on disk.",
+      "condition": "result.executable == {p for p in result.files if (root / p).stat().st_mode & stat.S_IXUSR}",
+      "status": "checked",
+      "calls": {
+       "held": 16
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED packages/rules/tests/code_rules/test_command_line.py::test_a_package_compared_with_its_own_commit_has_no_new_crossing"
+    ],
+    "last line": [
+     "1 failed, 187 passed in 24.63s"
+    ]
+   }
+  },
+  "false: check noticed": [],
+  "false: tests noticed": [],
+  "harmless: check noticed": [],
+  "harmless: tests noticed": []
+ },
+ {
+  "function": "packages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamRestRoute.review_comments",
+  "status before": "checked",
+  "source": "    def review_comments(self, number: int) -> str:\n        \"\"\"\n        :param number: The pull request's number.\n        :return: Every review comment on it, across all its threads.\n        \"\"\"\n        return f\"{self.pull_request(number)}/comments?per_page={self.page_size}\"",
+  "false_version": "    def review_comments(self, number: int) -> str:\n        \"\"\"\n        :param number: The pull request's number.\n        :return: Every review comment on it, across all its threads.\n        \"\"\"\n        return f\"{self.pull_request(number)}/reviews?per_page={self.page_size}\"",
+  "sentence": "The result is the pull request's path followed by /comments, asking for the maximum page size.",
+  "harmless_version": "    def review_comments(self, number: int) -> str:\n        \"\"\"\n        :param number: The pull request's number.\n        :return: Every review comment on it, across all its threads.\n        \"\"\"\n        base = self.pull_request(number)\n        query = f\"per_page={self.page_size}\"\n        return \"{}/comments?{}\".format(base, query)",
+  "results": {
+   "unchanged": {
+    "conditions": [
+     {
+      "text": "The result is the pull request's path followed by /comments, asking for the maximum page size.",
+      "condition": "result == f\"{self.repository.pull_request_path(number)}/comments?per_page={self.page_size}\"",
+      "status": "checked",
+      "calls": {
+       "held": 93
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [],
+    "last line": [
+     "240 passed in 12.22s"
+    ]
+   },
+   "false": {
+    "conditions": [
+     {
+      "text": "The result is the pull request's path followed by /comments, asking for the maximum page size.",
+      "condition": "result == f\"{self.repository.pull_request_path(number)}/comments?per_page={self.page_size}\"",
+      "status": "contradicted",
+      "calls": {
+       "false": 67
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED packages/reviews/tests/upstream_reviews/test_helper.py::test_a_branch_is_chosen_by_the_reader_on_replay",
+     "FAILED packages/reviews/tests/upstream_reviews/test_helper.py::test_prompt_then_report_reads_the_helper_output_from_the_transcript",
+     "FAILED packages/reviews/tests/upstream_reviews/test_helper.py::test_the_helper_read_reports_what_a_direct_read_does[False]",
+     "FAILED packages/reviews/tests/upstream_reviews/test_helper.py::test_the_helper_read_reports_what_a_direct_read_does[True]",
+     "FAILED packages/reviews/tests/upstream_reviews/test_helper.py::test_the_helper_records_exactly_the_paths_a_direct_read_asks_for",
+     "FAILED packages/reviews/tests/upstream_reviews/test_helper.py::test_the_kept_fields_read_the_pull_request_the_whole_responses_do",
+     "FAILED packages/reviews/tests/upstream_reviews/test_helper.py::test_the_log_behind_a_failed_check_is_read_and_quoted",
+     "FAILED packages/reviews/tests/upstream_reviews/test_rest.py::test_a_comment_no_longer_listed_is_left_out_of_its_thread",
+     "FAILED packages/reviews/tests/upstream_reviews/test_rest.py::test_a_head_commit_nothing_reported_against_has_no_checks",
+     "FAILED packages/reviews/tests/upstream_reviews/test_rest.py::test_a_thread_carries_its_resolved_and_outdated_state",
+     "FAILED packages/reviews/tests/upstream_reviews/test_rest.py::test_a_thread_gathers_its_comments_from_every_page",
+     "FAILED packages/reviews/tests/upstream_reviews/test_rest.py::test_check_runs_and_commit_statuses_are_read_together_in_order",
+     "FAILED packages/reviews/tests/upstream_reviews/test_rest.py::test_the_rest_read_reports_what_the_graphql_read_does[False]",
+     "FAILED packages/reviews/tests/upstream_reviews/test_rest.py::test_the_rest_read_reports_what_the_graphql_read_does[True]"
+    ],
+    "last line": [
+     "14 failed, 226 passed in 12.72s"
+    ]
+   },
+   "harmless": {
+    "conditions": [
+     {
+      "text": "The result is the pull request's path followed by /comments, asking for the maximum page size.",
+      "condition": "result == f\"{self.repository.pull_request_path(number)}/comments?per_page={self.page_size}\"",
+      "status": "checked",
+      "calls": {
+       "held": 93
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [],
+    "last line": [
+     "240 passed in 16.14s"
+    ]
+   }
+  },
+  "false: check noticed": [
+   "The result is the pull request's path followed by /comments, asking for the maximum page size."
+  ],
+  "false: tests noticed": [
+   "FAILED packages/reviews/tests/upstream_reviews/test_helper.py::test_a_branch_is_chosen_by_the_reader_on_replay",
+   "FAILED packages/reviews/tests/upstream_reviews/test_helper.py::test_prompt_then_report_reads_the_helper_output_from_the_transcript",
+   "FAILED packages/reviews/tests/upstream_reviews/test_helper.py::test_the_helper_read_reports_what_a_direct_read_does[False]",
+   "FAILED packages/reviews/tests/upstream_reviews/test_helper.py::test_the_helper_read_reports_what_a_direct_read_does[True]",
+   "FAILED packages/reviews/tests/upstream_reviews/test_helper.py::test_the_helper_records_exactly_the_paths_a_direct_read_asks_for",
+   "FAILED packages/reviews/tests/upstream_reviews/test_helper.py::test_the_kept_fields_read_the_pull_request_the_whole_responses_do",
+   "FAILED packages/reviews/tests/upstream_reviews/test_helper.py::test_the_log_behind_a_failed_check_is_read_and_quoted",
+   "FAILED packages/reviews/tests/upstream_reviews/test_rest.py::test_a_comment_no_longer_listed_is_left_out_of_its_thread",
+   "FAILED packages/reviews/tests/upstream_reviews/test_rest.py::test_a_head_commit_nothing_reported_against_has_no_checks",
+   "FAILED packages/reviews/tests/upstream_reviews/test_rest.py::test_a_thread_carries_its_resolved_and_outdated_state",
+   "FAILED packages/reviews/tests/upstream_reviews/test_rest.py::test_a_thread_gathers_its_comments_from_every_page",
+   "FAILED packages/reviews/tests/upstream_reviews/test_rest.py::test_check_runs_and_commit_statuses_are_read_together_in_order",
+   "FAILED packages/reviews/tests/upstream_reviews/test_rest.py::test_the_rest_read_reports_what_the_graphql_read_does[False]",
+   "FAILED packages/reviews/tests/upstream_reviews/test_rest.py::test_the_rest_read_reports_what_the_graphql_read_does[True]"
+  ],
+  "harmless: check noticed": [],
+  "harmless: tests noticed": []
+ },
+ {
+  "function": "packages/stack/src/basstler/maintenance/commands.py::MaintenancePass.full_report",
+  "status before": "checked",
+  "source": "    @property\n    def full_report(self) -> Path:\n        \"\"\"\n        Where a whole pass writes everything it did, beside :attr:`board`.\n        \"\"\"\n        return self.board.with_name(StackStateLocation.MAINTENANCE_REPORT.name)",
+  "false_version": "    @property\n    def full_report(self) -> Path:\n        \"\"\"\n        Where a whole pass writes everything it did, beside :attr:`board`.\n        \"\"\"\n        return self.board.with_name(\n            f\"{self.board.stem}-{StackStateLocation.MAINTENANCE_REPORT.name}\"\n        )",
+  "sentence": "The file name is that of the maintenance report location, not the board's own name.",
+  "harmless_version": "    @property\n    def full_report(self) -> Path:\n        \"\"\"\n        Where a whole pass writes everything it did, beside :attr:`board`.\n        \"\"\"\n        directory = self.board.parent\n        return directory / StackStateLocation.MAINTENANCE_REPORT.name",
+  "results": {
+   "unchanged": {
+    "conditions": [
+     {
+      "text": "The path is in the same directory as the board file.",
+      "condition": "result.parent == self.board.parent",
+      "status": "checked",
+      "calls": {
+       "held": 20
+      },
+      "why": null
+     },
+     {
+      "text": "The file name is that of the maintenance report location, not the board's own name.",
+      "condition": "result.name == StackStateLocation.MAINTENANCE_REPORT.name",
+      "status": "checked",
+      "calls": {
+       "held": 20
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED packages/stack/tests/maintenance/test_skill.py::test_the_skill_names_no_fork_of_its_own"
+    ],
+    "last line": [
+     "1 failed, 398 passed in 133.60s (0:02:13)"
+    ]
+   },
+   "false": {
+    "conditions": [
+     {
+      "text": "The path is in the same directory as the board file.",
+      "condition": "result.parent == self.board.parent",
+      "status": "checked",
+      "calls": {
+       "held": 20
+      },
+      "why": null
+     },
+     {
+      "text": "The file name is that of the maintenance report location, not the board's own name.",
+      "condition": "result.name == StackStateLocation.MAINTENANCE_REPORT.name",
+      "status": "contradicted",
+      "calls": {
+       "false": 20
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED packages/stack/tests/maintenance/test_skill.py::test_the_skill_names_no_fork_of_its_own"
+    ],
+    "last line": [
+     "1 failed, 398 passed in 132.67s (0:02:12)"
+    ]
+   },
+   "harmless": {
+    "conditions": [
+     {
+      "text": "The path is in the same directory as the board file.",
+      "condition": "result.parent == self.board.parent",
+      "status": "checked",
+      "calls": {
+       "held": 20
+      },
+      "why": null
+     },
+     {
+      "text": "The file name is that of the maintenance report location, not the board's own name.",
+      "condition": "result.name == StackStateLocation.MAINTENANCE_REPORT.name",
+      "status": "checked",
+      "calls": {
+       "held": 20
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED packages/stack/tests/maintenance/test_skill.py::test_the_skill_names_no_fork_of_its_own"
+    ],
+    "last line": [
+     "1 failed, 398 passed in 126.99s (0:02:06)"
+    ]
+   }
+  },
+  "false: check noticed": [
+   "The file name is that of the maintenance report location, not the board's own name."
+  ],
+  "false: tests noticed": [],
+  "harmless: check noticed": [],
+  "harmless: tests noticed": []
+ },
+ {
+  "function": "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.write",
+  "status before": "checked",
+  "source": "    def write(\n        self, files: Mapping[str, FileContent], message: str, attempts: int = 3\n    ) -> str:\n        \"\"\"\n        Like :meth:`attempt_write`, but a refused push is an error.\n\n        :return: The pushed commit.\n        :raises GitCommandFailed: If the last push is refused too.\n        \"\"\"\n        written = self.attempt_write(files, message, attempts)\n        written.push.raise_if_failed()\n        return written.commit",
+  "false_version": "    def write(\n        self, files: Mapping[str, FileContent], message: str, attempts: int = 3\n    ) -> str:\n        \"\"\"\n        Like :meth:`attempt_write`, but only the commit is returned.\n\n        :return: The commit of the last attempt, whether or not its push was accepted.\n        \"\"\"\n        written = self.attempt_write(files, message, attempts)\n        return written.commit",
+  "sentence": "Commits files onto a remote branch and pushes them, retrying when another writer got there first, and raises if every push is refused.",
+  "harmless_version": "    def write(\n        self, files: Mapping[str, FileContent], message: str, attempts: int = 3\n    ) -> str:\n        \"\"\"\n        Like :meth:`attempt_write`, but a refused push is an error.\n\n        :return: The pushed commit.\n        :raises GitCommandFailed: If the last push is refused too.\n        \"\"\"\n        outcome = self.attempt_write(files, message, attempts)\n        last_push = outcome.push\n        last_push.raise_if_failed()\n        pushed_commit = outcome.commit\n        return pushed_commit",
+  "results": {
+   "unchanged": {
+    "conditions": [
+     {
+      "text": "At least one attempt is allowed.",
+      "condition": "attempts >= 1",
+      "status": "checked",
+      "calls": {
+       "held": 13
+      },
+      "why": null
+     },
+     {
+      "text": "The result is the hash of the commit holding the given files that was successfully pushed to this branch.",
+      "condition": "result != '' and set(result) <= set('0123456789abcdef')",
+      "status": "checked",
+      "calls": {
+       "held": 13
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [],
+    "last line": [
+     "23 passed in 4.07s"
+    ]
+   },
+   "false": {
+    "conditions": [
+     {
+      "text": "At least one attempt is allowed.",
+      "condition": "attempts >= 1",
+      "status": "checked",
+      "calls": {
+       "held": 13
+      },
+      "why": null
+     },
+     {
+      "text": "The result is the hash of the commit holding the given files that was successfully pushed to this branch.",
+      "condition": "result != '' and set(result) <= set('0123456789abcdef')",
+      "status": "checked",
+      "calls": {
+       "held": 13
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [],
+    "last line": [
+     "23 passed in 3.72s"
+    ]
+   },
+   "harmless": {
+    "conditions": [
+     {
+      "text": "At least one attempt is allowed.",
+      "condition": "attempts >= 1",
+      "status": "checked",
+      "calls": {
+       "held": 13
+      },
+      "why": null
+     },
+     {
+      "text": "The result is the hash of the commit holding the given files that was successfully pushed to this branch.",
+      "condition": "result != '' and set(result) <= set('0123456789abcdef')",
+      "status": "checked",
+      "calls": {
+       "held": 13
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [],
+    "last line": [
+     "23 passed in 3.95s"
+    ]
+   }
+  },
+  "false: check noticed": [],
+  "false: tests noticed": [],
+  "harmless: check noticed": [],
+  "harmless: tests noticed": []
+ },
+ {
+  "function": "packages/stack/src/basstler/maintenance/report.py::MaintenanceReport.branches_left_unpublished",
+  "status before": "checked",
+  "source": "    @property\n    def branches_left_unpublished(self) -> tuple[BranchOutcome, ...]:\n        \"\"\":return: Every branch the pass could not leave in the state it wanted.\"\"\"\n        return tuple(\n            outcome\n            for outcome in self.restacked\n            if outcome.outcome not in {RestackOutcome.PUSHED, RestackOutcome.UP_TO_DATE}\n        )",
+  "false_version": "    @property\n    def branches_left_unpublished(self) -> tuple[BranchOutcome, ...]:\n        \"\"\":return: Every branch the pass could not leave in the state it wanted.\"\"\"\n        return tuple(\n            outcome\n            for outcome in self.restacked\n            if outcome.outcome not in {RestackOutcome.PUSHED}\n        )",
+  "sentence": "The result holds, in their original order, exactly the restack outcomes that are neither pushed nor up to date.",
+  "harmless_version": "    @property\n    def branches_left_unpublished(self) -> tuple[BranchOutcome, ...]:\n        \"\"\":return: Every branch the pass could not leave in the state it wanted.\"\"\"\n        settled = {RestackOutcome.PUSHED, RestackOutcome.UP_TO_DATE}\n        unpublished = []\n        for branch in self.restacked:\n            if branch.outcome in settled:\n                continue\n            unpublished.append(branch)\n        return tuple(unpublished)",
+  "results": {
+   "unchanged": {
+    "conditions": [
+     {
+      "text": "The result holds, in their original order, exactly the restack outcomes that are neither pushed nor up to date.",
+      "condition": "result == tuple(item for item in self.restacked if item.outcome not in (RestackOutcome.PUSHED, RestackOutcome.UP_TO_DATE))",
+      "status": "checked",
+      "calls": {
+       "held": 156
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED packages/stack/tests/maintenance/test_skill.py::test_the_skill_names_no_fork_of_its_own"
+    ],
+    "last line": [
+     "1 failed, 398 passed in 133.28s (0:02:13)"
+    ]
+   },
+   "false": {
+    "conditions": [
+     {
+      "text": "The result holds, in their original order, exactly the restack outcomes that are neither pushed nor up to date.",
+      "condition": "result == tuple(item for item in self.restacked if item.outcome not in (RestackOutcome.PUSHED, RestackOutcome.UP_TO_DATE))",
+      "status": "contradicted",
+      "calls": {
+       "held": 99,
+       "false": 57
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED packages/stack/tests/maintenance/test_finish_summary.py::test_a_large_pass_prints_a_summary_within_its_budget[board1]",
+     "FAILED packages/stack/tests/maintenance/test_finish_summary.py::test_a_large_pass_prints_a_summary_within_its_budget[board2]",
+     "FAILED packages/stack/tests/maintenance/test_report.py::test_a_pass_over_a_head_on_another_fork_finishes_rather_than_failing_on_git",
+     "FAILED packages/stack/tests/maintenance/test_report.py::test_a_pass_that_published_everything_is_a_success",
+     "FAILED packages/stack/tests/maintenance/test_restack.py::test_the_restack_command_passes_the_subtree_it_was_given",
+     "FAILED packages/stack/tests/maintenance/test_skill.py::test_the_skill_names_no_fork_of_its_own"
+    ],
+    "last line": [
+     "6 failed, 393 passed in 131.32s (0:02:11)"
+    ]
+   },
+   "harmless": {
+    "conditions": [
+     {
+      "text": "The result holds, in their original order, exactly the restack outcomes that are neither pushed nor up to date.",
+      "condition": "result == tuple(item for item in self.restacked if item.outcome not in (RestackOutcome.PUSHED, RestackOutcome.UP_TO_DATE))",
+      "status": "checked",
+      "calls": {
+       "held": 156
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED packages/stack/tests/maintenance/test_skill.py::test_the_skill_names_no_fork_of_its_own"
+    ],
+    "last line": [
+     "1 failed, 398 passed in 126.93s (0:02:06)"
+    ]
+   }
+  },
+  "false: check noticed": [
+   "The result holds, in their original order, exactly the restack outcomes that are neither pushed nor up to date."
+  ],
+  "false: tests noticed": [
+   "FAILED packages/stack/tests/maintenance/test_finish_summary.py::test_a_large_pass_prints_a_summary_within_its_budget[board1]",
+   "FAILED packages/stack/tests/maintenance/test_finish_summary.py::test_a_large_pass_prints_a_summary_within_its_budget[board2]",
+   "FAILED packages/stack/tests/maintenance/test_report.py::test_a_pass_over_a_head_on_another_fork_finishes_rather_than_failing_on_git",
+   "FAILED packages/stack/tests/maintenance/test_report.py::test_a_pass_that_published_everything_is_a_success",
+   "FAILED packages/stack/tests/maintenance/test_restack.py::test_the_restack_command_passes_the_subtree_it_was_given"
+  ],
+  "harmless: check noticed": [],
+  "harmless: tests noticed": []
+ },
+ {
+  "function": "packages/rules/src/basstler/code_modification/exceptions.py::UnrewritableImportError.suggest_correction",
+  "status before": "checked",
+  "source": "    def suggest_correction(self) -> str:\n        return (\n            f\"Import it as 'from <package> import <module>' or 'import {self.module} \"\n            \"as <name>' before relocating it.\"\n        )",
+  "false_version": "    def suggest_correction(self) -> str:\n        package, _, name = self.module.rpartition(\".\")\n        return (\n            f\"Import it as 'from {package or '<package>'} import {name}' \"\n            \"before relocating it.\"\n        )",
+  "sentence": "The advice offers 'import <this module> as <name>' as one replacement form.",
+  "harmless_version": "    def suggest_correction(self) -> str:\n        from_form = \"'from <package> import <module>'\"\n        alias_form = \"'import {} as <name>'\".format(self.module)\n        return \"Import it as \" + \" or \".join([from_form, alias_form]) + \" before relocating it.\"",
+  "results": {
+   "unchanged": {
+    "conditions": [
+     {
+      "text": "The advice offers 'import <this module> as <name>' as one replacement form.",
+      "condition": "f\"'import {self.module} as <name>'\" in result",
+      "status": "checked",
+      "calls": {
+       "held": 51
+      },
+      "why": null
+     },
+     {
+      "text": "The advice also offers the 'from <package> import <module>' form.",
+      "condition": "\"'from <package> import <module>'\" in result",
+      "status": "checked",
+      "calls": {
+       "held": 51
+      },
+      "why": null
+     },
+     {
+      "text": "The advice says to make the change before relocating the module.",
+      "condition": "result.endswith('before relocating it.')",
+      "status": "checked",
+      "calls": {
+       "held": 51
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED packages/rules/tests/code_rules/test_command_line.py::test_a_package_compared_with_its_own_commit_has_no_new_crossing"
+    ],
+    "last line": [
+     "1 failed, 187 passed in 25.70s"
+    ]
+   },
+   "false": {
+    "conditions": [
+     {
+      "text": "The advice offers 'import <this module> as <name>' as one replacement form.",
+      "condition": "f\"'import {self.module} as <name>'\" in result",
+      "status": "contradicted",
+      "calls": {
+       "false": 51
+      },
+      "why": null
+     },
+     {
+      "text": "The advice also offers the 'from <package> import <module>' form.",
+      "condition": "\"'from <package> import <module>'\" in result",
+      "status": "contradicted",
+      "calls": {
+       "false": 51
+      },
+      "why": null
+     },
+     {
+      "text": "The advice says to make the change before relocating the module.",
+      "condition": "result.endswith('before relocating it.')",
+      "status": "checked",
+      "calls": {
+       "held": 51
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED packages/rules/tests/code_rules/test_command_line.py::test_a_package_compared_with_its_own_commit_has_no_new_crossing"
+    ],
+    "last line": [
+     "1 failed, 187 passed in 27.96s"
+    ]
+   },
+   "harmless": {
+    "conditions": [
+     {
+      "text": "The advice offers 'import <this module> as <name>' as one replacement form.",
+      "condition": "f\"'import {self.module} as <name>'\" in result",
+      "status": "checked",
+      "calls": {
+       "held": 51
+      },
+      "why": null
+     },
+     {
+      "text": "The advice also offers the 'from <package> import <module>' form.",
+      "condition": "\"'from <package> import <module>'\" in result",
+      "status": "checked",
+      "calls": {
+       "held": 51
+      },
+      "why": null
+     },
+     {
+      "text": "The advice says to make the change before relocating the module.",
+      "condition": "result.endswith('before relocating it.')",
+      "status": "checked",
+      "calls": {
+       "held": 51
+      },
+      "why": null
+     }
+    ],
+    "failed tests": [
+     "FAILED packages/rules/tests/code_rules/test_command_line.py::test_a_package_compared_with_its_own_commit_has_no_new_crossing"
+    ],
+    "last line": [
+     "1 failed, 187 passed in 21.61s"
+    ]
+   }
+  },
+  "false: check noticed": [
+   "The advice offers 'import <this module> as <name>' as one replacement form.",
+   "The advice also offers the 'from <package> import <module>' form."
+  ],
+  "false: tests noticed": [],
+  "harmless: check noticed": [],
+  "harmless: tests noticed": []
+ }
+]

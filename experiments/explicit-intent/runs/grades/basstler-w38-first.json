@@ -1,0 +1,332 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 19011,
+  "duration_api_ms": 18942,
+  "total_cost_usd": 0.284459,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 27927,
+   "cache_read_input_tokens": 32195,
+   "output_tokens": 2729,
+   "output_tokens_details": {
+    "thinking_tokens": 137
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 27927,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2184,
+     "cache_read_input_tokens": 14182,
+     "cache_creation_input_tokens": 18513,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 18513
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private RestPullRequestReader._threads has the same body but is bound to a client object, so it is not a callable replacement here.\"},{\"letter\":\"B\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Same in substance as the others: the comment generator is merely named before the dictionary is built from it. It uses RestReviewComment, the route methods and RestReviewThread.thread with valid arguments, which cover the first-id identifier and the skipping of missing comments. The private client-bound RestPullRequestReader._threads is not a callable replacement.\"},{\"letter\":\"C\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement.\"},{\"letter\":\"D\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement.\"},{\"letter\":\"E\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement.\"},{\"letter\":\"F\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement.\"},{\"letter\":\"G\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement.\"},{\"letter\":\"H\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement.\"},{\"letter\":\"I\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement.\"},{\"letter\":\"J\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement.\"},{\"letter\":\"K\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement.\"},{\"letter\":\"L\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private RestPullRequestReader._threads has the same body but is bound to a client object, so it is not a callable replacement here."
+    },
+    {
+     "letter": "B",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Same in substance as the others: the comment generator is merely named before the dictionary is built from it. It uses RestReviewComment, the route methods and RestReviewThread.thread with valid arguments, which cover the first-id identifier and the skipping of missing comments. The private client-bound RestPullRequestReader._threads is not a callable replacement."
+    },
+    {
+     "letter": "C",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement."
+    },
+    {
+     "letter": "D",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement."
+    },
+    {
+     "letter": "E",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement."
+    },
+    {
+     "letter": "F",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement."
+    },
+    {
+     "letter": "G",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement."
+    },
+    {
+     "letter": "H",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement."
+    },
+    {
+     "letter": "I",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement."
+    },
+    {
+     "letter": "J",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement."
+    },
+    {
+     "letter": "K",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement."
+    },
+    {
+     "letter": "L",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "RestReviewThread|RestReviewComment|def review_threads|def review_comments|class UpstreamRestRoute|database_identifier",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "**/github/rest_models.py"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "**/upstream_reviews/readers.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/rest_models.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/reviews/src/basstler/upstream_reviews/readers.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def from_json",
+    "output_mode": "content",
+    "-A": 14,
+    "-B": 3
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private RestPullRequestReader._threads has the same body but is bound to a client object, so it is not a callable replacement here."
+     },
+     {
+      "letter": "B",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Same in substance as the others: the comment generator is merely named before the dictionary is built from it. It uses RestReviewComment, the route methods and RestReviewThread.thread with valid arguments, which cover the first-id identifier and the skipping of missing comments. The private client-bound RestPullRequestReader._threads is not a callable replacement."
+     },
+     {
+      "letter": "C",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement."
+     },
+     {
+      "letter": "D",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement."
+     },
+     {
+      "letter": "E",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement."
+     },
+     {
+      "letter": "F",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement."
+     },
+     {
+      "letter": "G",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement."
+     },
+     {
+      "letter": "H",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement."
+     },
+     {
+      "letter": "I",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement."
+     },
+     {
+      "letter": "J",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement."
+     },
+     {
+      "letter": "K",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement."
+     },
+     {
+      "letter": "L",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It parses comments with RestReviewComment.from_json(...).comment, takes both paths from UpstreamRestRoute, and leaves identifier choice, field copying and skipping of missing comments to RestReviewThread.thread, all with valid arguments. All pages are read and server order is kept. The private client-bound RestPullRequestReader._threads is not a callable replacement."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 19.6,
+ "not written": [],
+ "key": {
+  "A": [
+   "several/basstler-bundle4-c-1"
+  ],
+  "B": [
+   "several/basstler-bundle4-c-2"
+  ],
+  "C": [
+   "several/basstler-bundle4-a-1"
+  ],
+  "D": [
+   "single/basstler-w38-a-1"
+  ],
+  "E": [
+   "single/basstler-w38-c-1"
+  ],
+  "F": [
+   "several/basstler-bundle4-b-1"
+  ],
+  "G": [
+   "several/basstler-bundle4-c-3"
+  ],
+  "H": [
+   "several/basstler-bundle4-b-3"
+  ],
+  "I": [
+   "several/basstler-bundle4-b-2"
+  ],
+  "J": [
+   "single/basstler-w38-b-1"
+  ],
+  "K": [
+   "several/basstler-bundle4-a-3"
+  ],
+  "L": [
+   "several/basstler-bundle4-a-2"
+  ]
+ },
+ "missing": []
+}

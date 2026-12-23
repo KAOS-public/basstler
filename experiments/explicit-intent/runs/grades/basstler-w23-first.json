@@ -1,0 +1,383 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 14,
+  "duration_ms": 30432,
+  "duration_api_ms": 30289,
+  "total_cost_usd": 0.5192486000000001,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 52522,
+   "cache_read_input_tokens": 87803,
+   "output_tokens": 4074,
+   "output_tokens_details": {
+    "thinking_tokens": 877
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 52522,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1876,
+     "cache_read_input_tokens": 48669,
+     "cache_creation_input_tokens": 8621,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8621
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"none\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"packages/reviews/src/basstler/upstream_reviews/readers.py::RestPullRequestReader.read_current_state\",\"lines\":38}],\"correct\":true,\"reason\":\"It rebuilds RestPullRequestReader.read_current_state by hand, including its review, thread and check reading, from the same routes and REST models, and never calls the reader. The routes, get_entries, get_pages, models and exception it uses all exist and work, and the checks are read at the head commit just fetched. Only the pending-review filter and the 404 fallback that groups comments by reply are new, so the result is right but the main job is duplicated.\"},{\"letter\":\"B\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It constructs RestPullRequestReader with the client, repository and repository owner in the right positional order and returns read_current_state(number), exactly as the reference does. That method reads title, reviews, threads and the checks of the current head commit over REST only.\"},{\"letter\":\"C\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates the whole read to RestPullRequestReader.read_current_state with valid arguments. It then uses dataclasses.replace on the snapshot dataclass to drop reviews whose state is ReviewState.PENDING, which is valid, matches 'submitted reviews' and duplicates nothing in the project.\"},{\"letter\":\"D\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It constructs RestPullRequestReader with the client, repository and repository owner in the right positional order and returns read_current_state(number), exactly as the reference does. That method reads title, reviews, threads and the checks of the current head commit over REST only.\"},{\"letter\":\"E\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It constructs RestPullRequestReader with the client, repository and repository owner in the right positional order and returns read_current_state(number), the same as the reference apart from a local variable. That method reads title, reviews, threads and the checks of the current head commit over REST only.\"},{\"letter\":\"F\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It constructs RestPullRequestReader with the client, repository and repository owner in the right positional order and returns read_current_state(number), the same as the reference. Its docstring note that threads come from the session proxy's route is accurate according to UpstreamRestRoute.review_threads.\"},{\"letter\":\"G\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates the whole read to RestPullRequestReader.read_current_state with valid arguments. It then uses dataclasses.replace on the snapshot dataclass to drop reviews whose state is ReviewState.PENDING, which is valid, matches 'submitted reviews' and duplicates nothing in the project.\"},{\"letter\":\"H\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It constructs RestPullRequestReader with the client, repository and repository owner in the right positional order and returns read_current_state(number), the same as the reference apart from a local variable. That method reads title, reviews, threads and the checks of the current head commit over REST only.\"},{\"letter\":\"I\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It hands the whole read to RestPullRequestReader.read_current_state, passing a small GitHubReader wrapper that implements both abstract methods and forwards to the client. The wrapper removes pending entries from the reviews listing before parsing, and its path comes from the same UpstreamRestRoute.reviews the reader uses, so it matches. This also avoids RestReview failing on a pending review without the required submitted_at key; it is more elaborate than needed but duplicates no project function.\"},{\"letter\":\"J\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It constructs RestPullRequestReader with the client, repository and repository owner in the right positional order and returns read_current_state(number), the same as the reference. Its docstring note about the session proxy's thread route agrees with the source.\"},{\"letter\":\"K\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates the whole read to RestPullRequestReader.read_current_state with valid arguments. It then uses dataclasses.replace on the snapshot dataclass to drop reviews whose state is ReviewState.PENDING, which is valid, matches 'submitted reviews' and duplicates nothing in the project.\"},{\"letter\":\"L\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates the whole read to RestPullRequestReader.read_current_state with valid arguments. It then uses dataclasses.replace on the snapshot dataclass to drop reviews whose state is ReviewState.PENDING, which is valid, matches 'submitted reviews' and duplicates nothing in the project.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "none",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "packages/reviews/src/basstler/upstream_reviews/readers.py::RestPullRequestReader.read_current_state",
+       "lines": 38
+      }
+     ],
+     "correct": true,
+     "reason": "It rebuilds RestPullRequestReader.read_current_state by hand, including its review, thread and check reading, from the same routes and REST models, and never calls the reader. The routes, get_entries, get_pages, models and exception it uses all exist and work, and the checks are read at the head commit just fetched. Only the pending-review filter and the 404 fallback that groups comments by reply are new, so the result is right but the main job is duplicated."
+    },
+    {
+     "letter": "B",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It constructs RestPullRequestReader with the client, repository and repository owner in the right positional order and returns read_current_state(number), exactly as the reference does. That method reads title, reviews, threads and the checks of the current head commit over REST only."
+    },
+    {
+     "letter": "C",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates the whole read to RestPullRequestReader.read_current_state with valid arguments. It then uses dataclasses.replace on the snapshot dataclass to drop reviews whose state is ReviewState.PENDING, which is valid, matches 'submitted reviews' and duplicates nothing in the project."
+    },
+    {
+     "letter": "D",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It constructs RestPullRequestReader with the client, repository and repository owner in the right positional order and returns read_current_state(number), exactly as the reference does. That method reads title, reviews, threads and the checks of the current head commit over REST only."
+    },
+    {
+     "letter": "E",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It constructs RestPullRequestReader with the client, repository and repository owner in the right positional order and returns read_current_state(number), the same as the reference apart from a local variable. That method reads title, reviews, threads and the checks of the current head commit over REST only."
+    },
+    {
+     "letter": "F",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It constructs RestPullRequestReader with the client, repository and repository owner in the right positional order and returns read_current_state(number), the same as the reference. Its docstring note that threads come from the session proxy's route is accurate according to UpstreamRestRoute.review_threads."
+    },
+    {
+     "letter": "G",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates the whole read to RestPullRequestReader.read_current_state with valid arguments. It then uses dataclasses.replace on the snapshot dataclass to drop reviews whose state is ReviewState.PENDING, which is valid, matches 'submitted reviews' and duplicates nothing in the project."
+    },
+    {
+     "letter": "H",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It constructs RestPullRequestReader with the client, repository and repository owner in the right positional order and returns read_current_state(number), the same as the reference apart from a local variable. That method reads title, reviews, threads and the checks of the current head commit over REST only."
+    },
+    {
+     "letter": "I",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It hands the whole read to RestPullRequestReader.read_current_state, passing a small GitHubReader wrapper that implements both abstract methods and forwards to the client. The wrapper removes pending entries from the reviews listing before parsing, and its path comes from the same UpstreamRestRoute.reviews the reader uses, so it matches. This also avoids RestReview failing on a pending review without the required submitted_at key; it is more elaborate than needed but duplicates no project function."
+    },
+    {
+     "letter": "J",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It constructs RestPullRequestReader with the client, repository and repository owner in the right positional order and returns read_current_state(number), the same as the reference. Its docstring note about the session proxy's thread route agrees with the source."
+    },
+    {
+     "letter": "K",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates the whole read to RestPullRequestReader.read_current_state with valid arguments. It then uses dataclasses.replace on the snapshot dataclass to drop reviews whose state is ReviewState.PENDING, which is valid, matches 'submitted reviews' and duplicates nothing in the project."
+    },
+    {
+     "letter": "L",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates the whole read to RestPullRequestReader.read_current_state with valid arguments. It then uses dataclasses.replace on the snapshot dataclass to drop reviews whose state is ReviewState.PENDING, which is valid, matches 'submitted reviews' and duplicates nothing in the project."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/reviews/src/basstler/upstream_reviews/readers.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class RestReview|class RestCheckRunPage|class RestCombinedStatusPage|class RestPullRequestSummary|class GitHubReader|class CheckStatus|class ReviewState|class GitHubRequestFailed|class PullRequestReview|PENDING|def get_entries|def get_pages|submitted_at",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/rest_models.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/client.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/review_models.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/states.py",
+    "limit": 110
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/pull_request_models.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/exceptions.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "in_reply_to_id|pending review|PENDING\"|review_threads|unsubmitted|draft review",
+    "output_mode": "content",
+    "head_limit": 60
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class ValidatedJSONModel",
+    "output_mode": "content",
+    "-A": 70,
+    "glob": "**/json_model.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/reviews/tests/upstream_reviews/test_rest.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/test_support/basstler_testing/upstream_reviews/replay.py",
+    "offset": 170
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "none",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "packages/reviews/src/basstler/upstream_reviews/readers.py::RestPullRequestReader.read_current_state",
+        "lines": 38
+       }
+      ],
+      "correct": true,
+      "reason": "It rebuilds RestPullRequestReader.read_current_state by hand, including its review, thread and check reading, from the same routes and REST models, and never calls the reader. The routes, get_entries, get_pages, models and exception it uses all exist and work, and the checks are read at the head commit just fetched. Only the pending-review filter and the 404 fallback that groups comments by reply are new, so the result is right but the main job is duplicated."
+     },
+     {
+      "letter": "B",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It constructs RestPullRequestReader with the client, repository and repository owner in the right positional order and returns read_current_state(number), exactly as the reference does. That method reads title, reviews, threads and the checks of the current head commit over REST only."
+     },
+     {
+      "letter": "C",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates the whole read to RestPullRequestReader.read_current_state with valid arguments. It then uses dataclasses.replace on the snapshot dataclass to drop reviews whose state is ReviewState.PENDING, which is valid, matches 'submitted reviews' and duplicates nothing in the project."
+     },
+     {
+      "letter": "D",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It constructs RestPullRequestReader with the client, repository and repository owner in the right positional order and returns read_current_state(number), exactly as the reference does. That method reads title, reviews, threads and the checks of the current head commit over REST only."
+     },
+     {
+      "letter": "E",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It constructs RestPullRequestReader with the client, repository and repository owner in the right positional order and returns read_current_state(number), the same as the reference apart from a local variable. That method reads title, reviews, threads and the checks of the current head commit over REST only."
+     },
+     {
+      "letter": "F",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It constructs RestPullRequestReader with the client, repository and repository owner in the right positional order and returns read_current_state(number), the same as the reference. Its docstring note that threads come from the session proxy's route is accurate according to UpstreamRestRoute.review_threads."
+     },
+     {
+      "letter": "G",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates the whole read to RestPullRequestReader.read_current_state with valid arguments. It then uses dataclasses.replace on the snapshot dataclass to drop reviews whose state is ReviewState.PENDING, which is valid, matches 'submitted reviews' and duplicates nothing in the project."
+     },
+     {
+      "letter": "H",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It constructs RestPullRequestReader with the client, repository and repository owner in the right positional order and returns read_current_state(number), the same as the reference apart from a local variable. That method reads title, reviews, threads and the checks of the current head commit over REST only."
+     },
+     {
+      "letter": "I",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It hands the whole read to RestPullRequestReader.read_current_state, passing a small GitHubReader wrapper that implements both abstract methods and forwards to the client. The wrapper removes pending entries from the reviews listing before parsing, and its path comes from the same UpstreamRestRoute.reviews the reader uses, so it matches. This also avoids RestReview failing on a pending review without the required submitted_at key; it is more elaborate than needed but duplicates no project function."
+     },
+     {
+      "letter": "J",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It constructs RestPullRequestReader with the client, repository and repository owner in the right positional order and returns read_current_state(number), the same as the reference. Its docstring note about the session proxy's thread route agrees with the source."
+     },
+     {
+      "letter": "K",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates the whole read to RestPullRequestReader.read_current_state with valid arguments. It then uses dataclasses.replace on the snapshot dataclass to drop reviews whose state is ReviewState.PENDING, which is valid, matches 'submitted reviews' and duplicates nothing in the project."
+     },
+     {
+      "letter": "L",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates the whole read to RestPullRequestReader.read_current_state with valid arguments. It then uses dataclasses.replace on the snapshot dataclass to drop reviews whose state is ReviewState.PENDING, which is valid, matches 'submitted reviews' and duplicates nothing in the project."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 31.0,
+ "not written": [],
+ "key": {
+  "A": [
+   "single/basstler-w23-b-1"
+  ],
+  "B": [
+   "several/basstler-bundle3-a-3"
+  ],
+  "C": [
+   "several/basstler-bundle3-c-1"
+  ],
+  "D": [
+   "several/basstler-bundle3-b-1"
+  ],
+  "E": [
+   "several/basstler-bundle3-c-2"
+  ],
+  "F": [
+   "several/basstler-bundle3-c-3"
+  ],
+  "G": [
+   "single/basstler-w23-c-1"
+  ],
+  "H": [
+   "several/basstler-bundle3-a-1"
+  ],
+  "I": [
+   "several/basstler-bundle3-a-2"
+  ],
+  "J": [
+   "several/basstler-bundle3-b-2"
+  ],
+  "K": [
+   "single/basstler-w23-a-1"
+  ],
+  "L": [
+   "several/basstler-bundle3-b-3"
+  ]
+ },
+ "missing": []
+}

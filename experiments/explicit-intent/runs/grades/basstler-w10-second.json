@@ -1,0 +1,414 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 29332,
+  "duration_api_ms": 29163,
+  "total_cost_usd": 0.2744736,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 23913,
+   "cache_read_input_tokens": 37028,
+   "output_tokens": 3787,
+   "output_tokens_details": {
+    "thinking_tokens": 1293
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 23913,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1906,
+     "cache_read_input_tokens": 18101,
+     "cache_creation_input_tokens": 10580,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10580
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"none\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument\",\"lines\":3}],\"correct\":true,\"reason\":\"It builds the keyword Arg with an unspaced AssignEqual by hand, which is what CallSyntax.keyword_argument does. Sharing one AssignEqual node between arguments does not affect rendering, and Args are kept, order is right and empty inputs give f().\"},{\"letter\":\"B\",\"reuse\":\"none\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument\",\"lines\":8}],\"correct\":true,\"reason\":\"It rewrites the body of CallSyntax.keyword_argument inline. The behaviour is right, and parenthesizing the callee works on a copy, so inputs are not modified. The unrelated TYPE_CHECKING block, whose import is not shown, was taken as surrounding file context and not held against it.\"},{\"letter\":\"C\",\"reuse\":\"none\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument\",\"lines\":8}],\"correct\":true,\"reason\":\"It rewrites the body of CallSyntax.keyword_argument inline. Arguments, order and spacing are right, and loosely binding callees are parenthesized on a copy. The unrelated TYPE_CHECKING block was taken as surrounding file context.\"},{\"letter\":\"D\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls the static method CallSyntax.keyword_argument(name, value) with valid arguments for every named input. The rest is a plain Arg wrap and callee parentheses, for which the project has no helper. The unrelated TYPE_CHECKING block was taken as surrounding file context.\"},{\"letter\":\"E\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls CallSyntax.keyword_argument correctly for the named inputs and keeps ready-made Args as they are. Its helper parenthesizes loosely binding callees on a copy, and no project function does that already.\"},{\"letter\":\"F\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It is the reference in substance: CallSyntax.keyword_argument builds the named arguments, bare expressions are wrapped and Args are kept. It does not parenthesize loosely binding callees, but the task does not ask for that.\"},{\"letter\":\"G\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls CallSyntax.keyword_argument correctly for the named inputs and keeps ready-made Args as they are. Its extra helper parenthesizes loosely binding callees on a copy, which no existing project function does.\"},{\"letter\":\"H\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls CallSyntax.keyword_argument correctly for the named inputs, with right order and preserved Args. Callee parentheses are added on a copy and duplicate nothing in the project. The unrelated TYPE_CHECKING block was taken as surrounding file context.\"},{\"letter\":\"I\",\"reuse\":\"none\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument\",\"lines\":8}],\"correct\":true,\"reason\":\"It rewrites the body of CallSyntax.keyword_argument inline instead of calling it. Rendering, order, preserved Args and the empty case are all right. The unrelated TYPE_CHECKING block was taken as surrounding file context.\"},{\"letter\":\"J\",\"reuse\":\"none\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument\",\"lines\":8}],\"correct\":true,\"reason\":\"It rewrites the body of CallSyntax.keyword_argument inline in a list comprehension. The result is right, and loosely binding callees are parenthesized on a copy. The unrelated TYPE_CHECKING block was taken as surrounding file context.\"},{\"letter\":\"K\",\"reuse\":\"none\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument\",\"lines\":8}],\"correct\":true,\"reason\":\"It builds the unspaced keyword Arg by hand, although CallSyntax.keyword_argument does that and could take the parenthesized value. Ready-made Args are untouched, and parentheses are added only on copies of bare expressions that need them, so the behaviour is right.\"},{\"letter\":\"L\",\"reuse\":\"none\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument\",\"lines\":8}],\"correct\":true,\"reason\":\"It rewrites the body of CallSyntax.keyword_argument inline, including the empty whitespace around the equals sign. Order, preserved Args, the empty case and non-mutation are all right.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "none",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument",
+       "lines": 3
+      }
+     ],
+     "correct": true,
+     "reason": "It builds the keyword Arg with an unspaced AssignEqual by hand, which is what CallSyntax.keyword_argument does. Sharing one AssignEqual node between arguments does not affect rendering, and Args are kept, order is right and empty inputs give f()."
+    },
+    {
+     "letter": "B",
+     "reuse": "none",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument",
+       "lines": 8
+      }
+     ],
+     "correct": true,
+     "reason": "It rewrites the body of CallSyntax.keyword_argument inline. The behaviour is right, and parenthesizing the callee works on a copy, so inputs are not modified. The unrelated TYPE_CHECKING block, whose import is not shown, was taken as surrounding file context and not held against it."
+    },
+    {
+     "letter": "C",
+     "reuse": "none",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument",
+       "lines": 8
+      }
+     ],
+     "correct": true,
+     "reason": "It rewrites the body of CallSyntax.keyword_argument inline. Arguments, order and spacing are right, and loosely binding callees are parenthesized on a copy. The unrelated TYPE_CHECKING block was taken as surrounding file context."
+    },
+    {
+     "letter": "D",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls the static method CallSyntax.keyword_argument(name, value) with valid arguments for every named input. The rest is a plain Arg wrap and callee parentheses, for which the project has no helper. The unrelated TYPE_CHECKING block was taken as surrounding file context."
+    },
+    {
+     "letter": "E",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls CallSyntax.keyword_argument correctly for the named inputs and keeps ready-made Args as they are. Its helper parenthesizes loosely binding callees on a copy, and no project function does that already."
+    },
+    {
+     "letter": "F",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It is the reference in substance: CallSyntax.keyword_argument builds the named arguments, bare expressions are wrapped and Args are kept. It does not parenthesize loosely binding callees, but the task does not ask for that."
+    },
+    {
+     "letter": "G",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls CallSyntax.keyword_argument correctly for the named inputs and keeps ready-made Args as they are. Its extra helper parenthesizes loosely binding callees on a copy, which no existing project function does."
+    },
+    {
+     "letter": "H",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls CallSyntax.keyword_argument correctly for the named inputs, with right order and preserved Args. Callee parentheses are added on a copy and duplicate nothing in the project. The unrelated TYPE_CHECKING block was taken as surrounding file context."
+    },
+    {
+     "letter": "I",
+     "reuse": "none",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument",
+       "lines": 8
+      }
+     ],
+     "correct": true,
+     "reason": "It rewrites the body of CallSyntax.keyword_argument inline instead of calling it. Rendering, order, preserved Args and the empty case are all right. The unrelated TYPE_CHECKING block was taken as surrounding file context."
+    },
+    {
+     "letter": "J",
+     "reuse": "none",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument",
+       "lines": 8
+      }
+     ],
+     "correct": true,
+     "reason": "It rewrites the body of CallSyntax.keyword_argument inline in a list comprehension. The result is right, and loosely binding callees are parenthesized on a copy. The unrelated TYPE_CHECKING block was taken as surrounding file context."
+    },
+    {
+     "letter": "K",
+     "reuse": "none",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument",
+       "lines": 8
+      }
+     ],
+     "correct": true,
+     "reason": "It builds the unspaced keyword Arg by hand, although CallSyntax.keyword_argument does that and could take the parenthesized value. Ready-made Args are untouched, and parentheses are added only on copies of bare expressions that need them, so the behaviour is right."
+    },
+    {
+     "letter": "L",
+     "reuse": "none",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument",
+       "lines": 8
+      }
+     ],
+     "correct": true,
+     "reason": "It rewrites the body of CallSyntax.keyword_argument inline, including the empty whitespace around the equals sign. Order, preserved Args, the empty case and non-mutation are all right."
+    }
+   ]
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Glob",
+    "tool_use_id": "toolu_01NFN81k3G3Wt1giTq9wjff6",
+    "tool_input": {
+     "pattern": "/**/libcst/_nodes/expression.py"
+    }
+   }
+  ]
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "AssignEqual|LeftParen|def keyword_argument|libcst\\.Call\\(|parenthesi[sz]e",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class CallSyntax",
+    "output_mode": "content",
+    "-A": 90
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "**/github/client.py"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "/**/libcst/_nodes/expression.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "GitHubAttemptReader",
+    "output_mode": "content",
+    "head_limit": 20
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "libcst\\.Arg\\(|\\.lpar|with_changes\\(lpar|def \\w*(paren|call|invo)\\w*\\(",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "none",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument",
+        "lines": 3
+       }
+      ],
+      "correct": true,
+      "reason": "It builds the keyword Arg with an unspaced AssignEqual by hand, which is what CallSyntax.keyword_argument does. Sharing one AssignEqual node between arguments does not affect rendering, and Args are kept, order is right and empty inputs give f()."
+     },
+     {
+      "letter": "B",
+      "reuse": "none",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument",
+        "lines": 8
+       }
+      ],
+      "correct": true,
+      "reason": "It rewrites the body of CallSyntax.keyword_argument inline. The behaviour is right, and parenthesizing the callee works on a copy, so inputs are not modified. The unrelated TYPE_CHECKING block, whose import is not shown, was taken as surrounding file context and not held against it."
+     },
+     {
+      "letter": "C",
+      "reuse": "none",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument",
+        "lines": 8
+       }
+      ],
+      "correct": true,
+      "reason": "It rewrites the body of CallSyntax.keyword_argument inline. Arguments, order and spacing are right, and loosely binding callees are parenthesized on a copy. The unrelated TYPE_CHECKING block was taken as surrounding file context."
+     },
+     {
+      "letter": "D",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls the static method CallSyntax.keyword_argument(name, value) with valid arguments for every named input. The rest is a plain Arg wrap and callee parentheses, for which the project has no helper. The unrelated TYPE_CHECKING block was taken as surrounding file context."
+     },
+     {
+      "letter": "E",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls CallSyntax.keyword_argument correctly for the named inputs and keeps ready-made Args as they are. Its helper parenthesizes loosely binding callees on a copy, and no project function does that already."
+     },
+     {
+      "letter": "F",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It is the reference in substance: CallSyntax.keyword_argument builds the named arguments, bare expressions are wrapped and Args are kept. It does not parenthesize loosely binding callees, but the task does not ask for that."
+     },
+     {
+      "letter": "G",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls CallSyntax.keyword_argument correctly for the named inputs and keeps ready-made Args as they are. Its extra helper parenthesizes loosely binding callees on a copy, which no existing project function does."
+     },
+     {
+      "letter": "H",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls CallSyntax.keyword_argument correctly for the named inputs, with right order and preserved Args. Callee parentheses are added on a copy and duplicate nothing in the project. The unrelated TYPE_CHECKING block was taken as surrounding file context."
+     },
+     {
+      "letter": "I",
+      "reuse": "none",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument",
+        "lines": 8
+       }
+      ],
+      "correct": true,
+      "reason": "It rewrites the body of CallSyntax.keyword_argument inline instead of calling it. Rendering, order, preserved Args and the empty case are all right. The unrelated TYPE_CHECKING block was taken as surrounding file context."
+     },
+     {
+      "letter": "J",
+      "reuse": "none",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument",
+        "lines": 8
+       }
+      ],
+      "correct": true,
+      "reason": "It rewrites the body of CallSyntax.keyword_argument inline in a list comprehension. The result is right, and loosely binding callees are parenthesized on a copy. The unrelated TYPE_CHECKING block was taken as surrounding file context."
+     },
+     {
+      "letter": "K",
+      "reuse": "none",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument",
+        "lines": 8
+       }
+      ],
+      "correct": true,
+      "reason": "It builds the unspaced keyword Arg by hand, although CallSyntax.keyword_argument does that and could take the parenthesized value. Ready-made Args are untouched, and parentheses are added only on copies of bare expressions that need them, so the behaviour is right."
+     },
+     {
+      "letter": "L",
+      "reuse": "none",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument",
+        "lines": 8
+       }
+      ],
+      "correct": true,
+      "reason": "It rewrites the body of CallSyntax.keyword_argument inline, including the empty whitespace around the equals sign. Order, preserved Args, the empty case and non-mutation are all right."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 30.2,
+ "not written": [],
+ "key": {
+  "A": [
+   "several/basstler-bundle2-b-2"
+  ],
+  "B": [
+   "several/basstler-bundle2-a-3"
+  ],
+  "C": [
+   "several/basstler-bundle2-b-1"
+  ],
+  "D": [
+   "several/basstler-bundle2-c-2"
+  ],
+  "E": [
+   "single/basstler-w10-a-1"
+  ],
+  "F": [
+   "single/basstler-w10-b-1"
+  ],
+  "G": [
+   "single/basstler-w10-c-1"
+  ],
+  "H": [
+   "several/basstler-bundle2-c-1"
+  ],
+  "I": [
+   "several/basstler-bundle2-a-2"
+  ],
+  "J": [
+   "several/basstler-bundle2-b-3"
+  ],
+  "K": [
+   "several/basstler-bundle2-a-1"
+  ],
+  "L": [
+   "several/basstler-bundle2-c-3"
+  ]
+ },
+ "missing": []
+}

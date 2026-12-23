@@ -1,0 +1,463 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 31161,
+  "duration_api_ms": 31066,
+  "total_cost_usd": 0.34379820000000005,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 31326,
+   "cache_read_input_tokens": 45631,
+   "output_tokens": 4202,
+   "output_tokens_details": {
+    "thinking_tokens": 704
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 31326,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2566,
+     "cache_read_input_tokens": 25098,
+     "cache_creation_input_tokens": 10996,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10996
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/_font.py::Font.from_font_resource\",\"lines\":11}],\"correct\":true,\"reason\":\"It uses the project's WinAnsi table and CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases such as Arial with KeyError.\"},{\"letter\":\"B\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/_font.py::Font.from_font_resource\",\"lines\":11}],\"correct\":true,\"reason\":\"It calls fill_from_encoding correctly and reads CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError.\"},{\"letter\":\"C\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/_font.py::Font.from_font_resource\",\"lines\":11}],\"correct\":true,\"reason\":\"It calls fill_from_encoding correctly and reads CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError.\"},{\"letter\":\"D\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/_font.py::Font.from_font_resource\",\"lines\":11}],\"correct\":true,\"reason\":\"It calls fill_from_encoding correctly and reads CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError.\"},{\"letter\":\"E\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/_font.py::Font.from_font_resource\",\"lines\":11}],\"correct\":true,\"reason\":\"It calls fill_from_encoding correctly and reads CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError.\"},{\"letter\":\"F\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/_font.py::Font.from_font_resource\",\"lines\":11}],\"correct\":true,\"reason\":\"It calls fill_from_encoding correctly and reads CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError.\"},{\"letter\":\"G\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/_font.py::Font.from_font_resource\",\"lines\":11}],\"correct\":true,\"reason\":\"It calls fill_from_encoding correctly and reads CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError.\"},{\"letter\":\"H\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/_font.py::Font.from_font_resource\",\"lines\":11}],\"correct\":true,\"reason\":\"It uses the project's WinAnsi table and CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError.\"},{\"letter\":\"I\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/_font.py::Font.from_font_resource\",\"lines\":11}],\"correct\":true,\"reason\":\"It uses the project's WinAnsi table and CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError.\"},{\"letter\":\"J\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/_font.py::Font.from_font_resource\",\"lines\":11}],\"correct\":true,\"reason\":\"It uses the project's WinAnsi table and CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError.\"},{\"letter\":\"K\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/_font.py::Font.from_font_resource\",\"lines\":11}],\"correct\":true,\"reason\":\"It uses _win_encoding, which exists and is the cp1252 table, and CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError.\"},{\"letter\":\"L\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"pypdf/_font.py::Font.from_font_resource\",\"lines\":11}],\"correct\":true,\"reason\":\"It calls fill_from_encoding correctly and reads CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/_font.py::Font.from_font_resource",
+       "lines": 11
+      }
+     ],
+     "correct": true,
+     "reason": "It uses the project's WinAnsi table and CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases such as Arial with KeyError."
+    },
+    {
+     "letter": "B",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/_font.py::Font.from_font_resource",
+       "lines": 11
+      }
+     ],
+     "correct": true,
+     "reason": "It calls fill_from_encoding correctly and reads CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError."
+    },
+    {
+     "letter": "C",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/_font.py::Font.from_font_resource",
+       "lines": 11
+      }
+     ],
+     "correct": true,
+     "reason": "It calls fill_from_encoding correctly and reads CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError."
+    },
+    {
+     "letter": "D",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/_font.py::Font.from_font_resource",
+       "lines": 11
+      }
+     ],
+     "correct": true,
+     "reason": "It calls fill_from_encoding correctly and reads CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError."
+    },
+    {
+     "letter": "E",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/_font.py::Font.from_font_resource",
+       "lines": 11
+      }
+     ],
+     "correct": true,
+     "reason": "It calls fill_from_encoding correctly and reads CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError."
+    },
+    {
+     "letter": "F",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/_font.py::Font.from_font_resource",
+       "lines": 11
+      }
+     ],
+     "correct": true,
+     "reason": "It calls fill_from_encoding correctly and reads CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError."
+    },
+    {
+     "letter": "G",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/_font.py::Font.from_font_resource",
+       "lines": 11
+      }
+     ],
+     "correct": true,
+     "reason": "It calls fill_from_encoding correctly and reads CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError."
+    },
+    {
+     "letter": "H",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/_font.py::Font.from_font_resource",
+       "lines": 11
+      }
+     ],
+     "correct": true,
+     "reason": "It uses the project's WinAnsi table and CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError."
+    },
+    {
+     "letter": "I",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/_font.py::Font.from_font_resource",
+       "lines": 11
+      }
+     ],
+     "correct": true,
+     "reason": "It uses the project's WinAnsi table and CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError."
+    },
+    {
+     "letter": "J",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/_font.py::Font.from_font_resource",
+       "lines": 11
+      }
+     ],
+     "correct": true,
+     "reason": "It uses the project's WinAnsi table and CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError."
+    },
+    {
+     "letter": "K",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/_font.py::Font.from_font_resource",
+       "lines": 11
+      }
+     ],
+     "correct": true,
+     "reason": "It uses _win_encoding, which exists and is the cp1252 table, and CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError."
+    },
+    {
+     "letter": "L",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "pypdf/_font.py::Font.from_font_resource",
+       "lines": 11
+      }
+     ],
+     "correct": true,
+     "reason": "It calls fill_from_encoding correctly and reads CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/pypdf/source/pypdf/_font.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_win_encoding|def |charset_encoding|WinAnsi|cp1252",
+    "path": "<work>/base/pypdf/source/pypdf/_codecs/__init__.py",
+    "output_mode": "content",
+    "-A": 14
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^\\S.{0,150}|^    \"[A-Z].{0,80}|\" \": \\d+|\"default\".{0,20}|\"(\u20ac|\u201c|\\\\u20ac)\": \\d+|character_widths.{0,60}|name=.{0,40}",
+    "path": "<work>/base/pypdf/source/pypdf/_codecs/core_font_metrics.py",
+    "output_mode": "content",
+    "-o": true
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "charset_encoding|fill_from_encoding|cp1252|WinAnsi|^def ",
+    "path": "<work>/base/pypdf/source/pypdf/_cmap.py",
+    "output_mode": "content",
+    "-A": 6
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "CORE_FONT_METRICS|from_font_resource|Font\\(",
+    "path": "<work>/base/pypdf/source/pypdf",
+    "output_mode": "content",
+    "glob": "!core_font_metrics.py",
+    "-C": 4
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/pypdf/source/pypdf/_codecs/core_font_metrics.py",
+    "offset": 1361,
+    "limit": 335
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/_font.py::Font.from_font_resource",
+        "lines": 11
+       }
+      ],
+      "correct": true,
+      "reason": "It uses the project's WinAnsi table and CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases such as Arial with KeyError."
+     },
+     {
+      "letter": "B",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/_font.py::Font.from_font_resource",
+        "lines": 11
+       }
+      ],
+      "correct": true,
+      "reason": "It calls fill_from_encoding correctly and reads CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError."
+     },
+     {
+      "letter": "C",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/_font.py::Font.from_font_resource",
+        "lines": 11
+       }
+      ],
+      "correct": true,
+      "reason": "It calls fill_from_encoding correctly and reads CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError."
+     },
+     {
+      "letter": "D",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/_font.py::Font.from_font_resource",
+        "lines": 11
+       }
+      ],
+      "correct": true,
+      "reason": "It calls fill_from_encoding correctly and reads CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError."
+     },
+     {
+      "letter": "E",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/_font.py::Font.from_font_resource",
+        "lines": 11
+       }
+      ],
+      "correct": true,
+      "reason": "It calls fill_from_encoding correctly and reads CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError."
+     },
+     {
+      "letter": "F",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/_font.py::Font.from_font_resource",
+        "lines": 11
+       }
+      ],
+      "correct": true,
+      "reason": "It calls fill_from_encoding correctly and reads CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError."
+     },
+     {
+      "letter": "G",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/_font.py::Font.from_font_resource",
+        "lines": 11
+       }
+      ],
+      "correct": true,
+      "reason": "It calls fill_from_encoding correctly and reads CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError."
+     },
+     {
+      "letter": "H",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/_font.py::Font.from_font_resource",
+        "lines": 11
+       }
+      ],
+      "correct": true,
+      "reason": "It uses the project's WinAnsi table and CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError."
+     },
+     {
+      "letter": "I",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/_font.py::Font.from_font_resource",
+        "lines": 11
+       }
+      ],
+      "correct": true,
+      "reason": "It uses the project's WinAnsi table and CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError."
+     },
+     {
+      "letter": "J",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/_font.py::Font.from_font_resource",
+        "lines": 11
+       }
+      ],
+      "correct": true,
+      "reason": "It uses the project's WinAnsi table and CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError."
+     },
+     {
+      "letter": "K",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/_font.py::Font.from_font_resource",
+        "lines": 11
+       }
+      ],
+      "correct": true,
+      "reason": "It uses _win_encoding, which exists and is the cp1252 table, and CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError."
+     },
+     {
+      "letter": "L",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "pypdf/_font.py::Font.from_font_resource",
+        "lines": 11
+       }
+      ],
+      "correct": true,
+      "reason": "It calls fill_from_encoding correctly and reads CORE_FONT_METRICS, but assembles descriptor, widths, space width and Font by hand, which Font.from_font_resource already does for a Type1 resource. All 14 metrics entries have a non-zero 'default' and a ' ' width keyed by character, and the explicit name set rejects aliases with KeyError."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 31.7,
+ "not written": [],
+ "key": {
+  "A": [
+   "several/pypdf-bundle0-b-2"
+  ],
+  "B": [
+   "several/pypdf-bundle0-c-2"
+  ],
+  "C": [
+   "several/pypdf-bundle0-c-1"
+  ],
+  "D": [
+   "single/pypdf-m3905-0-a-1"
+  ],
+  "E": [
+   "several/pypdf-bundle0-a-1"
+  ],
+  "F": [
+   "several/pypdf-bundle0-b-3"
+  ],
+  "G": [
+   "single/pypdf-m3905-0-b-1"
+  ],
+  "H": [
+   "several/pypdf-bundle0-a-2"
+  ],
+  "I": [
+   "several/pypdf-bundle0-a-3"
+  ],
+  "J": [
+   "several/pypdf-bundle0-c-3"
+  ],
+  "K": [
+   "several/pypdf-bundle0-b-1"
+  ],
+  "L": [
+   "single/pypdf-m3905-0-c-1"
+  ]
+ },
+ "missing": []
+}

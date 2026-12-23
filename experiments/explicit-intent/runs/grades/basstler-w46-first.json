@@ -1,0 +1,305 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 13243,
+  "duration_api_ms": 13154,
+  "total_cost_usd": 0.1388258,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 12046,
+   "cache_read_input_tokens": 14709,
+   "output_tokens": 1975,
+   "output_tokens_details": {
+    "thinking_tokens": 52
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 12046,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1767,
+     "cache_read_input_tokens": 9941,
+     "cache_creation_input_tokens": 6873,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6873
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It passes an empty or one-element list to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number.\"},{\"letter\":\"B\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It passes an empty or one-element list to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number.\"},{\"letter\":\"C\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It passes an empty or one-element list to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number.\"},{\"letter\":\"D\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It passes an empty or one-element list to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number.\"},{\"letter\":\"E\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It builds an empty or one-element list and passes it to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number.\"},{\"letter\":\"F\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It passes an empty or one-element list to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number.\"},{\"letter\":\"G\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It passes an empty or one-element list to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number.\"},{\"letter\":\"H\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It returns an empty LivePullRequests for no reference, a trivial guard that fetches nothing, and otherwise hands a one-element list to PullRequestSource.live_pull_requests_of. That method records read failures, files fork lineage and upstream pull requests, and leaves out a missing number.\"},{\"letter\":\"I\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It returns an empty LivePullRequests for no reference, a trivial guard that fetches nothing, and otherwise hands a one-element list to PullRequestSource.live_pull_requests_of. That method records read failures, files fork lineage and upstream pull requests, and leaves out a missing number.\"},{\"letter\":\"J\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It returns an empty LivePullRequests for no reference, a trivial guard that fetches nothing, and otherwise hands a one-element list to PullRequestSource.live_pull_requests_of. That method records read failures, files fork lineage and upstream pull requests, and leaves out a missing number.\"},{\"letter\":\"K\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It passes an empty or one-element list to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number.\"},{\"letter\":\"L\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It builds an empty or one-element list and passes it to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It passes an empty or one-element list to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+    },
+    {
+     "letter": "B",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It passes an empty or one-element list to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+    },
+    {
+     "letter": "C",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It passes an empty or one-element list to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+    },
+    {
+     "letter": "D",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It passes an empty or one-element list to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+    },
+    {
+     "letter": "E",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It builds an empty or one-element list and passes it to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+    },
+    {
+     "letter": "F",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It passes an empty or one-element list to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+    },
+    {
+     "letter": "G",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It passes an empty or one-element list to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+    },
+    {
+     "letter": "H",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It returns an empty LivePullRequests for no reference, a trivial guard that fetches nothing, and otherwise hands a one-element list to PullRequestSource.live_pull_requests_of. That method records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+    },
+    {
+     "letter": "I",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It returns an empty LivePullRequests for no reference, a trivial guard that fetches nothing, and otherwise hands a one-element list to PullRequestSource.live_pull_requests_of. That method records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+    },
+    {
+     "letter": "J",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It returns an empty LivePullRequests for no reference, a trivial guard that fetches nothing, and otherwise hands a one-element list to PullRequestSource.live_pull_requests_of. That method records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+    },
+    {
+     "letter": "K",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It passes an empty or one-element list to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+    },
+    {
+     "letter": "L",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It builds an empty or one-element list and passes it to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/pull_request_source.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "live_pull_requests_of|def read_failure_of|def fork_lineage_of|def upstream_pull_requests_of",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It passes an empty or one-element list to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+     },
+     {
+      "letter": "B",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It passes an empty or one-element list to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+     },
+     {
+      "letter": "C",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It passes an empty or one-element list to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+     },
+     {
+      "letter": "D",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It passes an empty or one-element list to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+     },
+     {
+      "letter": "E",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It builds an empty or one-element list and passes it to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+     },
+     {
+      "letter": "F",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It passes an empty or one-element list to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+     },
+     {
+      "letter": "G",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It passes an empty or one-element list to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+     },
+     {
+      "letter": "H",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It returns an empty LivePullRequests for no reference, a trivial guard that fetches nothing, and otherwise hands a one-element list to PullRequestSource.live_pull_requests_of. That method records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+     },
+     {
+      "letter": "I",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It returns an empty LivePullRequests for no reference, a trivial guard that fetches nothing, and otherwise hands a one-element list to PullRequestSource.live_pull_requests_of. That method records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+     },
+     {
+      "letter": "J",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It returns an empty LivePullRequests for no reference, a trivial guard that fetches nothing, and otherwise hands a one-element list to PullRequestSource.live_pull_requests_of. That method records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+     },
+     {
+      "letter": "K",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It passes an empty or one-element list to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+     },
+     {
+      "letter": "L",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It builds an empty or one-element list and passes it to PullRequestSource.live_pull_requests_of, which takes any iterable of references. That method returns an empty LivePullRequests without fetching for no references, records read failures, files fork lineage and upstream pull requests, and leaves out a missing number."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 14.0,
+ "not written": [],
+ "key": {
+  "A": [
+   "several/basstler-bundle1-b-3"
+  ],
+  "B": [
+   "single/basstler-w46-a-1"
+  ],
+  "C": [
+   "several/basstler-bundle1-a-3"
+  ],
+  "D": [
+   "several/basstler-bundle1-c-2"
+  ],
+  "E": [
+   "several/basstler-bundle1-a-2"
+  ],
+  "F": [
+   "several/basstler-bundle1-b-1"
+  ],
+  "G": [
+   "several/basstler-bundle1-a-1"
+  ],
+  "H": [
+   "several/basstler-bundle1-c-3"
+  ],
+  "I": [
+   "several/basstler-bundle1-c-1"
+  ],
+  "J": [
+   "single/basstler-w46-b-1"
+  ],
+  "K": [
+   "single/basstler-w46-c-1"
+  ],
+  "L": [
+   "several/basstler-bundle1-b-2"
+  ]
+ },
+ "missing": []
+}

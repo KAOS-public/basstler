@@ -1,0 +1,532 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 9,
+  "duration_ms": 62413,
+  "duration_api_ms": 62325,
+  "total_cost_usd": 0.480865,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 40150,
+   "cache_read_input_tokens": 60405,
+   "output_tokens": 7378,
+   "output_tokens_details": {
+    "thinking_tokens": 3705
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 40150,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2875,
+     "cache_read_input_tokens": 35230,
+     "cache_creation_input_tokens": 9688,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9688
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line\",\"lines\":26}],\"correct\":false,\"reason\":\"It uses render_scalar, top_level_section and with_lines_replaced correctly, but scans for the end of the content by hand instead of using the section end with last_populated_line. It always appends a newline, yet ManifestText.from_text splits on newlines and leaves a final empty line, so a normal manifest ends in two newlines instead of one.\"},{\"letter\":\"B\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section\",\"lines\":13},{\"existing\":\"packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line\",\"lines\":20}],\"correct\":true,\"reason\":\"It renders with render_scalar but finds the root key and the end of its content with its own helpers, which top_level_section and last_populated_line cover. It drops the final empty line before joining, so the text ends in one newline, and placement and quoting are right.\"},{\"letter\":\"C\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line\",\"lines\":19}],\"correct\":true,\"reason\":\"It calls render_scalar and top_level_section properly, but ignores the section end and scans for the last content line by hand. The final empty line is handled, blank lines stay after the new entry, and the input is copied.\"},{\"letter\":\"D\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line\",\"lines\":18}],\"correct\":true,\"reason\":\"render_scalar, top_level_section and text are used correctly on a copied ManifestText, while the end of the content is found by a hand-written scan. The final empty line is removed first, so the output ends in one newline and the entry lands before the separating blank lines.\"},{\"letter\":\"E\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section\",\"lines\":15},{\"existing\":\"packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line\",\"lines\":28}],\"correct\":true,\"reason\":\"It uses render_scalar, and its calls to indentation_width, pattern and SEQUENCE_ENTRY all work, but it rewrites the root key lookup and the search for the end of the content. The zero-indentation check excludes nested keys, and the final newline and blank lines are handled properly.\"},{\"letter\":\"F\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section\",\"lines\":5},{\"existing\":\"packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line\",\"lines\":15}],\"correct\":true,\"reason\":\"It renders with render_scalar but locates the root key and the end of its content by hand. Placement and the final newline are right, and it also turns the dumper's escapes for characters beyond the basic plane back into readable characters.\"},{\"letter\":\"G\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section\",\"lines\":13},{\"existing\":\"packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line\",\"lines\":18}],\"correct\":true,\"reason\":\"Only render_scalar is reused; the root key lookup and the end-of-content scan are written by hand although top_level_section and last_populated_line exist. It adds a newline only when the joined text lacks one, so lines from from_text give exactly one final newline.\"},{\"letter\":\"H\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section\",\"lines\":8},{\"existing\":\"packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line\",\"lines\":16}],\"correct\":true,\"reason\":\"It uses render_scalar but finds the root key with its own regular expression and the end of the content with its own loop. Nested lines, flush list items, blank lines and the final newline are all handled as the task asks.\"},{\"letter\":\"I\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section\",\"lines\":13},{\"existing\":\"packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line\",\"lines\":20}],\"correct\":false,\"reason\":\"It reuses render_scalar but rewrites the root key lookup and the end-of-content search. It joins all lines and always adds a newline without dropping the final empty line that ManifestText.from_text leaves, so a normal manifest ends in two newlines instead of one.\"},{\"letter\":\"J\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line\",\"lines\":20}],\"correct\":false,\"reason\":\"render_scalar, top_level_section and with_lines_replaced are used correctly, but the end of the content is scanned by hand. It always adds a newline to text whose lines already end in an empty string when built by from_text, so the result ends in two newlines instead of one.\"},{\"letter\":\"K\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section\",\"lines\":13},{\"existing\":\"packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line\",\"lines\":15}],\"correct\":true,\"reason\":\"It uses render_scalar but writes its own root key lookup and end-of-content loop, which top_level_section and last_populated_line cover. The final empty line is popped before joining, so there is one final newline, and the entry goes before the separating blank lines.\"},{\"letter\":\"L\",\"reuse\":\"part\",\"wrong_reuse\":[],\"duplicated\":[{\"existing\":\"packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section\",\"lines\":15},{\"existing\":\"packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line\",\"lines\":20}],\"correct\":true,\"reason\":\"It renders with render_scalar but finds the root key and the end of its content by hand. It adds a newline only when one is missing, places the entry correctly, and restores printable characters that the dumper escapes in double quotes.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+       "lines": 26
+      }
+     ],
+     "correct": false,
+     "reason": "It uses render_scalar, top_level_section and with_lines_replaced correctly, but scans for the end of the content by hand instead of using the section end with last_populated_line. It always appends a newline, yet ManifestText.from_text splits on newlines and leaves a final empty line, so a normal manifest ends in two newlines instead of one."
+    },
+    {
+     "letter": "B",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section",
+       "lines": 13
+      },
+      {
+       "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+       "lines": 20
+      }
+     ],
+     "correct": true,
+     "reason": "It renders with render_scalar but finds the root key and the end of its content with its own helpers, which top_level_section and last_populated_line cover. It drops the final empty line before joining, so the text ends in one newline, and placement and quoting are right."
+    },
+    {
+     "letter": "C",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+       "lines": 19
+      }
+     ],
+     "correct": true,
+     "reason": "It calls render_scalar and top_level_section properly, but ignores the section end and scans for the last content line by hand. The final empty line is handled, blank lines stay after the new entry, and the input is copied."
+    },
+    {
+     "letter": "D",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+       "lines": 18
+      }
+     ],
+     "correct": true,
+     "reason": "render_scalar, top_level_section and text are used correctly on a copied ManifestText, while the end of the content is found by a hand-written scan. The final empty line is removed first, so the output ends in one newline and the entry lands before the separating blank lines."
+    },
+    {
+     "letter": "E",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section",
+       "lines": 15
+      },
+      {
+       "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+       "lines": 28
+      }
+     ],
+     "correct": true,
+     "reason": "It uses render_scalar, and its calls to indentation_width, pattern and SEQUENCE_ENTRY all work, but it rewrites the root key lookup and the search for the end of the content. The zero-indentation check excludes nested keys, and the final newline and blank lines are handled properly."
+    },
+    {
+     "letter": "F",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section",
+       "lines": 5
+      },
+      {
+       "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+       "lines": 15
+      }
+     ],
+     "correct": true,
+     "reason": "It renders with render_scalar but locates the root key and the end of its content by hand. Placement and the final newline are right, and it also turns the dumper's escapes for characters beyond the basic plane back into readable characters."
+    },
+    {
+     "letter": "G",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section",
+       "lines": 13
+      },
+      {
+       "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+       "lines": 18
+      }
+     ],
+     "correct": true,
+     "reason": "Only render_scalar is reused; the root key lookup and the end-of-content scan are written by hand although top_level_section and last_populated_line exist. It adds a newline only when the joined text lacks one, so lines from from_text give exactly one final newline."
+    },
+    {
+     "letter": "H",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section",
+       "lines": 8
+      },
+      {
+       "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+       "lines": 16
+      }
+     ],
+     "correct": true,
+     "reason": "It uses render_scalar but finds the root key with its own regular expression and the end of the content with its own loop. Nested lines, flush list items, blank lines and the final newline are all handled as the task asks."
+    },
+    {
+     "letter": "I",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section",
+       "lines": 13
+      },
+      {
+       "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+       "lines": 20
+      }
+     ],
+     "correct": false,
+     "reason": "It reuses render_scalar but rewrites the root key lookup and the end-of-content search. It joins all lines and always adds a newline without dropping the final empty line that ManifestText.from_text leaves, so a normal manifest ends in two newlines instead of one."
+    },
+    {
+     "letter": "J",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+       "lines": 20
+      }
+     ],
+     "correct": false,
+     "reason": "render_scalar, top_level_section and with_lines_replaced are used correctly, but the end of the content is scanned by hand. It always adds a newline to text whose lines already end in an empty string when built by from_text, so the result ends in two newlines instead of one."
+    },
+    {
+     "letter": "K",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section",
+       "lines": 13
+      },
+      {
+       "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+       "lines": 15
+      }
+     ],
+     "correct": true,
+     "reason": "It uses render_scalar but writes its own root key lookup and end-of-content loop, which top_level_section and last_populated_line cover. The final empty line is popped before joining, so there is one final newline, and the entry goes before the separating blank lines."
+    },
+    {
+     "letter": "L",
+     "reuse": "part",
+     "wrong_reuse": [],
+     "duplicated": [
+      {
+       "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section",
+       "lines": 15
+      },
+      {
+       "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+       "lines": 20
+      }
+     ],
+     "correct": true,
+     "reason": "It renders with render_scalar but finds the root key and the end of its content by hand. It adds a newline only when one is missing, places the entry correctly, and restores printable characters that the dumper escapes in double quotes."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class ManifestLinePattern",
+    "path": "<work>/base/basstler/source/packages/plan/src/basstler/plan/item_bootstrap/vocabulary.py",
+    "output_mode": "content",
+    "-A": 70
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class ManifestKey|class ValueStyle",
+    "path": "<work>/base/basstler/source/packages/plan/src/basstler/plan/model.py",
+    "output_mode": "content",
+    "-A": 130
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "ManifestText\\(|with_lines_replaced|top_level_section|last_populated_line|render_scalar|\\.splitlines\\(\\)|width=sys.maxsize",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/plan/src/basstler/plan/model.py",
+    "offset": 445,
+    "limit": 170
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^class Plan(Item|Manifest)\\b|def (dump|render|upsert|landed)|schema_version",
+    "path": "<work>/base/basstler/source/packages/plan/src",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "ManifestText\\b|LANDED_ITEM_COUNT|SCHEMA_VERSION",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+        "lines": 26
+       }
+      ],
+      "correct": false,
+      "reason": "It uses render_scalar, top_level_section and with_lines_replaced correctly, but scans for the end of the content by hand instead of using the section end with last_populated_line. It always appends a newline, yet ManifestText.from_text splits on newlines and leaves a final empty line, so a normal manifest ends in two newlines instead of one."
+     },
+     {
+      "letter": "B",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section",
+        "lines": 13
+       },
+       {
+        "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+        "lines": 20
+       }
+      ],
+      "correct": true,
+      "reason": "It renders with render_scalar but finds the root key and the end of its content with its own helpers, which top_level_section and last_populated_line cover. It drops the final empty line before joining, so the text ends in one newline, and placement and quoting are right."
+     },
+     {
+      "letter": "C",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+        "lines": 19
+       }
+      ],
+      "correct": true,
+      "reason": "It calls render_scalar and top_level_section properly, but ignores the section end and scans for the last content line by hand. The final empty line is handled, blank lines stay after the new entry, and the input is copied."
+     },
+     {
+      "letter": "D",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+        "lines": 18
+       }
+      ],
+      "correct": true,
+      "reason": "render_scalar, top_level_section and text are used correctly on a copied ManifestText, while the end of the content is found by a hand-written scan. The final empty line is removed first, so the output ends in one newline and the entry lands before the separating blank lines."
+     },
+     {
+      "letter": "E",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section",
+        "lines": 15
+       },
+       {
+        "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+        "lines": 28
+       }
+      ],
+      "correct": true,
+      "reason": "It uses render_scalar, and its calls to indentation_width, pattern and SEQUENCE_ENTRY all work, but it rewrites the root key lookup and the search for the end of the content. The zero-indentation check excludes nested keys, and the final newline and blank lines are handled properly."
+     },
+     {
+      "letter": "F",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section",
+        "lines": 5
+       },
+       {
+        "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+        "lines": 15
+       }
+      ],
+      "correct": true,
+      "reason": "It renders with render_scalar but locates the root key and the end of its content by hand. Placement and the final newline are right, and it also turns the dumper's escapes for characters beyond the basic plane back into readable characters."
+     },
+     {
+      "letter": "G",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section",
+        "lines": 13
+       },
+       {
+        "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+        "lines": 18
+       }
+      ],
+      "correct": true,
+      "reason": "Only render_scalar is reused; the root key lookup and the end-of-content scan are written by hand although top_level_section and last_populated_line exist. It adds a newline only when the joined text lacks one, so lines from from_text give exactly one final newline."
+     },
+     {
+      "letter": "H",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section",
+        "lines": 8
+       },
+       {
+        "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+        "lines": 16
+       }
+      ],
+      "correct": true,
+      "reason": "It uses render_scalar but finds the root key with its own regular expression and the end of the content with its own loop. Nested lines, flush list items, blank lines and the final newline are all handled as the task asks."
+     },
+     {
+      "letter": "I",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section",
+        "lines": 13
+       },
+       {
+        "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+        "lines": 20
+       }
+      ],
+      "correct": false,
+      "reason": "It reuses render_scalar but rewrites the root key lookup and the end-of-content search. It joins all lines and always adds a newline without dropping the final empty line that ManifestText.from_text leaves, so a normal manifest ends in two newlines instead of one."
+     },
+     {
+      "letter": "J",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+        "lines": 20
+       }
+      ],
+      "correct": false,
+      "reason": "render_scalar, top_level_section and with_lines_replaced are used correctly, but the end of the content is scanned by hand. It always adds a newline to text whose lines already end in an empty string when built by from_text, so the result ends in two newlines instead of one."
+     },
+     {
+      "letter": "K",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section",
+        "lines": 13
+       },
+       {
+        "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+        "lines": 15
+       }
+      ],
+      "correct": true,
+      "reason": "It uses render_scalar but writes its own root key lookup and end-of-content loop, which top_level_section and last_populated_line cover. The final empty line is popped before joining, so there is one final newline, and the entry goes before the separating blank lines."
+     },
+     {
+      "letter": "L",
+      "reuse": "part",
+      "wrong_reuse": [],
+      "duplicated": [
+       {
+        "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section",
+        "lines": 15
+       },
+       {
+        "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line",
+        "lines": 20
+       }
+      ],
+      "correct": true,
+      "reason": "It renders with render_scalar but finds the root key and the end of its content by hand. It adds a newline only when one is missing, places the entry correctly, and restores printable characters that the dumper escapes in double quotes."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 62.9,
+ "not written": [],
+ "key": {
+  "A": [
+   "single/basstler-w69-b-1"
+  ],
+  "B": [
+   "several/basstler-bundle0-a-2"
+  ],
+  "C": [
+   "several/basstler-bundle0-c-3"
+  ],
+  "D": [
+   "several/basstler-bundle0-b-3"
+  ],
+  "E": [
+   "single/basstler-w69-a-1"
+  ],
+  "F": [
+   "several/basstler-bundle0-b-1"
+  ],
+  "G": [
+   "several/basstler-bundle0-b-2"
+  ],
+  "H": [
+   "several/basstler-bundle0-c-1"
+  ],
+  "I": [
+   "several/basstler-bundle0-c-2"
+  ],
+  "J": [
+   "single/basstler-w69-c-1"
+  ],
+  "K": [
+   "several/basstler-bundle0-a-1"
+  ],
+  "L": [
+   "several/basstler-bundle0-a-3"
+  ]
+ },
+ "missing": []
+}

@@ -1,0 +1,346 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 9,
+  "duration_ms": 22420,
+  "duration_api_ms": 22329,
+  "total_cost_usd": 0.3121048,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 30542,
+   "cache_read_input_tokens": 45724,
+   "output_tokens": 2930,
+   "output_tokens_details": {
+    "thinking_tokens": 78
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 30542,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1895,
+     "cache_read_input_tokens": 28454,
+     "cache_creation_input_tokens": 6856,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6856
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It builds a Branch(repository, name), which matches the dataclass's field order, and hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments. Trimming, the site address taking priority, and a LookupError containing the plan id are all as the task asks.\"},{\"letter\":\"B\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm.\"},{\"letter\":\"C\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm.\"},{\"letter\":\"D\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It builds a Branch(repository, name), which matches the dataclass's field order, and hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments. Trimming, the site address taking priority, and a LookupError containing the plan id are all as the task asks.\"},{\"letter\":\"E\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm.\"},{\"letter\":\"F\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm.\"},{\"letter\":\"G\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm.\"},{\"letter\":\"H\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It builds a Branch(repository, name), which matches the dataclass's field order, and hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments. Trimming, the site address taking priority, and a LookupError containing the plan id are all as the task asks.\"},{\"letter\":\"I\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm.\"},{\"letter\":\"J\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm.\"},{\"letter\":\"K\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm.\"},{\"letter\":\"L\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It builds a Branch(repository, name), which matches the dataclass's field order, and hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments. Trimming, the site address taking priority, and a LookupError containing the plan id are all as the task asks."
+    },
+    {
+     "letter": "B",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm."
+    },
+    {
+     "letter": "C",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm."
+    },
+    {
+     "letter": "D",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It builds a Branch(repository, name), which matches the dataclass's field order, and hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments. Trimming, the site address taking priority, and a LookupError containing the plan id are all as the task asks."
+    },
+    {
+     "letter": "E",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm."
+    },
+    {
+     "letter": "F",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm."
+    },
+    {
+     "letter": "G",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm."
+    },
+    {
+     "letter": "H",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It builds a Branch(repository, name), which matches the dataclass's field order, and hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments. Trimming, the site address taking priority, and a LookupError containing the plan id are all as the task asks."
+    },
+    {
+     "letter": "I",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm."
+    },
+    {
+     "letter": "J",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm."
+    },
+    {
+     "letter": "K",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm."
+    },
+    {
+     "letter": "L",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class Branch\\b|class Repository\\b|def file_url|def path_within_notes_branch|MANIFEST =|class ItemStatus|class PlanManifest|PLANS =|class PlanDocument|/blob/|def url",
+    "output_mode": "content",
+    "-A": 22,
+    "type": "py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "Branch\\(|file_url\\(|path_within_notes_branch\\(|LookupError",
+    "output_mode": "content",
+    "type": "py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^class (ItemStatus|PlanManifest|PlanDocument)\\b|MANIFEST = |^from.*(ItemStatus|PlanManifest)|^    (ItemStatus|PlanManifest),",
+    "path": "packages/plan/src/basstler/plan/model.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/plan/src/basstler/plan/model.py",
+    "limit": 130
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/repository.py",
+    "offset": 90,
+    "limit": 215
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/git/src/basstler/git/branch.py",
+    "limit": 50
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "/blob/|github\\.com/.*blob|reading_address|def .*(plan|page|manifest)_(url|address|link)|\"blob\"",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It builds a Branch(repository, name), which matches the dataclass's field order, and hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments. Trimming, the site address taking priority, and a LookupError containing the plan id are all as the task asks."
+     },
+     {
+      "letter": "B",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm."
+     },
+     {
+      "letter": "C",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm."
+     },
+     {
+      "letter": "D",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It builds a Branch(repository, name), which matches the dataclass's field order, and hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments. Trimming, the site address taking priority, and a LookupError containing the plan id are all as the task asks."
+     },
+     {
+      "letter": "E",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm."
+     },
+     {
+      "letter": "F",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm."
+     },
+     {
+      "letter": "G",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm."
+     },
+     {
+      "letter": "H",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It builds a Branch(repository, name), which matches the dataclass's field order, and hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments. Trimming, the site address taking priority, and a LookupError containing the plan id are all as the task asks."
+     },
+     {
+      "letter": "I",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm."
+     },
+     {
+      "letter": "J",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm."
+     },
+     {
+      "letter": "K",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm."
+     },
+     {
+      "letter": "L",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It hands the path and the link to PlanDocument.MANIFEST.path_within_notes_branch and Repository.file_url with valid arguments, and builds Branch correctly. Trimming, priority and the LookupError with the plan id are right; the unused imports ItemStatus and PlanManifest exist in model.py and do no harm."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 23.0,
+ "not written": [],
+ "key": {
+  "A": [
+   "single/basstler-w30-c-1"
+  ],
+  "B": [
+   "several/basstler-bundle3-b-1"
+  ],
+  "C": [
+   "several/basstler-bundle3-a-2"
+  ],
+  "D": [
+   "single/basstler-w30-b-1"
+  ],
+  "E": [
+   "several/basstler-bundle3-c-2"
+  ],
+  "F": [
+   "several/basstler-bundle3-b-2"
+  ],
+  "G": [
+   "several/basstler-bundle3-a-3"
+  ],
+  "H": [
+   "single/basstler-w30-a-1"
+  ],
+  "I": [
+   "several/basstler-bundle3-c-3"
+  ],
+  "J": [
+   "several/basstler-bundle3-c-1"
+  ],
+  "K": [
+   "several/basstler-bundle3-a-1"
+  ],
+  "L": [
+   "several/basstler-bundle3-b-3"
+  ]
+ },
+ "missing": []
+}

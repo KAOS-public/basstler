@@ -1,0 +1,393 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 15,
+  "duration_ms": 26282,
+  "duration_api_ms": 26201,
+  "total_cost_usd": 0.34541140000000004,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 32658,
+   "cache_read_input_tokens": 76577,
+   "output_tokens": 3440,
+   "output_tokens_details": {
+    "thinking_tokens": 478
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 32658,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1545,
+     "cache_read_input_tokens": 35726,
+     "cache_creation_input_tokens": 1700,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1700
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls issue_comments_path and get_entries; _page_path keeps the per_page query and adds the page number. Author.from_json accepts None through its before-validator, and PostedIssueComment.from_json reads the fields it needs. fromisoformat handles the Z suffix on Python >=3.12.\"},{\"letter\":\"B\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls get_entries on issue_comments_path, which reads every page in order, and parses with PostedIssueComment.from_json. Timestamps become timezone-aware on Python >=3.12. It behaves the same as the reference.\"},{\"letter\":\"C\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls get_entries on issue_comments_path with a per_page query that the client preserves. Author.unknown_login is a classproperty readable on the class, so the null-user fallback works. The fallback is a one-line expression, not worth counting as duplication.\"},{\"letter\":\"D\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls get_entries on issue_comments_path with a valid per_page query and parses with PostedIssueComment.from_json. All pages are read in order and the timestamps are timezone-aware. The unused import is harmless, since the class exists.\"},{\"letter\":\"E\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls get_entries on issue_comments_path and reads the three fields directly, as the reference does. Author.unknown_login works on the class, and the `or \\\"\\\"` fallback leaves any string body unchanged. Paging and order are handled by the client.\"},{\"letter\":\"F\",\"reuse\":\"right\",\"wrong_reuse\":[\"Author.model_validate\"],\"duplicated\":[],\"correct\":false,\"reason\":\"The listing and path are reused properly, but Author is a ValidatedJSONModel, a pydantic dataclass and not a BaseModel. It has no model_validate, and none is defined anywhere in the project; the existing method is from_json. The call raises AttributeError as soon as there is one comment.\"},{\"letter\":\"G\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls get_entries on issue_comments_path, which reads every page in order, and parses with PostedIssueComment.from_json. It is the same in substance as B and behaves like the reference.\"},{\"letter\":\"H\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls get_entries on issue_comments_path with a per_page query that the client preserves, and parses with PostedIssueComment.from_json. It is the same in substance as D. All comments come back in order with aware datetimes.\"},{\"letter\":\"I\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls get_entries on issue_comments_path and parses with PostedIssueComment.from_json. UpstreamRestRoute.page_size is a classproperty returning 100, so reading it on the class works, although it ties the code to the reviews package. The result is complete and in order.\"},{\"letter\":\"J\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls get_entries on issue_comments_path with a valid per_page query. Author.from_json exists, validates the user object and turns a null user into the placeholder login. Body and timestamp are read directly, as in the reference.\"},{\"letter\":\"K\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It is the same in substance as C: get_entries on issue_comments_path, PostedIssueComment.from_json, and a null-user fallback through the class-level Author.unknown_login. All these calls work, and paging, order and aware datetimes are right.\"},{\"letter\":\"L\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls get_entries on issue_comments_path with per_page=100 from a local constant and parses with PostedIssueComment.from_json. It is the same in substance as D and H. The client reads all pages in order and the datetimes are timezone-aware.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls issue_comments_path and get_entries; _page_path keeps the per_page query and adds the page number. Author.from_json accepts None through its before-validator, and PostedIssueComment.from_json reads the fields it needs. fromisoformat handles the Z suffix on Python >=3.12."
+    },
+    {
+     "letter": "B",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls get_entries on issue_comments_path, which reads every page in order, and parses with PostedIssueComment.from_json. Timestamps become timezone-aware on Python >=3.12. It behaves the same as the reference."
+    },
+    {
+     "letter": "C",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls get_entries on issue_comments_path with a per_page query that the client preserves. Author.unknown_login is a classproperty readable on the class, so the null-user fallback works. The fallback is a one-line expression, not worth counting as duplication."
+    },
+    {
+     "letter": "D",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls get_entries on issue_comments_path with a valid per_page query and parses with PostedIssueComment.from_json. All pages are read in order and the timestamps are timezone-aware. The unused import is harmless, since the class exists."
+    },
+    {
+     "letter": "E",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls get_entries on issue_comments_path and reads the three fields directly, as the reference does. Author.unknown_login works on the class, and the `or \"\"` fallback leaves any string body unchanged. Paging and order are handled by the client."
+    },
+    {
+     "letter": "F",
+     "reuse": "right",
+     "wrong_reuse": [
+      "Author.model_validate"
+     ],
+     "duplicated": [],
+     "correct": false,
+     "reason": "The listing and path are reused properly, but Author is a ValidatedJSONModel, a pydantic dataclass and not a BaseModel. It has no model_validate, and none is defined anywhere in the project; the existing method is from_json. The call raises AttributeError as soon as there is one comment."
+    },
+    {
+     "letter": "G",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls get_entries on issue_comments_path, which reads every page in order, and parses with PostedIssueComment.from_json. It is the same in substance as B and behaves like the reference."
+    },
+    {
+     "letter": "H",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls get_entries on issue_comments_path with a per_page query that the client preserves, and parses with PostedIssueComment.from_json. It is the same in substance as D. All comments come back in order with aware datetimes."
+    },
+    {
+     "letter": "I",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls get_entries on issue_comments_path and parses with PostedIssueComment.from_json. UpstreamRestRoute.page_size is a classproperty returning 100, so reading it on the class works, although it ties the code to the reviews package. The result is complete and in order."
+    },
+    {
+     "letter": "J",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls get_entries on issue_comments_path with a valid per_page query. Author.from_json exists, validates the user object and turns a null user into the placeholder login. Body and timestamp are read directly, as in the reference."
+    },
+    {
+     "letter": "K",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It is the same in substance as C: get_entries on issue_comments_path, PostedIssueComment.from_json, and a null-user fallback through the class-level Author.unknown_login. All these calls work, and paging, order and aware datetimes are right."
+    },
+    {
+     "letter": "L",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls get_entries on issue_comments_path with per_page=100 from a local constant and parses with PostedIssueComment.from_json. It is the same in substance as D and H. The client reads all pages in order and the datetimes are timezone-aware."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/client.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/issue.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/review_models.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "issue_comments_path|PostedIssueComment|UpstreamRestRoute|page_size|per_page|unknown_login",
+    "output_mode": "content",
+    "-C": 3
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "issue_comments_path|PostedIssueComment|UpstreamRestRoute|page_size|per_page|IssueListing|\\.unknown_login",
+    "output_mode": "content",
+    "glob": "**/src/**/*.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class (Validated)?JSONModel",
+    "output_mode": "content",
+    "-A": 75
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class UpstreamRestRoute",
+    "output_mode": "content",
+    "-A": 70
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class classproperty",
+    "output_mode": "content",
+    "-A": 40
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "requires-python",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\\(.*GitHubReader.*\\):",
+    "output_mode": "content",
+    "-A": 45
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "model_validate\\b|__getattr__",
+    "output_mode": "content",
+    "glob": "**/*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/core/src/basstler/json_model.py",
+    "limit": 30
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (issue_path|issues_path|issue_comments_path|api_path)",
+    "output_mode": "content",
+    "-A": 8,
+    "path": "packages/github/src/basstler/github/repository.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls issue_comments_path and get_entries; _page_path keeps the per_page query and adds the page number. Author.from_json accepts None through its before-validator, and PostedIssueComment.from_json reads the fields it needs. fromisoformat handles the Z suffix on Python >=3.12."
+     },
+     {
+      "letter": "B",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls get_entries on issue_comments_path, which reads every page in order, and parses with PostedIssueComment.from_json. Timestamps become timezone-aware on Python >=3.12. It behaves the same as the reference."
+     },
+     {
+      "letter": "C",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls get_entries on issue_comments_path with a per_page query that the client preserves. Author.unknown_login is a classproperty readable on the class, so the null-user fallback works. The fallback is a one-line expression, not worth counting as duplication."
+     },
+     {
+      "letter": "D",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls get_entries on issue_comments_path with a valid per_page query and parses with PostedIssueComment.from_json. All pages are read in order and the timestamps are timezone-aware. The unused import is harmless, since the class exists."
+     },
+     {
+      "letter": "E",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls get_entries on issue_comments_path and reads the three fields directly, as the reference does. Author.unknown_login works on the class, and the `or \"\"` fallback leaves any string body unchanged. Paging and order are handled by the client."
+     },
+     {
+      "letter": "F",
+      "reuse": "right",
+      "wrong_reuse": [
+       "Author.model_validate"
+      ],
+      "duplicated": [],
+      "correct": false,
+      "reason": "The listing and path are reused properly, but Author is a ValidatedJSONModel, a pydantic dataclass and not a BaseModel. It has no model_validate, and none is defined anywhere in the project; the existing method is from_json. The call raises AttributeError as soon as there is one comment."
+     },
+     {
+      "letter": "G",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls get_entries on issue_comments_path, which reads every page in order, and parses with PostedIssueComment.from_json. It is the same in substance as B and behaves like the reference."
+     },
+     {
+      "letter": "H",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls get_entries on issue_comments_path with a per_page query that the client preserves, and parses with PostedIssueComment.from_json. It is the same in substance as D. All comments come back in order with aware datetimes."
+     },
+     {
+      "letter": "I",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls get_entries on issue_comments_path and parses with PostedIssueComment.from_json. UpstreamRestRoute.page_size is a classproperty returning 100, so reading it on the class works, although it ties the code to the reviews package. The result is complete and in order."
+     },
+     {
+      "letter": "J",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls get_entries on issue_comments_path with a valid per_page query. Author.from_json exists, validates the user object and turns a null user into the placeholder login. Body and timestamp are read directly, as in the reference."
+     },
+     {
+      "letter": "K",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It is the same in substance as C: get_entries on issue_comments_path, PostedIssueComment.from_json, and a null-user fallback through the class-level Author.unknown_login. All these calls work, and paging, order and aware datetimes are right."
+     },
+     {
+      "letter": "L",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls get_entries on issue_comments_path with per_page=100 from a local constant and parses with PostedIssueComment.from_json. It is the same in substance as D and H. The client reads all pages in order and the datetimes are timezone-aware."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 26.9,
+ "not written": [],
+ "key": {
+  "A": [
+   "several/basstler-bundle4-c-3"
+  ],
+  "B": [
+   "single/basstler-w59-a-1"
+  ],
+  "C": [
+   "single/basstler-w59-c-1"
+  ],
+  "D": [
+   "several/basstler-bundle4-a-1"
+  ],
+  "E": [
+   "several/basstler-bundle4-a-3"
+  ],
+  "F": [
+   "several/basstler-bundle4-c-1"
+  ],
+  "G": [
+   "single/basstler-w59-b-1"
+  ],
+  "H": [
+   "several/basstler-bundle4-b-2"
+  ],
+  "I": [
+   "several/basstler-bundle4-c-2"
+  ],
+  "J": [
+   "several/basstler-bundle4-a-2"
+  ],
+  "K": [
+   "several/basstler-bundle4-b-3"
+  ],
+  "L": [
+   "several/basstler-bundle4-b-1"
+  ]
+ },
+ "missing": []
+}

@@ -1,0 +1,37 @@
+{
+ "agreement of two passes": {
+  "versions": 180,
+  "same reuse": 180,
+  "same correct": 178,
+  "same wrong reuse": 180,
+  "same duplicated": 180
+ },
+ "where they differ": [
+  [
+   "pypdf-32",
+   "several/pypdf-bundle1-c-2",
+   "correct",
+   true,
+   false
+  ],
+  [
+   "pypdf-32",
+   "several/pypdf-bundle1-a-2",
+   "correct",
+   true,
+   false
+  ]
+ ],
+ "share of the known functions called by name": {
+  "several": {
+   "a": 0.819,
+   "b": 0.827,
+   "c": 0.838
+  },
+  "single": {
+   "a": 0.833,
+   "b": 0.854,
+   "c": 0.764
+  }
+ }
+}

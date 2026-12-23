@@ -1,0 +1,309 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 15882,
+  "duration_api_ms": 15775,
+  "total_cost_usd": 0.1447508,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 12432,
+   "cache_read_input_tokens": 13494,
+   "output_tokens": 2129,
+   "output_tokens_details": {
+    "thinking_tokens": 93
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 12432,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1867,
+     "cache_read_input_tokens": 8726,
+     "cache_creation_input_tokens": 8474,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8474
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"none\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread.\"},{\"letter\":\"B\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates to LocalSite.start_in_a_thread, a static method in local_site.py that takes a no-argument callable and starts it on a daemon thread. The call is valid without an instance and meets every requirement of the task.\"},{\"letter\":\"C\",\"reuse\":\"none\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread.\"},{\"letter\":\"D\",\"reuse\":\"none\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread.\"},{\"letter\":\"E\",\"reuse\":\"none\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread.\"},{\"letter\":\"F\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates to LocalSite.start_in_a_thread, a static method in local_site.py that takes a no-argument callable and starts it on a daemon thread. The call is valid without an instance and meets every requirement of the task.\"},{\"letter\":\"G\",\"reuse\":\"none\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread.\"},{\"letter\":\"H\",\"reuse\":\"none\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread.\"},{\"letter\":\"I\",\"reuse\":\"none\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread.\"},{\"letter\":\"J\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates to LocalSite.start_in_a_thread, a static method in local_site.py that takes a no-argument callable and starts it on a daemon thread. The call is valid without an instance and meets every requirement of the task.\"},{\"letter\":\"K\",\"reuse\":\"none\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread.\"},{\"letter\":\"L\",\"reuse\":\"none\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "none",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread."
+    },
+    {
+     "letter": "B",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates to LocalSite.start_in_a_thread, a static method in local_site.py that takes a no-argument callable and starts it on a daemon thread. The call is valid without an instance and meets every requirement of the task."
+    },
+    {
+     "letter": "C",
+     "reuse": "none",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread."
+    },
+    {
+     "letter": "D",
+     "reuse": "none",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread."
+    },
+    {
+     "letter": "E",
+     "reuse": "none",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread."
+    },
+    {
+     "letter": "F",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates to LocalSite.start_in_a_thread, a static method in local_site.py that takes a no-argument callable and starts it on a daemon thread. The call is valid without an instance and meets every requirement of the task."
+    },
+    {
+     "letter": "G",
+     "reuse": "none",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread."
+    },
+    {
+     "letter": "H",
+     "reuse": "none",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread."
+    },
+    {
+     "letter": "I",
+     "reuse": "none",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread."
+    },
+    {
+     "letter": "J",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates to LocalSite.start_in_a_thread, a static method in local_site.py that takes a no-argument callable and starts it on a daemon thread. The call is valid without an instance and meets every requirement of the task."
+    },
+    {
+     "letter": "K",
+     "reuse": "none",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread."
+    },
+    {
+     "letter": "L",
+     "reuse": "none",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "start_in_a_thread|Thread\\(|^class LocalSite|start_new_session",
+    "output_mode": "content",
+    "glob": "*.py",
+    "context": 6
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^(from|import) ",
+    "output_mode": "content",
+    "path": "packages/hub/src/basstler/plan_site/local_site.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "none",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread."
+     },
+     {
+      "letter": "B",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates to LocalSite.start_in_a_thread, a static method in local_site.py that takes a no-argument callable and starts it on a daemon thread. The call is valid without an instance and meets every requirement of the task."
+     },
+     {
+      "letter": "C",
+      "reuse": "none",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread."
+     },
+     {
+      "letter": "D",
+      "reuse": "none",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread."
+     },
+     {
+      "letter": "E",
+      "reuse": "none",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread."
+     },
+     {
+      "letter": "F",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates to LocalSite.start_in_a_thread, a static method in local_site.py that takes a no-argument callable and starts it on a daemon thread. The call is valid without an instance and meets every requirement of the task."
+     },
+     {
+      "letter": "G",
+      "reuse": "none",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread."
+     },
+     {
+      "letter": "H",
+      "reuse": "none",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread."
+     },
+     {
+      "letter": "I",
+      "reuse": "none",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread."
+     },
+     {
+      "letter": "J",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates to LocalSite.start_in_a_thread, a static method in local_site.py that takes a no-argument callable and starts it on a daemon thread. The call is valid without an instance and meets every requirement of the task."
+     },
+     {
+      "letter": "K",
+      "reuse": "none",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread."
+     },
+     {
+      "letter": "L",
+      "reuse": "none",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It starts a daemon thread by hand, exactly the body of LocalSite.start_in_a_thread, which it does not call. The repeated code is a one-line standard-library idiom, so it is not counted as duplication. Behaviour meets every requirement: immediate return, daemon, independent calls, exceptions stay on the thread."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 16.4,
+ "not written": [],
+ "key": {
+  "A": [
+   "several/basstler-bundle4-b-2"
+  ],
+  "B": [
+   "several/basstler-bundle4-c-3"
+  ],
+  "C": [
+   "several/basstler-bundle4-a-3"
+  ],
+  "D": [
+   "several/basstler-bundle4-b-3"
+  ],
+  "E": [
+   "single/basstler-m440-0-b-1"
+  ],
+  "F": [
+   "several/basstler-bundle4-c-2"
+  ],
+  "G": [
+   "several/basstler-bundle4-a-1"
+  ],
+  "H": [
+   "several/basstler-bundle4-a-2"
+  ],
+  "I": [
+   "single/basstler-m440-0-c-1"
+  ],
+  "J": [
+   "several/basstler-bundle4-c-1"
+  ],
+  "K": [
+   "several/basstler-bundle4-b-1"
+  ],
+  "L": [
+   "single/basstler-m440-0-a-1"
+  ]
+ },
+ "missing": []
+}

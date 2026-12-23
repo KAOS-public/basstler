@@ -1,0 +1,251 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 14025,
+  "duration_api_ms": 13939,
+  "total_cost_usd": 0.2029056,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 20300,
+   "cache_read_input_tokens": 34208,
+   "output_tokens": 1682,
+   "output_tokens_details": {
+    "thinking_tokens": 58
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 20300,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1085,
+     "cache_read_input_tokens": 20495,
+     "cache_creation_input_tokens": 4573,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4573
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls MainFailureTracker(repository).open_issue(reader), which reads only open issues labelled main-red, returns None for an empty listing and otherwise the first issue. Positional arguments match the project's own usage in `show`, and Issue.url is the html_url. Both output strings match the task exactly.\"},{\"letter\":\"B\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Its code is identical to the other versions apart from the docstring. It delegates the lookup to MainFailureTracker.open_issue, which filters by open state and the main-red label and handles an empty result. Issue.url is the html_url, and both output strings are exact.\"},{\"letter\":\"C\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Its code is identical to the other versions apart from the docstring. It delegates the lookup to MainFailureTracker.open_issue, which filters by open state and the main-red label and handles an empty result. Issue.url is the html_url, and both output strings are exact.\"},{\"letter\":\"D\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Its code is identical to the other versions apart from the docstring. It delegates the lookup to MainFailureTracker.open_issue, which filters by open state and the main-red label and handles an empty result. Issue.url is the html_url, and both output strings are exact.\"},{\"letter\":\"E\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Its code is identical to the other versions apart from the docstring. It delegates the lookup to MainFailureTracker.open_issue, which filters by open state and the main-red label and handles an empty result. Issue.url is the html_url, and both output strings are exact.\"},{\"letter\":\"F\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Its code is identical to the other versions apart from the docstring. It delegates the lookup to MainFailureTracker.open_issue, which filters by open state and the main-red label and handles an empty result. Issue.url is the html_url, and both output strings are exact.\"},{\"letter\":\"G\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Its code is identical to the other versions apart from the docstring. It delegates the lookup to MainFailureTracker.open_issue, which filters by open state and the main-red label and handles an empty result. Issue.url is the html_url, and both output strings are exact.\"},{\"letter\":\"H\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Its code is identical to the other versions apart from the docstring. It delegates the lookup to MainFailureTracker.open_issue, which filters by open state and the main-red label and handles an empty result. Issue.url is the html_url, and both output strings are exact.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls MainFailureTracker(repository).open_issue(reader), which reads only open issues labelled main-red, returns None for an empty listing and otherwise the first issue. Positional arguments match the project's own usage in `show`, and Issue.url is the html_url. Both output strings match the task exactly."
+    },
+    {
+     "letter": "B",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Its code is identical to the other versions apart from the docstring. It delegates the lookup to MainFailureTracker.open_issue, which filters by open state and the main-red label and handles an empty result. Issue.url is the html_url, and both output strings are exact."
+    },
+    {
+     "letter": "C",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Its code is identical to the other versions apart from the docstring. It delegates the lookup to MainFailureTracker.open_issue, which filters by open state and the main-red label and handles an empty result. Issue.url is the html_url, and both output strings are exact."
+    },
+    {
+     "letter": "D",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Its code is identical to the other versions apart from the docstring. It delegates the lookup to MainFailureTracker.open_issue, which filters by open state and the main-red label and handles an empty result. Issue.url is the html_url, and both output strings are exact."
+    },
+    {
+     "letter": "E",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Its code is identical to the other versions apart from the docstring. It delegates the lookup to MainFailureTracker.open_issue, which filters by open state and the main-red label and handles an empty result. Issue.url is the html_url, and both output strings are exact."
+    },
+    {
+     "letter": "F",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Its code is identical to the other versions apart from the docstring. It delegates the lookup to MainFailureTracker.open_issue, which filters by open state and the main-red label and handles an empty result. Issue.url is the html_url, and both output strings are exact."
+    },
+    {
+     "letter": "G",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Its code is identical to the other versions apart from the docstring. It delegates the lookup to MainFailureTracker.open_issue, which filters by open state and the main-red label and handles an empty result. Issue.url is the html_url, and both output strings are exact."
+    },
+    {
+     "letter": "H",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Its code is identical to the other versions apart from the docstring. It delegates the lookup to MainFailureTracker.open_issue, which filters by open state and the main-red label and handles an empty result. Issue.url is the html_url, and both output strings are exact."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/main_failure.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class (Issue|GitHubReader|Repository)\\b",
+    "path": "<work>/base/basstler/source/packages/github/src",
+    "output_mode": "content",
+    "-A": 70
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "Tests on main|MainFailureTracker\\(|open_issue\\(",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class (IssueListing|HasRepository)\\b|MAIN_RED =|def issues_path",
+    "path": "<work>/base/basstler/source/packages/github/src",
+    "output_mode": "content",
+    "-A": 45
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls MainFailureTracker(repository).open_issue(reader), which reads only open issues labelled main-red, returns None for an empty listing and otherwise the first issue. Positional arguments match the project's own usage in `show`, and Issue.url is the html_url. Both output strings match the task exactly."
+     },
+     {
+      "letter": "B",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Its code is identical to the other versions apart from the docstring. It delegates the lookup to MainFailureTracker.open_issue, which filters by open state and the main-red label and handles an empty result. Issue.url is the html_url, and both output strings are exact."
+     },
+     {
+      "letter": "C",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Its code is identical to the other versions apart from the docstring. It delegates the lookup to MainFailureTracker.open_issue, which filters by open state and the main-red label and handles an empty result. Issue.url is the html_url, and both output strings are exact."
+     },
+     {
+      "letter": "D",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Its code is identical to the other versions apart from the docstring. It delegates the lookup to MainFailureTracker.open_issue, which filters by open state and the main-red label and handles an empty result. Issue.url is the html_url, and both output strings are exact."
+     },
+     {
+      "letter": "E",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Its code is identical to the other versions apart from the docstring. It delegates the lookup to MainFailureTracker.open_issue, which filters by open state and the main-red label and handles an empty result. Issue.url is the html_url, and both output strings are exact."
+     },
+     {
+      "letter": "F",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Its code is identical to the other versions apart from the docstring. It delegates the lookup to MainFailureTracker.open_issue, which filters by open state and the main-red label and handles an empty result. Issue.url is the html_url, and both output strings are exact."
+     },
+     {
+      "letter": "G",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Its code is identical to the other versions apart from the docstring. It delegates the lookup to MainFailureTracker.open_issue, which filters by open state and the main-red label and handles an empty result. Issue.url is the html_url, and both output strings are exact."
+     },
+     {
+      "letter": "H",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Its code is identical to the other versions apart from the docstring. It delegates the lookup to MainFailureTracker.open_issue, which filters by open state and the main-red label and handles an empty result. Issue.url is the html_url, and both output strings are exact."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 14.5,
+ "not written": [],
+ "key": {
+  "A": [
+   "single/basstler-w20-c-1"
+  ],
+  "B": [
+   "several/basstler-bundle3-a-2"
+  ],
+  "C": [
+   "single/basstler-w20-a-1"
+  ],
+  "D": [
+   "single/basstler-w20-b-1"
+  ],
+  "E": [
+   "several/basstler-bundle3-a-3",
+   "several/basstler-bundle3-b-2",
+   "several/basstler-bundle3-b-3",
+   "several/basstler-bundle3-c-1",
+   "several/basstler-bundle3-c-3"
+  ],
+  "F": [
+   "several/basstler-bundle3-c-2"
+  ],
+  "G": [
+   "several/basstler-bundle3-b-1"
+  ],
+  "H": [
+   "several/basstler-bundle3-a-1"
+  ]
+ },
+ "missing": []
+}

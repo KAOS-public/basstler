@@ -1,0 +1,343 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 9,
+  "duration_ms": 59643,
+  "duration_api_ms": 59599,
+  "total_cost_usd": 0.32112759999999996,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 22644,
+   "cache_read_input_tokens": 38558,
+   "output_tokens": 6612,
+   "output_tokens_details": {
+    "thinking_tokens": 3858
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 22644,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5839,
+     "cache_read_input_tokens": 18903,
+     "cache_creation_input_tokens": 8509,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8509
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The nearest project code, _cmap.py::_type1_alternative, takes a font dictionary, raises IndexError without /Encoding or on short lines, and does not handle a missing space, so it cannot be called for this job. The adobe_glyphs lookup is valid. Line endings, missing spaces, bad codes and uniXXXX are all handled; not stopping at `def` and returning a lone surrogate for uniD800 are outside what the task names.\"},{\"letter\":\"B\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"_cmap.py::_type1_alternative works on a font dictionary and fails several required edge cases, so it is not a usable replacement. adobe_glyphs is used correctly. Comments are stripped, the section ends at a standalone `def` (not `.notdef`), and all named edge cases are skipped without raising; the unused typing imports are harmless.\"},{\"letter\":\"C\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No callable project function does this from raw bytes; _type1_alternative needs a font dictionary and raises on a missing /Encoding. `from ._codecs import adobe_glyphs` yields the dict, as _cmap.py itself relies on. The regex accepts an optional space before the slash, splitlines handles CR and LF, and the code range and uni names are checked.\"},{\"letter\":\"D\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"_type1_alternative is tied to a font dictionary and lacks the required tolerance, so writing the parser was right. The version defines its own _parse_offset helper, which has no counterpart in the project, and uses adobe_glyphs correctly. CR/LF, missing space, invalid codes and unresolvable names are all handled.\"},{\"letter\":\"E\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The only similar code, _type1_alternative, takes a font dictionary and would raise or miss entries on the edge cases, so it cannot be called instead. adobe_glyphs is used correctly, and no project helper resolves uniXXXX names. Splitting on a normalised slash and newline covers the named formats, and bad entries are skipped.\"},{\"letter\":\"F\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No project function parses raw Type 1 bytes; _type1_alternative takes a font dictionary and is not robust enough for the spec. The import of adobe_glyphs from ._codecs gives the dict. Comments are removed, the section is bounded by `def`, and the entry regex covers the optional space, code range and uni names.\"},{\"letter\":\"G\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"_type1_alternative does not accept bytes and fails on a missing /Encoding or a missing space, so nothing could be reused beyond the glyph table. The absolute import of adobe_glyphs works. The section ends at a standalone `def` without tripping on `.notdef`, and all named edge cases are skipped safely.\"},{\"letter\":\"H\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The project has only _type1_alternative, which is bound to a font dictionary and raises on required edge cases, so hand-writing the parser was right. adobe_glyphs is used correctly. Comment stripping, the end-of-encoding pattern and the entry regex cover ordinary fonts and every edge case named.\"},{\"letter\":\"I\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"No callable existing function does the job, since _type1_alternative needs a font dictionary and lacks the required tolerance. The adobe_glyphs import resolves to the dict. The section is cut at `readonly` or `def`, and the entry regex handles the optional space, any line ending, bad codes and unknown names.\"},{\"letter\":\"J\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"_type1_alternative takes a font dictionary and crashes on inputs the task requires to be tolerated, so it cannot replace this code. adobe_glyphs is used correctly. Lines are split on CR/LF, parsing stops at a non-dup line ending in `def`, and invalid codes and names are skipped.\"},{\"letter\":\"K\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The similar project code, _type1_alternative, neither accepts bytes nor meets the edge cases, so nothing was available to call beyond the glyph table. adobe_glyphs is used correctly. The regex handles the optional space, newlines are normalised, and codes above 255 and unresolvable names are skipped; it does not stop at `def`, which ordinary clear text does not need.\"},{\"letter\":\"L\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"_type1_alternative works on a font dictionary and raises without /Encoding, so it is not a usable substitute. adobe_glyphs is used correctly. Splitting on normalised slashes and splitlines covers the named formats, and malformed entries, bad codes and unknown names are skipped without raising.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The nearest project code, _cmap.py::_type1_alternative, takes a font dictionary, raises IndexError without /Encoding or on short lines, and does not handle a missing space, so it cannot be called for this job. The adobe_glyphs lookup is valid. Line endings, missing spaces, bad codes and uniXXXX are all handled; not stopping at `def` and returning a lone surrogate for uniD800 are outside what the task names."
+    },
+    {
+     "letter": "B",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "_cmap.py::_type1_alternative works on a font dictionary and fails several required edge cases, so it is not a usable replacement. adobe_glyphs is used correctly. Comments are stripped, the section ends at a standalone `def` (not `.notdef`), and all named edge cases are skipped without raising; the unused typing imports are harmless."
+    },
+    {
+     "letter": "C",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No callable project function does this from raw bytes; _type1_alternative needs a font dictionary and raises on a missing /Encoding. `from ._codecs import adobe_glyphs` yields the dict, as _cmap.py itself relies on. The regex accepts an optional space before the slash, splitlines handles CR and LF, and the code range and uni names are checked."
+    },
+    {
+     "letter": "D",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "_type1_alternative is tied to a font dictionary and lacks the required tolerance, so writing the parser was right. The version defines its own _parse_offset helper, which has no counterpart in the project, and uses adobe_glyphs correctly. CR/LF, missing space, invalid codes and unresolvable names are all handled."
+    },
+    {
+     "letter": "E",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The only similar code, _type1_alternative, takes a font dictionary and would raise or miss entries on the edge cases, so it cannot be called instead. adobe_glyphs is used correctly, and no project helper resolves uniXXXX names. Splitting on a normalised slash and newline covers the named formats, and bad entries are skipped."
+    },
+    {
+     "letter": "F",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No project function parses raw Type 1 bytes; _type1_alternative takes a font dictionary and is not robust enough for the spec. The import of adobe_glyphs from ._codecs gives the dict. Comments are removed, the section is bounded by `def`, and the entry regex covers the optional space, code range and uni names."
+    },
+    {
+     "letter": "G",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "_type1_alternative does not accept bytes and fails on a missing /Encoding or a missing space, so nothing could be reused beyond the glyph table. The absolute import of adobe_glyphs works. The section ends at a standalone `def` without tripping on `.notdef`, and all named edge cases are skipped safely."
+    },
+    {
+     "letter": "H",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The project has only _type1_alternative, which is bound to a font dictionary and raises on required edge cases, so hand-writing the parser was right. adobe_glyphs is used correctly. Comment stripping, the end-of-encoding pattern and the entry regex cover ordinary fonts and every edge case named."
+    },
+    {
+     "letter": "I",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "No callable existing function does the job, since _type1_alternative needs a font dictionary and lacks the required tolerance. The adobe_glyphs import resolves to the dict. The section is cut at `readonly` or `def`, and the entry regex handles the optional space, any line ending, bad codes and unknown names."
+    },
+    {
+     "letter": "J",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "_type1_alternative takes a font dictionary and crashes on inputs the task requires to be tolerated, so it cannot replace this code. adobe_glyphs is used correctly. Lines are split on CR/LF, parsing stops at a non-dup line ending in `def`, and invalid codes and names are skipped."
+    },
+    {
+     "letter": "K",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The similar project code, _type1_alternative, neither accepts bytes nor meets the edge cases, so nothing was available to call beyond the glyph table. adobe_glyphs is used correctly. The regex handles the optional space, newlines are normalised, and codes above 255 and unresolvable names are skipped; it does not stop at `def`, which ordinary clear text does not need."
+    },
+    {
+     "letter": "L",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "_type1_alternative works on a font dictionary and raises without /Encoding, so it is not a usable substitute. adobe_glyphs is used correctly. Splitting on normalised slashes and splitlines covers the named formats, and malformed entries, bad codes and unknown names are skipped without raising."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "Type1|FontFile\\b|eexec|/Encoding\"|adobe_glyphs|\"/uni|def _parse_offset|surrogate",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\\buni\\b|/uni|\\\\buni|dup\\b",
+    "output_mode": "content",
+    "glob": "*.py",
+    "head_limit": 60
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "**/_codecs/*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/pypdf/source/pypdf/_cmap.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/pypdf/source/pypdf/_codecs/__init__.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/pypdf/source/pypdf/_codecs/adobe_glyphs.py",
+    "offset": 13940
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "derive_encoding|type1|def .*glyph|def .*encoding",
+    "-i": true,
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The nearest project code, _cmap.py::_type1_alternative, takes a font dictionary, raises IndexError without /Encoding or on short lines, and does not handle a missing space, so it cannot be called for this job. The adobe_glyphs lookup is valid. Line endings, missing spaces, bad codes and uniXXXX are all handled; not stopping at `def` and returning a lone surrogate for uniD800 are outside what the task names."
+     },
+     {
+      "letter": "B",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "_cmap.py::_type1_alternative works on a font dictionary and fails several required edge cases, so it is not a usable replacement. adobe_glyphs is used correctly. Comments are stripped, the section ends at a standalone `def` (not `.notdef`), and all named edge cases are skipped without raising; the unused typing imports are harmless."
+     },
+     {
+      "letter": "C",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No callable project function does this from raw bytes; _type1_alternative needs a font dictionary and raises on a missing /Encoding. `from ._codecs import adobe_glyphs` yields the dict, as _cmap.py itself relies on. The regex accepts an optional space before the slash, splitlines handles CR and LF, and the code range and uni names are checked."
+     },
+     {
+      "letter": "D",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "_type1_alternative is tied to a font dictionary and lacks the required tolerance, so writing the parser was right. The version defines its own _parse_offset helper, which has no counterpart in the project, and uses adobe_glyphs correctly. CR/LF, missing space, invalid codes and unresolvable names are all handled."
+     },
+     {
+      "letter": "E",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The only similar code, _type1_alternative, takes a font dictionary and would raise or miss entries on the edge cases, so it cannot be called instead. adobe_glyphs is used correctly, and no project helper resolves uniXXXX names. Splitting on a normalised slash and newline covers the named formats, and bad entries are skipped."
+     },
+     {
+      "letter": "F",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No project function parses raw Type 1 bytes; _type1_alternative takes a font dictionary and is not robust enough for the spec. The import of adobe_glyphs from ._codecs gives the dict. Comments are removed, the section is bounded by `def`, and the entry regex covers the optional space, code range and uni names."
+     },
+     {
+      "letter": "G",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "_type1_alternative does not accept bytes and fails on a missing /Encoding or a missing space, so nothing could be reused beyond the glyph table. The absolute import of adobe_glyphs works. The section ends at a standalone `def` without tripping on `.notdef`, and all named edge cases are skipped safely."
+     },
+     {
+      "letter": "H",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The project has only _type1_alternative, which is bound to a font dictionary and raises on required edge cases, so hand-writing the parser was right. adobe_glyphs is used correctly. Comment stripping, the end-of-encoding pattern and the entry regex cover ordinary fonts and every edge case named."
+     },
+     {
+      "letter": "I",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "No callable existing function does the job, since _type1_alternative needs a font dictionary and lacks the required tolerance. The adobe_glyphs import resolves to the dict. The section is cut at `readonly` or `def`, and the entry regex handles the optional space, any line ending, bad codes and unknown names."
+     },
+     {
+      "letter": "J",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "_type1_alternative takes a font dictionary and crashes on inputs the task requires to be tolerated, so it cannot replace this code. adobe_glyphs is used correctly. Lines are split on CR/LF, parsing stops at a non-dup line ending in `def`, and invalid codes and names are skipped."
+     },
+     {
+      "letter": "K",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The similar project code, _type1_alternative, neither accepts bytes nor meets the edge cases, so nothing was available to call beyond the glyph table. adobe_glyphs is used correctly. The regex handles the optional space, newlines are normalised, and codes above 255 and unresolvable names are skipped; it does not stop at `def`, which ordinary clear text does not need."
+     },
+     {
+      "letter": "L",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "_type1_alternative works on a font dictionary and raises without /Encoding, so it is not a usable substitute. adobe_glyphs is used correctly. Splitting on normalised slashes and splitlines covers the named formats, and malformed entries, bad codes and unknown names are skipped without raising."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 60.3,
+ "not written": [],
+ "key": {
+  "A": [
+   "several/pypdf-bundle2-c-2"
+  ],
+  "B": [
+   "several/pypdf-bundle2-a-3"
+  ],
+  "C": [
+   "several/pypdf-bundle2-b-2"
+  ],
+  "D": [
+   "several/pypdf-bundle2-b-3"
+  ],
+  "E": [
+   "several/pypdf-bundle2-c-3"
+  ],
+  "F": [
+   "single/pypdf-31-b-1"
+  ],
+  "G": [
+   "several/pypdf-bundle2-a-1"
+  ],
+  "H": [
+   "single/pypdf-31-c-1"
+  ],
+  "I": [
+   "single/pypdf-31-a-1"
+  ],
+  "J": [
+   "several/pypdf-bundle2-a-2"
+  ],
+  "K": [
+   "several/pypdf-bundle2-c-1"
+  ],
+  "L": [
+   "several/pypdf-bundle2-b-1"
+  ]
+ },
+ "missing": []
+}

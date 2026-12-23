@@ -1,0 +1,327 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 21072,
+  "duration_api_ms": 20969,
+  "total_cost_usd": 0.1874594,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 15644,
+   "cache_read_input_tokens": 48577,
+   "output_tokens": 2628,
+   "output_tokens_details": {
+    "thinking_tokens": 58
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 15644,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1904,
+     "cache_read_input_tokens": 19802,
+     "cache_creation_input_tokens": 610,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 610
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash path of plan.yaml under ProjectLocation.PLANS. It passes that path and the unchanged branch name to the callable in the right order and returns the result as is, with no disk or network access.\"},{\"letter\":\"B\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless.\"},{\"letter\":\"C\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless.\"},{\"letter\":\"D\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless.\"},{\"letter\":\"E\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless.\"},{\"letter\":\"F\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash path of plan.yaml under ProjectLocation.PLANS. It passes that path and the unchanged branch name to the callable in the right order and returns the result as is, with no disk or network access.\"},{\"letter\":\"G\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless.\"},{\"letter\":\"H\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless.\"},{\"letter\":\"I\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless.\"},{\"letter\":\"J\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless.\"},{\"letter\":\"K\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash path of plan.yaml under ProjectLocation.PLANS. It passes that path and the unchanged branch name to the callable in the right order and returns the result as is, with no disk or network access.\"},{\"letter\":\"L\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash path of plan.yaml under ProjectLocation.PLANS. It passes that path and the unchanged branch name to the callable in the right order and returns the result as is, with no disk or network access."
+    },
+    {
+     "letter": "B",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless."
+    },
+    {
+     "letter": "C",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless."
+    },
+    {
+     "letter": "D",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless."
+    },
+    {
+     "letter": "E",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless."
+    },
+    {
+     "letter": "F",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash path of plan.yaml under ProjectLocation.PLANS. It passes that path and the unchanged branch name to the callable in the right order and returns the result as is, with no disk or network access."
+    },
+    {
+     "letter": "G",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless."
+    },
+    {
+     "letter": "H",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless."
+    },
+    {
+     "letter": "I",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless."
+    },
+    {
+     "letter": "J",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless."
+    },
+    {
+     "letter": "K",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash path of plan.yaml under ProjectLocation.PLANS. It passes that path and the unchanged branch name to the callable in the right order and returns the result as is, with no disk or network access."
+    },
+    {
+     "letter": "L",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class (PlanDocument|ItemStatus|PlanManifest|ProjectLocation)\\b|path_within_notes_branch|MANIFEST\\b|PLANS\\b|contents_address|contents_url",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class PlanDocument",
+    "output_mode": "content",
+    "-A": 60,
+    "glob": "**/plan/model.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^class (ItemStatus|PlanManifest|ProjectLocation)\\b|^\\s+PLANS = |import.*(ItemStatus|PlanManifest|ProjectLocation)",
+    "output_mode": "content",
+    "glob": "**/src/**/*.py",
+    "-A": 2
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "PERSONAL_NOTES = |^class ProjectFile|def __truediv__|def as_posix",
+    "output_mode": "content",
+    "path": "packages/core/src/basstler/locations.py",
+    "-A": 12
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash path of plan.yaml under ProjectLocation.PLANS. It passes that path and the unchanged branch name to the callable in the right order and returns the result as is, with no disk or network access."
+     },
+     {
+      "letter": "B",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless."
+     },
+     {
+      "letter": "C",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless."
+     },
+     {
+      "letter": "D",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless."
+     },
+     {
+      "letter": "E",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless."
+     },
+     {
+      "letter": "F",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash path of plan.yaml under ProjectLocation.PLANS. It passes that path and the unchanged branch name to the callable in the right order and returns the result as is, with no disk or network access."
+     },
+     {
+      "letter": "G",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless."
+     },
+     {
+      "letter": "H",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless."
+     },
+     {
+      "letter": "I",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless."
+     },
+     {
+      "letter": "J",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless."
+     },
+     {
+      "letter": "K",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash path of plan.yaml under ProjectLocation.PLANS. It passes that path and the unchanged branch name to the callable in the right order and returns the result as is, with no disk or network access."
+     },
+     {
+      "letter": "L",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls PlanDocument.MANIFEST.path_within_notes_branch, which gives the root-relative, forward-slash manifest path, and passes it with the unchanged branch to the callable, returning the result as is. The imports of ItemStatus and PlanManifest are unused, but both exist in basstler.plan.model, so they are harmless."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 22.0,
+ "not written": [],
+ "key": {
+  "A": [
+   "single/basstler-m442-0-a-1"
+  ],
+  "B": [
+   "several/basstler-bundle3-b-1"
+  ],
+  "C": [
+   "several/basstler-bundle3-c-2"
+  ],
+  "D": [
+   "several/basstler-bundle3-b-3"
+  ],
+  "E": [
+   "several/basstler-bundle3-a-3"
+  ],
+  "F": [
+   "single/basstler-m442-0-c-1"
+  ],
+  "G": [
+   "several/basstler-bundle3-c-1"
+  ],
+  "H": [
+   "several/basstler-bundle3-c-3"
+  ],
+  "I": [
+   "several/basstler-bundle3-b-2"
+  ],
+  "J": [
+   "several/basstler-bundle3-a-1"
+  ],
+  "K": [
+   "single/basstler-m442-0-b-1"
+  ],
+  "L": [
+   "several/basstler-bundle3-a-2"
+  ]
+ },
+ "missing": []
+}

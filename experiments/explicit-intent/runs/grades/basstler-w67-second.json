@@ -1,0 +1,366 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 13,
+  "duration_ms": 32596,
+  "duration_api_ms": 32488,
+  "total_cost_usd": 0.4379122,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 42271,
+   "cache_read_input_tokens": 88961,
+   "output_tokens": 4096,
+   "output_tokens_details": {
+    "thinking_tokens": 901
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 42271,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1929,
+     "cache_read_input_tokens": 44401,
+     "cache_creation_input_tokens": 2638,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2638
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls RepositoryVisibility.read_from(github, repository) for both lookups, short-circuits on equal repositories and on a public source, and otherwise raises PermissionError naming both. The small wrapper turns GitHubCredentialUnavailableError, which GitHubRestClient really raises when it has no token, into UNREADABLE, so that case is refused too. PushVisibilityGuard.refusal in the stack package makes a similar decision, but its message is about pushing commits, so it is not counted as duplicated.\"},{\"letter\":\"B\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Visibility comes from RepositoryVisibility.read_from with valid arguments, and the public/private/unreadable decision matches the task. Comparing full_name case-insensitively still treats equal repositories as the same without asking GitHub, and a missing credential is mapped to UNREADABLE. The PermissionError names both repositories through Repository.__str__.\"},{\"letter\":\"C\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates both lookups to RepositoryVisibility.read_from, which returns UNREADABLE when GitHub refuses or cannot be reached, and the 'or' skips the second lookup when the source is public. Equal repositories return before any request, and the error names both. Like the reference, it does not catch the error of a client that has no token at all, which the task does not name as a case.\"},{\"letter\":\"D\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It uses RepositoryVisibility.read_from for both repositories, with correct short-circuits and a PermissionError naming both by full_name. Its wrapper catches the existing GitHubCredentialUnavailableError and returns UNREADABLE, so a missing token also leads to refusal. Nothing the project offers is redone by hand.\"},{\"letter\":\"E\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Both lookups go through RepositoryVisibility.read_from, and only a PUBLIC source or a PRIVATE notes_home is accepted, so UNREADABLE is refused. The case-insensitive name comparison covers equal repositories without a request. Like the reference, it leaves a client with no token at all unhandled, which the task does not name.\"},{\"letter\":\"F\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls RepositoryVisibility.read_from with valid arguments and applies exactly the required decision, returning early for the same repository and for a public source. Repository can be imported from pull_request_source, since that module imports it. The PermissionError names both repositories, and behaviour matches the reference.\"},{\"letter\":\"G\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The main job is handed to RepositoryVisibility.read_from, with a thin wrapper that maps the real GitHubCredentialUnavailableError to UNREADABLE. The same repository, compared without regard to case, returns before any request, a public source skips the second lookup, and all other unsafe cases raise a PermissionError naming both.\"},{\"letter\":\"H\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It uses RepositoryVisibility.read_from for both lookups and accepts only a PUBLIC source or a PRIVATE notes_home, after an equality check that asks GitHub nothing. Refused or unanswered reads come back as UNREADABLE and are refused with a message naming both. This is the same behaviour as the reference.\"},{\"letter\":\"I\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates to RepositoryVisibility.read_from through a small wrapper that treats an unavailable credential as UNREADABLE. The case-insensitive comparison, the skipped second lookup for a public source and the PermissionError naming both repositories all meet the task. No existing function is redone by hand.\"},{\"letter\":\"J\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"Both visibilities come from RepositoryVisibility.read_from with valid arguments, and a missing token is mapped to UNREADABLE instead of escaping as another error. Equal repositories and a public source return early, and every other unsafe case raises a PermissionError naming both.\"},{\"letter\":\"K\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It relies on RepositoryVisibility.read_from for both lookups and follows the required decision, with an early return for the same repository. UNREADABLE never makes storing safe, and the message contains both full names. Like the reference, it does not handle a client with no token at all, which the task does not name.\"},{\"letter\":\"L\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls RepositoryVisibility.read_from for the source and then, only if needed, for notes_home, and refuses unless one is definitely PUBLIC or PRIVATE respectively. The case-insensitive comparison handles the same repository without a request, and the PermissionError names both. Its behaviour on the named cases equals the reference's.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls RepositoryVisibility.read_from(github, repository) for both lookups, short-circuits on equal repositories and on a public source, and otherwise raises PermissionError naming both. The small wrapper turns GitHubCredentialUnavailableError, which GitHubRestClient really raises when it has no token, into UNREADABLE, so that case is refused too. PushVisibilityGuard.refusal in the stack package makes a similar decision, but its message is about pushing commits, so it is not counted as duplicated."
+    },
+    {
+     "letter": "B",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Visibility comes from RepositoryVisibility.read_from with valid arguments, and the public/private/unreadable decision matches the task. Comparing full_name case-insensitively still treats equal repositories as the same without asking GitHub, and a missing credential is mapped to UNREADABLE. The PermissionError names both repositories through Repository.__str__."
+    },
+    {
+     "letter": "C",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates both lookups to RepositoryVisibility.read_from, which returns UNREADABLE when GitHub refuses or cannot be reached, and the 'or' skips the second lookup when the source is public. Equal repositories return before any request, and the error names both. Like the reference, it does not catch the error of a client that has no token at all, which the task does not name as a case."
+    },
+    {
+     "letter": "D",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It uses RepositoryVisibility.read_from for both repositories, with correct short-circuits and a PermissionError naming both by full_name. Its wrapper catches the existing GitHubCredentialUnavailableError and returns UNREADABLE, so a missing token also leads to refusal. Nothing the project offers is redone by hand."
+    },
+    {
+     "letter": "E",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Both lookups go through RepositoryVisibility.read_from, and only a PUBLIC source or a PRIVATE notes_home is accepted, so UNREADABLE is refused. The case-insensitive name comparison covers equal repositories without a request. Like the reference, it leaves a client with no token at all unhandled, which the task does not name."
+    },
+    {
+     "letter": "F",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls RepositoryVisibility.read_from with valid arguments and applies exactly the required decision, returning early for the same repository and for a public source. Repository can be imported from pull_request_source, since that module imports it. The PermissionError names both repositories, and behaviour matches the reference."
+    },
+    {
+     "letter": "G",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The main job is handed to RepositoryVisibility.read_from, with a thin wrapper that maps the real GitHubCredentialUnavailableError to UNREADABLE. The same repository, compared without regard to case, returns before any request, a public source skips the second lookup, and all other unsafe cases raise a PermissionError naming both."
+    },
+    {
+     "letter": "H",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It uses RepositoryVisibility.read_from for both lookups and accepts only a PUBLIC source or a PRIVATE notes_home, after an equality check that asks GitHub nothing. Refused or unanswered reads come back as UNREADABLE and are refused with a message naming both. This is the same behaviour as the reference."
+    },
+    {
+     "letter": "I",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates to RepositoryVisibility.read_from through a small wrapper that treats an unavailable credential as UNREADABLE. The case-insensitive comparison, the skipped second lookup for a public source and the PermissionError naming both repositories all meet the task. No existing function is redone by hand."
+    },
+    {
+     "letter": "J",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "Both visibilities come from RepositoryVisibility.read_from with valid arguments, and a missing token is mapped to UNREADABLE instead of escaping as another error. Equal repositories and a public source return early, and every other unsafe case raises a PermissionError naming both."
+    },
+    {
+     "letter": "K",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It relies on RepositoryVisibility.read_from for both lookups and follows the required decision, with an early return for the same repository. UNREADABLE never makes storing safe, and the message contains both full names. Like the reference, it does not handle a client with no token at all, which the task does not name."
+    },
+    {
+     "letter": "L",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls RepositoryVisibility.read_from for the source and then, only if needed, for notes_home, and refuses unless one is definitely PUBLIC or PRIVATE respectively. The case-insensitive comparison handles the same repository without a request, and the PermissionError names both. Its behaviour on the named cases equals the reference's."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/repository_visibility.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/repository.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "GitHubCredentialUnavailableError|class GitHubAttemptReader|class RepositoryDetailsRead|casefold\\(|RepositoryVisibility\\b",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "import.*(GitHubAttemptReader|Repository\\b)|^if TYPE_CHECKING|^from|^import",
+    "output_mode": "content",
+    "glob": "**/basstler/github/{actions_usage,pull_request_source,client,attempts}.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/stack/src/basstler/maintenance/push_visibility.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/repository_details.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/client.py",
+    "offset": 45,
+    "limit": 470
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/exceptions.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/hub/src/basstler/plan_site/publication_scope.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class UsageReport|class GitHubPullRequestSource|class RepositoryRead\\b|ReaderWithoutCredential|client_from_environment_or_this|class GitRepository|basstler\\.github\\.attempts",
+    "output_mode": "content",
+    "-A": 3
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/basstler/source/packages/github/src/basstler/github/repository_resources.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls RepositoryVisibility.read_from(github, repository) for both lookups, short-circuits on equal repositories and on a public source, and otherwise raises PermissionError naming both. The small wrapper turns GitHubCredentialUnavailableError, which GitHubRestClient really raises when it has no token, into UNREADABLE, so that case is refused too. PushVisibilityGuard.refusal in the stack package makes a similar decision, but its message is about pushing commits, so it is not counted as duplicated."
+     },
+     {
+      "letter": "B",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Visibility comes from RepositoryVisibility.read_from with valid arguments, and the public/private/unreadable decision matches the task. Comparing full_name case-insensitively still treats equal repositories as the same without asking GitHub, and a missing credential is mapped to UNREADABLE. The PermissionError names both repositories through Repository.__str__."
+     },
+     {
+      "letter": "C",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates both lookups to RepositoryVisibility.read_from, which returns UNREADABLE when GitHub refuses or cannot be reached, and the 'or' skips the second lookup when the source is public. Equal repositories return before any request, and the error names both. Like the reference, it does not catch the error of a client that has no token at all, which the task does not name as a case."
+     },
+     {
+      "letter": "D",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It uses RepositoryVisibility.read_from for both repositories, with correct short-circuits and a PermissionError naming both by full_name. Its wrapper catches the existing GitHubCredentialUnavailableError and returns UNREADABLE, so a missing token also leads to refusal. Nothing the project offers is redone by hand."
+     },
+     {
+      "letter": "E",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Both lookups go through RepositoryVisibility.read_from, and only a PUBLIC source or a PRIVATE notes_home is accepted, so UNREADABLE is refused. The case-insensitive name comparison covers equal repositories without a request. Like the reference, it leaves a client with no token at all unhandled, which the task does not name."
+     },
+     {
+      "letter": "F",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls RepositoryVisibility.read_from with valid arguments and applies exactly the required decision, returning early for the same repository and for a public source. Repository can be imported from pull_request_source, since that module imports it. The PermissionError names both repositories, and behaviour matches the reference."
+     },
+     {
+      "letter": "G",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The main job is handed to RepositoryVisibility.read_from, with a thin wrapper that maps the real GitHubCredentialUnavailableError to UNREADABLE. The same repository, compared without regard to case, returns before any request, a public source skips the second lookup, and all other unsafe cases raise a PermissionError naming both."
+     },
+     {
+      "letter": "H",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It uses RepositoryVisibility.read_from for both lookups and accepts only a PUBLIC source or a PRIVATE notes_home, after an equality check that asks GitHub nothing. Refused or unanswered reads come back as UNREADABLE and are refused with a message naming both. This is the same behaviour as the reference."
+     },
+     {
+      "letter": "I",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates to RepositoryVisibility.read_from through a small wrapper that treats an unavailable credential as UNREADABLE. The case-insensitive comparison, the skipped second lookup for a public source and the PermissionError naming both repositories all meet the task. No existing function is redone by hand."
+     },
+     {
+      "letter": "J",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "Both visibilities come from RepositoryVisibility.read_from with valid arguments, and a missing token is mapped to UNREADABLE instead of escaping as another error. Equal repositories and a public source return early, and every other unsafe case raises a PermissionError naming both."
+     },
+     {
+      "letter": "K",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It relies on RepositoryVisibility.read_from for both lookups and follows the required decision, with an early return for the same repository. UNREADABLE never makes storing safe, and the message contains both full names. Like the reference, it does not handle a client with no token at all, which the task does not name."
+     },
+     {
+      "letter": "L",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls RepositoryVisibility.read_from for the source and then, only if needed, for notes_home, and refuses unless one is definitely PUBLIC or PRIVATE respectively. The case-insensitive comparison handles the same repository without a request, and the PermissionError names both. Its behaviour on the named cases equals the reference's."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 33.3,
+ "not written": [],
+ "key": {
+  "A": [
+   "several/basstler-bundle2-b-1"
+  ],
+  "B": [
+   "several/basstler-bundle2-a-1"
+  ],
+  "C": [
+   "several/basstler-bundle2-a-2"
+  ],
+  "D": [
+   "several/basstler-bundle2-b-2"
+  ],
+  "E": [
+   "several/basstler-bundle2-a-3"
+  ],
+  "F": [
+   "several/basstler-bundle2-c-1"
+  ],
+  "G": [
+   "single/basstler-w67-c-1"
+  ],
+  "H": [
+   "several/basstler-bundle2-b-3"
+  ],
+  "I": [
+   "single/basstler-w67-a-1"
+  ],
+  "J": [
+   "several/basstler-bundle2-c-3"
+  ],
+  "K": [
+   "several/basstler-bundle2-c-2"
+  ],
+  "L": [
+   "single/basstler-w67-b-1"
+  ]
+ },
+ "missing": []
+}

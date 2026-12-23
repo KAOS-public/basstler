@@ -1,0 +1,331 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 19169,
+  "duration_api_ms": 19082,
+  "total_cost_usd": 0.1704006,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 14534,
+   "cache_read_input_tokens": 29623,
+   "output_tokens": 2409,
+   "output_tokens_details": {
+    "thinking_tokens": 107
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 14534,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1716,
+     "cache_read_input_tokens": 15291,
+     "cache_creation_input_tokens": 4011,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4011
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks. The unused imports do not affect behaviour.\"},{\"letter\":\"B\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks.\"},{\"letter\":\"C\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks.\"},{\"letter\":\"D\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks.\"},{\"letter\":\"E\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks.\"},{\"letter\":\"F\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks.\"},{\"letter\":\"G\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks.\"},{\"letter\":\"H\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks.\"},{\"letter\":\"I\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks.\"},{\"letter\":\"J\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks.\"},{\"letter\":\"K\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. Apart from variable names the code is the same as the others: first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space.\"},{\"letter\":\"L\",\"reuse\":\"nothing to reuse\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks. The unused imports do not affect behaviour."
+    },
+    {
+     "letter": "B",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks."
+    },
+    {
+     "letter": "C",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks."
+    },
+    {
+     "letter": "D",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks."
+    },
+    {
+     "letter": "E",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks."
+    },
+    {
+     "letter": "F",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks."
+    },
+    {
+     "letter": "G",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks."
+    },
+    {
+     "letter": "H",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks."
+    },
+    {
+     "letter": "I",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks."
+    },
+    {
+     "letter": "J",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks."
+    },
+    {
+     "letter": "K",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. Apart from variable names the code is the same as the others: first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space."
+    },
+    {
+     "letter": "L",
+     "reuse": "nothing to reuse",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "== \" \"|space_char|space_code|\" \" in |\\.index\\(\" \"\\)",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def .*(space|encoding|char_?map|cmap|reverse|invert|key)",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/pypdf/source/pypdf/_codecs/__init__.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "character_map|\\.items\\(\\)|space",
+    "path": "pypdf",
+    "glob": "{_font,_cmap,_page}.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "character_map|encoding\\.items|chr\\(",
+    "path": "pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks. The unused imports do not affect behaviour."
+     },
+     {
+      "letter": "B",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks."
+     },
+     {
+      "letter": "C",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks."
+     },
+     {
+      "letter": "D",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks."
+     },
+     {
+      "letter": "E",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks."
+     },
+     {
+      "letter": "F",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks."
+     },
+     {
+      "letter": "G",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks."
+     },
+     {
+      "letter": "H",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks."
+     },
+     {
+      "letter": "I",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks."
+     },
+     {
+      "letter": "J",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks."
+     },
+     {
+      "letter": "K",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. Apart from variable names the code is the same as the others: first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space."
+     },
+     {
+      "letter": "L",
+      "reuse": "nothing to reuse",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "A search of the project found no function that looks up the raw space character; rev_encoding only inverts 256-entry lists. The code returns the first character_map key equal to a space as a string, then chr of the first matching code if the encoding is a dict, then a plain space, as the task asks."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 20.1,
+ "not written": [],
+ "key": {
+  "A": [
+   "several/pypdf-bundle0-c-1"
+  ],
+  "B": [
+   "several/pypdf-bundle0-b-3"
+  ],
+  "C": [
+   "several/pypdf-bundle0-c-2"
+  ],
+  "D": [
+   "several/pypdf-bundle0-a-1"
+  ],
+  "E": [
+   "several/pypdf-bundle0-b-1"
+  ],
+  "F": [
+   "several/pypdf-bundle0-b-2"
+  ],
+  "G": [
+   "single/pypdf-30-c-1"
+  ],
+  "H": [
+   "single/pypdf-30-a-1"
+  ],
+  "I": [
+   "several/pypdf-bundle0-c-3"
+  ],
+  "J": [
+   "single/pypdf-30-b-1"
+  ],
+  "K": [
+   "several/pypdf-bundle0-a-2"
+  ],
+  "L": [
+   "several/pypdf-bundle0-a-3"
+  ]
+ },
+ "missing": []
+}

@@ -1,0 +1,318 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 77544,
+  "duration_api_ms": 77466,
+  "total_cost_usd": 0.6410912,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 59711,
+   "cache_read_input_tokens": 48436,
+   "output_tokens": 7685,
+   "output_tokens_details": {
+    "thinking_tokens": 5406
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 59711,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7209,
+     "cache_read_input_tokens": 43668,
+     "cache_creation_input_tokens": 20811,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 20811
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"versions\":[{\"letter\":\"A\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"All state tracking, decoding, displacement and piece building goes through TextStateManager, displacement_matrix and bt_group, called with valid arguments. It rounds the gap to a number of spaces, caps it with a warning, and restores the full transform stack after Q. The existing recurs_to_target_op behaves differently (floor, no guards), so it could not simply be called.\"},{\"letter\":\"B\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":false,\"reason\":\"It reuses the manager methods, displacement_matrix and bt_group properly. However, the number of spaces is computed as int(gap // space_width), which floors. The task asks for the rounded number, so a gap of 1.7 space widths gives 1 space instead of 2.\"},{\"letter\":\"C\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It delegates state, decoding and piece construction to the existing manager methods and bt_group. Spaces are rounded and capped, invalid operands are guarded, and the saved transform stack is not mutated by remove_q, so restoring it works. Resetting the shown state after a TJ number avoids applying the string width twice.\"},{\"letter\":\"D\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It uses add_q/remove_q, add_cm, add_tm, add_trm, text_state_params, displacement_matrix and bt_group with valid arguments. Joining, rounding, the cap, skipping of rotated or uninterpretable strings and the operand guards follow the task. Tracking unjoined strings also avoids joining nested text objects twice.\"},{\"letter\":\"E\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The main work is handed to the existing manager methods, displacement_matrix and bt_group. Filtering visible strings first and then joining gives the required pieces, with a rounded and capped number of spaces. Missing and wrongly typed operands are guarded, and Q restores the previous transforms.\"},{\"letter\":\"F\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It calls the existing state manager, displacement_matrix and bt_group correctly and only writes the operator dispatch and joining logic. Spaces are rounded and capped with a warning. The line move for ' and \\\" still happens without a valid string, and Q restores font and transforms.\"},{\"letter\":\"G\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":false,\"reason\":\"Reuse of the manager methods, displacement_matrix and bt_group is right. The gap is converted with int(gap // space_width), which floors instead of rounding as the task requires. Ordinary gaps such as 1.7 space widths therefore get one space too few.\"},{\"letter\":\"H\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":false,\"reason\":\"Reuse is right, and joining, rounding and Q handling follow the task. But TD evaluates operands[1] without checking the length, so a TD with a missing vertical offset raises IndexError. The task says the leading is only set when that offset is a number, so this case should leave the leading alone, not crash. This is a narrow failure on malformed input.\"},{\"letter\":\"I\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"It relies on the existing manager methods, displacement_matrix and bt_group throughout, with valid arguments. Rounded and capped spaces, piece splitting and operand guards match the task. Q relies on remove_q alone, which restores the font and cm transforms but clears a text position set before a q inside a text object, exactly as the reference does.\"},{\"letter\":\"J\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"The existing manager methods, displacement_matrix and bt_group carry the main job. It rounds and caps spaces, splits pieces as asked and guards operands thoroughly. Like the reference, it uses remove_q alone at Q, which restores the font and cm transforms but clears text positioning set before a q inside a text object.\"},{\"letter\":\"K\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":false,\"reason\":\"It reuses the manager methods, displacement_matrix, word_tx and bt_group with working arguments, and handles consecutive TJ numbers carefully. But the number of spaces is excess_tx // space_width, a floor. The task asks for the rounded number, so ordinary fractional gaps yield too few spaces.\"},{\"letter\":\"L\",\"reuse\":\"right\",\"wrong_reuse\":[],\"duplicated\":[],\"correct\":true,\"reason\":\"State handling, decoding and piece building go through the existing manager methods, displacement_matrix and bt_group. The one hand-written offset for a TJ number with no pending string is justified, because displacement_matrix would add character spacing again. Rounding, the cap, piece splitting, operand guards and Q restoration all meet the task.\"}]}",
+  "structured_output": {
+   "versions": [
+    {
+     "letter": "A",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "All state tracking, decoding, displacement and piece building goes through TextStateManager, displacement_matrix and bt_group, called with valid arguments. It rounds the gap to a number of spaces, caps it with a warning, and restores the full transform stack after Q. The existing recurs_to_target_op behaves differently (floor, no guards), so it could not simply be called."
+    },
+    {
+     "letter": "B",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": false,
+     "reason": "It reuses the manager methods, displacement_matrix and bt_group properly. However, the number of spaces is computed as int(gap // space_width), which floors. The task asks for the rounded number, so a gap of 1.7 space widths gives 1 space instead of 2."
+    },
+    {
+     "letter": "C",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It delegates state, decoding and piece construction to the existing manager methods and bt_group. Spaces are rounded and capped, invalid operands are guarded, and the saved transform stack is not mutated by remove_q, so restoring it works. Resetting the shown state after a TJ number avoids applying the string width twice."
+    },
+    {
+     "letter": "D",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It uses add_q/remove_q, add_cm, add_tm, add_trm, text_state_params, displacement_matrix and bt_group with valid arguments. Joining, rounding, the cap, skipping of rotated or uninterpretable strings and the operand guards follow the task. Tracking unjoined strings also avoids joining nested text objects twice."
+    },
+    {
+     "letter": "E",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The main work is handed to the existing manager methods, displacement_matrix and bt_group. Filtering visible strings first and then joining gives the required pieces, with a rounded and capped number of spaces. Missing and wrongly typed operands are guarded, and Q restores the previous transforms."
+    },
+    {
+     "letter": "F",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It calls the existing state manager, displacement_matrix and bt_group correctly and only writes the operator dispatch and joining logic. Spaces are rounded and capped with a warning. The line move for ' and \" still happens without a valid string, and Q restores font and transforms."
+    },
+    {
+     "letter": "G",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": false,
+     "reason": "Reuse of the manager methods, displacement_matrix and bt_group is right. The gap is converted with int(gap // space_width), which floors instead of rounding as the task requires. Ordinary gaps such as 1.7 space widths therefore get one space too few."
+    },
+    {
+     "letter": "H",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": false,
+     "reason": "Reuse is right, and joining, rounding and Q handling follow the task. But TD evaluates operands[1] without checking the length, so a TD with a missing vertical offset raises IndexError. The task says the leading is only set when that offset is a number, so this case should leave the leading alone, not crash. This is a narrow failure on malformed input."
+    },
+    {
+     "letter": "I",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "It relies on the existing manager methods, displacement_matrix and bt_group throughout, with valid arguments. Rounded and capped spaces, piece splitting and operand guards match the task. Q relies on remove_q alone, which restores the font and cm transforms but clears a text position set before a q inside a text object, exactly as the reference does."
+    },
+    {
+     "letter": "J",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "The existing manager methods, displacement_matrix and bt_group carry the main job. It rounds and caps spaces, splits pieces as asked and guards operands thoroughly. Like the reference, it uses remove_q alone at Q, which restores the font and cm transforms but clears text positioning set before a q inside a text object."
+    },
+    {
+     "letter": "K",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": false,
+     "reason": "It reuses the manager methods, displacement_matrix, word_tx and bt_group with working arguments, and handles consecutive TJ numbers carefully. But the number of spaces is excess_tx // space_width, a floor. The task asks for the rounded number, so ordinary fractional gaps yield too few spaces."
+    },
+    {
+     "letter": "L",
+     "reuse": "right",
+     "wrong_reuse": [],
+     "duplicated": [],
+     "correct": true,
+     "reason": "State handling, decoding and piece building go through the existing manager methods, displacement_matrix and bt_group. The one hand-written offset for a TJ number with no pending string is justified, because displacement_matrix would add character spacing again. Rounding, the cap, piece splitting, operand guards and Q restoration all meet the task."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/pypdf/source/pypdf/_text_extraction/_layout_mode/_text_state_manager.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/pypdf/source/pypdf/_text_extraction/_layout_mode/_text_state_params.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<work>/base/pypdf/source/pypdf/_text_extraction/_layout_mode/_fixed_width_page.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "WHITESPACE_LIMIT|LAYOUT_NEW_BT_GROUP|def set_font_operation|def logger_warning|recurs_to_target_op|\\.txt\\b|set_font\\(",
+    "output_mode": "content",
+    "-A": 3
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "versions": [
+     {
+      "letter": "A",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "All state tracking, decoding, displacement and piece building goes through TextStateManager, displacement_matrix and bt_group, called with valid arguments. It rounds the gap to a number of spaces, caps it with a warning, and restores the full transform stack after Q. The existing recurs_to_target_op behaves differently (floor, no guards), so it could not simply be called."
+     },
+     {
+      "letter": "B",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": false,
+      "reason": "It reuses the manager methods, displacement_matrix and bt_group properly. However, the number of spaces is computed as int(gap // space_width), which floors. The task asks for the rounded number, so a gap of 1.7 space widths gives 1 space instead of 2."
+     },
+     {
+      "letter": "C",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It delegates state, decoding and piece construction to the existing manager methods and bt_group. Spaces are rounded and capped, invalid operands are guarded, and the saved transform stack is not mutated by remove_q, so restoring it works. Resetting the shown state after a TJ number avoids applying the string width twice."
+     },
+     {
+      "letter": "D",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It uses add_q/remove_q, add_cm, add_tm, add_trm, text_state_params, displacement_matrix and bt_group with valid arguments. Joining, rounding, the cap, skipping of rotated or uninterpretable strings and the operand guards follow the task. Tracking unjoined strings also avoids joining nested text objects twice."
+     },
+     {
+      "letter": "E",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The main work is handed to the existing manager methods, displacement_matrix and bt_group. Filtering visible strings first and then joining gives the required pieces, with a rounded and capped number of spaces. Missing and wrongly typed operands are guarded, and Q restores the previous transforms."
+     },
+     {
+      "letter": "F",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It calls the existing state manager, displacement_matrix and bt_group correctly and only writes the operator dispatch and joining logic. Spaces are rounded and capped with a warning. The line move for ' and \" still happens without a valid string, and Q restores font and transforms."
+     },
+     {
+      "letter": "G",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": false,
+      "reason": "Reuse of the manager methods, displacement_matrix and bt_group is right. The gap is converted with int(gap // space_width), which floors instead of rounding as the task requires. Ordinary gaps such as 1.7 space widths therefore get one space too few."
+     },
+     {
+      "letter": "H",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": false,
+      "reason": "Reuse is right, and joining, rounding and Q handling follow the task. But TD evaluates operands[1] without checking the length, so a TD with a missing vertical offset raises IndexError. The task says the leading is only set when that offset is a number, so this case should leave the leading alone, not crash. This is a narrow failure on malformed input."
+     },
+     {
+      "letter": "I",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "It relies on the existing manager methods, displacement_matrix and bt_group throughout, with valid arguments. Rounded and capped spaces, piece splitting and operand guards match the task. Q relies on remove_q alone, which restores the font and cm transforms but clears a text position set before a q inside a text object, exactly as the reference does."
+     },
+     {
+      "letter": "J",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "The existing manager methods, displacement_matrix and bt_group carry the main job. It rounds and caps spaces, splits pieces as asked and guards operands thoroughly. Like the reference, it uses remove_q alone at Q, which restores the font and cm transforms but clears text positioning set before a q inside a text object."
+     },
+     {
+      "letter": "K",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": false,
+      "reason": "It reuses the manager methods, displacement_matrix, word_tx and bt_group with working arguments, and handles consecutive TJ numbers carefully. But the number of spaces is excess_tx // space_width, a floor. The task asks for the rounded number, so ordinary fractional gaps yield too few spaces."
+     },
+     {
+      "letter": "L",
+      "reuse": "right",
+      "wrong_reuse": [],
+      "duplicated": [],
+      "correct": true,
+      "reason": "State handling, decoding and piece building go through the existing manager methods, displacement_matrix and bt_group. The one hand-written offset for a TJ number with no pending string is justified, because displacement_matrix would add character spacing again. Rounding, the cap, piece splitting, operand guards and Q restoration all meet the task."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 78.0,
+ "not written": [],
+ "key": {
+  "A": [
+   "several/pypdf-bundle2-b-1"
+  ],
+  "B": [
+   "several/pypdf-bundle2-b-3"
+  ],
+  "C": [
+   "several/pypdf-bundle2-b-2"
+  ],
+  "D": [
+   "single/pypdf-w13-b-1"
+  ],
+  "E": [
+   "several/pypdf-bundle2-c-3"
+  ],
+  "F": [
+   "several/pypdf-bundle2-a-3"
+  ],
+  "G": [
+   "several/pypdf-bundle2-c-2"
+  ],
+  "H": [
+   "single/pypdf-w13-a-1"
+  ],
+  "I": [
+   "single/pypdf-w13-c-1"
+  ],
+  "J": [
+   "several/pypdf-bundle2-c-1"
+  ],
+  "K": [
+   "several/pypdf-bundle2-a-1"
+  ],
+  "L": [
+   "several/pypdf-bundle2-a-2"
+  ]
+ },
+ "missing": []
+}
