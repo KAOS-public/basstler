@@ -9,14 +9,19 @@ from __future__ import annotations
 
 import os
 import subprocess
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
 
+import basstler.playbook.session_start
 from basstler.bash import Bash
 from basstler.exit_codes import ShellConfigurationExitCode
 from basstler.playbook.plugin import PackageModuleCommand
 from basstler.locations import PluginLocation
+from basstler.network_timeout import NETWORK_TIMEOUT
+from basstler.playbook.playbook import PlaybookFile
+from basstler.playbook.session_start import SummaryRow
 from basstler.shell_configuration import ShellConfigurationFunction
 
 from basstler_testing.constants.environment import (
@@ -24,13 +29,14 @@ from basstler_testing.constants.environment import (
     ScrubbedEnvironmentPrefix,
     SearchPathVariable,
 )
+from basstler_testing.constants.paths import PlaybookSnippet
 from basstler_testing.executable_stubs import (
     ExecutableStubDirectory,
     path_hiding_executables,
 )
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.script_runner import BashScriptRunner
-from .test_session_start import PackageManager, StubVariable
+from .test_session_start import PackageManager, StubVariable, declare_playbook
 
 MODULE_WITH_HELP = "maintenance"
 """
@@ -218,6 +224,34 @@ def test_a_hook_run_inside_a_work_tree_runs_the_module(
     )
 
     assert f"basstler.{MODULE_WITH_HELP}" in result.stdout
+
+
+@pytest.mark.parametrize(
+    ("hook_flags", "total_limit"),
+    [((PackageModuleCommand.hook_flag,), NETWORK_TIMEOUT), ((), None)],
+)
+def test_only_a_hook_s_git_network_commands_have_a_total_limit(
+    entry_point_repository: ScratchRepository,
+    hook_flags: tuple[str, ...],
+    total_limit: timedelta | None,
+):
+    """
+    The session waits for a hook; what a user runs may download for as long as it takes.
+    """
+    declare_playbook(entry_point_repository, PlaybookSnippet.GIT_NETWORK_LIMIT)
+
+    result = run_entry_point(
+        entry_point_repository,
+        *hook_flags,
+        basstler.playbook.session_start.__name__.removeprefix("basstler."),
+    )
+
+    (check,) = (
+        PlaybookFile(project_root=entry_point_repository.project_root).read().components
+    )
+    assert result.stdout.splitlines() == [
+        SummaryRow(summary_label=check.summary_label, line=str(total_limit)).rendered
+    ]
 
 
 # %% an install that is not finished

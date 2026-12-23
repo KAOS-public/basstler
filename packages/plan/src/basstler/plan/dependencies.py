@@ -165,11 +165,7 @@ class DependencyReference(ABC):
         :return: This reference as those notes write it: naming no repository when it
             names theirs.
         """
-        if self.notes_repository is None or notes_repository is None:
-            return self
-        if self.notes_repository.full_name.casefold() != (
-            notes_repository.full_name.casefold()
-        ):
+        if notes_repository is None or self.notes_repository != notes_repository:
             return self
         return replace(self, notes_repository=None)
 

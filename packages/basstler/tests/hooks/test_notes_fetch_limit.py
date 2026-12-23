@@ -6,7 +6,9 @@ stayed silent, and what a fetch stopped for it leaves behind.
 from __future__ import annotations
 
 import random
+import subprocess
 import sys
+from datetime import timedelta
 from pathlib import Path
 from time import monotonic
 
@@ -20,7 +22,10 @@ from basstler.shell_configuration import (
     ShellConfigurationFunction,
 )
 from basstler.text_file import TextFile
-from basstler_testing.constants.environment import SearchPathVariable
+from basstler_testing.constants.environment import (
+    SearchPathVariable,
+    TemporaryDirectoryVariable,
+)
 from basstler_testing.constants.paths import DatasetLocation, PersonalNotesPath
 from basstler_testing.executable_stubs import path_hiding_executables
 from basstler_testing.hooks.session_start_summary import (
@@ -32,6 +37,7 @@ from basstler_testing.hooks.session_start_summary import (
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.silent_server import silent_server
 from basstler_testing.slow_remote import SlowTransport, SlowUploadPack
+from basstler_testing.waiting import wait_until
 
 LIMITED_FETCH_OUTCOME = (
     f"NETWORK_LIMIT_SECONDS=1 && {{ {ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH} "
@@ -191,7 +197,68 @@ def test_a_remote_that_keeps_sending_is_waited_for_beyond_the_limit(
     assert elapsed > 2
 
 
+def test_a_session_start_waits_for_notes_that_keep_arriving(
+    published_notes: ScratchRepository,
+):
+    """
+    The limit on a whole command, which holds for what else a session start reads, does
+    not hold for its notes.
+    """
+    published_notes.install_package()
+    published_notes.install_package_environment()
+    upload_pack = SlowUploadPack(
+        repository=published_notes.notes_remote_path,
+        bytes_before_silence=sys.maxsize,
+        pause=timedelta(seconds=0.7),
+    )
+
+    with SlowTransport.HTTP.serve(
+        upload_pack=upload_pack, reader=published_notes.git
+    ) as address:
+        configure_notes_remote(published_notes, address=address)
+        started = monotonic()
+        result = published_notes.run_hook_script(
+            script_name=PluginLocation.SESSION_START_SCRIPT.name
+        )
+        elapsed = monotonic() - started
+
+    assert result.returncode == 0, result.stderr
+    assert elapsed > NETWORK_TIMEOUT.seconds
+    local_instructions = (
+        published_notes.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
+    )
+    assert "- a rule\n" in TextFile(path=local_instructions).read()
+
+
 # %% what a stopped fetch leaves behind
+
+
+def test_a_shell_that_ends_in_the_middle_of_a_fetch_leaves_no_file_behind(
+    published_notes: ScratchRepository, tmp_path: Path
+):
+    """
+    What git notes there holds the contents of the notes repository.
+    """
+    temporary_directory = tmp_path / "temporary"
+    temporary_directory.mkdir()
+    upload_pack = SlowUploadPack(
+        repository=published_notes.notes_remote_path, bytes_before_silence=sys.maxsize
+    )
+
+    with SlowTransport.LOCAL.serve(
+        upload_pack=upload_pack, reader=published_notes.git
+    ) as address:
+        configure_notes_remote(published_notes, address=address)
+        with pytest.raises(subprocess.CalledProcessError):
+            published_notes.configuration_output(
+                command='{ { sleep 2; kill "$$"; } & ' + LIMITED_FETCH_OUTCOME + "; }",
+                **{
+                    TemporaryDirectoryVariable.TEMPORARY_DIRECTORY: (
+                        temporary_directory.as_posix()
+                    )
+                },
+            )
+        wait_until(lambda: list(temporary_directory.iterdir()) == [])
 
 
 @pytest.mark.parametrize("transport", SlowTransport)
