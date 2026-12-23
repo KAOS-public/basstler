@@ -150,7 +150,7 @@ class OwnerWordsReader:
                 source=PullRequestWordsSource.REVIEW_BODY,
                 author=GitHubAccount(login=review.author.login),
                 text=review.body or "",
-                written_at=datetime.fromisoformat(review.submitted_at),
+                written_at=review.submitted_at,
             )
             for review in reviews
             if review.submitted_at is not None
@@ -177,7 +177,7 @@ class OwnerWordsReader:
                 source=PullRequestWordsSource.PULL_REQUEST_COMMENT,
                 author=GitHubAccount(login=comment.author_login),
                 text=comment.body,
-                written_at=datetime.fromisoformat(comment.created_at),
+                written_at=comment.created_at,
             )
             for comment in comments
         ]

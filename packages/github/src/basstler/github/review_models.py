@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from krrood.patterns.called_positionally import called_positionally
 
+from datetime import datetime
 from enum import StrEnum
 from typing import Annotated, Any
 
@@ -91,9 +92,9 @@ class ReviewComment(ValidatedJSONModel):
     The diff hunk the comment was written on, empty for a comment on a whole file.
     """
 
-    created_at: str
+    created_at: datetime
     """
-    When the comment was posted, as an ISO 8601 timestamp.
+    When the comment was posted.
     """
 
     page_url: str
@@ -199,9 +200,9 @@ class Review(ValidatedJSONModel):
     The review's summary text, which is often empty.
     """
 
-    submitted_at: Annotated[str, Field(alias="submittedAt")]
+    submitted_at: Annotated[datetime | None, Field(alias="submittedAt")]
     """
-    When the review was submitted, as an ISO 8601 timestamp.
+    When the review was submitted, ``None`` for one that is still pending.
     """
 
     @property

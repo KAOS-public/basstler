@@ -8,7 +8,6 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import datetime
 from enum import StrEnum
 from functools import cached_property
 from inspect import isabstract
@@ -717,8 +716,7 @@ class TrackingIssueMentionsSection(LiveStateSection):
         :param comment: A comment naming the item.
         :return: When and by whom it was posted, and how it starts.
         """
-        posted_on = datetime.fromisoformat(comment.created_at).date()
-        return f"{posted_on} {comment.author_login}: {comment.body}"
+        return f"{comment.created_at:%Y-%m-%d} {comment.author_login}: {comment.body}"
 
 
 class UpstreamSection(LiveStateSection):

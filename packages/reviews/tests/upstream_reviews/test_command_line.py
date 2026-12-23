@@ -11,6 +11,7 @@ import json
 import os
 import shutil
 import stat
+from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
 
@@ -28,7 +29,7 @@ from basstler.github.pull_request_models import (
 )
 from basstler.github.query_documents import QueryVariable
 from basstler.github.repository import Repository
-from basstler.github.rest_models import AnnotationLevel, CheckRunAnnotation
+from basstler.github.rest_models import AnnotationLevel, CheckRunAnnotation, RestReview
 from basstler.github.review_models import (
     PageInfo,
     ReviewThread,
@@ -952,6 +953,44 @@ def test_every_review_that_says_something_is_listed_with_its_verdict(current_sta
     for review in current_state.reviews:
         if review.says_something:
             assert f"- **{review.author.login}** — {review.state}" in rendered
+
+
+def test_a_submitted_review_is_listed_with_the_time_github_reports(current_state):
+    """
+    A review's time is a moment while it is held, and is written as GitHub writes it.
+    """
+    [review] = [
+        review
+        for review in current_state.reviews
+        if review.author.login == Reviewer.ON_PAGE_ONE
+    ]
+    page = RecordedResponse.PULL_REQUEST_PAGE_ONE.load()
+    [recorded] = page["repository"]["pullRequest"]["reviews"]["nodes"]
+
+    rendered = UpstreamPullRequestReport(snapshot=current_state).render()
+
+    assert review.submitted_at == datetime.fromisoformat(recorded["submittedAt"])
+    assert f"{review.state} ({recorded['submittedAt']})" in rendered
+
+
+def test_a_pending_review_is_listed_without_a_time(current_state):
+    """
+    A review nobody submitted yet has no time to list.
+    """
+    pending = RestReview(
+        author=current_state.reviews[0].author,
+        state=ReviewState.PENDING,
+        body="Not finished.",
+        submitted_at=None,
+    ).review
+
+    rendered = UpstreamPullRequestReport(
+        snapshot=dataclasses.replace(current_state, reviews=[pending])
+    ).render()
+
+    assert (
+        f"- **{pending.author.login}** — {ReviewState.PENDING}" in rendered.splitlines()
+    )
 
 
 def test_a_verdict_reads_as_words_rather_than_as_github_spells_it(current_state):

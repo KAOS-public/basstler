@@ -11,6 +11,7 @@ from basstler.markdown_code_block import CodeBlockLanguage
 from basstler.github.pull_request_models import (
     UpstreamPullRequestSnapshot,
 )
+from basstler.github.timestamp import TIMESTAMP_FORMAT
 from basstler.github.review_models import (
     ReviewThread,
 )
@@ -142,9 +143,12 @@ class UpstreamPullRequestReport:
         for review in self.snapshot.reviews:
             if not review.says_something:
                 continue
-            lines.append(
-                f"- **{review.author.login}** — {review.state} ({review.submitted_at})"
+            submitted = (
+                ""
+                if review.submitted_at is None
+                else f" ({review.submitted_at:{TIMESTAMP_FORMAT}})"
             )
+            lines.append(f"- **{review.author.login}** — {review.state}{submitted}")
             lines.extend(f"  > {line}" for line in review.body.strip().splitlines())
         if self.silent_review_count:
             lines.append(

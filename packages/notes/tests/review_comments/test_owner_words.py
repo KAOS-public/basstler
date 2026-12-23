@@ -62,7 +62,7 @@ def review(author: GitHubAccount, body: str) -> dict:
         author=Author(login=author.login),
         state=ReviewState.COMMENTED,
         body=body,
-        submitted_at=WRITTEN_AT.isoformat(),
+        submitted_at=WRITTEN_AT,
     ).to_json()
 
 
@@ -73,7 +73,7 @@ def comment(author: GitHubAccount, body: str) -> dict:
     :return: The comment, as the issue-comments listing returns it.
     """
     return PostedIssueComment(
-        body=body, author_login=author.login, created_at=WRITTEN_AT.isoformat()
+        body=body, author_login=author.login, created_at=WRITTEN_AT
     ).to_json()
 
 
