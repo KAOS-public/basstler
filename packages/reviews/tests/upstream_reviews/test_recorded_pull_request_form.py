@@ -19,7 +19,7 @@ def test_a_pull_request_read_by_number_belongs_to_the_repository_read():
     from.
     """
     pull_request = RecordedResponse.PULL_REQUEST_PAGE_ONE.recorded(
-        UPSTREAM
+        upstream=UPSTREAM
     ).pull_request
 
     assert pull_request.reference.repository == UPSTREAM
@@ -30,11 +30,13 @@ def test_a_snapshot_keeps_the_pull_request_it_was_assembled_from():
     A snapshot assembled from a pull request references that pull request.
     """
     pull_request = RecordedResponse.PULL_REQUEST_PAGE_ONE.recorded(
-        UPSTREAM
+        upstream=UPSTREAM
     ).pull_request
 
-    snapshot = UpstreamPullRequestSnapshot.assemble(pull_request, [], [])
+    snapshot = UpstreamPullRequestSnapshot.assemble(
+        pull_request=pull_request, threads=[], reviews=[]
+    )
 
     assert snapshot.reference == PullRequestReference(
-        UPSTREAM, pull_request.reference.number
+        repository=UPSTREAM, number=pull_request.reference.number
     )

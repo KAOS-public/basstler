@@ -44,6 +44,9 @@ class RuleApplicationRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     LEAVE_UNTOUCHED_CODE_ALONE = (
@@ -90,6 +93,9 @@ class AskTheDeveloperRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     ASK_INSTEAD_OF_INVENTING_REASONS = (
@@ -123,6 +129,9 @@ class TestingRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
 
@@ -134,6 +143,9 @@ class WritingTestsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`TestingRules`.
+        """
         return TestingRules
 
     WRITE_TESTS_WITH_PYTEST = (
@@ -171,6 +183,9 @@ class AssertionsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`TestingRules`.
+        """
         return TestingRules
 
     ASSERT_EXACT_EXPECTED_VALUES = (
@@ -211,6 +226,9 @@ class ExternalServicesAndCIRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`TestingRules`.
+        """
         return TestingRules
 
     EVERY_TEST_RUNS_IN_CI = (
@@ -243,6 +261,9 @@ class RunningTestsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`TestingRules`.
+        """
         return TestingRules
 
     RUN_TESTS_WITH_PYTEST = "Run tests with pytest"
@@ -260,6 +281,9 @@ class CodeStyleRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     RUFF_CHECK_PASSES = (
@@ -310,6 +334,9 @@ class NamingRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeStyleRules`.
+        """
         return CodeStyleRules
 
     CORRECT_SIMPLE_DESCRIPTIVE_NAMES = (
@@ -431,6 +458,9 @@ class DesignPrinciplesRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     OBJECT_ORIENTED_AND_SOLID = (
@@ -530,6 +560,9 @@ class MethodsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`DesignPrinciplesRules`.
+        """
         return DesignPrinciplesRules
 
     EXTRACT_METHODS_THAT_EARN_THEIR_ABSTRACTION = (
@@ -597,11 +630,17 @@ class ErrorsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`DesignPrinciplesRules`.
+        """
         return DesignPrinciplesRules
 
     NEVER_TRY_EXCEPT = (
         "Never use try-except; a program in an illegal state raises an appropriate "
-        "exception"
+        "exception. The one exception is `GitCommandRunner.attempt` catching "
+        "`subprocess.TimeoutExpired`: `subprocess.run` reports a timeout only by "
+        "raising, and a hung git network command has to become a result. It is not a "
+        "precedent for any other boundary"
     )
 
     ONE_EXCEPTION_TYPE_PER_FAILURE = (
@@ -630,7 +669,7 @@ class ErrorsRules(Section):
     )
 
     SUBCLASS_THE_BASE_EXCEPTION = (
-        f"Custom exceptions subclass {CodeReference(DataclassException).path}, "
+        f"Custom exceptions subclass {CodeReference(target=DataclassException).path}, "
         "implementing its `error_message` and `suggest_correction`"
     )
 
@@ -643,6 +682,9 @@ class ConstantsAndClassLevelValuesRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`DesignPrinciplesRules`.
+        """
         return DesignPrinciplesRules
 
     TRUE_CONSTANTS_AT_MODULE_LEVEL = (
@@ -661,7 +703,7 @@ class ConstantsAndClassLevelValuesRules(Section):
 
     PER_SUBCLASS_VALUES_AS_CLASSPROPERTIES = (
         "A value each subclass declares for itself is a "
-        f"{CodeReference(classproperty).path}"
+        f"{CodeReference(target=classproperty).path}"
     )
 
     NO_MUTABLE_MODULE_STATE = (
@@ -679,6 +721,9 @@ class MutabilityRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`DesignPrinciplesRules`.
+        """
         return DesignPrinciplesRules
 
     FROZEN_BY_DEFAULT = (
@@ -712,6 +757,9 @@ class StructuredDataRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`DesignPrinciplesRules`.
+        """
         return DesignPrinciplesRules
 
     PREFER_STRUCTURED_DATA = (
@@ -773,13 +821,13 @@ class StructuredDataRules(Section):
 
     PATTERNS_FROM_NAMED_PARTS = (
         "A regular expression reads as a sentence of what each part means, composed "
-        f"with {CodeReference(RegularExpression).path}: a delimiter or keyword the "
+        f"with {CodeReference(target=RegularExpression).path}: a delimiter or keyword the "
         "matched input holds as written is written as text, adjacent pieces joined "
         "into one string or f-string; pattern syntax - a character class, a repeat, a "
         "lookaround - is a named part; a separator standing as a piece of its own is "
-        f"a {CodeReference(Separator).path} member; text between two delimiters - "
+        f"a {CodeReference(target=Separator).path} member; text between two delimiters - "
         "quotes, a tag, an HTML comment, a code fence - is a "
-        f"{CodeReference(EnclosedPattern).path}; and a group's name is an enum member"
+        f"{CodeReference(target=EnclosedPattern).path}; and a group's name is an enum member"
     )
 
     PATTERN_ALTERNATIVES_AS_ENUMS = (
@@ -791,7 +839,7 @@ class StructuredDataRules(Section):
 
     NO_PATTERN_TEXT = (
         "Never write a regular expression as pattern text: only "
-        f"{CodeReference(regular_expression).path} "
+        f"{CodeReference(target=regular_expression).path} "
         "calls the functions of `re` that take one",
         (),
         HandWrittenPatternChecker(),
@@ -803,7 +851,7 @@ class StructuredDataRules(Section):
     )
 
     PATH_ENUMS_SUBCLASS_PATH_ENUMERATION = (
-        f"A path enum subclasses {CodeReference(PathEnumeration).path}, so every "
+        f"A path enum subclasses {CodeReference(target=PathEnumeration).path}, so every "
         "path derived from a member is a plain `Path`; its members' `name` is the "
         "path's last component, so read the member name as `_name_`"
     )
@@ -817,6 +865,9 @@ class TypeHintsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     ACCURATE_TYPE_HINTS = (
@@ -862,6 +913,9 @@ class DocumentationRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     DOCUMENT_EVERY_CONSTRUCT = (
@@ -965,6 +1019,9 @@ class VersionControlRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     AUTHOR_AS_THE_HUMAN = (

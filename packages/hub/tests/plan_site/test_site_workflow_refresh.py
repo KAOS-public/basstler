@@ -17,7 +17,9 @@ from basstler.plan_site.site_workflow_refresh import refresh_site_workflow
 
 from basstler_testing.fork_checkout import ForkCheckout
 
-ANY_RECORDED_SITE = SiteRepository(Repository("an-owner", "a-site"))
+ANY_RECORDED_SITE = SiteRepository(
+    repository=Repository(owner="an-owner", name="a-site")
+)
 """
 A plan site this clone's notes record.
 """
@@ -62,9 +64,13 @@ def test_an_older_release_writes_nothing_so_it_cannot_revert_a_newer_one(
     monkeypatch.setattr(
         site_workflow_refresh, "recorded_site", lambda: ANY_RECORDED_SITE
     )
-    monkeypatch.setattr(ReleaseVersion, "installed", lambda: ReleaseVersion(1, 0, 0))
     monkeypatch.setattr(
-        PublishedReleases, "latest", lambda self: ReleaseVersion(1, 0, 1)
+        ReleaseVersion, "installed", lambda: ReleaseVersion(major=1, minor=0, patch=0)
+    )
+    monkeypatch.setattr(
+        PublishedReleases,
+        "latest",
+        lambda self: ReleaseVersion(major=1, minor=0, patch=1),
     )
     monkeypatch.setattr(site_workflow_refresh, "clone_publication", refuse_to_clone)
 

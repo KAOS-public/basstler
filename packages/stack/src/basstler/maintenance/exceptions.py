@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from krrood.exceptions import DataclassException
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MarkdownLinkTargetError(DataclassException, ValueError):
     """
     Raised when a markdown link would point at something that is neither a web URL nor

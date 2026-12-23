@@ -1,10 +1,6 @@
 """
-Calls into the plugin's shell configuration, ``resolve-personal-notes-config.sh``.
-
-The shell configuration is where the personal-notes remote and branch precedence is
-decided. A module that needs one of its answers sources it and calls its function,
-rather than re-deriving the precedence, so the module and the hook scripts can never
-disagree. This is the one place that does so.
+Calls into the plugin's shell configuration, ``resolve-personal-notes-config.sh``, which
+decides where the personal-notes remote and branch are.
 """
 
 from __future__ import annotations
@@ -40,13 +36,33 @@ class FetchedBranchReference(StrEnum):
     shell configuration's ``PERSONAL_NOTES_REFERENCE``.
     """
 
-    def file_at(self, path: str | PurePath) -> str:
+    def file_at(self, *, path: str | PurePath) -> str:
         """
         :param path: A file's path relative to the branch's root.
         :return: The git object name of that file on the fetched branch, its path
             ``/``-separated on every platform.
         """
         return f"{self}:{PurePosixPath(path)}"
+
+
+class NotesSourceReference(StrEnum):
+    """
+    Where a fetch of the notes branch keeps, beside
+    :attr:`FetchedBranchReference.PERSONAL_NOTES`, the commit a remote served: the
+    remote whose reference is at the same commit is the one the notes came from.
+    """
+
+    CONFIGURED_REMOTE = "refs/basstler/personal-notes-source/configured"
+    """
+    What the configured remote last served; the shell configuration's
+    ``CONFIGURED_NOTES_SOURCE``.
+    """
+
+    UPSTREAM_REMOTES = "refs/basstler/personal-notes-source/upstream"
+    """
+    The directory of one reference per upstream remote fallen back to, by its name; the
+    shell configuration's ``UPSTREAM_NOTES_SOURCES``.
+    """
 
 
 class ShellConfigurationFunction(StrEnum):
@@ -128,7 +144,7 @@ class ShellConfigurationFunction(StrEnum):
     """
 
     def run(
-        self, project_root: Path | None = None, *arguments: str
+        self, *arguments: str, project_root: Path | None = None
     ) -> subprocess.CompletedProcess[str]:
         """
         Source the shell configuration and call this function.
@@ -138,11 +154,11 @@ class ShellConfigurationFunction(StrEnum):
         :param arguments: The arguments to call the function with.
         :return: The completed process, with output captured as text.
         """
-        configuration = PluginRoot.locate(os.environ).path_of(
-            PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT
+        configuration = PluginRoot.locate(environment=os.environ).path_of(
+            location=PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT
         )
         return subprocess.run(
-            Bash.locate(os.environ).command(
+            Bash.locate(environment=os.environ).command(
                 "-c",
                 f'source "{configuration}" && {self} "$@"',
                 PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name,
@@ -183,6 +199,49 @@ def git_value(project_root: Path, *arguments: str) -> str | None:
 # %% the settings whose values the printed steps depend on
 
 
+class PersonalNotesSettingSource(StrEnum):
+    """
+    What a personal-notes setting's value was read from, in the order they are asked.
+    """
+
+    GIT_CONFIGURATION = "git config"
+    """
+    The setting's git config key.
+    """
+
+    ENVIRONMENT_VARIABLE = "environment variable"
+    """
+    The setting's environment variable.
+    """
+
+    RECORDED_POINTER = "pointer"
+    """
+    The pointer origin's notes branch holds, as session start recorded it.
+    """
+
+    DEFAULT = "built-in default"
+    """
+    Nothing: no source names a value.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class ResolvedPersonalNotesSetting:
+    """
+    The value a personal-notes setting has in one clone, and where it comes from.
+    """
+
+    value: str
+    """
+    The value in force.
+    """
+
+    source: PersonalNotesSettingSource
+    """
+    What named it.
+    """
+
+
 @dataclass(frozen=True)
 class PersonalNotesSettingSpecification:
     """
@@ -215,7 +274,7 @@ class PersonalNotesSettingSpecification:
     pointer names.
     """
 
-    def resolve(self, project_root: Path, environment: Mapping[str, str]) -> str:
+    def resolve(self, *, project_root: Path, environment: Mapping[str, str]) -> str:
         """
         Read this setting's value as the hooks themselves would.
 
@@ -223,15 +282,38 @@ class PersonalNotesSettingSpecification:
         :param environment: The environment to read the variable from.
         :return: The value in force.
         """
+        return self.resolve_with_source(
+            project_root=project_root, environment=environment
+        ).value
+
+    def resolve_with_source(
+        self, *, project_root: Path, environment: Mapping[str, str]
+    ) -> ResolvedPersonalNotesSetting:
+        """
+        :param project_root: The clone whose git config to read.
+        :param environment: The environment to read the variable from.
+        :return: The value in force, and what named it.
+        """
         configured = git_value(project_root, "config", "--get", self.git_config_key)
         if configured is not None:
-            return configured
+            return ResolvedPersonalNotesSetting(
+                value=configured, source=PersonalNotesSettingSource.GIT_CONFIGURATION
+            )
         variable = environment.get(self.environment_variable)
         if variable:
-            return variable
-        return self.recorded_pointer_value(project_root) or self.default
+            return ResolvedPersonalNotesSetting(
+                value=variable, source=PersonalNotesSettingSource.ENVIRONMENT_VARIABLE
+            )
+        pointed_to = self.recorded_pointer_value(project_root=project_root)
+        if pointed_to is not None:
+            return ResolvedPersonalNotesSetting(
+                value=pointed_to, source=PersonalNotesSettingSource.RECORDED_POINTER
+            )
+        return ResolvedPersonalNotesSetting(
+            value=self.default, source=PersonalNotesSettingSource.DEFAULT
+        )
 
-    def recorded_pointer_value(self, project_root: Path) -> str | None:
+    def recorded_pointer_value(self, *, project_root: Path) -> str | None:
         """
         :param project_root: The clone session start followed the pointer in.
         :return: The value session start last recorded from the pointer, or ``None``
@@ -247,16 +329,13 @@ class PersonalNotesSettingSpecification:
         record = Path(common_directory) / self.pointer_record
         if not record.is_file():
             return None
-        return TextFile(record).read().strip() or None
+        return TextFile(path=record).read().strip() or None
 
 
 class PersonalNotesSetting(PersonalNotesSettingSpecification, Enum):
     """
     The three settings that decide where personal notes live, in the order the printed
-    variable list uses them.
-
-    Each member *is* a specification, so a setting's own key, variable and default are
-    reached directly and no caller holds a parallel list of them.
+    variable list uses them, each member being its own specification.
 
     .. note::
        Both :meth:`__new__` and :meth:`__init__` are needed: the enum machinery builds a

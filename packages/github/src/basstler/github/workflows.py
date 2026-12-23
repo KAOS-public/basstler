@@ -213,7 +213,7 @@ class WorkflowKey(StrEnum):
 # %% a workflow of a repository
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RepositoryWorkflow:
     """
     Names one workflow of a repository by its file.
@@ -228,7 +228,7 @@ class RepositoryWorkflow:
 # %% what a workflow declares
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Trigger:
     """
     One event a workflow answers to, narrowed by its filters.
@@ -282,7 +282,7 @@ class Trigger:
         return not self.branches or any("*" in branch for branch in self.branches)
 
     @classmethod
-    def from_workflow(cls, event: str, filters: Any) -> Trigger:
+    def from_workflow(cls, *, event: str, filters: Any) -> Trigger:
         """
         :param event: The event's key in the trigger block.
         :param filters: What the key holds: a mapping of filters, nothing for an
@@ -302,7 +302,7 @@ class Trigger:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Concurrency:
     """
     The group a workflow's runs queue in, and whether a new run cancels the one before.
@@ -319,7 +319,7 @@ class Concurrency:
     """
 
     @classmethod
-    def from_workflow(cls, declared: str | Mapping[str, Any]) -> Concurrency:
+    def from_workflow(cls, *, declared: str | Mapping[str, Any]) -> Concurrency:
         """
         :param declared: The ``concurrency`` value, either a bare group or a mapping.
         :return: The concurrency.
@@ -332,7 +332,7 @@ class Concurrency:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Job:
     """
     One job of a workflow, as far as the budget is concerned.
@@ -377,7 +377,7 @@ class Job:
     """
 
     @classmethod
-    def from_workflow(cls, identifier: str, declared: Mapping[str, Any]) -> Job:
+    def from_workflow(cls, *, identifier: str, declared: Mapping[str, Any]) -> Job:
         """
         :param identifier: The job's key.
         :param declared: The job's mapping.
@@ -391,12 +391,12 @@ class Job:
             timeout_minutes=declared.get(WorkflowKey.TIMEOUT_MINUTES),
             needs=(needs,) if isinstance(needs, str) else tuple(needs),
             condition=str(declared.get(WorkflowKey.CONDITION, "")),
-            instances=cls.matrix_combinations(strategy.get(WorkflowKey.MATRIX)),
+            instances=cls.matrix_combinations(matrix=strategy.get(WorkflowKey.MATRIX)),
             reusable_workflow=declared.get(WorkflowKey.USES),
         )
 
     @staticmethod
-    def matrix_combinations(matrix: Any) -> int | None:
+    def matrix_combinations(*, matrix: Any) -> int | None:
         """
         :param matrix: A job's ``strategy.matrix``, or none when it has no matrix.
         :return: The combinations it runs: those of its axes that are not excluded, plus
@@ -447,7 +447,7 @@ class Job:
         return max(len(remaining) + len(added), 1)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Workflow:
     """
     A workflow file, read into what the budget holds it to.
@@ -474,12 +474,12 @@ class Workflow:
     """
 
     @classmethod
-    def at(cls, path: Path) -> Workflow:
+    def at(cls, *, path: Path) -> Workflow:
         """
         :param path: The workflow file.
         :return: The workflow.
         """
-        declared = yaml.safe_load(TextFile(path).read())
+        declared = yaml.safe_load(TextFile(path=path).read())
         # YAML 1.1 reads a bare ``on`` key as the boolean true.
         triggers = declared.get(True, declared.get(WorkflowKey.TRIGGERS))
         if isinstance(triggers, str):
@@ -490,14 +490,16 @@ class Workflow:
         return cls(
             path=path,
             triggers=tuple(
-                Trigger.from_workflow(event, filters)
+                Trigger.from_workflow(event=event, filters=filters)
                 for event, filters in triggers.items()
             ),
             concurrency=(
-                None if concurrency is None else Concurrency.from_workflow(concurrency)
+                None
+                if concurrency is None
+                else Concurrency.from_workflow(declared=concurrency)
             ),
             jobs=tuple(
-                Job.from_workflow(identifier, job)
+                Job.from_workflow(identifier=identifier, declared=job)
                 for identifier, job in declared[WorkflowKey.JOBS].items()
             ),
         )
@@ -508,7 +510,7 @@ class Workflow:
         :return: Every workflow GitHub runs from this checkout, in file name order.
         """
         directory = PackageLocation.SOURCE_TREE / WorkflowLocation.DIRECTORY
-        return tuple(cls.at(path) for path in sorted(directory.glob("*.yml")))
+        return tuple(cls.at(path=path) for path in sorted(directory.glob("*.yml")))
 
     @classproperty
     def local_reference_prefix(cls) -> str:
@@ -539,12 +541,12 @@ class Workflow:
             matrix is computed at run time or a called workflow lives in another
             repository.
         """
-        counts = tuple(self.runner_jobs_of(job) for job in self.jobs)
+        counts = tuple(self.runner_jobs_of(job=job) for job in self.jobs)
         if None in counts:
             return None
         return sum(counts)
 
-    def runner_jobs_of(self, job: Job) -> int | None:
+    def runner_jobs_of(self, *, job: Job) -> int | None:
         """
         :param job: One of this workflow's jobs.
         :return: The jobs it takes runners for, or none when that cannot be counted.
@@ -556,7 +558,7 @@ class Workflow:
         if not job.reusable_workflow.startswith(self.local_reference_prefix):
             return None
         called = Workflow.at(
-            self.path.parent
+            path=self.path.parent
             / job.reusable_workflow.removeprefix(self.local_reference_prefix)
         ).jobs_per_run
         if called is None:
@@ -570,7 +572,7 @@ class Workflow:
         """
         return frozenset(trigger.event for trigger in self.triggers)
 
-    def trigger(self, event: TriggerEvent) -> Trigger:
+    def trigger(self, *, event: TriggerEvent) -> Trigger:
         """
         :param event: An event this workflow answers to.
         :return: Its trigger for that event.

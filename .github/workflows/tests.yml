@@ -89,6 +89,12 @@ jobs:
       - name: Check the docstring formatter runs from the development tools
         run: python scripts/format_docstrings.py scripts/format_docstrings.py
 
+      - name: Check the docstring formatter leaves a file ruff cannot parse alone
+        run: |
+          unparsable_file="$(mktemp --directory)/unparsable.py"
+          printf 'def unparsable(:\n' > "$unparsable_file"
+          python scripts/format_docstrings.py "$unparsable_file"
+
       # Which files of the pull request need review, in the run's summary.
       - name: Triage the files for review
         if: github.event_name == 'pull_request'
@@ -101,6 +107,13 @@ jobs:
 
       - name: Fail on a crossing the base does not have
         run: python -m basstler code-rules new-crossings "$BASE_COMMIT"
+
+      # Reported without failing the job: basstler keeps imports from typing, which
+      # krrood check refuses.
+      - name: Report what krrood check finds on the changed lines
+        continue-on-error: true
+        shell: bash
+        run: scripts/krrood-check.sh --since "$BASE_COMMIT" | tee -a "$GITHUB_STEP_SUMMARY"
 
   # Past a daily ceiling a pull request's matrix is skipped, unless it carries the
   # budget-override label. A push to main always runs it, since its pass is what releases.

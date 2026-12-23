@@ -15,7 +15,7 @@ from basstler.stack.checkout import CurrentCheckout, GitArgument
 from basstler.stack.model import BranchStatus, Stack, StackBranch
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -121,7 +121,7 @@ class MergeVerdict(StrEnum):
 # %% the reports
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StackReport:
     """
     The read-only reports the commands print about one derived stack.
@@ -142,11 +142,13 @@ class StackReport:
         logger.info(StatusColumn.line(*StatusColumn))
         logger.info(StatusColumn.rule)
         for branch in self.stack.ordered():
-            reference = configuration.reference_on_fork(branch.name)
-            parent_reference = configuration.reference_on_fork(branch.parent)
-            ahead = CurrentCheckout.commit_count(f"{parent_reference}..{reference}")
+            reference = configuration.reference_on_fork(name=branch.name)
+            parent_reference = configuration.reference_on_fork(name=branch.parent)
+            ahead = CurrentCheckout.commit_count(
+                revision_range=f"{parent_reference}..{reference}"
+            )
             behind_parent = CurrentCheckout.commit_count(
-                f"{reference}..{parent_reference}"
+                revision_range=f"{reference}..{parent_reference}"
             )
             logger.info(
                 StatusColumn.line(
@@ -156,7 +158,9 @@ class StackReport:
                     f"#{branch.pull_request_number}",
                     f"+{ahead}/-{behind_parent} "
                     f"({branch.strategy} onto {branch.parent})",
-                    CurrentCheckout.commit_count(f"{reference}..{upstream}"),
+                    CurrentCheckout.commit_count(
+                        revision_range=f"{reference}..{upstream}"
+                    ),
                 )
             )
 
@@ -170,8 +174,8 @@ class StackReport:
             "right now?\n"
         )
         for branch in self.stack.ordered():
-            reference = configuration.reference_on_fork(branch.name)
-            parent_reference = configuration.reference_on_fork(branch.parent)
+            reference = configuration.reference_on_fork(name=branch.name)
+            parent_reference = configuration.reference_on_fork(name=branch.parent)
             status = CurrentCheckout.run(
                 GitArgument.MERGE_TREE,
                 GitOption.WRITE_TREE,
@@ -199,19 +203,19 @@ class StackReport:
             branch
             for branch in self.stack.branches
             if branch.status == BranchStatus.READY
-            and self.stack.parent_landed(branch)
-            and self.stack.needs_resolution(branch)
+            and self.stack.parent_landed(branch=branch)
+            and self.stack.needs_resolution(branch=branch)
         ]
         if promotable:
-            self._print_promotable(promotable)
-            self._print_withheld(withheld)
+            self._print_promotable(promotable=promotable)
+            self._print_withheld(withheld=withheld)
             self._print_withheld_by_checks()
             return
         waiting_on_a_parent = [
             branch
             for branch in self.stack.branches
             if branch.status == BranchStatus.READY
-            and not self.stack.parent_landed(branch)
+            and not self.stack.parent_landed(branch=branch)
         ]
         drafts = [
             branch
@@ -224,7 +228,7 @@ class StackReport:
                 "  Approved but waiting on a parent to land: "
                 f"{', '.join(branch.name for branch in waiting_on_a_parent)}"
             )
-        self._print_withheld(withheld)
+        self._print_withheld(withheld=withheld)
         self._print_withheld_by_checks()
         if drafts:
             logger.info(
@@ -232,7 +236,7 @@ class StackReport:
                 f"Draft candidates: {drafts[0].name}"
             )
 
-    def _print_promotable(self, promotable: list[StackBranch]) -> None:
+    def _print_promotable(self, *, promotable: list[StackBranch]) -> None:
         """
         :param promotable: The branches to submit upstream next, in dependency order.
         """
@@ -247,7 +251,7 @@ class StackReport:
                 f"approved, parent '{branch.parent}' landed"
             )
 
-    def _print_withheld(self, withheld: list[StackBranch]) -> None:
+    def _print_withheld(self, *, withheld: list[StackBranch]) -> None:
         """
         :param withheld: The promotable branches withheld pending conflict resolution.
         """

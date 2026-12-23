@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from .fork_checkout import ForkCheckout
-from .scratch_repository import ScratchRepository
+from basstler_testing.fork_checkout import ForkCheckout
+from basstler_testing.scratch_repository import ScratchRepository
 
 # %% scratch repositories
 
@@ -23,7 +23,7 @@ def scratch_repository(tmp_path: Path) -> ScratchRepository:
     :param tmp_path: pytest's per-test temporary directory.
     :return: The scratch repository.
     """
-    return ScratchRepository.create(tmp_path)
+    return ScratchRepository.create(parent_directory=tmp_path)
 
 
 @pytest.fixture
@@ -34,4 +34,4 @@ def fork_checkout(tmp_path: Path) -> ForkCheckout:
     :param tmp_path: pytest's per-test temporary directory.
     :return: The checkout.
     """
-    return ForkCheckout.create(tmp_path)
+    return ForkCheckout.create(parent_directory=tmp_path)

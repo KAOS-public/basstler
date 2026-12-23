@@ -31,7 +31,7 @@ from basstler.setup.report import CheckResult, CheckStatus
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -78,7 +78,7 @@ class SpinnerTipsFile(ValidatedJSONModel):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FeatureTips:
     """
     The spinner tips announcing the features a release declares hints for.
@@ -157,7 +157,7 @@ class SpinnerTipsSettings(ValidatedJSONModel):
         return Path.home().joinpath(*named.parts[1:])
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FeatureTipsSetup:
     """
     Whether the user's Claude Code settings name the feature tips file.
@@ -179,6 +179,20 @@ class FeatureTipsSetup:
     session.
     """
 
+    @classmethod
+    def from_current_user(cls) -> FeatureTipsSetup:
+        """
+        :return: The setup of the user this session runs as.
+        """
+        return cls(
+            user_settings=ClaudeCodeStateLocation.state_directory()
+            / ClaudeCodeStateLocation.USER_SETTINGS,
+            tips_file=SetupUserDataLocation.FEATURE_TIPS.under_data_directory(
+                environment=os.environ
+            ),
+            in_cloud_session=ClaudeCodeVariable.REMOTE.is_true(),
+        )
+
     def status(self) -> CheckResult:
         """
         :return: Whether Claude Code shows the feature tips, informational unless it
@@ -186,13 +200,13 @@ class FeatureTipsSetup:
         """
         if self.in_cloud_session:
             return CheckResult(
-                CheckStatus.INFORMATIONAL,
-                "a cloud session starts with fresh user settings, so new features' "
+                status=CheckStatus.INFORMATIONAL,
+                detail="a cloud session starts with fresh user settings, so new features' "
                 "hints show among Claude Code's tips only on your own computer",
             )
         settings = (
             SpinnerTipsSettings.from_json(
-                json.loads(TextFile(self.user_settings).read())
+                data=json.loads(TextFile(path=self.user_settings).read())
             )
             if self.user_settings.is_file()
             else SpinnerTipsSettings()
@@ -200,20 +214,20 @@ class FeatureTipsSetup:
         named = settings.named_tips_file
         if named == self.tips_file:
             return CheckResult(
-                CheckStatus.OK,
-                f"Claude Code shows new features' hints among its tips, from "
+                status=CheckStatus.OK,
+                detail=f"Claude Code shows new features' hints among its tips, from "
                 f"{self.tips_file}",
             )
         if named is not None:
             return CheckResult(
-                CheckStatus.INFORMATIONAL,
-                f"{self.user_settings} names another tips file ({named}), and Claude "
+                status=CheckStatus.INFORMATIONAL,
+                detail=f"{self.user_settings} names another tips file ({named}), and Claude "
                 f"Code reads one, so the hints in {self.tips_file} are not shown",
             )
         wanted = SpinnerTipsSettings(TipsOverride(str(self.tips_file)))
         return CheckResult(
-            CheckStatus.INFORMATIONAL,
-            f"Claude Code does not show new features' hints - to show them among "
+            status=CheckStatus.INFORMATIONAL,
+            detail=f"Claude Code does not show new features' hints - to show them among "
             f"its tips, add {json.dumps(wanted.to_json())} to {self.user_settings}",
         )
 
@@ -237,12 +251,18 @@ def write_feature_tips() -> StackExitCode:
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
     )
     tips = FeatureTips(
-        PlaybookFile(project_root).read().components_of(FeatureHint),
-        ReleaseVersion.installed(Distribution.NOTES),
+        hints=PlaybookFile(project_root=project_root)
+        .read()
+        .components_of(kind=FeatureHint),
+        release=ReleaseVersion.installed(distribution=Distribution.NOTES),
     )
-    path = SetupUserDataLocation.FEATURE_TIPS.under_data_directory(os.environ)
+    path = SetupUserDataLocation.FEATURE_TIPS.under_data_directory(
+        environment=os.environ
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
-    TextFile(path).write(json.dumps(tips.tips_file().to_json(), indent=2) + "\n")
+    TextFile(path=path).write(
+        text=json.dumps(tips.tips_file().to_json(), indent=2) + "\n"
+    )
     return StackExitCode.SUCCESS
 
 
@@ -251,13 +271,7 @@ def status() -> None:
     """
     Print whether Claude Code shows the feature tips, as a status and a detail.
     """
-    setup = FeatureTipsSetup(
-        ClaudeCodeStateLocation.state_directory()
-        / ClaudeCodeStateLocation.USER_SETTINGS,
-        SetupUserDataLocation.FEATURE_TIPS.under_data_directory(os.environ),
-        ClaudeCodeVariable.REMOTE.is_true(),
-    )
-    logger.info(setup.status().fields)
+    logger.info(FeatureTipsSetup.from_current_user().status().fields)
 
 
 if __name__ == "__main__":

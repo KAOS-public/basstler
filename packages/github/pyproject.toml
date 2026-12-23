@@ -15,6 +15,9 @@ dynamic = ["version", "dependencies"]
 "Source" = "https://github.com/KAOS-public/basstler"
 "Bug Tracker" = "https://github.com/KAOS-public/basstler/issues"
 
+[project.entry-points."basstler.contributions"]
+basstler-github = "basstler.github.contribution:GitHubContribution"
+
 [tool.hatch.version]
 source = "vcs"
 fallback-version = "0.0.0"

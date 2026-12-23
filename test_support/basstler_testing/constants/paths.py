@@ -272,6 +272,12 @@ class DatasetLocation(PathEnumeration):
     branch does.
     """
 
+    MESSAGE_REFUSING_HOOK = DIRECTORY / "refuse-with-message-pre-receive.sh"
+    """
+    A pre-receive hook that refuses every push with the message its repository's git
+    config names.
+    """
+
     WORKFLOW_SCOPE_REFUSING_HOOK = DIRECTORY / "refuse-workflow-scope-pre-receive.sh"
     """
     A pre-receive hook that refuses every push as GitHub refuses a token without the
@@ -433,6 +439,25 @@ class DatasetLocation(PathEnumeration):
     workflow.
     """
 
+    MERGE_WORKFLOW_REMOVAL_CLOSED = DIRECTORY / "merge-workflow-removal-closed.json"
+    """
+    The REST response for the pull request proposing to remove the plan site's merge
+    workflow, closed without merging.
+    """
+
+    MERGE_WORKFLOW_REMOVAL_MERGED = DIRECTORY / "merge-workflow-removal-merged.json"
+    """
+    The REST response for the pull request that removed the plan site's merge workflow.
+    """
+
+    MERGE_WORKFLOW_INSTALLATION_CLOSED = (
+        DIRECTORY / "merge-workflow-installation-closed.json"
+    )
+    """
+    The REST response for the pull request an earlier release installed the plan site's
+    merge workflow with, closed without merging.
+    """
+
     FORMER_MERGE_WORKFLOW = DIRECTORY / "plan-site-merge-workflow-former.yml"
     """
     The plan site's merge workflow as an earlier release wrote it, starting the build
@@ -572,6 +597,12 @@ class DatasetLocation(PathEnumeration):
     them on Windows.
     """
 
+    BUILD_START_FAILS_STUB = STUBS / "build_start_fails.py"
+    """
+    A module standing in for :mod:`basstler.plan_site.build_start`, failing before it can
+    tell whether the session can start the build.
+    """
+
     BUILD_START_HAS_ACCESS_STUB = STUBS / "build_start_has_access.py"
     """
     A module standing in for :mod:`basstler.plan_site.build_start`, saying nothing: the
@@ -589,32 +620,20 @@ class DatasetLocation(PathEnumeration):
     before handing it on.
     """
 
-    MERGE_WORKFLOW_REMOVAL_STUB = STUBS / "merge_workflow_removal_from_environment.py"
-    """
-    A module standing in for :mod:`basstler.plan_site.merge_workflow_removal`'s command,
-    printing what the environment says.
-    """
-
-    SITE_WORKFLOW_REFRESH_STUB = STUBS / "site_workflow_refresh_from_environment.py"
-    """
-    A module standing in for :mod:`basstler.plan_site.site_workflow_refresh`'s command,
-    printing what the environment says.
-    """
-
     SITE_WORKFLOW_REFRESH_OUTPUT = DIRECTORY / "site-workflow-refresh-output.txt"
     """
     What the real command prints once it wrote the current site workflow.
     """
 
-    LOCAL_COMMANDS_STUB = STUBS / "local_commands_from_environment.py"
+    SETUP_CHECK_FAILING_STUB = STUBS / "check_setup_failing.sh"
     """
-    A module standing in for :mod:`basstler.plan_site.local_commands`' commands,
-    printing what the environment says.
+    Stands in for a check-setup.sh that stops before its first row.
     """
 
-    MERGE_WORKFLOW_REMOVAL_OUTPUT = DIRECTORY / "merge-workflow-removal-output.txt"
+    SETUP_CHECK_READING_THE_UPDATE_STUB = STUBS / "check_setup_reads_the_update.sh"
     """
-    What the real command prints once it proposed removing the merge workflow.
+    A script standing in for the setup check, which needs setup until the file of
+    :class:`basstler_testing.session_start_steps.SlowUpdate` is written.
     """
 
     PULL_REQUEST_SOURCE_RECORDING = STUBS / "pull_request_source_from_recording.py"
@@ -632,6 +651,12 @@ class DatasetLocation(PathEnumeration):
     """
     A module standing in for :mod:`basstler.personal_notes.access`, printing its name as
     the missing access.
+    """
+
+    NOTES_ACCESS_FAILS_STUB = STUBS / "notes_access_fails.py"
+    """
+    A module standing in for :mod:`basstler.personal_notes.access`, failing before it can
+    tell whether the session reaches the notes repository.
     """
 
     NOTES_ACCESS_REACHED_STUB = STUBS / "notes_access_has_access.py"
@@ -978,7 +1003,7 @@ class PersonalNotesPath(PathEnumeration):
     relative to the project root, that the package itself does not name.
     """
 
-    LOCAL_INSTRUCTIONS = Path("CLAUDE.local.md")
+    LOCAL_INSTRUCTIONS = ProjectLocation.LOCAL_INSTRUCTIONS
     """
     The clone's private instructions, which the session start writes and save-plan.sh
     reads a plan out of.
@@ -1207,6 +1232,12 @@ class BashByNameSnippet(PathEnumeration):
     names, marked as violations.
     """
 
+    UNNAMED_ENVIRONMENT = DIRECTORY / "unnamed-environment.py"
+    """
+    A call building its environment in place and one unpacking its options, marked as
+    violations the fix leaves.
+    """
+
 
 class CodeModificationSnippet(PathEnumeration):
     """
@@ -1243,6 +1274,12 @@ class CodeModificationSnippet(PathEnumeration):
     """
     :attr:`IMPORTS` with :class:`~basstler.text_file.TextFile` imported after
     :mod:`os`.
+    """
+
+    IMPORTS_WITH_FUTURE = DIRECTORY / "imports-with-future.py.txt"
+    """
+    :attr:`IMPORTS` with :class:`concurrent.futures.Future` imported from the public
+    module that exports it.
     """
 
     IMPORTS_OF_TEXT_FILE_MODULE = DIRECTORY / "imports-of-text-file-module.py.txt"
@@ -1427,6 +1464,63 @@ class PlaybookSnippet(PathEnumeration):
     documents of the parts they mix in.
     """
 
+    DEFAULT_PLAYBOOK_AND_CHECK = DIRECTORY / "default-playbook-and-check"
+    """
+    A project whose playbook module adds a session-start check, which answers, to the
+    default playbook.
+    """
+
+    GITHUB_CHECKS = DIRECTORY / "github-checks"
+    """
+    A playbook holding only the session start's checks of GitHub.
+    """
+
+    SESSION_START_CHECK = DIRECTORY / "session-start-check"
+    """
+    A project whose playbook module declares one session-start check, which answers.
+    """
+
+    SESSION_START_SLOW_UPDATE = DIRECTORY / "session-start-slow-update"
+    """
+    A project whose playbook module declares a step that takes a while to write what
+    :attr:`DatasetLocation.SETUP_CHECK_READING_THE_UPDATE_STUB` reads, and the setup
+    verdict.
+    """
+
+    SETUP_VERDICT = DIRECTORY / "setup-verdict"
+    """
+    A project whose playbook module declares only the setup verdict and its checks.
+    """
+
+    LOCAL_SERVICE_UPDATE = DIRECTORY / "local-service-update"
+    """
+    A project whose playbook module declares only the local site's service's move.
+    """
+
+    SITE_REPOSITORY_STEPS = DIRECTORY / "site-repository-steps"
+    """
+    A project whose playbook module declares only the session start's steps about the
+    plan site: its page and the repository it is built in.
+    """
+
+    SITE_ACCESS_ALONE = DIRECTORY / "site-access-alone"
+    """
+    A project whose playbook module declares only the check of the plan site's access.
+    """
+
+    SESSION_START_UPDATES = DIRECTORY / "session-start-updates"
+    """
+    A project whose playbook module declares the session start's steps that bring
+    something up to date, and a check, which answers.
+    """
+
+    SESSION_START_MISBEHAVING = DIRECTORY / "session-start-misbehaving"
+    """
+    A project whose playbook module declares a session-start step that prints, one that
+    writes to standard output's descriptor, a check that never answers and one that
+    answers.
+    """
+
 
 class TextFileUsageSnippet(PathEnumeration):
     """
@@ -1485,6 +1579,47 @@ class LocaleEncodingSnippet(PathEnumeration):
     """
 
 
+class PosixPathTextSnippet(PathEnumeration):
+    """
+    Source files the check for paths turned into text other than as POSIX reads.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "posix-path-text"
+    """
+    The directory holding them.
+    """
+
+    OTHER_TEXT = DIRECTORY / "other-text.py"
+    """
+    Text that is no path, or a path of a type the module does not show, and paths
+    already written as POSIX text.
+    """
+
+
+class FileUriSnippet(PathEnumeration):
+    """
+    Source files the check for file URLs built by putting a path after ``file://``
+    reads.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "file-uri"
+    """
+    The directory holding them.
+    """
+
+    PATH_AFTER_SCHEME = DIRECTORY / "path-after-scheme.py"
+    """
+    Two file URLs built by putting a path after ``file://``.
+    """
+
+    OTHER_URLS = DIRECTORY / "other-urls.py"
+    """
+    A URL from :meth:`pathlib.PurePath.as_uri`, a web URL, a file URL with more text
+    after the path, a converted path after ``file://``, the bare scheme, and a file URL
+    concatenated with another string literal.
+    """
+
+
 class TreeRemovalSnippet(PathEnumeration):
     """
     Source files the check for directories removed with :func:`shutil.rmtree` reads.
@@ -1509,6 +1644,28 @@ class TreeRemovalSnippet(PathEnumeration):
     OTHER_RMTREE = DIRECTORY / "other-rmtree.py"
     """
     A function and a method named ``rmtree`` that are not :func:`shutil.rmtree`.
+    """
+
+    HANDLED_RMTREE = DIRECTORY / "handled-rmtree.py"
+    """
+    A call to :func:`shutil.rmtree` with an error handler.
+    """
+
+
+class PatternExampleSnippet(PathEnumeration):
+    """
+    Source files the check for code patterns showing no example reads.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "pattern-examples"
+    """
+    The directory holding them.
+    """
+
+    PATTERNS = DIRECTORY / "patterns.py"
+    """
+    A pattern with an example, one without, marked as a violation, and a class that is
+    no pattern.
     """
 
 

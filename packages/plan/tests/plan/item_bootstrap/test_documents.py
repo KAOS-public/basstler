@@ -4,7 +4,12 @@ Tests for the plan documents an item is looked up in.
 
 from __future__ import annotations
 
-from basstler.plan.item_bootstrap.documents import PlanDocuments
+from pathlib import Path
+
+import pytest
+
+from basstler.git.commands import GitCommandFailed
+from basstler.plan.item_bootstrap.documents import PlanDocuments, ProjectCheckout
 from basstler.plan.model import ManifestKey
 
 # %% looking an item up by its branch
@@ -18,6 +23,7 @@ The personal-notes commit the documents claim to have been read at.
 
 
 def documents_holding_an_item_without_an_id() -> PlanDocuments:
+    """:return: Plan documents whose one item names a branch but no id."""
     manifest_text = (
         f"{ManifestKey.IDENTIFIER.key}: some-plan\n"
         f"{ManifestKey.ITEMS.key}:\n"
@@ -33,8 +39,30 @@ def documents_holding_an_item_without_an_id() -> PlanDocuments:
 
 
 def test_an_item_with_no_id_is_found_by_its_branch():
+    """
+    An item with no id is found by its branch.
+    """
     documents = documents_holding_an_item_without_an_id()
 
-    item = documents.item(BRANCH_WITHOUT_ITEM_ID)
+    item = documents.item(item_identifier=BRANCH_WITHOUT_ITEM_ID)
 
     assert item[ManifestKey.BRANCH.key] == BRANCH_WITHOUT_ITEM_ID
+
+
+# %% a git command that fails
+
+
+def test_a_failed_git_command_names_a_remote_url_by_its_address(tmp_path: Path):
+    """
+    Work can be opened against a remote given as a URL, which the failure then names.
+    """
+    token = "a-token-of-no-known-shape"
+
+    with pytest.raises(GitCommandFailed) as failure:
+        ProjectCheckout(project_root=tmp_path).branch_is_published(
+            branch="work",
+            remote=f"no-such-transport://user:{token}@github.com/owner/project",
+        )
+
+    assert "github.com/owner/project" in str(failure.value)
+    assert token not in str(failure.value)

@@ -7,12 +7,15 @@ from __future__ import annotations
 import pytest
 
 from basstler.code_rules.command_line import (
+    NO_LINE_CHECKED_MESSAGE,
     CodeRulesExitCode,
     check,
+    code_rules_app,
     fix,
     generate_agents_instructions,
     report_new_crossings,
 )
+from basstler.code_rules.commands import CodeRulesCommand
 from basstler.code_rules.instructions import AgentsInstructions
 from basstler.code_rules.locale_encoding import LocaleEncodingChecker
 
@@ -50,10 +53,61 @@ def test_checking_without_paths_checks_the_staged_files(tmp_path, monkeypatch):
     """
     A staged module holding a pattern written as text fails the check run with no paths.
     """
-    NewRepositoryFile(PatternSnippet.HAND_WRITTEN).stage_into(tmp_path)
+    NewRepositoryFile(source=PatternSnippet.HAND_WRITTEN).stage_into(directory=tmp_path)
     monkeypatch.chdir(tmp_path)
 
     assert check() == CodeRulesExitCode.CHANGES_NEEDED
+
+
+def test_checking_a_path_that_does_not_exist_fails_naming_it(
+    tmp_path, monkeypatch, capsys
+):
+    """
+    A commit given where a path is meant is refused.
+    """
+    monkeypatch.chdir(tmp_path)
+
+    with pytest.raises(SystemExit) as refusal:
+        code_rules_app([CodeRulesCommand.CHECK, "main"])
+
+    assert refusal.value.code != CodeRulesExitCode.SUCCESS
+    assert "main" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("name", "files_given"),
+    [("module.py", True), ("module.py", False), ("notes.txt", True)],
+    ids=["file with nothing staged", "nothing staged", "file no checker reads"],
+)
+def test_checking_says_when_no_line_was_looked_at(
+    name, files_given, tmp_path, monkeypatch, capsys
+):
+    """
+    A run that looked at no line says so, and still succeeds.
+    """
+    path = NewRepositoryFile(
+        source=DocstringSnippet.DOCUMENTED_MODULE, name=name
+    ).commit_into(directory=tmp_path)
+    monkeypatch.chdir(tmp_path)
+
+    assert check([path] if files_given else None) == CodeRulesExitCode.SUCCESS
+    assert capsys.readouterr().out == f"{NO_LINE_CHECKED_MESSAGE}\n"
+
+
+@pytest.mark.parametrize("all_lines", [True, False])
+def test_checking_prints_nothing_when_clean_lines_were_looked_at(
+    all_lines, tmp_path, monkeypatch, capsys
+):
+    """
+    A staged module breaking no rule passes without a word.
+    """
+    path = NewRepositoryFile(source=DocstringSnippet.DOCUMENTED_MODULE).stage_into(
+        directory=tmp_path
+    )
+    monkeypatch.chdir(tmp_path)
+
+    assert check([path], all_lines=all_lines) == CodeRulesExitCode.SUCCESS
+    assert capsys.readouterr().out == ""
 
 
 # %% fixing
@@ -67,7 +121,7 @@ def example() -> FixExample:
     """
     return next(
         example
-        for example in FixExample.all_of(LocaleEncodingChecker())
+        for example in FixExample.all_of(checker=LocaleEncodingChecker())
         if example.directory.name == "subprocess-text-switch"
     )
 
@@ -118,7 +172,7 @@ def instructions(tmp_path, monkeypatch) -> AgentsInstructions:
     :return: The ``AGENTS.md`` of an empty directory, made the working directory.
     """
     monkeypatch.chdir(tmp_path)
-    return AgentsInstructions.of_repository(tmp_path)
+    return AgentsInstructions.from_repository(repository_root=tmp_path)
 
 
 def test_generating_writes_a_missing_file(instructions):

@@ -84,7 +84,7 @@ class EntryPointGroup(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class EntryPointInvocation:
     """
     A command line that runs this plugin's entry point script, whether it names the
@@ -99,13 +99,15 @@ class EntryPointInvocation:
     """
 
     @classmethod
-    def of_environment(cls, environment: Mapping[str, str]) -> EntryPointInvocation:
+    def from_environment(
+        cls, *, environment: Mapping[str, str]
+    ) -> EntryPointInvocation:
         """
         :param environment: The environment the hook runs in.
         :return: The invocation of the plugin that environment exports.
         :raises basstler.exceptions.PluginRootUnsetError: If no plugin root is exported.
         """
-        return cls(PluginRoot.locate(environment))
+        return cls(plugin_root=PluginRoot.locate(environment=environment))
 
     @classproperty
     def plain_word(cls) -> RegularExpression:
@@ -152,7 +154,7 @@ class EntryPointInvocation:
         """
         drive = RegularExpression.sequence(CharacterRange.ASCII_LETTER, ":").optional()
         return RegularExpression.sequence(drive, "/", cls.plain_word).captured_as(
-            EntryPointGroup.EXPANDED_ROOT
+            group=EntryPointGroup.EXPANDED_ROOT
         )
 
     @classproperty
@@ -164,7 +166,7 @@ class EntryPointInvocation:
         >>> bool(pattern.fullmatch('"${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh"'))
         True
         """
-        double_quote = RegularExpression.literal('"').optional()
+        double_quote = RegularExpression.literal(text='"').optional()
         return RegularExpression.sequence(
             double_quote,
             RegularExpression.either(cls.plugin_root_variable, cls.plugin_root_path),
@@ -254,7 +256,7 @@ class EntryPointInvocation:
             Separator.WHITESPACE.zero_or_more(),
         ).compiled()
 
-    def matches(self, command: str) -> bool:
+    def matches(self, *, command: str) -> bool:
         """
         :param command: The command line a session is about to run.
         :return: Whether it is this invocation, with nothing chained to it but a
@@ -269,7 +271,7 @@ class EntryPointInvocation:
             return True
         return Path(expanded_root).resolve() == self.plugin_root.directory.resolve()
 
-    def permit(self, call: ShellCall) -> AttachAnswer | None:
+    def permit(self, *, call: ShellCall) -> AttachAnswer | None:
         """
         :param call: The tool call about to run.
         :return: The answer allowing it when it is this invocation, ``None`` to leave
@@ -277,9 +279,13 @@ class EntryPointInvocation:
         """
         if call.tool_name != BuiltInTool.RUN_SHELL_COMMAND:
             return None
-        if not self.matches(call.tool_input.command):
+        if not self.matches(command=call.tool_input.command):
             return None
-        return AttachAnswer(AllowedAttach("this runs the plugin's own entry point"))
+        return AttachAnswer(
+            hookSpecificOutput=AllowedAttach(
+                permissionDecisionReason="this runs the plugin's own entry point"
+            )
+        )
 
 
 # %% the command line
@@ -298,8 +304,10 @@ def answer_hook() -> StackExitCode:
 
     :return: :attr:`StackExitCode.SUCCESS`, also when nothing is printed.
     """
-    call = ShellCall.from_json(json.loads(sys.stdin.read()))
-    answer = EntryPointInvocation.of_environment(os.environ).permit(call)
+    call = ShellCall.from_json(data=json.loads(sys.stdin.read()))
+    answer = EntryPointInvocation.from_environment(environment=os.environ).permit(
+        call=call
+    )
     if answer is not None:
         sys.stdout.write(json.dumps(answer.to_json()))
     return StackExitCode.SUCCESS

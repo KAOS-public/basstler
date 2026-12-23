@@ -167,6 +167,11 @@ class GitOption(StrEnum):
     Prints a reference's full name instead of its object.
     """
 
+    FULL_TREE = "--full-tree"
+    """
+    Lists a commit from its root, wherever git runs.
+    """
+
     GET = "--get"
     """
     Prints the value of the configuration key named.
@@ -319,6 +324,11 @@ class GitOption(StrEnum):
     :attr:`PATTERN` does.
     """
 
+    POINTS_AT = "--points-at"
+    """
+    Lists only the references at the commit given as its value.
+    """
+
     PORCELAIN = "--porcelain"
     """
     Prints the status in the stable format meant for scripts.
@@ -445,7 +455,7 @@ class GitOption(StrEnum):
     status.
     """
 
-    def with_value(self, value: str) -> str:
+    def join_value(self, *, value: str) -> str:
         """
         :param value: The option's value.
         :return: The option and its value as one argument.

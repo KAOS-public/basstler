@@ -22,12 +22,12 @@ def test_a_setting_added_on_top_of_another_leaves_both_in_force(
     already in the environment.
     """
     settings = [
-        TransientGitSetting("basstler.first", "one"),
-        TransientGitSetting("basstler.second", "two"),
+        TransientGitSetting(key="basstler.first", value="one"),
+        TransientGitSetting(key="basstler.second", value="two"),
     ]
     environment = dict(os.environ)
     for setting in settings:
-        environment |= setting.variables(environment)
+        environment |= setting.variables(environment=environment)
 
     values = [
         subprocess.run(
@@ -50,11 +50,11 @@ def test_a_setting_is_written_to_no_config_file(
     """
     Git outside the environment the setting was added to does not see it.
     """
-    setting = TransientGitSetting("basstler.unwritten", "value")
+    setting = TransientGitSetting(key="basstler.unwritten", value="value")
     subprocess.run(
         ["git", "config", "--get", setting.key],
         cwd=scratch_repository.project_root,
-        env={**os.environ, **setting.variables(os.environ)},
+        env={**os.environ, **setting.variables(environment=os.environ)},
         check=True,
     )
 

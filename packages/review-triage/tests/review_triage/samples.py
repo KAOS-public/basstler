@@ -49,7 +49,7 @@ class FileSample(StrEnum):
         base = next(self.directory.glob("base.*"))
         head = next(self.directory.glob("head.*"))
         return FileVersions(
-            PurePosixPath(f"sample{base.suffix}"),
+            path=PurePosixPath(f"sample{base.suffix}"),
             base_text=base.read_text(encoding="utf-8"),
             head_text=head.read_text(encoding="utf-8"),
         )
@@ -124,7 +124,7 @@ class SampleTrees(StrEnum):
         :return: The content of each file of this tree, by its path in the tree.
         """
         return {
-            file.relative_to(self.path): TextFile(file).read()
+            file.relative_to(self.path): TextFile(path=file).read()
             for file in self.path.rglob("*")
             if file.is_file()
         }
@@ -149,7 +149,7 @@ class PullRequestSample(SampleTrees):
         """
         :return: The REST payload, parsed.
         """
-        return json.loads(TextFile(self.path).read())
+        return json.loads(TextFile(path=self.path).read())
 
 
 # %% an import respelled to another module that still exists

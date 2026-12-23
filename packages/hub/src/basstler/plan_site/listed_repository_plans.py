@@ -12,7 +12,7 @@ from basstler.plan.dependencies import PlanDirectory, RepositoryPlansReader
 # %% the reader
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ListedRepositoryPlans(RepositoryPlansReader):
     """
     The plans of each repository the site publishes, so an entry naming one resolves
@@ -26,12 +26,12 @@ class ListedRepositoryPlans(RepositoryPlansReader):
     GitHub names a repository regardless of case.
     """
 
-    def add(self, repository: Repository, plans: PlanDirectory) -> None:
+    def add(self, *, repository: Repository, plans: PlanDirectory) -> None:
         """
         :param repository: A repository the site publishes.
         :param plans: The plans its notes hold.
         """
         self.plans_by_repository_name[repository.full_name.casefold()] = plans
 
-    def read(self, repository: Repository) -> PlanDirectory | None:
+    def read(self, *, repository: Repository) -> PlanDirectory | None:
         return self.plans_by_repository_name.get(repository.full_name.casefold())

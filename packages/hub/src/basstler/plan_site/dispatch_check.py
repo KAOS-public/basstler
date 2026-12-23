@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 import sys
 from abc import ABC, abstractmethod
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
@@ -31,7 +32,10 @@ from basstler.github.exceptions import (
     GitHubRequestFailed,
 )
 from basstler.github.repository import HasRepository, Repository
-from basstler.github.repository_visibility import RepositoryVisibility
+from basstler.github.repository_visibility import (
+    RepositoryVisibility,
+    VisibilityReading,
+)
 from basstler.github.run_listing import ListedRun, RunListing
 from basstler.github.states import CheckOutcome
 from basstler.json_model import JSONModel
@@ -49,7 +53,7 @@ from basstler.setup.report import CheckResult, CheckStatus
 from basstler.setup.steps import resolve_repository
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -57,7 +61,7 @@ This module's logger, which is also what its command prints through.
 # %% a read GitHub refused
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ReadRefusal:
     """
     A read of GitHub the check could not make, explained on one report line.
@@ -108,7 +112,7 @@ class SecretState(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TokenSecret(JSONModel):
     """
     The token secret as one repository stores it, or what keeps it from being known.
@@ -130,39 +134,44 @@ class TokenSecret(JSONModel):
     """
 
     @classmethod
-    def from_json(cls, data: dict[str, Any]) -> TokenSecret:
+    def from_json(cls, *, data: dict[str, Any]) -> TokenSecret:
         """
         :param data: A repository secret's REST response.
         :return: The stored secret.
         """
-        return cls(SecretState.STORED, datetime.fromisoformat(data["updated_at"]))
+        return cls(
+            state=SecretState.STORED,
+            updated_at=datetime.fromisoformat(data["updated_at"]),
+        )
 
     @staticmethod
-    def path(repository: Repository) -> str:
+    def path(*, repository: Repository) -> str:
         """
         :param repository: The repository.
         :return: The REST path of its token secret.
         """
-        return PlanSiteSecret.TOKEN.path_on(repository)
+        return PlanSiteSecret.TOKEN.path_on(repository=repository)
 
     @classmethod
-    def read(cls, client: GitHubAttemptReader, repository: Repository) -> TokenSecret:
+    def read(
+        cls, *, client: GitHubAttemptReader, repository: Repository
+    ) -> TokenSecret:
         """
         :param client: What reads the secret's metadata, never its value.
         :param repository: The repository.
         :return: The secret as GitHub reports it.
         """
-        answer = client.attempt_get(cls.path(repository))
+        answer = client.attempt_get(path=cls.path(repository=repository))
         if answer.failure is None:
-            return cls.from_json(answer.body)
+            return cls.from_json(data=answer.body)
         if (
             isinstance(answer.failure, GitHubRequestFailed)
             and answer.failure.status == HTTPStatus.NOT_FOUND
         ):
-            return cls(SecretState.MISSING)
-        return cls(SecretState.UNREADABLE, refusal=answer.failure)
+            return cls(state=SecretState.MISSING)
+        return cls(state=SecretState.UNREADABLE, refusal=answer.failure)
 
-    def describe(self, repository: Repository) -> str:
+    def describe(self, *, repository: Repository) -> str:
         """
         :param repository: The repository it belongs to.
         :return: Whether the repository stores it, in a sentence that names both.
@@ -182,7 +191,7 @@ class TokenSecret(JSONModel):
             case SecretState.UNREADABLE:
                 return (
                     f"whether {name} stores {PlanSiteSecret.TOKEN} could not be read: "
-                    f"{ReadRefusal(self.refusal).describe()}"
+                    f"{ReadRefusal(failure=self.refusal).describe()}"
                 )
 
 
@@ -268,7 +277,7 @@ class DispatchState(StrEnum):
         return CheckStatus.NEEDS_SETUP
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DispatchReading(HasRepository, ABC):
     """
     What reading one published repository's dispatch from GitHub found.
@@ -290,6 +299,7 @@ class DispatchReading(HasRepository, ABC):
     @classmethod
     def read(
         cls,
+        *,
         runs: GitHubAttemptReader,
         secrets: GitHubAttemptReader,
         repository: Repository,
@@ -302,18 +312,22 @@ class DispatchReading(HasRepository, ABC):
         :param notes_branch: The branch its dispatch workflow runs on.
         :return: Its dispatch as GitHub reports it, or why its runs could not be read.
         """
-        answer = runs.attempt_get(RunListing.path(repository, notes_branch))
+        answer = runs.attempt_get(
+            path=RunListing.path(repository=repository, branch=notes_branch)
+        )
         if answer.failure is not None:
-            return UnreadableDispatch(repository, answer.failure)
+            return UnreadableDispatch(repository=repository, failure=answer.failure)
         return RepositoryDispatch(
-            repository,
-            notes_branch,
-            TokenSecret.read(secrets, repository),
-            RunListing.from_json(answer.body).select(DispatchWorkflow.location),
+            repository=repository,
+            notes_branch=notes_branch,
+            token=TokenSecret.read(client=secrets, repository=repository),
+            runs=RunListing.from_json(data=answer.body).select(
+                workflow=DispatchWorkflow.location
+            ),
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UnreadableDispatch(DispatchReading):
     """
     A repository whose dispatch runs GitHub would not list.
@@ -331,12 +345,12 @@ class UnreadableDispatch(DispatchReading):
     def describe(self) -> str:
         return (
             f"the dispatch runs of {self.repository.full_name} could not be read: "
-            f"{ReadRefusal(self.failure).describe()} - read them at "
+            f"{ReadRefusal(failure=self.failure).describe()} - read them at "
             f"{self.repository.url}/actions/workflows/{DispatchWorkflow.location.name}"
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RepositoryDispatch(DispatchReading):
     """
     One repository's token secret and its notes branch's dispatch runs.
@@ -362,14 +376,14 @@ class RepositoryDispatch(DispatchReading):
         """
         :return: Its latest dispatch run, ``None`` when it has none.
         """
-        return self.runs.latest(DispatchWorkflow.location)
+        return self.runs.latest(workflow=DispatchWorkflow.location)
 
     @property
     def latest_success(self) -> ListedRun | None:
         """
         :return: Its latest dispatch run that succeeded, ``None`` when none listed did.
         """
-        return self.runs.latest_success(DispatchWorkflow.location)
+        return self.runs.latest_success(workflow=DispatchWorkflow.location)
 
     @property
     def state(self) -> DispatchState:
@@ -403,7 +417,7 @@ class RepositoryDispatch(DispatchReading):
         if self.latest_run is None:
             return f"it has no dispatch run on '{self.notes_branch}'"
         return (
-            f"{self.runs.count(CheckOutcome.FAILURE)} of its {len(self.runs.workflow_runs)} "
+            f"{self.runs.count(outcome=CheckOutcome.FAILURE)} of its {len(self.runs.workflow_runs)} "
             f"latest dispatch runs failed, the latest is {self.latest_run.outcome} "
             f"({self.latest_run.web_url})"
         )
@@ -413,14 +427,14 @@ class RepositoryDispatch(DispatchReading):
         match self.state:
             case DispatchState.TOKEN_MISSING:
                 return (
-                    f"{self.token.describe(self.repository)}; {self.run_history} - "
+                    f"{self.token.describe(repository=self.repository)}; {self.run_history} - "
                     f"store the token with: gh secret set {PlanSiteSecret.TOKEN} "
                     f"--repo {name}"
                 )
             case DispatchState.NEVER_RAN:
                 return (
                     f"{name} has never run {DispatchWorkflow.location} on "
-                    f"'{self.notes_branch}'; {self.token.describe(self.repository)}"
+                    f"'{self.notes_branch}'; {self.token.describe(repository=self.repository)}"
                 )
             case DispatchState.TOKEN_STORED_AFTER_FAILURE:
                 return (
@@ -434,17 +448,22 @@ class RepositoryDispatch(DispatchReading):
                     f"{name}'s latest dispatch run is {self.latest_run.outcome} "
                     f"({self.latest_run.web_url}), though {self.latest_success.web_url} "
                     f"succeeded on {self.latest_success.created_at:%Y-%m-%d}; "
-                    f"{self.run_history}; {self.token.describe(self.repository)}. "
+                    f"{self.run_history}; {self.token.describe(repository=self.repository)}. "
                     f"Open the failed run's log to see which happened: {causes}"
                 )
             case DispatchState.RUN_FAILED:
                 return (
                     f"{name}'s latest dispatch run is {self.latest_run.outcome} "
                     f"({self.latest_run.web_url}); {self.run_history}; "
-                    f"{self.token.describe(self.repository)}"
+                    f"{self.token.describe(repository=self.repository)}"
                 )
             case DispatchState.STARTS_BUILD:
-                return f"{name} starts the plan site's build on every push"
+                starts = f"{name} starts the plan site's build on every push"
+                if self.token.state is SecretState.UNREADABLE:
+                    return (
+                        f"{starts}; {self.token.describe(repository=self.repository)}"
+                    )
+                return starts
 
 
 # %% every repository the plan site publishes
@@ -456,7 +475,7 @@ What the detail of an unverified plan site check opens with.
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DispatchCheck:
     """
     Whether the clone's own repository starts the plan site's build, and what the other
@@ -494,6 +513,86 @@ class DispatchCheck:
     The local site's service installed for the user running the check, ``None`` when
     none is.
     """
+
+    visibility_refusals: dict[Repository, ReadRefusal] = field(default_factory=dict)
+    """
+    Why GitHub did not say who can read a repository, for each one it did not.
+    """
+
+    @classmethod
+    def read(
+        cls,
+        *,
+        client: GitHubAttemptReader,
+        notes_repository: Repository,
+        notes_branch_name: str,
+        other_repositories: list[Repository],
+        site: SiteRepository | None,
+        installed_local_site: UserService | None,
+    ) -> DispatchCheck:
+        """
+        Read every repository's dispatch and visibility from GitHub at the same time.
+
+        :param client: What reads GitHub.
+        :param notes_repository: The clone's own repository.
+        :param notes_branch_name: The branch the dispatch workflows run on.
+        :param other_repositories: The other published repositories.
+        :param site: The site repository the notes branch records.
+        :param installed_local_site: The local site's service installed for the user.
+        :return: The check; a read that raises is raised.
+        """
+        with ThreadPoolExecutor() as executor:
+            readings = [
+                executor.submit(
+                    DispatchReading.read,
+                    runs=client,
+                    secrets=client,
+                    repository=repository,
+                    notes_branch=notes_branch_name,
+                )
+                for repository in [notes_repository, *other_repositories]
+            ]
+            visibilities = [
+                executor.submit(
+                    VisibilityReading.read, github=client, repository=repository
+                )
+                for repository in [notes_repository, *other_repositories]
+            ]
+            own_reading, *other_readings = [reading.result() for reading in readings]
+            own_visibility, *other_visibilities = [
+                visibility.result() for visibility in visibilities
+            ]
+        return cls(
+            own_repository_dispatch_reading=own_reading,
+            other_repositories_dispatch_readings=other_readings,
+            site=site,
+            own_repository_visibility=own_visibility.visibility,
+            private_other_repositories=[
+                other.repository
+                for other in other_visibilities
+                if other.visibility is RepositoryVisibility.PRIVATE
+            ],
+            installed_local_site=installed_local_site,
+            visibility_refusals={
+                reading.repository: ReadRefusal(failure=reading.failure)
+                for reading in [own_visibility, *other_visibilities]
+                if reading.failure is not None
+            },
+        )
+
+    def describe(self, *, reading: DispatchReading) -> str:
+        """
+        :param reading: What was read of one repository's dispatch.
+        :return: What was found, and why it is not known whether the repository is
+            private, unless its dispatch could not be read either.
+        """
+        refusal = self.visibility_refusals.get(reading.repository)
+        if refusal is None or isinstance(reading, UnreadableDispatch):
+            return reading.describe()
+        return (
+            f"{reading.describe()}; whether {reading.repository.full_name} is private "
+            f"could not be read: {refusal.describe()}"
+        )
 
     @property
     def local_site_recommendation(self) -> str | None:
@@ -536,18 +635,20 @@ class DispatchCheck:
         """
         if self.own_repository_visibility is RepositoryVisibility.PRIVATE:
             return CheckResult(
-                CheckStatus.INFORMATIONAL,
-                f"{self.own_repository_dispatch_reading.repository.full_name} is "
+                status=CheckStatus.INFORMATIONAL,
+                detail=f"{self.own_repository_dispatch_reading.repository.full_name} is "
                 f"private, so {LocalSiteRecommendation.text}",
             )
-        detail = self.own_repository_dispatch_reading.describe()
+        detail = self.describe(reading=self.own_repository_dispatch_reading)
         if self.own_repository_dispatch_reading.status is not CheckStatus.OK:
             detail = f"{detail} - for what is left, run: {self.publication_command}"
         if self.own_repository_dispatch_reading.status is CheckStatus.UNVERIFIED:
             detail = f"{UNVERIFIED_PREFIX} - {detail}"
         if self.local_site_recommendation is not None:
             detail = f"{detail}; {self.local_site_recommendation}"
-        return CheckResult(self.own_repository_dispatch_reading.status, detail)
+        return CheckResult(
+            status=self.own_repository_dispatch_reading.status, detail=detail
+        )
 
     def other_results(self) -> list[CheckResult]:
         """
@@ -555,7 +656,9 @@ class DispatchCheck:
             was found, whatever that is.
         """
         return [
-            CheckResult(CheckStatus.INFORMATIONAL, other.describe())
+            CheckResult(
+                status=CheckStatus.INFORMATIONAL, detail=self.describe(reading=other)
+            )
             for other in self.other_repositories_dispatch_readings
         ]
 
@@ -588,34 +691,36 @@ def report_dispatch() -> int:
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
     )
-    location = PersonalNotesLocation.resolve(project_root, os.environ)
+    location = PersonalNotesLocation.resolve(
+        project_root=project_root, environment=os.environ
+    )
     notes_repository = resolve_repository(project_root, location.remote)
     if notes_repository is None:
-        raise NotesRepositoryUnresolvedError(location.remote)
+        raise NotesRepositoryUnresolvedError(notes_remote=location.remote)
     client = GitHubRestClient()
     notes_branch = RemoteBranch(
-        Remote(GitCommandRunner(project_root), location.remote), location.branch
+        repository=Remote(
+            git=GitCommandRunner.build_with_network_timeout(
+                working_directory=project_root
+            ),
+            location=location.remote,
+        ),
+        name=location.branch,
     )
     other_repositories = [
         repository
-        for repository in PlanHub.published_repositories(notes_branch, notes_repository)
+        for repository in PlanHub.published_repositories(
+            notes_branch=notes_branch, notes_repository=notes_repository
+        )
         if repository != notes_repository
     ]
-    check = DispatchCheck(
-        DispatchReading.read(client, client, notes_repository, location.branch),
-        [
-            DispatchReading.read(client, client, repository, location.branch)
-            for repository in other_repositories
-        ],
-        SiteRepository.recorded_on(notes_branch),
-        RepositoryVisibility.read_from(client, notes_repository),
-        [
-            repository
-            for repository in other_repositories
-            if RepositoryVisibility.read_from(client, repository)
-            is RepositoryVisibility.PRIVATE
-        ],
-        Desktop.of_this_computer().service_kind.installed_for_current_user(),
+    check = DispatchCheck.read(
+        client=client,
+        notes_repository=notes_repository,
+        notes_branch_name=location.branch,
+        other_repositories=other_repositories,
+        site=SiteRepository.recorded_on(notes_branch=notes_branch),
+        installed_local_site=Desktop.from_this_computer().service_kind.installed_for_current_user(),
     )
     for row in check.rows():
         logger.info(row.fields)

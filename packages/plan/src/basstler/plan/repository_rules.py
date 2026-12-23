@@ -4,13 +4,18 @@ The rules every plan of a repository follows, kept on the repository's notes bra
 
 from __future__ import annotations
 
+from krrood.patterns.called_positionally import called_positionally
+
 from functools import reduce
 from typing import Annotated
 
 import pydantic
 
 from basstler.json_model import ValidatedJSONModel
-from basstler.plan.exceptions import UnknownRepositoryRuleError
+from basstler.plan.exceptions import (
+    RepeatedRuleIdentifierError,
+    UnknownRepositoryRuleError,
+)
 from basstler.plan.notes_document import NotesDocument
 
 # %% rules
@@ -42,6 +47,7 @@ class RepositoryRules(NotesDocument):
     The rules, each with an id no other holds.
     """
 
+    @called_positionally
     @pydantic.field_validator("rules")
     @classmethod
     def refuse_repeated_identifier(
@@ -49,13 +55,13 @@ class RepositoryRules(NotesDocument):
     ) -> list[RepositoryRule]:
         """
         :param rules: The rules as read.
-        :raises ValueError: If two rules share an id.
+        :raises RepeatedRuleIdentifierError: If two rules share an id.
         :return: The same rules.
         """
         identifiers = [rule.identifier for rule in rules]
         repeated = sorted({i for i in identifiers if identifiers.count(i) > 1})
         if repeated:
-            raise ValueError(f"rule ids used more than once: {', '.join(repeated)}")
+            raise RepeatedRuleIdentifierError(identifiers=tuple(repeated))
         return rules
 
     @property
@@ -65,35 +71,39 @@ class RepositoryRules(NotesDocument):
         """
         return tuple(rule.identifier for rule in self.rules)
 
-    def with_rule(self, rule: RepositoryRule) -> RepositoryRules:
+    def add_rule(self, *, rule: RepositoryRule) -> RepositoryRules:
         """
         :param rule: The rule to add, or to put in place of the one with its id.
         :return: These rules with it, keeping the replaced rule's position.
         """
         if rule.identifier not in self.identifiers:
-            return RepositoryRules([*self.rules, rule])
+            return RepositoryRules(rules=[*self.rules, rule])
         return RepositoryRules(
-            [
+            rules=[
                 rule if held.identifier == rule.identifier else held
                 for held in self.rules
             ]
         )
 
-    def with_rules(self, rules: RepositoryRules) -> RepositoryRules:
+    def add_rules(self, *, rules: RepositoryRules) -> RepositoryRules:
         """
-        :param rules: The rules to set, each as :meth:`with_rule` sets one.
+        :param rules: The rules to set, each as :meth:`add_rule` sets one.
         :return: These rules with all of them, in their order.
         """
-        return reduce(RepositoryRules.with_rule, rules.rules, self)
+        return reduce(
+            lambda merged, rule: merged.add_rule(rule=rule), rules.rules, self
+        )
 
-    def without(self, identifier: str) -> RepositoryRules:
+    def without(self, *, identifier: str) -> RepositoryRules:
         """
         :param identifier: The id of the rule to drop.
         :raises UnknownRepositoryRuleError: If no rule has that id.
         :return: These rules without it.
         """
         if identifier not in self.identifiers:
-            raise UnknownRepositoryRuleError(identifier, self.identifiers)
+            raise UnknownRepositoryRuleError(
+                identifier=identifier, known_identifiers=self.identifiers
+            )
         return RepositoryRules(
-            [rule for rule in self.rules if rule.identifier != identifier]
+            rules=[rule for rule in self.rules if rule.identifier != identifier]
         )

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import tempfile
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 # %% a change undone afterwards
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CheckoutChange(HasGitCommandRunner, ABC):
     """
     A change to the invoking checkout, :attr:`git`, undone when the context it is
@@ -61,7 +61,7 @@ class CheckoutChange(HasGitCommandRunner, ABC):
 # %% the invoking checkout, detached
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DetachedCheckout(CheckoutChange):
     """
     The invoking checkout, detached at the same commit with the same files, so another
@@ -74,15 +74,17 @@ class DetachedCheckout(CheckoutChange):
     """
 
     @classmethod
-    def detaching(cls, git: GitCommandRunner) -> DetachedCheckout:
+    def detaching(cls, *, git: GitCommandRunner) -> DetachedCheckout:
         """
         :param git: The checkout to detach.
         :return: The detachment, to be used as a context manager so it is undone.
         """
         name = git.checked_out_branch()
         if not name:
-            return cls(git, None)
-        return cls(git, Branch(LocalRepository(git), name))
+            return cls(git=git, branch=None)
+        return cls(
+            git=git, branch=Branch(repository=LocalRepository(git=git), name=name)
+        )
 
     def __enter__(self) -> DetachedCheckout:
         """
@@ -101,7 +103,7 @@ class DetachedCheckout(CheckoutChange):
 # %% the worktree branches are switched in
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ScratchWorktree(CheckoutChange):
     """
     A worktree added to the invoking checkout outside the project, where branches are
@@ -115,7 +117,7 @@ class ScratchWorktree(CheckoutChange):
     """
 
     @classmethod
-    def added_to(cls, git: GitCommandRunner) -> ScratchWorktree:
+    def added_to(cls, *, git: GitCommandRunner) -> ScratchWorktree:
         """
         :param git: The checkout to add it to.
         :return: The worktree, detached at the checkout's commit, to be used as a context
@@ -123,7 +125,7 @@ class ScratchWorktree(CheckoutChange):
         """
         path = Path(tempfile.mkdtemp(prefix="basstler-worktree-"))
         git.run("worktree", "add", GitOption.QUIET, GitOption.DETACH, str(path), "HEAD")
-        return cls(git, GitCommandRunner(working_directory=path))
+        return cls(git=git, worktree=replace(git, working_directory=path))
 
     def __enter__(self) -> GitCommandRunner:
         """

@@ -17,9 +17,9 @@ class ActionsSecret(StrEnum):
     members of a subclass.
     """
 
-    def path_on(self, repository: Repository) -> str:
+    def path_on(self, *, repository: Repository) -> str:
         """
         :param repository: The repository that stores it.
         :return: :meth:`Repository.actions_secret_path` of this secret there.
         """
-        return repository.actions_secret_path(self)
+        return repository.actions_secret_path(secret=self)

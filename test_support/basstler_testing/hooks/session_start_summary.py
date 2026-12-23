@@ -1,20 +1,15 @@
 """
-Reading session-start.sh's summary report back in a test.
-
-The hook's report is its only observable output, so more than one test module asserts
-against it; both halves of doing so live here rather than being written out again in
-each of them - parsing a line out of the report, and rendering the line the report is
-expected to carry from the same definitions the hook prints it from.
-
-.. note::
-   Rendering an expectation rather than restating it means a reword moves both sides at
-   once, so wording is deliberately not what these tests pin.
+Reading session-start.sh's summary report back in a test: parsing a line out of it, and
+rendering the line expected from the definitions the hook prints it from.
 """
 
 from __future__ import annotations
 
+import pytest
+
 import os
 
+import shlex
 import subprocess
 from enum import StrEnum
 from pathlib import PurePath
@@ -22,7 +17,7 @@ from pathlib import PurePath
 from basstler.bash import Bash
 from basstler.locations import PluginLocation
 
-from ..constants.paths import RepositoryLocation
+from basstler_testing.constants.paths import RepositoryLocation
 
 MESSAGES_SCRIPT = (
     RepositoryLocation.HOOKS / PluginLocation.SESSION_START_MESSAGES_SCRIPT.name
@@ -99,6 +94,11 @@ class SummaryLine(StrEnum):
     What became of the default branch every session starts from.
     """
 
+    PLUGIN_UPDATES = "plugin updates"
+    """
+    Whether the plugin updates itself, and the newer release where one is out.
+    """
+
     ENVIRONMENTS = "environments"
     """
     Which package environments of projects that are gone were removed.
@@ -119,6 +119,11 @@ class SummaryLine(StrEnum):
     Whether an issue reports the default branch's tests failing.
     """
 
+    SESSION_START_STEPS = "steps"
+    """
+    Why the playbook's session-start steps, which print rows of their own, did not run.
+    """
+
     PLAN_STATE_SHA = "plan state SHA"
     """
     The personal-notes commit this clone read plan state at.
@@ -129,10 +134,6 @@ class SummaryMessage(StrEnum):
     """
     The situations session-start.sh reports, each carrying the session-start-messages.sh
     function that renders its line.
-
-    Named for the situation rather than for that function: a test reads as the case it
-    exercises, while the shell file keeps grouping its own definitions by which summary
-    line they belong to.
     """
 
     NOTES_REPOSITORY_FOLLOWED = "notes_repository_line_followed"
@@ -154,6 +155,13 @@ class SummaryMessage(StrEnum):
     """
     The notes repository the pointer named holds a pointer of its own, which is never
     followed.
+    """
+
+    NOTES_REPOSITORY_POINTER_HOLDS_CREDENTIAL = (
+        "notes_repository_line_credential_in_pointer"
+    )
+    """
+    The URL in origin's pointer holds a credential.
     """
 
     PLAN_NOT_APPLICABLE = "plan_line_not_applicable"
@@ -232,16 +240,6 @@ class SummaryMessage(StrEnum):
     The notes branch could not be fetched from a repository this session cannot reach.
     """
 
-    HUB_NOT_REGISTERED = "hub_line_not_registered"
-    """
-    The notes branch has no hub file.
-    """
-
-    HUB_REGISTERED = "hub_line_registered"
-    """
-    The hub file names the plan site, and this session's place on it.
-    """
-
     NO_GIT_IDENTITY_RECORDED = "git_identity_line_not_recorded"
     """
     The notes branch carries no git identity at all.
@@ -262,24 +260,9 @@ class SummaryMessage(StrEnum):
     The recorded identity was written into this clone's repository-local config.
     """
 
-    DEFAULT_BRANCH_NOT_SYNCED = "default_branch_line_not_synced"
+    SETUP_NOT_CHECKED = "setup_line_not_checked"
     """
-    The module that catches the default branch up could not run at all.
-    """
-
-    SETUP_SCRIPT_MISSING = "setup_line_not_checked"
-    """
-    The check-setup.sh script is not in this checkout, so there is no verdict.
-    """
-
-    SETUP_OK = "setup_line_ok"
-    """
-    Every setup check passed.
-    """
-
-    CHECKS_NEED_SETUP = "setup_line_needs_setup"
-    """
-    The heading above the indented rows naming each check that needs setup.
+    No step of the session start gave the setup verdict.
     """
 
     DEPENDENCIES_NOT_CHECKED = "dependencies_line_not_checked"
@@ -355,54 +338,9 @@ class SummaryMessage(StrEnum):
     The installed package's version could not be read.
     """
 
-    ACTION_NOT_READ = "upstream_reviews_action_line_not_read"
+    SESSION_START_STEPS_NOT_RUN = "session_start_steps_line_not_run"
     """
-    The fork's branches could not be read, so whether it has the Action is unknown.
-    """
-
-    ACTION_NOT_INSTALLED = "upstream_reviews_action_line_not_installed"
-    """
-    The fork has no upstream-reviews Action branch, which only setup installs.
-    """
-
-    ACTION_CURRENT = "upstream_reviews_action_line_current"
-    """
-    The Action already runs the release this session runs.
-    """
-
-    ACTION_UPDATED = "upstream_reviews_action_line_updated"
-    """
-    The Action ran another release, and was just brought to this session's.
-    """
-
-    ACTION_UPDATE_FAILED = "upstream_reviews_action_line_update_failed"
-    """
-    The Action runs another release, and bringing it to this session's failed.
-    """
-
-    ACTIONS_USAGE_NOT_CHECKED = "actions_usage_line_not_checked"
-    """
-    The workflow runs could not be read.
-    """
-
-    ACTIONS_USAGE_WITHIN_BUDGET = "actions_usage_line_within_budget"
-    """
-    No workflow is near a daily ceiling.
-    """
-
-    MAIN_TESTS_NOT_CHECKED = "main_tests_line_not_checked"
-    """
-    The repository's issues could not be read.
-    """
-
-    MAIN_TESTS_PASSING = "main_tests_line_passing"
-    """
-    No issue reports the default branch's tests failing.
-    """
-
-    MAIN_TESTS_FAILING = "main_tests_line_failing"
-    """
-    An open issue reports the default branch's tests failing.
+    The runner of the playbook's session-start steps failed.
     """
 
 
@@ -413,13 +351,13 @@ def summary_value(output: str, label: SummaryLine) -> str:
     :param output: session-start.sh's standard output.
     :param label: The summary line to read.
     :return: Everything after the label, stripped.
-    :raises AssertionError: If the report has no such line.
+    :raises pytest.fail.Exception: If the report has no such line.
     """
     prefix = f"  {label}:"
     for line in output.splitlines():
         if line.startswith(prefix):
             return line[len(prefix) :].strip()
-    raise AssertionError(f"no '{label}' line in this summary report:\n{output}")
+    pytest.fail(f"no '{label}' line in this summary report:\n{output}")
 
 
 def summary_message(message: SummaryMessage, *arguments: str | PurePath) -> str:
@@ -432,20 +370,22 @@ def summary_message(message: SummaryMessage, *arguments: str | PurePath) -> str:
         slashes, as the shell writes it.
     :return: The rendered line.
     """
-    result = subprocess.run(
-        Bash.locate(os.environ).command(
-            "-c",
-            'source "$1"; shift; "$@"',
-            "_",
-            str(MESSAGES_SCRIPT),
+    call = shlex.join(
+        (
             message,
             *(
                 argument.as_posix() if isinstance(argument, PurePath) else argument
                 for argument in arguments
             ),
-        ),
-        capture_output=True,
-        encoding="utf-8",
+        )
     )
-    assert result.returncode == 0, result.stderr
-    return result.stdout
+    # Read from standard input, as bytes: Git Bash drops quotes of a command line's
+    # arguments, and a carriage return would become part of the last one.
+    result = subprocess.run(
+        Bash.locate(environment=os.environ).command("-s", MESSAGES_SCRIPT),
+        input=f'source "$1"\n{call}\n'.encode(),
+        capture_output=True,
+    )
+    if result.returncode != 0:
+        pytest.fail(result.stderr.decode())
+    return result.stdout.decode()

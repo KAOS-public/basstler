@@ -20,7 +20,7 @@ from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.repository_access import GitHubRepository, PullRequestListState
 from basstler.github.states import RestPullRequestState
 
-from ..constants.paths import DatasetLocation
+from basstler_testing.constants.paths import DatasetLocation
 
 # %% pull request objects
 
@@ -85,7 +85,7 @@ def pull_request_path(reference: PullRequestReference) -> str:
     :param reference: The pull request to read.
     :return: The path it is read from on its own.
     """
-    return f"/{reference.repository.pull_request_path(reference.number)}"
+    return f"/{reference.repository.pull_request_path(number=reference.number)}"
 
 
 def refusal(repository: Repository, status: HTTPStatus) -> GitHubRequestFailed:
@@ -94,7 +94,7 @@ def refusal(repository: Repository, status: HTTPStatus) -> GitHubRequestFailed:
     :param status: The status GitHub answers with.
     :return: The refused read of its details.
     """
-    return GitHubRequestFailed.for_status(
+    return GitHubRequestFailed.from_status(
         status=status,
         detail="",
         method=HttpMethod.GET,

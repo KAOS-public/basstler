@@ -23,7 +23,7 @@ class SyntaxTreeChecker(CodeRuleChecker, ABC):
 
     @abstractmethod
     def violations_of_module(
-        self, path: Path, module: PositionedModule
+        self, *, path: Path, module: PositionedModule
     ) -> Iterator[CodeRuleViolation]:
         """
         :param path: The file *module* was parsed from.
@@ -32,7 +32,8 @@ class SyntaxTreeChecker(CodeRuleChecker, ABC):
         """
 
     @override
-    def violations(self, path: Path) -> Iterator[CodeRuleViolation]:
+    def violations(self, *, path: Path) -> Iterator[CodeRuleViolation]:
         yield from self.violations_of_module(
-            path, PositionedModule(EditablePythonSourceFile(path).parse())
+            path=path,
+            module=PositionedModule(module=EditablePythonSourceFile(path=path).parse()),
         )

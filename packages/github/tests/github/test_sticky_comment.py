@@ -14,7 +14,7 @@ from basstler.github.sticky_comment import StickyComment
 from basstler_testing.github.posts import OtherKindPost, SummaryAndDetailsPost
 from basstler_testing.github.recorded_client import RecordedGitHubClient
 
-REPOSITORY = Repository("example-owner", "example-repo")
+REPOSITORY = Repository(owner="example-owner", name="example-repo")
 
 PULL_REQUEST_NUMBER = 12
 """
@@ -22,7 +22,8 @@ The pull request the comment is on.
 """
 
 STICKY = StickyComment(
-    PullRequestReference(REPOSITORY, PULL_REQUEST_NUMBER), SummaryAndDetailsPost
+    issue=PullRequestReference(repository=REPOSITORY, number=PULL_REQUEST_NUMBER),
+    post_type=SummaryAndDetailsPost,
 )
 
 POST = SummaryAndDetailsPost(summary="The upstream checks passed.")
@@ -46,7 +47,9 @@ def listed_comment(identifier: int, body: str) -> dict[str, Any]:
 def commented(*comments: dict[str, Any]) -> RecordedGitHubClient:
     """:return: A client listing *comments* on the pull request, on one page."""
     return RecordedGitHubClient(
-        pages={REPOSITORY.issue_comments_path(PULL_REQUEST_NUMBER): [list(comments)]}
+        pages={
+            REPOSITORY.issue_comments_path(number=PULL_REQUEST_NUMBER): [list(comments)]
+        }
     )
 
 
@@ -67,29 +70,45 @@ A comment holding another kind of post.
 
 
 def test_the_comment_found_is_the_one_holding_the_post_kind():
-    found = STICKY.find(commented(OTHER_KIND, EARLIER_POST))
+    """
+    The comment found is the one holding the post kind.
+    """
+    found = STICKY.find(github=commented(OTHER_KIND, EARLIER_POST))
 
     assert found.identifier == EARLIER_POST["id"]
 
 
 def test_without_a_comment_of_the_kind_none_is_found():
-    assert STICKY.find(commented(OTHER_KIND)) is None
+    """
+    Without a comment of the kind none is found.
+    """
+    assert STICKY.find(github=commented(OTHER_KIND)) is None
 
 
 # %% publishing it
 
 
 def test_the_first_publication_posts_a_comment():
+    """
+    The first publication posts a comment.
+    """
     client = commented(OTHER_KIND)
 
-    STICKY.publish(client, POST)
+    STICKY.publish(github=client, post=POST)
 
-    assert client.writes == [IssueComment(REPOSITORY, PULL_REQUEST_NUMBER, POST)]
+    assert client.writes == [
+        IssueComment(repository=REPOSITORY, number=PULL_REQUEST_NUMBER, body=POST)
+    ]
 
 
 def test_a_later_publication_edits_the_comment_in_place():
+    """
+    A later publication edits the comment in place.
+    """
     client = commented(OTHER_KIND, EARLIER_POST)
 
-    STICKY.publish(client, POST)
+    STICKY.publish(github=client, post=POST)
 
-    assert client.writes == [IssueCommentEdit(REPOSITORY, EARLIER_POST["id"], POST)]
+    assert client.writes == [
+        IssueCommentEdit(repository=REPOSITORY, comment=EARLIER_POST["id"], body=POST)
+    ]
