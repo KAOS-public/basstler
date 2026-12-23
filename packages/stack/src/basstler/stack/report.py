@@ -7,10 +7,11 @@ from __future__ import annotations
 import json
 from dataclasses import asdict, dataclass
 from enum import StrEnum
+from pathlib import Path
 
 from basstler.class_property import classproperty
 from basstler.git.command_options import GitOption
-from basstler.git.commands import GitMergeTreeExitCode
+from basstler.git.commands import GitCommandRunner, GitMergeTreeExitCode
 from basstler.stack.checkout import CurrentCheckout, GitArgument
 from basstler.stack.model import BranchStatus, Stack, StackBranch
 from basstler.standard_streams import StandardStreamHandler
@@ -114,7 +115,7 @@ class MergeVerdict(StrEnum):
 
     UNKNOWN = "UNKNOWN"
     """
-    Git could not try the merge, such as for a reference that is missing.
+    This git could not try the merge, as one before 2.38.
     """
 
 
@@ -176,19 +177,19 @@ class StackReport:
         for branch in self.stack.ordered():
             reference = configuration.reference_on_fork(name=branch.name)
             parent_reference = configuration.reference_on_fork(name=branch.parent)
-            merge = CurrentCheckout.run(
+            merge = GitCommandRunner(working_directory=Path.cwd()).attempt(
                 GitArgument.MERGE_TREE,
                 GitOption.WRITE_TREE,
                 parent_reference,
                 reference,
             )
-            match merge.returncode:
+            match merge.exit_status:
                 case GitMergeTreeExitCode.SUCCESS:
                     verdict = f"{MergeVerdict.CLEAN}"
                 case GitMergeTreeExitCode.CONFLICT:
                     verdict = f"{MergeVerdict.CONFLICTS} onto {branch.parent}"
                 case _:
-                    verdict = f"{MergeVerdict.UNKNOWN} ({merge.stderr.strip()})"
+                    verdict = f"{MergeVerdict.UNKNOWN} ({merge.error_output})"
             logger.info(f"  {branch.name:<{StatusColumn.BRANCH.width + 2}} {verdict}")
 
     def print_next(self) -> None:

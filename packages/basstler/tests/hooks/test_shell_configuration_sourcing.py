@@ -231,18 +231,25 @@ def test_a_projects_environment_keeps_its_name(
 
 
 @NEEDS_SCRIPT_AS_EXECUTABLE
-@pytest.mark.parametrize("from_a_worktree", [False, True])
+@pytest.mark.parametrize(
+    ("from_a_worktree", "git_names_its_directory"),
+    [(False, False), (True, False), (False, True)],
+)
 def test_a_projects_directories_are_the_same_with_an_old_git(
     configured_repository: ScratchRepository,
     tmp_path: Path,
     request: pytest.FixtureRequest,
     from_a_worktree: bool,
+    git_names_its_directory: bool,
 ):
     """
     Git before 2.31 does not know the option asking for an absolute path, and answers
-    alike in every project.
+    alike in every project. A git hook hands on the directory git works in.
     """
     overrides = {}
+    if git_names_its_directory:
+        overrides[GitVariable.DIRECTORY] = ".git"
+        overrides[GitVariable.COMMON_DIRECTORY] = ".git"
     if from_a_worktree:
         worktree = tmp_path / "topic"
         configured_repository.run_git("commit", "--quiet", "--allow-empty", "-m", "One")
@@ -260,3 +267,22 @@ def test_a_projects_directories_are_the_same_with_an_old_git(
         configured_repository.configuration_output(command=command, **overrides)
         == with_a_newer_git
     )
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_an_old_git_is_asked_in_the_project_not_where_the_session_is(
+    configured_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    Its answer, ``.git``, would name the repository the hook was started in.
+    """
+    project = tmp_path / "another-project"
+    configured_repository.run_git("init", "--quiet", project.as_posix())
+
+    found = configured_repository.configuration_output(
+        command='printf "%s" "$(basstler_project_directory)"',
+        **{ClaudeCodeVariable.PROJECT_DIRECTORY: project.as_posix()},
+    )
+
+    assert found == project.resolve().as_posix()

@@ -26,6 +26,7 @@ from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
 from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
 from basstler.git.command_options import GitOption
 from basstler.git.commit import GitCommit
+from basstler.git.exceptions import SettingKeyWithEqualsSign
 from basstler.git.locations import CommitScratchFile
 from basstler.locations import RepositoryStateFile
 from basstler.network_timeout import NETWORK_TIMEOUT
@@ -691,13 +692,11 @@ class GitCommandRunner:
 
         :param first: One side of the merge.
         :param second: The other side.
-        :return: The tree merging them produces, or ``None`` when it conflicts.
-        :raises GitCommandFailed: If git fails for any reason other than a conflict.
+        :return: The tree merging them produces, or ``None`` when it conflicts or this
+            git cannot try it, as one before 2.38.
         """
         merge = self.attempt("merge-tree", GitOption.WRITE_TREE, first, second)
-        if merge.exit_status == GitMergeTreeExitCode.CONFLICT:
-            return None
-        return merge.raise_if_failed().output.splitlines()[0]
+        return merge.output.splitlines()[0] if merge.succeeded else None
 
     def merge_commit(
         self, *, first: GitCommit, second: GitCommit, message: str
@@ -919,6 +918,13 @@ class TransientGitSetting:
     """
     The value it takes.
     """
+
+    def __post_init__(self) -> None:
+        """
+        :raises SettingKeyWithEqualsSign: If git would end the key before its end.
+        """
+        if "=" in self.key:
+            raise SettingKeyWithEqualsSign(key=self.key)
 
     def variables(self, *, environment: Mapping[str, str]) -> dict[str, str]:
         """

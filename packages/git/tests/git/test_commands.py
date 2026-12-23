@@ -170,14 +170,27 @@ def test_the_worktree_holding_a_branch_is_found_with_an_old_git(
 
 @NEEDS_SCRIPT_AS_EXECUTABLE
 @pytest.mark.usefixtures("old_git")
-def test_a_merge_an_old_git_cannot_try_is_not_called_a_conflict(
-    fork_checkout: ForkCheckout,
-) -> None:
+def test_a_merge_an_old_git_cannot_try_has_no_tree(fork_checkout: ForkCheckout) -> None:
     """
     Git before 2.38 cannot merge without a working tree.
     """
-    with pytest.raises(GitCommandFailed):
-        fork_checkout.git.automatic_merge_tree(first="HEAD", second="HEAD")
+    assert fork_checkout.git.automatic_merge_tree(first="HEAD", second="HEAD") is None
+
+
+def test_the_common_directory_is_the_same_through_a_link(
+    fork_checkout: ForkCheckout, tmp_path: Path
+) -> None:
+    """
+    Git names it relative to the checkout as it was reached.
+    """
+    git = fork_checkout.git
+    link = tmp_path / "link"
+    link.symlink_to(git.working_directory, target_is_directory=True)
+
+    assert (
+        replace(git, working_directory=link).common_directory()
+        == (git.working_directory / ".git").resolve()
+    )
 
 
 # %% the worktree a branch is checked out in

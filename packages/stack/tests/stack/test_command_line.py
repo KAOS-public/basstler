@@ -10,6 +10,7 @@ import subprocess
 import pytest
 
 import basstler.stack.__main__
+from basstler.environment import GitHubCredentialVariable
 from basstler.exit_codes import StackExitCode
 from basstler.git.command_options import GitOption
 from basstler.github.states import CombinedCheckState
@@ -348,8 +349,15 @@ def test_a_merge_git_cannot_try_is_unknown_for_the_reason_git_gives(
 ):
     """
     A git too old to try it is not a reference that is missing.
+
+    What git says is shown without the session's token, here part of it.
     """
     monkeypatch.chdir(fork_checkout.git.working_directory)
+    fork_checkout.run_git("branch", StackBranch.FEATURE)
+    fork_checkout.commit_on(
+        branch=StackBranch.FEATURE, name="a-file", content="a change\n"
+    )
+    monkeypatch.setenv(GitHubCredentialVariable.GH_TOKEN, "unknown rev --write-tree")
     refused = fork_checkout.git.attempt("merge-tree", GitOption.WRITE_TREE, "a", "b")
 
     StackReport(stack=build([a_ready_branch_whose_checks_failed()])).print_check()
