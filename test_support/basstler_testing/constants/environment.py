@@ -91,6 +91,16 @@ class ConfigurationVariable(StrEnum):
     for.
     """
 
+    INSTALLED_DECLARATIONS_FILE = "BASSTLER_INSTALLED_DECLARATIONS_FILE"
+    """
+    The file recording the digest of the declarations the environment holds in full.
+    """
+
+    FAILED_DECLARATIONS_FILE = "BASSTLER_FAILED_DECLARATIONS_FILE"
+    """
+    The file recording the digest of the declarations an install failed for, and why.
+    """
+
     INSTALL_LOCK = "BASSTLER_INSTALL_LOCK"
     """
     The directory held while the package's environment is installed into.
@@ -125,6 +135,11 @@ class ConfigurationVariable(StrEnum):
     """
     Where a session start installs ``uv`` when it finds neither ``uv`` nor a supported
     interpreter.
+    """
+
+    PACKAGE_STATE = "BASSTLER_PACKAGE_STATE"
+    """
+    How the last attempt at an install ended.
     """
 
     INSTALL_MARKER = "BASSTLER_INSTALL_MARKER"
@@ -171,6 +186,17 @@ class ConfigurationVariable(StrEnum):
     NOTES_REPOSITORY_RECORD = "NOTES_REPOSITORY_RECORD"
     """
     The file session start records the notes repository origin's pointer names in.
+    """
+
+
+class TemporaryDirectoryVariable(EnvironmentVariable):
+    """
+    The variable that moves where programs make their temporary files.
+    """
+
+    TEMPORARY_DIRECTORY = "TMPDIR"
+    """
+    The directory, read on Linux and macOS.
     """
 
 
@@ -226,6 +252,22 @@ class InterpreterVariable(StrEnum):
     HASH_SEED = "PYTHONHASHSEED"
     """
     The seed the interpreter hashes strings with.
+    """
+
+
+class MeanwhileHookVariable(StrEnum):
+    """
+    The variables ``dataset/meanwhile-hook.sh`` reads.
+    """
+
+    WORKTREE = "MEANWHILE_WORKTREE"
+    """
+    The worktree the hook runs its command in.
+    """
+
+    COMMAND = "MEANWHILE_COMMAND"
+    """
+    The git command it runs, its words separated by spaces.
     """
 
 

@@ -45,13 +45,23 @@ class PatternPart:
             source=f"{self.grouped}+{self.laziness(shortest=shortest)}"
         )
 
-    def repeated(self, *, minimum: int, maximum: int) -> RegularExpression:
+    def repeated(
+        self, *, minimum: int, maximum: int, keeping_all: bool = False
+    ) -> RegularExpression:
         """
+        >>> digits = CharacterClass.DIGIT.repeated(minimum=1, maximum=2, keeping_all=True)
+        >>> RegularExpression.sequence(digits, "1").compiled().findall("11 211")
+        ['211']
+
         :param minimum: The fewest repeats.
         :param maximum: The most repeats.
+        :param keeping_all: Whether to match as many repeats as there are, never fewer
+            to let the rest match.
         :return: This part, repeated within those bounds.
         """
-        return RegularExpression(source=f"{self.grouped}{{{minimum},{maximum}}}")
+        return RegularExpression(
+            source=f"{self.grouped}{{{minimum},{maximum}}}{'+' if keeping_all else ''}"
+        )
 
     def captured_as(self, *, group: str) -> RegularExpression:
         """
@@ -334,6 +344,17 @@ class RegularExpression(PatternPart):
         :return: The part matching it, which can be repeated or made optional.
         """
         return cls(source=re.escape(text))
+
+    @classmethod
+    def whole_word(cls, *, text: str) -> RegularExpression:
+        """
+        >>> RegularExpression.whole_word(text="name").compiled().findall("name names name")
+        ['name', 'name']
+
+        :param text: Text that matches only itself.
+        :return: The part matching it only where no word character adjoins it.
+        """
+        return cls.sequence(Anchor.WORD_BOUNDARY, text, Anchor.WORD_BOUNDARY)
 
     @classmethod
     def either(cls, *alternatives: PatternPiece) -> RegularExpression:

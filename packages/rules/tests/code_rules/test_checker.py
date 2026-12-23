@@ -22,6 +22,7 @@ from basstler.code_rules.checker import (
 )
 from basstler.code_rules.prose_length import ProseLengthChecker
 from basstler.git.commands import GitCommandRunner
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DownstreamRequirementSnippet, ProseSnippet
 
@@ -63,6 +64,66 @@ def test_only_code_the_staged_change_touches_is_reported(repository):
     assert [violation.first_line > committed_lines for violation in violations] == [
         True
     ]
+
+
+@pytest.mark.parametrize(
+    ("setting", "value"),
+    [
+        ("diff.noprefix", "true"),
+        ("diff.mnemonicPrefix", "true"),
+        ("diff.external", "true"),
+    ],
+)
+def test_the_staged_change_is_read_however_git_shows_a_diff(
+    tmp_path: Path, setting: str, value: str
+):
+    """
+    A person's settings for the diffs they read do not hide a staged file from the
+    check.
+    """
+    path = NewRepositoryFile(source=ProseSnippet.OVERLONG_MODULE_DOCSTRING).stage_into(
+        directory=tmp_path
+    )
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("config", setting, value)
+
+    assert StagedLines(git=git).files == [path.resolve()]
+
+
+def test_the_lines_of_a_file_whose_name_is_not_ascii_are_its_own(repository):
+    """
+    They are neither missed nor counted as lines of the file listed before it.
+    """
+    path = repository / "überblick.py"
+    TextFile(path=path).write(text="first = 1\nsecond = 2\n")
+    git = GitCommandRunner(working_directory=repository)
+    git.run("add", path.name)
+
+    assert StagedLines(git=git).lines_by_file == {path.resolve(): {1, 2}}
+
+
+@pytest.mark.parametrize(
+    ("setting", "value"),
+    [("diff.interHunkContext", "5"), ("diff.shortened.textconv", "head -n 1")],
+)
+def test_only_the_changed_lines_are_read_however_git_shows_a_diff(
+    repository: Path, setting: str, value: str
+):
+    """
+    Lines between two changes are not counted as changed, and lines are counted in the
+    file itself, not in the text a person has git show for it.
+    """
+    TextFile(path=repository / ".gitattributes").write(text="*.py diff=shortened\n")
+    path = repository / "counted.py"
+    git = GitCommandRunner(working_directory=repository)
+    TextFile(path=path).write(text="first = 1\nsecond = 2\nthird = 3\n")
+    git.run("add", path.name)
+    git.run("commit", "--quiet", "--message", "Add the counted module")
+    TextFile(path=path).write(text="first = 10\nsecond = 2\nthird = 30\n")
+    git.run("add", path.name)
+    git.run("config", setting, value)
+
+    assert StagedLines(git=git).lines_by_file == {path.resolve(): {1, 3}}
 
 
 def test_code_a_staged_move_carries_over_unchanged_is_not_reported(repository):

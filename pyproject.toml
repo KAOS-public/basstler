@@ -121,6 +121,8 @@ ban-relative-imports = "all"
 [tool.pytest.ini_options]
 pythonpath = ["test_support"]
 
-# The code samples the rule checkers are tested on break the rules on purpose.
 [tool.krrood.check]
+# The code samples the rule checkers are tested on break the rules on purpose.
 exclude = ["^test_support/basstler_testing/dataset/"]
+# basstler imports typing constructs from typing: typing_extensions is no dependency.
+disabled-rules = ["TypeHintsRules.BUILTIN_GENERICS"]

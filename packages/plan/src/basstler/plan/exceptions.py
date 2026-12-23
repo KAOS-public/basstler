@@ -123,6 +123,32 @@ class MergeDisagreesError(CommandFailure, DataclassException, RuntimeError):
         )
 
 
+# %% a plan nothing was added to
+
+
+@dataclass(kw_only=True)
+class NewPlanWithoutItemsError(CommandFailure, DataclassException, ValueError):
+    """
+    Raised when a plan the notes branch does not hold is saved without any item.
+    """
+
+    @classproperty
+    def exit_code(cls) -> ManifestToolsExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return ManifestToolsExitCode.INVALID_MANIFEST
+
+    plan_identifier: str
+    """
+    The plan being saved.
+    """
+
+    def error_message(self) -> str:
+        return f"the new plan {self.plan_identifier!r} has no items"
+
+    def suggest_correction(self) -> str:
+        return "Add its first item to plan.yaml, then save it."
+
+
 # %% the repository's rules
 
 

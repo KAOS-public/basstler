@@ -279,3 +279,24 @@ def test_a_tree_holding_read_only_entries_is_removed_when_errors_are_ignored(
     DirectoryTree(root=tree, ignore_non_permission_errors=True).remove()
 
     assert not tree.exists()
+
+
+def test_an_entry_that_refuses_is_left_as_it_is_when_refused_entries_are_left(
+    tmp_path: Path,
+):
+    """
+    With :attr:`DirectoryTree.leave_refused_entries`, a permission error stands for a
+    file a program has open, which making it writable would not cure.
+    """
+    entry = tmp_path / "open"
+    TextFile(path=entry).write(text="pack")
+    entry.chmod(FileMode.READ_ONLY_DIRECTORY)
+    mode = entry.stat().st_mode
+    removals: list[str] = []
+
+    DirectoryTree(root=tmp_path, leave_refused_entries=True).handle_refusal(
+        removal=removals.append, path=entry.as_posix(), refusal=PermissionError()
+    )
+
+    assert removals == []
+    assert entry.stat().st_mode == mode
