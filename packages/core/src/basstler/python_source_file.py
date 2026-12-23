@@ -29,7 +29,7 @@ class PythonSourceFile(TextFile):
         """
         :return: The syntax tree Python compiles the source from, without its comments.
         """
-        return ast.parse(self.read())
+        return ast.parse(self.path.read_bytes(), filename=self.path.as_posix())
 
     def module_below(self, *, directory: Path, package: PythonModule) -> PythonModule:
         """

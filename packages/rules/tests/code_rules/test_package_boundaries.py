@@ -119,6 +119,7 @@ def test_every_form_of_absolute_import_is_read_in_the_order_written():
     renamed = "import os.path as system_path"
     guard = "from typing import TYPE_CHECKING"
     nested = "    import json"
+    after_nested = "from pathlib import PurePath"
     assert FileImports(path=path).statements == (
         statement(future, future, "__future__", "annotations"),
         statement(renamed, renamed, "os.path"),
@@ -131,6 +132,7 @@ def test_every_form_of_absolute_import_is_read_in_the_order_written():
         ),
         statement(guard, guard, "typing", "TYPE_CHECKING"),
         statement(nested, nested, "json"),
+        statement(after_nested, after_nested, "pathlib", "PurePath"),
     )
 
 

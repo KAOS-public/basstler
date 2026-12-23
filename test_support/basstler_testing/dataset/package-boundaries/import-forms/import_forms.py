@@ -17,8 +17,11 @@ from ..parent import cousin
 if TYPE_CHECKING:
     import json
 
+from pathlib import PurePath
+
 __all__ = [
     "Iterator",
+    "PurePath",
     "ReadOnlyMapping",
     "cousin",
     "json",
