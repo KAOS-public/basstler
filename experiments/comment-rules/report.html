@@ -3,52 +3,59 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Which of the eight new checkers to keep</title>
+<meta name="claude:search" content="Report on eight checkers for Python code style rules, measured on basstler and twelve public projects. A table gives for each rule how often it speaks, how many findings readers accepted, whether it can fix the code, and the advice to keep, narrow or drop it.">
 <style>
-:root { color-scheme: light dark; --line: #8885; --soft: #8882; --keep: #1a7f4b; --narrow: #a86500; --drop: #b3372f; }
-@media (prefers-color-scheme: dark) { :root { --keep: #5cc98d; --narrow: #e0a343; --drop: #ef8279; } }
+:root { color-scheme: light dark; --line: #8885; --soft: #8882; --keep: #1a7f4b; --here: #a86500; --drop: #b3372f; }
+@media (prefers-color-scheme: dark) { :root { --keep: #5cc98d; --here: #e0a343; --drop: #ef8279; } }
 body { font: 15px/1.45 system-ui, sans-serif; max-width: 1120px; margin: 0 auto; padding: 20px 16px; }
 h1 { font-size: 23px; margin: 0 0 6px; } h2 { font-size: 17px; margin: 20px 0 6px; } p { margin: 6px 0; max-width: 85ch; }
-.wide { overflow-x: auto; } table { border-collapse: collapse; width: 100%; min-width: 860px; font-size: 14px; }
+.wide { overflow-x: auto; } table { border-collapse: collapse; width: 100%; min-width: 940px; font-size: 14px; }
 th, td { text-align: left; vertical-align: top; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); }
 th { font-weight: 600; } td.n { white-space: nowrap; font-variant-numeric: tabular-nums; }
 code { font: 12.5px/1.4 ui-monospace, monospace; background: var(--soft); padding: 0 3px; border-radius: 3px; }
-.keep, .narrow, .drop { font-weight: 700; } .keep { color: var(--keep); } .narrow { color: var(--narrow); } .drop { color: var(--drop); }
+.keep, .here, .drop { font-weight: 700; } .keep { color: var(--keep); } .here { color: var(--here); } .drop { color: var(--drop); }
 ul { margin: 6px 0; padding-left: 20px; max-width: 85ch; } li { margin: 3px 0; }
 </style>
-<h1>Keep two of the eight checkers, narrow two, drop four</h1>
-<p>Each checker read 993,098 lines: basstler and twelve public Python projects. Two readers then judged 30 random
-findings per rule: the AI agent that wrote the checkers, and a Sonnet model that saw only the rule and the code. No
-person has judged them yet. A rule is ready
-when each reader accepts at least 8 of 10.</p>
+<h1>Keep three of the eight checkers, two of them for basstler only. Drop five.</h1>
+<p>A checker is a small program that reads code and reports each place that breaks one rule. We ran eight of them on
+993,098 lines: basstler and twelve public Python projects. Then readers looked at a random sample of the places each one
+reported. All readers are AI models: the author of the checkers, a Sonnet model that saw only the rule and the code, and
+a judge that came later and drew its own places. No person has judged them yet.</p>
+<p>The two middle columns ask different questions. <b>Breaks basstler's own rule:</b> is the report right, for a project
+that has chosen this rule? <b>A maintainer elsewhere would thank you:</b> is the change
+welcome in a project without the rule, too? We wanted at least 24 of 30 from both the author and Sonnet on the first question.</p>
 <div class="wide"><table>
-<tr><th>Rule</th><th>Findings<br>(per 1,000 lines)</th><th>Accepted of 30<br>author / Sonnet</th><th>Fixes</th><th>Advice</th><th>A real example</th></tr>
-<tr><td>Abbreviated names</td><td class="n">10,182 (10.25)</td><td class="n">27 / 25</td><td>none</td><td><span class="keep">Keep.</span> Only 3 findings in basstler.</td><td>pdm: <code>proc = subprocess.run(…)</code> should say <code>process</code>.</td></tr>
-<tr><td>Main work nested in a condition</td><td class="n">372 (0.37)</td><td class="n">24 / 24</td><td>171 in nine projects; no test broke</td><td><span class="keep">Keep, with its fix.</span> Just ready. No finding in basstler today.</td><td>pdm: all of <code>echo</code> stands in <code>if self.verbosity &gt;= verbosity:</code>. The fix returns first when it is lower.</td></tr>
-<tr><td>A plain type where a class exists</td><td class="n">550 (0.55)</td><td class="n">8 / 9</td><td>none</td><td><span class="narrow">Narrow.</span> Not ready, but the only one that was ahead of the reviewer: see below.</td><td>basstler: <code>branch: str</code>, though there is a class <code>Branch</code>.</td></tr>
-<tr><td>One value stored in two places</td><td class="n">69 (0.07)</td><td class="n">13 / 9</td><td>none</td><td><span class="narrow">Narrow.</span> Report only when the caller passes the same value twice.</td><td>nox: <code>_child_argv</code> takes <code>global_config</code> and a session that already holds it.</td></tr>
-<tr><td>Name says how, not what</td><td class="n">71 (0.07)</td><td class="n">9 / 9</td><td>none</td><td><span class="drop">Drop.</span> The wrapper or the cache is often what the name is about.</td><td>pdm: <code>LoggerWrapper</code> is a pipe that writes to a log.</td></tr>
-<tr><td>Method never uses its own object</td><td class="n">70 (0.07)</td><td class="n">6 / 2</td><td>none</td><td><span class="drop">Drop.</span> ruff and pylint already report all 30.</td><td>mitmproxy: <code>OptManager._parse_setval</code> reads only the option it is given.</td></tr>
-<tr><td>Method that only forwards</td><td class="n">217 (0.22)</td><td class="n">6 / 2</td><td>none: not provably safe</td><td><span class="drop">Drop.</span> Most hide a private object on purpose.</td><td>nox: <code>_create_venv</code> only calls <code>self.env_runner.ensure()</code>.</td></tr>
-<tr><td>JSON converted by hand</td><td class="n">63 (0.06)</td><td class="n">6 / 1</td><td>none</td><td><span class="drop">Drop.</span> Most write a format of their own.</td><td>mypy, wrongly reported: <code>ParamSpecType.serialize</code> writes a tagged format that no general tool writes.</td></tr>
+<tr><th>Rule</th><th>Places reported<br>(in basstler)</th><th>Breaks basstler's own rule<br>author, Sonnet; judge</th><th>A maintainer elsewhere would thank you<br>judge</th><th>Advice</th><th>A real example</th></tr>
+<tr><td>Abbreviated names</td><td class="n">9,814 (3)</td><td class="n">27, 25 of 29; 18 of 25</td><td class="n">2 of 25</td><td><span class="here">Keep for basstler only.</span> Other projects use short forms such as <code>env</code> on purpose.</td><td>pdm: <code>proc = subprocess.run(…)</code> should say <code>process</code>.</td></tr>
+<tr><td>Main work nested in a condition</td><td class="n">372 (0)</td><td class="n">24, 24 of 30; 25 of 25</td><td class="n">13 of 25</td><td><span class="keep">Keep, with its automatic fix.</span> The only one of the eight that has a fix.</td><td>pdm: all of <code>echo</code> stands in <code>if self.verbosity &gt;= verbosity:</code>. The fix returns first when it is lower.</td></tr>
+<tr><td>Plain text where a class exists</td><td class="n">81 (79)</td><td class="n">24, 25 of 30; not judged</td><td class="n">0 of 2, by us</td><td><span class="here">Keep for basstler only.</span> It now looks only for branches, commits, repositories and accounts. Before, it reported 550 places and most were wrong.</td><td>basstler: <code>branch: str</code>, though there is a class <code>Branch</code>.</td></tr>
+<tr><td>One value stored in two places</td><td class="n">69 (6)</td><td class="n">13, 9 of 30</td><td>not judged</td><td><span class="drop">Drop.</span> Often the two values differ. Telling them apart needs the code of every caller, for about 25 places in a million lines.</td><td>nox: <code>_child_argv</code> takes <code>global_config</code> and a session that already holds it.</td></tr>
+<tr><td>Name says how, not what</td><td class="n">71 (3)</td><td class="n">9, 9 of 30</td><td>not judged</td><td><span class="drop">Drop.</span> The wrapper or the cache is often what the name is about.</td><td>pdm: <code>LoggerWrapper</code> is a pipe that writes to a log.</td></tr>
+<tr><td>Method never uses its own object</td><td class="n">69 (5)</td><td class="n">6, 2 of 30</td><td>not judged</td><td><span class="drop">Drop.</span> The tools ruff and pylint already report all 30.</td><td>mitmproxy: <code>OptManager._parse_setval</code> reads only the option it is given.</td></tr>
+<tr><td>Method that only forwards</td><td class="n">216 (5)</td><td class="n">6, 2 of 30</td><td>not judged</td><td><span class="drop">Drop.</span> Most hide a private object on purpose.</td><td>nox: <code>_create_venv</code> only calls <code>self.env_runner.ensure()</code>.</td></tr>
+<tr><td>JSON converted by hand</td><td class="n">63 (3)</td><td class="n">6, 1 of 30</td><td>not judged</td><td><span class="drop">Drop.</span> Most write a format of their own.</td><td>mypy, wrongly reported: <code>ParamSpecType.serialize</code> writes a tagged format that no general tool writes.</td></tr>
 </table></div>
+<p>Nothing is removed yet: dropping the five is your decision.</p>
+<h2>Is the automatic fix safe?</h2>
+<p>The judge found that it could write code that Python cannot read, when a condition runs over several lines. That is
+corrected, and a result Python cannot read is now never written. We fixed 169 places in nine projects, and no test
+failed that passed before. All 33 small programs the judge wrote to break it now give the same output as before.</p>
+<p><b>In another project, apply this one fix only.</b> The command <code>basstler code-rules fix</code> applies every fix
+basstler has, and some of them add <code>import basstler</code> to the files.</p>
 <h2>Would they have helped before a review?</h2>
-<p>We ran all eight on 20 past pull requests of basstler, as they were before their first review. The plain-type rule
-spoke in 7 of them. In 5, the reviewer then asked for the same thing on the same line (7 lines). The rule about
-names spoke once, and the reviewer did not ask for it. The other six found nothing.</p>
-<h2>Is one sentence in the instructions enough?</h2>
-<p>For small tasks, yes. Sonnet wrote ten small modules for each of three rules, as counted by the checkers:</p>
-<ul>
-<li><b>Abbreviated names:</b> 7 of 10 broke the rule without instructions, 0 with basstler's own.</li>
-<li><b>Plain types:</b> 8 of 10 without instructions when the class was not shown, 0 with basstler's own.</li>
-<li><b>Nested main work:</b> 0 of 10, even without instructions.</li>
-</ul>
-<p>basstler's instructions already say all three things, and saying them once more changed nothing. In
-the five pull requests above, the instructions already asked for the most specific type, and it was still missed,
-so small tasks do not settle the question for long work. (The stricter sentence about plain types was there in only one of the five.)</p>
+<p>We ran all eight on 20 past pull requests of basstler, as they were before their first review. The plain-text rule
+reported 29 places in 4 of them. In all 4 the reviewer then asked for the same thing on the same line, 6 lines in all. The
+others were no help. This is no blind test: the rules were written from what this same reviewer often asks for.</p>
+<h2>Would a sentence in the instructions do instead?</h2>
+<p>For small tasks, basstler's instructions as they are were enough. Sonnet wrote ten small modules for each rule. Without
+instructions, 7 of 10 had abbreviated names, and 8 of 10 used plain text where a class existed that they had not been
+shown. With basstler's instructions, none did. Nested work never appeared, even without instructions, so that task says
+nothing. Long work is not tested, and in the pull requests above the instructions were there and the places still slipped through.</p>
 <h2>What to know before you decide</h2>
 <ul>
-<li>Three rules were changed once after a first sample, and judged on a fresh one: names, nested work, stored twice.</li>
-<li>“The two kept rules” were not named anywhere. We took “name says how” and “method never uses its own object”.</li>
-<li>The fix was tried on nine projects. Some of their tests fail here without it too; the same ones fail with it.</li>
+<li>The numbers are rough. With 24 of 30, the true share is probably between 62% and 91%.</li>
+<li>Projects take turns in a sample, so a small project counts as much as a large one. The shares are not shares of all places.</li>
+<li>The limit of 24 of 30 came with the task, but the project's history first shows it after the counting.</li>
+<li>Four rules were changed once after a first sample, and judged on a fresh one: the first four in the table.</li>
 </ul>
 </html>
