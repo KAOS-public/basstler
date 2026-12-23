@@ -65,6 +65,13 @@ class ReviewAskingStep(TurnEndStep):
 
 
 @dataclass(frozen=True, kw_only=True)
+class SecondReviewAskingStep(ReviewAskingStep):
+    """
+    Another step of the same phase, told apart from the first by its class.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class ChangingStep(RecordingStep):
     """
     A step that may change the work.
