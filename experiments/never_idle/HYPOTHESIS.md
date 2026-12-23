@@ -1,0 +1,97 @@
+# Never idle: what is claimed before anything is built or measured
+
+Written 2026-12-23, before any finder existed and before any finding was seen. The text
+above the line "Notes" is not edited afterwards; what is learned later is a dated note.
+
+## Problem
+
+An orchestrator (a session that starts other sessions on plan items) runs out of work it
+may do: what is left waits for a review or an answer. It then stops, or starts something
+nobody wanted.
+
+## Idea
+
+One command, `basstler find-work`, looks for the next useful work by proof instead of
+asking a model for ideas. When it finds none, it says so, and the loop ends.
+
+## Words used
+
+- **Finder**: a small program that looks for one kind of defect.
+- **Finding**: one defect, with where it is, its **evidence** (what a reader can see for
+  themselves) and its **check**: a command that fails today and passes once it is fixed.
+  A defect without such a check is not proposed.
+- **Round**: find, choose one piece of work, build it with the failing check first, have it
+  judged, keep it or throw it away.
+- **Judge**: a fresh agent that gets the finding and the diff, and nothing else.
+- **Reader**: a fresh agent that gets statements about basstler and the code, but not where
+  a statement came from.
+- **Real**: what the statement says about the code is true. **Worth a pull request**: a
+  maintainer would want it done, as a pull request of its own, as things stand.
+
+## Finders to be tried
+
+| Finder | Finds |
+|---|---|
+| documented command | a `basstler ...` command, flag or `python -m basstler...` module that a document names and that does not exist |
+| broken reference | a docstring's role (`:class:` and the like) or a document's link or path naming what does not exist |
+| untested function | a function no test notices: the tests still pass when it always raises |
+| unreached definition | a function, class or constant nothing but tests, or nothing at all, names |
+| repeated function | functions with the same body in several places |
+| error without next step | an error whose `suggest_correction` says nothing |
+
+Left out on purpose: code that breaks a rule `basstler code-rules check` already checks
+(AGENTS.md says such code stays until a change touches it); it is a rival below instead.
+A finder that turns out useless on the settling half is dropped, and the report says so.
+
+## Settling and testing
+
+The finders are written and adjusted looking only at the **settling half**: `docs/` and the
+distributions basstler, build, core, git, github, orchestration, packaging, recommender and
+rules (about 37,000 lines). They are then frozen (the commit is named in a note) and run
+once on the **test half**: everything else outside tests, that is hub, notes, plan,
+review-triage, reviews, stack, `plugin/`, `scripts/` and the documents at the root (about
+57,000 lines). The loop works on the test half and goes on to the settling half only if the
+test half runs out, which is then reported.
+
+## Hypotheses, with the number that decides each
+
+- **H1 - the findings are real.** Of a random sample (seed 20261223) of up to 30 findings of
+  the test half, at least 70% are real by both of two readers. *Refuted* below 70%.
+- **H2 - they are worth doing.** At least 50% of up to 20 pieces of work drawn at random
+  from the test half are judged worth a pull request by at least two of three readers, **and**
+  this share is not more than 15 points below that of 20 not-started plan items of basstler
+  drawn at random. All are shown as one line of the same form, mixed and unlabelled.
+  *Refuted* if either half fails.
+- **H3 - the loop runs by itself.** 10 rounds without a person, and at least 7 results pass
+  the judge. *Refuted* otherwise.
+- **H4 - it does not drift into trivia.** The share of rounds worth a pull request (by the
+  readers of H2, who see the rounds' findings in the same mixed list) falls by no more than
+  a third from the first five rounds to the last five. *Refuted* otherwise.
+- **H5 - it does not live on its own making.** After the rounds, at most 1 in 10 findings of
+  the command are ones the loop's own changes created. *Refuted* above.
+- **H6 - it knows when to stop.** On a small clean repository made for this it says that
+  nothing worth doing is left; with one defect planted per finder it finds every one, and
+  after they are fixed it says nothing is left again. *Refuted* if any of the three fails.
+
+## Rivals
+
+- **Plain agent**: 10 fresh agents, each asked only "find something worth improving in
+  basstler, and say how you know", on the same commit. Their answers go into the lists of H1
+  and H2 in the same form. The finders are worth having over the plain agent only if **R1**:
+  they are at least as often real; **R2**: at most 10 points less often worth a pull request;
+  and **R3**: they beat it in at least one of repeated proposals (share of answers that
+  repeat an earlier one), cost per proposal, or the stop: 3 plain agents on the clean
+  repository of H6, asked the same, are expected to propose something anyway in at least 2
+  of 3 cases.
+- **What basstler already does**: `basstler code-rules check --all-lines` over the test half.
+  10 of its violations, drawn at random, go into the list of H2.
+
+## What the numbers can carry
+
+20 items give a share about 20 points uncertain either way (95%), so a difference between
+two groups below about 30 points is not proven by this sample; the intervals are reported.
+Readers are agents, not the user: they stand in for the user's judgement and may be wrong
+in the same direction. The writer of the finders also builds the rounds; the judge and the
+readers do not know the author's opinion.
+
+## Notes
