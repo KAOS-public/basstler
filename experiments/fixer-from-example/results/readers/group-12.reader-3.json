@@ -1,0 +1,67 @@
+[
+ {
+  "number": 1,
+  "accept": true,
+  "reason": "Replaces the bare flag with the equivalent enum member, as the structured data rule asks, without changing behaviour."
+ },
+ {
+  "number": 2,
+  "accept": true,
+  "reason": "Uses the shared enum member for the same `--heads` flag, so behaviour is unchanged."
+ },
+ {
+  "number": 3,
+  "accept": false,
+  "reason": "Replaces `--heads` with `NO_TAGS`, a different option that no longer restricts `ls-remote` to branches."
+ },
+ {
+  "number": 4,
+  "accept": false,
+  "reason": "Swaps `--heads` for `NO_TAGS`, which changes the query so the test no longer checks specifically for a published branch."
+ },
+ {
+  "number": 5,
+  "accept": true,
+  "reason": "Replaces the literal flag with the matching enum member and keeps the same git command."
+ },
+ {
+  "number": 6,
+  "accept": true,
+  "reason": "Uses the enum member for the same flag, following the structured data rule with no behaviour change."
+ },
+ {
+  "number": 7,
+  "accept": true,
+  "reason": "Derives the member from the shared `GitOption.HEADS`, so the flag is spelled in one place and its value stays the same."
+ },
+ {
+  "number": 8,
+  "accept": true,
+  "reason": "Replaces the bare flag with the equivalent enum member from the same distribution, preserving behaviour."
+ },
+ {
+  "number": 9,
+  "accept": true,
+  "reason": "Uses the matching enum member for `--heads`, so the listing still returns only branches."
+ },
+ {
+  "number": 10,
+  "accept": false,
+  "reason": "Replaces `--heads` with `NO_TAGS`, so the check is no longer limited to branches and can give a wrong answer."
+ },
+ {
+  "number": 11,
+  "accept": true,
+  "reason": "Replaces the literal flag with the equivalent enum member without changing what the test checks."
+ },
+ {
+  "number": 12,
+  "accept": true,
+  "reason": "Uses the shared enum member for the same flag, so the command and its exit status handling are unchanged."
+ },
+ {
+  "number": 13,
+  "accept": true,
+  "reason": "Replaces the hardcoded flag with the matching enum member and keeps the test's behaviour."
+ }
+]

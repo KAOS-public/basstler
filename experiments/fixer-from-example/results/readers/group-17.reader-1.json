@@ -1,0 +1,42 @@
+[
+ {
+  "number": 1,
+  "accept": true,
+  "reason": "Replaces the hand-spelled quiet fetch with the runner's own fetch method, passing the same tags option and remote, so behaviour is kept and duplication removed."
+ },
+ {
+  "number": 2,
+  "accept": false,
+  "reason": "Uses self.runner in a module-level function that has no self, and fetches tags from origin instead of the fork's upstream base branch."
+ },
+ {
+  "number": 3,
+  "accept": true,
+  "reason": "Uses the existing fetch method with the same upstream remote and branch, keeping behaviour and shortening the call."
+ },
+ {
+  "number": 4,
+  "accept": true,
+  "reason": "Uses the existing fetch method with the same fork remote and branch, keeping behaviour while removing the repeated command spelling."
+ },
+ {
+  "number": 5,
+  "accept": false,
+  "reason": "Refers to self, which does not exist in this function, and no longer fetches the configured upstream remote and base."
+ },
+ {
+  "number": 6,
+  "accept": true,
+  "reason": "Uses the existing fetch method with the same fork remote and base branch, so behaviour is unchanged and duplication is reduced."
+ },
+ {
+  "number": 7,
+  "accept": true,
+  "reason": "Replaces the raw quiet fetch after the push with the equivalent fetch method and identical arguments."
+ },
+ {
+  "number": 8,
+  "accept": false,
+  "reason": "Refers to git and configuration, which are not defined in this test helper method, and drops fetching the tags from origin that the test relies on."
+ }
+]

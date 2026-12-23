@@ -1,0 +1,67 @@
+[
+ {
+  "number": 1,
+  "accept": false,
+  "reason": "It replaces `--quiet` with `GitOption.FORCE`, which changes the command, and `git commit` has no `--force` option, so the fixture would fail."
+ },
+ {
+  "number": 2,
+  "accept": true,
+  "reason": "It replaces the bare `--quiet` flag with the equivalent `GitOption.QUIET` member, as the structured data rule asks, and behaviour stays the same."
+ },
+ {
+  "number": 3,
+  "accept": true,
+  "reason": "It uses the existing enum member for the `--quiet` flag without changing the checkout."
+ },
+ {
+  "number": 4,
+  "accept": true,
+  "reason": "It uses `GitOption.QUIET` for the same flag, so the orphan checkout behaves as before and the literal is gone."
+ },
+ {
+  "number": 5,
+  "accept": true,
+  "reason": "It swaps the literal `--quiet` for the equivalent enum member in the fetch, keeping behaviour."
+ },
+ {
+  "number": 6,
+  "accept": true,
+  "reason": "It names the commit's `--quiet` flag through `GitOption.QUIET`, with the same behaviour and closer to the rules."
+ },
+ {
+  "number": 7,
+  "accept": true,
+  "reason": "It replaces the hardcoded `--quiet` with the equivalent enum member, and the test does the same thing."
+ },
+ {
+  "number": 8,
+  "accept": false,
+  "reason": "It turns `--quiet` into `GitOption.FORCE`, an option `git commit` does not accept, so the test setup would break."
+ },
+ {
+  "number": 9,
+  "accept": true,
+  "reason": "It uses `GitOption.QUIET` for the same merge flag and keeps behaviour, though the line now needs a `ruff format` rewrap."
+ },
+ {
+  "number": 10,
+  "accept": true,
+  "reason": "It replaces the literal `--quiet` with the equivalent enum member, and the commit is unchanged."
+ },
+ {
+  "number": 11,
+  "accept": true,
+  "reason": "It uses the enum member for the fetch's `--quiet` flag with no change in behaviour."
+ },
+ {
+  "number": 12,
+  "accept": false,
+  "reason": "It replaces `--quiet` with `GitOption.FORCE`, which mistakenly makes the fetch forced and no longer quiet."
+ },
+ {
+  "number": 13,
+  "accept": true,
+  "reason": "It replaces the literal `--quiet` in the push with the equivalent `GitOption.QUIET`, keeping behaviour."
+ }
+]

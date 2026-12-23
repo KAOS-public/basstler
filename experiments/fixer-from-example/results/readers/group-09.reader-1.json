@@ -1,0 +1,67 @@
+[
+ {
+  "number": 1,
+  "accept": false,
+  "reason": "The `-m` here is Python's run-module flag, not git's message option, so `GitOption.MESSAGE` is an inaccurate name that ties the interpreter call to an unrelated enum."
+ },
+ {
+  "number": 2,
+  "accept": false,
+  "reason": "The argument is the Python interpreter's module flag, so naming it as git's commit message option misleads the reader."
+ },
+ {
+  "number": 3,
+  "accept": false,
+  "reason": "The expected value is Python's module flag, which already has its own member in `WindowlessInterpreterWord.MODULE`; git's message option is the wrong concept."
+ },
+ {
+  "number": 4,
+  "accept": true,
+  "reason": "This `-m` is the message option of `git commit`, so the existing enum member replaces a bare literal with the same meaning and behaviour."
+ },
+ {
+  "number": 5,
+  "accept": false,
+  "reason": "The `-m` is passed to a Python interpreter to run a module, so git's message option is semantically wrong here."
+ },
+ {
+  "number": 6,
+  "accept": false,
+  "reason": "The `-m` is the Python interpreter's module flag, not git's message option, so the new name is misleading."
+ },
+ {
+  "number": 7,
+  "accept": false,
+  "reason": "It replaces `-m` with `GitOption.QUIET`, so `git commit` gets no message option and treats `first` as a path, which breaks the fixture."
+ },
+ {
+  "number": 8,
+  "accept": false,
+  "reason": "It replaces Python's `-m` with git's quiet option, so the interpreter no longer runs the module and the test breaks."
+ },
+ {
+  "number": 9,
+  "accept": false,
+  "reason": "`MODULE` is the Python interpreter's module flag; deriving it from git's message option couples two unrelated concepts that only share the same text."
+ },
+ {
+  "number": 10,
+  "accept": true,
+  "reason": "This `-m` is the message option of `git commit`, so using the existing enum member keeps behaviour and follows the structured data rule."
+ },
+ {
+  "number": 11,
+  "accept": false,
+  "reason": "It replaces `-m` with `GitOption.QUIET`, so the commit message is treated as a path and the commit fails."
+ },
+ {
+  "number": 12,
+  "accept": false,
+  "reason": "The `-m` tells the Python interpreter to run a module, so naming it git's message option is inaccurate."
+ },
+ {
+  "number": 13,
+  "accept": false,
+  "reason": "The `-m` is Python's module flag, not git's message option, and the change also makes a standalone formatting script depend on the basstler package."
+ }
+]

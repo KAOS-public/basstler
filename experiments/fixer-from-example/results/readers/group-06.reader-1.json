@@ -1,0 +1,32 @@
+[
+ {
+  "number": 1,
+  "accept": false,
+  "reason": "It replaces the listing of the handover directory's paths with object names from `NotesBranch.tip` through an undefined `notes`, so the handover can no longer be read."
+ },
+ {
+  "number": 2,
+  "accept": false,
+  "reason": "It uses an undefined `notes` and `NotesBranch.tip` instead of `self.git` and `self.tip`, and drops the restriction to the plans directory."
+ },
+ {
+  "number": 3,
+  "accept": false,
+  "reason": "The test is a plain function, so `self` and `plans` are undefined and it fails with a `NameError`."
+ },
+ {
+  "number": 4,
+  "accept": true,
+  "reason": "It replaces the bare `-r` flag with the shared `GitOption.RECURSIVE` member and keeps the command the same, though the long line and import order still need the formatter."
+ },
+ {
+  "number": 5,
+  "accept": true,
+  "reason": "It replaces only the bare `-r` flag with the `GitOption.RECURSIVE` enum member, as the structured data rule asks, and keeps the other arguments."
+ },
+ {
+  "number": 6,
+  "accept": true,
+  "reason": "The test runs the same command, with the bare `-r` flag now named by the shared `GitOption.RECURSIVE` member."
+ }
+]

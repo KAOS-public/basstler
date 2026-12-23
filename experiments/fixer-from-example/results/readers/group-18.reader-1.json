@@ -1,0 +1,57 @@
+[
+ {
+  "number": 1,
+  "accept": false,
+  "reason": "`commit_at` takes `reference` as keyword-only, so the positional call raises TypeError instead of the expected GitCommandFailed."
+ },
+ {
+  "number": 2,
+  "accept": false,
+  "reason": "`commit_at` would call itself instead of running git, and the positional argument to a keyword-only parameter raises TypeError."
+ },
+ {
+  "number": 3,
+  "accept": false,
+  "reason": "The positional call to the keyword-only `commit_at` raises TypeError, and the object looked up is a file's blob, not a commit, so the name would mislead."
+ },
+ {
+  "number": 4,
+  "accept": false,
+  "reason": "`commit_at` as shown takes `reference` as keyword-only, so the positional call raises TypeError and the test no longer sees GitCommandFailed."
+ },
+ {
+  "number": 5,
+  "accept": false,
+  "reason": "It replaces the method body with a call on an undefined `fork_checkout` and a hardcoded nonexistent reference, ignoring the parameter."
+ },
+ {
+  "number": 6,
+  "accept": false,
+  "reason": "`commit_at` as shown accepts `reference` only by keyword, so this positional call raises TypeError; it also leaves the identical upstream lookup on the line above unchanged."
+ },
+ {
+  "number": 7,
+  "accept": false,
+  "reason": "The positional call to the keyword-only `commit_at` raises TypeError, and the method resolves a tree, not a commit, so the call would be misleading."
+ },
+ {
+  "number": 8,
+  "accept": false,
+  "reason": "`self` and `reference` are undefined in this test function, so it raises NameError instead of exercising the failing git command."
+ },
+ {
+  "number": 9,
+  "accept": false,
+  "reason": "`commit_at` as shown accepts `reference` only by keyword, so this positional call raises TypeError; it also leaves the identical fork lookup on the next line unchanged."
+ },
+ {
+  "number": 10,
+  "accept": false,
+  "reason": "It replaces the tree lookup with a call on an undefined `fork_checkout` and a hardcoded nonexistent reference, breaking `tree_of`."
+ },
+ {
+  "number": 11,
+  "accept": false,
+  "reason": "`commit_at` as shown accepts `reference` only by keyword, so `commit_at(\"HEAD\")` raises TypeError after the push has already happened."
+ }
+]

@@ -1,0 +1,67 @@
+[
+ {
+  "number": 1,
+  "accept": false,
+  "reason": "Replaces `--quiet` with `GitOption.FORCE`, which is a different flag that `git commit` does not accept, so the fixture breaks."
+ },
+ {
+  "number": 2,
+  "accept": true,
+  "reason": "Replaces the literal `--quiet` with the equivalent enum member `GitOption.QUIET`, as the structured data rule asks, with the same behaviour."
+ },
+ {
+  "number": 3,
+  "accept": true,
+  "reason": "Uses `GitOption.QUIET` for the same `--quiet` flag on checkout, so behaviour is kept and the flag has a single source."
+ },
+ {
+  "number": 4,
+  "accept": true,
+  "reason": "Uses `GitOption.QUIET` for the same `--quiet` flag on the orphan checkout, following the rule on command flags."
+ },
+ {
+  "number": 5,
+  "accept": true,
+  "reason": "Uses `GitOption.QUIET` for the same `--quiet` flag on fetch, with behaviour unchanged."
+ },
+ {
+  "number": 6,
+  "accept": true,
+  "reason": "Replaces the bare `--quiet` flag of the commit with the equivalent enum member, with behaviour unchanged."
+ },
+ {
+  "number": 7,
+  "accept": true,
+  "reason": "Uses `GitOption.QUIET` for the same `--quiet` flag on checkout, following the rule on command flags."
+ },
+ {
+  "number": 8,
+  "accept": false,
+  "reason": "Replaces `--quiet` with `GitOption.FORCE`, which `git commit` does not accept, so the test setup fails."
+ },
+ {
+  "number": 9,
+  "accept": true,
+  "reason": "Uses `GitOption.QUIET` for the same `--quiet` flag on merge, with behaviour unchanged; the line only needs rewrapping by the formatter."
+ },
+ {
+  "number": 10,
+  "accept": true,
+  "reason": "Replaces the bare `--quiet` flag of the commit with the equivalent enum member, with behaviour unchanged."
+ },
+ {
+  "number": 11,
+  "accept": true,
+  "reason": "Uses `GitOption.QUIET` for the same `--quiet` flag on fetch, with behaviour unchanged."
+ },
+ {
+  "number": 12,
+  "accept": false,
+  "reason": "Replaces `--quiet` with `GitOption.FORCE`, turning a quiet fetch into a forced one and changing what the command does by mistake."
+ },
+ {
+  "number": 13,
+  "accept": true,
+  "reason": "Uses `GitOption.QUIET` for the same `--quiet` flag on push, following the rule on command flags with behaviour unchanged."
+ }
+]

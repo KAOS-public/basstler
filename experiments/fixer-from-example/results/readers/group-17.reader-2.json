@@ -1,0 +1,42 @@
+[
+ {
+  "number": 1,
+  "accept": true,
+  "reason": "Uses the runner's existing fetch method for the same quiet fetch of tags from origin, removing a hand-spelled git command."
+ },
+ {
+  "number": 2,
+  "accept": false,
+  "reason": "In a module-level function there is no self, so this raises NameError, and it fetches the wrong remote and arguments."
+ },
+ {
+  "number": 3,
+  "accept": true,
+  "reason": "Replaces the spelled-out quiet fetch with the runner's fetch method, keeping the same remote and branch."
+ },
+ {
+  "number": 4,
+  "accept": true,
+  "reason": "Fetches the same branch from the fork remote through the shared fetch method instead of duplicating the command."
+ },
+ {
+  "number": 5,
+  "accept": false,
+  "reason": "self is undefined in this function, and the upstream base would no longer be fetched from the configured upstream remote."
+ },
+ {
+  "number": 6,
+  "accept": true,
+  "reason": "Same fetch of the fork's base branch, expressed through the runner's fetch method."
+ },
+ {
+  "number": 7,
+  "accept": true,
+  "reason": "Keeps the fetch after the push with the same remote and branch while reusing the shared fetch method."
+ },
+ {
+  "number": 8,
+  "accept": false,
+  "reason": "git and configuration are not defined in this test helper, and the tags from origin would no longer be fetched in the runner."
+ }
+]

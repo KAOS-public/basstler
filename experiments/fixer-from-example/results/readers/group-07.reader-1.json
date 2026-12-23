@@ -1,0 +1,67 @@
+[
+ {
+  "number": 1,
+  "accept": true,
+  "reason": "Replaces the bare flag with the shared enum member of the same value, so behaviour is unchanged."
+ },
+ {
+  "number": 2,
+  "accept": true,
+  "reason": "Uses the shared GitOption.NAME_ONLY instead of a repeated literal, with the same behaviour."
+ },
+ {
+  "number": 3,
+  "accept": false,
+  "reason": "Replaces --name-only with GitOption.RECURSIVE, so ls-tree prints modes and hashes instead of bare paths and the path parsing breaks."
+ },
+ {
+  "number": 4,
+  "accept": false,
+  "reason": "Replaces --name-only with GitOption.RECURSIVE, so the diff no longer lists only file names and the assertion breaks."
+ },
+ {
+  "number": 5,
+  "accept": true,
+  "reason": "Uses the shared enum member for the same flag, so the test still checks the same thing."
+ },
+ {
+  "number": 6,
+  "accept": true,
+  "reason": "Replaces the repeated literal with the equivalent shared enum member."
+ },
+ {
+  "number": 7,
+  "accept": true,
+  "reason": "Names the flag through the shared enum with the same behaviour, though the line is now over-long and needs a ruff format pass."
+ },
+ {
+  "number": 8,
+  "accept": true,
+  "reason": "Replaces the bare flag with the equivalent shared enum member, as the structured data rule asks."
+ },
+ {
+  "number": 9,
+  "accept": true,
+  "reason": "Uses GitOption.NAME_ONLY for the same flag, so the test's behaviour is unchanged."
+ },
+ {
+  "number": 10,
+  "accept": false,
+  "reason": "Sets NAME_ONLY to GitOption.RECURSIVE, which passes the wrong flag to git merge-tree and contradicts the member's name and docstring."
+ },
+ {
+  "number": 11,
+  "accept": true,
+  "reason": "Replaces the literal flag with the equivalent shared enum member and keeps the assertion the same."
+ },
+ {
+  "number": 12,
+  "accept": true,
+  "reason": "Uses the shared enum member for the same flag, so the listing is unchanged."
+ },
+ {
+  "number": 13,
+  "accept": true,
+  "reason": "Derives the member from the shared GitOption definition, so the flag has one source and the same value."
+ }
+]

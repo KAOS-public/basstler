@@ -1,0 +1,67 @@
+[
+ {
+  "number": 1,
+  "accept": true,
+  "reason": "Replaces the bare flag with the shared GitOption.FORCE member without changing the command, as the structured data rule asks."
+ },
+ {
+  "number": 2,
+  "accept": true,
+  "reason": "Uses GitOption.FORCE for the same `--force` flag, so behaviour is kept and one hardcoded literal goes away."
+ },
+ {
+  "number": 3,
+  "accept": true,
+  "reason": "Uses the enum member for the force push to the upstream fixture, with the same command and a single source for the flag."
+ },
+ {
+  "number": 4,
+  "accept": false,
+  "reason": "Replaces `--force` with GitOption.QUIET, so the worktree removal is no longer forced and fails on a dirty worktree, which `attempt` hides."
+ },
+ {
+  "number": 5,
+  "accept": true,
+  "reason": "Swaps the literal `--force` for GitOption.FORCE, keeping the push identical and following the rule on fixed strings."
+ },
+ {
+  "number": 6,
+  "accept": true,
+  "reason": "Uses GitOption.FORCE in place of the literal flag, with the same git branch command."
+ },
+ {
+  "number": 7,
+  "accept": true,
+  "reason": "Replaces the literal force flag of the push with the equivalent enum member, preserving behaviour."
+ },
+ {
+  "number": 8,
+  "accept": false,
+  "reason": "Replaces `--force` with GitOption.QUIET, so undoing the worktree fails when it holds modified or untracked files."
+ },
+ {
+  "number": 9,
+  "accept": false,
+  "reason": "Replaces `--force` with GitOption.QUIET, so a notes worktree with leftover changes is no longer removed by git and its registration can stay behind."
+ },
+ {
+  "number": 10,
+  "accept": true,
+  "reason": "Uses GitOption.FORCE for the same flag, leaving the test's push unchanged and removing a hardcoded string."
+ },
+ {
+  "number": 11,
+  "accept": true,
+  "reason": "Replaces the literal with GitOption.FORCE in the branch command, keeping behaviour and following the structured data rule."
+ },
+ {
+  "number": 12,
+  "accept": true,
+  "reason": "Names the force flag through the shared enum in production code, with the push command unchanged."
+ },
+ {
+  "number": 13,
+  "accept": true,
+  "reason": "Uses GitOption.FORCE for the same flag in the scratch repository's push, preserving behaviour and removing a literal."
+ }
+]

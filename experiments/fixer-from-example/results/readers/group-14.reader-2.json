@@ -1,0 +1,67 @@
+[
+ {
+  "number": 1,
+  "accept": true,
+  "reason": "Replaces the bare flag literal with the equivalent GitOption.DETACH member, as the structured-data rule asks, with no behaviour change."
+ },
+ {
+  "number": 2,
+  "accept": false,
+  "reason": "Replaces --detach with GitOption.FORCE, a different flag that drops the explicit detachment and turns off git's worktree safety checks."
+ },
+ {
+  "number": 3,
+  "accept": true,
+  "reason": "Uses the enum member for the same --detach flag, so behaviour is unchanged and the literal is gone."
+ },
+ {
+  "number": 4,
+  "accept": true,
+  "reason": "Uses GitOption.DETACH for the same flag, in line with the rule on strings that name fixed things."
+ },
+ {
+  "number": 5,
+  "accept": true,
+  "reason": "Replaces the --detach literal with the equivalent enum member and keeps the test's behaviour."
+ },
+ {
+  "number": 6,
+  "accept": true,
+  "reason": "The worktree is still added detached, with the flag now named by its enum member."
+ },
+ {
+  "number": 7,
+  "accept": true,
+  "reason": "The checkout is still detached by the same flag, now spelled through GitOption as the rules ask."
+ },
+ {
+  "number": 8,
+  "accept": true,
+  "reason": "Swaps the flag literal for the equivalent enum member without changing what the helper does."
+ },
+ {
+  "number": 9,
+  "accept": false,
+  "reason": "Replaces --detach with GitOption.FORCE, so HEAD stays on the child branch and the following branch deletion fails."
+ },
+ {
+  "number": 10,
+  "accept": true,
+  "reason": "The scratch worktree is still added detached, with the literal replaced by its enum member."
+ },
+ {
+  "number": 11,
+  "accept": true,
+  "reason": "Uses GitOption.DETACH for the same flag, so the branch can still be deleted afterwards and the literal is gone."
+ },
+ {
+  "number": 12,
+  "accept": true,
+  "reason": "Replaces the --detach literal with the equivalent enum member and keeps the test's behaviour."
+ },
+ {
+  "number": 13,
+  "accept": false,
+  "reason": "Replaces --detach with GitOption.FORCE, which changes the command: a branch name would be checked out instead of detached, and safety checks are overridden."
+ }
+]

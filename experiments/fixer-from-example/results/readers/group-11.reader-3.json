@@ -1,0 +1,42 @@
+[
+ {
+  "number": 1,
+  "accept": true,
+  "reason": "Replaces the bare flag string with the matching `GitOption.SHOW_CURRENT` member, as the structured-data rule asks, with the same behaviour."
+ },
+ {
+  "number": 2,
+  "accept": true,
+  "reason": "Uses the shared enum member for `--show-current` without changing the command; the line is one character over 88, which the format hook will wrap."
+ },
+ {
+  "number": 3,
+  "accept": true,
+  "reason": "Replaces the literal flag with the equivalent `GitOption.SHOW_CURRENT` member, so the test checks the same thing."
+ },
+ {
+  "number": 4,
+  "accept": true,
+  "reason": "Derives the duplicate enum value from `GitOption.SHOW_CURRENT`, so the flag is spelled in one place and its value stays the same."
+ },
+ {
+  "number": 5,
+  "accept": false,
+  "reason": "`GitOption.HEADS` is a different flag from `--show-current`, so the command no longer prints the checked-out branch and the test breaks."
+ },
+ {
+  "number": 6,
+  "accept": false,
+  "reason": "`GitOption.HEADS` replaces `--show-current` with the wrong flag, so the check for the checked-out base branch fails and the wrong way of moving the ref is taken."
+ },
+ {
+  "number": 7,
+  "accept": true,
+  "reason": "Replaces the literal flag with the equivalent `GitOption.SHOW_CURRENT` member and keeps the behaviour."
+ },
+ {
+  "number": 8,
+  "accept": false,
+  "reason": "`GitOption.HEADS` is not `--show-current`, so the assertion no longer reads the current branch and the test breaks."
+ }
+]

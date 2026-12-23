@@ -1,0 +1,7 @@
+[
+ {
+  "number": 1,
+  "accept": true,
+  "reason": "Replaces a hardcoded git flag with the shared `GitOption` enum member, as the structured-data rule asks, and keeps the behaviour the same, assuming `GitOption.ONE_COMMIT` is `--max-count=1` and is already imported, which the diff does not show; the line may also need a `ruff format` pass at 89 characters."
+ }
+]

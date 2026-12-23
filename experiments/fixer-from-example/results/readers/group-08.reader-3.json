@@ -1,0 +1,42 @@
+[
+ {
+  "number": 1,
+  "accept": false,
+  "reason": "The \"--\" here is the prefix of a long command-line flag in a workflow expression, not git's end-of-options separator, so the git enum member gives it a wrong meaning."
+ },
+ {
+  "number": 2,
+  "accept": false,
+  "reason": "It replaces the \"--\" separator with the quiet option, so git checkout no longer has the plans path marked off as a path and its behaviour changes."
+ },
+ {
+  "number": 3,
+  "accept": true,
+  "reason": "It names git's \"--\" separator with the existing enum member and keeps the log command the same, as the structured data rule asks."
+ },
+ {
+  "number": 4,
+  "accept": true,
+  "reason": "It replaces the bare \"--\" separator in the git diff call with the matching enum member without changing behaviour."
+ },
+ {
+  "number": 5,
+  "accept": false,
+  "reason": "It replaces the \"--\" separator with the quiet option, so the path is no longer separated from revisions and git log can fail or suppress output."
+ },
+ {
+  "number": 6,
+  "accept": true,
+  "reason": "It uses the enum member for git's \"--\" separator in ls-tree and keeps behaviour, though the long line still needs ruff format."
+ },
+ {
+  "number": 7,
+  "accept": true,
+  "reason": "It uses the enum member for git's \"--\" separator in checkout and keeps behaviour, though the long line still needs ruff format."
+ },
+ {
+  "number": 8,
+  "accept": false,
+  "reason": "The quiet option is not the \"--\" prefix the test looks for, so no part of the expression would match and the unpacking would fail."
+ }
+]

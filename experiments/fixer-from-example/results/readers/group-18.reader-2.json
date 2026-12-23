@@ -1,0 +1,57 @@
+[
+ {
+  "number": 1,
+  "accept": false,
+  "reason": "`commit_at` takes `reference` as keyword-only, so the positional call raises `TypeError` instead of the expected `GitCommandFailed`."
+ },
+ {
+  "number": 2,
+  "accept": false,
+  "reason": "`commit_at` would call itself instead of running git, and the positional argument to a keyword-only parameter raises `TypeError` at once."
+ },
+ {
+  "number": 3,
+  "accept": false,
+  "reason": "The positional call to the keyword-only `commit_at` raises `TypeError`, and the value resolved is a file's object hash, not a commit."
+ },
+ {
+  "number": 4,
+  "accept": false,
+  "reason": "`commit_at` takes `reference` as keyword-only, so the positional call raises `TypeError` and the test fails."
+ },
+ {
+  "number": 5,
+  "accept": false,
+  "reason": "It replaces the method body with a test's expression, using the undefined name `fork_checkout` and ignoring `reference`."
+ },
+ {
+  "number": 6,
+  "accept": false,
+  "reason": "`commit_at` takes `reference` as keyword-only, so the positional call raises `TypeError` and breaks the fast-forward."
+ },
+ {
+  "number": 7,
+  "accept": false,
+  "reason": "The positional call to the keyword-only `commit_at` raises `TypeError`, and the method resolves a tree, not a commit."
+ },
+ {
+  "number": 8,
+  "accept": false,
+  "reason": "`self` and `reference` are undefined in this test function, so it raises `NameError` instead of testing the failing git command."
+ },
+ {
+  "number": 9,
+  "accept": false,
+  "reason": "`commit_at` takes `reference` as keyword-only, so the positional call raises `TypeError` and breaks the fast-forward."
+ },
+ {
+  "number": 10,
+  "accept": false,
+  "reason": "It uses the undefined name `fork_checkout` and a hardcoded nonexistent reference, so `tree_of` no longer returns the commit's tree."
+ },
+ {
+  "number": 11,
+  "accept": false,
+  "reason": "`commit_at` takes `reference` as keyword-only, so the positional call raises `TypeError` after the branch has already been pushed."
+ }
+]

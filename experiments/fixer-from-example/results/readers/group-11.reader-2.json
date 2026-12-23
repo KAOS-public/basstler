@@ -1,0 +1,42 @@
+[
+ {
+  "number": 1,
+  "accept": true,
+  "reason": "Replaces a bare flag string with the matching shared enum member, keeping behaviour and following the structured-data rule."
+ },
+ {
+  "number": 2,
+  "accept": true,
+  "reason": "Uses the shared GitOption member for the same flag with unchanged behaviour; at most the line needs a formatter wrap."
+ },
+ {
+  "number": 3,
+  "accept": true,
+  "reason": "Replaces the literal flag with the equivalent enum member, so the test checks the same thing without a retyped string."
+ },
+ {
+  "number": 4,
+  "accept": true,
+  "reason": "Derives the duplicate enum value from GitOption, so the flag is spelled in one place and the string value stays the same."
+ },
+ {
+  "number": 5,
+  "accept": false,
+  "reason": "GitOption.HEADS is a different flag from --show-current, so the command no longer prints the current branch and the test breaks."
+ },
+ {
+  "number": 6,
+  "accept": false,
+  "reason": "Swaps --show-current for the unrelated HEADS option, so the checked-out base is never detected and the wrong update path runs."
+ },
+ {
+  "number": 7,
+  "accept": true,
+  "reason": "Replaces the bare flag string with the equivalent GitOption member, keeping behaviour and following the rules."
+ },
+ {
+  "number": 8,
+  "accept": false,
+  "reason": "GitOption.HEADS is not --show-current, so the command does not report the current branch and the assertion fails."
+ }
+]

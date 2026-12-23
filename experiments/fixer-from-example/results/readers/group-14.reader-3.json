@@ -1,0 +1,67 @@
+[
+ {
+  "number": 1,
+  "accept": true,
+  "reason": "Replaces the literal `--detach` with the shared `GitOption.DETACH` member and keeps the behaviour, as the structured-data rule asks."
+ },
+ {
+  "number": 2,
+  "accept": false,
+  "reason": "Replaces `--detach` with `GitOption.FORCE`, so the worktree is no longer explicitly detached and git's safety checks are overridden."
+ },
+ {
+  "number": 3,
+  "accept": true,
+  "reason": "Uses the enum member for the same `--detach` flag, so the checkout behaves as before."
+ },
+ {
+  "number": 4,
+  "accept": true,
+  "reason": "Uses `GitOption.DETACH` in place of the bare string and keeps the same command."
+ },
+ {
+  "number": 5,
+  "accept": true,
+  "reason": "Names the flag through its enum member with no change in what the test does."
+ },
+ {
+  "number": 6,
+  "accept": true,
+  "reason": "Replaces the literal flag with the equivalent `GitOption.DETACH`, so the worktree is still added detached."
+ },
+ {
+  "number": 7,
+  "accept": true,
+  "reason": "Uses the shared enum member for the flag and still detaches the checkout."
+ },
+ {
+  "number": 8,
+  "accept": true,
+  "reason": "Replaces the hardcoded flag with the equivalent enum member and keeps the helper's behaviour."
+ },
+ {
+  "number": 9,
+  "accept": false,
+  "reason": "Replaces `--detach` with `GitOption.FORCE`, so the checkout stays on the child branch and the following branch deletion fails."
+ },
+ {
+  "number": 10,
+  "accept": true,
+  "reason": "Uses `GitOption.DETACH` for the same flag, so the scratch worktree is still added detached."
+ },
+ {
+  "number": 11,
+  "accept": true,
+  "reason": "Replaces the literal with the equivalent enum member, so the head is still detached before the branch is deleted."
+ },
+ {
+  "number": 12,
+  "accept": true,
+  "reason": "Uses the enum member for the same `--detach` flag of `git switch` and keeps the behaviour."
+ },
+ {
+  "number": 13,
+  "accept": false,
+  "reason": "Replaces `--detach` with `GitOption.FORCE`, which drops the explicit detachment and overrides git's worktree safety checks."
+ }
+]

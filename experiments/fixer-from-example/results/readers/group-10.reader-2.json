@@ -1,0 +1,7 @@
+[
+ {
+  "number": 1,
+  "accept": true,
+  "reason": "Replaces a bare command-flag literal with the shared `GitOption` enum member, as the structured-data rule asks, and leaves the test's behaviour unchanged, assuming `GitOption` is already imported in this file and `ONE_COMMIT` is `--max-count=1`; the line is now 89 characters, so `ruff format` may rewrap it."
+ }
+]

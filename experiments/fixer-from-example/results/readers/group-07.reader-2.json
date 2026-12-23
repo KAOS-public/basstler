@@ -1,0 +1,67 @@
+[
+ {
+  "number": 1,
+  "accept": true,
+  "reason": "Replaces the bare flag with the shared enum member for the same option, so behaviour is unchanged."
+ },
+ {
+  "number": 2,
+  "accept": true,
+  "reason": "Uses the shared GitOption.NAME_ONLY member instead of a retyped literal, with the same git call."
+ },
+ {
+  "number": 3,
+  "accept": false,
+  "reason": "Replaces --name-only with GitOption.RECURSIVE, so ls-tree prints modes and hashes as well and the lines no longer parse as paths."
+ },
+ {
+  "number": 4,
+  "accept": false,
+  "reason": "Replaces --name-only with GitOption.RECURSIVE, so the diff returns full patch text and the assertion on the file name breaks."
+ },
+ {
+  "number": 5,
+  "accept": true,
+  "reason": "Names the flag through the shared enum member and keeps the diff call the same."
+ },
+ {
+  "number": 6,
+  "accept": true,
+  "reason": "Swaps the repeated literal for the matching enum member without changing behaviour."
+ },
+ {
+  "number": 7,
+  "accept": true,
+  "reason": "Uses the matching enum member with unchanged behaviour; the line is now over 88 characters and only needs the formatter run."
+ },
+ {
+  "number": 8,
+  "accept": true,
+  "reason": "Replaces the literal flag with the equivalent enum member, as the structured data rule asks."
+ },
+ {
+  "number": 9,
+  "accept": true,
+  "reason": "Uses GitOption.NAME_ONLY for the same flag, so the test checks the same thing without a bare string."
+ },
+ {
+  "number": 10,
+  "accept": false,
+  "reason": "Sets NAME_ONLY to GitOption.RECURSIVE, which contradicts its name and docstring and passes the wrong flag to git merge-tree."
+ },
+ {
+  "number": 11,
+  "accept": true,
+  "reason": "Replaces the literal with the matching enum member and leaves the assertion's meaning unchanged."
+ },
+ {
+  "number": 12,
+  "accept": true,
+  "reason": "Uses the shared enum member for the same ls-tree flag, so the listing is unchanged."
+ },
+ {
+  "number": 13,
+  "accept": true,
+  "reason": "Derives the member's value from the shared GitOption definition, giving the flag one source with the same value."
+ }
+]

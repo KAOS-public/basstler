@@ -1,0 +1,67 @@
+[
+ {
+  "number": 1,
+  "accept": true,
+  "reason": "Replaces the bare \"--force\" flag with the equivalent GitOption.FORCE member, as the structured-data rule asks, without changing behaviour."
+ },
+ {
+  "number": 2,
+  "accept": true,
+  "reason": "Uses the shared GitOption.FORCE member for the branch flag instead of a literal, with the same behaviour."
+ },
+ {
+  "number": 3,
+  "accept": true,
+  "reason": "Uses GitOption.FORCE for the push flag instead of a repeated literal, with the same behaviour."
+ },
+ {
+  "number": 4,
+  "accept": false,
+  "reason": "Replaces \"--force\" with GitOption.QUIET, so the worktree removal is no longer forced and fails on a dirty worktree, a failure that attempt hides."
+ },
+ {
+  "number": 5,
+  "accept": true,
+  "reason": "Replaces the literal force flag with the equivalent enum member, keeping the test's behaviour."
+ },
+ {
+  "number": 6,
+  "accept": true,
+  "reason": "Names the force flag through GitOption.FORCE instead of a bare string, with the same git command run."
+ },
+ {
+  "number": 7,
+  "accept": true,
+  "reason": "Uses GitOption.FORCE for the push flag in the helper, following the rule on command flags without changing behaviour."
+ },
+ {
+  "number": 8,
+  "accept": false,
+  "reason": "Swaps \"--force\" for GitOption.QUIET, which changes the undo command so that a worktree with changes is no longer removed."
+ },
+ {
+  "number": 9,
+  "accept": false,
+  "reason": "Swaps \"--force\" for GitOption.QUIET, so git refuses to remove a notes worktree left dirty by a failed write and stale worktree metadata can remain."
+ },
+ {
+  "number": 10,
+  "accept": true,
+  "reason": "Replaces the literal force flag with the equivalent GitOption.FORCE member, with no change in behaviour."
+ },
+ {
+  "number": 11,
+  "accept": true,
+  "reason": "Uses the shared enum member for the branch force flag, keeping the same command."
+ },
+ {
+  "number": 12,
+  "accept": true,
+  "reason": "Replaces the bare \"--force\" in production code with GitOption.FORCE, following the structured-data rule with the same push behaviour."
+ },
+ {
+  "number": 13,
+  "accept": true,
+  "reason": "Names the push force flag through GitOption.FORCE instead of a literal, with the same behaviour."
+ }
+]

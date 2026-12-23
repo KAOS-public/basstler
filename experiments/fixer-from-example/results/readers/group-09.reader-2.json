@@ -1,0 +1,67 @@
+[
+ {
+  "number": 1,
+  "accept": false,
+  "reason": "The `-m` here is Python's run-module flag, not git's commit message option, so `GitOption.MESSAGE` is a misleading name that couples unrelated concepts."
+ },
+ {
+  "number": 2,
+  "accept": false,
+  "reason": "The `-m` is an argument to `python.exe`, not git, so naming it `GitOption.MESSAGE` is wrong."
+ },
+ {
+  "number": 3,
+  "accept": false,
+  "reason": "The `-m` is the Python interpreter's module flag, for which `WindowlessInterpreterWord.MODULE` already exists, so git's message option is the wrong concept."
+ },
+ {
+  "number": 4,
+  "accept": true,
+  "reason": "The `-m` is git commit's message option, so using the existing enum member keeps the behaviour and replaces a bare literal as the rules ask."
+ },
+ {
+  "number": 5,
+  "accept": false,
+  "reason": "The `-m` is the Python interpreter's module flag, not git's message option, so the name misleads the reader."
+ },
+ {
+  "number": 6,
+  "accept": false,
+  "reason": "The `-m` is an argument to `python.exe`, not git, so `GitOption.MESSAGE` names the wrong concept."
+ },
+ {
+  "number": 7,
+  "accept": false,
+  "reason": "It replaces the commit's `-m` with `GitOption.QUIET`, so the message is no longer passed as one and the commit in the fixture breaks."
+ },
+ {
+  "number": 8,
+  "accept": false,
+  "reason": "It replaces Python's `-m` with git's quiet option, so the interpreter no longer runs the module and the test breaks."
+ },
+ {
+  "number": 9,
+  "accept": false,
+  "reason": "It defines the Python interpreter's module flag through git's message option, tying two unrelated concepts that only happen to share a spelling."
+ },
+ {
+  "number": 10,
+  "accept": true,
+  "reason": "The `-m` is git commit's message option, so the enum member is the correct structured form and behaviour is unchanged."
+ },
+ {
+  "number": 11,
+  "accept": false,
+  "reason": "It replaces the commit's `-m` with `GitOption.QUIET`, so the message is taken as a path and the commit fails."
+ },
+ {
+  "number": 12,
+  "accept": false,
+  "reason": "The `-m` is Python's run-module flag, not git's message option, so the name is inaccurate."
+ },
+ {
+  "number": 13,
+  "accept": false,
+  "reason": "The `-m` runs ruff as a Python module and is not a git option, and the change also makes a standalone script depend on basstler for a wrong name."
+ }
+]

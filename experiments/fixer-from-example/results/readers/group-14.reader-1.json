@@ -1,0 +1,67 @@
+[
+ {
+  "number": 1,
+  "accept": true,
+  "reason": "Replaces the bare `--detach` flag with the equivalent `GitOption.DETACH` member, as the structured data rule asks, with the same behaviour."
+ },
+ {
+  "number": 2,
+  "accept": false,
+  "reason": "Replaces `--detach` with `GitOption.FORCE`, which changes the git command: the worktree is no longer explicitly detached and git's safety checks are overridden."
+ },
+ {
+  "number": 3,
+  "accept": true,
+  "reason": "Uses the enum member for the same `--detach` flag, so the checkout behaves the same and the literal is gone."
+ },
+ {
+  "number": 4,
+  "accept": true,
+  "reason": "Swaps the literal `--detach` for the equivalent `GitOption.DETACH`, in line with the rule on command flags."
+ },
+ {
+  "number": 5,
+  "accept": true,
+  "reason": "Swaps the literal `--detach` for the equivalent `GitOption.DETACH` without changing the test's behaviour."
+ },
+ {
+  "number": 6,
+  "accept": true,
+  "reason": "The worktree is still added detached, and the flag now comes from its single enum definition."
+ },
+ {
+  "number": 7,
+  "accept": true,
+  "reason": "The checkout is still detached, and the flag is now the named enum member the rules ask for."
+ },
+ {
+  "number": 8,
+  "accept": true,
+  "reason": "The helper still detaches the head, using the enum member instead of a bare string."
+ },
+ {
+  "number": 9,
+  "accept": false,
+  "reason": "Replaces `--detach` with `GitOption.FORCE`, so the checkout stays on the child branch and the following branch deletion fails."
+ },
+ {
+  "number": 10,
+  "accept": true,
+  "reason": "The scratch worktree is still added detached, with the flag spelled through its enum member."
+ },
+ {
+  "number": 11,
+  "accept": true,
+  "reason": "Keeps the detach the test needs before deleting the branch and replaces the literal with the enum member."
+ },
+ {
+  "number": 12,
+  "accept": true,
+  "reason": "`git switch` still receives `--detach`, now through the enum member instead of a bare string."
+ },
+ {
+  "number": 13,
+  "accept": false,
+  "reason": "Replaces `--detach` with `GitOption.FORCE`, which changes the worktree command by mistake: it drops the explicit detachment and overrides git's safety checks."
+ }
+]

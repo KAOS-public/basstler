@@ -1,0 +1,32 @@
+[
+ {
+  "number": 1,
+  "accept": false,
+  "reason": "It refers to `notes` and `NotesBranch`, which this method does not define, and lists object names of another tree instead of the handover directory's file paths, so reading the handover breaks."
+ },
+ {
+  "number": 2,
+  "accept": false,
+  "reason": "It replaces `self.git` and `self.tip` with an undefined `notes` and the class attribute `NotesBranch.tip`, and drops the restriction to the plans directory."
+ },
+ {
+  "number": 3,
+  "accept": false,
+  "reason": "It uses `self` and `plans` inside a plain test function where neither is defined, so the test fails with a NameError."
+ },
+ {
+  "number": 4,
+  "accept": true,
+  "reason": "It replaces the bare `-r` flag with the shared `GitOption.RECURSIVE` member as the structured data rule asks and keeps the command the same, though the formatter still has to wrap the long line and sort the import."
+ },
+ {
+  "number": 5,
+  "accept": true,
+  "reason": "It replaces the bare `-r` flag with the shared `GitOption.RECURSIVE` member and leaves the rest of the command unchanged."
+ },
+ {
+  "number": 6,
+  "accept": true,
+  "reason": "It uses the shared `GitOption.RECURSIVE` member instead of a retyped `-r` literal, and the test still checks the same behaviour."
+ }
+]

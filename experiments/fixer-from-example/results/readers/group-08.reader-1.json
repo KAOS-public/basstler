@@ -1,0 +1,42 @@
+[
+ {
+  "number": 1,
+  "accept": false,
+  "reason": "Here \"--\" is the prefix of the affected-tests command's long options, not git's end-of-options separator, so the git enum member misstates its meaning and couples the test to an unrelated concept."
+ },
+ {
+  "number": 2,
+  "accept": false,
+  "reason": "It replaces the \"--\" separator with the quiet option, so the checkout no longer marks where the paths start and its behaviour changes."
+ },
+ {
+  "number": 3,
+  "accept": true,
+  "reason": "It names git's \"--\" separator with the existing enum member, keeping the behaviour and following the structured data rule."
+ },
+ {
+  "number": 4,
+  "accept": true,
+  "reason": "It replaces the bare \"--\" separator before the path in git diff with the shared enum member, keeping the behaviour."
+ },
+ {
+  "number": 5,
+  "accept": false,
+  "reason": "It replaces the \"--\" separator with the quiet option, so git log loses the revision and path separation, which can fail when the plan's directory is not in the working tree."
+ },
+ {
+  "number": 6,
+  "accept": true,
+  "reason": "It uses the shared enum member for the \"--\" separator in git ls-tree with the behaviour unchanged, though the long line still needs ruff format."
+ },
+ {
+  "number": 7,
+  "accept": true,
+  "reason": "It uses the shared enum member for the \"--\" separator in git checkout with the behaviour unchanged, though the long line still needs ruff format."
+ },
+ {
+  "number": 8,
+  "accept": false,
+  "reason": "The test looks for the part starting with the \"--\" of a long option, and matching git's quiet option instead finds nothing, so the unpacking fails."
+ }
+]

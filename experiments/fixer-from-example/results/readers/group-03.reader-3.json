@@ -1,0 +1,67 @@
+[
+ {
+  "number": 1,
+  "accept": false,
+  "reason": "It replaces `--quiet` with `GitOption.FORCE`, which `git commit` does not accept as `--force`, so the fixture breaks."
+ },
+ {
+  "number": 2,
+  "accept": true,
+  "reason": "It replaces the literal `--quiet` with the equivalent enum member `GitOption.QUIET`, as the structured data rule asks."
+ },
+ {
+  "number": 3,
+  "accept": true,
+  "reason": "It uses `GitOption.QUIET` for the same flag, so behaviour is unchanged and a bare string is removed."
+ },
+ {
+  "number": 4,
+  "accept": true,
+  "reason": "It uses `GitOption.QUIET` for the same checkout flag, keeping behaviour and following the enum rule."
+ },
+ {
+  "number": 5,
+  "accept": true,
+  "reason": "It uses `GitOption.QUIET` for the same fetch flag, keeping behaviour and following the enum rule."
+ },
+ {
+  "number": 6,
+  "accept": true,
+  "reason": "It replaces the literal commit flag with the equivalent `GitOption.QUIET` without changing behaviour."
+ },
+ {
+  "number": 7,
+  "accept": true,
+  "reason": "It replaces the literal checkout flag with the equivalent `GitOption.QUIET` without changing behaviour."
+ },
+ {
+  "number": 8,
+  "accept": false,
+  "reason": "It swaps `--quiet` for `GitOption.FORCE`, an option `git commit` does not have, so the test setup fails."
+ },
+ {
+  "number": 9,
+  "accept": true,
+  "reason": "It uses `GitOption.QUIET` for the same merge flag and keeps behaviour, though the line may need a `ruff format` pass."
+ },
+ {
+  "number": 10,
+  "accept": true,
+  "reason": "It replaces the literal commit flag with the equivalent `GitOption.QUIET` without changing behaviour."
+ },
+ {
+  "number": 11,
+  "accept": true,
+  "reason": "It replaces the literal fetch flag with the equivalent `GitOption.QUIET` without changing behaviour."
+ },
+ {
+  "number": 12,
+  "accept": false,
+  "reason": "It turns a quiet fetch into a forced one by using `GitOption.FORCE` for `--quiet`, changing what the command does by mistake."
+ },
+ {
+  "number": 13,
+  "accept": true,
+  "reason": "It replaces the literal push flag with the equivalent `GitOption.QUIET` without changing behaviour."
+ }
+]

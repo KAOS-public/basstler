@@ -1,0 +1,67 @@
+[
+ {
+  "number": 1,
+  "accept": true,
+  "reason": "Replaces the bare `--heads` literal with the shared enum member, with the same behaviour."
+ },
+ {
+  "number": 2,
+  "accept": true,
+  "reason": "Uses the shared `GitOption.HEADS` member instead of a repeated literal, with no change in behaviour."
+ },
+ {
+  "number": 3,
+  "accept": false,
+  "reason": "Replaces `--heads` with `NO_TAGS`, a different option that no longer limits `ls-remote` to branches."
+ },
+ {
+  "number": 4,
+  "accept": false,
+  "reason": "`NO_TAGS` is not `--heads`, so the test would no longer check specifically that a branch was published."
+ },
+ {
+  "number": 5,
+  "accept": true,
+  "reason": "Names the flag through the shared enum member and keeps the command the same."
+ },
+ {
+  "number": 6,
+  "accept": true,
+  "reason": "Replaces the repeated flag literal with the equivalent enum member, as the structured data rule asks."
+ },
+ {
+  "number": 7,
+  "accept": true,
+  "reason": "Derives the member's value from the shared `GitOption.HEADS`, so the flag is spelled in one place and the value is unchanged."
+ },
+ {
+  "number": 8,
+  "accept": true,
+  "reason": "Uses the shared enum member for the flag in production code, with identical behaviour."
+ },
+ {
+  "number": 9,
+  "accept": true,
+  "reason": "Replaces the bare flag with the equivalent `GitOption.HEADS`, so the listing still holds only branches."
+ },
+ {
+  "number": 10,
+  "accept": false,
+  "reason": "Swaps `--heads` for `NO_TAGS`, so a tag or other reference with a matching name could be reported as a published branch."
+ },
+ {
+  "number": 11,
+  "accept": true,
+  "reason": "Uses the shared enum member instead of the literal flag, with the same behaviour."
+ },
+ {
+  "number": 12,
+  "accept": true,
+  "reason": "Replaces the literal flag with the equivalent enum member and leaves the exit status check unaffected."
+ },
+ {
+  "number": 13,
+  "accept": true,
+  "reason": "Names the flag through `GitOption.HEADS` without changing what the test checks."
+ }
+]

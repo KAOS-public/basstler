@@ -1,0 +1,7 @@
+[
+ {
+  "number": 1,
+  "accept": true,
+  "reason": "Replaces a hardcoded command flag with the enum member that names it, as the structured-data rule asks, and keeps the test's behaviour, assuming `GitOption` is already imported in this file, which the diff does not show."
+ }
+]

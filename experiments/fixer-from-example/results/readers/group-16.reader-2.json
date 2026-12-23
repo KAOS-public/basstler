@@ -1,0 +1,67 @@
+[
+ {
+  "number": 1,
+  "accept": false,
+  "reason": "`dataclass(frozen=True)` returns a decorator that takes only the class, so calling it with keyword arguments raises a TypeError at import."
+ },
+ {
+  "number": 2,
+  "accept": false,
+  "reason": "`@dataclass(eq=False)(frozen=True, kw_only=True)` calls the returned decorator with keyword arguments and raises a TypeError at import."
+ },
+ {
+  "number": 3,
+  "accept": false,
+  "reason": "The doubled call on `dataclass` raises a TypeError when the module is imported, and `frozen=True` was already set."
+ },
+ {
+  "number": 4,
+  "accept": false,
+  "reason": "`@dataclass(frozen=True)(kw_only=True)` raises a TypeError at import, so the exceptions module no longer loads."
+ },
+ {
+  "number": 5,
+  "accept": false,
+  "reason": "The doubled decorator call raises a TypeError at import and adds nothing, since the class was already frozen."
+ },
+ {
+  "number": 6,
+  "accept": false,
+  "reason": "Calling the decorator returned by `dataclass(eq=False)` with keyword arguments raises a TypeError at import."
+ },
+ {
+  "number": 7,
+  "accept": false,
+  "reason": "The doubled decorator call raises a TypeError at import and adds nothing, since the class was already frozen."
+ },
+ {
+  "number": 8,
+  "accept": false,
+  "reason": "Freezing the class may be intended, but `@dataclass(frozen=True)(kw_only=True)` raises a TypeError at import instead of merging the arguments."
+ },
+ {
+  "number": 9,
+  "accept": false,
+  "reason": "`@dataclass(frozen=True)(kw_only=True)` raises a TypeError at import, so the exceptions module no longer loads."
+ },
+ {
+  "number": 10,
+  "accept": false,
+  "reason": "The doubled decorator call raises a TypeError at import and adds nothing, since the class was already frozen."
+ },
+ {
+  "number": 11,
+  "accept": false,
+  "reason": "The doubled decorator call raises a TypeError when the test module is imported, so none of its tests can run."
+ },
+ {
+  "number": 12,
+  "accept": false,
+  "reason": "`@dataclass(eq=False)(frozen=True, kw_only=True)` raises a TypeError at import, breaking the tests that use these components."
+ },
+ {
+  "number": 13,
+  "accept": false,
+  "reason": "The doubled decorator call raises a TypeError at import and adds nothing, since the class was already frozen."
+ }
+]

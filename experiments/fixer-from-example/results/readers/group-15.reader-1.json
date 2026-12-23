@@ -1,0 +1,67 @@
+[
+ {
+  "number": 1,
+  "accept": true,
+  "reason": "Replaces the bare \"--force\" literal with the shared GitOption.FORCE member and keeps the branch deletion the same."
+ },
+ {
+  "number": 2,
+  "accept": true,
+  "reason": "Uses the GitOption.FORCE member for the flag of the forced branch move, as the structured data rule asks, with the same behaviour."
+ },
+ {
+  "number": 3,
+  "accept": true,
+  "reason": "Names the push's force flag through the existing enum without changing the command."
+ },
+ {
+  "number": 4,
+  "accept": false,
+  "reason": "Replaces \"--force\" with GitOption.QUIET, so git no longer force-removes the worktree and a dirty one stays registered."
+ },
+ {
+  "number": 5,
+  "accept": true,
+  "reason": "Swaps the literal force flag for the equivalent GitOption.FORCE member, as the rules prefer."
+ },
+ {
+  "number": 6,
+  "accept": true,
+  "reason": "Uses GitOption.FORCE for the flag in the branch command, with the same behaviour and one source for the spelling."
+ },
+ {
+  "number": 7,
+  "accept": true,
+  "reason": "Replaces the push's literal force flag with the equivalent enum member and keeps the behaviour."
+ },
+ {
+  "number": 8,
+  "accept": false,
+  "reason": "Replaces \"--force\" with GitOption.QUIET, which changes the undoing command so that removing a worktree with modified or untracked files fails."
+ },
+ {
+  "number": 9,
+  "accept": false,
+  "reason": "Replaces \"--force\" with GitOption.QUIET, so removing the notes worktree after a failed write with leftover changes is refused and its registration stays behind."
+ },
+ {
+  "number": 10,
+  "accept": true,
+  "reason": "Uses the shared GitOption.FORCE member in place of the bare flag, with the same push command."
+ },
+ {
+  "number": 11,
+  "accept": true,
+  "reason": "Replaces the literal flag of the forced branch reset with the equivalent enum member."
+ },
+ {
+  "number": 12,
+  "accept": true,
+  "reason": "Names the force flag of the handover push through GitOption, which follows the rule on command flags and keeps the behaviour."
+ },
+ {
+  "number": 13,
+  "accept": true,
+  "reason": "Uses GitOption.FORCE for the push flag in the test helper, equivalent to the literal and closer to the rules."
+ }
+]

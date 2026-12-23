@@ -1,0 +1,67 @@
+[
+ {
+  "number": 1,
+  "accept": true,
+  "reason": "Replaces the bare flag literal with the shared enum member and keeps the same behaviour."
+ },
+ {
+  "number": 2,
+  "accept": true,
+  "reason": "Uses the shared GitOption.HEADS member instead of a repeated literal, with the same behaviour."
+ },
+ {
+  "number": 3,
+  "accept": false,
+  "reason": "Replaces --heads with GitOption.NO_TAGS, a different flag that does not limit ls-remote to branches, so the helper breaks."
+ },
+ {
+  "number": 4,
+  "accept": false,
+  "reason": "Replaces --heads with GitOption.NO_TAGS, which is not the same option and makes the ls-remote check fail."
+ },
+ {
+  "number": 5,
+  "accept": true,
+  "reason": "Replaces the literal with the matching GitOption.HEADS member and keeps the same behaviour."
+ },
+ {
+  "number": 6,
+  "accept": true,
+  "reason": "Names the flag through the shared enum member, as the structured data rule asks, with no change in behaviour."
+ },
+ {
+  "number": 7,
+  "accept": true,
+  "reason": "Derives the member's value from the shared GitOption.HEADS, so the flag is spelled once and the value stays the same."
+ },
+ {
+  "number": 8,
+  "accept": true,
+  "reason": "Uses the git package's own enum member for the flag and keeps the same command."
+ },
+ {
+  "number": 9,
+  "accept": true,
+  "reason": "Replaces the literal with the equivalent GitOption.HEADS member, so the listing is unchanged."
+ },
+ {
+  "number": 10,
+  "accept": false,
+  "reason": "Swaps --heads for GitOption.NO_TAGS, a different flag, which breaks the check for whether a branch is published."
+ },
+ {
+  "number": 11,
+  "accept": true,
+  "reason": "Uses the shared enum member for the flag instead of a bare string, with the same behaviour."
+ },
+ {
+  "number": 12,
+  "accept": true,
+  "reason": "Replaces the flag literal with the equivalent GitOption.HEADS member and keeps the command unchanged."
+ },
+ {
+  "number": 13,
+  "accept": true,
+  "reason": "Replaces the repeated literal with the matching enum member and leaves the test's behaviour unchanged."
+ }
+]

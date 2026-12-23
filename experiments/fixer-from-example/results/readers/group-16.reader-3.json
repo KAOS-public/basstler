@@ -1,0 +1,67 @@
+[
+ {
+  "number": 1,
+  "accept": false,
+  "reason": "`dataclass(frozen=True)` returns a decorator that takes only the class, so calling it with keyword arguments raises a TypeError at import."
+ },
+ {
+  "number": 2,
+  "accept": false,
+  "reason": "`@dataclass(eq=False)(frozen=True, kw_only=True)` passes keywords to the returned decorator, which raises a TypeError at import."
+ },
+ {
+  "number": 3,
+  "accept": false,
+  "reason": "The doubled call `@dataclass(frozen=True)(frozen=True, kw_only=True)` raises a TypeError at import and gains nothing."
+ },
+ {
+  "number": 4,
+  "accept": false,
+  "reason": "`@dataclass(frozen=True)(kw_only=True)` calls the returned decorator without a class, so the module fails to import with a TypeError."
+ },
+ {
+  "number": 5,
+  "accept": false,
+  "reason": "The doubled dataclass call raises a TypeError when the module is imported, breaking the setup checks."
+ },
+ {
+  "number": 6,
+  "accept": false,
+  "reason": "Calling the decorator returned by `dataclass(eq=False)` with keyword arguments raises a TypeError at import."
+ },
+ {
+  "number": 7,
+  "accept": false,
+  "reason": "The doubled dataclass call raises a TypeError at import, so `StackBranch` can no longer be defined."
+ },
+ {
+  "number": 8,
+  "accept": false,
+  "reason": "`@dataclass(frozen=True)(kw_only=True)` raises a TypeError at import instead of making the class frozen."
+ },
+ {
+  "number": 9,
+  "accept": false,
+  "reason": "`@dataclass(frozen=True)(kw_only=True)` raises a TypeError at import, so the exceptions module cannot be loaded."
+ },
+ {
+  "number": 10,
+  "accept": false,
+  "reason": "The doubled dataclass call raises a TypeError at import, and the original was already frozen."
+ },
+ {
+  "number": 11,
+  "accept": false,
+  "reason": "The doubled dataclass call raises a TypeError when the test module is collected, so none of its tests run."
+ },
+ {
+  "number": 12,
+  "accept": false,
+  "reason": "`@dataclass(eq=False)(frozen=True, kw_only=True)` raises a TypeError at import, breaking every test that uses these components."
+ },
+ {
+  "number": 13,
+  "accept": false,
+  "reason": "The doubled dataclass call raises a TypeError at import and adds nothing to the already frozen class."
+ }
+]

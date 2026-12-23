@@ -1,0 +1,67 @@
+[
+ {
+  "number": 1,
+  "accept": false,
+  "reason": "The `-m` here is the Python interpreter's run-a-module flag, not git's commit message option, so `GitOption.MESSAGE` is a misleading name and couples unrelated concepts."
+ },
+ {
+  "number": 2,
+  "accept": false,
+  "reason": "The argument is Python's module flag in a program call, so naming it git's message option is wrong and misleads the reader."
+ },
+ {
+  "number": 3,
+  "accept": false,
+  "reason": "The `-m` runs a Python module through the windowless interpreter; git's message option is the wrong concept, and `WindowlessInterpreterWord.MODULE` already names it."
+ },
+ {
+  "number": 4,
+  "accept": true,
+  "reason": "This `-m` is git commit's message option, so the enum member replaces a bare literal with the correct name and keeps the behaviour."
+ },
+ {
+  "number": 5,
+  "accept": false,
+  "reason": "The `-m` is Python's module flag for the service's command, not a git message option, so the name is inaccurate."
+ },
+ {
+  "number": 6,
+  "accept": false,
+  "reason": "The `-m` is Python's module flag in the task's command, not git's message option, so the name is inaccurate."
+ },
+ {
+  "number": 7,
+  "accept": false,
+  "reason": "It replaces `-m` with `GitOption.QUIET`, so the commit gets no message option and `first` is read as a pathspec, which breaks the fixture."
+ },
+ {
+  "number": 8,
+  "accept": false,
+  "reason": "It replaces Python's `-m` with git's quiet option, so the interpreter no longer runs the module and the test breaks."
+ },
+ {
+  "number": 9,
+  "accept": false,
+  "reason": "It defines the interpreter's module flag from git's commit message option, tying two unrelated concepts together because their text happens to match."
+ },
+ {
+  "number": 10,
+  "accept": true,
+  "reason": "This `-m` is git commit's message option, so the enum member names it correctly and the behaviour stays the same."
+ },
+ {
+  "number": 11,
+  "accept": false,
+  "reason": "It replaces `-m` with `GitOption.QUIET`, so the commit message is read as a pathspec and the commit fails."
+ },
+ {
+  "number": 12,
+  "accept": false,
+  "reason": "The `-m` tells the Python interpreter to run a module, so git's message option is the wrong name for it."
+ },
+ {
+  "number": 13,
+  "accept": false,
+  "reason": "The `-m` runs ruff as a Python module, so git's message option is the wrong name, and it makes a standalone script depend on basstler for no gain."
+ }
+]

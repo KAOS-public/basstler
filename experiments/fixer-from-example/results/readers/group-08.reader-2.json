@@ -1,0 +1,42 @@
+[
+ {
+  "number": 1,
+  "accept": false,
+  "reason": "The \"--\" here is the prefix of any long command flag in a workflow expression, not git's end-of-options separator, so the git enum member misstates its meaning."
+ },
+ {
+  "number": 2,
+  "accept": false,
+  "reason": "It replaces the \"--\" separator with the quiet flag, which changes the checkout command and no longer separates the revision from the path."
+ },
+ {
+  "number": 3,
+  "accept": true,
+  "reason": "It replaces the bare \"--\" separator with the named enum member that means exactly that, and behaviour stays the same."
+ },
+ {
+  "number": 4,
+  "accept": true,
+  "reason": "It uses the existing git option member for the separator before the path instead of a bare literal, and behaviour stays the same."
+ },
+ {
+  "number": 5,
+  "accept": false,
+  "reason": "It replaces the \"--\" separator with the quiet flag, so git log no longer separates the revision from the path and can fail for a path that is not in the working tree."
+ },
+ {
+  "number": 6,
+  "accept": true,
+  "reason": "It names the end-of-options separator through the shared enum with the same behaviour; the long line only needs the formatter."
+ },
+ {
+  "number": 7,
+  "accept": true,
+  "reason": "It names the separator between revision and path through the shared enum with the same behaviour; the long line only needs the formatter."
+ },
+ {
+  "number": 8,
+  "accept": false,
+  "reason": "The test would look for a part starting with the quiet flag instead of \"--\", so it would find no match and fail when unpacking."
+ }
+]
