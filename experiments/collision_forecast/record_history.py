@@ -529,8 +529,6 @@ class NotesHistory:
                     notes_commit=earlier[-1].commit,
                     plan_identifier=address.plan_identifier,
                     item_identifier=address.item_identifier,
-                    title=str(item.content["title"]),
-                    notes=item.notes,
                 )
                 for item in earlier[-1].manifest.items
                 if item.identifier == address.item_identifier

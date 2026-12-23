@@ -1,6 +1,6 @@
 """
-The words and the code names in a text, by which a description is compared with files and
-with earlier changes.
+The words and the code names in a text, by which a description is compared with files
+and with earlier changes.
 """
 
 from __future__ import annotations

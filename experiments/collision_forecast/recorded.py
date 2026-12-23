@@ -8,8 +8,10 @@ from __future__ import annotations
 from datetime import datetime
 from pathlib import Path
 
+from basstler.git.commands import GitCommandRunner
 from basstler.json_model import ValidatedJSONModel
-from basstler.locations import PathEnumeration
+from basstler.locations import PathEnumeration, ProjectLocation
+from basstler.plan.model import PlanDocument, PlanManifest
 
 # %% files
 
@@ -39,6 +41,11 @@ class RecordedFile(PathEnumeration):
     What each method reached on the newest pull requests.
     """
 
+    FINDINGS = Path(__file__).parent / "data" / "findings.json"
+    """
+    What the collisions come from.
+    """
+
     TRIAL = Path(__file__).parent / "data" / "trial.json"
     """
     What the workers of the trial on a scratch repository reached.
@@ -50,7 +57,7 @@ class RecordedFile(PathEnumeration):
 
 class ItemBeforeStart(ValidatedJSONModel):
     """
-    A plan item as it was written before its pull request's first own commit.
+    Where a plan item stands as written before its pull request's first own commit.
     """
 
     notes_commit: str
@@ -68,15 +75,19 @@ class ItemBeforeStart(ValidatedJSONModel):
     Its id within the plan.
     """
 
-    title: str
-    """
-    Its title.
-    """
-
-    notes: str
-    """
-    Its notes.
-    """
+    def text(self, *, git: GitCommandRunner) -> str:
+        """
+        :param git: A clone holding the notes branch.
+        :return: Its title and notes, which are read there and never recorded here.
+        """
+        manifest = ProjectLocation.PLANS / self.plan_identifier / PlanDocument.MANIFEST
+        plan = PlanManifest.from_yaml(
+            text=git.run("show", f"{self.notes_commit}:{manifest.as_posix()}")
+        )
+        item = next(
+            item for item in plan.items if item.identifier == self.item_identifier
+        )
+        return f"{item.content['title']}\n{item.notes}"
 
 
 class DatedChange(ValidatedJSONModel):

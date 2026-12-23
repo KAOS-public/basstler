@@ -149,7 +149,7 @@ class ForecastWork:
             notes_commit=recorded.item.notes_commit,
             git=git,
         )
-        text = f"{recorded.item.title}\n{recorded.item.notes}"
+        text = recorded.item.text(git=git)
         packages = (
             {package_of(path=path) for path in forecaster.files.named_by(name=name)}
             for name in Wording(text=text).code_names

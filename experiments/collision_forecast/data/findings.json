@@ -1,0 +1,197 @@
+{
+ "forecasts_reading_something_later": 0,
+ "origins": {
+  "older": {
+   "conflicts": 156,
+   "by_the_pair_alone": 85,
+   "with_a_long_open_pull_request": 92,
+   "alone_only_in_registries": 4,
+   "alone_in_registries_too": 14,
+   "most_frequent_files": {
+    "__main__.py": 14,
+    "exceptions.py": 9,
+    "locations.py": 9,
+    "paths.py": 8,
+    "cards.py": 7,
+    "test_build_site.py": 6,
+    "publication.py": 6,
+    "item_classifier.py": 6
+   }
+  },
+  "newest": {
+   "conflicts": 411,
+   "by_the_pair_alone": 73,
+   "with_a_long_open_pull_request": 391,
+   "alone_only_in_registries": 4,
+   "alone_in_registries_too": 8,
+   "most_frequent_files": {
+    "paths.py": 6,
+    "SKILL.md": 6,
+    "repository_access.py": 6,
+    "exceptions.py": 5,
+    "test_directory_tree.py": 4,
+    "cards.py": 4,
+    "locations.py": 3,
+    "tree_removal.py": 3
+   }
+  }
+ },
+ "knowing_the_files": [
+  {
+   "method": "the files really changed",
+   "collision": "text conflict",
+   "pairs": 506,
+   "collided": 156,
+   "warned": 247,
+   "warned_and_collided": 120,
+   "five_workers": {
+    "seats": 279,
+    "seats_of_allowing_everything": 415,
+    "collisions": 34,
+    "collisions_of_allowing_everything": 199,
+    "seats_kept": 0.672289156626506,
+    "collisions_left": 0.1708542713567839
+   },
+   "one_at_a_time": {
+    "seats": 26,
+    "seats_of_allowing_everything": 103,
+    "collisions": 0,
+    "collisions_of_allowing_everything": 79,
+    "seats_kept": 0.2524271844660194,
+    "collisions_left": 0.0
+   },
+   "precision": 0.48582995951417,
+   "recall": 0.7692307692307693
+  },
+  {
+   "method": "the files really changed",
+   "collision": "text conflict by the pair alone",
+   "pairs": 506,
+   "collided": 85,
+   "warned": 247,
+   "warned_and_collided": 76,
+   "five_workers": {
+    "seats": 279,
+    "seats_of_allowing_everything": 415,
+    "collisions": 10,
+    "collisions_of_allowing_everything": 133,
+    "seats_kept": 0.672289156626506,
+    "collisions_left": 0.07518796992481203
+   },
+   "one_at_a_time": {
+    "seats": 26,
+    "seats_of_allowing_everything": 103,
+    "collisions": 0,
+    "collisions_of_allowing_everything": 48,
+    "seats_kept": 0.2524271844660194,
+    "collisions_left": 0.0
+   },
+   "precision": 0.3076923076923077,
+   "recall": 0.8941176470588236
+  },
+  {
+   "method": "the files really changed",
+   "collision": "same definition",
+   "pairs": 510,
+   "collided": 128,
+   "warned": 250,
+   "warned_and_collided": 128,
+   "five_workers": {
+    "seats": 279,
+    "seats_of_allowing_everything": 415,
+    "collisions": 0,
+    "collisions_of_allowing_everything": 174,
+    "seats_kept": 0.672289156626506,
+    "collisions_left": 0.0
+   },
+   "one_at_a_time": {
+    "seats": 26,
+    "seats_of_allowing_everything": 103,
+    "collisions": 0,
+    "collisions_of_allowing_everything": 73,
+    "seats_kept": 0.2524271844660194,
+    "collisions_left": 0.0
+   },
+   "precision": 0.512,
+   "recall": 1.0
+  },
+  {
+   "method": "the files really changed",
+   "collision": "text conflict",
+   "pairs": 949,
+   "collided": 411,
+   "warned": 441,
+   "warned_and_collided": 273,
+   "five_workers": {
+    "seats": 172,
+    "seats_of_allowing_everything": 220,
+    "collisions": 52,
+    "collisions_of_allowing_everything": 110,
+    "seats_kept": 0.7818181818181819,
+    "collisions_left": 0.4727272727272727
+   },
+   "one_at_a_time": {
+    "seats": 4,
+    "seats_of_allowing_everything": 44,
+    "collisions": 3,
+    "collisions_of_allowing_everything": 40,
+    "seats_kept": 0.09090909090909091,
+    "collisions_left": 0.075
+   },
+   "precision": 0.6190476190476191,
+   "recall": 0.6642335766423357
+  },
+  {
+   "method": "the files really changed",
+   "collision": "text conflict by the pair alone",
+   "pairs": 949,
+   "collided": 73,
+   "warned": 441,
+   "warned_and_collided": 63,
+   "five_workers": {
+    "seats": 172,
+    "seats_of_allowing_everything": 220,
+    "collisions": 0,
+    "collisions_of_allowing_everything": 44,
+    "seats_kept": 0.7818181818181819,
+    "collisions_left": 0.0
+   },
+   "one_at_a_time": {
+    "seats": 4,
+    "seats_of_allowing_everything": 44,
+    "collisions": 0,
+    "collisions_of_allowing_everything": 14,
+    "seats_kept": 0.09090909090909091,
+    "collisions_left": 0.0
+   },
+   "precision": 0.14285714285714285,
+   "recall": 0.863013698630137
+  },
+  {
+   "method": "the files really changed",
+   "collision": "same definition",
+   "pairs": 952,
+   "collided": 207,
+   "warned": 444,
+   "warned_and_collided": 207,
+   "five_workers": {
+    "seats": 172,
+    "seats_of_allowing_everything": 220,
+    "collisions": 0,
+    "collisions_of_allowing_everything": 72,
+    "seats_kept": 0.7818181818181819,
+    "collisions_left": 0.0
+   },
+   "one_at_a_time": {
+    "seats": 4,
+    "seats_of_allowing_everything": 44,
+    "collisions": 0,
+    "collisions_of_allowing_everything": 28,
+    "seats_kept": 0.09090909090909091,
+    "collisions_left": 0.0
+   },
+   "precision": 0.46621621621621623,
+   "recall": 1.0
+  }
+ ]
+}
