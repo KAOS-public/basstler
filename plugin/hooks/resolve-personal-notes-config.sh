@@ -281,6 +281,27 @@ notes_lines() {
   LC_ALL=C awk '{ sub(/\r$/, ""); print }'
 }
 
+# holds_nul_byte <file>: whether a NUL byte is in it, where some awks end the line, so what
+# stands after one could be lost unseen. Also true of a file that cannot be read.
+holds_nul_byte() {
+  ! LC_ALL=C tr -d '\000' < "$1" | cmp -s - "$1"
+}
+
+# check_text_can_be_saved <file>: says why nothing is saved, and returns 1, where the text
+# tools would not read all of it.
+check_text_can_be_saved() {
+  if [ ! -r "$1" ]; then
+    echo "Nothing was saved: this session has no permission to read '$1'." >&2
+    echo "Give it that permission, then save again." >&2
+    return 1
+  fi
+  if holds_nul_byte "$1"; then
+    echo "Nothing was saved: '$1' holds a NUL byte, which not every tool reads past." >&2
+    echo "Remove it, then save again." >&2
+    return 1
+  fi
+}
+
 # saved_notes_text <path>: prints the lines of the file at <path> on the fetched notes
 # branch.
 saved_notes_text() {
@@ -320,9 +341,10 @@ local_instructions_have_section() {
 
 # replace_file_text <file>: puts the text on standard input into <file>, which keeps its
 # permissions and stays a link if it is one. The new text is complete before it takes the
-# place of the old, so a full disk leaves the old one.
+# place of the old, so a full disk leaves the old one. It is written in a directory beside
+# it that git ignores, so a save that is killed leaves nothing that could be committed.
 replace_file_text() {
-  local target="$1" link beside
+  local target="$1" link beside=""
   while [ -L "${target}" ]; do
     link="$(readlink "${target}")"
     case "${link}" in
@@ -330,12 +352,15 @@ replace_file_text() {
       *) target="$(dirname "${target}")/${link}" ;;
     esac
   done
-  beside="$(mktemp "${target}.XXXXXX")" || return 1
-  if ! { cp -p "${target}" "${beside}" && cat > "${beside}" && mv -f "${beside}" "${target}"; }; then
-    rm -f "${beside}"
-    echo "'$1' could not be written, so it was left as it is." >&2
+  if ! { beside="$(mktemp -d "${target}.XXXXXX")" && echo '*' > "${beside}/.gitignore" \
+      && cp -p "${target}" "${beside}/text" && cat > "${beside}/text" \
+      && mv -f "${beside}/text" "${target}"; }; then
+    [ -z "${beside}" ] || rm -rf "${beside}"
+    echo "Nothing was saved: '$1' could not be written (above), so it was left as it is." >&2
+    echo "Make sure there is room on the disk and this session may write in its directory, then save again." >&2
     return 1
   fi
+  rm -rf "${beside}"
 }
 
 # replace_local_instructions_section <NAME> <file>: puts the text of <file> between those
@@ -423,7 +448,12 @@ merge_saved_notes() {
   git show-ref --verify --quiet "$(read_notes_reference "${path}")" \
     || reason="'${NOTES_BRANCH}' holds another '${path}', which this worktree has no record of reading."
   "$@" "${file}"
-  record_read_notes "${path}" < "${saved_text}"
+  if ! record_read_notes "${path}" < "${saved_text}"; then
+    rm -f "${read_text}" "${saved_text}"
+    echo "Nothing was saved: git could not record what this worktree read (above)." >&2
+    echo "What another session saved is now in the text you saved from too. Do what git says, then save again." >&2
+    return 1
+  fi
   rm -f "${read_text}" "${saved_text}"
   if [ "${status}" -gt 0 ]; then
     echo "Nothing was saved: ${reason}" >&2

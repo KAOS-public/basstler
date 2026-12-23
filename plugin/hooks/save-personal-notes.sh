@@ -47,6 +47,7 @@ if [ ! -f "${CLAUDE_LOCAL_MD}" ]; then
   echo "No CLAUDE.local.md at the project root (${CLAUDE_LOCAL_MD}) - nothing to save." >&2
   exit 1
 fi
+check_text_can_be_saved "${CLAUDE_LOCAL_MD}"
 
 if ! fetch_personal_notes_branch; then
   echo "Branch '${NOTES_BRANCH}' doesn't exist yet (tried: ${ATTEMPTED_NOTES_REMOTES})." >&2

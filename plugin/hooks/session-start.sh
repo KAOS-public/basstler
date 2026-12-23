@@ -363,15 +363,19 @@ if [ "${WROTE_ANYTHING}" = "1" ]; then
       /^<!-- BEGIN-(PERSONAL-NOTES|PR-PROGRESS) -->$/ { inside = 1 }
     ' | git hash-object --stdin
   }
-  # Whether the old file has no section $1, or its text is one this worktree last read from
-  # the notes branch or saved to it, whichever branch's progress it is.
+  # section_is_saved <NAME> <path>: whether the old file has no such section, or its text is
+  # what this worktree last read from the notes branch's <path> or saved there.
   section_is_saved() {
     local_instructions_have_section "$1" || return 0
-    git for-each-ref --format='%(objectname)' "${READ_NOTES_REFERENCES}" \
-      | grep -xF -e "$(local_instructions_section "$1" | git hash-object --stdin)" >/dev/null
+    [ "$(local_instructions_section "$1" | git hash-object --stdin)" \
+      = "$(git rev-parse --verify --quiet "$(read_notes_reference "$2")")" ]
   }
   WORKTREE_STATE="$(git -C "${PROJECT_ROOT}" rev-parse --absolute-git-dir)/basstler"
   WRITTEN_HASH_FILE="${WORKTREE_STATE}/written-local-instructions-hash"
+  # What the last start wrote: that hash, and the path of the progress in the file, which
+  # is another branch's once this worktree switched.
+  WRITTEN_HASH="$(sed -n 1p "${WRITTEN_HASH_FILE}" 2>/dev/null || true)"
+  WRITTEN_PROGRESS_PATH="$(sed -n 2p "${WRITTEN_HASH_FILE}" 2>/dev/null || true)"
   UNSAVED_COPIES="${WORKTREE_STATE}/unsaved-local-instructions"
   # A file that cannot be read counts as edited: a copy too many loses nothing.
   NEW_HASH="$(hash_of_lines "${OUTPUT_FILE}")" || NEW_HASH="not-read"
@@ -380,10 +384,13 @@ if [ "${WROTE_ANYTHING}" = "1" ]; then
     WROTE_ANYTHING=0
   elif [ -f "${CLAUDE_LOCAL_MD}" ] && [ -s "${CLAUDE_LOCAL_MD}" ]; then
     OLD_HASH="$(hash_of_lines "${CLAUDE_LOCAL_MD}")" || OLD_HASH="unknown"
-    if [ "${OLD_HASH}" != "${NEW_HASH}" ] \
-        && ! { [ "$(hash_outside_saved_sections "${CLAUDE_LOCAL_MD}")" \
-            = "$(cat "${WRITTEN_HASH_FILE}" 2>/dev/null)" ] \
-          && section_is_saved PERSONAL-NOTES && section_is_saved PR-PROGRESS; }; then
+    # The hashes leave out what an awk does not read past a NUL byte.
+    if ! cmp -s "${CLAUDE_LOCAL_MD}" "${OUTPUT_FILE}" \
+        && { holds_nul_byte "${CLAUDE_LOCAL_MD}" \
+          || { [ "${OLD_HASH}" != "${NEW_HASH}" ] \
+            && ! { [ "$(hash_outside_saved_sections "${CLAUDE_LOCAL_MD}")" = "${WRITTEN_HASH}" ] \
+              && section_is_saved PERSONAL-NOTES "${NOTES_PATH}" \
+              && section_is_saved PR-PROGRESS "${WRITTEN_PROGRESS_PATH}"; }; }; }; then
       UNSAVED_COPY="${UNSAVED_COPIES}/$(date -u +%Y%m%dT%H%M%SZ)-${OLD_HASH:0:12}.md"
       if mkdir -p "${UNSAVED_COPIES}" && cp "${CLAUDE_LOCAL_MD}" "${UNSAVED_COPY}"; then
         SUMMARY_UNSAVED_EDITS="$(unsaved_edits_line_copied "${UNSAVED_COPY}")"
@@ -398,7 +405,8 @@ if [ "${WROTE_ANYTHING}" = "1" ]; then
 fi
 if [ "${WROTE_ANYTHING}" = "1" ]; then
   if mkdir -p "${WORKTREE_STATE}" \
-      && hash_outside_saved_sections "${OUTPUT_FILE}" > "${WRITTEN_HASH_FILE}"; then
+      && { hash_outside_saved_sections "${OUTPUT_FILE}" && echo "${PROGRESS_PATH}"; } \
+        > "${WRITTEN_HASH_FILE}"; then
     # Only here: without the record, unedited files are copied too and would push out edits.
     KEPT_COPIES=("${UNSAVED_COPIES}"/*.md)
     while [ "${#KEPT_COPIES[@]}" -gt "${UNSAVED_COPIES_KEPT}" ]; do

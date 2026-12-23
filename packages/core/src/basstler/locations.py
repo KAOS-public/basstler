@@ -285,7 +285,7 @@ class WorktreeStateLocation(PathEnumeration):
     )
     """
     The hash of the ``CLAUDE.local.md`` the last session start wrote, without the text of
-    its notes and progress sections.
+    its notes and progress sections, then the notes branch's path of that progress.
     """
 
     UNSAVED_LOCAL_INSTRUCTIONS = (

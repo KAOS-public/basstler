@@ -27,6 +27,7 @@ from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
 from basstler_testing.constants.paths import PersonalNotesPath
 from basstler_testing.executable_stubs import (
     NEEDS_EXECUTABLE_BIT,
+    NEEDS_REFUSED_READING,
     NEEDS_STUB_AHEAD_OF_GIT_TOOLS,
     ExecutableStubDirectory,
 )
@@ -162,6 +163,11 @@ Runs a test for the notes and for the progress.
 FIRST, MIDDLE, LAST = "- First.\n", "- Second.\n- Third.\n", "- Last.\n"
 """
 The lines both sessions read.
+"""
+
+NOTHING_SAVED = "Nothing was saved"
+"""
+What a save that stopped says first.
 """
 
 
@@ -531,6 +537,108 @@ def test_a_merge_leaves_the_file_a_link_with_its_permissions(
     assert NOTES.text(two_session_repository) == "- Theirs.\n" + MIDDLE + "- Ours.\n"
 
 
+@NEEDS_STUB_AHEAD_OF_GIT_TOOLS
+def test_a_save_killed_while_it_writes_leaves_nothing_to_commit(
+    two_session_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+):
+    """
+    The notes are private, and the project may be public.
+    """
+    NOTES.save_from_another_session(two_session_repository, FIRST + MIDDLE + LAST)
+    NOTES.start_session(two_session_repository)
+    NOTES.save_from_another_session(
+        two_session_repository, "- Theirs.\n" + MIDDLE + LAST
+    )
+    NOTES.edit(two_session_repository, FIRST + MIDDLE + "- Ours.\n")
+    listing = ("ls-files", "--others", "--exclude-standard")
+    before = two_session_repository.run_git(*listing).stdout
+    stub_bin.install(executable_name="mv", stub_name="killed_while_moving")
+
+    saving = NOTES.save(
+        two_session_repository,
+        TMPDIR=tmp_path.as_posix(),
+        **{
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path()
+        },
+    )
+
+    assert saving.returncode != 0
+    assert two_session_repository.run_git(*listing).stdout == before
+
+
+@NEEDS_REFUSED_READING
+def test_a_directory_that_takes_no_file_stops_a_merging_save_and_is_named(
+    two_session_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    The merged text cannot be written beside the file there.
+    """
+    PROGRESS.save_from_another_session(two_session_repository, "- Theirs.\n")
+    directory = tmp_path / "read-only"
+    directory.mkdir()
+    source = TextFile(path=directory / "progress.md")
+    source.write(text="- Ours.\n")
+    directory.chmod(FileMode.READ_ONLY_DIRECTORY)
+
+    saving = PROGRESS.save(
+        two_session_repository,
+        "--branch",
+        ScratchBranch.WORK,
+        "--source",
+        source.path.as_posix(),
+    )
+
+    directory.chmod(FileMode.EXECUTABLE)
+    assert saving.returncode == 1
+    assert f"{NOTHING_SAVED}: '{source.path.as_posix()}'" in saving.stderr
+    assert source.read() == "- Ours.\n"
+
+
+# %% a text that cannot be read whole
+
+
+@either_section
+def test_a_text_holding_a_nul_byte_is_not_saved(
+    two_session_repository: ScratchRepository, document: SavedSection
+):
+    """
+    Some tools end the line there, so the rest of it would be lost unseen.
+    """
+    document.save_from_another_session(two_session_repository, FIRST)
+    document.start_session(two_session_repository)
+    document.edit(two_session_repository, "- First.\0 Ours.\n")
+    unsaved = document.local_instructions(two_session_repository).read()
+
+    saving = document.save(two_session_repository)
+
+    assert saving.returncode == 1
+    assert saving.stderr.startswith(NOTHING_SAVED)
+    assert document.saved(two_session_repository) == FIRST
+    assert document.local_instructions(two_session_repository).read() == unsaved
+
+
+@NEEDS_REFUSED_READING
+@either_section
+def test_a_save_that_may_not_read_the_file_names_the_permission(
+    two_session_repository: ScratchRepository, document: SavedSection
+):
+    """
+    It cannot tell whether the file has the section.
+    """
+    document.save_from_another_session(two_session_repository, FIRST)
+    document.start_session(two_session_repository)
+    path = document.local_instructions(two_session_repository).path
+    path.chmod(FileMode.UNREADABLE)
+
+    saving = document.save(two_session_repository)
+
+    path.chmod(FileMode.EXECUTABLE)
+    assert saving.returncode == 1
+    assert saving.stderr.startswith(f"{NOTHING_SAVED}: this session has no permission")
+
+
 # %% a save this worktree cannot record
 
 
@@ -560,6 +668,42 @@ def test_a_save_that_went_through_is_reported_though_it_cannot_be_recorded(
     assert saving.stdout == recorded.stdout
     assert any(reference in saving.stderr for reference in references)
     assert document.saved(two_session_repository) == LAST
+
+
+@either_section
+def test_a_merge_that_cannot_be_recorded_says_what_to_do_and_goes_through_after_it(
+    two_session_repository: ScratchRepository, document: SavedSection
+):
+    """
+    Both sessions' changes are in the local instructions by then.
+    """
+    document.save_from_another_session(two_session_repository, FIRST + MIDDLE + LAST)
+    document.start_session(two_session_repository)
+    theirs = "- Theirs.\n" + MIDDLE + LAST
+    document.save_from_another_session(two_session_repository, theirs)
+    document.edit(two_session_repository, FIRST + MIDDLE + "- Ours.\n")
+    references = two_session_repository.run_git(
+        "for-each-ref", "--format=%(refname)", "refs/worktree/basstler/read-notes/"
+    ).stdout.splitlines()
+    locks = [
+        two_session_repository.project_root / ".git" / f"{reference}.lock"
+        for reference in references
+    ]
+    for lock in locks:
+        lock.touch()
+
+    stopped = document.save(two_session_repository)
+    left_on_the_branch = document.saved(two_session_repository)
+    for lock in locks:
+        lock.unlink()
+    saving = document.save(two_session_repository)
+
+    both = "- Theirs.\n" + MIDDLE + "- Ours.\n"
+    assert stopped.returncode == 1
+    assert NOTHING_SAVED in stopped.stderr
+    assert left_on_the_branch == theirs
+    assert saving.returncode == 0, saving.stderr
+    assert document.saved(two_session_repository) == both
 
 
 # %% notes written without the section

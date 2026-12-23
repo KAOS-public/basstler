@@ -255,6 +255,62 @@ def test_a_file_that_is_no_utf_8_is_copied(
     assert copy.read_bytes() == edited
 
 
+@NEEDS_STUB_AHEAD_OF_GIT_TOOLS
+def test_an_edit_after_a_nul_byte_is_copied(
+    session_repository: ScratchRepository, stub_bin: ExecutableStubDirectory
+):
+    """
+    An awk that ends the line there reads the text the last start wrote.
+
+    The start after finds the file the first one wrote.
+    """
+    start_session(session_repository)
+    path = local_instructions(session_repository)
+    edited = path.read_bytes().replace(b"- a rule\n", b"- a rule\0 and an edit\n")
+    path.write_bytes(edited)
+    stub_bin.install(executable_name="awk", stub_name="awk_cutting_at_nul")
+
+    for _ in range(2):
+        start_session(
+            session_repository,
+            **{
+                SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path()
+            },
+        )
+
+    (copy,) = kept_copies(session_repository)
+    assert b"and an edit" in edited
+    assert copy.read_bytes() == edited
+
+
+def test_progress_that_only_another_branch_saved_is_copied(
+    session_repository: ScratchRepository,
+):
+    """
+    That another branch's progress reads the same says nothing about this one's.
+    """
+    start_session(session_repository)
+    write_into(session_repository, ClaudeLocalSection.PULL_REQUEST_PROGRESS)
+    edited = TextFile(path=local_instructions(session_repository)).read()
+    source = session_repository.project_root.parent / "progress.md"
+    TextFile(path=source).write(
+        text=ClaudeLocalSection.PULL_REQUEST_PROGRESS.within(text=edited)
+    )
+    saving = session_repository.run_hook_script(
+        "--branch",
+        "another-branch",
+        "--source",
+        source.as_posix(),
+        script_name=PluginLocation.PULL_REQUEST_PROGRESS_SAVING_SCRIPT.name,
+    )
+
+    start_session(session_repository)
+
+    (copy,) = kept_copies(session_repository)
+    assert saving.returncode == 0, saving.stderr
+    assert TextFile(path=copy).read() == edited
+
+
 def test_the_copy_of_a_linked_worktree_is_its_own(
     session_repository: ScratchRepository,
 ):
