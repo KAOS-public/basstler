@@ -594,9 +594,9 @@ def test_a_pointer_that_names_no_other_repository_stops_a_write(
     publish_pointer(
         notes_repository, notes_repository=notes_repository.notes_remote_path
     )
-    own = notes_repository.work_remote_path
+    notes_repository.serve_origin_as(clone_url="https://one.example/a/project.git")
     pointer = notes_repository.notes_repository_pointer(
-        repository=f"https://another.example/{own.parent.name}/{own.name}"
+        repository="https://another.example/a/project.git"
     )
     notes_repository.publish_origin_notes_branch(
         files={
