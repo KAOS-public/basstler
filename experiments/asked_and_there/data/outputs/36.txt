@@ -1,0 +1,12 @@
+$ strace -f -e trace=execve plugin/hooks/session-start.sh   # the Python programs it starts
+"~/environments/project-3392978767/bin/python", "-m", "basstler.personal_notes.access", "--retry", "\"${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh\""
+"~/environments/project-3392978767/bin/python", "-c", "import basstler"
+"~/environments/project-3392978767/bin/python", "-c", "import basstler"
+"~/environments/project-3392978767/bin/python", "-m", "basstler.setup.dependencies"
+"~/environments/project-3392978767/bin/python", "-m", "basstler", "--version"
+"~/environments/project-3392978767/bin/python", "-m", "basstler.document_references", "/tmp/tmp.cawP0bdUct"
+"~/environments/project-3392978767/bin/python", "-m", "basstler.plan.merged_items", "every-plan", "--project-root", "scratch/worl
+"~/environments/project-3392978767/bin/python", "-m", "basstler.plan.manifest_tools", "item", "/tmp/tmp.Y1fX0vkg7k", "--branch", "feat-b"
+"~/environments/project-3392978767/bin/python", "-m", "basstler.plan.manifest_tools", "unmodelled-items", "/tmp/tmp.Y1fX0vkg7k"
+"~/environments/project-3392978767/bin/python", "-m", "basstler.personal_notes.git_identity"
+"~/environments/project-3392978767/bin/python", "-m", "basstler.playbook.session_start"

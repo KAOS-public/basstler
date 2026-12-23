@@ -1,0 +1,28 @@
+$ time b upstream_reviews.mirror refresh --fork scratch-owner/project --upstream scratch-upstream/project --remote origin --pull-request 4; echo refresh $?;  git ls-remote origin | grep upstream
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "basstler/packages/reviews/src/basstler/upstream_reviews/mirror/__main__.py", line 236, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "basstler/packages/reviews/src/basstler/upstream_reviews/mirror/__main__.py", line 226, in main
+    return app(arguments, result_action="return_value")
+  File "~/environments/project-3392978767/lib/python3.13/site-packages/cyclopts/core.py", line 2281, in __call__
+    result = _run_maybe_async_command(command, bound, resolved_backend)
+  File "~/environments/project-3392978767/lib/python3.13/site-packages/cyclopts/_run.py", line 44, in _run_maybe_async_command
+    return command(*bound.args, **bound.kwargs)
+  File "basstler/packages/reviews/src/basstler/upstream_reviews/mirror/__main__.py", line 135, in refresh
+    ).started_run(commit=commit)
+      ~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "basstler/packages/reviews/src/basstler/upstream_reviews/mirror/refresh.py", line 214, in started_run
+    time.sleep(seconds=self.poll_interval.total_seconds())
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: time.sleep() takes no keyword arguments
+
+real	0m1.512s
+user	0m0.801s
+sys	0m0.068s
+refresh 1
+c6ec86271498aa542027803ec9149bb12893997a	refs/heads/basstler/upstream-reviews
+b010d274ee062b4599ec1ea04311f72dbec8526a	refs/heads/basstler/upstream-reviews-refresh/4
+[exit 0]

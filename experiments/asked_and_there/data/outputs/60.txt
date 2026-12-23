@@ -1,0 +1,66 @@
+$ b plan.item_brief --plan demo --item feat-b > ../w/brief.txt 2>../w/brief.err; wc -c ../w/brief.txt; cat ../w/brief.txt; basstler/plugin/hooks/basstler.sh plan.item_brief --help | head -20
+775 ../w/brief.txt
+id: demo
+title: Demo plan
+tracking_issue: null
+item:
+  id: feat-b
+  title: Add the b feature
+  branch: feat-b
+  track: t1
+  status: in progress
+  difficulty: intricate
+  kind: bug
+  pull_request_number: 2
+  depends_on:
+  - feat-a
+verdict: needs attention
+pull_request: Open · Ready, https://github.com/scratch-owner/project/pull/2
+checks:
+  found: []
+unresolved_threads:
+  found:
+  - 'feat-b.py:1: Why is this here?'
+conflicts:
+  found: []
+tracking_issue_mentions:
+  not_checked: the plan has no tracking issue
+upstream:
+  not_checked: the fork's pull request carries no mirror of its upstream's state yet
+dependencies:
+- identifier: feat-a
+  title: Add the a feature
+  live_state: open_ready
+  is_ready: true
+repository_rules: []
+standing_rules:
+- Keep every change small.
+Usage: basstler.plan.item_brief --plan STR [OPTIONS]
+
+Print the brief a session reads before working one plan item.
+
+╭─ Commands ───────────────────────────────────────────────────────────────────╮
+│ --help (-h)  Display this message and exit.                                  │
+│ --version    Display application version.                                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[... 15 lines left out]
+  found:
+  - 'feat-b.py:1: Remark 0: please say more about this. please say more about this. …'
+  - 'feat-b.py:1: Remark 1: please say more about this. please say more about this. …'
+  - 'feat-b.py:1: Remark 2: please say more about this. please say more about this. …'
+  - … and 57 more
+conflicts:
+  found: []
+tracking_issue_mentions:
+  not_checked: the plan has no tracking issue
+upstream:
+  not_checked: the fork's pull request carries no mirror of its upstream's state yet
+dependencies:
+- identifier: feat-a
+  title: Add the a feature
+  live_state: open_ready
+  is_ready: true
+repository_rules: []
+standing_rules:
+- Keep every change small.
+[exit 0]

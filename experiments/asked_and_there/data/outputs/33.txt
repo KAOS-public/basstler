@@ -1,0 +1,66 @@
+$ b setup.gate --skill upstream-reviews; echo gate $?; b stack configuration | head -20; b upstream_reviews.mirror read --fork scratch-owner/project --pull-request 4; echo read $?; time b upstream_reviews.mirror refresh --fork scratch-owner/project --upstream scratch-upstream/project --remote origin
+tooling_files	ok	the plugin's manifest and the schema reference are both present
+session_start_hook	ok	registered in the plugin's hooks/hooks.json
+claude_local_md_ignored	ok	CLAUDE.local.md is gitignored, so notes can never be committed
+notes_repository_access	ok	the notes repository is the checkout's own, or this session reaches it
+notes_branch	ok	'claude/personal-notes' found on 'origin'
+stack_upstream	ok	named in .claude/personal/stack.toml on 'claude/personal-notes'
+upstream_reviews_action	info	not installed on 'origin' - /upstream-reviews reads the upstream from the session instead; to read it in the fork's Actions, run: ~/environments/project-3392978767/bin/python -m basstler.setup.steps install-upstream-reviews-action --branch-or-tag main
+package_dependencies	ok	the basstler package and every requirement it declares are installed for ~/environments/project-3392978767/bin/python
+basstler_version	info	basstler 7.0.20.dev25+g1fe7a39d6 (run from the checkout basstler); the latest release is v7.0.19
+claude_local_md	ok	populated at scratch/project/CLAUDE.local.md
+gate 0
+in_review_label	in-review
+rebase_label	rebase
+needs_resolution_label	needs-resolution
+fork_repository	scratch-owner/project
+fork_remote	origin
+upstream_repository	scratch-upstream/project
+upstream_remote	upstream
+upstream_base	main
+upstream_location	https://github.com/scratch-upstream/project.git
+No upstream review is mirrored on #4 yet: its branch was never contributed, or no refresh has run since.
+read 0
+'origin' has no basstler/upstream-reviews branch carrying upstream-reviews-mirror.yml
+Suggestion: Install it with "${BASSTLER_PYTHON}" -m basstler.setup.steps install-upstream-reviews-action --branch-or-tag <the basstler release the session runs> (/setup-personal-notes runs it)
+
+real	0m0.991s
+user	0m0.649s
+sys	0m0.096s
+refresh 3
+[exit 0]
+$ py -m basstler.setup.steps install-upstream-reviews-action --branch-or-tag main; git ls-remote origin | grep upstream; git fetch -q; git ls-tree -r --name-only origin/basstler/upstream-reviews
+basstler/upstream-reviews on scratch-owner/project now runs basstler main
+c6ec86271498aa542027803ec9149bb12893997a	refs/heads/basstler/upstream-reviews
+.github/workflows/upstream-reviews-mirror.yml
+.github/workflows/upstream-reviews.yml
+README.md
+[exit 0]
+$ echo '# on the runner of the pushed refresh branch'; py -m basstler.upstream_reviews.mirror publish --fork scratch-owner/project --run 1 2>&1 | tail -5; echo publish $?
+# on the runner of the pushed refresh branch
+
+- **upstream-reviewer**: Please cover this with a test.
+
+<https://github.com/scratch-upstream/project/pull/70#discussion_r77>
+
+[... 6 lines left out]
+
+https://github.com/scratch-upstream/project/pull/70
+
+## Checks: failure (0/1 passed)
+
+- **tests** — failure <https://github.com/scratch-upstream/project/runs/1>
+
+## Reviews
+
+No reviews submitted.
+
+## 1 unresolved review threads
+
+### `feat-up.py:1`
+
+- **upstream-reviewer**: Please cover this with a test.
+
+<https://github.com/scratch-upstream/project/pull/70#discussion_r77>
+read 0
+[exit 0]

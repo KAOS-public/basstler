@@ -1,0 +1,36 @@
+$ $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh demo --manifest ../w/nokind.yaml --roadmap ../w/roadmap.md 2>&1 | grep -v 'cannot be read' | tail -7
+new item 'new-one' has no kind
+Suggestion: set kind in plan.yaml (see plugin/skills/plan-create/plan-schema.md), or leave it out of the playbook's new item requirements
+Nothing was saved - fix what is named above and save again.
+[exit 0]
+$ $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh demo --manifest ../w/badkind.yaml --roadmap ../w/roadmap.md 2>&1 | grep -v 'cannot be read' | tail -7
+'new-one' has unknown kind 'improvement'
+Nothing was saved - fix what is named above and save again.
+[exit 0]
+$ $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh demo --manifest ../w/mapfocus.yaml --roadmap ../w/roadmap.md 2>&1 | grep -v 'cannot be read' | tail -7
+the plan has a focus of the wrong shape: {'a': 1}
+Suggestion: write the plan's focus as a list, one area name per entry
+Nothing was saved - fix what is named above and save again.
+[exit 0]
+$ $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh demo --manifest ../w/unindented.yaml --roadmap ../w/roadmap.md 2>&1 | grep -v 'cannot be read' | tail -7
+    schema_version: 1
+    ^
+expected <block end>, but found '-'
+  in "<unicode string>", line 16, column 1:
+    - id: new-one
+    ^
+Nothing was saved - fix what is named above and save again.
+[exit 0]
+$ $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh demo --manifest ../w/badfocus.yaml --roadmap ../w/roadmap.md 2>&1 | grep -v 'cannot be read'; basstler recommender check-focus; echo exit $?
+demo: 'new-one' has unknown focus 'gardening'
+Name one of the policy's focus areas (research, tooling), or declare the area in focus_areas of _priorities.yaml.
+Saving all the same: the priority policy never refuses a save.
+To https://github.com/scratch-owner/project
+   a3f8143..c0c2046  HEAD -> claude/personal-notes
+Saved plan 'demo' (plan.yaml, roadmap.md, and the branch index) back to 'claude/personal-notes' on 'origin'.
+Started the plan site build in scratch-owner/stack-board.
+The plan's page on the plan site: https://scratch-owner.github.io/stack-board/scratch-owner/project/demo/
+scratch-owner/project/demo: 'new-one' has unknown focus 'gardening'
+Name one of the policy's focus areas (research, tooling), or declare the area in focus_areas of _priorities.yaml.
+exit 1
+[exit 0]

@@ -1,0 +1,6 @@
+$ $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh given --manifest ../w/given.yaml --roadmap ../w/roadmap.md 2>&1 | grep -a 'Saved\|Sugg'; py -m basstler.plan_site --registry scratch-owner/project --output ../w/s4 2>/dev/null | tail -1; echo ranked: given-item $(grep -o 'given-item' ../w/s4/recommendations
+Saved plan 'given' (plan.yaml, roadmap.md, and the branch index) back to 'claude/personal-notes' on 'origin'.
+published 3 repositories · 2 plans · 0 / 5 items done to ../w/s4
+ranked: given-item 0, no-branch-yet 3
+Handed over to @scratch-friend</a></p>
+[exit 0]

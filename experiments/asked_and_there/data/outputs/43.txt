@@ -1,0 +1,37 @@
+$ b maintenance prepare; b maintenance run-report --summaries ../w/sum.json; echo exit $?
+{"reparents": [], "to_summarize": [{"pull_request_number": 1, "branch": "feat-a", "compared_with": "upstream/main", "title": "Add the a feature", "description": "First paragraph of a.", "commit_subjects": ["Add feat-a"], "commits_not_listed": 0, "change_size": {"files_changed": 1, "insertions": 1, "
+**Maintenance pass:** success
+5 up to date, 1 upstream links recorded, 1 failing checks
+
+### Upstream pull requests waiting to be created - the link is under ## Promote in each description
+
+- [#1](https://github.com/scratch-owner/project/pull/1) Add the a feature - `feat-a`
+
+### The fork's base
+
+`origin/main`: already-current at `fddea07b7e1b951e403f4777914b1fd49738fb7d`
+
+### Landed but still open
+
+- [#5](https://github.com/scratch-owner/project/pull/5) A pull request that landed - `landed-one`
+
+### Restacked
+
+0 pushed, 5 already up to date
+
+### Withheld for failing checks
+
+- [#6](https://github.com/scratch-owner/project/pull/6) A pull request with failing checks - `red-checks`: failure
+
+### In-review labels and upstream links updated
+
+- [#4](https://github.com/scratch-owner/project/pull/4) Add a feature already offered upstream - `feat-up`: in-review label added
+- [#4](https://github.com/scratch-owner/project/pull/4) Add a feature already offered upstream - `feat-up`: upstream link written
+
+### Upstream reviews being mirrored again
+
+- [#4](https://github.com/scratch-owner/project/pull/4) Add a feature already offered upstream - `feat-up`
+
+Full report: `scratch/project/.git/basstler/maintenance-report.json`
+exit 0
+[exit 0]

@@ -1,0 +1,69 @@
+$ basstler code-rules fix --help | head -30; basstler code-rules fix --all-lines sample.py; basstler code-rules fix sample.py; cat sample.py; basstler code-rules check --all-lines sample.py
+Usage: basstler code-rules fix [ARGS]
+
+Rewrite each file in paths that breaks a rule with a fix, applying the fix to
+every place that breaks it; a file is written only once every file is fixed.
+
+╭─ Parameters ─────────────────────────────────────────────────────────────────╮
+│ PATHS --paths --empty-paths  The Python files to fix.                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ Unknown option: --all-lines.                                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Fixed sample.py
+"""
+Files a build leaves behind.
+"""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+from pathlib import Path
+import os
+from basstler.bash import Bash
+from basstler.directory_tree import DirectoryTree
+
+
+def clean(folder: Path) -> None:
+    """
+    Empty the build's folder and open its report.
+
+    :param folder: The folder.
+    """
+    DirectoryTree(root=folder).remove()
+    subprocess.run(Bash.locate(environment=os.environ).command("clean.sh"), check=True)
+    address = f"file://{folder}/index.html"
+    print(address, str(folder))
+[exit 0]
+$ cat -n variants.py | sed -n 17,30p; basstler code-rules check --all-lines variants.py; echo exit $?; basstler code-rules fix variants.py; sed -n 17,30p variants.py;  basstler code-rules check --all-lines variants.py; echo exit $?
+    17	    report = folder / "report.html"
+    18	    return [
+    19	        str(folder / "report.html"),
+    20	        f"{folder / 'report.html'}",
+    21	        str(report),
+    22	        f"{report} is written",
+    23	        str(folder),
+    24	        f"file://{report}",
+    25	        f"file://{folder / 'report.html'}",
+    26	        "file://" + str(report),
+    27	        report.as_uri(),
+    28	    ]
+variants.py:24: builds a file URL by putting a path after file://, which gives no valid URL for a Windows path; call as_uri() on the path; `basstler code-rules fix` fixes it
+variants.py:25: builds a file URL by putting a path after file://, which gives no valid URL for a Windows path; call as_uri() on the path; `basstler code-rules fix` fixes it
+exit 1
+Fixed variants.py
+    report = folder / "report.html"
+    return [
+        str(folder / "report.html"),
+        f"{folder / 'report.html'}",
+        str(report),
+        f"{report} is written",
+        str(folder),
+        report.as_uri(),
+        (folder / 'report.html').as_uri(),
+        "file://" + str(report),
+        report.as_uri(),
+    ]
+exit 0
+[exit 0]

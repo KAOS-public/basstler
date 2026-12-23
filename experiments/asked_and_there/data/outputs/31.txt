@@ -1,0 +1,8 @@
+$ py ../w/approve.py
+allow          "<plugin>/hooks/basstler.sh" maintenance run-report
+allow          cd /home/me/project && "<plugin>/hooks/basstler.sh" maintenance run-report; echo "exit $?"
+allow          cd /home/me/project; "<plugin>/hooks/basstler.sh" setup.gate --skill plan-create; echo "setup gate exit status: $?"
+asks as usual  "${BASSTLER_PLUGIN_ROOT}/hooks/basstler.sh" maintenance run-report; echo $?
+asks as usual  "${CLAUDE_PLUGIN_ROOT}/hooks/save-plan.sh" demo --manifest plan.yaml; echo "exit $?"
+asks as usual  cd /home/me/project && "<plugin>/hooks/basstler.sh" maintenance run-report; rm -rf x
+[exit 0]

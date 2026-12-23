@@ -1,0 +1,19 @@
+# two sessions read the same plan; both save at the same moment
+$ $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh demo --manifest ../w/mine-project.yaml --roadmap ../w/roadmap.md 2>&1 | grep -v 'cannot be read'
+$ $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh demo --manifest ../w/mine-second.yaml --roadmap ../w/roadmap.md 2>&1 | grep -v 'cannot be read'
+line 12 of plan.yaml writes items in brackets or braces, or not as a list, which cannot be edited in place
+Suggestion: Write each item as '- id: <the id>' with every other field on a line of its own, save the plan and run the command again.
+Nothing was saved - fix what is named above and save again.
+[exit 0]
+line 11 of plan.yaml writes items in brackets or braces, or not as a list, which cannot be edited in place
+Suggestion: Write each item as '- id: <the id>' with every other field on a line of its own, save the plan and run the command again.
+Nothing was saved - fix what is named above and save again.
+[exit 0]
+$ git fetch -q; git show origin/claude/personal-notes:.claude/personal/plans/demo/plan.yaml | grep -o 'title: Add the [^,]*'; echo '# the second session, which read before, changes the same item'; $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh demo --manifest ../w/mine-clash.yaml --roadmap ../w/roadmap.md
+title: Add the a feature
+title: Add the b feature
+# the second session, which read before, changes the same item
+line 11 of plan.yaml writes items in brackets or braces, or not as a list, which cannot be edited in place
+Suggestion: Write each item as '- id: <the id>' with every other field on a line of its own, save the plan and run the command again.
+Nothing was saved - fix what is named above and save again.
+[exit 0]

@@ -126,3 +126,65 @@
   verdict: works
   try: "python -m basstler.plan_site --registry <notes repository> --output site"
   saw: "GitHub (a stand-in) answered twice with 502; the build waited, asked again and finished."
+31:
+  verdict: works
+  try: "cd <project> && \"<plugin>/hooks/basstler.sh\" maintenance run-report; echo \"exit $?\""
+  saw: "The hook Claude Code runs before Bash allows the call with and without the cd and the echo; with `rm -rf x` at its end it asks as usual."
+32:
+  verdict: works
+  try: "plugin/hooks/save-plan.sh <plan> --manifest plan.yaml --roadmap roadmap.md   # with handed_over in plan.yaml"
+  saw: "The plan's item is not in the ranking, and its page says to whom it went, linking the handover pull request."
+33:
+  verdict: in part
+  try: "plugin/hooks/basstler.sh upstream_reviews.mirror refresh --fork <fork> --upstream <upstream> --pull-request <number>"
+  saw: "The comment with checks and threads is written and can be read from a session, and a stack pass asks for a new one. Asking for it by hand sends the request, then ends in `TypeError: time.sleep() takes no keyword arguments`."
+  missing: "When I ask for a fresh copy of the upstream's checks and threads, the command crashes instead of telling me that it was asked for."
+  cause: nothing keeps it
+34:
+  verdict: works
+  try: "basstler review-triage report <pull request number>"
+  saw: "With another prices.py left in the head, renaming one prices.py is not reported as a rename and its reader needs review; without the other, it is a rename."
+35:
+  verdict: works
+  try: "plugin/hooks/save-plan.sh <plan> --manifest plan.yaml --roadmap roadmap.md; basstler recommender check-focus"
+  saw: "A new item without a kind, an unknown kind and a misshapen focus are refused; an undeclared area is pointed out and saved."
+36:
+  verdict: works
+  try: "strace -f -e trace=execve plugin/hooks/session-start.sh"
+  saw: "A session start on an item's branch starts Python 11 times. The pull request had measured 23 before it."
+42:
+  verdict: in part
+  try: "basstler code-rules fix <file>"
+  saw: "Removing a directory, bash by name and the file address are corrected. `str(folder / \"report.html\")` with `folder: Path` stays as it is, and `code-rules check` passes it."
+  missing: "Turning a path into text is only corrected where the code itself spells out `Path(...)` or a member of a list of paths. The usual case, a parameter or variable that holds a path, is neither corrected nor reported."
+  cause: narrower than its words
+43:
+  verdict: works
+  try: "plugin/hooks/basstler.sh maintenance run-report --summaries summaries.json"
+  saw: "The link that opens the upstream pull request carries my title and points and a link back to the fork's; the branches are listed, as a list and no longer a table; no comment was sent."
+44:
+  verdict: works
+  try: "plugin/hooks/basstler.sh maintenance run-report"
+  saw: "Three passes with a base that moved each time left one merge commit on the branch."
+45:
+  verdict: works
+  try: "/plan-item-resolve <plan> <item>"
+  saw: "The skill always calls /upstream-reviews for the branch and says the label is no evidence; the read showed the thread of a pull request without the label."
+49:
+  verdict: works
+  try: "python -m basstler.plan_site --registry <notes repository> --output site"
+  saw: "The plan's page shows when the plan was created, last changed and last refreshed."
+52:
+  verdict: in part
+  try: "python -m basstler.plan_site --registry <notes repository> --output site   # then press an item's button"
+  saw: "The recommended model is chosen. The copied text is only the command; the button then says to run /model first."
+  missing: "The copied command does not switch the model; I have to type /model and /effort myself first."
+  cause: left over
+57:
+  verdict: works
+  try: "/upstream-reviews <pull request number>"
+  saw: "In a project whose main holds no file of basstler's, the upstream's checks and threads are read."
+60:
+  verdict: works
+  try: "plugin/hooks/basstler.sh plan.item_brief --plan <plan> --item <item>"
+  saw: "775 bytes with scope, readiness, checks, threads and upstream state; 1025 bytes with 60 open threads. What it could not read is named."

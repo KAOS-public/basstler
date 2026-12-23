@@ -43,14 +43,7 @@ packages/recommender/tests/recommender/test_work_ranker.py::test_a_day_of_one_ki
 packages/recommender/tests/test_docstring_examples.py::test_a_docstring_example_gives_the_output_it_shows[NOTSET]
 
 129 tests collected in 1.72s
-[... 11 lines left out]
-packages/rules/tests/test_docstring_examples.py::test_a_docstring_example_gives_the_output_it_shows[basstler.code_rules.tree_removal.TreeRemovalCall:66]
-packages/rules/tests/test_docstring_examples.py::test_a_docstring_example_gives_the_output_it_shows[basstler.code_rules.tree_removal.ReplaceableTreeRemovalCall:85]
-
-305 tests collected in 1.33s
-$ uv sync --frozen --package basstler-stack && pytest packages/stack/tests --collect-only -q
-packages/stack/tests/stack/test_writes.py::test_an_oversized_body_is_truncated_rather_than_silently_dropped
-packages/stack/tests/stack/test_writes.py::test_a_link_that_cannot_fit_even_without_a_description_is_refused
+[... 18 lines left out]
 
 466 tests collected in 1.71s
 $ uv sync --frozen --package basstler-orchestration && pytest packages/orchestration/tests -q
@@ -64,3 +57,10 @@ $ uv sync --frozen --package basstler-packaging && pytest packages/packaging/tes
 ....                                                                     [100%]
 4 passed in 0.06s
 $ uv sync --frozen --package basstler-notes && pytest packages/notes/tests -q
+info	a cloud session runs the plugin the claude.ai account or its organization installed, which updates with that marketplace
+------------------------------ Captured log call -------------------------------
+INFO     basstler.setup.plugin_updates:plugin_updates.py:358 info	a cloud session runs the plugin the claude.ai account or its organization installed, which updates with that marketplace
+=========================== short test summary info ============================
+FAILED packages/notes/tests/setup/test_plugin_updates.py::test_printing_the_status_with_record_keeps_the_plugin_for_the_site
+1 failed, 386 passed, 2 skipped in 78.98s (0:01:18)
+finished
