@@ -313,6 +313,11 @@ class GitOption(StrEnum):
     Prints each commit's parents after it.
     """
 
+    PATCH = "--patch"
+    """
+    Print what each listed commit changes.
+    """
+
     PATTERN = "-e"
     """
     Takes the next argument as the pattern, even when it starts with ``-``.
