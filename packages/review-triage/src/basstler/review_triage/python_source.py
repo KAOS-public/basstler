@@ -75,6 +75,37 @@ class IdentifierField(StrEnum):
     """
 
 
+class AnnotationName(StrEnum):
+    """
+    The names of the generic types an annotation reads through or stops at.
+    """
+
+    OPTIONAL = "Optional"
+    """
+    A value that may also be ``None``.
+    """
+
+    ANNOTATED = "Annotated"
+    """
+    A type followed by metadata that does not change it.
+    """
+
+    LITERAL = "Literal"
+    """
+    A type allowing only the values it lists.
+    """
+
+    TUPLE = "tuple"
+    """
+    The tuple class, whose annotation ``tuple[X, ...]`` declares any number of ``X``.
+    """
+
+    TYPING_TUPLE = "Tuple"
+    """
+    The tuple class as :mod:`typing` names it, read as :attr:`TUPLE` is.
+    """
+
+
 class CommentMarker(StrEnum):
     """
     What a comment with a role in a file's layout starts with.
@@ -90,6 +121,99 @@ FUTURE_MODULE = "__future__"
 """
 The module whose imports change how the rest of the file is compiled.
 """
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class AnnotatedType:
+    """
+    What a type annotation declares a value to be: an instance of one class, holding the
+    values its type arguments declare.
+    """
+
+    class_name: str
+    """
+    The name of the class the value is an instance of.
+    """
+
+    arguments: tuple[AnnotatedType | None, ...] = ()
+    """
+    What the type arguments declare, ``None`` for one allowing no single class; a tuple
+    of any length has its one item type only.
+    """
+
+    @classmethod
+    def single_class_name(cls, *, annotation: ast.expr) -> str | None:
+        """
+        :param annotation: A type annotation.
+        :return: The name of the one class it allows, ``None`` when it allows none or
+            several.
+        """
+        annotated = cls.from_annotation(annotation=annotation)
+        return None if annotated is None else annotated.class_name
+
+    @classmethod
+    def from_annotation(
+        cls, *, annotation: ast.expr, type_variables: frozenset[str] = frozenset()
+    ) -> AnnotatedType | None:
+        """
+        :param annotation: A type annotation.
+        :param type_variables: The type variables in scope, which allow no single
+            class.
+        :return: What it declares, ``None`` aside, ``None`` when it allows no single
+            class.
+        """
+        if isinstance(annotation, ast.BinOp) and isinstance(annotation.op, ast.BitOr):
+            sides = [
+                side
+                for side in (annotation.left, annotation.right)
+                if not (isinstance(side, ast.Constant) and side.value is None)
+            ]
+            if len(sides) != 1:
+                return None
+            return cls.from_annotation(
+                annotation=sides[0], type_variables=type_variables
+            )
+        if isinstance(annotation, ast.Constant) and isinstance(annotation.value, str):
+            reference = PythonSource.from_text(text=annotation.value)
+            if not (
+                reference.parses
+                and len(reference.tree.body) == 1
+                and isinstance(reference.tree.body[0], ast.Expr)
+            ):
+                return None
+            return cls.from_annotation(
+                annotation=reference.tree.body[0].value, type_variables=type_variables
+            )
+        if isinstance(annotation, (ast.Name, ast.Attribute)):
+            name = PythonSource.referenced_name(expression=annotation)
+            return (
+                None if name is None or name in type_variables else cls(class_name=name)
+            )
+        if not isinstance(annotation, ast.Subscript):
+            return None
+        name = PythonSource.referenced_name(expression=annotation.value)
+        elements = annotation.slice
+        arguments = elements.elts if isinstance(elements, ast.Tuple) else [elements]
+        if name in (AnnotationName.OPTIONAL, AnnotationName.ANNOTATED):
+            return cls.from_annotation(
+                annotation=arguments[0], type_variables=type_variables
+            )
+        if name is None or name in type_variables or name == AnnotationName.LITERAL:
+            return None
+        if (
+            name in (AnnotationName.TUPLE, AnnotationName.TYPING_TUPLE)
+            and len(arguments) == 2
+            and isinstance(arguments[1], ast.Constant)
+            and arguments[1].value is Ellipsis
+        ):
+            arguments = arguments[:1]
+        return cls(
+            class_name=name,
+            arguments=tuple(
+                cls.from_annotation(annotation=argument, type_variables=type_variables)
+                for argument in arguments
+            ),
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -170,6 +294,22 @@ class ImportBindings:
             binding.source
             for binding in self.bindings
             if binding.bound_name == bound_name
+        )
+
+    def refers_to(self, *, expression: ast.expr, module: str, member: str) -> bool:
+        """
+        :param expression: A name or an attribute in the file.
+        :param module: The module defining the member.
+        :param member: The member's name in it.
+        :return: Whether the expression refers to that member through these bindings.
+        """
+        if isinstance(expression, ast.Name):
+            return self.sources_of(bound_name=expression.id) == {f"{module}.{member}"}
+        return (
+            isinstance(expression, ast.Attribute)
+            and expression.attr == member
+            and isinstance(expression.value, ast.Name)
+            and self.sources_of(bound_name=expression.value.id) == {module}
         )
 
     def agrees_with(self, *, other: ImportBindings) -> bool:
@@ -511,6 +651,59 @@ class PythonSource:
         never decreases.
         """
         return tuple(token.start[0] for token in self.significant_tokens)
+
+    @staticmethod
+    def referenced_name(*, expression: ast.expr) -> str | None:
+        """
+        :param expression: An expression naming something, such as a decorator, a base
+            class or an annotation.
+        :return: The last name it refers to, ignoring subscripts and calls, ``None``
+            when it is no reference.
+        """
+        if isinstance(expression, ast.Name):
+            return expression.id
+        if isinstance(expression, ast.Attribute):
+            return expression.attr
+        if isinstance(expression, ast.Subscript):
+            return PythonSource.referenced_name(expression=expression.value)
+        if isinstance(expression, ast.Call):
+            return PythonSource.referenced_name(expression=expression.func)
+        if isinstance(expression, ast.Constant) and isinstance(expression.value, str):
+            return expression.value.split("[")[0].split(".")[-1].strip()
+        return None
+
+    @staticmethod
+    def annotated_parameters(
+        *, function: ast.FunctionDef | ast.AsyncFunctionDef
+    ) -> dict[str, str]:
+        """
+        :param function: A function definition.
+        :return: The class each parameter is annotated with, for the parameters the
+            function's body never assigns to or deletes.
+        """
+        arguments = function.args
+        parameters = [
+            *arguments.posonlyargs,
+            *arguments.args,
+            *arguments.kwonlyargs,
+        ]
+        assigned = {
+            node.id
+            for statement in function.body
+            for node in ast.walk(statement)
+            if isinstance(node, ast.Name) and not isinstance(node.ctx, ast.Load)
+        }
+        return {
+            parameter.arg: annotated
+            for parameter in parameters
+            if parameter.annotation is not None
+            and parameter.arg not in assigned
+            and (
+                annotated := AnnotatedType.single_class_name(
+                    annotation=parameter.annotation
+                )
+            )
+        }
 
     @staticmethod
     def is_identifier(*, token: tokenize.TokenInfo) -> bool:
