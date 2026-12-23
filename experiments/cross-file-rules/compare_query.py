@@ -9,6 +9,7 @@ import os
 import statistics
 import time
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path, PurePosixPath
 
 from cyclopts import App
@@ -62,10 +63,7 @@ def compare(
         lines = [len(inspect.getsource(form).splitlines()) for form in forms]
         if name == "positional-call":
             lines[0] += len(inspect.getsource(rule.hides_a_meaning).splitlines()) - 5
-        seconds = [
-            processor_seconds(lambda form=form: form(records), repeats)
-            for form in forms
-        ]
+        seconds = [processor_seconds(partial(form, records), repeats) for form in forms]
         print(
             f"{name:16} records {len(records):5}  same {found[0] == found[1]}  "
             f"lines {lines[0]} / {lines[1]}  "
