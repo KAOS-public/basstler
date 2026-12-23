@@ -120,8 +120,7 @@ class Recording:
             RecordedCall(**json.loads(line))
             for directory in self.directories
             for file in sorted(directory.glob(f"*{ProbeFile.CALLS}"))
-            for line in TextFile(path=file).read().splitlines()
-            if line.endswith("}")
+            for line in TextFile(path=file).read().split("\n")[:-1]
         ]
         return tuple(sorted(calls, key=lambda call: call.moment))
 

@@ -15,6 +15,7 @@ from __future__ import annotations
 import itertools
 import json
 import os
+import random
 import sys
 import tempfile
 import time
@@ -286,46 +287,64 @@ def measure_planted(
     processes: int = 2,
     search: bool = False,
     for_each_function: int = 3,
+    part: int = 0,
+    parts: int = 1,
 ) -> None:
     """
     Plant behaviour changes in the changed functions of each pull request, one at a time,
-    and compare the head with each.
+    and compare the head with each. They are taken in an order drawn at random over all pull
+    requests, so that those measured until the command is stopped are a random sample.
 
     :param search: Whether tests are searched for again for each change, as the command
         does, instead of taking those found for the pull request.
     :param for_each_function: How many changes are planted in one function at most.
+    :param part: Which part of them is measured, counted from zero.
+    :param parts: How many parts they are split into, one for each command run at once.
     """
     kept, git = Results(results), here()
-    for pull_request, document in kept.pull_requests(git):
-        lines_run = document["lines_run"]
-        planted = PlantedSample(for_each_function=for_each_function).choose(
-            change
-            for name, by_test in lines_run.items()
-            for change in ChangePlanter(
-                pull_request.function_in_head(name),
-                frozenset(itertools.chain.from_iterable(by_test.values())),
-            ).changes()
+    prefix = "planted-with-search" if search else "planted"
+    planted = [
+        (pull_request, document, f"{prefix}/{pull_request.number}-{number}", change)
+        for pull_request, document in kept.pull_requests(git)
+        for number, change in enumerate(
+            planted_in(pull_request, document["lines_run"], for_each_function)
         )
-        for number, change in enumerate(planted):
-            prefix = "planted-with-search" if search else "planted"
-            name = f"{prefix}/{pull_request.number}-{number}"
-            if kept.read(name) is not None:
-                continue
-            tests = calling_tests(
-                ChangePlanter(
-                    pull_request.function_in_head(change.function), frozenset()
-                ),
-                change,
-                lines_run[change.function],
-                document["tests"],
-            )
-            found = compare_planted(
-                pull_request, change, processes, () if search else tests
-            )
-            kept.write(name, found)
-            print(
-                name, change.kind, found["verdict"], found["total_seconds"], flush=True
-            )
+    ]
+    random.Random(PlantedSample.seed).shuffle(planted)
+    for pull_request, document, name, change in planted[part::parts]:
+        if kept.read(name) is not None:
+            continue
+        tests = calling_tests(
+            ChangePlanter(pull_request.function_in_head(change.function), frozenset()),
+            change,
+            document["lines_run"][change.function],
+            document["tests"],
+        )
+        found = compare_planted(
+            pull_request, change, processes, () if search else tests
+        )
+        kept.write(name, found)
+        print(name, change.kind, found["verdict"], found["total_seconds"], flush=True)
+
+
+def planted_in(
+    pull_request: MergedPullRequest,
+    lines_run: dict[str, dict[str, list[int]]],
+    for_each_function: int,
+) -> list[PlantedChange]:
+    """
+    :param lines_run: The lines each test ran, by function.
+    :param for_each_function: How many changes are planted in one function at most.
+    :return: The changes chosen for one pull request.
+    """
+    return PlantedSample(for_each_function=for_each_function).choose(
+        change
+        for name, by_test in lines_run.items()
+        for change in ChangePlanter(
+            pull_request.function_in_head(name),
+            frozenset(itertools.chain.from_iterable(by_test.values())),
+        ).changes()
+    )
 
 
 def calling_tests(
@@ -501,7 +520,7 @@ def measure_tests(*, results: Path, processes: int = 2, seconds: float = 120) ->
     :param seconds: How long the tests of one change may take, the quickest running first.
     """
     kept, git = Results(results), here()
-    reach = kept.read("reach")
+    reach = kept.read("reach") or {"seconds": {}, "tests": {}}
     for pull_request, document in kept.pull_requests(git):
         names = [
             f"planted/{path.stem}"

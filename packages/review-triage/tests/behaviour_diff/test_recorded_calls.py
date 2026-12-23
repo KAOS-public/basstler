@@ -11,9 +11,15 @@ from pathlib import Path
 import pytest
 
 from basstler.behaviour_diff.probe.recorder import CallRecorder, EffectKind, OutcomeKind
-from basstler.behaviour_diff.probe.settings import ProbeSettings, RecordingLimits
+from basstler.behaviour_diff.probe.settings import (
+    ProbeFile,
+    ProbeSettings,
+    RecordingLimits,
+)
 from basstler.behaviour_diff.probe.snapshot import NodeKey, NodeKind, Snapshotter
 from basstler.behaviour_diff.probe.rebuild import RebuildObstacle, rebuild
+from basstler.behaviour_diff.runs import Recording
+from basstler.text_file import TextFile
 
 from .conftest import Replay
 
@@ -259,3 +265,18 @@ def test_a_file_that_used_up_its_time_is_left():
         plugin.pytest_runtest_protocol(test)
 
     assert [test.markers for test in tests] == [["skip"], []]
+
+
+def test_a_line_cut_off_by_the_end_of_a_process_is_left_out(replay_sample: Replay):
+    """
+    A process may be ended while it writes, at any character of the line.
+    """
+    recording, _ = replay_sample("before", "halves", {"number": 4}, {"number": 6})
+    (file,) = recording.directories[0].glob(f"*{ProbeFile.CALLS}")
+    first, second = TextFile(path=file).read().splitlines()
+    cut_off = second[: second.index("}") + 1]
+    TextFile(path=file).write(text=f"{first}\n{cut_off}")
+
+    read_again = Recording(directories=recording.directories, places=recording.places)
+
+    assert [call.test for call in read_again.calls] == [recording.calls[0].test]
