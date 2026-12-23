@@ -1,0 +1,69 @@
+# The rule checks in CI: the protocol
+
+Written and pushed before anything was built. The numbers under *Success* never change afterwards; every
+departure is added under *Deviations*.
+
+## Problem
+
+About 17 rules of AGENTS.md have a checker, a script that finds code breaking the rule. The checkers run only in the
+local commit hook. No GitHub workflow runs them, so a pull request made without the hook, or changed on GitHub, can
+break a checked rule and still be green.
+
+## Hypothesis
+
+A check in CI (GitHub's automatic run on a pull request) that runs only the checkers that exist, and reports only what
+the pull request adds, accuses almost nobody wrongly, names mostly things worth fixing, and is small and fast.
+
+## Two forms
+
+- **A, the changed lines.** `basstler code-rules check` as it is, told to look at the lines changed between a base and a head
+  commit instead of the staged ones. Built with the fewest new lines possible.
+- **B, the comparison.** The comparison of base and head from `experiment/debt-only-falls`, limited to rules that have
+  a checker: a violation is reported when the base holds no counterpart of it.
+
+Both start from the fix of the encoding checker (79062fb53 on that branch).
+
+## Data
+
+- **Building set**: pull requests up to #560.
+- **Fresh set**: every pull request numbered 561 or above that was merged by 23 December 2026, 12:00 UTC, and changes a
+  Python file. Left out are the landing pull requests, which only carry others: #597, #614 and #633. That leaves 40:
+  561-569, 571, 572, 574-578, 581, 586-596, 606, 607, 609, 613, 622, 625-627, 629, 630.
+- Head is `refs/pull/N/head`. Base is its merge base with main as main was just before it was merged. Only the numbers,
+  titles, file counts and bases of these pull requests were looked at before this protocol; #591 and #630 were seen in part, since
+  they change the encoding checker.
+- **Rules**: those of each pull request's base, with this experiment's encoding fix and command added. The code
+  the checkers import (a few read the installed package) is the pull request's own, as in a CI run.
+
+## Success
+
+1. **Wrong failures.** At most 5% of the fresh pull requests (2 of 40) are failed wrongly. Wrongly means: the rule as written in
+   AGENTS.md is not broken by code this pull request adds or changes. Every report is read.
+2. **Worth fixing.** At least half of the reports are worth fixing in the eyes of a fresh blind reader (an agent that gets the rule
+   and the code, no opinion of ours), and a second blind reader agrees on at least 8 of 10. With fewer than 20 reports this is
+   weak evidence, and only the counts are given.
+3. **Compared.** A and B run on the same pull requests; every report only one of them makes is named.
+4. **Speed.** The check itself takes under 60 seconds for the median pull request.
+5. **Size.** Form A as a pull request is at most 200 added lines, workflow and tests included, encoding fix apart.
+
+## How each number is read
+
+- (1) is counted for A and B apart. One wrong report makes the pull request wrongly failed. A place that broke the rule before
+  and whose lines the pull request changes counts as *changed code*, so reporting it is right; a place the pull request
+  only moved, or whose own offending code it left alone, does not, so reporting it is wrong. The blind readers are also asked whether the rule is broken;
+  where they and the author's reading differ, both counts are given.
+- (2) is counted over the reports of A and B together, and for each form. The agreement is over all reports if there are at
+  most 20, else over a random 20 (seed 561). A tie or an "unsure" counts as not worth fixing.
+- (4) is the wall time of the command on this shared four-core machine with one process, the load written beside it. Installing
+  the environment is not counted, but where the check would run is stated.
+- (5) is the added lines `git diff --numstat` gives for what a pull request would hold, blank lines and docstrings included,
+  the experiment's own folder excluded.
+
+## What refutes it
+
+Any number missed refutes that point for that form. The idea is refuted when both forms miss (1), or when (2) fails with 20 reports or
+more. If no fresh pull request breaks a checked rule, the check is shown harmless but not useful, and the report says so.
+
+## Deviations
+
+None yet.
