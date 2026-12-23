@@ -142,12 +142,17 @@ def test_a_clone_without_old_commits_gets_them(
     Where a branch left another is unknown while the commits before are missing.
     """
     checkout = published_stack.checkout
+    checkout.run_git("checkout", "--quiet", SampleBranch.MAIN)
+    published_stack.write(branch=SampleBranch.DIMMED_LAMP)
+    checkout.run_git("push", "--quiet", RemoteName.ORIGIN, SampleBranch.MAIN)
     origin = checkout.run_git("remote", "get-url", RemoteName.ORIGIN)
     shallow = tmp_path / "shallow"
     checkout.run_git(
         "clone",
         "--quiet",
         "--depth=1",
+        "--branch",
+        SampleBranch.MAIN,
         origin,
         shallow.as_posix(),
     )
