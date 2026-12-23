@@ -52,8 +52,8 @@ class TextReplacement:
 @dataclass(frozen=True, kw_only=True)
 class ManifestChange:
     """
-    A plan as it was written, and the plan it is to become: the same items, some with
-    another status or fewer dependencies.
+    A plan as it was written, and the plan it is to become: some items gone and counted,
+    others with another status or fewer dependencies.
     """
 
     written_text: str
@@ -130,18 +130,56 @@ class ManifestChange:
         items = self.written.items_node
         if self.written.lists_no_items(items=items):
             return
-        for node, before, after in zip(
-            items.value,
-            PlanManifest.from_yaml(text=self.written_text).items,
-            self.changed_manifest.items,
-            strict=True,
-        ):
-            if before.content == after.content:
-                continue
-            yield from self.status_replacements(node=node, item=after)
-            yield from self.dependency_replacements(
-                node=node, before=before, after=after
+        before_change = PlanManifest.from_yaml(text=self.written_text)
+        remaining = {item.identifier: item for item in self.changed_manifest.items}
+        if items.flow_style and len(remaining) < len(before_change.items):
+            return
+        for node, before in zip(items.value, before_change.items, strict=True):
+            after = remaining.get(before.identifier)
+            if after is None:
+                yield self.removal_of_item(node=node)
+            elif before.content != after.content:
+                yield from self.status_replacements(node=node, item=after)
+                yield from self.dependency_replacements(
+                    node=node, before=before, after=after
+                )
+        if before_change.landed_item_count != self.changed_manifest.landed_item_count:
+            yield self.landed_item_count_replacement()
+
+    def removal_of_item(self, *, node: yaml.Node) -> TextReplacement:
+        """
+        :param node: An item written over lines of its own.
+        :return: What takes the item out, with the blank lines that set it apart from
+            what follows.
+        """
+        first, end = self.written.entry_bounds(entry=node)
+        while end < len(self.written.lines) and not self.written.lines[end].strip():
+            end += 1
+        return self.removal_of_lines(first=first, end=end)
+
+    def landed_item_count_replacement(self) -> TextReplacement:
+        """
+        :return: What gives the manifest its count of landed items: in place where it
+            has one, otherwise on a line above the items.
+        """
+        manifest_key = ManifestKey.LANDED_ITEM_COUNT
+        count = self.changed_manifest.landed_item_count
+        written = self.written.top_level_node(manifest_key=manifest_key)
+        if written is not None:
+            return TextReplacement(
+                start=written.start_mark.index,
+                end=written.end_mark.index,
+                new_text=str(count),
             )
+        items_line, _ = self.written.top_level_section(key=ManifestKey.ITEMS.key)
+        above_items = self.written.line_start(
+            line_number=self.written.first_comment_above(line_number=items_line)
+        )
+        return TextReplacement(
+            start=above_items,
+            end=above_items,
+            new_text=f"{manifest_key.render_scalar(value=count)}\n",
+        )
 
     def status_replacements(
         self, *, node: yaml.Node, item: PlanItem
@@ -199,14 +237,15 @@ class ManifestChange:
             yield TextReplacement(start=colon, end=colon + 1, new_text=": []")
         for entry in written.value:
             if entry not in kept:
-                yield self.removal_of(entry=entry)
+                first, end = self.written.entry_bounds(entry=entry)
+                yield self.removal_of_lines(first=first, end=end)
 
-    def removal_of(self, *, entry: yaml.Node) -> TextReplacement:
+    def removal_of_lines(self, *, first: int, end: int) -> TextReplacement:
         """
-        :param entry: An entry of a list written over several lines.
-        :return: What takes the entry out, with the comments directly above it.
+        :param first: The first line to take out.
+        :param end: The line after the last one to take out.
+        :return: What takes them out.
         """
-        first, end = self.written.entry_bounds(entry=entry)
         return TextReplacement(
             start=self.written.line_start(line_number=first),
             end=self.written.line_start(line_number=end),

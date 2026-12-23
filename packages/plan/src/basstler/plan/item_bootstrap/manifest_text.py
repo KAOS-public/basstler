@@ -66,15 +66,22 @@ class ManifestText:
 
         :raises ItemInBracketsError: If that is neither a list nor empty.
         """
-        items = self.value_node(
-            mapping=yaml.compose(self.text, Loader=yaml.SafeLoader),
-            manifest_key=ManifestKey.ITEMS,
-        )
+        items = self.top_level_node(manifest_key=ManifestKey.ITEMS)
         if not self.lists_no_items(items=items) and not isinstance(
             items, yaml.SequenceNode
         ):
             raise self.refusal_of_brackets(node=items)
         return items
+
+    def top_level_node(self, *, manifest_key: ManifestKey) -> yaml.Node | None:
+        """
+        :param manifest_key: A top-level key.
+        :return: What the manifest sets it to, ``None`` when it does not set it.
+        """
+        return self.value_node(
+            mapping=yaml.compose(self.text, Loader=yaml.SafeLoader),
+            manifest_key=manifest_key,
+        )
 
     @staticmethod
     def value_node(
@@ -156,15 +163,61 @@ class ManifestText:
     def entry_bounds(self, *, entry: yaml.Node) -> tuple[int, int]:
         """
         :param entry: An entry of a list written over several lines.
-        :return: The half-open line range from the first comment directly above the
-            entry to the last line it is written on.
+        :return: The half-open line range the entry is written on, with the comments
+            directly above it and those below it indented deeper than its marker.
         """
-        first = self.item_opening_line(item=entry)
-        end = self.last_written_line(end=self.line_at(index=entry.start_mark.index) + 1)
-        written_above = self.last_written_line(end=first)
-        while first - 1 > written_above and self.lines[first - 1].strip():
+        opening = self.item_opening_line(item=entry)
+        end = self.closing_line(node=entry)
+        marker_width = self.indentation_width(line=self.lines[opening])
+        below = itertools.takewhile(
+            lambda line_number: (
+                not self.lines[line_number].strip()
+                or (
+                    self.is_comment(line_number=line_number)
+                    and self.indentation_width(line=self.lines[line_number])
+                    > marker_width
+                )
+            ),
+            range(end + 1, len(self.lines)),
+        )
+        last = max((line for line in below if self.lines[line].strip()), default=end)
+        return self.first_comment_above(line_number=opening), last + 1
+
+    def closing_line(self, *, node: yaml.Node) -> int:
+        """
+        :param node: A value of the manifest.
+        :return: The last line it is written on.
+        """
+        last = node
+        while isinstance(last, yaml.CollectionNode) and not last.flow_style:
+            last = last.value[-1]
+            if isinstance(last, tuple):
+                _, last = last
+        return self.line_at(index=len(self.text[: last.end_mark.index].rstrip()))
+
+    def first_comment_above(self, *, line_number: int) -> int:
+        """
+        :param line_number: A line that holds more than a comment.
+        :return: The first of the comments directly above it that are indented no deeper
+            than it, the line itself where it has none.
+        """
+        written_above = self.last_written_line(end=line_number)
+        depth = self.indentation_width(line=self.lines[line_number])
+        first = line_number
+        while (
+            first - 1 > written_above
+            and self.is_comment(line_number=first - 1)
+            and self.indentation_width(line=self.lines[first - 1]) <= depth
+        ):
             first -= 1
-        return first, end + 1
+        return first
+
+    def is_comment(self, *, line_number: int) -> bool:
+        """
+        :param line_number: A line no value runs over.
+        :return: Whether it holds a comment and nothing else.
+        """
+        return self.lines[line_number].lstrip().startswith("#")
 
     def locate_item_block(
         self, *, plan_identifier: str, item_identifier: str
