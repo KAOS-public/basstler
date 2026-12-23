@@ -15,6 +15,7 @@ import pytest
 from basstler.git.commands import GitCommandRunner
 from basstler.plan.model import ItemStatus, PlanManifest
 from basstler.plan.plan_run import (
+    ASSISTANCE_LINE,
     FIXING_ROUND_LIMIT,
     ItemNotInRunError,
     PlanRun,
@@ -187,6 +188,16 @@ def test_an_item_whose_tests_pass_on_the_merged_tree_is_kept(run, git):
         git.commit_at(reference="main"),
         item.steps[-1].commit,
     )
+
+
+def test_the_merge_commit_says_the_work_was_assisted(run, git):
+    """
+    The repository's rules ask commits made with an assistant to say so.
+    """
+    item = fit_item_adding(run=run, git=git, name="sound")
+    RunCheckout(run=run, git=git).merge(item=item)
+    body = git.run("log", "-1", "--format=%b", "integration")
+    assert ASSISTANCE_LINE in body.splitlines()
 
 
 def test_an_item_whose_tests_fail_on_the_merged_tree_is_taken_out(run, git):

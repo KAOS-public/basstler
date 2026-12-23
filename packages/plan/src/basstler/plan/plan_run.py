@@ -35,6 +35,11 @@ FIXING_ROUND_LIMIT = 2
 How often an item a judge found unfit is fixed before it is set aside.
 """
 
+ASSISTANCE_LINE = "Made with AI assistance"
+"""
+What a merge commit says of the help it was made with.
+"""
+
 GENERATED_FILES = ("AGENTS.md", "uv.lock", "plugin/hooks/hooks.json")
 """
 The files a tool writes, whose lines nobody reviews.
@@ -424,8 +429,12 @@ class RunCheckout:
         item.require(stage=Stage.FIT)
         commit = item.steps[-1].commit
         if not self.git.contains(candidate=commit, descendant="HEAD"):
-            message = f"Merge {item.identifier}: {item.title}"
-            self.git.run("merge", "--no-ff", "--signoff", "--message", message, commit)
+            self.git.run(
+                *("merge", "--no-ff", "--signoff"),
+                *("--message", f"Merge {item.identifier}: {item.title}"),
+                *("--message", ASSISTANCE_LINE),
+                commit,
+            )
         merged = self.git.commit_at(reference="HEAD")
         if self.tests_pass(since="HEAD^1"):
             return item.after(stage=Stage.MERGED, commit=merged)

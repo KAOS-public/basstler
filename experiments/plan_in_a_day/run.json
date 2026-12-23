@@ -1,6 +1,6 @@
 {
   "plan_identifier": "core-robustness",
-  "base_commit": "f5622eafe2d728d18bdaadb458cf2bca61564c58",
+  "base_commit": "30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0",
   "test_command": ".venv/bin/python -m basstler.affected_tests run --changed-since {base} --unread-file runs-no-suite -- -n 2 -q",
   "items": [
     {
@@ -29,7 +29,14 @@
       "title": "Each plan-site workflow's template values are a dataclass, not a dict of placeholder names",
       "touched_paths": [],
       "changed_lines": null,
-      "steps": []
+      "steps": [
+        {
+          "stage": "being built",
+          "at": "2026-12-23T09:11:18.602055Z",
+          "commit": null,
+          "note": ""
+        }
+      ]
     },
     {
       "identifier": "hub-registry-rename",
@@ -43,14 +50,28 @@
       "title": "HasRepository means belonging to one repository; a repository in a role is a named field",
       "touched_paths": [],
       "changed_lines": null,
-      "steps": []
+      "steps": [
+        {
+          "stage": "being built",
+          "at": "2026-12-23T09:16:55.911184Z",
+          "commit": null,
+          "note": ""
+        }
+      ]
     },
     {
       "identifier": "has-remote-root",
       "title": "Declare remote_root once, in a HasRemoteRoot mixin",
       "touched_paths": [],
       "changed_lines": null,
-      "steps": []
+      "steps": [
+        {
+          "stage": "being built",
+          "at": "2026-12-23T09:11:01.718357Z",
+          "commit": null,
+          "note": ""
+        }
+      ]
     },
     {
       "identifier": "shared-field-mixins",
@@ -78,7 +99,14 @@
       "title": "A review or comment's author is a GitHubAccount",
       "touched_paths": [],
       "changed_lines": null,
-      "steps": []
+      "steps": [
+        {
+          "stage": "being built",
+          "at": "2026-12-23T09:13:19.306072Z",
+          "commit": null,
+          "note": ""
+        }
+      ]
     },
     {
       "identifier": "review-timestamps-datetime",
