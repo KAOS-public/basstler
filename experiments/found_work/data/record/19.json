@@ -10,6 +10,6 @@
   ],
   "expected_failure": "Left contains one more item",
   "seen": "Happening now: the published recommendations.json (built 2026-12-23T12:26Z) offers two such items with \"Start now\", at ranks 78 and 79 of 303: krrood-basstler-codevelopment/classproperty-from-krrood and krrood-basstler-codevelopment/development-tools-import-basstler. I did not check whether either is in one of today's day queues, or whether those releases have come out since. On origin/claude/personal-notes today, 11 items carry blockers and 7 of them are `not started`; the other 5 of those 7 still list dependencies, and I did not check whether those are ready. Reading every plan.yaml version in the notes branch's commits since 2026-09-01 (1498 commits, 1566 versions), 15 of the 45 items that ever carried a blocker were `not started` while they did; how many of those were offered as startable at the time was not checked. Of the 137 open pull requests, #235, #382, #409, #460 and #467 change task_source.py, item_classifier.py or structure.py, and none changes plan_overview.py or the two test files; by their titles none repairs this, but I did not read their diffs or run the tests on their heads.",
-  "state": "accepted",
-  "note": "fails on 1fe7a39d6"
+  "state": "kept",
+  "note": "734ea932c. The judge: real, fixed with one rule the page and the recommender both ask; Resolve is then offered on an item that may have no branch yet, as for blocked items today."
 }

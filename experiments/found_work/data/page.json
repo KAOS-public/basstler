@@ -72,6 +72,24 @@
    "see_it": "Read the report on a pull request whose formatting check failed.",
    "how_often": "109 of 525 logs of failed jobs in this repository.",
    "remark": ""
+  },
+  "17": {
+   "goes_wrong": "The command that records a new plan item cannot say what the item depends on, so it is saved as depending on nothing until somebody edits the plan by hand.",
+   "see_it": "Run `plan.item_bootstrap record` for an item that waits on another one; there is no option for it.",
+   "how_often": "176 of 310 items added to an existing plan had a dependency; 17 more got theirs in a later save.",
+   "remark": "A new option, `release:minor`."
+  },
+  "18": {
+   "goes_wrong": "Starting a plan item right after the one it depends on was merged ends in \"does not carry the edit\", although everything was saved; the review that should follow is never queued.",
+   "see_it": "Merge a pull request and, in the same session, start the item that depends on it.",
+   "how_often": "Not seen for certain. 10 of 57 items were started within an hour after their dependency was recorded as merged, the shortest gap 3 minutes.",
+   "remark": ""
+  },
+  "19": {
+   "goes_wrong": "A plan item that waits on something outside the plans, such as another project's release, is offered as ready to start.",
+   "see_it": "Open the plan page of a plan with a not-started item that has a blocker written down.",
+   "how_often": "Happening now: 7 not-started items carry a blocker, and 2 of them are offered with \"Start now\".",
+   "remark": ""
   }
  }
 }
