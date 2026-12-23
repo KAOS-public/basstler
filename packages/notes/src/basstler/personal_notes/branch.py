@@ -7,6 +7,7 @@ session works in is never switched or touched.
 
 from __future__ import annotations
 
+import os
 import tempfile
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
@@ -99,6 +100,21 @@ class PersonalNotesBranch:
     """
     The clone that fetches the branch.
     """
+
+    @classmethod
+    def from_project_root(cls, *, project_root: Path) -> PersonalNotesBranch:
+        """
+        :param project_root: The clone whose settings say where the notes are.
+        :return: The branch as that clone reaches it, giving up on a remote that hangs.
+        """
+        return cls(
+            location=PersonalNotesLocation.resolve(
+                project_root=project_root, environment=os.environ
+            ),
+            git=GitCommandRunner.build_with_network_timeout(
+                working_directory=project_root
+            ),
+        )
 
     def candidate_remotes(self) -> list[str]:
         """

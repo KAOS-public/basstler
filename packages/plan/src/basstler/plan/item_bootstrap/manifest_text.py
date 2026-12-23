@@ -316,6 +316,24 @@ class ManifestText:
             field_indent=" " * field_width,
         )
 
+    def item_block_lines(
+        self, *, block: tuple[int, int], indentation: ItemIndentation
+    ) -> list[str]:
+        """
+        :param block: The half-open line range of an item block.
+        :param indentation: How the manifest the lines are for indents its items.
+        :return: The block's lines, its marker as deep as that manifest's.
+        """
+        start, end = block
+        former_indent = " " * self.indentation_width(line=self.lines[start])
+        indent = " " * self.indentation_width(line=indentation.marker)
+        return [
+            indent + line.removeprefix(former_indent)
+            if line.strip() and line.startswith(former_indent)
+            else line
+            for line in self.lines[start:end]
+        ]
+
     def without_marker(self, *, line_number: int) -> str:
         """
         :param line_number: The line that opens an item.

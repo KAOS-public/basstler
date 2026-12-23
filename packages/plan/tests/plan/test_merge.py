@@ -150,6 +150,19 @@ def test_dropping_one_flush_item_keeps_the_others():
     assert parsed_items(result) == parsed_items(without_item(latest, FIRST_ITEM))
 
 
+def test_an_item_the_session_wrote_flush_joins_the_indented_items():
+    """
+    A session that rewrote the plan with flush items changes one item of a plan whose
+    items are indented.
+    """
+    session = blocked(flush_version(), FIRST_ITEM)
+    latest = deferred(read_version(), SECOND_ITEM)
+
+    result = merged(session, latest)
+
+    assert parsed_items(result) == parsed_items(blocked(latest, FIRST_ITEM))
+
+
 def test_a_flush_plan_field_the_session_changed_is_merged_whole():
     """
     A flush plan field the session changed is merged whole.

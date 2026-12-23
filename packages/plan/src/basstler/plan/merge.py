@@ -293,16 +293,23 @@ class ItemPart(PlanPart):
         onto_text = ManifestText.from_text(manifest_text=onto.manifest_text)
         onto_block = onto_text.item_block_named(item_identifier=self.item_identifier)
         if session_block is None:
-            manifest_text = ManifestText.from_text(
-                manifest_text=onto_text.replace_lines(bounds=onto_block, replacement=[])
-            ).write_out_empty_items()
-        elif onto_block is None:
-            block = "\n".join(session_text.lines[session_block[0] : session_block[1]])
+            return PlanVersion(
+                manifest_text=ManifestText.from_text(
+                    manifest_text=onto_text.replace_lines(
+                        bounds=onto_block, replacement=[]
+                    )
+                ).write_out_empty_items(),
+                roadmap_text=onto.roadmap_text,
+            )
+        block_lines = session_text.item_block_lines(
+            block=session_block, indentation=onto_text.item_indentation()
+        )
+        if onto_block is None:
+            block = "\n".join(block_lines)
             manifest_text = onto_text.add_item(block=block.rstrip("\n") + "\n")
         else:
             manifest_text = onto_text.replace_lines(
-                bounds=onto_block,
-                replacement=session_text.lines[session_block[0] : session_block[1]],
+                bounds=onto_block, replacement=block_lines
             )
         return PlanVersion(manifest_text=manifest_text, roadmap_text=onto.roadmap_text)
 

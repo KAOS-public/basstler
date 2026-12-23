@@ -4,7 +4,6 @@ Recording the merged items of every plan on a notes branch and dropping the land
 
 from __future__ import annotations
 
-import os
 import shutil
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -12,7 +11,6 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 
-from basstler.git.commands import GitCommandRunner
 from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.pull_request_source import PullRequestSource
@@ -22,7 +20,6 @@ from basstler.personal_notes.branch import (
     NotesBranchWriter,
     NotesEdit,
     PersonalNotesBranch,
-    PersonalNotesLocation,
 )
 from basstler.plan.manifest_tools import BranchIndex
 from basstler.plan.merged_items.plan_items import MergedItems
@@ -298,15 +295,8 @@ class MergedItemsInEveryPlan(NotesEdit):
         :raises NotesPushRejectedError: If every push was rejected.
         :return: The line saying what was recorded.
         """
-        branch = PersonalNotesBranch(
-            location=PersonalNotesLocation.resolve(
-                project_root=project_root, environment=os.environ
-            ),
-            git=GitCommandRunner.build_with_network_timeout(
-                working_directory=project_root
-            ),
-        )
-        NotesBranchWriter(branch=branch, push_attempts=push_attempts).write(
-            edit=self, message="Record merged plan items"
-        )
+        NotesBranchWriter(
+            branch=PersonalNotesBranch.from_project_root(project_root=project_root),
+            push_attempts=push_attempts,
+        ).write(edit=self, message="Record merged plan items")
         return self.summary.line
