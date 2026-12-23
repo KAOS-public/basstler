@@ -6,6 +6,10 @@ from __future__ import annotations
 
 import urllib.request
 from http import HTTPStatus
+import json
+from dataclasses import asdict
+from datetime import datetime
+from pathlib import Path
 
 import pytest
 import yaml
@@ -16,6 +20,8 @@ from basstler.github.pull_request import NewPullRequest
 from basstler.github.pull_request_record import PullRequestField
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.network_timeout import NETWORK_TIMEOUT
+import basstler.github
+from basstler.locations import BasstlerVariable
 from basstler.plan.item_bootstrap.exceptions import (
     BootstrapError,
     BranchAlreadyPublishedError,
@@ -34,20 +40,31 @@ from basstler.plan.model import (
     PlanDocument,
     PlanManifest,
 )
+from basstler.text_file import TextFile
 
+from basstler_testing.constants.environment import PullRequestStubVariable
 from basstler_testing.constants.notes import ScratchBranch
+from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.plan.concurrent_edits import read_version, set_item_fields
+from basstler_testing.recorded_pull_requests import MERGED
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.silent_server import silent_server
 from .bootstrap_scenario import (
+    EXISTING_ITEM,
     NEW_BRANCH,
+    PLAN_IDENTIFIER,
     PLAN_MANIFEST,
     PULL_REQUEST_NUMBER,
+    SECOND_ITEM,
     SESSION_URL,
     AnswersEveryRequest,
     RecordingPullRequestOpener,
     RefusingPullRequestOpener,
+    item_named,
     manifest_line,
     open_request,
+    opened_item_fields,
+    published_items,
     published_plan,
 )
 
@@ -349,3 +366,71 @@ def test_creating_a_pull_request_sends_a_token_only_when_the_environment_has_one
     assert [request.get_header("Authorization") for request in github.requests] == [
         authorization
     ]
+
+
+# %% opening an item whose dependency has just merged
+
+
+@pytest.fixture
+def repository_with_a_merged_dependency(
+    bootstrap_repository: ScratchRepository,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> ScratchRepository:
+    """
+    :return: A scratch repository whose plan has :data:`EXISTING_ITEM` depend on
+        :data:`SECOND_ITEM`, whose pull request GitHub reports merged and the plan still
+        records in progress.
+    """
+    bootstrap_repository.update_notes_branch_file(
+        relative_path=PlanDocument.MANIFEST.path_within_notes_branch(
+            plan_identifier=PLAN_IDENTIFIER
+        ),
+        content=set_item_fields(
+            read_version(), EXISTING_ITEM, {ManifestKey.DEPENDS_ON: [SECOND_ITEM]}
+        ).manifest_text,
+    )
+    bootstrap_repository.replace_package_module(
+        module=basstler.github, stand_in=DatasetLocation.PULL_REQUEST_SOURCE_RECORDING
+    )
+    repository = PlanManifest(content=yaml.safe_load(PLAN_MANIFEST)).default_repository
+    number = item_named(PLAN_MANIFEST, SECOND_ITEM)[ManifestKey.PULL_REQUEST_NUMBER.key]
+    recording = tmp_path / "merged-dependency.json"
+    TextFile(path=recording).write(
+        text=json.dumps(
+            {str(repository): {str(number): asdict(MERGED)}},
+            default=datetime.isoformat,
+        )
+    )
+    monkeypatch.setenv(PullRequestStubVariable.RECORDING, recording.as_posix())
+    monkeypatch.setenv(
+        BasstlerVariable.PLUGIN_ROOT, bootstrap_repository.plugin_root.as_posix()
+    )
+    return bootstrap_repository
+
+
+def test_opening_an_item_whose_dependency_has_just_merged_records_the_work(
+    repository_with_a_merged_dependency: ScratchRepository,
+):
+    """
+    The save that records the work also records the merged dependency, so the item is
+    published without it and the opening succeeds.
+    """
+    fields = opened_item_fields()
+
+    result = WorkOpener(
+        project_root=repository_with_a_merged_dependency.project_root
+    ).open(
+        request=open_request(),
+        pull_request_opener=RecordingPullRequestOpener(
+            number=fields[ManifestKey.PULL_REQUEST_NUMBER]
+        ),
+    )
+
+    assert result.exit_code is PlanItemBootstrapExitCode.SUCCESS
+    assert published_items(repository_with_a_merged_dependency) == {
+        EXISTING_ITEM: {
+            **item_named(PLAN_MANIFEST, EXISTING_ITEM),
+            **{written_key.key: value for written_key, value in fields.items()},
+        }
+    }

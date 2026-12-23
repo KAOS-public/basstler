@@ -255,6 +255,20 @@ class PlanDocuments:
         """
         checkout = ProjectCheckout(project_root=project_root)
         checkout.fetch_notes_branch()
+        return cls.read_fetched(plan_identifier=plan_identifier, checkout=checkout)
+
+    @classmethod
+    def read_fetched(
+        cls, *, plan_identifier: str, checkout: ProjectCheckout
+    ) -> PlanDocuments:
+        """
+        Read a plan's manifest and roadmap off the notes branch as last fetched.
+
+        :param plan_identifier: The plan's id.
+        :param checkout: The repository the notes branch was fetched into.
+        :raises UnknownPlanError: If the plan has no manifest on the branch.
+        :return: The documents read.
+        """
         contents = {}
         for document in PlanDocument:
             path = document.path_within_notes_branch(plan_identifier=plan_identifier)
@@ -357,31 +371,51 @@ class PlanDocuments:
         )
         self.confirm_written(written=written, project_root=project_root)
 
+    def stored_version(self, *, project_root: Path) -> PlanVersion:
+        """
+        :param project_root: The repository to read within.
+        :return: The plan on the freshly fetched notes branch, absent once a save removed
+            it with its last item.
+        """
+        checkout = ProjectCheckout(project_root=project_root)
+        checkout.fetch_notes_branch()
+        if not checkout.notes_branch_paths(
+            directory=ProjectLocation.PLANS / self.plan_identifier
+        ):
+            return PlanVersion.absent()
+        return self.read_fetched(
+            plan_identifier=self.plan_identifier, checkout=checkout
+        ).version
+
     def confirm_written(
         self, *, written: dict[PlanDocument, str], project_root: Path
     ) -> None:
         """
         Check that the notes branch carries every change the save made to the documents
-        as they were read, as the save stores them: the manifest without its landed
-        items.
+        as they were read, as the save stores them: without the items that landed,
+        whether the session or the save itself found that they had.
 
         :param written: The content each document was saved with.
         :param project_root: The repository to read within.
         :raises PlanNotWrittenError: If the branch lacks a change the save made.
         """
-        landed = PlanDocuments.load(
-            plan_identifier=self.plan_identifier, project_root=project_root
+        stored = self.stored_version(project_root=project_root)
+        dropped = set(self.version.items_by_identifier) - set(
+            stored.items_by_identifier
         )
+        expected = (
+            PlanManifest(content=yaml.safe_load(written[PlanDocument.MANIFEST]))
+            .mark_items_done(identifiers=dropped)
+            .without_landed_items()
+        )
+        if stored == PlanVersion.absent() and not expected.items:
+            return
         session = PlanVersion(
-            manifest_text=yaml.safe_dump(
-                PlanManifest(content=yaml.safe_load(written[PlanDocument.MANIFEST]))
-                .without_landed_items()
-                .content
-            ),
+            manifest_text=yaml.safe_dump(expected.content),
             roadmap_text=written[PlanDocument.ROADMAP],
         )
         unapplied = PlanMerge(
-            read=self.version, session=session, latest=landed.version
+            read=self.version, session=session, latest=stored
         ).unapplied_parts
         if unapplied:
             raise PlanNotWrittenError(
