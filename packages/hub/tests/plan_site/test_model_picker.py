@@ -140,3 +140,22 @@ def test_a_scales_choice_is_picked_with_the_keyboard_alone(
 
     expect(toggle).to_have_text(f"{scale.choices[OPEN_ITEM.difficulty].label} ▾")
     expect(toggle).to_be_focused()
+
+
+@pytest.mark.parametrize("key", ["Enter", "Space"])
+def test_a_key_held_down_on_a_choice_does_not_open_the_choices_again(
+    open_item_actions: Locator, key: str
+):
+    """
+    The key repeats while it is held, on the button the focus has moved back to.
+    """
+    keyboard = open_item_actions.page.keyboard
+    open_item_actions.locator(".model-picker-toggle").focus()
+    keyboard.press(key)
+    keyboard.press("Tab")
+
+    keyboard.down(key)
+    keyboard.down(key)
+    keyboard.up(key)
+
+    expect(open_item_actions.locator(".model-picker-open")).to_have_count(0)

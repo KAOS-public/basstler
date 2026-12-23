@@ -1589,6 +1589,12 @@ class LocaleEncodingSnippet(PathEnumeration):
     Text read and written with the encoding passed by position.
     """
 
+    COMPRESSED_FILES = DIRECTORY / "compressed-files.py"
+    """
+    Compressed files opened for text and for bytes, those in the locale encoding marked
+    as violations.
+    """
+
     OTHER_CALLS = DIRECTORY / "other-calls.py"
     """
     A function and a method that are not :func:`open`, given a file name and a binary
