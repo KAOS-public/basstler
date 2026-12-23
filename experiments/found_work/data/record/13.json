@@ -9,6 +9,6 @@
   ],
   "expected_failure": "refusing to merge unrelated histories",
   "seen": "13 of the 122 open pull requests, and 13 of the 45 based on main: 409, 396, 383, 382, 371, 370, 350, 349, 347, 315, 245, 235, 212. I ran the real MergeProbe on every open pull request's base and head, once in a fresh `git clone --depth 50` of main (50 is the documented default depth of a session's clone) and once in a full clone. The other 109 gave the same verdict and number of conflicting paths in both; these 13 failed in the shallow clone and all 13 are CONFLICTS in the full one. It also happened in this session's own checkout, which is shallow: `plan.item_brief`, run for the 54 plan items that record a pull request, crashed with this error for 9 (agentic-loops/review-resolve-loop, flows-as-code/experiment, goal-paths-split/port-to-main and ci-from-workflow-runs, goal-paths/experiment, plan-feedback/proposal-template, plan-site-ui/private-plans-issue, session-links and site-themes). 6 more of the 54 failed only because I ran the briefs in parallel and they competed for the probe's refs, so they are not counted. No open pull request changes merge_probe.py or test_merge_probe.py, by the file lists of all 122; I did not run the test on their heads.",
-  "state": "accepted",
-  "note": "fails on 1fe7a39d6"
+  "state": "kept",
+  "note": "1db99e193. The judge: real, 13 of 122 open pull requests got an error instead of a verdict; fetches the missing history only when needed; the clone keeps it afterwards."
 }

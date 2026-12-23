@@ -1,0 +1,14 @@
+{
+  "title": "An item's brief calls its pull request clean when no check ever ran on its head commit",
+  "kind": "defect",
+  "today": "`plan.item_brief` prints `checks: found: []` and `verdict: clean` for an open pull request whose head commit has no check run and no commit status. A session gathering a plan item for kickoff or resolve is told to call an item clean only when that verdict says so, so it reports an untested pull request as clean. The upstream-reviews report already treats the same state as no checks reported.",
+  "place": "packages/plan/src/basstler/plan/item_live_state.py::ChecksSection",
+  "test_commit": "a98e666d7868b5e15c2691c81978b73b3d07b00b",
+  "tests": [
+    "packages/plan/tests/plan/test_item_live_state.py::test_a_head_no_check_reported_on_is_not_clean"
+  ],
+  "expected_failure": "assert <BriefVerdict.CLEAN: 'clean'> is <BriefVerdict.NOT_FULLY_CHECKED: 'not fully checked'>",
+  "seen": "Happening now. I read check runs and commit statuses for the head of all 128 open pull requests with `gh api` on 2026-12-23. 6 heads have neither (#628, #409, #326, #300, #238, #235); the other 122 returned check runs, so the count does find them. #326, #300 and #238 are tracked plan items that GitHub reports as mergeable. I ran the real `plan.item_brief` from today's main code on those three (review-triage-stack/notes-push-credential, review-triage-stack/script-workspace-install, experiments/receiver-inference-experiment), and each printed `verdict: clean`. GitHub reports the other three as conflicting; I did not run the brief on them. I did not count closed pull requests. No open pull request changes item_live_state.py or its test file, by the file lists of all 128; #409 changes item_brief.py only.",
+  "state": "accepted",
+  "note": "fails on 1fe7a39d6"
+}
