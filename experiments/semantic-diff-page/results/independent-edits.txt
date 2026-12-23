@@ -1,0 +1,57 @@
+git's diff: 9 of 130 harmful edits called the same
+    ShiftedStatement: 9 of 9
+git's diff: 0 of 129 harmless edits proven
+    AddedAnnotation: 0 of 13
+    AddedImport: 0 of 13
+    CompleteRename: 0 of 13
+    FlippedCondition: 0 of 13
+    KeywordArgument: 0 of 13
+    MovedUnchanged: 0 of 13
+    NamedResult: 0 of 13
+    SplitString: 0 of 13
+    SpreadCall: 0 of 12
+    SwappedImports: 0 of 13
+A: 31 of 116 harmful edits called the same
+    MissedFunctionRename: 1 of 9
+    MovedToOtherMeaning: 7 of 8
+    ReorderedImports: 9 of 9
+    ShiftedStatement: 8 of 8
+    SideEffectImports: 6 of 6
+A: 53 of 113 harmless edits proven
+    AddedAnnotation: 0 of 12
+    AddedImport: 0 of 13
+    CompleteRename: 0 of 11
+    FlippedCondition: 0 of 13
+    KeywordArgument: 10 of 12
+    MovedUnchanged: 12 of 12
+    NamedResult: 0 of 9
+    SplitString: 9 of 9
+    SpreadCall: 10 of 10
+    SwappedImports: 12 of 12
+B: 15 of 130 harmful edits called the same
+    ReorderedImports: 9 of 9
+    SideEffectImports: 6 of 8
+B: 57 of 129 harmless edits proven
+    AddedAnnotation: 0 of 13
+    AddedImport: 3 of 13
+    CompleteRename: 12 of 13
+    FlippedCondition: 0 of 13
+    KeywordArgument: 4 of 13
+    MovedUnchanged: 0 of 13
+    NamedResult: 0 of 13
+    SplitString: 13 of 13
+    SpreadCall: 12 of 12
+    SwappedImports: 13 of 13
+C: 9 of 130 harmful edits called the same
+    ShiftedStatement: 9 of 9
+C: 28 of 129 harmless edits proven
+    AddedAnnotation: 12 of 13
+    AddedImport: 0 of 13
+    CompleteRename: 0 of 13
+    FlippedCondition: 0 of 13
+    KeywordArgument: 0 of 13
+    MovedUnchanged: 0 of 13
+    NamedResult: 0 of 13
+    SplitString: 9 of 13
+    SpreadCall: 7 of 12
+    SwappedImports: 0 of 13

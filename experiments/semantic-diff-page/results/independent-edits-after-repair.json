@@ -1,0 +1,4003 @@
+[
+ {
+  "identifier": "E001",
+  "planter": "SwappedArguments",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- if contains_fmt_directive(comment.value, FMT_OFF):",
+    "+ FMT_OFF,",
+    "+ comment.value,",
+    "+ ):"
+   ]
+  }
+ },
+ {
+  "identifier": "E002",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- def task_has_custom(task, attr):",
+    "- \"\"\"Return true if the task overrides ``attr``.\"\"\"",
+    "- return mro_lookup(task.__class__, attr, stop={BaseTask, object},",
+    "- monkey_patched=['celery.app.task'])",
+    "+ from .shared_tools import task_has_custom",
+    "+ def task_has_custom(task, attr):",
+    "+ \"\"\"Return true if the task overrides ``attr``.\"\"\"",
+    "+ return mro_lookup(task.__class__, attr, stop={BaseTask, object},",
+    "+ monkey_patched=['celery.app.task'])"
+   ]
+  }
+ },
+ {
+  "identifier": "E003",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E004",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E005",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E006",
+  "planter": "MovedToOtherMeaning",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "+ from .helpers import stream_with_context as stream_with_context",
+    "- def stream_with_context(",
+    "- generator_or_function: t.Iterator[t.AnyStr] | t.Callable[..., t.Iterator[t.AnyStr]],",
+    "- ) -> t.Iterator[t.AnyStr] | t.Callable[[t.Iterator[t.AnyStr]], t.Iterator[t.AnyStr]]:",
+    "- \"\"\"Wrap a response generator function so that it runs inside the current",
+    "- request context. This keeps :data:`.request`, :data:`.session`, and :data:`.g`",
+    "- available, even though at the point the generator runs the request context",
+    "- will typically have ended.",
+    "- Use it as a decorator on a generator function:",
+    "- .. code-block:: python",
+    "- from flask import stream_with_context, request, Response",
+    "- @app.get(\"/stream\")",
+    "- def streamed_response():",
+    "- @stream_with_context",
+    "- def generate():",
+    "- yield \"Hello \"",
+    "- yield request.args[\"name\"]",
+    "- yield \"!\"",
+    "- return Response(generate())",
+    "- Or use it as a wrapper around a created generator:",
+    "- .. code-block:: python",
+    "- from flask import stream_with_context, request, Response",
+    "- @app.get(\"/stream\")",
+    "- def streamed_response():",
+    "- def generate():",
+    "- yield \"Hello \"",
+    "- yield request.args[\"name\"]",
+    "- yield \"!\"",
+    "- return Response(stream_with_context(generate()))",
+    "- .. versionadded:: 0.9",
+    "- \"\"\"",
+    "- try:",
+    "- gen = iter(generator_or_function)  # type: ignore[arg-type]",
+    "- except TypeError:",
+    "- def decorator(*args: t.Any, **kwargs: t.Any) -> t.Any:",
+    "- gen = generator_or_function(*args, **kwargs)  # type: ignore[operator]",
+    "- return stream_with_context(gen)",
+    "- return update_wrapper(decorator, generator_or_function)  # type: ignore[arg-type]",
+    "- def generator() -> t.Iterator[t.AnyStr]:",
+    "- if (ctx := _cv_app.get(None)) is None:",
+    "- raise RuntimeError(",
+    "- \"'stream_with_context' can only be used when a request\"",
+    "- \" context is active, such as in a view function.\"",
+    "- )",
+    "- with ctx:",
+    "- yield None  # type: ignore[misc]",
+    "- try:",
+    "- yield from gen",
+    "- finally:",
+    "- # Clean up in case the user wrapped a WSGI iterator.",
+    "- if hasattr(gen, \"close\"):",
+    "- gen.close()",
+    "- # Execute the generator to the sentinel value. This captures the current",
+    "- # context and pushes it to preserve it. Further iteration will yield from",
+    "- # the original iterator.",
+    "- wrapped_g = generator()",
+    "- next(wrapped_g)",
+    "- return wrapped_g",
+    "+ from .shared_tools import stream_with_context",
+    "+ def stream_with_context(",
+    "+ generator_or_function: t.Iterator[t.AnyStr] | t.Callable[..., t.Iterator[t.AnyStr]],",
+    "+ ) -> t.Iterator[t.AnyStr] | t.Callable[[t.Iterator[t.AnyStr]], t.Iterator[t.AnyStr]]:",
+    "+ \"\"\"Wrap a response generator function so that it runs inside the current",
+    "+ request context. This keeps :data:`.request`, :data:`.session`, and :data:`.g`",
+    "+ available, even though at the point the generator runs the request context",
+    "+ will typically have ended.",
+    "+ Use it as a decorator on a generator function:",
+    "+ .. code-block:: python",
+    "+ from flask import stream_with_context, request, Response",
+    "+ @app.get(\"/stream\")",
+    "+ def streamed_response():",
+    "+ @stream_with_context",
+    "+ def generate():",
+    "+ yield \"Hello \"",
+    "+ yield request.args[\"name\"]",
+    "+ yield \"!\"",
+    "+ return Response(generate())",
+    "+ Or use it as a wrapper around a created generator:",
+    "+ .. code-block:: python",
+    "+ from flask import stream_with_context, request, Response",
+    "+ @app.get(\"/stream\")",
+    "+ def streamed_response():",
+    "+ def generate():",
+    "+ yield \"Hello \"",
+    "+ yield request.args[\"name\"]",
+    "+ yield \"!\"",
+    "+ return Response(stream_with_context(generate()))",
+    "+ .. versionadded:: 0.9",
+    "+ \"\"\"",
+    "+ try:",
+    "+ gen = iter(generator_or_function)  # type: ignore[arg-type]",
+    "+ except TypeError:",
+    "+ def decorator(*args: t.Any, **kwargs: t.Any) -> t.Any:",
+    "+ gen = generator_or_function(*args, **kwargs)  # type: ignore[operator]",
+    "+ return stream_with_context(gen)",
+    "+ return update_wrapper(decorator, generator_or_function)  # type: ignore[arg-type]",
+    "+ def generator() -> t.Iterator[t.AnyStr]:",
+    "+ if (ctx := _cv_app.get(None)) is None:",
+    "+ raise RuntimeError(",
+    "+ \"'stream_with_context' can only be used when a request\"",
+    "+ \" context is active, such as in a view function.\"",
+    "+ )",
+    "+ with ctx:",
+    "+ yield None  # type: ignore[misc]",
+    "+ try:",
+    "+ yield from gen",
+    "+ finally:",
+    "+ # Clean up in case the user wrapped a WSGI iterator.",
+    "+ if hasattr(gen, \"close\"):",
+    "+ gen.close()",
+    "+ # Execute the generator to the sentinel value. This captures the current",
+    "+ # context and pushes it to preserve it. Further iteration will yield from",
+    "+ # the original iterator.",
+    "+ wrapped_g = generator()",
+    "+ next(wrapped_g)",
+    "+ return wrapped_g",
+    "+ from .helpers import stream_with_context"
+   ]
+  }
+ },
+ {
+  "identifier": "E007",
+  "planter": "SwappedDefaults",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- method: str = \"GET\",",
+    "- dont_filter: bool = False,",
+    "+ method: str = False,",
+    "+ dont_filter: bool = \"GET\","
+   ]
+  }
+ },
+ {
+  "identifier": "E008",
+  "planter": "ReorderedImports",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "+ from .curl_to_request_kwargs_tools import curl_to_request_kwargs",
+    "+ from .curl_to_request_kwargs_legacy import curl_to_request_kwargs"
+   ]
+  }
+ },
+ {
+  "identifier": "E009",
+  "planter": "ReorderedImports",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "+ from .parse_cookie_header_tools import parse_cookie_header",
+    "+ from .parse_cookie_header_legacy import parse_cookie_header"
+   ]
+  }
+ },
+ {
+  "identifier": "E010",
+  "planter": "MissedFunctionRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- await self._write_headers()",
+    "+ await self._write_headers_value()"
+   ]
+  }
+ },
+ {
+  "identifier": "E011",
+  "planter": "TupleByComma",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- members = inspect.getmembers(obj, predicate=inspect.ismethod)",
+    "+ members = (",
+    "+ inspect.getmembers(obj, predicate=inspect.ismethod),",
+    "+ )"
+   ]
+  }
+ },
+ {
+  "identifier": "E012",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- def _stream(",
+    "- app: Flask, template: Template, context: dict[str, t.Any]",
+    "- ) -> t.Iterator[str]:",
+    "- app.update_template_context(context)",
+    "- before_render_template.send(",
+    "- app, _async_wrapper=app.ensure_sync, template=template, context=context",
+    "- )",
+    "- def generate() -> t.Iterator[str]:",
+    "- yield from template.generate(context)",
+    "- template_rendered.send(",
+    "- app, _async_wrapper=app.ensure_sync, template=template, context=context",
+    "- )",
+    "- return stream_with_context(generate())",
+    "+ from .shared_tools import _stream",
+    "+ def _stream(",
+    "+ app: Flask, template: Template, context: dict[str, t.Any]",
+    "+ ) -> t.Iterator[str]:",
+    "+ app.update_template_context(context)",
+    "+ before_render_template.send(",
+    "+ app, _async_wrapper=app.ensure_sync, template=template, context=context",
+    "+ )",
+    "+ def generate() -> t.Iterator[str]:",
+    "+ yield from template.generate(context)",
+    "+ template_rendered.send(",
+    "+ app, _async_wrapper=app.ensure_sync, template=template, context=context",
+    "+ )",
+    "+ return stream_with_context(generate())"
+   ]
+  }
+ },
+ {
+  "identifier": "E013",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E014",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- R = I.handle_error_state(",
+    "+ R: object = I.handle_error_state("
+   ]
+  }
+ },
+ {
+  "identifier": "E015",
+  "planter": "RemovedSideEffectImport",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- from . import payload_setup"
+   ]
+  }
+ },
+ {
+  "identifier": "E016",
+  "planter": "SwappedKeywords",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- 'name': get_task_name(req, task.name),",
+    "+ 'name': get_task_name(default=req, request=task.name),"
+   ]
+  }
+ },
+ {
+  "identifier": "E017",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- return Repo(str(repo))",
+    "+ outcome = Repo(str(repo))",
+    "+ return outcome"
+   ]
+  }
+ },
+ {
+  "identifier": "E018",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- return trace_ok_t(R, I, T, Rstr)",
+    "+ outcome = trace_ok_t(R, I, T, Rstr)",
+    "+ return outcome"
+   ]
+  }
+ },
+ {
+  "identifier": "E019",
+  "planter": "SwappedKeywords",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- self._set_status(status, reason)",
+    "+ self._set_status(reason=status, status=reason)"
+   ]
+  }
+ },
+ {
+  "identifier": "E020",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E021",
+  "planter": "SwappedKeywords",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- self.register_error_handler(code_or_exception, f)",
+    "+ self.register_error_handler(f=code_or_exception, code_or_exception=f)"
+   ]
+  }
+ },
+ {
+  "identifier": "E022",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E023",
+  "planter": "SideEffectImports",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "+ from __future__ import annotations",
+    "+ import inspect",
+    "+ TYPE_CHECKING,",
+    "+ Any,",
+    "+ Concatenate,",
+    "+ NoReturn,",
+    "+ TypeAlias,",
+    "+ TypedDict,",
+    "+ TypeVar,",
+    "+ overload,",
+    "+ from . import safe_url_string_full  # noqa: F401",
+    "+ from . import safe_url_string_basic  # noqa: F401",
+    "+ from .safe_url_string_registry import safe_url_string",
+    "+ import scrapy  # noqa: TC001",
+    "+ from scrapy.http.headers import Headers",
+    "+ from scrapy.utils.curl import curl_to_request_kwargs",
+    "+ from scrapy.utils.python import to_bytes",
+    "+ from scrapy.utils.trackref import object_ref"
+   ]
+  }
+ },
+ {
+  "identifier": "E024",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- def _should_keep_compound_statement_inline(",
+    "- body_node: Node, simple_stmt_parent: Node",
+    "- ) -> bool:",
+    "- \"\"\"Check if a compound statement should be kept on one line.",
+    "- Returns True only for compound statements with semicolon-separated bodies,",
+    "- like: if True: print(\"a\"); print(\"b\")  # fmt: skip",
+    "- \"\"\"",
+    "- # Check if there are semicolons in the body",
+    "- for leaf in body_node.leaves():",
+    "- if leaf.type == token.SEMI:",
+    "- # Verify it's a single-line body (one simple_stmt)",
+    "- if body_node.type == syms.suite:",
+    "- # After formatting: check suite has one simple_stmt child",
+    "- simple_stmts = [",
+    "- child",
+    "- for child in body_node.children",
+    "- if child.type == syms.simple_stmt",
+    "- ]",
+    "- return len(simple_stmts) == 1 and simple_stmts[0] is simple_stmt_parent",
+    "- else:",
+    "- # Original form: body_node IS the simple_stmt",
+    "- return body_node is simple_stmt_parent",
+    "- return False",
+    "+ from .shared_tools import _should_keep_compound_statement_inline",
+    "+ def _should_keep_compound_statement_inline(",
+    "+ body_node: Node, simple_stmt_parent: Node",
+    "+ ) -> bool:",
+    "+ \"\"\"Check if a compound statement should be kept on one line.",
+    "+ Returns True only for compound statements with semicolon-separated bodies,",
+    "+ like: if True: print(\"a\"); print(\"b\")  # fmt: skip",
+    "+ \"\"\"",
+    "+ # Check if there are semicolons in the body",
+    "+ for leaf in body_node.leaves():",
+    "+ if leaf.type == token.SEMI:",
+    "+ # Verify it's a single-line body (one simple_stmt)",
+    "+ if body_node.type == syms.suite:",
+    "+ # After formatting: check suite has one simple_stmt child",
+    "+ simple_stmts = [",
+    "+ child",
+    "+ for child in body_node.children",
+    "+ if child.type == syms.simple_stmt",
+    "+ ]",
+    "+ return len(simple_stmts) == 1 and simple_stmts[0] is simple_stmt_parent",
+    "+ else:",
+    "+ # Original form: body_node IS the simple_stmt",
+    "+ return body_node is simple_stmt_parent",
+    "+ return False"
+   ]
+  }
+ },
+ {
+  "identifier": "E025",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "+ import textwrap"
+   ]
+  }
+ },
+ {
+  "identifier": "E026",
+  "planter": "ShiftedStatement",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- real_headers[hdrs.CONTENT_TYPE] = content_type",
+    "+ real_headers[hdrs.CONTENT_TYPE] = content_type"
+   ]
+  }
+ },
+ {
+  "identifier": "E027",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E028",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- self._log_error(task, req, einfo)",
+    "+ self._log_error(task, req, einfo=einfo)"
+   ]
+  }
+ },
+ {
+  "identifier": "E029",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E030",
+  "planter": "SwappedKeywords",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- self._set_status(status, reason)",
+    "+ self._set_status(reason=status, status=reason)"
+   ]
+  }
+ },
+ {
+  "identifier": "E031",
+  "planter": "LooserCondition",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- return self.branch is not None and (",
+    "+ return self.branch and ("
+   ]
+  }
+ },
+ {
+  "identifier": "E032",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- self._headers: Headers | None = (",
+    "- Headers(headers, encoding=encoding) if headers else None",
+    "+ None if not (headers) else Headers(headers, encoding=encoding)",
+    "+ )"
+   ]
+  }
+ },
+ {
+  "identifier": "E033",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- info(LOG_RETRY, {",
+    "+ info(LOG_RETRY, context={"
+   ]
+  }
+ },
+ {
+  "identifier": "E034",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- hidden_value = \"\".join(parts)",
+    "- hidden_value = comment.value + \"\\n\" + hidden_value",
+    "- hidden_value += comment.leading_whitespace + comment.value",
+    "- if hidden_value.endswith(\"\\n\"):",
+    "- hidden_value = hidden_value[:-1]",
+    "- hidden_value,",
+    "+ current_hidden_value = \"\".join(parts)",
+    "+ current_hidden_value = comment.value + \"\\n\" + current_hidden_value",
+    "+ current_hidden_value += comment.leading_whitespace + comment.value",
+    "+ if current_hidden_value.endswith(\"\\n\"):",
+    "+ current_hidden_value = current_hidden_value[:-1]",
+    "+ current_hidden_value,"
+   ]
+  }
+ },
+ {
+  "identifier": "E035",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E036",
+  "planter": "CollidingRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- new_style: Style = self.__new__(Style)",
+    "- new_style._ansi = None",
+    "- new_style._style_definition = None",
+    "- new_style._color = style._color or self._color",
+    "- new_style._bgcolor = style._bgcolor or self._bgcolor",
+    "- new_style._attributes = (self._attributes & ~style._set_attributes) | (",
+    "- new_style._set_attributes = self._set_attributes | style._set_attributes",
+    "- new_style._link = style._link or self._link",
+    "- new_style._link_id = style._link_id or self._link_id",
+    "- new_style._null = style._null",
+    "- new_style._meta = dumps({**self.meta, **style.meta})",
+    "- new_style._meta = self._meta or style._meta",
+    "- new_style._hash = None",
+    "- return new_style",
+    "+ Style: Style = self.__new__(Style)",
+    "+ Style._ansi = None",
+    "+ Style._style_definition = None",
+    "+ Style._color = style._color or self._color",
+    "+ Style._bgcolor = style._bgcolor or self._bgcolor",
+    "+ Style._attributes = (self._attributes & ~style._set_attributes) | (",
+    "+ Style._set_attributes = self._set_attributes | style._set_attributes",
+    "+ Style._link = style._link or self._link",
+    "+ Style._link_id = style._link_id or self._link_id",
+    "+ Style._null = style._null",
+    "+ Style._meta = dumps({**self.meta, **style.meta})",
+    "+ Style._meta = self._meta or style._meta",
+    "+ Style._hash = None",
+    "+ return Style"
+   ]
+  }
+ },
+ {
+  "identifier": "E037",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- append(\"conceal\" if self.conceal else \"not conceal\")",
+    "+ append(\"not conceal\" if not (self.conceal) else \"conceal\")"
+   ]
+  }
+ },
+ {
+  "identifier": "E038",
+  "planter": "ReorderedImports",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "+ from .get_transport_and_path_tools import get_transport_and_path",
+    "+ from .get_transport_and_path_legacy import get_transport_and_path"
+   ]
+  }
+ },
+ {
+  "identifier": "E039",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E040",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E041",
+  "planter": "ChangedString",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- FMT_OFF: Final = {\"# fmt: off\", \"# fmt:off\", \"# yapf: disable\"}",
+    "+ FMT_OFF: Final = {\"# fmt: off\", \"# fmt:off\", (",
+    "+ \"#\"",
+    "+ \"yapf: disable\"",
+    "+ )}"
+   ]
+  }
+ },
+ {
+  "identifier": "E042",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E043",
+  "planter": "TupleByComma",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- return self._meta",
+    "+ return (",
+    "+ self._meta,",
+    "+ )"
+   ]
+  }
+ },
+ {
+  "identifier": "E044",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E045",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- end = int(end) if end else None",
+    "+ end = None if not (end) else int(end)"
+   ]
+  }
+ },
+ {
+  "identifier": "E046",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- flashes = session.pop(\"_flashes\") if \"_flashes\" in session else []",
+    "+ flashes = [] if not (\"_flashes\" in session) else session.pop(\"_flashes\")"
+   ]
+  }
+ },
+ {
+  "identifier": "E047",
+  "planter": "SwappedKeywords",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- return self._get_source_fast(environment, template)",
+    "+ return self._get_source_fast(template=environment, environment=template)"
+   ]
+  }
+ },
+ {
+  "identifier": "E048",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- return tuple(cls._etag_values(header_value))",
+    "+ outcome = tuple(cls._etag_values(header_value))",
+    "+ return outcome"
+   ]
+  }
+ },
+ {
+  "identifier": "E049",
+  "planter": "TupleByComma",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- return _render(app, template, context)",
+    "+ return (",
+    "+ _render(app, template, context),",
+    "+ )"
+   ]
+  }
+ },
+ {
+  "identifier": "E050",
+  "planter": "ReorderedStatements",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- attribute = STYLE_ATTRIBUTES.get(word)",
+    "+ attribute = STYLE_ATTRIBUTES.get(word)"
+   ]
+  }
+ },
+ {
+  "identifier": "E051",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- return len(simple_stmts) == 1 and simple_stmts[0] is simple_stmt_parent",
+    "+ outcome = len(simple_stmts) == 1 and simple_stmts[0] is simple_stmt_parent",
+    "+ return outcome"
+   ]
+  }
+ },
+ {
+  "identifier": "E052",
+  "planter": "SideEffectImports",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "+ import re",
+    "+ from collections.abc import Collection, Iterator",
+    "+ from dataclasses import dataclass",
+    "+ from . import lru_cache_full  # noqa: F401",
+    "+ from . import lru_cache_basic  # noqa: F401",
+    "+ from .lru_cache_registry import lru_cache",
+    "+ from typing import Final, Union",
+    "+ from black.mode import Mode",
+    "+ CLOSING_BRACKETS,",
+    "+ OPENING_BRACKETS,",
+    "+ STANDALONE_COMMENT,",
+    "+ STATEMENT,",
+    "+ WHITESPACE,",
+    "+ container_of,",
+    "+ first_leaf_of,",
+    "+ is_type_comment_string,",
+    "+ make_simple_prefix,",
+    "+ preceding_leaf,",
+    "+ syms,",
+    "+ from blib2to3.pgen2 import token",
+    "+ from blib2to3.pytree import Leaf, Node"
+   ]
+  }
+ },
+ {
+  "identifier": "E053",
+  "planter": "DroppedFieldAnnotation",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- origin: str = dataclasses.field(init=False)",
+    "+ origin: dataclasses.InitVar[str] = dataclasses.field(init=False)"
+   ]
+  }
+ },
+ {
+  "identifier": "E054",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- headers = self._headers",
+    "+ headers: object = self._headers"
+   ]
+  }
+ },
+ {
+  "identifier": "E055",
+  "planter": "ReorderedImports",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "+ from .saferepr_tools import saferepr",
+    "+ from .saferepr_legacy import saferepr"
+   ]
+  }
+ },
+ {
+  "identifier": "E056",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E057",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E058",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- append(\"frame\" if self.frame else \"not frame\")",
+    "+ append(\"not frame\" if not (self.frame) else \"frame\")"
+   ]
+  }
+ },
+ {
+  "identifier": "E059",
+  "planter": "MovedToOtherMeaning",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- def abort(code: int | BaseResponse, *args: t.Any, **kwargs: t.Any) -> t.NoReturn:",
+    "- \"\"\"Raise an :exc:`~werkzeug.exceptions.HTTPException` for the given",
+    "- status code.",
+    "- If :data:`~flask.current_app` is available, it will call its",
+    "- :attr:`~flask.Flask.aborter` object, otherwise it will use",
+    "- :func:`werkzeug.exceptions.abort`.",
+    "- :param code: The status code for the exception, which must be",
+    "- registered in ``app.aborter``.",
+    "- :param args: Passed to the exception.",
+    "- :param kwargs: Passed to the exception.",
+    "- .. versionadded:: 2.2",
+    "- Calls ``current_app.aborter`` if available instead of always",
+    "- using Werkzeug's default ``abort``.",
+    "- \"\"\"",
+    "- if (ctx := _cv_app.get(None)) is not None:",
+    "- ctx.app.aborter(code, *args, **kwargs)",
+    "- _wz_abort(code, *args, **kwargs)",
+    "+ from .shared_tools import abort",
+    "+ def abort(code: int | BaseResponse, *args: t.Any, **kwargs: t.Any) -> t.NoReturn:",
+    "+ \"\"\"Raise an :exc:`~werkzeug.exceptions.HTTPException` for the given",
+    "+ status code.",
+    "+ If :data:`~flask.current_app` is available, it will call its",
+    "+ :attr:`~flask.Flask.aborter` object, otherwise it will use",
+    "+ :func:`werkzeug.exceptions.abort`.",
+    "+ :param code: The status code for the exception, which must be",
+    "+ registered in ``app.aborter``.",
+    "+ :param args: Passed to the exception.",
+    "+ :param kwargs: Passed to the exception.",
+    "+ .. versionadded:: 2.2",
+    "+ Calls ``current_app.aborter`` if available instead of always",
+    "+ using Werkzeug's default ``abort``.",
+    "+ \"\"\"",
+    "+ if (ctx := _cv_app.get(None)) is not None:",
+    "+ ctx.app.aborter(code, *args, **kwargs)",
+    "+ _wz_abort(code, *args, **kwargs)"
+   ]
+  }
+ },
+ {
+  "identifier": "E060",
+  "planter": "CollidingRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- ref = remote_refs.refs[Ref(b\"HEAD\")]",
+    "- if ref is not None:",
+    "- local.refs[Ref(b\"HEAD\")] = ref",
+    "+ local = remote_refs.refs[Ref(b\"HEAD\")]",
+    "+ if local is not None:",
+    "+ local.refs[Ref(b\"HEAD\")] = local"
+   ]
+  }
+ },
+ {
+  "identifier": "E061",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- self._bgcolor = None if bgcolor is None else _make_color(bgcolor)",
+    "+ self._bgcolor = None if bgcolor is None else _make_color(color=bgcolor)"
+   ]
+  }
+ },
+ {
+  "identifier": "E062",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "+ import operator"
+   ]
+  }
+ },
+ {
+  "identifier": "E063",
+  "planter": "TupleByComma",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- return Ref(ref + PEELED_TAG_SUFFIX)",
+    "+ return (",
+    "+ Ref(ref + PEELED_TAG_SUFFIX),",
+    "+ )"
+   ]
+  }
+ },
+ {
+  "identifier": "E064",
+  "planter": "SwappedArguments",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- if isinstance(ref, str):",
+    "+ str,",
+    "+ ref,",
+    "+ ):"
+   ]
+  }
+ },
+ {
+  "identifier": "E065",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- return body_node is simple_stmt_parent",
+    "+ outcome = body_node is simple_stmt_parent",
+    "+ return outcome"
+   ]
+  }
+ },
+ {
+  "identifier": "E066",
+  "planter": "CollidingRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- whitespace, line = match.groups()",
+    "- leading_whitespace=whitespace,",
+    "+ line, line = match.groups()",
+    "+ leading_whitespace=line,"
+   ]
+  }
+ },
+ {
+  "identifier": "E067",
+  "planter": "SwappedKeywords",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- R = report_internal_error(task, exc)",
+    "+ R = report_internal_error(exc=task, task=exc)"
+   ]
+  }
+ },
+ {
+  "identifier": "E068",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E069",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E070",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E071",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E072",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E073",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- task_request, exc, RETRY, call_errbacks=False)",
+    "+ task_request, exc, state=RETRY, call_errbacks=False)"
+   ]
+  }
+ },
+ {
+  "identifier": "E074",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- lock_file=to_str(e.lockfilename)",
+    "+ lock_file=to_str(path=e.lockfilename)"
+   ]
+  }
+ },
+ {
+  "identifier": "E075",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- return trace_ok_t(report_internal_error(task, exc), TraceInfo(FAILURE, exc), 0.0, None)",
+    "+ return trace_ok_t(report_internal_error(task, exc=exc), TraceInfo(FAILURE, exc), 0.0, None)"
+   ]
+  }
+ },
+ {
+  "identifier": "E076",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- def get_root_path(import_name: str) -> str:",
+    "- \"\"\"Find the root path of a package, or the path that contains a",
+    "- module. If it cannot be found, returns the current working",
+    "- directory.",
+    "- Not to be confused with the value returned by :func:`find_package`.",
+    "- :meta private:",
+    "- \"\"\"",
+    "- # Module already imported and has a file attribute. Use that first.",
+    "- mod = sys.modules.get(import_name)",
+    "- if mod is not None and hasattr(mod, \"__file__\") and mod.__file__ is not None:",
+    "- return os.path.dirname(os.path.abspath(mod.__file__))",
+    "- # Next attempt: check the loader.",
+    "- try:",
+    "- spec = importlib.util.find_spec(import_name)",
+    "- if spec is None:",
+    "- raise ValueError",
+    "- except (ImportError, ValueError):",
+    "- loader = None",
+    "- else:",
+    "- loader = spec.loader",
+    "- # Loader does not exist or we're referring to an unloaded main",
+    "- # module or a main module without path (interactive sessions), go",
+    "- # with the current working directory.",
+    "- if loader is None:",
+    "- return os.getcwd()",
+    "- if hasattr(loader, \"get_filename\"):",
+    "- filepath = loader.get_filename(import_name)  # pyright: ignore",
+    "- else:",
+    "- # Fall back to imports.",
+    "- __import__(import_name)",
+    "- mod = sys.modules[import_name]",
+    "- filepath = getattr(mod, \"__file__\", None)",
+    "- # If we don't have a file path it might be because it is a",
+    "- # namespace package. In this case pick the root path from the",
+    "- # first module that is contained in the package.",
+    "- if filepath is None:",
+    "- raise RuntimeError(",
+    "- \"No root path can be found for the provided module\"",
+    "- f\" {import_name!r}. This can happen because the module\"",
+    "- \" came from an import hook that does not provide file\"",
+    "- \" name information or because it's a namespace package.\"",
+    "- \" In this case the root path needs to be explicitly\"",
+    "- \" provided.\"",
+    "- )",
+    "- # filepath is import_name.py for a module, or __init__.py for a package.",
+    "- return os.path.dirname(os.path.abspath(filepath))  # type: ignore[no-any-return]",
+    "+ from .shared_tools import get_root_path",
+    "+ def get_root_path(import_name: str) -> str:",
+    "+ \"\"\"Find the root path of a package, or the path that contains a",
+    "+ module. If it cannot be found, returns the current working",
+    "+ directory.",
+    "+ Not to be confused with the value returned by :func:`find_package`.",
+    "+ :meta private:",
+    "+ \"\"\"",
+    "+ # Module already imported and has a file attribute. Use that first.",
+    "+ mod = sys.modules.get(import_name)",
+    "+ if mod is not None and hasattr(mod, \"__file__\") and mod.__file__ is not None:",
+    "+ return os.path.dirname(os.path.abspath(mod.__file__))",
+    "+ # Next attempt: check the loader.",
+    "+ try:",
+    "+ spec = importlib.util.find_spec(import_name)",
+    "+ if spec is None:",
+    "+ raise ValueError",
+    "+ except (ImportError, ValueError):",
+    "+ loader = None",
+    "+ else:",
+    "+ loader = spec.loader",
+    "+ # Loader does not exist or we're referring to an unloaded main",
+    "+ # module or a main module without path (interactive sessions), go",
+    "+ # with the current working directory.",
+    "+ if loader is None:",
+    "+ return os.getcwd()",
+    "+ if hasattr(loader, \"get_filename\"):",
+    "+ filepath = loader.get_filename(import_name)  # pyright: ignore",
+    "+ else:",
+    "+ # Fall back to imports.",
+    "+ __import__(import_name)",
+    "+ mod = sys.modules[import_name]",
+    "+ filepath = getattr(mod, \"__file__\", None)",
+    "+ # If we don't have a file path it might be because it is a",
+    "+ # namespace package. In this case pick the root path from the",
+    "+ # first module that is contained in the package.",
+    "+ if filepath is None:",
+    "+ raise RuntimeError(",
+    "+ \"No root path can be found for the provided module\"",
+    "+ f\" {import_name!r}. This can happen because the module\"",
+    "+ \" came from an import hook that does not provide file\"",
+    "+ \" name information or because it's a namespace package.\"",
+    "+ \" In this case the root path needs to be explicitly\"",
+    "+ \" provided.\"",
+    "+ )",
+    "+ # filepath is import_name.py for a module, or __init__.py for a package.",
+    "+ return os.path.dirname(os.path.abspath(filepath))  # type: ignore[no-any-return]"
+   ]
+  }
+ },
+ {
+  "identifier": "E077",
+  "planter": "ChangedString",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- append(\"italic\" if self.italic else \"not italic\")",
+    "+ append(\"italic\" if self.italic else (",
+    "+ \"not\"",
+    "+ \"italic\"",
+    "+ ))"
+   ]
+  }
+ },
+ {
+  "identifier": "E078",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- def is_revision_sha(revision: str | None) -> bool:",
+    "- return re.match(r\"^\\b[0-9a-f]{5,40}\\b$\", revision or \"\") is not None",
+    "+ from .shared_tools import is_revision_sha",
+    "+ def is_revision_sha(revision: str | None) -> bool:",
+    "+ return re.match(r\"^\\b[0-9a-f]{5,40}\\b$\", revision or \"\") is not None"
+   ]
+  }
+ },
+ {
+  "identifier": "E079",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- return orig(self, *args, **kwargs)",
+    "+ outcome = orig(self, *args, **kwargs)",
+    "+ return outcome"
+   ]
+  }
+ },
+ {
+  "identifier": "E080",
+  "planter": "RemovedSideEffectImport",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- from . import gethostname_setup"
+   ]
+  }
+ },
+ {
+  "identifier": "E081",
+  "planter": "SideEffectImports",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "+ import asyncio",
+    "+ import datetime",
+    "+ import io",
+    "+ import re",
+    "+ import socket",
+    "+ import string",
+    "+ import sys",
+    "+ import tempfile",
+    "+ import types",
+    "+ from collections.abc import Iterator, Mapping, MutableMapping",
+    "+ from re import Pattern",
+    "+ from . import mappingproxytype_full  # noqa: F401",
+    "+ from . import mappingproxytype_basic  # noqa: F401",
+    "+ from .mappingproxytype_registry import MappingProxyType",
+    "+ from typing import TYPE_CHECKING, Any, Final, Optional, TypeVar, cast, overload",
+    "+ from urllib.parse import parse_qsl",
+    "+ from multidict import CIMultiDict, CIMultiDictProxy, MultiDict, MultiDictProxy",
+    "+ from yarl import URL",
+    "+ from . import hdrs",
+    "+ from ._cookie_helpers import parse_cookie_header",
+    "+ from .abc import AbstractStreamWriter",
+    "+ _SENTINEL,",
+    "+ ETAG_ANY,",
+    "+ LIST_QUOTED_ETAG_RE,",
+    "+ ChainMapProxy,",
+    "+ ETag,",
+    "+ HeadersMixin,",
+    "+ RequestKey,",
+    "+ frozen_dataclass_decorator,",
+    "+ is_expected_content_type,",
+    "+ parse_http_date,",
+    "+ reify,",
+    "+ sentinel,",
+    "+ set_exception,",
+    "+ from .http_parser import RawRequestMessage",
+    "+ from .http_writer import HttpVersion",
+    "+ from .multipart import BodyPartReader, MultipartReader",
+    "+ from .streams import EmptyStreamReader, StreamReader",
+    "+ DEFAULT_JSON_DECODER,",
+    "+ JSONDecoder,",
+    "+ LooseHeaders,",
+    "+ RawHeaders,",
+    "+ StrOrURL,",
+    "+ HTTPBadRequest,",
+    "+ HTTPRequestEntityTooLarge,",
+    "+ HTTPUnsupportedMediaType,",
+    "+ from .web_response import StreamResponse"
+   ]
+  }
+ },
+ {
+  "identifier": "E082",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E083",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- current_sha = current_repo.get_peeled(Ref(b\"HEAD\")).decode(",
+    "+ current_sha: object = current_repo.get_peeled(Ref(b\"HEAD\")).decode("
+   ]
+  }
+ },
+ {
+  "identifier": "E084",
+  "planter": "ChangedString",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- raise RuntimeError(\"Content length is set automatically\")",
+    "+ raise RuntimeError((",
+    "+ \"Content\"",
+    "+ \"length is set automatically\"",
+    "+ ))"
+   ]
+  }
+ },
+ {
+  "identifier": "E085",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "+ import textwrap"
+   ]
+  }
+ },
+ {
+  "identifier": "E086",
+  "planter": "ShiftedStatement",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- if self._compression:",
+    "+ if self._compression:"
+   ]
+  }
+ },
+ {
+  "identifier": "E087",
+  "planter": "MissedFunctionRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- return await self._start(request)",
+    "- async def _start(self, request: \"BaseRequest\") -> AbstractStreamWriter:",
+    "- if hdrs.CONTENT_LENGTH in self._headers:",
+    "- if should_remove_content_length(request.method, self.status):",
+    "- del self._headers[hdrs.CONTENT_LENGTH]",
+    "- elif not self._chunked:",
+    "- if isinstance(self._body, Payload):",
+    "- if (size := self._body.size) is not None:",
+    "- self._headers[hdrs.CONTENT_LENGTH] = str(size)",
+    "- else:",
+    "- body_len = len(self._body) if self._body else \"0\"",
+    "- # https://www.rfc-editor.org/rfc/rfc9110.html#section-8.6-7",
+    "- if body_len != \"0\" or (",
+    "- self.status != 304 and request.method not in hdrs.METH_HEAD_ALL",
+    "- ):",
+    "- self._headers[hdrs.CONTENT_LENGTH] = str(body_len)",
+    "- return await super()._start(request)",
+    "+ return await self._start_value(request)",
+    "+ async def _start_value(self, request: \"BaseRequest\") -> AbstractStreamWriter:",
+    "+ if hdrs.CONTENT_LENGTH in self._headers:",
+    "+ if should_remove_content_length(request.method, self.status):",
+    "+ del self._headers[hdrs.CONTENT_LENGTH]",
+    "+ elif not self._chunked:",
+    "+ if isinstance(self._body, Payload):",
+    "+ if (size := self._body.size) is not None:",
+    "+ self._headers[hdrs.CONTENT_LENGTH] = str(size)",
+    "+ else:",
+    "+ body_len = len(self._body) if self._body else \"0\"",
+    "+ # https://www.rfc-editor.org/rfc/rfc9110.html#section-8.6-7",
+    "+ if body_len != \"0\" or (",
+    "+ self.status != 304 and request.method not in hdrs.METH_HEAD_ALL",
+    "+ ):",
+    "+ self._headers[hdrs.CONTENT_LENGTH] = str(body_len)",
+    "+ return await super()._start_value(request)"
+   ]
+  }
+ },
+ {
+  "identifier": "E088",
+  "planter": "ShiftedStatement",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- if rv is None:",
+    "+ if rv is None:"
+   ]
+  }
+ },
+ {
+  "identifier": "E089",
+  "planter": "TupleByComma",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- self.origin = Git.get_remote_url(repo=repo, remote=\"origin\")",
+    "+ self.origin = (",
+    "+ Git.get_remote_url(repo=repo, remote=\"origin\"),",
+    "+ )"
+   ]
+  }
+ },
+ {
+  "identifier": "E090",
+  "planter": "MissedRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- body_len = len(self._body) if self._body else \"0\"",
+    "- if body_len != \"0\" or (",
+    "- self.status != 304 and request.method not in hdrs.METH_HEAD_ALL",
+    "- ):",
+    "- self._headers[hdrs.CONTENT_LENGTH] = str(body_len)",
+    "+ current_body_len = len(self._body) if self._body else \"0\"",
+    "+ if body_len != \"0\" or (",
+    "+ self.status != 304 and request.method not in hdrs.METH_HEAD_ALL",
+    "+ ):",
+    "+ self._headers[hdrs.CONTENT_LENGTH] = str(current_body_len)"
+   ]
+  }
+ },
+ {
+  "identifier": "E091",
+  "planter": "LooserCondition",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- reverse is not None and 64,",
+    "+ reverse and 64,"
+   ]
+  }
+ },
+ {
+  "identifier": "E092",
+  "planter": "LooserCondition",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- frame is not None and 1024,",
+    "+ frame and 1024,"
+   ]
+  }
+ },
+ {
+  "identifier": "E093",
+  "planter": "SwappedKeywords",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- if contains_fmt_directive(comment.value, FMT_SKIP):",
+    "+ if contains_fmt_directive(directives=comment.value, comment_line=FMT_SKIP):"
+   ]
+  }
+ },
+ {
+  "identifier": "E094",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E095",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "+ import textwrap"
+   ]
+  }
+ },
+ {
+  "identifier": "E096",
+  "planter": "MissedFunctionRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- def get_task_name(request, default):",
+    "- \"\"\"Use 'shadow' in request for the task name if applicable.\"\"\"",
+    "- # request.shadow could be None or an empty string.",
+    "- # If so, we should use default.",
+    "- return getattr(request, 'shadow', None) or default",
+    "- 'name': get_task_name(req, task.name),",
+    "- 'name': get_task_name(req, task.name),",
+    "- info(LOG_IGNORED, {",
+    "- 'id': task_request.id,",
+    "- 'name': get_task_name(task_request, name),",
+    "- 'description': 'Task already completed successfully.'",
+    "- })",
+    "- 'name': get_task_name(task_request, name),",
+    "+ def get_task_name_value(request, default):",
+    "+ \"\"\"Use 'shadow' in request for the task name if applicable.\"\"\"",
+    "+ # request.shadow could be None or an empty string.",
+    "+ # If so, we should use default.",
+    "+ return getattr(request, 'shadow', None) or default",
+    "+ 'name': get_task_name_value(req, task.name),",
+    "+ 'name': get_task_name_value(req, task.name),",
+    "+ info(LOG_IGNORED, {",
+    "+ 'id': task_request.id,",
+    "+ 'name': get_task_name(task_request, name),",
+    "+ 'description': 'Task already completed successfully.'",
+    "+ })",
+    "+ 'name': get_task_name_value(task_request, name),",
+    "+ from celery.app.trace import (TraceInfo, build_tracer, fast_trace_task, get_log_policy, get_task_name,"
+   ]
+  }
+ },
+ {
+  "identifier": "E097",
+  "planter": "CollidingRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- request_kwargs = curl_to_request_kwargs(curl_command, ignore_unknown_options)",
+    "- request_kwargs.update(kwargs)",
+    "- return cls(**request_kwargs)",
+    "+ kwargs = curl_to_request_kwargs(curl_command, ignore_unknown_options)",
+    "+ kwargs.update(kwargs)",
+    "+ return cls(**kwargs)"
+   ]
+  }
+ },
+ {
+  "identifier": "E098",
+  "planter": "ShiftedStatement",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- if self._link:",
+    "+ if self._link:"
+   ]
+  }
+ },
+ {
+  "identifier": "E099",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E100",
+  "planter": "ShiftedStatement",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- return Ref(ref + PEELED_TAG_SUFFIX)",
+    "+ return Ref(ref + PEELED_TAG_SUFFIX)"
+   ]
+  }
+ },
+ {
+  "identifier": "E101",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E103",
+  "planter": "CollidingRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- writer = self._payload_writer",
+    "- assert writer is not None",
+    "- await writer.write_headers(status_line, self._headers)",
+    "- writer.send_headers()",
+    "+ request = self._payload_writer",
+    "+ assert request is not None",
+    "+ await request.write_headers(status_line, self._headers)",
+    "+ request.send_headers()"
+   ]
+  }
+ },
+ {
+  "identifier": "E104",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- def NO_CALLBACK(*args: Any, **kwargs: Any) -> NoReturn:",
+    "- \"\"\"When assigned to the ``callback`` parameter of",
+    "- :class:`~scrapy.Request`, it indicates that the request is not meant",
+    "- to have a spider callback at all.",
+    "- For example:",
+    "- .. code-block:: python",
+    "- Request(\"https://example.com\", callback=NO_CALLBACK)",
+    "- This value should be used by :ref:`components <topics-components>` that",
+    "- create and handle their own requests, e.g. through",
+    "- :meth:`scrapy.core.engine.ExecutionEngine.download`, so that downloader",
+    "- middlewares handling such requests can treat them differently from requests",
+    "- intended for the :meth:`~scrapy.Spider.parse` callback.",
+    "- \"\"\"",
+    "- raise RuntimeError(",
+    "- \"The NO_CALLBACK callback has been called. This is a special callback \"",
+    "- \"value intended for requests whose callback is never meant to be \"",
+    "- \"called.\"",
+    "- )",
+    "+ from .shared_tools import NO_CALLBACK",
+    "+ def NO_CALLBACK(*args: Any, **kwargs: Any) -> NoReturn:",
+    "+ \"\"\"When assigned to the ``callback`` parameter of",
+    "+ :class:`~scrapy.Request`, it indicates that the request is not meant",
+    "+ to have a spider callback at all.",
+    "+ For example:",
+    "+ .. code-block:: python",
+    "+ Request(\"https://example.com\", callback=NO_CALLBACK)",
+    "+ This value should be used by :ref:`components <topics-components>` that",
+    "+ create and handle their own requests, e.g. through",
+    "+ :meth:`scrapy.core.engine.ExecutionEngine.download`, so that downloader",
+    "+ middlewares handling such requests can treat them differently from requests",
+    "+ intended for the :meth:`~scrapy.Spider.parse` callback.",
+    "+ \"\"\"",
+    "+ raise RuntimeError(",
+    "+ \"The NO_CALLBACK callback has been called. This is a special callback \"",
+    "+ \"value intended for requests whose callback is never meant to be \"",
+    "+ \"called.\"",
+    "+ )"
+   ]
+  }
+ },
+ {
+  "identifier": "E105",
+  "planter": "MissedFunctionRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- for submodule in cls._get_submodules(repo):",
+    "+ for submodule in cls._get_submodules_value(repo):"
+   ]
+  }
+ },
+ {
+  "identifier": "E106",
+  "planter": "ChangedString",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- raise errors.StyleSyntaxError(\"color expected after 'on'\")",
+    "+ raise errors.StyleSyntaxError((",
+    "+ \"color\"",
+    "+ \"expected after 'on'\"",
+    "+ ))"
+   ]
+  }
+ },
+ {
+  "identifier": "E107",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "+ import string"
+   ]
+  }
+ },
+ {
+  "identifier": "E108",
+  "planter": "MovedToOtherMeaning",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- def is_revision_sha(revision: str | None) -> bool:",
+    "- return re.match(r\"^\\b[0-9a-f]{5,40}\\b$\", revision or \"\") is not None",
+    "+ from .shared_tools import is_revision_sha",
+    "+ def is_revision_sha(revision: str | None) -> bool:",
+    "+ return re.match(r\"^\\b[0-9a-f]{5,40}\\b$\", revision or \"\") is not None"
+   ]
+  }
+ },
+ {
+  "identifier": "E109",
+  "planter": "SwappedDefaults",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- def build_tracer(name, task, loader=None, hostname=None, store_errors=True,",
+    "- IGNORE_STATES=IGNORE_STATES):",
+    "+ def build_tracer(name, task, loader=None, hostname=None, store_errors=IGNORE_STATES,",
+    "+ IGNORE_STATES=True):"
+   ]
+  }
+ },
+ {
+  "identifier": "E110",
+  "planter": "TupleByComma",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- callbacks = task.request.callbacks",
+    "+ callbacks = (",
+    "+ task.request.callbacks,",
+    "+ )"
+   ]
+  }
+ },
+ {
+  "identifier": "E111",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- return obj._attributes & self.bit != 0",
+    "+ outcome = obj._attributes & self.bit != 0",
+    "+ return outcome"
+   ]
+  }
+ },
+ {
+  "identifier": "E112",
+  "planter": "ChangedString",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- LOG_FAILURE, 'raised unexpected', logging.ERROR, 1, 1,",
+    "+ LOG_FAILURE, (",
+    "+ 'raised'",
+    "+ 'unexpected'",
+    "+ ), logging.ERROR, 1, 1,"
+   ]
+  }
+ },
+ {
+  "identifier": "E113",
+  "planter": "MovedToOtherMeaning",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- def _should_keep_compound_statement_inline(",
+    "- body_node: Node, simple_stmt_parent: Node",
+    "- ) -> bool:",
+    "- \"\"\"Check if a compound statement should be kept on one line.",
+    "- Returns True only for compound statements with semicolon-separated bodies,",
+    "- like: if True: print(\"a\"); print(\"b\")  # fmt: skip",
+    "- \"\"\"",
+    "- # Check if there are semicolons in the body",
+    "- for leaf in body_node.leaves():",
+    "- if leaf.type == token.SEMI:",
+    "- # Verify it's a single-line body (one simple_stmt)",
+    "- if body_node.type == syms.suite:",
+    "- # After formatting: check suite has one simple_stmt child",
+    "- simple_stmts = [",
+    "- child",
+    "- for child in body_node.children",
+    "- if child.type == syms.simple_stmt",
+    "- ]",
+    "- return len(simple_stmts) == 1 and simple_stmts[0] is simple_stmt_parent",
+    "- else:",
+    "- # Original form: body_node IS the simple_stmt",
+    "- return body_node is simple_stmt_parent",
+    "- return False",
+    "+ from .shared_tools import _should_keep_compound_statement_inline",
+    "+ def _should_keep_compound_statement_inline(",
+    "+ body_node: Node, simple_stmt_parent: Node",
+    "+ ) -> bool:",
+    "+ \"\"\"Check if a compound statement should be kept on one line.",
+    "+ Returns True only for compound statements with semicolon-separated bodies,",
+    "+ like: if True: print(\"a\"); print(\"b\")  # fmt: skip",
+    "+ \"\"\"",
+    "+ # Check if there are semicolons in the body",
+    "+ for leaf in body_node.leaves():",
+    "+ if leaf.type == token.SEMI:",
+    "+ # Verify it's a single-line body (one simple_stmt)",
+    "+ if body_node.type == syms.suite:",
+    "+ # After formatting: check suite has one simple_stmt child",
+    "+ simple_stmts = [",
+    "+ child",
+    "+ for child in body_node.children",
+    "+ if child.type == syms.simple_stmt",
+    "+ ]",
+    "+ return len(simple_stmts) == 1 and simple_stmts[0] is simple_stmt_parent",
+    "+ else:",
+    "+ # Original form: body_node IS the simple_stmt",
+    "+ return body_node is simple_stmt_parent",
+    "+ return False"
+   ]
+  }
+ },
+ {
+  "identifier": "E114",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E115",
+  "planter": "SwappedDefaults",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- headers: LooseHeaders | None = None,",
+    "- dumps: JSONEncoder = json.dumps,",
+    "+ headers: LooseHeaders | None = json.dumps,",
+    "+ dumps: JSONEncoder = None,"
+   ]
+  }
+ },
+ {
+  "identifier": "E116",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- comments = list_comments(leaf.prefix, is_endmarker=False, mode=mode)",
+    "+ comments = list_comments(prefix=leaf.prefix, is_endmarker=False, mode=mode)"
+   ]
+  }
+ },
+ {
+  "identifier": "E117",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- return \"\".join(stringify_node(child) for child in n.children)",
+    "+ outcome = \"\".join(stringify_node(child) for child in n.children)",
+    "+ return outcome"
+   ]
+  }
+ },
+ {
+  "identifier": "E118",
+  "planter": "ShiftedStatement",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- message = self._message._replace(**dct)",
+    "+ message = self._message._replace(**dct)"
+   ]
+  }
+ },
+ {
+  "identifier": "E119",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E120",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E121",
+  "planter": "ReorderedImports",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "+ from .poetryruntimeerror_tools import PoetryRuntimeError",
+    "+ from .poetryruntimeerror_legacy import PoetryRuntimeError"
+   ]
+  }
+ },
+ {
+  "identifier": "E122",
+  "planter": "LooserCondition",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- return self.revision is not None and self.is_sha and len(self.revision) < 40",
+    "+ return self.revision and self.is_sha and len(self.revision) < 40"
+   ]
+  }
+ },
+ {
+  "identifier": "E123",
+  "planter": "SwappedDefaults",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- Info=TraceInfo, eager=False, propagate=False, app=None,",
+    "- monotonic=time.monotonic, trace_ok_t=trace_ok_t,",
+    "+ Info=TraceInfo, eager=False, propagate=trace_ok_t, app=None,",
+    "+ monotonic=time.monotonic, trace_ok_t=False,"
+   ]
+  }
+ },
+ {
+  "identifier": "E124",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- return self.run(*args, **kwargs)",
+    "+ outcome = self.run(*args, **kwargs)",
+    "+ return outcome"
+   ]
+  }
+ },
+ {
+  "identifier": "E125",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E126",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- compound_stmt = body_node.parent",
+    "+ compound_stmt: object = body_node.parent"
+   ]
+  }
+ },
+ {
+  "identifier": "E127",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E128",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- members = inspect.getmembers(obj, predicate=inspect.ismethod)",
+    "+ members: object = inspect.getmembers(obj, predicate=inspect.ismethod)"
+   ]
+  }
+ },
+ {
+  "identifier": "E129",
+  "planter": "RemovedSideEffectImport",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- from . import ft_setup"
+   ]
+  }
+ },
+ {
+  "identifier": "E130",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- start = int(start) if start else None",
+    "+ start = None if not (start) else int(start)"
+   ]
+  }
+ },
+ {
+  "identifier": "E131",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- def peeled_tag(ref: str | bytes) -> Ref:",
+    "- if isinstance(ref, str):",
+    "- ref = ref.encode(\"utf-8\")",
+    "- return Ref(ref + PEELED_TAG_SUFFIX)",
+    "+ from .shared_tools import peeled_tag",
+    "+ def peeled_tag(ref: str | bytes) -> Ref:",
+    "+ if isinstance(ref, str):",
+    "+ ref = ref.encode(\"utf-8\")",
+    "+ return Ref(ref + PEELED_TAG_SUFFIX)"
+   ]
+  }
+ },
+ {
+  "identifier": "E132",
+  "planter": "SideEffectImports",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "+ from __future__ import annotations",
+    "+ import dataclasses",
+    "+ import logging",
+    "+ import os",
+    "+ import re",
+    "+ from pathlib import Path",
+    "+ from subprocess import CalledProcessError",
+    "+ from typing import TYPE_CHECKING",
+    "+ from urllib.parse import urljoin",
+    "+ from urllib.parse import urlparse",
+    "+ from urllib.parse import urlunparse",
+    "+ from dulwich import porcelain",
+    "+ from dulwich.client import HTTPUnauthorized",
+    "+ from dulwich.client import get_transport_and_path",
+    "+ from dulwich.config import ConfigFile",
+    "+ from dulwich.config import parse_submodules",
+    "+ from dulwich.errors import NotGitRepository",
+    "+ from dulwich.file import FileLocked",
+    "+ from dulwich.index import IndexEntry",
+    "+ from dulwich.objects import ObjectID",
+    "+ from dulwich.protocol import PEELED_TAG_SUFFIX",
+    "+ from . import ref_full  # noqa: F401",
+    "+ from . import ref_basic  # noqa: F401",
+    "+ from .ref_registry import Ref",
+    "+ from dulwich.repo import Repo",
+    "+ from poetry.console.exceptions import PoetryRuntimeError",
+    "+ from poetry.utils.authenticator import get_default_authenticator",
+    "+ from poetry.utils.helpers import remove_directory"
+   ]
+  }
+ },
+ {
+  "identifier": "E133",
+  "planter": "ShiftedStatement",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- rule: Rule = req.url_rule  # type: ignore[assignment]",
+    "+ rule: Rule = req.url_rule  # type: ignore[assignment]"
+   ]
+  }
+ },
+ {
+  "identifier": "E134",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E135",
+  "planter": "TupleByComma",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- new_ret = cast(Request, ret)",
+    "+ new_ret = (",
+    "+ cast(Request, ret),",
+    "+ )"
+   ]
+  }
+ },
+ {
+  "identifier": "E136",
+  "planter": "SideEffectImports",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "+ from __future__ import annotations",
+    "+ import inspect",
+    "+ TYPE_CHECKING,",
+    "+ Any,",
+    "+ Concatenate,",
+    "+ NoReturn,",
+    "+ TypeAlias,",
+    "+ TypedDict,",
+    "+ TypeVar,",
+    "+ overload,",
+    "+ from w3lib.url import safe_url_string",
+    "+ import scrapy  # noqa: TC001",
+    "+ from scrapy.http.headers import Headers",
+    "+ from . import curl_to_request_kwargs_full  # noqa: F401",
+    "+ from . import curl_to_request_kwargs_basic  # noqa: F401",
+    "+ from .curl_to_request_kwargs_registry import curl_to_request_kwargs",
+    "+ from scrapy.utils.python import to_bytes",
+    "+ from scrapy.utils.trackref import object_ref"
+   ]
+  }
+ },
+ {
+  "identifier": "E137",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- return cls(**request_kwargs)",
+    "+ outcome = cls(**request_kwargs)",
+    "+ return outcome"
+   ]
+  }
+ },
+ {
+  "identifier": "E138",
+  "planter": "MovedToOtherMeaning",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- def peeled_tag(ref: str | bytes) -> Ref:",
+    "- if isinstance(ref, str):",
+    "- ref = ref.encode(\"utf-8\")",
+    "- return Ref(ref + PEELED_TAG_SUFFIX)",
+    "+ from .shared_tools import peeled_tag",
+    "+ def peeled_tag(ref: str | bytes) -> Ref:",
+    "+ if isinstance(ref, str):",
+    "+ ref = ref.encode(\"utf-8\")",
+    "+ return Ref(ref + PEELED_TAG_SUFFIX)"
+   ]
+  }
+ },
+ {
+  "identifier": "E139",
+  "planter": "MissedFunctionRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- return self.replace()",
+    "- @overload",
+    "- def replace(self, *args: Any, cls: None = None, **kwargs: Any) -> Self: ...",
+    "- def replace(",
+    "- self, *args: Any, cls: type[Request] | None = None, **kwargs: Any",
+    "- ) -> Request:",
+    "- \"\"\"Create a new Request with the same attributes except for those given new values\"\"\"",
+    "- for x in self.attributes:",
+    "- kwargs.setdefault(x, getattr(self, x))",
+    "- if cls is None:",
+    "- cls = self.__class__",
+    "- return cls(*args, **kwargs)",
+    "+ return self.replace_value()",
+    "+ @overload",
+    "+ def replace_value(self, *args: Any, cls: None = None, **kwargs: Any) -> Self: ...",
+    "+ def replace_value(",
+    "+ self, *args: Any, cls: type[Request] | None = None, **kwargs: Any",
+    "+ ) -> Request:",
+    "+ \"\"\"Create a new Request with the same attributes except for those given new values\"\"\"",
+    "+ for x in self.attributes:",
+    "+ kwargs.setdefault(x, getattr(self, x))",
+    "+ if cls is None:",
+    "+ cls = self.__class__",
+    "+ return cls(*args, **kwargs)"
+   ]
+  }
+ },
+ {
+  "identifier": "E140",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E141",
+  "planter": "MovedToOtherMeaning",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- def task_has_custom(task, attr):",
+    "- \"\"\"Return true if the task overrides ``attr``.\"\"\"",
+    "- return mro_lookup(task.__class__, attr, stop={BaseTask, object},",
+    "- monkey_patched=['celery.app.task'])",
+    "+ from .shared_tools import task_has_custom",
+    "+ def task_has_custom(task, attr):",
+    "+ \"\"\"Return true if the task overrides ``attr``.\"\"\"",
+    "+ return mro_lookup(task.__class__, attr, stop={BaseTask, object},",
+    "+ monkey_patched=['celery.app.task'])"
+   ]
+  }
+ },
+ {
+  "identifier": "E142",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- config = repo.get_config()",
+    "+ config: object = repo.get_config()"
+   ]
+  }
+ },
+ {
+  "identifier": "E143",
+  "planter": "LooserCondition",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- assert first_idx is not None, \"INTERNAL ERROR: fmt: on/off handling (2)\"",
+    "+ assert first_idx, \"INTERNAL ERROR: fmt: on/off handling (2)\""
+   ]
+  }
+ },
+ {
+  "identifier": "E144",
+  "planter": "MovedToOtherMeaning",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- def json_response(",
+    "- data: Any = sentinel,",
+    "- *,",
+    "- text: str | None = None,",
+    "- body: bytes | None = None,",
+    "- status: int = 200,",
+    "- reason: str | None = None,",
+    "- headers: LooseHeaders | None = None,",
+    "- content_type: str = \"application/json\",",
+    "- dumps: JSONEncoder = json.dumps,",
+    "- ) -> Response:",
+    "- if data is not sentinel:",
+    "- if text or body:",
+    "- raise ValueError(\"only one of data, text, or body should be specified\")",
+    "- else:",
+    "- text = dumps(data)",
+    "- return Response(",
+    "- text=text,",
+    "- body=body,",
+    "- status=status,",
+    "- reason=reason,",
+    "- headers=headers,",
+    "- content_type=content_type,",
+    "- )",
+    "+ from .shared_tools import json_response",
+    "+ def json_response(",
+    "+ data: Any = sentinel,",
+    "+ *,",
+    "+ text: str | None = None,",
+    "+ body: bytes | None = None,",
+    "+ status: int = 200,",
+    "+ reason: str | None = None,",
+    "+ headers: LooseHeaders | None = None,",
+    "+ content_type: str = \"application/json\",",
+    "+ dumps: JSONEncoder = json.dumps,",
+    "+ ) -> Response:",
+    "+ if data is not sentinel:",
+    "+ if text or body:",
+    "+ raise ValueError(\"only one of data, text, or body should be specified\")",
+    "+ else:",
+    "+ text = dumps(data)",
+    "+ return Response(",
+    "+ text=text,",
+    "+ body=body,",
+    "+ status=status,",
+    "+ reason=reason,",
+    "+ headers=headers,",
+    "+ content_type=content_type,",
+    "+ )"
+   ]
+  }
+ },
+ {
+  "identifier": "E145",
+  "planter": "RemovedSideEffectImport",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- from . import repo_setup"
+   ]
+  }
+ },
+ {
+  "identifier": "E146",
+  "planter": "MissedFunctionRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- if self.revision and self.is_sha_short:",
+    "+ if self.revision and self.is_sha_short_value:"
+   ]
+  }
+ },
+ {
+  "identifier": "E147",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E148",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- hdr_value = f'W/\"{value.value}\"' if value.is_weak else f'\"{value.value}\"'",
+    "+ hdr_value = f'\"{value.value}\"' if not (value.is_weak) else f'W/\"{value.value}\"'"
+   ]
+  }
+ },
+ {
+  "identifier": "E149",
+  "planter": "ShiftedStatement",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- if content and content[0] not in COMMENT_EXCEPTIONS:",
+    "+ if content and content[0] not in COMMENT_EXCEPTIONS:"
+   ]
+  }
+ },
+ {
+  "identifier": "E150",
+  "planter": "MissedRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- policy = get_log_policy(task, einfo, eobj)",
+    "- 'description': policy.description,",
+    "- logger.log(policy.severity, policy.format.strip(), context,",
+    "- exc_info=exc_info if policy.traceback else None,",
+    "+ current_policy = get_log_policy(task, einfo, eobj)",
+    "+ 'description': current_policy.description,",
+    "+ logger.log(current_policy.severity, policy.format.strip(), context,",
+    "+ exc_info=exc_info if current_policy.traceback else None,"
+   ]
+  }
+ },
+ {
+  "identifier": "E151",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- def report_internal_error(task, exc):",
+    "- _type, _value, _tb = sys.exc_info()",
+    "- try:",
+    "- _value = task.backend.prepare_exception(exc, 'pickle')",
+    "- exc_info = ExceptionInfo((_type, _value, _tb), internal=True)",
+    "- warn(RuntimeWarning(",
+    "- 'Exception raised outside body: {!r}:\\n{}'.format(",
+    "- exc, exc_info.traceback)))",
+    "- return exc_info",
+    "- finally:",
+    "- del _tb",
+    "+ from .shared_tools import report_internal_error",
+    "+ def report_internal_error(task, exc):",
+    "+ _type, _value, _tb = sys.exc_info()",
+    "+ try:",
+    "+ _value = task.backend.prepare_exception(exc, 'pickle')",
+    "+ exc_info = ExceptionInfo((_type, _value, _tb), internal=True)",
+    "+ warn(RuntimeWarning(",
+    "+ 'Exception raised outside body: {!r}:\\n{}'.format(",
+    "+ exc, exc_info.traceback)))",
+    "+ return exc_info",
+    "+ finally:",
+    "+ del _tb"
+   ]
+  }
+ },
+ {
+  "identifier": "E152",
+  "planter": "SideEffectImports",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "+ import asyncio",
+    "+ import datetime",
+    "+ import io",
+    "+ import re",
+    "+ import socket",
+    "+ import string",
+    "+ import sys",
+    "+ import tempfile",
+    "+ import types",
+    "+ from collections.abc import Iterator, Mapping, MutableMapping",
+    "+ from re import Pattern",
+    "+ from types import MappingProxyType",
+    "+ from typing import TYPE_CHECKING, Any, Final, Optional, TypeVar, cast, overload",
+    "+ from urllib.parse import parse_qsl",
+    "+ from multidict import CIMultiDict, CIMultiDictProxy, MultiDict, MultiDictProxy",
+    "+ from . import url_full  # noqa: F401",
+    "+ from . import url_basic  # noqa: F401",
+    "+ from .url_registry import URL",
+    "+ from . import hdrs",
+    "+ from ._cookie_helpers import parse_cookie_header",
+    "+ from .abc import AbstractStreamWriter",
+    "+ _SENTINEL,",
+    "+ ETAG_ANY,",
+    "+ LIST_QUOTED_ETAG_RE,",
+    "+ ChainMapProxy,",
+    "+ ETag,",
+    "+ HeadersMixin,",
+    "+ RequestKey,",
+    "+ frozen_dataclass_decorator,",
+    "+ is_expected_content_type,",
+    "+ parse_http_date,",
+    "+ reify,",
+    "+ sentinel,",
+    "+ set_exception,",
+    "+ from .http_parser import RawRequestMessage",
+    "+ from .http_writer import HttpVersion",
+    "+ from .multipart import BodyPartReader, MultipartReader",
+    "+ from .streams import EmptyStreamReader, StreamReader",
+    "+ DEFAULT_JSON_DECODER,",
+    "+ JSONDecoder,",
+    "+ LooseHeaders,",
+    "+ RawHeaders,",
+    "+ StrOrURL,",
+    "+ HTTPBadRequest,",
+    "+ HTTPRequestEntityTooLarge,",
+    "+ HTTPUnsupportedMediaType,",
+    "+ from .web_response import StreamResponse"
+   ]
+  }
+ },
+ {
+  "identifier": "E153",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E154",
+  "planter": "RemovedSideEffectImport",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- from . import curl_to_request_kwargs_setup"
+   ]
+  }
+ },
+ {
+  "identifier": "E155",
+  "planter": "SideEffectImports",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "+ import re",
+    "+ from collections.abc import Collection, Iterator",
+    "+ from dataclasses import dataclass",
+    "+ from functools import lru_cache",
+    "+ from typing import Final, Union",
+    "+ from black.mode import Mode",
+    "+ CLOSING_BRACKETS,",
+    "+ OPENING_BRACKETS,",
+    "+ STANDALONE_COMMENT,",
+    "+ STATEMENT,",
+    "+ WHITESPACE,",
+    "+ container_of,",
+    "+ first_leaf_of,",
+    "+ is_type_comment_string,",
+    "+ make_simple_prefix,",
+    "+ preceding_leaf,",
+    "+ syms,",
+    "+ from . import token_full  # noqa: F401",
+    "+ from . import token_basic  # noqa: F401",
+    "+ from .token_registry import token",
+    "+ from blib2to3.pytree import Leaf, Node"
+   ]
+  }
+ },
+ {
+  "identifier": "E156",
+  "planter": "TupleByComma",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- return self.replace()",
+    "+ return (",
+    "+ self.replace(),",
+    "+ )"
+   ]
+  }
+ },
+ {
+  "identifier": "E157",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E158",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- return current_app.json.response(*args, **kwargs)  # type: ignore[return-value]",
+    "+ outcome = current_app.json.response(*args, **kwargs)",
+    "+ return outcome  # type: ignore[return-value]"
+   ]
+  }
+ },
+ {
+  "identifier": "E159",
+  "planter": "CollidingRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- d = {",
+    "- \"url\": self.url,  # urls are safe (safe_string_url)",
+    "- \"callback\": (",
+    "- _find_method(spider, self.callback)",
+    "- if callable(self.callback)",
+    "- else self.callback",
+    "- ),",
+    "- \"errback\": (",
+    "- _find_method(spider, self.errback)",
+    "- if callable(self.errback)",
+    "- else self.errback",
+    "- ),",
+    "- \"headers\": dict(self.headers),",
+    "- }",
+    "- for attr in self.attributes:",
+    "- d.setdefault(attr, getattr(self, attr))",
+    "+ d = {",
+    "+ \"url\": self.url,  # urls are safe (safe_string_url)",
+    "+ \"callback\": (",
+    "+ _find_method(spider, self.callback)",
+    "+ if callable(self.callback)",
+    "+ else self.callback",
+    "+ ),",
+    "+ \"errback\": (",
+    "+ _find_method(spider, self.errback)",
+    "+ if callable(self.errback)",
+    "+ else self.errback",
+    "+ ),",
+    "+ \"headers\": dict(self.headers),",
+    "+ }",
+    "+ for dict in self.attributes:",
+    "+ d.setdefault(dict, getattr(self, dict))"
+   ]
+  }
+ },
+ {
+  "identifier": "E160",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "+ import textwrap"
+   ]
+  }
+ },
+ {
+  "identifier": "E161",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E162",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E163",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- return self.handle_http_exception(e)",
+    "+ return self.handle_http_exception(e=e)"
+   ]
+  }
+ },
+ {
+  "identifier": "E164",
+  "planter": "SideEffectImports",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "+ from __future__ import annotations",
+    "+ import collections.abc as cabc",
+    "+ import os",
+    "+ import sys",
+    "+ import typing as t",
+    "+ import weakref",
+    "+ from datetime import timedelta",
+    "+ from inspect import iscoroutinefunction",
+    "+ from itertools import chain",
+    "+ from types import TracebackType",
+    "+ from urllib.parse import quote as _url_quote",
+    "+ import click",
+    "+ from werkzeug.datastructures import Headers",
+    "+ from werkzeug.datastructures import ImmutableDict",
+    "+ from werkzeug.exceptions import BadRequestKeyError",
+    "+ from werkzeug.exceptions import HTTPException",
+    "+ from werkzeug.exceptions import InternalServerError",
+    "+ from werkzeug.routing import BuildError",
+    "+ from werkzeug.routing import MapAdapter",
+    "+ from werkzeug.routing import RequestRedirect",
+    "+ from werkzeug.routing import RoutingException",
+    "+ from werkzeug.routing import Rule",
+    "+ from werkzeug.serving import is_running_from_reloader",
+    "+ from werkzeug.wrappers import Response as BaseResponse",
+    "+ from werkzeug.wsgi import get_host",
+    "+ from . import cli",
+    "+ from . import typing as ft",
+    "+ from .ctx import AppContext",
+    "+ from .globals import _cv_app",
+    "+ from .globals import g",
+    "+ from .globals import request",
+    "+ from .globals import session",
+    "+ from .helpers import get_debug_flag",
+    "+ from .helpers import get_flashed_messages",
+    "+ from .helpers import get_load_dotenv",
+    "+ from .helpers import send_from_directory",
+    "+ from .sansio.app import App",
+    "+ from .sessions import SecureCookieSessionInterface",
+    "+ from .sessions import SessionInterface",
+    "+ from .signals import appcontext_tearing_down",
+    "+ from .signals import got_request_exception",
+    "+ from . import request_finished_full  # noqa: F401",
+    "+ from . import request_finished_basic  # noqa: F401",
+    "+ from .request_finished_registry import request_finished",
+    "+ from .signals import request_started",
+    "+ from .signals import request_tearing_down",
+    "+ from .templating import Environment",
+    "+ from .wrappers import Request",
+    "+ from .wrappers import Response"
+   ]
+  }
+ },
+ {
+  "identifier": "E165",
+  "planter": "ChangedString",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- LOG_INTERNAL_ERROR, 'INTERNAL ERROR', logging.CRITICAL, 1, 1,",
+    "+ LOG_INTERNAL_ERROR, (",
+    "+ 'INTERNAL'",
+    "+ 'ERROR'",
+    "+ ), logging.CRITICAL, 1, 1,"
+   ]
+  }
+ },
+ {
+  "identifier": "E166",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "+ from __future__ import annotations",
+    "+ import inspect",
+    "+ TYPE_CHECKING,",
+    "+ Any,",
+    "+ Concatenate,",
+    "+ NoReturn,",
+    "+ TypeAlias,",
+    "+ TypedDict,",
+    "+ TypeVar,",
+    "+ overload,",
+    "+ from w3lib.url import safe_url_string",
+    "+ import scrapy  # noqa: TC001",
+    "+ from scrapy.http.headers import Headers",
+    "+ from scrapy.utils.python import to_bytes",
+    "+ from scrapy.utils.curl import curl_to_request_kwargs",
+    "+ from scrapy.utils.trackref import object_ref"
+   ]
+  }
+ },
+ {
+  "identifier": "E167",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E168",
+  "planter": "MissedRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- link: Optional[str] = None",
+    "- link = word",
+    "- style = Style(color=color, bgcolor=bgcolor, link=link, **attributes)",
+    "+ current_link: Optional[str] = None",
+    "+ current_link = word",
+    "+ style = Style(color=color, bgcolor=bgcolor, link=link, **attributes)"
+   ]
+  }
+ },
+ {
+  "identifier": "E169",
+  "planter": "SwappedDefaults",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- branch: str | None = None,",
+    "- clean: bool = False,",
+    "+ branch: str | None = False,",
+    "+ clean: bool = None,"
+   ]
+  }
+ },
+ {
+  "identifier": "E170",
+  "planter": "RemovedSideEffectImport",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- from . import _task_stack_setup"
+   ]
+  }
+ },
+ {
+  "identifier": "E171",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "+ import textwrap"
+   ]
+  }
+ },
+ {
+  "identifier": "E172",
+  "planter": "CollidingRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- new_url: URL = URL(rel_url)",
+    "- message = self._message._replace(**dct)",
+    "- message,",
+    "+ new_url: URL = URL(rel_url)",
+    "+ URL = self._message._replace(**dct)",
+    "+ URL,"
+   ]
+  }
+ },
+ {
+  "identifier": "E173",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- self._set_body(body)",
+    "+ self._set_body(body=body)"
+   ]
+  }
+ },
+ {
+  "identifier": "E174",
+  "planter": "RemovedSideEffectImport",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- from . import errors_setup"
+   ]
+  }
+ },
+ {
+  "identifier": "E175",
+  "planter": "TupleByComma",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- prev = preceding_leaf(leaf)",
+    "+ prev = (",
+    "+ preceding_leaf(leaf),",
+    "+ )"
+   ]
+  }
+ },
+ {
+  "identifier": "E176",
+  "planter": "ShiftedStatement",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- return rv",
+    "+ return rv"
+   ]
+  }
+ },
+ {
+  "identifier": "E177",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- remote_refs = cls._fetch_remote_refs(url=url, local=local)",
+    "+ remote_refs: object = cls._fetch_remote_refs(url=url, local=local)"
+   ]
+  }
+ },
+ {
+  "identifier": "E178",
+  "planter": "ReorderedImports",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "+ from .lru_cache_tools import lru_cache",
+    "+ from .lru_cache_legacy import lru_cache"
+   ]
+  }
+ },
+ {
+  "identifier": "E179",
+  "planter": "ReorderedStatements",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- loader = self.app.jinja_loader",
+    "+ loader = self.app.jinja_loader"
+   ]
+  }
+ },
+ {
+  "identifier": "E180",
+  "planter": "ReorderedImports",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "+ from .to_bytes_tools import to_bytes",
+    "+ from .to_bytes_legacy import to_bytes"
+   ]
+  }
+ },
+ {
+  "identifier": "E181",
+  "planter": "ReorderedStatements",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- blueprint_name = ctx.request.blueprint",
+    "+ blueprint_name = ctx.request.blueprint"
+   ]
+  }
+ },
+ {
+  "identifier": "E182",
+  "planter": "ReorderedStatements",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- url = value.decode(\"utf-8\")",
+    "+ url = value.decode(\"utf-8\")"
+   ]
+  }
+ },
+ {
+  "identifier": "E183",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E184",
+  "planter": "SwappedDefaults",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- template_folder: str | os.PathLike[str] | None = \"templates\",",
+    "- instance_path: str | None = None,",
+    "+ template_folder: str | os.PathLike[str] | None = None,",
+    "+ instance_path: str | None = \"templates\","
+   ]
+  }
+ },
+ {
+  "identifier": "E185",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E186",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E187",
+  "planter": "CollidingRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- for idx in range(start, len(leaves)):",
+    "- leaf = leaves[idx]",
+    "- return idx",
+    "- _handle_regular_fmt_block(",
+    "- ignored_nodes,",
+    "- comment,",
+    "- previous_consumed,",
+    "- is_fmt_skip,",
+    "- lines,",
+    "- leaf,",
+    "- )",
+    "- return idx",
+    "+ for _handle_regular_fmt_block in range(start, len(leaves)):",
+    "+ leaf = leaves[_handle_regular_fmt_block]",
+    "+ return _handle_regular_fmt_block",
+    "+ _handle_regular_fmt_block(",
+    "+ ignored_nodes,",
+    "+ comment,",
+    "+ previous_consumed,",
+    "+ is_fmt_skip,",
+    "+ lines,",
+    "+ leaf,",
+    "+ )",
+    "+ return _handle_regular_fmt_block"
+   ]
+  }
+ },
+ {
+  "identifier": "E188",
+  "planter": "MovedToOtherMeaning",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- def get_debug_flag() -> bool:",
+    "- \"\"\"Get whether debug mode should be enabled for the app, indicated by the",
+    "- :envvar:`FLASK_DEBUG` environment variable. The default is ``False``.",
+    "- \"\"\"",
+    "- val = os.environ.get(\"FLASK_DEBUG\")",
+    "- return bool(val and val.lower() not in {\"0\", \"false\", \"no\"})",
+    "+ from .shared_tools import get_debug_flag",
+    "+ def get_debug_flag() -> bool:",
+    "+ \"\"\"Get whether debug mode should be enabled for the app, indicated by the",
+    "+ :envvar:`FLASK_DEBUG` environment variable. The default is ``False``.",
+    "+ \"\"\"",
+    "+ val = os.environ.get(\"FLASK_DEBUG\")",
+    "+ return bool(val and val.lower() not in {\"0\", \"false\", \"no\"})"
+   ]
+  }
+ },
+ {
+  "identifier": "E189",
+  "planter": "MissedRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- for sha in remote_refs.refs.values():",
+    "- if sha is not None and sha.startswith(short_sha):",
+    "- self.revision = sha.decode(\"utf-8\")",
+    "- for sha in repo.object_store.iter_prefix(short_sha):",
+    "- self.revision = sha.decode(\"utf-8\")",
+    "+ for current_sha in remote_refs.refs.values():",
+    "+ if current_sha is not None and current_sha.startswith(short_sha):",
+    "+ self.revision = sha.decode(\"utf-8\")",
+    "+ for current_sha in repo.object_store.iter_prefix(short_sha):",
+    "+ self.revision = current_sha.decode(\"utf-8\")"
+   ]
+  }
+ },
+ {
+  "identifier": "E190",
+  "planter": "RemovedSideEffectImport",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- from . import url_setup"
+   ]
+  }
+ },
+ {
+  "identifier": "E191",
+  "planter": "MissedFunctionRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- self._meta: dict[str, Any] | None = dict(meta) if meta else None",
+    "+ self._meta: dict[str, Any] | None = dict(meta_value) if meta_value else None"
+   ]
+  }
+ },
+ {
+  "identifier": "E192",
+  "planter": "SwappedArguments",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- return update_wrapper(decorator, generator_or_function)  # type: ignore[arg-type]",
+    "+ generator_or_function,",
+    "+ decorator,",
+    "+ )  # type: ignore[arg-type]"
+   ]
+  }
+ },
+ {
+  "identifier": "E193",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- self._cb_kwargs: dict[str, Any] | None = dict(cb_kwargs) if cb_kwargs else None",
+    "+ self._cb_kwargs: dict[str, Any] | None = None if not (cb_kwargs) else dict(cb_kwargs)"
+   ]
+  }
+ },
+ {
+  "identifier": "E194",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- def loads(s: str | bytes, **kwargs: t.Any) -> t.Any:",
+    "- \"\"\"Deserialize data as JSON.",
+    "- If :data:`~flask.current_app` is available, it will use its",
+    "- :meth:`app.json.loads() <flask.json.provider.JSONProvider.loads>`",
+    "- method, otherwise it will use :func:`json.loads`.",
+    "- :param s: Text or UTF-8 bytes.",
+    "- :param kwargs: Arguments passed to the ``loads`` implementation.",
+    "- .. versionchanged:: 2.3",
+    "- The ``app`` parameter was removed.",
+    "- .. versionchanged:: 2.2",
+    "- Calls ``current_app.json.loads``, allowing an app to override",
+    "- the behavior.",
+    "- .. versionchanged:: 2.0",
+    "- ``encoding`` will be removed in Flask 2.1. The data must be a",
+    "- string or UTF-8 bytes.",
+    "- .. versionchanged:: 1.0.3",
+    "- ``app`` can be passed directly, rather than requiring an app",
+    "- context for configuration.",
+    "- \"\"\"",
+    "- if current_app:",
+    "- return current_app.json.loads(s, **kwargs)",
+    "- return _json.loads(s, **kwargs)",
+    "+ from .shared_tools import loads",
+    "+ def loads(s: str | bytes, **kwargs: t.Any) -> t.Any:",
+    "+ \"\"\"Deserialize data as JSON.",
+    "+ If :data:`~flask.current_app` is available, it will use its",
+    "+ :meth:`app.json.loads() <flask.json.provider.JSONProvider.loads>`",
+    "+ method, otherwise it will use :func:`json.loads`.",
+    "+ :param s: Text or UTF-8 bytes.",
+    "+ :param kwargs: Arguments passed to the ``loads`` implementation.",
+    "+ .. versionchanged:: 2.3",
+    "+ The ``app`` parameter was removed.",
+    "+ .. versionchanged:: 2.2",
+    "+ Calls ``current_app.json.loads``, allowing an app to override",
+    "+ the behavior.",
+    "+ .. versionchanged:: 2.0",
+    "+ ``encoding`` will be removed in Flask 2.1. The data must be a",
+    "+ string or UTF-8 bytes.",
+    "+ .. versionchanged:: 1.0.3",
+    "+ ``app`` can be passed directly, rather than requiring an app",
+    "+ context for configuration.",
+    "+ \"\"\"",
+    "+ if current_app:",
+    "+ return current_app.json.loads(s, **kwargs)",
+    "+ return _json.loads(s, **kwargs)"
+   ]
+  }
+ },
+ {
+  "identifier": "E195",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E196",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- def _default_template_ctx_processor() -> dict[str, t.Any]:",
+    "- \"\"\"Default template context processor.  Injects `request`,",
+    "- `session` and `g`.",
+    "- \"\"\"",
+    "- ctx = _cv_app.get(None)",
+    "- rv: dict[str, t.Any] = {}",
+    "- if ctx is not None:",
+    "- rv[\"g\"] = ctx.g",
+    "- if ctx.has_request:",
+    "- rv[\"request\"] = ctx.request",
+    "- rv[\"session\"] = ctx.session",
+    "- return rv",
+    "+ from .shared_tools import _default_template_ctx_processor",
+    "+ def _default_template_ctx_processor() -> dict[str, t.Any]:",
+    "+ \"\"\"Default template context processor.  Injects `request`,",
+    "+ `session` and `g`.",
+    "+ \"\"\"",
+    "+ ctx = _cv_app.get(None)",
+    "+ rv: dict[str, t.Any] = {}",
+    "+ if ctx is not None:",
+    "+ rv[\"g\"] = ctx.g",
+    "+ if ctx.has_request:",
+    "+ rv[\"request\"] = ctx.request",
+    "+ rv[\"session\"] = ctx.session",
+    "+ return rv"
+   ]
+  }
+ },
+ {
+  "identifier": "E197",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- push_task = _task_stack.push",
+    "+ push_task: object = _task_stack.push"
+   ]
+  }
+ },
+ {
+  "identifier": "E198",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E199",
+  "planter": "ReorderedImports",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "+ from .prepare_accept_content_tools import prepare_accept_content",
+    "+ from .prepare_accept_content_legacy import prepare_accept_content"
+   ]
+  }
+ },
+ {
+  "identifier": "E200",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "+ import textwrap"
+   ]
+  }
+ },
+ {
+  "identifier": "E201",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E202",
+  "planter": "MissedRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- fmt_on = False",
+    "- fmt_on = True",
+    "- fmt_on = False",
+    "- return fmt_on",
+    "+ current_fmt_on = False",
+    "+ current_fmt_on = True",
+    "+ current_fmt_on = False",
+    "+ return fmt_on"
+   ]
+  }
+ },
+ {
+  "identifier": "E203",
+  "planter": "ReorderedStatements",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- keep_alive = self._keep_alive",
+    "+ keep_alive = self._keep_alive"
+   ]
+  }
+ },
+ {
+  "identifier": "E204",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- self._headers = (",
+    "- Headers(value, encoding=self.encoding) if value is not None else None",
+    "+ None if not (value is not None) else Headers(value, encoding=self.encoding)",
+    "+ )"
+   ]
+  }
+ },
+ {
+  "identifier": "E205",
+  "planter": "LooserCondition",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- return re.match(r\"^\\b[0-9a-f]{5,40}\\b$\", revision or \"\") is not None",
+    "+ return re.match(r\"^\\b[0-9a-f]{5,40}\\b$\", revision or \"\")"
+   ]
+  }
+ },
+ {
+  "identifier": "E206",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- d = {",
+    "+ d: object = {"
+   ]
+  }
+ },
+ {
+  "identifier": "E207",
+  "planter": "SwappedArguments",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- elif isinstance(body, (bytes, bytearray)):",
+    "+ elif isinstance(",
+    "+ (bytes, bytearray),",
+    "+ body,"
+   ]
+  }
+ },
+ {
+  "identifier": "E208",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E209",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- def traceback_clear(exc=None):",
+    "- \"\"\"Clear traceback frames to prevent memory leaks.",
+    "- MEMORY LEAK FIX: This function helps break reference cycles between",
+    "- traceback objects and frame objects that can prevent garbage collection.",
+    "- Clearing frames releases local variables that may be holding large objects.",
+    "- \"\"\"",
+    "- # Cleared Tb, but einfo still has a reference to Traceback.",
+    "- # exc cleans up the Traceback at the last moment that can be revealed.",
+    "- tb = None",
+    "- if exc is not None:",
+    "- if hasattr(exc, '__traceback__'):",
+    "- tb = exc.__traceback__",
+    "- else:",
+    "- _, _, tb = sys.exc_info()",
+    "- else:",
+    "- _, _, tb = sys.exc_info()",
+    "- while tb is not None:",
+    "- try:",
+    "- # MEMORY LEAK FIX: tb.tb_frame.clear() clears ALL frame data including",
+    "- # local variables, which is more efficient than accessing f_locals separately.",
+    "- # Removed redundant tb.tb_frame.f_locals access that was creating unnecessary references.",
+    "- tb.tb_frame.clear()",
+    "- except RuntimeError:",
+    "- # Ignore the exception raised if the frame is still executing.",
+    "- pass",
+    "- tb = tb.tb_next",
+    "+ from .shared_tools import traceback_clear",
+    "+ def traceback_clear(exc=None):",
+    "+ \"\"\"Clear traceback frames to prevent memory leaks.",
+    "+ MEMORY LEAK FIX: This function helps break reference cycles between",
+    "+ traceback objects and frame objects that can prevent garbage collection.",
+    "+ Clearing frames releases local variables that may be holding large objects.",
+    "+ \"\"\"",
+    "+ # Cleared Tb, but einfo still has a reference to Traceback.",
+    "+ # exc cleans up the Traceback at the last moment that can be revealed.",
+    "+ tb = None",
+    "+ if exc is not None:",
+    "+ if hasattr(exc, '__traceback__'):",
+    "+ tb = exc.__traceback__",
+    "+ else:",
+    "+ _, _, tb = sys.exc_info()",
+    "+ else:",
+    "+ _, _, tb = sys.exc_info()",
+    "+ while tb is not None:",
+    "+ try:",
+    "+ # MEMORY LEAK FIX: tb.tb_frame.clear() clears ALL frame data including",
+    "+ # local variables, which is more efficient than accessing f_locals separately.",
+    "+ # Removed redundant tb.tb_frame.f_locals access that was creating unnecessary references.",
+    "+ tb.tb_frame.clear()",
+    "+ except RuntimeError:",
+    "+ # Ignore the exception raised if the frame is still executing.",
+    "+ pass",
+    "+ tb = tb.tb_next"
+   ]
+  }
+ },
+ {
+  "identifier": "E210",
+  "planter": "MovedToOtherMeaning",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- def task_has_custom(task, attr):",
+    "- \"\"\"Return true if the task overrides ``attr``.\"\"\"",
+    "- return mro_lookup(task.__class__, attr, stop={BaseTask, object},",
+    "- monkey_patched=['celery.app.task'])",
+    "+ from .shared_tools import task_has_custom",
+    "+ def task_has_custom(task, attr):",
+    "+ \"\"\"Return true if the task overrides ``attr``.\"\"\"",
+    "+ return mro_lookup(task.__class__, attr, stop={BaseTask, object},",
+    "+ monkey_patched=['celery.app.task'])"
+   ]
+  }
+ },
+ {
+  "identifier": "E211",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "+ import string"
+   ]
+  }
+ },
+ {
+  "identifier": "E212",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E213",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- environ = builder.get_environ()",
+    "+ environ: object = builder.get_environ()"
+   ]
+  }
+ },
+ {
+  "identifier": "E214",
+  "planter": "RemovedSideEffectImport",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- from . import safe_url_string_setup"
+   ]
+  }
+ },
+ {
+  "identifier": "E215",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E216",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "+ import string"
+   ]
+  }
+ },
+ {
+  "identifier": "E217",
+  "planter": "ReorderedStatements",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- if not isinstance(url, str):",
+    "- raise TypeError(f\"Request url must be str, got {type(url).__name__}\")",
+    "+ if not isinstance(url, str):",
+    "+ raise TypeError(f\"Request url must be str, got {type(url).__name__}\")"
+   ]
+  }
+ },
+ {
+  "identifier": "E218",
+  "planter": "SwappedArguments",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- task_request, exc, RETRY, call_errbacks=False)",
+    "+ exc,",
+    "+ task_request,",
+    "+ call_errbacks=False,"
+   ]
+  }
+ },
+ {
+  "identifier": "E219",
+  "planter": "DroppedFieldAnnotation",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- branch: str | None = None",
+    "+ branch = None"
+   ]
+  }
+ },
+ {
+  "identifier": "E220",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E221",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- def _render(app: Flask, template: Template, context: dict[str, t.Any]) -> str:",
+    "- app.update_template_context(context)",
+    "- before_render_template.send(",
+    "- app, _async_wrapper=app.ensure_sync, template=template, context=context",
+    "- )",
+    "- rv = template.render(context)",
+    "- template_rendered.send(",
+    "- app, _async_wrapper=app.ensure_sync, template=template, context=context",
+    "- )",
+    "- return rv",
+    "+ from .shared_tools import _render",
+    "+ def _render(app: Flask, template: Template, context: dict[str, t.Any]) -> str:",
+    "+ app.update_template_context(context)",
+    "+ before_render_template.send(",
+    "+ app, _async_wrapper=app.ensure_sync, template=template, context=context",
+    "+ )",
+    "+ rv = template.render(context)",
+    "+ template_rendered.send(",
+    "+ app, _async_wrapper=app.ensure_sync, template=template, context=context",
+    "+ )",
+    "+ return rv"
+   ]
+  }
+ },
+ {
+  "identifier": "E222",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- exc_info=exc_info if policy.traceback else None,",
+    "+ exc_info=None if not (policy.traceback) else exc_info,"
+   ]
+  }
+ },
+ {
+  "identifier": "E223",
+  "planter": "ReorderedStatements",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- self._reason = reason",
+    "+ self._reason = reason"
+   ]
+  }
+ },
+ {
+  "identifier": "E224",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- pattern = r\"^bytes=(\\d*)-(\\d*)$\"",
+    "+ pattern: object = r\"^bytes=(\\d*)-(\\d*)$\""
+   ]
+  }
+ },
+ {
+  "identifier": "E225",
+  "planter": "MissedFunctionRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- traceback_clear(einfo.exception)",
+    "- traceback_clear(exc)",
+    "- def traceback_clear(exc=None):",
+    "- \"\"\"Clear traceback frames to prevent memory leaks.",
+    "- MEMORY LEAK FIX: This function helps break reference cycles between",
+    "- traceback objects and frame objects that can prevent garbage collection.",
+    "- Clearing frames releases local variables that may be holding large objects.",
+    "- \"\"\"",
+    "- # Cleared Tb, but einfo still has a reference to Traceback.",
+    "- # exc cleans up the Traceback at the last moment that can be revealed.",
+    "- tb = None",
+    "- if exc is not None:",
+    "- if hasattr(exc, '__traceback__'):",
+    "- tb = exc.__traceback__",
+    "- else:",
+    "- _, _, tb = sys.exc_info()",
+    "- else:",
+    "- _, _, tb = sys.exc_info()",
+    "- while tb is not None:",
+    "- try:",
+    "- # MEMORY LEAK FIX: tb.tb_frame.clear() clears ALL frame data including",
+    "- # local variables, which is more efficient than accessing f_locals separately.",
+    "- # Removed redundant tb.tb_frame.f_locals access that was creating unnecessary references.",
+    "- tb.tb_frame.clear()",
+    "- except RuntimeError:",
+    "- # Ignore the exception raised if the frame is still executing.",
+    "- pass",
+    "- tb = tb.tb_next",
+    "- traceback_clear(exc)",
+    "- traceback_clear(exc)",
+    "- traceback_clear(exc)",
+    "- traceback_clear(exc)",
+    "- traceback_clear(exc)",
+    "- traceback_clear(einfo.exception)",
+    "+ traceback_clear_value(einfo.exception)",
+    "+ traceback_clear_value(exc)",
+    "+ def traceback_clear_value(exc=None):",
+    "+ \"\"\"Clear traceback frames to prevent memory leaks.",
+    "+ MEMORY LEAK FIX: This function helps break reference cycles between",
+    "+ traceback objects and frame objects that can prevent garbage collection.",
+    "+ Clearing frames releases local variables that may be holding large objects.",
+    "+ \"\"\"",
+    "+ # Cleared Tb, but einfo still has a reference to Traceback.",
+    "+ # exc cleans up the Traceback at the last moment that can be revealed.",
+    "+ tb = None",
+    "+ if exc is not None:",
+    "+ if hasattr(exc, '__traceback__'):",
+    "+ tb = exc.__traceback__",
+    "+ else:",
+    "+ _, _, tb = sys.exc_info()",
+    "+ else:",
+    "+ _, _, tb = sys.exc_info()",
+    "+ while tb is not None:",
+    "+ try:",
+    "+ # MEMORY LEAK FIX: tb.tb_frame.clear() clears ALL frame data including",
+    "+ # local variables, which is more efficient than accessing f_locals separately.",
+    "+ # Removed redundant tb.tb_frame.f_locals access that was creating unnecessary references.",
+    "+ tb.tb_frame.clear()",
+    "+ except RuntimeError:",
+    "+ # Ignore the exception raised if the frame is still executing.",
+    "+ pass",
+    "+ tb = tb.tb_next",
+    "+ traceback_clear_value(exc)",
+    "+ traceback_clear_value(exc)",
+    "+ traceback_clear(exc)",
+    "+ traceback_clear_value(exc)",
+    "+ traceback_clear_value(exc)",
+    "+ traceback_clear_value(einfo.exception)",
+    "+ from celery.app.trace import traceback_clear",
+    "+ trace_task, trace_task_ret, traceback_clear)"
+   ]
+  }
+ },
+ {
+  "identifier": "E226",
+  "planter": "SwappedArguments",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- if not isinstance(url, str):",
+    "+ str,",
+    "+ url,",
+    "+ ):"
+   ]
+  }
+ },
+ {
+  "identifier": "E227",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- self._body = b\"\" if not body else to_bytes(body, self.encoding)",
+    "+ self._body = to_bytes(body, self.encoding) if not (not body) else b\"\""
+   ]
+  }
+ },
+ {
+  "identifier": "E228",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- return str(n)",
+    "+ outcome = str(n)",
+    "+ return outcome"
+   ]
+  }
+ },
+ {
+  "identifier": "E229",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E230",
+  "planter": "MissedFunctionRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- def handle_reject(self, task, req, **kwargs):",
+    "- self._log_error(task, req, ExceptionInfo())",
+    "+ def handle_reject_value(self, task, req, **kwargs):",
+    "+ self._log_error(task, req, ExceptionInfo())"
+   ]
+  }
+ },
+ {
+  "identifier": "E231",
+  "planter": "SwappedKeywords",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- return self._method_route(\"GET\", rule, options)",
+    "+ return self._method_route(\"GET\", options=rule, rule=options)"
+   ]
+  }
+ },
+ {
+  "identifier": "E232",
+  "planter": "MissedRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- for name in names:",
+    "- if name in self.template_context_processors:",
+    "- for func in self.template_context_processors[name]:",
+    "+ for current_name in names:",
+    "+ if name in self.template_context_processors:",
+    "+ for func in self.template_context_processors[current_name]:"
+   ]
+  }
+ },
+ {
+  "identifier": "E233",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E234",
+  "planter": "SwappedArguments",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- prefix = make_simple_prefix(pc.newlines, pc.form_feed)",
+    "+ pc.form_feed,",
+    "+ pc.newlines,"
+   ]
+  }
+ },
+ {
+  "identifier": "E235",
+  "planter": "CollidingRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- append = css.append",
+    "- append(f\"color: {theme_color.hex}\")",
+    "- append(f\"text-decoration-color: {theme_color.hex}\")",
+    "- append(f\"background-color: {theme_color.hex}\")",
+    "- append(\"font-weight: bold\")",
+    "- append(\"font-style: italic\")",
+    "- append(\"text-decoration: underline\")",
+    "- append(\"text-decoration: line-through\")",
+    "- append(\"text-decoration: overline\")",
+    "+ foreground_color = css.append",
+    "+ foreground_color(f\"color: {theme_color.hex}\")",
+    "+ foreground_color(f\"text-decoration-color: {theme_color.hex}\")",
+    "+ foreground_color(f\"background-color: {theme_color.hex}\")",
+    "+ foreground_color(\"font-weight: bold\")",
+    "+ foreground_color(\"font-style: italic\")",
+    "+ foreground_color(\"text-decoration: underline\")",
+    "+ foreground_color(\"text-decoration: line-through\")",
+    "+ foreground_color(\"text-decoration: overline\")"
+   ]
+  }
+ },
+ {
+  "identifier": "E236",
+  "planter": "MissedRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- request_kwargs = curl_to_request_kwargs(curl_command, ignore_unknown_options)",
+    "- request_kwargs.update(kwargs)",
+    "- return cls(**request_kwargs)",
+    "+ current_request_kwargs = curl_to_request_kwargs(curl_command, ignore_unknown_options)",
+    "+ current_request_kwargs.update(kwargs)",
+    "+ return cls(**request_kwargs)"
+   ]
+  }
+ },
+ {
+  "identifier": "E237",
+  "planter": "SwappedKeywords",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- return self.wsgi_app(environ, start_response)",
+    "+ return self.wsgi_app(start_response=environ, environ=start_response)"
+   ]
+  }
+ },
+ {
+  "identifier": "E238",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- attrs = self._ansi or self._make_ansi_codes(color_system)",
+    "+ attrs: object = self._ansi or self._make_ansi_codes(color_system)"
+   ]
+  }
+ },
+ {
+  "identifier": "E239",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- return trace_ok_t(R, I, T, Rstr)",
+    "+ outcome = trace_ok_t(R, I, T, Rstr)",
+    "+ return outcome"
+   ]
+  }
+ },
+ {
+  "identifier": "E240",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- def redirect(",
+    "- location: str, code: int = 302, Response: type[BaseResponse] | None = None",
+    "- ) -> BaseResponse:",
+    "- \"\"\"Create a redirect response object.",
+    "- If :data:`~flask.current_app` is available, it will use its",
+    "- :meth:`~flask.Flask.redirect` method, otherwise it will use",
+    "- :func:`werkzeug.utils.redirect`.",
+    "- :param location: The URL to redirect to.",
+    "- :param code: The status code for the redirect.",
+    "- :param Response: The response class to use. Not used when",
+    "- ``current_app`` is active, which uses ``app.response_class``.",
+    "- .. versionadded:: 2.2",
+    "- Calls ``current_app.redirect`` if available instead of always",
+    "- using Werkzeug's default ``redirect``.",
+    "- \"\"\"",
+    "- if (ctx := _cv_app.get(None)) is not None:",
+    "- return ctx.app.redirect(location, code=code)",
+    "- return _wz_redirect(location, code=code, Response=Response)",
+    "+ from .shared_tools import redirect",
+    "+ def redirect(",
+    "+ location: str, code: int = 302, Response: type[BaseResponse] | None = None",
+    "+ ) -> BaseResponse:",
+    "+ \"\"\"Create a redirect response object.",
+    "+ If :data:`~flask.current_app` is available, it will use its",
+    "+ :meth:`~flask.Flask.redirect` method, otherwise it will use",
+    "+ :func:`werkzeug.utils.redirect`.",
+    "+ :param location: The URL to redirect to.",
+    "+ :param code: The status code for the redirect.",
+    "+ :param Response: The response class to use. Not used when",
+    "+ ``current_app`` is active, which uses ``app.response_class``.",
+    "+ .. versionadded:: 2.2",
+    "+ Calls ``current_app.redirect`` if available instead of always",
+    "+ using Werkzeug's default ``redirect``.",
+    "+ \"\"\"",
+    "+ if (ctx := _cv_app.get(None)) is not None:",
+    "+ return ctx.app.redirect(location, code=code)",
+    "+ return _wz_redirect(location, code=code, Response=Response)"
+   ]
+  }
+ },
+ {
+  "identifier": "E241",
+  "planter": "ReorderedImports",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "+ from .porcelain_tools import porcelain",
+    "+ from .porcelain_legacy import porcelain"
+   ]
+  }
+ },
+ {
+  "identifier": "E242",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- iter_styles = iter(styles)",
+    "+ iter_styles: object = iter(styles)"
+   ]
+  }
+ },
+ {
+  "identifier": "E243",
+  "planter": "LooserCondition",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- dim is not None and 2,",
+    "+ dim and 2,"
+   ]
+  }
+ },
+ {
+  "identifier": "E244",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E245",
+  "planter": "ChangedString",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- raise ValueError(\"only one of data, text, or body should be specified\")",
+    "+ raise ValueError((",
+    "+ \"only\"",
+    "+ \"one of data, text, or body should be specified\"",
+    "+ ))"
+   ]
+  }
+ },
+ {
+  "identifier": "E246",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E247",
+  "planter": "MissedRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- match = _FORWARDED_PAIR_RE.match(field_value, pos)",
+    "- if match is not None:  # got a valid forwarded-pair",
+    "- name, value, port = match.groups()",
+    "- pos += len(match.group(0))",
+    "+ current_match = _FORWARDED_PAIR_RE.match(field_value, pos)",
+    "+ if current_match is not None:  # got a valid forwarded-pair",
+    "+ name, value, port = current_match.groups()",
+    "+ pos += len(match.group(0))"
+   ]
+  }
+ },
+ {
+  "identifier": "E248",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E249",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E250",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- \"errback\": (",
+    "- _find_method(spider, self.errback)",
+    "- if callable(self.errback)",
+    "- else self.errback",
+    "+ self.errback if not (callable(self.errback)) else _find_method(spider, self.errback)"
+   ]
+  }
+ },
+ {
+  "identifier": "E251",
+  "planter": "MissedRename",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- for attr in self.attributes:",
+    "- d.setdefault(attr, getattr(self, attr))",
+    "+ for current_attr in self.attributes:",
+    "+ d.setdefault(current_attr, getattr(self, attr))"
+   ]
+  }
+ },
+ {
+  "identifier": "E252",
+  "planter": "SwappedDefaults",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- callback: CallbackT | None = None,",
+    "- encoding: str = \"utf-8\",",
+    "+ callback: CallbackT | None = \"utf-8\",",
+    "+ encoding: str = None,"
+   ]
+  }
+ },
+ {
+  "identifier": "E253",
+  "planter": "ReorderedStatements",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- start = int(start) if start else None",
+    "+ start = int(start) if start else None"
+   ]
+  }
+ },
+ {
+  "identifier": "E254",
+  "planter": "SwappedArguments",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- self._body = b\"\" if not body else to_bytes(body, self.encoding)",
+    "+ self._body = b\"\" if not body else to_bytes(",
+    "+ self.encoding,",
+    "+ body,"
+   ]
+  }
+ },
+ {
+  "identifier": "E255",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E256",
+  "planter": "SwappedArguments",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- req.id, exc, einfo.traceback,",
+    "+ exc,",
+    "+ req.id,"
+   ]
+  }
+ },
+ {
+  "identifier": "E257",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "lines_left": {
+   "B": [
+    "- body_len = len(self._body) if self._body else \"0\"",
+    "+ body_len = \"0\" if not (self._body) else len(self._body)"
+   ]
+  }
+ },
+ {
+  "identifier": "E258",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E259",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "lines_left": {
+   "B": []
+  }
+ },
+ {
+  "identifier": "E260",
+  "planter": "ReorderedStatements",
+  "is_harmful": true,
+  "lines_left": {
+   "B": [
+    "- index = ignored.remove()",
+    "+ index = ignored.remove()"
+   ]
+  }
+ }
+]

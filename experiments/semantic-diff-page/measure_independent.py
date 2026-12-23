@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import sys
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Iterator
+from collections.abc import Collection, Iterable, Iterator
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path, PurePosixPath
@@ -178,9 +178,10 @@ class EditRun:
         before = self.committed("HEAD", self.edit.preparation)
         return CommitRange(self.git, before, self.committed(before, self.edit.diff))
 
-    def lines_left(self) -> dict[str, list[str]]:
+    def lines_left(self, names: Collection[str]) -> dict[str, list[str]]:
         """
-        :return: The lines each variant leaves to read.
+        :param names: The variants to run.
+        :return: The lines each leaves to read.
         """
         return {
             name: [
@@ -190,8 +191,11 @@ class EditRun:
                 for _, text in sorted(lines.items())
             ]
             for name, variant in VARIANTS.items()
-            if name != VariantName.REVIEW_TRIAGE
-            or self.edit.project != REVIEW_TRIAGE_ENDS_WITH_AN_ERROR
+            if name in names
+            and (
+                name != VariantName.REVIEW_TRIAGE
+                or self.edit.project != REVIEW_TRIAGE_ENDS_WITH_AN_ERROR
+            )
         }
 
 
@@ -249,6 +253,8 @@ class OutcomeSummary:
         """
         for name in VARIANTS:
             outcomes = [found for found in self.outcomes if name in found.lines_left]
+            if not outcomes:
+                continue
             kinds = self.kinds(outcomes)
             same = self.kinds(
                 [found for found in outcomes if not found.lines_left[name]]
@@ -275,7 +281,12 @@ The measure's commands.
 
 @app.default
 def measure_independent(
-    edits: Path, projects: Path, output: Path, *, only: tuple[str, ...] = ()
+    edits: Path,
+    projects: Path,
+    output: Path,
+    *,
+    only: tuple[str, ...] = (),
+    variant: tuple[str, ...] = tuple(VARIANTS),
 ) -> None:
     """
     Run every edit once; write each outcome as JSON and the counts as text beside it.
@@ -284,6 +295,7 @@ def measure_independent(
     :param projects: The directory of the clones.
     :param output: The JSON file to write.
     :param only: The projects to run, all when none is given.
+    :param variant: The variants to run.
     """
     outcomes: list[EditOutcome] = []
     for record in json.loads(TextFile(edits).read()):
@@ -292,7 +304,7 @@ def measure_independent(
         )
         if edit.identifier == LEFT_OUT or (only and edit.project not in only):
             continue
-        left = EditRun(edit, projects).lines_left()
+        left = EditRun(edit, projects).lines_left(variant)
         outcomes.append(
             EditOutcome(edit.identifier, edit.planter, edit.is_harmful, left)
         )

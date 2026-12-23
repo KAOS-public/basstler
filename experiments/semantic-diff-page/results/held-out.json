@@ -1,0 +1,1124 @@
+[
+ {
+  "number": 521,
+  "parts": [
+   {
+    "part": "source",
+    "git": 0,
+    "git_blank": 0,
+    "left": {
+     "A": 0,
+     "B": 0,
+     "C": 0
+    }
+   },
+   {
+    "part": "tests",
+    "git": 197,
+    "git_blank": 51,
+    "left": {
+     "A": 176,
+     "B": 195,
+     "C": 197
+    }
+   }
+  ],
+  "seconds": [
+   31.2,
+   28.5
+  ],
+  "load": [
+   8.9,
+   9.4
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 522,
+  "parts": [
+   {
+    "part": "source",
+    "git": 4,
+    "git_blank": 0,
+    "left": {
+     "A": 4,
+     "B": 4,
+     "C": 4
+    }
+   },
+   {
+    "part": "tests",
+    "git": 2,
+    "git_blank": 0,
+    "left": {
+     "A": 2,
+     "B": 2,
+     "C": 2
+    }
+   }
+  ],
+  "seconds": [
+   22.8,
+   17.7
+  ],
+  "load": [
+   9.9,
+   10.0
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 523,
+  "parts": [
+   {
+    "part": "source",
+    "git": 16290,
+    "git_blank": 153,
+    "left": {
+     "A": 14164,
+     "B": 18345,
+     "C": 16290
+    }
+   },
+   {
+    "part": "tests",
+    "git": 23128,
+    "git_blank": 97,
+    "left": {
+     "A": 20713,
+     "B": 22811,
+     "C": 23128
+    }
+   }
+  ],
+  "seconds": [
+   173.0,
+   184.9
+  ],
+  "load": [
+   10.1,
+   10.5
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 524,
+  "parts": [
+   {
+    "part": "source",
+    "git": 0,
+    "git_blank": 0,
+    "left": {
+     "A": 0,
+     "B": 0,
+     "C": 0
+    }
+   },
+   {
+    "part": "tests",
+    "git": 31,
+    "git_blank": 8,
+    "left": {
+     "A": 31,
+     "B": 34,
+     "C": 31
+    }
+   }
+  ],
+  "seconds": [
+   13.6,
+   12.8
+  ],
+  "load": [
+   9.9,
+   9.4
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 525,
+  "parts": [
+   {
+    "part": "source",
+    "git": 131,
+    "git_blank": 26,
+    "left": {
+     "A": 131,
+     "B": 131,
+     "C": 131
+    }
+   },
+   {
+    "part": "tests",
+    "git": 140,
+    "git_blank": 28,
+    "left": {
+     "A": 140,
+     "B": 132,
+     "C": 140
+    }
+   }
+  ],
+  "seconds": [
+   18.6,
+   14.5
+  ],
+  "load": [
+   9.6,
+   9.9
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 526,
+  "parts": [
+   {
+    "part": "source",
+    "git": 0,
+    "git_blank": 0,
+    "left": {
+     "A": 0,
+     "B": 0,
+     "C": 0
+    }
+   },
+   {
+    "part": "tests",
+    "git": 58,
+    "git_blank": 9,
+    "left": {
+     "A": 58,
+     "B": 56,
+     "C": 58
+    }
+   }
+  ],
+  "seconds": [
+   17.0,
+   17.0
+  ],
+  "load": [
+   9.7,
+   9.8
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 527,
+  "parts": [
+   {
+    "part": "source",
+    "git": 92,
+    "git_blank": 3,
+    "left": {
+     "A": 92,
+     "B": 84,
+     "C": 92
+    }
+   },
+   {
+    "part": "tests",
+    "git": 535,
+    "git_blank": 100,
+    "left": {
+     "A": 535,
+     "B": 534,
+     "C": 535
+    }
+   }
+  ],
+  "seconds": [
+   19.4,
+   21.9
+  ],
+  "load": [
+   12.3,
+   11.6
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 528,
+  "parts": [
+   {
+    "part": "source",
+    "git": 17,
+    "git_blank": 0,
+    "left": {
+     "A": 17,
+     "B": 17,
+     "C": 17
+    }
+   },
+   {
+    "part": "tests",
+    "git": 39,
+    "git_blank": 8,
+    "left": {
+     "A": 39,
+     "B": 35,
+     "C": 39
+    }
+   }
+  ],
+  "seconds": [
+   17.2,
+   17.8
+  ],
+  "load": [
+   10.2,
+   9.6
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 529,
+  "parts": [
+   {
+    "part": "source",
+    "git": 119,
+    "git_blank": 35,
+    "left": {
+     "A": 119,
+     "B": 119,
+     "C": 119
+    }
+   },
+   {
+    "part": "tests",
+    "git": 274,
+    "git_blank": 75,
+    "left": {
+     "A": 274,
+     "B": 272,
+     "C": 274
+    }
+   }
+  ],
+  "seconds": [
+   22.3,
+   22.2
+  ],
+  "load": [
+   9.8,
+   10.3
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 530,
+  "parts": [
+   {
+    "part": "source",
+    "git": 14,
+    "git_blank": 1,
+    "left": {
+     "A": 14,
+     "B": 12,
+     "C": 14
+    }
+   },
+   {
+    "part": "tests",
+    "git": 131,
+    "git_blank": 25,
+    "left": {
+     "A": 131,
+     "B": 129,
+     "C": 131
+    }
+   }
+  ],
+  "seconds": [
+   18.1,
+   19.1
+  ],
+  "load": [
+   10.0,
+   9.5
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 531,
+  "parts": [
+   {
+    "part": "source",
+    "git": 90,
+    "git_blank": 7,
+    "left": {
+     "A": 90,
+     "B": 87,
+     "C": 90
+    }
+   },
+   {
+    "part": "tests",
+    "git": 79,
+    "git_blank": 16,
+    "left": {
+     "A": 79,
+     "B": 78,
+     "C": 79
+    }
+   }
+  ],
+  "seconds": [
+   20.7,
+   16.1
+  ],
+  "load": [
+   9.3,
+   9.1
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 532,
+  "parts": [
+   {
+    "part": "source",
+    "git": 64,
+    "git_blank": 3,
+    "left": {
+     "A": 64,
+     "B": 71,
+     "C": 64
+    }
+   },
+   {
+    "part": "tests",
+    "git": 94,
+    "git_blank": 24,
+    "left": {
+     "A": 94,
+     "B": 81,
+     "C": 94
+    }
+   }
+  ],
+  "seconds": [
+   16.1,
+   19.4
+  ],
+  "load": [
+   8.2,
+   8.1
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 533,
+  "parts": [
+   {
+    "part": "source",
+    "git": 308,
+    "git_blank": 37,
+    "left": {
+     "A": 308,
+     "B": 330,
+     "C": 308
+    }
+   },
+   {
+    "part": "tests",
+    "git": 464,
+    "git_blank": 116,
+    "left": {
+     "A": 433,
+     "B": 460,
+     "C": 464
+    }
+   }
+  ],
+  "seconds": [
+   29.1,
+   23.9
+  ],
+  "load": [
+   7.4,
+   6.8
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 534,
+  "parts": [
+   {
+    "part": "source",
+    "git": 295,
+    "git_blank": 41,
+    "left": {
+     "A": 295,
+     "B": 347,
+     "C": 295
+    }
+   },
+   {
+    "part": "tests",
+    "git": 387,
+    "git_blank": 105,
+    "left": {
+     "A": 378,
+     "B": 375,
+     "C": 387
+    }
+   }
+  ],
+  "seconds": [
+   28.8,
+   21.9
+  ],
+  "load": [
+   10.0,
+   11.9
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 536,
+  "parts": [
+   {
+    "part": "source",
+    "git": 285,
+    "git_blank": 47,
+    "left": {
+     "A": 285,
+     "B": 283,
+     "C": 285
+    }
+   },
+   {
+    "part": "tests",
+    "git": 611,
+    "git_blank": 115,
+    "left": {
+     "A": 609,
+     "B": 629,
+     "C": 611
+    }
+   }
+  ],
+  "seconds": [
+   22.3,
+   19.1
+  ],
+  "load": [
+   10.1,
+   9.2
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 537,
+  "parts": [
+   {
+    "part": "source",
+    "git": 0,
+    "git_blank": 0,
+    "left": {
+     "A": 0,
+     "B": 0,
+     "C": 0
+    }
+   },
+   {
+    "part": "tests",
+    "git": 5,
+    "git_blank": 0,
+    "left": {
+     "A": 5,
+     "B": 5,
+     "C": 5
+    }
+   }
+  ],
+  "seconds": [
+   11.8,
+   12.8
+  ],
+  "load": [
+   8.4,
+   8.2
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 538,
+  "parts": [
+   {
+    "part": "source",
+    "git": 8,
+    "git_blank": 0,
+    "left": {
+     "A": 8,
+     "B": 8,
+     "C": 8
+    }
+   },
+   {
+    "part": "tests",
+    "git": 33,
+    "git_blank": 6,
+    "left": {
+     "A": 33,
+     "B": 31,
+     "C": 33
+    }
+   }
+  ],
+  "seconds": [
+   15.4,
+   15.7
+  ],
+  "load": [
+   8.2,
+   8.0
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 539,
+  "parts": [
+   {
+    "part": "source",
+    "git": 2,
+    "git_blank": 0,
+    "left": {
+     "A": 2,
+     "B": 2,
+     "C": 2
+    }
+   },
+   {
+    "part": "tests",
+    "git": 16,
+    "git_blank": 6,
+    "left": {
+     "A": 16,
+     "B": 16,
+     "C": 16
+    }
+   }
+  ],
+  "seconds": [
+   11.7,
+   10.9
+  ],
+  "load": [
+   8.4,
+   8.1
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 540,
+  "parts": [
+   {
+    "part": "source",
+    "git": 79,
+    "git_blank": 10,
+    "left": {
+     "A": 79,
+     "B": 74,
+     "C": 79
+    }
+   },
+   {
+    "part": "tests",
+    "git": 173,
+    "git_blank": 33,
+    "left": {
+     "A": 173,
+     "B": 149,
+     "C": 173
+    }
+   }
+  ],
+  "seconds": [
+   15.4,
+   17.8
+  ],
+  "load": [
+   7.7,
+   7.3
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 541,
+  "parts": [
+   {
+    "part": "source",
+    "git": 279,
+    "git_blank": 25,
+    "left": {
+     "A": 279,
+     "B": 329,
+     "C": 279
+    }
+   },
+   {
+    "part": "tests",
+    "git": 488,
+    "git_blank": 86,
+    "left": {
+     "A": 446,
+     "B": 497,
+     "C": 488
+    }
+   }
+  ],
+  "seconds": [
+   19.0,
+   19.8
+  ],
+  "load": [
+   8.0,
+   7.1
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 542,
+  "parts": [
+   {
+    "part": "source",
+    "git": 176,
+    "git_blank": 26,
+    "left": {
+     "A": 176,
+     "B": 263,
+     "C": 174
+    }
+   },
+   {
+    "part": "tests",
+    "git": 327,
+    "git_blank": 47,
+    "left": {
+     "A": 316,
+     "B": 342,
+     "C": 327
+    }
+   }
+  ],
+  "seconds": [
+   18.1,
+   17.0
+  ],
+  "load": [
+   5.5,
+   5.1
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 544,
+  "parts": [
+   {
+    "part": "source",
+    "git": 233,
+    "git_blank": 30,
+    "left": {
+     "A": 233,
+     "B": 225,
+     "C": 233
+    }
+   },
+   {
+    "part": "tests",
+    "git": 647,
+    "git_blank": 111,
+    "left": {
+     "A": 642,
+     "B": 608,
+     "C": 647
+    }
+   }
+  ],
+  "seconds": [
+   14.0,
+   15.2
+  ],
+  "load": [
+   4.3,
+   4.3
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 545,
+  "parts": [
+   {
+    "part": "source",
+    "git": 155,
+    "git_blank": 24,
+    "left": {
+     "A": 155,
+     "B": 127,
+     "C": 155
+    }
+   },
+   {
+    "part": "tests",
+    "git": 328,
+    "git_blank": 69,
+    "left": {
+     "A": 320,
+     "B": 308,
+     "C": 328
+    }
+   }
+  ],
+  "seconds": [
+   17.0,
+   17.0
+  ],
+  "load": [
+   5.2,
+   5.8
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 546,
+  "parts": [
+   {
+    "part": "source",
+    "git": 0,
+    "git_blank": 0,
+    "left": {
+     "A": 0,
+     "B": 0,
+     "C": 0
+    }
+   },
+   {
+    "part": "tests",
+    "git": 29,
+    "git_blank": 8,
+    "left": {
+     "A": 29,
+     "B": 29,
+     "C": 29
+    }
+   }
+  ],
+  "seconds": [
+   9.8,
+   8.9
+  ],
+  "load": [
+   5.8,
+   5.9
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 547,
+  "parts": [
+   {
+    "part": "source",
+    "git": 40,
+    "git_blank": 6,
+    "left": {
+     "A": 40,
+     "B": 40,
+     "C": 40
+    }
+   },
+   {
+    "part": "tests",
+    "git": 69,
+    "git_blank": 16,
+    "left": {
+     "A": 69,
+     "B": 67,
+     "C": 69
+    }
+   }
+  ],
+  "seconds": [
+   15.1,
+   15.8
+  ],
+  "load": [
+   6.0,
+   6.1
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 548,
+  "parts": [
+   {
+    "part": "source",
+    "git": 165,
+    "git_blank": 12,
+    "left": {
+     "A": 153,
+     "B": 359,
+     "C": 165
+    }
+   },
+   {
+    "part": "tests",
+    "git": 161,
+    "git_blank": 20,
+    "left": {
+     "A": 147,
+     "B": 143,
+     "C": 161
+    }
+   }
+  ],
+  "seconds": [
+   18.9,
+   19.2
+  ],
+  "load": [
+   6.0,
+   6.3
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 549,
+  "parts": [
+   {
+    "part": "source",
+    "git": 36,
+    "git_blank": 4,
+    "left": {
+     "A": 36,
+     "B": 36,
+     "C": 36
+    }
+   },
+   {
+    "part": "tests",
+    "git": 44,
+    "git_blank": 10,
+    "left": {
+     "A": 44,
+     "B": 41,
+     "C": 44
+    }
+   }
+  ],
+  "seconds": [
+   18.3,
+   18.4
+  ],
+  "load": [
+   6.3,
+   6.7
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 550,
+  "parts": [
+   {
+    "part": "source",
+    "git": 11,
+    "git_blank": 2,
+    "left": {
+     "A": 11,
+     "B": 9,
+     "C": 11
+    }
+   },
+   {
+    "part": "tests",
+    "git": 4,
+    "git_blank": 0,
+    "left": {
+     "A": 4,
+     "B": 2,
+     "C": 4
+    }
+   }
+  ],
+  "seconds": [
+   19.1,
+   17.5
+  ],
+  "load": [
+   7.4,
+   7.4
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 551,
+  "parts": [
+   {
+    "part": "source",
+    "git": 359,
+    "git_blank": 50,
+    "left": {
+     "A": 476,
+     "B": 522,
+     "C": 359
+    }
+   },
+   {
+    "part": "tests",
+    "git": 448,
+    "git_blank": 49,
+    "left": {
+     "A": 448,
+     "B": 428,
+     "C": 448
+    }
+   }
+  ],
+  "seconds": [
+   22.0,
+   21.0
+  ],
+  "load": [
+   7.6,
+   7.3
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 552,
+  "parts": [
+   {
+    "part": "source",
+    "git": 311,
+    "git_blank": 40,
+    "left": {
+     "A": 308,
+     "B": 288,
+     "C": 311
+    }
+   },
+   {
+    "part": "tests",
+    "git": 436,
+    "git_blank": 81,
+    "left": {
+     "A": 436,
+     "B": 432,
+     "C": 436
+    }
+   }
+  ],
+  "seconds": [
+   20.9,
+   22.1
+  ],
+  "load": [
+   7.8,
+   8.6
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 553,
+  "parts": [
+   {
+    "part": "source",
+    "git": 172,
+    "git_blank": 13,
+    "left": {
+     "A": 172,
+     "B": 196,
+     "C": 172
+    }
+   },
+   {
+    "part": "tests",
+    "git": 357,
+    "git_blank": 46,
+    "left": {
+     "A": 355,
+     "B": 343,
+     "C": 357
+    }
+   }
+  ],
+  "seconds": [
+   21.6,
+   23.7
+  ],
+  "load": [
+   8.6,
+   8.7
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 554,
+  "parts": [
+   {
+    "part": "source",
+    "git": 193,
+    "git_blank": 36,
+    "left": {
+     "A": 193,
+     "B": 195,
+     "C": 193
+    }
+   },
+   {
+    "part": "tests",
+    "git": 226,
+    "git_blank": 40,
+    "left": {
+     "A": 226,
+     "B": 223,
+     "C": 226
+    }
+   }
+  ],
+  "seconds": [
+   18.7,
+   17.8
+  ],
+  "load": [
+   10.6,
+   10.1
+  ],
+  "is_reproducible": true
+ },
+ {
+  "number": 560,
+  "parts": [
+   {
+    "part": "source",
+    "git": 5,
+    "git_blank": 0,
+    "left": {
+     "A": 5,
+     "B": 6,
+     "C": 5
+    }
+   },
+   {
+    "part": "tests",
+    "git": 0,
+    "git_blank": 0,
+    "left": {
+     "A": 0,
+     "B": 0,
+     "C": 0
+    }
+   }
+  ],
+  "seconds": [
+   13.0,
+   14.4
+  ],
+  "load": [
+   9.5,
+   9.2
+  ],
+  "is_reproducible": true
+ }
+]

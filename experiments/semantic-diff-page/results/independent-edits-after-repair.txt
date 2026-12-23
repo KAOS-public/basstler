@@ -1,0 +1,12 @@
+B: 0 of 130 harmful edits called the same
+B: 56 of 129 harmless edits proven
+    AddedAnnotation: 0 of 13
+    AddedImport: 3 of 13
+    CompleteRename: 12 of 13
+    FlippedCondition: 0 of 13
+    KeywordArgument: 4 of 13
+    MovedUnchanged: 0 of 13
+    NamedResult: 0 of 13
+    SplitString: 13 of 13
+    SpreadCall: 12 of 12
+    SwappedImports: 12 of 13

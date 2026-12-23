@@ -2,9 +2,10 @@
 Reprints every source file of this repository, changes one thing in a third of its
 functions at random, and counts the changed functions the tool calls the same.
 
-Most of these changes alter behaviour, but none is shown to by running it, so this
-stands beside the planted changes. Run from the repository's root: ``python
-experiments/semantic-diff-page/measure_mutants.py <empty directory> 1 2 3``.
+Reprinting drops the comments, so a function left to read only for its comments counts
+as called the same. Most of these changes alter behaviour, but none is shown to by
+running it, so this stands beside the planted changes. Run from the repository's root:
+``python experiments/semantic-diff-page/measure_mutants.py <empty directory> 1 2 3``.
 """
 
 from __future__ import annotations
@@ -21,9 +22,11 @@ from typing import ClassVar
 
 from cyclopts import App
 
+from basstler.code_catalogue.python_source import ParsedSource
 from basstler.git.commands import GitCommandRunner
 from basstler.locations import FileSuffix
 from basstler.semantic_diff.comparison import CommitComparison
+from basstler.semantic_diff.verdicts import ReadingReason
 from basstler.text_file import TextFile
 
 FunctionNode = ast.FunctionDef | ast.AsyncFunctionDef
@@ -287,14 +290,16 @@ class MutatedProject:
         :param function: The function, changed in one way when one fits.
         """
         before = ast.unparse(function)
+        documentation = {
+            id(node.value)
+            for node in ast.walk(function)
+            if isinstance(node, ast.stmt) and ParsedSource.is_documentation(node)
+        }
         nodes = [
             node
             for statement in function.body
-            if not (
-                isinstance(statement, ast.Expr)
-                and isinstance(statement.value, ast.Constant)
-            )
             for node in ast.walk(statement)
+            if id(node) not in documentation
         ]
         fitting = [
             (mutation, found)
@@ -328,6 +333,7 @@ def measure_mutants(directory: Path, *seeds: int, commit: str = "origin/main") -
     """
     own = GitCommandRunner(Path.cwd())
     commit = own.run("rev-parse", commit)
+    sys.stdout.write(f"commit {commit}\n")
     for seed in seeds:
         clone = directory / f"seed-{seed}"
         own.run("clone", "--quiet", "--shared", "--no-checkout", ".", clone.as_posix())
@@ -340,7 +346,9 @@ def measure_mutants(directory: Path, *seeds: int, commit: str = "origin/main") -
             for file in CommitComparison.between(git, commit, "HEAD").files
             for unit in file.units
             for source in (unit.base, unit.head)
-            if source is not None and (unit.left.base or unit.left.head)
+            if source is not None
+            and (unit.left.base or unit.left.head)
+            and unit.verdict.kind is not ReadingReason.TEXT_CHANGED
         }
         same = [place for place in project.changed if place not in shown]
         kinds = ", ".join(
