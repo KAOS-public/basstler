@@ -84,8 +84,8 @@ class OtherLineBreak(StrEnum):
 @dataclass(frozen=True, kw_only=True)
 class ManifestChange:
     """
-    A plan as it was written, and the plan it is to become: the same items, some with
-    another status or fewer dependencies.
+    A plan as it was written, and the plan it is to become: some items gone and counted,
+    others with another status or fewer dependencies.
     """
 
     written_text: str
@@ -124,6 +124,7 @@ class ManifestChange:
             not any(line_break in self.written_text for line_break in OtherLineBreak)
             and not self.shares_values
             and self.sets_every_key_once
+            and self.names_every_item_once
             and not self.has_block_scalar_status
         )
 
@@ -164,6 +165,15 @@ class ManifestChange:
         :return: Whether each key it is written with is one of its own.
         """
         return [key.value for key, _ in node.value] == [str(key) for key in content]
+
+    @property
+    def names_every_item_once(self) -> bool:
+        """
+        Whether no two items have the same identifier, so that each is found again in
+        the changed plan.
+        """
+        identifiers = [item.identifier for item in self.manifest_before.items]
+        return len(set(identifiers)) == len(identifiers)
 
     @property
     def has_block_scalar_status(self) -> bool:
@@ -230,15 +240,71 @@ class ManifestChange:
         """
         Every stretch of the written text the change concerns.
         """
-        for (node, before), after in zip(
-            self.written_items, self.changed_manifest.items, strict=True
+        remaining = {item.identifier: item for item in self.changed_manifest.items}
+        loses_items = len(remaining) < len(self.written_items)
+        if loses_items and self.written.items_node.flow_style:
+            return
+        for node, before in self.written_items:
+            after = remaining.get(before.identifier)
+            if after is None:
+                yield self.removal_of_item(node=node)
+            elif before.content != after.content:
+                yield from self.status_replacements(
+                    node=node, before=before, after=after
+                )
+                yield from self.dependency_replacements(
+                    node=node, before=before, after=after
+                )
+        if (
+            self.manifest_before.landed_item_count
+            != self.changed_manifest.landed_item_count
         ):
-            if before.content == after.content:
-                continue
-            yield from self.status_replacements(node=node, before=before, after=after)
-            yield from self.dependency_replacements(
-                node=node, before=before, after=after
+            yield from self.landed_item_count_replacements()
+
+    def removal_of_item(self, *, node: yaml.Node) -> TextReplacement:
+        """
+        :param node: An item written over lines of its own.
+        :return: What takes the item out, with the blank lines that set it apart from
+            what follows.
+        """
+        first, end = self.written.entry_bounds(entry=node)
+        while end < len(self.written.lines) and not self.written.lines[end].strip():
+            end += 1
+        return self.removal_of_lines(first=first, end=end)
+
+    def landed_item_count_replacements(self) -> Iterator[TextReplacement]:
+        """
+        :return: What gives the manifest its count of landed items: in place where it
+            has one, otherwise on a line above the items, and nothing where their key
+            does not open a line.
+        """
+        manifest_key = ManifestKey.LANDED_ITEM_COUNT
+        count = self.changed_manifest.landed_item_count
+        written = self.written.top_level_node(manifest_key=manifest_key)
+        if written is not None:
+            yield TextReplacement(
+                start=written.start_mark.index,
+                end=written.end_mark.index,
+                new_text=str(count),
             )
+            return
+        items_key = self.written.key_node(
+            mapping=yaml.compose(self.written_text, Loader=yaml.SafeLoader),
+            manifest_key=ManifestKey.ITEMS,
+        )
+        items_line = self.written.line_at(index=items_key.start_mark.index)
+        if items_key.start_mark.index != self.written.line_start(
+            line_number=items_line
+        ):
+            return
+        above_items = self.written.line_start(
+            line_number=self.written.first_comment_above(line_number=items_line)
+        )
+        yield TextReplacement(
+            start=above_items,
+            end=above_items,
+            new_text=f"{manifest_key.render_scalar(value=count)}\n",
+        )
 
     def status_replacements(
         self, *, node: yaml.Node, before: PlanItem, after: PlanItem
@@ -269,10 +335,9 @@ class ManifestChange:
         """
         if before.dependencies == after.dependencies:
             return
-        key, written = next(
-            (key, value)
-            for key, value in node.value
-            if key.value == ManifestKey.DEPENDS_ON.key
+        key = self.written.key_node(mapping=node, manifest_key=ManifestKey.DEPENDS_ON)
+        written = self.written.value_node(
+            mapping=node, manifest_key=ManifestKey.DEPENDS_ON
         )
         kept = [
             entry
@@ -301,14 +366,15 @@ class ManifestChange:
             )
         for entry in written.value:
             if entry not in kept:
-                yield self.removal_of(entry=entry)
+                first, end = self.written.entry_bounds(entry=entry)
+                yield self.removal_of_lines(first=first, end=end)
 
-    def removal_of(self, *, entry: yaml.Node) -> TextReplacement:
+    def removal_of_lines(self, *, first: int, end: int) -> TextReplacement:
         """
-        :param entry: An entry of a list written over several lines.
-        :return: What takes the entry out, with the comments directly above it.
+        :param first: The first line to take out.
+        :param end: The line after the last one to take out.
+        :return: What takes them out.
         """
-        first, end = self.written.entry_bounds(entry=entry)
         return TextReplacement(
             start=self.written.line_start(line_number=first),
             end=self.written.line_start(line_number=end),

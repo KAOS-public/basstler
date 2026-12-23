@@ -753,6 +753,12 @@ class DatasetLocation(PathEnumeration):
     A commented plan as written by hand, and the same plan after each change a save makes.
     """
 
+    LANDED_ITEMS_COUNTED_ABOVE_THE_ITEMS = MANIFEST_CHANGES / "counted-above-the-items"
+    """
+    Plans with one landed item and no count of them yet, one directory per way of
+    writing the key of the items, each with the plan before and after a save.
+    """
+
     PLANS_WRITTEN_WHOLE = MANIFEST_CHANGES / "written-whole"
     """
     Plans written in ways that leave no single place to change, one per way.
