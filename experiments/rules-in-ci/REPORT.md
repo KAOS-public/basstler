@@ -1,5 +1,7 @@
 # The rule checks in CI: report
 
+An independent judge agrees, and found why the check is silent: see [JUDGE.md](JUDGE.md).
+
 **Recommendation: do not land it now, and drop form B.** Form A works and is fast, but on 38 fresh pull requests neither form
 reported anything. So nothing was accused wrongly, and nothing useful was found either.
 
