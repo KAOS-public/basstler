@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the tests prove</title>
+<style>
+:root { --ground:#f6f7f5; --card:#fff; --ink:#1c2321; --quiet:#5b6663; --line:#dbe0dd;
+  --good:#1d6b45; --good-ground:#e3f1e9; --bad:#a3341c; --bad-ground:#fbe9e4;
+  --warn:#7d5600; --warn-ground:#faf0d7; --code:#eef1ef; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --ground:#141917; --card:#1c2320; --ink:#e6ebe8;
+  --quiet:#9aa7a2; --line:#323c38; --good:#7fd0a5; --good-ground:#1b3529; --bad:#f2a18d;
+  --bad-ground:#40211a; --warn:#e8c26a; --warn-ground:#3a2f14; --code:#262f2b; } }
+:root[data-theme=dark] { --ground:#141917; --card:#1c2320; --ink:#e6ebe8;
+  --quiet:#9aa7a2; --line:#323c38; --good:#7fd0a5; --good-ground:#1b3529; --bad:#f2a18d;
+  --bad-ground:#40211a; --warn:#e8c26a; --warn-ground:#3a2f14; --code:#262f2b; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--ground); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+main { max-width:56rem; margin:0 auto; padding:1.5rem 1rem 4rem; }
+h1 { font-size:1.6rem; line-height:1.25; margin:0 0 .25rem; text-wrap:balance; }
+h2 { font-size:1.2rem; margin:2.25rem 0 .25rem; }
+h3 { font-size:1rem; margin:1.25rem 0 .5rem; overflow-wrap:anywhere; }
+p { margin:.25rem 0 .75rem; max-width:44rem; }
+.quiet { color:var(--quiet); }
+.small { font-size:.875rem; }
+code,pre { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.8125rem; }
+code { overflow-wrap:anywhere; }
+pre { background:var(--code); padding:.6rem .75rem; margin:.4rem 0; border-radius:6px;
+  overflow-x:auto; max-height:22rem; }
+.answer { list-style:none; margin:1rem 0; padding:0; }
+.answer li { padding:.45rem 0; border-top:1px solid var(--line); display:flex; gap:.75rem; }
+.answer b { flex:0 0 3rem; text-align:right; font-variant-numeric:tabular-nums; }
+.item { background:var(--card); border:1px solid var(--line); border-radius:8px;
+  padding:.7rem .85rem; margin:.6rem 0; }
+.item p { margin:.25rem 0; }
+.word { font-weight:600; font-size:.8125rem; padding:.1rem .45rem; border-radius:4px;
+  background:var(--code); white-space:nowrap; }
+.good { color:var(--good); background:var(--good-ground); }
+.bad { color:var(--bad); background:var(--bad-ground); }
+.warn { color:var(--warn); background:var(--warn-ground); }
+.removed { color:var(--bad); } .added { color:var(--good); }
+summary { cursor:pointer; padding:.3rem 0; }
+summary:focus-visible { outline:2px solid var(--good); outline-offset:2px; }
+ul.plain { margin:.25rem 0; padding-left:1.1rem; }
+</style>
+</head>
+<body>
+<main id="page"></main>
+<script>
+const claims = {
+ "title": "Pull request #507",
+ "base": "5cf660d1322c41a38051ea8c46ae72b987c7e153",
+ "head": "509742a08478ca9e37f94bccac5d3eee6f6d346e",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "packages/basstler/tests/test_dependency_resolution.py::test_each_run_installs_at_its_own_resolution",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_dependency_resolution.py::test_the_suites_run_from_the_lock_and_at_the_lowest_versions_allowed",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_failed_browser_install_fails_its_suite",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.affected_tests.Resolution` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::SuiteEnvironment.executables",
+    "packages/core/src/basstler/affected_tests.py::SuiteEnvironment.interpreter",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.browser_call",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.environment_of",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.passes",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.sync_call"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_failed_install_fails_its_suite_before_its_tests_start",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.affected_tests.Resolution` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::SuiteEnvironment.executables",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.environment_of",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.passes",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.sync_call"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.affected_tests.Resolution` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::PytestExitStatus.passes",
+    "packages/core/src/basstler/affected_tests.py::SuiteEnvironment.executables",
+    "packages/core/src/basstler/affected_tests.py::SuiteEnvironment.interpreter",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.browser_call",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.environment_of",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.passes",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.pytest_call",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.suites",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.sync_call",
+    "packages/core/src/basstler/affected_tests.py::run_suites",
+    "packages/core/src/basstler/package_map.py::Workspace.distribution_directories"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.affected_tests.Resolution` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::PytestExitStatus.passes",
+    "packages/core/src/basstler/affected_tests.py::SuiteEnvironment.executables",
+    "packages/core/src/basstler/affected_tests.py::SuiteEnvironment.interpreter",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.browser_call",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.environment_of",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.passes",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.pytest_call",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.suites",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.sync_call",
+    "packages/core/src/basstler/affected_tests.py::run_suites",
+    "packages/core/src/basstler/package_map.py::Workspace.distribution_directories"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_shard_holding_none_of_a_suites_tests_passes",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test cannot be found there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 4,
+   "all_cases": 4,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::PytestExitStatus.passes"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_suite_runs_in_parallel_with_the_runs_own_arguments",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.affected_tests.Resolution` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::SuiteEnvironment.executables",
+    "packages/core/src/basstler/affected_tests.py::SuiteEnvironment.interpreter",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.environment_of",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.pytest_call"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_suites_environment_installs_its_distribution_as_the_run_resolves_it",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.affected_tests.Resolution` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.sync_call"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_each_distributions_tests_run_in_the_environment_of_that_distribution",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.affected_tests.Resolution` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.suites"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_every_suite_has_an_environment_of_its_own",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.affected_tests.Resolution` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.environment_of"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_the_shared_helpers_tests_run_in_the_environment_holding_every_distribution",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.affected_tests.Resolution` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 256,
+   "all_cases": 330,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::",
+    "packages/core/src/basstler/affected_tests.py::PlaywrightWord",
+    "packages/core/src/basstler/affected_tests.py::PytestExitStatus",
+    "packages/core/src/basstler/affected_tests.py::PytestExitStatus.passes",
+    "packages/core/src/basstler/affected_tests.py::PytestSuite",
+    "packages/core/src/basstler/affected_tests.py::PytestWord",
+    "packages/core/src/basstler/affected_tests.py::PythonWord",
+    "packages/core/src/basstler/affected_tests.py::Resolution",
+    "packages/core/src/basstler/affected_tests.py::SuiteEnvironment",
+    "packages/core/src/basstler/affected_tests.py::SuiteEnvironment.executables",
+    "packages/core/src/basstler/affected_tests.py::SuiteEnvironment.has_playwright",
+    "packages/core/src/basstler/affected_tests.py::SuiteEnvironment.interpreter",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.browser_call",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.environment_of",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.passes",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.pytest_call",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.suites",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.sync_call",
+    "packages/core/src/basstler/affected_tests.py::SuiteRunExitCode",
+    "packages/core/src/basstler/affected_tests.py::UvWord",
+    "packages/core/src/basstler/affected_tests.py::run_suites",
+    "packages/core/src/basstler/environment.py::PythonVariable",
+    "packages/core/src/basstler/environment.py::UvVariable",
+    "packages/core/src/basstler/locations.py::WorkspaceLocation",
+    "packages/core/src/basstler/package_map.py::Workspace.distribution_directories",
+    "packages/core/src/basstler/package_map.py::Workspace.namespace_package"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/core/tests/test_affected_tests.py::test_a_change_to_a_distributions_code_affects_it_and_every_one_depending_on_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::AffectedDistributions.directories",
+    "packages/core/src/basstler/package_map.py::Workspace.distribution_directories"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+   "kind": "Unsettled",
+   "reason": "Did not end the same way when run again, or did not run on the base in time.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 32,
+   "all_cases": 32,
+   "functions": [
+    "packages/core/src/basstler/affected_tests.py::",
+    "packages/core/src/basstler/affected_tests.py::PlaywrightWord",
+    "packages/core/src/basstler/affected_tests.py::PytestExitStatus",
+    "packages/core/src/basstler/affected_tests.py::PytestExitStatus.passes",
+    "packages/core/src/basstler/affected_tests.py::PytestSuite",
+    "packages/core/src/basstler/affected_tests.py::PytestWord",
+    "packages/core/src/basstler/affected_tests.py::PythonWord",
+    "packages/core/src/basstler/affected_tests.py::Resolution",
+    "packages/core/src/basstler/affected_tests.py::SuiteEnvironment",
+    "packages/core/src/basstler/affected_tests.py::SuiteEnvironment.executables",
+    "packages/core/src/basstler/affected_tests.py::SuiteEnvironment.has_playwright",
+    "packages/core/src/basstler/affected_tests.py::SuiteEnvironment.interpreter",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.browser_call",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.environment_of",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.passes",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.pytest_call",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.suites",
+    "packages/core/src/basstler/affected_tests.py::SuiteRun.sync_call",
+    "packages/core/src/basstler/affected_tests.py::SuiteRunExitCode",
+    "packages/core/src/basstler/affected_tests.py::UvWord",
+    "packages/core/src/basstler/affected_tests.py::run_suites",
+    "packages/core/src/basstler/environment.py::PythonVariable",
+    "packages/core/src/basstler/environment.py::UvVariable",
+    "packages/core/src/basstler/locations.py::WorkspaceLocation",
+    "packages/core/src/basstler/package_map.py::Workspace.distribution_directories",
+    "packages/core/src/basstler/package_map.py::Workspace.namespace_package"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": ".github/actions_budget.py",
+   "function": "actions_budget",
+   "is_new": false,
+   "first_line": 14,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": ".github/actions_budget.py",
+     "line": 18,
+     "function": "actions_budget",
+     "kind": "a named argument is dropped",
+     "original": "ActionsBudget(\n        overrides={\n            # The Windows shards it calls run only for a push to main, yet are counted\n            # on every pull-request push; so are the two combinations its matrix includes,\n            # which add keys to existing ones, each with the Linux shards it calls.\n            \"tests.yml\": WorkflowLimits(jobs_per_push_run=23),\n            # The choice of distributions and the four Windows shards it calls; a draft\n            # runs none of them, and a change affecting no distribution only the first.\n            \"windows-pull-request-tests.yml\": WorkflowLimits(jobs_per_push_run=5),\n        },\n    )",
+     "replacement": "ActionsBudget()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -16,13 +16,3 @@\n     :return: This repository's Actions budget.\n     \"\"\"\n-    return ActionsBudget(\n-        overrides={\n-            # The Windows shards it calls run only for a push to main, yet are counted\n-            # on every pull-request push; so are the two combinations its matrix includes,\n-            # which add keys to existing ones, each with the Linux shards it calls.\n-            \"tests.yml\": WorkflowLimits(jobs_per_push_run=23),\n-            # The choice of distributions and the four Windows shards it calls; a draft\n-            # runs none of them, and a change affecting no distribution only the first.\n-            \"windows-pull-request-tests.yml\": WorkflowLimits(jobs_per_push_run=5),\n-        },\n-    )+    return ActionsBudget()"
+    },
+    {
+     "path": ".github/actions_budget.py",
+     "line": 22,
+     "function": "actions_budget",
+     "kind": "this part of the change is undone",
+     "original": "            # which add keys to existing ones, each with the Linux shards it calls.\n            \"tests.yml\": WorkflowLimits(jobs_per_push_run=23),\n",
+     "replacement": "            # which add keys to existing ones.\n            \"tests.yml\": WorkflowLimits(jobs_per_push_run=17),\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -20,6 +20,6 @@\n             # The Windows shards it calls run only for a push to main, yet are counted\n             # on every pull-request push; so are the two combinations its matrix includes,\n-            # which add keys to existing ones, each with the Linux shards it calls.\n-            \"tests.yml\": WorkflowLimits(jobs_per_push_run=23),\n+            # which add keys to existing ones.\n+            \"tests.yml\": WorkflowLimits(jobs_per_push_run=17),\n             # The choice of distributions and the four Windows shards it calls; a draft\n             # runs none of them, and a change affecting no distribution only the first.\n"
+    },
+    {
+     "path": ".github/actions_budget.py",
+     "line": 23,
+     "function": "actions_budget",
+     "kind": "a named argument is dropped",
+     "original": "WorkflowLimits(jobs_per_push_run=23)",
+     "replacement": "WorkflowLimits()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -21,5 +21,5 @@\n             # on every pull-request push; so are the two combinations its matrix includes,\n             # which add keys to existing ones, each with the Linux shards it calls.\n-            \"tests.yml\": WorkflowLimits(jobs_per_push_run=23),\n+            \"tests.yml\": WorkflowLimits(),\n             # The choice of distributions and the four Windows shards it calls; a draft\n             # runs none of them, and a change affecting no distribution only the first.\n"
+    },
+    {
+     "path": ".github/actions_budget.py",
+     "line": 23,
+     "function": "actions_budget",
+     "kind": "a number is one higher",
+     "original": "23",
+     "replacement": "24",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -21,5 +21,5 @@\n             # on every pull-request push; so are the two combinations its matrix includes,\n             # which add keys to existing ones, each with the Linux shards it calls.\n-            \"tests.yml\": WorkflowLimits(jobs_per_push_run=23),\n+            \"tests.yml\": WorkflowLimits(jobs_per_push_run=24),\n             # The choice of distributions and the four Windows shards it calls; a draft\n             # runs none of them, and a change affecting no distribution only the first.\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "AffectedDistributions.directories",
+   "is_new": false,
+   "first_line": 64,
+   "tests": [
+    "packages/core/tests/test_affected_tests.py::test_a_change_to_a_distributions_code_affects_it_and_every_one_depending_on_it"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 70,
+     "function": "AffectedDistributions.directories",
+     "kind": "this part of the change is undone",
+     "original": "            distribution: directory.relative_to(self.workspace.root)\n            for distribution, directory in (\n                self.workspace.distribution_directories.items()\n",
+     "replacement": "            declaration.distribution: directory.relative_to(self.workspace.root)\n            for declaration, directory in zip(\n                self.workspace.package_map.declarations,\n                self.workspace.package_directories,\n                strict=True,\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Old code passes",
+     "noticed_by": "",
+     "tests": 27,
+     "seconds": 0.96,
+     "diff": "@@ -68,7 +68,9 @@\n         \"\"\"\n         return {\n-            distribution: directory.relative_to(self.workspace.root)\n-            for distribution, directory in (\n-                self.workspace.distribution_directories.items()\n+            declaration.distribution: directory.relative_to(self.workspace.root)\n+            for declaration, directory in zip(\n+                self.workspace.package_map.declarations,\n+                self.workspace.package_directories,\n+                strict=True,\n             )\n         }\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "PlaywrightWord",
+   "is_new": true,
+   "first_line": 171,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "PytestExitStatus",
+   "is_new": true,
+   "first_line": 192,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 197,
+     "function": "PytestExitStatus",
+     "kind": "a number is one higher",
+     "original": "0",
+     "replacement": "1",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_shard_holding_none_of_a_suites_tests_passes[1-False]",
+     "tests": 265,
+     "seconds": 42.1,
+     "diff": "@@ -195,5 +195,5 @@\n     \"\"\"\n \n-    ALL_PASSED = 0\n+    ALL_PASSED = 1\n     TESTS_FAILED = 1\n     INTERRUPTED = 2\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 198,
+     "function": "PytestExitStatus",
+     "kind": "a number is one higher",
+     "original": "1",
+     "replacement": "2",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 265,
+     "seconds": 40.66,
+     "diff": "@@ -196,5 +196,5 @@\n \n     ALL_PASSED = 0\n-    TESTS_FAILED = 1\n+    TESTS_FAILED = 2\n     INTERRUPTED = 2\n     INTERNAL_ERROR = 3\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 199,
+     "function": "PytestExitStatus",
+     "kind": "a number is one higher",
+     "original": "2",
+     "replacement": "3",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 265,
+     "seconds": 40.74,
+     "diff": "@@ -197,5 +197,5 @@\n     ALL_PASSED = 0\n     TESTS_FAILED = 1\n-    INTERRUPTED = 2\n+    INTERRUPTED = 3\n     INTERNAL_ERROR = 3\n     USAGE_ERROR = 4\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 200,
+     "function": "PytestExitStatus",
+     "kind": "a number is one higher",
+     "original": "3",
+     "replacement": "4",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 265,
+     "seconds": 40.91,
+     "diff": "@@ -198,5 +198,5 @@\n     TESTS_FAILED = 1\n     INTERRUPTED = 2\n-    INTERNAL_ERROR = 3\n+    INTERNAL_ERROR = 4\n     USAGE_ERROR = 4\n     NO_TESTS_COLLECTED = 5\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 201,
+     "function": "PytestExitStatus",
+     "kind": "a number is one higher",
+     "original": "4",
+     "replacement": "5",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 265,
+     "seconds": 41.69,
+     "diff": "@@ -199,5 +199,5 @@\n     INTERRUPTED = 2\n     INTERNAL_ERROR = 3\n-    USAGE_ERROR = 4\n+    USAGE_ERROR = 5\n     NO_TESTS_COLLECTED = 5\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 202,
+     "function": "PytestExitStatus",
+     "kind": "a number is one higher",
+     "original": "5",
+     "replacement": "6",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 265,
+     "seconds": 40.94,
+     "diff": "@@ -200,5 +200,5 @@\n     INTERNAL_ERROR = 3\n     USAGE_ERROR = 4\n-    NO_TESTS_COLLECTED = 5\n+    NO_TESTS_COLLECTED = 6\n \n     @classmethod\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "PytestExitStatus.passes",
+   "is_new": true,
+   "first_line": 204,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+    "packages/core/tests/test_affected_tests.py::test_a_shard_holding_none_of_a_suites_tests_passes"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "PytestSuite",
+   "is_new": true,
+   "first_line": 260,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 260,
+     "function": "PytestSuite",
+     "kind": "a named argument is dropped",
+     "original": "dataclass(frozen=True)",
+     "replacement": "dataclass()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 265,
+     "seconds": 41.39,
+     "diff": "@@ -258,5 +258,5 @@\n \n \n-@dataclass(frozen=True)\n+@dataclass()\n class PytestSuite:\n     \"\"\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 260,
+     "function": "PytestSuite",
+     "kind": "a flag is flipped",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 265,
+     "seconds": 40.46,
+     "diff": "@@ -258,5 +258,5 @@\n \n \n-@dataclass(frozen=True)\n+@dataclass(frozen=False)\n class PytestSuite:\n     \"\"\"\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "PytestWord",
+   "is_new": true,
+   "first_line": 182,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "PythonWord",
+   "is_new": true,
+   "first_line": 163,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "Resolution",
+   "is_new": true,
+   "first_line": 147,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteEnvironment",
+   "is_new": true,
+   "first_line": 225,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 225,
+     "function": "SuiteEnvironment",
+     "kind": "a named argument is dropped",
+     "original": "dataclass(frozen=True)",
+     "replacement": "dataclass()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 265,
+     "seconds": 42.51,
+     "diff": "@@ -223,5 +223,5 @@\n \n \n-@dataclass(frozen=True)\n+@dataclass()\n class SuiteEnvironment:\n     \"\"\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 225,
+     "function": "SuiteEnvironment",
+     "kind": "a flag is flipped",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 265,
+     "seconds": 39.35,
+     "diff": "@@ -223,5 +223,5 @@\n \n \n-@dataclass(frozen=True)\n+@dataclass(frozen=False)\n class SuiteEnvironment:\n     \"\"\"\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteEnvironment.executables",
+   "is_new": true,
+   "first_line": 236,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_browser_install_fails_its_suite",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_install_fails_its_suite_before_its_tests_start",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_runs_in_parallel_with_the_runs_own_arguments"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 242,
+     "function": "SuiteEnvironment.executables",
+     "kind": "a named argument is dropped",
+     "original": "sysconfig.get_path(\"scripts\", vars={\"base\": self.directory})",
+     "replacement": "sysconfig.get_path('scripts')",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 27,
+     "seconds": 0.97,
+     "diff": "@@ -240,5 +240,5 @@\n         \"\"\"\n         return Path(\n-            sysconfig.get_path(\"scripts\", vars={\"base\": self.directory}),\n+            sysconfig.get_path('scripts'),\n         )\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteEnvironment.has_playwright",
+   "is_new": true,
+   "first_line": 252,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [
+    257
+   ],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteEnvironment.interpreter",
+   "is_new": true,
+   "first_line": 245,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_browser_install_fails_its_suite",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_runs_in_parallel_with_the_runs_own_arguments"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteRun",
+   "is_new": true,
+   "first_line": 277,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 277,
+     "function": "SuiteRun",
+     "kind": "a named argument is dropped",
+     "original": "dataclass(frozen=True)",
+     "replacement": "dataclass()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 265,
+     "seconds": 40.35,
+     "diff": "@@ -275,5 +275,5 @@\n \n \n-@dataclass(frozen=True)\n+@dataclass()\n class SuiteRun:\n     \"\"\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 277,
+     "function": "SuiteRun",
+     "kind": "a flag is flipped",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 265,
+     "seconds": 40.45,
+     "diff": "@@ -275,5 +275,5 @@\n \n \n-@dataclass(frozen=True)\n+@dataclass(frozen=False)\n class SuiteRun:\n     \"\"\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 299,
+     "function": "SuiteRun",
+     "kind": "a flag is flipped",
+     "original": "False",
+     "replacement": "True",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 265,
+     "seconds": 37.9,
+     "diff": "@@ -297,5 +297,5 @@\n     \"\"\"\n \n-    browser_system_dependencies: bool = False\n+    browser_system_dependencies: bool = True\n     \"\"\"\n     Whether the browser's install also installs the system packages it needs, which\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteRun.browser_call",
+   "is_new": true,
+   "first_line": 356,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_browser_install_fails_its_suite",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 362,
+     "function": "SuiteRun.browser_call",
+     "kind": "the condition always holds",
+     "original": "self.browser_system_dependencies",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 27,
+     "seconds": 0.95,
+     "diff": "@@ -360,5 +360,5 @@\n         system_dependencies = (\n             (PlaywrightWord.SYSTEM_DEPENDENCIES,)\n-            if self.browser_system_dependencies\n+            if True\n             else ()\n         )\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 362,
+     "function": "SuiteRun.browser_call",
+     "kind": "the condition never holds",
+     "original": "self.browser_system_dependencies",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 27,
+     "seconds": 0.96,
+     "diff": "@@ -360,5 +360,5 @@\n         system_dependencies = (\n             (PlaywrightWord.SYSTEM_DEPENDENCIES,)\n-            if self.browser_system_dependencies\n+            if False\n             else ()\n         )\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteRun.environment_of",
+   "is_new": true,
+   "first_line": 329,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_browser_install_fails_its_suite",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_install_fails_its_suite_before_its_tests_start",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_runs_in_parallel_with_the_runs_own_arguments",
+    "packages/core/tests/test_affected_tests.py::test_every_suite_has_an_environment_of_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteRun.passes",
+   "is_new": true,
+   "first_line": 392,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_browser_install_fails_its_suite",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_install_fails_its_suite_before_its_tests_start",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run"
+   ],
+   "lines_not_run": [
+    414
+   ],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 412,
+     "function": "SuiteRun.passes",
+     "kind": "the condition always holds",
+     "original": "subprocess.run(self.sync_call(suite).words, env=variables).returncode",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_install_fails_its_suite_before_its_tests_start",
+     "tests": 27,
+     "seconds": 0.88,
+     "diff": "@@ -410,5 +410,5 @@\n             ),\n         }\n-        if subprocess.run(self.sync_call(suite).words, env=variables).returncode:\n+        if True:\n             return False\n         if (\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 412,
+     "function": "SuiteRun.passes",
+     "kind": "the condition never holds",
+     "original": "subprocess.run(self.sync_call(suite).words, env=variables).returncode",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_install_fails_its_suite_before_its_tests_start",
+     "tests": 27,
+     "seconds": 0.45,
+     "diff": "@@ -410,5 +410,5 @@\n             ),\n         }\n-        if subprocess.run(self.sync_call(suite).words, env=variables).returncode:\n+        if False:\n             return False\n         if (\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 412,
+     "function": "SuiteRun.passes",
+     "kind": "a named argument is dropped",
+     "original": "subprocess.run(self.sync_call(suite).words, env=variables)",
+     "replacement": "subprocess.run(self.sync_call(suite).words)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 27,
+     "seconds": 0.95,
+     "diff": "@@ -410,5 +410,5 @@\n             ),\n         }\n-        if subprocess.run(self.sync_call(suite).words, env=variables).returncode:\n+        if subprocess.run(self.sync_call(suite).words).returncode:\n             return False\n         if (\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 413,
+     "function": "SuiteRun.passes",
+     "kind": "a flag is flipped",
+     "original": "False",
+     "replacement": "True",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_install_fails_its_suite_before_its_tests_start",
+     "tests": 27,
+     "seconds": 0.44,
+     "diff": "@@ -411,5 +411,5 @@\n         }\n         if subprocess.run(self.sync_call(suite).words, env=variables).returncode:\n-            return False\n+            return True\n         if (\n             environment.has_playwright\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 415,
+     "function": "SuiteRun.passes",
+     "kind": "the condition always holds",
+     "original": "environment.has_playwright\n            and subprocess.run(self.browser_call(suite).words, env=variables).returncode",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_browser_install_fails_its_suite",
+     "tests": 27,
+     "seconds": 0.89,
+     "diff": "@@ -413,6 +413,5 @@\n             return False\n         if (\n-            environment.has_playwright\n-            and subprocess.run(self.browser_call(suite).words, env=variables).returncode\n+            True\n         ):\n             return False\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 415,
+     "function": "SuiteRun.passes",
+     "kind": "the condition never holds",
+     "original": "environment.has_playwright\n            and subprocess.run(self.browser_call(suite).words, env=variables).returncode",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_browser_install_fails_its_suite",
+     "tests": 27,
+     "seconds": 0.47,
+     "diff": "@@ -413,6 +413,5 @@\n             return False\n         if (\n-            environment.has_playwright\n-            and subprocess.run(self.browser_call(suite).words, env=variables).returncode\n+            False\n         ):\n             return False\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 415,
+     "function": "SuiteRun.passes",
+     "kind": "one part of the condition is dropped",
+     "original": "environment.has_playwright\n            and subprocess.run(self.browser_call(suite).words, env=variables).returncode",
+     "replacement": "((subprocess.run(self.browser_call(suite).words, env=variables).returncode))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 27,
+     "seconds": 0.89,
+     "diff": "@@ -413,6 +413,5 @@\n             return False\n         if (\n-            environment.has_playwright\n-            and subprocess.run(self.browser_call(suite).words, env=variables).returncode\n+            ((subprocess.run(self.browser_call(suite).words, env=variables).returncode))\n         ):\n             return False\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 415,
+     "function": "SuiteRun.passes",
+     "kind": "one part of the condition is dropped",
+     "original": "environment.has_playwright\n            and subprocess.run(self.browser_call(suite).words, env=variables).returncode",
+     "replacement": "((environment.has_playwright))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_browser_install_fails_its_suite",
+     "tests": 27,
+     "seconds": 0.45,
+     "diff": "@@ -413,6 +413,5 @@\n             return False\n         if (\n-            environment.has_playwright\n-            and subprocess.run(self.browser_call(suite).words, env=variables).returncode\n+            ((environment.has_playwright))\n         ):\n             return False\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 416,
+     "function": "SuiteRun.passes",
+     "kind": "a named argument is dropped",
+     "original": "subprocess.run(self.browser_call(suite).words, env=variables)",
+     "replacement": "subprocess.run(self.browser_call(suite).words)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 27,
+     "seconds": 0.96,
+     "diff": "@@ -414,5 +414,5 @@\n         if (\n             environment.has_playwright\n-            and subprocess.run(self.browser_call(suite).words, env=variables).returncode\n+            and subprocess.run(self.browser_call(suite).words).returncode\n         ):\n             return False\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 418,
+     "function": "SuiteRun.passes",
+     "kind": "a flag is flipped",
+     "original": "False",
+     "replacement": "True",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_browser_install_fails_its_suite",
+     "tests": 27,
+     "seconds": 0.46,
+     "diff": "@@ -416,5 +416,5 @@\n             and subprocess.run(self.browser_call(suite).words, env=variables).returncode\n         ):\n-            return False\n+            return True\n         return PytestExitStatus.passes(\n             subprocess.run(self.pytest_call(suite).words, env=variables).returncode\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 420,
+     "function": "SuiteRun.passes",
+     "kind": "a named argument is dropped",
+     "original": "subprocess.run(self.pytest_call(suite).words, env=variables)",
+     "replacement": "subprocess.run(self.pytest_call(suite).words)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 27,
+     "seconds": 0.87,
+     "diff": "@@ -418,5 +418,5 @@\n             return False\n         return PytestExitStatus.passes(\n-            subprocess.run(self.pytest_call(suite).words, env=variables).returncode\n+            subprocess.run(self.pytest_call(suite).words).returncode\n         )\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteRun.pytest_call",
+   "is_new": true,
+   "first_line": 376,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+    "packages/core/tests/test_affected_tests.py::test_a_suite_runs_in_parallel_with_the_runs_own_arguments"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteRun.suites",
+   "is_new": true,
+   "first_line": 310,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+    "packages/core/tests/test_affected_tests.py::test_each_distributions_tests_run_in_the_environment_of_that_distribution"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteRun.sync_call",
+   "is_new": true,
+   "first_line": 337,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_browser_install_fails_its_suite",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_install_fails_its_suite_before_its_tests_start",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+    "packages/core/tests/test_affected_tests.py::test_a_suites_environment_installs_its_distribution_as_the_run_resolves_it"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 343,
+     "function": "SuiteRun.sync_call",
+     "kind": "the condition always holds",
+     "original": "self.python_version is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_suites_environment_installs_its_distribution_as_the_run_resolves_it",
+     "tests": 27,
+     "seconds": 0.85,
+     "diff": "@@ -341,5 +341,5 @@\n         \"\"\"\n         python = (\n-            () if self.python_version is None else (UvWord.PYTHON, self.python_version)\n+            () if True else (UvWord.PYTHON, self.python_version)\n         )\n         return ProgramCall(\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 343,
+     "function": "SuiteRun.sync_call",
+     "kind": "the condition never holds",
+     "original": "self.python_version is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 27,
+     "seconds": 0.92,
+     "diff": "@@ -341,5 +341,5 @@\n         \"\"\"\n         python = (\n-            () if self.python_version is None else (UvWord.PYTHON, self.python_version)\n+            () if False else (UvWord.PYTHON, self.python_version)\n         )\n         return ProgramCall(\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "SuiteRunExitCode",
+   "is_new": true,
+   "first_line": 213,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 218,
+     "function": "SuiteRunExitCode",
+     "kind": "a number is one higher",
+     "original": "0",
+     "replacement": "1",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 265,
+     "seconds": 42.6,
+     "diff": "@@ -216,5 +216,5 @@\n     \"\"\"\n \n-    SUCCESS = 0\n+    SUCCESS = 1\n     SUITES_FAILED = 1\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 219,
+     "function": "SuiteRunExitCode",
+     "kind": "a number is one higher",
+     "original": "1",
+     "replacement": "2",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 265,
+     "seconds": 37.97,
+     "diff": "@@ -217,5 +217,5 @@\n \n     SUCCESS = 0\n-    SUITES_FAILED = 1\n+    SUITES_FAILED = 2\n \n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "UvWord",
+   "is_new": true,
+   "first_line": 136,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "function": "run_suites",
+   "is_new": true,
+   "first_line": 447,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run"
+   ],
+   "lines_not_run": [
+    478
+   ],
+   "breaks": [
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 447,
+     "function": "run_suites",
+     "kind": "a named argument is dropped",
+     "original": "app.command(name=\"run\")",
+     "replacement": "app.command()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 265,
+     "seconds": 39.86,
+     "diff": "@@ -445,5 +445,5 @@\n \n \n-@app.command(name=\"run\")\n+@app.command()\n def run_suites(\n     *pytest_arguments: str,\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 452,
+     "function": "run_suites",
+     "kind": "a flag is flipped",
+     "original": "False",
+     "replacement": "True",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 265,
+     "seconds": 43.71,
+     "diff": "@@ -450,5 +450,5 @@\n     resolution: Resolution = Resolution.LOCKED,\n     python_version: str | None = None,\n-    browser_system_dependencies: bool = False,\n+    browser_system_dependencies: bool = True,\n     root: Path = Path(),\n ) -> None:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 475,
+     "function": "run_suites",
+     "kind": "the filter is dropped",
+     "original": "not run.passes(suite)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+     "tests": 27,
+     "seconds": 0.85,
+     "diff": "@@ -473,5 +473,5 @@\n         suite.tests.relative_to(run.workspace.root).as_posix()\n         for suite in run.suites\n-        if not run.passes(suite)\n+        if True\n     ]\n     if not failed:\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 477,
+     "function": "run_suites",
+     "kind": "the condition always holds",
+     "original": "not failed",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+     "tests": 27,
+     "seconds": 0.87,
+     "diff": "@@ -475,5 +475,5 @@\n         if not run.passes(suite)\n     ]\n-    if not failed:\n+    if True:\n         return\n     report = f\"Tests failed for: {' '.join(failed)}\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 477,
+     "function": "run_suites",
+     "kind": "the condition never holds",
+     "original": "not failed",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 27,
+     "seconds": 0.79,
+     "diff": "@@ -475,5 +475,5 @@\n         if not run.passes(suite)\n     ]\n-    if not failed:\n+    if False:\n         return\n     report = f\"Tests failed for: {' '.join(failed)}\"\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 482,
+     "function": "run_suites",
+     "kind": "the condition always holds",
+     "original": "summary is not None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run",
+     "tests": 27,
+     "seconds": 0.51,
+     "diff": "@@ -480,5 +480,5 @@\n     logger.error(report)\n     summary = GitHubActionsVariable.STEP_SUMMARY.read()\n-    if summary is not None:\n+    if True:\n         with Path(summary).open(\"a\", encoding=\"utf-8\") as summary_file:\n             summary_file.write(f\"{report}\\n\")\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 482,
+     "function": "run_suites",
+     "kind": "the condition never holds",
+     "original": "summary is not None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+     "tests": 27,
+     "seconds": 0.5,
+     "diff": "@@ -480,5 +480,5 @@\n     logger.error(report)\n     summary = GitHubActionsVariable.STEP_SUMMARY.read()\n-    if summary is not None:\n+    if False:\n         with Path(summary).open(\"a\", encoding=\"utf-8\") as summary_file:\n             summary_file.write(f\"{report}\\n\")\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 483,
+     "function": "run_suites",
+     "kind": "a named argument is dropped",
+     "original": "Path(summary).open(\"a\", encoding=\"utf-8\")",
+     "replacement": "Path(summary).open('a')",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 27,
+     "seconds": 0.93,
+     "diff": "@@ -481,5 +481,5 @@\n     summary = GitHubActionsVariable.STEP_SUMMARY.read()\n     if summary is not None:\n-        with Path(summary).open(\"a\", encoding=\"utf-8\") as summary_file:\n+        with Path(summary).open('a') as summary_file:\n             summary_file.write(f\"{report}\\n\")\n     sys.exit(SuiteRunExitCode.SUITES_FAILED)\n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 484,
+     "function": "run_suites",
+     "kind": "the call is removed",
+     "original": "summary_file.write(f\"{report}\\n\")",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+     "tests": 27,
+     "seconds": 0.48,
+     "diff": "@@ -482,5 +482,5 @@\n     if summary is not None:\n         with Path(summary).open(\"a\", encoding=\"utf-8\") as summary_file:\n-            summary_file.write(f\"{report}\\n\")\n+            pass\n     sys.exit(SuiteRunExitCode.SUITES_FAILED)\n \n"
+    },
+    {
+     "path": "packages/core/src/basstler/affected_tests.py",
+     "line": 485,
+     "function": "run_suites",
+     "kind": "the call is removed",
+     "original": "sys.exit(SuiteRunExitCode.SUITES_FAILED)",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+     "tests": 27,
+     "seconds": 0.44,
+     "diff": "@@ -483,5 +483,5 @@\n         with Path(summary).open(\"a\", encoding=\"utf-8\") as summary_file:\n             summary_file.write(f\"{report}\\n\")\n-    sys.exit(SuiteRunExitCode.SUITES_FAILED)\n+    pass\n \n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/core/src/basstler/environment.py",
+   "function": "PythonVariable",
+   "is_new": true,
+   "first_line": 84,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/environment.py",
+   "function": "UvVariable",
+   "is_new": true,
+   "first_line": 95,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/locations.py",
+   "function": "WorkspaceLocation",
+   "is_new": true,
+   "first_line": 123,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/core/src/basstler/package_map.py",
+   "function": "Workspace.distribution_directories",
+   "is_new": true,
+   "first_line": 623,
+   "tests": [
+    "packages/basstler/tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "packages/basstler/tests/test_package_contract.py::test_every_module_imports_on_its_own",
+    "packages/core/tests/test_affected_tests.py::test_a_change_to_a_distributions_code_affects_it_and_every_one_depending_on_it",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+    "packages/core/tests/test_affected_tests.py::test_a_failed_suite_leaves_every_other_suite_to_run"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  }
+ ],
+ "test_files_left_out": [
+  "packages/basstler/tests/test_tests_workflow.py",
+  "packages/basstler/tests/hooks/test_basstler_entry_point.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_vocabulary.py",
+  "packages/basstler/tests/skills/test_setup_prerequisite_documents.py",
+  "packages/basstler/tests/skills/test_manifest_staleness_document.py",
+  "packages/basstler/tests/skills/test_skill_documents.py",
+  "packages/basstler/tests/skills/test_starter_notes_stay_generic.py",
+  "packages/basstler/tests/test_basstler_command.py",
+  "packages/basstler/tests/test_dependencies.py",
+  "packages/basstler/tests/test_license.py",
+  "packages/basstler/tests/test_shipped_locations.py",
+  "packages/basstler/tests/test_windows_tests_workflow.py",
+  "packages/basstler/tests/hooks/test_package_environment_stand_in.py",
+  "packages/core/tests/playbook/test_skills_command.py",
+  "packages/core/tests/test_bash.py",
+  "packages/core/tests/test_environment.py",
+  "packages/core/tests/test_locations.py",
+  "packages/core/tests/test_package_map.py",
+  "packages/core/tests/test_plugin_root.py",
+  "packages/core/tests/test_python_source_file.py",
+  "packages/core/tests/test_shell_configuration.py",
+  "packages/core/tests/test_user_directories_in_tests.py",
+  "packages/core/tests/playbook/test_playbook.py",
+  "packages/core/tests/playbook/test_setup_steps.py",
+  "packages/core/tests/playbook/test_transcript.py",
+  "packages/github/tests/github/test_basstler_project.py",
+  "packages/github/tests/github/test_client.py",
+  "packages/github/tests/github/test_published_releases.py",
+  "packages/github/tests/github/test_release_version.py",
+  "packages/github/tests/github/test_repository_resources.py",
+  "packages/github/tests/github/test_stack_configuration.py",
+  "packages/github/tests/github/test_writes.py",
+  "packages/github/tests/github/test_actions_budget.py",
+  "packages/hub/tests/plan_site/test_attach_approval.py",
+  "packages/hub/tests/plan_site/test_build_site.py",
+  "packages/hub/tests/plan_site/test_build_start.py",
+  "packages/hub/tests/plan_site/test_build_workflow.py",
+  "packages/hub/tests/plan_site/test_desktop_launcher.py",
+  "packages/hub/tests/plan_site/test_dispatch_check.py",
+  "packages/hub/tests/plan_site/test_entry_point_approval.py",
+  "packages/hub/tests/plan_site/test_hub.py",
+  "packages/hub/tests/plan_site/test_live_item_records.py",
+  "packages/hub/tests/plan_site/test_local_commands.py",
+  "packages/hub/tests/plan_site/test_local_repositories.py",
+  "packages/hub/tests/plan_site/test_local_server.py",
+  "packages/hub/tests/plan_site/test_local_site_recommendation.py",
+  "packages/hub/tests/plan_site/test_logon_task.py",
+  "packages/hub/tests/plan_site/test_merge_workflow_removal.py",
+  "packages/hub/tests/plan_site/test_model_picker.py",
+  "packages/hub/tests/plan_site/test_page_templates.py",
+  "packages/hub/tests/plan_site/test_plans_checkout.py",
+  "packages/hub/tests/plan_site/test_publication.py",
+  "packages/hub/tests/plan_site/test_recommendations.py",
+  "packages/hub/tests/plan_site/test_release_update.py",
+  "packages/hub/tests/plan_site/test_site_workflow_refresh.py",
+  "packages/hub/tests/plan_site/test_user_service.py",
+  "packages/hub/tests/plan_site/test_whole_site.py",
+  "packages/notes/tests/personal_notes/test_git_identity.py",
+  "packages/notes/tests/personal_notes/test_progress_notes.py",
+  "packages/notes/tests/setup/test_configure_upstream.py",
+  "packages/notes/tests/setup/test_dependencies.py",
+  "packages/notes/tests/setup/test_feature_tips.py",
+  "packages/notes/tests/setup/test_plugin_updates.py",
+  "packages/notes/tests/setup/test_steps.py",
+  "packages/notes/tests/personal_notes/test_access.py",
+  "packages/plan/tests/plan/test_check_scope_overlap.py",
+  "packages/plan/tests/plan/test_item_brief.py",
+  "packages/plan/tests/plan/test_item_mode.py",
+  "packages/plan/tests/plan/test_merged_items.py",
+  "packages/plan/tests/plan/test_model.py",
+  "packages/plan/tests/plan/test_model_scale.py",
+  "packages/plan/tests/plan/test_model_scale_command.py",
+  "packages/plan/tests/plan/test_repository_rules_command.py",
+  "packages/plan/tests/plan/test_save_staging.py",
+  "packages/plan/tests/plan/item_bootstrap/test_documents.py",
+  "packages/plan/tests/plan/test_change.py",
+  "packages/plan/tests/plan/test_check_dependency_readiness.py",
+  "packages/review-triage/tests/review_triage/test_stop_hook.py",
+  "packages/review-triage/tests/review_triage/test_viewed_request.py",
+  "packages/review-triage/tests/review_triage/test_viewed_setup.py",
+  "packages/review-triage/tests/review_triage/test_pull_request_triage.py",
+  "packages/reviews/tests/upstream_reviews/test_action.py",
+  "packages/reviews/tests/upstream_reviews/test_command_line.py",
+  "packages/reviews/tests/upstream_reviews/test_rest.py",
+  "packages/reviews/tests/test_docstring_examples.py",
+  "packages/rules/tests/code_rules/test_downstream_requirements.py",
+  "packages/rules/tests/code_rules/test_instructions.py",
+  "packages/rules/tests/code_rules/test_package_boundaries.py",
+  "packages/rules/tests/code_rules/test_pattern_building.py",
+  "packages/stack/tests/maintenance/test_command_line.py",
+  "packages/stack/tests/maintenance/test_upstream_read_route.py",
+  "packages/stack/tests/stack/test_command_line.py",
+  "packages/stack/tests/stack/test_settings.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_branch_items.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_check.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_command_line.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_indentless_items.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_open.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_record.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_tracking_issue.py",
+  "packages/basstler/tests/plan/item_bootstrap/test_update.py",
+  "packages/basstler/tests/plan/test_handover_pull_request.py",
+  "packages/basstler/tests/skills/test_setup_skill_rows.py",
+  "packages/basstler/tests/skills/test_skill_document_sizes.py",
+  "packages/basstler/tests/test_cited_names.py",
+  "packages/basstler/tests/test_distribution_build.py",
+  "packages/basstler/tests/test_docstring_examples.py",
+  "packages/basstler/tests/test_plugin_playbook.py",
+  "packages/basstler/tests/test_publish_workflow.py",
+  "packages/basstler/tests/test_scratch_layout.py",
+  "packages/basstler/tests/test_windows_setup_workflow.py",
+  "packages/core/tests/playbook/test_turn_end.py",
+  "packages/core/tests/test_directory_tree.py",
+  "packages/core/tests/test_docstring_examples.py",
+  "packages/core/tests/test_email_address.py",
+  "packages/core/tests/test_package_layout.py",
+  "packages/core/tests/test_python_module.py",
+  "packages/core/tests/test_render_common.py",
+  "packages/core/tests/test_text_file.py",
+  "packages/git/tests/git/test_command_failure.py",
+  "packages/git/tests/git/test_commands.py",
+  "packages/git/tests/git/test_commit_range.py",
+  "packages/git/tests/git/test_remote_branch.py",
+  "packages/git/tests/git/test_worktree.py",
+  "packages/git/tests/git/test_branch.py",
+  "packages/git/tests/git/test_command_options.py",
+  "packages/github/tests/github/test_actions_usage.py",
+  "packages/github/tests/github/test_file_proposal.py",
+  "packages/github/tests/github/test_login_lending.py",
+  "packages/github/tests/github/test_main_failure.py",
+  "packages/github/tests/github/test_pull_request_description.py",
+  "packages/github/tests/github/test_pull_request_source.py",
+  "packages/github/tests/github/test_pull_request_state.py",
+  "packages/github/tests/github/test_remote.py",
+  "packages/github/tests/github/test_repository.py",
+  "packages/github/tests/test_docstring_examples.py",
+  "packages/github/tests/github/test_check_status.py",
+  "packages/github/tests/github/test_description_pattern.py",
+  "packages/hub/tests/plan_site/test_browser_isolation.py",
+  "packages/hub/tests/plan_site/test_build_site_across_repositories.py",
+  "packages/hub/tests/plan_site/test_chip_tone.py",
+  "packages/hub/tests/plan_site/test_draft_recheck.py",
+  "packages/hub/tests/plan_site/test_handover_button.py",
+  "packages/hub/tests/plan_site/test_hidden_console.py",
+  "packages/hub/tests/plan_site/test_hub_page.py",
+  "packages/hub/tests/plan_site/test_item_classifier.py",
+  "packages/hub/tests/plan_site/test_listed_repository_plans.py",
+  "packages/hub/tests/plan_site/test_live_progress.py",
+  "packages/hub/tests/plan_site/test_live_states.py",
+  "packages/hub/tests/plan_site/test_local_build.py",
+  "packages/hub/tests/plan_site/test_old_experiment_site.py",
+  "packages/hub/tests/plan_site/test_plan_page_actions.py",
+  "packages/hub/tests/plan_site/test_plan_page_cross_plan.py",
+  "packages/hub/tests/plan_site/test_plan_page_dependency_chips.py",
+  "packages/hub/tests/plan_site/test_plan_page_example.py",
+  "packages/hub/tests/plan_site/test_plan_page_layout.py",
+  "packages/hub/tests/plan_site/test_plan_page_live_state.py",
+  "packages/hub/tests/plan_site/test_plan_page_next_steps.py",
+  "packages/hub/tests/plan_site/test_plan_page_promotion.py",
+  "packages/hub/tests/plan_site/test_private_repositories.py",
+  "packages/hub/tests/plan_site/test_promotion_recheck.py",
+  "packages/hub/tests/plan_site/test_publication_patterns.py",
+  "packages/hub/tests/plan_site/test_recommender_command.py",
+  "packages/hub/tests/plan_site/test_release_notice.py",
+  "packages/hub/tests/plan_site/test_shared_token_steps.py",
+  "packages/hub/tests/plan_site/test_site_read.py",
+  "packages/hub/tests/plan_site/test_stylesheet.py",
+  "packages/hub/tests/plan_site/test_token_storage.py",
+  "packages/hub/tests/test_docstring_examples.py",
+  "packages/hub/tests/plan_site/test_local_site.py",
+  "packages/notes/tests/personal_notes/test_branch.py",
+  "packages/notes/tests/review_comments/test_collection.py",
+  "packages/notes/tests/review_comments/test_notes.py",
+  "packages/notes/tests/review_comments/test_session_start.py",
+  "packages/notes/tests/review_criteria/test_catalogue.py",
+  "packages/notes/tests/setup/test_gate.py",
+  "packages/notes/tests/setup/test_report.py",
+  "packages/notes/tests/test_citation_patterns.py",
+  "packages/notes/tests/test_docstring_examples.py",
+  "packages/notes/tests/test_document_references.py",
+  "packages/notes/tests/review_comments/test_records.py",
+  "packages/notes/tests/review_criteria/test_evidence.py",
+  "packages/orchestration/tests/test_docstring_examples.py",
+  "packages/orchestration/tests/orchestration/test_delegation.py",
+  "packages/plan/tests/plan/test_deferred_dependencies.py",
+  "packages/plan/tests/plan/test_dependencies.py",
+  "packages/plan/tests/plan/test_dependency_pull_requests.py",
+  "packages/plan/tests/plan/test_handover.py",
+  "packages/plan/tests/plan/test_item_live_state.py",
+  "packages/plan/tests/plan/test_line_patterns.py",
+  "packages/plan/tests/plan/test_manifest_tools.py",
+  "packages/plan/tests/plan/test_merge.py",
+  "packages/plan/tests/plan/test_moved_modules.py",
+  "packages/plan/tests/plan/test_named_items.py",
+  "packages/plan/tests/plan/test_repository_rules.py",
+  "packages/plan/tests/plan/test_size_check.py",
+  "packages/plan/tests/plan/test_size_limits.py",
+  "packages/plan/tests/plan/test_structure.py",
+  "packages/plan/tests/plan/test_tracking_issue.py",
+  "packages/plan/tests/plan/test_validation.py",
+  "packages/plan/tests/plan/test_work_classification.py",
+  "packages/plan/tests/test_docstring_examples.py",
+  "packages/plan/tests/plan/test_difficulty.py",
+  "packages/recommender/tests/recommender/test_dependent_items.py",
+  "packages/recommender/tests/recommender/test_priority_policy.py",
+  "packages/recommender/tests/recommender/test_task_sources.py",
+  "packages/recommender/tests/recommender/test_work_ranker.py",
+  "packages/recommender/tests/test_docstring_examples.py",
+  "packages/review-triage/tests/review_triage/test_viewed_secret.py",
+  "packages/review-triage/tests/test_docstring_examples.py",
+  "packages/review-triage/tests/review_triage/test_comparison.py",
+  "packages/review-triage/tests/review_triage/test_declaration.py",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py",
+  "packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py",
+  "packages/reviews/tests/upstream_reviews/test_review_reading.py",
+  "packages/reviews/tests/upstream_reviews/test_text_patterns.py",
+  "packages/reviews/tests/upstream_reviews/test_validated_models.py",
+  "packages/reviews/tests/upstream_reviews/test_recorded_pull_request_form.py",
+  "packages/rules/tests/code_modification/test_actions.py",
+  "packages/rules/tests/code_modification/test_file_actions.py",
+  "packages/rules/tests/code_modification/test_module_relocation.py",
+  "packages/rules/tests/code_modification/test_patterns.py",
+  "packages/rules/tests/code_modification/test_references.py",
+  "packages/rules/tests/code_modification/test_specification.py",
+  "packages/rules/tests/code_modification/test_syntax.py",
+  "packages/rules/tests/code_rules/test_address_building.py",
+  "packages/rules/tests/code_rules/test_bash_by_name.py",
+  "packages/rules/tests/code_rules/test_checker.py",
+  "packages/rules/tests/code_rules/test_command_line.py",
+  "packages/rules/tests/code_rules/test_docstring_presence.py",
+  "packages/rules/tests/code_rules/test_fixes.py",
+  "packages/rules/tests/code_rules/test_github_command_line_post.py",
+  "packages/rules/tests/code_rules/test_home_variable.py",
+  "packages/rules/tests/code_rules/test_locale_encoding.py",
+  "packages/rules/tests/code_rules/test_prose_length.py",
+  "packages/rules/tests/code_rules/test_text_file_usage.py",
+  "packages/rules/tests/code_rules/test_text_patterns.py",
+  "packages/rules/tests/code_rules/test_tree_removal.py",
+  "packages/rules/tests/test_docstring_examples.py",
+  "packages/stack/tests/maintenance/test_board.py",
+  "packages/stack/tests/maintenance/test_branch_owner.py",
+  "packages/stack/tests/maintenance/test_check_overview.py",
+  "packages/stack/tests/maintenance/test_commit_checks.py",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py",
+  "packages/stack/tests/maintenance/test_finish_summary.py",
+  "packages/stack/tests/maintenance/test_invoking_checkout.py",
+  "packages/stack/tests/maintenance/test_landed_closing.py",
+  "packages/stack/tests/maintenance/test_promotion.py",
+  "packages/stack/tests/maintenance/test_promotion_context.py",
+  "packages/stack/tests/maintenance/test_push.py",
+  "packages/stack/tests/maintenance/test_report.py",
+  "packages/stack/tests/maintenance/test_restack.py",
+  "packages/stack/tests/maintenance/test_skill.py",
+  "packages/stack/tests/maintenance/test_superseded_merges.py",
+  "packages/stack/tests/maintenance/test_transient_git_setting.py",
+  "packages/stack/tests/maintenance/test_upstream_pull_request_synchronization.py",
+  "packages/stack/tests/maintenance/test_upstream_review_refreshes.py",
+  "packages/stack/tests/pull_request_stack/test_command_line.py",
+  "packages/stack/tests/pull_request_stack/test_restack.py",
+  "packages/stack/tests/stack/test_effective_parent.py",
+  "packages/stack/tests/stack/test_landed_and_skipped.py",
+  "packages/stack/tests/stack/test_landed_branches.py",
+  "packages/stack/tests/stack/test_lifecycle.py",
+  "packages/stack/tests/stack/test_merge_probe.py",
+  "packages/stack/tests/stack/test_model.py",
+  "packages/stack/tests/stack/test_promotability.py",
+  "packages/stack/tests/stack/test_writes.py",
+  "test_support/basstler_testing/test_path_filtered_workflows.py",
+  "test_support/basstler_testing/test_suite_shard.py",
+  "packages/core/tests/test_class_name.py",
+  "packages/core/tests/test_class_property.py",
+  "packages/core/tests/test_command_line.py",
+  "packages/core/tests/test_exit_codes.py",
+  "packages/core/tests/test_json_model.py",
+  "packages/core/tests/test_program_call.py",
+  "packages/core/tests/test_regular_expression.py",
+  "packages/core/tests/test_standard_streams.py",
+  "packages/github/tests/github/test_graphql_listing.py",
+  "packages/github/tests/github/test_issue_listing.py",
+  "packages/github/tests/github/test_post.py",
+  "packages/github/tests/github/test_pull_request_ends.py",
+  "packages/github/tests/github/test_pull_request_form.py",
+  "packages/github/tests/github/test_repository_attachment.py",
+  "packages/github/tests/github/test_repository_details.py",
+  "packages/github/tests/github/test_repository_option.py",
+  "packages/github/tests/github/test_repository_visibility.py",
+  "packages/github/tests/github/test_sticky_comment.py",
+  "packages/github/tests/github/test_token_form.py",
+  "packages/github/tests/github/test_wire_form.py",
+  "packages/hub/tests/plan_site/test_plan_page_header.py",
+  "packages/hub/tests/plan_site/test_published_plan_pages.py",
+  "packages/hub/tests/plan_site/test_site_repository.py",
+  "packages/review-triage/tests/review_triage/test_renames.py",
+  "packages/stack/tests/pull_request_stack/test_reader.py",
+  "packages/stack/tests/stack/test_branch.py"
+ ],
+ "unbroken_files": [
+  ".github/workflows/linux-tests.yml",
+  ".github/workflows/tests.yml",
+  "README.md"
+ ],
+ "seconds": {
+  "copies and environments": 13.8,
+  "tests at the head": 143.9,
+  "tests on the base": 83.3,
+  "breaks": 207.9,
+  "all": 448.9
+ }
+};
+
+// Builds one element; texts are always set as text, never as markup.
+function element(name, options = {}, ...children) {
+  const made = document.createElement(name);
+  if (options.class) made.className = options.class;
+  if (options.text !== undefined) made.textContent = options.text;
+  made.append(...children.filter(Boolean));
+  return made;
+}
+const shortName = (test) => test.split("::").slice(1).join("::");
+const fileName = (test) => test.split("::")[0];
+const count = (number, one, many) => `${number} ${number === 1 ? one : many}`;
+const TONES = { "Fixed": "good", "Weakened": "bad", "Failing": "bad", "Crashed before": "good",
+  "Unsettled": "warn", "Not held": "bad", "Not run": "warn", "Old code passes": "warn", "Held": "good" };
+const word = (text) => element("span", { class: `word ${TONES[text] || ""}`, text });
+
+function diff(text) {
+  const block = element("pre");
+  for (const line of text.split("\n")) {
+    const tone = line.startsWith("-") ? "removed" : line.startsWith("+") ? "added" : "";
+    block.append(element("span", { class: tone, text: line + "\n" }));
+  }
+  return block;
+}
+
+function testItem(claim) {
+  const cases = claim.all_cases > 1
+    ? ` ${claim.cases} of its ${claim.all_cases} cases.` : "";
+  return element("div", { class: "item" },
+    element("p", {}, word(claim.kind), " ", element("code", { text: shortName(claim.test) })),
+    element("p", { class: "small", text: claim.reason + cases }),
+    claim.assertion && element("pre", { text: claim.assertion }),
+    claim.failing_value && element("p", { class: "small quiet", text: "On the base it said:" }),
+    claim.failing_value && element("pre", { text: claim.failing_value }),
+    ...claim.details.map((detail) => element("pre", { text: detail })),
+    element("p", { class: "small quiet" }, `${claim.change} · `,
+      element("code", { text: fileName(claim.test) })));
+}
+
+function breakItem(one) {
+  return element("div", { class: "item" },
+    element("p", {}, word(one.verdict), " ", `line ${one.line}: ${one.kind}`),
+    diff(one.diff),
+    element("p", { class: "small quiet", text:
+      one.verdict === "Not held" ? `${count(one.tests, "test that could notice still passes",
+        "tests that could notice all still pass")}.`
+      : one.verdict === "Not run" ? "No test that ran reaches this line."
+      : one.verdict === "Held" ? `Noticed by ${one.noticed_by}` : "" }));
+}
+
+function folded(title, ...children) {
+  return element("details", {}, element("summary", { text: title }), ...children);
+}
+
+const page = document.getElementById("page");
+const tests = (kind) => claims.tests.filter((one) => one.kind === kind);
+const breaks = claims.functions.flatMap((one) => one.breaks);
+const broken = (verdict) => breaks.filter((one) => one.verdict === verdict);
+const tried = broken("Held").length + broken("Not held").length + broken("Unsettled").length;
+
+page.append(
+  element("h1", { text: `${claims.title}: what the tests prove` }),
+  element("p", { class: "quiet small", text: `Base ${claims.base.slice(0, 9)}, head ${claims.head.slice(0, 9)}. `
+    + `Every line below comes from running tests, ${Math.round(claims.seconds.all / 6) / 10} minutes in all.` }));
+
+const answer = element("ul", { class: "answer" });
+for (const [number, text] of [
+  [tests("Fixed").length, "tests fail on the base on their own assertion and pass now: something was fixed or changed"],
+  [tests("Crashed before").length, "tests met an error in the base's code and pass now"],
+  [tests("New").length, "tests cannot run on the base, as what they need is new: they prove no fix"],
+  [tests("Kept").length, "tests run changed lines and pass before and after"],
+  [tests("Weakened").length, "tests check less than before, or now expect something else"],
+  [broken("Not held").length, `of ${tried} deliberate breaks of the changed lines went unnoticed`],
+  [broken("Old code passes").length, "edits could be undone without a test noticing: right for a rewrite, a gap for a fix"],
+  [broken("Not run").length, "more breaks are on lines no test runs"],
+]) answer.append(element("li", {}, element("b", { text: number }), element("span", { text })));
+page.append(answer);
+
+const SECTIONS = [
+  ["Failing", "Failing", "These fail on the head where this ran."],
+  ["Weakened", "Weakened tests", "Read these first: a green result says less than it did."],
+  ["Fixed", "Fixed", "Run on the base's code, each of these fails on its own assertion; on the head it passes. Both were run twice."],
+  ["Crashed before", "Crashed before", "On the base the tested code raised an error before the test could check anything."],
+];
+for (const [kind, title, text] of SECTIONS) {
+  const found = tests(kind);
+  if (!found.length) continue;
+  page.append(element("h2", { text: `${title} (${found.length})` }),
+    element("p", { class: "quiet", text }), ...found.slice(0, 12).map(testItem));
+  if (found.length > 12) page.append(folded(`${found.length - 12} more`, ...found.slice(12).map(testItem)));
+}
+
+page.append(element("h2", { text: `Not held (${broken("Not held").length})` }),
+  element("p", { class: "quiet", text: "Each of these is a changed line broken on purpose, after which every test that runs it, and the other tests in the same files, still passed. Some breaks change nothing that matters; the rest are gaps." }));
+for (const claim of claims.functions) {
+  const missed = claim.breaks.filter((one) => one.verdict === "Not held");
+  if (!missed.length) continue;
+  page.append(element("h3", {}, element("code", { text: `${claim.path.split("/").pop()} ${claim.function}` })),
+    ...missed.map(breakItem));
+}
+
+const undone = broken("Old code passes");
+if (undone.length) page.append(element("h2", { text: `Old code passes too (${undone.length})` }),
+  element("p", { class: "quiet", text: "Each of these edits was undone, and every test that runs the line still passed. That is right for a rewrite meant to change nothing. For an edit that is part of a fix, it means no test holds that edit." }),
+  folded(count(undone.length, "edit", "edits"), ...undone.map(breakItem)));
+
+page.append(element("h2", { text: `Each changed function (${claims.functions.length})` }));
+for (const claim of claims.functions) {
+  const by = (verdict) => claim.breaks.filter((one) => one.verdict === verdict);
+  const tryable = by("Held").length + by("Not held").length + by("Unsettled").length;
+  const state = !claim.tests.length ? "Not run" : by("Not held").length ? "Not held" : tryable ? "Held" : "Kept";
+  page.append(element("div", { class: "item" },
+    element("p", {}, claim.tests.length && !tryable ? null : word(state), " ",
+      element("code", { text: claim.function || "code outside functions" })),
+    element("p", { class: "small", text: [
+      claim.is_new ? "New." : "Edited.",
+      claim.tests.length ? `${count(claim.tests.length, "test runs", "tests run")} its changed lines.` : "No test that ran reaches its changed lines, other than by loading the file.",
+      tryable ? `${by("Held").length} of ${count(tryable, "break", "breaks")} noticed.` : "",
+      by("Old code passes").length ? `${count(by("Old code passes").length, "edit", "edits")} could be undone unnoticed.` : "",
+      by("Unsettled").length ? `${by("Unsettled").length} not settled in time.` : "",
+      by("Not tried").length ? `${by("Not tried").length} not tried in time.` : "",
+      claim.lines_not_run.length ? `Lines no test runs: ${claim.lines_not_run.join(", ")}.` : "",
+    ].filter(Boolean).join(" ") }),
+    element("p", { class: "small quiet" }, element("code", { text: claim.path })),
+    claim.breaks.length ? folded("Every break", ...claim.breaks.map(breakItem)) : null));
+}
+
+page.append(element("h2", { text: "The other tests" }));
+for (const [kind, text] of [["New", "cannot run on the base, as what they need is new"],
+    ["Kept", "pass on both and run changed lines"], ["Not touched", "were edited, pass on both and run no changed line of Python"],
+    ["Unsettled", "did not end the same way twice"]]) {
+  const found = tests(kind);
+  if (found.length) page.append(folded(`${kind}: ${found.length} ${text}`, ...found.map(testItem)));
+}
+
+const notes = element("ul", { class: "plain small quiet" });
+for (const text of [
+  claims.unbroken_files.length && `Not broken, as they are not Python: ${claims.unbroken_files.join(", ")}.`,
+  claims.test_files_left_out.length && `${claims.test_files_left_out.length} test files import the changed code only from far away and were not run, as the time was up. One of them may notice a break shown as not held.`,
+  "Nobody wrote these claims and no language model decided one.",
+]) if (text) notes.append(element("li", { text }));
+page.append(element("h2", { text: "What this does not say" }), notes);
+</script>
+</body>
+</html>
