@@ -173,6 +173,15 @@ class WaitEnd(JSONSerializable):
             return None
         return next(iter(self.item_dependency.pull_request_references), None)
 
+    @property
+    def open_questions(self) -> tuple[str, ...]:
+        """
+        What the plan writes down as blocking it.
+        """
+        if self.item_dependency is None:
+            return ()
+        return tuple(self.item_dependency.item.blockers)
+
     @cached_property
     def way_out(self) -> str:
         """
@@ -196,7 +205,7 @@ class WaitEnd(JSONSerializable):
                     f"{dependents}."
                 )
             case WaitEndKind.AWAITING_ANSWER:
-                return f"Settle: {' '.join(self.item_dependency.item.blockers)}"
+                return f"Settle what the plan writes down as holding {self.name}."
             case WaitEndKind.NOT_STARTED:
                 return f"Start it: /plan-item-kickoff {plan_and_item}"
             case WaitEndKind.STALLED:
