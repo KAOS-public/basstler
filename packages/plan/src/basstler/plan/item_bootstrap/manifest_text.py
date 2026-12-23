@@ -143,6 +143,29 @@ class ManifestText:
             line -= 1
         return line
 
+    def line_start(self, *, line_number: int) -> int:
+        """
+        :param line_number: A line, counted from zero.
+        :return: The position in :attr:`text` it starts at, the text's end for the line
+            after the last.
+        """
+        return min(
+            sum(len(line) + 1 for line in self.lines[:line_number]), len(self.text)
+        )
+
+    def entry_bounds(self, *, entry: yaml.Node) -> tuple[int, int]:
+        """
+        :param entry: An entry of a list written over several lines.
+        :return: The half-open line range from the first comment directly above the
+            entry to the last line it is written on.
+        """
+        first = self.item_opening_line(item=entry)
+        end = self.last_written_line(end=self.line_at(index=entry.start_mark.index) + 1)
+        written_above = self.last_written_line(end=first)
+        while first - 1 > written_above and self.lines[first - 1].strip():
+            first -= 1
+        return first, end + 1
+
     def locate_item_block(
         self, *, plan_identifier: str, item_identifier: str
     ) -> tuple[int, int]:

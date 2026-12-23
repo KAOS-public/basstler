@@ -731,6 +731,11 @@ class DatasetLocation(PathEnumeration):
     A plan with a comment below each kind of value, indented deeper than its field.
     """
 
+    MANIFEST_CHANGES = DIRECTORY / "manifest-changes"
+    """
+    A commented plan as written by hand, and the same plan after each change a save makes.
+    """
+
     PLAN_ITEMS_IN_BRACKETS = DIRECTORY / "plan-items-in-brackets.yaml"
     """
     A plan whose one item is written in braces on one line.

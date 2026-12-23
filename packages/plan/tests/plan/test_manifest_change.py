@@ -1,0 +1,186 @@
+"""
+Tests for :mod:`basstler.plan.manifest_change`: a save that changes a few values of a
+plan keeps every other line as it was written.
+"""
+
+from __future__ import annotations
+
+import shutil
+from enum import StrEnum
+from pathlib import Path
+
+import pytest
+
+from basstler.exit_codes import ManifestToolsExitCode
+from basstler.github.repository import PullRequestReference
+from basstler.plan.dependencies import ItemReference
+from basstler.plan.merged_items.plan_items import MergedItems
+from basstler.plan.model import PlanDocument, PlanManifest
+from basstler.plan.size_limits import PlanFiles
+from basstler.text_file import TextFile
+
+from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.recorded_pull_requests import MERGED, RecordedPullRequestSource
+
+# %% the plans the tests change
+
+
+class CommentedPlan(StrEnum):
+    """
+    The plans of :attr:`DatasetLocation.MANIFEST_CHANGES`.
+    """
+
+    BEFORE = "before.yaml"
+    """
+    The plan as written by hand.
+    """
+
+    RECORDED_DONE = "recorded-done.yaml"
+    """
+    The plan once the pull requests of three of its items merged.
+    """
+
+    DEPENDENCIES_RELEASED = "dependencies-released.yaml"
+    """
+    The plan once two items of another plan landed.
+    """
+
+    REPEATED_BY_NAME = "repeated-by-name.yaml"
+    """
+    A plan whose second item repeats the first one's list by the name it was given.
+    """
+
+    OTHER_PLAN = "other-plan.yaml"
+    """
+    The plan the others wait for, whose items ``first`` and ``second`` have landed.
+    """
+
+    @property
+    def path(self) -> Path:
+        """
+        The plan's file.
+        """
+        return DatasetLocation.MANIFEST_CHANGES / self
+
+    @property
+    def text(self) -> str:
+        """
+        The plan as written.
+        """
+        return TextFile(path=self.path).read()
+
+
+@pytest.fixture
+def plans_directory(tmp_path: Path) -> Path:
+    """
+    :return: The directory every saved plan has a directory in.
+    """
+    return tmp_path
+
+
+def saved(*, plan: CommentedPlan, plans_directory: Path) -> Path:
+    """
+    Save *plan* among the plans.
+
+    :param plan: The plan to save.
+    :param plans_directory: Where every plan is saved.
+    :return: Its manifest.
+    """
+    manifest = plans_directory / "waiting-plan" / PlanDocument.MANIFEST
+    manifest.parent.mkdir()
+    shutil.copyfile(plan.path, manifest)
+    return manifest
+
+
+# %% recording items done
+
+
+def record_merged(*, manifest: Path, pull_request_numbers: list[int]) -> None:
+    """
+    Record the items done whose pull requests have merged.
+
+    :param manifest: The plan's manifest.
+    :param pull_request_numbers: The numbers of the merged pull requests.
+    """
+    repository = PlanManifest.from_file(path=manifest).default_repository
+    source = RecordedPullRequestSource(
+        records={
+            PullRequestReference(repository=repository, number=number): MERGED
+            for number in pull_request_numbers
+        }
+    )
+    assert (
+        MergedItems.record(manifest_path=manifest, pull_request_source=source)
+        is ManifestToolsExitCode.SUCCESS
+    )
+
+
+def test_recording_items_done_keeps_every_other_character(plans_directory: Path):
+    """
+    Recording items done changes their statuses and nothing else in the file.
+    """
+    manifest = saved(plan=CommentedPlan.BEFORE, plans_directory=plans_directory)
+
+    record_merged(manifest=manifest, pull_request_numbers=[1, 2, 5])
+
+    assert TextFile(path=manifest).read() == CommentedPlan.RECORDED_DONE.text
+
+
+# %% releasing dependencies
+
+
+def land_items_of_the_other_plan(*, plans_directory: Path) -> None:
+    """
+    Save :attr:`CommentedPlan.OTHER_PLAN`.
+
+    :param plans_directory: Where every plan is saved.
+    """
+    landing = CommentedPlan.OTHER_PLAN.path
+    destination = plans_directory / PlanManifest.from_file(path=landing).identifier
+    PlanFiles(
+        manifest=landing,
+        roadmap=DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    ).stage(
+        destination=PlanFiles(
+            manifest=destination / PlanDocument.MANIFEST,
+            roadmap=destination / PlanDocument.ROADMAP,
+        )
+    )
+
+
+def test_releasing_dependencies_keeps_every_other_character(plans_directory: Path):
+    """
+    Another plan loses the entries naming what landed, each with the comments directly
+    above it, and nothing else.
+    """
+    manifest = saved(plan=CommentedPlan.BEFORE, plans_directory=plans_directory)
+
+    land_items_of_the_other_plan(plans_directory=plans_directory)
+
+    assert TextFile(path=manifest).read() == CommentedPlan.DEPENDENCIES_RELEASED.text
+
+
+# %% a plan that cannot be edited in place
+
+
+def test_a_plan_repeating_a_value_by_name_is_written_whole_with_a_warning(
+    plans_directory: Path, capsys: pytest.CaptureFixture[str]
+):
+    """
+    Editing a list two items share would change both or neither, so the plan is written
+    anew, and the reader is told which file lost its comments.
+    """
+    plan = CommentedPlan.REPEATED_BY_NAME
+    manifest = saved(plan=plan, plans_directory=plans_directory)
+
+    land_items_of_the_other_plan(plans_directory=plans_directory)
+
+    other_plan = PlanManifest.from_file(path=CommentedPlan.OTHER_PLAN.path)
+    released = PlanManifest.from_yaml(text=plan.text).without_dependencies(
+        identifiers={
+            ItemReference(plan_id=other_plan.identifier, item_identifier=item).text
+            for item in other_plan.landed_identifiers
+        }
+    )
+    assert TextFile(path=manifest).read() == released.text
+    assert manifest.as_posix() in capsys.readouterr().err

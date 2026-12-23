@@ -18,6 +18,7 @@ from basstler.directory_tree import DirectoryTree
 from basstler.exit_codes import CommandFailure, ExitCode, SizeLimitExitCode
 from basstler.plan.dependencies import ItemReference, PlanReference
 from basstler.plan.exceptions import NewPlanWithoutItemsError
+from basstler.plan.manifest_change import ManifestChange
 from basstler.plan.model import ItemSummaryKey, PlanDocument, PlanItem, PlanManifest
 from basstler.regular_expression import Anchor, CharacterClass, RegularExpression
 from basstler.standard_streams import StandardStreamHandler
@@ -786,10 +787,13 @@ class PlanFiles:
         for manifest_path in sorted(plans_directory.glob(f"*/{PlanDocument.MANIFEST}")):
             if manifest_path == destination.manifest:
                 continue
-            dependent = PlanManifest.from_file(path=manifest_path)
+            written_text = TextFile(path=manifest_path).read()
+            dependent = PlanManifest.from_yaml(text=written_text, path=manifest_path)
             released = dependent.without_dependencies(identifiers=landed_references)
             if released != dependent:
-                released.write(path=manifest_path)
+                ManifestChange(
+                    written_text=written_text, changed_manifest=released
+                ).write(path=manifest_path)
 
 
 # %% command line
