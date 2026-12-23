@@ -22,3 +22,18 @@ Everything here happened before the first counted run.
 | layout: text into columns, tables and pages | 153 | 7, one left (cannot be seen in an answer) | 1: a list in columns at width 21. The text decided for the reference (6 characters are left, 8 are needed); the test now uses width 25 |
 
 The reference programs are not in this folder until the counted runs are over.
+
+## The third reader
+
+One session per program with the plain instruction file and all 20 requirements at once (not counted as runs; the bar was 98%):
+
+| program | tests passed at step 20 | dollars | seconds |
+|---|---|---|---|
+| notes | 121 of 121 | 0.49 | 191 |
+| shifts | 124 of 124 | 0.38 | 145 |
+| query | 137 of 137 | 0.49 | 216 |
+| spans | 134 of 134 | 0.33 | 120 |
+| stock | 146 of 146 | 0.31 | 113 |
+| layout | 147 of 147 | 0.47 | 181 |
+
+Together $2.47. So whatever a chain gets wrong later is not a requirement that cannot be understood.
