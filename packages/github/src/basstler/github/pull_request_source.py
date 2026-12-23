@@ -418,7 +418,9 @@ class GitHubPullRequestSource(PullRequestSource):
         if review_state is None:
             return
         record.review_count = review_state.review_count
-        record.unresolved_review_thread_count = review_state.unresolved_count
+        record.unresolved_review_thread_count = (
+            review_state.thread_page.unresolved_count
+        )
 
     def list_review_states_of(
         self, *, repository: Repository

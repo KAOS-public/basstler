@@ -189,7 +189,7 @@ def test_a_file_that_is_no_utf_8_is_copied(
     """
     An editor may write another encoding, which macOS's text tools stop at.
     """
-    stub_bin.install(executable_name="tr")
+    stub_bin.install(executable_name="tr", stub_name="text_tool_of_macos")
     edited = "- un café\n".encode("latin-1")
     local_instructions(session_repository).write_bytes(edited)
 
