@@ -5,8 +5,10 @@ path after ``file://``.
 
 from __future__ import annotations
 
+from basstler.code_modification.source_file import EditablePythonSourceFile
 from basstler.code_rules.checker import CheckerSuite
 from basstler.code_rules.file_uri import FileUriChecker
+from basstler.code_rules.fixes import SourceFixer
 
 from basstler_testing.constants.paths import FileUriSnippet
 
@@ -24,6 +26,38 @@ def test_a_path_put_after_the_file_scheme_is_reported():
         'url = f"file://{repository}"',
         'nested_url = str(f"file://{repository.parent}")',
     ]
+
+
+def test_a_path_put_after_the_file_scheme_in_another_way_is_reported():
+    """
+    How the string is put together makes no difference to the URL it gives.
+    """
+    snippet = MarkedSnippet(path=FileUriSnippet.BUILT_IN_OTHER_WAYS)
+    assert snippet.reported_code(checker=FileUriChecker()) == [
+        'added = "file://" + str(repository)',
+        'page_added = "file://" + repository.as_posix() + "/page.html"',
+        'with_root = f"file:///{repository}"',
+    ]
+
+
+def test_a_path_changed_as_text_is_reported_without_a_fix():
+    """
+    Text has no :meth:`pathlib.PurePath.as_uri`, so the fix leaves the string as it is.
+    """
+    snippet = MarkedSnippet(path=FileUriSnippet.CHANGED_AS_TEXT)
+    source_file = EditablePythonSourceFile(path=snippet.path)
+
+    assert snippet.reported_code(checker=FileUriChecker()) == [
+        'quoted = "file://" + quote(page.as_posix())',
+        'interpolated = f"file://{quote(page.as_posix())}"',
+        'stripped = "file:///" + page.as_posix().lstrip("/")',
+        'replaced = "file:///" + str(page).replace("\\\\", "/")',
+        'optional = "file://" + (str(page) if page else "")',
+    ]
+    fixed = SourceFixer(checkers=(FileUriChecker(),)).fix_module(
+        source_file=source_file
+    )
+    assert fixed.result.code == source_file.read()
 
 
 def test_other_urls_are_not_reported():

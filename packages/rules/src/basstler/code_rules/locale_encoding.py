@@ -1,12 +1,13 @@
 """
-Finds text read or written in the locale encoding, which on Windows is a code page that
-cannot encode most of Unicode, and fixes it to UTF-8.
+Finds text read or written in another encoding than UTF-8, above all the locale encoding,
+which on Windows is a code page that cannot encode most of Unicode, and fixes it.
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterator
 from dataclasses import dataclass
+from encodings import normalize_encoding
 from enum import StrEnum
 from typing import override
 
@@ -74,6 +75,33 @@ class TextKeyword(StrEnum):
     The :mod:`subprocess` switch decoding output in the locale encoding.
     """
 
+    UNIVERSAL_NEWLINES = "universal_newlines"
+    """
+    The older name of :attr:`TEXT`.
+    """
+
+    ERRORS = "errors"
+    """
+    What to do with text the encoding cannot hold; a :mod:`subprocess` function given it
+    decodes its output as with :attr:`TEXT`.
+    """
+
+    BUFFERING = "buffering"
+    """
+    How much of a file :data:`TextFunction.OPEN` reads ahead.
+    """
+
+    NEWLINE = "newline"
+    """
+    How :data:`TextFunction.OPEN` reads and writes the ends of lines.
+    """
+
+
+NAMES_OF_UTF_8 = frozenset({"utf_8", "utf8", "utf_8_sig"})
+"""
+The normalized names of UTF-8, and of UTF-8 behind the mark some files start with.
+"""
+
 
 BINARY_MODE = "b"
 """
@@ -94,8 +122,8 @@ class UTF8EncodingFix(KeywordArgumentFix):
     def behaviour(cls) -> BehaviourDeclaration:
         return BehaviourDeclaration(
             effect=BehaviourEffect.CHANGED,
-            explanation="Text is read and written as UTF-8 instead of in the locale encoding; "
-            "nothing changes where the locale encoding is UTF-8.",
+            explanation="Text is read and written as UTF-8 instead of in the locale encoding "
+            "or the one named; nothing changes where the locale encoding is UTF-8.",
         )
 
     @classproperty
@@ -147,7 +175,8 @@ class ConstantPositionalArgument(CodePattern):
 class SubprocessTextSwitch(CodePattern):
     """
     A call of a :mod:`subprocess` function that decodes its output in the locale
-    encoding; the ``text=True`` argument is saved as :attr:`saved_switch_name`.
+    encoding; the ``text=True`` argument, or the same under its older name, is saved as
+    :attr:`saved_switch_name`.
 
         >>> start = "import subprocess; subprocess.run(command, text=True"
         >>> SubprocessTextSwitch.sources_in(source=f"{start})")
@@ -167,7 +196,10 @@ class SubprocessTextSwitch(CodePattern):
     def matcher(cls) -> matchers.Call:
         others = matchers.ZeroOrMore(NonEncodingArgument.matcher)
         switch = matchers.Arg(
-            keyword=matchers.Name(TextKeyword.TEXT),
+            keyword=matchers.OneOf(
+                matchers.Name(TextKeyword.TEXT),
+                matchers.Name(TextKeyword.UNIVERSAL_NEWLINES),
+            ),
             value=matchers.Name(ConstantName.TRUE),
         )
         return matchers.Call(
@@ -177,6 +209,103 @@ class SubprocessTextSwitch(CodePattern):
                 matchers.SaveMatchedNode(switch, cls.saved_switch_name),
                 others,
             ],
+        )
+
+
+class SubprocessErrorHandling(CodePattern):
+    """
+    A call of a :mod:`subprocess` function that decodes its output in the locale
+    encoding because it says what to do with text that encoding cannot hold.
+
+        >>> start = "import subprocess; subprocess.run(command, errors='replace'"
+        >>> SubprocessErrorHandling.sources_in(source=f"{start})")
+        ["subprocess.run(command, errors='replace')"]
+        >>> SubprocessErrorHandling.sources_in(source=f"{start}, encoding='utf-8')")
+        []
+    """
+
+    @classproperty
+    def matcher(cls) -> matchers.Call:
+        others = matchers.ZeroOrMore(NonEncodingArgument.matcher)
+        return matchers.Call(
+            func=SubprocessFunction.matcher,
+            args=[
+                others,
+                matchers.Arg(
+                    keyword=matchers.Name(TextKeyword.ERRORS),
+                    value=matchers.DoesNotMatch(matchers.Name(ConstantName.NONE)),
+                ),
+                others,
+            ],
+        )
+
+
+class OtherEncoding(CodePattern):
+    """
+    A call that names an encoding other than UTF-8, or that names :data:`None` for a
+    file, which is the locale encoding; the argument is saved as
+    :attr:`saved_encoding_name`.
+
+        >>> source = "open(path, encoding='ascii'); a.read_text(encoding=None)"
+        >>> OtherEncoding.sources_in(source=source)
+        ["open(path, encoding='ascii')", 'a.read_text(encoding=None)']
+        >>> OtherEncoding.sources_in(source="open(path, encoding='UTF8'); open(path, encoding=a)")
+        []
+    """
+
+    @classproperty
+    def saved_encoding_name(cls) -> str:
+        """
+        The name the argument is saved under when the pattern matches.
+        """
+        return "encoding"
+
+    @classproperty
+    def matcher(cls) -> matchers.OneOf:
+        function_name = matchers.OneOf(*map(matchers.Name, TextFunction))
+        file_function = matchers.OneOf(
+            function_name, matchers.Attribute(attr=function_name)
+        )
+        named = matchers.MatchIfTrue(cls.is_other_encoding)
+        return matchers.OneOf(
+            cls.call_naming(
+                function=file_function,
+                encoding=matchers.OneOf(named, matchers.Name(ConstantName.NONE)),
+            ),
+            cls.call_naming(function=SubprocessFunction.matcher, encoding=named),
+        )
+
+    @classmethod
+    def call_naming(
+        cls,
+        *,
+        function: matchers.BaseMatcherNode,
+        encoding: matchers.BaseMatcherNode,
+    ) -> matchers.Call:
+        """
+        :return: The matcher of a call of *function* that is given *encoding*.
+        """
+        argument = matchers.Arg(
+            keyword=matchers.Name(TextKeyword.ENCODING), value=encoding
+        )
+        return matchers.Call(
+            func=function,
+            args=[
+                matchers.ZeroOrMore(),
+                matchers.SaveMatchedNode(argument, cls.saved_encoding_name),
+                matchers.ZeroOrMore(),
+            ],
+        )
+
+    @staticmethod
+    def is_other_encoding(value: libcst.BaseExpression) -> bool:
+        """
+        :param value: The value given as an encoding.
+        :return: Whether it is the name of an encoding other than UTF-8.
+        """
+        name = ExpressionSyntax(expression=value).literal_text
+        return (
+            name is not None and normalize_encoding(name).lower() not in NAMES_OF_UTF_8
         )
 
 
@@ -233,19 +362,23 @@ class BinaryOpen(CodePattern):
 class FileOpen(CodePattern):
     """
     A call of :func:`open`, or of a method named so that is given nothing but constants
-    as :meth:`pathlib.Path.open` is, unlike an opener handed a request; unless it names
-    its encoding.
+    and keyword arguments of :meth:`pathlib.Path.open`, unlike an opener handed a
+    request; unless it names its encoding.
 
         >>> FileOpen.sources_in(source="open(path); path.open('w'); opener.open(request)")
         ['open(path)', "path.open('w')"]
+        >>> FileOpen.sources_in(source="path.open(mode='w'); requests.open(head='topic')")
+        ["path.open(mode='w')"]
     """
 
     @classproperty
     def matcher(cls) -> matchers.OneOf:
         keyword = matchers.Arg(
-            keyword=matchers.AllOf(
-                matchers.Name(),
-                matchers.DoesNotMatch(matchers.Name(TextKeyword.ENCODING)),
+            keyword=matchers.OneOf(
+                matchers.Name(TextKeyword.MODE),
+                matchers.Name(TextKeyword.BUFFERING),
+                matchers.Name(TextKeyword.ERRORS),
+                matchers.Name(TextKeyword.NEWLINE),
             )
         )
         unpacked_keywords = matchers.Arg(keyword=None, star="**")
@@ -327,7 +460,7 @@ class PositionalEncoding(CodePattern):
 
 class LocaleTextCall(CodePattern):
     """
-    A call that reads or writes text without naming its encoding.
+    A call that reads or writes text without naming UTF-8 as its encoding.
 
         >>> LocaleTextCall.sources_in(source="open(path); a.read_text(); a.read_bytes()")
         ['open(path)', 'a.read_text()']
@@ -337,6 +470,8 @@ class LocaleTextCall(CodePattern):
     def matcher(cls) -> matchers.OneOf:
         return matchers.OneOf(
             SubprocessTextSwitch.matcher,
+            SubprocessErrorHandling.matcher,
+            OtherEncoding.matcher,
             FileOpen.matcher,
             PathReadOrWrite.matcher,
         )
@@ -348,7 +483,7 @@ class LocaleTextCall(CodePattern):
 @dataclass(frozen=True, kw_only=True)
 class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
     """
-    Finds calls reading or writing text without naming its encoding: file reads and
+    Finds calls reading or writing text without naming UTF-8 as its encoding: file reads and
     writes, files opened in text mode, and :mod:`subprocess` calls decoding their output.
     """
 
@@ -360,7 +495,8 @@ class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
     def violation_description(cls) -> str:
         return (
             "reads or writes text in the locale encoding, which on Windows cannot "
-            f'encode most of Unicode; pass {TextKeyword.ENCODING}="{UTF_8}"'
+            "encode most of Unicode, or in another that is not UTF-8; "
+            f'pass {TextKeyword.ENCODING}="{UTF_8}"'
         )
 
     @override
@@ -378,6 +514,7 @@ class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
                 location=occurrence.location,
                 node=call,
                 superseded_argument=captured.get(
-                    SubprocessTextSwitch.saved_switch_name
+                    SubprocessTextSwitch.saved_switch_name,
+                    captured.get(OtherEncoding.saved_encoding_name),
                 ),
             )
