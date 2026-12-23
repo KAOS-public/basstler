@@ -246,9 +246,17 @@ UPSTREAM_NOTES_SOURCES="refs/basstler/personal-notes-source/upstream"
 # PERSONAL_NOTES_REFERENCE, then keeps the commit in that remote's own ref $2. The notes
 # are read even where that ref cannot be written; it then differs from
 # PERSONAL_NOTES_REFERENCE and does not count.
+# Git refuses to move a reference another session of the clone moved meanwhile, so the
+# branch is then fetched again.
 fetch_personal_notes_branch_from() {
-  fetch_quietly "$1" \
-    "+refs/heads/${NOTES_BRANCH}:${PERSONAL_NOTES_REFERENCE}" || return 1
+  local before after
+  before="$(git rev-parse --verify --quiet "${PERSONAL_NOTES_REFERENCE}" || true)"
+  until fetch_quietly "$1" \
+      "+refs/heads/${NOTES_BRANCH}:${PERSONAL_NOTES_REFERENCE}"; do
+    after="$(git rev-parse --verify --quiet "${PERSONAL_NOTES_REFERENCE}" || true)"
+    [ "${after}" != "${before}" ] || return 1
+    before="${after}"
+  done
   git update-ref "$2" "${PERSONAL_NOTES_REFERENCE}" 2>/dev/null || true
 }
 
@@ -996,6 +1004,16 @@ BASSTLER_INSTALLED_SOURCE_FILE="${BASSTLER_ENVIRONMENT_DIRECTORY}/basstler-sourc
 # environment's package was last installed for, so a hook running another copy
 # of the plugin readies the package for it again.
 BASSTLER_INSTALLED_PLUGIN_DIGEST_FILE="${BASSTLER_ENVIRONMENT_DIRECTORY}/basstler-plugin-digest"
+# BASSTLER_INSTALLED_DECLARATIONS_FILE: package_declarations_digest of what the
+# environment was last known to hold in full, so a hook tells from files alone
+# that a checkout's distributions declare something else since.
+BASSTLER_INSTALLED_DECLARATIONS_FILE="${BASSTLER_ENVIRONMENT_DIRECTORY}/basstler-declarations-digest"
+# BASSTLER_FAILED_DECLARATIONS_FILE: package_declarations_digest of what the last
+# install failed for, then the line saying why, so the hooks after it repeat the
+# line rather than the install until BASSTLER_FAILED_INSTALL_RETRY_MINUTES have
+# passed. Gone once the environment holds everything.
+BASSTLER_FAILED_DECLARATIONS_FILE="${BASSTLER_ENVIRONMENT_DIRECTORY}/basstler-failed-declarations"
+BASSTLER_FAILED_INSTALL_RETRY_MINUTES=10
 # BASSTLER_PYTHON_REQUIREMENT: the interpreters the package supports - the
 # requires-python of the package's pyproject.toml, which a test holds this
 # equal to.
@@ -1176,6 +1194,51 @@ installed_package_is_current() {
   "${BASSTLER_PYTHON}" -c "import basstler" > /dev/null 2>&1
 }
 
+# package_declarations_digest: prints a checksum of what the checkout's
+# distributions declare; the same one always outside a checkout, where an
+# installed package's declarations change only with its source.
+package_declarations_digest() {
+  [ -n "${BASSTLER_CHECKOUT}" ] || { printf 'installed\n'; return; }
+  cat "${BASSTLER_CHECKOUT}"/packages/*/pyproject.toml | cksum
+}
+
+# record_complete_package: records that the environment holds everything the
+# package declared when package_declarations_digest printed $1.
+record_complete_package() {
+  printf '%s\n' "$1" > "${BASSTLER_INSTALLED_DECLARATIONS_FILE}"
+  rm -f "${BASSTLER_FAILED_DECLARATIONS_FILE}"
+}
+
+# record_failed_package: records that the environment could not be given what
+# the package declared when package_declarations_digest printed $1, and why.
+# Nothing to record in without an environment.
+record_failed_package() {
+  [ -d "${BASSTLER_ENVIRONMENT_DIRECTORY}" ] || return 0
+  { printf '%s\n' "$1"; basstler_package_failure_line; } \
+    > "${BASSTLER_FAILED_DECLARATIONS_FILE}"
+}
+
+# package_declarations_failed: whether the last install failed for what the
+# package declares now, too short a while ago to try again.
+package_declarations_failed() {
+  [ -f "${BASSTLER_FAILED_DECLARATIONS_FILE}" ] || return 1
+  [ -z "$(find "${BASSTLER_FAILED_DECLARATIONS_FILE}" \
+    -mmin "+${BASSTLER_FAILED_INSTALL_RETRY_MINUTES}")" ] || return 1
+  [ "$(head -n 1 "${BASSTLER_FAILED_DECLARATIONS_FILE}")" = "$(package_declarations_digest)" ]
+}
+
+# package_declarations_are_recorded: whether the environment was last known to
+# hold everything the package declares now. Always true outside a checkout,
+# where only another plugin declares something else. An install newer than the
+# record is of a plugin that kept none.
+package_declarations_are_recorded() {
+  [ -n "${BASSTLER_CHECKOUT}" ] || return 0
+  [ -f "${BASSTLER_INSTALLED_DECLARATIONS_FILE}" ] || return 1
+  [ ! "${BASSTLER_INSTALLED_SOURCE_FILE}" -nt "${BASSTLER_INSTALLED_DECLARATIONS_FILE}" ] \
+    || return 1
+  [ "$(cat "${BASSTLER_INSTALLED_DECLARATIONS_FILE}")" = "$(package_declarations_digest)" ]
+}
+
 # missing_dependencies: prints the requirement specifiers - the package itself,
 # then the dependencies it declares - that BASSTLER_PYTHON does not have, space
 # separated, and nothing at all when it has every one of them. Returns 1
@@ -1204,6 +1267,10 @@ missing_dependencies() {
 # BASSTLER_INSTALL_WAIT_SECONDS: how long to wait for an install another live
 # process holds the lock for, before giving up on it.
 BASSTLER_INSTALL_WAIT_SECONDS="${BASSTLER_INSTALL_WAIT_SECONDS:-600}"
+# BASSTLER_INSTALL_LOCK_MINUTES: the age past which an install lock is taken over
+# whoever it names: its process number may be another program's by then, or that
+# of an ended process nothing has cleared away.
+BASSTLER_INSTALL_LOCK_MINUTES=30
 
 # package_dependencies_report: prints the status and the detail of the setup
 # report's package_dependencies row, tab separated. In bash because it must
@@ -1227,21 +1294,56 @@ package_dependencies_report() {
 
 # acquire_basstler_install_lock: takes BASSTLER_INSTALL_LOCK, waiting while a
 # live process holds it and taking it over from one that died holding it.
-# Returns 1 when it is still held after BASSTLER_INSTALL_WAIT_SECONDS.
+# Returns 1, setting BASSTLER_PACKAGE_STATE to locked when it is still held after
+# BASSTLER_INSTALL_WAIT_SECONDS, and to lock-unavailable when it cannot be made
+# or written, as in a read-only directory or on a full disk.
 acquire_basstler_install_lock() {
-  mkdir -p "${BASSTLER_INSTALL_LOCKS_DIRECTORY}"
-  local waited=0 holder
+  local waited=0 refused=0
+  mkdir -p "${BASSTLER_INSTALL_LOCKS_DIRECTORY}" 2>/dev/null
   until mkdir "${BASSTLER_INSTALL_LOCK}" 2>/dev/null; do
-    holder="$(cat "${BASSTLER_INSTALL_MARKER}" 2>/dev/null || true)"
-    if [ -n "${holder}" ] && ! kill -0 "${holder}" 2>/dev/null; then
-      rm -rf "${BASSTLER_INSTALL_LOCK}"
+    if [ ! -d "${BASSTLER_INSTALL_LOCK}" ]; then
+      # Its holder may have released it in between, but not time after time.
+      refused=$((refused + 1))
+      [ "${refused}" -lt 5 ] && continue
+      BASSTLER_PACKAGE_STATE=lock-unavailable
+      return 1
+    fi
+    if basstler_install_lock_is_stale; then
+      rm -rf "${BASSTLER_INSTALL_LOCK}" 2>/dev/null
+      if [ -d "${BASSTLER_INSTALL_LOCK}" ]; then
+        BASSTLER_PACKAGE_STATE=lock-unavailable
+        return 1
+      fi
       continue
     fi
-    [ "${waited}" -lt "${BASSTLER_INSTALL_WAIT_SECONDS}" ] || return 1
+    if [ "${waited}" -ge "${BASSTLER_INSTALL_WAIT_SECONDS}" ]; then
+      BASSTLER_PACKAGE_STATE=locked
+      return 1
+    fi
     sleep 1
     waited=$((waited + 1))
   done
-  printf '%s\n' "$$" > "${BASSTLER_INSTALL_MARKER}"
+  if ! printf '%s\n' "$$" 2>/dev/null > "${BASSTLER_INSTALL_MARKER}"; then
+    release_basstler_install_lock
+    BASSTLER_PACKAGE_STATE=lock-unavailable
+    return 1
+  fi
+}
+
+# basstler_install_lock_is_stale: whether whoever took the held lock is gone: the
+# process it names has ended, or it has named none for over a minute, as when
+# its holder was stopped or the disk filled up while taking it, or it is older
+# than BASSTLER_INSTALL_LOCK_MINUTES.
+basstler_install_lock_is_stale() {
+  local holder
+  [ -z "$(find "${BASSTLER_INSTALL_LOCK}" -maxdepth 0 \
+    -mmin "+${BASSTLER_INSTALL_LOCK_MINUTES}" 2>/dev/null)" ] || return 0
+  holder="$(cat "${BASSTLER_INSTALL_MARKER}" 2>/dev/null)"
+  if [ -n "${holder}" ]; then
+    ! kill -0 "${holder}" 2>/dev/null
+    return
+  fi
+  [ -n "$(find "${BASSTLER_INSTALL_LOCK}" -maxdepth 0 -mmin +1 2>/dev/null)" ]
 }
 
 # release_basstler_install_lock: gives BASSTLER_INSTALL_LOCK back.
@@ -1257,20 +1359,25 @@ release_basstler_install_lock() {
 #   installed           - BASSTLER_PACKAGE_REQUIREMENTS were installed
 #   unchecked           - what the package requires could not be read
 #   locked              - another process held the lock past the wait
+#   lock-unavailable    - the lock could not be made or written
 #   environment-failed  - no environment could be created
 #   install-failed      - installing BASSTLER_PACKAGE_REQUIREMENTS failed
 #   release-not-named   - outside a checkout, the plugin names no release to
 #                         install the package at
-# and returns 1 for the last five, when the package cannot be run.
+# and returns 1 for the last six, when the package cannot be run.
 ensure_basstler_package() {
   BASSTLER_PACKAGE_REQUIREMENTS=""
-  if ! acquire_basstler_install_lock; then
-    BASSTLER_PACKAGE_STATE=locked
-    return 1
-  fi
+  acquire_basstler_install_lock || return 1
   resolve_basstler_python
-  local status=0
-  install_basstler_package_where_needed || status=$?
+  # Read first: what a pull changes during the install is not installed by it.
+  local status=0 declarations
+  declarations="$(package_declarations_digest)"
+  if install_basstler_package_where_needed; then
+    record_complete_package "${declarations}"
+  else
+    status=1
+    record_failed_package "${declarations}"
+  fi
   release_basstler_install_lock
   return "${status}"
 }
@@ -1344,6 +1451,18 @@ remove_abandoned_basstler_environments() {
   done
 }
 
+# basstler_install_error: prints, on one line, the error in
+# BASSTLER_INSTALL_OUTPUT and the line after it, which names the cause where uv
+# knows one. The last line where none is marked as an error.
+basstler_install_error() {
+  local error
+  error="$(printf '%s\n' "${BASSTLER_INSTALL_OUTPUT}" \
+    | grep -m 1 -A 1 -E '^ *(error:|fatal:|×)' | tr -s ' \n' ' ')" || true
+  [ -n "${error}" ] || error="$(printf '%s' "${BASSTLER_INSTALL_OUTPUT}" | tail -1)"
+  error="${error# }"
+  printf '%s' "${error% }"
+}
+
 # basstler_package_failure_line: prints, on one line, why the package cannot be
 # run after ensure_basstler_package failed, and what to do about it.
 basstler_package_failure_line() {
@@ -1351,13 +1470,19 @@ basstler_package_failure_line() {
     locked)
       printf 'basstler is still being installed by another process after %ss; wait for it, or remove %s if no install is running\n' \
         "${BASSTLER_INSTALL_WAIT_SECONDS}" "${BASSTLER_INSTALL_LOCK}" ;;
+    lock-unavailable)
+      printf 'basstler cannot be installed: %s cannot be written; free space there or make it writable\n' \
+        "${BASSTLER_INSTALL_LOCK}" ;;
+    environment-unwritable)
+      printf 'basstler cannot be installed: %s cannot be written; free space there or make it writable\n' \
+        "${BASSTLER_ENVIRONMENT_DIRECTORY}" ;;
     environment-failed)
       printf 'could not create basstler'"'"'s environment at %s: %s\n' \
         "${BASSTLER_ENVIRONMENT_DIRECTORY}" \
         "$(printf '%s' "${BASSTLER_ENVIRONMENT_OUTPUT}" | tail -1)" ;;
     install-failed)
       printf 'could not install %s: %s - run: %s\n' "${BASSTLER_PACKAGE_REQUIREMENTS}" \
-        "$(printf '%s' "${BASSTLER_INSTALL_OUTPUT}" | tail -1)" \
+        "$(basstler_install_error)" \
         "${BASSTLER_INSTALL_COMMAND[*]}" ;;
     release-not-named)
       printf 'the plugin at %s names no release in its plugin.json, so there is no basstler package of its release to run - reinstall the plugin from the marketplace\n' \
@@ -1369,15 +1494,73 @@ basstler_package_failure_line() {
   esac
 }
 
-# ready_basstler_python: returns at once when the package is installed and
-# current; otherwise completes or waits on its install, and exits the calling
-# script with basstler_package_failure_line on stderr when it still cannot run.
+# ready_basstler_python: returns at once when the package is installed and can
+# import its module $1 (any, when not given), leaving to a process of its own
+# what a checkout's distributions declare since. Otherwise completes or waits on
+# its install, and exits the calling script with basstler_package_failure_line
+# on stderr when it still cannot run.
 ready_basstler_python() {
-  installed_package_is_current && return 0
+  if installed_package_is_current; then
+    package_declarations_are_recorded && return 0
+    # A checkout's own source is always found; what it imports may not be.
+    if "${BASSTLER_PYTHON}" -c "import basstler${1:+.$1}" > /dev/null 2>&1; then
+      { install_changed_declarations_later || true; } >&2
+      return 0
+    fi
+  fi
   if ! ensure_basstler_package; then
     basstler_package_failure_line >&2
     exit 1
   fi
+}
+
+# install_changed_declarations_later: starts installing what the checkout's
+# distributions declare since the install, once the calling script has ended, so
+# it neither waits nor runs a package that is being replaced. Prints why the
+# package runs as it is, and starts nothing where an install cannot work, has
+# just failed for the same declarations or is running. Prints nothing where the
+# failed install was repaired by hand since.
+install_changed_declarations_later() {
+  if package_declarations_failed; then
+    local missing
+    if missing="$(missing_dependencies)" && [ -z "${missing}" ]; then
+      record_complete_package "$(package_declarations_digest)"
+      return
+    fi
+    tail -n +2 "${BASSTLER_FAILED_DECLARATIONS_FILE}"
+    return
+  fi
+  if BASSTLER_INSTALL_WAIT_SECONDS=0 acquire_basstler_install_lock; then
+    # A failure that cannot be recorded would be repeated by every hook.
+    if ! { printf '\n' > "${BASSTLER_FAILED_DECLARATIONS_FILE}"; } 2>/dev/null; then
+      BASSTLER_PACKAGE_STATE=environment-unwritable
+    fi
+    release_basstler_install_lock
+    if [ "${BASSTLER_PACKAGE_STATE:-}" = environment-unwritable ]; then
+      basstler_package_failure_line
+      return
+    fi
+  elif [ "${BASSTLER_PACKAGE_STATE}" = locked ]; then
+    printf 'basstler runs as last installed in %s, while another process installs into it, holding %s\n' \
+      "${BASSTLER_ENVIRONMENT_DIRECTORY}" "${BASSTLER_INSTALL_LOCK}"
+    return
+  else
+    basstler_package_failure_line
+    return
+  fi
+  printf 'basstler runs as last installed in %s; what %s declares since is installed once this ends\n' \
+    "${BASSTLER_ENVIRONMENT_DIRECTORY}" "${BASSTLER_CHECKOUT}"
+  "${BASH}" -c 'source "$1" && install_basstler_package_after "$2"' \
+    install-basstler "${HOOKS_DIR}/resolve-personal-notes-config.sh" "$$" \
+    < /dev/null > /dev/null 2>&1 &
+}
+
+# install_basstler_package_after: installs what the package is missing once the
+# process $1 has ended, unless another process is installing or has done so.
+install_basstler_package_after() {
+  while kill -0 "$1" 2>/dev/null; do sleep 1; done
+  package_declarations_are_recorded && return
+  BASSTLER_INSTALL_WAIT_SECONDS=0 ensure_basstler_package
 }
 
 # require_basstler_python: exits the calling script, saying what to run, unless

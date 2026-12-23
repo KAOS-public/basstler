@@ -102,6 +102,30 @@ def test_the_lines_of_a_file_whose_name_is_not_ascii_are_its_own(repository):
     assert StagedLines(git=git).lines_by_file == {path.resolve(): {1, 2}}
 
 
+@pytest.mark.parametrize(
+    ("setting", "value"),
+    [("diff.interHunkContext", "5"), ("diff.shortened.textconv", "head -n 1")],
+)
+def test_only_the_changed_lines_are_read_however_git_shows_a_diff(
+    repository: Path, setting: str, value: str
+):
+    """
+    Lines between two changes are not counted as changed, and lines are counted in the
+    file itself, not in the text a person has git show for it.
+    """
+    TextFile(path=repository / ".gitattributes").write(text="*.py diff=shortened\n")
+    path = repository / "counted.py"
+    git = GitCommandRunner(working_directory=repository)
+    TextFile(path=path).write(text="first = 1\nsecond = 2\nthird = 3\n")
+    git.run("add", path.name)
+    git.run("commit", "--quiet", "--message", "Add the counted module")
+    TextFile(path=path).write(text="first = 10\nsecond = 2\nthird = 30\n")
+    git.run("add", path.name)
+    git.run("config", setting, value)
+
+    assert StagedLines(git=git).lines_by_file == {path.resolve(): {1, 3}}
+
+
 def test_code_a_staged_move_carries_over_unchanged_is_not_reported(repository):
     """
     Moving the module keeps its committed overlong docstring out of the check.

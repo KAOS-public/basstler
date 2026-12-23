@@ -6,13 +6,14 @@ thread notices.
 from __future__ import annotations
 
 import os
+import signal
 import sys
 import threading
 import time
 from dataclasses import dataclass
 from datetime import timedelta
-from types import TracebackType
-from typing import ClassVar
+from types import FrameType, TracebackType
+from typing import ClassVar, NoReturn
 
 from basstler.exit_codes import INTERRUPTED_EXIT_STATUS
 
@@ -37,8 +38,24 @@ class InterruptibleThreads:
 
     def __enter__(self) -> None:
         """
-        Begin the block.
+        Begin the block, which with :attr:`time_to_end` is interrupted at most once.
         """
+        is_noticed = signal.getsignal(signal.SIGINT) is signal.default_int_handler
+        if self.time_to_end is not None and is_noticed:
+            signal.signal(signal.SIGINT, self.interrupt_once)
+
+    @staticmethod
+    def interrupt_once(signal_number: int, frame: FrameType | None) -> NoReturn:
+        """
+        Interrupt the main thread, and ignore every later Ctrl-C, which would interrupt
+        what ends the process.
+
+        :param signal_number: The signal received.
+        :param frame: What the main thread ran.
+        :raises KeyboardInterrupt: Always.
+        """
+        signal.signal(signal_number, signal.SIG_IGN)
+        raise KeyboardInterrupt
 
     def __exit__(
         self,
@@ -54,6 +71,9 @@ class InterruptibleThreads:
         :param traceback: Where it was raised.
         """
         if not isinstance(exception, KeyboardInterrupt):
+            is_replaced = signal.getsignal(signal.SIGINT) is self.interrupt_once
+            if self.time_to_end is not None and is_replaced:
+                signal.signal(signal.SIGINT, signal.default_int_handler)
             return
         self.interrupted.set()
         if self.time_to_end is None:

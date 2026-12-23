@@ -96,6 +96,24 @@ def test_fetching_reports_the_configured_remote(notes_repository):
     )
 
 
+def test_notes_are_fetched_while_another_session_fetches_them(notes_repository):
+    """
+    A fetch another session of the clone overtakes still brings the latest notes.
+    """
+    notes_branch(notes_repository).fetch()
+    notes_repository.fetch_notes_elsewhere_during_the_next_fetch(new_notes=NOTES_FILE)
+    branch = notes_branch(notes_repository)
+
+    branch.fetch()
+
+    assert (
+        branch.git.read_file_at(
+            commit=FetchedBranchReference.PERSONAL_NOTES, path=str(NOTES_FILE)
+        )
+        == "second"
+    )
+
+
 def test_fetching_falls_back_to_the_current_branchs_upstream(notes_repository):
     """
     Fetching falls back to the current branchs upstream.
