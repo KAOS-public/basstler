@@ -538,7 +538,7 @@ class StatementReading(ExpressionReading):
         :param node: The step.
         """
         self.assume(*value.assumptions)
-        for shape in value.shapes:
+        for shape in value.ordered_shapes:
             certainty = value.certainty
             if isinstance(shape, ClassShape):
                 self.construct(shape, CallArguments(), node, certainty)

@@ -281,7 +281,7 @@ class CallReading(ObjectReading, ABC):
         self.assume(*called.assumptions)
         results = [
             self.call_shape(shape, called, arguments, node, called_name)
-            for shape in self.each_way(called.shapes)
+            for shape in self.each_way(called.ordered_shapes)
         ]
         if not results:
             return NOTHING
@@ -369,7 +369,7 @@ class CallReading(ObjectReading, ABC):
         :param value: What it is given.
         :param node: The step giving it.
         """
-        for shape in value.shapes:
+        for shape in value.ordered_shapes:
             receiver = shape.receiver if isinstance(shape, FunctionShape) else None
             if isinstance(shape, (FunctionShape, SuspendedShape)):
                 self.knowledge.used_as_values.add(shape.unit)
@@ -411,7 +411,7 @@ class CallReading(ObjectReading, ABC):
         value = self.having_attribute(value, name)
         self.assume(*value.assumptions)
         results: list[Value] = []
-        for shape in self.each_way(value.shapes):
+        for shape in self.each_way(value.ordered_shapes):
             if shape == NONE_TYPE and not name.startswith("__"):
                 continue
             method = self.attribute_of(shape, value, name, node)
@@ -1276,7 +1276,7 @@ class CallReading(ObjectReading, ABC):
 
     def call_own_methods(self, path: str, receiver: Value, node: ast.AST) -> None:
         used = path.rpartition(".")[2]
-        for shape in receiver.shapes:
+        for shape in receiver.ordered_shapes:
             if not isinstance(shape, InstanceShape):
                 continue
             order = self.knowledge.classes.lookup_order(shape.class_place)
@@ -1799,7 +1799,7 @@ class CallReading(ObjectReading, ABC):
         :return: What one of them is.
         """
         shapes: set[Shape] = set()
-        for shape in value.shapes:
+        for shape in value.ordered_shapes:
             known = isinstance(shape, InstanceShape) and len(shape.arguments) > position
             shapes |= (
                 shape.arguments[position]
@@ -2070,7 +2070,7 @@ class CallReading(ObjectReading, ABC):
         self.assume(*value.assumptions)
         given = [
             self.operate_on(shape, value, names, arguments, node)
-            for shape in self.each_way(value.shapes)
+            for shape in self.each_way(value.ordered_shapes)
         ]
         found = [one for one in given if one is not None]
         return found[0].joined(*found[1:]) if found else None
@@ -2238,7 +2238,7 @@ class CallReading(ObjectReading, ABC):
         :param pair: The key and its value.
         :param node: The step.
         """
-        for shape in pair.shapes:
+        for shape in pair.ordered_shapes:
             is_pair = isinstance(shape, InstanceShape) and len(shape.arguments) > 1
             with self.perhaps():
                 self.use_as_key(
@@ -2371,7 +2371,9 @@ class CallReading(ObjectReading, ABC):
         self.assume(*value.assumptions)
         found = [
             self.iterate_shape(shape, value, node, use)
-            for shape in self.each_way(list(self.exact_shapes(value)) or value.shapes)
+            for shape in self.each_way(
+                list(self.exact_shapes(value)) or value.ordered_shapes
+            )
         ]
         return found[0].joined(*found[1:]) if found else NOTHING
 
@@ -2576,7 +2578,9 @@ class CallReading(ObjectReading, ABC):
         self.assume(*value.assumptions)
         found: list[Value] = []
         may_discard = False
-        for shape in self.each_way(list(self.exact_shapes(value)) or value.shapes):
+        for shape in self.each_way(
+            list(self.exact_shapes(value)) or value.ordered_shapes
+        ):
             manager = self.instance(shape, value)
             if isinstance(shape, SuspendedShape):
                 found.append(self.resume(shape, value, node, gives_elements=True))
@@ -2645,7 +2649,7 @@ class CallReading(ObjectReading, ABC):
         :return: What it gives.
         """
         found: list[Value] = []
-        for shape in self.each_way(value.shapes):
+        for shape in self.each_way(value.ordered_shapes):
             if isinstance(shape, SuspendedShape):
                 found.append(self.resume(shape, value, node, gives_elements=False))
                 continue
@@ -2675,7 +2679,7 @@ class CallReading(ObjectReading, ABC):
         """
         self.assume(*value.assumptions)
         given = None
-        for shape in self.each_way(value.shapes):
+        for shape in self.each_way(value.ordered_shapes):
             one = self.instance(shape, value)
             if isinstance(shape, (ArgumentShape, UnknownShape)) or self.is_open(shape):
                 if isinstance(shape, ArgumentShape):

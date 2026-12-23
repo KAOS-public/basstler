@@ -343,7 +343,7 @@ class ObjectReading(UnitState, ABC):
         found = [
             self.attribute_of(shape, value, name, node)
             or self.unknown_attribute(shape, value, name, node)
-            for shape in self.each_way(value.shapes)
+            for shape in self.each_way(value.ordered_shapes)
         ]
         if not found:
             return NOTHING
@@ -702,7 +702,7 @@ class ObjectReading(UnitState, ABC):
         :return: What the descriptors give, ``None`` when none has the method.
         """
         found: list[Value] = []
-        for shape in self.each_way(held.shapes):
+        for shape in self.each_way(held.ordered_shapes):
             if not isinstance(shape, InstanceShape) or self.is_open(shape):
                 self.assume(Assumption.OPERATIONS_ARE_PLAIN)
                 continue
@@ -1039,7 +1039,7 @@ class ObjectReading(UnitState, ABC):
             self.leave_open(OpenReason.COMPUTED, node)
         part = PropertyPart.SETTER if value.is_reached else PropertyPart.DELETER
         place = DefinitionPlace(name)
-        for shape in self.each_way(holder.shapes):
+        for shape in self.each_way(holder.ordered_shapes):
             place = DefinitionPlace(name)
             if isinstance(shape, ModuleShape):
                 self.knowledge.replace_name(self.member_place(shape.place, name))
@@ -1197,7 +1197,7 @@ class ObjectReading(UnitState, ABC):
         :return: What one of its elements is.
         """
         shapes: set[Shape] = set()
-        for shape in value.shapes:
+        for shape in value.ordered_shapes:
             given = self.element_shapes(shape)
             shapes |= (
                 {UnknownShape(OpenReason.UNKNOWN_CLASS)} if given is None else given
@@ -1260,7 +1260,7 @@ class ObjectReading(UnitState, ABC):
         :param value: A value.
         :return: Each thing it may be but ``None``.
         """
-        for shape in value.shapes:
+        for shape in value.ordered_shapes:
             if not (
                 isinstance(shape, InstanceShape)
                 and shape.class_place.qualified_name == "builtins.NoneType"

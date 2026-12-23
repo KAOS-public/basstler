@@ -245,7 +245,7 @@ class ExpressionReading(CallReading, ABC):
 
         :param value: The value.
         """
-        for shape in value.shapes:
+        for shape in value.ordered_shapes:
             if isinstance(shape, FunctionShape):
                 self.knowledge.used_as_values.add(shape.unit)
 
@@ -527,7 +527,9 @@ class ExpressionReading(CallReading, ABC):
         value = self.evaluate(node.value)
         index = self.evaluate(node.slice)
         found: list[Value] = []
-        for shape in self.each_way(list(self.exact_shapes(value)) or value.shapes):
+        for shape in self.each_way(
+            list(self.exact_shapes(value)) or value.ordered_shapes
+        ):
             one = self.instance(shape, value)
             is_generic = isinstance(shape, LibraryShape) and self.is_immutable(shape)
             if is_generic or isinstance(shape, ClassShape):
@@ -893,7 +895,7 @@ class ExpressionReading(CallReading, ABC):
         receiver = self.own_receiver() if not written.args else None
         if receiver is None:
             return Value.unknown(OpenReason.UNKNOWN_BASE)
-        shape = next(iter(receiver.shapes))
+        shape = receiver.ordered_shapes[0]
         place = shape.class_place
         classes = self.knowledge.classes
         found: dict[object, Value] = {}
@@ -1107,7 +1109,7 @@ class ExpressionReading(CallReading, ABC):
             if is_written and isinstance(node.left.value, str)
             else ()
         )
-        for shape in self.each_way(given.shapes):
+        for shape in self.each_way(given.ordered_shapes):
             one = self.instance(shape, given)
             is_tuple = (
                 isinstance(shape, InstanceShape)
@@ -1296,7 +1298,7 @@ class ExpressionReading(CallReading, ABC):
         :param container: Where.
         :param node: The step.
         """
-        for shape in self.each_way(container.shapes):
+        for shape in self.each_way(container.ordered_shapes):
             one = self.instance(shape, container)
             is_own = isinstance(shape, ClassShape) or (
                 isinstance(shape, InstanceShape)
@@ -1739,7 +1741,9 @@ class ExpressionReading(CallReading, ABC):
         name = "__setitem__" if value.is_reached else "__delitem__"
         self.note_used_as_value(value)
         given = (index, value) if value.is_reached else (index,)
-        for shape in self.each_way(list(self.exact_shapes(holder)) or holder.shapes):
+        for shape in self.each_way(
+            list(self.exact_shapes(holder)) or holder.ordered_shapes
+        ):
             one = self.instance(shape, holder)
             has_code = isinstance(shape, InstanceShape) and (
                 shape.class_place in self.knowledge.classes.entries

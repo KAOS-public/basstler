@@ -6,10 +6,11 @@ it.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from collections.abc import Iterable
-from dataclasses import dataclass, field, replace
+from collections.abc import Hashable, Iterable
+from dataclasses import dataclass, field, fields, is_dataclass, replace
 from enum import StrEnum
 from functools import cache
+from operator import attrgetter
 
 from basstler.code_catalogue.effects.certainty import (
     Assumption,
@@ -335,6 +336,22 @@ class Shape:
         return self
 
 
+@cache
+def written_out(part: Hashable) -> str:
+    """
+    :param part: A shape, or something one is made of.
+    :return: Its text, the same in every run of the program.
+    """
+    if isinstance(part, frozenset):
+        return f"{{{', '.join(sorted(map(written_out, part)))}}}"
+    if isinstance(part, tuple):
+        return f"({', '.join(map(written_out, part))})"
+    if is_dataclass(part):
+        values = tuple(attrgetter(one.name)(part) for one in fields(part))
+        return type(part).__name__ + written_out(values)
+    return str(part)
+
+
 Shapes = frozenset[Shape]
 """
 Everything a value may be.
@@ -656,6 +673,16 @@ class Value:
             )
         kept = frozenset(shape.nested_up_to(depth - 1) for shape in self.shapes)
         return self if kept == self.shapes else replace(self, shapes=kept)
+
+    @property
+    def ordered_shapes(self) -> tuple[Shape, ...]:
+        """
+        :attr:`shapes` in an order that is the same in every run of the program, for
+        steps whose result depends on which is followed first.
+        """
+        if len(self.shapes) < 2:
+            return tuple(self.shapes)
+        return tuple(sorted(self.shapes, key=written_out))
 
     @property
     def is_reached(self) -> bool:

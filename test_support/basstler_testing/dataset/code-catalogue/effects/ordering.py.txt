@@ -1,0 +1,41 @@
+"""
+Steps that may be one of several things, followed one after the other.
+"""
+
+PARTS = [[]]
+
+
+class ClearingStep:
+    """
+    A step that empties what it is given.
+    """
+
+    def run(self, kept: list[list]) -> None:
+        """
+        calls: builtins.list.clear
+        changes: something held by argument kept
+        """
+        for part in kept:
+            part.clear()
+
+
+class FillingStep:
+    """
+    A step that adds to what it is given.
+    """
+
+    def run(self, kept: list[list]) -> None:
+        """
+        calls: builtins.list.extend
+        reads: ordering.PARTS
+        changes: argument kept
+        """
+        kept.extend(PARTS)
+
+
+def runs_one_of_two(step: ClearingStep | FillingStep) -> None:
+    """
+    calls: ordering.ClearingStep.run, ordering.FillingStep.run
+    reads: ordering.PARTS
+    """
+    step.run([])
