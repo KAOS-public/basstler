@@ -708,6 +708,11 @@ class DatasetLocation(PathEnumeration):
     A plan no item was added to yet, with a section after its empty list of items.
     """
 
+    PLAN_ITEM_OPENINGS = DIRECTORY / "plan-item-openings.yaml"
+    """
+    A plan whose items open with a quoted id, a commented id, or another key.
+    """
+
     PLAN_WITH_EXTERNAL_DEPENDENCIES = DIRECTORY / "plan-with-external-dependencies.yaml"
     """
     A plan whose one item has neither notes nor a branch, but depends on work outside

@@ -128,3 +128,71 @@ def test_the_first_item_is_added_in_place_of_no_items(written_items: str):
         ManifestKey.ITEMS.key: yaml.safe_load(ITEM_BLOCK),
     }
     assert "  # the first item comes next\n" in extended
+
+
+# %% the ways an item can open
+
+
+@pytest.mark.parametrize(
+    "item_identifier",
+    [
+        "quoted",
+        "commented",
+        "titled-first",
+        "noted-first",
+        "work/on-its-branch",
+        "beneath-its-dash",
+        "far-from-its-dash",
+    ],
+)
+def test_an_item_is_edited_however_it_opens(item_identifier: str):
+    """
+    Fields the item has and one it may lack are set on it alone, and every comment
+    stays.
+    """
+    manifest_text = TextFile(path=DatasetLocation.PLAN_ITEM_OPENINGS).read()
+    values_by_key = {
+        ManifestKey.TITLE: "Another title",
+        ManifestKey.STATUS: "in progress",
+        ManifestKey.NOTES: "Another note.\n",
+    }
+    changed_content = {key.key: value for key, value in values_by_key.items()}
+
+    patched = ManifestText.from_text(manifest_text=manifest_text).set_item_fields(
+        plan_identifier="plan-of-item-openings",
+        item_identifier=item_identifier,
+        values_by_key=values_by_key,
+    )
+
+    assert [
+        item.content for item in PlanManifest(content=yaml.safe_load(patched)).items
+    ] == [
+        {**item.content, **changed_content}
+        if item.identifier == item_identifier
+        else item.content
+        for item in PlanManifest(content=yaml.safe_load(manifest_text)).items
+    ]
+    assert comments_of(manifest_text=patched) == comments_of(
+        manifest_text=manifest_text
+    )
+
+
+def comments_of(*, manifest_text: str) -> list[str]:
+    """:return: Every comment of the manifest, in order."""
+    return [line.partition("#")[2] for line in manifest_text.split("\n") if "#" in line]
+
+
+def test_an_item_is_added_after_the_last_one_however_that_opens():
+    """
+    The comment after the items stays after them.
+    """
+    manifest_text = TextFile(path=DatasetLocation.PLAN_ITEM_OPENINGS).read()
+
+    extended = ManifestText.from_text(manifest_text=manifest_text).add_item(
+        block=ITEM_BLOCK
+    )
+
+    assert yaml.safe_load(extended)[ManifestKey.ITEMS.key] == [
+        *yaml.safe_load(manifest_text)[ManifestKey.ITEMS.key],
+        {ManifestKey.IDENTIFIER.key: "first-item"},
+    ]

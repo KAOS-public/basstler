@@ -59,47 +59,62 @@ class ManifestText:
         """
         What YAML reads the manifest's items from, ``None`` when it does not set them.
         """
+        return self.value_node(
+            mapping=yaml.compose(self.text, Loader=yaml.SafeLoader),
+            manifest_key=ManifestKey.ITEMS,
+        )
+
+    @staticmethod
+    def value_node(
+        *, mapping: yaml.Node, manifest_key: ManifestKey
+    ) -> yaml.Node | None:
+        """
+        :param mapping: The mapping to look in.
+        :param manifest_key: The key to look up.
+        :return: What the mapping sets the key to, ``None`` when it does not set it.
+        """
         return next(
-            (
-                value
-                for key, value in yaml.compose(self.text, Loader=yaml.SafeLoader).value
-                if key.value == ManifestKey.ITEMS.key
-            ),
+            (value for key, value in mapping.value if key.value == manifest_key.key),
             None,
         )
 
     def item_block_bounds(self) -> list[tuple[int, int]]:
         """
-        :return: The half-open line range of every item block, in manifest order; the
-            entries of ``waves`` and ``tracks`` are not item blocks, nor is an entry
-            nested in an item that opens as an item does.
+        :return: The half-open line range of every item block, in manifest order; none
+            when the items are not written one below the other.
         """
-        section = self.top_level_section(key=ManifestKey.ITEMS.key)
-        if section is None:
+        items = self.items_node
+        if items is None or not items.value or items.flow_style:
             return []
-        section_start, section_end = section
-        candidates = [
+        starts = [self.item_opening_line(item=item) for item in items.value]
+        after_items = self.text.count("\n", 0, items.end_mark.index)
+        if items.end_mark.index == len(self.text):
+            after_items = len(self.lines)
+        last_line = max(
             index
-            for index in range(section_start + 1, section_end)
-            if ManifestLinePattern.ITEM_START.matches(line=self.lines[index])
-        ]
-        if not candidates:
-            return []
-        item_indent = self.indentation_width(line=self.lines[candidates[0]])
-        starts = [
-            index
-            for index in candidates
-            if self.indentation_width(line=self.lines[index]) == item_indent
-        ]
+            for index in range(starts[-1], after_items)
+            if self.lines[index].strip()
+            and not ManifestLinePattern.TOP_LEVEL_KEY.matches(line=self.lines[index])
+        )
         end_of_items = next(
             (
                 index
-                for index in range(starts[-1] + 1, section_end)
-                if ManifestLinePattern.TOP_LEVEL_KEY.matches(line=self.lines[index])
+                for index in range(last_line + 1, after_items)
+                if self.lines[index].strip()
             ),
-            section_end,
+            after_items,
         )
         return list(itertools.pairwise([*starts, end_of_items]))
+
+    def item_opening_line(self, *, item: yaml.Node) -> int:
+        """
+        :param item: One of the manifest's items.
+        :return: The line of the marker that opens it.
+        """
+        line = self.text.count("\n", 0, item.start_mark.index)
+        while not self.lines[line].lstrip().startswith("-"):
+            line -= 1
+        return line
 
     def locate_item_block(
         self, *, plan_identifier: str, item_identifier: str
@@ -121,20 +136,32 @@ class ManifestText:
 
     def item_block_named(self, *, item_identifier: str) -> tuple[int, int] | None:
         """
-        :param item_identifier: The item's id.
-        :return: The half-open line range of the block that starts with that id, or
-            ``None`` when no block does.
+        :param item_identifier: The item's id, or its branch when it has no id.
+        :return: The half-open line range of that item's block, or ``None`` when no
+            block is that item's.
         """
-        opener = f"- {ManifestKey.IDENTIFIER.key}:"
+        blocks = self.item_block_bounds()
+        if not blocks:
+            return None
         return next(
             (
-                (start, end)
-                for start, end in self.item_block_bounds()
-                if self.lines[start].strip().removeprefix(opener).strip()
-                == item_identifier
+                block
+                for item, block in zip(self.items_node.value, blocks, strict=True)
+                if not item.flow_style
+                and self.identifier_of(item=item) == item_identifier
             ),
             None,
         )
+
+    def identifier_of(self, *, item: yaml.Node) -> str | None:
+        """
+        :param item: One of the manifest's items.
+        :return: The item's id, or its branch when it has no id.
+        """
+        name = self.value_node(
+            mapping=item, manifest_key=ManifestKey.IDENTIFIER
+        ) or self.value_node(mapping=item, manifest_key=ManifestKey.BRANCH)
+        return None if name is None else name.value
 
     def top_level_section(self, *, key: str) -> tuple[int, int] | None:
         """
@@ -226,15 +253,27 @@ class ManifestText:
                 return ItemIndentation()
             block = bounds[0]
         start, end = block
-        opening = self.lines[start]
-        marker = opening[: len(opening) - len(opening.lstrip(" "))] + "- "
-        for line in self.lines[start + 1 : end]:
-            if line.strip():
-                return ItemIndentation(
-                    marker=marker,
-                    field_indent=line[: len(line) - len(line.lstrip(" "))],
-                )
-        return ItemIndentation(marker=marker, field_indent=" " * len(marker))
+        marker_width = self.indentation_width(line=self.lines[start])
+        field_width = next(
+            self.indentation_width(line=line)
+            for line in (
+                self.without_marker(line_number=start),
+                *self.lines[start + 1 : end],
+            )
+            if line.strip() and not line.lstrip().startswith("#")
+        )
+        return ItemIndentation(
+            marker=" " * marker_width + "-".ljust(field_width - marker_width),
+            field_indent=" " * field_width,
+        )
+
+    def without_marker(self, *, line_number: int) -> str:
+        """
+        :param line_number: The line that opens an item.
+        :return: The line with a space in place of the item's marker, so that its field
+            stands as the item's other fields do.
+        """
+        return self.lines[line_number].replace("-", " ", 1)
 
     def last_populated_line(self, *, start: int, end: int) -> int:
         """
@@ -272,17 +311,24 @@ class ManifestText:
         )
         indentation = patched.item_indentation(block=(start, end))
         for manifest_key, value in values_by_key.items():
-            rendered = (
-                manifest_key.render(value=value, indentation=indentation)
-                .rstrip("\n")
-                .split("\n")
-            )
             existing = patched.item_field_line(
                 block=(start, end), manifest_key=manifest_key
             )
+            rendered = (
+                manifest_key.render(
+                    value=value,
+                    opening_the_item=existing == start,
+                    indentation=indentation,
+                )
+                .rstrip("\n")
+                .split("\n")
+            )
             if existing is not None:
                 replaced = patched.value_end(
-                    key_line=existing, end=end, manifest_key=manifest_key
+                    key_line=existing,
+                    key_indent=len(indentation.field_indent),
+                    end=end,
+                    manifest_key=manifest_key,
                 )
                 lines[existing:replaced] = rendered
                 end += len(rendered) - (replaced - existing)
@@ -291,7 +337,9 @@ class ManifestText:
                 (
                     index
                     for index in range(start, end)
-                    if ManifestLinePattern.BLOCK_VALUE.matches(line=lines[index])
+                    if self.indentation_width(line=lines[index])
+                    == len(indentation.field_indent)
+                    and ManifestLinePattern.BLOCK_VALUE.matches(line=lines[index])
                 ),
                 patched.last_populated_line(start=start, end=end) + 1,
             )
@@ -312,17 +360,20 @@ class ManifestText:
         """
         field_width = len(self.item_indentation(block=block).field_indent)
         start, end = block
+        lines = [self.without_marker(line_number=start), *self.lines[start + 1 : end]]
         return next(
             (
                 index
-                for index in range(start + 1, end)
-                if self.indentation_width(line=self.lines[index]) == field_width
-                and manifest_key.pattern.match(self.lines[index])
+                for index, line in enumerate(lines, start=start)
+                if self.indentation_width(line=line) == field_width
+                and manifest_key.pattern.match(line)
             ),
             None,
         )
 
-    def value_end(self, *, key_line: int, end: int, manifest_key: ManifestKey) -> int:
+    def value_end(
+        self, *, key_line: int, key_indent: int, end: int, manifest_key: ManifestKey
+    ) -> int:
         """
         One past the last line a key's value occupies.
 
@@ -331,13 +382,11 @@ class ManifestText:
         them sit flush with their key.
 
         :param key_line: The line the key sits on.
+        :param key_indent: How many columns stand before the key.
         :param end: One past the item block's last line.
         :param manifest_key: The key whose value is being measured.
         :return: One past the value's last line.
         """
-        if not manifest_key.is_block_styled:
-            return key_line + 1
-        key_indent = self.indentation_width(line=self.lines[key_line])
         entries_sit_flush = manifest_key.style is ValueStyle.SEQUENCE
         last_value_line = key_line
         for index in range(key_line + 1, end):
