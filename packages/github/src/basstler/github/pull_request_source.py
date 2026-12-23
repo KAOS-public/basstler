@@ -330,7 +330,7 @@ class GitHubPullRequestSource(PullRequestSource):
             records=self.client_for(
                 repository=lineage.upstream_repository
             ).open_pull_requests(),
-            repository=fork.full_name,
+            repository=fork,
         )
 
     def pull_request(

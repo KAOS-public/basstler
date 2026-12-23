@@ -26,7 +26,7 @@ import tempfile
 from abc import ABC, abstractmethod
 import dataclasses
 from functools import cached_property
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -725,7 +725,9 @@ class HubSite(SiteSection[SiteSummary]):
             )
         try:
             site = RepositorySite(
-                address=self.address,
+                address=replace(
+                    self.address, listed_repositories=self.hub.listed_repositories
+                ),
                 pull_request_source=self.pull_request_source,
                 notes=notes,
                 built_at=self.built_at,
