@@ -1,0 +1,24 @@
+{
+ "case": "pennylane-10099",
+ "files": [
+  "tests/templates/subroutines/arithmetic/test_semi_adder.py"
+ ],
+ "before": {
+  "passed": 118,
+  "not passed": 6
+ },
+ "S": {
+  "passed": 126,
+  "broken": [],
+  "gone": [],
+  "new and failing": [
+   "tests/templates/subroutines/arithmetic/test_semi_adder.py::TestSemiAdderPPM::test_ppm_correctness[3-2]"
+  ]
+ },
+ "R": {
+  "passed": 118,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}

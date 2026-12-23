@@ -1,0 +1,24 @@
+{
+ "case": "pennylane-10130",
+ "files": [
+  "tests/transforms/decompositions/test_crz_phase_gradient.py",
+  "tests/transforms/decompositions/test_rz_phase_gradient.py",
+  "tests/transforms/decompositions/test_select_pauli_rot_phase_gradient.py"
+ ],
+ "before": {
+  "passed": 82,
+  "not passed": 8
+ },
+ "S": {
+  "passed": 85,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 85,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}

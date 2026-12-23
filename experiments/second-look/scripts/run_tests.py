@@ -22,6 +22,10 @@ MOST_SECONDS = 400
 """How long the tests of one state may take."""
 
 
+MOST_TEST_FILES = 40
+"""With more files than this, only those in a folder named like that of a changed file run."""
+
+
 def is_test(path: str) -> bool:
     """:return: Whether a path is a test file."""
     name = path.rsplit("/", 1)[-1]
@@ -91,6 +95,9 @@ def test_case(case: dict, places: dict[str, Path]) -> tuple:
         if is_test(path)
         and (path in touched or path.rsplit("/", 1)[-1].removeprefix("test_").removesuffix(".py").removesuffix("_test") in stems - {"init", "const", "utils", "common", "client", "api"})
     )  # fmt: skip
+    if len(tests) > MOST_TEST_FILES:
+        near = {path.rsplit("/", 2)[-2] for path in touched if path.count("/") > 1}
+        tests = [path for path in tests if path in touched or path.rsplit("/", 2)[-2] in near]  # fmt: skip
     results = {}
     for state, edits in {"before": "", **runs}.items():
         folder = places["work"] / f"tests-{case['key']}-{state}"

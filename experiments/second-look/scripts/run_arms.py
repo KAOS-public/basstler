@@ -1,10 +1,10 @@
 """Runs the arms on every pull request, each in a fresh copy of the prepared folder.
 
-Usage: run_arms.py CASES_FILE FOLDERS LIBRARIES WORK RUNS_FOLDER HIDDEN PARALLEL ARMS LAST_START PUBLISH...
+Usage: run_arms.py CASES_FILE FOLDERS LIBRARIES WORK RUNS_FOLDER HIDDEN PARALLEL ARMS PUBLISH...
 
 The model is read from ``ARM_MODEL``. A run that has a file already is not repeated; one that was cut off gets no file and stops the
-program, so the next start repeats it from its beginning. ``LAST_START`` is the time (UTC, ISO) after which no run starts, ``PUBLISH`` the
-command called after every finished run.
+program, so the next start repeats it from its beginning. Before every run the used share of the account's weekly limit is read with one
+tiny call to the model named in ``PROBE_MODEL``. ``PUBLISH`` is the command called after every finished run.
 """
 
 from __future__ import annotations
@@ -17,7 +17,6 @@ import subprocess
 import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime
 from pathlib import Path
 
 from headless_agent import HERE, run
@@ -36,6 +35,18 @@ CUT = threading.Event()
 
 PUBLISHING = threading.Lock()
 """Held while a finished run is pushed."""
+
+NO_NEW_ONE = 0.80
+"""The used share of the weekly limit from which only a pull request with a started run goes on."""
+
+NOTHING_MORE = 0.88
+"""The used share of the weekly limit from which no run starts."""
+
+STARTING = threading.Lock()
+"""Held while it is decided whether a run may start."""
+
+STARTED: set[str] = set()
+"""The pull requests with a run that has started or finished."""
 
 FINDINGS = {
     "type": "object",
@@ -67,13 +78,47 @@ def edits_of(folder: Path) -> str:
     ).stdout  # fmt: skip
 
 
+def used_share() -> float:
+    """:return: The used share of the account's weekly limit, 1 when it cannot be read."""
+    output = subprocess.run(
+        ["claude", "-p", "--restricted", "--strict-mcp-config", "--no-session-persistence", "--model", os.environ["PROBE_MODEL"],
+         "--tools", "", "--output-format", "stream-json", "--verbose"],
+        input="Say ok.", capture_output=True, encoding="utf-8", cwd="/work/empty",
+    ).stdout  # fmt: skip
+    events = [json.loads(line) for line in output.splitlines() if line.startswith("{")]
+    shares = [
+        found["utilization"]
+        for one in events
+        if one.get("type") == "rate_limit_event"
+        for found in [one["rate_limit_info"].get("unifiedWindows", {}).get("seven_day")]
+        if found
+    ]
+    return max(shares, default=1.0)
+
+
+def may_start(key: str) -> bool:
+    """:return: Whether a run of this pull request may start now, by the used share of the weekly limit."""
+    with STARTING:
+        if CUT.is_set():
+            return False
+        share = used_share()
+        print("weekly limit used", share, flush=True)
+        if share >= NOTHING_MORE:
+            CUT.set()
+            return False
+        if share >= NO_NEW_ONE and key not in STARTED:
+            return False
+        STARTED.add(key)
+        return True
+
+
 def one_run(case: dict, arm: str, places: dict[str, Path]) -> tuple:
     """:return: What to print about one run, whose file is written."""
     name = f"{case['key']}-{arm}"
     target = places["runs"] / f"{name}.json"
     if target.exists():
         return name, "kept"
-    if CUT.is_set() or datetime.now(UTC) >= datetime.fromisoformat(sys.argv[9]):
+    if not may_start(case["key"]):
         return name, "not started"
     folder = places["work"] / name
     if folder.exists():
@@ -116,7 +161,7 @@ def one_run(case: dict, arm: str, places: dict[str, Path]) -> tuple:
     target.write_text(json.dumps(outcome, indent=1), encoding="utf-8")
     shutil.rmtree(folder)
     with PUBLISHING:
-        subprocess.run([*sys.argv[10:], f"Keep the raw outcome of {name}"], check=False)
+        subprocess.run([*sys.argv[9:], f"Keep the raw outcome of {name}"], check=False)
     return name, answer.get("subtype"), outcome["seconds"], answer.get("total_cost_usd"), len(outcome["steps"]), len(outcome["edits"].splitlines())  # fmt: skip
 
 
@@ -131,6 +176,7 @@ def main() -> None:
     places["runs"].mkdir(parents=True, exist_ok=True)
     places["work"].mkdir(parents=True, exist_ok=True)
     cases = json.loads(places["cases"].read_text(encoding="utf-8"))
+    STARTED.update(path.stem.rsplit("-", 1)[0] for path in places["runs"].glob("*.json"))  # fmt: skip
     jobs = []
     for case in cases:
         wanted = [arm for arm in arms if arm != "B" or case.get("place", 1) % 2]

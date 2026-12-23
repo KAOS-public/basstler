@@ -1,0 +1,23 @@
+{
+ "case": "core-181386",
+ "files": [
+  "tests/components/flow_it/test_fan.py",
+  "tests/components/flow_it/test_switch.py"
+ ],
+ "before": {
+  "passed": 13,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 16,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 15,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}

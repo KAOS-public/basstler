@@ -1,0 +1,36 @@
+{
+ "case": "xagent-2421",
+ "files": [
+  "tests/core/memory/test_lancedb.py",
+  "tests/core/test_config.py",
+  "tests/core/tools/core/RAG_tools/LanceDB/test_jieba_dictionary.py",
+  "tests/core/tools/core/RAG_tools/core/test_config.py",
+  "tests/core/tools/core/RAG_tools/kb/test_collection_handle.py",
+  "tests/core/tools/core/RAG_tools/kb/test_collection_handle_search.py",
+  "tests/core/tools/core/RAG_tools/retrieval/test_search_sparse.py",
+  "tests/core/tools/core/RAG_tools/storage/test_lancedb_stores.py",
+  "tests/core/tools/core/RAG_tools/utils/test_lancedb_query_utils.py",
+  "tests/providers/vector_store/test_lancedb.py",
+  "tests/web/test_config.py"
+ ],
+ "before": {
+  "passed": 802,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 815,
+  "broken": [],
+  "gone": [
+   "tests/core/tools/core/RAG_tools/utils/test_lancedb_query_utils.py::test_build_fts_query_keeps_ascii_punctuation_inside_a_term[it's]"
+  ],
+  "new and failing": [
+   "tests/core/tools/core/RAG_tools/utils/test_lancedb_query_utils.py::test_build_fts_query_drops_punctuation_but_keeps_words[a=b|c\\u2192d-terms6]"
+  ]
+ },
+ "R": {
+  "passed": 804,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}

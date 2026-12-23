@@ -1,0 +1,22 @@
+{
+ "case": "mteb-5386",
+ "files": [
+  "tests/test_models/test_cached_embedding_wrapper.py"
+ ],
+ "before": {
+  "passed": 4,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 4,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 4,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}

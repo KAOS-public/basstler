@@ -108,4 +108,13 @@ anything about a reviewer's time. A cited study found that a model raised about 
 
 ## Changes after the push
 
-None yet.
+All of these were made before any grade of a counted run was made or read.
+
+- **When runs start and when the first go ends** (23 December 2026, 15:25 UTC, 15 pull requests finished). The limit "no counted run starts after
+  16:00 UTC" is replaced by the account's own count of its weekly limit, which is what the hour stood for. It is read before every run. From 80% used on,
+  no new pull request is started and only the open one is finished; from 88% on, nothing starts. What is then missing runs after the weekly limit
+  starts anew (25 December 2026, 03:00 UTC), with the same prompts, order and rules.
+- **Nothing is graded between the two goes.** The protocol allowed to report the complete groups after the first go. Instead all 30 are graded together
+  after the last counted run, so that no known grade can touch a later run or grade.
+- **The project's tests** (`run_tests.py`): colours in the output are switched off, because they hid the outcome of tests from the script; and when more
+  than 40 test files match the changed files by name, only those in a matching folder are run, because one project has hundreds of files of the same name.

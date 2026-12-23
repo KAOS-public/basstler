@@ -1,0 +1,24 @@
+{
+ "case": "basstler-139",
+ "files": [
+  "tests/hooks/test_save_plan.py",
+  "tests/plan_site/test_build_start.py",
+  "tests/plan_site/test_publication.py"
+ ],
+ "before": {
+  "passed": 85,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 91,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 87,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}
