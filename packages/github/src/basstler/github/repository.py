@@ -400,6 +400,14 @@ class Repository(GitRepository):
         """
         return f"{self.api_path}/pulls"
 
+    @property
+    def every_pull_request_path(self) -> str:
+        """
+        The REST path listing the repository's pull requests, open and closed.
+        """
+        query = urlencode({"state": "all", "per_page": 100})
+        return f"{self.pull_requests_path}?{query}"
+
     def pull_request_path(self, *, number: int) -> str:
         """
         :param number: The pull request's number.

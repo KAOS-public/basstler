@@ -24,9 +24,11 @@ raw-options = {root = "../.."}
 [tool.hatch.metadata.hooks.basstler-sibling-pins]
 family = "basstler"
 dependencies = [
+    "cyclopts>=5.3",
     "pydantic>=2.12",
     "pyyaml>=6.0.1",
     "basstler-core",
+    "basstler-git",
     "basstler-github",
     "basstler-plan",
 ]

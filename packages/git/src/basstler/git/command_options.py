@@ -172,6 +172,11 @@ class GitOption(StrEnum):
     Lists a commit from its root, wherever git runs.
     """
 
+    FULL_OBJECT_NAMES = "--no-abbrev"
+    """
+    Prints object hashes at their full length.
+    """
+
     GET = "--get"
     """
     Prints the value of the configuration key named.
@@ -262,6 +267,11 @@ class GitOption(StrEnum):
     Leaves out peeled tags and pseudo-references.
     """
 
+    NO_RENAMES = "--no-renames"
+    """
+    Lists a renamed file as one deleted and one added.
+    """
+
     NO_SUBMODULES = "--recurse-submodules=no"
     """
     Leaves submodules unfetched.
@@ -347,6 +357,11 @@ class GitOption(StrEnum):
     QUIET = "--quiet"
     """
     Prints nothing but errors; for a diff, answers only in the exit status.
+    """
+
+    RAW_CHANGES = "--raw"
+    """
+    Lists each changed file with the objects it held before and after.
     """
 
     RECURSIVE = "-r"

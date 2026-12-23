@@ -102,3 +102,16 @@ more often than those.
 
 A hypothesis with fewer than 10 decided cases on the test dates is reported as not
 decided, not as confirmed.
+
+## Notes added later
+
+**2026-12-23, before the test dates were run.**
+
+- The model was chosen on the forecast dates of 2 to 22 November alone and is frozen from
+  here on: the package `basstler.recommender.forecast` as first committed.
+- H4 is judged with the check the command uses. It replays the forecasts of *single steps*
+  over the last 28 days, because whole plans too rarely get a 9-of-10 date within the 60
+  days played to judge by.
+- To see that the command runs, it was run once on today's plans. It printed no date:
+  of 37 earlier 9-of-10 dates of the last weeks only 12 had come true. That is a look at
+  part of the test period before the test run. Nothing in the model was changed after it.
