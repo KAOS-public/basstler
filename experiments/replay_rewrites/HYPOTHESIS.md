@@ -120,3 +120,10 @@ the test half stops were seen before the method was settled. They already decide
 What is still open, and is tested as planned: whether replaying #523 brings those 19 across it, how
 far they then get, whether the results are right, and whether a merge driver does the same. Time is
 short, so only #523 gets a program; the older rewrites get none.
+
+**23 December, 12:45 UTC, the method is frozen, before it ran on the test half.** Settled on 455 to
+462 and 496, the nine of the settling half: the replay of #523 is run with git's own line merge and,
+beside it, with mergiraf as the merge driver for every merge. On the nine, the line merge brings 1
+through (496) and mergiraf 4 (455, 456, 457, 496); mergiraf in small steps without any replay also
+brings 4 through (455 to 458). In the test half only 347 and 464 to 473 reach #523 and lack it, so
+only they are run; for every other pull request the replay makes the same merges as the small steps.

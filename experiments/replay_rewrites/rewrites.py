@@ -147,6 +147,17 @@ class RewrittenFiles:
     The places the program left alone because it could not tell, by path.
     """
 
+    @property
+    def places(self) -> tuple[str, ...]:
+        """
+        Each of these places, after the path of its file.
+        """
+        return tuple(
+            f"{path}: {place}"
+            for path, places in self.undecided.items()
+            for place in places
+        )
+
 
 @dataclass(frozen=True, kw_only=True)
 class KeywordOnlyRewrite:
@@ -160,12 +171,12 @@ class KeywordOnlyRewrite:
     A clone holding the default branch.
     """
 
-    commit: str = "ddc3c9f39"
+    commit: str = "ddc3c9f39ad92299445848587565d4ec6e7e63fe"
     """
     The commit of the default branch that brought the rewrite.
     """
 
-    renaming_commit: str = "5b47defd5"
+    renaming_commit: str = "5b47defd53af866164b612de6863bc20743a7a6c"
     """
     The commit in it that did nothing but rename.
     """
