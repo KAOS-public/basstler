@@ -4,6 +4,7 @@ The failures of reading and writing the personal-notes branch.
 
 from __future__ import annotations
 
+from abc import ABC
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
@@ -39,6 +40,70 @@ class NotesBranchMissingError(DataclassException, RuntimeError):
 
     def suggest_correction(self) -> str:
         return f"run {PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.path_under_exported_root} first"
+
+
+@dataclass(kw_only=True)
+class NotesRepositoryNotSavedToError(DataclassException, RuntimeError, ABC):
+    """
+    Raised when the notes are kept in a repository a save did not reach, so nothing was
+    saved.
+    """
+
+    remote: str
+    """
+    The remote or URL naming the notes repository.
+    """
+
+    @property
+    def shown_remote(self) -> str:
+        """
+        :attr:`remote`, without a credential it holds.
+        """
+        return CredentialRedaction.from_environment().redacted(text=self.remote)
+
+    def suggest_correction(self) -> str:
+        return (
+            f"run {PluginLocation.SESSION_START_SCRIPT.path_under_exported_root}, which "
+            f"reads the notes from there or says how to reach it, then save again"
+        )
+
+
+@dataclass(kw_only=True)
+class NotesRepositoryNotReachedError(NotesRepositoryNotSavedToError):
+    """
+    Raised when git cannot read the repository named for the notes.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"nothing was saved: the notes repository '{self.shown_remote}' cannot be "
+            f"reached, and notes are saved nowhere else"
+        )
+
+
+@dataclass(kw_only=True)
+class PointerNotFollowedError(NotesRepositoryNotSavedToError):
+    """
+    Raised when the project's own notes branch points to the notes repository, and no
+    session start followed the pointer yet.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"nothing was saved: the notes are kept in '{self.shown_remote}', which the "
+            f"pointer on this repository's notes branch names and this clone does not "
+            f"follow yet"
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        Add to :meth:`NotesRepositoryNotSavedToError.suggest_correction` what keeps the
+        session start from following the pointer.
+        """
+        return (
+            f"{super().suggest_correction()}; remove a setting that names another "
+            f"remote first"
+        )
 
 
 @dataclass(kw_only=True)

@@ -211,8 +211,15 @@ If the resolved remote doesn't have the notes branch, the hook tries one more: t
 currently checked-out branch already tracks. That covers the common case of a fork added under some
 name other than `origin`, with no configuration at all.
 
-Reads use the fallback; `create-personal-notes-branch.sh` never creates there. `save-personal-notes.sh`
-writes back to whichever remote actually served the notes, and the header always names it.
+Reads use the fallback; `create-personal-notes-branch.sh` never creates there. A save writes back to
+whichever remote actually served the notes, and the header always names it.
+
+### Saves go only to the notes repository that is named
+
+Once the git config, the variable or `origin`'s pointer names a remote other than `origin`, every
+save goes there and nowhere else. A save that cannot reach that repository fails, leaves what you
+wrote where it is, names the repository and says how to reach it; the session start says so too. A
+setting that names a remote the clone does not have names no repository, so the fallback serves.
 
 ## Starting from a fresh base
 
@@ -290,7 +297,8 @@ the narrative that doesn't belong in structured data.
   [`plan-updates-since.sh`](./plan-updates-since.sh) `<plan-id> [--since <sha>]`. Every
   `session-start.sh` run stamps the notes-branch commit it just fetched (kept in the repository's git
   directory as `basstler/plan-state-sync-sha`), so this can diff the plan's directory from that stamp and print
-  only the tracking-issue comments newer than it. Needs no Claude Code session: it prefers the `gh`
+  only the tracking-issue comments newer than it. A check then moves the baseline of the plan it
+  checked, never of another one. Needs no Claude Code session: it prefers the `gh`
   CLI when installed, otherwise `GH_TOKEN`/`GITHUB_TOKEN` with `curl`.
 - Know which Python dependencies are absent →
   [`packages/notes/src/basstler/setup/dependencies.py`](../../packages/notes/src/basstler/setup/dependencies.py), which prints the

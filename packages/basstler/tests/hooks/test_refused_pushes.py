@@ -1,6 +1,7 @@
 """
-Tests of what every script pushing to the personal-notes branch prints and returns when
-the push is refused, run against a local bare repository that refuses every push.
+Tests of every script pushing to the personal-notes branch, run against a local bare
+repository: what it prints and returns when the push is refused, and what in the
+clone does not stop it.
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ import pytest
 import basstler.github
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.plan.locations import PlanPluginLocation
-from basstler_testing.constants.notes import ClaudeLocalSection
+from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
 from basstler_testing.constants.paths import (
     DatasetLocation,
     PersonalNotesPath,
@@ -161,6 +162,48 @@ def test_a_refused_push_fails_the_script_and_is_shown_without_a_credential(
     assert TOKEN not in result.stdout + result.stderr
 
 
+# %% files the clone ignores
+
+
+def published_paths(repository: ScratchRepository) -> set[str]:
+    """
+    :return: The path of every file on the notes branch, none while there is no branch.
+    """
+    listing = repository.run_git_allowing_failure(
+        "ls-tree",
+        "-r",
+        "--name-only",
+        ScratchBranch.PERSONAL_NOTES,
+        cwd=repository.notes_remote_path,
+    )
+    return set(listing.stdout.splitlines())
+
+
+@pytest.mark.parametrize(
+    "script", PUSHING_SCRIPTS, ids=lambda script: script.script_name
+)
+def test_a_script_saves_a_new_file_the_clone_ignores(
+    pushing_repository: ScratchRepository, script: PushingScript
+):
+    """
+    A person who keeps ``.claude`` out of their commits still wants their notes saved.
+    """
+    if not script.creates_the_branch:
+        pushing_repository.publish_notes_branch(
+            files={ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
+        )
+    pushing_repository.resolve_notes_remote_to()
+    pushing_repository.ignore_every_file()
+    before = published_paths(pushing_repository)
+
+    result = pushing_repository.run_hook_script(
+        *script.arguments, script_name=script.script_name
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert before < published_paths(pushing_repository)
+
+
 # %% every message of the scripts
 
 RAW_REMOTES = (
@@ -267,3 +310,63 @@ def test_a_remote_with_more_than_the_ssh_user_before_its_host_shows_the_host_alo
     )
 
     assert shown.strip() == f"ssh://git@{ADDRESS}/a/b@v1 https://***@{ADDRESS}/a/b"
+
+
+# %% the project's hooks
+
+
+@pytest.mark.parametrize(
+    "script", PUSHING_SCRIPTS, ids=lambda script: script.script_name
+)
+def test_a_checkout_hook_of_the_project_does_not_stop_a_script(
+    pushing_repository: ScratchRepository, script: PushingScript
+):
+    """
+    The notes branch carries none of the files such a hook works on.
+    """
+    if not script.creates_the_branch:
+        pushing_repository.publish_notes_branch(
+            files={ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
+        )
+    pushing_repository.resolve_notes_remote_to()
+    pushing_repository.fail_after_every_checkout()
+
+    result = pushing_repository.run_hook_script(
+        *script.arguments, script_name=script.script_name
+    )
+
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize(
+    "script", PUSHING_SCRIPTS[:3], ids=lambda script: script.script_name
+)
+def test_a_save_the_projects_push_hook_refuses_names_that_hook(
+    pushing_repository: ScratchRepository, script: PushingScript
+):
+    """
+    The hook's own message is shown, and what was to be saved stays where it is.
+    """
+    pushing_repository.publish_notes_branch(
+        files={ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
+    )
+    pushing_repository.resolve_notes_remote_to()
+    local_instructions = TextFile(
+        path=pushing_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
+    )
+    written = local_instructions.read()
+    hook_name, hook_message = "pre-push", "run the project's checks first"
+    shutil.copy(
+        DatasetLocation.MESSAGE_REFUSING_HOOK,
+        pushing_repository.project_root / ".git" / "hooks" / hook_name,
+    )
+    pushing_repository.run_git("config", "refusal.message", hook_message)
+
+    result = pushing_repository.run_hook_script(
+        *script.arguments, script_name=script.script_name
+    )
+
+    assert result.returncode == 1
+    assert hook_message in result.stderr.splitlines()
+    assert hook_name in result.stderr
+    assert local_instructions.read() == written

@@ -604,6 +604,26 @@ def test_no_copy_is_kept_of_a_saved_edit_when_another_session_saves_after_it(
     assert kept_copies(session_repository) == []
 
 
+def test_no_copy_is_kept_when_progress_was_saved_from_a_file(
+    session_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    The section still holds what the session start wrote, which nobody edited.
+    """
+    start_session(session_repository)
+    source = TextFile(path=tmp_path / "progress.md")
+    source.write(text="- From the file.\n")
+    saving = session_repository.run_hook_script(
+        *("--branch", ScratchBranch.WORK, "--source", source.path.as_posix()),
+        script_name=PluginLocation.PULL_REQUEST_PROGRESS_SAVING_SCRIPT.name,
+    )
+
+    start_session(session_repository)
+
+    assert saving.returncode == 0, saving.stderr
+    assert kept_copies(session_repository) == []
+
+
 def test_no_copy_is_kept_of_the_progress_of_a_branch_left_since(
     session_repository: ScratchRepository,
 ):

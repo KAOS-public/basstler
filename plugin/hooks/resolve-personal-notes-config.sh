@@ -95,6 +95,7 @@ NOTES_REPOSITORY_RECORD="${REPOSITORY_STATE_DIRECTORY}/notes-repository"
 # resolve_notes_remote: sets NOTES_REMOTE, the remote name or URL every read and write
 # of the notes branch goes to - git config > environment variable > the repository
 # NOTES_REPOSITORY_RECORD names > origin - and NOTES_REMOTE_SOURCE to which of them.
+NOTES_REMOTE_DEFAULT_SOURCE="built-in default"
 resolve_notes_remote() {
   NOTES_REMOTE="$(git config --get claude.personalNotesRemote || true)"
   NOTES_REMOTE_SOURCE="git config claude.personalNotesRemote"
@@ -108,19 +109,21 @@ resolve_notes_remote() {
   fi
   if [ -z "${NOTES_REMOTE}" ]; then
     NOTES_REMOTE="origin"
-    NOTES_REMOTE_SOURCE="built-in default"
+    NOTES_REMOTE_SOURCE="${NOTES_REMOTE_DEFAULT_SOURCE}"
   fi
 }
 resolve_notes_remote
 
-# follow_notes_repository_pointer: reads the pointer on origin's notes branch, records
-# the repository it names in NOTES_REPOSITORY_RECORD, and resolves NOTES_REMOTE again.
+# follow_notes_repository_pointer: reads the pointer on the notes branch of remote $1,
+# origin where none is given, records the repository it names in NOTES_REPOSITORY_RECORD,
+# and resolves NOTES_REMOTE again.
 # Sets NOTES_REPOSITORY_POINTER_STATE - overridden (a setting names the remote, so the
 # pointer is not read), not-read (origin's notes branch could not be fetched, the record
 # kept), none, followed, names-origin or unreadable (the last two refused) - and
 # NOTES_REPOSITORY_POINTED to the repository the pointer names, with
 # SHOWN_NOTES_REPOSITORY_POINTED what messages name it as.
 follow_notes_repository_pointer() {
+  local pointing_remote="${1:-origin}"
   NOTES_REPOSITORY_POINTED=""
   SHOWN_NOTES_REPOSITORY_POINTED=""
   if [ -n "$(git config --get claude.personalNotesRemote || true)" ] \
@@ -128,7 +131,7 @@ follow_notes_repository_pointer() {
     NOTES_REPOSITORY_POINTER_STATE="overridden"
     return 0
   fi
-  if ! git fetch --quiet --no-write-fetch-head origin \
+  if ! git fetch --quiet --no-write-fetch-head "${pointing_remote}" \
       "+refs/heads/${NOTES_BRANCH}:${NOTES_REPOSITORY_POINTER_REFERENCE}" 2>/dev/null; then
     NOTES_REPOSITORY_POINTER_STATE="not-read"
     return 0
@@ -143,7 +146,7 @@ follow_notes_repository_pointer() {
     SHOWN_NOTES_REPOSITORY_POINTED="$(remote_without_credentials "${NOTES_REPOSITORY_POINTED}")"
     if [ -z "${NOTES_REPOSITORY_POINTED}" ]; then
       NOTES_REPOSITORY_POINTER_STATE="unreadable"
-    elif are_the_same_repository "${NOTES_REPOSITORY_POINTED}" origin; then
+    elif are_the_same_repository "${NOTES_REPOSITORY_POINTED}" "${pointing_remote}"; then
       NOTES_REPOSITORY_POINTER_STATE="names-origin"
     else
       mkdir -p "$(dirname "${NOTES_REPOSITORY_RECORD}")"
@@ -245,12 +248,10 @@ fetch_personal_notes_branch_from() {
 # separated list of every remote that was tried (for callers that want to
 # report it), and returns 1.
 #
-# Read-only fallback: this never affects where create-personal-notes-branch.sh
-# creates the branch, or (by itself) where save-personal-notes.sh pushes an
-# edit back to - callers that push should push back to ACTIVE_NOTES_REMOTE,
-# i.e. wherever the branch was actually read from, not unconditionally to
-# NOTES_REMOTE, so a save always lands on the same remote the notes came from.
+# For reading only: a save fetches with fetch_notes_to_save, and pushes back to
+# ACTIVE_NOTES_REMOTE, the remote the notes came from.
 fetch_personal_notes_branch() {
+  ACTIVE_NOTES_REMOTE=""
   ATTEMPTED_NOTES_REMOTES="$(remote_without_credentials "${NOTES_REMOTE}")"
   if fetch_personal_notes_branch_from "${NOTES_REMOTE}" "${CONFIGURED_NOTES_SOURCE}"; then
     ACTIVE_NOTES_REMOTE="${NOTES_REMOTE}"
@@ -271,6 +272,86 @@ fetch_personal_notes_branch() {
   fi
 
   return 1
+}
+
+# saves_go_only_to_the_named_repository: whether a remote other than origin is named for
+# the notes, so nothing is saved anywhere else. A name no remote has names none.
+saves_go_only_to_the_named_repository() {
+  [ "${NOTES_REMOTE}" != origin ] && [ -n "$(remote_url "${NOTES_REMOTE}")" ]
+}
+
+# named_repository_serves_the_notes: whether the notes last fetched may be saved, since
+# they came from the repository that is named for them, or none is.
+named_repository_serves_the_notes() {
+  ! saves_go_only_to_the_named_repository || [ "${ACTIVE_NOTES_REMOTE}" = "${NOTES_REMOTE}" ]
+}
+
+# notes_repository_access: prints how a cloud session gets the notes repository attached,
+# then runs $1; nothing where it reaches it, elsewhere, or without the package.
+notes_repository_access() {
+  "${BASSTLER_PYTHON}" -m "${NOTES_ACCESS_MODULE}" --retry "$1" 2>/dev/null || true
+}
+
+# notes_repository_is_reachable: whether git can read NOTES_REMOTE.
+notes_repository_is_reachable() {
+  git ls-remote "${NOTES_REMOTE}" > /dev/null 2>&1
+}
+
+# notes_not_served_line: prints why the named NOTES_REMOTE did not serve the notes
+# branch, and what to do before running $1.
+notes_not_served_line() {
+  local shown access
+  access="$(notes_repository_access "$1")"
+  shown="$(remote_without_credentials "${NOTES_REMOTE}")"
+  if [ -n "${access}" ]; then
+    printf '%s\n' "${access}"
+  elif notes_repository_is_reachable; then
+    echo "The notes repository '${shown}' has no branch '${NOTES_BRANCH}' yet, and notes are saved nowhere else. Run create-personal-notes-branch.sh, then $1."
+  else
+    echo "The notes repository '${shown}' cannot be reached, and notes are saved nowhere else. Attach it to this session, or give this computer access to it, until 'git ls-remote ${shown}' works; then run $1."
+  fi
+}
+
+# fetched_notes_name_another_repository: whether the notes last fetched hold a pointer
+# that names a repository other than the one they came from.
+fetched_notes_name_another_repository() {
+  local pointed
+  pointed="$(git config --blob "${PERSONAL_NOTES_REFERENCE}:${NOTES_REPOSITORY_POINTER_PATH}" \
+    --get "${NOTES_REPOSITORY_POINTER_KEY}" 2>/dev/null)" || return 1
+  [ -n "${pointed}" ] && ! are_the_same_repository "${pointed}" "${ACTIVE_NOTES_REMOTE}"
+}
+
+# fetch_notes_to_save: fetch_personal_notes_branch, for a save: from the repository
+# that is named and no other, also when only a pointer no session start followed yet
+# names it. Otherwise says why nothing was saved, and returns 1.
+#
+# Sets NOTES_COMMIT to the commit it fetched. A save reads that one throughout, since
+# another worktree may fetch a later one into PERSONAL_NOTES_REFERENCE meanwhile.
+fetch_notes_to_save() {
+  local fetched=1
+  fetch_personal_notes_branch || fetched=0
+  if [ "${fetched}" = 1 ] && [ "${NOTES_REMOTE_SOURCE}" = "${NOTES_REMOTE_DEFAULT_SOURCE}" ] \
+      && fetched_notes_name_another_repository; then
+    follow_notes_repository_pointer "${ACTIVE_NOTES_REMOTE}"
+    fetch_personal_notes_branch || fetched=0
+  fi
+  if ! named_repository_serves_the_notes; then
+    echo "Nothing was saved, and what you wrote stays where it is." >&2
+    notes_not_served_line "the save again" >&2
+    return 1
+  fi
+  if [ "${fetched}" = 0 ]; then
+    echo "Branch '${NOTES_BRANCH}' doesn't exist yet (tried: ${ATTEMPTED_NOTES_REMOTES})." >&2
+    echo "Run ./create-personal-notes-branch.sh first, then re-run this script." >&2
+    return 1
+  fi
+  if [ "${NOTES_REMOTE}" != origin ] && ! saves_go_only_to_the_named_repository \
+      && fetched_notes_name_another_repository; then
+    echo "Nothing was saved: the notes on '${SHOWN_NOTES_REMOTE}' moved to the repository their pointer names," >&2
+    echo "and the ${NOTES_REMOTE_SOURCE} names '$(remote_without_credentials "${NOTES_REMOTE}")', a remote this clone lacks. Remove that setting, then save again." >&2
+    return 1
+  fi
+  NOTES_COMMIT="$(git rev-parse --verify "${PERSONAL_NOTES_REFERENCE}")"
 }
 
 # notes_lines: prints standard input with every line, also the last, ended by a line feed
@@ -302,17 +383,24 @@ check_text_can_be_saved() {
   fi
 }
 
-# saved_notes_text <path>: prints the lines of the file at <path> on the fetched notes
-# branch.
+# saved_notes_text <commit>:<path>: prints the lines of that file of the notes branch,
+# without NUL bytes, where some awks end the line.
 saved_notes_text() {
-  git cat-file blob "${PERSONAL_NOTES_REFERENCE}:$1" | notes_lines
+  git cat-file blob "$1" | LC_ALL=C tr -d '\000' | notes_lines
 }
 
 # commit_personal_notes <worktree> <message>: commits what is staged in a notes
-# branch worktree. The project's commit hooks do not run: the notes branch carries
-# none of the files they check.
+# branch worktree. Stage with `git add --force`, since a person may ignore .claude.
+# The project's commit hooks do not run: the notes branch carries none of the files
+# they check.
 commit_personal_notes() {
   git -C "$1" -c core.hooksPath=/dev/null commit --quiet -m "$2"
+}
+
+# add_notes_worktree <argument...>: adds a worktree to edit the notes branch in, with those
+# arguments of git worktree add. The project's hooks do not run, as in commit_personal_notes.
+add_notes_worktree() {
+  git -c core.hooksPath=/dev/null worktree add --quiet "$@"
 }
 
 # push_notes_branch <worktree> <remote> <refspec>: pushes, showing what git says without
@@ -322,6 +410,20 @@ push_notes_branch() {
     git -C "$1" push "$2" "$3" 2>&1 >&3 3>&- | text_without_credentials >&2
     return "${PIPESTATUS[0]}"
   } 3>&1
+}
+
+# push_notes_or_explain <worktree> <remote> <refspec>: push_notes_branch, which after a
+# failure also says what that means for what the person wrote.
+push_notes_or_explain() {
+  local status=0
+  push_notes_branch "$@" || status=$?
+  if [ "${status}" -ne 0 ]; then
+    echo "Nothing was saved: the push was refused (above). What you wrote stays where it is, so save again." >&2
+    if [ -x "$(git rev-parse --git-path hooks)/pre-push" ]; then
+      echo "This project's own pre-push hook runs before that push: where it refused, do what it says first." >&2
+    fi
+  fi
+  return "${status}"
 }
 
 # local_instructions_section <NAME>: prints what CLAUDE.local.md holds between the
@@ -379,14 +481,18 @@ replace_local_instructions_section() {
 }
 
 # READ_NOTES_REFERENCES: the refs of what this worktree last read or saved of the notes
-# branch, one per path.
-READ_NOTES_REFERENCES="refs/worktree/basstler/read-notes/"
+# branch, one per path. The sections of CLAUDE.local.md have refs of their own, since a
+# save from another file leaves them as they are.
+SECTION_NOTES_REFERENCES="refs/worktree/basstler/read-notes/of-sections/"
+FILE_NOTES_REFERENCES="refs/worktree/basstler/read-notes/of-files/"
+READ_NOTES_REFERENCES="${SECTION_NOTES_REFERENCES}"
 
 # read_notes_reference <path>: prints the ref whose blob is the text of the notes branch's
-# <path> this worktree last read or saved. Hashed, since not every path is a ref name.
+# <path> this worktree last read from or saved to SHOWN_NOTES_REMOTE. Hashed, since not
+# every path is a ref name.
 read_notes_reference() {
   printf '%s%s\n' "${READ_NOTES_REFERENCES}" \
-    "$(printf '%s' "${NOTES_BRANCH}:$1" | git hash-object --stdin)"
+    "$(printf '%s' "${SHOWN_NOTES_REMOTE}:${NOTES_BRANCH}:$1" | git hash-object --stdin)"
 }
 
 # read_notes_text <path>: prints that text, and nothing where none is recorded.
@@ -394,9 +500,13 @@ read_notes_text() {
   git cat-file blob "$(read_notes_reference "$1")" 2>/dev/null || true
 }
 
-# record_read_notes <path>: records the text on standard input as that text.
+# record_read_notes <path>: records the text on standard input as that text. What a section
+# holds is read for a save from another file too.
 record_read_notes() {
-  git update-ref "$(read_notes_reference "$1")" "$(git hash-object -w --stdin)"
+  local text
+  text="$(git hash-object -w --stdin)" || return 1
+  git update-ref "$(read_notes_reference "$1")" "${text}" || return 1
+  git update-ref "$(READ_NOTES_REFERENCES="${FILE_NOTES_REFERENCES}" read_notes_reference "$1")" "${text}"
 }
 
 # say_save_was_not_recorded: says that a save stands though git refused to record it.
@@ -425,11 +535,11 @@ merge_saved_notes() {
     echo "Join them, remove the lines starting with <<<<<<<, ======= and >>>>>>>, and save again." >&2
     return 1
   fi
-  git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${path}" 2>/dev/null || return 0
+  git cat-file -e "${NOTES_COMMIT}:${path}" 2>/dev/null || return 0
   read_text="$(mktemp)"
   saved_text="$(mktemp)"
   read_notes_text "${path}" > "${read_text}"
-  saved_notes_text "${path}" > "${saved_text}"
+  saved_notes_text "${NOTES_COMMIT}:${path}" > "${saved_text}"
   if cmp -s "${read_text}" "${saved_text}" || cmp -s "${file}" "${saved_text}"; then
     rm -f "${read_text}" "${saved_text}"
     return 0
@@ -1602,22 +1712,36 @@ install_basstler_into_environment() {
 }
 
 # PLAN_STATE_SYNC_STAMP: file, kept in the git directory, recording the personal-notes commit
-# SHA that was PERSONAL_NOTES_REFERENCE the last time this clone read plan state (either
-# session-start.sh's own auto-discovery, or ./plan-updates-since.sh). This is
-# the "last-seen SHA" the recheck-deltas convention in the personal notes is built
-# around: a session that wants to know what changed since it last looked
-# diffs from this stamp instead of rereading whole files - see
-# ./plan-updates-since.sh, which is also what advances it.
+# SHA that was PERSONAL_NOTES_REFERENCE the last time session-start.sh read plan
+# state. This is the "last-seen SHA" the recheck-deltas convention in the personal
+# notes is built around: a session that wants to know what changed since it last
+# looked diffs from this stamp instead of rereading whole files - see
+# ./plan-updates-since.sh.
 PLAN_STATE_SYNC_STAMP="${REPOSITORY_STATE_DIRECTORY}/plan-state-sync-sha"
+# CHECKED_PLAN_STAMPS: directory beside it, holding one such stamp per plan that
+# ./plan-updates-since.sh checked since, named by its plan id
+# (basstler.locations.RepositoryStateLocation.CHECKED_PLAN_STAMPS).
+CHECKED_PLAN_STAMPS="${REPOSITORY_STATE_DIRECTORY}/checked-plan-shas"
 
 # record_plan_state_sync_stamp: stamps PERSONAL_NOTES_REFERENCE as the notes-branch commit
-# this clone has now read plan state at. Caller must have already fetched
+# this clone has now read every plan's state at. Caller must have already fetched
 # NOTES_BRANCH successfully (see fetch_personal_notes_branch) - reads
 # PERSONAL_NOTES_REFERENCE rather than fetching again itself, same reasoning as
 # plan_id_for_branch above.
 record_plan_state_sync_stamp() {
   mkdir -p "$(dirname "${PLAN_STATE_SYNC_STAMP}")"
   git rev-parse "${PERSONAL_NOTES_REFERENCE}" > "${PLAN_STATE_SYNC_STAMP}"
+  rm -rf "${CHECKED_PLAN_STAMPS}"
+}
+
+# record_checked_plan_stamp: stamps PERSONAL_NOTES_REFERENCE as the commit plan $1
+# was last read at, leaving every other plan's baseline alone. With no baseline
+# recorded for those yet, $2, the commit $1 was compared with, becomes theirs.
+record_checked_plan_stamp() {
+  local stamp="${CHECKED_PLAN_STAMPS}/$1"
+  mkdir -p "$(dirname "${stamp}")"
+  [ -f "${PLAN_STATE_SYNC_STAMP}" ] || git rev-parse "$2" > "${PLAN_STATE_SYNC_STAMP}"
+  git rev-parse "${PERSONAL_NOTES_REFERENCE}" > "${stamp}"
 }
 
 # last_recorded_plan_state_sha: prints the SHA record_plan_state_sync_stamp
@@ -1627,4 +1751,16 @@ record_plan_state_sync_stamp() {
 last_recorded_plan_state_sha() {
   [ -f "${PLAN_STATE_SYNC_STAMP}" ] || return 1
   cat "${PLAN_STATE_SYNC_STAMP}"
+}
+
+# last_recorded_sha_of_plan: prints the SHA plan $1 was last read at, by its own
+# check or else by session-start.sh. Returns 1 (prints nothing) if neither
+# recorded one.
+last_recorded_sha_of_plan() {
+  local stamp="${CHECKED_PLAN_STAMPS}/$1"
+  if [ -f "${stamp}" ]; then
+    cat "${stamp}"
+  else
+    last_recorded_plan_state_sha
+  fi
 }

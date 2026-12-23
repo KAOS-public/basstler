@@ -22,7 +22,11 @@ from basstler.locations import (
 )
 from basstler.text_file import TextFile
 
-from basstler_testing.constants.environment import FileMode, SearchPathVariable
+from basstler_testing.constants.environment import (
+    FileMode,
+    GitStubVariable,
+    SearchPathVariable,
+)
 from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
 from basstler_testing.constants.paths import PersonalNotesPath
 from basstler_testing.executable_stubs import (
@@ -246,6 +250,55 @@ def test_a_change_after_the_sessions_own_save_is_kept(
 
     saving = document.save(two_session_repository)
 
+    assert saving.returncode == 0, saving.stderr
+    assert (
+        document.saved(two_session_repository) == "- Theirs.\n" + MIDDLE + "- Ours.\n"
+    )
+
+
+@NEEDS_STUB_AHEAD_OF_GIT_TOOLS
+@either_section
+def test_a_change_another_session_saves_during_a_save_is_kept(
+    two_session_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    document: SavedSection,
+):
+    """
+    The save that lost the race is refused, and goes through when it is run again.
+    """
+    notes_repository = two_session_repository.notes_remote_path
+    reference = f"refs/heads/{ScratchBranch.PERSONAL_NOTES}"
+    document.save_from_another_session(two_session_repository, FIRST + MIDDLE + LAST)
+    document.start_session(two_session_repository)
+    commit_read = two_session_repository.run_git(
+        "rev-parse", reference, cwd=notes_repository
+    ).stdout.strip()
+    theirs = "- Theirs.\n" + MIDDLE + LAST
+    document.save_from_another_session(two_session_repository, theirs)
+    commit_saved_meanwhile = two_session_repository.run_git(
+        "rev-parse", reference, cwd=notes_repository
+    ).stdout.strip()
+    two_session_repository.run_git(
+        "update-ref", reference, commit_read, cwd=notes_repository
+    )
+    document.edit(two_session_repository, FIRST + MIDDLE + "- Ours.\n")
+    stub_bin.install(executable_name="git", stub_name="git_with_a_save_meanwhile")
+
+    refused = document.save(
+        two_session_repository,
+        **{
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+            GitStubVariable.NOTES_REPOSITORY: str(notes_repository),
+            GitStubVariable.NOTES_REFERENCE: reference,
+            GitStubVariable.COMMIT_SAVED_MEANWHILE: commit_saved_meanwhile,
+            GitStubVariable.FETCHED_NOTES_REFERENCE: "refs/basstler/personal-notes",
+        },
+    )
+    left_on_the_branch = document.saved(two_session_repository)
+    saving = document.save(two_session_repository)
+
+    assert refused.returncode != 0
+    assert left_on_the_branch == theirs
     assert saving.returncode == 0, saving.stderr
     assert (
         document.saved(two_session_repository) == "- Theirs.\n" + MIDDLE + "- Ours.\n"
@@ -803,3 +856,55 @@ def test_progress_from_a_file_never_replaces_progress_this_clone_has_not_read(
     assert left_on_the_branch == "- Theirs.\n"
     assert saving.returncode == 0, saving.stderr
     assert PROGRESS.saved(two_session_repository) == "- Ours, knowing theirs.\n"
+
+
+def test_progress_saved_from_a_file_is_not_replaced_unseen_from_the_section(
+    two_session_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    The section still holds the older progress, so saving it stops where both changed.
+    """
+    PROGRESS.save_from_another_session(two_session_repository, FIRST)
+    PROGRESS.start_session(two_session_repository)
+    source = TextFile(path=tmp_path / "progress.md")
+    source.write(text="- From the file.\n")
+    from_the_file = PROGRESS.save(
+        two_session_repository,
+        *("--branch", ScratchBranch.WORK, "--source", source.path.as_posix()),
+    )
+    PROGRESS.edit(two_session_repository, "- From the section.\n")
+
+    stopped = PROGRESS.save(two_session_repository)
+
+    assert from_the_file.returncode == 0, from_the_file.stderr
+    assert stopped.returncode == 1
+    assert PROGRESS.saved(two_session_repository) == "- From the file.\n"
+
+
+@NEEDS_STUB_AHEAD_OF_GIT_TOOLS
+def test_a_line_with_a_nul_byte_on_the_branch_is_kept_by_a_merge(
+    two_session_repository: ScratchRepository, stub_bin: ExecutableStubDirectory
+):
+    """
+    Only the byte itself is left out, which some versions of awk end the line at.
+    """
+    NOTES.save_from_another_session(two_session_repository, FIRST + MIDDLE + LAST)
+    NOTES.start_session(two_session_repository)
+    NOTES.save_from_another_session(
+        two_session_repository, "- Theirs\0 to its end.\n" + MIDDLE + LAST
+    )
+    NOTES.edit(two_session_repository, FIRST + MIDDLE + "- Ours.\n")
+    stub_bin.install(executable_name="awk", stub_name="awk_cutting_at_nul")
+
+    saving = NOTES.save(
+        two_session_repository,
+        **{
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path()
+        },
+    )
+
+    assert saving.returncode == 0, saving.stderr
+    assert (
+        NOTES.saved(two_session_repository)
+        == "- Theirs to its end.\n" + MIDDLE + "- Ours.\n"
+    )

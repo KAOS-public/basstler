@@ -340,34 +340,14 @@ class SummaryMessage(StrEnum):
     The plugin names no release, so there is no package of its release to install.
     """
 
-    RELEASE_MATCHING = "release_line_matching"
-    """
-    The installed package is the plugin's own release.
-    """
-
-    RELEASE_MISMATCHED = "release_line_mismatched"
-    """
-    The installed package is another release than the plugin's.
-    """
-
-    RELEASE_NOT_NAMED = "release_line_not_named"
-    """
-    The plugin names no release, so nothing pins the package to it.
-    """
-
-    RELEASE_FROM_CHECKOUT = "release_line_checkout"
-    """
-    The plugin and the package both run from the checkout the plugin sits in.
-    """
-
-    RELEASE_NOT_READ = "release_line_package_not_read"
-    """
-    The installed package's version could not be read.
-    """
-
     SESSION_START_STEPS_NOT_RUN = "session_start_steps_line_not_run"
     """
     The runner of the playbook's session-start steps failed.
+    """
+
+    SESSION_START_STEP_NOT_CHECKED = "session_start_step_line_not_checked"
+    """
+    The runner printed no row for a step whose row is never left out.
     """
 
 

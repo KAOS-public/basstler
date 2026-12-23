@@ -185,6 +185,16 @@ class StackReport:
             match status:
                 case GitMergeTreeExitCode.SUCCESS:
                     verdict = f"{MergeVerdict.CLEAN}"
+                case GitMergeTreeExitCode.CONFLICT if (
+                    missing := CurrentCheckout.missing_references(
+                        parent_reference, reference
+                    )
+                ):
+                    # Git 2.43 exits with this status for a missing reference too.
+                    verdict = (
+                        f"{MergeVerdict.UNKNOWN} (reference missing: "
+                        f"{', '.join(missing)})"
+                    )
                 case GitMergeTreeExitCode.CONFLICT:
                     verdict = f"{MergeVerdict.CONFLICTS} onto {branch.parent}"
                 case _:

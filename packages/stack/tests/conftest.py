@@ -13,6 +13,7 @@ from basstler_testing.repository_fixtures import (
     fork_checkout,
     fork_checkout_original,
     scratch_repository,
+    signed_commits_shown,
 )
 
 # %% the fixtures pytest finds here
@@ -24,4 +25,5 @@ __all__ = [
     "package_environment_of_the_suite",
     "python3_directory",
     "scratch_repository",
+    "signed_commits_shown",
 ]

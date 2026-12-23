@@ -59,15 +59,27 @@ if [ "${SHOWN_NOTES_REPOSITORY_POINTED}" != "${NOTES_REPOSITORY_POINTED}" ]; the
 fi
 
 # In a cloud session, how to attach a notes repository it cannot reach; empty otherwise.
-NOTES_ACCESS="$("${BASSTLER_PYTHON}" -m "${NOTES_ACCESS_MODULE}" \
-  --retry "\"\${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh\"" 2>/dev/null || true)"
+RETRY_COMMAND="\"\${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh\""
+NOTES_ACCESS="$(notes_repository_access "${RETRY_COMMAND}")"
+NOTES_NOT_READ="$(notes_line_not_reached)"
 
-if ! fetch_personal_notes_branch; then
+NOTES_FETCHED=1
+fetch_personal_notes_branch || NOTES_FETCHED=0
+if [ -z "${NOTES_ACCESS}" ] && ! named_repository_serves_the_notes; then
+  if ! notes_repository_is_reachable; then
+    NOTES_ACCESS="$(notes_not_served_line "${RETRY_COMMAND}")"
+  elif [ "${NOTES_FETCHED}" = 1 ]; then
+    NOTES_ACCESS="$(notes_not_served_line "${RETRY_COMMAND}")"
+    NOTES_NOT_READ="not found"
+  fi
+fi
+
+if [ "${NOTES_FETCHED}" = 0 ]; then
   # Said, so a session never starts without its notes and no word why.
   if [ -n "${NOTES_ACCESS}" ] || [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
     printf 'session-start.sh summary:\n'
     if [ -n "${NOTES_ACCESS}" ]; then
-      printf '  personal notes:  %s\n    %s\n' "$(notes_line_not_reached)" "${NOTES_ACCESS}"
+      printf '  personal notes:  %s\n    %s\n' "${NOTES_NOT_READ}" "${NOTES_ACCESS}"
     fi
     if [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
       printf '  notes repository: %s\n' \
@@ -78,7 +90,7 @@ if ! fetch_personal_notes_branch; then
 fi
 
 # One hop only: a notes repository pointing on again is reported, never followed.
-if [ "${NOTES_REPOSITORY_POINTER_STATE}" = followed ] \
+if [ "${NOTES_REPOSITORY_POINTER_STATE}" = followed ] && named_repository_serves_the_notes \
     && git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${NOTES_REPOSITORY_POINTER_PATH}" 2>/dev/null; then
   SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_second_pointer "${SHOWN_NOTES_REPOSITORY_POINTED}")"
 fi
@@ -106,6 +118,11 @@ fi
 
 # SUMMARY_* lines are printed at the end; the rest are set on every path below.
 SUMMARY_NOTES="not found"
+if ! named_repository_serves_the_notes; then
+  SUMMARY_NOTES="$(printf '%s\n    %s' "${NOTES_NOT_READ}" "${NOTES_ACCESS}")"
+fi
+# The remote whose notes this session start reads, whatever a later fetch reads.
+NOTES_READ_FROM="${SHOWN_NOTES_REMOTE}"
 SUMMARY_CITED_NAMES="$(cited_names_line_no_notes)"
 SUMMARY_PROGRESS="not applicable (no current PR on this branch)"
 
@@ -146,23 +163,6 @@ ensure_basstler_environment() {
 
 ensure_basstler_environment
 
-# Whether the hooks and the package they call are one release: an install that
-# failed leaves another release's package in place, which must not go unsaid.
-compare_plugin_and_package_releases
-case "${BASSTLER_RELEASE_STATE}" in
-  checkout)
-    SUMMARY_RELEASE="$(release_line_checkout "${BASSTLER_CHECKOUT}")" ;;
-  matching)
-    SUMMARY_RELEASE="$(release_line_matching "${BASSTLER_PLUGIN_RELEASE}")" ;;
-  mismatched)
-    SUMMARY_RELEASE="$(release_line_mismatched "${BASSTLER_PLUGIN_RELEASE}" \
-      "${BASSTLER_INSTALLED_VERSION}" "$(basstler_package_source)")" ;;
-  not-named)
-    SUMMARY_RELEASE="$(release_line_not_named "${BASSTLER_INSTALLED_VERSION}")" ;;
-  *)
-    SUMMARY_RELEASE="$(release_line_package_not_read)" ;;
-esac
-
 # After the install, so it names the environment's interpreter once one exists.
 # The environment's directory too, so a command run in another repository the
 # session has attached runs this one rather than creating its own.
@@ -197,7 +197,7 @@ ever saved.
 -->
 <!-- BEGIN-PERSONAL-NOTES -->
 HEADER
-  saved_notes_text "${NOTES_PATH}" >> "${OUTPUT_FILE}"
+  saved_notes_text "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" >> "${OUTPUT_FILE}"
   echo "<!-- END-PERSONAL-NOTES -->" >> "${OUTPUT_FILE}"
   WROTE_ANYTHING=1
   SUMMARY_NOTES="loaded from '${NOTES_BRANCH}' (${NOTES_PATH}) on '${SHOWN_NOTES_REMOTE}'"
@@ -237,7 +237,7 @@ ${PLAN_SIZE_LIMITS_MODULE}. Edit between the markers, then run
 <!-- BEGIN-PR-PROGRESS -->
 PROGRESS_HEADER
   if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PROGRESS_PATH}" 2>/dev/null; then
-    saved_notes_text "${PROGRESS_PATH}" >> "${OUTPUT_FILE}"
+    saved_notes_text "${PERSONAL_NOTES_REFERENCE}:${PROGRESS_PATH}" >> "${OUTPUT_FILE}"
     SUMMARY_PROGRESS="loaded for branch '${CURRENT_BRANCH}' (${PROGRESS_PATH})"
   else
     cat <<'SCAFFOLD' >> "${OUTPUT_FILE}"
@@ -422,6 +422,7 @@ fi
 if [ "${WROTE_ANYTHING}" = "1" ]; then
   mv "${OUTPUT_FILE}" "${CLAUDE_LOCAL_MD}"
   # What this session read, which a save compares with what another session saved since.
+  SHOWN_NOTES_REMOTE="${NOTES_READ_FROM}"
   if local_instructions_have_section PERSONAL-NOTES; then
     local_instructions_section PERSONAL-NOTES | record_read_notes "${NOTES_PATH}" || true
   else
@@ -493,10 +494,15 @@ ${LISTED_LINES}}"
 fi
 DEFAULT_BRANCH_ROW="$(session_start_rows_labelled "default branch" "${SESSION_START_ROWS}")"
 PLUGIN_UPDATES_ROW="$(session_start_rows_labelled "plugin updates" "${SESSION_START_ROWS}")"
+RELEASE_ROW="$(session_start_rows_labelled "release" "${SESSION_START_ROWS}")"
 SETUP_ROW="$(session_start_rows_labelled "setup" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "default branch" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "plugin updates" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "release" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "setup" "${SESSION_START_ROWS}")"
+# Never left out: a runner that failed, or one of an older package an install that failed
+# left in place, has no such row.
+RELEASE_ROW="${RELEASE_ROW:-  release:         $(session_start_step_line_not_checked)}"
 if [ -z "${SETUP_ROW}" ]; then
   SETUP_ROW="  setup:           $(setup_line_not_checked \
     '"${BASSTLER_PLUGIN_ROOT}/hooks/check-setup.sh"')"
@@ -517,7 +523,7 @@ ${PLAN_SITE_ROWS}}${DEFAULT_BRANCH_ROW:+
 ${DEFAULT_BRANCH_ROW}}
   git identity:    ${SUMMARY_GIT_IDENTITY}
   dependencies:    ${SUMMARY_DEPENDENCIES}
-  release:         ${SUMMARY_RELEASE}${PLUGIN_UPDATES_ROW:+
+${RELEASE_ROW}${PLUGIN_UPDATES_ROW:+
 ${PLUGIN_UPDATES_ROW}}
   environments:    ${SUMMARY_ENVIRONMENTS}${SESSION_START_ROWS:+
 ${SESSION_START_ROWS}}

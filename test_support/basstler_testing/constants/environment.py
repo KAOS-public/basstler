@@ -229,6 +229,48 @@ class InterpreterVariable(StrEnum):
     """
 
 
+class MeanwhileHookVariable(StrEnum):
+    """
+    The variables ``dataset/meanwhile-hook.sh`` reads.
+    """
+
+    WORKTREE = "MEANWHILE_WORKTREE"
+    """
+    The worktree the hook runs its command in.
+    """
+
+    COMMAND = "MEANWHILE_COMMAND"
+    """
+    The git command it runs, its words separated by spaces.
+    """
+
+
+class GitStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/git_with_a_save_meanwhile.sh`` reads.
+    """
+
+    NOTES_REPOSITORY = "NOTES_REPOSITORY"
+    """
+    The repository another session saves to meanwhile.
+    """
+
+    NOTES_REFERENCE = "NOTES_REFERENCE"
+    """
+    The reference its notes branch is.
+    """
+
+    COMMIT_SAVED_MEANWHILE = "COMMIT_SAVED_MEANWHILE"
+    """
+    The commit that session saves, already among the repository's objects.
+    """
+
+    FETCHED_NOTES_REFERENCE = "FETCHED_NOTES_REFERENCE"
+    """
+    The reference both sessions' clone fetches the notes branch into.
+    """
+
+
 class BashStubVariable(StrEnum):
     """
     The variables ``dataset/stubs/bash.sh`` reads.

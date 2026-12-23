@@ -10,6 +10,7 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 from basstler.git.commands import (
+    GitFileMode,
     GitCommandFailed,
     GitCommandRunner,
     GitCommandTimedOut,
@@ -41,6 +42,66 @@ def test_file_round_trips_non_ascii_text(tmp_path: Path) -> None:
     )
 
     assert git.file_at(commit=commit, path="notes.txt") == text
+
+
+# %% whitespace around a file's text
+
+
+@pytest.mark.parametrize(
+    "text", ["  an indented first line", "\na blank first line", "a blank last line\n"]
+)
+def test_a_file_reads_back_with_the_whitespace_around_its_text(
+    tmp_path: Path, text: str
+) -> None:
+    """
+    Only the final newline is left out, the one committing the text adds.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+
+    commit = git.commit_files(
+        parent=None, files={"notes.txt": text}, message="Add notes"
+    )
+
+    assert git.file_at(commit=commit, path="notes.txt") == text
+    assert git.read_file_at(commit=commit, path="notes.txt") == text
+
+
+# %% a committed file's mode
+
+
+def test_a_rewritten_file_stays_executable(tmp_path: Path) -> None:
+    """
+    Writing an executable file's text again leaves it one; a new file is none.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    created = git.commit_files(
+        parent=None, files={"run it.sh": "first", "notes.txt": "first"}, message="Start"
+    )
+    git.run("reset", "--quiet", "--hard", created)
+    git.run("update-index", "--chmod=+x", "run it.sh")
+    start = git.run("commit-tree", git.run("write-tree"), "-m", "Make it executable")
+
+    commit = git.commit_files(
+        parent=start,
+        files={"run it.sh": "second", "notes.txt": "second", "new.txt": "new"},
+        message="Write all",
+    )
+
+    modes = {
+        path: git.run("ls-tree", commit, "--", path).split()[0]
+        for path in ("run it.sh", "notes.txt", "new.txt")
+    }
+    assert modes == {
+        "run it.sh": GitFileMode.EXECUTABLE,
+        "notes.txt": GitFileMode.REGULAR,
+        "new.txt": GitFileMode.REGULAR,
+    }
 
 
 # %% a file that cannot be read
@@ -94,6 +155,28 @@ def test_a_file_is_found_from_a_subdirectory_of_the_checkout(tmp_path: Path) -> 
 
 
 # %% merging two commits
+
+
+def test_the_paths_left_conflicted_are_named_as_they_are(tmp_path: Path) -> None:
+    """
+    A name git would quote in a listing for people is read without the quoting, and one
+    starting with a space keeps it.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet", "--initial-branch=main")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    names = (" after a space.txt", "a spaced name.txt", "plain.txt", "überblick.txt")
+    first, second = (
+        git.commit_files(parent=None, files=dict.fromkeys(names, text), message=text)
+        for text in ("first", "second")
+    )
+    git.run("reset", "--quiet", "--hard", first)
+
+    merge = git.attempt("merge", "--allow-unrelated-histories", second)
+
+    assert not merge.succeeded
+    assert git.unmerged_paths() == names
 
 
 def test_a_merge_commit_names_the_two_commits_it_merges(tmp_path: Path) -> None:
@@ -181,6 +264,29 @@ def test_a_directory_that_is_no_worktree_anymore_holds_no_branch(
         GitCommandRunner(working_directory=inside).run("init", "--quiet")
 
     assert checkout.worktree_holding(branch="topic") is None
+
+
+@pytest.mark.parametrize(
+    ("branch", "moves"),
+    [("idle", True), ("new", True), ("main", False), ("topic", False)],
+)
+def test_a_branch_moves_only_while_no_worktree_has_it_checked_out(
+    checkout: GitCommandRunner, tmp_path: Path, branch: str, moves: bool
+) -> None:
+    """
+    A refused move leaves the branch where it was.
+    """
+    start = checkout.commit_at(reference="main")
+    target = checkout.commit_files(parent=start, files={}, message="Go on")
+    checkout.run("branch", "idle")
+    checkout.run(
+        "worktree", "add", "--quiet", "-b", "topic", (tmp_path / "other").as_posix()
+    )
+
+    moved = checkout.move_branch(branch=branch, reference=target)
+
+    assert moved.succeeded is moves
+    assert checkout.commit_at(reference=branch) == (target if moves else start)
 
 
 # %% a network command that gets no answer in time

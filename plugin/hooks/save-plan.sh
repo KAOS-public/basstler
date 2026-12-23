@@ -114,11 +114,7 @@ if [ -n "${NOTES_ACCESS}" ]; then
   exit 1
 fi
 
-if ! fetch_personal_notes_branch; then
-  echo "Branch '${NOTES_BRANCH}' doesn't exist yet (tried: ${ATTEMPTED_NOTES_REMOTES})." >&2
-  echo "Run ./create-personal-notes-branch.sh first, then re-run this script." >&2
-  exit 1
-fi
+fetch_notes_to_save || exit 1
 
 if [ -z "${PLAN_ID}" ]; then
   PLAN_ID="$(plan_id_for_branch "$(git rev-parse --abbrev-ref HEAD)" || true)"
@@ -199,7 +195,7 @@ ORIGIN_URL="$(git config --get remote.origin.url || true)"
 ATTEMPT=1
 while :; do
   remove_scratch_worktree
-  git worktree add -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}" --quiet
+  add_notes_worktree -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}"
 
   # Exits CHANGED_SINCE_READ when another writer changed a part this save changes; a
   # plan whose every item landed is removed from the checkout.
@@ -222,7 +218,7 @@ while :; do
       || echo "Saving all the same: the priority policy never refuses a save." >&2
   fi
 
-  git -C "${SCRATCH_DIR}" add --all -- \
+  git -C "${SCRATCH_DIR}" add --force --all -- \
     "${PLANS_DIR}" \
     "${PLAN_BRANCH_INDEX_PATH}"
 
@@ -241,14 +237,14 @@ while :; do
   fi
   ATTEMPT=$((ATTEMPT + 1))
   echo "'${NOTES_BRANCH}' moved during the save; merging onto it again (attempt ${ATTEMPT} of ${ATTEMPTS})." >&2
-  if ! fetch_personal_notes_branch; then
+  if ! fetch_notes_to_save; then
     echo "Could not fetch '${NOTES_BRANCH}' again - nothing was saved." >&2
     exit 1
   fi
 done
 
 if [ ! -e "${SCRATCH_DIR}/${MANIFEST_PATH}" ]; then
-  echo "Every item of plan '${PLAN_ID}' has landed, so the plan was removed from '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
+  echo "Plan '${PLAN_ID}' has no item left, so it was removed from '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
   exit 0
 fi
 echo "Saved plan '${PLAN_ID}' (plan.yaml, roadmap.md, and the branch index) back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."

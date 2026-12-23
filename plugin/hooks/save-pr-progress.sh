@@ -26,7 +26,7 @@ set -euo pipefail
 # Resolves the remote/branch exactly like session-start.sh and
 # save-personal-notes.sh (git config > environment variable > the zero-config
 # default, plus the same-branch-upstream fallback - see
-# fetch_personal_notes_branch in ./resolve-personal-notes-config.sh). The path
+# fetch_notes_to_save in ./resolve-personal-notes-config.sh). The path
 # is never configured directly - it's always derived from the branch named
 # with --branch, else the one checked out, by the same pr_progress_path
 # session-start.sh reads it through.
@@ -88,11 +88,7 @@ if [ -z "${SOURCE_FILE}" ] && ! local_instructions_have_section PR-PROGRESS; the
   exit 1
 fi
 
-if ! fetch_personal_notes_branch; then
-  echo "Branch '${NOTES_BRANCH}' doesn't exist yet (tried: ${ATTEMPTED_NOTES_REMOTES})." >&2
-  echo "Run ./create-personal-notes-branch.sh first, then re-run this script." >&2
-  exit 1
-fi
+fetch_notes_to_save || exit 1
 
 CONTENT_FILE="$(mktemp)"
 SCRATCH_DIR="$(mktemp -d)"
@@ -103,6 +99,7 @@ cleanup() {
 trap cleanup EXIT
 
 if [ -n "${SOURCE_FILE}" ]; then
+  READ_NOTES_REFERENCES="${FILE_NOTES_REFERENCES}"
   notes_lines < "${SOURCE_FILE}" > "${CONTENT_FILE}"
 else
   local_instructions_section PR-PROGRESS > "${CONTENT_FILE}"
@@ -120,8 +117,7 @@ merge_saved_notes "${PROGRESS_PATH}" "${CONTENT_FILE}" show_merged_progress
 
 "${BASSTLER_PYTHON}" -m "${PLAN_SIZE_LIMITS_MODULE}" check-progress "${CONTENT_FILE}" || exit 1
 
-# PERSONAL_NOTES_REFERENCE: see the note in save-personal-notes.sh.
-git worktree add --detach "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}" --quiet
+add_notes_worktree --detach "${SCRATCH_DIR}" "${NOTES_COMMIT}"
 
 mkdir -p "${SCRATCH_DIR}/$(dirname "${PROGRESS_PATH}")"
 cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${PROGRESS_PATH}"
@@ -133,7 +129,7 @@ cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${PROGRESS_PATH}"
   --remote "$(git config "branch.${BRANCH}.remote" || echo origin)" \
   --keep "${BRANCH}" \
   || echo "Pruning finished branches' progress notes failed (above); saving without it." >&2
-git -C "${SCRATCH_DIR}" add --all -- "${PR_PROGRESS_DIRECTORY}"
+git -C "${SCRATCH_DIR}" add --force --all -- "${PR_PROGRESS_DIRECTORY}"
 
 if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${PR_PROGRESS_DIRECTORY}"; then
   record_saved_notes "${PROGRESS_PATH}" < "${CONTENT_FILE}"
@@ -142,7 +138,7 @@ if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${PR_PROGRESS_DIRECTORY}"; 
 fi
 
 commit_personal_notes "${SCRATCH_DIR}" "Update PR progress for ${BRANCH}"
-push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
+push_notes_or_explain "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
 record_saved_notes "${PROGRESS_PATH}" < "${CONTENT_FILE}"
 
 echo "Saved '${PROGRESS_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
