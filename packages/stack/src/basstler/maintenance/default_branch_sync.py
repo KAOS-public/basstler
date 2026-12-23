@@ -545,7 +545,11 @@ class DefaultBranchSync:
         return (
             replace(self.git, working_directory=worktree)
             .attempt(
-                "merge", GitOption.FAST_FORWARD_ONLY, GitOption.QUIET, upstream_tip
+                "merge",
+                GitOption.FAST_FORWARD_ONLY,
+                GitOption.NO_OVERWRITE_IGNORED,
+                GitOption.QUIET,
+                upstream_tip,
             )
             .succeeded
         )

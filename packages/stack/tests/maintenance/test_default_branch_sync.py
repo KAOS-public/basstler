@@ -372,6 +372,38 @@ def test_a_base_checked_out_in_a_deleted_worktree_is_caught_up(
     assert forked.local_default_branch_tip() == upstream_tip
 
 
+def test_an_ignored_file_the_upstream_starts_tracking_is_not_overwritten(
+    forked: ForkedScratchRepository, tmp_path: Path
+):
+    """
+    Git overwrites an ignored file by default, and no commit holds its content.
+    """
+    repository = forked.repository
+    starting_point = forked.local_default_branch_tip()
+    forked.check_out_default_branch()
+    repository.write(relative_path="settings.txt", content="the upstream's\n")
+    repository.commit_everything(message="track the settings")
+    forked.publish_default_branch_to(destination=forked.upstream.url)
+    repository.run_git("checkout", "--quiet", ScratchBranch.WORK)
+    forked.set_local_default_branch_to(commit=starting_point)
+    other_worktree = tmp_path / "other worktree"
+    repository.run_git(
+        "worktree", "add", "--quiet", str(other_worktree), DEFAULT_BRANCH
+    )
+    ignored_names = repository.run_git("rev-parse", "--git-path", "info/exclude")
+    repository.write(
+        relative_path=ignored_names.stdout.strip(), content="settings.txt\n"
+    )
+    ignored = TextFile(path=other_worktree / "settings.txt")
+    ignored.write(text="only here\n")
+
+    report = sync(forked)
+
+    assert report.outcome is BaseOutcome.LOCAL_UPDATE_REFUSED
+    assert forked.local_default_branch_tip() == starting_point
+    assert ignored.read() == "only here\n"
+
+
 def test_leaves_a_base_with_commits_of_its_own_alone(forked: ForkedScratchRepository):
     """
     Leaves a base with commits of its own alone.
