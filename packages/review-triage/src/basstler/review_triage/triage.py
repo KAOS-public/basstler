@@ -13,6 +13,7 @@ from basstler.github.pull_request_changes import (
     StartCommit,
 )
 from basstler.review_triage.base_branch_merges import BaseBranchMergeDetection
+from basstler.review_triage.commit_tree import CommitModules
 from basstler.review_triage.comparison import (
     FileJudgment,
     FileTriager,
@@ -37,6 +38,7 @@ from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.subclass_substitutions import SubclassSubstitutionDetection
 from basstler.review_triage.renames import RenameMap
 from basstler.review_triage.rules import TriageRule
+from basstler.review_triage.definitions import DefinitionIndex
 
 # %% the outcome
 
@@ -130,9 +132,13 @@ class PullRequestTriager:
                 source.decisions(changes=own_changes) for source in self.rename_sources
             )
         )
+        base_definitions = DefinitionIndex(
+            search=CommitModules(tree=own_changes.commits.base_tree)
+        )
         triager = FileTriager(
             context=JudgmentContext(
                 renames=renames,
+                base_definitions=base_definitions,
                 moved_definitions=DefinitionMoveDetection().moved_definitions(
                     changes=own_changes, renames=renames
                 ),

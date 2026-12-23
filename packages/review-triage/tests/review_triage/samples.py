@@ -11,6 +11,7 @@ from typing import Any
 
 from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
+from basstler.review_triage.definitions import DefinitionIndex, SourceDefinitions
 from basstler.text_file import TextFile
 
 from basstler.locations import PathEnumeration
@@ -58,6 +59,15 @@ class FileSample(StrEnum):
             path=PurePosixPath(f"sample{base.suffix}"),
             base_text=TextFile(path=base).read(),
             head_text=TextFile(path=head).read(),
+        )
+
+    def base_definitions(self) -> DefinitionIndex:
+        """
+        :return: What the base version defines, as the base commit's definitions.
+        """
+        base = next(self.directory.glob("base.*"))
+        return DefinitionIndex(
+            search=SourceDefinitions(texts=(TextFile(path=base).read(),))
         )
 
 

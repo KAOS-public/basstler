@@ -8,7 +8,7 @@ from __future__ import annotations
 import ast
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 
 from basstler.review_triage.python_source import AnnotatedType, PythonSource
@@ -519,3 +519,158 @@ class DefinitionSearch(ABC):
         :param file: The key of a file this search found.
         :return: Its content.
         """
+
+
+@dataclass(frozen=True, kw_only=True)
+class SourceDefinitions(DefinitionSearch):
+    """
+    Searches a fixed set of Python file contents, each keyed by its position.
+    """
+
+    texts: tuple[str, ...] = ()
+    """
+    The contents searched.
+    """
+
+    def files_defining(self, *, names: frozenset[str]) -> tuple[str, ...]:
+        return tuple(map(str, range(len(self.texts))))
+
+    def files_mentioning(self, *, name: str) -> tuple[str, ...]:
+        return tuple(map(str, range(len(self.texts))))
+
+    def text_of(self, *, file: str) -> str:
+        return self.texts[int(file)]
+
+
+# %% the index
+
+
+@dataclass(kw_only=True)
+class DefinitionIndex:
+    """
+    The definitions of one commit by name and by the classes they inherit from, each
+    file read once and each search made once.
+    """
+
+    search: DefinitionSearch = field(default_factory=SourceDefinitions)
+    """
+    Where the definitions are found.
+    """
+
+    by_file: dict[str, tuple[Definition, ...]] = field(default_factory=dict)
+    """
+    The definitions of each file read so far, by its key.
+    """
+
+    by_name: dict[str, tuple[Definition, ...]] = field(default_factory=dict)
+    """
+    Every definition of each name looked up so far.
+    """
+
+    direct_subclasses: dict[str, tuple[ClassDefinition, ...]] = field(
+        default_factory=dict
+    )
+    """
+    The classes naming each class looked up so far among their bases.
+    """
+
+    def file_definitions(self, *, files: tuple[str, ...]) -> Iterator[Definition]:
+        """
+        :param files: Keys of files the search found.
+        :return: Every definition they hold, each file read the first time only.
+        """
+        for file in files:
+            yield from self.by_file[file]
+
+    def load(self, *, names: frozenset[str]) -> None:
+        """
+        Find the definitions of every name not looked up yet, in one search.
+
+        :param names: Names of functions, methods or classes.
+        """
+        missing = names - self.by_name.keys()
+        if not missing:
+            return
+        found: dict[str, list[Definition]] = {name: [] for name in missing}
+        files = self.search.files_defining(names=frozenset(missing))
+        for definition in self.file_definitions(files=files):
+            if definition.name in found:
+                found[definition.name].append(definition)
+        self.by_name |= {name: tuple(named) for name, named in found.items()}
+
+    def definitions_of(self, *, name: str) -> tuple[Definition, ...]:
+        """
+        :param name: The name of a function, method or class.
+        :return: Every definition of it.
+        """
+        self.load(names=frozenset({name}))
+        return self.by_name[name]
+
+    def classes_named(self, *, name: str) -> tuple[ClassDefinition, ...]:
+        """
+        :param name: The name of a class.
+        :return: Every class definition of it.
+        """
+        return tuple(
+            definition
+            for definition in self.definitions_of(name=name)
+            if isinstance(definition, ClassDefinition)
+        )
+
+    def is_identity(self, *, name: str) -> bool:
+        """
+        :param name: The name a decorator is referred to by.
+        :return: Whether every definition of it is a plain function returning its only
+            argument, at least one being found.
+        """
+        definitions = self.definitions_of(name=name)
+        return bool(definitions) and all(
+            isinstance(definition, FunctionDefinition)
+            and definition.returns_its_argument
+            for definition in definitions
+        )
+
+    # %%% the class hierarchy
+
+    def subclasses_of(self, *, name: str) -> list[ClassDefinition]:
+        """
+        :param name: The name of a class.
+        :return: Every class inheriting from a class of that name, at any depth.
+        """
+        found: list[ClassDefinition] = []
+        visited = {name}
+        pending = [name]
+        while pending:
+            current = pending.pop()
+            if current not in self.direct_subclasses:
+                files = self.search.files_mentioning(name=current)
+                self.direct_subclasses[current] = tuple(
+                    definition
+                    for definition in self.file_definitions(files=files)
+                    if isinstance(definition, ClassDefinition)
+                    and current in definition.bases
+                )
+            for subclass in self.direct_subclasses[current]:
+                found.append(subclass)
+                if subclass.name not in visited:
+                    visited.add(subclass.name)
+                    pending.append(subclass.name)
+        return found
+
+    def ancestors_of(self, *, classes: list[ClassDefinition]) -> list[ClassDefinition]:
+        """
+        :param classes: Class definitions.
+        :return: Every class of the commit they inherit from, at any depth.
+        """
+        found: list[ClassDefinition] = []
+        visited: set[str] = set()
+        pending = [base for definition in classes for base in definition.bases if base]
+        while pending:
+            current = pending.pop()
+            if current in visited:
+                continue
+            visited.add(current)
+            for definition in self.classes_named(name=current):
+                found.append(definition)
+                pending.extend(base for base in definition.bases if base)
+        return found
