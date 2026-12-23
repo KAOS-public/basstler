@@ -15,7 +15,7 @@ import sys
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
-from enum import IntEnum, StrEnum
+from enum import Enum, StrEnum
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -120,30 +120,21 @@ class LaterStepsHeld:
 # %% the steps
 
 
-class TurnEndPhase(IntEnum):
+class TurnEndPhase(Enum):
     """
-    When in a turn's end a step runs, in the order the phases run.
+    When in a turn's end a step runs, in the order the phases run, each valued with the
+    group its steps are registered under.
     """
 
-    CHANGE_THE_WORK = 1
+    CHANGE_THE_WORK = HookStepGroup.TURN_END_CHANGE_THE_WORK
     """
     A step that may change the pull request, such as reviewing and fixing it.
     """
 
-    ACT_ON_PUSHED_WORK = 2
+    ACT_ON_PUSHED_WORK = HookStepGroup.TURN_END_ACT_ON_PUSHED_WORK
     """
     A step acting on what is pushed, which runs only once no earlier step changes it.
     """
-
-    @property
-    def step_group(self) -> HookStepGroup:
-        """
-        The group the phase's steps are registered under.
-        """
-        return {
-            TurnEndPhase.CHANGE_THE_WORK: HookStepGroup.TURN_END_CHANGE_THE_WORK,
-            TurnEndPhase.ACT_ON_PUSHED_WORK: HookStepGroup.TURN_END_ACT_ON_PUSHED_WORK,
-        }[self]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -161,7 +152,7 @@ class TurnEndStep(HookStep, ABC):
 
     @classproperty
     def group(cls) -> HookStepGroup:
-        return cls.phase.step_group
+        return cls.phase.value
 
     @abstractmethod
     def run(
@@ -193,9 +184,7 @@ class TurnEnd:
         for.
         """
         for phase in TurnEndPhase:
-            yield from self.playbook.steps_in_group(
-                kind=TurnEndStep, group=phase.step_group
-            )
+            yield from self.playbook.steps_in_group(kind=TurnEndStep, group=phase.value)
 
     def run(self, *, project_root: Path, turn: EndingTurn) -> ContinuedTurn | None:
         """

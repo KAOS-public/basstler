@@ -206,7 +206,7 @@ def test_a_playbook_lists_the_steps_of_one_group():
     )
 
     assert {
-        phase: tuple(playbook.steps_in_group(kind=TurnEndStep, group=phase.step_group))
+        phase: tuple(playbook.steps_in_group(kind=TurnEndStep, group=phase.value))
         for phase in TurnEndPhase
     } == {
         TurnEndPhase.CHANGE_THE_WORK: (ReviewAskingStep(),),
