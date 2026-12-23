@@ -40,7 +40,7 @@ from basstler.plan.model import (
     PlanManifest,
 )
 from basstler.personal_notes.access import NotesRepositoryAccess
-from basstler.personal_notes.branch import PersonalNotesBranch, PersonalNotesLocation
+from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
 from basstler.plugin_root import PluginRoot
 from basstler.shell_configuration import (
     FetchedBranchReference,

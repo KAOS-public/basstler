@@ -13,7 +13,7 @@ import yaml
 from pydantic import ConfigDict, Field
 
 from basstler.json_model import ValidatedJSONModel
-from basstler.personal_notes.branch import PersonalNotesBranch
+from basstler.git.personal_notes import PersonalNotesBranch
 from basstler.review_comments.notes import PrivateCommentGuard
 from basstler.review_criteria.evidence import CommentLink, CommentUrl
 from basstler.review_criteria.exceptions import (
