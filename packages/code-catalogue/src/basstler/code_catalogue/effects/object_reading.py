@@ -702,15 +702,12 @@ class ObjectReading(UnitState, ABC):
             units = base.functions.get(hook, ()) if isinstance(base, ClassEntry) else ()
             if units:
                 receiver = self.instance(shape, value)
-                given = [
-                    self.call_function(
-                        unit,
-                        receiver,
-                        (Value.of(InstanceShape(DefinitionPlace("builtins.str"))),),
-                        node,
-                    )
-                    for unit in self.each_way(units)
-                ]
+                written = Value.of(InstanceShape(DefinitionPlace("builtins.str")))
+                with self.skipped_if(hook == "__getattr__"):
+                    given = [
+                        self.call_function(unit, receiver, (written,), node)
+                        for unit in self.each_way(units)
+                    ]
                 return given[0].joined(*given[1:])
         return None
 
@@ -827,7 +824,13 @@ class ObjectReading(UnitState, ABC):
         if units and name in entry.receiver_names:
             return Value.unknown(OpenReason.UNKNOWN_CLASS)
         if units:
-            return self.function_member(entry, shape, value, units, node)
+            found = self.function_member(entry, shape, value, units, node)
+            hidden_by = self.knowledge.value(
+                AttributeTopic(name, entry.place), self.unit.key
+            )
+            if not hidden_by.shapes or units[0].is_property:
+                return found
+            return found.joined(hidden_by)
         if name in entry.undecided_names and name not in entry.receiver_names:
             self.leave_open(OpenReason.COMPUTED, node, name)
             return Value.unknown(OpenReason.COMPUTED)

@@ -263,6 +263,11 @@ class LibraryFunction(LibraryResult):
     The arguments it reads every key and value of.
     """
 
+    may_leave_elements: bool = False
+    """
+    Whether it may return before it has reached the last element of :attr:`iterates`.
+    """
+
     advances: tuple[str, ...] = ()
     """
     The arguments it asks for their next element.

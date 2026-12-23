@@ -8,6 +8,7 @@ import ast
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field, replace
 from functools import singledispatchmethod
+from types import MappingProxyType
 
 from basstler.code_catalogue.effects.call_reading import (
     INITIALIZER,
@@ -32,6 +33,7 @@ from basstler.code_catalogue.effects.expression_reading import (
 from basstler.code_catalogue.effects.knowledge import ReturnedValue, SummaryTopic
 from basstler.code_catalogue.effects.library import BASE_EXCEPTION
 from basstler.code_catalogue.effects.observations import (
+    ArgumentUse,
     Aspect,
     CallEdge,
     ExceptionRaised,
@@ -71,6 +73,19 @@ from basstler.code_catalogue.scopes import (
     QualifiedNamePart,
     ScopeReader,
 )
+
+TAKING_ITERABLES = MappingProxyType(
+    {
+        ast.Add: (
+            DefinitionPlace("builtins.list"),
+            DefinitionPlace("collections.deque"),
+        ),
+        ast.BitOr: (DefinitionPlace("builtins.dict"),),
+    }
+)
+"""
+The library's collections whose own operator puts all that any iterable gives into them.
+"""
 
 ROUNDS = 4
 """
@@ -416,11 +431,37 @@ class StatementReading(ExpressionReading):
             with self.skipped_if(in_place is not None):
                 combined = self.combine(held, given, name, node, node.op, node.value)
             combined = combined if in_place is None else combined.joined(in_place)
+            self.take_in(held, given, node)
         value = replace(
             combined,
             references=self.settled(held).references | combined.references,
         )
         self.bind(node.target, value)
+
+    def take_in(self, held: Value, given: Value, node: ast.AugAssign) -> None:
+        """
+        Follow a collection of the library that an operator puts any iterable into.
+
+        :param held: What the target of the operator held.
+        :param given: The other operand.
+        :param node: The step.
+        """
+        use = (
+            ArgumentUse.SPREAD
+            if isinstance(node.op, ast.BitOr)
+            else ArgumentUse.ITERATE
+        )
+        takes_iterables = any(
+            isinstance(shape, InstanceShape)
+            and self.knowledge.classes.is_subclass(shape.class_place, place)
+            for shape in held.shapes
+            for place in TAKING_ITERABLES.get(type(node.op), ())
+        )
+        if takes_iterables:
+            with self.perhaps():
+                item = self.iterate(given, node, use)
+                if use is ArgumentUse.SPREAD:
+                    self.use_first_as_key(item, node)
 
     def extend(self, held: Value, given: Value, node: ast.AugAssign) -> Value:
         """
@@ -765,7 +806,12 @@ class StatementReading(ExpressionReading):
                     else Value.unknown(OpenReason.TOO_COMPLEX, value.sources)
                     for name, value in following.variables.items()
                 }
-        self.path = finish(replace(head, variables=dict(head.variables)))
+        after = finish(replace(head, variables=dict(head.variables)))
+        self.path = replace(
+            after,
+            is_conditional=after.is_conditional or bool(exits.breaks),
+            deciding=after.deciding.union(*(path.deciding for path in exits.breaks)),
+        )
         self.run_statements(node.orelse)
         self.path = around.joined([self.path, *exits.breaks])
 
@@ -864,11 +910,12 @@ class StatementReading(ExpressionReading):
         :param is_group: Whether it takes exceptions out of a group.
         :return: What it catches.
         """
-        caught = (
-            (DefinitionPlace(BASE_EXCEPTION),)
-            if node.type is None
-            else self.classes_named(node.type)
-        )
+        with self.perhaps():
+            caught = (
+                (DefinitionPlace(BASE_EXCEPTION),)
+                if node.type is None
+                else self.classes_named(node.type)
+            )
         raises_again = any(
             isinstance(one, ast.Raise)
             and (

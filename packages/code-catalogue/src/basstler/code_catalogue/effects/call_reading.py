@@ -118,6 +118,7 @@ HELD_OPERATIONS = MappingProxyType(
         "__le__": ("__eq__", "__le__"),
         "__gt__": ("__eq__", "__gt__"),
         "__ge__": ("__eq__", "__ge__"),
+        "__contains__": ("__eq__",),
         "__hash__": ("__hash__",),
         "__repr__": ("__repr__",),
         "__str__": ("__repr__",),
@@ -804,6 +805,7 @@ class CallReading(ObjectReading, ABC):
         :param deferred: The use.
         :param node: The step passing it.
         """
+        self.assume(Assumption.OPERATIONS_ARE_PLAIN)
         self.call(value, UNKNOWN_ARGUMENTS, node)
 
     def use_method(self, value: Value, deferred: DeferredUse, node: ast.AST) -> None:
@@ -814,6 +816,7 @@ class CallReading(ObjectReading, ABC):
         :param deferred: The use.
         :param node: The step passing it.
         """
+        self.assume(Assumption.OPERATIONS_ARE_PLAIN)
         self.call_method(value, deferred.names[0], UNKNOWN_ARGUMENTS, node)
 
     def use_operator(self, value: Value, deferred: DeferredUse, node: ast.AST) -> None:
@@ -824,7 +827,27 @@ class CallReading(ObjectReading, ABC):
         :param deferred: The use.
         :param node: The step passing it.
         """
-        self.operate(value, deferred.names, UNKNOWN_ARGUMENTS, node)
+        if deferred.names == ("__contains__",):
+            self.ask_whether_holds(value, UNKNOWN_ARGUMENTS, node)
+        else:
+            self.operate(value, deferred.names, UNKNOWN_ARGUMENTS, node)
+
+    def ask_whether_holds(
+        self, container: Value, arguments: CallArguments, node: ast.AST
+    ) -> None:
+        """
+        Follow the code of a container that is asked whether it holds something.
+
+        :param container: The container.
+        :param arguments: What is looked for.
+        :param node: The step asking.
+        """
+        for shape in self.each_way(container.ordered_shapes):
+            one = self.instance(shape, container)
+            given = self.operate(one, ("__contains__",), arguments, node)
+            if given is None:
+                with self.perhaps():
+                    self.iterate(one, node)
 
     def use_attribute(self, value: Value, deferred: DeferredUse, node: ast.AST) -> None:
         """
@@ -923,16 +946,30 @@ class CallReading(ObjectReading, ABC):
         )
         instance = Value(frozenset((instance_shape,)), frozenset((reference,)), sources)
         entries = [one for one in order if isinstance(one, ClassEntry)]
-        if any(entry.is_rewritten for entry in entries) or any(
+        is_generated = any(entry.is_rewritten for entry in entries) or any(
             "__init_subclass__" in entry.functions for entry in entries[1:]
-        ):
+        )
+        if is_generated:
             self.leave_open(
                 OpenReason.GENERATED_CODE, node, f"{place.qualified_name}.__init__"
             )
             self.give_away((instance, *arguments.values))
+            certainty = certainty.combined_with(
+                Certainty.resting_on((), (OpenReason.GENERATED_CODE,))
+            )
         instance = self.allocate(shape, instance, arguments, node, certainty)
-        if instance.is_reached:
-            self.initialize(shape, instance, arguments, node, certainty)
+        of_other_classes = {
+            one
+            for one in instance.shapes
+            if not isinstance(one, InstanceShape)
+            or not classes.is_subclass(one.class_place, place)
+        }
+        is_never_of_class = of_other_classes == instance.shapes and all(
+            isinstance(one, InstanceShape) and one.is_exact for one in of_other_classes
+        )
+        if instance.is_reached and not is_never_of_class:
+            with self.skipped_if(bool(of_other_classes)):
+                self.initialize(shape, instance, arguments, node, certainty)
             self.note_finalizer(shape, instance, node)
         return instance
 
@@ -1525,11 +1562,12 @@ class CallReading(ObjectReading, ABC):
             (described.spreads, ArgumentUse.SPREAD),
             (described.advances, ArgumentUse.ADVANCE),
         )
-        items = [
-            self.iterate(value, node, use)
-            for names, use in iterated
-            for value in selected(names)
-        ]
+        with self.skipped_if(described.may_leave_elements):
+            items = [
+                self.iterate(value, node, use)
+                for names, use in iterated
+                for value in selected(names)
+            ]
         for value in selected(described.spreads):
             self.use_first_as_key(self.element(value), node)
         reached = items or [
@@ -2468,9 +2506,9 @@ class CallReading(ObjectReading, ABC):
         :param shape: One thing that is iterated over.
         """
         if isinstance(shape, SuspendedShape):
-            if use is not ArgumentUse.ITERATE_LATER:
-                return self.resume(shape, value, node, gives_elements=True)
-            with self.perhaps():
+            with self.skipped_if(
+                use in (ArgumentUse.ITERATE_LATER, ArgumentUse.ADVANCE)
+            ):
                 given = self.resume(shape, value, node, gives_elements=True)
             return given
         if isinstance(shape, ClassShape):

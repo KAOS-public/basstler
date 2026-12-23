@@ -60,6 +60,7 @@ from basstler.code_catalogue.effects.values import (
     Shape,
     Shapes,
     UnitKey,
+    SuspendedShape,
     UnknownShape,
     Value,
     ValueSource,
@@ -1309,7 +1310,7 @@ class ExpressionReading(CallReading, ABC):
         """
         for shape in self.each_way(container.ordered_shapes):
             one = self.instance(shape, container)
-            is_own = isinstance(shape, ClassShape) or (
+            is_own = isinstance(shape, (ClassShape, SuspendedShape)) or (
                 isinstance(shape, InstanceShape)
                 and (
                     shape.class_place in self.knowledge.classes.entries
@@ -1318,11 +1319,7 @@ class ExpressionReading(CallReading, ABC):
                 and not self.is_handled_by_collection(shape, ("__contains__",))
             )
             if is_own:
-                given = self.operate(
-                    one, ("__contains__",), CallArguments((item,)), node
-                )
-                if given is None:
-                    self.iterate(one, node)
+                self.ask_whether_holds(one, CallArguments((item,)), node)
             elif not isinstance(shape, InstanceShape) or self.is_open(shape):
                 self.assume(Assumption.OPERATIONS_ARE_PLAIN)
                 if isinstance(shape, ArgumentShape):
@@ -1420,7 +1417,11 @@ class ExpressionReading(CallReading, ABC):
                 left.append(when_false if is_and else when_true)
                 self.path = when_true if is_and else when_false
             last = self.path
-            together = around.joined(left)
+            together = replace(
+                around.joined(left),
+                is_conditional=True,
+                deciding=around.deciding.union(*(path.deciding for path in left)),
+            )
             return (last, together) if is_and else (together, last)
         value = self.evaluate(test)
         self.operate(value, TRUTH_METHODS, CallArguments(), test)

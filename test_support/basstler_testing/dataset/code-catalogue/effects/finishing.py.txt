@@ -1,0 +1,256 @@
+"""
+Steps that look as if every run reached them, although some runs do not.
+"""
+
+import itertools
+
+NOTED = []
+
+
+def note():
+    """
+    calls: builtins.list.append
+    reads: finishing.NOTED
+    changes: finishing.NOTED
+    """
+    NOTED.append(1)
+    return True
+
+
+def gives_two():
+    """
+    calls: finishing.note
+    reads: finishing.NOTED
+    changes: finishing.NOTED
+    """
+    yield 1
+    note()
+    yield 2
+
+
+def raises_when_either(first, second):
+    """
+    calls: finishing.note
+    reads: finishing.NOTED
+    changes: finishing.NOTED
+    resting: finishing.note on branches are taken, finishing.NOTED on branches are taken, finishing.NOTED on branches are taken and library is described
+    """
+    if first or second:
+        note()
+
+
+def notes_after_both(first, second):
+    """
+    calls: finishing.note
+    reads: finishing.NOTED
+    changes: finishing.NOTED
+    raises: builtins.AssertionError
+    resting: builtins.AssertionError on branches are taken, finishing.note on branches are taken, finishing.NOTED on branches are taken, finishing.NOTED on branches are taken and library is described
+    """
+    assert first and second
+    note()
+
+
+def searches(items):
+    """
+    calls: finishing.note
+    reads: finishing.NOTED
+    changes: finishing.NOTED
+    resting: finishing.note on branches are taken, finishing.NOTED on branches are taken, finishing.NOTED on branches are taken and library is described
+    """
+    for item in items:
+        if item == 1:
+            break
+    else:
+        note()
+
+
+def names_no_exception():
+    """
+    calls: finishing.note
+    reads: finishing.NOTED
+    changes: finishing.NOTED
+    resting: finishing.note on branches are taken, finishing.NOTED on branches are taken, finishing.NOTED on branches are taken and library is described
+    """
+    try:
+        return 1
+    except (note() and ValueError):
+        return 2
+
+
+def takes_the_first():
+    """
+    calls: builtins.next, finishing.gives_two
+    reads: finishing.NOTED
+    changes: finishing.NOTED
+    raises: builtins.StopIteration or a subclass?
+    resting: finishing.gives_two on branches are taken, finishing.NOTED on branches are taken, finishing.NOTED on branches are taken and library is described
+    """
+    return next(gives_two())
+
+
+def takes_all():
+    """
+    calls: builtins.list, finishing.gives_two
+    reads: finishing.NOTED
+    changes: finishing.NOTED
+    resting: finishing.NOTED on library is described
+    """
+    return list(gives_two())
+
+
+def asks_for_any():
+    """
+    calls: builtins.any, finishing.gives_two
+    reads: finishing.NOTED
+    changes: finishing.NOTED
+    resting: finishing.gives_two on branches are taken, finishing.NOTED on branches are taken, finishing.NOTED on branches are taken and library is described
+    """
+    return any(gives_two())
+
+
+def looks_for_one():
+    """
+    calls: finishing.gives_two
+    reads: finishing.NOTED
+    changes: finishing.NOTED
+    resting: finishing.gives_two on branches are taken, finishing.NOTED on branches are taken, finishing.NOTED on branches are taken and library is described
+    """
+    return 1 in gives_two()
+
+
+def looks_in(items):
+    """
+    """
+    return 1 in items
+
+
+def looks_in_a_generator():
+    """
+    calls: finishing.gives_two, finishing.looks_in
+    reads: finishing.NOTED
+    changes: finishing.NOTED
+    """
+    return looks_in(gives_two())
+
+
+def merges_pairs(pairs):
+    """
+    """
+    merged = {}
+    merged |= pairs
+    return merged
+
+
+def merges_a_generator():
+    """
+    calls: finishing.gives_two, finishing.merges_pairs
+    reads: finishing.NOTED
+    changes: finishing.NOTED
+    """
+    return merges_pairs(gives_two())
+
+
+def splits_for_later():
+    """
+    calls: finishing.gives_two, itertools.tee
+    reads: finishing.NOTED
+    changes: finishing.NOTED
+    raises: builtins.ValueError or a subclass?
+    resting: finishing.gives_two on branches are taken, finishing.NOTED on branches are taken, finishing.NOTED on branches are taken and library is described
+    """
+    return itertools.tee(gives_two())
+
+
+class Finished:
+    """
+    An object counting how often it is added to.
+    """
+
+    def __add__(self, other):
+        """
+        calls: finishing.note
+        reads: finishing.NOTED
+        changes: finishing.NOTED
+        """
+        note()
+        return self
+
+    def __getattr__(self, name):
+        """
+        calls: finishing.note
+        reads: finishing.NOTED
+        changes: finishing.NOTED
+        """
+        return note()
+
+
+def adds_nothing():
+    """
+    calls: builtins.sum, finishing.Finished.__add__
+    reads: finishing.NOTED
+    changes: finishing.NOTED
+    resting: finishing.Finished.__add__ on branches are taken, finishing.NOTED on branches are taken, finishing.NOTED on branches are taken and library is described
+    """
+    return sum([], Finished())
+
+
+def reads_what_is_set():
+    """
+    calls: finishing.Finished.__getattr__
+    reads: finishing.NOTED
+    changes: finishing.NOTED
+    resting: finishing.Finished.__getattr__ on branches are taken, finishing.NOTED on branches are taken, finishing.NOTED on branches are taken and library is described
+    """
+    finished = Finished()
+    finished.kept_value = 1
+    return finished.kept_value
+
+
+class Swapped:
+    def __new__(cls):
+        """
+        """
+        return 1
+
+    def __init__(self):
+        """
+        calls: finishing.note
+        reads: finishing.NOTED
+        changes: finishing.NOTED
+        """
+        note()
+
+
+def makes_something_else():
+    """
+    calls: finishing.Swapped.__new__
+    """
+    return Swapped()
+
+
+class Refusing(type):
+    def __call__(cls):
+        """
+        """
+        return 1
+
+
+class Refused(metaclass=Refusing):
+    def __init__(self):
+        """
+        calls: finishing.note
+        reads: finishing.NOTED
+        changes: finishing.NOTED
+        """
+        note()
+
+
+def asks_a_class_that_refuses():
+    """
+    calls: finishing.Refused.__init__?
+    reads: finishing.NOTED?
+    changes: finishing.NOTED?
+    open: generated code finishing.Refused.__init__
+    """
+    return Refused()

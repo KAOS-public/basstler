@@ -134,7 +134,7 @@ def reads_a_property_of_one_of_several(holders: list[Holder]):
 def reads_what_is_hooked(hooked: Hooked):
     """
     calls: relying.Hooked.__getattr__
-    resting: relying.Hooked.__getattr__ on annotations hold and subclasses are known
+    resting: relying.Hooked.__getattr__ on annotations hold and branches are taken and subclasses are known
     """
     return hooked.anything
 

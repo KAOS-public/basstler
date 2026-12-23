@@ -461,13 +461,14 @@ element_operators = [["__bool__", "__len__"]]
 names = ["builtins.any", "builtins.all"]
 returns = "builtins.bool"
 iterates = ["0"]
+may_leave_elements = true
 element_operators = [["__bool__", "__len__"]]
 
 [[functions]]
 names = ["builtins.sum"]
 iterates = ["0"]
 element_operators = [["__add__"], ["__radd__"]]
-operators = [{ arguments = ["1", "start"], methods = ["__add__"] }]
+operators = [{ arguments = ["1", "start"], methods = ["__add__"], may_be_skipped = true }]
 
 [[functions]]
 names = ["builtins.min", "builtins.max"]
@@ -1168,12 +1169,14 @@ element_operators = [["__hash__"], ["__eq__"]]
 names = ["builtins.set.issubset", "builtins.set.issuperset", "builtins.set.isdisjoint", "builtins.frozenset.issubset", "builtins.frozenset.issuperset", "builtins.frozenset.isdisjoint"]
 returns = "builtins.bool"
 iterates = ["*"]
+may_leave_elements = true
 element_operators = [["__hash__"], ["__eq__"]]
 
 [[functions]]
 names = ["collections.abc.Set.isdisjoint"]
 returns = "builtins.bool"
 iterates = ["*"]
+may_leave_elements = true
 element_operators = [["__hash__"], ["__eq__"]]
 operators = [{ arguments = ["receiver"], methods = ["__contains__"], may_be_skipped = true }]
 
@@ -2208,6 +2211,7 @@ names = ["tee"]
 returns = "builtins.tuple[builtins.iterator]"
 raises = ["ValueError"]
 iterates = ["0"]
+may_leave_elements = true
 operators = [{ arguments = ["1", "n"], methods = ["__index__"] }]
 
 [[functions]]
