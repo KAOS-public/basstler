@@ -45,6 +45,11 @@ class PointerState(StrEnum):
     Origin's notes branch could not be fetched, so the last record stands.
     """
 
+    ORIGIN_SILENT = "origin-silent"
+    """
+    Origin did not answer within the network timeout, so the last record stands.
+    """
+
     NONE = "none"
     """
     Origin's notes branch holds no pointer.
@@ -141,14 +146,17 @@ class NotesRepositoryPointerFollower:
         branch_name = PersonalNotesSetting.BRANCH.resolve(
             project_root=self.git.working_directory, environment=self.environment
         )
-        if not self.git.attempt(
+        fetched = self.git.attempt(
             RemoteSubcommand.FETCH,
             GitOption.QUIET,
             GitOption.NO_WRITE_FETCH_HEAD,
             self.origin,
             f"+refs/heads/{branch_name}:"
             f"{FetchedBranchReference.NOTES_REPOSITORY_POINTER}",
-        ).succeeded:
+        )
+        if fetched.timed_out:
+            return NotesRepositoryPointer(state=PointerState.ORIGIN_SILENT)
+        if not fetched.succeeded:
             return NotesRepositoryPointer(state=PointerState.NOT_READ)
         pointer = self._read_fetched()
         self._record(pointer=pointer)

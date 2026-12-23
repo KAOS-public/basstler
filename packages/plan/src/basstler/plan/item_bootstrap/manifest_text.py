@@ -261,13 +261,8 @@ class ManifestText:
                 .rstrip("\n")
                 .split("\n")
             )
-            existing = next(
-                (
-                    index
-                    for index in range(start, end)
-                    if manifest_key.pattern.match(lines[index])
-                ),
-                None,
+            existing = patched.item_field_line(
+                block=(start, end), manifest_key=manifest_key
             )
             if existing is not None:
                 replaced = patched.value_end(
@@ -287,6 +282,29 @@ class ManifestText:
             lines[insertion:insertion] = rendered
             end += len(rendered)
         return patched.text
+
+    def item_field_line(
+        self, *, block: tuple[int, int], manifest_key: ManifestKey
+    ) -> int | None:
+        """
+        A key nested deeper in the item, and prose reading like the key, are not its
+        field.
+
+        :param block: The bounds of the item.
+        :param manifest_key: The field to find.
+        :return: The line the item's own field starts on, or ``None`` where it has none.
+        """
+        field_width = len(self.item_indentation(block=block).field_indent)
+        start, end = block
+        return next(
+            (
+                index
+                for index in range(start + 1, end)
+                if self.indentation_width(line=self.lines[index]) == field_width
+                and manifest_key.pattern.match(self.lines[index])
+            ),
+            None,
+        )
 
     def value_end(self, *, key_line: int, end: int, manifest_key: ManifestKey) -> int:
         """
@@ -348,17 +366,10 @@ class ManifestText:
         start, end = self.locate_item_block(
             plan_identifier=plan_identifier, item_identifier=item_identifier
         )
-        key_line = next(
-            (
-                line
-                for line in self.lines[start:end]
-                if manifest_key.pattern.match(line)
-            ),
-            None,
-        )
+        key_line = self.item_field_line(block=(start, end), manifest_key=manifest_key)
         if key_line is None:
             return BlockScalarStyle.FOLDED
-        indicator = key_line.split(":", 1)[1].strip()
+        indicator = self.lines[key_line].split(":", 1)[1].strip()
         if indicator.startswith(BlockScalarStyle.LITERAL.value):
             return BlockScalarStyle.LITERAL
         return BlockScalarStyle.FOLDED

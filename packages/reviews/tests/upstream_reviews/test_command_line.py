@@ -1378,6 +1378,21 @@ def test_a_check_still_running_has_no_log_read_for_it(current_checks):
     ]
 
 
+@pytest.mark.parametrize("outcome", [CheckOutcome.SKIPPED, CheckOutcome.NEUTRAL])
+def test_a_check_that_was_set_aside_left_no_failure_behind(outcome: CheckOutcome):
+    """
+    A skipped or neutral check did not fail, so the report quotes nothing for it.
+    """
+    set_aside = CheckResult(
+        name=RecordedCheck.FAILING,
+        outcome=outcome,
+        target_url=RecordedCheckOutput.FAILING,
+    )
+    reader = make_failure_log_reader({})
+
+    assert reader.read(checks=CheckStatus.over(results=[set_aside])) == []
+
+
 def test_a_job_log_is_read_from_the_upstream_repository(current_checks):
     """A job log is read from the upstream repository."""
     reader = make_failure_log_reader(

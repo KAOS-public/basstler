@@ -21,7 +21,7 @@ from basstler.github.client import GitHubAttemptClient, GitHubRestClient
 from basstler.github.repository import Repository
 from basstler.github.repository_attachment import RepositoryAttachment
 from basstler.locations import ClaudeCodeVariable
-from basstler.personal_notes.branch import PersonalNotesLocation
+from basstler.git.personal_notes import PersonalNotesLocation
 from basstler.standard_streams import StandardStreamHandler
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
