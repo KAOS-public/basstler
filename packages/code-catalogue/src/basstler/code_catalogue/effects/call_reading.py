@@ -56,6 +56,7 @@ from basstler.code_catalogue.effects.values import (
     FunctionShape,
     InstanceShape,
     LibraryShape,
+    ModuleValueOrigin,
     ObjectReference,
     Shape,
     Shapes,
@@ -620,6 +621,12 @@ class CallReading(ObjectReading, ABC):
         :param gives_elements: Whether what it yields is asked for, not what it returns.
         :return: What it gives.
         """
+        certainty = certainty or Certainty.resting_on()
+        if unit.remembers_result:
+            certainty = Certainty.resting_on(
+                (*certainty.assumptions, Assumption.BRANCHES_ARE_TAKEN),
+                certainty.reasons,
+            )
         variables = self.seen_variables(unit)
         self.note_call(
             CallEdge(
@@ -629,7 +636,7 @@ class CallReading(ObjectReading, ABC):
                 self.through,
             ),
             node,
-            certainty or Certainty.resting_on(),
+            certainty,
         )
         summary = self.summary_of(unit)
         if summary is None:
@@ -645,7 +652,33 @@ class CallReading(ObjectReading, ABC):
             return NOTHING
         if any(isinstance(one.origin, CreatedOrigin) for one in given.references):
             self.put((translation.created,), None, translation.value(summary.held))
-        return self.settled(translation.value(given))
+        result = self.settled(translation.value(given))
+        if unit.remembers_result:
+            return self.remembered(result, unit, passed)
+        return result
+
+    def remembered(
+        self, result: Value, unit: CodeUnit, passed: Mapping[str, Value]
+    ) -> Value:
+        """
+        :param result: What a call gives.
+        :param unit: The function called, which keeps what it gave.
+        :param passed: What its parameters receive.
+        :return: The result, which others may hold too.
+        """
+        if all(self.is_immutable(shape) for shape in result.shapes):
+            return result
+        keeper = (
+            passed[unit.receiver_name].references
+            if unit.is_property
+            else (ObjectReference(ModuleValueOrigin(unit.key.place)),)
+        )
+        return replace(
+            result,
+            references=result.references.union(
+                replace(reference, is_within=True) for reference in keeper
+            ),
+        )
 
     @abstractmethod
     def summary_of(self, unit: CodeUnit) -> UnitSummary | None:
@@ -1419,8 +1452,11 @@ class CallReading(ObjectReading, ABC):
             described.gives_iterator and not described.keeps_elements_of
         ):
             held += items
-        if not (shapes or found):
+        is_undescribed = not (shapes or found)
+        if is_undescribed:
             shapes.add(UnknownShape(OpenReason.UNKNOWN_CLASS))
+        if is_undescribed or described.is_shared:
+            found.append(Value(references=frozenset((UNDECIDED_OBJECT,))))
         if shapes:
             found.append(
                 self.made_by_library(

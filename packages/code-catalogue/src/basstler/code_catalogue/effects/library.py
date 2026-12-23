@@ -145,6 +145,11 @@ class LibraryFunction(LibraryResult):
     Whether it is a class, and calling it makes an instance.
     """
 
+    is_shared: bool = False
+    """
+    Whether what it gives is an object that others hold too.
+    """
+
     returns_argument: tuple[str, ...] = ()
     """
     The arguments it may give back.

@@ -1,0 +1,116 @@
+"""
+Functions changing an object that others hold too, though nothing here names it.
+"""
+
+import logging
+from functools import cache, cached_property
+
+SETTINGS = {}
+
+
+def assigns_through_globals():
+    """
+    calls: builtins.globals
+    changes: an unknown object
+    raises: builtins.IndexError or a subclass?
+    """
+    globals()["SETTINGS"] = None
+
+
+class Holder:
+    """
+    A class whose instances keep a list.
+    """
+
+    @cached_property
+    def kept(self):
+        """
+        Gives without touching anything.
+        """
+        return []
+
+
+def assigns_through_variables(holder: Holder):
+    """
+    calls: builtins.vars
+    changes: an unknown object
+    raises: builtins.IndexError or a subclass?
+    """
+    vars(holder)["kept"] = None
+
+
+def marks_a_function():
+    """
+    changes: field mark of sharing.makes_once
+    """
+    makes_once.mark = 1
+
+
+def marks_its_own_function():
+    """
+    Gives without touching anything.
+    """
+
+    def made_here():
+        """
+        Gives without touching anything.
+        """
+        return 1
+
+    made_here.mark = 1
+    return made_here
+
+
+@cache
+def makes_once():
+    """
+    reads: sharing.SETTINGS
+    changes: sharing.SETTINGS
+    """
+    SETTINGS["made"] = 1
+    return []
+
+
+def uses_what_is_remembered():
+    """
+    calls: sharing.makes_once
+    reads: sharing.SETTINGS
+    changes: sharing.SETTINGS
+    resting: sharing.makes_once on branches are taken, sharing.SETTINGS on branches are taken
+    """
+    return makes_once()
+
+
+def changes_what_is_remembered():
+    """
+    calls: builtins.list.append, sharing.makes_once
+    reads: sharing.SETTINGS
+    changes: sharing.SETTINGS, something held by sharing.makes_once
+    """
+    makes_once().append(1)
+
+
+def changes_what_a_property_keeps(holder: Holder):
+    """
+    calls: builtins.list.append, sharing.Holder.kept
+    changes: something held by argument holder
+    """
+    holder.kept.append(1)
+
+
+def changes_the_default(numbers: list[int]):
+    """
+    calls: builtins.iter, builtins.next
+    reads: sharing.SETTINGS
+    changes: sharing.SETTINGS
+    raises: builtins.IndexError or a subclass?, builtins.StopIteration or a subclass?
+    """
+    next(iter(numbers), SETTINGS)["found"] = 1
+
+
+def silences_a_logger():
+    """
+    calls: logging.getLogger
+    changes: field logging.Logger.disabled of an unknown object, interpreter
+    """
+    logging.getLogger("one").disabled = True

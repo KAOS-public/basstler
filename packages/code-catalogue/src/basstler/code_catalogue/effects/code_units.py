@@ -52,6 +52,16 @@ class DecoratorMeaning(StrEnum):
     Reading the attribute runs the function.
     """
 
+    REMEMBERS = "remembers"
+    """
+    Calling the name runs the function, or gives what an earlier call gave.
+    """
+
+    REMEMBERED_PROPERTY = "remembered property"
+    """
+    Reading the attribute runs the function the first time, and gives the same later.
+    """
+
     CONTEXT_MANAGER = "context manager"
     """
     A ``with`` statement runs the generator function around its block.
@@ -70,9 +80,9 @@ KNOWN_DECORATORS = {
     "builtins.staticmethod": DecoratorMeaning.STATIC_METHOD,
     "contextlib.asynccontextmanager": DecoratorMeaning.CONTEXT_MANAGER,
     "contextlib.contextmanager": DecoratorMeaning.CONTEXT_MANAGER,
-    "functools.cache": DecoratorMeaning.KEEPS,
-    "functools.cached_property": DecoratorMeaning.PROPERTY,
-    "functools.lru_cache": DecoratorMeaning.KEEPS,
+    "functools.cache": DecoratorMeaning.REMEMBERS,
+    "functools.cached_property": DecoratorMeaning.REMEMBERED_PROPERTY,
+    "functools.lru_cache": DecoratorMeaning.REMEMBERS,
     "functools.wraps": DecoratorMeaning.KEEPS,
     "typing.final": DecoratorMeaning.KEEPS,
     "typing.no_type_check": DecoratorMeaning.KEEPS,
@@ -206,7 +216,18 @@ class CodeUnit:
         """
         Whether reading the attribute of its name runs it.
         """
-        return DecoratorMeaning.PROPERTY in self.decorated_as
+        return not self.decorated_as.isdisjoint(
+            (DecoratorMeaning.PROPERTY, DecoratorMeaning.REMEMBERED_PROPERTY)
+        )
+
+    @property
+    def remembers_result(self) -> bool:
+        """
+        Whether a use of it may give what an earlier one gave instead of running it.
+        """
+        return not self.decorated_as.isdisjoint(
+            (DecoratorMeaning.REMEMBERS, DecoratorMeaning.REMEMBERED_PROPERTY)
+        )
 
     @cached_property
     def suspension(self) -> Suspension | None:

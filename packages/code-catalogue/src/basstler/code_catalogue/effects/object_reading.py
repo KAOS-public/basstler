@@ -916,11 +916,35 @@ class ObjectReading(UnitState, ABC):
                 module = ObjectReference(ModuleValueOrigin(DefinitionPlace(shape.path)))
                 self.note_change(Value(references=frozenset((module,))), node, place)
                 continue
+            elif isinstance(shape, FunctionShape):
+                self.knowledge.add(AttributeTopic(name), value)
+                self.change_function(shape, node, place)
+                continue
             else:
                 self.assume(Assumption.OPERATIONS_ARE_PLAIN)
                 self.knowledge.add(AttributeTopic(name), value)
             self.note_change(holder, node, place)
         self.put(holder.references, name, value)
+
+    def change_function(
+        self, shape: FunctionShape, node: ast.AST, field: DefinitionPlace
+    ) -> None:
+        """
+        Record that an attribute of a function is changed, unless this unit made it.
+
+        :param shape: The function.
+        :param node: The step changing it.
+        :param field: The attribute.
+        """
+        enclosing = self.knowledge.units[shape.unit].enclosing
+        if enclosing == self.unit.key:
+            return
+        reference = (
+            ObjectReference(ModuleValueOrigin(shape.unit.place))
+            if enclosing is None
+            else UNDECIDED_OBJECT
+        )
+        self.note_change(Value(references=frozenset((reference,))), node, field)
 
     @staticmethod
     @cache

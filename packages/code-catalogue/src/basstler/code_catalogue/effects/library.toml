@@ -441,6 +441,7 @@ operators = [{ arguments = ["several"], methods = ["__lt__"], may_be_skipped = t
 
 [[functions]]
 names = ["builtins.next"]
+returns_argument = ["1"]
 returns_element_of = ["0"]
 advances = ["0"]
 changes = ["0"]
@@ -1870,6 +1871,7 @@ reads_world = ["interpreter"]
 [[functions]]
 names = ["logging.getLogger"]
 returns = "logging.Logger"
+is_shared = true
 changes_world = ["interpreter"]
 
 [[functions]]
