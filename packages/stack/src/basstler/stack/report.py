@@ -115,7 +115,8 @@ class MergeVerdict(StrEnum):
 
     UNKNOWN = "UNKNOWN"
     """
-    This git could not try the merge, as one before 2.38.
+    The merge could not be tried: a reference is missing, or this git cannot try one, as
+    before 2.38.
     """
 
 
@@ -186,6 +187,16 @@ class StackReport:
             match merge.exit_status:
                 case GitMergeTreeExitCode.SUCCESS:
                     verdict = f"{MergeVerdict.CLEAN}"
+                case GitMergeTreeExitCode.CONFLICT if (
+                    missing := CurrentCheckout.missing_references(
+                        parent_reference, reference
+                    )
+                ):
+                    # Git 2.43 exits with this status for a missing reference too.
+                    verdict = (
+                        f"{MergeVerdict.UNKNOWN} (reference missing: "
+                        f"{', '.join(missing)})"
+                    )
                 case GitMergeTreeExitCode.CONFLICT:
                     verdict = f"{MergeVerdict.CONFLICTS} onto {branch.parent}"
                 case _:

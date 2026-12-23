@@ -51,6 +51,11 @@ PLAN_ROADMAP = (DatasetLocation.DIRECTORY / "roadmap.md").read_text(encoding="ut
 
 PLAN_ID = "test-plan"
 
+OTHER_PLAN_ID = "other-plan"
+"""
+A second plan on the notes branch, for what checking one plan leaves of the others.
+"""
+
 TRACKING_ISSUE_REPOSITORY = "octo-org/octo-repo"
 """
 The default_repository plan-with-tracking-issue.yaml sets.
@@ -334,6 +339,72 @@ def test_stamp_is_updated_after_running(scratch_repo: ScratchRepository):
     assert PlanUpdatesSinceMessage.NO_CHANGES in second_result.stdout
 
 
+@pytest.mark.parametrize(
+    "baseline_is_recorded", [True, False], ids=["recorded", "given"]
+)
+def test_checking_one_plan_keeps_the_updates_of_another(
+    scratch_repo: ScratchRepository, baseline_is_recorded: bool
+):
+    """
+    Another plan is still compared with the baseline the first check started from,
+    whether that was recorded or given.
+    """
+    write_plan_commit(
+        scratch_repo, PLAN_ID, PLAN_MANIFEST_NOT_STARTED, PLAN_ROADMAP, "v1"
+    )
+    baseline = write_plan_commit(
+        scratch_repo, OTHER_PLAN_ID, PLAN_MANIFEST_NOT_STARTED, PLAN_ROADMAP, "other v1"
+    )
+    if baseline_is_recorded:
+        scratch_repo.configuration_output(
+            command="fetch_personal_notes_branch && record_plan_state_sync_stamp"
+        )
+    write_plan_commit(
+        scratch_repo,
+        OTHER_PLAN_ID,
+        PLAN_MANIFEST_IN_PROGRESS,
+        PLAN_ROADMAP,
+        "other v2",
+    )
+
+    first_result = run_plan_updates_since(
+        scratch_repo,
+        PLAN_ID,
+        *([] if baseline_is_recorded else [PlanUpdatesSinceOption.SINCE, baseline]),
+    )
+    result = run_plan_updates_since(scratch_repo, OTHER_PLAN_ID)
+
+    assert first_result.returncode == 0, first_result.stderr
+    assert result.returncode == 0, result.stderr
+    assert "+    status: in_progress" in result.stdout
+
+
+def test_a_session_start_replaces_the_baseline_of_a_checked_plan(
+    scratch_repo: ScratchRepository,
+):
+    """
+    What session start has read is not reported again for a plan checked before it.
+    """
+    baseline = write_plan_commit(
+        scratch_repo, PLAN_ID, PLAN_MANIFEST_NOT_STARTED, PLAN_ROADMAP, "v1"
+    )
+    first_result = run_plan_updates_since(
+        scratch_repo, PLAN_ID, PlanUpdatesSinceOption.SINCE, baseline
+    )
+    write_plan_commit(
+        scratch_repo, PLAN_ID, PLAN_MANIFEST_IN_PROGRESS, PLAN_ROADMAP, "v2"
+    )
+    scratch_repo.configuration_output(
+        command="fetch_personal_notes_branch && record_plan_state_sync_stamp"
+    )
+
+    result = run_plan_updates_since(scratch_repo, PLAN_ID)
+
+    assert first_result.returncode == 0, first_result.stderr
+    assert result.returncode == 0, result.stderr
+    assert PlanUpdatesSinceMessage.NO_CHANGES in result.stdout
+
+
 # %% tracking-issue comments
 
 
@@ -413,6 +484,37 @@ def test_prints_tracking_issue_comments_via_the_gh_backend(
         in logged_call
     )
     assert "since=" in logged_call
+
+
+def test_prints_tracking_issue_comments_where_git_shows_signatures(
+    scratch_repo: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    signed_commits_shown: None,
+):
+    """
+    The baseline's date is read without what git says about its signature.
+    """
+    stub_bin.install(executable_name=GitHubExecutable.COMMAND_LINE)
+    baseline = write_plan_commit(
+        scratch_repo, PLAN_ID, PLAN_MANIFEST_WITH_TRACKING_ISSUE, PLAN_ROADMAP, "v1"
+    )
+    comment = PostedIssueComment(
+        author_login="octocat", created_at="2026-08-01T00:00:00Z", body="Looks good"
+    )
+
+    result = run_plan_updates_since(
+        scratch_repo,
+        PLAN_ID,
+        PlanUpdatesSinceOption.SINCE,
+        baseline,
+        env={
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+            "STUB_GH_ISSUE_COMMENTS_JSON": json.dumps([comment.to_json()]),
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert comment.formatted() in result.stdout
 
 
 @NEEDS_STUB_AHEAD_OF_GIT_TOOLS

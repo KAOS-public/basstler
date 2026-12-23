@@ -17,19 +17,9 @@ class GitVariable(EnvironmentVariable):
     The index git stages into, in place of the clone's own.
     """
 
-    CONFIGURATION_COUNT = "GIT_CONFIG_COUNT"
+    GLOBAL_CONFIGURATION = "GIT_CONFIG_GLOBAL"
     """
-    How many configuration entries the environment passes to git.
-    """
-
-    CONFIGURATION_KEY_PREFIX = "GIT_CONFIG_KEY_"
-    """
-    Followed by an entry's index, names the variable holding that entry's key.
-    """
-
-    CONFIGURATION_VALUE_PREFIX = "GIT_CONFIG_VALUE_"
-    """
-    Followed by an entry's index, names the variable holding that entry's value.
+    The file git reads in place of the user's own settings.
     """
 
     CONFIGURATION_PARAMETERS = "GIT_CONFIG_PARAMETERS"
@@ -47,6 +37,11 @@ class GitVariable(EnvironmentVariable):
     """
     The git directory a repository's worktrees share, in place of the one
     :attr:`DIRECTORY` names.
+    """
+
+    ASSUME_DIFFERENT_OWNER = "GIT_TEST_ASSUME_DIFFERENT_OWNER"
+    """
+    Makes git take every repository for another user's, for tests.
     """
 
     TRACE = "GIT_TRACE"

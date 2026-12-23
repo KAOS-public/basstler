@@ -16,6 +16,7 @@ from libcst import matchers
 from basstler.class_property import classproperty
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.patterns import CodePattern
+from basstler.code_modification.references import ReferenceTo
 from basstler.code_modification.syntax import ConstantName, ExpressionSyntax
 from basstler.code_rules.fixes import (
     BehaviourDeclaration,
@@ -75,10 +76,41 @@ class TextKeyword(StrEnum):
     """
 
 
-BINARY_MODE = "b"
-"""
-The letter in a file mode that opens the file for bytes rather than text.
-"""
+class CompressedFileFunction(StrEnum):
+    """
+    The functions that open a compressed file, for bytes unless the mode asks for text.
+    """
+
+    GZIP = "gzip.open"
+    """
+    :func:`gzip.open`.
+    """
+
+    BZIP2 = "bz2.open"
+    """
+    :func:`bz2.open`.
+    """
+
+    LZMA = "lzma.open"
+    """
+    :func:`lzma.open`.
+    """
+
+
+class ModeLetter(StrEnum):
+    """
+    The letters in a file mode that decide between text and bytes.
+    """
+
+    BINARY = "b"
+    """
+    Opens the file for bytes.
+    """
+
+    TEXT = "t"
+    """
+    Opens the file for text.
+    """
 
 
 # %% the fix
@@ -193,10 +225,75 @@ class BinaryModeArgument(CodePattern):
         return matchers.Arg(
             value=matchers.MatchIfTrue(
                 lambda value: (
-                    BINARY_MODE
+                    ModeLetter.BINARY
                     in (ExpressionSyntax(expression=value).literal_text or "")
                 )
             )
+        )
+
+
+class CompressedFileOpener(CodePattern):
+    """
+    One of :class:`CompressedFileFunction`, whichever way the file imports it.
+
+        >>> CompressedFileOpener.sources_in(source="import gzip; gzip.open; path.open")
+        ['gzip.open']
+    """
+
+    @classproperty
+    def matcher(cls) -> matchers.OneOf:
+        return matchers.OneOf(
+            *(
+                ReferenceTo(qualified_name=function).matcher
+                for function in CompressedFileFunction
+            )
+        )
+
+
+class CompressedTextOpen(CodePattern):
+    """
+    A call of one of :class:`CompressedFileFunction` in text mode that names no
+    encoding, by keyword or as its fourth argument.
+
+        >>> CompressedTextOpen.sources_in(
+        ...     source="import gzip; gzip.open(path, 'rt', 9); gzip.open(path)"
+        ... )
+        ["gzip.open(path, 'rt', 9)"]
+    """
+
+    @classproperty
+    def matcher(cls) -> matchers.OneOf:
+        text_mode = matchers.MatchIfTrue(
+            lambda value: (
+                ModeLetter.TEXT
+                in (ExpressionSyntax(expression=value).literal_text or "")
+            )
+        )
+        positional = matchers.Arg(keyword=None, star="")
+        keyword = matchers.AllOf(
+            NonEncodingArgument.matcher, matchers.Arg(keyword=matchers.Name())
+        )
+        by_keyword = matchers.Arg(
+            keyword=matchers.Name(TextKeyword.MODE), value=text_mode
+        )
+        return matchers.OneOf(
+            matchers.Call(
+                func=CompressedFileOpener.matcher,
+                args=[
+                    positional,
+                    matchers.Arg(keyword=None, value=text_mode),
+                    matchers.AtMostN(positional, n=1),
+                    matchers.ZeroOrMore(keyword),
+                ],
+            ),
+            matchers.Call(
+                func=CompressedFileOpener.matcher,
+                args=[
+                    matchers.ZeroOrMore(NonEncodingArgument.matcher),
+                    by_keyword,
+                    matchers.ZeroOrMore(keyword),
+                ],
+            ),
         )
 
 
@@ -338,6 +435,7 @@ class LocaleTextCall(CodePattern):
         return matchers.OneOf(
             SubprocessTextSwitch.matcher,
             FileOpen.matcher,
+            CompressedTextOpen.matcher,
             PathReadOrWrite.matcher,
         )
 
@@ -369,9 +467,7 @@ class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
     ) -> Iterator[CallLackingKeywordArgument]:
         for occurrence in LocaleTextCall.found_in(module=module):
             call = libcst.ensure_type(occurrence.node, libcst.Call)
-            if BinaryOpen.matches(
-                node=call, metadata=module.metadata
-            ) or PositionalEncoding.matches(node=call, metadata=module.metadata):
+            if not self.lacks_encoding(call=call, module=module):
                 continue
             captured = LocaleTextCall.captures(node=call, metadata=module.metadata)
             yield CallLackingKeywordArgument(
@@ -381,3 +477,16 @@ class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
                     SubprocessTextSwitch.saved_switch_name
                 ),
             )
+
+    @staticmethod
+    def lacks_encoding(*, call: libcst.Call, module: PositionedModule) -> bool:
+        """
+        :param call: A :class:`LocaleTextCall` in *module*.
+        :return: Whether it handles text, not bytes, and names no encoding by position.
+        """
+        if CompressedFileOpener.matches(node=call.func, metadata=module.metadata):
+            return CompressedTextOpen.matches(node=call, metadata=module.metadata)
+        return not (
+            BinaryOpen.matches(node=call, metadata=module.metadata)
+            or PositionalEncoding.matches(node=call, metadata=module.metadata)
+        )

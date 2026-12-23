@@ -60,13 +60,13 @@ trap 'git worktree remove --force "${SCRATCH_DIR}" 2>/dev/null || rm -rf "${SCRA
 # commit: `git worktree add --orphan` would do it, but needs git 2.42.
 EMPTY_TREE="$(git mktree < /dev/null)"
 EMPTY_COMMIT="$(git commit-tree "${EMPTY_TREE}" -m "Start the personal notes branch")"
-git worktree add --quiet --detach --no-checkout "${SCRATCH_DIR}" "${EMPTY_COMMIT}"
+add_notes_worktree --detach --no-checkout "${SCRATCH_DIR}" "${EMPTY_COMMIT}"
 git -C "${SCRATCH_DIR}" symbolic-ref HEAD "refs/heads/${NOTES_BRANCH}"
 
 mkdir -p "${SCRATCH_DIR}/$(dirname "${NOTES_PATH}")"
 : > "${SCRATCH_DIR}/${NOTES_PATH}"
 
-git -C "${SCRATCH_DIR}" add "${NOTES_PATH}"
+git -C "${SCRATCH_DIR}" add --force "${NOTES_PATH}"
 commit_personal_notes "${SCRATCH_DIR}" "Initialize personal notes branch"
 push_notes_branch "${SCRATCH_DIR}" "${NOTES_REMOTE}" "${NOTES_BRANCH}"
 
