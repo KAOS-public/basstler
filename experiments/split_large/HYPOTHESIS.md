@@ -91,3 +91,10 @@ The names and sizes of 486's files, its description and its commit titles, that 
 `main` without conflict, and that the split of 299 into eleven pull requests was made by
 hand along the older pull requests it had merged. `split-mechanical`, a command in the last of those
 pieces, cuts a pull request in two (proven mechanical, everything else), not into a row.
+
+## Notes added later
+
+- 23 December 2026: while this was measured, pull request 622, a piece of 486, opened and landed, and 635 and 636, two more pieces, opened below 486. The row therefore first
+  got a part for 622 and then parts for 635 and 636. H1, H3, H7 and H8 are measured on the last of these rows.
+- H4b can be read in two ways, because imports are placed by the code that uses them and no rule names them. The report gives both numbers.
+- H4c was measured a second time, on the row rebuilt without a repair after 622 had landed. That measurement was not planned here.

@@ -287,7 +287,10 @@ whitespace may carry meaning. An added `__init__.py` holding only whitespace is 
 too."""
 frees = "A planned judgment for generated files, which needs the context of part 6"
 judgement = "look"
-look_at = ["RenamedTextComparison takes every file no other judgment takes"]
+look_at = [
+    "RenamedTextComparison takes every file no other judgment takes",
+    "Line 271 of test_comparison.py breaks one of the repository's own rules (it reads a file without TextFile). It does so in pull request 486 too, and is left as it is",
+]
 places = [
     "packages/review-triage/src/basstler/review_triage/comparison.py::EmptyPackageAddition",
     "packages/review-triage/src/basstler/review_triage/comparison.py::RenamedTextComparison",
