@@ -90,3 +90,12 @@ Settled while building, on the tuning set only, before the freeze at commit 71e0
 - **Known limit accepted**: a `try` moved into a differently written function of the same file counts as one removed and one added
   (seen in #142). Its total stays level, but form B names it as added.
 - History ends at the merge of #560 (f5622eafe). Main moved on while the experiment ran; later merges are not read.
+
+Noted while measuring, after the freeze. No rule, limit or matching step changed:
+
+- Four docstrings were added to `debt/syntax_rules.py`, and the scripts in `measure/` were tidied. Behaviour is the same.
+- A third blind reader read 26 of the 38 additions from rules that already have a checker. This was not planned and
+  counts towards no success number.
+- Every pull request is judged by today's rules. The rule on turning paths into text reached main (#485) after #508, #513
+  and #533 merged; their four additions of it are counted, and are not called false.
+- (3) was also run over every pull request up to #560, as context only.

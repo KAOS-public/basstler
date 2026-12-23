@@ -1,4 +1,4 @@
 # State
 
-Done: the gate, its tests, the freeze (71e0eb3d1), the held-out replay, the blind readers, form B's verdicts on branch and merge.
-Next: #523 on its own, the speed run, the whole history, the pairs, the page, the report.
+Finished. The result is in `REPORT.md`, the page in `debt-history.html`, the data in `data/`, the readers' cases and answers in
+`readers/`, the scripts in `measure/`. Nothing is left to do unless the user wants to go on.
