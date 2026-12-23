@@ -3172,5 +3172,235 @@
    "tests/client/test_elicitation.py::test_elicitation_handler_returns_sdk_elicit_result[response1-No name provided.]",
    "tests/client/test_elicitation.py::test_elicitation_handler_returns_sdk_elicit_result[response2-Hello, Alice!]"
   ]
+ },
+ "a92e6bd5c34304abc968f3013a88e7a0338f7d39": {
+  "date": "2026-10-04",
+  "title": "Advertise the same list_changed capabilities over stdio as other transports (#5311)",
+  "tests": [
+   "tests/client/test_stdio.py"
+  ],
+  "regressions": {
+   "f3b160b0b07cb8be89996922aa0332d4ed01a19d": {
+    "date": "2026-10-04",
+    "title": "Keep the original cause when ErrorHandlingMiddleware re-raises an error unchanged (#5344)",
+    "tests": [
+     "tests/client/test_stdio.py::TestAdvertisedCapabilities::test_stdio_advertises_list_changed_for_all_components"
+    ],
+    "same failure": false,
+    "message": "mcp.shared.exceptions.ConnectionClosedError: Connection closed",
+    "message at the change": "AssertionError: assert False is True\n +  where False = ResourcesCapability(subscribe=False, list_changed=False).list_changed\n +    where ResourcesCapability(subscribe=False, list_changed=False) = ServerCapabilities(experimental=None, logging=LoggingCapability(), prompts=PromptsCapability(list_changed=False), reso... tools=ToolsCapability(list_changed=True), completions=None, extensions={'io.modelcontextprotocol/ui': {}}, tasks=None).resources"
+   }
+  },
+  "ran": 35,
+  "repaired": [
+   "tests/client/test_stdio.py::TestAdvertisedCapabilities::test_stdio_advertises_list_changed_for_all_components"
+  ]
+ },
+ "7d89a65ba7de2af7aa2bda32b823ffefed351ebb": {
+  "date": "2026-10-04",
+  "title": "Resolve ASGIServer.http_client relative URLs against the server origin (#5341)",
+  "tests": [
+   "tests/utilities/test_asgi_transport.py"
+  ],
+  "regressions": {},
+  "ran": 20,
+  "repaired": [
+   "tests/utilities/test_asgi_transport.py::TestRunServerInMemory::test_http_client_resolves_relative_urls_against_origin[http]",
+   "tests/utilities/test_asgi_transport.py::TestRunServerInMemory::test_http_client_resolves_relative_urls_against_origin[sse]"
+  ]
+ },
+ "ff64968a4b1c3468ca5d2b7e80b1c5727d95ee55": {
+  "date": "2026-10-04",
+  "title": "fix!: Use Pydantic\u2019s regex engine for tool search (#5467)",
+  "tests": [
+   "tests/server/transforms/test_search_regex.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "repaired": [
+   "tests/server/transforms/test_search_regex.py::test_search_pattern_syntax[(?<=send_)email-expected6]",
+   "tests/server/transforms/test_search_regex.py::test_search_pattern_syntax[(?a)email-expected10]",
+   "tests/server/transforms/test_search_regex.py::test_search_pattern_syntax[(email).*\\\\1-expected7]",
+   "tests/server/transforms/test_search_regex.py::test_search_pattern_syntax[.*\\\\Z-expected8]",
+   "tests/server/transforms/test_search_regex.py::test_search_pattern_syntax[email\\\\.\\\\z-expected9]",
+   "tests/server/transforms/test_search_regex.py::test_search_pattern_syntax[send(?=_email)-expected5]"
+  ]
+ },
+ "93b491442da7272b4a82d81391b36f92470b39f5": {
+  "date": "2026-10-04",
+  "title": "fix: advertise resource_metadata only when a route serves it (#5363)",
+  "tests": [
+   "tests/server/http/test_http_auth_middleware.py"
+  ],
+  "regressions": {},
+  "ran": 30,
+  "repaired": [
+   "tests/server/http/test_http_auth_middleware.py::TestAuthChallengeResourceMetadata::test_verifier_only_challenge_omits_unserved_resource_metadata[verifier-base_url-http]",
+   "tests/server/http/test_http_auth_middleware.py::TestAuthChallengeResourceMetadata::test_verifier_only_challenge_omits_unserved_resource_metadata[verifier-base_url-sse]",
+   "tests/server/http/test_http_auth_middleware.py::TestAuthChallengeResourceMetadata::test_verifier_only_challenge_omits_unserved_resource_metadata[verifier-resource_base_url-http]",
+   "tests/server/http/test_http_auth_middleware.py::TestAuthChallengeResourceMetadata::test_verifier_only_challenge_omits_unserved_resource_metadata[verifier-resource_base_url-sse]"
+  ]
+ },
+ "1481a96693e50900075643d0c13ed3652f29c472": {
+  "date": "2026-10-04",
+  "title": "Resolve app tool names against the transformed catalog (#5464)",
+  "tests": [
+   "tests/server/providers/test_catalog_tool_names.py"
+  ],
+  "regressions": {
+   "21dc2a038e8583826345afdc54515a949f441ad3": {
+    "date": "2026-10-04",
+    "title": "Apply transforms, enabled state, and auth to hashed tool lookups (#5415)",
+    "tests": [
+     "tests/server/providers/test_catalog_tool_names.py::test_catalog_names_work_for_name_and_app_calls[False]",
+     "tests/server/providers/test_catalog_tool_names.py::test_catalog_names_work_for_name_and_app_calls[True]"
+    ],
+    "same failure": true,
+    "message": "fastmcp.exceptions.NotFoundError: Unknown tool: '10c0803009ff_save'",
+    "message at the change": "fastmcp.exceptions.NotFoundError: Unknown tool: '10c0803009ff_save'"
+   }
+  },
+  "ran": 5,
+  "repaired": [
+   "tests/server/providers/test_catalog_tool_names.py::test_catalog_names_work_for_name_and_app_calls[False]",
+   "tests/server/providers/test_catalog_tool_names.py::test_catalog_names_work_for_name_and_app_calls[True]"
+  ]
+ },
+ "7b91b40a38437029b9c044ffe9a88b701ebb392f": {
+  "date": "2026-10-04",
+  "title": "enhancement: Configure token introspection audiences (#5461)",
+  "tests": [
+   "tests/server/auth/providers/test_introspection_audience.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "f98b44d0e3f231a9817a7ef266976050fe8570ca": {
+  "date": "2026-10-04",
+  "title": "fix!: Validate OpenAPI path parameter segments (#5457)",
+  "tests": [
+   "tests/utilities/openapi/test_director.py",
+   "tests/utilities/openapi/test_path_values.py"
+  ],
+  "regressions": {},
+  "ran": 85,
+  "repaired": [
+   "tests/utilities/openapi/test_director.py::TestPathTraversalPrevention::test_bare_dotdot_encoded",
+   "tests/utilities/openapi/test_director.py::TestPathTraversalPrevention::test_bare_single_dot_encoded",
+   "tests/utilities/openapi/test_director.py::TestPathTraversalPrevention::test_dot_dot_slash_is_encoded",
+   "tests/utilities/openapi/test_director.py::TestPathTraversalPrevention::test_double_encoded_traversal",
+   "tests/utilities/openapi/test_director.py::TestPathTraversalPrevention::test_path_traversal_encoded[..%2F..%2Fadmin]",
+   "tests/utilities/openapi/test_director.py::TestPathTraversalPrevention::test_path_traversal_encoded[..%2f..%2fadmin]",
+   "tests/utilities/openapi/test_director.py::TestPathTraversalPrevention::test_path_traversal_encoded[../../../admin/delete-all?]",
+   "tests/utilities/openapi/test_director.py::TestPathTraversalPrevention::test_path_traversal_encoded[../../../etc/passwd]",
+   "tests/utilities/openapi/test_director.py::TestPathTraversalPrevention::test_path_traversal_encoded[../../secret]",
+   "tests/utilities/openapi/test_director.py::TestPathTraversalPrevention::test_path_traversal_encoded[foo/../../../admin]",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_is_checked_before_backend_request",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_rejects_dot_segments[%252e%252e]",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_rejects_dot_segments[%2e%2e]",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_rejects_dot_segments[..%2fother]",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_rejects_dot_segments[../other]",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_rejects_dot_segments[..]",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_rejects_dot_segments[.]",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_rejects_dot_segments[other%5c..%5cx]",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_rejects_dot_segments[other/../x]",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_rejects_dot_segments[other\\\\..\\\\x]",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_rejects_excessive_encoding_layers"
+  ]
+ },
+ "0ac49deec72404a90a0980785f5ca2c00dec4a57": {
+  "date": "2026-10-04",
+  "title": "Keep referenced body fields when a request body schema adds sibling properties (#5440)",
+  "tests": [
+   "tests/server/providers/openapi/test_body_ref_siblings.py"
+  ],
+  "regressions": {},
+  "ran": 17,
+  "repaired": [
+   "tests/server/providers/openapi/test_body_ref_siblings.py::test_nested_reference_in_referenced_property_is_resolved",
+   "tests/server/providers/openapi/test_body_ref_siblings.py::test_overlapping_property_applies_both_schemas",
+   "tests/server/providers/openapi/test_body_ref_siblings.py::test_ref_chain_with_sibling_properties_sends_all_fields",
+   "tests/server/providers/openapi/test_body_ref_siblings.py::test_ref_to_additional_properties_target_keeps_the_ref",
+   "tests/server/providers/openapi/test_body_ref_siblings.py::test_ref_to_any_of_target_keeps_the_ref",
+   "tests/server/providers/openapi/test_body_ref_siblings.py::test_ref_to_object_with_all_of_still_merges",
+   "tests/server/providers/openapi/test_body_ref_siblings.py::test_ref_to_one_of_target_keeps_the_ref",
+   "tests/server/providers/openapi/test_body_ref_siblings.py::test_ref_to_pattern_properties_target_keeps_the_ref",
+   "tests/server/providers/openapi/test_body_ref_siblings.py::test_ref_with_discriminator_advertises_subtype_fields",
+   "tests/server/providers/openapi/test_body_ref_siblings.py::test_ref_with_discriminator_sends_subtype_fields",
+   "tests/server/providers/openapi/test_body_ref_siblings.py::test_ref_with_sibling_properties_advertises_both_fields",
+   "tests/server/providers/openapi/test_body_ref_siblings.py::test_ref_with_sibling_properties_merges_required",
+   "tests/server/providers/openapi/test_body_ref_siblings.py::test_ref_with_sibling_properties_sends_both_fields",
+   "tests/server/providers/openapi/test_body_ref_siblings.py::test_reference_inside_sibling_property_is_resolved"
+  ]
+ },
+ "a4f656c368526f595d144af2d5279e586dcb8681": {
+  "date": "2026-10-04",
+  "title": "Key cached schema adapters by the normalized schema (#5436)",
+  "tests": [
+   "tests/utilities/json_schema_type/test_generated_classes.py"
+  ],
+  "regressions": {},
+  "ran": 148,
+  "repaired": [
+   "tests/utilities/json_schema_type/test_generated_classes.py::TestClassCache::test_adapters_are_cached_by_normalized_schema"
+  ]
+ },
+ "633065580996055cf63201a8ec5dc2c9ae089893": {
+  "date": "2026-10-04",
+  "title": "Apply Host/Origin protection settings to the SSE transport (#5427)",
+  "tests": [
+   "tests/server/http/test_sse_host_origin_protection.py"
+  ],
+  "regressions": {},
+  "ran": 16,
+  "repaired": [
+   "tests/server/http/test_sse_host_origin_protection.py::TestSSEConnectionEndpoint::test_rejects_unlisted_host_or_origin[headers0-421]",
+   "tests/server/http/test_sse_host_origin_protection.py::TestSSEConnectionEndpoint::test_rejects_unlisted_host_or_origin[headers1-403]",
+   "tests/server/http/test_sse_host_origin_protection.py::TestSSEMessageEndpoint::test_rejects_unlisted_host_or_origin_for_open_session[headers0-421]",
+   "tests/server/http/test_sse_host_origin_protection.py::TestSSEMessageEndpoint::test_rejects_unlisted_host_or_origin_for_open_session[headers1-403]",
+   "tests/server/http/test_sse_host_origin_protection.py::TestSSEProtectionConfiguration::test_invalid_value_is_rejected",
+   "tests/server/http/test_sse_host_origin_protection.py::TestSSEProtectionConfiguration::test_setting_protects_running_server",
+   "tests/server/http/test_sse_host_origin_protection.py::TestSSEProtectionMatchesStreamableHTTP::test_sse_and_streamable_http_agree[True-None-None-headers5-host rejected]",
+   "tests/server/http/test_sse_host_origin_protection.py::TestSSEProtectionMatchesStreamableHTTP::test_sse_and_streamable_http_agree[auto-None-None-headers0-host rejected]",
+   "tests/server/http/test_sse_host_origin_protection.py::TestSSEProtectionMatchesStreamableHTTP::test_sse_and_streamable_http_agree[auto-None-None-headers1-origin rejected]"
+  ]
+ },
+ "1075aeac4a7cd076a6463a56ed74d634ac4c53f1": {
+  "date": "2026-10-04",
+  "title": "Bound schema nesting before client type conversion (#5434)",
+  "tests": [
+   "tests/utilities/json_schema_type/test_generated_classes.py"
+  ],
+  "regressions": {},
+  "ran": 147,
+  "repaired": []
+ },
+ "c9a9b900df36efd9e690b63670fc4b78f164dd7a": {
+  "date": "2026-10-04",
+  "title": "Pass client CLI arguments literally to Windows .cmd wrappers (#5419)",
+  "tests": [
+   "tests/cli/test_install.py",
+   "tests/cli/test_install_cli_arguments.py"
+  ],
+  "regressions": {},
+  "ran": 153,
+  "repaired": []
+ },
+ "0e4c8aa3a283fe6c402791404e33f3adc941df49": {
+  "date": "2026-10-02",
+  "title": "cli: read MCP and fastmcp.json config files as utf-8 (#5345)",
+  "tests": [
+   "tests/cli/test_config_encoding.py"
+  ],
+  "regressions": {},
+  "ran": 5,
+  "repaired": [
+   "tests/cli/test_config_encoding.py::TestConfigFilesReadAsUtf8::test_client_resolves_mcp_config",
+   "tests/cli/test_config_encoding.py::TestConfigFilesReadAsUtf8::test_install_claude_desktop_merges_existing_config",
+   "tests/cli/test_config_encoding.py::TestConfigFilesReadAsUtf8::test_install_reads_fastmcp_json",
+   "tests/cli/test_config_encoding.py::TestConfigFilesReadAsUtf8::test_load_and_merge_fastmcp_json",
+   "tests/cli/test_config_encoding.py::TestConfigFilesReadAsUtf8::test_run_creates_mcp_config_server"
+  ]
  }
 }

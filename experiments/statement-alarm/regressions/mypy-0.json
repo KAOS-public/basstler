@@ -6,7 +6,13 @@
    "mypy/test/testcheck.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 162,
+  "probed": {
+   "2026-01-02": "failed",
+   "2025-10-31": "did not run",
+   "2025-07-28": "failed"
+  },
   "repaired": [
    "test-data/unit/check-typevar-tuple.test::mypy::test::testcheck::TypeCheckSuite::check-typevar-tuple::test::testInvalidUnpackOfPEP604UnionInBaseHasLine"
   ]
@@ -50,7 +56,13 @@
    "mypy/test/meta/test_parse_data.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 4,
+  "probed": {
+   "2026-01-02": "failed",
+   "2025-10-31": "did not run",
+   "2025-07-28": "failed"
+  },
   "repaired": [
    "mypy/test/meta/test_parse_data.py::ParseTestDataSuite::test_bad_eq_version_check",
    "mypy/test/meta/test_parse_data.py::ParseTestDataSuite::test_bad_ge_version_check"
@@ -128,7 +140,13 @@
    "mypyc/test/test_ircheck.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 14,
+  "probed": {
+   "2026-01-02": "failed",
+   "2025-10-31": "did not run",
+   "2025-07-28": "failed"
+  },
   "repaired": [
    "mypyc/test/test_ircheck.py::TestIrcheck::test_can_coerce_to"
   ]
@@ -140,7 +158,13 @@
    "mypyc/test/test_emitfunc.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 93,
+  "probed": {
+   "2026-01-02": "did not run",
+   "2025-10-31": "did not run",
+   "2025-07-28": "did not run"
+  },
   "repaired": [
    "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_int_op_constant_operand"
   ]
@@ -153,7 +177,13 @@
    "mypyc/test/test_ircheck.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 106,
+  "probed": {
+   "2026-01-02": "did not run",
+   "2025-10-31": "did not run",
+   "2025-07-28": "did not run"
+  },
   "repaired": [
    "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_int_op_narrow_unsigned",
    "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_int_op_no_overflow",
@@ -169,7 +199,13 @@
    "mypyc/test/test_emitfunc.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 89,
+  "probed": {
+   "2026-01-02": "did not run",
+   "2025-10-31": "did not run",
+   "2025-07-28": "did not run"
+  },
   "repaired": [
    "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_int_op_narrow_unsigned",
    "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_int_op_native_int_shift"
@@ -182,7 +218,13 @@
    "mypyc/test/test_tuplename.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 2,
+  "probed": {
+   "2026-01-02": "did not run",
+   "2025-10-31": "did not run",
+   "2025-07-28": "did not run"
+  },
   "repaired": [
    "mypyc/test/test_tuplename.py::TestTupleNames::test_names",
    "mypyc/test/test_tuplename.py::TestTupleNames::test_names_unambiguous"
@@ -195,7 +237,13 @@
    "mypyc/test/test_target_python.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 11,
+  "probed": {
+   "2026-01-02": "did not run",
+   "2025-10-31": "did not run",
+   "2025-07-28": "did not run"
+  },
   "repaired": [
    "mypyc/test/test_target_python.py::TestTargetPython::test_ext_suffix"
   ]
@@ -238,7 +286,13 @@
    "mypy/test/test_nativeparse.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 259,
+  "probed": {
+   "2026-01-02": "did not run",
+   "2025-10-31": "did not run",
+   "2025-07-28": "did not run"
+  },
   "repaired": [
    "mypy/test/test_nativeparse.py::TestNativeParserCustomEncoding::test_latin1_function"
   ]
@@ -250,7 +304,13 @@
    "mypy/test/testcheck.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 236,
+  "probed": {
+   "2026-01-02": "failed",
+   "2025-10-31": "did not run",
+   "2025-07-28": "failed"
+  },
   "repaired": [
    "test-data/unit/check-inference-context.test::mypy::test::testcheck::TypeCheckSuite::check-inference-context::test::testInferenceContextBothSidesCallable"
   ]
@@ -352,7 +412,13 @@
    "mypy/test/testcheck.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 111,
+  "probed": {
+   "2026-01-02": "failed",
+   "2025-10-31": "did not run",
+   "2025-07-28": "failed"
+  },
   "repaired": [
    "test-data/unit/check-inference-context.test::mypy::test::testcheck::TypeCheckSuite::check-inference-context::test::testListMultiplyInContext"
   ]
@@ -364,7 +430,13 @@
    "mypyc/test/test_emit.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 21,
+  "probed": {
+   "2026-01-02": "did not run",
+   "2025-10-31": "did not run",
+   "2025-07-28": "did not run"
+  },
   "repaired": [
    "mypyc/test/test_emit.py::TestEmitter::test_emit_line_with_indented_braces"
   ]
@@ -376,7 +448,13 @@
    "mypy/test/testcheck.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 101,
+  "probed": {
+   "2026-01-02": "failed",
+   "2025-10-31": "did not run",
+   "2025-07-28": "failed"
+  },
   "repaired": [
    "test-data/unit/check-namedtuple.test::mypy::test::testcheck::TypeCheckSuite::check-namedtuple::test::testNamedTupleNew"
   ]
@@ -398,7 +476,13 @@
    "mypy/test/testcheck.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 178,
+  "probed": {
+   "2026-01-02": "failed",
+   "2025-10-31": "did not run",
+   "2025-07-28": "failed"
+  },
   "repaired": [
    "test-data/unit/check-narrowing.test::mypy::test::testcheck::TypeCheckSuite::check-narrowing::test::testConsistentNarrowingEqAndInWithCustomEq",
    "test-data/unit/check-narrowing.test::mypy::test::testcheck::TypeCheckSuite::check-narrowing::test::testNarrowLiteralInLiteralContainer"
@@ -411,7 +495,13 @@
    "mypy/test/testcheck.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 616,
+  "probed": {
+   "2026-01-02": "failed",
+   "2025-10-31": "did not run",
+   "2025-07-28": "failed"
+  },
   "repaired": [
    "test-data/unit/check-classes.test::mypy::test::testcheck::TypeCheckSuite::check-classes::test::testTypeUsingTypeCNoneType"
   ]
@@ -446,7 +536,13 @@
    "mypy/test/test_nativeparse.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 258,
+  "probed": {
+   "2026-01-02": "did not run",
+   "2025-10-31": "did not run",
+   "2025-07-28": "did not run"
+  },
   "repaired": [
    "mypy/test/test_nativeparse.py::TestNativeParserBinaryFormat::test_trivial_binary_data_from_bytes_source",
    "mypy/test/test_nativeparse.py::TestNativeParserBinaryFormat::test_trivial_binary_data_from_file",
@@ -462,7 +558,13 @@
    "mypyc/test/test_emitfunc.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 117,
+  "probed": {
+   "2026-01-02": "did not run",
+   "2025-10-31": "did not run",
+   "2025-07-28": "did not run"
+  },
   "repaired": [
    "mypyc/test/test_emit.py::TestEmitter::test_private_frame_bitmap_access",
    "mypyc/test/test_emitclass.py::TestEmitClass::test_scalar_attribute_bitmap_access_is_atomic",
@@ -484,7 +586,13 @@
    "mypy/test/testcheck.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 363,
+  "probed": {
+   "2026-01-02": "failed",
+   "2025-10-31": "did not run",
+   "2025-07-28": "failed"
+  },
   "repaired": [
    "test-data/unit/check-incremental.test::mypy::test::testcheck::TypeCheckSuite::check-incremental::test::testInvalidUnpackTargetFromUndefinedNoCrash"
   ]
@@ -496,7 +604,13 @@
    "mypy/test/testcheck.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 379,
+  "probed": {
+   "2026-01-02": "failed",
+   "2025-10-31": "did not run",
+   "2025-07-28": "failed"
+  },
   "repaired": [
    "test-data/unit/check-newsemanal.test::mypy::test::testcheck::TypeCheckSuite::check-newsemanal::test::testBrokenClassUsingItselfAsTypeVarNoCrash"
   ]
@@ -508,7 +622,13 @@
    "mypy/test/testcheck.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 387,
+  "probed": {
+   "2026-01-02": "failed",
+   "2025-10-31": "did not run",
+   "2025-07-28": "failed"
+  },
   "repaired": [
    "test-data/unit/check-python312.test::mypy::test::testcheck::TypeCheckSuite::check-python312::test::testDoubleTypeVarTupleNoCrashNewSyntax",
    "test-data/unit/check-python312.test::mypy::test::testcheck::TypeCheckSuite::check-python312::test::testPEP695MultipleTypeVarTuples",
@@ -524,7 +644,13 @@
    "mypyc/test/test_emitfunc.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 80,
+  "probed": {
+   "2026-01-02": "did not run",
+   "2025-10-31": "did not run",
+   "2025-07-28": "did not run"
+  },
   "repaired": [
    "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_load_address_of_wrapper"
   ]

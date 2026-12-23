@@ -1876,5 +1876,197 @@
    "tests/deferred_session_writes/test_filters.py::test_replacement_call_arguments_preserve_an_unrelated_call[True-False]",
    "tests/deferred_session_writes/test_filters.py::test_replacement_call_arguments_preserve_an_unrelated_call[True-True]"
   ]
+ },
+ "dc84a13735dd7818847c20e7e023b0fbad2a88de": {
+  "date": "2026-11-23",
+  "title": "Check Realtime output guardrails at turn completion (#6178)",
+  "tests": [
+   "tests/realtime/test_session_guardrails.py"
+  ],
+  "regressions": {},
+  "ran": 37,
+  "repaired": [
+   "tests/realtime/test_session_guardrails.py::TestGuardrailFunctionality::test_late_turn_end_checks_original_snapshot_after_newer_turn_ends[RealtimeModelOutputTextDeltaEvent]",
+   "tests/realtime/test_session_guardrails.py::TestGuardrailFunctionality::test_late_turn_end_checks_original_snapshot_after_newer_turn_ends[RealtimeModelTranscriptDeltaEvent]",
+   "tests/realtime/test_session_guardrails.py::TestGuardrailFunctionality::test_turn_end_checks_only_unchecked_output[below_threshold-RealtimeModelOutputTextDeltaEvent]",
+   "tests/realtime/test_session_guardrails.py::TestGuardrailFunctionality::test_turn_end_checks_only_unchecked_output[below_threshold-RealtimeModelTranscriptDeltaEvent]",
+   "tests/realtime/test_session_guardrails.py::TestGuardrailFunctionality::test_turn_end_checks_only_unchecked_output[unchecked_tail-RealtimeModelOutputTextDeltaEvent]",
+   "tests/realtime/test_session_guardrails.py::TestGuardrailFunctionality::test_turn_end_checks_only_unchecked_output[unchecked_tail-RealtimeModelTranscriptDeltaEvent]"
+  ]
+ },
+ "e7ce15a25b336bb3d0840ad16dee597f69a6e6d3": {
+  "date": "2026-11-18",
+  "title": "fix: sandbox memory selection across UTC offsets (#6066)",
+  "tests": [
+   "tests/sandbox/test_memory.py"
+  ],
+  "regressions": {},
+  "ran": 87,
+  "repaired": [
+   "tests/sandbox/test_memory.py::test_phase_two_selection_tracks_added_retained_and_removed_rollouts[compact-offsets]",
+   "tests/sandbox/test_memory.py::test_phase_two_selection_tracks_added_retained_and_removed_rollouts[mixed-offsets]",
+   "tests/sandbox/test_memory.py::test_phase_two_selection_tracks_added_retained_and_removed_rollouts[tenths]"
+  ]
+ },
+ "d5287b741dfd93de3ce1625f98b342cd0c4c455e": {
+  "date": "2026-11-17",
+  "title": "fix: align model defaults with TS SDK (#6064)",
+  "tests": [
+   "tests/models/test_any_llm_model.py",
+   "tests/models/test_default_models.py",
+   "tests/models/test_gpt6_chat_tool_defaults.py",
+   "tests/models/test_litellm_extra_body.py",
+   "tests/models/test_openai_responses.py",
+   "tests/test_agent_prompt.py",
+   "tests/test_run_config.py"
+  ],
+  "regressions": {},
+  "ran": 540,
+  "repaired": [
+   "tests/models/test_default_models.py::test_agent_uses_reasoning_model_family_defaults[gpt-10.1-expected3]",
+   "tests/models/test_default_models.py::test_agent_uses_reasoning_model_family_defaults[gpt-5custom-expected4]",
+   "tests/models/test_default_models.py::test_agent_uses_reasoning_model_family_defaults[gpt-6-astra-2026-01-01-expected1]",
+   "tests/models/test_default_models.py::test_agent_uses_reasoning_model_family_defaults[gpt-6-astra-expected0]",
+   "tests/models/test_default_models.py::test_agent_uses_reasoning_model_family_defaults[gpt-6-sol-expected2]",
+   "tests/models/test_default_models.py::test_gpt_6_default_model_is_recognized_without_changing_gpt_5_predicates",
+   "tests/models/test_gpt6_chat_tool_defaults.py::test_routed_chat_tool_defaults[explicit-low]",
+   "tests/models/test_gpt6_chat_tool_defaults.py::test_routed_chat_tool_defaults[no-tools]",
+   "tests/models/test_gpt6_chat_tool_defaults.py::test_routed_chat_tool_defaults[tool-default]",
+   "tests/models/test_openai_responses.py::test_runner_preserves_in_place_responses_fields[reasoning]",
+   "tests/models/test_openai_responses.py::test_runner_preserves_in_place_responses_fields[text]",
+   "tests/test_agent_prompt.py::test_saved_prompt_preserves_model_ownership_and_explicit_settings[explicit-agent-model]",
+   "tests/test_run_config.py::test_run_config_model_name_override_uses_model_specific_default_settings[gpt-6-astra-low]"
+  ]
+ },
+ "9e05bd5bf299a5ddbb25f7fec8da10bf2baf6133": {
+  "date": "2026-11-17",
+  "title": "fix: preserve pending input history across streamed retries (#6042)",
+  "tests": [
+   "tests/test_run_state_pending_input.py"
+  ],
+  "regressions": {},
+  "ran": 56,
+  "repaired": [
+   "tests/test_run_state_pending_input.py::test_streamed_approval_retry_preserves_pending_input_history[deliberate-identical-inputs]",
+   "tests/test_run_state_pending_input.py::test_streamed_approval_retry_preserves_pending_input_history[single-input]"
+  ]
+ },
+ "6e6707cdcf63c2466f2bc8c6cb026ce3813bdf26": {
+  "date": "2026-11-16",
+  "title": "fix: preserve usage from failed and incomplete Responses calls (#6046)",
+  "tests": [
+   "tests/models/test_model_retry.py",
+   "tests/models/test_openai_responses.py",
+   "tests/test_responses_tracing.py"
+  ],
+  "regressions": {},
+  "ran": 342,
+  "repaired": [
+   "tests/models/test_model_retry.py::test_runner_counts_usage_from_retried_incomplete_response[completed]",
+   "tests/models/test_model_retry.py::test_runner_counts_usage_from_retried_incomplete_response[incomplete]",
+   "tests/models/test_openai_responses.py::test_runner_accounts_for_terminal_responses_usage[http-incomplete]",
+   "tests/models/test_openai_responses.py::test_runner_accounts_for_terminal_responses_usage[http-stream-incomplete]",
+   "tests/models/test_openai_responses.py::test_runner_accounts_for_terminal_responses_usage[websocket-failed]",
+   "tests/models/test_openai_responses.py::test_runner_accounts_for_terminal_responses_usage[websocket-stream-incomplete]"
+  ]
+ },
+ "7635b815efc4b3102704047d1cfd2bc338e5f48b": {
+  "date": "2026-11-16",
+  "title": "fix: flatten restored handoff history summaries (#6041)",
+  "tests": [
+   "tests/test_extension_filters.py",
+   "tests/test_handoff_history_duplication.py"
+  ],
+  "regressions": {},
+  "ran": 150,
+  "repaired": [
+   "tests/test_handoff_history_duplication.py::test_nested_handoff_history_partition_survives_interruption_resume[non_streamed]",
+   "tests/test_handoff_history_duplication.py::test_nested_handoff_history_partition_survives_interruption_resume[streamed]"
+  ]
+ },
+ "e3538bdbab271b5c76b3124921b3ee742b4fa20d": {
+  "date": "2026-11-16",
+  "title": "fix: preserve structured tool input in agent lifecycle hooks (#6037)",
+  "tests": [
+   "tests/test_agent_as_tool.py"
+  ],
+  "regressions": {},
+  "ran": 95,
+  "repaired": [
+   "tests/test_agent_as_tool.py::test_agent_as_tool_lifecycle_hooks_receive_structured_input[non_streamed]",
+   "tests/test_agent_as_tool.py::test_agent_as_tool_lifecycle_hooks_receive_structured_input[streamed]"
+  ]
+ },
+ "8ea4333b4f223340739c3039e1a7720082493580": {
+  "date": "2026-11-09",
+  "title": "fix: skip streamed model attempts after an input guardrail trips (#5644)",
+  "tests": [
+   "tests/test_stream_input_guardrail_timing.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "repaired": [
+   "tests/test_stream_input_guardrail_timing.py::test_recorded_tripwire_during_instructions_skips_streamed_model_request",
+   "tests/test_stream_input_guardrail_timing.py::test_stream_retry_observes_parallel_guardrail_verdict[rejected]"
+  ]
+ },
+ "89a3ea4b279925d9d7720027dc872eeba6925224": {
+  "date": "2026-11-09",
+  "title": "fix: preserve append order in SQLAlchemy sessions (#5645)",
+  "tests": [
+   "tests/extensions/memory/test_sqlalchemy_session.py",
+   "tests/memory/test_sqlalchemy_compaction.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": []
+ },
+ "3ac005f29919210f9c3f78668008477497c0d0ea": {
+  "date": "2026-11-09",
+  "title": "fix: Responses tool choice for functions named after hosted tools (#5639)",
+  "tests": [
+   "tests/models/test_openai_responses.py"
+  ],
+  "regressions": {},
+  "ran": 212,
+  "repaired": [
+   "tests/models/test_openai_responses.py::test_hosted_name_ignores_functions_unavailable_for_direct_selection[deferred]",
+   "tests/models/test_openai_responses.py::test_hosted_name_ignores_functions_unavailable_for_direct_selection[namespaced]",
+   "tests/models/test_openai_responses.py::test_hosted_name_ignores_functions_unavailable_for_direct_selection[programmatic-only]",
+   "tests/models/test_openai_responses.py::test_responses_tool_choice_with_hosted_name[mcp-False-True-expected_choice3]",
+   "tests/models/test_openai_responses.py::test_responses_tool_choice_with_hosted_name[programmatic_tool_calling-False-False-expected_choice4]",
+   "tests/models/test_openai_responses.py::test_responses_tool_choice_with_hosted_name[web_search-False-False-expected_choice0]"
+  ]
+ },
+ "bb36fae8a33ed6b96e52e312bf4272bb1f18923e": {
+  "date": "2026-11-09",
+  "title": "fix: trace offered tools on Chat Completions generation spans (#5635)",
+  "tests": [
+   "tests/models/test_any_llm_model.py",
+   "tests/models/test_kwargs_functionality.py",
+   "tests/models/test_openai_chatcompletions.py",
+   "tests/tracing/test_reasoning_export.py"
+  ],
+  "regressions": {},
+  "ran": 208,
+  "repaired": [
+   "tests/models/test_any_llm_model.py::test_any_llm_chat_only_forwards_parallel_tool_calls_with_converted_tools[function-False]",
+   "tests/models/test_any_llm_model.py::test_any_llm_chat_only_forwards_parallel_tool_calls_with_converted_tools[function-True]",
+   "tests/models/test_any_llm_model.py::test_any_llm_chat_only_forwards_parallel_tool_calls_with_converted_tools[handoff-False]",
+   "tests/models/test_any_llm_model.py::test_any_llm_chat_only_forwards_parallel_tool_calls_with_converted_tools[handoff-True]",
+   "tests/models/test_any_llm_model.py::test_any_llm_chat_only_forwards_parallel_tool_calls_with_converted_tools[none-False]",
+   "tests/models/test_any_llm_model.py::test_any_llm_chat_only_forwards_parallel_tool_calls_with_converted_tools[none-True]",
+   "tests/models/test_kwargs_functionality.py::test_litellm_only_forwards_parallel_tool_calls_with_converted_tools[function-False]",
+   "tests/models/test_kwargs_functionality.py::test_litellm_only_forwards_parallel_tool_calls_with_converted_tools[function-True]",
+   "tests/models/test_kwargs_functionality.py::test_litellm_only_forwards_parallel_tool_calls_with_converted_tools[handoff-False]",
+   "tests/models/test_kwargs_functionality.py::test_litellm_only_forwards_parallel_tool_calls_with_converted_tools[handoff-True]",
+   "tests/models/test_kwargs_functionality.py::test_litellm_only_forwards_parallel_tool_calls_with_converted_tools[none-False]",
+   "tests/models/test_kwargs_functionality.py::test_litellm_only_forwards_parallel_tool_calls_with_converted_tools[none-True]",
+   "tests/models/test_openai_chatcompletions.py::test_runner_traces_offered_tools_when_enabled[False]",
+   "tests/models/test_openai_chatcompletions.py::test_runner_traces_offered_tools_when_enabled[True]",
+   "tests/tracing/test_reasoning_export.py::test_export_filter_preserves_user_tool_and_custom_export_data[https://api.openai.com/v1/traces/ingest-False]",
+   "tests/tracing/test_reasoning_export.py::test_export_filter_preserves_user_tool_and_custom_export_data[https://api.openai.com:443/v1/traces/ingest/?source=test-False]",
+   "tests/tracing/test_reasoning_export.py::test_export_filter_preserves_user_tool_and_custom_export_data[https://trace.example/ingest-True]"
+  ]
  }
 }

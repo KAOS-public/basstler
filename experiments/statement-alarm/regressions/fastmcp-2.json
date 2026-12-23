@@ -1,0 +1,186 @@
+{
+ "15de9c8175112186f73e17af0198cb395f652a6d": {
+  "date": "2026-12-23",
+  "title": "Keep search transforms from sharing the list cache (#7693)",
+  "tests": [
+   "tests/server/middleware/test_caching_catalog.py"
+  ],
+  "regressions": {},
+  "ran": 3,
+  "probed": {
+   "2026-12-23": "failed",
+   "2026-12-22": "failed",
+   "2026-12-21": "failed",
+   "2026-12-14": "failed",
+   "2026-12-09": "failed",
+   "2026-10-25": "failed"
+  },
+  "repaired": [
+   "tests/server/middleware/test_caching_catalog.py::test_resource_and_prompt_catalogs_do_not_share_a_cache_entry",
+   "tests/server/middleware/test_caching_catalog.py::test_search_and_listing_do_not_share_a_cache_entry[listed]",
+   "tests/server/middleware/test_caching_catalog.py::test_search_and_listing_do_not_share_a_cache_entry[searched]"
+  ]
+ },
+ "ed9557be080015880b75d28c7b4f553726e3b307": {
+  "date": "2026-12-22",
+  "title": "Restore strict event models from emitted JSON before subscription filtering (#7639)",
+  "tests": [
+   "tests/events/test_emit.py",
+   "tests/events/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 32,
+  "probed": {
+   "2026-12-22": "failed",
+   "2026-12-19": "failed",
+   "2026-12-12": "failed",
+   "2026-12-09": "failed",
+   "2026-10-22": "did not run"
+  },
+  "repaired": [
+   "tests/events/test_emit.py::test_replay_preserves_strings_that_also_parse_as_timestamps[day1]",
+   "tests/events/test_emit.py::test_strict_replay_restores_dates_and_enums_without_coercing_integers[1]",
+   "tests/events/test_emit.py::test_strict_replay_restores_dates_and_enums_without_coercing_integers[True]"
+  ]
+ },
+ "f6f37e734e760dc54a8ce80a87e5bb2635fd22ce": {
+  "date": "2026-12-22",
+  "title": "Ask each triage question once and read every answer (#7666)",
+  "tests": [
+   "tests/test_triage_floor_queue.py"
+  ],
+  "regressions": {},
+  "ran": 12,
+  "probed": {
+   "2026-12-22": "failed",
+   "2026-12-18": "failed",
+   "2026-12-11": "failed",
+   "2026-12-09": "failed",
+   "2026-10-21": "did not run"
+  },
+  "repaired": [
+   "tests/test_triage_floor_queue.py::test_a_hold_and_a_settled_question_beat_the_next_step",
+   "tests/test_triage_floor_queue.py::test_the_fix_batch_decides_the_group_of_the_commit_it_judged"
+  ]
+ },
+ "81d7cace0977d1d610bb8881500ead6ec3b44f04": {
+  "date": "2026-12-22",
+  "title": "Fix generate-cli emitting None | None for optional null-typed params (#7530)",
+  "tests": [
+   "tests/cli/test_generate_cli_defaults.py"
+  ],
+  "regressions": {},
+  "ran": 7,
+  "probed": {
+   "2026-12-22": "failed",
+   "2026-12-18": "failed",
+   "2026-12-11": "failed",
+   "2026-12-09": "failed",
+   "2026-10-21": "failed"
+  },
+  "repaired": [
+   "tests/cli/test_generate_cli_defaults.py::test_generated_cli_imports_with_an_optional_null_parameter"
+  ]
+ },
+ "7ed60c66d7100bcb4582d7dd7e99f1756044243e": {
+  "date": "2026-12-22",
+  "title": "Treat HTTP URL schemes case-insensitively in client transports (#7342)",
+  "tests": [
+   "tests/client/client/test_transport.py"
+  ],
+  "regressions": {},
+  "ran": 39,
+  "probed": {
+   "2026-12-22": "failed",
+   "2026-12-17": "failed",
+   "2026-12-11": "failed",
+   "2026-12-09": "failed",
+   "2026-10-21": "failed"
+  },
+  "repaired": [
+   "tests/client/client/test_transport.py::TestHttpUrlScheme::test_infer_transport_accepts_uppercase_scheme[HTTP://example.com/sse-SSETransport]",
+   "tests/client/client/test_transport.py::TestHttpUrlScheme::test_infer_transport_accepts_uppercase_scheme[HTTPS://example.com/mcp-StreamableHttpTransport]",
+   "tests/client/client/test_transport.py::TestHttpUrlScheme::test_infer_transport_accepts_uppercase_scheme[Http://example.com/mcp-StreamableHttpTransport]",
+   "tests/client/client/test_transport.py::TestHttpUrlScheme::test_infer_transport_rejects_lookalike_scheme[http_server]",
+   "tests/client/client/test_transport.py::TestHttpUrlScheme::test_infer_transport_rejects_lookalike_scheme[httpx://example.com/mcp]",
+   "tests/client/client/test_transport.py::TestHttpUrlScheme::test_remote_config_accepts_uppercase_scheme",
+   "tests/client/client/test_transport.py::TestHttpUrlScheme::test_transport_accepts_uppercase_scheme[SSETransport]",
+   "tests/client/client/test_transport.py::TestHttpUrlScheme::test_transport_accepts_uppercase_scheme[StreamableHttpTransport]",
+   "tests/client/client/test_transport.py::TestHttpUrlScheme::test_transport_rejects_lookalike_scheme[http_server-SSETransport]",
+   "tests/client/client/test_transport.py::TestHttpUrlScheme::test_transport_rejects_lookalike_scheme[http_server-StreamableHttpTransport]",
+   "tests/client/client/test_transport.py::TestHttpUrlScheme::test_transport_rejects_lookalike_scheme[httpx://example.com/mcp-SSETransport]",
+   "tests/client/client/test_transport.py::TestHttpUrlScheme::test_transport_rejects_lookalike_scheme[httpx://example.com/mcp-StreamableHttpTransport]"
+  ]
+ },
+ "4dc4b791596497005960c24680d47e534fc250ac": {
+  "date": "2026-12-22",
+  "title": "Preserve JSON encoding for OpenAPI query parameters (#6575)",
+  "tests": [
+   "tests/server/providers/openapi/test_json_query_parameters.py"
+  ],
+  "regressions": {},
+  "ran": 28,
+  "probed": {
+   "2026-12-22": "failed",
+   "2026-12-17": "failed",
+   "2026-12-11": "failed",
+   "2026-12-09": "failed",
+   "2026-10-20": "failed"
+  },
+  "repaired": [
+   "tests/server/providers/openapi/test_json_query_parameters.py::test_json_media_types[application/json; charset=utf-8]",
+   "tests/server/providers/openapi/test_json_query_parameters.py::test_json_media_types[application/problem+json]",
+   "tests/server/providers/openapi/test_json_query_parameters.py::test_json_query_is_one_encoded_value[None-3.0.3]",
+   "tests/server/providers/openapi/test_json_query_parameters.py::test_json_query_is_one_encoded_value[None-3.1.0]",
+   "tests/server/providers/openapi/test_json_query_parameters.py::test_json_query_is_one_encoded_value[a&b-3.0.3]",
+   "tests/server/providers/openapi/test_json_query_parameters.py::test_json_query_is_one_encoded_value[a&b-3.1.0]",
+   "tests/server/providers/openapi/test_json_query_parameters.py::test_json_query_is_one_encoded_value[value0-3.0.3]",
+   "tests/server/providers/openapi/test_json_query_parameters.py::test_json_query_is_one_encoded_value[value0-3.1.0]",
+   "tests/server/providers/openapi/test_json_query_parameters.py::test_json_query_is_one_encoded_value[value1-3.0.3]",
+   "tests/server/providers/openapi/test_json_query_parameters.py::test_json_query_is_one_encoded_value[value1-3.1.0]",
+   "tests/server/providers/openapi/test_json_query_parameters.py::test_json_query_is_one_encoded_value[value3-3.0.3]",
+   "tests/server/providers/openapi/test_json_query_parameters.py::test_json_query_is_one_encoded_value[value3-3.1.0]",
+   "tests/server/providers/openapi/test_json_query_parameters.py::test_json_query_is_one_encoded_value[value4-3.0.3]",
+   "tests/server/providers/openapi/test_json_query_parameters.py::test_json_query_is_one_encoded_value[value4-3.1.0]",
+   "tests/server/providers/openapi/test_json_query_parameters.py::test_json_query_keys_stay_inside_the_value[arguments0-3]",
+   "tests/server/providers/openapi/test_json_query_parameters.py::test_json_query_keys_stay_inside_the_value[arguments1-1]",
+   "tests/server/providers/openapi/test_json_query_parameters.py::test_referenced_parameter_preserves_json_encoding",
+   "tests/server/providers/openapi/test_json_query_parameters.py::test_referenced_schema_controls_explicit_null[True-3.0.3]",
+   "tests/server/providers/openapi/test_json_query_parameters.py::test_referenced_schema_controls_explicit_null[True-3.1.0]"
+  ]
+ },
+ "576c48a9307eacd1ea6de3fb2125271a721db6b0": {
+  "date": "2026-12-22",
+  "title": "Check that a component is still visible before serving results derived from it (#7617)",
+  "tests": [
+   "tests/apps/test_generative_isolation.py",
+   "tests/server/middleware/test_caching.py",
+   "tests/server/providers/test_prefab_synthesis.py",
+   "tests/skills/test_skill.py"
+  ],
+  "regressions": {},
+  "ran": 146,
+  "probed": {
+   "2026-12-22": "failed",
+   "2026-12-20": "failed",
+   "2026-12-15": "failed",
+   "2026-12-10": "failed",
+   "2026-12-08": "failed",
+   "2026-10-19": "did not run"
+  },
+  "repaired": [
+   "tests/apps/test_generative_isolation.py::test_calls_do_not_share_a_sandbox",
+   "tests/apps/test_generative_isolation.py::test_code_that_never_returns_is_stopped",
+   "tests/apps/test_generative_isolation.py::test_sandbox_that_is_still_starting_is_stopped_once_it_has_started",
+   "tests/server/middleware/test_caching.py::TestAuthAwareCaching::test_cache_is_not_served_after_a_token_loses_a_scope",
+   "tests/server/providers/test_prefab_synthesis.py::TestRendererFollowsToolAuthorization::test_hidden_tool_does_not_expose_its_renderer[False]",
+   "tests/server/providers/test_prefab_synthesis.py::TestRendererFollowsToolAuthorization::test_hidden_tool_does_not_expose_its_renderer[True]",
+   "tests/skills/test_skill.py::test_constructor_rejects_invalid_skills[kwargs10-same file]",
+   "tests/skills/test_skill.py::test_constructor_rejects_invalid_skills[kwargs11-same file]",
+   "tests/skills/test_skill.py::test_constructor_rejects_invalid_skills[kwargs12-same file]",
+   "tests/skills/test_skill.py::test_constructor_rejects_invalid_skills[kwargs13-same file]",
+   "tests/skills/test_skill.py::test_constructor_rejects_invalid_skills[kwargs14-same file]",
+   "tests/skills/test_skill.py::test_constructor_rejects_invalid_skills[kwargs9-also used as a directory]"
+  ]
+ }
+}

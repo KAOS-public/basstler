@@ -1214,5 +1214,344 @@
    "tests/realtime/test_openai_realtime.py::TestEventHandlingRobustness::test_malformed_frame_diagnostics_respect_model_data_redaction[binary-redacted]",
    "tests/realtime/test_openai_realtime.py::TestEventHandlingRobustness::test_malformed_frame_diagnostics_respect_model_data_redaction[text-redacted]"
   ]
+ },
+ "3dc1d83f8525523377bcc9111b7e2eddd10d7d66": {
+  "date": "2026-12-11",
+  "title": "fix(sandbox): use packaged fingerprint code in UnixLocal (#6677)",
+  "tests": [
+   "tests/sandbox/test_unix_local.py"
+  ],
+  "regressions": {},
+  "ran": 78,
+  "probed": {
+   "2026-12-11": "failed",
+   "2026-12-10": "failed",
+   "2026-12-07": "failed",
+   "2026-11-24": "failed",
+   "2026-09-21": "failed",
+   "2026-07-16": "did not run"
+  },
+  "repaired": [
+   "tests/sandbox/test_unix_local.py::test_default_fingerprint_helper_keeps_remote_installation",
+   "tests/sandbox/test_unix_local.py::test_unix_fingerprint_failure_keeps_internal_diagnostic_label",
+   "tests/sandbox/test_unix_local.py::test_unix_fingerprint_uses_packaged_source_and_preserves_cache_and_skips"
+  ]
+ },
+ "fde9e0b2adc6c6d16f7ddf458bd93da4c0a78f6b": {
+  "date": "2026-12-11",
+  "title": "fix(sandbox): check Windows junction targets before copying files (#6654)",
+  "tests": [
+   "tests/sandbox/test_entries.py"
+  ],
+  "regressions": {},
+  "ran": 109,
+  "probed": {
+   "2026-12-11": "failed",
+   "2026-12-10": "failed",
+   "2026-12-07": "failed",
+   "2026-11-23": "failed",
+   "2026-09-21": "failed",
+   "2026-07-14": "failed"
+  },
+  "repaired": [
+   "tests/sandbox/test_entries.py::test_fallback_rechecks_nested_windows_directory[None]",
+   "tests/sandbox/test_entries.py::test_fallback_rechecks_nested_windows_directory[OSError]",
+   "tests/sandbox/test_entries.py::test_fallback_rechecks_nested_windows_directory[RuntimeError]",
+   "tests/sandbox/test_entries.py::test_local_sources_fallback_rechecks_resolved_directory_after_open[LocalDir]",
+   "tests/sandbox/test_entries.py::test_local_sources_fallback_rechecks_resolved_directory_after_open[LocalFile]",
+   "tests/sandbox/test_entries.py::test_local_sources_reject_mismatched_directory_identity[synthetic-after_open-base-LocalDir]",
+   "tests/sandbox/test_entries.py::test_local_sources_reject_mismatched_directory_identity[synthetic-after_open-base-LocalFile]",
+   "tests/sandbox/test_entries.py::test_local_sources_reject_mismatched_directory_identity[synthetic-after_open-grant-LocalDir]",
+   "tests/sandbox/test_entries.py::test_local_sources_reject_mismatched_directory_identity[synthetic-after_open-grant-LocalFile]",
+   "tests/sandbox/test_entries.py::test_local_sources_reject_mismatched_directory_identity[synthetic-initial-base-LocalDir]",
+   "tests/sandbox/test_entries.py::test_local_sources_reject_mismatched_directory_identity[synthetic-initial-base-LocalFile]",
+   "tests/sandbox/test_entries.py::test_local_sources_reject_mismatched_directory_identity[synthetic-initial-grant-LocalDir]",
+   "tests/sandbox/test_entries.py::test_local_sources_reject_mismatched_directory_identity[synthetic-initial-grant-LocalFile]",
+   "tests/sandbox/test_entries.py::test_local_sources_require_available_directory_identity[base_only-unavailable-LocalDir]",
+   "tests/sandbox/test_entries.py::test_local_sources_require_available_directory_identity[base_only-unavailable-LocalFile]",
+   "tests/sandbox/test_entries.py::test_local_sources_require_available_directory_identity[base_only-zero-LocalDir]",
+   "tests/sandbox/test_entries.py::test_local_sources_require_available_directory_identity[base_only-zero-LocalFile]",
+   "tests/sandbox/test_entries.py::test_local_sources_require_available_directory_identity[later_grant-unavailable-LocalDir]",
+   "tests/sandbox/test_entries.py::test_local_sources_require_available_directory_identity[later_grant-unavailable-LocalFile]",
+   "tests/sandbox/test_entries.py::test_local_sources_require_available_directory_identity[later_grant-zero-LocalDir]",
+   "tests/sandbox/test_entries.py::test_local_sources_require_available_directory_identity[later_grant-zero-LocalFile]",
+   "tests/sandbox/test_entries.py::test_local_sources_resolved_directory_aliases[synthetic-base_alias-LocalDir]",
+   "tests/sandbox/test_entries.py::test_local_sources_resolved_directory_aliases[synthetic-base_alias-LocalFile]",
+   "tests/sandbox/test_entries.py::test_local_sources_resolved_directory_aliases[synthetic-chained-LocalDir]",
+   "tests/sandbox/test_entries.py::test_local_sources_resolved_directory_aliases[synthetic-chained-LocalFile]",
+   "tests/sandbox/test_entries.py::test_local_sources_resolved_directory_aliases[synthetic-grant_alias-LocalDir]",
+   "tests/sandbox/test_entries.py::test_local_sources_resolved_directory_aliases[synthetic-grant_alias-LocalFile]",
+   "tests/sandbox/test_entries.py::test_local_sources_resolved_directory_aliases[synthetic-grant_outside-LocalDir]",
+   "tests/sandbox/test_entries.py::test_local_sources_resolved_directory_aliases[synthetic-grant_outside-LocalFile]",
+   "tests/sandbox/test_entries.py::test_local_sources_resolved_directory_aliases[synthetic-granted-LocalDir]",
+   "tests/sandbox/test_entries.py::test_local_sources_resolved_directory_aliases[synthetic-granted-LocalFile]",
+   "tests/sandbox/test_entries.py::test_local_sources_resolved_directory_aliases[synthetic-inside-LocalDir]",
+   "tests/sandbox/test_entries.py::test_local_sources_resolved_directory_aliases[synthetic-inside-LocalFile]",
+   "tests/sandbox/test_entries.py::test_local_sources_resolved_directory_aliases[synthetic-outside-LocalDir]",
+   "tests/sandbox/test_entries.py::test_local_sources_resolved_directory_aliases[synthetic-outside-LocalFile]"
+  ]
+ },
+ "fdbea736417c32765b7f1b2befbee27602206f15": {
+  "date": "2026-12-11",
+  "title": "feat(mcp): support per-agent approval for local MCP tool calls (#6660)",
+  "tests": [
+   "integration_tests/packaging/test_run_state_compatibility.py",
+   "tests/mcp/test_mcp_approval.py",
+   "tests/mcp/test_streamable_http_session_recovery.py",
+   "tests/test_run_state.py",
+   "tests/test_run_state_compatibility_corpus.py"
+  ],
+  "regressions": {},
+  "ran": 795,
+  "probed": {},
+  "repaired": []
+ },
+ "ee04853937bd969ad25e1139210708e16210287d": {
+  "date": "2026-12-11",
+  "title": "feat(mcp): add opt-in renewal for expired Streamable HTTP sessions (#6658)",
+  "tests": [
+   "tests/mcp/test_streamable_http_session_recovery.py"
+  ],
+  "regressions": {},
+  "ran": 48,
+  "probed": {
+   "2026-12-11": "failed",
+   "2026-12-09": "failed",
+   "2026-12-07": "failed",
+   "2026-11-23": "failed",
+   "2026-09-21": "failed",
+   "2026-07-13": "did not run"
+  },
+  "repaired": [
+   "tests/mcp/test_streamable_http_session_recovery.py::test_cache_and_callable_filter_are_checked_on_the_recovered_connection[False]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_cache_and_callable_filter_are_checked_on_the_recovered_connection[True]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_callable_approval_rejects_changed_tool_before_dispatch[isolated-retry]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_callable_approval_rejects_changed_tool_before_dispatch[renewal]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_cancelled_initialize_drains_the_client_and_preserves_cancellation",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_cancelling_a_waiter_or_closing_during_renewal[False]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_cancelling_a_waiter_or_closing_during_renewal[True]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_converted_approval_and_dispatch_keep_the_same_discovered_tool",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_default_retries_use_the_live_connection_after_backoff[False]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_default_retries_use_the_live_connection_after_backoff[True]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_direct_invocation_keeps_the_tool_name_across_metadata_resolution",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_discovery_and_required_arguments_precede_dispatch",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_explicit_reconnect_supersedes_pending_renewal",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_failed_renewal_does_not_send_the_waiting_tool",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_filtered_isolated_retry_checks_its_own_definition_and_preserves_shared_cache",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_in_flight_sibling_survives_and_new_requests_share_one_renewal",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_interrupted_cleanup_revokes_renewal_until_explicit_connect",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_isolated_discovery_preserves_cursor_privacy_and_retry_budget[1-403-2-False-None]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_isolated_discovery_preserves_cursor_privacy_and_retry_budget[1-rejected-2-False-None]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_isolated_discovery_preserves_cursor_privacy_and_retry_budget[2-200-2-False-application_error]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_isolated_discovery_preserves_cursor_privacy_and_retry_budget[2-403-2-False-None]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_isolated_discovery_preserves_cursor_privacy_and_retry_budget[2-403-2-False-raise_for_status]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_isolated_discovery_preserves_cursor_privacy_and_retry_budget[2-403-2-False-read_timeout]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_isolated_discovery_preserves_cursor_privacy_and_retry_budget[2-503-1-False-None]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_isolated_discovery_preserves_cursor_privacy_and_retry_budget[2-503-2-True-None]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_isolated_discovery_preserves_cursor_privacy_and_retry_budget[2-503-2-True-application_error]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_isolated_discovery_preserves_cursor_privacy_and_retry_budget[2-timeout-2-True-None]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_isolated_expiry_does_not_invalidate_or_replay_on_shared_session[False]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_isolated_expiry_does_not_invalidate_or_replay_on_shared_session[True]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_no_renewal_without_transport_evidence[disabled]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_no_renewal_without_transport_evidence[pinned]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_no_renewal_without_transport_evidence[rpc]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_no_renewal_without_transport_evidence[stateless]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_no_replay_even_if_output_validation_fails_after_the_effect[tools/call]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_no_replay_even_if_output_validation_fails_after_the_effect[tools/list]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_shared_renewal_uses_explicit_connection_context_even_if_first_waiter_cancels",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_shutdown_during_retirement_finishes_closing_the_previous_transport"
+  ]
+ },
+ "57b0c6189b184ba87cc22d12dab3c574ca77f47e": {
+  "date": "2026-12-11",
+  "title": "fix(realtime): check connection availability before adding session listeners (#6651)",
+  "tests": [
+   "tests/realtime/test_openai_realtime_sip_model.py",
+   "tests/realtime/test_session_connection_ownership.py"
+  ],
+  "regressions": {
+   "d33794a947e71864d86e3914db363f558c8639b6": {
+    "date": "2026-11-30",
+    "title": "Stop pending Realtime connections during session close (#6229)",
+    "tests": [
+     "tests/realtime/test_session_connection_ownership.py::test_failed_entry_releases_listener_before_next_connection_emits"
+    ],
+    "same failure": false,
+    "message": "AssertionError: assert False\n +  where False = empty()\n +    where empty = <Queue at 0x7f52b90b8920 maxsize=0 _queue=[RealtimeRawModelEvent(data=RealtimeModelOtherEvent(data='second startup', t...tokens=0, request_usage_entries=[]), turn_input=[], _approvals={}, tool_input=None)), type='raw_model_event')] tasks=1>.empty\n[+1 more line; full report in element text]",
+    "message at the change": "AssertionError: assert False\n +  where False = empty()\n +    where empty = <Queue at 0x7fbe477c46b0 maxsize=0 _queue=[RealtimeRawModelEvent(data=RealtimeModelOtherEvent(data='second startup', t...tokens=0, request_usage_entries=[]), turn_input=[], _approvals={}, tool_input=None)), type='raw_model_event')] tasks=1>.empty\n[+1 more line; full report in element text]"
+   }
+  },
+  "ran": 19,
+  "probed": {
+   "2026-12-10": "failed",
+   "2026-12-09": "failed",
+   "2026-12-07": "failed",
+   "2026-11-23": "passed"
+  },
+  "repaired": [
+   "tests/realtime/test_session_connection_ownership.py::test_busy_session_never_registers_or_receives_events[connected]",
+   "tests/realtime/test_session_connection_ownership.py::test_busy_session_never_registers_or_receives_events[connecting]",
+   "tests/realtime/test_session_connection_ownership.py::test_failed_entry_releases_listener_before_next_connection_emits",
+   "tests/realtime/test_session_connection_ownership.py::test_nested_attempt_preserves_connect_events_callbacks_and_sequential_reuse",
+   "tests/realtime/test_session_connection_ownership.py::test_reentering_connected_session_keeps_its_existing_listener"
+  ]
+ },
+ "b2aa1201d09703e6171d0e72a32af5c7accfd65e": {
+  "date": "2026-12-11",
+  "title": "fix(sandbox): reject named pipes without blocking local file imports (#6649)",
+  "tests": [
+   "tests/sandbox/test_entries.py"
+  ],
+  "regressions": {},
+  "ran": 52,
+  "probed": {
+   "2026-12-10": "failed",
+   "2026-12-09": "failed",
+   "2026-12-07": "failed",
+   "2026-11-23": "failed",
+   "2026-09-21": "failed",
+   "2026-07-11": "failed"
+  },
+  "repaired": [
+   "tests/sandbox/test_entries.py::test_local_import_rejects_nonregular_file_on_open[LocalDir-fallback]",
+   "tests/sandbox/test_entries.py::test_local_import_rejects_nonregular_file_on_open[LocalDir-pinned]",
+   "tests/sandbox/test_entries.py::test_local_import_rejects_nonregular_file_on_open[LocalFile-fallback]",
+   "tests/sandbox/test_entries.py::test_local_import_rejects_nonregular_file_on_open[LocalFile-pinned]"
+  ]
+ },
+ "89032bf334b6da623c6fee9ac66f2656342d996c": {
+  "date": "2026-12-11",
+  "title": "fix: reject streamed checkpoints with incomplete initial input guardrails (#6662)",
+  "tests": [
+   "tests/test_run_impl_resume_paths.py"
+  ],
+  "regressions": {},
+  "ran": 207,
+  "probed": {
+   "2026-12-10": "failed",
+   "2026-12-09": "failed",
+   "2026-12-06": "failed",
+   "2026-11-18": "failed",
+   "2026-09-21": "failed",
+   "2026-07-11": "did not run"
+  },
+  "repaired": [
+   "tests/test_run_impl_resume_paths.py::test_initial_input_checkpoint_at_tool_approval[cancel]",
+   "tests/test_run_impl_resume_paths.py::test_initial_input_checkpoint_at_tool_approval[exception]",
+   "tests/test_run_impl_resume_paths.py::test_initial_input_checkpoint_before_validation[after_turn]",
+   "tests/test_run_impl_resume_paths.py::test_initial_input_checkpoint_before_validation[immediate]",
+   "tests/test_run_impl_resume_paths.py::test_initial_input_checkpoint_before_validation[tripwire]"
+  ]
+ },
+ "3032ec1090dd3224452d5a6e0df014f831e0738d": {
+  "date": "2026-12-11",
+  "title": "fix: preserve agent tool invocation metadata after JSON resume (#6657)",
+  "tests": [
+   "tests/test_agent_as_tool.py"
+  ],
+  "regressions": {},
+  "ran": 100,
+  "probed": {
+   "2026-12-10": "failed",
+   "2026-12-09": "failed",
+   "2026-12-05": "failed",
+   "2026-11-18": "failed",
+   "2026-09-21": "failed",
+   "2026-07-10": "did not run"
+  },
+  "repaired": [
+   "tests/test_agent_as_tool.py::test_agent_tool_extractor_keeps_invocation_after_json_resume[approve-non_streamed]",
+   "tests/test_agent_as_tool.py::test_agent_tool_extractor_keeps_invocation_after_json_resume[approve-streamed]",
+   "tests/test_agent_as_tool.py::test_agent_tool_extractor_keeps_invocation_after_json_resume[reject-non_streamed]",
+   "tests/test_agent_as_tool.py::test_agent_tool_extractor_keeps_invocation_after_json_resume[reject-streamed]"
+  ]
+ },
+ "c03620e1db9614118d2bc23f1ab53bc22e241d29": {
+  "date": "2026-12-10",
+  "title": "fix(voice): Finish silent turns before starting the next transcript (#6645)",
+  "tests": [
+   "tests/voice/test_pipeline.py"
+  ],
+  "regressions": {},
+  "ran": 85,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-05": "failed",
+   "2026-11-17": "failed",
+   "2026-09-20": "failed",
+   "2026-07-11": "did not run"
+  },
+  "repaired": [
+   "tests/voice/test_pipeline.py::test_voicepipeline_dispatch_failure_while_closing_silent_turn",
+   "tests/voice/test_pipeline.py::test_voicepipeline_turn_after_silent_output_has_own_lifecycle[turns0]",
+   "tests/voice/test_pipeline.py::test_voicepipeline_turn_after_silent_output_has_own_lifecycle[turns1]",
+   "tests/voice/test_pipeline.py::test_voicepipeline_waits_for_flushed_turn_close"
+  ]
+ },
+ "bb4ab60ede81550084c471cc9e7eefe97d341d36": {
+  "date": "2026-12-10",
+  "title": "fix: avoid repeated traversal during nested approval lookup (#6638)",
+  "tests": [
+   "tests/test_blocked_tool_approval.py"
+  ],
+  "regressions": {},
+  "ran": 21,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-05": "failed",
+   "2026-11-17": "failed",
+   "2026-09-20": "failed",
+   "2026-07-10": "did not run"
+  },
+  "repaired": [
+   "tests/test_blocked_tool_approval.py::test_nested_approval_inspection_reuses_descendant_resolution[live]",
+   "tests/test_blocked_tool_approval.py::test_nested_approval_inspection_reuses_descendant_resolution[restored]"
+  ]
+ },
+ "9b04f31e0d41489eef47434ad6449d7147178d05": {
+  "date": "2026-12-10",
+  "title": "fix(realtime): suppress WebSocket debug data for Realtime and SIP (#6635)",
+  "tests": [
+   "tests/realtime/test_websocket_log_hygiene.py"
+  ],
+  "regressions": {},
+  "ran": 4,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-08": "failed",
+   "2026-12-05": "failed",
+   "2026-11-17": "failed",
+   "2026-09-20": "failed",
+   "2026-07-10": "failed"
+  },
+  "repaired": [
+   "tests/realtime/test_websocket_log_hygiene.py::test_realtime_transport_suppresses_sensitive_debug_records[None-OpenAIRealtimeSIPModel]",
+   "tests/realtime/test_websocket_log_hygiene.py::test_realtime_transport_suppresses_sensitive_debug_records[None-OpenAIRealtimeWebSocketModel]",
+   "tests/realtime/test_websocket_log_hygiene.py::test_realtime_transport_suppresses_sensitive_debug_records[transport_config1-OpenAIRealtimeSIPModel]",
+   "tests/realtime/test_websocket_log_hygiene.py::test_realtime_transport_suppresses_sensitive_debug_records[transport_config1-OpenAIRealtimeWebSocketModel]"
+  ]
+ },
+ "364f9143e2471b01fd3e25703ac069a334de8ce5": {
+  "date": "2026-12-10",
+  "title": "fix(logging): keep redaction enabled for unrecognized settings (#6633)",
+  "tests": [
+   "tests/test_debug.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "probed": {
+   "2026-12-09": "failed",
+   "2026-12-08": "failed",
+   "2026-12-04": "failed",
+   "2026-11-17": "failed",
+   "2026-09-20": "failed",
+   "2026-07-11": "did not run"
+  },
+  "repaired": [
+   "tests/test_debug.py::test_unknown_settings_keep_diagnostics_redacted[ 0 ]",
+   "tests/test_debug.py::test_unknown_settings_keep_diagnostics_redacted[]",
+   "tests/test_debug.py::test_unknown_settings_keep_diagnostics_redacted[false ]",
+   "tests/test_debug.py::test_unknown_settings_keep_diagnostics_redacted[yes]"
+  ]
  }
 }

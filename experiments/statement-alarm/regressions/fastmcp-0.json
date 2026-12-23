@@ -2682,5 +2682,644 @@
    "tests/server/providers/test_skills_provider.py::TestSkillsDirectoryProvider::test_undecodable_skill_is_skipped[False]",
    "tests/server/providers/test_skills_provider.py::TestSkillsDirectoryProvider::test_undecodable_skill_is_skipped[True]"
   ]
+ },
+ "41df2f2888c92879bd8f80b477da0331a5a557a3": {
+  "date": "2026-10-08",
+  "title": "Reject missing and unexpected arguments at task submission (#5622)",
+  "tests": [
+   "tests/tasks/server/test_task_tools.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "repaired": [
+   "tests/tasks/server/test_task_tools.py::test_task_submission_rejects_missing_and_unexpected_arguments",
+   "tests/tasks/server/test_task_tools.py::test_task_submission_uses_the_pydantic_definition_of_required"
+  ]
+ },
+ "4a98517c44d98a46d33043691a1cd2a5a880f8f6": {
+  "date": "2026-10-08",
+  "title": "Omit writeOnly properties from OpenAPI tool output schemas (#5336)",
+  "tests": [
+   "tests/server/providers/openapi/test_write_only_responses.py"
+  ],
+  "regressions": {},
+  "ran": 17,
+  "repaired": [
+   "tests/server/providers/openapi/test_write_only_responses.py::test_nested_object_and_array_item_scopes_stay_separate",
+   "tests/server/providers/openapi/test_write_only_responses.py::test_nullable_object_with_all_of_is_projected_before_conversion",
+   "tests/server/providers/openapi/test_write_only_responses.py::test_output_schema_omits_write_only_properties[3.0.3]",
+   "tests/server/providers/openapi/test_write_only_responses.py::test_output_schema_omits_write_only_properties[3.1.0]",
+   "tests/server/providers/openapi/test_write_only_responses.py::test_property_referencing_write_only_schema_is_excluded[all-of-ref]",
+   "tests/server/providers/openapi/test_write_only_responses.py::test_property_referencing_write_only_schema_is_excluded[ref-chain]",
+   "tests/server/providers/openapi/test_write_only_responses.py::test_property_referencing_write_only_schema_is_excluded[ref]",
+   "tests/server/providers/openapi/test_write_only_responses.py::test_required_in_sibling_all_of_member_loses_write_only_name",
+   "tests/server/providers/openapi/test_write_only_responses.py::test_required_is_cleared_when_every_property_is_write_only",
+   "tests/server/providers/openapi/test_write_only_responses.py::test_required_names_covered_by_additional_properties_stay_required",
+   "tests/server/providers/openapi/test_write_only_responses.py::test_required_names_defined_by_all_of_stay_required",
+   "tests/server/providers/openapi/test_write_only_responses.py::test_response_without_write_only_properties_is_accepted",
+   "tests/server/providers/openapi/test_write_only_responses.py::test_write_only_property_in_all_of_member_is_not_required[inline]",
+   "tests/server/providers/openapi/test_write_only_responses.py::test_write_only_property_in_all_of_member_is_not_required[ref]"
+  ]
+ },
+ "2a924aed83761f3f8fa1d71877596e14a0d59857": {
+  "date": "2026-10-08",
+  "title": "Escape the server spec and name in the generate-cli header docstring (#5626)",
+  "tests": [
+   "tests/cli/test_generate_cli.py"
+  ],
+  "regressions": {},
+  "ran": 87,
+  "repaired": [
+   "tests/cli/test_generate_cli.py::TestGenerateCliScript::test_compiles_with_backslashes_and_quotes_in_server_spec[C:\\\\Users\\\\ihor\\\\server.py]",
+   "tests/cli/test_generate_cli.py::TestGenerateCliScript::test_compiles_with_backslashes_and_quotes_in_server_spec[\\\\\\\\host\\\\share\\\\server.py]",
+   "tests/cli/test_generate_cli.py::TestGenerateCliScript::test_compiles_with_backslashes_and_quotes_in_server_spec[path with \"\"\" quotes.py]"
+  ]
+ },
+ "a9a87be6b4f7ff1c4bbbb13b4d67f52dfd2b0eb1": {
+  "date": "2026-10-08",
+  "title": "Forward --skip-source to the uv run subprocess in fastmcp run (#5623)",
+  "tests": [
+   "tests/cli/test_run.py"
+  ],
+  "regressions": {},
+  "ran": 57,
+  "repaired": [
+   "tests/cli/test_run.py::TestRunWithReloadWithServerArgs::test_run_with_needs_uv_forwards_skip_source_flag[False]",
+   "tests/cli/test_run.py::TestRunWithReloadWithServerArgs::test_run_with_needs_uv_forwards_skip_source_flag[True]"
+  ]
+ },
+ "85844e01d2b780285dcb00e9252db7d43d8cd56b": {
+  "date": "2026-10-08",
+  "title": "Strip discriminator under properties named default, const, enum or examples (#5619)",
+  "tests": [
+   "tests/utilities/test_json_schema.py"
+  ],
+  "regressions": {},
+  "ran": 72,
+  "repaired": [
+   "tests/utilities/test_json_schema.py::TestDereferenceRefs::test_strips_discriminator_under_property_named_like_a_keyword[const]",
+   "tests/utilities/test_json_schema.py::TestDereferenceRefs::test_strips_discriminator_under_property_named_like_a_keyword[default]",
+   "tests/utilities/test_json_schema.py::TestDereferenceRefs::test_strips_discriminator_under_property_named_like_a_keyword[enum]",
+   "tests/utilities/test_json_schema.py::TestDereferenceRefs::test_strips_discriminator_under_property_named_like_a_keyword[examples]"
+  ]
+ },
+ "5789085df4d6e6ea8e2a2f741372bb9fda50ffc4": {
+  "date": "2026-10-08",
+  "title": "Coerce optional parameters in fastmcp call by their non-null type (#5616)",
+  "tests": [
+   "tests/cli/test_client_commands.py"
+  ],
+  "regressions": {},
+  "ran": 100,
+  "repaired": [
+   "tests/cli/test_client_commands.py::TestCallCommandCLI::test_call_tool_optional_array",
+   "tests/cli/test_client_commands.py::TestCoerceValue::test_optional_invalid_value",
+   "tests/cli/test_client_commands.py::TestCoerceValue::test_optional_uses_non_null_type[42-schema2-42]",
+   "tests/cli/test_client_commands.py::TestCoerceValue::test_optional_uses_non_null_type[[1, 2]-schema0-expected0]",
+   "tests/cli/test_client_commands.py::TestCoerceValue::test_optional_uses_non_null_type[[1, 2]-schema4-expected4]",
+   "tests/cli/test_client_commands.py::TestCoerceValue::test_optional_uses_non_null_type[true-schema3-True]",
+   "tests/cli/test_client_commands.py::TestCoerceValue::test_optional_uses_non_null_type[{\"a\": 1}-schema1-expected1]",
+   "tests/cli/test_client_commands.py::TestParseToolArguments::test_optional_array_parsed_as_json"
+  ]
+ },
+ "34ab786037fa325abd4094249a6beeff34480757": {
+  "date": "2026-10-08",
+  "title": "Keep GenerativeUI CSP on the renderer resource only (#5612)",
+  "tests": [
+   "tests/apps/test_generative.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/apps/test_generative.py::test_csp_is_on_renderer_resource_not_tool"
+  ]
+ },
+ "db4c97949d494df403257c196c2af4f72d52ac7a": {
+  "date": "2026-10-08",
+  "title": "Treat non-Bearer Authorization schemes as missing authentication (#5503)",
+  "tests": [
+   "tests/server/auth/test_enhanced_error_responses.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "09e1a7e08da0c15bc615953365ed599300c06172": {
+  "date": "2026-10-08",
+  "title": "Forward the resources/read result meta through proxies (#5500)",
+  "tests": [
+   "tests/server/providers/proxy/test_proxy_server.py"
+  ],
+  "regressions": {},
+  "ran": 112,
+  "repaired": [
+   "tests/server/providers/proxy/test_proxy_server.py::TestResourceTemplates::test_proxy_template_forwards_read_result_meta[auto]",
+   "tests/server/providers/proxy/test_proxy_server.py::TestResourceTemplates::test_proxy_template_forwards_read_result_meta[legacy]",
+   "tests/server/providers/proxy/test_proxy_server.py::TestResources::test_proxy_forwards_read_result_meta[auto]",
+   "tests/server/providers/proxy/test_proxy_server.py::TestResources::test_proxy_forwards_read_result_meta[legacy]"
+  ]
+ },
+ "c4fe9ee7319dded7fe23eeefb54df39795a1aa6f": {
+  "date": "2026-10-08",
+  "title": "Restore full Python 3.15 support (#5558)",
+  "tests": [
+   "tests/cli/test_client_commands.py",
+   "tests/experimental/transforms/test_code_mode.py"
+  ],
+  "regressions": {},
+  "ran": 150,
+  "repaired": [
+   "tests/experimental/transforms/test_code_mode.py::test_monty_provider_default_limits_are_not_shared_between_instances"
+  ]
+ },
+ "9768633c14714b4518f314f0cda7022c6947b025": {
+  "date": "2026-10-04",
+  "title": "fix(azure): send prompt=select_account to Entra instead of the consent URL (#5162)",
+  "tests": [
+   "tests/server/auth/providers/test_azure.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "786a4cb10e83ac8032bbc1e28bbf36b66e8a8e65": {
+  "date": "2026-10-04",
+  "title": "Keep filesystem reloads serialized during cancellation (#5184)",
+  "tests": [
+   "tests/fs/test_provider.py"
+  ],
+  "regressions": {},
+  "ran": 28,
+  "repaired": [
+   "tests/fs/test_provider.py::TestFileSystemProviderReloadRace::test_cancelled_reload_waits_for_discovery"
+  ]
+ },
+ "a35b88bba365a3aee50dcd084249c5934e2d15ca": {
+  "date": "2026-10-04",
+  "title": "fix(http): preserve the SDK's default session idle timeout (#5229)",
+  "tests": [
+   "tests/server/http/test_session_idle_timeout.py",
+   "tests/test_settings.py"
+  ],
+  "regressions": {},
+  "ran": 24,
+  "repaired": [
+   "tests/server/http/test_session_idle_timeout.py::test_default_timeout_frees_session_capacity[False]",
+   "tests/server/http/test_session_idle_timeout.py::test_default_timeout_frees_session_capacity[True]",
+   "tests/server/http/test_session_idle_timeout.py::test_default_timeout_reaches_session_manager[False]",
+   "tests/server/http/test_session_idle_timeout.py::test_default_timeout_reaches_session_manager[True]",
+   "tests/test_settings.py::test_http_session_idle_timeout_defaults_to_auto",
+   "tests/test_settings.py::test_http_session_idle_timeout_env_var[auto]",
+   "tests/test_settings.py::test_http_session_idle_timeout_env_var_none_disables"
+  ]
+ },
+ "e21ec0b780409f40f99bcdcffe9135105229155c": {
+  "date": "2026-10-04",
+  "title": "Preserve provider challenge defaults through MultiAuth (#5454)",
+  "tests": [
+   "tests/server/auth/test_multi_auth.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "59d158a1ebe9a730148368717560b852688009fa": {
+  "date": "2026-10-04",
+  "title": "Keep generated OpenAPI component names unique when a suffixed name is taken (#5337)",
+  "tests": [
+   "tests/server/providers/openapi/test_server.py"
+  ],
+  "regressions": {},
+  "ran": 15,
+  "repaired": [
+   "tests/server/providers/openapi/test_server.py::TestOpenAPIProviderComponentNames::test_resource_suffix_does_not_reuse_an_existing_name",
+   "tests/server/providers/openapi/test_server.py::TestOpenAPIProviderComponentNames::test_suffix_does_not_reuse_an_existing_name[routes0]",
+   "tests/server/providers/openapi/test_server.py::TestOpenAPIProviderComponentNames::test_suffix_does_not_reuse_an_existing_name[routes1]"
+  ]
+ },
+ "0f708469ef1d6cae5a6ed1ae17b692cd06a0d63e": {
+  "date": "2026-10-04",
+  "title": "Look up call_tool output schemas across all tools/list pages (#5338)",
+  "tests": [
+   "tests/client/client/test_client.py"
+  ],
+  "regressions": {},
+  "ran": 55,
+  "repaired": [
+   "tests/client/client/test_client.py::test_client_hydrates_data_for_tool_beyond_first_list_page[False]"
+  ]
+ },
+ "12d2bcc09305cbc007143d7d60930eded795a6ec": {
+  "date": "2026-10-04",
+  "title": "Validate responses to dict and nested-list elicitation choices (#5343)",
+  "tests": [
+   "tests/client/test_elicitation_enums.py"
+  ],
+  "regressions": {},
+  "ran": 32,
+  "repaired": [
+   "tests/client/test_elicitation_enums.py::test_choice_shorthand_rejects_values_not_offered[multi-select-str]",
+   "tests/client/test_elicitation_enums.py::test_choice_shorthand_rejects_values_not_offered[multi-select]",
+   "tests/client/test_elicitation_enums.py::test_choice_shorthand_rejects_values_not_offered[titled-multi-select]",
+   "tests/client/test_elicitation_enums.py::test_choice_shorthand_rejects_values_not_offered[titled-single-select]"
+  ]
+ },
+ "f0ed4fb6da40c80400f082decf5897c70382f416": {
+  "date": "2026-10-04",
+  "title": "Raise startup failures from run_server_async instead of hanging (#5340)",
+  "tests": [
+   "tests/utilities/test_tests.py"
+  ],
+  "regressions": {},
+  "ran": 10,
+  "repaired": [
+   "tests/utilities/test_tests.py::TestRunServerAsync::test_startup_failure_raises"
+  ]
+ },
+ "285ec7a3463c8e68b25541ac06f4a81bfc9dd1e8": {
+  "date": "2026-10-04",
+  "title": "feat(auth): add TokenCache support to GoogleTokenVerifier and GoogleProvider (#5366)",
+  "tests": [
+   "tests/server/auth/providers/test_google.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "ccdbc81240e3f89731702cb03e833ccd2f69a19e": {
+  "date": "2026-10-04",
+  "title": "fix: decode JSON Pointer tokens (Generated with Codex) (#5407)",
+  "tests": [
+   "tests/utilities/json_schema_type/test_advanced.py"
+  ],
+  "regressions": {},
+  "ran": 66,
+  "repaired": [
+   "tests/utilities/json_schema_type/test_advanced.py::test_escaped_reference_tokens[a/b-a~1b]",
+   "tests/utilities/json_schema_type/test_advanced.py::test_escaped_reference_tokens[a~1b-a~01b]",
+   "tests/utilities/json_schema_type/test_advanced.py::test_escaped_reference_tokens[a~b-a~0b]"
+  ]
+ },
+ "e51b1f4613b1ea03424c4095ef4304e7cd3496b3": {
+  "date": "2026-10-04",
+  "title": "fix: keep generator iteration inside dependency lifetime (#5438)",
+  "tests": [
+   "tests/server/test_dependencies_advanced.py",
+   "tests/server/test_generator_dependency_lifetime.py"
+  ],
+  "regressions": {},
+  "ran": 29,
+  "repaired": [
+   "tests/server/test_dependencies_advanced.py::TestGeneratorDependencies::test_async_generator_sees_open_dependency",
+   "tests/server/test_dependencies_advanced.py::TestGeneratorDependencies::test_sync_generator_sees_open_dependency",
+   "tests/server/test_generator_dependency_lifetime.py::test_generator_failure_closes_dependency_after_generator[cancel]",
+   "tests/server/test_generator_dependency_lifetime.py::test_generator_failure_closes_dependency_after_generator[exception]",
+   "tests/server/test_generator_dependency_lifetime.py::test_generator_failure_closes_dependency_after_generator[validation]",
+   "tests/server/test_generator_dependency_lifetime.py::test_generator_result_keeps_dependency_open[async_generator-False]",
+   "tests/server/test_generator_dependency_lifetime.py::test_generator_result_keeps_dependency_open[async_generator-True]",
+   "tests/server/test_generator_dependency_lifetime.py::test_generator_result_keeps_dependency_open[coroutine-False]",
+   "tests/server/test_generator_dependency_lifetime.py::test_generator_result_keeps_dependency_open[coroutine-True]",
+   "tests/server/test_generator_dependency_lifetime.py::test_generator_result_keeps_dependency_open[sync_generator-False]",
+   "tests/server/test_generator_dependency_lifetime.py::test_generator_result_keeps_dependency_open[sync_generator-True]",
+   "tests/server/test_generator_dependency_lifetime.py::test_generator_result_keeps_dependency_open[sync_wrapper-False]",
+   "tests/server/test_generator_dependency_lifetime.py::test_generator_result_keeps_dependency_open[sync_wrapper-True]"
+  ]
+ },
+ "3191f5cd1ed1ee76ca56d3e3c33e88749e2a3cdf": {
+  "date": "2026-10-04",
+  "title": "fix: Make proxy HTTP header forwarding configurable (#5462)",
+  "tests": [
+   "tests/server/providers/proxy/test_header_options.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "repaired": [
+   "tests/server/providers/proxy/test_header_options.py::test_proxy_copies_keep_independent_forwarding_options",
+   "tests/server/providers/proxy/test_header_options.py::test_proxy_header_forwarding_can_be_selected[http-False]",
+   "tests/server/providers/proxy/test_header_options.py::test_proxy_header_forwarding_can_be_selected[http-True]",
+   "tests/server/providers/proxy/test_header_options.py::test_proxy_header_forwarding_can_be_selected[multiple-False]",
+   "tests/server/providers/proxy/test_header_options.py::test_proxy_header_forwarding_can_be_selected[multiple-True]",
+   "tests/server/providers/proxy/test_header_options.py::test_proxy_header_forwarding_can_be_selected[single-False]",
+   "tests/server/providers/proxy/test_header_options.py::test_proxy_header_forwarding_can_be_selected[single-True]",
+   "tests/server/providers/proxy/test_header_options.py::test_proxy_header_forwarding_can_be_selected[sse-False]",
+   "tests/server/providers/proxy/test_header_options.py::test_proxy_header_forwarding_can_be_selected[sse-True]"
+  ]
+ },
+ "b5c9b56fda3c72ba17e11107fa7fe6c8258a2a8c": {
+  "date": "2026-10-04",
+  "title": "fix!: Resolve skill files within their configured directories (#5459)",
+  "tests": [
+   "tests/server/providers/test_skill_main_files.py"
+  ],
+  "regressions": {},
+  "ran": 10,
+  "repaired": [
+   "tests/server/providers/test_skill_main_files.py::test_directory_keeps_other_skills_when_an_entry_is_outside[False]",
+   "tests/server/providers/test_skill_main_files.py::test_directory_keeps_other_skills_when_an_entry_is_outside[True]",
+   "tests/server/providers/test_skill_main_files.py::test_directory_keeps_the_selected_target_when_a_link_changes",
+   "tests/server/providers/test_skill_main_files.py::test_main_file_is_checked_again_when_read",
+   "tests/server/providers/test_skill_main_files.py::test_main_file_must_resolve_inside_skill_directory"
+  ]
+ },
+ "d9b2199afdb6ec0533238675e254c9c1e855524b": {
+  "date": "2026-10-04",
+  "title": "fix!: Qualify MultiAuth client identities (#5455)",
+  "tests": [
+   "tests/server/auth/test_auth_source_identities.py",
+   "tests/server/auth/test_multi_auth.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "635db7bde13f88b9de723fe5d04824e8981a4cd4": {
+  "date": "2026-10-04",
+  "title": "Resolve injected tools through the server's tool lookup (#5431)",
+  "tests": [
+   "tests/server/middleware/test_tool_injection.py",
+   "tests/tasks/server/test_task_middleware.py"
+  ],
+  "regressions": {},
+  "ran": 31,
+  "repaired": [
+   "tests/server/middleware/test_tool_injection.py::TestInjectedToolAuthorization::test_auth_middleware_allows_injected_tool[False]",
+   "tests/server/middleware/test_tool_injection.py::TestInjectedToolAuthorization::test_auth_middleware_denies_injected_tool[True]",
+   "tests/server/middleware/test_tool_injection.py::TestInjectedToolAuthorization::test_injected_tool_on_mounted_server_follows_tool_auth",
+   "tests/server/middleware/test_tool_injection.py::TestInjectedToolAuthorization::test_shadowed_registered_tool_is_not_listed",
+   "tests/server/middleware/test_tool_injection.py::TestInjectedToolAuthorization::test_tool_auth_denies_injected_tool_call_without_scope",
+   "tests/server/middleware/test_tool_injection.py::TestInjectedToolAuthorization::test_tool_auth_hides_injected_tool_without_scope",
+   "tests/server/middleware/test_tool_injection.py::TestInjectedToolAuthorization::test_tool_auth_on_injected_tool_matches_registered_tool",
+   "tests/server/middleware/test_tool_injection.py::TestToolInjectionMiddleware::test_injected_tool_error_handling",
+   "tests/tasks/server/test_task_middleware.py::test_background_task_runs_the_injected_tool_when_its_name_is_shared",
+   "tests/tasks/server/test_task_middleware.py::test_background_task_runs_the_injected_tool_when_registered_tool_is_not_task_capable",
+   "tests/tasks/server/test_task_middleware.py::test_background_task_runs_the_injected_tool_when_signatures_differ",
+   "tests/tasks/server/test_task_middleware.py::test_injected_task_tool_runs_as_task",
+   "tests/tasks/server/test_task_middleware.py::test_mounted_tool_shadowed_by_an_injected_tool_is_not_registered_as_a_task",
+   "tests/tasks/server/test_task_middleware.py::test_task_discovery_lists_one_tool_for_a_shared_name",
+   "tests/tasks/server/test_task_middleware.py::test_task_discovery_skips_a_registered_tool_shadowed_by_a_synchronous_injected_tool",
+   "tests/tasks/server/test_task_middleware.py::test_task_tools_with_distinct_names_all_run_as_background_tasks"
+  ]
+ },
+ "639a8d3327e4c976818864dcce589056e745dd9f": {
+  "date": "2026-10-04",
+  "title": "Require a startup-URL session for the fastmcp dev apps preview (#5417)",
+  "tests": [
+   "tests/cli/test_apps_dev_server.py",
+   "tests/cli/test_run.py"
+  ],
+  "regressions": {},
+  "ran": 301,
+  "repaired": [
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_bound_host_name_is_case_insensitive",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_default_http_port_accepts_host_without_port",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_host_names_are_case_insensitive[LOCALHOST:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_host_names_are_case_insensitive[Localhost:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_loopback_names_are_accepted[127.0.0.1:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_loopback_names_are_accepted[[::1]:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_loopback_names_are_accepted[localhost:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[0x7f.0.0.1:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[127.0.0.1.:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[127.0.0.1.other.example:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[127.0.0.1:8080#fragment]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[127.0.0.1:8080/path]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[127.0.0.1:8080:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[127.0.0.1:8080?name=value]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[127.0.0.1:8080@other.example:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[127.0.0.1:99999]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[127.0.0.1:9999]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[127.0.0.1:]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[127.0.0.1:http]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[127.0.0.1]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[127.1:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[2130706433:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[[::1]:9999]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[[::1]]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[[::ffff:127.0.0.1]:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[[invalid]:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[localhost.:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[localhost.other.example:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[localhost:8080:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[other.example:8080@127.0.0.1:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_malformed_or_mismatched_host_values_are_rejected[other.example:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_multiple_host_headers_are_rejected[other]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_multiple_host_headers_are_rejected[same]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_other_host_headers_are_rejected[127.0.0.1:9000]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_other_host_headers_are_rejected[127.0.0.1]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_other_host_headers_are_rejected[192.0.2.2:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_other_host_headers_are_rejected[[::1]:9000]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_other_host_headers_are_rejected[dev.example.com:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_other_host_headers_are_rejected[example.com:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_specific_bind_accepts_only_its_host",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_specific_bind_rejects_other_host_values[192.0.2.2.other.example:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_specific_bind_rejects_other_host_values[192.0.2.20:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_specific_bind_rejects_other_host_values[192.0.2.2:8080@other.example:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_specific_bind_rejects_other_host_values[192.0.2.2:9999]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_specific_bind_rejects_other_host_values[192.0.2.2]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_specific_bind_rejects_other_host_values[[::1]:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_specific_bind_rejects_other_host_values[localhost.other.example:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_specific_bind_rejects_other_host_values[localhost:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_specific_bind_rejects_other_host_values[other.example:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_wildcard_bind_accepts_literal_addresses[127.0.0.1:8080-303]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_wildcard_bind_accepts_literal_addresses[192.0.2.2:8080-303]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_wildcard_bind_accepts_literal_addresses[example.com:8080-400]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_wildcard_bind_accepts_loopback_names_and_ipv6_literals[[2001:db8::1]:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_wildcard_bind_accepts_loopback_names_and_ipv6_literals[[::1]:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_wildcard_bind_accepts_loopback_names_and_ipv6_literals[localhost:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_wildcard_bind_rejects_non_literal_and_malformed_hosts[0x7f.0.0.1:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_wildcard_bind_rejects_non_literal_and_malformed_hosts[127.1:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_wildcard_bind_rejects_non_literal_and_malformed_hosts[192.0.2.2:8080/path]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_wildcard_bind_rejects_non_literal_and_malformed_hosts[192.0.2.2:8080@other.example:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_wildcard_bind_rejects_non_literal_and_malformed_hosts[192.0.2.2:9999]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_wildcard_bind_rejects_non_literal_and_malformed_hosts[192.0.2.2]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_wildcard_bind_rejects_non_literal_and_malformed_hosts[2130706433:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_wildcard_bind_rejects_non_literal_and_malformed_hosts[localhost.:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_wildcard_bind_rejects_non_literal_and_malformed_hosts[localhost.other.example:8080]",
+   "tests/cli/test_apps_dev_server.py::TestHostHeader::test_wildcard_bind_rejects_non_literal_and_malformed_hosts[other.example:8080]",
+   "tests/cli/test_apps_dev_server.py::TestLaunch::test_launch_ignores_tool_and_args_parameters",
+   "tests/cli/test_apps_dev_server.py::TestLaunch::test_launch_url_from_picker_opens_launch_page",
+   "tests/cli/test_apps_dev_server.py::TestLaunch::test_unknown_launch_id_is_rejected",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/-headers0]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/-headers10]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/-headers11]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/-headers12]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/-headers13]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/-headers14]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/-headers15]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/-headers16]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/-headers17]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/-headers18]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/-headers1]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/-headers2]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/-headers3]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/-headers4]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/-headers5]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/-headers6]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/-headers7]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/-headers8]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/-headers9]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/api/logs-headers0]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/api/logs-headers10]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/api/logs-headers11]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/api/logs-headers12]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/api/logs-headers13]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/api/logs-headers14]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/api/logs-headers15]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/api/logs-headers16]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/api/logs-headers17]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/api/logs-headers18]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/api/logs-headers1]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/api/logs-headers2]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/api/logs-headers3]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/api/logs-headers4]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/api/logs-headers5]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/api/logs-headers6]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/api/logs-headers7]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/api/logs-headers8]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/api/logs-headers9]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/picker-app-headers0]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/picker-app-headers10]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/picker-app-headers11]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/picker-app-headers12]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/picker-app-headers13]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/picker-app-headers14]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/picker-app-headers15]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/picker-app-headers16]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/picker-app-headers17]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/picker-app-headers18]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/picker-app-headers1]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/picker-app-headers2]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/picker-app-headers3]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/picker-app-headers4]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/picker-app-headers5]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/picker-app-headers6]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/picker-app-headers7]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/picker-app-headers8]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[get-/picker-app-headers9]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/launch-headers0]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/launch-headers10]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/launch-headers11]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/launch-headers12]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/launch-headers13]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/launch-headers14]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/launch-headers15]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/launch-headers16]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/launch-headers17]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/launch-headers18]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/launch-headers1]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/launch-headers2]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/launch-headers3]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/launch-headers4]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/launch-headers5]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/launch-headers6]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/launch-headers7]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/launch-headers8]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/launch-headers9]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/logs/clear-headers0]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/logs/clear-headers10]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/logs/clear-headers11]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/logs/clear-headers12]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/logs/clear-headers13]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/logs/clear-headers14]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/logs/clear-headers15]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/logs/clear-headers16]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/logs/clear-headers17]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/logs/clear-headers18]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/logs/clear-headers1]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/logs/clear-headers2]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/logs/clear-headers3]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/logs/clear-headers4]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/logs/clear-headers5]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/logs/clear-headers6]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/logs/clear-headers7]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/logs/clear-headers8]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/api/logs/clear-headers9]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/mcp-headers0]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/mcp-headers10]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/mcp-headers11]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/mcp-headers12]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/mcp-headers13]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/mcp-headers14]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/mcp-headers15]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/mcp-headers16]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/mcp-headers17]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/mcp-headers18]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/mcp-headers1]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/mcp-headers2]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/mcp-headers3]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/mcp-headers4]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/mcp-headers5]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/mcp-headers6]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/mcp-headers7]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/mcp-headers8]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_cross_origin_requests_are_rejected_on_every_route[post-/mcp-headers9]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_launch_page_requires_same_origin[headers0]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_launch_page_requires_same_origin[headers1]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_launch_page_requires_same_origin[headers2]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_launch_page_requires_same_origin[headers3]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_launch_page_requires_same_origin[headers4]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_log_clear_requires_same_origin[headers0]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_log_clear_requires_same_origin[headers1]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_log_clear_requires_same_origin[headers2]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_log_clear_requires_same_origin[headers3]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_log_clear_requires_same_origin[headers4]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_log_endpoints_work_for_the_session",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_referer_does_not_replace_the_origin_check",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_same_origin_requests_work[headers0]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_same_origin_requests_work[headers1]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_same_origin_requests_work[headers2]",
+   "tests/cli/test_apps_dev_server.py::TestOrigin::test_same_origin_requests_work[headers3]",
+   "tests/cli/test_apps_dev_server.py::TestPages::test_host_pages_disallow_framing",
+   "tests/cli/test_apps_dev_server.py::TestPages::test_launch_page_opens_only_external_web_links",
+   "tests/cli/test_apps_dev_server.py::TestPages::test_launch_page_sandboxes_app_frame",
+   "tests/cli/test_apps_dev_server.py::TestPages::test_picker_error_shows_message_as_text",
+   "tests/cli/test_apps_dev_server.py::TestPages::test_picker_page_opens_only_web_links",
+   "tests/cli/test_apps_dev_server.py::TestPages::test_proxy_omits_browser_cookies_and_origin",
+   "tests/cli/test_apps_dev_server.py::TestPages::test_ui_resource_runs_sandboxed_when_opened_directly",
+   "tests/cli/test_apps_dev_server.py::TestPickerForm::test_form_submits_original_property_names[__base__-field_base_]",
+   "tests/cli/test_apps_dev_server.py::TestPickerForm::test_form_submits_original_property_names[__config__-field_config_]",
+   "tests/cli/test_apps_dev_server.py::TestPickerForm::test_form_submits_original_property_names[_private-field_private]",
+   "tests/cli/test_apps_dev_server.py::TestPickerForm::test_form_submits_original_property_names[model_config-field_model_config]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_other_cookie_values_are_not_a_session[empty]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_other_cookie_values_are_not_a_session[no_port]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_other_cookie_values_are_not_a_session[other_port]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_other_cookie_values_are_not_a_session[startup_token]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_other_cookie_values_are_not_a_session[wrong]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_requests_without_session_are_rejected[delete-/mcp]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_requests_without_session_are_rejected[get-/]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_requests_without_session_are_rejected[get-/api/logs]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_requests_without_session_are_rejected[get-/js/app-bridge.js]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_requests_without_session_are_rejected[get-/launch?id=x]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_requests_without_session_are_rejected[get-/mcp]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_requests_without_session_are_rejected[get-/picker-app]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_requests_without_session_are_rejected[get-/ui-resource?uri=ui://app/view.html]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_requests_without_session_are_rejected[post-/api/launch]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_requests_without_session_are_rejected[post-/api/logs/bridge]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_requests_without_session_are_rejected[post-/api/logs/clear]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_requests_without_session_are_rejected[post-/mcp]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_session_cookie_differs_from_startup_token",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_startup_token_must_match_exactly[empty]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_startup_token_must_match_exactly[extended]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_startup_token_must_match_exactly[leading_space]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_startup_token_must_match_exactly[non_ascii]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_startup_token_must_match_exactly[trailing_space]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_startup_token_must_match_exactly[truncated]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_startup_token_must_match_exactly[uppercase]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_startup_token_must_match_exactly[wrong]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_startup_token_only_starts_a_session_from_the_root_page[get-/api/logs]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_startup_token_only_starts_a_session_from_the_root_page[get-/picker-app]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_startup_token_only_starts_a_session_from_the_root_page[post-/api/launch]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_startup_url_starts_session_and_redirects",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_websocket_connections_are_closed",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_wrong_startup_token_starts_no_session[\\xe9]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_wrong_startup_token_starts_no_session[]",
+   "tests/cli/test_apps_dev_server.py::TestSession::test_wrong_startup_token_starts_no_session[wrong]",
+   "tests/cli/test_apps_dev_server.py::TestSpawnedServer::test_host_origin_protection_defaults_to_auto",
+   "tests/cli/test_run.py::TestRunDevApps::test_api_launch_stores_launch_behind_generated_url",
+   "tests/cli/test_run.py::TestRunDevApps::test_launch_escapes_tool_name_in_html_contexts",
+   "tests/cli/test_run.py::TestRunDevApps::test_launch_serializes_args_safely_inside_script",
+   "tests/cli/test_run.py::TestRunDevApps::test_make_dev_app_log_panel_controls_inject[False]",
+   "tests/cli/test_run.py::TestRunDevApps::test_make_dev_app_log_panel_controls_inject[True]",
+   "tests/cli/test_run.py::TestRunDevApps::test_run_dev_apps_with_host[0.0.0.0-127.0.0.1]"
+  ]
  }
 }

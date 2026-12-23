@@ -1106,5 +1106,268 @@
   "ran": 1,
   "probed": {},
   "repaired": []
+ },
+ "e4064e4af220842e286088bdaa05fda87a90ff65": {
+  "date": "2026-11-30",
+  "title": "Use per-client integer IDs for event listeners (#6525)",
+  "tests": [
+   "tests/test_events.py",
+   "tests/test_socketio_too_long.py"
+  ],
+  "regressions": {},
+  "ran": 16,
+  "probed": {
+   "2026-11-23": "failed",
+   "2026-11-13": "failed",
+   "2026-10-28": "did not run",
+   "2026-08-05": "did not run",
+   "2026-02-14": "did not run"
+  },
+  "repaired": [
+   "tests/test_events.py::test_server_side_validation[disabled]",
+   "tests/test_events.py::test_server_side_validation[hidden]",
+   "tests/test_socketio_too_long.py::test_socketio_too_long[polling]",
+   "tests/test_socketio_too_long.py::test_socketio_too_long[websocket]"
+  ]
+ },
+ "bead7bbece2bf6af1f0cc4d287f807bdd6f1b35d": {
+  "date": "2026-11-24",
+  "title": "Fix in-flight ui.run_javascript awaits ignoring client deletion (#6489)",
+  "tests": [
+   "tests/test_javascript.py"
+  ],
+  "regressions": {},
+  "ran": 9,
+  "probed": {
+   "2026-11-20": "failed",
+   "2026-11-12": "failed",
+   "2026-10-27": "did not run",
+   "2026-08-01": "did not run",
+   "2026-02-12": "did not run"
+  },
+  "repaired": [
+   "tests/test_javascript.py::test_awaited_run_javascript_resolves_when_client_is_deleted[True]"
+  ]
+ },
+ "b56df701971455ed2f74edb30cff4eeb7e2fe3de": {
+  "date": "2026-11-23",
+  "title": "Fix polled bindings re-sending elements whose setter normalizes the value (#6402)",
+  "tests": [
+   "tests/test_binding.py"
+  ],
+  "regressions": {},
+  "ran": 38,
+  "probed": {
+   "2026-11-20": "failed",
+   "2026-11-11": "failed",
+   "2026-10-27": "did not run",
+   "2026-07-31": "did not run",
+   "2026-02-12": "did not run"
+  },
+  "repaired": [
+   "tests/test_binding.py::test_polled_binding_to_normalizing_setter[CodeMirror-kwargs1-decorations-None]",
+   "tests/test_binding.py::test_polled_binding_to_normalizing_setter[CodeMirror-kwargs2-line_anchors-None]",
+   "tests/test_binding.py::test_polled_binding_to_normalizing_setter[Notification-kwargs3-message-42]",
+   "tests/test_binding.py::test_polled_binding_to_normalizing_setter[Notification-kwargs4-timeout-None]",
+   "tests/test_binding.py::test_polled_binding_to_normalizing_setter[Notification-kwargs5-timeout-0.0021]",
+   "tests/test_binding.py::test_polled_binding_to_normalizing_setter[Radio-kwargs11-value-9]",
+   "tests/test_binding.py::test_polled_binding_to_normalizing_setter[Select-kwargs7-value-7]",
+   "tests/test_binding.py::test_polled_binding_to_normalizing_setter[Select-kwargs8-value-1]",
+   "tests/test_binding.py::test_polled_binding_to_normalizing_setter[Sortable-kwargs6-animation-0.0021]",
+   "tests/test_binding.py::test_polled_binding_to_normalizing_setter[Table-kwargs0-columns-value0]",
+   "tests/test_binding.py::test_polled_binding_to_normalizing_setter[Toggle-kwargs10-value-9]"
+  ]
+ },
+ "64b3d50eb903f6be7c7091e3efdcb2faa44d1557": {
+  "date": "2026-11-23",
+  "title": "Fix `ui.anywidget` not running the AFM cleanups (#6462)",
+  "tests": [
+   "tests/test_anywidget.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "982da9985b3cad318558b753649522ea7b3e792e": {
+  "date": "2026-11-23",
+  "title": "Fix previous_value for elements with dict-backed options (#6500)",
+  "tests": [
+   "tests/test_binding.py",
+   "tests/test_events.py"
+  ],
+  "regressions": {},
+  "ran": 40,
+  "probed": {
+   "2026-11-19": "failed",
+   "2026-11-10": "failed",
+   "2026-10-26": "did not run",
+   "2026-07-31": "did not run",
+   "2026-02-11": "did not run"
+  },
+  "repaired": [
+   "tests/test_binding.py::test_previous_value_of_nested_assignment",
+   "tests/test_events.py::test_value_change_event_arguments"
+  ]
+ },
+ "0210263814c72304d47be5ba684d150e1312c1f4": {
+  "date": "2026-11-23",
+  "title": "Accept X-Forwarded-Prefix only as a relative path (#6520)",
+  "tests": [
+   "tests/test_forwarded_prefix.py"
+  ],
+  "regressions": {},
+  "ran": 11,
+  "probed": {
+   "2026-11-19": "failed",
+   "2026-11-09": "failed",
+   "2026-10-26": "did not run",
+   "2026-07-31": "did not run",
+   "2026-02-11": "did not run"
+  },
+  "repaired": [
+   "tests/test_forwarded_prefix.py::test_forwarded_prefix_is_reflected_in_safe_form[/&sol;attacker.example.com-/%26sol;attacker.example.com]",
+   "tests/test_forwarded_prefix.py::test_forwarded_prefix_is_reflected_in_safe_form[//attacker.example.com-]",
+   "tests/test_forwarded_prefix.py::test_forwarded_prefix_is_reflected_in_safe_form[/a&b-/a%26b]",
+   "tests/test_forwarded_prefix.py::test_forwarded_prefix_is_reflected_in_safe_form[attacker.example.com-]",
+   "tests/test_forwarded_prefix.py::test_forwarded_prefix_is_reflected_in_safe_form[https://attacker.example.com-]"
+  ]
+ },
+ "7147600f76c411dca6d84c416d971d79ef1c0b96": {
+  "date": "2026-11-20",
+  "title": "Give every task awaiting a dialog the submitted result (#6516)",
+  "tests": [
+   "tests/test_dialog.py"
+  ],
+  "regressions": {},
+  "ran": 15,
+  "probed": {
+   "2026-11-13": "failed",
+   "2026-11-06": "failed",
+   "2026-10-24": "did not run",
+   "2026-07-31": "did not run",
+   "2026-02-11": "did not run"
+  },
+  "repaired": [
+   "tests/test_dialog.py::test_dialog_awaited_twice"
+  ]
+ },
+ "b5670a865d24e83cbf47b027a8c39077c1e06a4b": {
+  "date": "2026-11-19",
+  "title": "Create background tasks on the caller's event loop outside the app (#6509)",
+  "tests": [
+   "tests/test_awaitable_response.py",
+   "tests/test_background_tasks.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "probed": {
+   "2026-11-13": "failed",
+   "2026-11-06": "failed",
+   "2026-10-20": "did not run",
+   "2026-07-31": "did not run",
+   "2026-02-10": "did not run"
+  },
+  "repaired": [
+   "tests/test_awaitable_response.py::test_awaitable_response[False]",
+   "tests/test_awaitable_response.py::test_awaitable_response[True]",
+   "tests/test_background_tasks.py::test_awaiting_background_tasks_on_shutdown[direct]",
+   "tests/test_background_tasks.py::test_create_outside_the_app[closed]",
+   "tests/test_background_tasks.py::test_create_outside_the_app[unset]",
+   "tests/test_background_tasks.py::test_create_tasks"
+  ]
+ },
+ "884eb1c38e58f976bce451d4e19cf898b78dfefa": {
+  "date": "2026-11-14",
+  "title": "Speed up escaping of the page response (#6506)",
+  "tests": [
+   "tests/test_element.py"
+  ],
+  "regressions": {},
+  "ran": 60,
+  "probed": {},
+  "repaired": []
+ },
+ "e32768ea97363ee220cac54ee24f50e142ac5cf6": {
+  "date": "2026-11-13",
+  "title": "Fix unquoted lists and dicts on Vue-binding props (#6495)",
+  "tests": [
+   "tests/test_element.py"
+  ],
+  "regressions": {},
+  "ran": 60,
+  "probed": {
+   "2026-11-13": "failed",
+   "2026-11-06": "failed",
+   "2026-10-20": "did not run",
+   "2026-07-30": "did not run",
+   "2026-02-05": "did not run"
+  },
+  "repaired": [
+   "tests/test_element.py::test_props_parsing[:options=[true,false]-expected31]",
+   "tests/test_element.py::test_props_parsing[:x={\"a\":null}-expected32]",
+   "tests/test_element.py::test_unquoted_lists_in_vue_bindings"
+  ]
+ },
+ "2425887d762a7539c0b8ca509a72b8cd3d972671": {
+  "date": "2026-11-13",
+  "title": "Let `ui.scene_view` wait for its scene and fail when the scene is deleted (#6505)",
+  "tests": [
+   "tests/test_scene.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "2baa830470cf9873caad091237f3c81c0dd8f0fe": {
+  "date": "2026-11-13",
+  "title": "Fix ui.table._pandas_df_to_rows_and_columns with duplicate column names (#6349)",
+  "tests": [
+   "tests/test_aggrid.py",
+   "tests/test_table.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "probed": {},
+  "repaired": []
+ },
+ "f2eac3e97c4211b491224983f9aea15715c24c5c": {
+  "date": "2026-11-13",
+  "title": "Fix suffix byte ranges for media files (#6492)",
+  "tests": [
+   "tests/test_serving_files.py"
+  ],
+  "regressions": {},
+  "ran": 18,
+  "probed": {
+   "2026-11-06": "failed",
+   "2026-11-04": "failed",
+   "2026-10-13": "did not run",
+   "2026-07-27": "did not run",
+   "2026-02-04": "did not run"
+  },
+  "repaired": [
+   "tests/test_serving_files.py::test_media_file_ranges"
+  ]
+ },
+ "a18bf20e14e4f549e5d38d3f06ec8d046e67bae9": {
+  "date": "2026-11-12",
+  "title": "Add `on_selection_change` to `ui.codemirror` (#6386)",
+  "tests": [
+   "tests/test_codemirror_signals.py"
+  ],
+  "regressions": {},
+  "ran": 8,
+  "probed": {
+   "2026-11-06": "failed",
+   "2026-11-02": "did not run",
+   "2026-10-07": "did not run",
+   "2026-07-27": "did not run",
+   "2026-02-03": "did not run"
+  },
+  "repaired": [
+   "tests/test_codemirror_signals.py::test_selection_change_event"
+  ]
  }
 }
