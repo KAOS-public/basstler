@@ -132,5 +132,5 @@ All are played by hand in [EXAMPLES.md](EXAMPLES.md) on two pull requests: **A**
 - Comments show what reviewers wrote. They do not show what cost them time, what they thought, or what they missed.
 - Only line comments on Python files. Talk in the general conversation is not counted.
 - Well known open projects, mostly before code by agents was common. This repository, where agents write all code, looks different: more about the right place and what exists
-  already (12 of 40 against 12% in the eight projects), and more that needs the whole project. But 40 comments, nearly all by one person, are few.
+  already (30% against 12% in the eight projects), and more that needs the whole project. But 40 comments, nearly all by one person, are few.
 - GitHub's interface was refused for the other projects, so comments come from GH Archive. Poetry had only 17 that fit.

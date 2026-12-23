@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reviewing new code: what would help?</title>
+<meta name="claude:search" content="A count of what reviewers say about new code in 232 review comments from public Python projects, and what published studies found. It ranks three small ideas to make such reviews faster without missing more.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light dark;--page:#f9f9f9;--card:#fff;--ink:#191919;--soft:#666;--line:#e7e7e7;--yes:#257de0;--no:#c2c2c2;--mark:#eaf2fd}
+@media (prefers-color-scheme:dark){:root{--page:#0b0b0b;--card:#191919;--ink:#efefef;--soft:#a6a6a6;--line:#303030;--yes:#338ced;--no:#5c5c5c;--mark:#14263b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:60rem;margin:0 auto;padding:1.5rem 1rem 3rem}
+h1{font-size:1.6rem;line-height:1.25;margin:0 0 .8rem;text-wrap:balance} h2{font-size:1.15rem;margin:2rem 0 .5rem} h3{font-size:1rem;margin:0 0 .4rem}
+p{margin:.5rem 0;max-width:44rem} .soft{color:var(--soft);font-size:.9rem}
+.answer{background:var(--mark);border-radius:8px;padding:.7rem 1rem} .answer p{max-width:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem}
+.row{display:grid;grid-template-columns:18.5rem 1fr;gap:.8rem;align-items:center;padding:.2rem .3rem;border-radius:4px;cursor:default}
+.row:hover,.row:focus-visible{background:var(--mark);outline:none}
+.name{text-align:right;font-size:.92rem} .track{display:flex;align-items:center;gap:2px} .track i{height:16px;display:block} .track i:last-of-type{border-radius:0 4px 4px 0}
+.track b{margin-left:.4rem;font-size:.9rem;font-variant-numeric:tabular-nums} .yes{background:var(--yes)} .no{background:var(--no)}
+.key{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;font-size:.88rem;color:var(--soft);margin:.2rem 0 .7rem} .key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:.4rem;vertical-align:-1px}
+#tip{min-height:1.5em;margin:.5rem 0 0;font-size:.88rem;color:var(--soft);max-width:none}
+.ideas{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem} .ideas p{margin:.45rem 0;font-size:.94rem} .chance{font-weight:600}
+.wide{overflow-x:auto} table{border-collapse:collapse;font-size:.9rem;width:100%} td,th{text-align:left;padding:.3rem .6rem .3rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+summary{cursor:pointer;color:var(--soft);font-size:.9rem;margin-top:.6rem} li{margin:.25rem 0;max-width:46rem} ul{padding-left:1.2rem;margin:.4rem 0}
+@media (max-width:52rem){.ideas{grid-template-columns:1fr}}
+@media (max-width:40rem){.row{grid-template-columns:1fr;gap:.1rem}.name{text-align:left}}
+</style>
+</head>
+<body><main>
+<h1>What would help a reviewer judge new code faster, without missing more?</h1>
+<div class="answer"><p><strong>Let the author look a second time before the reviewer is asked. Build no tool for the reviewer yet.</strong>
+About two thirds of what reviewers say about new code could be seen in the change alone, and 72% of all comments led to a change. So part of that work could be done
+earlier, by the author (here often a program that writes code). This is an idea worth a test of about 40 dollars, not a proven gain. We did not time any reviewer.</p></div>
+
+<h2>What reviewers say about new code</h2>
+<div class="card">
+<p style="margin-top:0">Share of 192 review comments on new functions and classes, from eight public Python projects</p>
+<div class="key"><span><i class="yes"></i>the code was changed because of it</span><span><i class="no"></i>not changed, or not clear</span></div>
+<div class="row" tabindex="0" data-tip="Names, comments, documentation, messages: 24.5% of comments (95% interval 18.5 to 30.8). 42 of 48 led to a change."><span class="name">Names, comments, documentation, messages</span><span class="track"><i class="yes" style="width:79.6%"></i><i class="no" style="width:11.1%"></i><b>24.5%</b></span></div>
+<div class="row" tabindex="0" data-tip="Tests: 16.2% of comments (95% interval 11.5 to 21.3). 20 of 31 led to a change."><span class="name">Tests</span><span class="track"><i class="yes" style="width:39.6%"></i><i class="no" style="width:20.4%"></i><b>16.2%</b></span></div>
+<div class="row" tabindex="0" data-tip="Not needed, or simpler: 11.5% of comments (95% interval 7.3 to 15.8). 16 of 22 led to a change."><span class="name">Not needed, or simpler</span><span class="track"><i class="yes" style="width:30.4%"></i><i class="no" style="width:12.2%"></i><b>11.5%</b></span></div>
+<div class="row" tabindex="0" data-tip="Wrong behaviour, missed case: 11.2% of comments (95% interval 7.2 to 15.7). 18 of 22 led to a change."><span class="name">Wrong behaviour, missed case</span><span class="track"><i class="yes" style="width:34.1%"></i><i class="no" style="width:7.4%"></i><b>11.2%</b></span></div>
+<div class="row" tabindex="0" data-tip="Style and type hints: 10.7% of comments (95% interval 6.6 to 15.3). 18 of 21 led to a change."><span class="name">Style and type hints</span><span class="track"><i class="yes" style="width:34.1%"></i><i class="no" style="width:5.6%"></i><b>10.7%</b></span></div>
+<div class="row" tabindex="0" data-tip="A question, to understand: 10.4% of comments (95% interval 6.5 to 14.7). 4 of 19 led to a change."><span class="name">A question, to understand</span><span class="track"><i class="yes" style="width:8.1%"></i><i class="no" style="width:30.4%"></i><b>10.4%</b></span></div>
+<div class="row" tabindex="0" data-tip="Exists already: 6.7% of comments (95% interval 3.1 to 11.0). 11 of 13 led to a change."><span class="name">Exists already</span><span class="track"><i class="yes" style="width:21.1%"></i><i class="no" style="width:3.7%"></i><b>6.7%</b></span></div>
+<div class="row" tabindex="0" data-tip="Belongs elsewhere, other shape: 5.0% of comments (95% interval 2.1 to 7.9). 7 of 9 led to a change."><span class="name">Belongs elsewhere, other shape</span><span class="track"><i class="yes" style="width:14.8%"></i><i class="no" style="width:3.7%"></i><b>5.0%</b></span></div>
+<div class="row" tabindex="0" data-tip="Not what was asked for: 2.2% of comments (95% interval 0.5 to 4.8). 2 of 4 led to a change."><span class="name">Not what was asked for</span><span class="track"><i class="yes" style="width:3.7%"></i><i class="no" style="width:4.4%"></i><b>2.2%</b></span></div>
+<div class="row" tabindex="0" data-tip="Other: 1.5% of comments (95% interval 0.0 to 3.3). 0 of 3 led to a change."><span class="name">Other</span><span class="track"><i class="no" style="width:5.6%"></i><b>1.5%</b></span></div>
+<p id="tip" aria-live="polite">Point at a row for its exact numbers.</p>
+<details><summary>The same as a table</summary><div class="wide"><table><tr><th>Subject</th><th>Share</th><th>95% interval</th><th>Led to a change</th></tr>
+<tr><td>Names, comments, documentation, messages</td><td>24.5%</td><td>18.5 to 30.8</td><td>42 of 48</td></tr>
+<tr><td>Tests</td><td>16.2%</td><td>11.5 to 21.3</td><td>20 of 31</td></tr>
+<tr><td>Not needed, or simpler</td><td>11.5%</td><td>7.3 to 15.8</td><td>16 of 22</td></tr>
+<tr><td>Wrong behaviour, missed case</td><td>11.2%</td><td>7.2 to 15.7</td><td>18 of 22</td></tr>
+<tr><td>Style and type hints</td><td>10.7%</td><td>6.6 to 15.3</td><td>18 of 21</td></tr>
+<tr><td>A question, to understand</td><td>10.4%</td><td>6.5 to 14.7</td><td>4 of 19</td></tr>
+<tr><td>Exists already</td><td>6.7%</td><td>3.1 to 11.0</td><td>11 of 13</td></tr>
+<tr><td>Belongs elsewhere, other shape</td><td>5.0%</td><td>2.1 to 7.9</td><td>7 of 9</td></tr>
+<tr><td>Not what was asked for</td><td>2.2%</td><td>0.5 to 4.8</td><td>2 of 4</td></tr>
+<tr><td>Other</td><td>1.5%</td><td>0.0 to 3.3</td><td>0 of 3</td></tr>
+</table></div></details>
+</div>
+<ul>
+<li><strong>Who could have raised it?</strong> A fixed rule in a program: 15%. A language model that sees only the change: 51%. One that can read the whole project: 25%. Only a person who knows the aim: 9%.
+These are upper limits: the facts were there, but a model may still miss them.</li>
+<li><strong>Few ask whether this was the right thing to build:</strong> 4 of 192. Such talk may happen elsewhere, or a wrong aim is not noticed. These comments cannot tell.</li>
+<li><strong>One sentence from the author</strong> would have answered 15%. Nearly all of those are questions, and few led to a change.</li>
+<li><strong>This repository</strong> (40 more comments, counted apart) differs: 30% say "this exists already" or "this belongs elsewhere", against 12% in the eight projects.</li>
+</ul>
+
+<h2>What studies say</h2>
+<p>Help placed in front of the reviewer rarely saves time. With a model's review in hand, 29 professionals found as many planted problems as without it, were not faster, and looked mostly where the model
+pointed (<a href="https://arxiv.org/abs/2411.11401">Tufano and others</a>). At Meta, fixes written by a model made reviews over 5% longer when reviewers saw them, and no longer when only the author saw them
+(<a href="https://arxiv.org/abs/2507.13499">randomized trial</a>; I read the summary only). The README lists 14 studies and how far each was read.</p>
+
+<h2>Three ideas, best first</h2>
+<p class="soft">Each was played by hand on two real pull requests: A is <a href="https://github.com/pytest-dev/pytest/pull/13253">pytest 13253</a>, B is <a href="https://github.com/KAOS-public/basstler/pull/136">136 in this repository</a>. The second look was written down before the review comments were opened.</p>
+<div class="ideas">
+<div class="card"><h3>1. A second look by the author</h3>
+<p>One sentence to the author: "Before you ask for review, read every new function as a stranger would, try every example, look for code we already have, and fix what you find."</p>
+<p><strong>By hand:</strong> it met 2 of the reviewers' 12 comments. In A it also found a wrong import and a wrong example that were merged and corrected three months later. (The model may remember this well known project.) In B it missed six comments about repeated text in tests.</p>
+<p><strong>Test, no person needed:</strong> 100 newer pull requests. How many of the reviewers' comments does it meet, and are its other changes right? It can show a difference of about 8 points.
+Stop after 30 if it meets fewer than 1 in 10, or if most of its other changes are wrong or needless.</p>
+<p><strong>Cost:</strong> about $40 for the first 30, $150 in all.</p>
+<p class="chance">Chance to meet 1 in 5 comments: 40%</p></div>
+<div class="card"><h3>2. Break each new line once</h3>
+<p>Change one new line, run the tests, put it back. The author gets the lines whose break no test noticed.</p>
+<p><strong>By hand:</strong> 11 breaks, 4 unnoticed. One matters: in B the wait between two attempts can be deleted, still today, and all 65 tests pass.</p>
+<p><strong>Test, no person needed:</strong> 60 merged pull requests. How many unnoticed breaks are worth a test? Known to about 6 points. Stop after 20 if fewer than 1 in 3.</p>
+<p><strong>Simplest rival:</strong> the same request as one sentence, inside idea 1.</p>
+<p><strong>Cost:</strong> about $40.</p>
+<p class="chance">Chance to be worth it: 30%. It may miss less, not go faster.</p></div>
+<div class="card"><h3>3. Three lines from the author</h3>
+<p>"Asked for. My choices. Left out."</p>
+<p><strong>By hand:</strong> it would have met 1 of the 12 comments. B already had such a part. It named a gap (a broken connection is not tried again), no line comment took it up, and the gap stopped a build five weeks later.</p>
+<p><strong>Test:</strong> needs a person. The number of comments varies so much here that 400 pull requests would show even a fall by half only two times in three. So do not start it as a test.</p>
+<p><strong>Cost:</strong> almost no dollars, months of waiting.</p>
+<p class="chance">Chance of a gain one could show: 10%</p></div>
+</div>
+<p><strong>Worth it?</strong> The first 30 pull requests of idea 1: yes. Idea 2: as half a sentence inside idea 1. Idea 3: not as a test. None is worth building yet.</p>
+
+<h2>Limits</h2>
+<ul>
+<li>One language model chose the subjects, judged every comment, played the author and wrote this page. No person checked it. It judged 60 comments twice and gave the same subject 93% of the time, which is likely too good: some were still fresh.</li>
+<li>Comments show what reviewers wrote, not what took them time or what they missed. Whether an idea makes a reviewer faster can only be measured with people: several hundred pull requests, or a trial with prepared mistakes.</li>
+<li>Only line comments on Python files, October 2024 to May 2025, mostly before agents wrote much code.</li>
+</ul>
+<p class="soft">Rules, data, sources and examples: README.md, PROTOCOL.md and EXAMPLES.md beside this page.</p>
+</main>
+<script>
+const tip=document.getElementById('tip');
+for(const row of document.querySelectorAll('.row'))for(const event of ['pointerenter','focus','click'])row.addEventListener(event,()=>{tip.textContent=row.dataset.tip});
+</script>
+</body></html>
