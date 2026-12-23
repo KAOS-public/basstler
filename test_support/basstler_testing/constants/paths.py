@@ -1469,6 +1469,12 @@ class PlaybookSnippet(PathEnumeration):
     checks of the notes branch and the notes file.
     """
 
+    GIT_NETWORK_LIMIT = DIRECTORY / "git-network-limit"
+    """
+    A project whose playbook module declares one session-start check, which reports how
+    long a git network command may take in all.
+    """
+
     SETUP_VERDICT = DIRECTORY / "setup-verdict"
     """
     A project whose playbook module declares only the setup verdict and its checks.
