@@ -34,6 +34,77 @@ def test_the_credential_of_a_url_is_left_out_and_its_address_stays(url: str):
     )
 
 
+@pytest.mark.parametrize(
+    ("address", "shown"),
+    [
+        (
+            f"https://host.example/project?ref=main&access_token={SECRET}&page=2",
+            "https://host.example/project?ref=main&access_token=***&page=2",
+        ),
+        (
+            f"`https://host.example/project?Private-Token={SECRET}`",
+            "`https://host.example/project?Private-Token=***`",
+        ),
+        (
+            f"https://user:{SECRET}/end@host.example/project",
+            "https://***@host.example/project",
+        ),
+        (
+            f"https://user:{SECRET}@middle/end@host.example/project",
+            "https://***@host.example/project",
+        ),
+        (f"user:{SECRET}@host.example:project", "***@host.example:project"),
+        (f"'user:{SECRET}/end@host.example:project'", "'***@host.example:project'"),
+    ],
+)
+def test_every_form_of_an_address_is_shown_redacted(address: str, shown: str):
+    """
+    What gives access is replaced and the rest of the address stays.
+    """
+    redaction = CredentialRedaction(known_credentials=(), replacement="***")
+    assert redaction.redacted(text=f"cannot read {address} now") == (
+        f"cannot read {shown} now"
+    )
+
+
+@pytest.mark.parametrize(
+    "address",
+    [
+        "https://host.example:8443/owner/project",
+        "https://host.example/owner/project@v1",
+        "https://api.host.example/pulls?state=open&page=2",
+        "git@host.example:owner/project",
+        "git@host.example:owner/project@v1",
+        "ssh://git@host.example:22/owner/project",
+        "main:refs/heads/user@topic",
+    ],
+)
+def test_an_address_without_a_credential_stays(address: str):
+    """
+    A port, a revision or an ordinary parameter is no credential.
+    """
+    assert CredentialRedaction(known_credentials=()).redacted(text=address) == address
+
+
+@pytest.mark.parametrize(
+    ("address", "runnable"),
+    [
+        (
+            f"https://user:{SECRET}/end@host.example/project",
+            "https://host.example/project",
+        ),
+        (f"user:{SECRET}@host.example:project", "host.example:project"),
+    ],
+)
+def test_a_command_names_no_user_in_place_of_a_credential(address: str, runnable: str):
+    """
+    Whoever runs the command is asked for their own login.
+    """
+    assert CredentialRedaction(known_credentials=()).redacted_command(
+        command=f"git fetch {address} main"
+    ) == (f"git fetch {runnable} main")
+
+
 @pytest.mark.parametrize("prefix", GitHubTokenPrefix)
 def test_a_github_token_is_left_out_wherever_it_stands(prefix: GitHubTokenPrefix):
     """
