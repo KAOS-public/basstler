@@ -230,6 +230,20 @@ def test_answers_saved_to_a_file_are_read_from_it(
     assert new_items(orchestrator) == [FERRY_NAME.id, GATE_HOURS.id]
 
 
+def test_answers_inside_the_summary_are_read(orchestrator: SimulatedOrchestrator):
+    """
+    The tool answers an empty board with a list inside its summary, so a list there is
+    never passed over.
+    """
+    read_board(
+        orchestrator,
+        documents=[],
+        content=json.dumps({"docs": [FERRY_NAME.document], "nextCursor": ""}),
+    )
+
+    assert new_items(orchestrator) == [FERRY_NAME.id]
+
+
 def test_answers_saved_to_a_file_nobody_names_are_said_to_be_unread(
     orchestrator: SimulatedOrchestrator,
 ):

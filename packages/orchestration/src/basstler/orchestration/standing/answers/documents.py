@@ -178,6 +178,11 @@ class AnswerListSummary(OutsideJSONModel):
     How many answers the page holds.
     """
 
+    documents: Annotated[list[Any], Field(alias="docs")] = Field(default_factory=list)
+    """
+    The answers it holds itself, none in every result seen so far.
+    """
+
 
 @dataclass(frozen=True, kw_only=True)
 class AnswerPage(ReadPage):
@@ -211,7 +216,7 @@ class AnswerPage(ReadPage):
             return None
         objects = call.read.objects
         summary = AnswerListSummary.read_or_none(data=objects[0]) if objects else None
-        listed = objects[1:] if summary else objects
+        listed = [*summary.documents, *objects[1:]] if summary else objects
         documents = tuple(
             document
             for document in (AnswerDocument.read_or_none(data=data) for data in listed)

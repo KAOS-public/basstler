@@ -119,6 +119,8 @@ list older than a message still counted.
 - It cannot fetch anything itself, and it now asks for the events of every running
   session, one call each. A list or an event page older than 15 minutes counts as unread,
   except a question nothing shows an answer to.
+- It sees the answers only when they were listed with `db_list`, not when one was read by
+  another tool.
 - It has not been judged again. The next situations have to come from somebody else.
 - A session *stopped at the usage limit* was never seen in real results; its form follows
   Claude Code's own words.
