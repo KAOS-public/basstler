@@ -26,7 +26,8 @@ experiment are gone, with their tests. *Which two were to be kept was not writte
 
 - **Finding**: one place a checker reports.
 - **Accepted**: the reader says the finding is right *and* the change is worth making.
-- **Author**: who wrote the checkers and read every finding drawn, with the rest of the project at hand.
+- **Author**: the AI agent that wrote the checkers and read every finding drawn, with the rest of the project at hand.
+  No person has judged the findings yet.
 - **Sonnet**: a model that reads the same findings and sees only the rule and the code.
 - **Ready**: each reader accepts at least 8 of 10 of the last sample.
 
@@ -98,7 +99,8 @@ Answers of ten that break the rule, as the checker counts them:
 | `primitive-for-concept`, class shown | 0 | 0 | 0 |
 | `primitive-for-concept`, class not shown | 8 (15 violations) | 0 | 0 |
 
-For small tasks the instructions are enough: a checker is a safety net for long work, and for people. The model never
+For small tasks the instructions are enough. The past pull requests above suggest that long work is different, which
+these tasks do not test. The model never
 nested its main work, even without instructions, so that task says nothing for or against the sentence. The checker
 does not know every abbreviation, so the 0 means "none it knows".
 

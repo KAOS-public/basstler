@@ -17,7 +17,8 @@ ul { margin: 6px 0; padding-left: 20px; max-width: 85ch; } li { margin: 3px 0; }
 </style>
 <h1>Keep two of the eight checkers, narrow two, drop four</h1>
 <p>Each checker read 993,098 lines: basstler and twelve public Python projects. Two readers then judged 30 random
-findings per rule: the author of the checkers, and a Sonnet model that saw only the rule and the code. A rule is ready
+findings per rule: the AI agent that wrote the checkers, and a Sonnet model that saw only the rule and the code. No
+person has judged them yet. A rule is ready
 when each reader accepts at least 8 of 10.</p>
 <div class="wide"><table>
 <tr><th>Rule</th><th>Findings<br>(per 1,000 lines)</th><th>Accepted of 30<br>author / Sonnet</th><th>Fixes</th><th>Advice</th><th>A real example</th></tr>
@@ -42,8 +43,8 @@ names spoke once, and the reviewer did not ask for it. The other six found nothi
 <li><b>Nested main work:</b> 0 of 10, even without instructions.</li>
 </ul>
 <p>basstler's instructions already say all three things, and saying them once more changed nothing. In
-the five pull requests above, the instructions already asked for the most specific type, and it was still missed:
-a checker helps most in long work. (The stricter sentence about plain types was there in only one of the five.)</p>
+the five pull requests above, the instructions already asked for the most specific type, and it was still missed,
+so small tasks do not settle the question for long work. (The stricter sentence about plain types was there in only one of the five.)</p>
 <h2>What to know before you decide</h2>
 <ul>
 <li>Three rules were changed once after a first sample, and judged on a fresh one: names, nested work, stored twice.</li>
