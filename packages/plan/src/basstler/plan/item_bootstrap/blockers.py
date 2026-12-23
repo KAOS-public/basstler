@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 from pydantic import Field
 
@@ -40,9 +40,9 @@ class TrackedItem(ValidatedJSONModel):
     The status the manifest records for it.
     """
 
-    blockers: tuple[str, ...]
+    blockers: tuple[Any, ...]
     """
-    What the manifest records as blocking it.
+    What the manifest records as blocking it, each entry as written there.
     """
 
 

@@ -367,7 +367,12 @@ def test_the_check_subcommand_exits_stale_and_names_the_field(
     )
 
     assert result.returncode == PlanItemBootstrapExitCode.MANIFEST_IS_STALE
-    report = StalenessReport.from_json(data=json.loads(result.stdout))
+    status = ExitStatus.from_exit_code(
+        exit_code=PlanItemBootstrapExitCode.MANIFEST_IS_STALE
+    )
+    printed = json.loads(result.stdout)
+    assert list(printed.items())[:2] == [*status.to_json().items()]
+    report = StalenessReport.from_json(data=printed)
     assert [finding.manifest_key for finding in report.findings] == [ManifestKey.BRANCH]
 
 

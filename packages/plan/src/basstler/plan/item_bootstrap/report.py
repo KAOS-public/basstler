@@ -67,8 +67,12 @@ class BootstrapReport(CommandReport, HasPlanAndItem):
 
     def to_json(self) -> dict[str, Any]:
         """
-        :return: The report, without what the operation did not do.
+        :return: The report, without what the operation did not do; a pull request whose
+            address is unknown is reported with a null one.
         """
-        return {
+        done = {
             key: value for key, value in super().to_json().items() if value is not None
         }
+        if self.pull_request_number is None:
+            return done
+        return {**done, "pull_request_url": self.pull_request_url}

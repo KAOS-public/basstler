@@ -14,6 +14,7 @@ from basstler.plan.item_bootstrap.exceptions import (
     UnknownItemError,
 )
 from basstler.plan.item_bootstrap.opening import WorkOpener
+from basstler.plan.item_bootstrap.report import BootstrapReport
 from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode
 from basstler.plan.model import (
     ItemStatus,
@@ -25,7 +26,9 @@ from basstler.plan.model import (
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.scratch_repository import ScratchRepository
 from .bootstrap_scenario import (
+    EXISTING_ITEM,
     NEW_BRANCH,
+    PLAN_IDENTIFIER,
     PLAN_MANIFEST,
     SESSION_URL,
     RecordingPullRequestOpener,
@@ -204,6 +207,20 @@ def test_a_supplied_pull_request_number_is_recorded_without_creating_one(
         manifest_line(ManifestKey.PULL_REQUEST_NUMBER, 57)
         in published_plan(bootstrap_repository)[PlanDocument.MANIFEST]
     )
+
+
+def test_a_pull_request_is_reported_with_its_address_even_when_unknown():
+    """
+    A caller finds the address key whenever a pull request is named, null when the
+    operation adopted one whose address it did not read.
+    """
+    report = BootstrapReport(
+        plan_identifier=PLAN_IDENTIFIER,
+        item_identifier=EXISTING_ITEM,
+        pull_request_number=57,
+    )
+
+    assert report.to_json()["pull_request_url"] is None
 
 
 def test_creating_a_pull_request_without_a_title_or_body_is_refused_before_publishing(

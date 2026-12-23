@@ -189,6 +189,17 @@ def read_brief(
     return yaml.safe_load(brief.render())
 
 
+def key_printed_for(field_name: str) -> str:
+    """
+    :param field_name: A field of :class:`BriefSections`, which has to exist.
+    :return: The key a brief prints it under.
+    """
+    (key,) = BriefSections.entry_keys(
+        name=field_name, field_info=BriefSections.__pydantic_fields__[field_name]
+    )
+    return key
+
+
 def sources_over(pull_request_source: RecordedPullRequestSource) -> LiveStateSources:
     """
     :param pull_request_source: The live state of the plan's pull requests.
@@ -537,7 +548,7 @@ def test_the_brief_of_an_item_without_external_dependencies_has_no_such_guidance
     """
     brief = read_brief(briefed_repository, pull_request_source)
 
-    assert "external_dependencies_guidance" not in brief
+    assert key_printed_for(field_name="external_dependencies_guidance") not in brief
 
 
 # %% pages to read while implementing the item
@@ -579,4 +590,4 @@ def test_the_brief_of_an_item_without_sources_has_no_such_guidance(
     """
     brief = read_brief(briefed_repository, pull_request_source)
 
-    assert "sources_guidance" not in brief
+    assert key_printed_for(field_name="sources_guidance") not in brief

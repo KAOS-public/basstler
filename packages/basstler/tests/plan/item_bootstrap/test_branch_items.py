@@ -65,6 +65,28 @@ def test_resolving_reports_the_status_and_blockers_the_item_records(
     assert resolution.item.blockers == ()
 
 
+def test_resolving_reports_a_blocker_that_is_only_a_number(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    A manifest may name a blocking pull request by its number alone.
+    """
+    publish_the_branch_index(bootstrap_repository)
+    bootstrap_repository.update_notes_branch_file(
+        relative_path=PlanDocument.MANIFEST.path_within_notes_branch(
+            plan_identifier=PLAN_IDENTIFIER
+        ),
+        content=f"{PLAN_MANIFEST}    {ManifestKey.BLOCKERS.key}: [412]\n",
+    )
+
+    resolution = BranchReport.from_branch(
+        branch=second_item_branch(), project_root=bootstrap_repository.project_root
+    )
+
+    printed_item = resolution.to_json()["tracked_item"]
+    assert printed_item[ManifestKey.BLOCKERS.key] == [412]
+
+
 def test_a_branch_no_plan_claims_is_reported_rather_than_refused(
     bootstrap_repository: ScratchRepository,
 ):
