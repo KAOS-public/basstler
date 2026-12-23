@@ -85,9 +85,7 @@ def replay_sample(tmp_path: Path) -> Replay:
         watched = recorded or function
         ProbeSettings(
             root=source.as_posix(),
-            functions={
-                f"{SAMPLE.name}::{watched}": f"{SAMPLE.as_posix()}::{watched}"
-            },
+            functions={f"{SAMPLE.name}::{watched}": f"{SAMPLE.as_posix()}::{watched}"},
         ).write(directory)
         TextFile(path=directory / ProbeFile.REPLAY).write(
             text=json.dumps(

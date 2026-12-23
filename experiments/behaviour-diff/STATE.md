@@ -1,11 +1,12 @@
 # State
 
-The tool is frozen at commit 8e82d00d12c40d00af0e0f75f601f8b3e4d7d6ca: every held-out result is
-made with it, unless a file in `results/` says otherwise.
+The tool was frozen at commit 8e82d00d1. It crashed twice on held-out pull requests and was
+repaired twice: 4e3ec6ec9 (before #533) and 142a1be81 (before #545). `PROTOCOL.md` tells what
+each repair changes. Tuned on #504 to #508, #514 and #516 to #520 only.
 
-Tuned on #504 to #508, #514 and #516 to #520 only.
+Running: `measure.py pull-requests` on #545 to #560, then #523 apart.
 
-Running: `measure.py pull-requests` on #521 to #560, then `harmless`, `planted`, `reach`
-and `tests`; the results are committed to `results/` as they come.
-
-Next: `summary.py`, `REPORT.md`, the page.
+Next, one after the other: `harmless`, `planted --for-each-function 1` (chosen before any
+planted result was seen: about one for each function a call reaches, and at least 60),
+`reach 560`, `tests`; the pull requests measured before the last repair a second time, into
+`results/again/`; then `summary.py`, `REPORT.md`, the page.
