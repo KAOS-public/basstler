@@ -1,0 +1,111 @@
+{
+ "title": "Pull request #560",
+ "base": "e586fcf49c4d2cd0b73c9add36da50b861d3b2f2",
+ "head": "f5622eafe2d728d18bdaadb458cf2bca61564c58",
+ "way": "chosen",
+ "tests": [],
+ "functions": [
+  {
+   "path": "scripts/format_docstrings.py",
+   "function": "_format_file",
+   "is_new": false,
+   "first_line": 102,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "scripts/format_docstrings.py",
+     "line": 117,
+     "function": "_format_file",
+     "kind": "a named argument is dropped",
+     "original": "FileFormattingOutcome(\n                path=path,\n                original_content=original_content,\n                final_content=original_content,\n                docstrings_reformatted=False,\n            )",
+     "replacement": "FileFormattingOutcome(original_content=original_content, final_content=original_content, docstrings_reformatted=False)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -115,10 +115,5 @@\n \n         if not _run_ruff_format(scratch_path):\n-            return FileFormattingOutcome(\n-                path=path,\n-                original_content=original_content,\n-                final_content=original_content,\n-                docstrings_reformatted=False,\n-            )\n+            return FileFormattingOutcome(original_content=original_content, final_content=original_content, docstrings_reformatted=False)\n         formatter_only_content = scratch_path.read_text(encoding=\"utf-8\")\n \n"
+    },
+    {
+     "path": "scripts/format_docstrings.py",
+     "line": 117,
+     "function": "_format_file",
+     "kind": "a named argument is dropped",
+     "original": "FileFormattingOutcome(\n                path=path,\n                original_content=original_content,\n                final_content=original_content,\n                docstrings_reformatted=False,\n            )",
+     "replacement": "FileFormattingOutcome(path=path, final_content=original_content, docstrings_reformatted=False)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -115,10 +115,5 @@\n \n         if not _run_ruff_format(scratch_path):\n-            return FileFormattingOutcome(\n-                path=path,\n-                original_content=original_content,\n-                final_content=original_content,\n-                docstrings_reformatted=False,\n-            )\n+            return FileFormattingOutcome(path=path, final_content=original_content, docstrings_reformatted=False)\n         formatter_only_content = scratch_path.read_text(encoding=\"utf-8\")\n \n"
+    },
+    {
+     "path": "scripts/format_docstrings.py",
+     "line": 117,
+     "function": "_format_file",
+     "kind": "a named argument is dropped",
+     "original": "FileFormattingOutcome(\n                path=path,\n                original_content=original_content,\n                final_content=original_content,\n                docstrings_reformatted=False,\n            )",
+     "replacement": "FileFormattingOutcome(path=path, original_content=original_content, docstrings_reformatted=False)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -115,10 +115,5 @@\n \n         if not _run_ruff_format(scratch_path):\n-            return FileFormattingOutcome(\n-                path=path,\n-                original_content=original_content,\n-                final_content=original_content,\n-                docstrings_reformatted=False,\n-            )\n+            return FileFormattingOutcome(path=path, original_content=original_content, docstrings_reformatted=False)\n         formatter_only_content = scratch_path.read_text(encoding=\"utf-8\")\n \n"
+    },
+    {
+     "path": "scripts/format_docstrings.py",
+     "line": 118,
+     "function": "_format_file",
+     "kind": "this part of the change is undone",
+     "original": "                path=path,\n                original_content=original_content,\n                final_content=original_content,\n                docstrings_reformatted=False,\n",
+     "replacement": "                path, original_content, original_content, False\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -116,8 +116,5 @@\n         if not _run_ruff_format(scratch_path):\n             return FileFormattingOutcome(\n-                path=path,\n-                original_content=original_content,\n-                final_content=original_content,\n-                docstrings_reformatted=False,\n+                path, original_content, original_content, False\n             )\n         formatter_only_content = scratch_path.read_text(encoding=\"utf-8\")\n"
+    },
+    {
+     "path": "scripts/format_docstrings.py",
+     "line": 121,
+     "function": "_format_file",
+     "kind": "a flag is flipped",
+     "original": "False",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -119,5 +119,5 @@\n                 original_content=original_content,\n                 final_content=original_content,\n-                docstrings_reformatted=False,\n+                docstrings_reformatted=True,\n             )\n         formatter_only_content = scratch_path.read_text(encoding=\"utf-8\")\n"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [],
+ "tests_skipped": 0,
+ "unbroken_files": [
+  ".github/workflows/tests.yml"
+ ],
+ "seconds": {
+  "copies and environments": 13.9,
+  "tests at the head": 1.3,
+  "tests on the base": 0.9,
+  "breaks": 0.0,
+  "all": 16.1
+ }
+}

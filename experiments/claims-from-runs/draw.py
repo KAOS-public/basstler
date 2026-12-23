@@ -1,7 +1,9 @@
 """
 Draws at random the claims checked by hand, with what a checker needs to judge each.
 
-Usage: python experiments/claims-from-runs/draw.py
+Usage: python experiments/claims-from-runs/draw.py [all]
+
+Without ``all``, only of the bug pull requests, which are measured first.
 
 .. note:: A file already holding verdicts is left alone.
 """
@@ -10,6 +12,7 @@ from __future__ import annotations
 
 import json
 import random
+import sys
 from collections.abc import Iterator
 from enum import StrEnum
 
@@ -19,7 +22,7 @@ from basstler.text_file import TextFile
 
 from sample import EXPERIMENT, SEED, Group, SampledPullRequest
 
-DRAWN = 40
+DRAWN = 30
 """
 How many claims of each kind are checked, or all when there are fewer.
 """
@@ -38,6 +41,11 @@ class CheckedClaims(StrEnum):
     NOT_HELD = "checks-not-held.json"
     """
     Breaks of the chosen way that nothing noticed.
+    """
+
+    NOT_HELD_IN_BUG = "checks-not-held-bug.json"
+    """
+    The same of the bug pull requests, reported beside the measure.
     """
 
     NOT_HELD_BY_USUAL = "checks-not-held-usual.json"
@@ -80,11 +88,13 @@ def fixed_claims() -> Iterator[dict]:
                 }
 
 
-def unnoticed_breaks(*, of_chosen_way: bool) -> Iterator[dict]:
+def unnoticed_breaks(
+    *, of_chosen_way: bool, group: Group = Group.HELD_OUT
+) -> Iterator[dict]:
     """
     :return: Every break nothing noticed that the chosen way makes, or that it does not.
     """
-    for about, document in documents(Group.HELD_OUT, suffix="-both"):
+    for about, document in documents(group, suffix="-both"):
         for function in document["functions"]:
             for one in function["breaks"]:
                 is_chosen = BreakChoice.CHOSEN.value in one["ways"]
@@ -118,6 +128,12 @@ def main() -> None:
     """
     Draw every kind.
     """
+    write_draw(
+        name=CheckedClaims.NOT_HELD_IN_BUG,
+        claims=list(unnoticed_breaks(of_chosen_way=True, group=Group.BUG)),
+    )
+    if "all" not in sys.argv:
+        return
     write_draw(name=CheckedClaims.FIXED, claims=list(fixed_claims()))
     write_draw(
         name=CheckedClaims.NOT_HELD, claims=list(unnoticed_breaks(of_chosen_way=True))

@@ -255,6 +255,10 @@ def main() -> None:
     print("2. Fixed claims right:", share_checked(name=CheckedClaims.FIXED))
     print("3. Not held breaks real:", share_checked(name=CheckedClaims.NOT_HELD))
     print(
+        "   in the bug pull requests:",
+        share_checked(name=CheckedClaims.NOT_HELD_IN_BUG),
+    )
+    print(
         "   by the usual way only:", share_checked(name=CheckedClaims.NOT_HELD_BY_USUAL)
     )
     print_times()
