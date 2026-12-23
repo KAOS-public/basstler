@@ -10,6 +10,7 @@ from dataclasses import asdict, dataclass
 from enum import StrEnum
 
 from basstler.exit_codes import StackExitCode
+from basstler.exit_status import ExitStatus
 from basstler.maintenance.fast_forward import FastForwardOutcome, FastForwardReport
 from basstler.maintenance.landed_closing import ClosedAsLanded
 from basstler.maintenance.promotion import Promotion
@@ -38,22 +39,6 @@ class UpstreamReviewRefreshLine(StrEnum):
     REQUESTED = "upstream-review-refresh-requested"
     """
     The fork's mirror was asked to read the upstream review again.
-    """
-
-
-class MaintenanceReportKey(StrEnum):
-    """
-    The keys :meth:`MaintenanceReport.to_json_text` adds beside the report's own fields.
-    """
-
-    STATUS = "status"
-    """
-    The exit status, by the name a caller reads.
-    """
-
-    EXIT_CODE = "exit_code"
-    """
-    The exit status, as the process exit code.
     """
 
 
@@ -194,15 +179,8 @@ class MaintenanceReport:
 
     def to_json_text(self) -> str:
         """:return: The report as one machine-readable document."""
-        status = self.exit_code
-        return json.dumps(
-            {
-                MaintenanceReportKey.STATUS: status.name_for_a_caller,
-                MaintenanceReportKey.EXIT_CODE: int(status),
-                **asdict(self),
-            },
-            indent=2,
-        )
+        status = ExitStatus.from_exit_code(exit_code=self.exit_code)
+        return json.dumps({**status.to_json(), **asdict(self)}, indent=2)
 
     @property
     def branches_left_unpublished(self) -> tuple[BranchOutcome, ...]:

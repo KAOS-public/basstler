@@ -9,8 +9,11 @@ import subprocess
 
 import yaml
 
+from basstler.exit_status import ExitStatus
+from basstler.plan.item_bootstrap.blockers import BranchReport
+from basstler.plan.item_bootstrap.check import StalenessReport
 from basstler.plan.item_bootstrap.commands import BootstrapCommand
-from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode, ReportKey
+from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode
 from basstler.plan.model_alias import ModelAlias
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.work_classification import WorkKind
@@ -87,12 +90,8 @@ def test_the_record_subcommand_reports_status_and_exit_code_first(
     result = run_bootstrap(bootstrap_repository, *record_arguments())
 
     assert result.returncode == 0, result.stderr
-    report = json.loads(result.stdout)
-    assert list(report)[:2] == [ReportKey.STATUS, ReportKey.EXIT_CODE]
-    assert (
-        report[ReportKey.STATUS] == PlanItemBootstrapExitCode.SUCCESS.name_for_a_caller
-    )
-    assert report[ReportKey.EXIT_CODE] == PlanItemBootstrapExitCode.SUCCESS
+    status = ExitStatus.from_exit_code(exit_code=PlanItemBootstrapExitCode.SUCCESS)
+    assert list(json.loads(result.stdout).items())[:2] == [*status.to_json().items()]
 
 
 def test_the_record_subcommand_writes_the_difficulty_it_is_given(
@@ -368,11 +367,13 @@ def test_the_check_subcommand_exits_stale_and_names_the_field(
     )
 
     assert result.returncode == PlanItemBootstrapExitCode.MANIFEST_IS_STALE
-    report = json.loads(result.stdout)
-    assert list(report)[:2] == [ReportKey.STATUS, ReportKey.EXIT_CODE]
-    assert [finding[ReportKey.FIELD] for finding in report[ReportKey.FINDINGS]] == [
-        ManifestKey.BRANCH.key
-    ]
+    status = ExitStatus.from_exit_code(
+        exit_code=PlanItemBootstrapExitCode.MANIFEST_IS_STALE
+    )
+    printed = json.loads(result.stdout)
+    assert list(printed.items())[:2] == [*status.to_json().items()]
+    report = StalenessReport.from_json(data=printed)
+    assert [finding.manifest_key for finding in report.findings] == [ManifestKey.BRANCH]
 
 
 def test_the_resolve_subcommand_names_the_plan_and_item_a_branch_carries(
@@ -388,9 +389,10 @@ def test_the_resolve_subcommand_names_the_plan_and_item_a_branch_carries(
     )
 
     assert result.returncode == PlanItemBootstrapExitCode.SUCCESS
-    report = json.loads(result.stdout)
-    assert report[ReportKey.PLAN] == PLAN_IDENTIFIER
-    assert report[ReportKey.TRACKED_ITEM][ReportKey.ITEM] == SECOND_ITEM
+    report = BranchReport.from_json(data=json.loads(result.stdout))
+    assert report.plan_identifier == PLAN_IDENTIFIER
+    assert report.item is not None
+    assert report.item.item_identifier == SECOND_ITEM
 
 
 def test_the_block_subcommand_exits_on_a_branch_that_belongs_to_no_plan(
@@ -416,7 +418,8 @@ def test_the_block_subcommand_exits_on_a_branch_that_belongs_to_no_plan(
     )
 
     assert result.returncode == PlanItemBootstrapExitCode.BRANCH_TRACKS_NO_ITEM
-    assert json.loads(result.stdout)[ReportKey.PLAN] is None
+    report = BranchReport.from_json(data=json.loads(result.stdout))
+    assert report.plan_identifier is None
 
 
 def test_every_command_answers_to_a_word_of_its_own():

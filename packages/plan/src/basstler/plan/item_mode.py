@@ -26,10 +26,12 @@ from typing import Annotated, Any
 
 from cyclopts import App, Parameter
 from krrood.exceptions import DataclassException
+from pydantic import computed_field
 
 from basstler.bash import Bash
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, ExitCode
+from basstler.exit_status import CommandReport, ExitStatus
 from basstler.locations import (
     ClaudeCodeVariable,
     PluginLocation,
@@ -429,79 +431,41 @@ class ReportStatus(StrEnum):
     """
 
 
-class ReportKey(StrEnum):
+class Report(CommandReport, ABC):
     """
-    The keys a printed report is read by.
-
-    The document is parsed by callers outside this module, so its spelling is a contract
-    rather than a diagnostic; naming the keys here is what gives a rename one place to
-    happen.
-    """
-
-    STATUS = "status"
-    """
-    What happened, as a :class:`ReportStatus`.
-    """
-
-    EXIT_CODE = "exit_code"
-    """
-    The process status the run exits with, so acting on the document needs no decoding.
-    """
-
-    SKILL = "skill"
-    """
-    The skill a mode was resolved for.
-    """
-
-    SKILLS = "skills"
-    """
-    The skills a mode was pinned for.
-    """
-
-    MODE = "mode"
-    """
-    The mode in force, or the one pinned.
-    """
-
-    SOURCE = "source"
-    """
-    What decided the mode, as a :class:`ModeSource`.
-    """
-
-    SETTING_KEY = "setting_key"
-    """
-    The key the resolved skill's mode is stored under.
-    """
-
-    PERSONAL_SETTING_PATH = "personal_setting_path"
-    """
-    Where a per-user override goes, so a caller can say where to change the answer.
-    """
-
-
-class Report(ABC):
-    """
-    What an operation prints, and the status it exits with.
+    What an operation prints, which exits with success whenever it has something to say.
     """
 
     @property
     @abstractmethod
-    def exit_code(self) -> PlanItemModeExitCode:
+    def report_status(self) -> ReportStatus:
         """
-        :return: The process status this report exits with.
+        What the operation did.
         """
 
-    @abstractmethod
-    def to_json(self) -> dict[str, Any]:
+    @property
+    def exit_code(self) -> PlanItemModeExitCode:
+        return PlanItemModeExitCode.SUCCESS
+
+    @property
+    def exit_status(self) -> ExitStatus:
         """
-        :return: The report a caller reads, led by the status it can act on.
+        :attr:`.CommandReport.exit_status`, under the name of :attr:`report_status`.
         """
+        return ExitStatus(status=self.report_status, exit_code=self.exit_code)
+
+    @computed_field
+    @property
+    def personal_setting_path(self) -> str:
+        """
+        Where a per-user override goes, so a caller can say where to change the answer.
+        """
+        return PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES.as_posix()
 
 
 # %% resolving
 
 
-@dataclass(frozen=True, kw_only=True)
 class ModeResolution(Report):
     """
     Which mode a skill runs in, and what decided it.
@@ -522,24 +486,17 @@ class ModeResolution(Report):
     What decided it.
     """
 
-    exit_code: PlanItemModeExitCode = PlanItemModeExitCode.SUCCESS
-    """
-    The process status this resolution exits with.
-    """
+    @property
+    def report_status(self) -> ReportStatus:
+        return ReportStatus.RESOLVED
 
-    def to_json(self) -> dict[str, Any]:
+    @computed_field
+    @property
+    def setting_key(self) -> str:
         """
-        :return: The mode in force, what decided it, and where to change it.
+        The key the skill's mode is stored under.
         """
-        return {
-            ReportKey.STATUS: ReportStatus.RESOLVED,
-            ReportKey.EXIT_CODE: int(self.exit_code),
-            ReportKey.SKILL: str(self.skill),
-            ReportKey.MODE: str(self.mode),
-            ReportKey.SOURCE: str(self.source),
-            ReportKey.SETTING_KEY: self.skill.setting_key,
-            ReportKey.PERSONAL_SETTING_PATH: PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES.as_posix(),
-        }
+        return self.skill.setting_key
 
 
 def resolve_mode(
@@ -582,7 +539,6 @@ def resolve_mode(
 # %% writing
 
 
-@dataclass(frozen=True, kw_only=True)
 class SettingsWriteReport(Report):
     """
     What ``set`` pinned, and where.
@@ -598,22 +554,9 @@ class SettingsWriteReport(Report):
     The mode they were pinned to.
     """
 
-    exit_code: PlanItemModeExitCode = PlanItemModeExitCode.SUCCESS
-    """
-    The process status this write exits with.
-    """
-
-    def to_json(self) -> dict[str, Any]:
-        """
-        :return: What was pinned, to what, and in which file.
-        """
-        return {
-            ReportKey.STATUS: ReportStatus.SET,
-            ReportKey.EXIT_CODE: int(self.exit_code),
-            ReportKey.SKILLS: [str(skill) for skill in self.skills],
-            ReportKey.MODE: str(self.mode),
-            ReportKey.PERSONAL_SETTING_PATH: PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES.as_posix(),
-        }
+    @property
+    def report_status(self) -> ReportStatus:
+        return ReportStatus.SET
 
 
 def render_settings(modes: dict[str, ExecutionMode]) -> str:

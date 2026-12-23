@@ -23,11 +23,10 @@ from basstler.github.repository_access import PullRequestListState
 from basstler.github.states import RestPullRequestState
 from basstler.github.tooling_labels import GitHubLabel
 from basstler.locations import PluginLocation, ProjectLocation
-from basstler.plan.check_dependency_readiness import ReadinessField
 from basstler.plan.item_brief import (
     ItemBrief,
     ItemBriefCommandLine,
-    ItemBriefKey,
+    BriefSections,
     ItemBriefOption,
     ItemByBranch,
     ItemByIdentifier,
@@ -46,7 +45,6 @@ from basstler.plan.model import (
     ExternalDependency,
     ItemNotTrackedError,
     ItemStatus,
-    ItemSummaryKey,
     ManifestKey,
     PlanDocument,
     PlanItem,
@@ -54,7 +52,7 @@ from basstler.plan.model import (
     ReferenceSource,
 )
 from basstler.plan.repository_rules import RepositoryRules
-from basstler.plan.size_limits import BRIEF_SIZE_LIMIT, Roadmap
+from basstler.plan.size_limits import BRIEF_SIZE_LIMIT, Roadmap, StandingRules
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.fixture_plans import FixturePlanId, ForeignItemId
 from basstler_testing.github.pull_request_api import listing_path
@@ -191,6 +189,17 @@ def read_brief(
     return yaml.safe_load(brief.render())
 
 
+def key_printed_for(field_name: str) -> str:
+    """
+    :param field_name: A field of :class:`BriefSections`, which has to exist.
+    :return: The key a brief prints it under.
+    """
+    (key,) = BriefSections.entry_keys(
+        name=field_name, field_info=BriefSections.__pydantic_fields__[field_name]
+    )
+    return key
+
+
 def sources_over(pull_request_source: RecordedPullRequestSource) -> LiveStateSources:
     """
     :param pull_request_source: The live state of the plan's pull requests.
@@ -231,8 +240,8 @@ def test_the_brief_says_which_dependencies_are_ready_to_build_on(
     brief = read_brief(briefed_repository, pull_request_source)
 
     assert [
-        (dependency[ReadinessField.IDENTIFIER], dependency[ReadinessField.IS_READY])
-        for dependency in brief[ItemBriefKey.DEPENDENCIES]
+        (dependency.identifier, dependency.is_ready)
+        for dependency in BriefSections.from_json(data=brief).dependencies
     ] == list(
         zip(
             BRIEFED_ITEM.content[ManifestKey.DEPENDS_ON.key],
@@ -252,7 +261,7 @@ def test_the_brief_resolves_a_dependency_in_another_plan(
     brief = read_brief(briefed_repository, pull_request_source)
 
     assert (
-        brief[ItemBriefKey.DEPENDENCIES][-1][ReadinessField.TITLE]
+        BriefSections.from_json(data=brief).dependencies[-1].title
         == FOREIGN_MANIFEST.item_named(identifier=ForeignItemId.READY).content[
             ManifestKey.TITLE.key
         ]
@@ -269,7 +278,7 @@ def test_the_brief_holds_the_plans_standing_rules(
     brief = read_brief(briefed_repository, pull_request_source)
 
     assert (
-        brief[ItemSummaryKey.STANDING_RULES]
+        StandingRules.from_json(data=brief).standing_rules
         == Roadmap.from_text(
             text=DatasetLocation.BRIEF_ROADMAP.read_text(encoding="utf-8")
         ).entries
@@ -291,9 +300,7 @@ def test_the_standing_rules_are_measured_as_the_brief_prints_them():
         roadmap=roadmap,
         repository_rules=RepositoryRules(),
     ).render()
-    printed_rules = rendered[
-        rendered.index(f"{ItemSummaryKey.STANDING_RULES}:") :
-    ].encode("utf-8")
+    printed_rules = rendered[rendered.index("standing_rules:") :].encode("utf-8")
 
     assert roadmap.printed_size == len(printed_rules)
 
@@ -307,12 +314,12 @@ def test_the_brief_holds_the_repositorys_rules(
     """
     brief = read_brief(briefed_repository, pull_request_source)
 
-    assert brief[ItemBriefKey.REPOSITORY_RULES] == [
-        {"id": rule.identifier, "text": rule.text}
-        for rule in RepositoryRules.from_yaml(
+    assert (
+        BriefSections.from_json(data=brief).repository_rules
+        == RepositoryRules.from_yaml(
             text=DatasetLocation.REPOSITORY_RULES.read_text(encoding="utf-8")
         ).rules
-    ]
+    )
 
 
 def test_a_repository_without_rules_is_briefed_with_none(
@@ -328,7 +335,7 @@ def test_a_repository_without_rules_is_briefed_with_none(
 
     brief = read_brief(briefed_repository, pull_request_source)
 
-    assert brief[ItemBriefKey.REPOSITORY_RULES] == []
+    assert BriefSections.from_json(data=brief).repository_rules == []
 
 
 def test_an_item_is_briefed_the_same_by_its_branch(
@@ -527,7 +534,7 @@ def test_the_brief_of_an_item_with_external_dependencies_says_what_to_do_with_th
         ).render()
     )
 
-    assert brief[ItemBriefKey.EXTERNAL_DEPENDENCIES_GUIDANCE] == (
+    assert BriefSections.from_json(data=brief).external_dependencies_guidance == (
         ExternalDependency.guidance
     )
 
@@ -541,7 +548,7 @@ def test_the_brief_of_an_item_without_external_dependencies_has_no_such_guidance
     """
     brief = read_brief(briefed_repository, pull_request_source)
 
-    assert ItemBriefKey.EXTERNAL_DEPENDENCIES_GUIDANCE not in brief
+    assert key_printed_for(field_name="external_dependencies_guidance") not in brief
 
 
 # %% pages to read while implementing the item
@@ -569,7 +576,9 @@ def test_the_brief_of_an_item_with_sources_says_to_read_and_compare_with_them():
         ).render()
     )
 
-    assert brief[ItemBriefKey.SOURCES_GUIDANCE] == ReferenceSource.guidance
+    assert (
+        BriefSections.from_json(data=brief).sources_guidance == ReferenceSource.guidance
+    )
 
 
 def test_the_brief_of_an_item_without_sources_has_no_such_guidance(
@@ -581,4 +590,4 @@ def test_the_brief_of_an_item_without_sources_has_no_such_guidance(
     """
     brief = read_brief(briefed_repository, pull_request_source)
 
-    assert ItemBriefKey.SOURCES_GUIDANCE not in brief
+    assert key_printed_for(field_name="sources_guidance") not in brief

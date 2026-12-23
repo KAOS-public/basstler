@@ -16,8 +16,9 @@ from cyclopts import App
 from basstler.class_property import classproperty
 from basstler.directory_tree import DirectoryTree
 from basstler.exit_codes import CommandFailure, ExitCode, SizeLimitExitCode
+from basstler.json_model import ValidatedJSONModel
 from basstler.plan.dependencies import ItemReference, PlanReference
-from basstler.plan.model import ItemSummaryKey, PlanDocument, PlanItem, PlanManifest
+from basstler.plan.model import PlanDocument, PlanItem, PlanManifest
 from basstler.regular_expression import Anchor, CharacterClass, RegularExpression
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
@@ -474,6 +475,17 @@ class RoadmapLine(Enum):
         return self.value.match(line) is not None
 
 
+class StandingRules(ValidatedJSONModel):
+    """
+    A plan's standing rules, as an item's summary holds them.
+    """
+
+    standing_rules: list[str]
+    """
+    One entry each, in the order the roadmap lists them.
+    """
+
+
 @dataclass(frozen=True, kw_only=True)
 class Roadmap:
     """
@@ -515,18 +527,19 @@ class Roadmap:
         return cls(entries=entries, format_violations=format_violations)
 
     @property
-    def summary(self) -> dict[str, list[str]]:
+    def standing_rules(self) -> StandingRules:
         """
         The entries, as an item's summary holds them.
         """
-        return {ItemSummaryKey.STANDING_RULES.value: self.entries}
+        return StandingRules(standing_rules=self.entries)
 
     @property
     def printed_size(self) -> int:
         """
-        The bytes :attr:`summary` takes as YAML.
+        The bytes :attr:`standing_rules` takes as YAML.
         """
-        return len(PlanManifest.summary_text(summary=self.summary).encode("utf-8"))
+        summary = PlanManifest.summary_text(summary=self.standing_rules.to_json())
+        return len(summary.encode("utf-8"))
 
     def violations(self) -> list[Violation]:
         """

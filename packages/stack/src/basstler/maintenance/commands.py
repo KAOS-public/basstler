@@ -12,8 +12,7 @@ import argparse
 import json
 from abc import abstractmethod
 from collections.abc import Sequence
-from dataclasses import asdict, dataclass, field
-from enum import StrEnum
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from basstler.git.remote_branch import RemoteBranch
@@ -27,6 +26,7 @@ from basstler.github.branch_pull_request import BranchPullRequest
 from basstler.github.constants import MaintenanceNotice
 from basstler.github.repository import PullRequestReference
 from basstler.github.repository_access import GitHubRepository, PullRequestReader
+from basstler.json_model import ValidatedJSONModel
 from basstler.stack.locations import StackStateLocation
 from basstler.maintenance.board import BoardExport
 from basstler.maintenance.check_overview import CheckOverview
@@ -39,7 +39,10 @@ from basstler.maintenance.promotion import (
     clear_spent_promotion_labels,
     promote,
 )
-from basstler.maintenance.promotion_context import PromotionContextReader
+from basstler.maintenance.promotion_context import (
+    PromotionContext,
+    PromotionContextReader,
+)
 from basstler.maintenance.report import MaintenanceReport
 from basstler.maintenance.restack_procedure import restack
 from basstler.maintenance.upstream_pull_request_synchronization import (
@@ -55,7 +58,7 @@ from basstler.stack.commit_move import (
     CommitMoveChecks,
     ProposedCommitMove,
 )
-from basstler.stack.model import Stack
+from basstler.stack.model import Reparent, Stack
 from basstler.stack.settings import Configuration
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
@@ -227,17 +230,17 @@ class MaintenancePass:
         )
 
 
-class PreparationKey(StrEnum):
+class Preparation(ValidatedJSONModel):
     """
-    The keys of the document :class:`PrepareCommand` prints.
-    """
-
-    REPARENTS = "reparents"
-    """
-    The pull requests whose base the session retargets before the pass.
+    What a session does before the pass.
     """
 
-    TO_SUMMARIZE = "to_summarize"
+    reparents: tuple[Reparent, ...]
+    """
+    The pull requests whose base the session retargets.
+    """
+
+    to_summarize: tuple[PromotionContext, ...]
     """
     The context of every branch whose upstream summary the session writes.
     """
@@ -346,11 +349,10 @@ class PrepareCommand(StackScopeArgument, MaintenanceCommand):
         contexts = PromotionContextReader(
             stack=stack, git=maintenance.git, fork=maintenance.fork()
         ).read()
-        document = {
-            PreparationKey.REPARENTS: [asdict(entry) for entry in stack.reparents()],
-            PreparationKey.TO_SUMMARIZE: [asdict(context) for context in contexts],
-        }
-        logger.info(json.dumps(document, ensure_ascii=False, default=str))
+        preparation = Preparation(
+            reparents=tuple(stack.reparents()), to_summarize=tuple(contexts)
+        )
+        logger.info(json.dumps(preparation.to_json(), ensure_ascii=False))
         return StackExitCode.SUCCESS
 
 

@@ -5,51 +5,37 @@ site's own live-state classification and readiness rule.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from enum import StrEnum
-from typing import Any
-
-from basstler.github.pull_request_state import LivePullRequests
-from basstler.plan.dependencies import Dependency, DependencyResolver, PlanDirectory
+from basstler.github.pull_request_state import LivePullRequests, LiveState
+from basstler.json_model import ValidatedJSONModel
+from basstler.plan.dependencies import DependencyResolver, PlanDirectory
 from basstler.plan.item_bootstrap.exceptions import UnknownItemError
 from basstler.plan.structure import Plan
 
 
-class ReadinessField(StrEnum):
-    """
-    The keys one dependency's readiness carries once serialized.
-    """
-
-    IDENTIFIER = "identifier"
-    TITLE = "title"
-    LIVE_STATE = "live_state"
-    IS_READY = "is_ready"
-
-
-@dataclass(frozen=True, kw_only=True)
-class DependencyReadiness:
+class DependencyReadiness(ValidatedJSONModel):
     """
     One ``depends_on`` entry, and whether it is safe to build on.
     """
 
-    dependency: Dependency
+    identifier: str
     """
-    The dependency, with its live state already classified.
+    The dependency, as ``depends_on`` names it.
     """
 
-    def to_json(self) -> dict[str, Any]:
-        """
-        This readiness as the one entry the item brief serializes for it.
-        """
-        live_state = self.dependency.live_state
-        return {
-            ReadinessField.IDENTIFIER.value: self.dependency.reference.text,
-            ReadinessField.TITLE.value: self.dependency.title,
-            ReadinessField.LIVE_STATE.value: live_state.value if live_state else None,
-            ReadinessField.IS_READY.value: (
-                self.dependency.is_ready_to_unblock_dependents()
-            ),
-        }
+    title: str | None
+    """
+    What the dependency does, ``None`` when no known plan holds it.
+    """
+
+    live_state: LiveState | None
+    """
+    What its pull request and plan currently say about it, ``None`` when nothing does.
+    """
+
+    is_ready: bool
+    """
+    Whether it is safe to build on.
+    """
 
     @classmethod
     def from_item(
@@ -82,6 +68,11 @@ class DependencyReadiness:
         resolver = DependencyResolver(plan=plan, plan_directory=plan_directory)
         resolver.classify_live_states(live_pull_requests=live_pull_requests)
         return [
-            cls(dependency=dependency)
+            cls(
+                identifier=dependency.reference.text,
+                title=dependency.title,
+                live_state=dependency.live_state,
+                is_ready=dependency.is_ready_to_unblock_dependents(),
+            )
             for dependency in resolver.dependencies_of(item=item)
         ]

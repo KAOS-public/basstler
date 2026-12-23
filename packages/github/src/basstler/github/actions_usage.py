@@ -50,17 +50,6 @@ class UsageLevel(StrEnum):
         return list(type(self)).index(self)
 
 
-class UsageOutputKey(StrEnum):
-    """
-    The ``$GITHUB_OUTPUT`` keys the report sets.
-    """
-
-    OVER_BUDGET = "over_budget"
-    """
-    ``true`` when any workflow is over a ceiling.
-    """
-
-
 class WorkflowCommand(StrEnum):
     """
     The workflow commands the report prints.
@@ -240,6 +229,13 @@ class UsageReport:
         """
         return any(usage.level == UsageLevel.OVER_CEILING for usage in self.usages)
 
+    def output_lines(self) -> str:
+        """
+        :return: Whether any workflow is over a ceiling, as a ``<key>=<value>`` line for
+            ``$GITHUB_OUTPUT``.
+        """
+        return f"over_budget={str(self.is_over_budget).lower()}"
+
     def markdown(self) -> str:
         """
         :return: The report as a Markdown table, for a job summary.
@@ -297,9 +293,7 @@ def main() -> None:
     output_path = GitHubActionsOutputVariable.OUTPUT.read()
     if output_path:
         with open(output_path, "a", encoding="utf-8") as output:
-            output.write(
-                f"{UsageOutputKey.OVER_BUDGET}={str(report.is_over_budget).lower()}\n"
-            )
+            output.write(f"{report.output_lines()}\n")
 
 
 if __name__ == "__main__":

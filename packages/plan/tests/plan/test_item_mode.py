@@ -19,11 +19,13 @@ from basstler.plan.item_mode import (
     CommandLineOption,
     ExecutionMode,
     MalformedModeSettingsError,
+    ModeResolution,
     ModeSetting,
     ModeSource,
     PlanItemModeExitCode,
     PlanItemSkill,
-    ReportKey,
+    ReportStatus,
+    SettingsWriteReport,
     Subcommand,
     UnknownModeError,
 )
@@ -86,7 +88,7 @@ def run_mode(
 
 def resolve(
     repository: ScratchRepository, skill: PlanItemSkill, *arguments: str
-) -> dict[str, object]:
+) -> ModeResolution:
     """
     Resolve *skill*'s mode and parse the report, failing the test if the run refused.
 
@@ -99,7 +101,7 @@ def resolve(
         repository, Subcommand.RESOLVE, CommandLineOption.SKILL, skill, *arguments
     )
     assert finished.returncode == PlanItemModeExitCode.SUCCESS, finished.stderr
-    return json.loads(finished.stdout)
+    return ModeResolution.from_json(data=json.loads(finished.stdout))
 
 
 def published_settings(repository: ScratchRepository, tmp_path: Path) -> dict[str, str]:
@@ -129,25 +131,34 @@ def test_a_clone_with_no_personal_settings_runs_on_its_own(
     """
     The zero-configuration default is to implement without asking, for every skill.
     """
-    report = resolve(mode_repository, skill)
-    assert report[ReportKey.MODE] == ExecutionMode.AUTO
-    assert report[ReportKey.SOURCE] == ModeSource.COMMITTED_DEFAULT
-    assert report[ReportKey.SKILL] == skill
-    assert report[ReportKey.SETTING_KEY] == skill.setting_key
-
-
-def test_the_report_names_where_a_personal_setting_would_go(
-    mode_repository: ScratchRepository,
-):
-    """
-    The path is reported even when the file is absent, so a session can tell the user
-    where to put one without deriving the path itself.
-    """
-    report = resolve(mode_repository, PlanItemSkill.KICKOFF)
-    assert (
-        report[ReportKey.PERSONAL_SETTING_PATH]
-        == PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES.as_posix()
+    assert resolve(mode_repository, skill) == ModeResolution(
+        skill=skill, mode=ExecutionMode.AUTO, source=ModeSource.COMMITTED_DEFAULT
     )
+
+
+def test_the_printed_report_leads_with_its_status_and_names_where_to_change_the_mode():
+    """
+    A caller reads what the run means, the key and the file to set another mode in, all
+    without deriving any of them.
+    """
+    report = ModeResolution(
+        skill=PlanItemSkill.KICKOFF,
+        mode=ExecutionMode.AUTO,
+        source=ModeSource.COMMITTED_DEFAULT,
+    )
+
+    assert list(report.to_json().items()) == [
+        ("status", ReportStatus.RESOLVED),
+        ("exit_code", PlanItemModeExitCode.SUCCESS),
+        ("skill", PlanItemSkill.KICKOFF),
+        ("mode", ExecutionMode.AUTO),
+        ("source", ModeSource.COMMITTED_DEFAULT),
+        (
+            "personal_setting_path",
+            PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES.as_posix(),
+        ),
+        ("setting_key", PlanItemSkill.KICKOFF.setting_key),
+    ]
 
 
 def test_an_unreachable_notes_branch_still_resolves_to_the_default(
@@ -163,8 +174,8 @@ def test_an_unreachable_notes_branch_still_resolves_to_the_default(
     scratch_repository.commit_everything(message="initial commit")
 
     report = resolve(scratch_repository, PlanItemSkill.KICKOFF)
-    assert report[ReportKey.MODE] == ExecutionMode.AUTO
-    assert report[ReportKey.SOURCE] == ModeSource.COMMITTED_DEFAULT
+    assert report.mode == ExecutionMode.AUTO
+    assert report.source == ModeSource.COMMITTED_DEFAULT
 
 
 # %% resolving with a personal setting
@@ -185,12 +196,12 @@ def test_a_personal_setting_overrides_the_committed_default(
     )
 
     kickoff = resolve(mode_repository, PlanItemSkill.KICKOFF)
-    assert kickoff[ReportKey.MODE] == ExecutionMode.PLAN
-    assert kickoff[ReportKey.SOURCE] == ModeSource.PERSONAL_SETTING
+    assert kickoff.mode == ExecutionMode.PLAN
+    assert kickoff.source == ModeSource.PERSONAL_SETTING
 
     resolve_skill = resolve(mode_repository, PlanItemSkill.RESOLVE)
-    assert resolve_skill[ReportKey.MODE] == ExecutionMode.AUTO
-    assert resolve_skill[ReportKey.SOURCE] == ModeSource.COMMITTED_DEFAULT
+    assert resolve_skill.mode == ExecutionMode.AUTO
+    assert resolve_skill.source == ModeSource.COMMITTED_DEFAULT
 
 
 def test_the_invocation_argument_beats_the_personal_setting(
@@ -210,8 +221,8 @@ def test_the_invocation_argument_beats_the_personal_setting(
         CommandLineOption.REQUESTED,
         ExecutionMode.ASK,
     )
-    assert report[ReportKey.MODE] == ExecutionMode.ASK
-    assert report[ReportKey.SOURCE] == ModeSource.INVOCATION_ARGUMENT
+    assert report.mode == ExecutionMode.ASK
+    assert report.source == ModeSource.INVOCATION_ARGUMENT
 
 
 # %% refusals
@@ -422,10 +433,11 @@ def test_one_run_can_set_every_skill_at_once(
     assert published_settings(mode_repository, tmp_path) == {
         skill.setting_key: ExecutionMode.PLAN for skill in PlanItemSkill
     }
-    assert json.loads(finished.stdout)[ReportKey.SKILLS] == [
-        PlanItemSkill.KICKOFF,
-        PlanItemSkill.RESOLVE,
-    ]
+    assert SettingsWriteReport.from_json(
+        data=json.loads(finished.stdout)
+    ) == SettingsWriteReport(
+        skills=(PlanItemSkill.KICKOFF, PlanItemSkill.RESOLVE), mode=ExecutionMode.PLAN
+    )
     assert notes_branch_commit_count(mode_repository, tmp_path, "after") == before + 1
 
 
@@ -445,8 +457,8 @@ def test_a_written_setting_is_what_the_next_resolve_reads(
     )
 
     report = resolve(mode_repository, PlanItemSkill.KICKOFF)
-    assert report[ReportKey.MODE] == ExecutionMode.PLAN
-    assert report[ReportKey.SOURCE] == ModeSource.PERSONAL_SETTING
+    assert report.mode == ExecutionMode.PLAN
+    assert report.source == ModeSource.PERSONAL_SETTING
 
 
 # %% the committed defaults

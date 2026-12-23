@@ -117,18 +117,6 @@ class VersionPart(StrEnum):
         return next((part for part in cls if part.label == label), cls.PATCH)
 
 
-class ReleaseOutputKey(StrEnum):
-    """
-    The ``<key>=<value>`` lines ``release`` prints, in the form a workflow step appends
-    to ``$GITHUB_OUTPUT``.
-    """
-
-    TAG = "tag"
-    """
-    The tag to create, or empty when there is nothing to release.
-    """
-
-
 class PullRequestLabel(ValidatedJSONModel):
     """
     One label on a merged pull request.
@@ -411,7 +399,7 @@ class PlannedRelease:
 
     def output_lines(self) -> str:
         """:return: The release as ``<key>=<value>`` lines for ``$GITHUB_OUTPUT``."""
-        return f"{ReleaseOutputKey.TAG}={self.version.tag}"
+        return f"tag={self.version.tag}"
 
 
 @dataclass(frozen=True, kw_only=True)

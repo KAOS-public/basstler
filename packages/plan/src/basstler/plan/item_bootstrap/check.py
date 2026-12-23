@@ -6,11 +6,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Annotated
 
+from pydantic import Field, field_serializer
+
+from basstler.exit_status import CommandReport
+from basstler.json_model import RawValueReader, ValidatedJSONModel
 from basstler.plan.item_bootstrap.documents import PlanDocuments, ProjectCheckout
-from basstler.plan.item_bootstrap.report import OperationReport
-from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode, ReportKey
+from basstler.plan.item_bootstrap.report import HasPlanAndItem
+from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode
 from basstler.plan.model import (
     ItemStatus,
     ManifestKey,
@@ -20,13 +24,25 @@ from basstler.plan.model import (
 # %% checking an item
 
 
-@dataclass(frozen=True, kw_only=True)
-class StalenessFinding:
+class ManifestKeyByName(RawValueReader):
+    """
+    Reads a manifest key a report names by its text.
+    """
+
+    def read(self, *, value: str | ManifestKey) -> ManifestKey:
+        if isinstance(value, ManifestKey):
+            return value
+        return next(
+            manifest_key for manifest_key in ManifestKey if manifest_key.key == value
+        )
+
+
+class StalenessFinding(ValidatedJSONModel):
     """
     One recorded field that local git contradicts.
     """
 
-    manifest_key: ManifestKey
+    manifest_key: Annotated[ManifestKey, ManifestKeyByName(), Field(alias="field")]
     """
     The field whose recorded value is stale.
     """
@@ -41,31 +57,17 @@ class StalenessFinding:
     What git shows instead, in the terms a reader acts on.
     """
 
-    def to_json(self) -> dict[str, Any]:
+    @field_serializer("manifest_key")
+    def manifest_key_text(self, manifest_key: ManifestKey) -> str:
         """
-        Render the finding as the JSON a caller reads.
+        :return: The field, by the key the manifest spells it with.
         """
-        return {
-            ReportKey.FIELD: self.manifest_key.key,
-            ReportKey.RECORDED: self.recorded,
-            ReportKey.OBSERVED: self.observed,
-        }
+        return manifest_key.key
 
 
-@dataclass(frozen=True, kw_only=True)
-class StalenessReport(OperationReport):
+class StalenessReport(CommandReport, HasPlanAndItem):
     """
     Which of an item's recorded fields local git contradicts, if any.
-    """
-
-    plan_identifier: str
-    """
-    The plan the item belongs to.
-    """
-
-    item_identifier: str
-    """
-    The item that was checked.
     """
 
     findings: tuple[StalenessFinding, ...]
@@ -78,15 +80,6 @@ class StalenessReport(OperationReport):
         if self.findings:
             return PlanItemBootstrapExitCode.MANIFEST_IS_STALE
         return PlanItemBootstrapExitCode.SUCCESS
-
-    def to_json(self) -> dict[str, Any]:
-        return {
-            ReportKey.STATUS: self.exit_code.name_for_a_caller,
-            ReportKey.EXIT_CODE: int(self.exit_code),
-            ReportKey.PLAN: self.plan_identifier,
-            ReportKey.ITEM: self.item_identifier,
-            ReportKey.FINDINGS: [finding.to_json() for finding in self.findings],
-        }
 
 
 @dataclass(frozen=True, kw_only=True)

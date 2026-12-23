@@ -19,13 +19,14 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path, PurePosixPath
-from typing import Annotated, Any
+from typing import Annotated
 
 from cyclopts import App, Parameter
 
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, ExitCode, ScopeOverlapExitCode
 from basstler.git.commands import GitCommandRunner, GitOutputMarker
+from basstler.json_model import ValidatedJSONModel
 from basstler.standard_streams import StandardStreamHandler
 from basstler.git.command_options import GitOption
 
@@ -33,45 +34,6 @@ logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
-
-
-class ReportKey(StrEnum):
-    """
-    The keys of the JSON document this script prints.
-
-    Named here so the reader that consumes the report and the code that builds it cannot
-    drift apart, and so a caller never spells one out as a bare string.
-    """
-
-    PATHS_ABSENT_FROM_BASE = "paths_absent_from_base"
-    """
-    The requested paths the base branch doesn't contain yet.
-    """
-
-    CANDIDATES = "candidates"
-    """
-    One overlap entry per requested candidate branch.
-    """
-
-    LABEL = "label"
-    """
-    How a candidate was named on the command line.
-    """
-
-    BRANCH = "branch"
-    """
-    The candidate's branch name.
-    """
-
-    SHARED_PATHS = "shared_paths"
-    """
-    The requested paths a candidate already changes.
-    """
-
-    CHANGED_PATHS = "changed_paths"
-    """
-    Every path a candidate changes, for comparing by purpose.
-    """
 
 
 @dataclass(kw_only=True)
@@ -127,8 +89,7 @@ class MalformedCandidateError(CommandFailure, ValueError):
 # %% inputs and results
 
 
-@dataclass(frozen=True, kw_only=True)
-class Candidate:
+class Candidate(ValidatedJSONModel):
     """
     An unlanded branch the work might already belong to.
     """
@@ -170,15 +131,9 @@ class Candidate:
         return cls(label=label.strip(), branch=branch.strip())
 
 
-@dataclass(frozen=True, kw_only=True)
-class CandidateOverlap:
+class CandidateOverlap(Candidate):
     """
-    What one candidate branch changes, and how much of that the work would touch too.
-    """
-
-    candidate: Candidate
-    """
-    The branch this overlap was computed for.
+    A candidate with what it changes, and how much of that the work would touch too.
     """
 
     shared_paths: list[str]
@@ -190,17 +145,6 @@ class CandidateOverlap:
     """
     Every path this candidate changes, relative to its merge base with the base branch.
     """
-
-    def to_json(self) -> dict[str, Any]:
-        """
-        Render the overlap in the output shape documented in the module docstring.
-        """
-        return {
-            ReportKey.LABEL: self.candidate.label,
-            ReportKey.BRANCH: self.candidate.branch,
-            ReportKey.SHARED_PATHS: self.shared_paths,
-            ReportKey.CHANGED_PATHS: self.changed_paths,
-        }
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -222,10 +166,9 @@ class RequestedPath:
         return PurePosixPath(file).is_relative_to(self.path.rstrip("/"))
 
 
-@dataclass(frozen=True, kw_only=True)
-class ScopeReport:
+class ScopeReport(ValidatedJSONModel):
     """
-    The full evidence for one scope decision.
+    The full evidence for one scope decision, as the module docstring shows it.
     """
 
     paths_absent_from_base: list[str]
@@ -237,15 +180,6 @@ class ScopeReport:
     """
     One entry per requested candidate, in the order they were given.
     """
-
-    def to_json(self) -> dict[str, Any]:
-        """
-        Render the report in the output shape documented in the module docstring.
-        """
-        return {
-            ReportKey.PATHS_ABSENT_FROM_BASE: self.paths_absent_from_base,
-            ReportKey.CANDIDATES: [overlap.to_json() for overlap in self.candidates],
-        }
 
 
 # %% git plumbing
@@ -356,7 +290,8 @@ def build_scope_report(
         )
         overlaps.append(
             CandidateOverlap(
-                candidate=candidate,
+                label=candidate.label,
+                branch=candidate.branch,
                 shared_paths=[
                     file
                     for file in changed

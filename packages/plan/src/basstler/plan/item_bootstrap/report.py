@@ -4,52 +4,36 @@ What an item-bootstrap operation answers with.
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
-from dataclasses import dataclass
-from typing import Any
+from typing import Annotated, Any
 
-from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode, ReportKey
-from basstler.plan.model import (
-    ManifestKey,
-)
+from pydantic import Field
+
+from basstler.exit_status import CommandReport
+from basstler.json_model import ValidatedJSONModel
+from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode
 
 # %% reports
 
 
-class OperationReport(ABC):
+class HasPlanAndItem(ValidatedJSONModel):
     """
-    What any operation answers with: the status the process exits with, and the JSON a
-    caller reads.
+    A report about one item of one plan.
     """
 
-    @property
-    @abstractmethod
-    def exit_code(self) -> PlanItemBootstrapExitCode:
-        """
-        The status the process exits with.
-        """
+    plan_identifier: Annotated[str, Field(alias="plan")]
+    """
+    The plan the operation acted on.
+    """
 
-    @abstractmethod
-    def to_json(self) -> dict[str, Any]:
-        """
-        Render the report as the JSON a caller reads, led by what it means.
-        """
+    item_identifier: Annotated[str, Field(alias="item")]
+    """
+    The item the operation acted on.
+    """
 
 
-@dataclass(frozen=True, kw_only=True)
-class BootstrapReport(OperationReport):
+class BootstrapReport(CommandReport, HasPlanAndItem):
     """
     What an operation on one item did, in the shape a caller acts on.
-    """
-
-    plan_identifier: str
-    """
-    The plan that was written.
-    """
-
-    item_identifier: str
-    """
-    The item that was recorded, opened or updated.
     """
 
     created_item: bool = False
@@ -82,18 +66,13 @@ class BootstrapReport(OperationReport):
         return PlanItemBootstrapExitCode.SUCCESS
 
     def to_json(self) -> dict[str, Any]:
-        document: dict[str, Any] = {
-            ReportKey.STATUS: self.exit_code.name_for_a_caller,
-            ReportKey.EXIT_CODE: int(self.exit_code),
-            ReportKey.PLAN: self.plan_identifier,
-            ReportKey.ITEM: self.item_identifier,
-            ReportKey.CREATED_ITEM: self.created_item,
+        """
+        :return: The report, without what the operation did not do; a pull request whose
+            address is unknown is reported with a null one.
+        """
+        done = {
+            key: value for key, value in super().to_json().items() if value is not None
         }
-        if self.branch is not None:
-            document[ManifestKey.BRANCH.key] = self.branch
-        if self.pull_request_number is not None:
-            document[ManifestKey.PULL_REQUEST_NUMBER.key] = self.pull_request_number
-            document[ReportKey.PULL_REQUEST_URL] = self.pull_request_url
-        if self.note_paragraphs is not None:
-            document[ReportKey.NOTE_PARAGRAPHS] = self.note_paragraphs
-        return document
+        if self.pull_request_number is None:
+            return done
+        return {**done, "pull_request_url": self.pull_request_url}
