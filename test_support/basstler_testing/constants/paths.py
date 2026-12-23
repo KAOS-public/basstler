@@ -838,6 +838,11 @@ class DatasetLocation(PathEnumeration):
     whose name is spelled with every separator a distribution name may use.
     """
 
+    MODULE_MISSING_A_DEPENDENCY = DIRECTORY / "module_missing_a_dependency.py"
+    """
+    A module that cannot be imported, as after an install that broke halfway.
+    """
+
     ENTRY_POINT_REGISTRATIONS = DIRECTORY / "entry-point-registrations"
     """
     The installed ``basstler`` distribution registering entry points, in

@@ -591,8 +591,8 @@ class ScratchRepository(ScratchClone):
     def install_package_environment(self, **overrides: str) -> Path:
         """
         Stand in for the package's own environment, as a set up machine has one: a script
-        running this suite's interpreter, recording the package as installed for the plugin as
-        it is now.
+        running this suite's interpreter, recording the package as installed for the plugin
+        and the declarations as they are now.
 
         :return: The interpreter written.
         :raises IncompleteSuiteEnvironmentError: When the suite's interpreter lacks the
@@ -602,21 +602,31 @@ class ScratchRepository(ScratchClone):
         if not any(distributions(name=Distribution.META_PACKAGE)):
             raise IncompleteSuiteEnvironmentError(interpreter=Path(sys.executable))
         # Sourcing the configuration is slow on Windows, so one run answers all of it.
-        interpreter, source_file, digest_file, source, digest = (
-            self.configuration_output(
-                command='printf "%s\\0"'
-                f' "${{{ConfigurationVariable.ENVIRONMENT_INTERPRETER}}}"'
-                f' "${{{ConfigurationVariable.INSTALLED_SOURCE_FILE}}}"'
-                f' "${{{ConfigurationVariable.INSTALLED_PLUGIN_DIGEST_FILE}}}"'
-                f" && {ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE}"
-                " && printf '\\0'"
-                f" && {ShellConfigurationFunction.PLUGIN_CONTENT_DIGEST}",
-                **overrides,
-            ).split("\0")
-        )
+        (
+            interpreter,
+            source_file,
+            digest_file,
+            declarations_file,
+            source,
+            digest,
+            declarations,
+        ) = self.configuration_output(
+            command='printf "%s\\0"'
+            f' "${{{ConfigurationVariable.ENVIRONMENT_INTERPRETER}}}"'
+            f' "${{{ConfigurationVariable.INSTALLED_SOURCE_FILE}}}"'
+            f' "${{{ConfigurationVariable.INSTALLED_PLUGIN_DIGEST_FILE}}}"'
+            f' "${{{ConfigurationVariable.INSTALLED_DECLARATIONS_FILE}}}"'
+            f" && {ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE}"
+            " && printf '\\0'"
+            f" && {ShellConfigurationFunction.PLUGIN_CONTENT_DIGEST}"
+            " && printf '\\0'"
+            f" && {ShellConfigurationFunction.PACKAGE_DECLARATIONS_DIGEST}",
+            **overrides,
+        ).split("\0")
         interpreter_path = write_interpreter_wrapper(Path(interpreter))
         TextFile(path=Path(source_file)).write(text=source)
         TextFile(path=Path(digest_file)).write(text=digest)
+        TextFile(path=Path(declarations_file)).write(text=declarations)
         return interpreter_path
 
     def write_setup_prerequisites(self) -> None:
