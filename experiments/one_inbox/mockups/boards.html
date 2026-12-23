@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Seven boards today</title>
+<meta name="claude:search" content="Seven separate status boards with tabs, the present way of following several orchestrators. Pick a board, then a tab, to see what needs you, the plan, progress, decisions and a log. It is the page three new designs are compared with. Sample data.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#e9edf0);--soft:light-dark(#55606a,#a3adb6);--rule:light-dark(#d9dee2,#2b333a);--on:light-dark(#101418,#e9edf0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:clip}
+main{max-width:860px;margin:auto;padding:20px 16px 60px}
+a{color:inherit}h1{font-size:28px;line-height:1.1;margin:8px 0 14px}h2{font-size:18px;margin:0 0 4px}p{margin:4px 0}.soft{color:var(--soft);font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--rule);padding-bottom:8px;margin-bottom:8px}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--rule);border-radius:8px;padding:9px 12px;min-height:44px;cursor:pointer}
+nav button{border-color:transparent;color:var(--soft)}nav button[aria-selected=true]{background:var(--on);color:var(--bg)}
+article{padding:16px 0;border-bottom:1px solid var(--rule)}
+.options{display:grid;gap:8px;margin-top:10px}.options button{text-align:left}button.chosen{border-color:currentColor;border-width:2px}
+ul.home{list-style:none;padding:0}ul.home a{display:block;padding:14px 0;border-bottom:1px solid var(--rule);font-size:18px}
+:focus-visible{outline:3px solid #3a7bd5;outline-offset:2px}
+</style></head><body><main id="page"></main>
+<script src="sample.js"></script>
+<script>{
+const TABS = ['Needs you', 'Plan map', 'Goals', 'Insights', 'Progress', 'Decisions', 'Log'];
+const GOALS = { goals: 'Goals live on main, in small pull requests.', plans: 'Several orchestrators can share one plan.', hooks: 'A project can refuse a tool call with a step of its own.', orchestration: 'Started sessions act on what you delegated.', start: 'A session starts in ten seconds instead of forty-three.', triage: 'You read only what a machine cannot prove.', issues: 'Issues and pull requests start the same way.' };
+const chosen = {}; let run = null, tab = TABS[0];
+const page = document.getElementById('page');
+const head = r => `<h2>${r.title}</h2><p class="soft"><a href="${link(r)}">#${r.number}</a>${r.lines ? `, ${r.lines} changed lines in ${r.files} files` : ''}, since ${r.since}</p><p>${r.why}</p>`;
+const need = r => `<article data-row="${r.id}">${head(r)}<div class="options">${(r.options || [{ label: 'Open the review', effect: '' }]).map((o, i) =>
+  `<button data-answer="${r.id}" data-i="${i}" class="${chosen[r.id] == i ? 'chosen' : ''}">${o.label}${o.effect ? `: ${o.effect}` : ''}${o.recommended ? ' (recommended)' : ''}</button>`).join('')}</div></article>`;
+const views = {
+  'Needs you': rows => rows.filter(needsYou).map(need).join('') || '<p>Nothing needs you here.</p>',
+  'Plan map': rows => rows.filter(r => r.holds).map(r => `<article><h2>#${r.number}</h2><p>${r.holds.filter(n => n !== r.number).length ? `Before ${r.holds.filter(n => n !== r.number).map(n => '#' + n).join(', ')}` : 'Nothing builds on it'}</p></article>`).join(''),
+  'Goals': () => `<p>${GOALS[run]}</p>`,
+  'Insights': rows => `<p>${rows.length} open rows, ${rows.filter(needsYou).length} with you.</p>`,
+  'Progress': rows => ['stuck', 'moving'].map(k => rows.filter(r => r.kind === k).map(r => `<article>${head(r)}<p class="soft">${k === 'stuck' ? 'On hold' : 'Running'}</p></article>`).join('')).join('') + rows.filter(needsYou).map(r => `<article><h2>${r.title}</h2><p class="soft">Waits for you</p></article>`).join(''),
+  'Decisions': () => DECIDED.filter(d => d.run === run).map(d => `<article><h2>${d.text}</h2><p>${d.why}. Can be undone ${d.undo}.</p></article>`).join('') || '<p>No decisions yet.</p>',
+  'Log': rows => CHANGED.filter(c => c.run === run).map(c => `<p>${c.text}</p>`).join('') + rows.map(r => `<p class="soft">${r.since} #${r.number} ${r.title}</p>`).join(''),
+};
+function draw() {
+  if (!run) { page.innerHTML = `<h1>Boards</h1><p class="soft">Sample data from basstler’s public pull requests; some wording is invented.</p><ul class="home">${Object.entries(RUNS).map(([k, n]) => `<li><a href="#${k}">${n}</a></li>`).join('')}</ul>`; return; }
+  const rows = ROWS.filter(r => r.run === run), count = rows.filter(needsYou).length;
+  page.innerHTML = `<a href="#" class="soft">All boards</a><h1>${RUNS[run]}</h1><nav role="tablist">${TABS.map(t => `<button role="tab" id="tab-${t.replace(' ', '-').toLowerCase()}" data-tab="${t}" aria-selected="${t === tab}">${t}${t === TABS[0] ? ` ${count}` : ''}</button>`).join('')}</nav><section id="view">${views[tab](rows)}</section>`;
+}
+const route = () => { const k = location.hash.slice(1); run = RUNS[k] ? k : null; tab = TABS[0]; draw(); scrollTo(0, 0); };
+page.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tab) tab = b.dataset.tab; else chosen[b.dataset.answer] = +b.dataset.i;
+  draw();
+});
+addEventListener('hashchange', route); route();
+}</script></body></html>

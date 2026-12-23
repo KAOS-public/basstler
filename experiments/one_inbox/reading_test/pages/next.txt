@@ -1,0 +1,220 @@
+I have
+5
+10
+30
+60 min
+
+4 answers fit. They let 10 things go on.
+
+Goals, asked 19 days ago, about 1 min
+
+Move the six goal pull requests onto the port to main?
+
+Six pull requests still build on an old experiment branch. Its content was carried over to today’s main in #382. #235
+
+6 things wait for this.
+
+Move them
+conflicts are solved once (recommended)
+Leave them
+conflicts are solved six times, later
+Not now
+All 12 that need you
+
+Sample data from basstler’s public pull requests; some wording is invented.
+
+[after pressing "All 12 that need you"]
+Move the six goal pull requests onto the port to main?
+1 min
+Must every new plan item say which problem it solves?
+1 min
+What should a session started by another session be told first?
+1 min
+May low-risk pull requests in this repository merge without you?
+1 min
+One shared answer for every hook that decides a tool call
+13 min
+A plan item can say who is working on it
+15 min
+Flows as code: accept the design or drop it?
+16 min
+Prove that moved code was only moved
+6 h
+Read the notes once at session start, not once per check
+47 min
+Keep Windows folder lists readable for Git Bash
+17 min
+Choose your own model and effort for each difficulty
+27 min
+Refuse an issue that follows none of the repository’s forms
+1 h
+
+[card 1]
+Goals, asked 19 days ago, about 1 min
+
+Move the six goal pull requests onto the port to main?
+
+Six pull requests still build on an old experiment branch. Its content was carried over to today’s main in #382. #235
+
+6 things wait for this.
+
+Move them
+conflicts are solved once (recommended)
+Leave them
+conflicts are solved six times, later
+Not now
+
+[card 2]
+Shared plans, asked 18 days ago, about 1 min
+
+Must every new plan item say which problem it solves?
+
+A new command explains any plan item, but only from what was written down. Existing plans stay as they are. #409
+
+Only #409 waits for this.
+
+Yes, required
+saving a new item without one is refused (recommended)
+No, optional
+the command says nothing about those items
+Not now
+
+[card 3]
+Orchestration and Issues and site, asked 4 days ago, about 1 min
+
+What should a session started by another session be told first?
+
+It is told the name of a skill, but it does not have the plugin that holds the skill, so nothing happens. #454
+
+2 things wait for this.
+
+The steps themselves
+works today, with a longer message (recommended)
+Wait for the plugin
+both pull requests stay on hold
+Not now
+
+[card 4]
+Orchestration, asked 4 days ago, about 1 min
+
+May low-risk pull requests in this repository merge without you?
+
+Low risk means routine, judged fit, all tests green on today’s main, and no change to hooks, stored files, defaults or permissions. #477
+
+Only #477 waits for this.
+
+Yes, low-risk only
+you see them afterwards and can undo them (recommended)
+No, I merge all
+each one waits for you
+Not now
+
+[card 5]
+Hooks, asked 5 days ago, about 13 min
+
+One shared answer for every hook that decides a tool call
+
+Two hooks each built their own answer. Now both use one. Nothing a user sees changes. #464
+
+10 things wait for this.
+
+Open the review
+328 changed lines in 10 files
+Not now
+
+[card 6]
+Shared plans, asked 5 days ago, about 15 min
+
+A plan item can say who is working on it
+
+Several orchestrators can then share a plan without starting the same item twice. #455
+
+8 things wait for this.
+
+Open the review
+382 changed lines in 10 files
+Not now
+
+[card 7]
+Goals, asked 19 days ago, about 16 min
+
+Flows as code: accept the design or drop it?
+
+The trial wrote one real process as plain Python and drew its picture from that code. Try it before you answer, about 15 minutes. #396
+
+Only #396 waits for this.
+
+Accept
+it is cut into small pull requests (recommended)
+Drop
+#396 is closed
+Not now
+
+[card 8]
+Review triage, asked 4 days ago, about 6 h
+
+Prove that moved code was only moved
+
+Files that were only moved no longer need reading. Nine more pieces build on it. #486
+
+31 things wait for this.
+
+Open the review
+8565 changed lines in 171 files
+Ask for smaller pieces
+it is too long for one sitting (recommended)
+Not now
+
+[card 9]
+Session start, asked 1 day ago, about 47 min
+
+Read the notes once at session start, not once per check
+
+A server that hangs is waited for once. A check that got no answer says so instead of passing. #555
+
+5 things wait for this.
+
+Open the review
+1177 changed lines in 13 files
+Not now
+
+[card 10]
+Session start and Hooks, asked 1 day ago, about 17 min
+
+Keep Windows folder lists readable for Git Bash
+
+A rule rewrote the folders in PATH in a way Git Bash splits in two. #543
+
+Only #543 waits for this.
+
+Open the review
+428 changed lines in 14 files
+Not now
+
+[card 11]
+Orchestration, asked 4 days ago, about 27 min
+
+Choose your own model and effort for each difficulty
+
+A table with a missing row is refused, never filled in with a dearer model. #480
+
+Only #480 waits for this.
+
+Open the review
+675 changed lines in 23 files
+Not now
+
+[card 12]
+Issues and site, asked 20 days ago, about 1 h
+
+Refuse an issue that follows none of the repository’s forms
+
+Issues filed from the command line skip the forms today and come out in any shape. #370
+
+Only #370 waits for this.
+
+Open the review
+2209 changed lines in 39 files
+Ask for smaller pieces
+it is too long for one sitting (recommended)
+Not now

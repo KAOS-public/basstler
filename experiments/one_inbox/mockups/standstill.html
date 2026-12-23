@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Standstill</title>
+<meta name="claude:search" content="A picture of where work stands still across several orchestrators, drawn as railway tracks: a signal at the head of each queue and one wagon for each pull request behind it. Press a signal to answer its question and see the wagons leave. Black, white and signal red. Like a dispatcher's board or a bottleneck map. Sample data.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..112,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1011);--ink:light-dark(#111,#f1f1f1);--soft:light-dark(#5b5f63,#a6abb0);--rule:light-dark(#d5d8da,#34383c);--red:light-dark(#d3122f,#ff5a68);--wagon:light-dark(#111,#e4e6e8);--pale:light-dark(#f3f4f5,#1a1c1e);--free:light-dark(#0b7d5b,#4fd0a3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1160px;margin:auto;padding:0 16px 56px}
+h1,h2,h3,p{margin:0}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
+:focus-visible{outline:3px solid #3a7bd5;outline-offset:2px}
+header{border-top:9px solid var(--ink);padding:18px 0 22px}
+h1{font-size:clamp(30px,5vw,50px);line-height:1.04;font-weight:750;font-stretch:108%;text-wrap:balance;max-width:19ch}
+#strip{display:flex;height:34px;gap:3px;margin:20px 0 8px}#strip i{display:block;transition:flex-grow .5s}#strip .you{background:var(--red)}#strip .nobody{background:var(--ink)}#strip .other{background:var(--soft)}
+#shares{display:flex;flex-wrap:wrap;gap:4px 22px}#shares b{font-size:20px}
+section{border-top:3px solid var(--ink);padding-top:12px;margin-top:26px}h2{font-size:21px;line-height:1.2;font-weight:700}
+.line{border-bottom:1px solid var(--rule);padding:13px 0}
+.head{display:block;width:100%;border:0;background:none;padding:0;text-align:left}
+.line h3{font-size:17px;font-weight:600;line-height:1.3}.soft{color:var(--soft);font-size:15px}
+.track{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px 3px;padding:9px 0 9px 34px;margin-top:3px;background:linear-gradient(var(--rule),var(--rule)) 0 50%/100% 2px no-repeat}
+.track.tall{background:none}
+.signal{position:absolute;left:3px;top:50%;translate:0 -50%;width:20px;height:20px;border-radius:50%;background:var(--red);border:4px solid var(--bg);box-shadow:0 0 0 2px var(--red)}
+.nobody .signal{background:var(--bg);box-shadow:0 0 0 2px var(--ink)}.other .signal{background:var(--soft);box-shadow:0 0 0 2px var(--soft)}
+.gone .signal{background:var(--free);box-shadow:0 0 0 2px var(--free)}
+.track i{width:17px;height:13px;border-radius:3px;background:var(--wagon);transition:transform .7s cubic-bezier(.5,0,.8,.4),opacity .7s}
+.gone .track i{transform:translateX(-60vw);opacity:0}
+.panel{background:var(--pale);padding:14px 16px 16px;margin-top:6px;border-radius:4px}
+.answers{display:grid;gap:8px;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.answers button,.act{border:1.5px solid var(--ink);background:var(--bg);padding:10px 14px;min-height:44px;text-align:left;border-radius:4px}.answers b{display:block}.answers .best,.act{background:var(--ink);color:var(--bg)}.answers .best .soft{color:inherit;opacity:.8}
+.act{margin-top:9px;font-weight:600}.foot{margin-top:28px}
+@media(min-width:860px){.line.wide{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:36px;align-items:center}.line .panel{grid-column:1/-1}.others{display:grid;grid-template-columns:1fr 1fr;column-gap:44px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<header><h1 id="finding"></h1><div id="strip" aria-hidden="true"></div><div id="shares"></div></header>
+<section id="nobody"><h2>Nobody is working on these</h2><div class="others"></div></section>
+<section id="other"><h2>These wait for something other than an answer</h2><div class="others"></div></section>
+<section id="you"><h2>These wait for your answer</h2><p class="soft">One block is one piece of work. Press a line to answer.</p><div></div></section>
+<section id="moving"><h2>These are moving</h2><p id="going"></p></section>
+<p class="soft foot">Sample data from basstler’s public pull requests; some wording is invented.</p>
+</main>
+<script src="sample.js"></script>
+<script>{
+const $ = id => document.getElementById(id), done = new Map(), reading = new Set(); let open = null;
+const count = rows => new Set(rows.flatMap(r => r.holds)).size;
+const stuck = ROWS.filter(r => r.kind === 'stuck');
+const byLength = [...MATTERS].sort((a, b) => b.holds.length - a.holds.length || urgency(b) - urgency(a));
+const track = n => `<span class="track${n > 14 ? ' tall' : ''}" role="img" aria-label="${n} ${n === 1 ? 'block' : 'blocks'}"><span class="signal"></span>${'<i></i>'.repeat(n)}</span>`;
+// The nineteen behind #299 are drawn once, on their own line.
+const own = m => m.id === 'moves' ? m.holds.filter(n => !byId('older-triage').holds.includes(n)) : m.holds;
+const stuckLine = r => `<article class="line ${r.by === 'nobody' ? 'nobody' : 'other'}${done.has(r.id) || done.has(r.behind) ? ' gone' : ''}" data-row="${r.id}"><h3>${r.title}</h3>${track(r.holds.length)}<p>${r.why} <a href="${link(r)}">#${r.number}</a></p>
+  ${r.by === 'nobody' ? done.has(r.id) ? '<p>A session will take it up.</p>' : `<button class="act" id="take-${r.id}" data-take="${r.id}">Put a session on it</button>` : ''}</article>`;
+const choices = m => m.kind === 'question' ? m.options.map((o, i) => `<button id="answer-${m.id}-${i}" data-for="${m.id}" data-answer="${o.label}" class="${o.recommended ? 'best' : ''}"><b>${o.label}</b><span class="soft">${o.effect}${o.recommended ? ' (recommended)' : ''}</span></button>`).join('')
+  : `<button id="answer-${m.id}-0" data-for="${m.id}" data-answer="Review opened" class="best"><b>Open the review</b><span class="soft">${m.lines} changed lines in ${m.files} files</span></button>`;
+const youLine = m => `<article class="line wide you${done.has(m.id) ? ' gone' : ''}" data-row="${m.id}"><button class="head" id="line-${m.id}" data-open="${m.id}" aria-expanded="${open === m.id}"><h3>${m.title}</h3><span class="soft">${done.get(m.id) || `${reading.has(m.id) ? 'Review opened, ' : ''}${days(m)} ${days(m) === 1 ? 'day' : 'days'}, about ${time(minutes(m))} to ${m.kind === 'question' ? 'answer' : 'review'}${m.id === 'moves' ? ', and the nineteen above wait behind it' : ''}`}</span></button>${track(own(m).length)}
+  ${open === m.id ? `<div class="panel"><p>${m.why} <a href="${link(m)}">#${m.number}</a></p><div class="answers">${choices(m)}</div></div>` : ''}</article>`;
+function draw() {
+  const openYou = MATTERS.filter(m => !done.has(m.id)), rest = stuck.filter(r => !done.has(r.id) && !done.has(r.behind));
+  const mine = new Set(openYou.flatMap(m => m.holds)), nobody = rest.filter(r => r.by === 'nobody'), other = rest.filter(r => r.by !== 'nobody' && r.by !== 'you');
+  const n = { you: mine.size, nobody: count(nobody), other: count(other) }, all = n.you + n.nobody + n.other;
+  const top = [...openYou].sort((a, b) => b.holds.length - a.holds.length)[0];
+  $('finding').textContent = top ? `${all} pieces of work stand still, ${top.holds.length} of them behind one review` : `${all} pieces of work stand still, none of them behind you`;
+  if (top && top.kind !== 'review') $('finding').textContent = `${all} pieces of work stand still, ${n.you} of them behind you`;
+  $('strip').innerHTML = Object.entries(n).map(([k, v]) => `<i class="${k}" style="flex:${v} 0 0"></i>`).join('');
+  $('shares').innerHTML = `<span><b>${n.you}</b> wait for you</span><span><b>${n.nobody}</b> have nobody</span><span><b>${n.other}</b> wait for something else</span>`;
+  $('nobody').lastElementChild.innerHTML = stuck.filter(r => r.by === 'nobody').map(stuckLine).join('');
+  $('other').lastElementChild.innerHTML = stuck.filter(r => r.by !== 'nobody').map(stuckLine).join('');
+  $('you').lastElementChild.innerHTML = byLength.map(youLine).join('');
+}
+$('going').textContent = ROWS.filter(r => r.kind === 'moving').map(r => `${r.title}: ${r.why[0].toLowerCase()}${r.why.slice(1)}`).join(' ');
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.open) { if (done.has(d.open)) done.delete(d.open); open = open === d.open ? null : d.open; return draw(); }
+  if (d.for && byId(d.for).kind === 'review') { reading.add(d.for); open = null; return draw(); }
+  const id = d.take || d.for, before = document.querySelector(`[data-row="${id}"]`);
+  before.classList.add('gone');
+  done.set(id, d.answer || 'taken'); open = null;
+  setTimeout(draw, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 650);
+});
+draw();
+}</script></body></html>

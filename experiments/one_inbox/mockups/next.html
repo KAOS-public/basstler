@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Next question</title>
+<meta name="claude:search" content="A deck that shows one question at a time to a person who runs several orchestrators: say how many minutes you have, answer the question whose answer frees most, and get the next. Large card on deep teal, big answer buttons, an undo. Like an inbox or flash cards for decisions. Sample data.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0e4a50,#0a2326);--on:#eef7f5;--dim:light-dark(#b9d6d5,#9dbdbc);--card:light-dark(#fff,#143539);--ink:light-dark(#12282b,#edf6f5);--soft:light-dark(#53696c,#a9c4c3);--rule:light-dark(#dbe5e4,#2b5257);--go:light-dark(#ffb870,#ffb870);--goink:#2f1a04;--bead:light-dark(#0e4a50,#8fd0ca)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--on);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:18px 16px 48px}
+h1,h2,p{margin:0}button{font:inherit;color:inherit;cursor:pointer;min-height:44px}a{color:inherit}
+:focus-visible{outline:3px solid var(--go);outline-offset:3px}
+#time{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+#time span{margin-right:4px}#time button{border:1px solid #ffffff40;background:none;border-radius:99px;padding:6px 15px}
+#time button[aria-pressed=true]{background:var(--on);color:#0e3a3f;font-weight:600}
+#sum{color:var(--dim);margin-bottom:18px}
+#card{background:var(--card);color:var(--ink);border-radius:22px;padding:clamp(20px,4vw,44px);box-shadow:0 18px 50px #0003}
+#card.in{animation:in .28s ease-out}@keyframes in{from{opacity:0;transform:translateX(28px)}}
+#card h1{font-size:clamp(27px,4.4vw,44px);line-height:1.12;font-weight:700;text-wrap:balance;margin:6px 0 12px}
+#card .why{font-size:18px;max-width:62ch}.soft{color:var(--soft);font-size:15px}
+.frees{margin:20px 0;padding-top:16px;border-top:1px solid var(--rule)}
+.beads{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}.beads i{width:15px;height:15px;border-radius:50%;background:var(--bead)}
+.answers{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.answers button,.answers a{display:block;text-align:left;text-decoration:none;border:1.5px solid var(--rule);background:none;border-radius:14px;padding:13px 17px}
+.answers b{display:block;font-weight:600;font-size:18px}.answers .best{background:var(--go);border-color:var(--go);color:var(--goink)}.answers .best .soft{color:#5c3a10}
+.aside{display:flex;gap:18px;margin-top:14px}.aside button{border:0;background:none;color:var(--soft);padding:0;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+#done{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;min-height:44px;margin-top:14px}#done button{border:0;background:none;text-decoration:underline;padding:0}
+details{margin-top:12px;border-top:1px solid #ffffff30}summary{padding:13px 0;cursor:pointer;min-height:44px;font-weight:600}
+ol{list-style:none;margin:0;padding:0;columns:2 420px;column-gap:44px}li{break-inside:avoid}li button{display:grid;grid-template-columns:1fr auto;gap:14px;width:100%;text-align:left;border:0;border-bottom:1px solid #ffffff22;background:none;padding:11px 0;line-height:1.35}li span{color:var(--dim);white-space:nowrap}li .past{text-decoration:line-through;opacity:.6}
+.foot{color:var(--dim);font-size:14px;margin-top:26px}
+@media(prefers-reduced-motion:reduce){#card.in{animation:none}}
+</style></head><body><main>
+<div id="time" role="group" aria-label="How much time you have"><span>I have</span></div>
+<p id="sum"></p>
+<section id="card" aria-live="polite"></section>
+<div id="done" role="status"></div>
+<details id="all"><summary id="all-open"></summary><ol id="list"></ol></details>
+<p class="foot" id="foot">Sample data from basstler’s public pull requests; some wording is invented.</p>
+</main>
+<script src="sample.js"></script>
+<script>{
+const $ = id => document.getElementById(id), answered = new Map(), later = [];
+let budget = 10, open = null, last = null;
+const SPLIT = 60;
+const left = () => MATTERS.filter(m => !answered.has(m.id)).sort((a, b) => later.indexOf(a.id) - later.indexOf(b.id));
+const fits = () => { let spent = 0; return left().filter(m => !later.includes(m.id) && spent + minutes(m) <= budget && (spent += minutes(m))); };
+const freed = list => new Set(list.flatMap(m => m.holds)).size;
+const others = m => m.holds.filter(n => n !== m.number).length;
+$('time').insertAdjacentHTML('beforeend', [5, 10, 30, 60].map(b => `<button id="time-${b}" data-b="${b}">${b}${b === 60 ? ' min' : ''}</button>`).join(''));
+$('all').open = innerWidth >= 900;
+function answers(m) {
+  if (m.kind === 'question') return m.options.map((o, i) => `<button id="answer-${i}" data-answer="${o.label}" class="${o.recommended ? 'best' : ''}"><b>${o.label}</b><span class="soft">${o.effect}${o.recommended ? ' (recommended)' : ''}</span></button>`).join('');
+  const big = minutes(m) > SPLIT;
+  return `<button id="answer-0" data-answer="Review opened" class="${big ? '' : 'best'}"><b>Open the review</b><span class="soft">${m.lines} changed lines in ${m.files} files</span></button>` +
+    (big ? `<button id="answer-1" data-answer="Asked for smaller pieces" class="best"><b>Ask for smaller pieces</b><span class="soft">it is too long for one sitting (recommended)</span></button>` : '');
+}
+function draw(move) {
+  const list = fits(), m = byId(open) && MATTERS.find(x => x.id === open && !answered.has(x.id)) || list[0] || left()[0];
+  document.querySelectorAll('#time button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.b === budget));
+  $('sum').textContent = list.length ? `${list.length} ${list.length === 1 ? 'answer fits' : 'answers fit'}. ${list.length === 1 ? 'It lets' : 'They let'} ${things(freed(list))} go on${list.some(x => x.kind === 'review') ? ', once you approve what you review' : ''}.` : left().length ? 'Nothing more fits in that time.' : '';
+  $('card').className = move ? 'in' : '';
+  $('card').innerHTML = !m ? '<h1>Nothing needs you.</h1><p class="why">The next question will be here when there is one.</p>' : `
+    <p class="soft">${m.runs.map(r => RUNS[r]).join(' and ')}, asked ${days(m)} ${days(m) === 1 ? 'day' : 'days'} ago, about ${time(minutes(m))}</p>
+    <h1>${m.title}</h1><p class="why">${m.why} <a href="${link(m)}">#${m.number}</a></p>
+    <div class="frees"><p>${m.holds.length === 1 ? `Only #${m.holds[0]} waits for this.` : `${m.holds.length} things wait for this.`}</p><div class="beads" aria-hidden="true">${m.holds.map(() => '<i></i>').join('')}</div></div>
+    <div class="answers">${answers(m)}</div><div class="aside"><button id="later" data-later="${m.id}">Not now</button></div>`;
+  $('card').dataset.id = m ? m.id : '';
+  $('done').innerHTML = last ? `<span>${last.said}</span><button id="undo">Undo</button>` : '';
+  $('all-open').textContent = `All ${left().length} that need you`;
+  $('list').innerHTML = MATTERS.map(x => `<li><button data-open="${x.id}" class="${answered.has(x.id) ? 'past' : ''}">${x.title}<span>${time(minutes(x))}</span></button></li>`).join('');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.b) budget = +d.b;
+  else if (d.answer) { const m = byId($('card').dataset.id); answered.set(m.id, d.answer); last = { id: m.id, said: m.kind === 'question' ? `${d.answer}. ${things(m.holds.length)} can go on.` : d.answer === 'Review opened' ? `Review opened. ${things(m.holds.length)} can go on once you approve it.` : `${d.answer}.` }; open = null; return draw(true); }
+  else if (d.later) { later.push(d.later); open = null; last = null; return draw(true); }
+  else if (b.id === 'undo') { answered.delete(last.id); open = last.id; last = null; return draw(true); }
+  else if (d.open) { answered.delete(d.open); open = d.open; $('all').open = innerWidth >= 900; scrollTo(0, 0); return draw(true); }
+  draw();
+});
+draw();
+}</script></body></html>

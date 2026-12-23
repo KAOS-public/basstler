@@ -1,0 +1,489 @@
+
+
+=== board goals, tab needs-you
+Move the six goal pull requests onto the port to main?
+
+#235, since 2026-12-04
+
+Six pull requests still build on an old experiment branch. Its content was carried over to today’s main in #382.
+
+Move them: conflicts are solved once (recommended)
+Leave them: conflicts are solved six times, later
+Flows as code: accept the design or drop it?
+
+#396, since 2026-12-04
+
+The trial wrote one real process as plain Python and drew its picture from that code. Try it before you answer, about 15 minutes.
+
+Accept: it is cut into small pull requests (recommended)
+Drop: #396 is closed
+
+=== board goals, tab plan-map
+#235
+
+Before #376, #377, #378, #379, #380, #381
+
+#396
+
+Nothing builds on it
+
+#382
+
+Nothing builds on it
+
+=== board goals, tab goals
+Goals live on main, in small pull requests.
+
+=== board goals, tab insights
+3 open rows, 2 with you.
+
+=== board goals, tab progress
+The port of the goals experiment to main
+
+#382, since 2026-12-22
+
+Its checks have waited for a free machine since Tuesday evening.
+
+On hold
+
+Move the six goal pull requests onto the port to main?
+
+Waits for you
+
+Flows as code: accept the design or drop it?
+
+Waits for you
+
+=== board goals, tab decisions
+No decisions yet.
+
+=== board goals, tab log
+2026-12-04 #235 Move the six goal pull requests onto the port to main?
+
+2026-12-04 #396 Flows as code: accept the design or drop it?
+
+2026-12-22 #382 The port of the goals experiment to main
+
+=== board plans, tab needs-you
+Must every new plan item say which problem it solves?
+
+#409, since 2026-12-05
+
+A new command explains any plan item, but only from what was written down. Existing plans stay as they are.
+
+Yes, required: saving a new item without one is refused (recommended)
+No, optional: the command says nothing about those items
+A plan item can say who is working on it
+
+#455, 382 changed lines in 10 files, since 2026-12-18
+
+Several orchestrators can then share a plan without starting the same item twice.
+
+Open the review
+
+=== board plans, tab plan-map
+#409
+
+Nothing builds on it
+
+#455
+
+Before #456, #457, #458, #459, #460, #461, #462
+
+#342
+
+Nothing builds on it
+
+=== board plans, tab goals
+Several orchestrators can share one plan.
+
+=== board plans, tab insights
+4 open rows, 2 with you.
+
+=== board plans, tab progress
+Say on the plan’s issue what a save changed
+
+#342, since 2026-12-08
+
+It needs #347 first, which is on the board of Issues and site.
+
+On hold
+
+The setup check misses a plan site that exists
+
+#425, since 2026-12-22
+
+The fix is being tested.
+
+Running
+
+Must every new plan item say which problem it solves?
+
+Waits for you
+
+A plan item can say who is working on it
+
+Waits for you
+
+=== board plans, tab decisions
+A plan that names its worker in a broken way is left off the site
+
+showing it without the name would hide the mistake. Can be undone until #455 is merged.
+
+=== board plans, tab log
+2026-12-05 #409 Must every new plan item say which problem it solves?
+
+2026-12-18 #455 A plan item can say who is working on it
+
+2026-12-08 #342 Say on the plan’s issue what a save changed
+
+2026-12-22 #425 The setup check misses a plan site that exists
+
+=== board hooks, tab needs-you
+One shared answer for every hook that decides a tool call
+
+#464, 328 changed lines in 10 files, since 2026-12-18
+
+Two hooks each built their own answer. Now both use one. Nothing a user sees changes.
+
+Open the review
+Hooks on Windows need the PATH fix
+
+#543, 428 changed lines in 14 files, since 2026-12-22
+
+Hooks do not find their commands on Windows until #543 is in.
+
+Open the review
+
+=== board hooks, tab plan-map
+#464
+
+Before #465, #466, #467, #468, #469, #470, #471, #472, #473
+
+#543
+
+Nothing builds on it
+
+=== board hooks, tab goals
+A project can refuse a tool call with a step of its own.
+
+=== board hooks, tab insights
+3 open rows, 2 with you.
+
+=== board hooks, tab progress
+Let a project switch on its own hook steps
+
+#475, since 2026-12-22
+
+It is being planned.
+
+Running
+
+One shared answer for every hook that decides a tool call
+
+Waits for you
+
+Hooks on Windows need the PATH fix
+
+Waits for you
+
+=== board hooks, tab decisions
+Cut six planned pull requests into ten
+
+three were too big to read. Can be undone until #464 is merged.
+
+=== board hooks, tab log
+2026-12-18 #464 One shared answer for every hook that decides a tool call
+
+2026-12-22 #543 Hooks on Windows need the PATH fix
+
+2026-12-22 #475 Let a project switch on its own hook steps
+
+=== board orchestration, tab needs-you
+What should a session started by another session be told first?
+
+#454, since 2026-12-19
+
+It is told the name of a skill, but it does not have the plugin that holds the skill, so nothing happens.
+
+The steps themselves: works today, with a longer message (recommended)
+Wait for the plugin: both pull requests stay on hold
+May low-risk pull requests in this repository merge without you?
+
+#477, since 2026-12-19
+
+Low risk means routine, judged fit, all tests green on today’s main, and no change to hooks, stored files, defaults or permissions.
+
+Yes, low-risk only: you see them afterwards and can undo them (recommended)
+No, I merge all: each one waits for you
+Choose your own model and effort for each difficulty
+
+#480, 675 changed lines in 23 files, since 2026-12-19
+
+A table with a missing row is refused, never filled in with a dearer model.
+
+Open the review
+
+=== board orchestration, tab plan-map
+#454
+
+Before #315
+
+#477
+
+Nothing builds on it
+
+#480
+
+Nothing builds on it
+
+#481
+
+Nothing builds on it
+
+=== board orchestration, tab goals
+Started sessions act on what you delegated.
+
+=== board orchestration, tab insights
+5 open rows, 3 with you.
+
+=== board orchestration, tab progress
+A first list of what reviews keep asking for
+
+#481, since 2026-12-21
+
+It stopped at the weekly usage limit and goes on by itself on Friday.
+
+On hold
+
+A clear error for a repository that cannot be read
+
+#496, since 2026-12-22
+
+A conflict with main is being solved.
+
+Running
+
+What should a session started by another session be told first?
+
+Waits for you
+
+May low-risk pull requests in this repository merge without you?
+
+Waits for you
+
+Choose your own model and effort for each difficulty
+
+Waits for you
+
+=== board orchestration, tab decisions
+No decisions yet.
+
+=== board orchestration, tab log
+2026-12-19 #454 What should a session started by another session be told first?
+
+2026-12-19 #477 May low-risk pull requests in this repository merge without you?
+
+2026-12-19 #480 Choose your own model and effort for each difficulty
+
+2026-12-21 #481 A first list of what reviews keep asking for
+
+2026-12-22 #496 A clear error for a repository that cannot be read
+
+=== board start, tab needs-you
+Read the notes once at session start, not once per check
+
+#555, 1177 changed lines in 13 files, since 2026-12-22
+
+A server that hangs is waited for once. A check that got no answer says so instead of passing.
+
+Open the review
+Keep Windows folder lists readable for Git Bash
+
+#543, 428 changed lines in 14 files, since 2026-12-22
+
+A rule rewrote the folders in PATH in a way Git Bash splits in two.
+
+Open the review
+
+=== board start, tab plan-map
+#555
+
+Before #556, #557, #558, #559
+
+#543
+
+Nothing builds on it
+
+=== board start, tab goals
+A session starts in ten seconds instead of forty-three.
+
+=== board start, tab insights
+3 open rows, 2 with you.
+
+=== board start, tab progress
+Faster tests
+
+#497, since 2026-12-22
+
+The Windows run is being shortened.
+
+Running
+
+Read the notes once at session start, not once per check
+
+Waits for you
+
+Keep Windows folder lists readable for Git Bash
+
+Waits for you
+
+=== board start, tab decisions
+Merged two small fixes, #554 and #560
+
+all checks were green on today’s main. Can be undone any time, by a revert.
+
+=== board start, tab log
+Four pull requests merged: #552, #553, #554 and #560. Session start now has its own check command.
+
+Five new pull requests opened, #555 to #559.
+
+2026-12-22 #555 Read the notes once at session start, not once per check
+
+2026-12-22 #543 Keep Windows folder lists readable for Git Bash
+
+2026-12-22 #497 Faster tests
+
+=== board triage, tab needs-you
+Prove that moved code was only moved
+
+#486, 8565 changed lines in 171 files, since 2026-12-19
+
+Files that were only moved no longer need reading. Nine more pieces build on it.
+
+Open the review
+
+=== board triage, tab plan-map
+#486
+
+Before #300, #326, #487, #488, #489, #490, #491, #492, #493, #494, #495, #299, #301, #302, #303, #304, #305, #306, #307, #308, #309, #311, #312, #317, #318, #319, #320, #322, #323, #324
+
+#299
+
+Before #301, #302, #303, #304, #305, #306, #307, #308, #309, #311, #312, #317, #318, #319, #320, #322, #323, #324
+
+=== board triage, tab goals
+You read only what a machine cannot prove.
+
+=== board triage, tab insights
+3 open rows, 1 with you.
+
+=== board triage, tab progress
+Nineteen older review triage pull requests
+
+#299, since 2026-12-19
+
+They wait for #486, which waits for your review.
+
+On hold
+
+Compare three type checkers
+
+#238, since 2026-12-22
+
+Two of three are measured.
+
+Running
+
+Prove that moved code was only moved
+
+Waits for you
+
+=== board triage, tab decisions
+A rename shows one example, not every place it touched
+
+the rest is proven the same. Can be undone until #495 is merged.
+
+=== board triage, tab log
+2026-12-19 #486 Prove that moved code was only moved
+
+2026-12-19 #299 Nineteen older review triage pull requests
+
+2026-12-22 #238 Compare three type checkers
+
+=== board issues, tab needs-you
+The next review round starts in a session without the plugin: what should it be told?
+
+#315, since 2026-12-21
+
+The loop starts its next session with a skill’s name, which that session does not know.
+
+The steps themselves: works today, with a longer message (recommended)
+Wait for the plugin: the loop stays on hold
+Refuse an issue that follows none of the repository’s forms
+
+#370, 2209 changed lines in 39 files, since 2026-12-03
+
+Issues filed from the command line skip the forms today and come out in any shape.
+
+Open the review
+
+=== board issues, tab plan-map
+#315
+
+Before #454
+
+#370
+
+Nothing builds on it
+
+#371
+
+Before #372, #374
+
+#347
+
+Nothing builds on it
+
+=== board issues, tab goals
+Issues and pull requests start the same way.
+
+=== board issues, tab insights
+4 open rows, 2 with you.
+
+=== board issues, tab progress
+Split the start of work into two skills
+
+#371, since 2026-12-03
+
+It conflicts with main, and no session is working on it.
+
+On hold
+
+Propose a plan change as a form that names each edit
+
+#347, since 2026-11-29
+
+It conflicts with main. Its session ended without solving that.
+
+On hold
+
+The next review round starts in a session without the plugin: what should it be told?
+
+Waits for you
+
+Refuse an issue that follows none of the repository’s forms
+
+Waits for you
+
+=== board issues, tab decisions
+No decisions yet.
+
+=== board issues, tab log
+2026-12-21 #315 The next review round starts in a session without the plugin: what should it be told?
+
+2026-12-03 #370 Refuse an issue that follows none of the repository’s forms
+
+2026-12-03 #371 Split the start of work into two skills
+
+2026-11-29 #347 Propose a plan change as a form that names each edit

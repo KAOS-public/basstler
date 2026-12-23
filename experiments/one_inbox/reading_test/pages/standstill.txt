@@ -1,0 +1,213 @@
+75 pieces of work stand still, 31 of them behind one review
+68 wait for you
+4 have nobody
+3 wait for something else
+Nobody is working on these
+Split the start of work into two skills
+[picture: 3 blocks]
+
+It conflicts with main, and no session is working on it. #371
+
+Put a session on it
+Propose a plan change as a form that names each edit
+[picture: 1 block]
+
+It conflicts with main. Its session ended without solving that. #347
+
+Put a session on it
+These wait for something other than an answer
+Nineteen older review triage pull requests
+[picture: 19 blocks]
+
+They wait for #486, which waits for your review. #299
+
+Say on the plan’s issue what a save changed
+[picture: 1 block]
+
+It needs #347 first, which is on the board of Issues and site. #342
+
+The port of the goals experiment to main
+[picture: 1 block]
+
+Its checks have waited for a free machine since Tuesday evening. #382
+
+A first list of what reviews keep asking for
+[picture: 1 block]
+
+It stopped at the weekly usage limit and goes on by itself on Friday. #481
+
+These wait for your answer
+
+One block is one piece of work. Press a line to answer.
+
+Prove that moved code was only moved
+4 days, about 6 h to review, and the nineteen above wait behind it
+[picture: 12 blocks]
+One shared answer for every hook that decides a tool call
+5 days, about 13 min to review
+[picture: 10 blocks]
+A plan item can say who is working on it
+5 days, about 15 min to review
+[picture: 8 blocks]
+Move the six goal pull requests onto the port to main?
+19 days, about 1 min to answer
+[picture: 6 blocks]
+Read the notes once at session start, not once per check
+1 day, about 47 min to review
+[picture: 5 blocks]
+What should a session started by another session be told first?
+4 days, about 1 min to answer
+[picture: 2 blocks]
+Must every new plan item say which problem it solves?
+18 days, about 1 min to answer
+[picture: 1 block]
+May low-risk pull requests in this repository merge without you?
+4 days, about 1 min to answer
+[picture: 1 block]
+Flows as code: accept the design or drop it?
+19 days, about 16 min to answer
+[picture: 1 block]
+Keep Windows folder lists readable for Git Bash
+1 day, about 17 min to review
+[picture: 1 block]
+Choose your own model and effort for each difficulty
+4 days, about 27 min to review
+[picture: 1 block]
+Refuse an issue that follows none of the repository’s forms
+20 days, about 1 h to review
+[picture: 1 block]
+These are moving
+
+Compare three type checkers: two of three are measured. Faster tests: the Windows run is being shortened. Let a project switch on its own hook steps: it is being planned. The setup check misses a plan site that exists: the fix is being tested. A clear error for a repository that cannot be read: a conflict with main is being solved.
+
+Sample data from basstler’s public pull requests; some wording is invented.
+
+[after pressing the line]
+Prove that moved code was only moved
+4 days, about 6 h to review, and the nineteen above wait behind it
+[picture: 12 blocks]
+
+Files that were only moved no longer need reading. Nine more pieces build on it. #486
+
+Open the review
+8565 changed lines in 171 files
+
+[after pressing the line]
+One shared answer for every hook that decides a tool call
+5 days, about 13 min to review
+[picture: 10 blocks]
+
+Two hooks each built their own answer. Now both use one. Nothing a user sees changes. #464
+
+Open the review
+328 changed lines in 10 files
+
+[after pressing the line]
+A plan item can say who is working on it
+5 days, about 15 min to review
+[picture: 8 blocks]
+
+Several orchestrators can then share a plan without starting the same item twice. #455
+
+Open the review
+382 changed lines in 10 files
+
+[after pressing the line]
+Move the six goal pull requests onto the port to main?
+19 days, about 1 min to answer
+[picture: 6 blocks]
+
+Six pull requests still build on an old experiment branch. Its content was carried over to today’s main in #382. #235
+
+Move them
+conflicts are solved once (recommended)
+Leave them
+conflicts are solved six times, later
+
+[after pressing the line]
+Read the notes once at session start, not once per check
+1 day, about 47 min to review
+[picture: 5 blocks]
+
+A server that hangs is waited for once. A check that got no answer says so instead of passing. #555
+
+Open the review
+1177 changed lines in 13 files
+
+[after pressing the line]
+What should a session started by another session be told first?
+4 days, about 1 min to answer
+[picture: 2 blocks]
+
+It is told the name of a skill, but it does not have the plugin that holds the skill, so nothing happens. #454
+
+The steps themselves
+works today, with a longer message (recommended)
+Wait for the plugin
+both pull requests stay on hold
+
+[after pressing the line]
+Must every new plan item say which problem it solves?
+18 days, about 1 min to answer
+[picture: 1 block]
+
+A new command explains any plan item, but only from what was written down. Existing plans stay as they are. #409
+
+Yes, required
+saving a new item without one is refused (recommended)
+No, optional
+the command says nothing about those items
+
+[after pressing the line]
+May low-risk pull requests in this repository merge without you?
+4 days, about 1 min to answer
+[picture: 1 block]
+
+Low risk means routine, judged fit, all tests green on today’s main, and no change to hooks, stored files, defaults or permissions. #477
+
+Yes, low-risk only
+you see them afterwards and can undo them (recommended)
+No, I merge all
+each one waits for you
+
+[after pressing the line]
+Flows as code: accept the design or drop it?
+19 days, about 16 min to answer
+[picture: 1 block]
+
+The trial wrote one real process as plain Python and drew its picture from that code. Try it before you answer, about 15 minutes. #396
+
+Accept
+it is cut into small pull requests (recommended)
+Drop
+#396 is closed
+
+[after pressing the line]
+Keep Windows folder lists readable for Git Bash
+1 day, about 17 min to review
+[picture: 1 block]
+
+A rule rewrote the folders in PATH in a way Git Bash splits in two. #543
+
+Open the review
+428 changed lines in 14 files
+
+[after pressing the line]
+Choose your own model and effort for each difficulty
+4 days, about 27 min to review
+[picture: 1 block]
+
+A table with a missing row is refused, never filled in with a dearer model. #480
+
+Open the review
+675 changed lines in 23 files
+
+[after pressing the line]
+Refuse an issue that follows none of the repository’s forms
+20 days, about 1 h to review
+[picture: 1 block]
+
+Issues filed from the command line skip the forms today and come out in any shape. #370
+
+Open the review
+2209 changed lines in 39 files

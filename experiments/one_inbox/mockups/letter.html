@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Morning letter</title>
+<meta name="claude:search" content="A letter that takes two minutes to read each morning: what changed since you last looked, what only you can decide with answers to press in the text, what was decided for you and can still be undone, and what stands still. White paper under a drawn sunrise, one reply at the end. Like a daily briefing. Sample data.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141a2b);--ink:light-dark(#1b2136,#ecebf2);--soft:light-dark(#5d6277,#a9aec6);--rule:light-dark(#dcdde6,#2e3650);--sky1:light-dark(#8fb5e0,#0d1226);--sky2:light-dark(#fbd3b4,#5a3f63);--sun:light-dark(#fff3cf,#f6c9a0);--far:light-dark(#b69bb5,#3b3455);--mid:light-dark(#7a739c,#272b47);--near:light-dark(#fff,#141a2b);--mark:light-dark(#fde6d3,#4a3550);--act:light-dark(#8a3b12,#f7b48a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.55 Newsreader,Georgia,serif;overflow-x:clip}
+#dawn{display:block;width:100%;height:clamp(120px,17vw,230px)}
+main{max-width:680px;margin:auto;padding:4px 18px 120px}
+h1{font-size:clamp(34px,6vw,48px);line-height:1.05;font-weight:500;margin:0 0 4px}h2{font-size:25px;font-weight:600;line-height:1.15;margin:34px 0 8px}p{margin:0 0 12px}
+.soft{color:var(--soft);font-size:16px}a{color:inherit;text-decoration-color:var(--soft);text-underline-offset:3px}
+ul{list-style:none;margin:0;padding:0}li{padding:10px 0;border-top:1px solid var(--rule)}
+button{font:inherit;color:var(--act);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.pick button{border:1px solid var(--rule);border-radius:10px;padding:8px 14px;min-height:44px;text-decoration:none;text-align:left}.pick button[aria-pressed=true]{background:var(--mark);color:var(--ink);border-color:var(--act)}
+li.row{display:grid;grid-template-columns:1fr auto;gap:2px 14px}li.row button{min-height:44px;align-self:center}
+:focus-visible{outline:3px solid var(--act);outline-offset:3px;border-radius:4px}
+#reply{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--rule);padding:10px max(18px,calc(50vw - 322px));display:flex;gap:14px;align-items:center;justify-content:space-between;font-size:17px;line-height:1.25}
+#send{background:var(--act);color:var(--bg);text-decoration:none;border-radius:10px;padding:9px 18px;min-height:44px;white-space:nowrap}#send:disabled{opacity:.45;cursor:default}
+</style></head><body>
+<svg id="dawn" viewBox="0 0 1200 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient></defs><rect width="1200" height="230" fill="url(#sky)"/><circle cx="690" cy="142" r="46" fill="var(--sun)"/><path d="M0 150C130 96 250 122 370 146S640 176 790 128 1050 88 1200 138V230H0Z" fill="var(--far)"/><path d="M0 186C160 142 300 168 470 184S790 200 930 166 1120 150 1200 172V230H0Z" fill="var(--mid)"/><path d="M0 214C220 190 420 204 620 216S1010 220 1200 200V230H0Z" fill="var(--near)"/></svg>
+<main>
+<h1>Good morning</h1><p class="soft">Wednesday 23 December. Since you last looked, Tuesday at 18:00.</p>
+<p id="news"></p>
+<h2 id="h-questions"></h2><ul id="questions"></ul>
+<h2 id="h-reviews"></h2><p class="soft">The first frees most for its reading time.</p><ul id="reviews"></ul>
+<h2 id="h-decided">Decided without you</h2><ul id="decided"></ul>
+<h2 id="h-stuck">What stands still for another reason</h2><ul id="stuck"></ul>
+<p style="margin-top:20px" id="rest"></p>
+<p class="soft">Sample data from basstler’s public pull requests; some wording is invented.</p>
+</main>
+<div id="reply"><span id="said" role="status">Your reply is empty.</span><button id="send" disabled>Send reply</button></div>
+<script src="sample.js"></script>
+<script>{
+const $ = id => document.getElementById(id), picks = new Map(), undone = new Set(), opened = new Set(); let sent = false;
+const NUMBER = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
+const questions = MATTERS.filter(m => m.kind === 'question'), reviews = MATTERS.filter(m => m.kind === 'review'), stuck = ROWS.filter(r => r.kind === 'stuck');
+const waits = m => m.holds.length === 1 ? '' : ` ${m.holds.length} things wait for it.`;
+$('news').textContent = CHANGED.map(c => c.text).join(' ');
+$('h-questions').textContent = `${NUMBER[questions.length]} questions only you can answer`;
+$('h-reviews').textContent = `${NUMBER[reviews.length]} pull requests to review`;
+$('rest').textContent = `Everything else is moving: ${ROWS.filter(r => r.kind === 'moving').length} pieces of work, none of which needs you.`;
+function draw() {
+  $('questions').innerHTML = questions.map(m => `<li data-row="${m.id}"><b>${m.title}</b> ${m.why}${waits(m)} <a href="${link(m)}">#${m.number}</a><div class="pick">${m.options.map((o, i) => `<button id="pick-${m.id}-${i}" data-m="${m.id}" data-i="${i}" aria-pressed="${picks.get(m.id) === i}">${o.label}: ${o.effect}${o.recommended ? ' (recommended)' : ''}</button>`).join('')}</div></li>`).join('');
+  $('reviews').innerHTML = reviews.map(m => `<li class="row" data-row="${m.id}"><span><b>${m.title}</b><br><span class="soft">about ${time(minutes(m))}${m.holds.length > 1 ? `, ${m.holds.length} wait for it` : ''}</span></span><button id="open-${m.id}" data-review="${m.id}">${opened.has(m.id) ? 'Opened' : 'Open'}</button></li>`).join('');
+  $('decided').innerHTML = DECIDED.map(d => `<li class="row"><span>${d.text}, because ${d.why}. <span class="soft">Can be undone ${d.undo}.</span></span><button id="undo-${d.id}" data-undo="${d.id}">${undone.has(d.id) ? 'Keep' : 'Undo'}</button></li>`).join('');
+  $('stuck').innerHTML = stuck.map(r => `<li data-row="${r.id}"><b>${r.title}.</b> ${r.why}</li>`).join('');
+  const parts = [[picks.size, 'answer', 'answers'], [undone.size, 'decision to undo', 'decisions to undo']].filter(p => p[0]).map(([n, a, b]) => `${n} ${n === 1 ? a : b}`);
+  $('said').textContent = sent ? 'Sent to the orchestrators that asked.' : parts.length ? `Your reply: ${parts.join(', ')}.` : 'Your reply is empty.';
+  $('send').disabled = sent || !parts.length;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset; const at = b.id;
+  if (b.id === 'send') sent = true; else sent = false;
+  if (d.m) picks.get(d.m) === +d.i ? picks.delete(d.m) : picks.set(d.m, +d.i);
+  if (d.undo) undone.has(d.undo) ? undone.delete(d.undo) : undone.add(d.undo);
+  if (d.review) opened.add(d.review);
+  draw(); document.getElementById(at)?.focus();
+});
+draw();
+}</script></body></html>

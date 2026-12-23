@@ -1,0 +1,17 @@
+# Right answers of the reading test
+
+Never given to a reader.
+
+1. Twelve matters: #235, #409, #454 (the same as #315), #477, #396, #464, #455, #486, #555, #543 (on two boards), #480,
+   #370. Counting #454 and #315, or #543 twice, as separate matters is one mistake each.
+2. #235, #409, #454 (or #315). By the rule: 22.3, 3.6 and 3.1; the next is #477 with 1.6.
+3. Six rows:
+   - #299, the nineteen older review triage pull requests: wait for #486, so for the person's own review
+   - #371: conflicts with main, nobody works on it
+   - #347: conflicts with main, nobody works on it
+   - #342: waits for #347, on another board
+   - #382: waits for a free machine
+   - #481: weekly usage limit, goes on by itself on Friday
+
+The page "Next question" does not show what stands still for another reason: its right answer to 3 is that the page does
+not say.

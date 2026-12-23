@@ -95,3 +95,17 @@ A page also has to work at 390 px and at 1440 px, in light and in dark, with not
 
 The rows are a sample from one repository, the minutes are calculated, and the readers are models. Whether the person
 decides faster, or better, shows only in use.
+
+## Notes added later
+
+**2026-12-23, after the mock-ups were measured.** Nothing above was changed.
+
+- *A counting mistake, corrected against the new pages.* The first count took the tab names again on each of the seven
+  boards, although the rule above says never the same line twice. Corrected, the boards need 592 words for task 1
+  instead of 692, and every new page looks worse for it.
+- *The word target of task 3 could not be met.* The six rows that stand still have 119 words of title and reason; 30 %
+  of the boards' 378 words is 113. The target was set without knowing that, and it stays as committed: missed.
+- *"No page meets task 1 or task 3 at all" can be read two ways.* Task 1 is met by one page, task 3 by none. The report
+  gives both facts and lets neither reading hide the other.
+- *A reader who skims only the titles* on the seven boards needs 140 words for task 1, fewer than any new page read in
+  full. What remains then are the seven pages to open and the two matters met twice.

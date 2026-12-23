@@ -1,0 +1,70 @@
+Good morning
+
+Wednesday 23 December. Since you last looked, Tuesday at 18:00.
+
+Four pull requests merged: #552, #553, #554 and #560. Session start now has its own check command. Five new pull requests opened, #555 to #559.
+
+Five questions only you can answer
+Move the six goal pull requests onto the port to main? Six pull requests still build on an old experiment branch. Its content was carried over to today’s main in #382. 6 things wait for it. #235
+Move them: conflicts are solved once (recommended)
+Leave them: conflicts are solved six times, later
+Must every new plan item say which problem it solves? A new command explains any plan item, but only from what was written down. Existing plans stay as they are. #409
+Yes, required: saving a new item without one is refused (recommended)
+No, optional: the command says nothing about those items
+What should a session started by another session be told first? It is told the name of a skill, but it does not have the plugin that holds the skill, so nothing happens. 2 things wait for it. #454
+The steps themselves: works today, with a longer message (recommended)
+Wait for the plugin: both pull requests stay on hold
+May low-risk pull requests in this repository merge without you? Low risk means routine, judged fit, all tests green on today’s main, and no change to hooks, stored files, defaults or permissions. #477
+Yes, low-risk only: you see them afterwards and can undo them (recommended)
+No, I merge all: each one waits for you
+Flows as code: accept the design or drop it? The trial wrote one real process as plain Python and drew its picture from that code. Try it before you answer, about 15 minutes. #396
+Accept: it is cut into small pull requests (recommended)
+Drop: #396 is closed
+Seven pull requests to review
+
+The first frees most for its reading time.
+
+One shared answer for every hook that decides a tool call
+about 13 min, 10 wait for it
+Open
+A plan item can say who is working on it
+about 15 min, 8 wait for it
+Open
+Prove that moved code was only moved
+about 6 h, 31 wait for it
+Open
+Read the notes once at session start, not once per check
+about 47 min, 5 wait for it
+Open
+Keep Windows folder lists readable for Git Bash
+about 17 min
+Open
+Choose your own model and effort for each difficulty
+about 27 min
+Open
+Refuse an issue that follows none of the repository’s forms
+about 1 h
+Open
+Decided without you
+Merged two small fixes, #554 and #560, because all checks were green on today’s main. Can be undone any time, by a revert.
+Undo
+Cut six planned pull requests into ten, because three were too big to read. Can be undone until #464 is merged.
+Undo
+A plan that names its worker in a broken way is left off the site, because showing it without the name would hide the mistake. Can be undone until #455 is merged.
+Undo
+A rename shows one example, not every place it touched, because the rest is proven the same. Can be undone until #495 is merged.
+Undo
+What stands still for another reason
+Nineteen older review triage pull requests. They wait for #486, which waits for your review.
+Split the start of work into two skills. It conflicts with main, and no session is working on it.
+Propose a plan change as a form that names each edit. It conflicts with main. Its session ended without solving that.
+Say on the plan’s issue what a save changed. It needs #347 first, which is on the board of Issues and site.
+The port of the goals experiment to main. Its checks have waited for a free machine since Tuesday evening.
+A first list of what reviews keep asking for. It stopped at the weekly usage limit and goes on by itself on Friday.
+
+Everything else is moving: 5 pieces of work, none of which needs you.
+
+Sample data from basstler’s public pull requests; some wording is invented.
+
+Your reply is empty.
+Send reply
