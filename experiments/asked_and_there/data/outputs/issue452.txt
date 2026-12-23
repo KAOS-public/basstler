@@ -1,0 +1,4 @@
+$ basstler orchestration --help | grep -E "^│ [a-z]"; basstler --help | grep -ic board
+│ delegation  Print the delegation to append to the system prompt of a session │
+0
+[exit 1]

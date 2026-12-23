@@ -1,0 +1,9 @@
+$ basstler land 1 --check; basstler stack --help | grep -E "^│ [a-z]"
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ Unknown command "land". Available commands: skills, plan-site, recommender,  │
+│ setup, orchestration, plan-handover, repository-rules, plan-tracking-issue,  │
+│ ...                                                                          │
+╰──────────────────────────────────────────────────────────────────────────────╯
+│ restack  Rebase every branch of the stack a branch or pull request belongs   │
+│ show     Print the stack a branch or pull request belongs to, as JSON.       │
+[exit 0]

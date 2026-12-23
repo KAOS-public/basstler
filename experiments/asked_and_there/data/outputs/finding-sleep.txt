@@ -1,0 +1,66 @@
+$ b maintenance --upstream-read action run-report 2>&1 | tail -4; echo exit ${PIPESTATUS[0]}
+  File "basstler/packages/reviews/src/basstler/upstream_reviews/action/read.py", line 122, in wait
+    time.sleep(seconds=self.poll_interval)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: time.sleep() takes no keyword arguments
+exit 1
+[exit 0]
+$ b maintenance prepare 2>&1 | grep -v 'cannot be read'; b maintenance run-report --summaries ../w/sum.json; echo exit $?
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "basstler/packages/stack/src/basstler/maintenance/__main__.py", line 113, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "basstler/packages/stack/src/basstler/maintenance/__main__.py", line 74, in main
+    status = _dispatch()
+  File "basstler/packages/stack/src/basstler/maintenance/__main__.py", line 103, in _dispatch
+    return requested.run(maintenance=maintenance, arguments=arguments)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "basstler/packages/stack/src/basstler/maintenance/commands.py", line 345, in run
+    stack = maintenance.fresh_stack().scoped_to(branch_name=arguments.stacked_on)
+            ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "basstler/packages/stack/src/basstler/maintenance/commands.py", line 226, in fresh_stack
+    pull_requests=list(self.export_board().pull_requests)
+                       ~~~~~~~~~~~~~~~~~^^
+  File "basstler/packages/stack/src/basstler/maintenance/commands.py", line 215, in export_board
+    upstream_pull_requests = self.upstream_pull_requests()
+  File "basstler/packages/stack/src/basstler/maintenance/commands.py", line 167, in upstream_pull_requests
+    return read.wait(
+           ~~~~~~~~~^
+        timeout=self.action_timeout, commit=read.send()
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ).upstream_pull_requests
+    ^
+  File "basstler/packages/reviews/src/basstler/upstream_reviews/action/read.py", line 122, in wait
+    time.sleep(seconds=self.poll_interval)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: time.sleep() takes no keyword arguments
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "basstler/packages/stack/src/basstler/maintenance/__main__.py", line 113, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "basstler/packages/stack/src/basstler/maintenance/__main__.py", line 74, in main
+[... 13 lines left out]
+    ^
+  File "basstler/packages/stack/src/basstler/maintenance/commands.py", line 651, in perform
+    stack = maintenance.fresh_stack().scoped_to(branch_name=stacked_on)
+            ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "basstler/packages/stack/src/basstler/maintenance/commands.py", line 226, in fresh_stack
+    pull_requests=list(self.export_board().pull_requests)
+                       ~~~~~~~~~~~~~~~~~^^
+  File "basstler/packages/stack/src/basstler/maintenance/commands.py", line 215, in export_board
+    upstream_pull_requests = self.upstream_pull_requests()
+  File "basstler/packages/stack/src/basstler/maintenance/commands.py", line 167, in upstream_pull_requests
+    return read.wait(
+           ~~~~~~~~~^
+        timeout=self.action_timeout, commit=read.send()
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ).upstream_pull_requests
+    ^
+  File "basstler/packages/reviews/src/basstler/upstream_reviews/action/read.py", line 122, in wait
+    time.sleep(seconds=self.poll_interval)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: time.sleep() takes no keyword arguments

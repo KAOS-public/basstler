@@ -1,0 +1,65 @@
+# What is broken or missing on main at 1fe7a39d6, each with a check that fails there.
+# brought_by: what the heads of the 129 open pull requests change about it.
+sleep:
+  finding: "Waiting for the upstream reviews crashes. On a fork with the upstream-reviews Action, a stack pass in a cloud session stops there, and so does /upstream-reviews anywhere."
+  where: "packages/reviews/src/basstler/upstream_reviews/action/read.py:122 and mirror/refresh.py:214 call time.sleep(seconds=...), which takes no keyword. In every release from v7.0.0 to v7.0.20."
+  check: "grep -rn 'time.sleep(seconds=' packages/*/src"
+  passes_when: "it prints nothing"
+  raw: [finding-sleep.txt, "33.txt", "40.txt"]
+  brought_by: "none. The 74 heads without the line are older than the change that brought it."
+  cases: [33, 40]
+hooks-bash:
+  finding: "The session hooks still read, commit and push the notes branch in bash of their own."
+  check: "grep -lE 'git .*(worktree add|cat-file|show) .*PERSONAL_NOTES_REFERENCE' plugin/hooks/*.sh"
+  passes_when: "it prints nothing"
+  brought_by: "in part: the open pull requests whose branch starts with claude/224-; the furthest leaves 7 of the 8 scripts"
+  cases: [37]
+path-text:
+  finding: "`code-rules check` and `fix` pass over most places where a path becomes text: `str(report)`, `f\"{report}\"`."
+  check: "basstler code-rules check --all-lines variants.py   # the file in outputs/42.txt"
+  passes_when: "it names lines 19 to 23 and 26"
+  raw: ["42.txt", pull-request-611.txt]
+  brought_by: "#611 names line 26 only; #649 names none"
+  cases: [42]
+model-command:
+  finding: "The command copied for a new session does not choose the model; the button says to run /model first."
+  check: "press Start now on a plan's page and paste"
+  passes_when: "the session runs on the recommended model"
+  raw: ["52.txt"]
+  brought_by: "none"
+  cases: [52]
+command-line:
+  finding: "Saving a plan, one stack pass, publishing the site and reading upstream reviews have no `basstler` command; they need `python -m basstler...` or a script's path."
+  check: "basstler --help"
+  passes_when: "it lists them"
+  brought_by: "none"
+  cases: [28]
+actions-usage:
+  finding: "The count of Actions runs still picks its numbers out of GitHub's answer by hand, beside the class that reads the same list."
+  check: "grep -n 'workflow_runs' packages/github/src/basstler/github/actions_usage.py"
+  passes_when: "it prints nothing"
+  raw: ["21.txt"]
+  brought_by: "none"
+  cases: [21]
+plan-indent:
+  finding: "Saving a plan whose lists are not indented, as PyYAML writes them, over one whose lists are, with an item added, ends in a parser's traceback that blames the file."
+  check: "plugin/hooks/save-plan.sh <plan> --manifest unindented.yaml --roadmap roadmap.md"
+  passes_when: "it saves, or says in one sentence what to change"
+  raw: [finding-plan-indent.txt, pull-request-645.txt, pull-request-646.txt]
+  brought_by: "none; #645 and #646, which change plan saves, fail in the same way"
+unread-checks:
+  finding: "When GitHub cannot say how one commit's checks went, after three tries the whole plan site build stops."
+  check: "build the site with GitHub answering 502 for one commit's checks"
+  passes_when: "the page is built and shows that item as not read"
+  raw: ["30.txt"]
+  brought_by: "not found in what #643 and #652 change there; not run on their heads"
+publication-help:
+  finding: "`plan_site.publication --help` still promises a build on every change of a pull request, which was taken back."
+  check: "python -m basstler.plan_site.publication --help"
+  passes_when: "it promises a build on a push to the notes branch only"
+  brought_by: "none; the three that change this file keep the sentence"
+gate-words:
+  finding: "When the upstream-reviews Action is missing, the setup check says the skill reads the upstream itself. It no longer does."
+  check: "grep -n 'from the session instead' plugin/hooks/check-setup.sh"
+  passes_when: "it prints nothing"
+  brought_by: "none; the pull requests moving this file to Python (#605 to #641) carry the sentence along"

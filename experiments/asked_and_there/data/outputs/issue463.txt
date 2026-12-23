@@ -1,0 +1,8 @@
+$ echo "{\"session_id\":\"s\",\"transcript_path\":\"/dev/null\",\"cwd\":\"$PWD\",\"hook_event_name\":\"PreToolUse\",\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"rm -rf build\"},\"tool_use_id\":\"t\"}" | CLAUDE_PROJECT_DIR=$PWD $BASSTLER_PLUGIN_ROOT/hooks/basstler.sh playbook.tool_call 2>&1 |
+dispatchers registered: 0
+[exit 0]
+$ basstler hooks check 2>&1 | head -3
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ Unknown command "hooks". Available commands: skills, plan-site, recommender, │
+│ setup, orchestration, plan-handover, repository-rules, plan-tracking-issue,  │
+[exit 0]

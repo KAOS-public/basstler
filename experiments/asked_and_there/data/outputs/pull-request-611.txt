@@ -1,0 +1,4 @@
+$ basstler code-rules check --all-lines variants.py; python -c "import basstler.code_rules as c; print(c.__path__)"
+variants.py:26: builds a file URL by putting a path after file://, which gives no valid URL for a Windows path; call as_uri() on the path; `basstler code-rules fix` fixes it
+['scratch/heads/611/packages/rules/src/basstler/code_rules']
+[exit 0]

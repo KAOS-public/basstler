@@ -1,0 +1,7 @@
+$ $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh demo --manifest ../w/dated.yaml --roadmap ../w/roadmap.md 2>&1 | grep -v "cannot be read" | tail -4; $BASSTLER_PLUGIN_ROOT/hooks/session-start.sh 2>&1 | grep -icE "on track|target|late by"
+   cf83491..dfe34b8  HEAD -> claude/personal-notes
+Saved plan 'demo' (plan.yaml, roadmap.md, and the branch index) back to 'claude/personal-notes' on 'origin'.
+Started the plan site build in scratch-owner/stack-board.
+The plan's page on the plan site: https://scratch-owner.github.io/stack-board/scratch-owner/project/demo/
+0
+[exit 1]

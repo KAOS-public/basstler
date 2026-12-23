@@ -1,0 +1,11 @@
+$ for f in claimed reclaimed; do $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh demo --manifest ../w/$f.yaml --roadmap ../w/roadmap.md 2>&1 | grep -vE "cannot (be )?read|plan site" | tail -6; done; git show origin/claude/personal-notes:.claude/personal/plans/demo/plan.yaml | grep -A2 holder
+item 'feat-b' claim names @someone-else (one), but @scratch-owner (vm) is saving
+Suggestion: write a claim only in your own name; the holder claims for themselves
+Nothing was saved - fix what is named above and save again.
+To https://github.com/scratch-owner/project
+   d31d34e..113995e  HEAD -> claude/personal-notes
+Saved plan 'demo' (plan.yaml, roadmap.md, and the branch index) back to 'claude/personal-notes' on 'origin'.
+    holder:
+      login: scratch-owner
+      session_or_machine: vm
+[exit 0]

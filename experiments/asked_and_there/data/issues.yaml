@@ -1,0 +1,33 @@
+# The six open issues: what each asks for, tried on main at 1fe7a39d6.
+446:
+  promise: "A plan item says who is working on it, so two sessions do not start the same one."
+  verdict: not there
+  try: "plugin/hooks/save-plan.sh <plan>   # over an item someone else has claimed"
+  saw: "The save goes through without a word, and the other person's claim is gone."
+  waits_in: "pull requests #455 to #462. On the last one the same save is refused by name, and your session's own claim is saved."
+447:
+  promise: "Land a pull request only when the checks ran on its merge with today's main."
+  verdict: not there
+  try: "basstler land <pull request> --check"
+  saw: "Unknown command \"land\"."
+448:
+  promise: "Give a track a target date and be told whether you are on time."
+  verdict: not there
+  try: "plugin/hooks/save-plan.sh <plan>   # with `target: 2026-12-01` on a track, then start a session"
+  saw: "The date is saved without a word and nothing ever reads it, though it is past."
+452:
+  promise: "One page per run that shows what needs you first, and takes your answers."
+  verdict: not there
+  try: "basstler orchestration --help"
+  saw: "One command, which prints a text for a new session. No board."
+463:
+  promise: "Let a project's own rule refuse a command before it runs, and check that the hooks are live."
+  verdict: not there
+  try: "basstler hooks check"
+  saw: "Unknown command \"hooks\"."
+  waits_in: "pull requests #464 to #473. On the last one a rule of mine refuses `rm -rf`, but only when I call the check by hand; that it is called by itself is issue 475."
+475:
+  promise: "Switch such rules on for one project, without waiting for a new plugin."
+  verdict: not there
+  try: "grep -c playbook.tool_call plugin/hooks/hooks.json"
+  saw: "0: no hook calls a project's rule, on main or on pull request #473."

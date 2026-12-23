@@ -1,0 +1,6 @@
+$ $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh demo --manifest ../w/unindented.yaml --roadmap ../w/roadmap.md 2>&1 | grep -v "cannot be read" | tail -4
+  in "<unicode string>", line 45, column 1:
+    - id: new-one
+    ^
+Nothing was saved - fix what is named above and save again.
+[exit 0]
