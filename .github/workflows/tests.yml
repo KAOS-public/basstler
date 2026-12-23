@@ -108,6 +108,19 @@ jobs:
       - name: Fail on a crossing the base does not have
         run: python -m basstler code-rules new-crossings "$BASE_COMMIT"
 
+      # Reported without failing the job, until its reports have proved right. The test
+      # data breaks rules on purpose, so it is left out as the commit hook leaves it out.
+      - name: Report the code the pull request adds that breaks a checked rule
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        shell: bash
+        run: >-
+          git diff -z --name-only --diff-filter=d HEAD^1 --
+          '*.py' '*pyproject.toml' ':!test_support/basstler_testing/dataset'
+          | xargs --null --no-run-if-empty
+          python -m basstler code-rules check --since HEAD^1 2>&1
+          | tee -a "$GITHUB_STEP_SUMMARY"
+
       # Reported without failing the job: basstler keeps imports from typing, which
       # krrood check refuses.
       - name: Report what krrood check finds on the changed lines

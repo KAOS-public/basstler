@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from basstler.code_rules.checker import DiffHeaderGroup, StagedLines
+from basstler.code_rules.checker import ChangedLines, DiffHeaderGroup
 from basstler.code_rules.package_boundaries import EXTRA_MARKER, InstalledLibraries
 from basstler.code_rules.prose_length import SourceProse, ToolDirective
 from basstler.code_rules.rule import Section
@@ -39,11 +39,11 @@ def test_a_file_header_and_a_changed_block_header_are_read_from_a_diff(
     """
     Each diff line is listed beside the file, first line and line count read from it.
     """
-    found = StagedLines.diff_header.search(line)
+    found = ChangedLines.diff_header.search(line)
 
     assert (
         (
-            found[DiffHeaderGroup.STAGED_FILE],
+            found[DiffHeaderGroup.CHANGED_FILE],
             found[DiffHeaderGroup.FIRST_LINE],
             found[DiffHeaderGroup.LINE_COUNT],
         )

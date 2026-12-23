@@ -59,6 +59,41 @@ def test_checking_without_paths_checks_the_staged_files(tmp_path, monkeypatch):
     assert check() == CodeRulesExitCode.CHANGES_NEEDED
 
 
+@pytest.mark.parametrize(
+    ("base", "expected"),
+    [
+        ("HEAD^", CodeRulesExitCode.CHANGES_NEEDED),
+        ("HEAD", CodeRulesExitCode.SUCCESS),
+    ],
+    ids=["before the violation", "holding the violation"],
+)
+def test_checking_since_a_commit_reports_only_what_was_added_after_it(
+    base, expected, tmp_path, monkeypatch
+):
+    """
+    A committed pattern written as text fails the check only since a commit without it.
+    """
+    NewRepositoryFile(source=DocstringSnippet.DOCUMENTED_MODULE).commit_into(
+        directory=tmp_path
+    )
+    NewRepositoryFile(
+        source=PatternSnippet.HAND_WRITTEN, name="pattern.py"
+    ).commit_into(directory=tmp_path)
+    monkeypatch.chdir(tmp_path)
+
+    assert check(since=base) == expected
+
+
+def test_every_line_and_a_change_cannot_both_be_checked():
+    """
+    Asking for every line and for the change since a commit at once is refused.
+    """
+    with pytest.raises(SystemExit) as refusal:
+        code_rules_app([CodeRulesCommand.CHECK, "--all-lines", "--since", "HEAD"])
+
+    assert refusal.value.code != CodeRulesExitCode.SUCCESS
+
+
 def test_checking_a_path_that_does_not_exist_fails_naming_it(
     tmp_path, monkeypatch, capsys
 ):

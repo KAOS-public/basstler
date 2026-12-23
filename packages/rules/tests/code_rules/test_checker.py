@@ -19,11 +19,13 @@ from basstler.code_rules.checker import (
     CodeRuleChecker,
     CheckerSuite,
     CodeRuleViolation,
+    LinesSinceCommit,
     StagedLines,
 )
 from basstler.code_rules.prose_length import ProseLengthChecker
 from basstler.code_rules.rule_module import RuleModule
 from basstler.git.commands import GitCommandRunner
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import (
     DownstreamRequirementSnippet,
@@ -53,15 +55,15 @@ def test_only_code_the_staged_change_touches_is_reported(repository):
     docstring the staged change appends is reported.
     """
     path = repository / "module.py"
-    committed_lines = len(path.read_text(encoding="utf-8").splitlines())
+    committed_lines = len(TextFile(path=path).read().splitlines())
     with path.open("a", encoding="utf-8") as source:
         source.write(
-            f"\n{ProseSnippet.OVERLONG_ATTRIBUTE_DOCSTRING.read_text(encoding='utf-8')}"
+            f"\n{TextFile(path=ProseSnippet.OVERLONG_ATTRIBUTE_DOCSTRING).read()}"
         )
     GitCommandRunner(working_directory=repository).run("add", "module.py")
     checker_suite = CheckerSuite(
         checkers=(ProseLengthChecker(),),
-        staged=StagedLines(git=GitCommandRunner(working_directory=repository)),
+        changed_lines=StagedLines(git=GitCommandRunner(working_directory=repository)),
     )
 
     violations = checker_suite.violations(paths=[path])
@@ -78,12 +80,38 @@ def test_code_a_staged_move_carries_over_unchanged_is_not_reported(repository):
     GitCommandRunner(working_directory=repository).run("mv", "module.py", "moved.py")
     checker_suite = CheckerSuite(
         checkers=(ProseLengthChecker(),),
-        staged=StagedLines(git=GitCommandRunner(working_directory=repository)),
+        changed_lines=StagedLines(git=GitCommandRunner(working_directory=repository)),
     )
 
     violations = checker_suite.violations(paths=[repository / "moved.py"])
 
     assert violations == []
+
+
+# %% the change since a commit
+
+
+def test_only_lines_of_the_branch_are_changed_since_a_commit_it_left(repository):
+    """
+    A line the branch commits is changed since the commit it started from and since a
+    later one beside it, whose own lines the branch lacks.
+    """
+    path = repository / "module.py"
+    git = GitCommandRunner(working_directory=repository)
+    start = git.run("rev-parse", "HEAD").strip()
+    committed = TextFile(path=path).read()
+    line_count = len(committed.splitlines())
+    TextFile(path=path).write(text=f"{committed}beside = 1\nbeside_too = 2\n")
+    git.run("commit", "--quiet", "--all", "-m", "Beside the branch")
+    beside = git.run("rev-parse", "HEAD").strip()
+    git.run("checkout", "--quiet", "--detach", start)
+    TextFile(path=path).write(text=f"{committed}on_the_branch = 1\n")
+    git.run("commit", "--quiet", "--all", "-m", "On the branch")
+
+    assert [
+        LinesSinceCommit(git=git, commit=commit).find_changed_lines(path=path)
+        for commit in (start, beside)
+    ] == [{line_count + 1}] * 2
 
 
 # %% the kind of file each checker reads

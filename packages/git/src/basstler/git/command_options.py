@@ -217,6 +217,11 @@ class GitOption(StrEnum):
     Lists the tags instead of creating one.
     """
 
+    MERGE_BASE = "--merge-base"
+    """
+    Compares with the last commit shared with the one named instead of with that one.
+    """
+
     MERGED = "--merged"
     """
     Lists only what the named commit's history holds.

@@ -6,12 +6,14 @@ generating ``AGENTS.md`` from them.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Annotated
 
-from cyclopts import App
+from cyclopts import App, Group, Parameter
 from cyclopts.types import ExistingPath
+from cyclopts.validators import MutuallyExclusive
 
 from basstler.code_modification.source_file import EditablePythonSourceFile
-from basstler.code_rules.checker import CheckerSuite, StagedLines
+from basstler.code_rules.checker import CheckerSuite, LinesSinceCommit, StagedLines
 from basstler.code_rules.commands import CodeRulesCommand
 from basstler.code_rules.fixes import SourceFixer
 from basstler.code_rules.instructions import AgentsInstructions
@@ -32,7 +34,8 @@ This module's logger, which is also what its commands print through.
 
 
 NO_LINE_CHECKED_MESSAGE = (
-    "No line was checked: stage the change, or give --all-lines with the Python or "
+    "No line was checked: stage the change, name a commit before it "
+    "with --since, or give --all-lines with the Python or "
     "pyproject.toml files to check."
 )
 """
@@ -68,25 +71,40 @@ code_rules_app = App(
 The ``code-rules`` command group.
 """
 
+CHECKED_LINES = Group("Checked lines", validator=MutuallyExclusive())
+"""
+The options of ``check`` that choose the lines checked, of which one can be given.
+"""
+
 
 @code_rules_app.command(name=CodeRulesCommand.CHECK)
 def check(
-    paths: list[ExistingPath] | None = None, *, all_lines: bool = False
+    paths: list[ExistingPath] | None = None,
+    *,
+    all_lines: Annotated[bool, Parameter(group=CHECKED_LINES)] = False,
+    since: Annotated[str | None, Parameter(group=CHECKED_LINES)] = None,
 ) -> CodeRulesExitCode:
     """
     Report the code in *paths* that breaks a rule a checker enforces.
 
     :param paths: The Python files and ``pyproject.toml`` files to check, the files the
-        staged change touches when none are given.
-    :param all_lines: Check every line of each file, not only those the staged change
+        change touches when none are given.
+    :param all_lines: Check every line of each file, not only those the change
         touches; *paths* still decides which files are checked.
+    :param since: The commit the checked out files are compared with to find the
+        change; the staged change when none is given.
     """
-    staged = StagedLines(git=GitCommandRunner(working_directory=Path.cwd()))
+    git = GitCommandRunner(working_directory=Path.cwd())
+    changed_lines = (
+        StagedLines(git=git)
+        if since is None
+        else LinesSinceCommit(git=git, commit=since)
+    )
     checker_suite = CheckerSuite(
         checkers=ProjectCodeRules.from_project(project_root=Path.cwd()).checkers,
-        staged=None if all_lines else staged,
+        changed_lines=None if all_lines else changed_lines,
     )
-    checked_paths = paths or staged.files
+    checked_paths = paths or changed_lines.files
     if not checker_suite.has_lines_to_check(paths=checked_paths):
         logger.info(NO_LINE_CHECKED_MESSAGE)
     violations = checker_suite.violations(paths=checked_paths)

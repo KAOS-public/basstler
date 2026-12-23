@@ -123,7 +123,7 @@ class CodeRuleChecker(ABC):
         """
 
 
-# %% the staged change
+# %% the change checked
 
 
 class DiffHeaderGroup(StrEnum):
@@ -131,7 +131,7 @@ class DiffHeaderGroup(StrEnum):
     The parts of a diff header read back from its match.
     """
 
-    STAGED_FILE = "staged_file"
+    CHANGED_FILE = "changed_file"
     """
     The path of a file the change touches, after the change.
     """
@@ -148,20 +148,27 @@ class DiffHeaderGroup(StrEnum):
 
 
 @dataclass(frozen=True, kw_only=True)
-class StagedLines:
+class ChangedLines(ABC):
     """
-    The lines a commit being prepared adds or changes.
+    The lines a change adds or changes, in the files as it leaves them.
     """
 
     git: GitCommandRunner
     """
-    The repository the commit is prepared in.
+    The repository the change is made in.
     """
+
+    @property
+    @abstractmethod
+    def compared_with(self) -> tuple[str, ...]:
+        """
+        The arguments naming what ``git diff`` compares for this change.
+        """
 
     def find_changed_lines(self, *, path: Path) -> set[int]:
         """
         :param path: A file in the repository.
-        :return: The line numbers, in the staged file, that the staged change adds or
+        :return: The line numbers, in the changed file, that the change adds or
             changes; none for a file the change only moves.
         """
         return self.lines_by_file.get(path.resolve(), set())
@@ -171,10 +178,10 @@ class StagedLines:
         """
         A file's header, or a changed block's, in a diff without context lines.
 
-        >>> pattern = StagedLines.diff_header
-        >>> pattern.match("diff --git a/old.py b/new.py")[DiffHeaderGroup.STAGED_FILE]
+        >>> pattern = ChangedLines.diff_header
+        >>> pattern.match("diff --git a/old.py b/new.py")[DiffHeaderGroup.CHANGED_FILE]
         'new.py'
-        >>> StagedLines.diff_header.match("@@ -3 +7,4 @@")[DiffHeaderGroup.FIRST_LINE]
+        >>> ChangedLines.diff_header.match("@@ -3 +7,4 @@")[DiffHeaderGroup.FIRST_LINE]
         '7'
         """
         file_header = RegularExpression.sequence(
@@ -183,7 +190,7 @@ class StagedLines:
             Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK.one_or_more(),
             " b/",
             Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK.one_or_more().captured_as(
-                group=DiffHeaderGroup.STAGED_FILE
+                group=DiffHeaderGroup.CHANGED_FILE
             ),
             Anchor.LINE_END,
         )
@@ -209,31 +216,31 @@ class StagedLines:
     @property
     def files(self) -> list[Path]:
         """
-        The files the staged change adds, changes or moves, without those it deletes.
+        The files the change adds, changes or moves, without those it deletes.
         """
         return [path for path in self.lines_by_file if path.is_file()]
 
     @cached_property
     def lines_by_file(self) -> dict[Path, set[int]]:
         """
-        :return: The lines the staged change adds or changes, by the staged file they
-            are in, with moves detected so a moved file keeps its committed lines.
+        :return: The lines the change adds or changes, by the changed file they are
+            in, with moves detected so a moved file keeps its committed lines.
         """
         diff = self.git.run(
             "diff",
-            GitOption.STAGED,
             GitOption.FIND_RENAMES,
             GitOption.NO_CONTEXT,
             GitOption.NO_COLOR,
             GitOption.RELATIVE,
+            *self.compared_with,
         )
         lines_by_file: dict[Path, set[int]] = {}
         lines: set[int] = set()
         for match in self.diff_header.finditer(diff):
-            staged_file = match[DiffHeaderGroup.STAGED_FILE]
-            if staged_file is not None:
+            changed_file = match[DiffHeaderGroup.CHANGED_FILE]
+            if changed_file is not None:
                 lines = lines_by_file.setdefault(
-                    (self.git.working_directory / staged_file).resolve(), set()
+                    (self.git.working_directory / changed_file).resolve(), set()
                 )
                 continue
             start = int(match[DiffHeaderGroup.FIRST_LINE])
@@ -241,6 +248,33 @@ class StagedLines:
             count = 1 if line_count is None else int(line_count)
             lines.update(range(start, start + count))
         return lines_by_file
+
+
+@dataclass(frozen=True, kw_only=True)
+class StagedLines(ChangedLines):
+    """
+    The lines a commit being prepared adds or changes.
+    """
+
+    @property
+    def compared_with(self) -> tuple[str, ...]:
+        return (GitOption.STAGED,)
+
+
+@dataclass(frozen=True, kw_only=True)
+class LinesSinceCommit(ChangedLines):
+    """
+    The lines the checked out files add or change since they left another commit.
+    """
+
+    commit: str
+    """
+    The commit or branch compared with, from where the checked out commit left it.
+    """
+
+    @property
+    def compared_with(self) -> tuple[str, ...]:
+        return GitOption.MERGE_BASE, self.commit
 
 
 # %% checking files
@@ -257,9 +291,9 @@ class CheckerSuite:
     The checkers to run.
     """
 
-    staged: StagedLines | None = None
+    changed_lines: ChangedLines | None = None
     """
-    The staged change whose code alone is checked, ``None`` to check all of it.
+    The change whose code alone is checked, ``None`` to check all of it.
     """
 
     def checkers_reading(self, *, path: Path) -> list[CodeRuleChecker]:
@@ -278,7 +312,10 @@ class CheckerSuite:
         """
         return any(
             self.checkers_reading(path=path)
-            and (self.staged is None or self.staged.find_changed_lines(path=path))
+            and (
+                self.changed_lines is None
+                or self.changed_lines.find_changed_lines(path=path)
+            )
             for path in paths
         )
 
@@ -291,8 +328,8 @@ class CheckerSuite:
         for path in paths:
             changed = (
                 None
-                if self.staged is None
-                else self.staged.find_changed_lines(path=path)
+                if self.changed_lines is None
+                else self.changed_lines.find_changed_lines(path=path)
             )
             found = [
                 violation

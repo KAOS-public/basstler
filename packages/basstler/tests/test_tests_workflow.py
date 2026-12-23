@@ -13,10 +13,11 @@ import pytest
 import yaml
 from basstler import affected_tests
 from basstler.affected_tests import UnreadFile
+from basstler.code_rules.commands import CodeRulesCommand
 from basstler.github.workflows import Job, TriggerEvent, Workflow
 
 from basstler_testing import suite_shard
-from basstler_testing.constants.paths import RepositoryLocation
+from basstler_testing.constants.paths import DatasetLocation, RepositoryLocation
 from basstler_testing.workflow_definition import (
     Workflow as ParsedWorkflow,
 )
@@ -32,6 +33,11 @@ from basstler_testing.workflow_definition import (
 class JobKey(StrEnum):
     """
     The jobs of the tests workflow these tests read, by key.
+    """
+
+    LINT = "lint"
+    """
+    Checks the code against the rules.
     """
 
     SHARD = "test"
@@ -378,6 +384,25 @@ def test_the_job_fails_unless_the_shards_succeeded():
         '[ "${SHARDS_RESULT}" != "success" ]' in step.command,
         "exit 1" in step.command,
     ) == ({"SHARDS_RESULT": "${{ needs.test.result }}"}, True, True)
+
+
+# %% the code rules
+
+
+def test_the_code_rules_are_not_checked_in_the_test_data():
+    """
+    The test data breaks rules on purpose.
+    """
+    (command,) = (
+        step.command
+        for step in parsed_job_of(JobKey.LINT).steps
+        if CodeRulesCommand.CHECK.invocation in (step.command or "")
+    )
+    test_data = DatasetLocation.DIRECTORY.value.relative_to(
+        RepositoryLocation.ROOT.value
+    )
+
+    assert f"':!{test_data.as_posix()}'" in command
 
 
 # %% everything runs on main
