@@ -60,3 +60,16 @@ Written after round 1, before the blind count. In the program shifts the require
 - So that those tests can still find other mistakes, the final programs of all runs, in every program, arm and round, are judged once more by one rule: when a command writes nothing to standard output, its message on standard error counts as its answer (`rescore.py`). The blind count uses these verdicts. The first verdicts stay in each run's `record/`.
 - The requirements stay as they are in round 2, so that both rounds are the same.
 - Seen when rescoring round 1, before the blind count: the program notes has the same gap. There A and P write messages to standard error and N to standard output, so 17 tests that A and P had failed now pass. The rule above was written before this was seen and is not changed for it.
+
+## How the two rounds become one answer
+
+Written on 23 December after the count of round 1 and before any run of round 2. Round 1 gave 10, 0 and 12 mistakes for A, N and P, with N below both in five programs and a tie in spans.
+
+- Both rounds count the same, and there is one answer, from both together. Round 1 is not reported as a result of its own, and round 2 cannot be left out, whatever it shows.
+- For each program and arm the number is the mean of its two runs' mistakes by cause. The sign test compares these six pairs of means, for N against A, N against P and P against A. A comparison is shown only at p < 0.05, which needs all six programs in the same direction. Otherwise the report says "not shown", with the count of programs.
+- Since round 1 has a tie in spans, N against A can reach six of six only if A makes a mistake there in round 2 and N makes fewer. The same holds for P. This is known now; the rule is not changed for it.
+- The permutation test of the runs within programs stays beside it, without a claim.
+- Round 2 is counted blind by fresh sessions with new random letters and the same prompt, without the causes found in round 1.
+- Every table is given twice: with the later rule for the output of messages, and with the first verdicts, where a message on the other output counts as one more mistake.
+- If a program lacks a complete round 2 (three arms), its round 1 alone gives its means, and the report says so.
+- For every mistake it is noted whether the missed rule stood in a file that the session could have read (`results/rule-in-reach/`). This is only described. It is the ground for a possible next experiment, "keep the rules in a file" against the sentence.
