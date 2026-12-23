@@ -69,6 +69,9 @@ def replay_sample(tmp_path: Path) -> Replay:
     def replay(
         side: str, function: str, *inputs: dict[str, Any], makes_inputs: bool = False
     ) -> tuple[Recording, list[Any]]:
+        """
+        Call the function once for each input.
+        """
         directory = tmp_path / f"run{next(runs)}"
         directory.mkdir()
         source = DatasetLocation.BEHAVIOUR_DIFF.value / side

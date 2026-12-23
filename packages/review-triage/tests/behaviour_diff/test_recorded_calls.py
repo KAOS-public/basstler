@@ -29,6 +29,9 @@ def items_of(node):
 
 
 def test_what_a_call_returns_is_recorded_with_its_arguments(replay_sample: Replay):
+    """
+    A call is recorded with what it was given and what it returned.
+    """
     recording, _ = replay_sample("before", "halves", {"number": 9})
 
     (call,) = recording.calls
@@ -41,6 +44,9 @@ def test_what_a_call_returns_is_recorded_with_its_arguments(replay_sample: Repla
 
 
 def test_what_a_call_raises_is_recorded(replay_sample: Replay):
+    """
+    An exception is an outcome like a returned value.
+    """
     recording, _ = replay_sample("before", "halves", {"number": 0})
 
     (call,) = recording.calls
@@ -52,6 +58,9 @@ def test_what_a_call_raises_is_recorded(replay_sample: Replay):
 
 
 def test_what_a_generator_yields_is_recorded(replay_sample: Replay):
+    """
+    The values a generator yields are recorded in order.
+    """
     recording, _ = replay_sample("before", "count_up", {"limit": 3})
 
     (call,) = recording.calls
@@ -62,6 +71,9 @@ def test_what_a_generator_yields_is_recorded(replay_sample: Replay):
 def test_an_argument_a_call_changes_is_recorded_as_it_is_afterwards(
     replay_sample: Replay,
 ):
+    """
+    The arguments are kept as they were before the call, and as it left them.
+    """
     fruits = Snapshotter().snapshot(["apple"])
     recording, _ = replay_sample(
         "before", "add_fruit", {"fruits": fruits, "fruit": "pear"}
@@ -76,6 +88,9 @@ def test_an_argument_a_call_changes_is_recorded_as_it_is_afterwards(
 
 
 def test_what_a_call_prints_is_recorded(replay_sample: Replay):
+    """
+    Printed text is an effect of the call.
+    """
     recording, _ = replay_sample("before", "announce", {"name": "Ada"})
 
     (call,) = recording.calls
@@ -92,6 +107,9 @@ def test_what_a_call_prints_is_recorded(replay_sample: Replay):
 def test_a_call_that_would_change_the_machine_is_refused(
     replay_sample: Replay, tmp_path: Path, function: str, argument: str
 ):
+    """
+    A replayed call neither writes files nor starts programs.
+    """
     target = tmp_path / "note.txt"
     _, answers = replay_sample("before", function, {argument: target.as_posix()})
 
@@ -120,10 +138,16 @@ class Mapped(dict):
     ],
 )
 def test_a_value_is_made_again_from_its_data(value):
+    """
+    Every kind of value written can be read back.
+    """
     assert rebuild(Snapshotter().snapshot(value)) == value
 
 
 def test_an_instance_is_made_again_with_its_fields(replay_sample: Replay):
+    """
+    A method is replayed on an instance equal to the recorded one.
+    """
     basket = {
         NodeKey.KIND: NodeKind.OBJECT,
         NodeKey.TYPE: "sample:Basket",
@@ -149,6 +173,9 @@ def test_an_instance_is_made_again_with_its_fields(replay_sample: Replay):
 def test_an_instance_missing_a_field_without_a_default_is_not_made(
     replay_sample: Replay,
 ):
+    """
+    A value that cannot be made truly is not made at all.
+    """
     basket = {
         NodeKey.KIND: NodeKind.OBJECT,
         NodeKey.TYPE: "sample:Basket",
@@ -167,6 +194,9 @@ def test_an_instance_missing_a_field_without_a_default_is_not_made(
 
 
 def test_an_object_holding_itself_is_written_once():
+    """
+    A cycle does not keep the recorder from ending.
+    """
     items: list[object] = [1]
     items.append(items)
 
@@ -179,6 +209,9 @@ def test_an_object_holding_itself_is_written_once():
 
 
 def test_made_up_inputs_differ_from_the_recorded_one(replay_sample: Replay):
+    """
+    Made-up inputs are near the recorded one, and none repeats it.
+    """
     recorded = {"number": 9}
     _, made_up = replay_sample("before", "halves", recorded, makes_inputs=True)
 
@@ -190,10 +223,20 @@ def test_made_up_inputs_differ_from_the_recorded_one(replay_sample: Replay):
 
 @dataclass(frozen=True)
 class NamedTest:
+    """
+    A test known by its name alone.
+    """
+
     nodeid: str
+    """
+    Its name.
+    """
 
 
 def test_a_file_that_used_up_its_time_is_left():
+    """
+    The search leaves out the rest of a slow file, and goes on with the next one.
+    """
     limits = RecordingLimits(seconds_for_each_file=15)
     plugin = CallRecorder(
         settings=ProbeSettings("", {}, limits=limits),

@@ -76,6 +76,9 @@ A basket of two fruits.
 def test_only_the_inputs_the_change_matters_for_show_a_difference(
     replay_sample: Replay, sample_functions
 ):
+    """
+    Calls are compared input by input, so an input the change does not matter for is the same.
+    """
     limits = (1, 2, 3)
     calls = compared_calls(
         replay_sample,
@@ -93,6 +96,9 @@ def test_only_the_inputs_the_change_matters_for_show_a_difference(
 def test_a_time_is_no_difference_but_a_changed_name_beside_it_is(
     replay_sample: Replay, sample_functions
 ):
+    """
+    What differs between two runs of the same code is hidden, and only that.
+    """
     (call,) = compared_calls(
         replay_sample, sample_functions["stamped"], {"name": "ada"}
     )
@@ -110,6 +116,9 @@ def test_a_time_is_no_difference_but_a_changed_name_beside_it_is(
 
 
 def test_a_reformatted_function_is_listed_but_not_changed(sample_functions):
+    """
+    A function whose text alone differs is known, but not called changed.
+    """
     assert {name: each.is_changed for name, each in sample_functions.items()} == {
         "Basket.heavier_than": True,
         "stamped": True,
@@ -120,6 +129,9 @@ def test_a_reformatted_function_is_listed_but_not_changed(sample_functions):
 def test_a_call_runs_the_change_when_a_changed_line_ran(
     replay_sample: Replay, sample_functions
 ):
+    """
+    A call that takes another way through the function does not run the change.
+    """
     (call,) = compared_calls(
         replay_sample,
         sample_functions["Basket.heavier_than"],
@@ -143,6 +155,9 @@ def test_a_call_runs_the_change_when_a_changed_line_ran(
     ],
 )
 def test_only_the_parts_that_differ_are_named(before, after, expected):
+    """
+    Of a large value only the smallest parts that differ are named.
+    """
     differences = ValueComparison(
         before=Snapshotter().snapshot(before), after=Snapshotter().snapshot(after)
     ).differences()
@@ -151,6 +166,9 @@ def test_only_the_parts_that_differ_are_named(before, after, expected):
 
 
 def test_what_belongs_to_a_run_is_replaced_in_text():
+    """
+    The folders and addresses of one run are replaced by a word.
+    """
     remover = RunTextRemover(places=(("/work/run1", RunText.TEMPORARY_FOLDER),))
 
     assert [
@@ -168,6 +186,9 @@ def test_what_belongs_to_a_run_is_replaced_in_text():
 
 
 def test_an_enum_member_that_is_a_text_counts_as_the_text():
+    """
+    What receives such a member sees no difference to its text.
+    """
     member = NodeKind.OBJECT
 
     cleaned = RunTextRemover(places=()).value(Snapshotter().snapshot(member))
@@ -176,6 +197,9 @@ def test_an_enum_member_that_is_a_text_counts_as_the_text():
 
 
 def test_of_a_long_text_only_the_differing_lines_are_shown():
+    """
+    A long text is not repeated whole for one changed line.
+    """
     (difference,) = ValueComparison(
         before="a\nb\nc", after="a\nB\nc", path=(OutcomePart.VALUE,)
     ).differences()
@@ -186,6 +210,9 @@ def test_of_a_long_text_only_the_differing_lines_are_shown():
 
 
 def test_what_a_call_does_besides_returning_is_shown_together():
+    """
+    Folders made and files removed are one difference, a line for each.
+    """
     effects = [["os.mkdir", "new"], ["os.remove", "old"]]
     differences = tuple(
         ValueDifference(
@@ -202,6 +229,9 @@ def test_what_a_call_does_besides_returning_is_shown_together():
 
 
 def test_a_value_is_written_much_as_python_writes_it():
+    """
+    A reader sees the expression that would make the value.
+    """
     assert (
         ValueText().of(BASKET) == 'Basket(colour=Colour.RED, fruits=["apple", "pear"])'
     )
@@ -222,6 +252,9 @@ def test_a_value_is_written_much_as_python_writes_it():
 def test_a_function_is_the_same_only_on_enough_calls(
     sample_functions, verdicts, expected
 ):
+    """
+    One or two calls that did the same are not enough to call a function the same.
+    """
     finding = FunctionFinding(
         function=sample_functions["stamped"],
         sources=(
