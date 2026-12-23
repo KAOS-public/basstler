@@ -32,6 +32,14 @@ def run(folder, commands):
     return [json.loads(line) for line in done.stdout.splitlines()]
 
 
+def named(given):
+    """The names of all commands in a list of commands, also of those inside others."""
+    if isinstance(given, dict):
+        own = {given["do"]} if isinstance(given.get("do"), str) else set()
+        return own | named(list(given.values()))
+    return set().union(*map(named, given)) if isinstance(given, list) else set()
+
+
 def load(folder):
     kit.STATEMENTS.clear()
     sys.path.insert(0, str(folder / "statements"))
@@ -76,8 +84,16 @@ def snapshot(statements):
 def failures(folder, statements):
     def one(pair):
         statement, case = pair
+        given = set()
+
+        def runs(commands):
+            given.update(named(commands))
+            return run(folder, commands)
+
         try:
-            case.check(lambda commands: run(folder, commands))
+            case.check(runs)
+            missing = set(case.commands) - given
+            assert not missing, f"the case is named for {', '.join(sorted(missing))} but never gives that command"
         except Exception as error:  # a failing case is a result here
             line = traceback.extract_tb(error.__traceback__)[1:2]
             return f"statement {statement.name!r}, case {case.name}: {type(error).__name__} {error}"[:700] + (f" [{line[0].line}]" if line else "")
@@ -89,7 +105,7 @@ def failures(folder, statements):
 def silent(folder, statements):
     commands = commands_of(folder)
     for s in statements.values():
-        if not s.cases:
+        if not s.cases and not (s.for_every_command and s.exempt):
             yield f"statement {s.name!r} has no case"
         if s.for_every_command:
             covered = {c for case in s.cases for c in case.commands} | set(s.exempt)

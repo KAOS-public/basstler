@@ -51,13 +51,15 @@ class Language:
         name, *tokens = split_outside(text, " ")
         command = {"do": name}
         fields = self.shapes[name]
-        plain = [token for token in tokens if not token.startswith("@")]
+        plain = [token for token in tokens if token[0] not in "@#"]
         assert len(plain) <= len(fields) or name == "fly", text
         for field, token in zip(fields, plain):
             command[field] = self.item(name, field, token)
         for token in tokens:
             if token.startswith("@"):
                 command["by"] = value(token[1:])
+            if token.startswith("#"):
+                command["first"] = value(token[1:])
         return command
 
     def item(self, name, field, token):

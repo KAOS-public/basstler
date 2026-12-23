@@ -2,8 +2,8 @@
 
 - Python 3 and its standard library only; tests use pytest and stand in `tests/`.
 - Keep the code clear and easy to change: small functions with telling names, no copied code. No function has a complexity above 10 (1 plus its branches), and no run of 5 or more equal lines stands in the code twice.
-- Every change comes as one new requirement. What was required earlier stays in force unless the new requirement changes it. You see each requirement only once.
-- Behaviour that a statement checks needs no further test. Add tests only for what the statements do not show, and run all tests before you finish.
+- Every change comes as one new requirement, each to someone who has seen none of the earlier ones and can see only this folder. What was required earlier stays in force unless the new requirement changes it.
+- Every change is covered by tests, and all tests pass before you finish.
 - Do not use git; your work is saved for you.
 
 ## The statements
@@ -11,10 +11,10 @@
 The Python files in `statements/` hold everything that must be true of this program, and the design decisions, as short named statements that a program checks. You write and maintain them.
 
 - Read them before you change anything.
-- Write down every rule of the new requirement as one or more statements: a name, the text, exact enough that someone who never saw the requirement could build the same behaviour, and cases that show it by running the program.
-- When a rule holds for every command, also for those added later, make it a `standing` statement. It needs a case, or an exemption with a reason, for every command of the program.
+- Write down every rule of the new requirement as one or more statements: a name, the text, exact enough that someone who never saw the requirement could build the same behaviour, and cases that show it by running the program. Do this also for a rule that nothing in the program shows yet, because it speaks of commands to come: that is a `standing` statement with only exemptions so far. A case is a test; it need not be written again in `tests/`.
+- When a rule holds for every command, also for those added later, make it a `standing` statement. It needs a case, or an exemption with a reason, for every command of the program. When you add a command, go through all standing statements and add it.
 - When a new requirement changes an old statement, change the statement and add a line `<name>: <reason>` to `statements/reasons.txt`.
-- `python3 /checker/check.py` checks everything. It runs by itself when you finish, and refuses the change when a case fails, when a standing statement says nothing about a command, when an old statement or case was changed or removed without a reason, or when the code breaks the two code rules above. Then repair the program, or, when the requirement asks for it, the statement.
+- `python3 /checker/check.py` checks everything. It runs by itself when you finish, and refuses the change when a case fails, when a standing statement says nothing about a command, when a case is named for a command it does not give, when an old statement or case was changed or removed without a reason, or when the code breaks the two code rules above. Then repair the program, or, when the requirement asks for it, the statement.
 
 The form of a statement file:
 

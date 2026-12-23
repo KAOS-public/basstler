@@ -1,6 +1,6 @@
 """Let one agent extend one project requirement by requirement, each in a fresh session, and measure every step.
 
-usage: run_chain.py <project> <arm> <repeat> <runs folder> [--model sonnet] [--steps 20] [--whole]
+usage: run_chain.py <project> <arm> <repeat> <runs folder> [--model sonnet] [--steps 21] [--whole]
 """
 
 import argparse
@@ -50,13 +50,13 @@ def session(folder, prompt, transcript, options):
     if checker.exists():
         command += ["--settings", "/checker/settings.json"]
         environment["CHECKER"] = str(checker)
-    started = time.time()
+    started, timed_out = time.time(), False
     with transcript.open("w") as out:
         try:
             subprocess.run(command, cwd="/", env=environment, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, timeout=2400)
         except subprocess.TimeoutExpired:
-            pass
-    last = {}
+            timed_out = True
+    last = {"subtype": "timeout"} if timed_out else {}
     for line in transcript.read_text().splitlines():
         if line.startswith("{"):
             event = json.loads(line)
@@ -74,7 +74,7 @@ def session(folder, prompt, transcript, options):
 def checked(folder, step, out):
     """Ask the statement checker for its verdict; what it accepts is what the next change is compared with."""
     checker = folder.parent / "checker"
-    if not checker.exists():
+    if not (checker / "check.py").exists():
         return {}
     verdict = out / f"step-{step:02d}-check.json"
     copy = Path(tempfile.mkdtemp())
@@ -119,7 +119,7 @@ def main():
         parser.add_argument(name)
     parser.add_argument("runs", type=Path)
     parser.add_argument("--model", default="sonnet")
-    parser.add_argument("--steps", type=int, default=20)
+    parser.add_argument("--steps", type=int, default=21)
     parser.add_argument("--whole", action="store_true", help="give all requirements at once, to check that they can be met")
     options = parser.parse_args()
     name = f"{options.project}-{options.arm}-{options.repeat}"
@@ -130,25 +130,31 @@ def main():
     if not folder.exists():
         shutil.copytree(HERE / "arms" / options.arm, folder)
         out.mkdir(parents=True)
-        if options.arm == "C":
-            shutil.copytree(HERE / "checker", folder.parent / "checker", ignore=shutil.ignore_patterns("__pycache__"))
+        if options.arm in ("B", "C"):
+            source = {"B": "reminder", "C": "checker"}[options.arm]
+            shutil.copytree(HERE / source, folder.parent / "checker", ignore=shutil.ignore_patterns("__pycache__"))
         shell("git", "init", "-q", cwd=folder)
         save(folder, "start")
+    commit = HERE / "COMMIT"
+    (out / "commit.txt").write_text(commit.read_text() if commit.exists() else "working copy")
     done = len(list(out.glob("step-*.json")))
     for number, text in list(enumerate(texts, 1))[done:]:
         step = options.steps if options.whole else number
-        shell("git", "reset", "-q", "--hard", cwd=folder)
-        shell("git", "clean", "-fdq", cwd=folder)
         prompt = PROMPT.format(opening=OPENING[number == 1], requirement=text, closing=CLOSING)
+        lost = 0
         for attempt in range(4):
+            shell("git", "reset", "-q", "--hard", cwd=folder)
+            shell("git", "clean", "-fdq", cwd=folder)
             record = session(folder, prompt, out / f"step-{step:02d}-transcript.jsonl", options)
-            if record["output_tokens"] and record["result"] != "none" and not (record["is_error"] and record["turns"] and record["turns"] < 3):
+            if record["result"] == "timeout" or record["output_tokens"] and record["result"] != "none" and not (record["is_error"] and record["turns"] and record["turns"] < 3):
                 break
+            lost += record["dollars"] or 0
             time.sleep(120 * (attempt + 1))
         else:
             print(name, step, "stopped: the session did not run", record, flush=True)
             return
         save(folder, f"step {step}")
+        record |= {"attempts": attempt + 1, "dollars_of_lost_attempts": lost}
         record |= {"project": options.project, "arm": options.arm, "repeat": options.repeat, "step": step}
         record |= checked(folder, step, out) | changed_lines(folder) | measure(folder, options.project, step, out)
         (out / f"step-{step:02d}.json").write_text(json.dumps(record, indent=1))
