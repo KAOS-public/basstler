@@ -110,13 +110,19 @@ def a_pull_request_with_its_head_in(
     )
 
 
-def test_a_branch_whose_head_is_on_the_fork_is_not_skipped():
+@pytest.mark.parametrize(
+    "head_repository",
+    [
+        StackRepository.FORK.value.full_name,
+        StackRepository.FORK.value.full_name.upper(),
+    ],
+)
+def test_a_branch_whose_head_is_on_the_fork_is_not_skipped(head_repository: str):
     """
-    A branch whose head is on the fork is not skipped.
+    A branch whose head is on the fork is not skipped, in whatever letter case the fork
+    is named.
     """
-    stack = build(
-        [a_pull_request_with_its_head_in(StackRepository.FORK.value.full_name)]
-    )
+    stack = build([a_pull_request_with_its_head_in(head_repository)])
 
     assert stack.branches[0].skipped_pull_request is None
 
