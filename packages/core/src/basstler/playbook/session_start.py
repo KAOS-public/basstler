@@ -573,17 +573,16 @@ class SessionStart:
         *, sections: Iterable[str | None], project_root: Path
     ) -> None:
         """
-        Write the project's local instructions, or leave them as they are where there is
-        no section.
+        Write the project's local instructions, or leave those of an earlier session as
+        they are where there is no section.
 
         :param sections: The sections in order, an absent one ``None`` or empty.
         :param project_root: The checkout the session works in.
         """
         written = [section for section in sections if section]
-        if written:
-            TextFile(path=project_root / ProjectLocation.LOCAL_INSTRUCTIONS).write(
-                text="\n".join(written)
-            )
+        local_instructions = project_root / ProjectLocation.LOCAL_INSTRUCTIONS
+        if written or not local_instructions.exists():
+            TextFile(path=local_instructions).write(text="\n".join(written))
 
 
 # %% the command line

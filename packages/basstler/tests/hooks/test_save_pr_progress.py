@@ -16,6 +16,7 @@ from basstler.environment import GitHubCredentialVariable
 from basstler.git.commands import GitCommandRunner
 from basstler.git.local_repository import LocalRepository
 from basstler.locations import PluginLocation, ProjectLocation
+from basstler.personal_notes.locations import PersonalNotesProjectLocation
 from basstler.personal_notes.progress_notes import (
     NoGitHubCredentialError,
 )
@@ -27,6 +28,7 @@ from basstler_testing.constants.notes import (
     ProgressBranch,
     ScratchBranch,
 )
+
 from basstler_testing.constants.paths import PersonalNotesPath
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler.text_file import TextFile
@@ -99,7 +101,7 @@ def saved_progress(
     )
     return TextFile(
         path=checkout
-        / PersonalNotesPath.PULL_REQUEST_PROGRESS
+        / PersonalNotesProjectLocation.PULL_REQUEST_PROGRESS
         / f"{branch}{FileSuffix.MARKDOWN}"
     ).read()
 
@@ -124,7 +126,7 @@ def test_progress_over_the_limit_is_refused_and_not_pushed(
     checkout = progress_repository.clone_notes_branch(
         destination=progress_repository.project_root.parent / "verify"
     )
-    assert not (checkout / PersonalNotesPath.PULL_REQUEST_PROGRESS).exists()
+    assert not (checkout / PersonalNotesProjectLocation.PULL_REQUEST_PROGRESS).exists()
 
 
 # %% another branch than the one checked out
@@ -201,7 +203,7 @@ def test_without_a_credential_the_save_goes_ahead_unpruned(
     A save without a GitHub token keeps every other branch's notes and still pushes.
     """
     other_notes = (
-        PersonalNotesPath.PULL_REQUEST_PROGRESS
+        PersonalNotesProjectLocation.PULL_REQUEST_PROGRESS
         / f"{ProgressBranch.MERGED}{FileSuffix.MARKDOWN}"
     )
     progress_repository.update_notes_branch_file(

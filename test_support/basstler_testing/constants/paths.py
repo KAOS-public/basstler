@@ -8,7 +8,6 @@ from enum import StrEnum
 from pathlib import Path
 
 from basstler.locations import PackageLocation, PathEnumeration, ProjectLocation
-from basstler.personal_notes.locations import PersonalNotesProjectLocation
 
 
 class RepositoryLocation(PathEnumeration):
@@ -978,11 +977,6 @@ class PersonalNotesPath(PathEnumeration):
     """
     The clone's private instructions, which the session start writes and save-plan.sh
     reads a plan out of.
-    """
-
-    PULL_REQUEST_PROGRESS = PersonalNotesProjectLocation.PULL_REQUEST_PROGRESS
-    """
-    The directory holding each pull request branch's progress notes, by branch name.
     """
 
     SETTINGS_ON_NOTES_BRANCH = ProjectLocation.PERSONAL_NOTES / "settings.local.json"
