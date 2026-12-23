@@ -1,0 +1,280 @@
+diff --git a/packages/basstler/tests/plan/item_bootstrap/test_open.py b/packages/basstler/tests/plan/item_bootstrap/test_open.py
+index 5d4a89b14..10b9aee84 100644
+--- a/packages/basstler/tests/plan/item_bootstrap/test_open.py
++++ b/packages/basstler/tests/plan/item_bootstrap/test_open.py
+@@ -4,9 +4,16 @@ Tests for opening an item's branch and draft pull request.
+ 
+ from __future__ import annotations
+ 
++import json
++from dataclasses import asdict
++from datetime import datetime
++from pathlib import Path
++
+ import pytest
+ import yaml
+ 
++import basstler.github
++from basstler.locations import BasstlerVariable
+ from basstler.plan.item_bootstrap.exceptions import (
+     BranchAlreadyPublishedError,
+     PullRequestDetailsMissingError,
+@@ -21,17 +28,28 @@ from basstler.plan.model import (
+     PlanDocument,
+     PlanManifest,
+ )
++from basstler.text_file import TextFile
+ 
++from basstler_testing.constants.environment import PullRequestStubVariable
+ from basstler_testing.constants.notes import ScratchBranch
++from basstler_testing.constants.paths import DatasetLocation
++from basstler_testing.plan.concurrent_edits import read_version, set_item_fields
++from basstler_testing.recorded_pull_requests import MERGED
+ from basstler_testing.scratch_repository import ScratchRepository
+ from .bootstrap_scenario import (
++    EXISTING_ITEM,
+     NEW_BRANCH,
++    PLAN_IDENTIFIER,
+     PLAN_MANIFEST,
++    SECOND_ITEM,
+     SESSION_URL,
+     RecordingPullRequestOpener,
+     RefusingPullRequestOpener,
++    item_named,
+     manifest_line,
+     open_request,
++    opened_item_fields,
++    published_items,
+     published_plan,
+ )
+ 
+@@ -241,3 +259,71 @@ def test_a_supplied_pull_request_number_adopts_the_branch_its_caller_published(
+     )
+ 
+     assert result.pull_request_number == 57
++
++
++# %% opening an item whose dependency has just merged
++
++
++@pytest.fixture
++def repository_with_a_merged_dependency(
++    bootstrap_repository: ScratchRepository,
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> ScratchRepository:
++    """
++    :return: A scratch repository whose plan has :data:`EXISTING_ITEM` depend on
++        :data:`SECOND_ITEM`, whose pull request GitHub reports merged and the plan still
++        records in progress.
++    """
++    bootstrap_repository.update_notes_branch_file(
++        relative_path=PlanDocument.MANIFEST.path_within_notes_branch(
++            plan_identifier=PLAN_IDENTIFIER
++        ),
++        content=set_item_fields(
++            read_version(), EXISTING_ITEM, {ManifestKey.DEPENDS_ON: [SECOND_ITEM]}
++        ).manifest_text,
++    )
++    bootstrap_repository.replace_package_module(
++        module=basstler.github, stand_in=DatasetLocation.PULL_REQUEST_SOURCE_RECORDING
++    )
++    repository = PlanManifest(content=yaml.safe_load(PLAN_MANIFEST)).default_repository
++    number = item_named(PLAN_MANIFEST, SECOND_ITEM)[ManifestKey.PULL_REQUEST_NUMBER.key]
++    recording = tmp_path / "merged-dependency.json"
++    TextFile(path=recording).write(
++        text=json.dumps(
++            {str(repository): {str(number): asdict(MERGED)}},
++            default=datetime.isoformat,
++        )
++    )
++    monkeypatch.setenv(PullRequestStubVariable.RECORDING, recording.as_posix())
++    monkeypatch.setenv(
++        BasstlerVariable.PLUGIN_ROOT, bootstrap_repository.plugin_root.as_posix()
++    )
++    return bootstrap_repository
++
++
++def test_opening_an_item_whose_dependency_has_just_merged_records_the_work(
++    repository_with_a_merged_dependency: ScratchRepository,
++):
++    """
++    The save that records the work also records the merged dependency, so the item is
++    published without it and the opening succeeds.
++    """
++    fields = opened_item_fields()
++
++    result = WorkOpener(
++        project_root=repository_with_a_merged_dependency.project_root
++    ).open(
++        request=open_request(),
++        pull_request_opener=RecordingPullRequestOpener(
++            number=fields[ManifestKey.PULL_REQUEST_NUMBER]
++        ),
++    )
++
++    assert result.exit_code is PlanItemBootstrapExitCode.SUCCESS
++    assert published_items(repository_with_a_merged_dependency) == {
++        EXISTING_ITEM: {
++            **item_named(PLAN_MANIFEST, EXISTING_ITEM),
++            **{written_key.key: value for written_key, value in fields.items()},
++        }
++    }
+diff --git a/packages/basstler/tests/plan/item_bootstrap/test_update.py b/packages/basstler/tests/plan/item_bootstrap/test_update.py
+index 50455650f..a75bc4449 100644
+--- a/packages/basstler/tests/plan/item_bootstrap/test_update.py
++++ b/packages/basstler/tests/plan/item_bootstrap/test_update.py
+@@ -13,6 +13,7 @@ from basstler.plan.item_bootstrap.documents import PlanDocuments
+ from basstler.plan.item_bootstrap.exceptions import (
+     PlanNotWrittenError,
+     UnknownItemError,
++    UnknownPlanError,
+ )
+ from basstler.plan.model import (
+     ItemStatus,
+@@ -29,6 +30,7 @@ from basstler_testing.plan.concurrent_edits import (
+     blocked,
+     deferred,
+     read_version,
++    without_item,
+ )
+ from .bootstrap_scenario import (
+     EXISTING_ITEM,
+@@ -433,6 +435,50 @@ def test_finishing_an_item_saves_the_plan_without_it(
+     assert EXISTING_ITEM not in published_items(bootstrap_repository)
+ 
+ 
++def test_finishing_the_last_item_removes_the_plan(
++    bootstrap_repository: ScratchRepository,
++):
++    """
++    Finishing a plan's last item succeeds, and the plan is gone from the notes branch.
++    """
++    for item_identifier in (SECOND_ITEM, EXISTING_ITEM):
++        update_request(
++            item_identifier=item_identifier,
++            values_by_key={ManifestKey.STATUS: ItemStatus.DONE.value},
++        ).update(project_root=bootstrap_repository.project_root)
++
++    with pytest.raises(UnknownPlanError):
++        PlanDocuments.load(
++            plan_identifier=PLAN_IDENTIFIER,
++            project_root=bootstrap_repository.project_root,
++        )
++
++
++def test_a_save_whose_plan_is_missing_from_the_notes_branch_is_refused(
++    bootstrap_repository: ScratchRepository,
++):
++    """
++    A plan that still has an item to do and is not on the notes branch was not saved.
++    """
++    documents = PlanDocuments(
++        plan_identifier="a-plan-never-saved",
++        manifest_text=without_item(read_version(), SECOND_ITEM).manifest_text,
++        roadmap_text=PLAN_ROADMAP,
++        read_at=bootstrap_repository.git.commit_at(reference="HEAD"),
++    )
++
++    with pytest.raises(PlanNotWrittenError) as refusal:
++        documents.confirm_written(
++            written={
++                PlanDocument.MANIFEST: PLAN_MANIFEST,
++                PlanDocument.ROADMAP: PLAN_ROADMAP,
++            },
++            project_root=bootstrap_repository.project_root,
++        )
++
++    assert refusal.value.documents == (PlanDocument.MANIFEST,)
++
++
+ # %% an item sharing its id with a wave and a track
+ 
+ 
+diff --git a/packages/plan/src/basstler/plan/item_bootstrap/documents.py b/packages/plan/src/basstler/plan/item_bootstrap/documents.py
+index a9903e7b9..8fd707c80 100644
+--- a/packages/plan/src/basstler/plan/item_bootstrap/documents.py
++++ b/packages/plan/src/basstler/plan/item_bootstrap/documents.py
+@@ -255,6 +255,20 @@ class PlanDocuments:
+         """
+         checkout = ProjectCheckout(project_root=project_root)
+         checkout.fetch_notes_branch()
++        return cls.read_fetched(plan_identifier=plan_identifier, checkout=checkout)
++
++    @classmethod
++    def read_fetched(
++        cls, *, plan_identifier: str, checkout: ProjectCheckout
++    ) -> PlanDocuments:
++        """
++        Read a plan's manifest and roadmap off the notes branch as last fetched.
++
++        :param plan_identifier: The plan's id.
++        :param checkout: The repository the notes branch was fetched into.
++        :raises UnknownPlanError: If the plan has no manifest on the branch.
++        :return: The documents read.
++        """
+         contents = {}
+         for document in PlanDocument:
+             path = document.path_within_notes_branch(plan_identifier=plan_identifier)
+@@ -357,31 +371,51 @@ class PlanDocuments:
+         )
+         self.confirm_written(written=written, project_root=project_root)
+ 
++    def stored_version(self, *, project_root: Path) -> PlanVersion:
++        """
++        :param project_root: The repository to read within.
++        :return: The plan on the freshly fetched notes branch, absent once a save removed
++            it with its last item.
++        """
++        checkout = ProjectCheckout(project_root=project_root)
++        checkout.fetch_notes_branch()
++        if not checkout.notes_branch_paths(
++            directory=ProjectLocation.PLANS / self.plan_identifier
++        ):
++            return PlanVersion.absent()
++        return self.read_fetched(
++            plan_identifier=self.plan_identifier, checkout=checkout
++        ).version
++
+     def confirm_written(
+         self, *, written: dict[PlanDocument, str], project_root: Path
+     ) -> None:
+         """
+         Check that the notes branch carries every change the save made to the documents
+-        as they were read, as the save stores them: the manifest without its landed
+-        items.
++        as they were read, as the save stores them: without the items that landed,
++        whether the session or the save itself found that they had.
+ 
+         :param written: The content each document was saved with.
+         :param project_root: The repository to read within.
+         :raises PlanNotWrittenError: If the branch lacks a change the save made.
+         """
+-        landed = PlanDocuments.load(
+-            plan_identifier=self.plan_identifier, project_root=project_root
++        stored = self.stored_version(project_root=project_root)
++        dropped = set(self.version.items_by_identifier) - set(
++            stored.items_by_identifier
++        )
++        expected = (
++            PlanManifest(content=yaml.safe_load(written[PlanDocument.MANIFEST]))
++            .mark_items_done(identifiers=dropped)
++            .without_landed_items()
+         )
++        if stored == PlanVersion.absent() and not expected.items:
++            return
+         session = PlanVersion(
+-            manifest_text=yaml.safe_dump(
+-                PlanManifest(content=yaml.safe_load(written[PlanDocument.MANIFEST]))
+-                .without_landed_items()
+-                .content
+-            ),
++            manifest_text=yaml.safe_dump(expected.content),
+             roadmap_text=written[PlanDocument.ROADMAP],
+         )
+         unapplied = PlanMerge(
+-            read=self.version, session=session, latest=landed.version
++            read=self.version, session=session, latest=stored
+         ).unapplied_parts
+         if unapplied:
+             raise PlanNotWrittenError(

@@ -1,0 +1,238 @@
+diff --git a/packages/basstler/tests/plan/item_bootstrap/test_command_line.py b/packages/basstler/tests/plan/item_bootstrap/test_command_line.py
+index 26b072557..3625b11e1 100644
+--- a/packages/basstler/tests/plan/item_bootstrap/test_command_line.py
++++ b/packages/basstler/tests/plan/item_bootstrap/test_command_line.py
+@@ -28,6 +28,7 @@ from .bootstrap_scenario import (
+     CONFLICT_REASON,
+     EXISTING_ITEM,
+     NEW_BRANCH,
++    NEW_ITEM,
+     NO_PLANS_BRANCH,
+     OWNER,
+     PLAN_IDENTIFIER,
+@@ -187,6 +188,40 @@ def test_the_record_subcommand_writes_the_kind_it_is_given(
+     )
+ 
+ 
++def test_the_record_subcommand_adds_an_item_depending_on_another(
++    bootstrap_repository: ScratchRepository,
++):
++    """
++    An item added to a plan with ``record`` names the item it builds on, so no second
++    save is needed before the plan stops offering it as ready to start.
++    """
++    result = run_bootstrap(
++        bootstrap_repository,
++        "record",
++        "--plan",
++        PLAN_IDENTIFIER,
++        "--item",
++        NEW_ITEM,
++        "--title",
++        "An item that builds on the second",
++        "--track",
++        "a-track",
++        "--status",
++        ItemStatus.NOT_STARTED.value,
++        "--difficulty",
++        ItemDifficulty.ROUTINE.value,
++        "--kind",
++        WorkKind.FEATURE.value,
++        "--depends-on",
++        SECOND_ITEM,
++    )
++
++    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
++    assert published_items(bootstrap_repository)[NEW_ITEM][
++        ManifestKey.DEPENDS_ON.key
++    ] == [SECOND_ITEM]
++
++
+ def test_the_record_subcommand_writes_the_sources_a_file_lists(
+     bootstrap_repository: ScratchRepository,
+ ):
+diff --git a/packages/basstler/tests/plan/item_bootstrap/test_record.py b/packages/basstler/tests/plan/item_bootstrap/test_record.py
+index 847af5fc6..4779708ab 100644
+--- a/packages/basstler/tests/plan/item_bootstrap/test_record.py
++++ b/packages/basstler/tests/plan/item_bootstrap/test_record.py
+@@ -6,6 +6,7 @@ from __future__ import annotations
+ 
+ import pytest
+ 
++from basstler.plan.dependencies import ItemReference
+ from basstler.plan.difficulty import ItemDifficulty
+ from basstler.plan.item_bootstrap.exceptions import (
+     IncompleteNewItemError,
+@@ -31,6 +32,7 @@ from .bootstrap_scenario import (
+     NEW_ITEM,
+     PLAN_MANIFEST,
+     PLAN_ROADMAP,
++    SECOND_ITEM,
+     an_entry_over_the_length_limit,
+     manifest_line,
+     published_items,
+@@ -247,6 +249,54 @@ def test_recording_an_existing_item_sets_its_difficulty(
+     )
+ 
+ 
++def test_recording_an_existing_item_replaces_its_dependencies(
++    bootstrap_repository: ScratchRepository,
++):
++    """
++    The dependencies an item is recorded with are the only ones its entry holds.
++    """
++    record_request(
++        bootstrap_repository,
++        depends_on=[ItemReference(item_identifier=SECOND_ITEM)],
++    ).record(project_root=bootstrap_repository.project_root)
++    record_request(
++        bootstrap_repository,
++        item_identifier=NEW_ITEM,
++        title="A brand new item",
++        track="a-track",
++        kind=WorkKind.FEATURE,
++    ).record(project_root=bootstrap_repository.project_root)
++    replacement = ItemReference(item_identifier=NEW_ITEM)
++
++    record_request(bootstrap_repository, depends_on=[replacement]).record(
++        project_root=bootstrap_repository.project_root
++    )
++
++    assert published_items(bootstrap_repository)[EXISTING_ITEM][
++        ManifestKey.DEPENDS_ON.key
++    ] == [replacement.text]
++
++
++def test_recording_without_dependencies_leaves_the_items_dependencies(
++    bootstrap_repository: ScratchRepository,
++):
++    """
++    Recording an item without naming dependencies leaves the ones it has.
++    """
++    dependency = ItemReference(item_identifier=SECOND_ITEM)
++    record_request(bootstrap_repository, depends_on=[dependency]).record(
++        project_root=bootstrap_repository.project_root
++    )
++
++    record_request(bootstrap_repository).record(
++        project_root=bootstrap_repository.project_root
++    )
++
++    assert published_items(bootstrap_repository)[EXISTING_ITEM][
++        ManifestKey.DEPENDS_ON.key
++    ] == [dependency.text]
++
++
+ def test_recording_a_new_item_writes_its_sources(
+     bootstrap_repository: ScratchRepository,
+ ):
+diff --git a/packages/plan/src/basstler/plan/item_bootstrap/commands.py b/packages/plan/src/basstler/plan/item_bootstrap/commands.py
+index b575724ca..5faf716ea 100644
+--- a/packages/plan/src/basstler/plan/item_bootstrap/commands.py
++++ b/packages/plan/src/basstler/plan/item_bootstrap/commands.py
+@@ -12,6 +12,7 @@ from typing import Any
+ 
+ from basstler.class_property import classproperty
+ from basstler.command_line import Command
++from basstler.plan.dependencies import DependencyReference
+ from basstler.plan.difficulty import ItemDifficulty
+ from basstler.plan.item_bootstrap.blockers import BranchReport, OwnedBlocker
+ from basstler.plan.item_bootstrap.check import ItemCheckRequest, StalenessReport
+@@ -125,6 +126,15 @@ class RecordCommand(BootstrapCommand):
+         parser.add_argument("--roadmap-entry")
+         parser.add_argument("--title")
+         parser.add_argument("--track")
++        parser.add_argument(
++            "--depends-on",
++            type=lambda text: DependencyReference.from_text(text=text),
++            action="append",
++            help=(
++                "What the item depends on, as depends_on writes it; repeat for each. An "
++                "existing item's dependencies are replaced"
++            ),
++        )
+         self.declare_difficulty_argument(parser=parser)
+         parser.add_argument("--kind", type=WorkKind)
+         self.declare_sources_argument(parser=parser)
+@@ -139,6 +149,7 @@ class RecordCommand(BootstrapCommand):
+             roadmap_entry=arguments.roadmap_entry,
+             title=arguments.title,
+             track=arguments.track,
++            depends_on=arguments.depends_on,
+             difficulty=arguments.difficulty,
+             kind=arguments.kind,
+             sources_to_add=arguments.sources,
+diff --git a/packages/plan/src/basstler/plan/item_bootstrap/record.py b/packages/plan/src/basstler/plan/item_bootstrap/record.py
+index 5bb667a69..89252b4a7 100644
+--- a/packages/plan/src/basstler/plan/item_bootstrap/record.py
++++ b/packages/plan/src/basstler/plan/item_bootstrap/record.py
+@@ -7,6 +7,7 @@ from __future__ import annotations
+ from dataclasses import dataclass
+ from pathlib import Path
+ 
++from basstler.plan.dependencies import DependencyReference
+ from basstler.plan.difficulty import HasDifficulty
+ from basstler.plan.item_bootstrap.documents import PlanDocuments
+ from basstler.plan.item_bootstrap.exceptions import IncompleteNewItemError
+@@ -57,6 +58,12 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
+     leaves an existing item's as it is.
+     """
+ 
++    depends_on: list[DependencyReference] | None = None
++    """
++    What the item depends on, replacing what it depended on before; ``None`` leaves an
++    existing item's as it is.
++    """
++
+     kind: WorkKind | None = None
+     """
+     What the item does to the code; ``None`` leaves an existing item's as it is.
+@@ -96,6 +103,18 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
+         values = {ManifestKey.TITLE: self.title, ManifestKey.TRACK: self.track}
+         return {key: value for key, value in values.items() if value is not None}
+ 
++    @property
++    def depends_on_value(self) -> dict[ManifestKey, list[str]]:
++        """
++        :return: The manifest value to write for :attr:`depends_on`, empty when it is
++            not set.
++        """
++        if self.depends_on is None:
++            return {}
++        return {
++            ManifestKey.DEPENDS_ON: [reference.text for reference in self.depends_on]
++        }
++
+     def render_new_item(self, *, indentation: ItemIndentation) -> str:
+         """
+         Render a brand-new item block, in the field order ``plan-schema.md`` documents.
+@@ -121,6 +140,7 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
+             ManifestKey.BRANCH: None,
+             ManifestKey.TRACK: self.track,
+             ManifestKey.DEPENDS_ON: (),
++            **self.depends_on_value,
+             ManifestKey.STATUS: self.status.value,
+             **self.difficulty_value,
+             **self.kind_value,
+@@ -169,6 +189,7 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
+                 item_identifier=self.item_identifier,
+                 values_by_key={
+                     **self.placement_values,
++                    **self.depends_on_value,
+                     ManifestKey.STATUS: self.status.value,
+                     **self.difficulty_value,
+                     **self.kind_value,
+diff --git a/plugin/skills/add-plan-item/SKILL.md b/plugin/skills/add-plan-item/SKILL.md
+index 7bcacccbc..da2c8b409 100644
+--- a/plugin/skills/add-plan-item/SKILL.md
++++ b/plugin/skills/add-plan-item/SKILL.md
+@@ -145,7 +145,8 @@ in the same turn, whose push rebuilds the plan's page on the plan site.
+ 
+ **If the outcome is a new item**, invoke the `plan-recommend-models` skill (`Skill` tool) for the item to get its `difficulty`,
+ and pass it as
+-`--difficulty <difficulty>`, which `record` requires for a new item. The `record` operation of
++`--difficulty <difficulty>`, which `record` requires for a new item, and each `depends_on` entry
++from step 6 as `--depends-on <entry>`. The `record` operation of
+ `"${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh" plan.item_bootstrap` writes its `plan.yaml` entry and `roadmap.md` section and runs the save
+ for you — `record` only, never `open`, which creates the branch and pull request
+ this skill does not. When the conversation fetched and discussed pages the work should be

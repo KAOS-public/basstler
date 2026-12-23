@@ -134,3 +134,9 @@ that adds this note.
   and only the rival ran long enough for that.
 - The repairs of the seven known bugs are read by the same readers as a group of their own,
   without real pull requests of their size beside them.
+
+### 2026-12-23, after round 8: two commits that only stand alone as patches
+
+On the branch of results the commits of records 17 and 18 touch the same lines as earlier
+ones (imports and new tests), so there they rest on those. The form that applies to main
+alone, which was proven and which the readers see, is in `data/patches/`.
