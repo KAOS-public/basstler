@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/hub/tests/plan_site/test_plan_page_actions.py::test_action_is_resolve_for_a_blocked_item"
+ ],
+ "failing_anyway": [],
+ "tests_known": 12,
+ "tests_run": 1
+}

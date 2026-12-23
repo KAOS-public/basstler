@@ -1,0 +1,94 @@
+{
+ "pull_request": 533,
+ "commit": "b234b3663e956111f5cb9550e2c8cb384b2f5067",
+ "function": "packages/reviews/src/basstler/upstream_reviews/action/branch.py::ActionInstallation.state",
+ "kind": "returned value replaced",
+ "line": 262,
+ "before": "InstallationState.MISSING, None",
+ "after": "None",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/reviews/src/basstler/upstream_reviews/action/branch.py::ActionInstallation.state",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/reviews/tests/upstream_reviews/test_action.py::test_runs_that_cannot_be_listed_leave_the_wait_to_the_result",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "ActionInstallation(branch_or_tag=\"v9.9.9\")"
+     },
+     {
+      "name": "branch",
+      "text": "RemoteBranch(repository=GitHubRemote(git=GitCommandRunner(\u2026), location=\"origin\"), name=\"basstler/upstream-reviews\")"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "(\"missing\", None)",
+      "after": "None"
+     }
+    ],
+    "alike": 10
+   }
+  ],
+  "ways": 1,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 10,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 10,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "refused: subprocess.Popen": 12
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -5,5 +5,5 @@",
+   "         )",
+   "         if workflow is None:",
+   "-            return InstallationState.MISSING, None",
+   "+            return None",
+   "         match = self.branch_or_tag_line.search(workflow)",
+   "         installed = match[BasstlerWorkflowInput.BRANCH_OR_TAG] if match else None"
+  ]
+ },
+ "total_seconds": 19.1
+}

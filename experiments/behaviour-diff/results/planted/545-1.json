@@ -1,0 +1,94 @@
+{
+ "pull_request": 545,
+ "commit": "5c04b211cffd7620f8364bc8c8f60e8246895f6e",
+ "function": "packages/hub/src/basstler/plan_site/hub.py::PlanHub.from_mapping",
+ "kind": "raise removed",
+ "line": 234,
+ "before": "raise MissingHubFileKeyError(\n                hub_path=SiteProjectLocation.PLAN_HUB, key=HubFileKey.REGISTRY\n            )",
+ "after": "pass",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/hub/src/basstler/plan_site/hub.py::PlanHub.from_mapping",
+  "verdict": "does something else",
+  "same_calls": 9,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_hub.py::test_a_hub_file_without_its_registry_says_so",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "PlanHub"
+     },
+     {
+      "name": "data",
+      "text": "{\"site_url\": \"https://an-owner.github.io/\"}"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "MissingHubFileKeyError(args=(\".claude/personal/plans/_hub.yaml has no 'registry'\\nSuggestion: add 'registry' to it on the notes branch\"), print_stack_trace=True, hub_path=SiteProjectLocation.PLAN_HUB, key=\"registry\", __suppress_context__=False)",
+      "after": "KeyError(args=(\"registry\"), __suppress_context__=False)"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 1,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 9,
+     "different": 1,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 7,
+    "running_the_change": 1,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 7,
+     "different": 1,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 7,
+    "running_the_change": 1,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 56,
+     "different": 4,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 56,
+    "running_the_change": 4,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -2,7 +2,5 @@",
+   "     def from_mapping(cls, *, data: dict[str, Any]) -> PlanHub:",
+   "         if HubFileKey.REGISTRY not in data:",
+   "-            raise MissingHubFileKeyError(",
+   "-                hub_path=SiteProjectLocation.PLAN_HUB, key=HubFileKey.REGISTRY",
+   "-            )",
+   "+            pass",
+   "         return cls(",
+   "             registry=data[HubFileKey.REGISTRY],"
+  ]
+ },
+ "total_seconds": 28.4
+}

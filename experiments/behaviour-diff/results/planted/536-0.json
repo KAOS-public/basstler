@@ -1,0 +1,72 @@
+{
+ "pull_request": 536,
+ "commit": "598ef9d4dcce4007da95c0d9d7bbbe8a7893c11d",
+ "function": "packages/core/src/basstler/playbook/session_start.py::SessionStart.answered_rows",
+ "kind": "argument dropped",
+ "line": 388,
+ "before": "executor.shutdown(wait=False, cancel_futures=True)",
+ "after": "(executor.shutdown(wait=False))",
+ "verdict": "same on every call",
+ "section": {
+  "name": "packages/core/src/basstler/playbook/session_start.py::SessionStart.answered_rows",
+  "verdict": "same on every call",
+  "same_calls": 10,
+  "same_calls_running_the_change": 10,
+  "examples": [],
+  "ways": 0,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 10,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 10,
+    "running_the_change": 10,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 5,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 5,
+    "running_the_change": 5,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "it holds a value whose content cannot be read: _thread:lock": 2,
+     "refused: subprocess.Popen": 1,
+     "does something else outside its test": 2
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 60,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 50,
+    "running_the_change": 60,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -26,4 +26,4 @@",
+   "         ]",
+   "         deadline.wait_for(*(run.answer for run in runs))",
+   "-        executor.shutdown(wait=False, cancel_futures=True)",
+   "+        (executor.shutdown(wait=False))",
+   "         yield self.rows_of(runs, deadline_seconds)"
+  ]
+ },
+ "total_seconds": 21.9
+}

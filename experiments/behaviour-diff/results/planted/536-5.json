@@ -1,0 +1,127 @@
+{
+ "pull_request": 536,
+ "commit": "6343771383a3f6a8cb691074df5dee99718d48bb",
+ "function": "packages/hub/src/basstler/plan_site/local_commands.py::update_service",
+ "kind": "comparison replaced",
+ "line": 443,
+ "before": "move is None",
+ "after": "(move is not None)",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/hub/src/basstler/plan_site/local_commands.py::update_service",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_local_commands.py::test_without_an_installed_service_none_is_installed",
+    "arguments": [],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned None",
+      "after": "raised AttributeError(args=(\"'NoneType' object has no attribute 'carry_out'\"), name=\"carry_out\", obj=None, __suppress_context__=False)"
+     }
+    ],
+    "alike": 2
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_local_commands.py::test_a_port_held_while_the_service_does_not_run_stops_the_move_and_says_so",
+    "arguments": [],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "raised LocalSitePortTaken(args=(\"another server already listens on 127.0.0.1:48469\\nSuggestion: Stop that server, or choose a free port with --port; `ss -ltnp | grep :48469` names it, and on Windows `netstat -ano | findstr :48469` its process id.\"), print_stack_trace=True, port=48469, __suppress_context__=\u2026 (6 more characters)",
+      "after": "returned None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "socket.connect: (\"127.0.0.1\", 48469)",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_local_commands.py::test_a_service_of_an_older_release_moves_to_this_one_keeping_its_settings",
+    "arguments": [],
+    "differences": [
+     {
+      "part": "what it did besides returning",
+      "before": "socket.connect: (\"127.0.0.1\", 9000)\nos.mkdir: \"<temporary folder>/test_a_service_of_an_older_rel0/config/systemd/user\"\nstarted program: {\"command\": [\"systemctl\", \"--user\", \"daemon-reload\"], \"directory\": None}\nstarted program: {\"command\": [\"systemctl\", \"--user\", \"enable\", \"basstler-plan-site.service\"], \"directory\": None}\nstarted program: {\"command\": [\"systemctl\", \"--user\", \"restart\", \"basstler-plan-site.service\"], \"directory\": None}\nprinted: \"moved the local site's service from 4.7.0 to 4.8.0, run by <environment>/bin/python\\n\"\nwrote file: [\"<temporary folder>/test_a_service_of_an_older_rel0/config/systemd/user/basstler-plan-site.service\", \"[Unit]\\nDescription=The basstler plan site, served on this computer\\nAfter=network-online.target\\nX-BasstlerRelease=4.8.0\\n\\n[Service]\\nEnvironment=\\\"PATH=/the users/bin\\\"\\nExecStart=\\\"<environment\u2026 (217 more characters)",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_local_commands.py::test_a_logon_task_of_an_older_release_moves_to_this_one_keeping_its_settings",
+    "arguments": [],
+    "differences": [
+     {
+      "part": "what it did besides returning",
+      "before": "socket.connect: (\"127.0.0.1\", 9000)\nos.mkdir: \"<temporary folder>/test_a_logon_task_of_an_older_0/config/basstler/plan-site\"\nstarted program: {\"command\": [\"powershell\", \"-NoProfile\", \"-NonInteractive\", \"-ExecutionPolicy\", \"Bypass\", \"-File\", \"<checkout>/packages/hub/src/basstler/templates/plan_site_end_logon_task.ps1\", \"-TaskName\", \"basstler-plan-site\"], \"directory\": None}\nstarted program: {\"command\": [\"schtasks\", \"/Create\", \"/TN\", \"basstler-plan-site\", \"/XML\", \"<temporary folder>/test_a_logon_task_of_an_older_0/config/basstler/plan-site/basstler-plan-site.xml\", \"/F\"], \"directory\": None}\nstarted program: {\"command\": [\"schtasks\", \"/Run\", \"/TN\", \"basstler-plan-site\"], \"directory\": None}\nprinted: \"moved the local site's service from 4.7.0 to 4.8.0, run by <environment>/bin/python\\n\"\nwrote file: [\"<temporary folder>/test_a_logon_task_of_an_older_0/config/basstler/plan-site/basstler-plan-site.xml\", \"<Task version=\\\"1.2\\\" xmlns=\\\"http://schemas.microsoft.com/windows/2004/02/mit/task\\\">\\n  <RegistrationInfo>\\n    <Description>The basstler plan site, served on this computer</Description>\\n  </R\u2026 (1117 more characters)\nwrote file: [\"<temporary folder>/test_a_logon_task_of_an_older_0/config/basstler/plan-site/installed-service.json\", \"{\\\"release\\\": {\\\"major\\\": 4, \\\"minor\\\": 8, \\\"patch\\\": 0}, \\\"command\\\": {\\\"program\\\": \\\"<environment>/bin/python\\\", \\\"arguments\\\": [\\\"-m\\\", \\\"basstler.plan_site.local_commands\\\", \\\"serve\\\", \\\"--po\u2026 (89 more characters)",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 4,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 5,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 5,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 1,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 1,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -2,5 +2,5 @@",
+   " def update_service() -> None:",
+   "     move = ServiceMove.pending()",
+   "-    if move is None:",
+   "+    if (move is not None):",
+   "         return",
+   "     move.carry_out()"
+  ]
+ },
+ "total_seconds": 32.9
+}

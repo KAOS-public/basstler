@@ -1,0 +1,237 @@
+{
+ "pull_request": 548,
+ "commit": "22394c251b54dd61e05652b0a2a31f97b21f0c2d",
+ "function": "packages/git/src/basstler/git/commands.py::GitCommandRunner.push",
+ "kind": "returned value replaced",
+ "line": 774,
+ "before": "self.attempt(\n            \"push\",\n            GitOption.QUIET,\n            *proposed.lease_options,\n            proposed.remote,\n            proposed.refspec,\n        )",
+ "after": "None",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/git/src/basstler/git/commands.py::GitCommandRunner.push",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/reviews/tests/upstream_reviews/test_action.py::test_deleting_with_no_abandoned_requests_pushes_nothing",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "GitCommandRunner(working_directory=<temporary folder>/test_deleting_with_no_abandone0/clone, network_timeout=None)"
+     },
+     {
+      "name": "proposed",
+      "text": "ProposedPush(remote=\"origin\", refspec=\"ffd54d76fd87513401fdb1abc6094ba987b55516:refs/heads/basstler/upstream-reviews\", lease=None)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "GitCommandResult(arguments=(\"push\", \"--quiet\", \"origin\", \"ffd54d76fd87513401fdb1abc6094ba987b55516:refs/heads/basstler/upstream-reviews\"), exit_status=0, output=\"\", error_output=\"\")",
+      "after": "None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"push\", \"--quiet\", \"origin\", \"ffd54d76fd87513401fdb1abc6094ba987b55516:refs/heads/basstler/upstream-reviews\"], \"directory\": <temporary folder>/test_deleting_with_no_abandone0/clone}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/reviews/tests/upstream_reviews/test_mirror.py::test_an_action_installed_before_the_mirror_is_sent_no_refresh",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "GitCommandRunner(working_directory=<temporary folder>/test_an_action_installed_befor0/clone, network_timeout=None)"
+     },
+     {
+      "name": "proposed",
+      "text": "ProposedPush(remote=\"origin\", refspec=\"9aa3ff4887646d8e8b8df0a28c238958ad2ba067:refs/heads/basstler/upstream-reviews\", lease=None)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "GitCommandResult(arguments=(\"push\", \"--quiet\", \"origin\", \"9aa3ff4887646d8e8b8df0a28c238958ad2ba067:refs/heads/basstler/upstream-reviews\"), exit_status=0, output=\"\", error_output=\"\")",
+      "after": "None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"push\", \"--quiet\", \"origin\", \"9aa3ff4887646d8e8b8df0a28c238958ad2ba067:refs/heads/basstler/upstream-reviews\"], \"directory\": <temporary folder>/test_an_action_installed_befor0/clone}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/reviews/tests/upstream_reviews/test_action.py::test_a_run_still_going_is_waited_for",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "GitCommandRunner(working_directory=<temporary folder>/test_a_run_still_going_is_wait0/clone, network_timeout=None)"
+     },
+     {
+      "name": "proposed",
+      "text": "ProposedPush(remote=\"origin\", refspec=\"ffd54d76fd87513401fdb1abc6094ba987b55516:refs/heads/basstler/upstream-reviews\", lease=None)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "GitCommandResult(arguments=(\"push\", \"--quiet\", \"origin\", \"ffd54d76fd87513401fdb1abc6094ba987b55516:refs/heads/basstler/upstream-reviews\"), exit_status=0, output=\"\", error_output=\"\")",
+      "after": "None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"push\", \"--quiet\", \"origin\", \"ffd54d76fd87513401fdb1abc6094ba987b55516:refs/heads/basstler/upstream-reviews\"], \"directory\": <temporary folder>/test_a_run_still_going_is_wait0/clone}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/reviews/tests/upstream_reviews/test_action.py::test_an_old_branch_basstler_did_not_make_is_never_deleted",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "GitCommandRunner(working_directory=<temporary folder>/test_an_old_branch_basstler_di0/clone, network_timeout=None)"
+     },
+     {
+      "name": "proposed",
+      "text": "ProposedPush(remote=\"origin\", refspec=\"ffd54d76fd87513401fdb1abc6094ba987b55516:refs/heads/basstler/upstream-reviews\", lease=None)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "GitCommandResult(arguments=(\"push\", \"--quiet\", \"origin\", \"ffd54d76fd87513401fdb1abc6094ba987b55516:refs/heads/basstler/upstream-reviews\"), exit_status=0, output=\"\", error_output=\"\")",
+      "after": "None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"push\", \"--quiet\", \"origin\", \"ffd54d76fd87513401fdb1abc6094ba987b55516:refs/heads/basstler/upstream-reviews\"], \"directory\": <temporary folder>/test_an_old_branch_basstler_di0/clone}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/git/tests/git/test_remote_branch.py::test_writing_creates_the_named_branch_with_the_given_file",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "GitCommandRunner(working_directory=<temporary folder>/test_writing_creates_the_named0/project, network_timeout=None)"
+     },
+     {
+      "name": "proposed",
+      "text": "ProposedPush(remote=\"origin\", refspec=\"d82d6578333b02a96f5ee54dd81e039f8e4429c7:refs/heads/notes/someone\", lease=None)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "GitCommandResult(arguments=(\"push\", \"--quiet\", \"origin\", \"d82d6578333b02a96f5ee54dd81e039f8e4429c7:refs/heads/notes/someone\"), exit_status=0, output=\"\", error_output=\"\")",
+      "after": "None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"push\", \"--quiet\", \"origin\", \"d82d6578333b02a96f5ee54dd81e039f8e4429c7:refs/heads/notes/someone\"], \"directory\": <temporary folder>/test_writing_creates_the_named0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/git/tests/git/test_remote_branch.py::test_a_json_object_is_written_as_its_json_text",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "GitCommandRunner(working_directory=<temporary folder>/test_a_json_object_is_written_0/project, network_timeout=None)"
+     },
+     {
+      "name": "proposed",
+      "text": "ProposedPush(remote=\"origin\", refspec=\"d76c6a66f190bd313f15f8cc1a7b48968a4ca116:refs/heads/notes/someone\", lease=None)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "GitCommandResult(arguments=(\"push\", \"--quiet\", \"origin\", \"d76c6a66f190bd313f15f8cc1a7b48968a4ca116:refs/heads/notes/someone\"), exit_status=0, output=\"\", error_output=\"\")",
+      "after": "None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"push\", \"--quiet\", \"origin\", \"d76c6a66f190bd313f15f8cc1a7b48968a4ca116:refs/heads/notes/someone\"], \"directory\": <temporary folder>/test_a_json_object_is_written_0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 10,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 10,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 10,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "refused: subprocess.Popen": 18
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -1,8 +1,2 @@",
+   "     def push(self, *, proposed: ProposedPush) -> GitCommandResult:",
+   "-        return self.attempt(",
+   "-            \"push\",",
+   "-            GitOption.QUIET,",
+   "-            *proposed.lease_options,",
+   "-            proposed.remote,",
+   "-            proposed.refspec,",
+   "-        )",
+   "+        return None"
+  ]
+ },
+ "total_seconds": 29.0
+}

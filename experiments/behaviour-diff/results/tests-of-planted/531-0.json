@@ -1,0 +1,12 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/github/tests/github/test_repository_visibility.py::test_reads_each_repository_s_visibility[repository0-public]",
+  "packages/notes/tests/review_criteria/test_catalogue.py::test_private_evidence_may_be_kept_in_private_notes[notes of another private repository]",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py::test_catches_the_fork_up_even_when_this_clone_already_is"
+ ],
+ "failing_anyway": [],
+ "tests_known": 10,
+ "tests_run": 3
+}

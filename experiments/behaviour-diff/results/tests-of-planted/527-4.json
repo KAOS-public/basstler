@@ -1,0 +1,11 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/github/tests/github/test_repository.py::test_a_refused_remote_url_is_named_without_its_credential",
+  "packages/recommender/tests/recommender/test_priority_policy.py::test_a_policy_naming_a_repository_without_its_owner_is_refused"
+ ],
+ "failing_anyway": [],
+ "tests_known": 3,
+ "tests_run": 2
+}

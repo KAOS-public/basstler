@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary"
+ ],
+ "failing_anyway": [],
+ "tests_known": 10,
+ "tests_run": 1
+}

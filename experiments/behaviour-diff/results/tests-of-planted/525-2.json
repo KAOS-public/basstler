@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/core/tests/playbook/test_session_start.py::test_a_failure_s_row_shows_no_credential"
+ ],
+ "failing_anyway": [],
+ "tests_known": 4,
+ "tests_run": 1
+}

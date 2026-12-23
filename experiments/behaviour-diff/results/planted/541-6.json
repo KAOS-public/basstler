@@ -1,0 +1,114 @@
+{
+ "pull_request": 541,
+ "commit": "e16544f7a0c39a33d956d1e5f405826e037737a7",
+ "function": "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteAccessCheck.run",
+ "kind": "comparison replaced",
+ "line": 165,
+ "before": "missing is None",
+ "after": "(missing is not None)",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteAccessCheck.run",
+  "verdict": "does something else",
+  "same_calls": 1,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_that_can_read_the_site_repository_is_told_nothing",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SiteAccessCheck(client=SiteAnsweringClient(refusal=None, writes=[]))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_a_session_that_can_read_t0/project"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned None",
+      "after": "raised AttributeError(args=(\"'NoneType' object has no attribute 'splitlines'\"), name=\"splitlines\", obj=None, __suppress_context__=False)"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_that_cannot_read_the_site_repository_is_told_how_to[local]",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "SiteAccessCheck(client=SiteAnsweringClient(refusal=403, writes=[]))"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_a_session_that_cannot_rea0/project"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "StepReport(line=\"A plan save cannot start the build in an-owner/a-site yet (GET repos/an-owner/a-site failed with 403 using the token the client was given: ). Log gh in with an account that can run workflows in an-owner/a-site, then run \\\"${BASSTLER_PYTHON}\\\" -m basstler.plan_site.build_start:\", det\u2026 (45 more characters)",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 2,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 1,
+     "different": 2,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 1,
+    "running_the_change": 2,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "refused: subprocess.Popen": 3
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -6,3 +6,3 @@",
+   "             client=self.client, in_cloud_session=ClaudeCodeVariable.REMOTE.is_true()",
+   "         )",
+   "-        return None if missing is None else StepReport.from_text(text=missing)",
+   "+        return None if (missing is not None) else StepReport.from_text(text=missing)"
+  ]
+ },
+ "total_seconds": 27.2
+}

@@ -1,0 +1,8 @@
+{
+ "caught": false,
+ "breaks_import": false,
+ "caught_by": [],
+ "failing_anyway": [],
+ "tests_known": 12,
+ "tests_run": 12
+}

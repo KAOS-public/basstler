@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/basstler/tests/setup/test_personal_notes.py::test_completes_a_full_setup"
+ ],
+ "failing_anyway": [],
+ "tests_known": 4,
+ "tests_run": 1
+}

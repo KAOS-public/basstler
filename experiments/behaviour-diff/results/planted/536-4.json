@@ -1,0 +1,164 @@
+{
+ "pull_request": 536,
+ "commit": "64b87ee61e8369b9ed76c86cb7ca7ba3195ec8a5",
+ "function": "packages/hub/src/basstler/plan_site/detached_start.py::DetachedStart.start",
+ "kind": "condition negated",
+ "line": 31,
+ "before": "sys.platform == \"win32\"",
+ "after": "(not sys.platform == 'win32')",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/hub/src/basstler/plan_site/detached_start.py::DetachedStart.start",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_when_the_local_sites_service_moved_onto_this_release",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "DetachedStart(command=ProgramCall(program=\"<environment>/bin/python\", arguments=(6 items)))"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned None",
+      "after": "raised AttributeError(args=(\"module 'subprocess' has no attribute 'CREATE_NO_WINDOW'\"), name=\"CREATE_NO_WINDOW\", obj=subprocess, __suppress_context__=False)"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"<environment>/bin/python\", \"-m\", \"basstler.plan_site.recorded_call\", \"<temporary folder>/<random name>/move.json\", \"<environment>/bin/python\", \"-c\", \"import sys; print(\\\"moved the local site's service from 4.7.0 to 4.8.0\\\", file=sys.stdout); sys.exit(0)\"], \"directory\": None}\nwrote file: [\"/dev/null\", None]",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_nothing_where_another_session_finished_the_move_meanwhile",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "DetachedStart(command=ProgramCall(program=\"<environment>/bin/python\", arguments=(6 items)))"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned None",
+      "after": "raised AttributeError(args=(\"module 'subprocess' has no attribute 'CREATE_NO_WINDOW'\"), name=\"CREATE_NO_WINDOW\", obj=subprocess, __suppress_context__=False)"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"<environment>/bin/python\", \"-m\", \"basstler.plan_site.recorded_call\", \"<temporary folder>/<random name>/move.json\", \"<environment>/bin/python\", \"-c\", \"import sys; print('', file=sys.stdout); sys.exit(0)\"], \"directory\": None}\nwrote file: [\"/dev/null\", None]",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_says_how_to_move_the_local_sites_service_by_hand_when_it_fails",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "DetachedStart(command=ProgramCall(program=\"<environment>/bin/python\", arguments=(6 items)))"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned None",
+      "after": "raised AttributeError(args=(\"module 'subprocess' has no attribute 'CREATE_NO_WINDOW'\"), name=\"CREATE_NO_WINDOW\", obj=subprocess, __suppress_context__=False)"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"<environment>/bin/python\", \"-m\", \"basstler.plan_site.recorded_call\", \"<temporary folder>/<random name>/move.json\", \"<environment>/bin/python\", \"-c\", \"import sys; print('systemd refused the restart', file=sys.stderr); sys.exit(1)\"], \"directory\": None}\nwrote file: [\"/dev/null\", None]",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_move_that_outlasts_the_deadline_still_ends",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "DetachedStart(command=ProgramCall(program=\"<environment>/bin/python\", arguments=(7 items)))"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned None",
+      "after": "raised AttributeError(args=(\"module 'subprocess' has no attribute 'CREATE_NO_WINDOW'\"), name=\"CREATE_NO_WINDOW\", obj=subprocess, __suppress_context__=False)"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"<environment>/bin/python\", \"-m\", \"basstler.plan_site.recorded_call\", \"<temporary folder>/<random name>/move.json\", \"<environment>/bin/python\", \"-m\", \"basstler.plan_site.local_commands\", \"update-service\"], \"directory\": None}\nwrote file: [\"/dev/null\", None]",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 4,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 4,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 4,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "the input cannot be given: AttributeError: DetachedStart": 4
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -2,5 +2,5 @@",
+   "         creation_flags = (",
+   "             subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP",
+   "-            if sys.platform == \"win32\"",
+   "+            if (not sys.platform == 'win32')",
+   "             else 0",
+   "         )"
+  ]
+ },
+ "total_seconds": 195.5
+}

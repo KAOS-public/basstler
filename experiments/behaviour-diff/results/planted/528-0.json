@@ -1,0 +1,213 @@
+{
+ "pull_request": 528,
+ "commit": "3b57d394595159b7115a4def0789b3a24841b804",
+ "function": "packages/hub/src/basstler/plan_site/item_classifier.py::ItemClassifier._classify_pull_request",
+ "kind": "comparison replaced",
+ "line": 121,
+ "before": "item.live_state is LiveState.REPOSITORY_UNREADABLE",
+ "after": "(item.live_state is not LiveState.REPOSITORY_UNREADABLE)",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/hub/src/basstler/plan_site/item_classifier.py::ItemClassifier._classify_pull_request",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_plan_page_actions.py::test_no_action_for_an_item_of_a_handed_over_plan[deferred]",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "ItemClassifier(published_plan_pages=None, plan=Plan(title=\"Test Plan\", experiment_questions=[], id=\"test-plan\", description=\"desc\", default_repository=\"owner/repo\", waves=[], tracks=[], items=[1 items], tracking_issue=None, landed_item_count=0, focus=[], hando\u2026 (310 more characters)"
+     },
+     {
+      "name": "item",
+      "text": "Item(title=\"a\", experiment_questions=[], branch=\"a\", track=\"track-1\", status=\"deferred\", id=\"a\", pull_request_number=None, repository=None, session=None, difficulty=None, kind=None, focus=[], size_estimate=None, notes=None, depends_on=[], external_dependencies\u2026 (66 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned None",
+      "after": "raised KeyError(args=(Repository(\u2026)), __suppress_context__=False)"
+     },
+     {
+      "part": "arguments afterwards self.plan.items[0].needs_review",
+      "before": "False",
+      "after": "no such field"
+     },
+     {
+      "part": "arguments afterwards self.dependencies.plan.items[0].needs_review",
+      "before": "False",
+      "after": "no such field"
+     },
+     {
+      "part": "arguments afterwards self.dependencies.dependencies_by_reference.a.item.needs_review",
+      "before": "False",
+      "after": "no such field"
+     },
+     {
+      "part": "arguments afterwards self.dependencies.dependencies_by_reference.a.plan.items[0].needs_review",
+      "before": "False",
+      "after": "no such field"
+     },
+     {
+      "part": "arguments afterwards item.needs_review",
+      "before": "False",
+      "after": "no such field"
+     }
+    ],
+    "alike": 9
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_plan_page_actions.py::test_no_pending_start_for_an_item_of_a_handed_over_plan",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "ItemClassifier(published_plan_pages=None, plan=Plan(title=\"Test Plan\", experiment_questions=[], id=\"test-plan\", description=\"desc\", default_repository=\"owner/repo\", waves=[], tracks=[], items=[2 items], tracking_issue=None, landed_item_count=0, focus=[], hando\u2026 (317 more characters)"
+     },
+     {
+      "name": "item",
+      "text": "Item(title=\"a\", experiment_questions=[], branch=\"a\", track=\"track-1\", status=\"in progress\", id=\"a\", pull_request_number=1, repository=None, session=None, difficulty=None, kind=None, focus=[], size_estimate=None, notes=None, depends_on=[], external_dependencies\u2026 (72 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned None",
+      "after": "raised KeyError(args=(Repository(\u2026)), __suppress_context__=False)"
+     },
+     {
+      "part": "arguments afterwards self.plan.items[0].needs_review",
+      "before": "False",
+      "after": "no such field"
+     },
+     {
+      "part": "arguments afterwards self.dependencies.plan.items[0].needs_review",
+      "before": "False",
+      "after": "no such field"
+     },
+     {
+      "part": "arguments afterwards self.dependencies.dependencies_by_reference.a.item.needs_review",
+      "before": "False",
+      "after": "no such field"
+     },
+     {
+      "part": "arguments afterwards self.dependencies.dependencies_by_reference.a.plan.items[0].needs_review",
+      "before": "False",
+      "after": "no such field"
+     },
+     {
+      "part": "arguments afterwards self.dependencies.dependencies_by_reference.b.plan.items[0].needs_review",
+      "before": "False",
+      "after": "no such field"
+     },
+     {
+      "part": "arguments afterwards item.needs_review",
+      "before": "False",
+      "after": "no such field"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "B",
+    "test": "",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "ItemClassifier(published_plan_pages=None, plan=Plan(title=\"Test Plan\", experiment_questions=[], id=\"test-plan\", description=\"desc\", default_repository=\"owner/repo\", waves=[], tracks=[], items=[1 items], tracking_issue=None, landed_item_count=0, focus=[], hando\u2026 (310 more characters)"
+     },
+     {
+      "name": "item",
+      "text": "Item(drift_description=None, access_warning=None, pull_request_reference=None, pull_request_record=None, upstream_pull_request_url=None, needs_review=False, title=\"a\", experiment_questions=[], branch=\"a\", track=\"track-1\", status=\"deferred\", id=\"a\", pull_reques\u2026 (218 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned None",
+      "after": "raised KeyError(args=(Repository(\u2026)), __suppress_context__=False)"
+     }
+    ],
+    "alike": 9
+   },
+   {
+    "source": "C",
+    "test": "",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "ItemClassifier(published_plan_pages=None, plan=Plan(title=\"Test Plan\", experiment_questions=[], id=\"test-plan\", description=\"desc\", default_repository=\"owner/repo\", waves=[1 items], tracks=[1 items], items=[1 items], tracking_issue=None, landed_item_count=0, f\u2026 (311 more characters)"
+     },
+     {
+      "name": "item",
+      "text": "Item(drift_description=None, access_warning=None, pull_request_reference=None, pull_request_record=None, upstream_pull_request_url=None, needs_review=False, title=\"a\", experiment_questions=[], branch=\"a\", track=\"track-1\", status=\"in progress\", id=\"a\", pull_req\u2026 (245 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "raised KeyError(args=(Repository(\u2026)), __suppress_context__=False)",
+      "after": "returned None"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 4,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 10,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 10,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 9,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 9,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 60,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 60,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -14,5 +14,5 @@",
+   "             else self._drift_description_of(item)",
+   "         )",
+   "-        if item.live_state is LiveState.REPOSITORY_UNREADABLE:",
+   "+        if (item.live_state is not LiveState.REPOSITORY_UNREADABLE):",
+   "             repository = self.plan.repository_of(item)",
+   "             item.access_warning = self.access_warning_of("
+  ]
+ },
+ "total_seconds": 28.0
+}

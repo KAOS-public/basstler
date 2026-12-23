@@ -1,0 +1,160 @@
+{
+ "pull_request": 531,
+ "commit": "0d6bc1239eda170a0455370c186c82f74452d382",
+ "function": "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.result",
+ "kind": "returned value replaced",
+ "line": 634,
+ "before": "CheckResult(self.own_repository_dispatch_reading.status, detail)",
+ "after": "None",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.result",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_own_repository_starting_the_build_is_ok",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "DispatchCheck(own_repository_dispatch_reading=RepositoryDispatch(repository=Repository(\u2026), notes_branch=\"claude/personal-notes\", token=TokenSecret(\u2026), runs=RunListing(\u2026)), other_repositories_dispatch_readings=[], site=None, own_repository_visibility=\"unreadabl\u2026 (85 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "CheckResult(status=\"ok\", detail=\"an-owner/a-repository starts the plan site's build on every push\")",
+      "after": "None"
+     }
+    ],
+    "alike": 5
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_an_own_repository_of_unknown_visibility_is_judged_by_its_dispatch",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "DispatchCheck(own_repository_dispatch_reading=RepositoryDispatch(repository=Repository(\u2026), notes_branch=\"claude/personal-notes\", token=TokenSecret(\u2026), runs=RunListing(\u2026)), other_repositories_dispatch_readings=[], site=None, own_repository_visibility=\"unreadabl\u2026 (85 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "CheckResult(status=\"needs-setup\", detail=\"an-owner/a-repository stores no PLAN_SITE_TOKEN secret, so its dispatch runs gh with an empty GH_TOKEN; 0 of its 1 latest dispatch runs failed, the latest is success (https://github.com/an-owner/a-repository/actions/runs/4002) - store the token with: gh secr\u2026 (137 more characters)",
+      "after": "None"
+     }
+    ],
+    "alike": 2
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_token_waiting_for_the_next_push_is_not_verified",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "DispatchCheck(own_repository_dispatch_reading=RepositoryDispatch(repository=Repository(\u2026), notes_branch=\"claude/personal-notes\", token=TokenSecret(\u2026), runs=RunListing(\u2026)), other_repositories_dispatch_readings=[], site=None, own_repository_visibility=\"unreadabl\u2026 (85 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "CheckResult(status=\"unverified\", detail=\"not verified - an-owner/a-repository's PLAN_SITE_TOKEN was set after its latest dispatch run (https://github.com/an-owner/a-repository/actions/runs/4004), and takes effect at the next push to 'claude/personal-notes'; 1 of its 2 latest dispatch runs failed, th\u2026 (166 more characters)",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_secret_is_said_of_a_repository_starting_the_build",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "DispatchCheck(own_repository_dispatch_reading=RepositoryDispatch(repository=Repository(\u2026), notes_branch=\"claude/personal-notes\", token=TokenSecret(\u2026), runs=RunListing(\u2026)), other_repositories_dispatch_readings=[RepositoryDispatch(\u2026)], site=None, own_repository_\u2026 (102 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "CheckResult(status=\"ok\", detail=\"an-owner/a-repository starts the plan site's build on every push; whether an-owner/a-repository stores PLAN_SITE_TOKEN could not be read: GET a/path failed with 403 using the token the client was given: refused\")",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_visibility_is_said_beside_what_was_found",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "DispatchCheck(own_repository_dispatch_reading=RepositoryDispatch(repository=Repository(\u2026), notes_branch=\"claude/personal-notes\", token=TokenSecret(\u2026), runs=RunListing(\u2026)), other_repositories_dispatch_readings=[RepositoryDispatch(\u2026)], site=None, own_repository_\u2026 (166 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "CheckResult(status=\"ok\", detail=\"an-owner/a-repository starts the plan site's build on every push; whether an-owner/a-repository is private could not be read: GET a/path failed with 403 using the token the client was given: refused\")",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 5,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 10,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 10,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "the input cannot be given: NameError: name 'TzInfo' is not defined": 9
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -13,3 +13,3 @@",
+   "         if self.local_site_recommendation is not None:",
+   "             detail = f\"{detail}; {self.local_site_recommendation}\"",
+   "-        return CheckResult(self.own_repository_dispatch_reading.status, detail)",
+   "+        return None"
+  ]
+ },
+ "total_seconds": 23.3
+}

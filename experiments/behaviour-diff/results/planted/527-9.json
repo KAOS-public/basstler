@@ -1,0 +1,98 @@
+{
+ "pull_request": 527,
+ "commit": "d00fd0f807ab7135240485d92cacc0834cbe01ba",
+ "function": "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.point_notes_remote",
+ "kind": "statement removed",
+ "line": 328,
+ "before": "subprocess.run(\n            [\n                \"git\",\n                \"config\",\n                PersonalNotesSetting.REMOTE.git_config_key,\n                self.request.remote,\n            ],\n            cwd=self.project_root,\n            check=True,\n        )",
+ "after": "pass",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.point_notes_remote",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/basstler/tests/setup/test_personal_notes.py::test_completes_a_full_setup",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "PersonalNotesSetup(project_root=<temporary folder>/test_completes_a_full_setup0/project, environment={\"PATH\": \"<environment>/bin:<machine>:/nix/var/nix/profiles/default/bin:<machine>:<machine>:\u2026 (1316 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"config\", \"claude.personalNotesRemote\", \"<temporary folder>/test_completes_a_full_setup0/personal-notes.git\"], \"directory\": <temporary folder>/test_completes_a_full_setup0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 1,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 1,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 1,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "refused: subprocess.Popen": 2
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -1,13 +1,4 @@",
+   "     def point_notes_remote(self) -> None:",
+   "-        subprocess.run(",
+   "-            [",
+   "-                \"git\",",
+   "-                \"config\",",
+   "-                PersonalNotesSetting.REMOTE.git_config_key,",
+   "-                self.request.remote,",
+   "-            ],",
+   "-            cwd=self.project_root,",
+   "-            check=True,",
+   "-        )",
+   "+        pass",
+   "         logger.info(",
+   "             CredentialRedaction.from_environment().redacted("
+  ]
+ },
+ "total_seconds": 52.3
+}

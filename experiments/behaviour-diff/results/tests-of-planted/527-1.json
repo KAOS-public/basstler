@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/git/tests/git/test_command_failure.py::test_a_failed_local_command_suggests_running_it_to_see_why"
+ ],
+ "failing_anyway": [],
+ "tests_known": 10,
+ "tests_run": 2
+}

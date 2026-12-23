@@ -1,0 +1,216 @@
+{
+ "pull_request": 532,
+ "commit": "2af9c6cc074ba9e5be0b3a55f42ab619d270b323",
+ "function": "packages/plan/src/basstler/plan/item_bootstrap/documents.py::ProjectCheckout.run_git",
+ "kind": "returned value replaced",
+ "line": 96,
+ "before": "self.attempt_git(*arguments).raise_if_failed().output",
+ "after": "None",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/plan/src/basstler/plan/item_bootstrap/documents.py::ProjectCheckout.run_git",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/basstler/tests/plan/test_handover_pull_request.py::test_each_plan_in_the_description_links_to_its_section_of_the_guide",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "ProjectCheckout(project_root=<temporary folder>/test_each_plan_in_the_descript0/project)"
+     },
+     {
+      "name": "*arguments",
+      "text": "(\"rev-parse\", \"refs/basstler/personal-notes\")"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"rev-parse\", \"refs/basstler/personal-notes\"], \"directory\": <temporary folder>/test_each_plan_in_the_descript0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 2
+   },
+   {
+    "source": "A",
+    "test": "packages/basstler/tests/plan/test_handover_pull_request.py::test_an_offer_opens_one_draft_pull_request_marked_as_a_handover",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "ProjectCheckout(project_root=<temporary folder>/test_an_offer_opens_one_draft_0/project)"
+     },
+     {
+      "name": "*arguments",
+      "text": "(\"rev-parse\", \"refs/basstler/personal-notes\")"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"rev-parse\", \"refs/basstler/personal-notes\"], \"directory\": <temporary folder>/test_an_offer_opens_one_draft_0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 2
+   },
+   {
+    "source": "A",
+    "test": "packages/basstler/tests/plan/test_handover_pull_request.py::test_offering_the_same_plans_again_updates_the_open_pull_request",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "ProjectCheckout(project_root=<temporary folder>/test_offering_the_same_plans_a0/project)"
+     },
+     {
+      "name": "*arguments",
+      "text": "(\"rev-parse\", \"refs/basstler/personal-notes\")"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"rev-parse\", \"refs/basstler/personal-notes\"], \"directory\": <temporary folder>/test_offering_the_same_plans_a0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 2
+   },
+   {
+    "source": "A",
+    "test": "packages/plan/tests/plan/item_bootstrap/test_documents.py::test_a_failed_git_command_names_a_remote_url_by_its_address",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "ProjectCheckout(project_root=<temporary folder>/test_a_failed_git_command_name0)"
+     },
+     {
+      "name": "*arguments",
+      "text": "(\"ls-remote\", \"--heads\", \"no-such-transport://user:a-token-of-no-known-shape@github.com/owner/project\", \"work\")"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "raised GitCommandFailed(args=(\"git ls-remote --heads no-such-transport://***@github.com/owner/project work failed with 128: git: 'remote-no-such-transport' is not a git command. See 'git --help'.\\nSuggestion: check that the remote is reachable with this session's credential, then run `git ls-remote --heads\u2026 (341 more characters)",
+      "after": "returned None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"ls-remote\", \"--heads\", \"no-such-transport://user:a-token-of-no-known-shape@github.com/owner/project\", \"work\"], \"directory\": <temporary folder>/test_a_failed_git_command_name0}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/basstler/tests/plan/test_handover_pull_request.py::test_each_plan_in_the_description_links_to_its_section_of_the_guide",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "ProjectCheckout(project_root=<temporary folder>/test_each_plan_in_the_descript0/project)"
+     },
+     {
+      "name": "*arguments",
+      "text": "(\"ls-tree\", \"-r\", \"--name-only\", \"refs/basstler/personal-notes\", \".claude/personal/pr-progress\")"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "\".claude/personal/pr-progress/feature/uses-base.md\\n.claude/personal/pr-progress/layer/base.md\\n.claude/personal/pr-progress/unrelated-branch.md\"",
+      "after": "None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"ls-tree\", \"-r\", \"--name-only\", \"refs/basstler/personal-notes\", \".claude/personal/pr-progress\"], \"directory\": <temporary folder>/test_each_plan_in_the_descript0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/basstler/tests/plan/test_handover_pull_request.py::test_an_offer_opens_one_draft_pull_request_marked_as_a_handover",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "ProjectCheckout(project_root=<temporary folder>/test_an_offer_opens_one_draft_0/project)"
+     },
+     {
+      "name": "*arguments",
+      "text": "(\"ls-tree\", \"-r\", \"--name-only\", \"refs/basstler/personal-notes\", \".claude/personal/pr-progress\")"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "\".claude/personal/pr-progress/feature/uses-base.md\\n.claude/personal/pr-progress/layer/base.md\\n.claude/personal/pr-progress/unrelated-branch.md\"",
+      "after": "None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"ls-tree\", \"-r\", \"--name-only\", \"refs/basstler/personal-notes\", \".claude/personal/pr-progress\"], \"directory\": <temporary folder>/test_an_offer_opens_one_draft_0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 18,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 21,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 21,
+    "hidden_as_noise": 12,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "refused: subprocess.Popen": 39
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -1,2 +1,2 @@",
+   "     def run_git(self, *arguments: str) -> str:",
+   "-        return self.attempt_git(*arguments).raise_if_failed().output",
+   "+        return None"
+  ]
+ },
+ "total_seconds": 76.8
+}

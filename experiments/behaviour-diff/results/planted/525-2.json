@@ -1,0 +1,226 @@
+{
+ "pull_request": 525,
+ "commit": "f607daad83fff6e3d155b667e91541d9d4617a81",
+ "function": "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_failure",
+ "kind": "and swapped with or",
+ "line": 158,
+ "before": "\" \".join(message.split()) or type(error).__name__",
+ "after": "(' '.join(message.split()) and type(error).__name__)",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_failure",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "SummaryRow"
+     },
+     {
+      "name": "summary_label",
+      "text": "\"check\""
+     },
+     {
+      "name": "error",
+      "text": "ReportLineNotPrintable(args=(\"the step reported 'two\\\\nlines', which holds an unprintable character\\nSuggestion: Report one line of text, without line breaks or control characters.\"), print_stack_trace=True, line=\"two\\nlines\", __suppress_context__=False)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result line",
+      "before": "\"not checked - the step reported 'two\\\\nlines', which holds an unprintable character Suggestion: Report one line of text, without line breaks or control characters.\"",
+      "after": "\"not checked - ReportLineNotPrintable\""
+     }
+    ],
+    "alike": 4
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "SummaryRow"
+     },
+     {
+      "name": "summary_label",
+      "text": "\"local files\""
+     },
+     {
+      "name": "error",
+      "text": "LookupError(args=(\"no notes branch\"), __suppress_context__=False)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result line",
+      "before": "\"not checked - no notes branch\"",
+      "after": "\"not checked - LookupError\""
+     }
+    ],
+    "alike": 2
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_a_failure_s_row_shows_no_credential",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "SummaryRow"
+     },
+     {
+      "name": "summary_label",
+      "text": "\"check\""
+     },
+     {
+      "name": "error",
+      "text": "LookupError(args=(\"nothing at https://user:a-token-of-no-known-shape@github.com/owner/project\"), __suppress_context__=False)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result line",
+      "before": "\"not checked - nothing at https://***@github.com/owner/project\"",
+      "after": "\"not checked - LookupError\""
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "C",
+    "test": "",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "SummaryRow"
+     },
+     {
+      "name": "summary_label",
+      "text": "\"check\""
+     },
+     {
+      "name": "error",
+      "text": "LookupError(args=(), __suppress_context__=False)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result line",
+      "before": "\"not checked - LookupError\"",
+      "after": "\"not checked - \""
+     }
+    ],
+    "alike": 4
+   },
+   {
+    "source": "C",
+    "test": "",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "SummaryRow"
+     },
+     {
+      "name": "summary_label",
+      "text": "\"check\""
+     },
+     {
+      "name": "error",
+      "text": "ReportLineNotPrintable(args=(\"THE STEP REPORTED 'TWO\\\\NLINES', WHICH HOLDS AN UNPRINTABLE CHARACTER\\nSUGGESTION: REPORT ONE LINE OF TEXT, WITHOUT LINE BREAKS OR CONTROL CHARACTERS.\"), print_stack_trace=True, line=\"two\\nlines\", __suppress_context__=False)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result line",
+      "before": "\"not checked - THE STEP REPORTED 'TWO\\\\NLINES', WHICH HOLDS AN UNPRINTABLE CHARACTER SUGGESTION: REPORT ONE LINE OF TEXT, WITHOUT LINE BREAKS OR CONTROL CHARACTERS.\"",
+      "after": "\"not checked - ReportLineNotPrintable\""
+     }
+    ],
+    "alike": 2
+   },
+   {
+    "source": "C",
+    "test": "",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "SummaryRow"
+     },
+     {
+      "name": "summary_label",
+      "text": "\"check\""
+     },
+     {
+      "name": "error",
+      "text": "ReportLineNotPrintable(args=(\"the step reported 'two\\\\nlines', which holds an unprintable character\\nSuggestion: Report one line of text, without line breaks or control characters\"), print_stack_trace=True, line=\"two\\nlines\", __suppress_context__=False)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result line",
+      "before": "\"not checked - the step reported 'two\\\\nlines', which holds an unprintable character Suggestion: Report one line of text, without line breaks or control characters\"",
+      "after": "\"not checked - ReportLineNotPrintable\""
+     }
+    ],
+    "alike": 2
+   }
+  ],
+  "ways": 14,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 7,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 7,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 4,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 4,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 60,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 60,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -2,5 +2,5 @@",
+   "     def from_failure(cls, summary_label: str, error: BaseException) -> SummaryRow:",
+   "         message = CredentialRedaction.from_environment().redacted(str(error))",
+   "-        reason = \" \".join(message.split()) or type(error).__name__",
+   "+        reason = (' '.join(message.split()) and type(error).__name__)",
+   "         printable_reason = \"\".join(",
+   "             character for character in reason if character.isprintable()"
+  ]
+ },
+ "total_seconds": 13.0
+}

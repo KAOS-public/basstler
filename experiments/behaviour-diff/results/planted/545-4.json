@@ -1,0 +1,176 @@
+{
+ "pull_request": 545,
+ "commit": "2fc402cd7bc20966861e3f53e6feed231188610d",
+ "function": "packages/plan/src/basstler/plan/manifest_tools.py::BranchIndex.plan_identifiers_by_branch",
+ "kind": "returned value replaced",
+ "line": 294,
+ "before": "identifiers",
+ "after": "None",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/plan/src/basstler/plan/manifest_tools.py::BranchIndex.plan_identifiers_by_branch",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_session_page.py::test_links_the_repository_the_clone_configures_not_git_s_rewrite_of_it",
+    "arguments": [
+     {
+      "name": "text",
+      "text": "\"item-a-branch\\ttest-plan\\na-branch-without-an-item\\ttest-plan\""
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "{\"item-a-branch\": \"test-plan\", \"a-branch-without-an-item\": \"test-plan\"}",
+      "after": "None"
+     }
+    ],
+    "alike": 6
+   },
+   {
+    "source": "A",
+    "test": "packages/plan/tests/plan/test_manifest_tools.py::test_a_blank_line_of_the_index_names_no_branch",
+    "arguments": [
+     {
+      "name": "text",
+      "text": "\"branch-1\\tplan-a\\n\\nbranch-2\\tplan-b\\n\""
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "{\"branch-1\": \"plan-a\", \"branch-2\": \"plan-b\"}",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/plan/tests/plan/test_manifest_tools.py::test_a_branch_listed_twice_is_its_first_plan_s",
+    "arguments": [
+     {
+      "name": "text",
+      "text": "\"branch-1\\tplan-a\\nbranch-1\\tplan-b\\n\""
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "{\"branch-1\": \"plan-a\"}",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/plan/tests/plan/test_manifest_tools.py::test_the_index_names_the_plan_of_each_of_its_branches",
+    "arguments": [
+     {
+      "name": "text",
+      "text": "\"branch-1\\tplan-a\\nbranch-10\\tplan-b\\n\""
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "{\"branch-1\": \"plan-a\", \"branch-10\": \"plan-b\"}",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_session_page.py::test_notes_without_a_file_give_the_page_the_others_name[index]",
+    "arguments": [
+     {
+      "name": "text",
+      "text": "\"\""
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "{}",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "C",
+    "test": "",
+    "arguments": [
+     {
+      "name": "text",
+      "text": "\"item-a-branch\\ttest-plan\\na-branch-without-an-item\\ttest-planx\""
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "{\"item-a-branch\": \"test-plan\", \"a-branch-without-an-item\": \"test-planx\"}",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 19,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 10,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 10,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 5,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 5,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 5,
+     "different": 26,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 5,
+    "running_the_change": 26,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -12,3 +12,3 @@",
+   "             branch, plan_identifier = fields",
+   "             identifiers.setdefault(branch, plan_identifier)",
+   "-        return identifiers",
+   "+        return None"
+  ]
+ },
+ "total_seconds": 33.5
+}

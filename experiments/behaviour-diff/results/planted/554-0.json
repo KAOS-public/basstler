@@ -1,0 +1,247 @@
+{
+ "pull_request": 554,
+ "commit": "bf0822bf6574837d94104dd97f45837b4a801f53",
+ "function": "packages/core/src/basstler/shell_configuration.py::PersonalNotesSettingSpecification.resolve",
+ "kind": "returned value replaced",
+ "line": 285,
+ "before": "self.resolve_with_source(\n            project_root=project_root, environment=environment\n        ).value",
+ "after": "None",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/core/src/basstler/shell_configuration.py::PersonalNotesSettingSpecification.resolve",
+  "verdict": "does something else",
+  "same_calls": 4,
+  "same_calls_running_the_change": 4,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/basstler/tests/hooks/test_git_identity_sync.py::test_reports_the_identity_it_set",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "PersonalNotesSetting.BRANCH"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_reports_the_identity_it_s0/project"
+     },
+     {
+      "name": "environment",
+      "text": "_Environ(encodekey=_createenviron.<locals>.encode, decodekey=_createenviron.<locals>.decode, encodevalue=_createenviron.<locals>.encode, decodevalue=_createenviron.<locals>.decode, _data={b\"BASSTLER_REPOSITORY_URL\": b\"<temporary folder>/test_reports_the_identi\u2026 (1522 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "\"claude/personal-notes\"",
+      "after": "None"
+     }
+    ],
+    "alike": 4
+   },
+   {
+    "source": "A",
+    "test": "packages/basstler/tests/hooks/test_git_identity_sync.py::test_reports_the_identity_it_set",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "PersonalNotesSetting.PATH"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_reports_the_identity_it_s0/project"
+     },
+     {
+      "name": "environment",
+      "text": "_Environ(encodekey=_createenviron.<locals>.encode, decodekey=_createenviron.<locals>.decode, encodevalue=_createenviron.<locals>.encode, decodevalue=_createenviron.<locals>.decode, _data={b\"BASSTLER_REPOSITORY_URL\": b\"<temporary folder>/test_reports_the_identi\u2026 (1522 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "\".claude/personal/notes.md\"",
+      "after": "None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"config\", \"--get\", \"claude.personalNotesPath\"], \"directory\": <temporary folder>/test_reports_the_identity_it_s0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 3
+   },
+   {
+    "source": "A",
+    "test": "packages/basstler/tests/hooks/test_git_identity_sync.py::test_sets_the_repository_local_identity_from_the_notes_branch",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "PersonalNotesSetting.PATH"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_sets_the_repository_local0/project"
+     },
+     {
+      "name": "environment",
+      "text": "_Environ(encodekey=_createenviron.<locals>.encode, decodekey=_createenviron.<locals>.decode, encodevalue=_createenviron.<locals>.encode, decodevalue=_createenviron.<locals>.decode, _data={b\"BASSTLER_REPOSITORY_URL\": b\"<temporary folder>/test_sets_the_repositor\u2026 (1551 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "\".claude/personal/notes.md\"",
+      "after": "None"
+     }
+    ],
+    "alike": 2
+   },
+   {
+    "source": "A",
+    "test": "packages/basstler/tests/hooks/test_personal_notes_saving.py::test_first_notes_are_saved_without_the_sections_the_session_start_generated",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "PersonalNotesSetting.REMOTE"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_first_notes_are_saved_wit0/project"
+     },
+     {
+      "name": "environment",
+      "text": "_Environ(encodekey=_createenviron.<locals>.encode, decodekey=_createenviron.<locals>.decode, encodevalue=_createenviron.<locals>.encode, decodevalue=_createenviron.<locals>.decode, _data={b\"BASSTLER_REPOSITORY_URL\": b\"<temporary folder>/test_first_notes_are_sa\u2026 (1569 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "\"<temporary folder>/test_first_notes_are_saved_wit0/personal-notes.git\"",
+      "after": "None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"config\", \"--get\", \"claude.personalNotesRemote\"], \"directory\": <temporary folder>/test_first_notes_are_saved_wit0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 2
+   },
+   {
+    "source": "A",
+    "test": "packages/basstler/tests/hooks/test_personal_notes_saving.py::test_first_notes_are_saved_without_the_sections_the_session_start_generated",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "PersonalNotesSetting.PATH"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_first_notes_are_saved_wit0/project"
+     },
+     {
+      "name": "environment",
+      "text": "_Environ(encodekey=_createenviron.<locals>.encode, decodekey=_createenviron.<locals>.decode, encodevalue=_createenviron.<locals>.encode, decodevalue=_createenviron.<locals>.decode, _data={b\"BASSTLER_REPOSITORY_URL\": b\"<temporary folder>/test_first_notes_are_sa\u2026 (1569 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "\".claude/personal/notes.md\"",
+      "after": "None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"config\", \"--get\", \"claude.personalNotesPath\"], \"directory\": <temporary folder>/test_first_notes_are_saved_wit0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 2
+   },
+   {
+    "source": "A",
+    "test": "packages/basstler/tests/hooks/test_git_identity_sync.py::test_sets_the_repository_local_identity_from_the_notes_branch",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "PersonalNotesSetting.BRANCH"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_sets_the_repository_local0/project"
+     },
+     {
+      "name": "environment",
+      "text": "_Environ(encodekey=_createenviron.<locals>.encode, decodekey=_createenviron.<locals>.decode, encodevalue=_createenviron.<locals>.encode, decodevalue=_createenviron.<locals>.decode, _data={b\"BASSTLER_REPOSITORY_URL\": b\"<temporary folder>/test_sets_the_repositor\u2026 (1551 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result",
+      "before": "\"claude/personal-notes\"",
+      "after": "None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"config\", \"--get\", \"claude.personalNotesBranch\"], \"directory\": <temporary folder>/test_sets_the_repository_local0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 2
+   }
+  ],
+  "ways": 21,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 4,
+     "different": 32,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 4,
+    "running_the_change": 36,
+    "hidden_as_noise": 14,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "its class or function is defined inside a function: os:_createenviron.<locals>.encode": 24
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -1,4 +1,2 @@",
+   "     def resolve(self, *, project_root: Path, environment: Mapping[str, str]) -> str:",
+   "-        return self.resolve_with_source(",
+   "-            project_root=project_root, environment=environment",
+   "-        ).value",
+   "+        return None"
+  ]
+ },
+ "total_seconds": 50.6
+}
