@@ -483,6 +483,11 @@ class GitOption(StrEnum):
     Compares the index instead of the working tree.
     """
 
+    IS_SHALLOW_REPOSITORY = "--is-shallow-repository"
+    """
+    Prints whether the clone's history is cut off at some commits.
+    """
+
     SHOW_TOP_LEVEL = "--show-toplevel"
     """
     Prints the root of the working tree.

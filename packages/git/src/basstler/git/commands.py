@@ -1099,6 +1099,12 @@ class GitCommandRunner:
         """
         return self.attempt("merge-base", first, second).succeeded
 
+    def is_shallow(self) -> bool:
+        """
+        :return: Whether the clone holds only the latest part of its history.
+        """
+        return self.run("rev-parse", GitOption.IS_SHALLOW_REPOSITORY) == "true"
+
     def merge_base(self, *, first: str, second: str) -> str:
         """
         :param first: Any reference git can resolve to a commit.

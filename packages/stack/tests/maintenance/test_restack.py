@@ -6,13 +6,16 @@ or one subtree, against a real scratch fork.
 from __future__ import annotations
 
 import argparse
-from dataclasses import replace
+from dataclasses import dataclass, replace
+from pathlib import Path
 
 import pytest
 
 from basstler.exit_codes import StackExitCode
 from basstler.git.commands import (
     GitCommandFailed,
+    GitCommandResult,
+    GitCommandRunner,
     IntegrationStrategy,
     ProposedPush,
     PushLease,
@@ -27,6 +30,7 @@ from basstler.maintenance.fast_forward import (
 from basstler.maintenance.posts import MaintenanceHandBackPost
 from basstler.maintenance.restack_procedure import restack
 from basstler.maintenance.restack_steps import (
+    BranchOutcome,
     ConflictResponse,
     LeaveItToTheCaller,
     RestackOutcome,
@@ -498,6 +502,160 @@ def test_a_clone_following_only_the_base_publishes_a_rebased_branch(
     assert child.outcome == RestackOutcome.PUSHED
     published = fork_checkout.commit_on_the_fork(branch=StackBranch.CHILD)
     assert fork_checkout.run_git("rev-parse", f"{published}~1") == parent_tip
+
+
+@dataclass(frozen=True, kw_only=True)
+class PushFetchedDuringTheRebase(GitCommandRunner):
+    """
+    A runner beside which somebody else's commit reaches the fork, and a fetch of this
+    clone, just after the child was rebased.
+    """
+
+    clone: ForkCheckout
+    """
+    The clone the other commit is pushed and fetched from.
+    """
+
+    def rebase(self, *, reference: str) -> GitCommandResult:
+        """
+        See :meth:`GitCommandRunner.rebase`.
+        """
+        rebased = super().rebase(reference=reference)
+        published = f"{RemoteName.ORIGIN}/{StackBranch.CHILD}"
+        pushed = self.clone.run_git(
+            "commit-tree", f"{published}^{{tree}}", "-p", published, "-m", "pushed"
+        )
+        child = f"refs/heads/{StackBranch.CHILD}"
+        self.clone.run_git("push", "--quiet", RemoteName.ORIGIN, f"{pushed}:{child}")
+        self.clone.run_git(
+            "fetch",
+            "--quiet",
+            RemoteName.ORIGIN,
+            f"+{child}:refs/remotes/{published}",
+        )
+        return rebased
+
+
+def test_a_push_fetched_during_a_restack_is_not_overwritten(
+    fork_checkout: ForkCheckout,
+):
+    """
+    The push may replace the commit the restack started from and no later one, whatever
+    another session of the clone fetches meanwhile.
+    """
+    a_parent_and_child(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT,
+        name=fork_checkout.own_file(branch=StackBranch.PARENT),
+        content="the parent moved\n",
+    )
+
+    outcomes = restack(
+        a_stack(fork_checkout, the_board(labels=[StackLabel.REBASE])),
+        PushFetchedDuringTheRebase(
+            working_directory=fork_checkout.project_root, clone=fork_checkout
+        ),
+        RecordingPullRequests(),
+    )
+
+    child = next(outcome for outcome in outcomes if outcome.branch == StackBranch.CHILD)
+    pushed = fork_checkout.commit_on_the_fork(branch=StackBranch.CHILD)
+    assert (
+        child.outcome,
+        fork_checkout.run_git("log", "-1", "--format=%s", pushed),
+    ) == (RestackOutcome.PUSH_REJECTED, "pushed")
+
+
+def a_shallow_clone_of_a_branch_cut_before_the_base_moved(
+    fork_checkout: ForkCheckout, *, parent_directory: Path
+) -> ForkCheckout:
+    """
+    :param fork_checkout: The checkout the fork is filled from.
+    :param parent_directory: Where to make the clone.
+    :return: A clone holding the base's last commit alone, and the parent branch, which
+        was cut from the commit before it.
+    """
+    fork_checkout.commit_on(
+        branch=UPSTREAM_BASE, name=FixtureFile.ON_THE_BASE, content="to be deleted\n"
+    )
+    fork_checkout.branch_from(name=StackBranch.PARENT, start_point=UPSTREAM_BASE)
+    fork_checkout.run_git("checkout", "--quiet", UPSTREAM_BASE)
+    fork_checkout.run_git("rm", "--quiet", FixtureFile.ON_THE_BASE)
+    fork_checkout.run_git("commit", "--quiet", "--message", "delete the file")
+    fork_checkout.run_git("push", "--quiet", RemoteName.ORIGIN, UPSTREAM_BASE)
+    shallow = replace(fork_checkout, project_root=parent_directory / "shallow")
+    fork_checkout.run_git(
+        "clone",
+        "--quiet",
+        "--depth=1",
+        f"--branch={UPSTREAM_BASE}",
+        fork_checkout.fork_path.as_uri(),
+        shallow.project_root.as_posix(),
+    )
+    for setting, value in (("user.name", "A"), ("user.email", "a@example.com")):
+        shallow.run_git("config", setting, value)
+    shallow.git.fetch_tracked_branches(StackBranch.PARENT, remote=RemoteName.ORIGIN)
+    return shallow
+
+
+def restack_the_rebased_parent(checkout: ForkCheckout) -> BranchOutcome:
+    """
+    :param checkout: The checkout to restack from.
+    :return: What became of the parent branch, labelled to be rebased onto the base.
+    """
+    board = [
+        a_board_entry(
+            StackPullRequestNumber.PARENT,
+            StackBranch.PARENT,
+            UPSTREAM_BASE,
+            labels=[StackLabel.REBASE],
+        )
+    ]
+    (outcome,) = restack(
+        a_stack(checkout, board), checkout.git, RecordingPullRequests()
+    )
+    return outcome
+
+
+def test_a_shallow_clone_without_the_common_commit_leaves_the_branch_as_published(
+    fork_checkout: ForkCheckout, tmp_path: Path
+):
+    """
+    Rebased without it, the branch would bring back the file the base deleted.
+    """
+    shallow = a_shallow_clone_of_a_branch_cut_before_the_base_moved(
+        fork_checkout, parent_directory=tmp_path
+    )
+    published = fork_checkout.commit_on_the_fork(branch=StackBranch.PARENT)
+    checked_out = shallow.run_git("rev-parse", "HEAD")
+
+    outcome = restack_the_rebased_parent(shallow)
+
+    assert outcome.outcome is RestackOutcome.INTEGRATION_FAILED
+    assert (
+        fork_checkout.commit_on_the_fork(branch=StackBranch.PARENT),
+        shallow.git.checked_out_branch(),
+        shallow.run_git("rev-parse", "HEAD"),
+        shallow.run_git("status", "--porcelain"),
+        shallow.git.local_commit(branch=StackBranch.PARENT),
+    ) == (published, UPSTREAM_BASE, checked_out, "", None)
+
+
+def test_a_shallow_clone_restacks_once_the_advised_command_got_the_history(
+    fork_checkout: ForkCheckout, tmp_path: Path
+):
+    """
+    The explanation gives the command, and it is enough.
+    """
+    shallow = a_shallow_clone_of_a_branch_cut_before_the_base_moved(
+        fork_checkout, parent_directory=tmp_path
+    )
+    advised = ("fetch", "--unshallow", RemoteName.ORIGIN)
+    assert " ".join(advised) in restack_the_rebased_parent(shallow).explanation
+
+    shallow.run_git(*advised)
+
+    assert restack_the_rebased_parent(shallow).outcome is RestackOutcome.PUSHED
 
 
 def test_only_the_rebase_strategy_authorises_rewriting_published_history():
