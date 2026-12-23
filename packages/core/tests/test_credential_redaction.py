@@ -5,6 +5,8 @@ credential.
 
 from __future__ import annotations
 
+import time
+
 import pytest
 
 from basstler.credential_redaction import CredentialRedaction, GitHubTokenPrefix
@@ -77,6 +79,14 @@ def test_every_form_of_an_address_is_shown_redacted(address: str, shown: str):
         "git@host.example:owner/project@v1",
         "ssh://git@host.example:22/owner/project",
         "main:refs/heads/user@topic",
+        "main:refs/heads/user@topic:rest",
+        "https://host.example:8443/owner@v1",
+        "https://localhost:3000/@owner/project",
+        "https://[::1]:3000/@owner/project",
+        "image:3.12@sha256:0123456789abcdef",
+        "error:12:owner@host:rest",
+        "https://host.example/a,https://host.example/b@v1",
+        "https://host.example/?author=a&design=b&passed=c&keyword=d&monkey=e",
     ],
 )
 def test_an_address_without_a_credential_stays(address: str):
@@ -103,6 +113,99 @@ def test_a_command_names_no_user_in_place_of_a_credential(address: str, runnable
     assert CredentialRedaction(known_credentials=()).redacted_command(
         command=f"git fetch {address} main"
     ) == (f"git fetch {runnable} main")
+
+
+@pytest.mark.parametrize(
+    ("command", "runnable"),
+    [
+        (
+            f"pip install git+https://user:{SECRET}@host.example/owner/project@v1",
+            "pip install git+https://host.example/owner/project@v1",
+        ),
+        (
+            f"open https://user:{SECRET}@host.example/a,https://host.example/b@v1",
+            "open https://host.example/a,https://host.example/b@v1",
+        ),
+        (
+            "open https://localhost:3000/@owner/project",
+            "open https://localhost:3000/@owner/project",
+        ),
+    ],
+)
+def test_a_command_keeps_the_host_it_names(command: str, runnable: str):
+    """
+    A later ``@`` of the address does not move where its host is read.
+    """
+    assert (
+        CredentialRedaction(known_credentials=()).redacted_command(command=command)
+        == runnable
+    )
+
+
+@pytest.mark.parametrize(
+    "address",
+    [
+        f"https://user:{SECRET}@host.example/owner/project@release-1.0/part",
+        f"https://user:{SECRET}@middle/end@host.example/project",
+        f"https://user:{SECRET}/end@host.example/project@v1",
+    ],
+)
+def test_a_command_names_no_host_where_it_cannot_be_told(address: str):
+    """
+    Where the host may be at either of two places, the address is left out whole.
+    """
+    redaction = CredentialRedaction(known_credentials=())
+    assert redaction.redacted_command(command=f"git fetch {address} main") == (
+        f"git fetch https://{redaction.replacement} main"
+    )
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "token",
+        "client_secret",
+        "X-Signature",
+        "accessToken",
+        "api_key",
+        "apiKey",
+        "credentials",
+    ]
+    + ["key", "sig", "password", "pwd", "oauth_token", "private_token"],
+)
+def test_the_value_of_a_parameter_named_for_a_credential_is_left_out(name: str):
+    """
+    A name is told by one of its words, however the words are joined.
+    """
+    redaction = CredentialRedaction(known_credentials=())
+    address = f"https://host.example/project?{name}="
+    assert redaction.redacted(text=f"{address}{SECRET}") == (
+        f"{address}{redaction.replacement}"
+    )
+
+
+@pytest.mark.parametrize(
+    "repeated",
+    [
+        '{"a":"b@c:d","token":"e"},',
+        "a:b,",
+        "=a:b",
+        "://a:",
+        "https://a:b/c,",
+        "?token&",
+        "a:b@",
+        "<=(",
+    ],
+)
+def test_long_text_without_spaces_is_read_in_time(repeated: str):
+    """
+    The time grows with the length of the text, not with its square.
+    """
+    redaction = CredentialRedaction(known_credentials=())
+    text = "?" + repeated * (200_000 // len(repeated))
+    started = time.process_time()
+    redaction.redacted(text=text)
+    assert time.process_time() - started < 2
 
 
 @pytest.mark.parametrize("prefix", GitHubTokenPrefix)
