@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module external.system.id="pyproject.toml" type="PYTHON_MODULE" version="4">
+  <component name="NewModuleRootManager">
+    <content url="file://$MODULE_DIR$/packages/packaging">
+      <sourceFolder url="file://$MODULE_DIR$/packages/packaging/src" />
+    </content>
+    <orderEntry type="sourceFolder" forTests="false" />
+    <orderEntry type="module" module-name="basstler-github" exported="" />
+    <orderEntry type="module" module-name="basstler-core" exported="" />
+    <orderEntry type="module" module-name="basstler-build" exported="" />
+  </component>
+</module>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler.iml" filepath="$PROJECT_DIR$/.idea/basstler.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler-build.iml" filepath="$PROJECT_DIR$/.idea/basstler-build.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler-core.iml" filepath="$PROJECT_DIR$/.idea/basstler-core.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler-core@1.iml" filepath="$PROJECT_DIR$/.idea/basstler-core@1.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler-core@2.iml" filepath="$PROJECT_DIR$/.idea/basstler-core@2.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler-core@3.iml" filepath="$PROJECT_DIR$/.idea/basstler-core@3.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler-git.iml" filepath="$PROJECT_DIR$/.idea/basstler-git.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler-git@1.iml" filepath="$PROJECT_DIR$/.idea/basstler-git@1.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler-git@2.iml" filepath="$PROJECT_DIR$/.idea/basstler-git@2.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler-github.iml" filepath="$PROJECT_DIR$/.idea/basstler-github.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler-hub.iml" filepath="$PROJECT_DIR$/.idea/basstler-hub.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler-no-such-project.iml" filepath="$PROJECT_DIR$/.idea/basstler-no-such-project.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler-notes.iml" filepath="$PROJECT_DIR$/.idea/basstler-notes.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler-orchestration.iml" filepath="$PROJECT_DIR$/.idea/basstler-orchestration.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler-packaging.iml" filepath="$PROJECT_DIR$/.idea/basstler-packaging.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler-pinned.iml" filepath="$PROJECT_DIR$/.idea/basstler-pinned.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler-plan.iml" filepath="$PROJECT_DIR$/.idea/basstler-plan.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler-recommender.iml" filepath="$PROJECT_DIR$/.idea/basstler-recommender.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler-review-triage.iml" filepath="$PROJECT_DIR$/.idea/basstler-review-triage.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler-reviews.iml" filepath="$PROJECT_DIR$/.idea/basstler-reviews.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler-rules.iml" filepath="$PROJECT_DIR$/.idea/basstler-rules.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler-stack.iml" filepath="$PROJECT_DIR$/.idea/basstler-stack.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler-stated.iml" filepath="$PROJECT_DIR$/.idea/basstler-stated.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler@1.iml" filepath="$PROJECT_DIR$/.idea/basstler@1.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler@2.iml" filepath="$PROJECT_DIR$/.idea/basstler@2.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler@3.iml" filepath="$PROJECT_DIR$/.idea/basstler@3.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler@4.iml" filepath="$PROJECT_DIR$/.idea/basstler@4.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler@5.iml" filepath="$PROJECT_DIR$/.idea/basstler@5.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler@6.iml" filepath="$PROJECT_DIR$/.idea/basstler@6.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/basstler@7.iml" filepath="$PROJECT_DIR$/.idea/basstler@7.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/example.iml" filepath="$PROJECT_DIR$/.idea/example.iml" />
+    </modules>
+  </component>
+</project>

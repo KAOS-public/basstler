@@ -201,7 +201,7 @@ dev = [
 requires-dist = [
     { name = "cyclopts", specifier = ">=5.3" },
     { name = "jinja2", specifier = ">=3" },
-    { name = "krrood-core", specifier = ">=26.11" },
+    { name = "krrood-core", specifier = ">=26.12" },
     { name = "markdown", specifier = ">=3.4.1" },
     { name = "nh3", specifier = ">=0.2.3" },
     { name = "pydantic", specifier = ">=2.12" },
@@ -1033,30 +1033,30 @@ wheels = [
 
 [[package]]
 name = "krrood-core"
-version = "26.11.0"
+version = "26.12.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "rustworkx" },
     { name = "sortedcontainers" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/1f/1b/5a4f5f58e2057943ba037fd9d1cc57938897d7e598a9bd26892434d54f7e/krrood_core-26.11.0.tar.gz", hash = "sha256:a34be2889823b9e32b2a33fbdad93c6243de333fb0c407991940fc3153109b0d", size = 81603, upload-time = "2026-11-30T14:33:18.986Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/08/44/7709223e96243dba84bf76b3d050a4583ee639f8a3173534f8c8934eb3d7/krrood_core-26.12.0.tar.gz", hash = "sha256:91d1f9d0dabb72489bbeb058297c513ec5ca9fdc4c787b5e9bcc2085ce40698f", size = 94544, upload-time = "2026-12-21T07:40:25.215Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7b/aa/fa559005c245dd6e2615b89ce1a9b5d0945aa7b3185f18e6b2396c5c4408/krrood_core-26.11.0-py3-none-any.whl", hash = "sha256:ce0e7b791d45abbc9a5558369a70fc574c3e9ed203b15e646276f00116a3efdc", size = 98589, upload-time = "2026-11-30T14:33:17.723Z" },
+    { url = "https://files.pythonhosted.org/packages/61/9f/7dbfbfa034813b3b09dcc7e3b9b31b14d67128d56cf3bcd994de49c9b4c5/krrood_core-26.12.0-py3-none-any.whl", hash = "sha256:ee471f45af331dd7a37adef40954e980078f764241ee2561d42f65d77ac67314", size = 114591, upload-time = "2026-12-21T07:40:24.15Z" },
 ]
 
 [[package]]
 name = "krrood-serialization"
-version = "26.11.0"
+version = "26.12.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "krrood-core" },
     { name = "numpy" },
     { name = "scipy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/0f/4f/dd91d1e7bd79fff5cfc8c8dc3da720f204632ba3d6a76eafb674d62f7431/krrood_serialization-26.11.0.tar.gz", hash = "sha256:3a36551ade0ccf7f1a09d38ace419a89a1ee71cc11ee30da044acf81ce0908df", size = 16857, upload-time = "2026-11-30T14:32:27.28Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/55/77/80ce0509adce707b09f34241c49cb04d257141ee477df44323902ceefc50/krrood_serialization-26.12.0.tar.gz", hash = "sha256:5b14f89eafcdae4d828beba735eaa7fc81545eb416fa7b99e424961c9286e464", size = 15867, upload-time = "2026-12-21T07:43:12.312Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c0/0a/030d38033f62cb99b0c2d9ed72962e9a9f2a6ace17f7fef2406d4d127cfa/krrood_serialization-26.11.0-py3-none-any.whl", hash = "sha256:26f15d0b41d28a4c653d8f9ac076daefb67d03784a7f3ea1af532c6aacb3e344", size = 19041, upload-time = "2026-11-30T14:32:26.346Z" },
+    { url = "https://files.pythonhosted.org/packages/d9/2d/dc52fc81810da2bb20648f206d6b4d240b54370b09c904bf19194d70464f/krrood_serialization-26.12.0-py3-none-any.whl", hash = "sha256:412022a50e352c0c0207aa6930434eedca5a3d6a9199899237f9aa7e2bb5a614", size = 17817, upload-time = "2026-12-21T07:43:11.156Z" },
 ]
 
 [[package]]
