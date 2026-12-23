@@ -1,0 +1,3 @@
+{"scenario": "plan: later dependencies, empty text, spaces", "since": 1, "rule": 1, "passed": true}
+{"scenario": "plan: text order among all jobs that can start", "since": 1, "rule": 1, "passed": true}
+{"scenario": "plan: turn of jobs with dependencies", "since": 1, "rule": 1, "passed": true}
