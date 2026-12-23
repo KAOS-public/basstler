@@ -1,0 +1,20 @@
+diff --git a/src/schemathesis/generation/coverage.py b/src/schemathesis/generation/coverage.py
+index 04d4a3cc..38567880 100644
+--- a/src/schemathesis/generation/coverage.py
++++ b/src/schemathesis/generation/coverage.py
+@@ -2027,13 +2027,12 @@ def _negative_type(
+         types = [ty]
+     else:
+         types = ty
+-    # Root-level binary/byte format with non-JSON content types - type mutations don't produce meaningful wire violations
+-    # Path is ['type'] at root level, vs ['properties', 'fieldname', 'type'] for nested properties
++    # Binary/byte format with non-JSON content types - type mutations don't produce meaningful wire violations
++    # because binary format accepts any bytes. This applies to both root-level and property-level binary formats.
+     if (
+         "string" in types
+         and ctx.location == ParameterLocation.BODY
+         and schema.get("format") in ("binary", "byte")
+-        and ctx.path == ["type"]
+         and ctx.media_type is not None
+         and ctx.media_type[1] != "json"
+     ):

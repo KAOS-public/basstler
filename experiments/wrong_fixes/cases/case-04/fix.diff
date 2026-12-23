@@ -1,0 +1,38 @@
+diff --git a/sql_metadata/nested_resolver.py b/sql_metadata/nested_resolver.py
+index 771fd0b..59c208c 100644
+--- a/sql_metadata/nested_resolver.py
++++ b/sql_metadata/nested_resolver.py
+@@ -8,6 +8,8 @@ those bodies with sub-:class:`Parser` instances, and resolving
+ 
+ from __future__ import annotations
+ 
++import logging
++
+ from collections.abc import Callable
+ from typing import TYPE_CHECKING
+ 
+@@ -674,11 +676,23 @@ class NestedResolver:
+             WITH cte AS (SELECT "id" FROM "users") ...
+ 
+         Renders the CTE body as ``SELECT id FROM users`` (quotes stripped).
++
++        The sqlglot logger is temporarily raised to ``CRITICAL`` during the
++        generate call because dialect-specific constructs (e.g. SQL Server's
++        ``FOR XML PATH``) produce "Unsupported query option" warnings when
++        rendered by the default generator.  These are expected and should not
++        surface to end-users.
+         """
+         body = node.copy()
+         for ident in body.find_all(exp.Identifier):
+             ident.set("quoted", False)
+-        return _PreservingGenerator().generate(body, copy=False)
++        sg_logger = logging.getLogger("sqlglot")
++        old_level = sg_logger.level
++        sg_logger.setLevel(logging.CRITICAL)
++        try:
++            return _PreservingGenerator().generate(body, copy=False)
++        finally:
++            sg_logger.setLevel(old_level)
+ 
+     @staticmethod
+     def _walk_subqueries(

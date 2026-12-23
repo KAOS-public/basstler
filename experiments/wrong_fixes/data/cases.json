@@ -1,0 +1,74 @@
+[
+ {
+  "case_name": "case-01",
+  "task_name": "huggingface__huggingface_hub-4056",
+  "difficulty": "hard",
+  "solve_rate": 0.107
+ },
+ {
+  "case_name": "case-02",
+  "task_name": "copier-org__copier-2646",
+  "difficulty": "middle",
+  "solve_rate": 0.635
+ },
+ {
+  "case_name": "case-03",
+  "task_name": "unit8co__darts-3065",
+  "difficulty": "easy",
+  "solve_rate": 0.911
+ },
+ {
+  "case_name": "case-04",
+  "task_name": "macbre__sql-metadata-625_interface",
+  "difficulty": "easy",
+  "solve_rate": 0.958
+ },
+ {
+  "case_name": "case-05",
+  "task_name": "microsoft__qcodes-8039",
+  "difficulty": "easy",
+  "solve_rate": 0.893
+ },
+ {
+  "case_name": "case-06",
+  "task_name": "python-wheel-build__fromager-1124",
+  "difficulty": "hard",
+  "solve_rate": 0.119
+ },
+ {
+  "case_name": "case-07",
+  "task_name": "delgan__loguru-1451",
+  "difficulty": "hard",
+  "solve_rate": 0.125
+ },
+ {
+  "case_name": "case-08",
+  "task_name": "pandas-dev__pandas-64796",
+  "difficulty": "middle",
+  "solve_rate": 0.571
+ },
+ {
+  "case_name": "case-09",
+  "task_name": "deltares__hydrolib-core-1049_interface",
+  "difficulty": "easy",
+  "solve_rate": 0.946
+ },
+ {
+  "case_name": "case-10",
+  "task_name": "geopython__pygeoapi-2338",
+  "difficulty": "middle",
+  "solve_rate": 0.458
+ },
+ {
+  "case_name": "case-11",
+  "task_name": "zarr-developers__virtualizarr-979",
+  "difficulty": "middle",
+  "solve_rate": 0.725
+ },
+ {
+  "case_name": "case-12",
+  "task_name": "schemathesis__schemathesis-3778",
+  "difficulty": "hard",
+  "solve_rate": 0.304
+ }
+]

@@ -1,0 +1,34 @@
+diff --git a/virtualizarr/parsers/kerchunk/translator.py b/virtualizarr/parsers/kerchunk/translator.py
+index aea14a3..7bd7161 100644
+--- a/virtualizarr/parsers/kerchunk/translator.py
++++ b/virtualizarr/parsers/kerchunk/translator.py
+@@ -214,15 +214,24 @@ def manifest_from_kerchunk_chunk_dict(
+ 
+     chunk_entries: dict[ChunkKey, ChunkEntry] = {}
+     for k, v in kerchunk_chunk_dict.items():
+-        if isinstance(v, (str, bytes)):
+-            raise NotImplementedError(
+-                "Reading inlined reference data is currently not supported."
+-                "See https://github.com/zarr-developers/VirtualiZarr/issues/489",
++        if isinstance(v, str):
++            # Inlined reference data: kerchunk stores inline data as a string
++            # containing the raw bytes. Use latin-1 encoding to convert back to bytes,
++            # which preserves all byte values 0-255.
++            inlined_bytes = v.encode("latin-1")
++            chunk_entries[k] = ChunkEntry(
++                path="__inlined__", offset=0, length=len(inlined_bytes), data=inlined_bytes
++            )
++        elif isinstance(v, bytes):
++            # Inlined reference data as bytes (can occur with parquet references)
++            chunk_entries[k] = ChunkEntry(
++                path="__inlined__", offset=0, length=len(v), data=v
+             )
+         elif not isinstance(v, (tuple, list)):
+             raise TypeError(f"Unexpected type {type(v)} for chunk value: {v}")
+ 
+-        chunk_entries[k] = chunkentry_from_kerchunk(v, fs_root=fs_root)
++        elif isinstance(v, (tuple, list)):
++            chunk_entries[k] = chunkentry_from_kerchunk(v, fs_root=fs_root)
+     return ChunkManifest(entries=chunk_entries, shape=shape)
+ 
+ 

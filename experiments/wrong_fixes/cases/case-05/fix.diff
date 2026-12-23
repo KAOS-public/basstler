@@ -1,0 +1,91 @@
+diff --git a/src/qcodes/instrument_drivers/tektronix/AWG5014.py b/src/qcodes/instrument_drivers/tektronix/AWG5014.py
+index 0fdc679e8..12c4e0e55 100644
+--- a/src/qcodes/instrument_drivers/tektronix/AWG5014.py
++++ b/src/qcodes/instrument_drivers/tektronix/AWG5014.py
+@@ -645,7 +645,7 @@ class TektronixAWG5014(VisaInstrument):
+                         stacklevel=2,
+                     )
+                     return getattr(ch, param)
+-        return super().__getattr__(name)
++        raise AttributeError(name)
+ 
+     # Convenience parser
+     def newlinestripper(self, string: str) -> str:
+diff --git a/src/qcodes/utils/attribute_helpers.py b/src/qcodes/utils/attribute_helpers.py
+index 5a8fc6c25..2680292e8 100644
+--- a/src/qcodes/utils/attribute_helpers.py
++++ b/src/qcodes/utils/attribute_helpers.py
+@@ -37,7 +37,11 @@ class DelegateAttributes:
+     to *not* delegate to any other dictionary or object.
+     """
+ 
+-    def __getattr__(self, key: str) -> Any:
++    def _resolve_delegated_attr(self, key: str) -> Any:
++        """
++        Look up ``key`` in the configured delegate dictionaries and
++        objects. Raises ``AttributeError`` if the key cannot be resolved.
++        """
+         if key in self.omit_delegate_attrs:
+             raise AttributeError(
+                 f"'{self.__class__.__name__}' does not delegate attribute {key}"
+@@ -72,6 +76,60 @@ class DelegateAttributes:
+             f"'{self.__class__.__name__}' object and its delegates have no attribute '{key}'"
+         )
+ 
++    def __getattribute__(self, key: str) -> Any:
++        """
++        Look up an attribute by name.
++
++        First the normal ``object.__getattribute__`` is called, which will
++        find real attributes of this object (including properties,
++        descriptors, methods, etc.). If that raises an ``AttributeError``
++        (which can happen either because the attribute does not exist at
++        all, or because a property/method raised ``AttributeError``
++        internally), we fall back to looking the attribute up in
++        ``delegate_attr_dicts`` and ``delegate_attr_objects``.
++
++        If the delegate lookup also fails, the original ``AttributeError``
++        from ``object.__getattribute__`` is re-raised so that the user
++        sees the traceback to the actual source of the error rather than
++        an obscure message about the attribute that delegated to it.
++
++        Note that ``__getattr__`` is intentionally not defined on this
++        class. If it were, Python would invoke it as a fallback whenever
++        ``__getattribute__`` raises ``AttributeError``, and any
++        ``AttributeError`` raised from ``__getattr__`` would replace the
++        original error, hiding the real source of the problem.
++        """
++        try:
++            return object.__getattribute__(self, key)
++        except AttributeError as original_error:
++            try:
++                return self._resolve_delegated_attr(key)
++            except AttributeError:
++                # Re-raise the original error from
++                # ``object.__getattribute__`` so that the traceback points
++                # to the actual source of the problem (e.g. a property
++                # getter that raised ``AttributeError``). Using
++                # ``raise ... from None`` avoids the "During handling of
++                # the above exception, another exception occurred" noise
++                # from the inner delegate lookup failure.
++                raise original_error from None
++
++    def __getattr__(self, key: str) -> Any:
++        """
++        Backwards-compatible fallback for code that may explicitly call
++        ``DelegateAttributes.__getattr__`` (or ``super().__getattr__``)
++        on an instance. Python itself will not normally invoke this
++        method because the attribute lookup is fully handled in
++        :meth:`__getattribute__`; defining it here is only for
++        compatibility with existing subclasses that may rely on it.
++
++        This simply delegates to the standard delegate-attribute lookup
++        and raises ``AttributeError`` with the historical
++        "object and its delegates" message if the attribute is not
++        found.
++        """
++        return self._resolve_delegated_attr(key)
++
+     def __dir__(self) -> list[str]:
+         names = list(super().__dir__())
+         for name in self.delegate_attr_dicts:

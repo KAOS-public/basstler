@@ -1,0 +1,30 @@
+diff --git a/doc/source/whatsnew/v3.1.0.rst b/doc/source/whatsnew/v3.1.0.rst
+index 7abd3ac914..744ce26b12 100644
+--- a/doc/source/whatsnew/v3.1.0.rst
++++ b/doc/source/whatsnew/v3.1.0.rst
+@@ -223,6 +223,7 @@ Indexing
+ - Bug in :meth:`DataFrame.where` and :meth:`DataFrame.mask` raising ``TypeError`` when ``cond`` is a :class:`Series` and ``axis=1`` (:issue:`58190`)
+ - Bug in :meth:`DataFrame.xs` where ``drop_level=False`` was ignored for fully specified :class:`MultiIndex` keys when ``level`` was not explicitly provided (:issue:`6507`)
+ - Bug in :meth:`Index.get_level_values` mishandling boolean, NA-like (``np.nan``, ``pd.NA``, ``pd.NaT``) and integer index names (:issue:`62169`)
++- Bug in :meth:`DatetimeIndex.get_loc` raising ``TypeError`` instead of locating ``NaT`` when looking up ``np.datetime64("NaT")`` in a tz-aware :class:`DatetimeIndex` (:issue:`31964`)
+ - Bug in :meth:`Index.get_loc` raising ``KeyError`` when looking up a tuple in an object-dtype :class:`Index` with duplicates (:issue:`37800`)
+ - Bug in :meth:`Index.insert` silently casting booleans to numeric when used with nullable numeric dtypes like ``Float64`` or ``Int64`` (:issue:`61709`)
+ 
+diff --git a/pandas/core/arrays/datetimes.py b/pandas/core/arrays/datetimes.py
+index 38e1935796..9830ea7d7b 100644
+--- a/pandas/core/arrays/datetimes.py
++++ b/pandas/core/arrays/datetimes.py
+@@ -830,8 +830,11 @@ class DatetimeArray(dtl.TimelikeOps, dtl.DatelikeOps):
+         if isinstance(other_dtype, DatetimeTZDtype):
+             # Get tzinfo from Series dtype
+             other_tz = other.dtype.tz
+-        if other is NaT:
+-            # pd.NaT quacks both aware and naive
++        if other is NaT or (
++            isinstance(other, np.datetime64) and np.isnat(other)
++        ):
++            # NaT quacks both aware and naive, regardless of how it is spelled
++            # (pd.NaT or np.datetime64("NaT"))
+             pass
+         elif self.tz is None:
+             if other_tz is not None:

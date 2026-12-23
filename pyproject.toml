@@ -117,9 +117,9 @@ ban-relative-imports = "all"
 "packages/core/src/basstler/class_property.py" = ["N801"]
 
 # Each distribution's tests are run on their own; the helpers several of them share are
-# imported from test_support.
+# imported from test_support, and the experiments they check from experiments.
 [tool.pytest.ini_options]
-pythonpath = ["test_support"]
+pythonpath = ["test_support", "experiments"]
 
 # The code samples the rule checkers are tested on break the rules on purpose.
 [tool.krrood.check]

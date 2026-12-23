@@ -1,0 +1,13 @@
+diff --git a/hydrolib/core/dflowfm/mdu/models.py b/hydrolib/core/dflowfm/mdu/models.py
+index dba49fa..6a8ff2f 100644
+--- a/hydrolib/core/dflowfm/mdu/models.py
++++ b/hydrolib/core/dflowfm/mdu/models.py
+@@ -1618,7 +1618,7 @@ class Output(INIBasedModel):
+     wrishp_enc: bool = Field(False, alias="wrishp_enc")
+     wrishp_src: bool = Field(False, alias="wrishp_src")
+     wrishp_pump: bool = Field(False, alias="wrishp_pump")
+-    outputdir: Optional[Path] = Field("", alias="outputDir")
++    outputdir: Optional[Union[Literal[""], Path]] = Field("", alias="outputDir")
+     waqoutputdir: Optional[Path] = Field("", alias="waqOutputDir")
+     flowgeomfile: Annotated[
+         DiskOnlyFileModel, BeforeValidator(set_default_disk_only_file_model)

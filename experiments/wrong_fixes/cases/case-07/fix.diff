@@ -1,0 +1,80 @@
+diff --git a/CHANGELOG.rst b/CHANGELOG.rst
+index 342d0b0..62999f5 100644
+--- a/CHANGELOG.rst
++++ b/CHANGELOG.rst
+@@ -15,6 +15,7 @@
+ - Add requirement for ``TERM`` environment variable not to be ``"dumb"`` to enable colorization (`#1287 <https://github.com/Delgan/loguru/pull/1287>`_, thanks `@snosov1 <https://github.com/snosov1>`_).
+ - Make ``logger.catch()`` usable as an asynchronous context manager (`#1084 <https://github.com/Delgan/loguru/issues/1084>`_).
+ - Make ``logger.catch()`` compatible with asynchronous generators (`#1302 <https://github.com/Delgan/loguru/issues/1302>`_).
++- Improve error message raised when the log format references a non-existent record key, by naming the missing key, listing the available keys, and suggesting the use of ``logger.bind()`` and ``extra[key]``.
+ 
+ `0.7.3`_ (2024-12-06)
+ =====================
+diff --git a/loguru/_handler.py b/loguru/_handler.py
+index d5ef46a..e258e8e 100644
+--- a/loguru/_handler.py
++++ b/loguru/_handler.py
+@@ -24,6 +24,20 @@ def memoize(function):
+     return functools.lru_cache(maxsize=64)(function)
+ 
+ 
++def format_record(precomputed_format, formatter_record):
++    try:
++        return precomputed_format.format_map(formatter_record)
++    except KeyError as error:
++        key = error.args[0] if error.args else None
++        available_keys = ", ".join(sorted(map(str, formatter_record)))
++        raise KeyError(
++            "Invalid format key %r: it is not available in the log record. "
++            "Available keys are: %s. "
++            "Extra values can be supplied with logger.bind(key=value) and referenced "
++            "as extra[key] in the format string." % (key, available_keys)
++        ) from error
++
++
+ class Message(str):
+     __slots__ = ("record",)
+ 
+@@ -158,11 +172,11 @@ class Handler:
+             elif self._is_formatter_dynamic:
+                 if not self._colorize:
+                     precomputed_format = self._memoize_dynamic_format(dynamic_format)
+-                    formatted = precomputed_format.format_map(formatter_record)
++                    formatted = format_record(precomputed_format, formatter_record)
+                 elif colored_message is None:
+                     ansi_level = self._levels_ansi_codes[level_id]
+                     _, precomputed_format = self._memoize_dynamic_format(dynamic_format, ansi_level)
+-                    formatted = precomputed_format.format_map(formatter_record)
++                    formatted = format_record(precomputed_format, formatter_record)
+                 else:
+                     ansi_level = self._levels_ansi_codes[level_id]
+                     formatter, precomputed_format = self._memoize_dynamic_format(
+@@ -172,16 +186,16 @@ class Handler:
+                         record["message"], ansi_level=ansi_level, colored_message=colored_message
+                     )
+                     formatter_record["message"] = coloring_message
+-                    formatted = precomputed_format.format_map(formatter_record)
++                    formatted = format_record(precomputed_format, formatter_record)
+ 
+             else:
+                 if not self._colorize:
+                     precomputed_format = self._decolorized_format
+-                    formatted = precomputed_format.format_map(formatter_record)
++                    formatted = format_record(precomputed_format, formatter_record)
+                 elif colored_message is None:
+                     ansi_level = self._levels_ansi_codes[level_id]
+                     precomputed_format = self._precolorized_formats[level_id]
+-                    formatted = precomputed_format.format_map(formatter_record)
++                    formatted = format_record(precomputed_format, formatter_record)
+                 else:
+                     ansi_level = self._levels_ansi_codes[level_id]
+                     precomputed_format = self._precolorized_formats[level_id]
+@@ -189,7 +203,7 @@ class Handler:
+                         record["message"], ansi_level=ansi_level, colored_message=colored_message
+                     )
+                     formatter_record["message"] = coloring_message
+-                    formatted = precomputed_format.format_map(formatter_record)
++                    formatted = format_record(precomputed_format, formatter_record)
+ 
+             if self._serialize:
+                 formatted = self._serialize_record(formatted, record)

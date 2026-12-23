@@ -1,0 +1,160 @@
+diff --git a/copier/_template.py b/copier/_template.py
+index 3dbd614..ef0a5e8 100644
+--- a/copier/_template.py
++++ b/copier/_template.py
+@@ -221,6 +221,8 @@ class Template:
+     ref: str | None = None
+     use_prereleases: bool = False
+ 
++    _clone_path: Path | None = field(default=None, init=False, repr=False)
++
+     def _cleanup(self) -> None:
+         if temp_clone := self._temp_clone():
+             if sys.version_info >= (3, 12):
+@@ -242,6 +244,8 @@ class Template:
+         If the template hasn't yet been cloned, or if it was a local template,
+         then there's no temporary clone and this will return `None`.
+         """
++        if self._clone_path is not None:
++            return self._clone_path
+         if "local_abspath" not in self.__dict__:
+             return None
+         original_path = Path(self.url).expanduser()
+@@ -568,12 +572,12 @@ class Template:
+         """
+         result = Path(self.url)
+         if self.vcs == "git":
+-            result = Path(
+-                clone(
+-                    self.url_expanded,
+-                    self.ref or get_latest_tag(self.url_expanded, self.use_prereleases),
+-                )
++            clone_path = clone(
++                self.url_expanded,
++                self.ref or get_latest_tag(self.url_expanded, self.use_prereleases),
+             )
++            self._clone_path = Path(clone_path)
++            result = self._clone_path
+         if not result.is_dir():
+             raise ValueError("Local template must be a directory.")
+         with suppress(OSError):
+diff --git a/copier/_vcs.py b/copier/_vcs.py
+index 418c0df..0134a7c 100644
+--- a/copier/_vcs.py
++++ b/copier/_vcs.py
+@@ -191,53 +191,70 @@ def clone(url: str, ref: str = "HEAD") -> str:
+     git = get_git()
+     git_version = get_git_version()
+     location = mkdtemp(prefix=f"{__name__}.clone.")
+-    _clone = git["clone", "--no-checkout", url, location]
+-    # Faster clones if possible
+-    if git_version >= Version("2.27"):
+-        if url_match := re.match("(file://)?(.*)", url):
+-            file_url = url_match.groups()[-1]
+-        else:
+-            file_url = url
+-        if is_git_shallow_repo(file_url):
+-            warn(
+-                f"The repository '{url}' is a shallow clone, this might lead to unexpected "
+-                "failure or unusually high resource consumption.",
+-                ShallowCloneWarning,
+-            )
+-        else:
+-            _clone = _clone["--filter=blob:none"]
+-    _clone()
+-    # Include dirty changes if checking out a local HEAD
+-    url_abspath = Path(url).absolute()
+-    if ref == "HEAD" and url_abspath.is_dir():
+-        is_dirty = False
+-        with local.cwd(url):
+-            is_dirty = bool(git("status", "--porcelain").strip())
+-        if is_dirty:
+-            with local.cwd(location):
+-                git("--git-dir=.git", f"--work-tree={url_abspath}", "add", "-A")
+-                git(
+-                    "--git-dir=.git",
+-                    f"--work-tree={url_abspath}",
+-                    "commit",
+-                    "-m",
+-                    "Copier automated commit for draft changes",
+-                    "--no-verify",
+-                    "--no-gpg-sign",
+-                )
++    try:
++        _clone = git["clone", "--no-checkout", url, location]
++        # Faster clones if possible
++        if git_version >= Version("2.27"):
++            if url_match := re.match("(file://)?(.*)", url):
++                file_url = url_match.groups()[-1]
++            else:
++                file_url = url
++            if is_git_shallow_repo(file_url):
+                 warn(
+-                    "Dirty template changes included automatically.",
+-                    DirtyLocalWarning,
++                    f"The repository '{url}' is a shallow clone, this might lead to unexpected "
++                    "failure or unusually high resource consumption.",
++                    ShallowCloneWarning,
+                 )
+-
+-    with local.cwd(location):
+-        ## The `git checkout -f <ref>` command doesn't works when repo is local, dirty
+-        ## and core.fsmonitor is enabled
+-        ## ref: https://github.com/copier-org/copier/issues/1887
+-        git("-c", "core.fsmonitor=false", "checkout", "-f", ref)
+-        git("submodule", "update", "--checkout", "--init", "--recursive", "--force")
+-
+-    return location
++            else:
++                _clone = _clone["--filter=blob:none"]
++        _clone()
++        # Include dirty changes if checking out a local HEAD
++        url_abspath = Path(url).absolute()
++        if ref == "HEAD" and url_abspath.is_dir():
++            is_dirty = False
++            with local.cwd(url):
++                is_dirty = bool(git("status", "--porcelain").strip())
++            if is_dirty:
++                with local.cwd(location):
++                    git("--git-dir=.git", f"--work-tree={url_abspath}", "add", "-A")
++                    git(
++                        "--git-dir=.git",
++                        f"--work-tree={url_abspath}",
++                        "commit",
++                        "-m",
++                        "Copier automated commit for draft changes",
++                        "--no-verify",
++                        "--no-gpg-sign",
++                    )
++                    warn(
++                        "Dirty template changes included automatically.",
++                        DirtyLocalWarning,
++                    )
++
++        with local.cwd(location):
++            ## The `git checkout -f <ref>` command doesn't works when repo is local, dirty
++            ## and core.fsmonitor is enabled
++            ## ref: https://github.com/copier-org/copier/issues/1887
++            git("-c", "core.fsmonitor=false", "checkout", "-f", ref)
++            git("submodule", "update", "--checkout", "--init", "--recursive", "--force")
++
++        return location
++    except BaseException:
++        from shutil import rmtree
++        from ._tools import handle_remove_readonly
++        if sys.version_info >= (3, 12):
++            rmtree(
++                location,
++                ignore_errors=False,
++                onexc=handle_remove_readonly,
++            )
++        else:
++            rmtree(
++                location,
++                ignore_errors=False,
++                onerror=handle_remove_readonly,
++            )
++        raise
+ 
+ 
+ def valid_version(version_: str) -> bool:
