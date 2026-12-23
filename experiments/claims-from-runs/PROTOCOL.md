@@ -113,3 +113,10 @@ request was run:
   constant, as they should. The usual way still does.
 - The base environment of old pull requests was tried for #244 and #310 with one unrelated
   test file, before the freeze, to see that it starts. Nothing had to be changed for it.
+
+After the freeze, for the older layout only, as the sample allows:
+
+- #292 stopped the run: its projects have no `docs` dependency group, and `uv sync` refuses to
+  leave out a group that does not exist. The option is now passed only where the group exists.
+  The ten bug pull requests measured before are unaffected. The held-out run had just started
+  and was stopped without a result, so no timing overlaps with this repair.

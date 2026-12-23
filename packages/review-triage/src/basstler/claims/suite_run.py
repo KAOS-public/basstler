@@ -9,6 +9,7 @@ import os
 import subprocess
 import tempfile
 import time
+import tomllib
 from collections.abc import Iterable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
@@ -22,6 +23,11 @@ from basstler.claims.source_change import TestDirectory
 from basstler.git.commands import GitCommandRunner
 from basstler.json_model import ValidatedJSONModel
 from basstler.text_file import TextFile
+
+DOCUMENTATION_GROUP = "docs"
+"""
+The dependency group no test needs.
+"""
 
 # %% what a probe wrote
 
@@ -394,6 +400,20 @@ class SuiteCheckout:
         """
         return self.root / ".venv" / "bin" / "python"
 
+    @property
+    def has_documentation(self) -> bool:
+        """
+        Whether a project of the copy has a dependency group for its documentation.
+        """
+        return any(
+            DOCUMENTATION_GROUP
+            in tomllib.loads(TextFile(path=path).read()).get("dependency-groups", {})
+            for path in (
+                self.root / "pyproject.toml",
+                *self.root.glob("packages/*/pyproject.toml"),
+            )
+        )
+
     def install(self) -> None:
         """
         Install every distribution of the copy with what its tests need, and the probe.
@@ -406,8 +426,11 @@ class SuiteCheckout:
                 "--quiet",
                 *(["--all-packages"] if workspace else []),
                 "--all-groups",
-                "--no-group",
-                "docs",
+                *(
+                    ["--no-group", DOCUMENTATION_GROUP]
+                    if self.has_documentation
+                    else []
+                ),
             ]
             if workspace or (self.root / "uv.lock").exists()
             else ["uv", "sync", "--quiet", "--group", "dev"],
