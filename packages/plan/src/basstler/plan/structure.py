@@ -316,6 +316,22 @@ class Item(PlannedWork):
         """
         return self.live_state in (LiveState.OPEN_DRAFT, LiveState.OPEN_READY)
 
+    def is_stacked_on(self, *, base: Item) -> bool:
+        """
+        :param base: Another item.
+        :return: Whether this item's open pull request is known to merge into the branch
+            of that item's open one, in the same repository.
+        """
+        return (
+            self.has_open_pull_request
+            and base.has_open_pull_request
+            and self.pull_request_record is not None
+            and self.pull_request_record.base is not None
+            and self.pull_request_record.base == base.branch
+            and self.pull_request_reference.repository
+            == base.pull_request_reference.repository
+        )
+
     @property
     def is_started(self) -> bool:
         """
