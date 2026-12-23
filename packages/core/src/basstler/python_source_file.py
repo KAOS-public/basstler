@@ -4,6 +4,7 @@ Files holding a Python module's source.
 
 from __future__ import annotations
 
+import ast
 import importlib.util
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,6 +24,12 @@ class PythonSourceFile(TextFile):
     """
     A file holding a Python module's source.
     """
+
+    def syntax_tree(self) -> ast.Module:
+        """
+        :return: The syntax tree Python compiles the source from, without its comments.
+        """
+        return ast.parse(self.read())
 
     def module_below(self, *, directory: Path, package: PythonModule) -> PythonModule:
         """

@@ -1717,6 +1717,11 @@ class PackageBoundarySnippet(PathEnumeration):
     The lower distribution importing the higher one.
     """
 
+    IMPORT_FORMS = DIRECTORY / "import-forms" / "import_forms.py"
+    """
+    A file outside both distributions holding every form of import statement.
+    """
+
 
 class SuiteReadsDeclarationSnippet(PathEnumeration):
     """
