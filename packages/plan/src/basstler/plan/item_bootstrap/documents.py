@@ -18,6 +18,8 @@ from basstler.bash import Bash
 from basstler.credential_redaction import CredentialRedaction
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandResult, GitCommandRunner
+from basstler.git.remote import Remote
+from basstler.git.remote_branch import RemoteBranch
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.locations import PlanPluginLocation
@@ -46,7 +48,6 @@ from basstler.shell_configuration import (
     ShellConfigurationFunction,
 )
 from basstler.text_file import TextFile
-from basstler.git.command_options import GitOption
 
 # %% the plan on the personal-notes branch
 
@@ -118,8 +119,16 @@ class ProjectCheckout:
         :param branch: The branch to look for.
         :param remote: The remote to ask.
         :return: Whether *remote* already carries *branch*.
+        :raises GitCommandFailed: If *remote* cannot be read.
         """
-        return bool(self.run_git("ls-remote", GitOption.HEADS, remote, branch).strip())
+        remote_branch = RemoteBranch(
+            repository=Remote(
+                git=GitCommandRunner(working_directory=self.project_root),
+                location=remote,
+            ),
+            name=branch,
+        )
+        return bool(remote_branch.listing_attempt().raise_if_failed().output)
 
     def notes_branch_paths(self, *, directory: Path) -> list[PurePosixPath]:
         """

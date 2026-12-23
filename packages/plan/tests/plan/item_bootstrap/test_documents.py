@@ -11,6 +11,8 @@ import pytest
 from basstler.git.commands import GitCommandFailed
 from basstler.plan.item_bootstrap.documents import PlanDocuments, ProjectCheckout
 from basstler.plan.model import ManifestKey
+from basstler_testing.constants.stack import RemoteName
+from basstler_testing.fork_checkout import ForkCheckout
 
 # %% looking an item up by its branch
 
@@ -47,6 +49,27 @@ def test_an_item_with_no_id_is_found_by_its_branch():
     item = documents.item(item_identifier=BRANCH_WITHOUT_ITEM_ID)
 
     assert item[ManifestKey.BRANCH.key] == BRANCH_WITHOUT_ITEM_ID
+
+
+# %% whether a branch is published
+
+
+def test_a_branch_whose_name_ends_in_the_item_s_is_another(
+    fork_checkout: ForkCheckout,
+):
+    """
+    The remote has only the longer name, so the item's branch is still to be published.
+    """
+    checkout = ProjectCheckout(project_root=fork_checkout.project_root)
+    published = "someone/topic"
+    checkout.run_git(
+        "push", "--quiet", RemoteName.ORIGIN, f"HEAD:refs/heads/{published}"
+    )
+
+    assert {
+        branch: checkout.branch_is_published(branch=branch, remote=RemoteName.ORIGIN)
+        for branch in (published, "topic")
+    } == {published: True, "topic": False}
 
 
 # %% a git command that fails
