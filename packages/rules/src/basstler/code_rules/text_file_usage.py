@@ -79,21 +79,20 @@ class TextFileFix(CodeFix[Specification]):
 
 class UTF8EncodingArgument(CodePattern):
     """
-    The argument that names UTF-8 as the encoding, by keyword or by position.
+    The argument that names UTF-8 as the encoding.
 
-        >>> source = "read(encoding='utf-8'); read('utf-8'); read(encoding='ascii')"
+        >>> source = "read(encoding='utf-8'); read(encoding='ascii')"
         >>> UTF8EncodingArgument.sources_in(source=source)
-        ["encoding='utf-8'", "'utf-8'"]
+        ["encoding='utf-8'"]
     """
 
     @classproperty
-    def matcher(cls) -> matchers.OneOf:
-        utf_8 = matchers.MatchIfTrue(
-            lambda value: ExpressionSyntax(expression=value).literal_text == UTF_8
-        )
-        return matchers.OneOf(
-            matchers.Arg(keyword=matchers.Name(TextKeyword.ENCODING), value=utf_8),
-            matchers.Arg(keyword=None, star="", value=utf_8),
+    def matcher(cls) -> matchers.Arg:
+        return matchers.Arg(
+            keyword=matchers.Name(TextKeyword.ENCODING),
+            value=matchers.MatchIfTrue(
+                lambda value: ExpressionSyntax(expression=value).literal_text == UTF_8
+            ),
         )
 
 
