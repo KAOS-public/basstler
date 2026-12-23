@@ -126,3 +126,23 @@ called done are not there and how to try one that is (three questions, all right
   causes cover 4 of 5.
 - `measure.py` computes the numbers; `data/numbers.txt` holds what it printed.
 - The command (a) would allow is left as a proposal in the report.
+
+**23 December 2026, after a second reader, a titles-only rival, a page reader and a judge.**
+
+- The promises above were read from title and notes, but three verdicts went against the notes:
+  21 (a first slice that does not list the file), 28 (narrowed, the rest left to later items)
+  and 37 ("no bash changes"). They hold. 52 was changed on purpose inside its own pull request
+  and is *taken back*. `data/promises.yaml` shows the deciding words. 5 holds, but what was
+  recorded about its links was wrong. 54 is being looked at again and not counted.
+- **(a) is open:** 3 of 27 counted, 11% (4% to 28%); both halves 3 of 55, 5% (2% to 15%). 33 and
+  40 are one fault, so there are two distinct ones.
+- **(b) is refuted, by one:** the second reader agreed in 16 of 20 cases, 17 were needed. This
+  is not counted again after the corrections. A verdict depends on how its promise is read, so
+  every share here is soft.
+- **(c) is not decided:** two faults, one cause each, and none left in the half that named the
+  causes. The "4 of 5" of the note above rested on verdicts corrected here.
+- **Rival 4** named 20, 21, 25, 28 and 60: 2 of the 7 failures first recorded, 2 sound items
+  wrongly, and not the crash. Of the 3 failures left it found none.
+- The page reader answered all three questions right; what was unclear is in `data/readers.yaml`
+  and was changed on the page.
+- As (a) is open, no command is built.

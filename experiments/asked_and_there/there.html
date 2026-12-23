@@ -12,12 +12,11 @@ body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 -apple-s
 main { max-width:860px; margin:0 auto; padding:2rem 1rem 4rem; }
 h1 { font-size:1.45rem; margin:0; }
 h2 { font-size:1.1rem; margin:2.25rem 0 .25rem; }
-h3 { font-size:.95rem; margin:0; color:var(--muted); font-weight:600; padding:1rem 1rem .25rem; }
 p { margin:0; }
 .note { color:var(--muted); margin:.15rem 0 .6rem; }
 .list { background:var(--surface); border:1px solid var(--border); border-radius:10px; }
 .row { padding:.8rem 1rem; border-top:1px solid var(--border); }
-.row:first-child, h3 + .row { border-top:0; }
+.row:first-child { border-top:0; }
 .what { font-weight:600; }
 .missing .what::before { content:"✕"; color:var(--bad); margin-right:.5rem; }
 .waiting .what::before { content:"–"; color:var(--warn); margin-right:.5rem; }
@@ -28,25 +27,22 @@ code { font:13px/1.5 ui-monospace,"SF Mono",Consolas,monospace; background:var(-
 .mark { color:var(--warn); }
 a { color:var(--accent); }
 summary { cursor:pointer; color:var(--accent); margin-top:2.25rem; }
+.group summary { margin:.6rem 0; }
 dt { font-weight:600; margin-top:.5rem; } dd { margin:0; color:var(--muted); }
 </style>
 </head>
 <body>
 <main>
 <h1>What you asked for, and whether you can use it now</h1>
-<p class="note">Tried by hand on basstler 7.0.20, 23 December 2026: a random part of what your plans call done, and six open issues.</p>
+<p class="note">Tried by hand on basstler 7.0.20, 23 December 2026. Of the 143 items your plans call done, 60 were drawn at random, and 55 could be decided: nearly all are there, about 1 in 20 is not. The other 83 were not tried, so a few more may be missing.</p>
 
 <h2>Called done, but not there</h2>
-<p class="note">Under each: the line that shows it, and what you get.</p>
+<p class="note">Under each: how to see it for yourself.</p>
 <div class="list missing">
-<div class="row"><p class="what">Read what the upstream reviewers and checks said</p><p>On a fork whose Action reads the upstream, asking for a fresh copy crashes. If the Action cannot start, you get the same crash instead of the reason. In a cloud session this also stops every stack pass.</p>
+<div class="row"><p class="what">A stack pass in a cloud session, on a fork that has the upstream-reviews Action</p><p>It crashes while it waits for the Action, and so does <code>/upstream-reviews</code> when it asks for a fresh copy; reading the copy that is there works. Not affected: your own computer, a fork without the Action, a project without an upstream, bringing main up to date. In every release from 7.0.0 to 7.0.20, about one day. A repair is written and waits for you: <code>experiment/action-wait-sleep</code>.</p>
 <code class="try">plugin/hooks/basstler.sh upstream_reviews.mirror refresh --fork &lt;fork&gt; --upstream &lt;upstream&gt; --pull-request &lt;number&gt;</code><p class="see">You get: TypeError: time.sleep() takes no keyword arguments</p></div>
-<div class="row"><p class="what">Copy a command from a plan&#39;s page that already picks the model</p><p>The copied text is only the command. You still type /model and /effort yourself first; the button says so.</p>
-<code class="try">press Start now on a plan&#39;s page, then paste</code><p class="see">You get: /plan-item-kickoff &lt;plan&gt; &lt;item&gt;</p></div>
 <div class="row"><p class="what">Let <code>code-rules fix</code> turn a path into text the safe way</p><p>It passes over the usual case, a variable that holds a path. The check stays silent too.</p>
 <code class="try">uv run basstler code-rules check --all-lines &lt;a file with str(folder)&gt;</code><p class="see">You get: nothing, and exit 0</p></div>
-<div class="row"><p class="what">One <code>basstler</code> command for everything</p><p>Four things you do often are not in it: a stack pass, saving a plan, publishing the plan site, reading upstream reviews.</p>
-<code class="try">uv run basstler --help</code><p class="see">You get: 12 commands, none of those four</p></div>
 </div>
 
 <h2>Asked for in an issue, not there yet</h2>
@@ -59,43 +55,62 @@ dt { font-weight:600; margin-top:.5rem; } dd { margin:0; color:var(--muted); }
 <div class="row"><p class="what">One page per run that shows what needs you first</p><p>No such page, and no command that builds one. <a href="https://github.com/KAOS-public/basstler/issues/452">Issue 452</a></p></div>
 </div>
 
+<h2>There, but maybe not as you want it</h2>
+<div class="list waiting">
+<div class="row"><p class="what">Four things you do often are not in the <code>basstler</code> command</p><p>A stack pass, saving a plan, publishing the plan site and reading upstream reviews. They work, under longer names; bringing them in was left to later items.</p></div>
+<div class="row"><p class="what">The command copied from a plan&#39;s page does not pick the model</p><p>You type /model and /effort yourself first, as the button says. That was changed on purpose.</p></div>
+</div>
+
 <h2>There, and how to try it</h2>
-<p class="note">Run a line in a checkout of basstler and fill in what stands in &lt; &gt;. <span class="mark">Writes</span> means it changes your notes or your repositories.</p>
+<p class="note">Open a subject. Run a line in a checkout of basstler and fill in what stands in &lt; &gt;. <span class="mark">Writes</span> means it changes your notes or your repositories.</p>
+<details class="group">
+<summary>Your stack of pull requests, and the project you contribute to (5)</summary>
 <div class="list there">
-<h3>Your stack of pull requests, and the project you contribute to</h3>
 <div class="row"><p class="what">Restack, promote and get a readable summary</p>
-<code class="try">plugin/hooks/basstler.sh maintenance run-report</code><p class="see"><span class="mark">Writes.</span> You see: links to open upstream, stuck and landed branches; failing ones are held back; one merge commit however often you run it</p></div>
+<code class="try">plugin/hooks/basstler.sh maintenance run-report</code><p class="see"><span class="mark">Writes.</span> You see: what waits to be opened upstream, stuck and landed branches; failing ones are held back. <span class="mark">Crashes in a cloud session on a fork with the Action, see above.</span></p></div>
 <div class="row"><p class="what">Do it for one branch&#39;s stack only</p>
-<code class="try">plugin/hooks/basstler.sh maintenance run-report --stacked-on &lt;branch&gt;</code><p class="see"><span class="mark">Writes.</span> You see: a missing parent branch is named, never guessed</p></div>
+<code class="try">plugin/hooks/basstler.sh maintenance run-report --stacked-on &lt;branch&gt;</code><p class="see"><span class="mark">Writes.</span> You see: a missing parent branch is named, never guessed. <span class="mark">Crashes in the same case.</span></p></div>
 <div class="row"><p class="what">Bring your fork&#39;s main up to date</p>
 <code class="try">plugin/hooks/basstler.sh maintenance fast-forward</code><p class="see"><span class="mark">Writes.</span> You see: fork and clone at the original&#39;s newest commit; a commit of yours is never lost</p></div>
 <div class="row"><p class="what">Read failing checks and open threads upstream, without the fork&#39;s Action</p>
 <code class="try">plugin/hooks/basstler.sh upstream_reviews --pull-request 641 --upstream KAOS-public/basstler --failure-logs</code><p class="see">You see: every check that did not pass, what it left behind, and the unresolved threads</p></div>
 <div class="row"><p class="what">Start or resolve an item, the stack pass included</p>
-<code class="try">/plan-item-kickoff &lt;plan&gt; &lt;item&gt;</code><p class="see"><span class="mark">Writes.</span> You see: in a session; it runs the stack pass first, no scheduled job needed</p></div>
-<h3>Your plans</h3>
+<code class="try">/plan-item-kickoff &lt;plan&gt; &lt;item&gt;</code><p class="see"><span class="mark">Writes.</span> You see: it runs the stack pass first, no scheduled job needed. <span class="mark">Type it in a session. Crashes in the same case.</span></p></div>
+</div>
+</details>
+<details class="group">
+<summary>Your plans (5)</summary>
+<div class="list there">
 <div class="row"><p class="what">Read everything about one item in one short page</p>
 <code class="try">plugin/hooks/basstler.sh plan.item_brief --plan &lt;plan&gt; --item &lt;item&gt;</code><p class="see">You see: scope, readiness, checks, threads and upstream state in under 3 KB</p></div>
 <div class="row"><p class="what">Save a plan, also from two sessions at once</p>
-<code class="try">plugin/hooks/save-plan.sh &lt;plan&gt; --manifest plan.yaml --roadmap roadmap.md</code><p class="see"><span class="mark">Writes.</span> You see: both changes kept; texts over the limits, a missing kind and a clash are refused by name</p></div>
+<code class="try">plugin/hooks/save-plan.sh &lt;plan&gt; --manifest plan.yaml --roadmap roadmap.md</code><p class="see"><span class="mark">Writes.</span> You see: both changes kept; texts over the limits, a missing kind and a clash are refused by name. <span class="mark">Indent the lists as the saved file does, or the save ends in a long error.</span></p></div>
 <div class="row"><p class="what">Hand a plan over</p>
 <code class="try">uv run basstler plan-handover --help</code><p class="see">You see: the plan leaves your ranking, and its page says who has it now</p></div>
 <div class="row"><p class="what">Set your priorities</p>
 <code class="try">uv run basstler recommender show-policy</code><p class="see">You see: your order of kinds, day size, limits and targets, which the ranking follows</p></div>
 <div class="row"><p class="what">Keep the review comments you write</p>
 <code class="try">plugin/hooks/basstler.sh review_comments save --pull-request &lt;number&gt;</code><p class="see"><span class="mark">Writes.</span> You see: one record per comment in your notes, with link and quoted code</p></div>
-<h3>The plan site</h3>
+</div>
+</details>
+<details class="group">
+<summary>The plan site (4)</summary>
+<div class="list there">
 <div class="row"><p class="what">See your plans on your own computer, private ones too</p>
 <code class="try">uv run basstler plan-site serve</code><p class="see">You see: a hub, a page per repository and per plan, with counts and dates</p></div>
 <div class="row"><p class="what">Build the site as files</p>
-<code class="try">plugin/hooks/basstler.sh plan_site --registry &lt;notes repository&gt; --output site</code><p class="see">You see: one repository that cannot be read does not stop it, nor does a short GitHub failure; the same plans give the same site-digest.txt</p></div>
+<code class="try">plugin/hooks/basstler.sh plan_site --registry &lt;notes repository&gt; --output site</code><p class="see">You see: one repository that cannot be read does not stop it, nor does a short GitHub failure</p></div>
 <div class="row"><p class="what">Publish it on GitHub</p>
 <code class="try">plugin/hooks/basstler.sh plan_site.publication --site-repository &lt;owner&gt;/&lt;repository&gt;</code><p class="see"><span class="mark">Writes.</span> You see: also over SSH; a refused push names the command that fixes it</p></div>
 <div class="row"><p class="what">Store its token in every repository</p>
 <code class="try">plugin/hooks/basstler.sh plan_site.token_storage</code><p class="see"><span class="mark">Writes.</span> You see: asks for the token, proves it works, stores it; links to a filled-in form</p></div>
-<h3>Setup and starting a session</h3>
+</div>
+</details>
+<details class="group">
+<summary>Setup and starting a session (5)</summary>
+<div class="list there">
 <div class="row"><p class="what">Start a session</p>
-<code class="try">plugin/hooks/session-start.sh</code><p class="see"><span class="mark">Writes.</span> You see: says when your notes cannot be reached and how to fix it; each project keeps its own environment</p></div>
+<code class="try">plugin/hooks/session-start.sh</code><p class="see"><span class="mark">Writes.</span> You see: a summary of your notes, plans and setup; each project keeps its own basstler</p></div>
 <div class="row"><p class="what">Check what a skill still needs</p>
 <code class="try">plugin/hooks/basstler.sh setup.gate --skill plan-item-kickoff</code><p class="see">You see: only the rows this skill needs; the skill runs the setup itself</p></div>
 <div class="row"><p class="what">Run basstler without permission questions</p>
@@ -104,26 +119,26 @@ dt { font-weight:600; margin-top:.5rem; } dd { margin:0; color:var(--muted); }
 <code class="try">pip install basstler &amp;&amp; basstler --version</code><p class="see">You see: 7.0.20, the newest release</p></div>
 <div class="row"><p class="what">Use it on Windows</p>
 <code class="try">echo $BASSTLER_PYTHON</code><p class="see">You see: basstler&#39;s own Python is found; tried with a Windows folder on Linux only</p></div>
-<h3>Reviewing and rules</h3>
+</div>
+</details>
+<details class="group">
+<summary>Reviewing and rules (2)</summary>
+<div class="list there">
 <div class="row"><p class="what">Tell mechanical files from those to read</p>
 <code class="try">uv run basstler review-triage report &lt;pull request&gt;</code><p class="see">You see: a rename is only called one when no file with the old name is left</p></div>
 <div class="row"><p class="what">Check code against the rules</p>
 <code class="try">uv run ruff check . &amp;&amp; uv run basstler code-rules check</code><p class="see">You see: names each broken rule with its line, imports between packages included</p></div>
-<div class="row"><p class="what">Test one package alone</p>
-<code class="try">uv sync --frozen --package basstler-notes &amp;&amp; uv run --no-sync pytest packages/notes/tests</code><p class="see">You see: it runs with only what that package declares</p></div>
-<div class="row"><p class="what">Build the documentation</p>
-<code class="try">uv run sphinx-build -W docs &lt;folder&gt;</code><p class="see">You see: one site, no warning</p></div>
-<div class="row"><p class="what">Find the work carried over from CRAM</p>
-<code class="try">https://github.com/KAOS-public/basstler/pull/7</code><p class="see">You see: each carried branch with its pull request</p></div>
 </div>
+</details>
 
 <details>
-<summary>Only inside basstler, not tried, or taken back</summary>
+<summary>Only inside basstler, not decided, or taken back</summary>
 <div class="list">
-<div class="row"><p class="what">Not there, inside only: The session hooks leave the notes branch to Python</p><p>Eight scripts still read, commit and push it in bash. Planned as the first of several steps; the next are open pull requests.</p><code class="try">grep -lE &#39;git .*(worktree add|cat-file|show) .*PERSONAL_NOTES_REFERENCE&#39; plugin/hooks/*.sh</code><p class="see">You get: eight files</p></div>
-<div class="row"><p class="what">Not there, inside only: One place knows the shape of each GitHub answer</p><p>The count of Actions runs still takes the answer apart on its own.</p><code class="try">grep -n workflow_runs packages/github/src/basstler/github/actions_usage.py</code><p class="see">You get: one line</p></div>
-<div class="row"><p class="what">Not tried: Asking GitHub for checks on Windows</p><p class="see">needs Windows</p></div>
-<div class="row"><p class="what">Not tried: Closed pull requests on the CRAM fork</p><p class="see">that repository could not be read</p></div>
+<div class="row"><p class="what">Left for a later step: The session hooks leave the notes branch to Python</p><p class="see">eight scripts still use bash of their own; the next steps are open pull requests</p></div>
+<div class="row"><p class="what">Left for a later step: One place knows the shape of each GitHub answer</p><p class="see">the count of Actions runs still takes the answer apart on its own</p></div>
+<div class="row"><p class="what">Not decided: Asking GitHub for checks on Windows</p><p class="see">needs Windows</p></div>
+<div class="row"><p class="what">Not decided: Closed pull requests on the CRAM fork</p><p class="see">that repository could not be read</p></div>
+<div class="row"><p class="what">Not decided: One more item</p><p class="see">being looked at again</p></div>
 <div class="row"><p class="what">Taken back: The site rebuilding by itself when a pull request merges</p><p class="see">removed on 12 December because it had never run; the page now reads the live state itself</p></div>
 </div>
 </details>

@@ -2,6 +2,8 @@
 # "try" is the call a user would make, "saw" what came of it, "missing" and "cause" are given
 # for what does not hold. The full call and its output are in outputs/<case>.txt where the
 # output is more than a sentence.
+# Corrected on 23 December 2026 after two other readers: 5, 21, 28, 37, 52 and 54; what was
+# recorded first is in commit ce91a3195.
 1:
   verdict: works
   try: "source plugin/hooks/resolve-personal-notes-config.sh; echo $BASSTLER_PYTHON"
@@ -21,7 +23,7 @@
 5:
   verdict: works
   try: "plugin/hooks/basstler.sh maintenance run-report"
-  saw: "It prints a list in markdown: links to open upstream, reported, stuck and landed branches, each with its pull request's title."
+  saw: "It prints a list in markdown: what waits to be opened upstream, reported, stuck and landed branches, each with its pull request's title. The link that opens the upstream pull request is one click away, in the fork pull request's description, where b95e9d0dc moved it on purpose a day after #68. In a cloud session the command crashes on a fork with the upstream-reviews Action; that is counted under 33 and 40."
 6:
   verdict: cannot be tried here
   try: "plugin/hooks/basstler.sh maintenance checks"
@@ -83,11 +85,9 @@
   try: "python -m basstler.plan_site.publication --help"
   saw: "Removed on 12 December 2026 (#436): it had never started once. A plan's page reads the live state in the browser instead. The help still promises the old behaviour."
 21:
-  verdict: in part
+  verdict: works
   try: "grep -rn '\"workflow_runs\"\\|\"total_count\"' packages/*/src --include=*.py"
-  saw: "actions_usage.py takes GitHub's answer apart by hand, though run_listing.py has the model of the same answer."
-  missing: "The Actions usage report still reads GitHub's answer by hand, beside the model that exists for it."
-  cause: nothing keeps it
+  saw: "The enums of keys are gone from the plan site's modules the notes list. actions_usage.py still takes GitHub's answer apart by hand, but the notes call the item a first slice and do not list that file."
 22:
   verdict: works
   try: "plugin/hooks/basstler.sh setup.gate --skill plan-item-kickoff"
@@ -113,11 +113,9 @@
   try: "/plan-item-kickoff <plan> <item>"
   saw: "No workflow runs on a schedule; both skills start with the stack pass. Read in the skills' text, since a skill needs a session."
 28:
-  verdict: in part
+  verdict: works
   try: "basstler --help"
-  saw: "The command exists with 12 groups, but not for the stack pass, saving a plan, publishing the site or the upstream reviews."
-  missing: "Most of what I use by hand is not in `basstler`: the stack pass, saving a plan, publishing the site and the upstream reviews are still `python -m` modules or shell scripts."
-  cause: left over
+  saw: "The command exists with 12 groups. The stack pass, saving a plan, publishing the site and the upstream reviews are not among them; the notes leave those modules to later items."
 29:
   verdict: works
   try: "/plan-item-resolve <pull request number>"
@@ -175,11 +173,9 @@
   try: "python -m basstler.plan_site --registry <notes repository> --output site"
   saw: "The plan's page shows when the plan was created, last changed and last refreshed."
 52:
-  verdict: in part
+  verdict: taken back
   try: "python -m basstler.plan_site --registry <notes repository> --output site   # then press an item's button"
-  saw: "The recommended model is chosen. The copied text is only the command; the button then says to run /model first."
-  missing: "The copied command does not switch the model; I have to type /model and /effort myself first."
-  cause: left over
+  saw: "The recommended model is chosen. The copied text is only the command, on purpose: b4028defa changed it inside the item's own pull request, and the button says to run /model first."
 57:
   verdict: works
   try: "/upstream-reviews <pull request number>"
@@ -189,11 +185,9 @@
   try: "plugin/hooks/basstler.sh plan.item_brief --plan <plan> --item <item>"
   saw: "775 bytes with scope, readiness, checks, threads and upstream state; 1025 bytes with 60 open threads. What it could not read is named."
 37:
-  verdict: in part
+  verdict: works
   try: "grep -nE 'git .*(worktree add|cat-file|show) .*PERSONAL_NOTES_REFERENCE' plugin/hooks/*.sh"
-  saw: "The Python modules exist and the package's own commands use them; eight hook scripts still fetch, read, commit and push the notes branch in bash."
-  missing: "Inside: the hooks still read and write the notes with bash of their own; only the package's commands use the Python modules. The item called itself the first of several steps."
-  cause: left over
+  saw: "The Python modules exist and the package's own commands use them. Eight hook scripts still use bash of their own; the notes promise no change to bash in this item."
 38:
   verdict: works
   try: "plugin/hooks/save-plan.sh <plan> --manifest plan.yaml --roadmap roadmap.md   # from two sessions at once"
@@ -237,9 +231,7 @@
   try: "plugin/hooks/basstler.sh maintenance run-report --stacked-on <branch>"
   saw: "A parent branch without a pull request was fetched; one missing from the fork is named, and its child is handed back instead of being moved on a guess."
 54:
-  verdict: works
-  try: "plugin/hooks/session-start.sh   # when the notes repository cannot be reached"
-  saw: "It says the notes are not loaded and which repository to attach how; a save says the same and saves nothing."
+  verdict: being looked at again
 55:
   verdict: works
   try: "sphinx-build -W docs <directory>"

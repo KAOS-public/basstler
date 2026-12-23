@@ -12,12 +12,11 @@ body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 -apple-s
 main { max-width:860px; margin:0 auto; padding:2rem 1rem 4rem; }
 h1 { font-size:1.45rem; margin:0; }
 h2 { font-size:1.1rem; margin:2.25rem 0 .25rem; }
-h3 { font-size:.95rem; margin:0; color:var(--muted); font-weight:600; padding:1rem 1rem .25rem; }
 p { margin:0; }
 .note { color:var(--muted); margin:.15rem 0 .6rem; }
 .list { background:var(--surface); border:1px solid var(--border); border-radius:10px; }
 .row { padding:.8rem 1rem; border-top:1px solid var(--border); }
-.row:first-child, h3 + .row { border-top:0; }
+.row:first-child { border-top:0; }
 .what { font-weight:600; }
 .missing .what::before { content:"✕"; color:var(--bad); margin-right:.5rem; }
 .waiting .what::before { content:"–"; color:var(--warn); margin-right:.5rem; }
@@ -28,6 +27,7 @@ code { font:13px/1.5 ui-monospace,"SF Mono",Consolas,monospace; background:var(-
 .mark { color:var(--warn); }
 a { color:var(--accent); }
 summary { cursor:pointer; color:var(--accent); margin-top:2.25rem; }
+.group summary { margin:.6rem 0; }
 dt { font-weight:600; margin-top:.5rem; } dd { margin:0; color:var(--muted); }
 </style>
 </head>
@@ -37,10 +37,10 @@ dt { font-weight:600; margin-top:.5rem; } dd { margin:0; color:var(--muted); }
 {%- endmacro %}
 <main>
 <h1>What you asked for, and whether you can use it now</h1>
-<p class="note">Tried by hand on basstler 7.0.20, 23 December 2026: a random part of what your plans call done, and six open issues.</p>
+<p class="note">Tried by hand on basstler 7.0.20, 23 December 2026. Of the {{ done }} items your plans call done, {{ drawn }} were drawn at random, and {{ decided }} could be decided: nearly all are there, about 1 in 20 is not. The other {{ done - drawn }} were not tried, so a few more may be missing.</p>
 
 <h2>Called done, but not there</h2>
-<p class="note">Under each: the line that shows it, and what you get.</p>
+<p class="note">Under each: how to see it for yourself.</p>
 <div class="list missing">
 {%- for thing in missing %}
 <div class="row"><p class="what">{{ words(thing.what) }}</p><p>{{ words(thing.gap) }}</p>
@@ -55,26 +55,35 @@ dt { font-weight:600; margin-top:.5rem; } dd { margin:0; color:var(--muted); }
 {%- endfor %}
 </div>
 
-<h2>There, and how to try it</h2>
-<p class="note">Run a line in a checkout of basstler and fill in what stands in &lt; &gt;. <span class="mark">Writes</span> means it changes your notes or your repositories.</p>
-<div class="list there">
-{%- for group in there %}
-<h3>{{ group.group }}</h3>
-{%- for thing in group.things %}
-<div class="row"><p class="what">{{ words(thing.what) }}</p>
-<code class="try">{{ thing.try }}</code><p class="see">{% if "writes" in thing %}<span class="mark">Writes.</span> {% endif %}You see: {{ words(thing.see) }}</p></div>
-{%- endfor %}
+<h2>There, but maybe not as you want it</h2>
+<div class="list waiting">
+{%- for thing in decisions %}
+<div class="row"><p class="what">{{ words(thing.what) }}</p><p>{{ words(thing.gap) }}</p></div>
 {%- endfor %}
 </div>
 
+<h2>There, and how to try it</h2>
+<p class="note">Open a subject. Run a line in a checkout of basstler and fill in what stands in &lt; &gt;. <span class="mark">Writes</span> means it changes your notes or your repositories.</p>
+{%- for group in there %}
+<details class="group">
+<summary>{{ group.group }} ({{ group.things | length }})</summary>
+<div class="list there">
+{%- for thing in group.things %}
+<div class="row"><p class="what">{{ words(thing.what) }}</p>
+<code class="try">{{ thing.try }}</code><p class="see">{% if "writes" in thing %}<span class="mark">Writes.</span> {% endif %}You see: {{ words(thing.see) }}{% if "limit" in thing %}. <span class="mark">{{ thing.limit }}</span>{% endif %}</p></div>
+{%- endfor %}
+</div>
+</details>
+{%- endfor %}
+
 <details>
-<summary>Only inside basstler, not tried, or taken back</summary>
+<summary>Only inside basstler, not decided, or taken back</summary>
 <div class="list">
 {%- for thing in inside %}
-<div class="row"><p class="what">Not there, inside only: {{ words(thing.what) }}</p><p>{{ words(thing.gap) }}</p><code class="try">{{ thing.try }}</code><p class="see">You get: {{ thing.shows }}</p></div>
+<div class="row"><p class="what">Left for a later step: {{ words(thing.what) }}</p><p class="see">{{ thing.why }}</p></div>
 {%- endfor %}
 {%- for thing in unknown %}
-<div class="row"><p class="what">Not tried: {{ words(thing.what) }}</p><p class="see">{{ thing.why }}</p></div>
+<div class="row"><p class="what">Not decided: {{ words(thing.what) }}</p><p class="see">{{ thing.why }}</p></div>
 {%- endfor %}
 {%- for thing in taken_back %}
 <div class="row"><p class="what">Taken back: {{ words(thing.what) }}</p><p class="see">{{ thing.why }}</p></div>

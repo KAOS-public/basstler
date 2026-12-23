@@ -1,0 +1,23 @@
+# What fresh readers said, compared with the verdicts as recorded in commit ce91a3195.
+second_reader:
+  read: "main and the 20 cases of second_reader_cases.json, without the verdicts"
+  agreed: 16
+  of: 20
+  needed: 17
+  only_the_reader_saw_a_failure: [5]
+  only_the_first_verdict_saw_a_failure: [33, 42]
+  being_looked_at_again: [54]
+titles_only:
+  read: "main and the 60 titles"
+  named: [20, 21, 25, 28, 60]
+  of_the_seven_first_recorded_failures: [21, 28]
+  of_the_three_that_are_left: []
+page_reader:
+  read: "there.html alone"
+  questions_right: 3
+  of: 3
+  unclear:
+    - "how many items were tried, and that untried ones may be missing too"
+    - "'the line that shows it' above something that is no command"
+    - "a working restack line beside 'every stack pass crashes'"
+    - "'one merge commit however often you run it' and 'site-digest.txt'"

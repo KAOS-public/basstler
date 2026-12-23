@@ -62,6 +62,11 @@ class Verdict(StrEnum):
     Trying it needs what the experiment may not use.
     """
 
+    BEING_LOOKED_AT = "being looked at again"
+    """
+    What was seen first is in doubt.
+    """
+
 
 class Cause(StrEnum):
     """
@@ -146,7 +151,7 @@ class TriedItem:
         """
         Whether the try decides if the promise holds.
         """
-        return self.verdict not in (Verdict.TAKEN_BACK, Verdict.CANNOT_BE_TRIED)
+        return self.failed or self.verdict is Verdict.WORKS
 
     @property
     def failed(self) -> bool:

@@ -1,11 +1,12 @@
 # What each drawn item promised, in one sentence, written from its saved title and notes
 # before anything was tried. "for" says who the promise is made to: a user of basstler, or a
-# developer of it (an inside change).
+# developer of it (an inside change). "notes" was added on 23 December 2026 to the promises
+# whose verdict was disputed: the words of the item's last saved notes that decide it.
 1: {for: user, promise: "On Windows, basstler finds the Python of its own environment (Scripts/python.exe) instead of falling back to the system's python3."}
 2: {for: user, promise: "When the plan site cannot read one repository, the site still builds: that repository's items appear without live state, with a note naming the repository and the token that fixes it."}
 3: {for: user, promise: "A plan with an item that has no branch key yet still gets its page."}
 4: {for: user, promise: "The command printed for storing the plan site token in several repositories runs as printed, without a comma stuck to a repository's name."}
-5: {for: user, promise: "After a stack pass, one command prints a readable summary: links to open upstream, reported branches, stuck and landed ones, each pull request with its title."}
+5: {for: user, promise: "After a stack pass, one command prints a readable summary: links to open upstream, reported branches, stuck and landed ones, each pull request with its title.", notes: "prints, in the skill's order: pending upstream links incl. earlier runs' ... with titles"}
 6: {for: user, promise: "On Windows, basstler asks GitHub for addresses with forward slashes, so a stack pass can read a commit's checks."}
 7: {for: developer, promise: "A stack pass works out once which branches have landed, and every phase uses that answer."}
 8: {for: user, promise: "One static site shows every registered repository's plans: a hub page, a page per repository and a page per plan, each card counting done items and open and reviewed pull requests."}
@@ -21,28 +22,28 @@
 18: {for: user, promise: "The stack status shows from GitHub, not from labels I keep by hand, which pull requests are in review upstream and how their checks stand, and a branch whose checks fail is not promoted."}
 19: {for: user, promise: "Two projects on different basstler releases do not overwrite each other's environment, and the environments of deleted projects disappear at session start."}
 20: {for: user, promise: "When a pull request merges in a tracked repository, the plan site rebuilds by itself."}
-21: {for: developer, promise: "Each key of a GitHub answer is spelled only in the model that reads it."}
+21: {for: developer, promise: "Each key of a GitHub answer is spelled only in the model that reads it.", notes: "First slice (owner, at kickoff). ... Removes the key enums in upstream_reviews (GraphQL, REST), github/pull_request, plan_site (build_start, publication, dispatch_check, run_listing), release_version and maintenance labels."}
 22: {for: user, promise: "A skill stops only for the parts of the setup it needs; other parts missing are reported in one line, and a repository that is neither a fork nor has an upstream can still start an item."}
 23: {for: developer, promise: "basstler owns the modules that turn rules into AGENTS.md, and a check fails when a basstler distribution depends on krrood-development-tools."}
 24: {for: user, promise: "On a machine that reaches GitHub only over SSH, publishing the plan site pushes over SSH, and a refused push says which command fixes it."}
 25: {for: developer, promise: "Each distribution's tests run in an environment holding only what that distribution declares."}
 26: {for: user, promise: "Kicking off an item loads one short brief (the item, its dependencies' state, the standing rules) instead of long documents."}
 27: {for: user, promise: "No scheduled job maintains my stacks: kicking off or resolving an item runs the stack pass first."}
-28: {for: user, promise: "basstler's commands are one command line, `basstler`, instead of many `python -m` modules."}
+28: {for: user, promise: "basstler's commands are one command line, `basstler`, instead of many `python -m` modules.", notes: "Narrowed 2026-11-02 (owner): ... v2 modules keep python -m until the v3 item replacing each deletes it. Delivers the cyclopts basstler console script, which v3 items mount their commands on"}
 29: {for: user, promise: "/plan-item-resolve also takes a pull request that no plan tracks, and offers to add it to a plan that fits."}
 30: {for: user, promise: "A passing server error of GitHub while the plan site is built is asked again after short waits instead of failing the build."}
 31: {for: user, promise: "basstler's own commands run without a permission question also when the call starts with a cd and ends with an echo of the exit status."}
 32: {for: user, promise: "A plan I handed to someone else no longer appears in my ranking, and its page says to whom it went, with the handover pull request."}
-33: {for: user, promise: "The checks and unresolved threads of my upstream pull request appear as one comment on my fork's pull request, refreshed when the branch is promoted or pushed and when I ask, and I can read it from a session."}
+33: {for: user, promise: "The checks and unresolved threads of my upstream pull request appear as one comment on my fork's pull request, refreshed when the branch is promoted or pushed and when I ask, and I can read it from a session.", notes: "An on-demand run fails fast when it does not start."}
 34: {for: user, promise: "Review triage does not call a module renamed while a file of the head still has its name."}
 35: {for: user, promise: "Every item says its kind and every plan the areas it serves, both checked on save, and an undeclared area is pointed out."}
 36: {for: user, promise: "Session start is faster than it was, because the hooks start Python far fewer times than fifteen."}
-37: {for: developer, promise: "Reading and writing the notes branch is done by Python modules the hooks call, not by bash of their own."}
+37: {for: developer, promise: "Reading and writing the notes branch is done by Python modules the hooks call, not by bash of their own.", notes: "Pure addition, no bash changes ... Step 2 is the first caller."}
 38: {for: user, promise: "Two sessions saving different items of one plan both keep their change; the same item changed twice is refused; a rejected push is tried again."}
 39: {for: user, promise: "`pip install basstler` installs the current release from PyPI, with every distribution at the same version."}
-40: {for: user, promise: "Asking for the upstream reviews when the fork's Action cannot start says so, with the reason and a link, within about 20 seconds."}
+40: {for: user, promise: "Asking for the upstream reviews when the fork's Action cannot start says so, with the reason and a link, within about 20 seconds.", notes: "confirm a workflow run picked up the request within about 20 s; otherwise exit with the reason (Actions off, workflow missing) and the link"}
 41: {for: user, promise: "With my notes in a separate repository, the address of a plan's page that basstler prints is the page's real address."}
-42: {for: user, promise: "`basstler code-rules fix` corrects removing a directory, starting bash by name, building a file address and turning a path into text."}
+42: {for: user, promise: "`basstler code-rules fix` corrects removing a directory, starting bash by name, building a file address and turning a path into text.", notes: "It also holds the fixes for file URLs and paths written into git and shell text"}
 43: {for: user, promise: "A promoted branch's upstream pull request opens with a summary I supply and a link back to the fork's pull request, the promoted branches come as a table, and nothing sends a notification."}
 44: {for: user, promise: "Restacking a branch again and again leaves one merge commit of its base, not one per pass."}
 45: {for: user, promise: "/plan-item-resolve reads the upstream review threads whether or not the fork's pull request carries the promotion label."}
@@ -52,7 +53,7 @@
 49: {for: user, promise: "A plan's page shows when the plan was created, last changed and last refreshed."}
 50: {for: user, promise: "One command serves my plans on my own computer, private repositories included; another opens the page, and another installs it as a service with a launcher; setup offers it for a private repository."}
 51: {for: user, promise: "A planning skill that finds the setup incomplete runs the setup itself instead of asking me first."}
-52: {for: user, promise: "Each action button on a plan's page has the recommended Claude model chosen already, and the copied command starts with switching to it."}
+52: {for: user, promise: "Each action button on a plan's page has the recommended Claude model chosen already, and the copied command starts with switching to it.", notes: "the plan site preselects it and the copied command starts with /model <alias>"}
 53: {for: user, promise: "A stack pass fetches every parent branch it decides about, and stops with a clear error when one is missing instead of guessing."}
 54: {for: user, promise: "A cloud session that cannot reach my separate notes repository says so at the start and on a save, and tells the session how to attach it."}
 55: {for: user, promise: "basstler's documentation builds as one site without a warning, holding the setup, handover, triage, stack and recommender pages."}
