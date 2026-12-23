@@ -102,7 +102,7 @@ def test_an_environment_with_every_requirement_is_named(
     monkeypatch.setenv(BasstlerVariable.ENVIRONMENT_DIRECTORY, str(tmp_path))
 
     assert InstalledDependencies().run(project_root=tmp_path) == StepReport(
-        line=f"already installed in {tmp_path.as_posix()}"
+        line=f"already installed in {tmp_path}"
     )
 
 
@@ -116,7 +116,7 @@ def test_the_environment_of_this_interpreter_is_named_where_none_is_given(
     monkeypatch.delenv(BasstlerVariable.ENVIRONMENT_DIRECTORY, raising=False)
 
     assert InstalledDependencies().run(project_root=tmp_path) == StepReport(
-        line=f"already installed in {Path(sys.prefix).as_posix()}"
+        line=f"already installed in {sys.prefix}"
     )
 
 

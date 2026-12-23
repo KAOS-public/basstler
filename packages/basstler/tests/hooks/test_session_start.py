@@ -294,14 +294,33 @@ def declare_playbook(
     )
 
 
+def publish_notes(
+    repository: ScratchRepository, files: Mapping[str, str] | None = None
+) -> None:
+    """
+    Publish everything a set up notes branch carries, plus *files*, with this
+    repository's own git identity recorded.
+
+    :param repository: The fixture-built scratch repository.
+    :param files: Extra file contents, keyed by path relative to the project root.
+    """
+    repository.publish_notes_branch(
+        files={
+            ProjectLocation.PERSONAL_NOTES_DOCUMENT: "personal notes\n",
+            ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.to_git_config_file(),
+            **(files or {}),
+        }
+    )
+
+
 def publish_and_run(
     repository: ScratchRepository,
     notes_branch_files: Mapping[str, str] | None = None,
     environment: Mapping[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
     """
-    Publish everything a set up notes branch carries, plus *notes_branch_files*, then run
-    session-start.sh against it, with this repository's own git identity recorded.
+    Publish the notes with :func:`publish_notes`, then run session-start.sh against
+    them.
 
     :param repository: The fixture-built scratch repository.
     :param notes_branch_files: Extra file contents, keyed by path relative to the
@@ -309,13 +328,7 @@ def publish_and_run(
     :param environment: Variables to set for the hook's run.
     :return: The finished session-start.sh process.
     """
-    repository.publish_notes_branch(
-        files={
-            ProjectLocation.PERSONAL_NOTES_DOCUMENT: "personal notes\n",
-            ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.to_git_config_file(),
-            **(notes_branch_files or {}),
-        }
-    )
+    publish_notes(repository, notes_branch_files)
     return run_session_start(repository, environment)
 
 
@@ -2167,18 +2180,20 @@ def run_as_a_colleague(
         stand_in=module_stub,
     )
     repository.record_complete_package()
+    declare_playbook(repository, PlaybookSnippet.PACKAGE_STEPS)
+    publish_notes(
+        repository, {COLLEAGUE_IDENTITY_PATH: COLLEAGUE_IDENTITY.to_git_config_file()}
+    )
+    # Last, since a computer without an identity of its own could not commit the notes.
     repository.clear_local_git_identity()
     stub_bin.install(executable_name=PackageManager.UV)
-    return run_with_playbook(
+    return run_session_start(
         repository,
-        PlaybookSnippet.PACKAGE_STEPS,
-        environment={
+        {
+            **playbook_environment(),
             SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
             StubVariable.UV_CALL_LOG: str(checked_file),
             SessionStartStepVariable.CHECKED_FILE: str(checked_file),
-        },
-        notes_branch_files={
-            COLLEAGUE_IDENTITY_PATH: COLLEAGUE_IDENTITY.to_git_config_file()
         },
     )
 
@@ -3266,6 +3281,19 @@ def test_a_local_service_that_cannot_be_read_is_named_below_the_plan_site(
 # %% the playbook's session-start steps
 
 
+def playbook_environment() -> dict[str, str]:
+    """
+    :return: The variables a hook needs to import a project's playbook module.
+    """
+    return {
+        # Native text: the hook runs through Git Bash, which reads D:/a/x in this path
+        # list as two POSIX paths, D and /a/x.
+        PythonVariable.IMPORT_PATH: os.fspath(
+            Path(basstler_testing.__file__).parent.parent
+        )
+    }
+
+
 def run_with_playbook(
     repository: ScratchRepository,
     playbook_directory: PlaybookSnippet,
@@ -3286,14 +3314,7 @@ def run_with_playbook(
     return publish_and_run(
         repository,
         notes_branch_files,
-        environment={
-            # Native text: the hook runs through Git Bash, which reads D:/a/x in this
-            # path list as two POSIX paths, D and /a/x.
-            PythonVariable.IMPORT_PATH: os.fspath(
-                Path(basstler_testing.__file__).parent.parent
-            ),
-            **(environment or {}),
-        },
+        environment={**playbook_environment(), **(environment or {})},
     )
 
 
