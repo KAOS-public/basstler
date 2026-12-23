@@ -5,6 +5,7 @@ The shared fixtures this distribution's tests use.
 from __future__ import annotations
 
 from basstler_testing.fixtures import (
+    old_git,
     package_environment_of_the_suite,
     python3_directory,
     running_shell_process_id,
@@ -19,6 +20,7 @@ from basstler_testing.repository_fixtures import (
 
 __all__ = [
     "forked",
+    "old_git",
     "package_environment_of_the_suite",
     "python3_directory",
     "running_shell_process_id",

@@ -114,7 +114,7 @@ class MergeVerdict(StrEnum):
 
     UNKNOWN = "UNKNOWN"
     """
-    One of the two references is missing, so the merge could not run.
+    Git could not try the merge, such as for a reference that is missing.
     """
 
 
@@ -176,22 +176,19 @@ class StackReport:
         for branch in self.stack.ordered():
             reference = configuration.reference_on_fork(name=branch.name)
             parent_reference = configuration.reference_on_fork(name=branch.parent)
-            status = CurrentCheckout.run(
+            merge = CurrentCheckout.run(
                 GitArgument.MERGE_TREE,
                 GitOption.WRITE_TREE,
                 parent_reference,
                 reference,
-            ).returncode
-            match status:
+            )
+            match merge.returncode:
                 case GitMergeTreeExitCode.SUCCESS:
                     verdict = f"{MergeVerdict.CLEAN}"
                 case GitMergeTreeExitCode.CONFLICT:
                     verdict = f"{MergeVerdict.CONFLICTS} onto {branch.parent}"
                 case _:
-                    verdict = (
-                        f"{MergeVerdict.UNKNOWN} (reference missing: "
-                        f"{parent_reference} / {reference})"
-                    )
+                    verdict = f"{MergeVerdict.UNKNOWN} ({merge.stderr.strip()})"
             logger.info(f"  {branch.name:<{StatusColumn.BRANCH.width + 2}} {verdict}")
 
     def print_next(self) -> None:

@@ -17,6 +17,7 @@ from basstler.git.environment import GitVariable
 from basstler.locations import BasstlerVariable, ClaudeCodeVariable, PluginLocation
 from basstler.text_file import TextFile
 from basstler_testing.constants.environment import ConfigurationVariable
+from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler_testing.scratch_repository import ScratchRepository
 
 GIT_RUN_TRACE = "trace: built-in: git "
@@ -226,4 +227,36 @@ def test_a_projects_environment_keeps_its_name(
             ' && basstler_environment_name "$(basstler_project_directory)"',
         )
         == f"{environment_name}\n"
+    )
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.parametrize("from_a_worktree", [False, True])
+def test_a_projects_directories_are_the_same_with_an_old_git(
+    configured_repository: ScratchRepository,
+    tmp_path: Path,
+    request: pytest.FixtureRequest,
+    from_a_worktree: bool,
+):
+    """
+    Git before 2.31 does not know the option asking for an absolute path, and answers
+    alike in every project.
+    """
+    overrides = {}
+    if from_a_worktree:
+        worktree = tmp_path / "topic"
+        configured_repository.run_git("commit", "--quiet", "--allow-empty", "-m", "One")
+        configured_repository.run_git("worktree", "add", "--quiet", worktree.as_posix())
+        overrides[ClaudeCodeVariable.PROJECT_DIRECTORY] = worktree.as_posix()
+    command = (
+        'printf "%s\\n" "${REPOSITORY_STATE_DIRECTORY}" "$(basstler_project_directory)"'
+    )
+    with_a_newer_git = configured_repository.configuration_output(
+        command=command, **overrides
+    )
+    request.getfixturevalue("old_git")
+
+    assert (
+        configured_repository.configuration_output(command=command, **overrides)
+        == with_a_newer_git
     )

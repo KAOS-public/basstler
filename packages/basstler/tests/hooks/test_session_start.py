@@ -338,6 +338,28 @@ def test_runs_in_a_project_with_no_claude_code_directory(
     ).exists()
 
 
+# %% a git older than some of its options
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_session_start_says_the_same_with_an_old_git(
+    session_start_repository: ScratchRepository, request: pytest.FixtureRequest
+):
+    """
+    With git 2.30, as on Debian 11, the notes are loaded and every line is there.
+    """
+    publish_and_run(session_start_repository)
+    with_a_newer_git = run_session_start(session_start_repository)
+    request.getfixturevalue("old_git")
+
+    with_an_old_git = run_session_start(session_start_repository)
+
+    assert (with_an_old_git.returncode, with_an_old_git.stdout) == (
+        with_a_newer_git.returncode,
+        with_a_newer_git.stdout,
+    )
+
+
 # %% the session rules
 
 

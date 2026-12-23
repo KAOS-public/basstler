@@ -262,6 +262,17 @@ class CheckSetupStubVariable(StrEnum):
     """
 
 
+class GitStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/old_git.sh`` reads.
+    """
+
+    GIT = "STUB_GIT"
+    """
+    The git each run is handed to.
+    """
+
+
 class InterpreterStubVariable(StrEnum):
     """
     The variables ``dataset/stubs/interpreter_logging_its_runs.sh`` reads.

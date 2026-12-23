@@ -326,12 +326,10 @@ class PersonalNotesSettingSpecification:
         """
         if self.pointer_record is None:
             return None
-        common_directory = git_value(
-            project_root, "rev-parse", "--path-format=absolute", "--git-common-dir"
-        )
+        common_directory = git_value(project_root, "rev-parse", "--git-common-dir")
         if common_directory is None:
             return None
-        record = Path(common_directory) / self.pointer_record
+        record = Path(project_root, common_directory) / self.pointer_record
         if not record.is_file():
             return None
         return TextFile(path=record).read().strip() or None

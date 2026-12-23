@@ -32,6 +32,12 @@ class GitVariable(EnvironmentVariable):
     Followed by an entry's index, names the variable holding that entry's value.
     """
 
+    CONFIGURATION_PARAMETERS = "GIT_CONFIG_PARAMETERS"
+    """
+    The settings git puts in force on top of every configuration file, each written
+    ``'key=value'`` with a space between them.
+    """
+
     TRACE = "GIT_TRACE"
     """
     The file git logs each of its own runs to.

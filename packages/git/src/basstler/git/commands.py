@@ -480,10 +480,16 @@ class GitCommandRunner:
         :return: Where it lives for this checkout's repository, the same from every
             worktree of it.
         """
-        common_directory = self.run(
-            "rev-parse", GitOption.ABSOLUTE_PATHS, GitOption.COMMON_GIT_DIRECTORY
-        )
-        return Path(common_directory) / location
+        return self.common_directory() / location
+
+    def common_directory(self) -> Path:
+        """
+        :return: The absolute path of the git directory every worktree of this
+            checkout's repository shares.
+        """
+        # Git before 2.31 cannot be asked for an absolute path.
+        named = self.run("rev-parse", GitOption.COMMON_GIT_DIRECTORY)
+        return Path(self.working_directory, named).resolve()
 
     def fetch(self, *references: str, remote: str) -> None:
         """
@@ -686,9 +692,12 @@ class GitCommandRunner:
         :param first: One side of the merge.
         :param second: The other side.
         :return: The tree merging them produces, or ``None`` when it conflicts.
+        :raises GitCommandFailed: If git fails for any reason other than a conflict.
         """
         merge = self.attempt("merge-tree", GitOption.WRITE_TREE, first, second)
-        return merge.output.splitlines()[0] if merge.succeeded else None
+        if merge.exit_status == GitMergeTreeExitCode.CONFLICT:
+            return None
+        return merge.raise_if_failed().output.splitlines()[0]
 
     def merge_commit(
         self, *, first: GitCommit, second: GitCommit, message: str
@@ -794,17 +803,11 @@ class GitCommandRunner:
         if not directory.is_dir():
             return False
         found = replace(self, working_directory=directory).attempt(
-            "rev-parse",
-            GitOption.ABSOLUTE_PATHS,
-            GitOption.TOP_LEVEL,
-            GitOption.COMMON_GIT_DIRECTORY,
-        )
-        common_directory = self.run(
-            "rev-parse", GitOption.ABSOLUTE_PATHS, GitOption.COMMON_GIT_DIRECTORY
+            "rev-parse", GitOption.TOP_LEVEL, GitOption.COMMON_GIT_DIRECTORY
         )
         return found.succeeded and [
-            Path(line).resolve() for line in found.output.splitlines()
-        ] == [directory.resolve(), Path(common_directory).resolve()]
+            Path(directory, line).resolve() for line in found.output.splitlines()
+        ] == [directory.resolve(), self.common_directory()]
 
     def merge(self, *, reference: str, message: str) -> GitCommandResult:
         """:param reference: The reference to merge in.
@@ -910,7 +913,7 @@ class TransientGitSetting:
 
     key: str
     """
-    The setting's key, such as ``user.name``.
+    The setting's key, such as ``user.name``, which holds no equals sign.
     """
     value: str
     """
@@ -923,12 +926,11 @@ class TransientGitSetting:
             transient settings stay in force.
         :return: The variables that add it, to be merged over *environment*.
         """
-        index = int(environment.get(GitVariable.CONFIGURATION_COUNT) or 0)
-        return {
-            GitVariable.CONFIGURATION_COUNT: str(index + 1),
-            f"{GitVariable.CONFIGURATION_KEY_PREFIX}{index}": self.key,
-            f"{GitVariable.CONFIGURATION_VALUE_PREFIX}{index}": self.value,
-        }
+        # Git before 2.31 does not read GIT_CONFIG_COUNT; every git reads this variable,
+        # in which it hands the settings of ``git -c`` to the processes it starts.
+        quoted = f"{self.key}={self.value}".replace("'", r"'\''")
+        before = environment.get(GitVariable.CONFIGURATION_PARAMETERS, "")
+        return {GitVariable.CONFIGURATION_PARAMETERS: f"{before} '{quoted}'".lstrip()}
 
 
 # %% commit trailers
