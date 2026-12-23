@@ -358,44 +358,6 @@ saved_notes_text() {
   git cat-file blob "${PERSONAL_NOTES_REFERENCE}:$1" | awk 1
 }
 
-# local_section <name>: prints what stands between CLAUDE.local.md's markers of the
-# section, such as PERSONAL-NOTES, and nothing where it has none.
-local_section() {
-  awk -v begin="<!-- BEGIN-$1 -->" -v end="<!-- END-$1 -->" \
-    '$0 == begin { inside = 1; next } $0 == end { inside = 0 } inside' "${CLAUDE_LOCAL_MD}"
-}
-
-# UNREAD_SECTIONS: the directory of this worktree's refs to the text each section of
-# CLAUDE.local.md held when a session start could not fetch the notes branch.
-UNREAD_SECTIONS="refs/worktree/basstler/unread-sections"
-
-# mark_sections_unread: keeps the text of the sections an earlier session start wrote,
-# of the earliest where several could not fetch since, for holds_unread_text.
-mark_sections_unread() {
-  local section reference
-  for section in PERSONAL-NOTES PR-PROGRESS; do
-    reference="${UNREAD_SECTIONS}/${section}"
-    if grep -qx "<!-- BEGIN-${section} -->" "${CLAUDE_LOCAL_MD}" 2>/dev/null \
-        && ! git rev-parse --verify --quiet "${reference}" > /dev/null; then
-      git update-ref "${reference}" "$(local_section "${section}" | git hash-object -w --stdin)"
-    fi
-  done
-}
-
-# mark_sections_read <name>...: this session has what the notes branch holds of them.
-mark_sections_read() {
-  printf "delete ${UNREAD_SECTIONS}/%s\n" "$@" | git update-ref --stdin
-}
-
-# holds_unread_text <name> <path>: whether the file at <path> on the fetched notes branch,
-# which the section is saved to, has changed since a session start last read it.
-holds_unread_text() {
-  local text_read
-  text_read="$(git rev-parse --verify --quiet "${UNREAD_SECTIONS}/$1")" || return 1
-  git cat-file -e "${PERSONAL_NOTES_REFERENCE}:$2" 2>/dev/null || return 1
-  [ "$(saved_notes_text "$2" | git hash-object --stdin)" != "${text_read}" ]
-}
-
 # commit_personal_notes <worktree> <message>: commits what is staged in a notes
 # branch worktree. The project's commit hooks do not run: the notes branch carries
 # none of the files they check.
