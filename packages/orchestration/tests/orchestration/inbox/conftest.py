@@ -102,6 +102,11 @@ class BoardCase(StrEnum):
     A board on which one fault occurs in several rows.
     """
 
+    HELD_FOR_THE_PERSON = "held-for-the-person"
+    """
+    Work on hold, and running work, that the map gives to the person.
+    """
+
     SIZES = "sizes"
     """
     Reviews on two boards, one of which has its size on its board.

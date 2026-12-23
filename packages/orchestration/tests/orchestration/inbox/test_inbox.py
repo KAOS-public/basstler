@@ -134,6 +134,19 @@ def test_what_waits_for_a_row_of_a_new_kind_is_counted_behind_it():
     assert titles(pieces=first.held) == {"The finished change"}
 
 
+def test_work_on_hold_that_a_map_gives_to_the_person_needs_them():
+    """
+    Its reason to stand still is the person, so it is asked and not listed as stuck.
+    """
+    inbox = BoardCase.HELD_FOR_THE_PERSON.inbox()
+
+    [matter] = inbox.matters
+    assert matter.title == "The shared part, yours to offer"
+    assert matter.note == "Nobody else may offer it."
+    assert titles(pieces=matter.held) == {"Use the shared part"}
+    assert inbox.standing == ()
+
+
 # %% what was answered
 
 

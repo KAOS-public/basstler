@@ -1,0 +1,2 @@
+{"id": "offer", "data": {"kind": "hold", "title": "The shared part, yours to offer", "url": "https://github.com/octocat/hello/pull/31", "note": "Nobody else may offer it."}, "version": 1, "updatedAt": "2026-12-20T10:00:00Z"}
+{"id": "busy", "data": {"kind": "running", "title": "The other part", "url": "https://github.com/octocat/hello/pull/32"}, "version": 1, "updatedAt": "2026-12-20T10:00:00Z"}

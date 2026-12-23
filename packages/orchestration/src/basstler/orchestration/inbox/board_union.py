@@ -259,9 +259,39 @@ class BoardUnion:
         asked = Asked.from_row(row=row)
         return date.max if asked is None else asked.day
 
+    @cached_property
+    def steps_for_the_person(self) -> frozenset[PlacedStep]:
+        """
+        The steps a map gives to the person and no step before them holds up.
+        """
+        return frozenset(
+            placed
+            for placed in self.work_order.steps
+            if placed.step.status is StepStatus.YOU
+            and not self.work_order.predecessors[placed]
+        )
+
+    def asked_holds(self) -> tuple[Matter, ...]:
+        """
+        :return: The work on hold that a map gives to the person, without what another
+            item says of the same step.
+        """
+        steps_told_of = self.steps_of(
+            rows=(
+                row
+                for row in self.unfinished_items
+                if row.content.kind is not ItemKind.HOLD
+            )
+        )
+        return tuple(
+            self.matter(rows=rows)
+            for rows in self.held_rows.values()
+            if self.steps_of(rows=rows) & (self.steps_for_the_person - steps_told_of)
+        )
+
     def asked_steps(self) -> tuple[Matter, ...]:
         """
-        :return: The steps only a map gives to the person, and nothing else holds up.
+        :return: The steps only a map gives to the person, and no item is about.
         """
         steps_with_an_item = self.steps_of(rows=self.unfinished_items)
         return tuple(
@@ -283,9 +313,7 @@ class BoardUnion:
                 steps=frozenset({placed}),
             )
             for placed in self.work_order.steps
-            if placed.step.status is StepStatus.YOU
-            and not self.work_order.predecessors[placed]
-            and placed not in steps_with_an_item
+            if placed in self.steps_for_the_person and placed not in steps_with_an_item
         )
 
     # %% what does not need the person

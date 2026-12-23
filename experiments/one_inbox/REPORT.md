@@ -66,6 +66,7 @@ the test shows that the facts can be found, not that the rule is the right one.
 - **On real boards again**, every answer was taken for empty, so answered questions were asked anew. The sample's answers
   had a shape I had invented; real ones hold the key of an option and a note. Only the real boards showed it. Rows of a
   kind the page did not know were dropped, too; now they are listed under "Not understood, open the board".
+  And work on hold that a map gives to the person was listed as stuck for another reason; now it is asked.
 
 So a pass on the sample says little. The order also rests on an assumption, 25 changed lines a minute: from 61 on, the
 third most urgent changes.

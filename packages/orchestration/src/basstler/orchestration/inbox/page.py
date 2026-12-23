@@ -49,6 +49,13 @@ class InboxCard:
         return self.matter.kind is ItemKind.REVIEW
 
     @property
+    def is_only_on_a_map(self) -> bool:
+        """
+        Whether no item asks the person, and only a map gives them the work.
+        """
+        return self.matter.kind in (None, ItemKind.HOLD)
+
+    @property
     def is_too_long_for_one_sitting(self) -> bool:
         """
         Whether the person should ask for smaller pull requests instead.

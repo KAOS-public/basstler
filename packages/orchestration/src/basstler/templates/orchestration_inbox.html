@@ -68,7 +68,7 @@
     <article class="card" data-card="{{ loop.index0 }}" data-minutes="{{ card.minutes }}" data-held="{{ ([] if matter.held is none else matter.held|sort(attribute="address")|map(attribute="address")|list or [loop.index0])|tojson|forceescape }}">
       <p class="soft">{{ named(matter.rows) }}, {{ waited(matter.asked) }}, {{ "about " if card.is_time_known }}{{ card.time_shown }}</p>
       <h1{{ ' class="long"'|safe if matter.title|length > 90 }}>{{ titled(matter.title, matter.url) }}{{ number_of(matter) }}</h1>
-      {% if matter.kind is none %}<p class="soft">Only the board’s map says that this waits for you.</p>{% endif %}
+      {% if card.is_only_on_a_map %}<p class="soft">Only the board’s map says that this waits for you.</p>{% endif %}
       {% for row in matter.rows if row.answer %}<p class="soft">Already answered on {{ row.board.title }}: “{{ row.answer }}”</p>{% endfor %}
       {% if matter.offers|length > 1 %}<p class="note">The boards recommend different answers. Each answer goes only to the boards above it.</p>
       {% else %}

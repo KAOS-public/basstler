@@ -117,7 +117,7 @@ class Inbox:
         :param today: The day the inbox is made on.
         """
         union = BoardUnion(boards=boards)
-        asked = (*union.asked_items(), *union.asked_steps())
+        asked = (*union.asked_items(), *union.asked_holds(), *union.asked_steps())
         open_matters = tuple(matter for matter in asked if not matter.is_answered)
         unasked = UnaskedWork(union=union, matters=asked)
         return cls(
