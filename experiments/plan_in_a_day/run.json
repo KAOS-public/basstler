@@ -73,6 +73,12 @@
           "at": "2026-12-23T13:19:31.926901Z",
           "commit": null,
           "note": "093af2e82; every package's tests pass on the merged tree 00111f653"
+        },
+        {
+          "stage": "tests failed",
+          "at": "2026-12-23T13:31:01.141648Z",
+          "commit": null,
+          "note": "taken out of the integration branch: a session start test it cannot pass alone either"
         }
       ]
     },

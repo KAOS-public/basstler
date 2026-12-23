@@ -19,10 +19,10 @@ from basstler.setup.dependencies import (
     DependencyDeclaration,
     InstalledDistribution,
     MalformedDependencyDeclarationError,
+    PyprojectKey,
     RequirementSource,
     UnreadableDependencyDeclarationError,
 )
-from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.project_declaration import ProjectDeclaration
@@ -37,7 +37,9 @@ def test_a_declaration_naming_no_dependencies_is_read_as_needing_none(tmp_path):
     caller installs nothing rather than being told it could not check.
     """
     declaration = tmp_path / PackageLocation.META_PACKAGE_METADATA.name
-    TextFile(path=declaration).write(text=ProjectDeclaration(name="nothing").to_toml())
+    declaration.write_text(
+        f'[{PyprojectKey.PROJECT}]\n{PyprojectKey.NAME} = "nothing"\n', encoding="utf-8"
+    )
 
     assert DependencyDeclaration(path=declaration).dependencies() == ()
 

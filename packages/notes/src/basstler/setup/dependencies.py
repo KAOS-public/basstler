@@ -36,6 +36,53 @@ This module's logger, which is also what its command prints through.
 """
 
 
+class PyprojectKey(StrEnum):
+    """
+    The keys of ``pyproject.toml`` this module reads.
+    """
+
+    PROJECT = "project"
+    """
+    The table a package's own metadata lives in.
+    """
+
+    NAME = "name"
+    """
+    The field of that table naming the package's own distribution.
+    """
+
+    DEPENDENCIES = "dependencies"
+    """
+    The field of that table, and of the sibling-pins hook's, listing the requirement
+    specifiers.
+    """
+
+    TOOL = "tool"
+    """
+    The table every tool's settings sit under.
+    """
+
+    HATCH = "hatch"
+    """
+    The build backend's table.
+    """
+
+    METADATA = "metadata"
+    """
+    The backend's table of how the metadata is built.
+    """
+
+    HOOKS = "hooks"
+    """
+    The table of the hooks filling in the metadata's dynamic fields.
+    """
+
+    SIBLING_PINS = "basstler-sibling-pins"
+    """
+    The hook holding a distribution's requirements, its basstler ones unpinned.
+    """
+
+
 class ConstraintStart(StrEnum):
     """
     The characters that end a distribution's name in a PEP 508 specifier, each
@@ -270,48 +317,6 @@ class InstalledDistribution(RequirementSource):
 
 
 @dataclass(frozen=True, kw_only=True)
-class DeclaredRequirements:
-    """
-    What the content of a ``pyproject.toml`` says its distribution is and requires.
-    """
-
-    distribution_name: str
-    """
-    The package's own distribution.
-    """
-
-    dependencies: tuple[str, ...]
-    """
-    The requirement specifiers its ``[project]`` table states.
-    """
-
-    sibling_dependencies: tuple[str, ...]
-    """
-    The requirement specifiers the sibling-pins hook states, its basstler ones unpinned.
-    """
-
-    @classmethod
-    def from_document(cls, *, document: dict[str, Any]) -> DeclaredRequirements:
-        """
-        :param document: A parsed ``pyproject.toml``.
-        :return: What it states.
-        """
-        project = document["project"]
-        hook = (
-            document.get("tool", {})
-            .get("hatch", {})
-            .get("metadata", {})
-            .get("hooks", {})
-            .get("basstler-sibling-pins", {})
-        )
-        return cls(
-            distribution_name=project["name"],
-            dependencies=tuple(project.get("dependencies", ())),
-            sibling_dependencies=tuple(hook.get("dependencies", ())),
-        )
-
-
-@dataclass(frozen=True, kw_only=True)
 class DependencyDeclaration(RequirementSource):
     """
     A ``pyproject.toml`` and the dependencies it declares.
@@ -328,7 +333,7 @@ class DependencyDeclaration(RequirementSource):
             runs it.
         :raises UnreadableDependencyDeclarationError: If the file is absent.
         """
-        return Dependency(specifier=self._requirements().distribution_name)
+        return Dependency(specifier=self._project_table()[PyprojectKey.NAME])
 
     def dependencies(self) -> tuple[Dependency, ...]:
         """
@@ -336,10 +341,20 @@ class DependencyDeclaration(RequirementSource):
             sibling-pins hook, in the order it declares them.
         :raises UnreadableDependencyDeclarationError: If the file is absent.
         """
-        stated = self._requirements()
+        document = self._document()
+        hook = (
+            document.get(PyprojectKey.TOOL, {})
+            .get(PyprojectKey.HATCH, {})
+            .get(PyprojectKey.METADATA, {})
+            .get(PyprojectKey.HOOKS, {})
+            .get(PyprojectKey.SIBLING_PINS, {})
+        )
         return tuple(
             Dependency(specifier=specifier)
-            for specifier in (*stated.dependencies, *stated.sibling_dependencies)
+            for specifier in (
+                *document[PyprojectKey.PROJECT].get(PyprojectKey.DEPENDENCIES, []),
+                *hook.get(PyprojectKey.DEPENDENCIES, []),
+            )
         )
 
     def requirements(self) -> tuple[Dependency, ...]:
@@ -350,13 +365,13 @@ class DependencyDeclaration(RequirementSource):
         """
         return (self.project(), *self.dependencies())
 
-    def _requirements(self) -> DeclaredRequirements:
+    def _project_table(self) -> dict[str, Any]:
         """
-        :return: What the ``pyproject.toml`` states.
+        :return: The ``[project]`` table, the package's own metadata.
         :raises UnreadableDependencyDeclarationError: If the file is absent.
         :raises MalformedDependencyDeclarationError: If the file is not valid TOML.
         """
-        return DeclaredRequirements.from_document(document=self._document())
+        return self._document()[PyprojectKey.PROJECT]
 
     def _document(self) -> dict[str, Any]:
         """

@@ -38,6 +38,7 @@ from basstler.plan_site.locations import SiteWorkflowLocation, SiteProjectLocati
 from basstler.personal_notes import access
 from basstler.plan_site import build_start, dispatch_check, publication
 from basstler.plan_site.dispatch_check import UNVERIFIED_PREFIX
+from basstler.plan_site.hub import HubFileKey
 from basstler.playbook.session_start import NOT_CHECKED_PREFIX
 from basstler.plugin_root import PluginRoot
 from basstler.shell_configuration import PersonalNotesSetting
@@ -256,7 +257,7 @@ def test_a_listed_repository_without_the_dispatch_workflow_names_the_site_it_is_
     site_url = "https://an-owner.github.io/plans/"
     check_setup_repository.update_notes_branch_file(
         relative_path=SiteProjectLocation.PLAN_HUB,
-        content=f"site_url: {site_url}\n",
+        content=f"{HubFileKey.SITE_URL}: {site_url}\n",
     )
 
     report = run_check_setup(check_setup_repository)
@@ -365,7 +366,7 @@ def add_build_start_stub(
     """
     repository.update_notes_branch_file(
         relative_path=SiteProjectLocation.PLAN_HUB,
-        content="site_url: https://an-owner.github.io/plans/\n",
+        content=f"{HubFileKey.SITE_URL}: https://an-owner.github.io/plans/\n",
     )
     repository.replace_package_module(module=build_start, stand_in=stub)
     return repository
@@ -489,7 +490,7 @@ def test_a_hub_naming_no_site_repository_reports_the_access_check_as_context(
     """
     check_setup_repository.update_notes_branch_file(
         relative_path=SiteProjectLocation.PLAN_HUB,
-        content=f"registry: an-owner/notes\nsite_url: {site_url}\n",
+        content=f"registry: an-owner/notes\n{HubFileKey.SITE_URL}: {site_url}\n",
     )
 
     report = run_check_setup(check_setup_repository)
@@ -507,7 +508,7 @@ def test_notes_on_the_branch_s_upstream_only_report_the_access_check_as_context(
     repository = check_setup_repository
     repository.update_notes_branch_file(
         relative_path=SiteProjectLocation.PLAN_HUB,
-        content="registry: an-owner/notes\nsite_url: https://an-owner.github.io/plans/\n",
+        content=f"registry: an-owner/notes\n{HubFileKey.SITE_URL}: https://an-owner.github.io/plans/\n",
     )
     repository.run_git("remote", "add", "upstream", str(repository.notes_remote_path))
     repository.run_git("fetch", "--quiet", "upstream")

@@ -89,9 +89,7 @@ The fork the bare remote stands in for.
 
 def a_request(identifier: str = REQUEST_IDENTIFIER) -> OpenPullRequestsRequest:
     """:return: A request for the upstream's pull requests opened from the fork."""
-    return OpenPullRequestsRequest(
-        request_identifier=identifier, upstream=UPSTREAM, fork=FORK
-    )
+    return OpenPullRequestsRequest(identifier=identifier, upstream=UPSTREAM, fork=FORK)
 
 
 def an_answer(identifier: str = REQUEST_IDENTIFIER) -> OpenPullRequestsAnswer:
@@ -465,7 +463,7 @@ def test_concurrent_requests_each_collect_their_own_result(fork):
     for read in reads:
         read.send()
     for read in reversed(reads):
-        fork.answer(result=an_answer(read.request.request_identifier))
+        fork.answer(result=an_answer(read.request.identifier))
 
     collected = [read.wait(timeout=0).request_identifier for read in reads]
 

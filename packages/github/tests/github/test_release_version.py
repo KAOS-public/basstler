@@ -29,7 +29,7 @@ from basstler.github.release_version import (
     ReleaseVersion,
     VersionPart,
 )
-from basstler.github.workflows import ActivityType, Trigger, TriggerEvent
+from basstler.github.workflows import ActivityType, Trigger, TriggerEvent, WorkflowKey
 from basstler.github.workflows import Workflow as DeclaredWorkflow
 from basstler.locations import PathEnumeration, BasstlerRepositoryLocation
 from basstler.github.environment import GitHubActionsOutputVariable
@@ -470,9 +470,12 @@ def test_the_release_job_runs_only_after_the_tests_of_a_push_passed(clause):
 
 def test_the_release_checks_out_the_commit_the_tests_ran_on():
     """The release checks out the commit the tests ran on."""
-    (job,) = Workflow.read(path=RepositoryLocation.RELEASE_WORKFLOW.value).jobs.values()
+    (job,) = release_workflow_file()[WorkflowKey.JOBS].values()
+    checkout = job[WorkflowFileKey.STEPS][0]
 
-    assert job.steps[0].inputs[WorkflowFileKey.REF] == ReleaseGate.TESTED_COMMIT
+    assert checkout[WorkflowFileKey.WITH][WorkflowFileKey.REF] == (
+        ReleaseGate.TESTED_COMMIT
+    )
 
 
 def test_a_push_runs_the_tests_whatever_the_budget():

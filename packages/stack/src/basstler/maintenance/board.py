@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterable
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from basstler.github.pull_request_description import PullRequestDescription
@@ -13,16 +14,22 @@ from basstler.github.pull_request_record import (
     CommitChecks,
     RestPullRequestDetails,
 )
-from basstler.stack.model import Board, PullRequest
+from basstler.stack.model import BoardKey, PullRequest
 from basstler.text_file import TextFile
 from basstler.upstream_reviews.action.open_pull_requests import UpstreamPullRequests
 
 # %% the export itself
 
 
-class BoardExport(Board):
+@dataclass(frozen=True, kw_only=True)
+class BoardExport:
     """
     The fork's open pull requests, in the shape the derived stack is read from.
+    """
+
+    pull_requests: tuple[PullRequest, ...]
+    """
+    The exported pull requests.
     """
 
     @classmethod
@@ -90,7 +97,10 @@ class BoardExport(Board):
 
     def to_json_text(self) -> str:
         """:return: The export, in the document :meth:`basstler.stack.model.PullRequest.read_board` parses."""
-        return json.dumps(self.to_json(), indent=2)
+        return json.dumps(
+            {BoardKey.PULL_REQUESTS: [asdict(entry) for entry in self.pull_requests]},
+            indent=2,
+        )
 
     def write(self, *, path: Path) -> Path:
         """

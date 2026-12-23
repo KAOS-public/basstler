@@ -18,7 +18,6 @@ import yaml
 from pydantic import Field
 
 from basstler.class_property import classproperty
-from basstler.json_model import RawValueReader, ValidatedJSONModel
 from basstler.locations import PackageLocation, WorkflowLocation
 from basstler.text_file import TextFile
 
@@ -120,6 +119,97 @@ class ActivityType(StrEnum):
         return frozenset({cls.OPENED, cls.SYNCHRONIZE, cls.REOPENED})
 
 
+class WorkflowKey(StrEnum):
+    """
+    The keys of a workflow file this module reads.
+    """
+
+    TRIGGERS = "on"
+    """
+    The trigger block, which YAML 1.1 reads under the boolean true instead.
+    """
+
+    TYPES = "types"
+    """
+    A trigger's activity types.
+    """
+
+    BRANCHES = "branches"
+    """
+    A trigger's branch filters.
+    """
+
+    PATHS = "paths"
+    """
+    A trigger's path filters.
+    """
+
+    CONCURRENCY = "concurrency"
+    """
+    The workflow's concurrency, a bare group or a mapping.
+    """
+
+    GROUP = "group"
+    """
+    A concurrency mapping's group.
+    """
+
+    CANCEL_IN_PROGRESS = "cancel-in-progress"
+    """
+    Whether a new run in the group cancels the one in progress.
+    """
+
+    JOBS = "jobs"
+    """
+    The workflow's jobs, by key.
+    """
+
+    RUNS_ON = "runs-on"
+    """
+    The runner a job takes, absent on a job calling a reusable workflow.
+    """
+
+    TIMEOUT_MINUTES = "timeout-minutes"
+    """
+    How long a job may run.
+    """
+
+    NEEDS = "needs"
+    """
+    The jobs a job waits for.
+    """
+
+    CONDITION = "if"
+    """
+    A job's condition.
+    """
+
+    USES = "uses"
+    """
+    The reusable workflow a job calls.
+    """
+
+    STRATEGY = "strategy"
+    """
+    A job's strategy, which holds its matrix.
+    """
+
+    MATRIX = "matrix"
+    """
+    A job's matrix: its axes, and the combinations included and excluded.
+    """
+
+    INCLUDE = "include"
+    """
+    The combinations a matrix adds.
+    """
+
+    EXCLUDE = "exclude"
+    """
+    The combinations a matrix removes.
+    """
+
+
 # %% a workflow of a repository
 
 
@@ -138,7 +228,8 @@ class RepositoryWorkflow:
 # %% what a workflow declares
 
 
-class Trigger(ValidatedJSONModel):
+@dataclass(frozen=True, kw_only=True)
+class Trigger:
     """
     One event a workflow answers to, narrowed by its filters.
     """
@@ -148,9 +239,7 @@ class Trigger(ValidatedJSONModel):
     The event.
     """
 
-    activity_types: Annotated[frozenset[ActivityType], Field(alias="types")] = (
-        frozenset()
-    )
+    activity_types: frozenset[ActivityType] = frozenset()
     """
     The activity types named, or empty when the trigger names none.
     """
@@ -200,11 +289,21 @@ class Trigger(ValidatedJSONModel):
             unfiltered trigger, or a schedule's list of cron entries.
         :return: The trigger.
         """
-        declared = filters if isinstance(filters, Mapping) else {}
-        return cls(event=TriggerEvent(event), **declared)
+        if not isinstance(filters, Mapping):
+            filters = {}
+        return cls(
+            event=TriggerEvent(event),
+            activity_types=frozenset(
+                ActivityType(activity_type)
+                for activity_type in filters.get(WorkflowKey.TYPES, ())
+            ),
+            branches=frozenset(filters.get(WorkflowKey.BRANCHES, ())),
+            paths=frozenset(filters.get(WorkflowKey.PATHS, ())),
+        )
 
 
-class Concurrency(ValidatedJSONModel):
+@dataclass(frozen=True, kw_only=True)
+class Concurrency:
     """
     The group a workflow's runs queue in, and whether a new run cancels the one before.
     """
@@ -214,10 +313,9 @@ class Concurrency(ValidatedJSONModel):
     The group expression, as written.
     """
 
-    cancel_in_progress: Annotated[bool | str, Field(alias="cancel-in-progress")] = False
+    cancel_in_progress: bool
     """
-    Whether a new run in the group cancels the one in progress, or the expression GitHub
-    decides it by.
+    Whether a new run in the group cancels the one in progress.
     """
 
     @classmethod
@@ -227,40 +325,15 @@ class Concurrency(ValidatedJSONModel):
         :return: The concurrency.
         """
         if isinstance(declared, str):
-            return cls(group=declared)
-        return cls.from_json(data=dict(declared))
+            return cls(group=declared, cancel_in_progress=False)
+        return cls(
+            group=declared[WorkflowKey.GROUP],
+            cancel_in_progress=declared.get(WorkflowKey.CANCEL_IN_PROGRESS, False),
+        )
 
 
-class OneOrMoreNames(RawValueReader):
-    """
-    Reads a single name as the list holding it, as a job names what it needs either way.
-    """
-
-    def read(self, *, value: str | list[str]) -> list[str]:
-        return [value] if isinstance(value, str) else value
-
-
-class ConditionText(RawValueReader):
-    """
-    Reads a condition YAML parsed into another type, such as a bare ``true``, as text.
-    """
-
-    def read(self, *, value: Any) -> str:
-        return str(value)
-
-
-class Strategy(ValidatedJSONModel):
-    """
-    How a job is run once for each combination of a matrix.
-    """
-
-    matrix: Any = None
-    """
-    The matrix, an expression when it is computed at run time, or none.
-    """
-
-
-class Job(ValidatedJSONModel):
+@dataclass(frozen=True, kw_only=True)
+class Job:
     """
     One job of a workflow, as far as the budget is concerned.
     """
@@ -270,36 +343,37 @@ class Job(ValidatedJSONModel):
     The job's key under ``jobs``.
     """
 
-    runner: Annotated[Any, Field(alias="runs-on")] = None
+    runs_on_a_runner: bool
     """
-    The runner the job takes itself, or none when it calls a reusable workflow, whose
-    own jobs take theirs.
-    """
-
-    timeout_minutes: Annotated[int | None, Field(alias="timeout-minutes")] = None
-    """
-    How long the job may run, or none when it declares no limit.
+    Whether the job takes a runner itself, rather than calling a reusable workflow whose
+    own jobs do.
     """
 
-    needs: Annotated[tuple[str, ...], OneOrMoreNames()] = ()
+    timeout_minutes: int | None
+    """
+    The job's ``timeout-minutes``, or none when it declares none.
+    """
+
+    needs: tuple[str, ...]
     """
     The jobs this one waits for.
     """
 
-    condition: Annotated[str, ConditionText(), Field(alias="if")] = ""
+    condition: str
     """
     The job's ``if`` condition, or empty when it has none.
     """
 
-    reusable_workflow: Annotated[str | None, Field(alias="uses")] = None
+    instances: int | None
+    """
+    How many times at most one run of the workflow runs the job, once per matrix
+    combination, or none when the matrix is computed at run time.
+    """
+
+    reusable_workflow: str | None
     """
     The reusable workflow the job calls, as the job names it, or none for a job that
     takes a runner itself.
-    """
-
-    strategy: Strategy = Field(default_factory=Strategy)
-    """
-    How often one run of the workflow runs the job.
     """
 
     @classmethod
@@ -309,23 +383,17 @@ class Job(ValidatedJSONModel):
         :param declared: The job's mapping.
         :return: The job.
         """
-        return cls(identifier=identifier, **declared)
-
-    @property
-    def runs_on_a_runner(self) -> bool:
-        """
-        Whether the job takes a runner itself, rather than calling a reusable workflow
-        whose own jobs do.
-        """
-        return self.runner is not None
-
-    @property
-    def instances(self) -> int | None:
-        """
-        How many times at most one run of the workflow runs the job, once per matrix
-        combination, or none when the matrix is computed at run time.
-        """
-        return self.matrix_combinations(matrix=self.strategy.matrix)
+        needs = declared.get(WorkflowKey.NEEDS, ())
+        strategy = declared.get(WorkflowKey.STRATEGY, {})
+        return cls(
+            identifier=identifier,
+            runs_on_a_runner=WorkflowKey.RUNS_ON in declared,
+            timeout_minutes=declared.get(WorkflowKey.TIMEOUT_MINUTES),
+            needs=(needs,) if isinstance(needs, str) else tuple(needs),
+            condition=str(declared.get(WorkflowKey.CONDITION, "")),
+            instances=cls.matrix_combinations(matrix=strategy.get(WorkflowKey.MATRIX)),
+            reusable_workflow=declared.get(WorkflowKey.USES),
+        )
 
     @staticmethod
     def matrix_combinations(*, matrix: Any) -> int | None:
@@ -340,9 +408,13 @@ class Job(ValidatedJSONModel):
             return 1
         if not isinstance(matrix, Mapping):
             return None
-        axes = dict(matrix)
-        included = axes.pop("include", [])
-        excluded = axes.pop("exclude", [])
+        included = matrix.get(WorkflowKey.INCLUDE, [])
+        excluded = matrix.get(WorkflowKey.EXCLUDE, [])
+        axes = {
+            key: values
+            for key, values in matrix.items()
+            if key not in (WorkflowKey.INCLUDE, WorkflowKey.EXCLUDE)
+        }
         if not all(
             isinstance(values, list) for values in (*axes.values(), included, excluded)
         ):
@@ -409,12 +481,12 @@ class Workflow:
         """
         declared = yaml.safe_load(TextFile(path=path).read())
         # YAML 1.1 reads a bare ``on`` key as the boolean true.
-        triggers = declared.get(True, declared.get("on"))
+        triggers = declared.get(True, declared.get(WorkflowKey.TRIGGERS))
         if isinstance(triggers, str):
             triggers = [triggers]
         if isinstance(triggers, list):
             triggers = {event: None for event in triggers}
-        concurrency = declared.get("concurrency")
+        concurrency = declared.get(WorkflowKey.CONCURRENCY)
         return cls(
             path=path,
             triggers=tuple(
@@ -428,7 +500,7 @@ class Workflow:
             ),
             jobs=tuple(
                 Job.from_workflow(identifier=identifier, declared=job)
-                for identifier, job in declared["jobs"].items()
+                for identifier, job in declared[WorkflowKey.JOBS].items()
             ),
         )
 

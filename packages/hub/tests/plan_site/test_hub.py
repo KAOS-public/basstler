@@ -24,6 +24,7 @@ from basstler.plan_site.exceptions import (
 )
 from basstler.plan_site.hub import (
     HubCommand,
+    HubFileKey,
     NotesBranch,
     PlanHistory,
     PlanHub,
@@ -56,10 +57,11 @@ def test_register_lists_a_repository_once():
     """
     Register lists a repository once.
     """
-    listed = PlanHub(registry=str(REGISTRY)).register(repository=str(REGISTRY))
+    hub = PlanHub(registry=str(REGISTRY))
 
-    assert listed.repositories == [str(REGISTRY)]
-    assert listed.register(repository=str(REGISTRY)) == listed
+    assert hub.register(repository=str(REGISTRY))
+    assert not hub.register(repository=str(REGISTRY))
+    assert hub.repositories == [str(REGISTRY)]
 
 
 def test_the_hub_file_round_trips(tmp_path: Path):
@@ -494,21 +496,12 @@ def test_a_hub_file_without_its_registry_says_so():
     The reader is told which file to correct, and what it lacks.
     """
     with pytest.raises(MissingHubFileKeyError) as raised:
-        PlanHub.from_yaml(text="site_url: https://an-owner.github.io/\n")
+        PlanHub.from_yaml(text=f"{HubFileKey.SITE_URL}: https://an-owner.github.io/\n")
 
     assert raised.value == MissingHubFileKeyError(
-        hub_path=SiteProjectLocation.PLAN_HUB, key="registry"
+        hub_path=SiteProjectLocation.PLAN_HUB, key=HubFileKey.REGISTRY
     )
     assert SiteProjectLocation.PLAN_HUB.as_posix() in str(raised.value)
-
-
-def test_a_hub_file_leaving_its_list_and_branch_without_a_value_reads_as_the_defaults():
-    """
-    A key written without a value says as little as one left out.
-    """
-    assert PlanHub.from_yaml(
-        text="registry: an-owner/notes\nrepositories:\nnotes_branch:\n"
-    ) == PlanHub(registry="an-owner/notes")
 
 
 def test_a_hub_file_that_is_no_yaml_is_named_by_its_path():

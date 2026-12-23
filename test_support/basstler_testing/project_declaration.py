@@ -13,8 +13,25 @@ from pathlib import Path
 from typing import Any
 
 from basstler.locations import PackageLocation
-from basstler.setup.dependencies import DeclaredRequirements
-from basstler.text_file import TextFile
+from basstler.setup.dependencies import PyprojectKey
+
+
+class ProjectTableKey(StrEnum):
+    """
+    The ``[project]`` keys the suites read that
+    :class:`basstler.setup.dependencies.PyprojectKey` does not name, since the package
+    itself never reads them.
+    """
+
+    REQUIRES_PYTHON = "requires-python"
+    """
+    The version specifier an interpreter has to satisfy.
+    """
+
+    DYNAMIC = "dynamic"
+    """
+    The keys the build backend resolves rather than the table stating them.
+    """
 
 
 class HatchVersionKey(StrEnum):
@@ -89,14 +106,12 @@ class ProjectDeclaration:
         :param path: A ``pyproject.toml``.
         :return: Its ``[project]`` table.
         """
-        document = tomllib.loads(TextFile(path=path).read())
-        stated = DeclaredRequirements.from_document(document=document)
-        table = document["project"]
+        table = tomllib.loads(path.read_text(encoding="utf-8"))[PyprojectKey.PROJECT]
         return cls(
-            name=stated.distribution_name,
-            dependencies=stated.dependencies,
-            requires_python=table.get("requires-python"),
-            dynamic=tuple(table.get("dynamic", ())),
+            name=table[PyprojectKey.NAME],
+            dependencies=tuple(table.get(PyprojectKey.DEPENDENCIES, ())),
+            requires_python=table.get(ProjectTableKey.REQUIRES_PYTHON),
+            dynamic=tuple(table.get(ProjectTableKey.DYNAMIC, ())),
         )
 
     @classmethod
@@ -113,12 +128,15 @@ class ProjectDeclaration:
         """
         # A JSON string or list of strings is also a TOML one.
         lines = [
-            "[project]",
-            f"name = {json.dumps(self.name)}",
-            f"dependencies = {json.dumps(list(self.dependencies))}",
+            f"[{PyprojectKey.PROJECT}]",
+            f"{PyprojectKey.NAME} = {json.dumps(self.name)}",
+            f"{PyprojectKey.DEPENDENCIES} = {json.dumps(list(self.dependencies))}",
         ]
         if self.requires_python is not None:
-            lines.append(f"requires-python = {json.dumps(self.requires_python)}")
+            lines.append(
+                f"{ProjectTableKey.REQUIRES_PYTHON} = "
+                f"{json.dumps(self.requires_python)}"
+            )
         return "\n".join(lines) + "\n"
 
 

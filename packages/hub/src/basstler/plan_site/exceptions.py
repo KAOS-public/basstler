@@ -20,6 +20,7 @@ from basstler.github.exceptions import GitHubCallFailed
 from basstler.github.repository import GitHubAddress, Repository
 
 if TYPE_CHECKING:
+    from basstler.plan_site.hub import HubFileKey
     from basstler.plan_site.site_read import SiteReadFix
 
 # %% publishing the site
@@ -240,7 +241,7 @@ class MissingHubFileKeyError(DataclassException, KeyError):
     The hub file, relative to the notes branch's root.
     """
 
-    key: str
+    key: HubFileKey
     """
     The key it lacks.
     """

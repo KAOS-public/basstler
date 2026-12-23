@@ -10,7 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from pathlib import Path
-from typing import Annotated
+from typing import Any
 
 from basstler.git.branch import Branch
 from basstler.git.commands import IntegrationStrategy
@@ -18,7 +18,6 @@ from basstler.github.repository import Repository
 from basstler.github.states import CombinedCheckState
 from basstler.github.tooling_labels import GitHubLabel
 from basstler.github.branch_pull_request import BranchPullRequest
-from basstler.json_model import RawValueReader, ValidatedJSONModel
 from basstler.stack.branch_status import BranchStatus
 from basstler.stack.checkout import CurrentCheckout, ForkRefresh, LandedBranches
 from basstler.stack.exceptions import BaseBranchScopeError, BoardUnavailable
@@ -41,13 +40,15 @@ class SkipReason(StrEnum):
     left to maintain."""
 
 
-class ExportedCheckState(RawValueReader):
+class BoardKey(StrEnum):
     """
-    Reads a check state by the value ``board.json`` holds, not by GitHub's name for it.
+    The keys of ``board.json`` that are not a :class:`PullRequest` field.
     """
 
-    def read(self, *, value: str) -> CombinedCheckState:
-        return CombinedCheckState(value)
+    PULL_REQUESTS = "pull_requests"
+    """
+    The exported pull requests, one object per :class:`PullRequest`.
+    """
 
 
 @dataclass(kw_only=True)
@@ -73,9 +74,7 @@ class PullRequest:
     labels: list[str] = field(default_factory=list)
     """Labels currently on the pull request."""
 
-    check_state: Annotated[CombinedCheckState, ExportedCheckState()] = (
-        CombinedCheckState.NOT_REPORTED
-    )
+    check_state: CombinedCheckState = CombinedCheckState.NOT_REPORTED
     """The verdict over every check and commit status reported on the pull request's
     head."""
 
@@ -117,19 +116,19 @@ class PullRequest:
         """
         if not path.exists():
             raise BoardUnavailable(board=path)
-        board = Board.from_json(data=json.loads(TextFile(path=path).read()))
-        return list(board.pull_requests)
+        board = json.loads(TextFile(path=path).read())
+        return [
+            cls.from_board_entry(entry=entry) for entry in board[BoardKey.PULL_REQUESTS]
+        ]
 
-
-class Board(ValidatedJSONModel):
-    """
-    The content of ``board.json``, the board export file.
-    """
-
-    pull_requests: tuple[PullRequest, ...]
-    """
-    The exported pull requests.
-    """
+    @classmethod
+    def from_board_entry(cls, *, entry: dict[str, Any]) -> PullRequest:
+        """:param entry: One pull request as ``board.json`` holds it.
+        :return: The pull request, its check state read back as its verdict."""
+        pull_request = cls(**entry)
+        return replace(
+            pull_request, check_state=CombinedCheckState(pull_request.check_state)
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
