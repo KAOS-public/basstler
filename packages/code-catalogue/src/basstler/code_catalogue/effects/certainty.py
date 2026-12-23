@@ -20,8 +20,8 @@ class CertaintyLevel(StrEnum):
 
     PROVED = "proved"
     """
-    The source decides it, as long as no name or method it uses is replaced while the
-    program runs.
+    It happens in every run in which no earlier step raises, as long as no name or method
+    it uses is replaced while the program runs.
     """
 
     ASSUMED = "assumed"

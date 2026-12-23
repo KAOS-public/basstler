@@ -6,7 +6,7 @@ seen to do.
 from __future__ import annotations
 
 import ast
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 
@@ -369,33 +369,34 @@ class UnitState:
 
     # %%% objects
 
-    def follow_each(
-        self, shapes: Iterable[Shape], follow: Callable[[Shape], Value | None]
-    ) -> list[Value]:
+    def each_way[Alternative](
+        self, alternatives: Iterable[Alternative]
+    ) -> Iterator[Alternative]:
         """
-        Follow a step for each thing its object may be; the step ends for one of them
-        only, and what comes after it is reached when it finishes for any.
+        Go through what a step may be about, one of which it is when the code runs: what
+        comes after the step is reached when it finishes for any.
 
-        :param shapes: What the object may be.
-        :param follow: Follows the step for one of them, giving ``None`` when nothing is
-            seen to run.
-        :return: What it gave.
+        :param alternatives: What the step may be about.
+        :return: Each, to follow the step for it before taking the next.
         """
         before = self.path
         ends: list[Path] = []
-        given: list[Value] = []
-        for shape in shapes:
+        for one in alternatives:
             self.path = replace(before, variables=before.variables)
-            one = follow(shape)
-            if one is not None:
-                given.append(one)
+            yield one
             ends.append(self.path)
-        self.path = replace(
-            before,
-            is_reached=before.is_reached
-            and (not ends or any(path.is_reached for path in ends)),
-        )
-        return given
+        if ends:
+            self.path = before.joined(ends)
+
+    @contextmanager
+    def perhaps(self) -> Iterator[None]:
+        """
+        Follow a step that may be skipped, so what comes after it is reached anyway.
+        """
+        around = self.path
+        self.path = around.branch(())
+        yield
+        self.path = around.joined([around, self.path])
 
     def created(self, node: ast.AST, purpose: str = "") -> ObjectReference:
         """

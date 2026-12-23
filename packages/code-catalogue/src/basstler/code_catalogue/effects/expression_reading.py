@@ -109,6 +109,11 @@ REFLECTED_METHODS = MappingProxyType(
 The method the right operand of each comparison may answer with instead.
 """
 
+DECLINED = LibraryShape("builtins.NotImplemented")
+"""
+What an operator's method gives to have the other operand asked.
+"""
+
 UNARY_METHODS = MappingProxyType(
     {ast.USub: "__neg__", ast.UAdd: "__pos__", ast.Invert: "__invert__"}
 )
@@ -500,7 +505,7 @@ class ExpressionReading(CallReading, ABC):
         value = self.evaluate(node.value)
         index = self.evaluate(node.slice)
         found: list[Value] = []
-        for shape in list(self.exact_shapes(value)) or value.shapes:
+        for shape in self.each_way(list(self.exact_shapes(value)) or value.shapes):
             one = self.instance(shape, value)
             if isinstance(shape, (ClassShape, LibraryShape)):
                 found.append(one)
@@ -910,10 +915,12 @@ class ExpressionReading(CallReading, ABC):
         :return: What it gives.
         """
         self.note_division(left, operator, divisor, node)
-        given = [
-            self.operate(left, (f"__{name}__",), CallArguments((right,)), node),
-            self.operate(right, (f"__r{name}__",), CallArguments((left,)), node),
-        ]
+        given = [self.operate(left, (f"__{name}__",), CallArguments((right,)), node)]
+        if self.may_ask_right(left, given[0], right):
+            with self.perhaps():
+                given.append(
+                    self.operate(right, (f"__r{name}__",), CallArguments((left,)), node)
+                )
         sources = left.sources | right.sources
         if isinstance(operator, ast.Mod) and TEXT in left.shapes:
             sources |= self.sources_within(right)
@@ -1012,21 +1019,73 @@ class ExpressionReading(CallReading, ABC):
         """
         :param node: One or more comparisons in a row.
         """
-        left = self.evaluate(node.left)
-        sources = set(self.sources_within(left))
-        for operator, written in zip(node.ops, node.comparators, strict=True):
-            right = self.evaluate(written)
-            sources |= self.sources_within(right)
-            name = COMPARISON_METHODS.get(type(operator))
-            if name is not None:
-                reflected = REFLECTED_METHODS[name]
-                also = ("__eq__",) if name == "__ne__" else ()
-                self.operate(left, (name, *also), CallArguments((right,)), node)
-                self.operate(right, (reflected, *also), CallArguments((left,)), node)
-            elif isinstance(operator, (ast.In, ast.NotIn)):
-                self.look_for(left, right, node)
-            left = right
-        return Value(frozenset((TRUTH,)), sources=frozenset(sources))
+        first = self.evaluate(node.left)
+        second = self.evaluate(node.comparators[0])
+        self.compare(first, node.ops[0], second, node)
+        sources = self.sources_within(first) | self.sources_within(second)
+        with self.perhaps():
+            left = second
+            for operator, written in zip(
+                node.ops[1:], node.comparators[1:], strict=True
+            ):
+                right = self.evaluate(written)
+                self.compare(left, operator, right, node)
+                sources |= self.sources_within(right)
+                left = right
+        return Value(frozenset((TRUTH,)), sources=sources)
+
+    def compare(
+        self, left: Value, operator: ast.cmpop, right: Value, node: ast.AST
+    ) -> None:
+        """
+        Follow one comparison.
+
+        :param left: Its left operand.
+        :param operator: The operator.
+        :param right: Its right operand.
+        :param node: The step.
+        """
+        if isinstance(operator, (ast.In, ast.NotIn)):
+            self.look_for(left, right, node)
+            return
+        name = COMPARISON_METHODS.get(type(operator))
+        if name is None:
+            return
+        reflected = REFLECTED_METHODS[name]
+        also = ("__eq__",) if name == "__ne__" else ()
+        given = self.operate(left, (name, *also), CallArguments((right,)), node)
+        if not self.may_ask_right(left, given, right):
+            return
+        with self.perhaps():
+            self.operate(right, (reflected, *also), CallArguments((left,)), node)
+
+    def may_ask_right(self, left: Value, given: Value | None, right: Value) -> bool:
+        """
+        :param left: The left operand of an operator.
+        :param given: What its method gives, ``None`` when none is seen.
+        :param right: The right operand.
+        :return: Whether the right operand's method may run too: the left one may
+            decline, or the right one's class may come first as its subclass.
+        """
+        if given is None or given.assumptions or len(left.shapes) != 1:
+            return True
+        (operand,) = left.shapes
+        if (
+            not isinstance(operand, InstanceShape)
+            or operand.class_place not in self.knowledge.classes.entries
+        ):
+            return True
+        return any(
+            isinstance(shape, UnknownShape) or shape == DECLINED
+            for shape in given.shapes
+        ) or any(
+            not isinstance(shape, InstanceShape)
+            or self.knowledge.classes.is_subclass(
+                shape.class_place, operand.class_place
+            )
+            is not False
+            for shape in right.shapes
+        )
 
     def look_for(self, item: Value, container: Value, node: ast.AST) -> None:
         """
@@ -1036,7 +1095,7 @@ class ExpressionReading(CallReading, ABC):
         :param container: Where.
         :param node: The step.
         """
-        for shape in container.shapes:
+        for shape in self.each_way(container.shapes):
             one = self.instance(shape, container)
             is_own = isinstance(shape, InstanceShape) and (
                 shape.class_place in self.knowledge.classes.entries
@@ -1453,7 +1512,7 @@ class ExpressionReading(CallReading, ABC):
         name = "__setitem__" if value.is_reached else "__delitem__"
         self.note_used_as_value(value)
         given = (index, value) if value.is_reached else (index,)
-        for shape in list(self.exact_shapes(holder)) or holder.shapes:
+        for shape in self.each_way(list(self.exact_shapes(holder)) or holder.shapes):
             one = self.instance(shape, holder)
             has_code = isinstance(shape, InstanceShape) and (
                 shape.class_place in self.knowledge.classes.entries

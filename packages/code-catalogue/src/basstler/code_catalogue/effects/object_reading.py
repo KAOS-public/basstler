@@ -323,13 +323,11 @@ class ObjectReading(UnitState, ABC):
         :return: What it holds.
         """
         self.assume(*value.assumptions)
-        found = self.follow_each(
-            list(self.exact_shapes(value)) or value.shapes,
-            lambda shape: (
-                self.attribute_of(shape, value, name, node)
-                or self.unknown_attribute(shape, value, name, node)
-            ),
-        )
+        found = [
+            self.attribute_of(shape, value, name, node)
+            or self.unknown_attribute(shape, value, name, node)
+            for shape in self.each_way(list(self.exact_shapes(value)) or value.shapes)
+        ]
         if not found:
             return NOTHING
         joined = found[0].joined(*found[1:])
@@ -462,7 +460,7 @@ class ObjectReading(UnitState, ABC):
         name = Value.of(InstanceShape(DefinitionPlace("builtins.str")))
         given = [
             self.call_function(unit, None, (name,), node)
-            for unit in self.knowledge.units_by_place.get(place, ())
+            for unit in self.each_way(self.knowledge.units_by_place.get(place, ()))
         ]
         return given[0].joined(*given[1:]) if given else None
 
@@ -510,7 +508,7 @@ class ObjectReading(UnitState, ABC):
             return found
         overriding = [
             self.member_of_entry(entry, shape, value, name, node)
-            for entry in classes.overriding(shape.class_place, name)
+            for entry in self.each_way(classes.overriding(shape.class_place, name))
         ]
         if classes.may_be_overridden(shape.class_place, name):
             overriding.append(Value.unknown(OpenReason.UNKNOWN_BASE))
@@ -549,7 +547,7 @@ class ObjectReading(UnitState, ABC):
                         (Value.of(InstanceShape(DefinitionPlace("builtins.str"))),),
                         node,
                     )
-                    for unit in units
+                    for unit in self.each_way(units)
                 ]
                 return given[0].joined(*given[1:])
         return None
@@ -564,7 +562,7 @@ class ObjectReading(UnitState, ABC):
         :return: What the descriptors give, ``None`` when it is none.
         """
         found: list[Value] = []
-        for shape in held.shapes:
+        for shape in self.each_way(held.shapes):
             if not isinstance(shape, InstanceShape) or self.is_open(shape):
                 self.assume(Assumption.OPERATIONS_ARE_PLAIN)
                 continue
@@ -584,7 +582,7 @@ class ObjectReading(UnitState, ABC):
                         (value, Value.unknown(OpenReason.UNKNOWN_CLASS)),
                         node,
                     )
-                    for unit in units
+                    for unit in self.each_way(units)
                 ]
                 if units:
                     break
@@ -722,7 +720,7 @@ class ObjectReading(UnitState, ABC):
         """
         found: list[Value] = []
         is_instance = isinstance(shape, InstanceShape)
-        for unit in units:
+        for unit in self.each_way(units):
             is_abstract = DecoratorMeaning.ABSTRACT in unit.decorated_as
             if is_abstract and not shape.is_exact:
                 overriding = self.knowledge.classes.overriding(
@@ -796,7 +794,7 @@ class ObjectReading(UnitState, ABC):
             self.leave_open(OpenReason.COMPUTED, node)
         part = PropertyPart.SETTER if value.is_reached else PropertyPart.DELETER
         place = DefinitionPlace(name)
-        for shape in holder.shapes:
+        for shape in self.each_way(holder.shapes):
             place = DefinitionPlace(name)
             if isinstance(shape, ModuleShape):
                 self.knowledge.replace_name(self.member_place(shape.place, name))
@@ -877,7 +875,7 @@ class ObjectReading(UnitState, ABC):
                 if runs_hooks and isinstance(shape, InstanceShape)
                 else ()
             )
-            for unit in hooks:
+            for unit in self.each_way(hooks):
                 written = Value.of(InstanceShape(DefinitionPlace("builtins.str")))
                 given = (written, value) if value.is_reached else (written,)
                 self.call_function(unit, self.instance(shape, holder), given, node)

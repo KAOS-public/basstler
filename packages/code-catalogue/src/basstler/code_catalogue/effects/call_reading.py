@@ -240,10 +240,10 @@ class CallReading(ObjectReading, ABC):
         :return: What the call gives.
         """
         self.assume(*called.assumptions)
-        results = self.follow_each(
-            called.shapes,
-            lambda shape: self.call_shape(shape, called, arguments, node, called_name),
-        )
+        results = [
+            self.call_shape(shape, called, arguments, node, called_name)
+            for shape in self.each_way(called.shapes)
+        ]
         if not results:
             return NOTHING
         return self.settled(results[0].joined(*results[1:]).decided_by(called.sources))
@@ -368,7 +368,7 @@ class CallReading(ObjectReading, ABC):
         self.assume(*value.assumptions)
         results: list[Value] = []
         shapes = list(self.exact_shapes(value)) or list(value.shapes)
-        for shape in shapes:
+        for shape in self.each_way(shapes):
             method = self.attribute_of(shape, value, name, node)
             if method is not None:
                 method = replace(
@@ -1216,11 +1216,13 @@ class CallReading(ObjectReading, ABC):
         )
         for called in selected(described.calls):
             if not self.is_none(called):
-                items.append(self.call(called, given, node))
+                with self.perhaps():
+                    items.append(self.call(called, given, node))
         for called in selected(described.calls_with_receiver):
             if not self.is_none(called):
                 held = self.element(shape.receiver)
-                self.call(called, CallArguments((held,)), node)
+                with self.perhaps():
+                    self.call(called, CallArguments((held,)), node)
         if described.always_raises is not None:
             self.note(
                 ExceptionRaised(
@@ -1627,10 +1629,11 @@ class CallReading(ObjectReading, ABC):
             seen to run.
         """
         self.assume(*value.assumptions)
-        found = self.follow_each(
-            value.shapes,
-            lambda shape: self.operate_on(shape, value, names, arguments, node),
-        )
+        given = [
+            self.operate_on(shape, value, names, arguments, node)
+            for shape in self.each_way(value.shapes)
+        ]
+        found = [one for one in given if one is not None]
         return found[0].joined(*found[1:]) if found else None
 
     def operate_on(
@@ -1716,7 +1719,8 @@ class CallReading(ObjectReading, ABC):
         :param node: The step.
         """
         self.operate(value, ("__hash__",), CallArguments(), node)
-        self.operate(value, ("__eq__",), UNKNOWN_ARGUMENTS, node)
+        with self.perhaps():
+            self.operate(value, ("__eq__",), UNKNOWN_ARGUMENTS, node)
 
     def compare_held(self, value: Value, name: str, node: ast.AST) -> None:
         """
@@ -1734,7 +1738,7 @@ class CallReading(ObjectReading, ABC):
             for argument in shape.arguments
             for held in argument
         )
-        if shapes:
+        with self.perhaps():
             self.operate(
                 Value(shapes, self.reached_through(value.references)),
                 (name,),
@@ -1818,10 +1822,10 @@ class CallReading(ObjectReading, ABC):
         :return: What it gives.
         """
         self.assume(*value.assumptions)
-        found = self.follow_each(
-            list(self.exact_shapes(value)) or value.shapes,
-            lambda shape: self.iterate_shape(shape, value, node, use),
-        )
+        found = [
+            self.iterate_shape(shape, value, node, use)
+            for shape in self.each_way(list(self.exact_shapes(value)) or value.shapes)
+        ]
         return found[0].joined(*found[1:]) if found else NOTHING
 
     def iterate_shape(
@@ -1943,7 +1947,7 @@ class CallReading(ObjectReading, ABC):
         self.assume(*value.assumptions)
         found: list[Value] = []
         may_discard = False
-        for shape in list(self.exact_shapes(value)) or value.shapes:
+        for shape in self.each_way(list(self.exact_shapes(value)) or value.shapes):
             manager = self.instance(shape, value)
             if isinstance(shape, SuspendedShape):
                 found.append(self.resume(shape, value, node, gives_elements=True))
@@ -2012,7 +2016,7 @@ class CallReading(ObjectReading, ABC):
         :return: What it gives.
         """
         found: list[Value] = []
-        for shape in value.shapes:
+        for shape in self.each_way(value.shapes):
             if isinstance(shape, SuspendedShape):
                 found.append(self.resume(shape, value, node, gives_elements=False))
                 continue
@@ -2040,7 +2044,7 @@ class CallReading(ObjectReading, ABC):
         :param node: The assignment.
         """
         self.assume(*value.assumptions)
-        for shape in value.shapes:
+        for shape in self.each_way(value.shapes):
             one = self.instance(shape, value)
             if isinstance(shape, (ArgumentShape, UnknownShape)) or self.is_open(shape):
                 if isinstance(shape, ArgumentShape):

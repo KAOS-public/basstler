@@ -1,0 +1,308 @@
+"""
+Functions that go on although a step in them, which may not run, never finishes.
+"""
+
+import functools
+
+COUNT = []
+
+
+def counts():
+    """
+    calls: builtins.list.append
+    reads: skipping.COUNT
+    changes: skipping.COUNT
+    """
+    COUNT.append(1)
+
+
+def refuses(*given):
+    """
+    raises: builtins.ValueError
+    """
+    raise ValueError
+
+
+class Refusing:
+    """
+    An object whose every operation refuses.
+    """
+
+    def __eq__(self, other):
+        """
+        raises: builtins.ValueError
+        """
+        raise ValueError
+
+    def __hash__(self):
+        """ """
+        return 1
+
+    def __radd__(self, other):
+        """
+        raises: builtins.ValueError
+        """
+        raise ValueError
+
+    def run(self):
+        """
+        raises: builtins.ValueError
+        """
+        raise ValueError
+
+    def __enter__(self):
+        """
+        raises: builtins.ValueError
+        """
+        raise ValueError
+
+    def __exit__(self, *failure):
+        """ """
+
+    def __contains__(self, item):
+        """
+        raises: builtins.ValueError
+        """
+        raise ValueError
+
+    def __getitem__(self, index):
+        """
+        raises: builtins.ValueError
+        """
+        raise ValueError
+
+    def __setitem__(self, index, value):
+        """
+        raises: builtins.ValueError
+        """
+        raise ValueError
+
+    def __setattr__(self, name, value):
+        """
+        raises: builtins.ValueError
+        """
+        raise ValueError
+
+
+class Accepting:
+    """
+    An object whose every operation finishes.
+    """
+
+    def __add__(self, other):
+        """ """
+        return 1
+
+    def run(self):
+        """ """
+
+    def __enter__(self):
+        """ """
+
+    def __exit__(self, *failure):
+        """ """
+
+    def __contains__(self, item):
+        """ """
+        return True
+
+    def __getitem__(self, index):
+        """ """
+        return 1
+
+    def __setitem__(self, index, value):
+        """ """
+
+
+def fills_a_list_from_none(items):
+    """
+    calls: skipping.counts, skipping.refuses
+    reads: skipping.COUNT
+    changes: skipping.COUNT
+    raises: builtins.ValueError
+    """
+    [refuses(item) for item in items]
+    counts()
+
+
+def maps_none(items):
+    """
+    calls: builtins.list, builtins.map, skipping.counts, skipping.refuses
+    reads: skipping.COUNT
+    changes: skipping.COUNT
+    raises: builtins.ValueError
+    """
+    list(map(refuses, items))
+    counts()
+
+
+def sorts_none(items):
+    """
+    calls: builtins.sorted, skipping.counts, skipping.refuses
+    reads: skipping.COUNT
+    changes: skipping.COUNT
+    raises: builtins.ValueError
+    """
+    sorted(items, key=refuses)
+    counts()
+
+
+def reduces_none(items):
+    """
+    calls: functools.reduce, skipping.counts, skipping.refuses
+    reads: skipping.COUNT
+    changes: skipping.COUNT
+    raises: builtins.ValueError
+    """
+    functools.reduce(refuses, items, 1)
+    counts()
+
+
+def looks_in_a_list(items: list[Refusing]):
+    """
+    calls: skipping.Refusing.__eq__, skipping.counts
+    reads: skipping.COUNT
+    changes: skipping.COUNT
+    raises: builtins.ValueError
+    """
+    1 in items
+    counts()
+
+
+def looks_up_a_key(names: dict[Refusing, int], name: Refusing):
+    """
+    calls: skipping.Refusing.__eq__, skipping.Refusing.__hash__, skipping.counts
+    reads: skipping.COUNT
+    changes: skipping.COUNT
+    raises: builtins.KeyError or a subclass?, builtins.ValueError
+    """
+    names[name]
+    counts()
+
+
+def adds_without_the_reflected_way():
+    """
+    calls: skipping.Accepting.__add__, skipping.counts
+    reads: skipping.COUNT
+    changes: skipping.COUNT
+    """
+    Accepting() + Refusing()
+    counts()
+
+
+def compares_in_a_row(first: int, second: int):
+    """
+    calls: skipping.counts, skipping.refuses
+    reads: skipping.COUNT
+    changes: skipping.COUNT
+    raises: builtins.ValueError
+    """
+    first < second < refuses()
+    counts()
+
+
+def asks_only_if_needed(first: int):
+    """
+    calls: skipping.counts, skipping.refuses
+    reads: skipping.COUNT
+    changes: skipping.COUNT
+    raises: builtins.ValueError
+    """
+    first or refuses()
+    counts()
+
+
+def chooses(first: int):
+    """
+    calls: skipping.counts, skipping.refuses
+    reads: skipping.COUNT
+    changes: skipping.COUNT
+    raises: builtins.ValueError
+    """
+    1 if first else refuses()
+    counts()
+
+
+def runs_one_of_two(first: int):
+    """
+    calls: skipping.Accepting.run, skipping.Refusing.run, skipping.counts
+    reads: skipping.COUNT
+    changes: skipping.COUNT
+    raises: builtins.ValueError
+    """
+    chosen = Accepting() if first else Refusing()
+    chosen.run()
+    counts()
+
+
+def enters_one_of_two(first: int):
+    """
+    calls: skipping.Accepting.__enter__, skipping.Accepting.__exit__, skipping.Refusing.__enter__, skipping.counts
+    reads: skipping.COUNT
+    changes: skipping.COUNT
+    raises: builtins.ValueError
+    """
+    with Accepting() if first else Refusing():
+        pass
+    counts()
+
+
+def looks_in_one_of_two(first: int):
+    """
+    calls: skipping.Accepting.__contains__, skipping.Refusing.__contains__, skipping.counts
+    reads: skipping.COUNT
+    changes: skipping.COUNT
+    raises: builtins.ValueError
+    """
+    chosen = Accepting() if first else Refusing()
+    1 in chosen
+    counts()
+
+
+def takes_from_one_of_two(first: int):
+    """
+    calls: skipping.Accepting.__getitem__, skipping.Refusing.__getitem__, skipping.counts
+    reads: skipping.COUNT
+    changes: skipping.COUNT
+    raises: builtins.ValueError
+    """
+    chosen = Accepting() if first else Refusing()
+    chosen[0]
+    counts()
+
+
+def puts_into_one_of_two(first: int):
+    """
+    calls: skipping.Accepting.__setitem__, skipping.Refusing.__setitem__, skipping.counts
+    reads: skipping.COUNT
+    changes: skipping.COUNT
+    raises: builtins.ValueError
+    """
+    chosen = Accepting() if first else Refusing()
+    chosen[0] = 1
+    counts()
+
+
+def assigns_a_field_of_one_of_two(first: int):
+    """
+    calls: skipping.Refusing.__setattr__, skipping.counts
+    reads: skipping.COUNT
+    changes: skipping.COUNT
+    raises: builtins.ValueError
+    """
+    chosen = Accepting() if first else Refusing()
+    chosen.field = 1
+    counts()
+
+
+def matches(first: int, second: int):
+    """
+    calls: skipping.counts, skipping.refuses
+    reads: skipping.COUNT
+    changes: skipping.COUNT
+    raises: builtins.ValueError
+    """
+    match first:
+        case 1 if refuses():
+            pass
+    counts()
