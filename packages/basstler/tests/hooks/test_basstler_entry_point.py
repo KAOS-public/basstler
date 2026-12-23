@@ -8,20 +8,29 @@ not finished, and says in one line why when the package still cannot run.
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
 
 from basstler.bash import Bash
+from basstler.environment import PythonVariable
 from basstler.exit_codes import ShellConfigurationExitCode
 from basstler.playbook.plugin import PackageModuleCommand
-from basstler.locations import PackageLocation, PluginLocation
+from basstler.directory_tree import DirectoryTree
+from basstler.locations import PackageLocation, PathEnumeration, PluginLocation
 from basstler.shell_configuration import ShellConfigurationFunction
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.environment import (
     ConfigurationVariable,
+    FileMode,
+    InterpreterStubVariable,
     ScrubbedEnvironmentPrefix,
     SearchPathVariable,
 )
@@ -30,6 +39,7 @@ from basstler_testing.executable_stubs import (
     ExecutableStubDirectory,
     path_hiding_executables,
 )
+from basstler_testing.installed_release import InstalledMetadataFile
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.script_runner import BashScriptRunner
 from .test_session_start import PackageManager, StubVariable
@@ -299,45 +309,252 @@ def test_an_install_still_running_is_waited_for_rather_than_repeated(
 # %% a clone whose declarations changed since the install
 
 
-def test_a_hook_installs_once_what_a_pull_registers(
-    entry_point_repository: ScratchRepository,
-    stub_bin: ExecutableStubDirectory,
-    tmp_path: Path,
-):
+@dataclass(frozen=True, kw_only=True)
+class PulledClone:
     """
-    An entry point the clone declares since the install takes effect at the next hook,
-    without a session start between them, and the hook after it installs nothing.
+    A clone the plugin runs from, installed and then pulled to a commit that declares an
+    entry point more.
     """
-    run_entry_point(entry_point_repository, MODULE_WITH_HELP, "--help")
-    added = DatasetLocation.ENTRY_POINT_REGISTRATIONS.value / "added"
-    declaration = PackageLocation.META_PACKAGE_METADATA.relative_to(
-        PackageLocation.SOURCE_TREE
-    )
-    TextFile(path=entry_point_repository.package_declaration).write(
-        text=TextFile(path=added / declaration).read()
-    )
-    call_log = tmp_path / "uv-calls"
-    call_log.touch()
-    search_path = uv_stub_path(stub_bin, tmp_path)
-    installs_after_each_hook = []
 
-    for _ in range(2):
-        result = run_entry_point(
-            entry_point_repository,
+    repository: ScratchRepository
+    """
+    The scratch repository whose plugin runs from the clone.
+    """
+
+    installed_entry_points: Path
+    """
+    The entry points the environment has installed, which the ``uv`` stub brings up to
+    date.
+    """
+
+    call_log: Path
+    """
+    The file the ``uv`` stub logs its invocations to.
+    """
+
+    executable_search_path: str
+    """
+    A ``PATH`` finding the ``uv`` stub.
+    """
+
+    def run_hook(self, **environment: str) -> subprocess.CompletedProcess[str]:
+        """
+        :param environment: Variables to set for the run.
+        :return: The finished hook.
+        """
+        return run_entry_point(
+            self.repository,
             PackageModuleCommand.hook_flag,
             MODULE_WITH_HELP,
             "--help",
             **{
-                SearchPathVariable.EXECUTABLE_SEARCH_PATH: search_path,
-                StubVariable.UV_CALL_LOG: str(call_log),
+                PythonVariable.IMPORT_PATH: str(
+                    self.installed_entry_points.parent.parent
+                ),
+                SearchPathVariable.EXECUTABLE_SEARCH_PATH: self.executable_search_path,
+                StubVariable.UV_CALL_LOG: str(self.call_log),
+                StubVariable.UV_WATCHED_FILE: str(
+                    InstalledRegistrations.AFTER_THE_PULL.value
+                ),
+                StubVariable.UV_WATCHED_FILE_COPY: str(self.installed_entry_points),
+                **environment,
             },
         )
+
+    @property
+    def install_count(self) -> int:
+        """
+        How often the package was installed since the pull.
+        """
+        return len(TextFile(path=self.call_log).read().splitlines())
+
+
+class InstalledRegistrations(PathEnumeration):
+    """
+    The entry points an environment has installed for the example distribution.
+    """
+
+    BEFORE_THE_PULL = (
+        DatasetLocation.ENTRY_POINT_REGISTRATIONS
+        / "installed"
+        / "basstler-1.0.dist-info"
+        / InstalledMetadataFile.ENTRY_POINTS
+    )
+    """
+    Those of the clone as it was installed.
+    """
+
+    AFTER_THE_PULL = (
+        DatasetLocation.ENTRY_POINT_REGISTRATIONS
+        / "installed-again"
+        / "basstler-1.0.dist-info"
+        / InstalledMetadataFile.ENTRY_POINTS
+    )
+    """
+    Those of the clone as it is after the pull.
+    """
+
+
+@pytest.fixture
+def pulled_clone(
+    entry_point_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+) -> PulledClone:
+    """
+    :return: A clone pulled since a hook last found its package complete.
+    """
+    metadata_directory = tmp_path / "installed" / "basstler-1.0.dist-info"
+    shutil.copytree(
+        InstalledRegistrations.BEFORE_THE_PULL.value.parent, metadata_directory
+    )
+    call_log = tmp_path / "uv-calls"
+    call_log.touch()
+    clone = PulledClone(
+        repository=entry_point_repository,
+        installed_entry_points=metadata_directory / InstalledMetadataFile.ENTRY_POINTS,
+        call_log=call_log,
+        executable_search_path=uv_stub_path(stub_bin, tmp_path),
+    )
+    declare_entry_points(entry_point_repository, workspace="as-installed")
+    assert clone.run_hook().returncode == 0
+    assert clone.install_count == 0
+    declare_entry_points(entry_point_repository, workspace="added")
+    return clone
+
+
+def declare_entry_points(repository: ScratchRepository, *, workspace: str) -> None:
+    """
+    :param repository: The repository whose clone declares other entry points.
+    :param workspace: The example workspace whose declaration it takes over.
+    """
+    declaration = PackageLocation.META_PACKAGE_METADATA.relative_to(
+        PackageLocation.SOURCE_TREE
+    )
+    TextFile(path=repository.package_declaration).write(
+        text=TextFile(
+            path=DatasetLocation.ENTRY_POINT_REGISTRATIONS / workspace / declaration
+        ).read()
+    )
+
+
+def test_a_hook_installs_once_what_a_pull_registers(pulled_clone: PulledClone):
+    """
+    An entry point the clone declares since the install takes effect at the next hook,
+    without a session start between them, and the hook after it installs nothing.
+    """
+    installs_after_each_hook = []
+
+    for _ in range(2):
+        result = pulled_clone.run_hook()
         assert f"basstler.{MODULE_WITH_HELP}" in result.stdout, result.stderr
-        installs_after_each_hook.append(
-            len(TextFile(path=call_log).read().splitlines())
-        )
+        installs_after_each_hook.append(pulled_clone.install_count)
 
     assert installs_after_each_hook == [1, 1]
+
+
+def test_two_hooks_started_together_after_a_pull_install_once_and_both_run(
+    pulled_clone: PulledClone, running_shell_process_id: int
+):
+    """
+    Both hooks find the clone changed and wait for the install lock; the second to get
+    it finds the package installed by the first.
+    """
+    lock = hold_install_lock(pulled_clone.repository, running_shell_process_id)
+
+    with ThreadPoolExecutor() as hooks:
+        runs = [hooks.submit(pulled_clone.run_hook) for _ in range(2)]
+        # Long enough for both to reach the lock; the outcome is the same if not.
+        time.sleep(2)
+        DirectoryTree(root=lock).remove()
+        results = [run.result() for run in runs]
+
+    for result in results:
+        assert result.returncode == 0, result.stderr
+        assert f"basstler.{MODULE_WITH_HELP}" in result.stdout
+    assert pulled_clone.install_count == 1
+
+
+def test_a_failed_install_after_a_pull_is_said_at_each_hook_and_tried_at_the_first(
+    pulled_clone: PulledClone,
+):
+    """
+    The first hook stops with the reason; the next ones repeat it and run the package as
+    it is installed, without installing again.
+    """
+    failing = {StubVariable.UV_STATUS: "1"}
+
+    first = pulled_clone.run_hook(**failing)
+    second = pulled_clone.run_hook(**failing)
+
+    assert (first.returncode, first.stdout) == (1, "")
+    assert second.returncode == 0
+    assert f"basstler.{MODULE_WITH_HELP}" in second.stdout
+    assert first.stderr.startswith("could not install ")
+    assert second.stderr == first.stderr
+    assert pulled_clone.install_count == 1
+
+
+def test_a_session_start_tries_an_install_that_failed_at_a_hook_again(
+    pulled_clone: PulledClone,
+):
+    """
+    A failure is left to the next session start, not kept for good.
+    """
+    pulled_clone.run_hook(**{StubVariable.UV_STATUS: "1"})
+
+    pulled_clone.repository.configuration_output(
+        command=ShellConfigurationFunction.ENSURE_BASSTLER_PACKAGE,
+        **{
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: (
+                pulled_clone.executable_search_path
+            ),
+            StubVariable.UV_CALL_LOG: str(pulled_clone.call_log),
+        },
+    )
+
+    assert pulled_clone.install_count == 2
+    assert pulled_clone.run_hook().stderr == ""
+
+
+HOOK_PYTHON_STARTS = 2
+"""
+How many times a hook of an unchanged clone runs Python: to see that the package can be
+imported, and to run the module.
+"""
+
+
+def test_a_hook_of_an_unchanged_clone_starts_python_exactly_as_often_as_budgeted(
+    entry_point_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    Each start-up costs every hook a few tenths of a second, so a new one fails here
+    rather than slowing them unnoticed.
+    """
+    run_entry_point(entry_point_repository, MODULE_WITH_HELP, "--help")
+    interpreter = Path(
+        entry_point_repository.configuration_value(
+            variable_name=ConfigurationVariable.ENVIRONMENT_INTERPRETER
+        )
+    )
+    shutil.copy(DatasetLocation.INTERPRETER_LOGGING_ITS_RUNS_STUB, interpreter)
+    interpreter.chmod(FileMode.EXECUTABLE)
+    run_log = tmp_path / "interpreter-runs"
+
+    result = run_entry_point(
+        entry_point_repository,
+        PackageModuleCommand.hook_flag,
+        MODULE_WITH_HELP,
+        "--help",
+        **{
+            InterpreterStubVariable.RUN_LOG: str(run_log),
+            InterpreterStubVariable.INTERPRETER: sys.executable,
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    runs = TextFile(path=run_log).read().splitlines()
+    assert len(runs) == HOOK_PYTHON_STARTS, runs
 
 
 # %% a package that cannot run
