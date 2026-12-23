@@ -66,7 +66,9 @@ class RebuildObstacle(StrEnum):
     TOO_LARGE = "it is too large to be kept whole"
     HOLDS_ITSELF = "it holds itself"
     LOCAL_CLASS = "its class or function is defined inside a function"
-    MISSING_FIELD = "its class has a field here that the recorded value has no value for"
+    MISSING_FIELD = (
+        "its class has a field here that the recorded value has no value for"
+    )
 
 
 @dataclass

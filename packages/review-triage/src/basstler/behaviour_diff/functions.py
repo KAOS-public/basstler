@@ -273,9 +273,7 @@ class FileFunctions:
         """
         for statement in statements:
             if isinstance(statement, ast.ClassDef):
-                yield from cls.definitions(
-                    statement.body, f"{prefix}{statement.name}."
-                )
+                yield from cls.definitions(statement.body, f"{prefix}{statement.name}.")
             elif isinstance(statement, FunctionNode):
                 yield f"{prefix}{statement.name}", statement
             elif isinstance(statement, ast.If | ast.Try | ast.With):

@@ -511,8 +511,7 @@ class Replays:
         """
         recorded = {
             each.name: [
-                call.original_arguments
-                for _, call in self.recorded_calls[each.name]
+                call.original_arguments for _, call in self.recorded_calls[each.name]
             ]
             for each in functions
         }

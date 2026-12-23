@@ -371,9 +371,7 @@ class ProbedCheckout:
         :param options: Further options of pytest.
         :return: What the run recorded.
         """
-        directory, temporary = self.started_run(
-            name, tests=tests, limits=limits
-        )
+        directory, temporary = self.started_run(name, tests=tests, limits=limits)
         suites: dict[str, list[str]] = defaultdict(list)
         for file in files:
             if (self.directory / file).is_file():

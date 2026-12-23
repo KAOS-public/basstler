@@ -87,7 +87,8 @@ class CleanedCall:
                 ),
                 OutcomePart.EFFECTS: self.listed(
                     [
-                        self.joined({kind: detail}) if kind.startswith("printed")
+                        self.joined({kind: detail})
+                        if kind.startswith("printed")
                         else self.listed([kind, detail])
                         for kind, detail in call.effects
                     ]
@@ -469,8 +470,7 @@ class SideComparison:
                     each
                     for each in shown
                     if any(
-                        other.overlaps(each.path)
-                        for other in again.outcome_differences
+                        other.overlaps(each.path) for other in again.outcome_differences
                     )
                 ]
         return replace(

@@ -6,6 +6,7 @@ Usage:
     python experiments/behaviour-diff/measure.py pull-requests 521 560 --results <directory>
     python experiments/behaviour-diff/measure.py harmless --results <directory>
     python experiments/behaviour-diff/measure.py planted --results <directory>
+    python experiments/behaviour-diff/measure.py reach 560 --results <directory>
     python experiments/behaviour-diff/measure.py tests --results <directory>
 """
 
@@ -16,9 +17,9 @@ import os
 import sys
 import tempfile
 import time
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cached_property
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -42,6 +43,8 @@ from basstler.behaviour_diff.functions import (  # noqa: E402
     FileFunctions,
     FunctionVersion,
 )
+from basstler.behaviour_diff.probe.settings import RecordingLimits  # noqa: E402
+from basstler.behaviour_diff.runs import ProbedCheckout, Recording  # noqa: E402
 from basstler.git.command_options import GitOption  # noqa: E402
 from basstler.git.commands import GitCommandRunner  # noqa: E402
 from basstler.git.commit_range import CommitRange  # noqa: E402
@@ -296,7 +299,9 @@ def measure_planted(*, results: Path, processes: int = 2, search: bool = False) 
                 pull_request, change, processes, () if search else tuple(tests_of)
             )
             kept.write(name, found)
-            print(name, change.kind, found["verdict"], found["total_seconds"], flush=True)
+            print(
+                name, change.kind, found["verdict"], found["total_seconds"], flush=True
+            )
 
 
 def compare_planted(
@@ -337,6 +342,190 @@ def compare_planted(
         "verdict": sections[0]["verdict"] if sections else "text not seen as changed",
         "section": sections[0] if sections else None,
         "total_seconds": document["total_seconds"],
+    }
+
+
+# %% what the existing tests catch
+
+
+@app.command(name="reach")
+def measure_reach(
+    number: int, *, results: Path, processes: int = 2, seconds: float = 5400
+) -> None:
+    """
+    Run every test at the head of one pull request, to know which call each function
+    measured.
+
+    :param number: The pull request, the latest one measured, whose tests are the most.
+    :param seconds: How long the run may take.
+    """
+    kept, git = Results(results), here()
+    (latest,) = MergedPullRequest.between(git, number, number)
+    functions = {}
+    for _, document in kept.pull_requests(git):
+        for name in (each["name"] for each in document["functions"]):
+            path, _, qualified_name = name.partition("::")
+            text = git.file_at(commit=latest.merge, path=path) or ""
+            versions = FileFunctions(path=PurePosixPath(path), text=text).by_name()
+            if qualified_name in versions:
+                functions[name] = versions[qualified_name]
+    checkout = ProbedCheckout.added_to(
+        git, commit=latest.merge, name="every", work=new_directory()
+    )
+    recording = replace(checkout, functions=functions).run_tests(
+        "every-test",
+        files=[
+            path.relative_to(checkout.directory)
+            for path in sorted(checkout.directory.glob("packages/*/tests/**/test_*.py"))
+        ],
+        processes=processes,
+        seconds=seconds,
+        limits=RecordingLimits(
+            calls_for_each_test=1, calls_for_each_process=10**9, records_values=False
+        ),
+    )
+    tests: dict[str, set[str]] = defaultdict(set)
+    for call in recording.calls:
+        if call.test:
+            tests[call.function].add(call.test)
+    document = {
+        "commit": latest.merge,
+        "tests": {name: sorted(callers) for name, callers in tests.items()},
+        "seconds": {test: round(t, 2) for test, t in recording.test_seconds.items()},
+        "outcomes": Counter(recording.outcomes.values()),
+    }
+    kept.write("reach", document)
+    print(len(tests), "functions called,", document["outcomes"])
+
+
+@dataclass(frozen=True, kw_only=True)
+class ExistingTests:
+    """
+    The existing tests of one pull request's head, run against planted changes.
+    """
+
+    checkout: ProbedCheckout
+    """
+    A copy of the head, where each change is planted in turn.
+    """
+
+    processes: int
+    """
+    How many tests run at once.
+    """
+
+    seconds: float
+    """
+    How long the tests of one change may take.
+    """
+
+    def failing(
+        self, name: str, tests: list[str], path: PurePosixPath, text: str
+    ) -> tuple[Recording, list[str]]:
+        """
+        Run tests until one fails.
+
+        :param name: The run's name.
+        :param tests: The tests, in their order.
+        :param path: The file the change is planted in.
+        :param text: The file's text with the change.
+        :return: The run, and the tests that failed.
+        """
+        (self.checkout.directory / path).write_text(text, encoding="utf-8")
+        files = dict.fromkeys(PurePosixPath(test.partition("::")[0]) for test in tests)
+        run = self.checkout.run_tests(
+            name,
+            files=files,
+            tests=tests,
+            processes=self.processes,
+            seconds=self.seconds,
+            limits=RecordingLimits(),
+            options=("-x",),
+        )
+        return run, [test for test, end in run.outcomes.items() if end == "failed"]
+
+
+@app.command(name="tests")
+def measure_tests(*, results: Path, processes: int = 2, seconds: float = 120) -> None:
+    """
+    Run the existing tests that call the function of each planted change, and see whether
+    one that passed before now fails.
+
+    :param seconds: How long the tests of one change may take, the quickest running first.
+    """
+    kept, git = Results(results), here()
+    reach = kept.read("reach")
+    for pull_request, document in kept.pull_requests(git):
+        names = [
+            f"planted/{path.stem}"
+            for path in sorted((results / "planted").glob(f"{pull_request.number}-*"))
+        ]
+        waiting = [each for each in names if kept.read(f"tests-of-{each}") is None]
+        if not waiting:
+            continue
+        existing = ExistingTests(
+            checkout=ProbedCheckout.added_to(
+                git, commit=pull_request.merge, name="tests", work=new_directory()
+            ),
+            processes=processes,
+            seconds=seconds,
+        )
+        for name in waiting:
+            found = tests_of_planted(
+                existing, pull_request, kept.read(name), document["tests"], reach
+            )
+            kept.write(f"tests-of-{name}", found)
+            print(name, found["caught"], found["tests_run"], flush=True)
+        git.run(
+            "worktree",
+            "remove",
+            GitOption.FORCE,
+            existing.checkout.directory.as_posix(),
+        )
+
+
+def tests_of_planted(
+    existing: ExistingTests,
+    pull_request: MergedPullRequest,
+    planted: dict[str, Any],
+    chosen: list[str],
+    reach: dict[str, Any],
+) -> dict[str, Any]:
+    """
+    :param planted: The planted change, as :func:`compare_planted` found it.
+    :param chosen: The tests the comparison of the pull request ran.
+    :param reach: What :func:`measure_reach` wrote.
+    :return: Whether the existing tests catch it.
+    """
+    seconds = reach["seconds"]
+    tests = {*chosen, *reach["tests"].get(planted["function"], ())}
+    ordered = sorted(tests, key=lambda test: (seconds.get(test, 0), test))
+    path = PurePosixPath(planted["function"].partition("::")[0])
+    name = f"{pull_request.number}-{planted['line']}-{planted['kind'].split()[0]}"
+    run, failed = existing.failing(
+        name,
+        ordered,
+        path,
+        pull_request.git.file_at(commit=planted["commit"], path=path.as_posix()),
+    )
+    unchanged = pull_request.git.file_at(
+        commit=pull_request.merge, path=path.as_posix()
+    )
+    _, failing_anyway = (
+        existing.failing(f"{name}-unchanged", failed, path, unchanged)
+        if failed
+        else (None, [])
+    )
+    (existing.checkout.directory / path).write_text(unchanged, encoding="utf-8")
+    output = (run.directories[0] / "output.txt").read_text(encoding="utf-8")
+    breaks_import = not run.outcomes and "Interrupted: " in output
+    return {
+        "caught": breaks_import or bool(set(failed) - set(failing_anyway)),
+        "breaks_import": breaks_import,
+        "caught_by": sorted(set(failed) - set(failing_anyway)),
+        "failing_anyway": failing_anyway,
+        "tests_known": len(tests),
+        "tests_run": len(run.outcomes),
     }
 
 

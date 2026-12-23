@@ -205,9 +205,7 @@ class Snapshotter:
             )
         if type(value) in TEXT_FORM_TYPES:
             return self.node(NodeKind.TEXT_FORM, value, TEXT=repr(value))
-        fields = {
-            name: self.snapshot(item, depth) for name, item in self.fields(value)
-        }
+        fields = {name: self.snapshot(item, depth) for name, item in self.fields(value)}
         if not fields and not self.has_readable_fields(value):
             return self.node(NodeKind.OPAQUE, value)
         return self.node(NodeKind.OBJECT, value, FIELDS=fields)

@@ -198,7 +198,9 @@ class ValueComparison:
                 self.by_key(before), self.by_key(after), are_fields=False
             )
         elif NodeKey.ITEMS in before:
-            yield from self.item_differences(before[NodeKey.ITEMS], after[NodeKey.ITEMS])
+            yield from self.item_differences(
+                before[NodeKey.ITEMS], after[NodeKey.ITEMS]
+            )
         else:
             yield ValueDifference(path=self.path, before=before, after=after)
 

@@ -203,5 +203,3 @@ class InputMaker:
         while len(chosen) < self.count and any(queues):
             chosen.extend(queue.pop() for queue in queues if queue)
         return chosen[: self.count]
-
-

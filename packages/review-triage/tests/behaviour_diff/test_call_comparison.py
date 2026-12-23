@@ -173,7 +173,9 @@ def test_of_a_long_text_only_the_differing_lines_are_shown():
 
 
 def test_a_value_is_written_much_as_python_writes_it():
-    assert ValueText().of(BASKET) == 'Basket(colour=Colour.RED, fruits=["apple", "pear"])'
+    assert (
+        ValueText().of(BASKET) == 'Basket(colour=Colour.RED, fruits=["apple", "pear"])'
+    )
 
 
 # %% the verdict on a function

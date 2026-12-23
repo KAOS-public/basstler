@@ -154,7 +154,9 @@ class SourceSummary:
                 }
             ),
             running_the_change=sum(call.runs_the_change for call in finding.calls),
-            hidden_as_noise=sum(bool(call.hidden_differences) for call in finding.calls),
+            hidden_as_noise=sum(
+                bool(call.hidden_differences) for call in finding.calls
+            ),
             obstacles=dict(finding.obstacles),
         )
 
@@ -362,7 +364,8 @@ class BehaviourPage(TemplatePage):
         """
         order = list(FunctionVerdict)
         sections = (
-            SectionBuilder(finding=finding).section() for finding in self.report.findings
+            SectionBuilder(finding=finding).section()
+            for finding in self.report.findings
         )
         return tuple(
             sorted(sections, key=lambda each: (order.index(each.verdict), each.name))
