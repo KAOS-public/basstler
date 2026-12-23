@@ -1,0 +1,38 @@
+source = "the greeting sample"
+
+[[part]]
+name = "farewell"
+title = "Say goodbye"
+reason = "People leave as well as arrive."
+judgement = "decide"
+places = ["words/greeting.py::farewell"]
+
+[[part]]
+name = "ending"
+title = "Name how a sentence ends"
+reason = "Two sentences end the same way."
+judgement = "look"
+places = ["words/greeting.py::Ending"]
+
+[[part.lines]]
+path = "words/greeting.py"
+definition = "farewell"
+first = "Ending.PLAIN"
+meanwhile = '    return "Goodbye " + name + "."'
+since = "farewell"
+
+[[part]]
+name = "loud"
+title = "Greet loudly"
+reason = "Nobody hears a calm greeting."
+judgement = "none"
+places = [
+    "words/*.py",
+    "words/greeting.py::Ending.LOUD",
+    "words/greeting.py::shouting",
+]
+
+[[part.lines]]
+path = "words/greeting.py"
+definition = "greeting"
+first = "Ending.QUIET"
