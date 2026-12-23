@@ -1,0 +1,94 @@
+# What the page says, in the user's words. `cases` and `issue` lead to the tries.
+missing:
+- what: "Read what the upstream reviewers and checks said"
+  gap: "On a fork whose Action reads the upstream, asking for a fresh copy crashes. If the Action cannot start, you get the same crash instead of the reason. In a cloud session this also stops every stack pass."
+  try: "plugin/hooks/basstler.sh upstream_reviews.mirror refresh --fork <fork> --upstream <upstream> --pull-request <number>"
+  shows: "TypeError: time.sleep() takes no keyword arguments"
+  cases: [33, 40]
+- what: "Copy a command from a plan's page that already picks the model"
+  gap: "The copied text is only the command. You still type /model and /effort yourself first; the button says so."
+  try: "press Start now on a plan's page, then paste"
+  shows: "/plan-item-kickoff <plan> <item>"
+  cases: [52]
+- what: "Let `code-rules fix` turn a path into text the safe way"
+  gap: "It passes over the usual case, a variable that holds a path. The check stays silent too."
+  try: "uv run basstler code-rules check --all-lines <a file with str(folder)>"
+  shows: "nothing, and exit 0"
+  cases: [42]
+- what: "One `basstler` command for everything"
+  gap: "Four things you do often are not in it: a stack pass, saving a plan, publishing the plan site, reading upstream reviews."
+  try: "uv run basstler --help"
+  shows: "12 commands, none of those four"
+  cases: [28]
+inside:
+- what: "The session hooks leave the notes branch to Python"
+  gap: "Eight scripts still read, commit and push it in bash. Planned as the first of several steps; the next are open pull requests."
+  try: "grep -lE 'git .*(worktree add|cat-file|show) .*PERSONAL_NOTES_REFERENCE' plugin/hooks/*.sh"
+  shows: "eight files"
+  cases: [37]
+- what: "One place knows the shape of each GitHub answer"
+  gap: "The count of Actions runs still takes the answer apart on its own."
+  try: "grep -n workflow_runs packages/github/src/basstler/github/actions_usage.py"
+  shows: "one line"
+  cases: [21]
+issues:
+- what: "See who is working on a plan item, so nobody starts it twice"
+  gap: "You can overwrite another person's claim without a word."
+  waits: "Built, waiting for you in pull requests #455 to #462."
+  issue: 446
+- what: "Let a project's own rule refuse a command before it runs"
+  gap: "Nothing asks such a rule, and `basstler hooks check` does not exist."
+  waits: "Partly built, waiting for you in pull requests #464 to #473."
+  issue: 463
+- what: "Switch such rules on for one project, without a new plugin"
+  gap: "No setting for it."
+  issue: 475
+- what: "Land a pull request only from checks run on its merge with today's main"
+  gap: "`basstler land` does not exist."
+  issue: 447
+- what: "Give a plan target dates and be told if you are late"
+  gap: "A date is saved without a word and never read, even when it is past."
+  issue: 448
+- what: "One page per run that shows what needs you first"
+  gap: "No such page, and no command that builds one."
+  issue: 452
+there:
+- group: "Your stack of pull requests, and the project you contribute to"
+  things:
+  - {what: "Restack, promote and get a readable summary", try: "plugin/hooks/basstler.sh maintenance run-report", see: "links to open upstream, stuck and landed branches; failing ones are held back; one merge commit however often you run it", writes: true, cases: [5, 7, 18, 43, 44]}
+  - {what: "Do it for one branch's stack only", try: "plugin/hooks/basstler.sh maintenance run-report --stacked-on <branch>", see: "a missing parent branch is named, never guessed", writes: true, cases: [53]}
+  - {what: "Bring your fork's main up to date", try: "plugin/hooks/basstler.sh maintenance fast-forward", see: "fork and clone at the original's newest commit; a commit of yours is never lost", writes: true, cases: [48, 58]}
+  - {what: "Read failing checks and open threads upstream, without the fork's Action", try: "plugin/hooks/basstler.sh upstream_reviews --pull-request 641 --upstream KAOS-public/basstler --failure-logs", see: "every check that did not pass, what it left behind, and the unresolved threads", cases: [9, 45, 57]}
+  - {what: "Start or resolve an item, the stack pass included", try: "/plan-item-kickoff <plan> <item>", see: "in a session; it runs the stack pass first, no scheduled job needed", writes: true, cases: [27, 29]}
+- group: "Your plans"
+  things:
+  - {what: "Read everything about one item in one short page", try: "plugin/hooks/basstler.sh plan.item_brief --plan <plan> --item <item>", see: "scope, readiness, checks, threads and upstream state in under 3 KB", cases: [26, 60]}
+  - {what: "Save a plan, also from two sessions at once", try: "plugin/hooks/save-plan.sh <plan> --manifest plan.yaml --roadmap roadmap.md", see: "both changes kept; texts over the limits, a missing kind and a clash are refused by name", writes: true, cases: [17, 35, 38]}
+  - {what: "Hand a plan over", try: "uv run basstler plan-handover --help", see: "the plan leaves your ranking, and its page says who has it now", cases: [32]}
+  - {what: "Set your priorities", try: "uv run basstler recommender show-policy", see: "your order of kinds, day size, limits and targets, which the ranking follows", cases: [13]}
+  - {what: "Keep the review comments you write", try: "plugin/hooks/basstler.sh review_comments save --pull-request <number>", see: "one record per comment in your notes, with link and quoted code", writes: true, cases: [12]}
+- group: "The plan site"
+  things:
+  - {what: "See your plans on your own computer, private ones too", try: "uv run basstler plan-site serve", see: "a hub, a page per repository and per plan, with counts and dates", cases: [3, 8, 49, 50]}
+  - {what: "Build the site as files", try: "plugin/hooks/basstler.sh plan_site --registry <notes repository> --output site", see: "one repository that cannot be read does not stop it, nor does a short GitHub failure; the same plans give the same site-digest.txt", cases: [2, 15, 30, 41]}
+  - {what: "Publish it on GitHub", try: "plugin/hooks/basstler.sh plan_site.publication --site-repository <owner>/<repository>", see: "also over SSH; a refused push names the command that fixes it", writes: true, cases: [11, 24]}
+  - {what: "Store its token in every repository", try: "plugin/hooks/basstler.sh plan_site.token_storage", see: "asks for the token, proves it works, stores it; links to a filled-in form", writes: true, cases: [4, 16]}
+- group: "Setup and starting a session"
+  things:
+  - {what: "Start a session", try: "plugin/hooks/session-start.sh", see: "says when your notes cannot be reached and how to fix it; each project keeps its own environment", writes: true, cases: [19, 36, 54]}
+  - {what: "Check what a skill still needs", try: "plugin/hooks/basstler.sh setup.gate --skill plan-item-kickoff", see: "only the rows this skill needs; the skill runs the setup itself", cases: [22, 51, 59]}
+  - {what: "Run basstler without permission questions", try: "cd <project> && plugin/hooks/basstler.sh maintenance run-report --help; echo $?", see: "in a session: no question, unless something else is added to the line", cases: [31]}
+  - {what: "Install it", try: "pip install basstler && basstler --version", see: "7.0.20, the newest release", cases: [39]}
+  - {what: "Use it on Windows", try: "echo $BASSTLER_PYTHON", see: "basstler's own Python is found; tried with a Windows folder on Linux only", cases: [1]}
+- group: "Reviewing and rules"
+  things:
+  - {what: "Tell mechanical files from those to read", try: "uv run basstler review-triage report <pull request>", see: "a rename is only called one when no file with the old name is left", cases: [34]}
+  - {what: "Check code against the rules", try: "uv run ruff check . && uv run basstler code-rules check", see: "names each broken rule with its line, imports between packages included", cases: [10, 14, 23]}
+  - {what: "Test one package alone", try: "uv sync --frozen --package basstler-notes && uv run --no-sync pytest packages/notes/tests", see: "it runs with only what that package declares", cases: [25, 47]}
+  - {what: "Build the documentation", try: "uv run sphinx-build -W docs <folder>", see: "one site, no warning", cases: [55]}
+  - {what: "Find the work carried over from CRAM", try: "https://github.com/KAOS-public/basstler/pull/7", see: "each carried branch with its pull request", cases: [46]}
+unknown:
+- {what: "Asking GitHub for checks on Windows", why: "needs Windows", cases: [6]}
+- {what: "Closed pull requests on the CRAM fork", why: "that repository could not be read", cases: [56]}
+taken_back:
+- {what: "The site rebuilding by itself when a pull request merges", why: "removed on 12 December because it had never run; the page now reads the live state itself", cases: [20]}

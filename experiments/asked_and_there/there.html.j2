@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asked and there</title>
+<style>
+:root { --bg:#F4F6F7; --surface:#FFF; --text:#16212B; --muted:#55636E; --border:#D8E0E3; --accent:#075E66; --tint:#EAEFF1; --bad:#B42318; --warn:#8A5A00; --good:#2F7D3A; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#10161B; --surface:#171F25; --text:#E6ECEF; --muted:#94A4AC; --border:#2B3841; --accent:#57CBD1; --tint:#1E272E; --bad:#F2867B; --warn:#E8B44A; --good:#5CCB72; color-scheme:dark; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif; }
+main { max-width:860px; margin:0 auto; padding:2rem 1rem 4rem; }
+h1 { font-size:1.45rem; margin:0; }
+h2 { font-size:1.1rem; margin:2.25rem 0 .25rem; }
+h3 { font-size:.95rem; margin:0; color:var(--muted); font-weight:600; padding:1rem 1rem .25rem; }
+p { margin:0; }
+.note { color:var(--muted); margin:.15rem 0 .6rem; }
+.list { background:var(--surface); border:1px solid var(--border); border-radius:10px; }
+.row { padding:.8rem 1rem; border-top:1px solid var(--border); }
+.row:first-child, h3 + .row { border-top:0; }
+.what { font-weight:600; }
+.missing .what::before { content:"✕"; color:var(--bad); margin-right:.5rem; }
+.waiting .what::before { content:"–"; color:var(--warn); margin-right:.5rem; }
+.there .what::before { content:"✓"; color:var(--good); margin-right:.5rem; }
+code { font:13px/1.5 ui-monospace,"SF Mono",Consolas,monospace; background:var(--tint); border-radius:4px; padding:.05rem .3rem; overflow-wrap:anywhere; }
+.try { display:block; margin:.35rem 0; padding:.35rem .6rem; user-select:all; }
+.see { color:var(--muted); }
+.mark { color:var(--warn); }
+a { color:var(--accent); }
+summary { cursor:pointer; color:var(--accent); margin-top:2.25rem; }
+dt { font-weight:600; margin-top:.5rem; } dd { margin:0; color:var(--muted); }
+</style>
+</head>
+<body>
+{%- macro words(text) -%}
+{%- for part in text.split("`") -%}{%- if loop.index is even -%}<code>{{ part }}</code>{%- else -%}{{ part }}{%- endif -%}{%- endfor -%}
+{%- endmacro %}
+<main>
+<h1>What you asked for, and whether you can use it now</h1>
+<p class="note">Tried by hand on basstler 7.0.20, 23 December 2026: a random part of what your plans call done, and six open issues.</p>
+
+<h2>Called done, but not there</h2>
+<p class="note">Under each: the line that shows it, and what you get.</p>
+<div class="list missing">
+{%- for thing in missing %}
+<div class="row"><p class="what">{{ words(thing.what) }}</p><p>{{ words(thing.gap) }}</p>
+<code class="try">{{ thing.try }}</code><p class="see">You get: {{ words(thing.shows) }}</p></div>
+{%- endfor %}
+</div>
+
+<h2>Asked for in an issue, not there yet</h2>
+<div class="list waiting">
+{%- for thing in issues %}
+<div class="row"><p class="what">{{ words(thing.what) }}</p><p>{{ words(thing.gap) }}{% if "waits" in thing %} <strong>{{ thing.waits }}</strong>{% endif %} <a href="https://github.com/KAOS-public/basstler/issues/{{ thing.issue }}">Issue {{ thing.issue }}</a></p></div>
+{%- endfor %}
+</div>
+
+<h2>There, and how to try it</h2>
+<p class="note">Run a line in a checkout of basstler and fill in what stands in &lt; &gt;. <span class="mark">Writes</span> means it changes your notes or your repositories.</p>
+<div class="list there">
+{%- for group in there %}
+<h3>{{ group.group }}</h3>
+{%- for thing in group.things %}
+<div class="row"><p class="what">{{ words(thing.what) }}</p>
+<code class="try">{{ thing.try }}</code><p class="see">{% if "writes" in thing %}<span class="mark">Writes.</span> {% endif %}You see: {{ words(thing.see) }}</p></div>
+{%- endfor %}
+{%- endfor %}
+</div>
+
+<details>
+<summary>Only inside basstler, not tried, or taken back</summary>
+<div class="list">
+{%- for thing in inside %}
+<div class="row"><p class="what">Not there, inside only: {{ words(thing.what) }}</p><p>{{ words(thing.gap) }}</p><code class="try">{{ thing.try }}</code><p class="see">You get: {{ thing.shows }}</p></div>
+{%- endfor %}
+{%- for thing in unknown %}
+<div class="row"><p class="what">Not tried: {{ words(thing.what) }}</p><p class="see">{{ thing.why }}</p></div>
+{%- endfor %}
+{%- for thing in taken_back %}
+<div class="row"><p class="what">Taken back: {{ words(thing.what) }}</p><p class="see">{{ thing.why }}</p></div>
+{%- endfor %}
+</div>
+</details>
+
+<details>
+<summary>What the words mean</summary>
+<dl>
+<dt>Upstream, fork</dt><dd>The project you contribute to, and your own copy of it on GitHub.</dd>
+<dt>The fork's Action</dt><dd>A small job on your fork that copies the upstream's checks and comments to your own pull request.</dd>
+<dt>Stack pass</dt><dd>One round over your pull requests that build on each other: each gets the newest version of the one below it.</dd>
+<dt>Plan, item</dt><dd>A list of work that needs several pull requests, and one entry of it.</dd>
+<dt>Notes branch</dt><dd>The branch where your plans and personal notes are kept.</dd>
+<dt>Hook</dt><dd>A script Claude Code runs by itself, for example when a session starts.</dd>
+<dt>Claim</dt><dd>A line on an item saying who is working on it.</dd>
+</dl>
+</details>
+</main>
+</body>
+</html>
