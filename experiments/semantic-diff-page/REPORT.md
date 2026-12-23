@@ -1,5 +1,7 @@
 # A page that shows only the lines left to read
 
+An independent judge corrected two claims of this report: see [JUDGE.md](JUDGE.md).
+
 **In short:** all three success numbers are refuted. The page works, but on a typical pull
 request it takes out almost nothing. I recommend dropping it.
 
