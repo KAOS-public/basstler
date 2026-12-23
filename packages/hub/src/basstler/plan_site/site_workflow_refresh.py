@@ -17,7 +17,7 @@ from cyclopts import App
 from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandRunner
 from basstler.github.basstler_project import BasstlerProject
-from basstler.github.release_version import PublishedReleases, ReleaseVersion
+from basstler.github.release_version import ReleaseVersion, SharedPublishedReleases
 from basstler.plan_site.build_start import recorded_site
 from basstler.plan_site.publication import clone_publication
 from basstler.plan_site.site_repository import SiteRepository
@@ -51,7 +51,7 @@ class SiteWorkflowRefresh:
             the site repository holds the current one or none, or a newer release than
             this one is published, whose workflow this one would revert.
         """
-        releases = PublishedReleases(
+        releases = SharedPublishedReleases(
             git=GitCommandRunner.build_with_network_timeout(
                 working_directory=Path.cwd()
             ),

@@ -30,6 +30,12 @@ from basstler.setup.checks import (
     WrittenLocalInstructionsCheck,
 )
 from basstler.setup.inspection import setup_app
+from basstler.setup.notes_checks import (
+    NotesBranchCheck,
+    NotesFileCheck,
+    StackUpstreamCheck,
+    UpstreamReviewsActionCheck,
+)
 from basstler.setup.notes_location_checks import (
     NotesBranchNameCheck,
     NotesPathCheck,
@@ -41,6 +47,8 @@ from basstler.setup.package_steps import (
     InstalledDependencies,
     ReleaseComparison,
 )
+from basstler.setup.release_checks import BasstlerVersionCheck, PluginUpdatesCheck
+from basstler.setup.session_checks import GitIdentityCheck, NotesRepositoryAccessCheck
 from basstler.setup.session_start_steps import PluginUpdatesReport, SetupVerdict
 from basstler.setup.steps import ForkSetupSteps
 
@@ -116,6 +124,14 @@ class NotesContribution(PackageContribution):
             NotesRemoteUrlCheck(),
             NotesBranchNameCheck(),
             NotesPathCheck(),
+            NotesBranchCheck(),
+            NotesFileCheck(),
+            StackUpstreamCheck(),
+            UpstreamReviewsActionCheck(),
+            NotesRepositoryAccessCheck(),
+            GitIdentityCheck(),
+            BasstlerVersionCheck(),
+            PluginUpdatesCheck(),
             ToolingFilesCheck(),
             SessionStartHookCheck(),
             IgnoredLocalInstructionsCheck(),

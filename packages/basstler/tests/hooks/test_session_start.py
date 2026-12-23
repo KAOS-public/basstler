@@ -2747,7 +2747,7 @@ def test_runs_the_package_with_the_interpreter_of_a_windows_environment(
 
 # %% how often a session start starts Python
 
-SESSION_START_PYTHON_STARTS = 8
+SESSION_START_PYTHON_STARTS = 4
 """
 How many times a session start of a set up clone runs the package's interpreter.
 """

@@ -125,6 +125,11 @@ class ShellConfigurationFunction(StrEnum):
     the plugin's release.
     """
 
+    PRINT_BASSTLER_INSTALL_COMMAND = "print_basstler_install_command"
+    """
+    Prints on one line the command :attr:`BASSTLER_INSTALL_COMMAND` sets.
+    """
+
     BASSTLER_BRANCH_OR_TAG = "basstler_branch_or_tag"
     """
     Prints the basstler branch or tag the package is installed at outside a checkout:
