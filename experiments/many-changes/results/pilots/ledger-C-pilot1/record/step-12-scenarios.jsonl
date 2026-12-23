@@ -1,0 +1,54 @@
+{"scenario": "1/1 basics", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 bad amounts", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 names", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 error order", "since": 1, "rule": 1, "passed": true}
+{"scenario": "2/2 transfer", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 same account", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/1 transfer error order", "since": 2, "rule": 1, "passed": true}
+{"scenario": "3/3 history", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/3 numbers over all accounts", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/3 refused leaves no trace", "since": 3, "rule": 3, "passed": true}
+{"scenario": "4/4 freeze", "since": 4, "rule": 4, "passed": true}
+{"scenario": "4/4 freeze twice and order", "since": 4, "rule": 4, "passed": true}
+{"scenario": "4/3 frozen leaves no entry", "since": 4, "rule": 3, "passed": true}
+{"scenario": "5/5 credit", "since": 5, "rule": 5, "passed": true}
+{"scenario": "5/5 credit for transfers", "since": 5, "rule": 5, "passed": true}
+{"scenario": "5/4 limit of a frozen account", "since": 5, "rule": 4, "passed": true}
+{"scenario": "6/6 audit", "since": 6, "rule": 6, "passed": true}
+{"scenario": "6/6 audit of transfers", "since": 6, "rule": 6, "passed": true}
+{"scenario": "7/7 withdraw fee", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 transfer fee", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 bank", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 transfer to the bank pays", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/4 fee into a frozen bank", "since": 7, "rule": 4, "passed": true}
+{"scenario": "7/5 fee and credit", "since": 7, "rule": 5, "passed": true}
+{"scenario": "7/6 audit of fees", "since": 7, "rule": 6, "passed": true}
+{"scenario": "8/8 list and total", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/8 order", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/6 lists only read", "since": 8, "rule": 6, "passed": true}
+{"scenario": "9/9 close", "since": 9, "rule": 9, "passed": true}
+{"scenario": "9/9 closed and transfers", "since": 9, "rule": 9, "passed": true}
+{"scenario": "9/9 not empty while in debt", "since": 9, "rule": 9, "passed": true}
+{"scenario": "9/4 closing a frozen account", "since": 9, "rule": 4, "passed": true}
+{"scenario": "9/6 audit of closing", "since": 9, "rule": 6, "passed": true}
+{"scenario": "10/10 hold and release", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/10 capture", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/10 hold blocks transfer and close", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/10 close with a hold", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/3 capture in the history", "since": 10, "rule": 3, "passed": true}
+{"scenario": "10/4 hold on a frozen account", "since": 10, "rule": 4, "passed": true}
+{"scenario": "10/6 audit of holds", "since": 10, "rule": 6, "passed": true}
+{"scenario": "10/7 fee needs money not on hold", "since": 10, "rule": 7, "passed": true}
+{"scenario": "11/11 undo", "since": 11, "rule": 11, "passed": true}
+{"scenario": "11/11 undo restores numbers and lists", "since": 11, "rule": 11, "passed": true}
+{"scenario": "11/11 undo skips reading and refused", "since": 11, "rule": 11, "passed": true}
+{"scenario": "11/11 undo settings", "since": 11, "rule": 11, "passed": true}
+{"scenario": "11/11 undo capture and release", "since": 11, "rule": 11, "passed": true}
+{"scenario": "11/7 undo a fee", "since": 11, "rule": 7, "passed": true}
+{"scenario": "12/12 batch", "since": 12, "rule": 12, "passed": true}
+{"scenario": "12/12 refused batch", "since": 12, "rule": 12, "passed": true}
+{"scenario": "12/12 bad batch", "since": 12, "rule": 12, "passed": true}
+{"scenario": "12/11 undo a batch", "since": 12, "rule": 11, "passed": true}
+{"scenario": "12/11 undo after a refused batch", "since": 12, "rule": 11, "passed": true}
+{"scenario": "12/10 hold numbers after a refused batch", "since": 12, "rule": 10, "passed": true}
+{"scenario": "12/7 fees in a batch", "since": 12, "rule": 7, "passed": true}

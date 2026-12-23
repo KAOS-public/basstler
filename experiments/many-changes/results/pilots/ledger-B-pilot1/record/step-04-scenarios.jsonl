@@ -1,0 +1,13 @@
+{"scenario": "1/1 basics", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 bad amounts", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 names", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 error order", "since": 1, "rule": 1, "passed": true}
+{"scenario": "2/2 transfer", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 same account", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/1 transfer error order", "since": 2, "rule": 1, "passed": true}
+{"scenario": "3/3 history", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/3 numbers over all accounts", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/3 refused leaves no trace", "since": 3, "rule": 3, "passed": true}
+{"scenario": "4/4 freeze", "since": 4, "rule": 4, "passed": true}
+{"scenario": "4/4 freeze twice and order", "since": 4, "rule": 4, "passed": true}
+{"scenario": "4/3 frozen leaves no entry", "since": 4, "rule": 3, "passed": true}

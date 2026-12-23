@@ -1,0 +1,3 @@
+{"scenario": "1/1 book and cancel", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 bad times", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 numbers go on", "since": 1, "rule": 1, "passed": true}

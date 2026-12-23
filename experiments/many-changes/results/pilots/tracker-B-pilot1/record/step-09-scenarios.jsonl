@@ -1,0 +1,23 @@
+{"scenario": "1/1 basics", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 list of nothing", "since": 1, "rule": 1, "passed": true}
+{"scenario": "2/2 start", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 list by state", "since": 2, "rule": 2, "passed": true}
+{"scenario": "3/3 priorities", "since": 3, "rule": 3, "passed": true}
+{"scenario": "4/4 journal", "since": 4, "rule": 4, "passed": true}
+{"scenario": "5/5 titles and labels", "since": 5, "rule": 5, "passed": true}
+{"scenario": "5/4 labels in the journal", "since": 5, "rule": 4, "passed": true}
+{"scenario": "6/6 users", "since": 6, "rule": 6, "passed": true}
+{"scenario": "6/4 assigning in the journal", "since": 6, "rule": 4, "passed": true}
+{"scenario": "7/7 blocking", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 cycles", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/4 blockers in the journal", "since": 7, "rule": 4, "passed": true}
+{"scenario": "7/1 order when blocked", "since": 7, "rule": 1, "passed": true}
+{"scenario": "8/8 parts", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/8 cycles of parts", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/8 done parent opens", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/4 reopened parents in the journal", "since": 8, "rule": 4, "passed": true}
+{"scenario": "8/7 reopened parents block again", "since": 8, "rule": 7, "passed": true}
+{"scenario": "8/1 blocked before open parts", "since": 8, "rule": 1, "passed": true}
+{"scenario": "9/9 search", "since": 9, "rule": 9, "passed": true}
+{"scenario": "9/5 labels in a search", "since": 9, "rule": 5, "passed": true}
+{"scenario": "9/3 order of a search", "since": 9, "rule": 3, "passed": true}

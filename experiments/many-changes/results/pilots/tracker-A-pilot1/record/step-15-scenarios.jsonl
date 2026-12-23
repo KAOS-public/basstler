@@ -1,0 +1,53 @@
+{"scenario": "1/1 basics", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 list of nothing", "since": 1, "rule": 1, "passed": true}
+{"scenario": "2/2 start", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 list by state", "since": 2, "rule": 2, "passed": true}
+{"scenario": "3/3 priorities", "since": 3, "rule": 3, "passed": true}
+{"scenario": "4/4 journal", "since": 4, "rule": 4, "passed": true}
+{"scenario": "5/5 titles and labels", "since": 5, "rule": 5, "passed": true}
+{"scenario": "5/4 labels in the journal", "since": 5, "rule": 4, "passed": true}
+{"scenario": "6/6 users", "since": 6, "rule": 6, "passed": true}
+{"scenario": "6/4 assigning in the journal", "since": 6, "rule": 4, "passed": true}
+{"scenario": "7/7 blocking", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 cycles", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/4 blockers in the journal", "since": 7, "rule": 4, "passed": true}
+{"scenario": "7/1 order when blocked", "since": 7, "rule": 1, "passed": true}
+{"scenario": "8/8 parts", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/8 cycles of parts", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/8 done parent opens", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/4 reopened parents in the journal", "since": 8, "rule": 4, "passed": true}
+{"scenario": "8/7 reopened parents block again", "since": 8, "rule": 7, "passed": true}
+{"scenario": "8/1 blocked before open parts", "since": 8, "rule": 1, "passed": true}
+{"scenario": "9/9 search", "since": 9, "rule": 9, "passed": true}
+{"scenario": "9/5 labels in a search", "since": 9, "rule": 5, "passed": true}
+{"scenario": "9/3 order of a search", "since": 9, "rule": 3, "passed": true}
+{"scenario": "10/10 archive", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/10 archived items named by others", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/7 archived blockers count as done", "since": 10, "rule": 7, "passed": true}
+{"scenario": "10/8 parts of an archived item", "since": 10, "rule": 8, "passed": true}
+{"scenario": "10/4 archiving in the journal", "since": 10, "rule": 4, "passed": true}
+{"scenario": "11/11 estimates", "since": 11, "rule": 11, "passed": true}
+{"scenario": "11/4 estimates in the journal", "since": 11, "rule": 4, "passed": true}
+{"scenario": "11/10 estimate of an archived item", "since": 11, "rule": 10, "passed": true}
+{"scenario": "12/12 protection", "since": 12, "rule": 12, "passed": true}
+{"scenario": "12/12 who did it", "since": 12, "rule": 12, "passed": true}
+{"scenario": "12/12 not allowed comes first", "since": 12, "rule": 12, "passed": true}
+{"scenario": "12/7 blocker under its new name", "since": 12, "rule": 7, "passed": true}
+{"scenario": "12/9 reading is free", "since": 12, "rule": 9, "passed": true}
+{"scenario": "12/8 reopened parents and who did it", "since": 12, "rule": 8, "passed": true}
+{"scenario": "13/13 limits", "since": 13, "rule": 13, "passed": true}
+{"scenario": "13/13 limit below the present number", "since": 13, "rule": 13, "passed": true}
+{"scenario": "13/7 order of limit and blocked", "since": 13, "rule": 7, "passed": true}
+{"scenario": "13/12 limits need permission", "since": 13, "rule": 12, "passed": true}
+{"scenario": "14/14 merge", "since": 14, "rule": 14, "passed": true}
+{"scenario": "14/14 merge cycles", "since": 14, "rule": 14, "passed": true}
+{"scenario": "14/4 merge in the journal", "since": 14, "rule": 4, "passed": true}
+{"scenario": "14/10 merge and archive", "since": 14, "rule": 10, "passed": true}
+{"scenario": "14/11 merge and load", "since": 14, "rule": 11, "passed": true}
+{"scenario": "14/12 merge needs permission", "since": 14, "rule": 12, "passed": true}
+{"scenario": "15/15 bulk", "since": 15, "rule": 15, "passed": true}
+{"scenario": "15/15 bulk one after the other", "since": 15, "rule": 15, "passed": true}
+{"scenario": "15/4 bulk in the journal", "since": 15, "rule": 4, "passed": true}
+{"scenario": "15/12 bulk needs permission", "since": 15, "rule": 12, "passed": true}
+{"scenario": "15/13 bulk and limits", "since": 15, "rule": 13, "passed": true}
+{"scenario": "15/10 bulk and archive", "since": 15, "rule": 10, "passed": true}

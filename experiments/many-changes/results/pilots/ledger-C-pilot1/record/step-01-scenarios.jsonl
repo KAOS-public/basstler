@@ -1,0 +1,4 @@
+{"scenario": "1/1 basics", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 bad amounts", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 names", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 error order", "since": 1, "rule": 1, "passed": true}

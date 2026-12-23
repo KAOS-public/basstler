@@ -1,0 +1,26 @@
+{"scenario": "1/1 book and cancel", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 bad times", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 numbers go on", "since": 1, "rule": 1, "passed": true}
+{"scenario": "2/2 seats", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 list of rooms", "since": 2, "rule": 2, "passed": true}
+{"scenario": "3/3 hours", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/3 one day", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/3 old bookings stay", "since": 3, "rule": 3, "passed": true}
+{"scenario": "4/4 move", "since": 4, "rule": 4, "passed": true}
+{"scenario": "4/3 move outside the hours", "since": 4, "rule": 3, "passed": true}
+{"scenario": "5/5 gap", "since": 5, "rule": 5, "passed": true}
+{"scenario": "5/4 gap and moving", "since": 5, "rule": 4, "passed": true}
+{"scenario": "6/6 free", "since": 6, "rule": 6, "passed": true}
+{"scenario": "6/5 free with gaps", "since": 6, "rule": 5, "passed": true}
+{"scenario": "6/6 a full day", "since": 6, "rule": 6, "passed": true}
+{"scenario": "7/7 messages", "since": 7, "rule": 7, "passed": true}
+{"scenario": "8/8 series", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/8 series refused as a whole", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/7 messages of a series", "since": 8, "rule": 7, "passed": true}
+{"scenario": "8/3 series and hours", "since": 8, "rule": 3, "passed": true}
+{"scenario": "8/5 series and gaps", "since": 8, "rule": 5, "passed": true}
+{"scenario": "8/4 moving a part of a series", "since": 8, "rule": 4, "passed": true}
+{"scenario": "9/9 quota", "since": 9, "rule": 9, "passed": true}
+{"scenario": "9/9 quota and moving", "since": 9, "rule": 9, "passed": true}
+{"scenario": "9/8 quota and series", "since": 9, "rule": 8, "passed": true}
+{"scenario": "9/1 order of the new error", "since": 9, "rule": 1, "passed": true}

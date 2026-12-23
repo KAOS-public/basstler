@@ -1,0 +1,39 @@
+error_order: the new error `same_account` of transfers stands directly after `exists`.
+refusal_changes_nothing: requirement 3 says a refused command changes nothing at all, which now includes the history.
+error_order: requirement 4 adds the error `frozen`, which stands directly before `insufficient`.
+withdrawing: requirement 5 lets a balance go down to minus the credit limit, so more than the balance can be taken.
+transferring: requirement 5 lets a balance go down to minus the credit limit, so more than the balance of `from` can be moved.
+never_negative: replaced by `within_limit`, since requirement 5 allows balances below zero down to minus the credit limit.
+withdrawing: requirement 7 takes the fee together with the amount.
+transferring: requirement 7 takes the fee together with the amount.
+amounts: requirement 7 adds `set_fee`, whose amount may be 0.
+within_limit: requirement 7 lets the account `bank` go below zero without any limit.
+recorded: requirement 7 adds fee entries of kind `fee` after the entries of the command.
+in_memory: requirement 7 makes the account `bank` exist from the start and adds fees.
+error_order: `set_fee` of requirement 7 needs the error `bad_kind`, which stands before `bad_amount`.
+limit_below_balance: requirement 7 gives `bank` no lower bound, so no limit is too low for it.
+unknown_command: requirement 9 makes `close` a known command, so the case uses another unknown name.
+audited: requirement 9 makes `close` a known command, so the case uses another unknown name.
+error_order: requirement 9 adds the errors `reserved`, `closed` and `not_empty`.
+listing_accounts: requirement 9 leaves closed accounts out of every list of accounts.
+bank_account: requirement 9 says that `bank` cannot be closed.
+withdrawing: requirement 10: money on hold cannot be taken.
+transferring: requirement 10: money on hold cannot be moved.
+fee_charged: requirement 10: money on hold cannot pay an amount or a fee.
+limit_below_balance: requirement 10: holds count as gone when a new limit is checked.
+closing: requirement 10: an account with a hold cannot be closed.
+error_order: requirement 10: adds the error `unknown_hold`, directly after `unknown_account`.
+error_order: requirement 11 adds the error `nothing_to_undo`, directly after `unknown_command`.
+auditing: requirement 11: `undo` never appears in `audit`, and what it takes back disappears from it.
+audited: requirement 11: `undo` never appears in `audit`, and what it takes back disappears from it.
+recorded: requirement 11: `undo` changes balances back without recording an entry.
+closing: requirement 11 lets `undo` take back a closing.
+holding: requirement 11 gives out the number of an undone hold again.
+answer_shape: requirement 12: a batch refused because of one of its commands also answers `at`.
+error_order: requirement 12 adds the error `bad_command`, directly after `nothing_to_undo`.
+auditing: requirement 12: `audit` lists a batch once, not the commands in it.
+audited: requirement 12: `audit` lists a batch once, not the commands in it.
+recorded: requirement 12: a batch records the entries of the commands in it.
+frozen: requirement 12: one `undo` takes back a whole batch, which may have changed a balance and then frozen the account.
+bank_account: requirement 13 pays no interest to `bank`.
+frozen: requirement 13: `interest` skips frozen accounts instead of being refused; a frozen `bank` still cannot pay.

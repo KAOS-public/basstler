@@ -1,0 +1,43 @@
+answers: rooms now have seats, and listed bookings have the field `people`
+error_order: new error `too_small` directly after `exists`; `add_room` can now also answer `bad_value`
+refusal_changes_nothing: listed bookings have the field `people`
+add_room: a room now has seats
+book: `book` can carry `people`
+bookings: listed bookings have the field `people`
+book: a booking must now lie within one day and the opening hours, so it can no longer span several days
+error_order: new error `outside_hours` directly after `too_small`
+book_times: the new command `move` takes times under the same rules as `book`
+unknown_room: `move` also names a room and refuses an unknown one
+no_overlap: `move` must not overlap other bookings; the moved booking's own old time does not count
+too_small: the seat limit also holds for the room a booking is moved to
+no_overlap: touching bookings are now allowed only as far as the room's gap allows
+unknown_room: the new command `set_gap` also names a room and refuses an unknown one
+unknown_room: the new command `free` also names a room and refuses an unknown one
+error_order: new error `unknown_series` directly after `unknown_booking`
+book_times: the new command `book_series` takes times under the same rules as `book`
+unknown_room: `book_series` also names a room and refuses an unknown one
+booking_numbers: `book_series` also gives booking numbers
+no_overlap: the bookings of a `book_series` must not overlap either
+people: `book_series` takes `people` as `book` does
+too_small: the seat limit also holds for `book_series`
+gap_kept: the bookings of a `book_series` keep the gap too
+free_is_bookable: `book_series` takes its rules from the same methods
+error_order: new error `over_quota` directly before `taken`
+move: a move must also keep the person's quota
+free_is_bookable: quotas depend on the person, whom `free` does not know, so a `book` can be refused for its quota in free time
+book: with `wait`, a taken `book` makes a waiting request
+booking_numbers: waiting requests take booking numbers only when they become bookings
+unknown_room: the new command `waiting` also names a room and refuses an unknown one
+no_overlap: a taken `book` with `wait` is not refused
+gap_kept: a taken `book` with `wait` is not refused
+free_is_bookable: a `book` with `wait` is also accepted outside free time
+messages_sent: waiting requests that become bookings send `booked`, ordered with the command's messages
+error_order: new error `unknown_waiting` directly after `unknown_series`
+error_order: new errors `unknown_block` directly after `unknown_waiting` and `blocked` directly after `outside_hours`
+book_times: the new command `block` takes times under the same rules as `book`
+unknown_room: the new command `block` also names a room and refuses an unknown one
+move: a move must not go into a blocked time
+free_is_bookable: blocks are a new rule about when a booking is possible
+unknown_room: the new command `remove_room` also names a room and refuses an unknown one
+rooms: a removed room is no longer listed
+cancel_waiting: a waiting request now also ends when its room is removed

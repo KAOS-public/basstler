@@ -1,0 +1,4 @@
+{"scenario": "1/1 create and show", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 title blanks dropped", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 close and reopen", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 unknown item and command", "since": 1, "rule": 1, "passed": true}

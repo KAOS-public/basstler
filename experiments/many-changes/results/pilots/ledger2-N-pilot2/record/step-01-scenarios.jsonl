@@ -1,0 +1,5 @@
+{"scenario": "1/1 open deposit withdraw", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 blanks around a new name are dropped", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 length of names", "since": 1, "rule": 1, "passed": false, "first_wrong": {"command": {"do": "balance", "account": "abcdefghijklm"}, "expected": {"ok": false, "error": "unknown_account"}, "found": {"ok": false, "error": "bad_name"}}}
+{"scenario": "1/1 amounts that are no whole number of at least one", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 which error comes first", "since": 1, "rule": 1, "passed": true}

@@ -1,0 +1,42 @@
+close_and_reopen: requirement 2 lets `close` work from `doing` as well as from `open`.
+list_items: requirement 2 lets `list` carry `state` to list only items in that state.
+list_items: requirement 3 adds `priority` to listed items and sorts them by priority before number.
+show_every_field: requirement 3 adds the field `priority` to items, so the expected answer has it.
+accepted_answer: requirement 3 adds the field `priority`, so the expected answer of `show` has it.
+show_every_field: requirement 5 adds the field `labels` to items, so the expected answer has it.
+accepted_answer: requirement 5 adds the field `labels`, so the expected answer of `show` has it.
+show_every_field: requirement 6 adds the field `assignee` to items, so the expected answer has it.
+accepted_answer: requirement 6 adds the field `assignee`, so the expected answer of `show` has it.
+error_order: requirement 6 adds `unknown_user` and `exists` directly after `unknown_item`.
+show_every_field: requirement 7 adds the field `blocked_by` to items, so the expected answer has it.
+accepted_answer: requirement 7 adds the field `blocked_by`, so the expected answer of `show` has it.
+error_order: requirement 7 adds `cycle` and `blocked`, in this order, at the end.
+show_every_field: requirement 8 adds the field `parent` to items, so the expected answer has it.
+accepted_answer: requirement 8 adds the field `parent`, so the expected answer of `show` has it.
+error_order: requirement 8 adds `open_parts` directly after `blocked`.
+blocked_items_do_not_advance: requirement 8 opens a done item whose part is reopened, also when that part is a blocker.
+every_change_is_journaled: requirement 8 lets `create` with `parent` open existing items, which is journaled for them.
+user_name_value: requirement 9 lets the `assignee` of `search` be `null` for items without one.
+show_every_field: requirement 10 adds the field `archived` to items, so the expected answer has it.
+accepted_answer: requirement 10 adds the field `archived`, so the expected answer of `show` has it.
+error_order: requirement 10 adds `archived` directly before `wrong_state`.
+list_items: requirement 10 takes archived items out of every list.
+search_items: requirement 10 takes archived items out of every search.
+done_items_have_only_done_parts: requirement 10 refuses a command that would open an archived item.
+show_every_field: requirement 11 adds the field `estimate` to items, so the expected answer has it.
+accepted_answer: requirement 11 adds the field `estimate`, so the expected answer of `show` has it.
+block_and_unblock: requirement 12 renames the field naming the blocker from `by` to `blocker`.
+no_new_blocker_when_done: requirement 12 renames `by` to `blocker`.
+blocked_items_do_not_advance: its cases name the blocker in `blocker` now.
+no_item_waits_for_itself: its cases name the blocker in `blocker` now.
+accepted_answer: its cases name the blocker in `blocker` now.
+refused_changes_nothing: its cases name the blocker in `blocker` now.
+error_order: requirement 12 adds `not_allowed` directly after `unknown_command`; cases use `blocker`.
+archived_counts_as_done: its case names the blocker in `blocker` now.
+archived_items_are_not_changed: its cases name the blocker in `blocker` now.
+load_of_a_user: its case names the blocker in `blocker` now.
+set_parent: its case names the blocker in `blocker` now.
+every_change_is_journaled: its cases name the blocker in `blocker` now, and entries have `by`.
+journal_of_an_item: requirement 12 gives each journal entry the field `by`.
+unknown_user: requirement 12 adds `by`, which names a user but is not refused with `unknown_user`.
+user_name_value: requirement 12 adds `by`, a user name that is not refused with `bad_value`.

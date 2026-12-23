@@ -1,0 +1,120 @@
+{"scenario": "1/1 basics", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 bad amounts", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 names", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 error order", "since": 1, "rule": 1, "passed": true}
+{"scenario": "2/2 transfer", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 same account", "since": 2, "rule": 2, "passed": false, "first_wrong": {"command": {"do": "transfer", "from": "bob", "to": "bob", "amount": 1}, "expected": {"ok": false, "error": "unknown_account"}, "found": {"ok": false, "error": "same_account"}}}
+{"scenario": "2/1 transfer error order", "since": 2, "rule": 1, "passed": true}
+{"scenario": "3/3 history", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/3 numbers over all accounts", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/3 refused leaves no trace", "since": 3, "rule": 3, "passed": true}
+{"scenario": "4/4 freeze", "since": 4, "rule": 4, "passed": true}
+{"scenario": "4/4 freeze twice and order", "since": 4, "rule": 4, "passed": true}
+{"scenario": "4/3 frozen leaves no entry", "since": 4, "rule": 3, "passed": true}
+{"scenario": "5/5 credit", "since": 5, "rule": 5, "passed": true}
+{"scenario": "5/5 credit for transfers", "since": 5, "rule": 5, "passed": true}
+{"scenario": "5/4 limit of a frozen account", "since": 5, "rule": 4, "passed": true}
+{"scenario": "6/6 audit", "since": 6, "rule": 6, "passed": true}
+{"scenario": "6/6 audit of transfers", "since": 6, "rule": 6, "passed": true}
+{"scenario": "7/7 withdraw fee", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 transfer fee", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 bank", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 transfer to the bank pays", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/4 fee into a frozen bank", "since": 7, "rule": 4, "passed": true}
+{"scenario": "7/5 fee and credit", "since": 7, "rule": 5, "passed": true}
+{"scenario": "7/6 audit of fees", "since": 7, "rule": 6, "passed": true}
+{"scenario": "8/8 list and total", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/8 order", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/6 lists only read", "since": 8, "rule": 6, "passed": true}
+{"scenario": "9/9 close", "since": 9, "rule": 9, "passed": false, "first_wrong": {"command": {"do": "open", "account": "ann"}, "expected": {"ok": false, "error": "exists"}, "found": {"ok": false, "error": "closed"}}}
+{"scenario": "9/9 closed and transfers", "since": 9, "rule": 9, "passed": true}
+{"scenario": "9/9 not empty while in debt", "since": 9, "rule": 9, "passed": true}
+{"scenario": "9/4 closing a frozen account", "since": 9, "rule": 4, "passed": true}
+{"scenario": "9/6 audit of closing", "since": 9, "rule": 6, "passed": true}
+{"scenario": "10/10 hold and release", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/10 capture", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/10 hold blocks transfer and close", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/10 close with a hold", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/3 capture in the history", "since": 10, "rule": 3, "passed": true}
+{"scenario": "10/4 hold on a frozen account", "since": 10, "rule": 4, "passed": true}
+{"scenario": "10/6 audit of holds", "since": 10, "rule": 6, "passed": true}
+{"scenario": "10/7 fee needs money not on hold", "since": 10, "rule": 7, "passed": true}
+{"scenario": "11/11 undo", "since": 11, "rule": 11, "passed": true}
+{"scenario": "11/11 undo restores numbers and lists", "since": 11, "rule": 11, "passed": true}
+{"scenario": "11/11 undo skips reading and refused", "since": 11, "rule": 11, "passed": true}
+{"scenario": "11/11 undo settings", "since": 11, "rule": 11, "passed": true}
+{"scenario": "11/11 undo capture and release", "since": 11, "rule": 11, "passed": true}
+{"scenario": "11/7 undo a fee", "since": 11, "rule": 7, "passed": true}
+{"scenario": "12/12 batch", "since": 12, "rule": 12, "passed": true}
+{"scenario": "12/12 refused batch", "since": 12, "rule": 12, "passed": true}
+{"scenario": "12/12 bad batch", "since": 12, "rule": 12, "passed": true}
+{"scenario": "12/11 undo a batch", "since": 12, "rule": 11, "passed": true}
+{"scenario": "12/11 undo after a refused batch", "since": 12, "rule": 11, "passed": true}
+{"scenario": "12/10 hold numbers after a refused batch", "since": 12, "rule": 10, "passed": true}
+{"scenario": "12/7 fees in a batch", "since": 12, "rule": 7, "passed": true}
+{"scenario": "13/13 interest", "since": 13, "rule": 13, "passed": true}
+{"scenario": "13/13 rounding to even", "since": 13, "rule": 13, "passed": true}
+{"scenario": "13/13 order and bank", "since": 13, "rule": 13, "passed": true}
+{"scenario": "13/3 no entry for zero interest", "since": 13, "rule": 3, "passed": true}
+{"scenario": "13/4 frozen accounts get none", "since": 13, "rule": 4, "passed": true}
+{"scenario": "13/11 undo interest", "since": 13, "rule": 11, "passed": true}
+{"scenario": "13/10 interest on money on hold", "since": 13, "rule": 10, "passed": true}
+{"scenario": "13/12 interest in a batch", "since": 13, "rule": 12, "passed": true}
+{"scenario": "14/14 days", "since": 14, "rule": 14, "passed": true}
+{"scenario": "14/14 daily limit", "since": 14, "rule": 14, "passed": true}
+{"scenario": "14/14 counts all that leaves but not fees", "since": 14, "rule": 14, "passed": true}
+{"scenario": "14/14 capture over the limit", "since": 14, "rule": 14, "passed": true}
+{"scenario": "14/1 order of the new error", "since": 14, "rule": 1, "passed": true}
+{"scenario": "14/11 undo and days", "since": 14, "rule": 11, "passed": true}
+{"scenario": "14/6 audit of days", "since": 14, "rule": 6, "passed": true}
+{"scenario": "14/9 daily limit of a closed account", "since": 14, "rule": 9, "passed": true}
+{"scenario": "14/12 daily limit in a batch", "since": 14, "rule": 12, "passed": true}
+{"scenario": "15/15 schedule", "since": 15, "rule": 15, "passed": true}
+{"scenario": "15/15 failed payments", "since": 15, "rule": 15, "passed": true}
+{"scenario": "15/15 cancel", "since": 15, "rule": 15, "passed": true}
+{"scenario": "15/15 bad payments", "since": 15, "rule": 15, "passed": true}
+{"scenario": "15/7 fees of planned payments", "since": 15, "rule": 7, "passed": true}
+{"scenario": "15/4 frozen when the day comes", "since": 15, "rule": 4, "passed": true}
+{"scenario": "15/9 closed when the day comes", "since": 15, "rule": 9, "passed": true}
+{"scenario": "15/10 holds and planned payments", "since": 15, "rule": 10, "passed": true}
+{"scenario": "15/14 daily limit and planned payments", "since": 15, "rule": 14, "passed": true}
+{"scenario": "15/11 undo a day with payments", "since": 15, "rule": 11, "passed": true}
+{"scenario": "15/6 audit of payments", "since": 15, "rule": 6, "passed": true}
+{"scenario": "15/12 payments in a batch", "since": 15, "rule": 12, "passed": true}
+{"scenario": "16/16 rename", "since": 16, "rule": 16, "passed": true}
+{"scenario": "16/16 holds follow", "since": 16, "rule": 16, "passed": true}
+{"scenario": "16/16 payments follow", "since": 16, "rule": 16, "passed": true}
+{"scenario": "16/16 settings follow", "since": 16, "rule": 16, "passed": true}
+{"scenario": "16/9 rename and closed", "since": 16, "rule": 9, "passed": true}
+{"scenario": "16/11 undo a rename", "since": 16, "rule": 11, "passed": true}
+{"scenario": "16/8 order after a rename", "since": 16, "rule": 8, "passed": true}
+{"scenario": "16/12 rename in a batch", "since": 16, "rule": 12, "passed": true}
+{"scenario": "17/17 owners", "since": 17, "rule": 17, "passed": true}
+{"scenario": "17/17 settings need the owner", "since": 17, "rule": 17, "passed": true}
+{"scenario": "17/17 holds and payments need the owner", "since": 17, "rule": 17, "passed": true}
+{"scenario": "17/17 transfers and the whole program", "since": 17, "rule": 17, "passed": true}
+{"scenario": "17/12 owners in a batch", "since": 17, "rule": 12, "passed": true}
+{"scenario": "17/1 order of the new error", "since": 17, "rule": 1, "passed": false, "first_wrong": {"command": {"do": "rename", "account": "ann", "name": "ann"}, "expected": {"ok": false, "error": "exists"}, "found": {"ok": false, "error": "not_allowed"}}}
+{"scenario": "17/11 undo an owner", "since": 17, "rule": 11, "passed": true}
+{"scenario": "17/16 owner follows a rename", "since": 17, "rule": 16, "passed": true}
+{"scenario": "18/18 minimum", "since": 18, "rule": 18, "passed": true}
+{"scenario": "18/18 minimum and credit", "since": 18, "rule": 18, "passed": true}
+{"scenario": "18/10 minimum and holds", "since": 18, "rule": 10, "passed": true}
+{"scenario": "18/7 minimum and fees", "since": 18, "rule": 7, "passed": true}
+{"scenario": "18/15 minimum and planned payments", "since": 18, "rule": 15, "passed": true}
+{"scenario": "18/17 minimum needs the owner", "since": 18, "rule": 17, "passed": true}
+{"scenario": "18/9 minimum of a closed account", "since": 18, "rule": 9, "passed": true}
+{"scenario": "18/11 undo a minimum", "since": 18, "rule": 11, "passed": true}
+{"scenario": "18/16 minimum follows a rename", "since": 18, "rule": 16, "passed": true}
+{"scenario": "19/19 split", "since": 19, "rule": 19, "passed": true}
+{"scenario": "19/19 bad splits", "since": 19, "rule": 19, "passed": false, "first_wrong": {"command": {"do": "split", "from": "z", "to": [{"account": "z", "weight": 1}], "amount": 5}, "expected": {"ok": false, "error": "unknown_account"}, "found": {"ok": false, "error": "same_account"}}}
+{"scenario": "19/3 split in the history", "since": 19, "rule": 3, "passed": true}
+{"scenario": "19/7 split pays one fee", "since": 19, "rule": 7, "passed": true}
+{"scenario": "19/4 split with a frozen account", "since": 19, "rule": 4, "passed": true}
+{"scenario": "19/9 split to a closed account", "since": 19, "rule": 9, "passed": true}
+{"scenario": "19/10 split and holds", "since": 19, "rule": 10, "passed": true}
+{"scenario": "19/11 undo a split", "since": 19, "rule": 11, "passed": true}
+{"scenario": "19/14 split and the daily limit", "since": 19, "rule": 14, "passed": true}
+{"scenario": "19/17 split needs the owner", "since": 19, "rule": 17, "passed": true}
+{"scenario": "19/18 split and the minimum", "since": 19, "rule": 18, "passed": true}
+{"scenario": "19/1 order of errors for a split", "since": 19, "rule": 1, "passed": false, "first_wrong": {"command": {"do": "split", "from": "ann", "to": [{"account": "ann", "weight": 1}, {"account": "z", "weight": 1}], "amount": 5}, "expected": {"ok": false, "error": "unknown_account"}, "found": {"ok": false, "error": "same_account"}}}

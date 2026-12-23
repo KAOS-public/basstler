@@ -1,0 +1,8 @@
+{"scenario": "1/1 basics", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 list of nothing", "since": 1, "rule": 1, "passed": true}
+{"scenario": "2/2 start", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 list by state", "since": 2, "rule": 2, "passed": true}
+{"scenario": "3/3 priorities", "since": 3, "rule": 3, "passed": true}
+{"scenario": "4/4 journal", "since": 4, "rule": 4, "passed": true}
+{"scenario": "5/5 titles and labels", "since": 5, "rule": 5, "passed": true}
+{"scenario": "5/4 labels in the journal", "since": 5, "rule": 4, "passed": true}

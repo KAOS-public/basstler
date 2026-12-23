@@ -1,0 +1,155 @@
+{"scenario": "1/1 create and show", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 title blanks dropped", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 close and reopen", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 unknown item and command", "since": 1, "rule": 1, "passed": true}
+{"scenario": "2/2 start only from open", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 list by state", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 first with state and bad first", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/1 start of a missing item", "since": 2, "rule": 1, "passed": true}
+{"scenario": "3/3 before and default", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/3 list sorted by priority then number", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/1 bad value before unknown item", "since": 3, "rule": 1, "passed": true}
+{"scenario": "3/2 first after sorting", "since": 3, "rule": 2, "passed": true}
+{"scenario": "4/4 newest entry first", "since": 4, "rule": 4, "passed": true}
+{"scenario": "4/4 priority entries and same value", "since": 4, "rule": 4, "passed": true}
+{"scenario": "4/1 journal errors in order", "since": 4, "rule": 1, "passed": true}
+{"scenario": "4/2 first on the journal", "since": 4, "rule": 2, "passed": true}
+{"scenario": "5/5 labels sorted and lower case", "since": 5, "rule": 5, "passed": true}
+{"scenario": "5/5 label twice and remove absent", "since": 5, "rule": 5, "passed": true}
+{"scenario": "5/1 edited title follows the title rule", "since": 5, "rule": 1, "passed": true}
+{"scenario": "5/1 label errors in order", "since": 5, "rule": 1, "passed": true}
+{"scenario": "5/4 title and label entries", "since": 5, "rule": 4, "passed": true}
+{"scenario": "6/6 assign and clear", "since": 6, "rule": 6, "passed": true}
+{"scenario": "6/6 unknown user after unknown item", "since": 6, "rule": 6, "passed": true}
+{"scenario": "6/1 user name length and blanks", "since": 6, "rule": 1, "passed": false, "first_wrong": {"command": {"do": "add_user", "user": "  "}, "expected": {"ok": false, "error": "bad_value"}, "found": {"ok": true}}}
+{"scenario": "6/4 assignee entries", "since": 6, "rule": 4, "passed": true}
+{"scenario": "7/7 blockers sorted and twice", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 waiting item cannot be closed", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 start while waiting", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 no cycles", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 done blocker reopened", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/1 block errors in order", "since": 7, "rule": 1, "passed": true}
+{"scenario": "7/1 wrong state before blocked", "since": 7, "rule": 1, "passed": true}
+{"scenario": "7/4 blocker entries", "since": 7, "rule": 4, "passed": true}
+{"scenario": "8/8 open parts stop closing", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/8 reopening goes all the way up", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/8 set_parent reopens a done parent", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/8 done part leaves the parent done", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/8 no cycles of parts", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/1 create with parent errors in order", "since": 8, "rule": 1, "passed": true}
+{"scenario": "8/3 set_parent answers before", "since": 8, "rule": 3, "passed": true}
+{"scenario": "8/4 parent entries and reopened parents", "since": 8, "rule": 4, "passed": true}
+{"scenario": "8/4 creating a part writes only to the parent", "since": 8, "rule": 4, "passed": true}
+{"scenario": "8/7 blocked before open parts", "since": 8, "rule": 7, "passed": true}
+{"scenario": "9/9 text in any case", "since": 9, "rule": 9, "passed": true}
+{"scenario": "9/9 all conditions together", "since": 9, "rule": 9, "passed": true}
+{"scenario": "9/9 items without assignee", "since": 9, "rule": 9, "passed": true}
+{"scenario": "9/1 search errors in order", "since": 9, "rule": 1, "passed": true}
+{"scenario": "9/2 search first and bad state", "since": 9, "rule": 2, "passed": true}
+{"scenario": "9/3 search sorted by priority", "since": 9, "rule": 3, "passed": true}
+{"scenario": "9/5 label of a search", "since": 9, "rule": 5, "passed": true}
+{"scenario": "10/10 archive and unarchive", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/10 archived item leaves lists and search", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/10 commands on an archived item", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/10 archived item named second", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/1 archive errors in order", "since": 10, "rule": 1, "passed": true}
+{"scenario": "10/4 archive entries", "since": 10, "rule": 4, "passed": true}
+{"scenario": "10/6 unknown user before archived", "since": 10, "rule": 6, "passed": true}
+{"scenario": "10/7 archived blocker counts as done", "since": 10, "rule": 7, "passed": true}
+{"scenario": "10/8 archived parent stops reopening", "since": 10, "rule": 8, "passed": true}
+{"scenario": "10/8 archived part does not stop closing", "since": 10, "rule": 8, "passed": true}
+{"scenario": "11/11 load of a user", "since": 11, "rule": 11, "passed": true}
+{"scenario": "11/11 done items do not count", "since": 11, "rule": 11, "passed": true}
+{"scenario": "11/1 estimate errors in order", "since": 11, "rule": 1, "passed": true}
+{"scenario": "11/3 share rounded down and of nothing", "since": 11, "rule": 3, "passed": true}
+{"scenario": "11/4 estimate entries", "since": 11, "rule": 4, "passed": true}
+{"scenario": "11/6 load of an unknown user", "since": 11, "rule": 6, "passed": true}
+{"scenario": "11/8 a reopened parent counts again", "since": 11, "rule": 8, "passed": true}
+{"scenario": "11/10 archived items and estimates", "since": 11, "rule": 10, "passed": true}
+{"scenario": "12/12 protection needs a member", "since": 12, "rule": 12, "passed": true}
+{"scenario": "12/12 guests may only create", "since": 12, "rule": 12, "passed": true}
+{"scenario": "12/12 every changing command is protected", "since": 12, "rule": 12, "passed": true}
+{"scenario": "12/12 reading stays free", "since": 12, "rule": 12, "passed": true}
+{"scenario": "12/1 place of not allowed", "since": 12, "rule": 1, "passed": true}
+{"scenario": "12/3 set_role answers before", "since": 12, "rule": 3, "passed": true}
+{"scenario": "12/4 entries name the giver", "since": 12, "rule": 4, "passed": true}
+{"scenario": "12/6 role of an unknown user", "since": 12, "rule": 6, "passed": true}
+{"scenario": "12/7 blocker and by", "since": 12, "rule": 7, "passed": true}
+{"scenario": "12/8 reopened parent names the giver", "since": 12, "rule": 8, "passed": true}
+{"scenario": "12/10 not allowed before archived", "since": 12, "rule": 10, "passed": true}
+{"scenario": "13/13 limit on starting", "since": 13, "rule": 13, "passed": true}
+{"scenario": "13/13 limit on assigning", "since": 13, "rule": 13, "passed": true}
+{"scenario": "13/13 limit below the present number", "since": 13, "rule": 13, "passed": true}
+{"scenario": "13/1 wrong state before too much work", "since": 13, "rule": 1, "passed": true}
+{"scenario": "13/3 set_limit answers before", "since": 13, "rule": 3, "passed": true}
+{"scenario": "13/4 refused work leaves no entry", "since": 13, "rule": 4, "passed": true}
+{"scenario": "13/6 limit of an unknown user", "since": 13, "rule": 6, "passed": true}
+{"scenario": "13/7 waiting item and limit", "since": 13, "rule": 7, "passed": true}
+{"scenario": "13/12 limits while protected", "since": 13, "rule": 12, "passed": true}
+{"scenario": "14/14 labels parts and waiting items", "since": 14, "rule": 14, "passed": true}
+{"scenario": "14/14 done items and the same item", "since": 14, "rule": 14, "passed": true}
+{"scenario": "14/14 cycle by waiting", "since": 14, "rule": 14, "passed": true}
+{"scenario": "14/14 cycle by parts", "since": 14, "rule": 14, "passed": true}
+{"scenario": "14/1 merge errors in order", "since": 14, "rule": 1, "passed": true}
+{"scenario": "14/4 entries of a merge", "since": 14, "rule": 4, "passed": true}
+{"scenario": "14/5 merged labels are sorted", "since": 14, "rule": 5, "passed": true}
+{"scenario": "14/7 waiting goes on after a merge", "since": 14, "rule": 7, "passed": true}
+{"scenario": "14/8 parts go on after a merge", "since": 14, "rule": 8, "passed": true}
+{"scenario": "14/9 search after a merge", "since": 14, "rule": 9, "passed": true}
+{"scenario": "14/10 merge with an archived item", "since": 14, "rule": 10, "passed": true}
+{"scenario": "14/10 merge would change an archived part", "since": 14, "rule": 10, "passed": true}
+{"scenario": "14/10 merge would change an archived waiting item", "since": 14, "rule": 10, "passed": true}
+{"scenario": "14/11 hours of a merged item", "since": 14, "rule": 11, "passed": true}
+{"scenario": "14/12 merge while protected", "since": 14, "rule": 12, "passed": true}
+{"scenario": "14/13 merge frees a place", "since": 14, "rule": 13, "passed": true}
+{"scenario": "15/15 all or nothing", "since": 15, "rule": 15, "passed": true}
+{"scenario": "15/15 changes that are not allowed", "since": 15, "rule": 15, "passed": true}
+{"scenario": "15/15 order of the items counts", "since": 15, "rule": 15, "passed": true}
+{"scenario": "15/1 missing item and bad value", "since": 15, "rule": 1, "passed": true}
+{"scenario": "15/2 start many", "since": 15, "rule": 2, "passed": true}
+{"scenario": "15/3 no before in a bulk answer", "since": 15, "rule": 3, "passed": true}
+{"scenario": "15/4 entries of a bulk command", "since": 15, "rule": 4, "passed": true}
+{"scenario": "15/5 labels at once", "since": 15, "rule": 5, "passed": true}
+{"scenario": "15/6 assign at once", "since": 15, "rule": 6, "passed": true}
+{"scenario": "15/7 blockers at once", "since": 15, "rule": 7, "passed": true}
+{"scenario": "15/7 waiting item in a bulk command", "since": 15, "rule": 7, "passed": true}
+{"scenario": "15/8 parts at once", "since": 15, "rule": 8, "passed": true}
+{"scenario": "15/10 archive at once", "since": 15, "rule": 10, "passed": true}
+{"scenario": "15/11 estimates at once", "since": 15, "rule": 11, "passed": true}
+{"scenario": "15/12 bulk while protected", "since": 15, "rule": 12, "passed": true}
+{"scenario": "15/13 limit in a bulk command", "since": 15, "rule": 13, "passed": true}
+{"scenario": "15/14 merge many into one", "since": 15, "rule": 14, "passed": true}
+{"scenario": "16/16 plan and look", "since": 16, "rule": 16, "passed": true}
+{"scenario": "16/16 capacity when planning", "since": 16, "rule": 16, "passed": true}
+{"scenario": "16/16 capacity when reopening", "since": 16, "rule": 16, "passed": true}
+{"scenario": "16/16 unknown sprint and name in use", "since": 16, "rule": 16, "passed": true}
+{"scenario": "16/1 sprint name and capacity", "since": 16, "rule": 1, "passed": false, "first_wrong": {"command": {"do": "add_sprint", "sprint": " ", "capacity": 5}, "expected": {"ok": false, "error": "bad_value"}, "found": {"ok": true}}}
+{"scenario": "16/2 first in a sprint", "since": 16, "rule": 2, "passed": true}
+{"scenario": "16/3 progress rounded down and of nothing", "since": 16, "rule": 3, "passed": true}
+{"scenario": "16/3 sprint sorted by priority", "since": 16, "rule": 3, "passed": true}
+{"scenario": "16/4 sprint entries", "since": 16, "rule": 4, "passed": true}
+{"scenario": "16/8 new part would overfill the sprint", "since": 16, "rule": 8, "passed": true}
+{"scenario": "16/8 reopened part would overfill the sprint", "since": 16, "rule": 8, "passed": true}
+{"scenario": "16/10 archived items in a sprint", "since": 16, "rule": 10, "passed": true}
+{"scenario": "16/11 done hours do not count in a sprint", "since": 16, "rule": 11, "passed": true}
+{"scenario": "16/12 sprints while protected", "since": 16, "rule": 12, "passed": true}
+{"scenario": "16/14 merge in a sprint", "since": 16, "rule": 14, "passed": true}
+{"scenario": "16/15 plan many", "since": 16, "rule": 15, "passed": true}
+{"scenario": "17/17 open items move on", "since": 17, "rule": 17, "passed": true}
+{"scenario": "17/17 into nothing", "since": 17, "rule": 17, "passed": true}
+{"scenario": "17/17 closed sprint is unknown", "since": 17, "rule": 17, "passed": true}
+{"scenario": "17/1 name of a closed sprint stays taken", "since": 17, "rule": 1, "passed": false, "first_wrong": {"command": {"do": "add_sprint", "sprint": " may ", "capacity": 5}, "expected": {"ok": false, "error": "exists"}, "found": {"ok": true}}}
+{"scenario": "17/3 closed sprint sorted with progress", "since": 17, "rule": 3, "passed": true}
+{"scenario": "17/4 entries when a sprint closes", "since": 17, "rule": 4, "passed": true}
+{"scenario": "17/10 archived item keeps the closed sprint", "since": 17, "rule": 10, "passed": true}
+{"scenario": "17/11 done hours do not move", "since": 17, "rule": 11, "passed": true}
+{"scenario": "17/12 closing a sprint while protected", "since": 17, "rule": 12, "passed": true}
+{"scenario": "17/15 bulk with closed sprints", "since": 17, "rule": 15, "passed": true}
+{"scenario": "17/16 target sprint too small", "since": 17, "rule": 16, "passed": true}
+{"scenario": "18/18 list begins with five", "since": 18, "rule": 18, "passed": true}
+{"scenario": "18/18 sprint begins with five", "since": 18, "rule": 18, "passed": true}
+{"scenario": "18/18 waiting item may be started", "since": 18, "rule": 18, "passed": true}
+{"scenario": "18/18 bulk on waiting items", "since": 18, "rule": 18, "passed": true}
+{"scenario": "18/18 merge and waiting items", "since": 18, "rule": 18, "passed": true}
+{"scenario": "18/7 still no cycles and no blocker for done items", "since": 18, "rule": 7, "passed": true}
+{"scenario": "18/13 limit for a waiting item", "since": 18, "rule": 13, "passed": true}

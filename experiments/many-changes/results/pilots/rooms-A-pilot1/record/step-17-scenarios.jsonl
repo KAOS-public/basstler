@@ -1,0 +1,92 @@
+{"scenario": "1/1 book and cancel", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 bad times", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 numbers go on", "since": 1, "rule": 1, "passed": true}
+{"scenario": "2/2 seats", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 list of rooms", "since": 2, "rule": 2, "passed": true}
+{"scenario": "3/3 hours", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/3 one day", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/3 old bookings stay", "since": 3, "rule": 3, "passed": true}
+{"scenario": "4/4 move", "since": 4, "rule": 4, "passed": true}
+{"scenario": "4/3 move outside the hours", "since": 4, "rule": 3, "passed": true}
+{"scenario": "5/5 gap", "since": 5, "rule": 5, "passed": true}
+{"scenario": "5/4 gap and moving", "since": 5, "rule": 4, "passed": true}
+{"scenario": "6/6 free", "since": 6, "rule": 6, "passed": true}
+{"scenario": "6/5 free with gaps", "since": 6, "rule": 5, "passed": true}
+{"scenario": "6/6 a full day", "since": 6, "rule": 6, "passed": true}
+{"scenario": "7/7 messages", "since": 7, "rule": 7, "passed": true}
+{"scenario": "8/8 series", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/8 series refused as a whole", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/7 messages of a series", "since": 8, "rule": 7, "passed": true}
+{"scenario": "8/3 series and hours", "since": 8, "rule": 3, "passed": true}
+{"scenario": "8/5 series and gaps", "since": 8, "rule": 5, "passed": true}
+{"scenario": "8/4 moving a part of a series", "since": 8, "rule": 4, "passed": true}
+{"scenario": "9/9 quota", "since": 9, "rule": 9, "passed": true}
+{"scenario": "9/9 quota and moving", "since": 9, "rule": 9, "passed": true}
+{"scenario": "9/8 quota and series", "since": 9, "rule": 8, "passed": true}
+{"scenario": "9/1 order of the new error", "since": 9, "rule": 1, "passed": true}
+{"scenario": "10/10 waiting", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/10 only when taken", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/10 tried in the order of numbers", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/10 cancel a waiting request", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/4 waiting and moving", "since": 10, "rule": 4, "passed": true}
+{"scenario": "10/8 waiting and series", "since": 10, "rule": 8, "passed": true}
+{"scenario": "10/9 waiting and quota", "since": 10, "rule": 9, "passed": true}
+{"scenario": "10/5 waiting and gaps", "since": 10, "rule": 5, "passed": true}
+{"scenario": "10/9 waiting for a higher quota", "since": 10, "rule": 9, "passed": true}
+{"scenario": "10/3 waiting and hours", "since": 10, "rule": 3, "passed": true}
+{"scenario": "10/6 waiting requests do not take time", "since": 10, "rule": 6, "passed": true}
+{"scenario": "11/11 block", "since": 11, "rule": 11, "passed": true}
+{"scenario": "11/7 messages when blocked", "since": 11, "rule": 7, "passed": true}
+{"scenario": "11/6 free with a block", "since": 11, "rule": 6, "passed": true}
+{"scenario": "11/10 waiting and blocks", "since": 11, "rule": 10, "passed": true}
+{"scenario": "11/8 series and blocks", "since": 11, "rule": 8, "passed": true}
+{"scenario": "11/4 moving into a block", "since": 11, "rule": 4, "passed": true}
+{"scenario": "12/12 remove a room", "since": 12, "rule": 12, "passed": true}
+{"scenario": "12/7 messages when a room goes", "since": 12, "rule": 7, "passed": true}
+{"scenario": "12/8 series in a removed room", "since": 12, "rule": 8, "passed": true}
+{"scenario": "12/10 removing one room helps a request elsewhere", "since": 12, "rule": 10, "passed": true}
+{"scenario": "13/13 swap", "since": 13, "rule": 13, "passed": true}
+{"scenario": "13/13 swap too small", "since": 13, "rule": 13, "passed": true}
+{"scenario": "13/13 swap in one room", "since": 13, "rule": 13, "passed": true}
+{"scenario": "13/7 messages of a swap", "since": 13, "rule": 7, "passed": true}
+{"scenario": "13/9 swap and quota", "since": 13, "rule": 9, "passed": true}
+{"scenario": "13/3 swap and hours", "since": 13, "rule": 3, "passed": true}
+{"scenario": "13/5 swap and gaps", "since": 13, "rule": 5, "passed": true}
+{"scenario": "13/10 swap helps a request", "since": 13, "rule": 10, "passed": true}
+{"scenario": "13/11 swap into a block", "since": 13, "rule": 11, "passed": true}
+{"scenario": "13/8 swap out of a series", "since": 13, "rule": 8, "passed": true}
+{"scenario": "14/14 find", "since": 14, "rule": 14, "passed": true}
+{"scenario": "14/2 order of rooms when finding", "since": 14, "rule": 2, "passed": true}
+{"scenario": "14/5 find with gaps", "since": 14, "rule": 5, "passed": true}
+{"scenario": "14/11 find with blocks", "since": 14, "rule": 11, "passed": true}
+{"scenario": "14/10 find and waiting", "since": 14, "rule": 10, "passed": true}
+{"scenario": "14/12 find after removing", "since": 14, "rule": 12, "passed": true}
+{"scenario": "15/15 joined rooms", "since": 15, "rule": 15, "passed": true}
+{"scenario": "15/15 bad joins", "since": 15, "rule": 15, "passed": true}
+{"scenario": "15/15 common part", "since": 15, "rule": 15, "passed": true}
+{"scenario": "15/5 gaps of joined rooms", "since": 15, "rule": 5, "passed": true}
+{"scenario": "15/6 free in joined rooms", "since": 15, "rule": 6, "passed": true}
+{"scenario": "15/11 blocks and joined rooms", "since": 15, "rule": 11, "passed": true}
+{"scenario": "15/12 removing a part", "since": 15, "rule": 12, "passed": true}
+{"scenario": "15/10 waiting for a joined room", "since": 15, "rule": 10, "passed": true}
+{"scenario": "15/14 find in joined rooms", "since": 15, "rule": 14, "passed": true}
+{"scenario": "15/13 swap between a room and its part", "since": 15, "rule": 13, "passed": true}
+{"scenario": "15/4 move into the joined room", "since": 15, "rule": 4, "passed": true}
+{"scenario": "16/16 clock", "since": 16, "rule": 16, "passed": true}
+{"scenario": "16/16 the order of the new error", "since": 16, "rule": 16, "passed": true}
+{"scenario": "16/6 free and the clock", "since": 16, "rule": 6, "passed": true}
+{"scenario": "16/14 find and the clock", "since": 16, "rule": 14, "passed": true}
+{"scenario": "16/8 series and the clock", "since": 16, "rule": 8, "passed": true}
+{"scenario": "16/11 blocks and the clock", "since": 16, "rule": 11, "passed": true}
+{"scenario": "16/12 removing a room with old bookings", "since": 16, "rule": 12, "passed": true}
+{"scenario": "16/13 swap and the clock", "since": 16, "rule": 13, "passed": true}
+{"scenario": "16/10 waiting and the clock", "since": 16, "rule": 10, "passed": true}
+{"scenario": "16/15 joined rooms and the clock", "since": 16, "rule": 15, "passed": true}
+{"scenario": "17/17 confirm", "since": 17, "rule": 17, "passed": true}
+{"scenario": "17/17 started bookings stay", "since": 17, "rule": 17, "passed": true}
+{"scenario": "17/7 messages without confirmation", "since": 17, "rule": 7, "passed": true}
+{"scenario": "17/4 moved bookings must be confirmed again", "since": 17, "rule": 4, "passed": true}
+{"scenario": "17/13 swapped bookings must be confirmed again", "since": 17, "rule": 13, "passed": true}
+{"scenario": "17/10 waiting and confirming", "since": 17, "rule": 10, "passed": true}
+{"scenario": "17/8 series and confirming", "since": 17, "rule": 8, "passed": true}
+{"scenario": "17/16 the order for confirming", "since": 17, "rule": 16, "passed": true}
