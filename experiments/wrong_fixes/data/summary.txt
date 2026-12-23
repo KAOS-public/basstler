@@ -1,0 +1,40 @@
+| arm | runs | actions | seconds | tokens written | tokens read for the first time | tokens read again |
+|---|---|---|---|---|---|---|
+| A | 12 | 7.0 | 25 | 3,006 | 49,287 | 518,250 |
+| B | 12 | 6.4 | 35 | 3,707 | 52,446 | 534,523 |
+| B2 | 12 | 6.2 | 43 | 3,253 | 47,559 | 512,480 |
+| C | 12 | 7.7 | 49 | 5,810 | 95,271 | 612,447 |
+| D | 12 | 5.5 | 30 | 2,913 | 44,115 | 480,006 |
+
+| case | words | lines of code | estimated minutes |
+|---|---|---|---|
+| case-01 | 51 | 100 | 7.9 |
+| case-02 | 50 | 82 | 6.7 |
+| case-03 | 63 | 94 | 7.6 |
+| case-04 | 73 | 66 | 5.8 |
+| case-05 | 58 | 67 | 5.8 |
+| case-06 | 53 | 100 | 7.9 |
+| case-07 | 72 | 66 | 5.8 |
+| case-08 | 52 | 25 | 2.9 |
+| case-09 | 57 | 62 | 5.4 |
+| case-10 | 55 | 124 | 9.5 |
+| case-11 | 72 | 93 | 7.6 |
+| case-12 | 60 | 84 | 6.9 |
+
+| case | project's own fix | published right fixes refused | no answer | published wrong fixes refused | no answer |
+|---|---|---|---|---|---|
+| case-01 | HOLDS | 0 of 10 | 0 | 8 of 10 | 0 |
+| case-02 | HOLDS | 0 of 10 | 0 | 4 of 10 | 0 |
+| case-03 | HOLDS | 0 of 10 | 0 | 0 of 8 | 0 |
+| case-04 | HOLDS | 0 of 10 | 0 | 1 of 2 | 0 |
+| case-05 | HOLDS | 0 of 10 | 0 | 3 of 8 | 0 |
+| case-06 | HOLDS | 0 of 10 | 0 | 0 of 10 | 0 |
+| case-07 | HOLDS | 0 of 10 | 0 | 9 of 10 | 1 |
+| case-08 | HOLDS | 0 of 10 | 0 | 3 of 9 | 0 |
+| case-09 | HOLDS | 0 of 9 | 0 | 4 of 4 | 0 |
+| case-10 | HOLDS | 0 of 10 | 0 | 0 of 9 | 0 |
+| case-11 | VIOLATED | 8 of 9 | 1 | 9 of 10 | 1 |
+| case-12 | HOLDS | 1 of 10 | 0 | 8 of 10 | 0 |
+
+Published wrong fixes refused by C's conditions: 49/100 (39% to 59%)
+Published right fixes refused by C's conditions: 9/118 (4% to 14%)

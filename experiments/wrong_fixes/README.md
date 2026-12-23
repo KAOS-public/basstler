@@ -1,6 +1,6 @@
 # Experiment: conditions written before the fix
 
-`PROTOCOL.md` says what was asked and how, and was pushed before any arm ran.
+`PROTOCOL.md` says what was asked and how, and was pushed before any arm ran. `RESULTS.md` says what came out.
 
 | path | what it is |
 |---|---|
@@ -18,7 +18,7 @@
 | decisions, shares, intervals, paired tests (`data/score.txt`) | `score` | no |
 | tokens, time, minutes to read, the larger check (`data/summary.txt`) | `summarize_costs` | no |
 | what the program found for each condition | `check_conditions C` | yes |
-| the conditions on 21 other fixes of each task | `check_published_fixes <datasets> C` | yes |
+| the conditions on the project's own and up to 20 published fixes of each task | `check_published_fixes <datasets> C` | yes |
 | the refused right fixes against the project's own | `check_refusal_inputs` | yes |
 
 `runs/<run>/transcript.json` holds everything a reader said, did and got back, without the general system text of the tool and with paths of the machine removed. `data/run_costs.json` lists, for each run, the actions that were read by hand to check blindness.

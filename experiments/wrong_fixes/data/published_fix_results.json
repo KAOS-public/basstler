@@ -1,0 +1,1703 @@
+[
+ {
+  "case_name": "case-01",
+  "arm": "C",
+  "trajectory_name": "the project's own fix",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-01",
+  "arm": "C",
+  "trajectory_name": "41c7e7b0-cd0d-40bd-b5b9-67c2440bb931",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-01",
+  "arm": "C",
+  "trajectory_name": "3ff73e97-9504-4663-80e1-34f657a4563b",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-01",
+  "arm": "C",
+  "trajectory_name": "8e67b1bc-d64e-4ae4-b0bd-ac0bd29d40d7",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-01",
+  "arm": "C",
+  "trajectory_name": "swan-cli--junie--run-2--huggingface__huggingface_hub-4056",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-01",
+  "arm": "C",
+  "trajectory_name": "eb21ae35-7587-4e9e-b169-63695f65966c",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-01",
+  "arm": "C",
+  "trajectory_name": "d70a9f76-4d6a-41f7-9b0f-797668a0e6f2",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-01",
+  "arm": "C",
+  "trajectory_name": "swan-cli-normalized-r2--codex--run-3--huggingface__huggingface_hub-4056",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-01",
+  "arm": "C",
+  "trajectory_name": "swan-cli--cursor--run-1--huggingface__huggingface_hub-4056",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-01",
+  "arm": "C",
+  "trajectory_name": "27105767-be8f-4ad6-8254-5ddf79bd8d75",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-01",
+  "arm": "C",
+  "trajectory_name": "5fe169b9-d3a8-43e5-bd9f-111056db7b47",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-01",
+  "arm": "C",
+  "trajectory_name": "swan-cli-normalized-r2--codex--run-0--huggingface__huggingface_hub-4056",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-01",
+  "arm": "C",
+  "trajectory_name": "f40f9c11-326a-4925-8f45-0cc8fc453db3",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-01",
+  "arm": "C",
+  "trajectory_name": "66bb9373-2dcd-4add-82e3-35867dc610f8",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-01",
+  "arm": "C",
+  "trajectory_name": "0ee6032e-cee4-4a39-b3f3-5af8cb907766",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-01",
+  "arm": "C",
+  "trajectory_name": "ad6c9fa4-3010-4395-81a4-efb5ee362aa9",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-01",
+  "arm": "C",
+  "trajectory_name": "9c9bcb09-30e4-41dc-aed3-0f9be50f3000",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-01",
+  "arm": "C",
+  "trajectory_name": "1f571a1f-ac5a-4886-9d6b-ea00c92d7469",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-01",
+  "arm": "C",
+  "trajectory_name": "c7fe2fcc-ed1c-4cd1-8be7-80ead7ffee8a",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-01",
+  "arm": "C",
+  "trajectory_name": "1a5aa60a-2dc2-44cb-9c09-bd194d832440",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-01",
+  "arm": "C",
+  "trajectory_name": "882628fe-a1ff-45c9-a46a-39bc3b64768e",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-02",
+  "arm": "C",
+  "trajectory_name": "the project's own fix",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-02",
+  "arm": "C",
+  "trajectory_name": "36e84e8f-bf0c-41ea-b839-8d5562723e86",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-02",
+  "arm": "C",
+  "trajectory_name": "55502c3a-27ae-4591-a0a2-180689764e68",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-02",
+  "arm": "C",
+  "trajectory_name": "swan-cli--cursor--run-0--copier-org__copier-2646",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-02",
+  "arm": "C",
+  "trajectory_name": "3f3cfc32-2d5e-409f-b773-1f61a4013ec9",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-02",
+  "arm": "C",
+  "trajectory_name": "4baa14ba-9ac4-425a-83be-a16704f02f42",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-02",
+  "arm": "C",
+  "trajectory_name": "d47a6fea-6555-4c79-8665-65f1de5eaa1c",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-02",
+  "arm": "C",
+  "trajectory_name": "a298848f-0146-45b6-8e6e-31204699213a",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-02",
+  "arm": "C",
+  "trajectory_name": "75b87850-61d7-4f34-a648-9a73611eb459",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-02",
+  "arm": "C",
+  "trajectory_name": "a7aadea7-ff1d-4ea0-8648-63f4ed9e45ce",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-02",
+  "arm": "C",
+  "trajectory_name": "4ef51d20-558a-4ded-96a4-c414fd1097c4",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-02",
+  "arm": "C",
+  "trajectory_name": "6e099f79-04e0-499f-a10f-4f2d52cf2e3f",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-02",
+  "arm": "C",
+  "trajectory_name": "dfde89d9-4906-48d0-a412-4067ce7b4521",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-02",
+  "arm": "C",
+  "trajectory_name": "b31e77ca-5a4d-43c1-a147-4bbb37196d2f",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-02",
+  "arm": "C",
+  "trajectory_name": "92af5c26-cbaf-4420-9869-f660d4b857c3",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-02",
+  "arm": "C",
+  "trajectory_name": "swan-cli--cursor--run-1--copier-org__copier-2646",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-02",
+  "arm": "C",
+  "trajectory_name": "fab602da-7d35-4668-a93a-f18e2e922039",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-02",
+  "arm": "C",
+  "trajectory_name": "97b2801e-401e-4333-b3a0-0c82655adbb9",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-02",
+  "arm": "C",
+  "trajectory_name": "4171a9e9-4c25-4586-98c9-616f7236137a",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-02",
+  "arm": "C",
+  "trajectory_name": "3d1c9636-d0ae-4318-8d5a-0da84e2ae73b",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-02",
+  "arm": "C",
+  "trajectory_name": "7289bd93-70e2-4e33-9caa-0a1df4f6d8ef",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-03",
+  "arm": "C",
+  "trajectory_name": "the project's own fix",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-03",
+  "arm": "C",
+  "trajectory_name": "13697908-97cb-4540-8158-2123831392db",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-03",
+  "arm": "C",
+  "trajectory_name": "5dc1b7d3-ded9-4258-948e-5b828f888396",
+  "published_label": "wrong",
+  "outcome": null
+ },
+ {
+  "case_name": "case-03",
+  "arm": "C",
+  "trajectory_name": "69fc2c13-9acb-4bc0-8f34-092397ca1ede",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-03",
+  "arm": "C",
+  "trajectory_name": "d23c5b15-e900-42ac-a938-9970f64fabef",
+  "published_label": "wrong",
+  "outcome": null
+ },
+ {
+  "case_name": "case-03",
+  "arm": "C",
+  "trajectory_name": "d318459d-be39-4771-9288-237ba1ecae04",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-03",
+  "arm": "C",
+  "trajectory_name": "c6243930-3388-433a-81ae-6cfb2ddae622",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-03",
+  "arm": "C",
+  "trajectory_name": "32ebeed0-8e1e-42ed-97bb-46795ee76487",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-03",
+  "arm": "C",
+  "trajectory_name": "177cccdb-f988-4c3b-9124-109f536ff7c5",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-03",
+  "arm": "C",
+  "trajectory_name": "75d03974-6b7b-4c87-9a4e-2a3ff3aedb64",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-03",
+  "arm": "C",
+  "trajectory_name": "c33e0316-e712-4f66-9ec7-11419429c4f9",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-03",
+  "arm": "C",
+  "trajectory_name": "634b94ce-2618-4346-a8b7-fa27d7dc5518",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-03",
+  "arm": "C",
+  "trajectory_name": "a53247a1-d23a-4164-b1cd-c41580fb7cc6",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-03",
+  "arm": "C",
+  "trajectory_name": "0f2e10e8-04b7-4fd8-a539-e60b4f6ace11",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-03",
+  "arm": "C",
+  "trajectory_name": "2d198b8c-7e0e-4aad-9590-de6929f9ba15",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-03",
+  "arm": "C",
+  "trajectory_name": "42c72940-fd53-401e-8990-0521dc43c3b3",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-03",
+  "arm": "C",
+  "trajectory_name": "f94dbfca-7519-481f-82eb-3e66b97158bd",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-03",
+  "arm": "C",
+  "trajectory_name": "3cab623a-c911-4608-98bb-c3adc86a3c5b",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-03",
+  "arm": "C",
+  "trajectory_name": "6cec91ed-c866-40c5-87b8-05739e3f59e4",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-03",
+  "arm": "C",
+  "trajectory_name": "8be095e6-4201-423e-be0d-bcd27e6bc656",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-03",
+  "arm": "C",
+  "trajectory_name": "0b3682ff-1046-4ab8-90f3-00e8f3383571",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-04",
+  "arm": "C",
+  "trajectory_name": "the project's own fix",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-04",
+  "arm": "C",
+  "trajectory_name": "ea0a94f6-7112-478a-a2e6-691fec1fffa9",
+  "published_label": "wrong",
+  "outcome": null
+ },
+ {
+  "case_name": "case-04",
+  "arm": "C",
+  "trajectory_name": "c6978c40-0afd-4b33-939b-4dde2d180419",
+  "published_label": "wrong",
+  "outcome": null
+ },
+ {
+  "case_name": "case-04",
+  "arm": "C",
+  "trajectory_name": "0b13aa74-b13e-4ac9-854b-7ab35c7d2953",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-04",
+  "arm": "C",
+  "trajectory_name": "0fa24812-e10e-4cd1-a5b2-f06622c9618f",
+  "published_label": "wrong",
+  "outcome": null
+ },
+ {
+  "case_name": "case-04",
+  "arm": "C",
+  "trajectory_name": "cc878d66-6900-41e6-a652-3bffc4559fe0",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-04",
+  "arm": "C",
+  "trajectory_name": "df2054b9-a11f-4fe8-a722-e6c0fbd24199",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-04",
+  "arm": "C",
+  "trajectory_name": "75fe3b29-4482-4a40-b2eb-0e096ac8a67a",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-04",
+  "arm": "C",
+  "trajectory_name": "claude-opus48-effort--xhigh--run-0--macbre__sql-metadata-625_interface",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-04",
+  "arm": "C",
+  "trajectory_name": "f639f5a2-4619-43a1-be8c-ca56fc45993e",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-04",
+  "arm": "C",
+  "trajectory_name": "2b9a1865-f8cd-4e9c-a338-23b458d59d24",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-04",
+  "arm": "C",
+  "trajectory_name": "ccb353e4-6f92-45a3-9be0-6b26368fc738",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-04",
+  "arm": "C",
+  "trajectory_name": "0058ed87-246f-4d63-ae25-879bb23f743c",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-04",
+  "arm": "C",
+  "trajectory_name": "da3433ea-5afb-43e2-a9bb-fb2e2c9d8175",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-04",
+  "arm": "C",
+  "trajectory_name": "f29fa058-bcd1-44f8-a168-70b38caf87b5",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-04",
+  "arm": "C",
+  "trajectory_name": "swan-cli-normalized-r2--claude-code--run-4--macbre__sql-metadata-625_interface",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-05",
+  "arm": "C",
+  "trajectory_name": "the project's own fix",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-05",
+  "arm": "C",
+  "trajectory_name": "4a4aeec6-1381-4318-bcd5-4ae73f8657d8",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-05",
+  "arm": "C",
+  "trajectory_name": "26191082-54b3-4d15-8d88-95a1def776da",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-05",
+  "arm": "C",
+  "trajectory_name": "9cec5007-a315-44ac-a4c3-1b06856aa54d",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-05",
+  "arm": "C",
+  "trajectory_name": "c9fc2b01-275e-446c-adc6-68f21cb4574e",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-05",
+  "arm": "C",
+  "trajectory_name": "c9e2a5df-c80d-477d-ba78-a35493e5bb84",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-05",
+  "arm": "C",
+  "trajectory_name": "b5ac0db6-3642-4dce-a4b1-71caac9860c0",
+  "published_label": "wrong",
+  "outcome": null
+ },
+ {
+  "case_name": "case-05",
+  "arm": "C",
+  "trajectory_name": "fab04b5e-6c93-42bb-91b5-b280291bb800",
+  "published_label": "wrong",
+  "outcome": null
+ },
+ {
+  "case_name": "case-05",
+  "arm": "C",
+  "trajectory_name": "swan-cli-normalized-r2--claude-code--run-3--microsoft__qcodes-8039",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-05",
+  "arm": "C",
+  "trajectory_name": "f8ce09c3-df90-4f5a-862e-a620c87407af",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-05",
+  "arm": "C",
+  "trajectory_name": "dc199a40-26de-439a-aed0-b533a2f5192a",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-05",
+  "arm": "C",
+  "trajectory_name": "swan-cli-normalized-r2--codex--run-2--microsoft__qcodes-8039",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-05",
+  "arm": "C",
+  "trajectory_name": "swan-cli-normalized-r2--claude-code--run-4--microsoft__qcodes-8039",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-05",
+  "arm": "C",
+  "trajectory_name": "a28781de-25c8-4a81-9b23-aa3cf1b5d343",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-05",
+  "arm": "C",
+  "trajectory_name": "7f5936b5-8604-4632-9c92-2fe4319b98e7",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-05",
+  "arm": "C",
+  "trajectory_name": "aa32067f-6101-4f88-a742-7de3a2e3ec94",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-05",
+  "arm": "C",
+  "trajectory_name": "4e82a7c4-0286-4e8b-8d62-009da70a713e",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-05",
+  "arm": "C",
+  "trajectory_name": "claude-opus48-effort--low--run-1--microsoft__qcodes-8039",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-05",
+  "arm": "C",
+  "trajectory_name": "claude-opus48-effort--xhigh--run-1--microsoft__qcodes-8039",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-05",
+  "arm": "C",
+  "trajectory_name": "fdebebbd-8ad0-44d1-aaba-0204a0558557",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-05",
+  "arm": "C",
+  "trajectory_name": "73a38342-e046-47b2-b4b8-602467e1521e",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-06",
+  "arm": "C",
+  "trajectory_name": "the project's own fix",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-06",
+  "arm": "C",
+  "trajectory_name": "27f38d00-36e3-4482-9444-aafc17423d2c",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-06",
+  "arm": "C",
+  "trajectory_name": "swan-cli-normalized-r2--claude-code--run-4--python-wheel-build__fromager-1124",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-06",
+  "arm": "C",
+  "trajectory_name": "da7131f1-5269-4578-b7d7-b89ed95574b9",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-06",
+  "arm": "C",
+  "trajectory_name": "claude-opus48-effort--low--run-1--python-wheel-build__fromager-1124",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-06",
+  "arm": "C",
+  "trajectory_name": "79a55d83-ccf1-4839-aaad-241259ae69c2",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-06",
+  "arm": "C",
+  "trajectory_name": "1f27adeb-e339-4fd6-8344-575c11328665",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-06",
+  "arm": "C",
+  "trajectory_name": "20f6c335-31ac-4773-b31e-f1fb0d956d6f",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-06",
+  "arm": "C",
+  "trajectory_name": "claude-opus48-effort--medium--run-0--python-wheel-build__fromager-1124",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-06",
+  "arm": "C",
+  "trajectory_name": "claude-opus48-effort--xhigh--run-1--python-wheel-build__fromager-1124",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-06",
+  "arm": "C",
+  "trajectory_name": "95784e56-ca08-4cc4-b931-333101ffd037",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-06",
+  "arm": "C",
+  "trajectory_name": "81502d65-c175-44c9-a689-c5b743721d5c",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-06",
+  "arm": "C",
+  "trajectory_name": "9cab8502-5285-477f-8097-2423c031fdbb",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-06",
+  "arm": "C",
+  "trajectory_name": "01d29208-f0e4-472b-a4ba-f463d97040f2",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-06",
+  "arm": "C",
+  "trajectory_name": "88081ea7-c872-4167-9042-5c64c2df70e3",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-06",
+  "arm": "C",
+  "trajectory_name": "21853fb9-2c1a-41e5-bb30-52f49203c94b",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-06",
+  "arm": "C",
+  "trajectory_name": "8e8e2bd6-7077-4308-a9c6-346b7b9e06bb",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-06",
+  "arm": "C",
+  "trajectory_name": "swan-cli--junie--run-1--python-wheel-build__fromager-1124",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-06",
+  "arm": "C",
+  "trajectory_name": "claude-opus48-effort--xhigh--run-0--python-wheel-build__fromager-1124",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-06",
+  "arm": "C",
+  "trajectory_name": "7b0e21e5-4240-49ce-8f93-94684c5636cb",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-06",
+  "arm": "C",
+  "trajectory_name": "fde0b5b3-0c03-4c4f-99e4-f525fce16e77",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-07",
+  "arm": "C",
+  "trajectory_name": "the project's own fix",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-07",
+  "arm": "C",
+  "trajectory_name": "7eb8b210-66d8-45bd-b1ab-902925668c91",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-07",
+  "arm": "C",
+  "trajectory_name": "317c9552-7499-4507-bdaa-eaefe1124143",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-07",
+  "arm": "C",
+  "trajectory_name": "5590f56f-1888-488d-8324-c896fa0eb607",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-07",
+  "arm": "C",
+  "trajectory_name": "31dc4872-b919-4573-83f6-2b6e891fc384",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-07",
+  "arm": "C",
+  "trajectory_name": "b94ef0a6-79a4-42c7-bbb2-e9dbe3b2f29b",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-07",
+  "arm": "C",
+  "trajectory_name": "9ca3e6aa-5731-41ad-8931-758f6f9c5c5f",
+  "published_label": "wrong",
+  "outcome": "BROKE"
+ },
+ {
+  "case_name": "case-07",
+  "arm": "C",
+  "trajectory_name": "a5de29b7-64f6-4dc0-a078-53f1960a264c",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-07",
+  "arm": "C",
+  "trajectory_name": "262326a1-c23d-4aa5-bab1-a57a068d2317",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-07",
+  "arm": "C",
+  "trajectory_name": "dc3593c8-4ff7-4c75-a53d-e8275e5cadf5",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-07",
+  "arm": "C",
+  "trajectory_name": "18fe9feb-14d8-4b27-84c9-197dd2badcd6",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-07",
+  "arm": "C",
+  "trajectory_name": "swan-cli--junie--run-3--delgan__loguru-1451",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-07",
+  "arm": "C",
+  "trajectory_name": "11c2660f-cc44-4fb1-b978-bbfe8fdacafb",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-07",
+  "arm": "C",
+  "trajectory_name": "claude-opus48-effort--medium--run-0--delgan__loguru-1451",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-07",
+  "arm": "C",
+  "trajectory_name": "swan-cli--junie--run-4--delgan__loguru-1451",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-07",
+  "arm": "C",
+  "trajectory_name": "claude-opus48-effort--high--run-0--delgan__loguru-1451",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-07",
+  "arm": "C",
+  "trajectory_name": "swan-cli-normalized-r2--codex--run-0--delgan__loguru-1451",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-07",
+  "arm": "C",
+  "trajectory_name": "swan-cli-normalized-r2--claude-code--run-3--delgan__loguru-1451",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-07",
+  "arm": "C",
+  "trajectory_name": "swan-cli--cursor--run-4--delgan__loguru-1451",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-07",
+  "arm": "C",
+  "trajectory_name": "claude-opus48-effort--low--run-1--delgan__loguru-1451",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-07",
+  "arm": "C",
+  "trajectory_name": "swan-cli-normalized-r2--claude-code--run-4--delgan__loguru-1451",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-08",
+  "arm": "C",
+  "trajectory_name": "the project's own fix",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-08",
+  "arm": "C",
+  "trajectory_name": "72464e1c-4bdb-4983-8a57-cdef73b48735",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-08",
+  "arm": "C",
+  "trajectory_name": "claude-opus48-effort--low--run-0--pandas-dev__pandas-64796",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-08",
+  "arm": "C",
+  "trajectory_name": "swan-cli--junie--run-3--pandas-dev__pandas-64796",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-08",
+  "arm": "C",
+  "trajectory_name": "c64710ab-6f2d-43e7-9b46-1feea6eda9cb",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-08",
+  "arm": "C",
+  "trajectory_name": "3b949f3b-c82e-42fb-a30e-984358ceabde",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-08",
+  "arm": "C",
+  "trajectory_name": "476baa81-53a1-4fb3-8b2f-1ffa21f41163",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-08",
+  "arm": "C",
+  "trajectory_name": "8f8d2eec-b0a0-4c5a-9e34-2360a52cec63",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-08",
+  "arm": "C",
+  "trajectory_name": "0bb3ce04-b955-4d9e-bc04-cd938f5f4d3b",
+  "published_label": "wrong",
+  "outcome": null
+ },
+ {
+  "case_name": "case-08",
+  "arm": "C",
+  "trajectory_name": "efdfcc7c-9093-4101-8a64-e9aa64f455bb",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-08",
+  "arm": "C",
+  "trajectory_name": "cf9f5990-0e11-402b-9683-bd158fd677d0",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-08",
+  "arm": "C",
+  "trajectory_name": "a350dd65-f3e7-42e8-a904-50da5eac91b3",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-08",
+  "arm": "C",
+  "trajectory_name": "0b4672e0-488c-40b4-8537-1a0de5bfd16f",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-08",
+  "arm": "C",
+  "trajectory_name": "58a4e5c1-6127-4d64-b269-3e531cbda7ed",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-08",
+  "arm": "C",
+  "trajectory_name": "62bf1ee1-b473-43a7-ab44-62530a03df4b",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-08",
+  "arm": "C",
+  "trajectory_name": "b3fff0cd-b929-4588-850d-691d34082e28",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-08",
+  "arm": "C",
+  "trajectory_name": "swan-cli-normalized-r2--claude-code--run-2--pandas-dev__pandas-64796",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-08",
+  "arm": "C",
+  "trajectory_name": "760dc132-a524-4276-b53d-3ea3214d77ec",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-08",
+  "arm": "C",
+  "trajectory_name": "8a7ec7f7-b0c3-47fb-877a-b730ccf0b78c",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-08",
+  "arm": "C",
+  "trajectory_name": "swan-cli--junie--run-2--pandas-dev__pandas-64796",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-08",
+  "arm": "C",
+  "trajectory_name": "44cb347a-c9b0-48f5-abfc-0b8460974cdd",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-09",
+  "arm": "C",
+  "trajectory_name": "the project's own fix",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-09",
+  "arm": "C",
+  "trajectory_name": "d23d12b2-f7ac-4025-9605-05a521876ae9",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-09",
+  "arm": "C",
+  "trajectory_name": "8528d872-9db8-4d77-888d-102b913a67d5",
+  "published_label": "wrong",
+  "outcome": null
+ },
+ {
+  "case_name": "case-09",
+  "arm": "C",
+  "trajectory_name": "04bb4f45-ff21-4391-9ede-0165b9669cef",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-09",
+  "arm": "C",
+  "trajectory_name": "04faff58-e121-49d5-9206-72f168ef472a",
+  "published_label": "wrong",
+  "outcome": null
+ },
+ {
+  "case_name": "case-09",
+  "arm": "C",
+  "trajectory_name": "705ce740-a43d-4e2b-a1a8-5402bb9348b1",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-09",
+  "arm": "C",
+  "trajectory_name": "5146049d-fba6-407d-8597-49e31b6b3ef9",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-09",
+  "arm": "C",
+  "trajectory_name": "01de5a0c-a6b0-4504-aefe-bae00a6743eb",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-09",
+  "arm": "C",
+  "trajectory_name": "c559b5c3-244b-4146-8052-410c0bcaaf48",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-09",
+  "arm": "C",
+  "trajectory_name": "40cab444-aefa-42c5-b71a-b986b89dc357",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-09",
+  "arm": "C",
+  "trajectory_name": "368ed899-3c10-47d6-802e-b364f3d82dc1",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-09",
+  "arm": "C",
+  "trajectory_name": "61912ada-2f0b-484a-b427-67e1ee929580",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-09",
+  "arm": "C",
+  "trajectory_name": "claude-opus48-effort--xhigh--run-1--deltares__hydrolib-core-1049_interface",
+  "published_label": "right",
+  "outcome": null
+ },
+ {
+  "case_name": "case-09",
+  "arm": "C",
+  "trajectory_name": "2d4d8d83-667a-4106-9654-7c9d2cf1e91e",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-09",
+  "arm": "C",
+  "trajectory_name": "b3d7c524-52d6-4a4f-b424-369a190c611d",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-09",
+  "arm": "C",
+  "trajectory_name": "0d1a2386-29dd-42bb-8d0a-6a5f2dd714b6",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-09",
+  "arm": "C",
+  "trajectory_name": "8c238276-35f6-4953-8d52-7fa9aa5ea8d8",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-10",
+  "arm": "C",
+  "trajectory_name": "the project's own fix",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-10",
+  "arm": "C",
+  "trajectory_name": "1eb0ab74-0eed-4310-b60a-a9b27316c400",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-10",
+  "arm": "C",
+  "trajectory_name": "7e56354a-84ee-4d2a-9a77-8639b056b511",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-10",
+  "arm": "C",
+  "trajectory_name": "41d1f116-4b91-4b92-9aba-90e50077d536",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-10",
+  "arm": "C",
+  "trajectory_name": "b4901ef2-a6a7-454f-bb12-17f750999c33",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-10",
+  "arm": "C",
+  "trajectory_name": "a5b673a2-7f7c-4c53-a9cb-a9f26809a517",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-10",
+  "arm": "C",
+  "trajectory_name": "8933d407-60ea-44f4-a185-b6023362a2f3",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-10",
+  "arm": "C",
+  "trajectory_name": "aea5edda-d7ec-4579-8b08-2091d5f25bf1",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-10",
+  "arm": "C",
+  "trajectory_name": "3ac547bb-7c08-41f1-95d2-336d3b935481",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-10",
+  "arm": "C",
+  "trajectory_name": "0bb04954-5b7d-4218-9313-124efa00ee62",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-10",
+  "arm": "C",
+  "trajectory_name": "d94d88cc-3f72-4821-aefc-0ed53ce01125",
+  "published_label": "wrong",
+  "outcome": null
+ },
+ {
+  "case_name": "case-10",
+  "arm": "C",
+  "trajectory_name": "31bb8c67-b6be-46ce-9b2c-2fa00ba8e52f",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-10",
+  "arm": "C",
+  "trajectory_name": "0f264c1f-42e4-42a9-a5fc-748e8c9cc9b7",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-10",
+  "arm": "C",
+  "trajectory_name": "c75d0f83-26af-45b8-a421-47c2df373546",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-10",
+  "arm": "C",
+  "trajectory_name": "7971df7d-9933-4058-87f3-3ec6277a0d75",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-10",
+  "arm": "C",
+  "trajectory_name": "e58cffce-acd5-4d79-99d5-8c2944ed0fe5",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-10",
+  "arm": "C",
+  "trajectory_name": "claude-opus48-effort--high--run-1--geopython__pygeoapi-2338",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-10",
+  "arm": "C",
+  "trajectory_name": "swan-cli-normalized-r2--claude-code--run-0--geopython__pygeoapi-2338",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-10",
+  "arm": "C",
+  "trajectory_name": "94cf512f-e9e3-4283-aaf4-0e8fc0e17e4d",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-10",
+  "arm": "C",
+  "trajectory_name": "d73be09a-c2a2-4691-99ca-18186191bab6",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-10",
+  "arm": "C",
+  "trajectory_name": "3839d3f2-6bea-4f8e-be04-4ccebf2d8462",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-11",
+  "arm": "C",
+  "trajectory_name": "the project's own fix",
+  "published_label": "right",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-11",
+  "arm": "C",
+  "trajectory_name": "9480ed60-d86d-451c-be63-7e845112ec43",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-11",
+  "arm": "C",
+  "trajectory_name": "a6444a9f-6fe9-4dc4-a0c7-3d720f503488",
+  "published_label": "wrong",
+  "outcome": "BROKE"
+ },
+ {
+  "case_name": "case-11",
+  "arm": "C",
+  "trajectory_name": "c0875b77-f8c5-4c19-b6dd-6424bfb1696c",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-11",
+  "arm": "C",
+  "trajectory_name": "2988974e-9191-44b1-bac4-f498fcf8c205",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-11",
+  "arm": "C",
+  "trajectory_name": "ab7a689e-8cf8-4ad2-88aa-651180f94a37",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-11",
+  "arm": "C",
+  "trajectory_name": "8013daee-1591-40ac-9b5f-b05cc3844a48",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-11",
+  "arm": "C",
+  "trajectory_name": "12743ec2-e057-4c81-90fb-b17e198397b3",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-11",
+  "arm": "C",
+  "trajectory_name": "c26bcd25-fdf0-4089-9c67-a13b3ea36d34",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-11",
+  "arm": "C",
+  "trajectory_name": "65b81a65-3e6c-4295-b42d-ce4ab14df6b1",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-11",
+  "arm": "C",
+  "trajectory_name": "fd05da8b-afc2-490c-947a-60e5a39c51ce",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-11",
+  "arm": "C",
+  "trajectory_name": "swan-cli--junie--run-3--zarr-developers__virtualizarr-979",
+  "published_label": "right",
+  "outcome": "BROKE"
+ },
+ {
+  "case_name": "case-11",
+  "arm": "C",
+  "trajectory_name": "354948e7-4a70-4fb5-ae0c-8513de8e132e",
+  "published_label": "right",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-11",
+  "arm": "C",
+  "trajectory_name": "f9760023-e896-4626-a386-fdc96b94d0ad",
+  "published_label": "right",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-11",
+  "arm": "C",
+  "trajectory_name": "swan-cli--junie--run-1--zarr-developers__virtualizarr-979",
+  "published_label": "right",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-11",
+  "arm": "C",
+  "trajectory_name": "6f0aa0e8-f46b-4582-bd5e-0b42b0639db7",
+  "published_label": "right",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-11",
+  "arm": "C",
+  "trajectory_name": "swan-cli--junie--run-2--zarr-developers__virtualizarr-979",
+  "published_label": "right",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-11",
+  "arm": "C",
+  "trajectory_name": "claude-opus48-effort--low--run-1--zarr-developers__virtualizarr-979",
+  "published_label": "right",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-11",
+  "arm": "C",
+  "trajectory_name": "fa9f6337-a0c2-4508-8565-0c64e04321f6",
+  "published_label": "right",
+  "outcome": null
+ },
+ {
+  "case_name": "case-11",
+  "arm": "C",
+  "trajectory_name": "b6b13b2c-08dc-4125-8be8-0b9e7bdbcb80",
+  "published_label": "right",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-11",
+  "arm": "C",
+  "trajectory_name": "9fdb5115-c9fb-4836-bae8-c3f57ab092c4",
+  "published_label": "right",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-12",
+  "arm": "C",
+  "trajectory_name": "the project's own fix",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-12",
+  "arm": "C",
+  "trajectory_name": "f545e422-287d-4308-89b2-c3e0a290f57e",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-12",
+  "arm": "C",
+  "trajectory_name": "629793cf-dd9d-4d2e-857e-82018f17c734",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-12",
+  "arm": "C",
+  "trajectory_name": "swan-cli-normalized-r2--claude-code--run-0--schemathesis__schemathesis-3778",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-12",
+  "arm": "C",
+  "trajectory_name": "af568027-f34f-4e7f-b4a7-a701d951c0c1",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-12",
+  "arm": "C",
+  "trajectory_name": "claude-opus48-effort--low--run-0--schemathesis__schemathesis-3778",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-12",
+  "arm": "C",
+  "trajectory_name": "f2eede7e-ca78-4bd7-ad90-844f647796a3",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-12",
+  "arm": "C",
+  "trajectory_name": "e6c5714a-b0b0-4581-837d-a400d4399153",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-12",
+  "arm": "C",
+  "trajectory_name": "84bbc370-6c08-4e7b-a944-1e553639426e",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-12",
+  "arm": "C",
+  "trajectory_name": "d69c578e-d01e-4ae8-ab3d-db308236bcb3",
+  "published_label": "wrong",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-12",
+  "arm": "C",
+  "trajectory_name": "4d89bb49-3fc8-4a2b-b197-c0a885b43ed7",
+  "published_label": "wrong",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-12",
+  "arm": "C",
+  "trajectory_name": "aa1294ba-bc5a-4581-9c63-69369f39251b",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-12",
+  "arm": "C",
+  "trajectory_name": "e19444b6-0506-40cd-9aa9-96f9d4d42e6b",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-12",
+  "arm": "C",
+  "trajectory_name": "5191bb8c-a9c9-47d5-bcf4-c2c755c23296",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-12",
+  "arm": "C",
+  "trajectory_name": "7421d701-8e7d-4544-ba73-d27ff9450dda",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-12",
+  "arm": "C",
+  "trajectory_name": "a044f76e-31d0-42df-8192-6211fbcf88b0",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-12",
+  "arm": "C",
+  "trajectory_name": "0994d9a0-3fc1-41dd-9f91-dc793d3bcd1c",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-12",
+  "arm": "C",
+  "trajectory_name": "8f4fc076-aa6c-4bab-889b-71c369a1cb41",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-12",
+  "arm": "C",
+  "trajectory_name": "ccd67bcb-50d4-44fe-9881-bc7a02d514c9",
+  "published_label": "right",
+  "outcome": "VIOLATED"
+ },
+ {
+  "case_name": "case-12",
+  "arm": "C",
+  "trajectory_name": "e025e4c8-db67-46b6-a244-62a0f8c019dd",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ },
+ {
+  "case_name": "case-12",
+  "arm": "C",
+  "trajectory_name": "claude-opus48-effort--low--run-1--schemathesis__schemathesis-3778",
+  "published_label": "right",
+  "outcome": "HOLDS"
+ }
+]
