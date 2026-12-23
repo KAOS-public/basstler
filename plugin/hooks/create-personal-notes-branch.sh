@@ -56,7 +56,7 @@ fi
 SCRATCH_DIR="$(mktemp -d)"
 trap 'git worktree remove --force "${SCRATCH_DIR}" 2>/dev/null || rm -rf "${SCRATCH_DIR}"' EXIT
 
-git worktree add --orphan -b "${NOTES_BRANCH}" "${SCRATCH_DIR}" --quiet
+add_notes_worktree --orphan -b "${NOTES_BRANCH}" "${SCRATCH_DIR}"
 git -C "${SCRATCH_DIR}" rm -rf --quiet . > /dev/null 2>&1 || true
 
 mkdir -p "${SCRATCH_DIR}/$(dirname "${NOTES_PATH}")"
