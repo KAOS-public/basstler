@@ -893,6 +893,10 @@ BASSTLER_INSTALLED_SOURCE_FILE="${BASSTLER_ENVIRONMENT_DIRECTORY}/basstler-sourc
 # environment's package was last installed for, so a hook running another copy
 # of the plugin readies the package for it again.
 BASSTLER_INSTALLED_PLUGIN_DIGEST_FILE="${BASSTLER_ENVIRONMENT_DIRECTORY}/basstler-plugin-digest"
+# BASSTLER_INSTALLED_DECLARATIONS_FILE: package_declarations_digest of what the
+# environment was last known to hold in full, so a session start leaves asking
+# Python again to its steps.
+BASSTLER_INSTALLED_DECLARATIONS_FILE="${BASSTLER_ENVIRONMENT_DIRECTORY}/basstler-declarations-digest"
 # BASSTLER_PYTHON_REQUIREMENT: the interpreters the package supports - the
 # requires-python of the package's pyproject.toml, which a test holds this
 # equal to.
@@ -1066,15 +1070,44 @@ installed_for_this_plugin() {
   [ "$(cat "${BASSTLER_INSTALLED_PLUGIN_DIGEST_FILE}")" = "$(plugin_content_digest)" ]
 }
 
-# installed_package_is_current: whether BASSTLER_PYTHON imports the package and
-# it was installed from what basstler_package_source names now, for the plugin
-# running now.
-installed_package_is_current() {
+# installed_from_current_source: whether the environment's package was installed
+# from what basstler_package_source names now, for the plugin running now.
+installed_from_current_source() {
   installed_for_this_plugin || return 1
   [ -f "${BASSTLER_INSTALLED_SOURCE_FILE}" ] || return 1
-  [ "$(cat "${BASSTLER_INSTALLED_SOURCE_FILE}")" = "$(basstler_package_source)" ] \
-    || return 1
+  [ "$(cat "${BASSTLER_INSTALLED_SOURCE_FILE}")" = "$(basstler_package_source)" ]
+}
+
+# installed_package_is_current: whether BASSTLER_PYTHON imports the package and
+# it was installed from the current source.
+installed_package_is_current() {
+  installed_from_current_source || return 1
   "${BASSTLER_PYTHON}" -c "import basstler" > /dev/null 2>&1
+}
+
+# package_declarations_digest: prints a checksum of what the checkout's
+# distributions declare to require; the same one always outside a checkout,
+# where an installed package's declarations change only with its source.
+package_declarations_digest() {
+  [ -n "${BASSTLER_CHECKOUT}" ] || { printf 'installed\n'; return; }
+  cat "${BASSTLER_CHECKOUT}"/packages/*/pyproject.toml | cksum
+}
+
+# record_complete_package: records that the environment holds everything the
+# package declares now.
+record_complete_package() {
+  package_declarations_digest > "${BASSTLER_INSTALLED_DECLARATIONS_FILE}"
+}
+
+# package_is_recorded_complete: whether the environment was last known to hold
+# everything the package requires, and nothing changed since that a file tells.
+# Starts no Python, so it does not notice what was removed from the environment.
+package_is_recorded_complete() {
+  [ -x "${BASSTLER_ENVIRONMENT_INTERPRETER}" ] || return 1
+  basstler_install_in_progress && return 1
+  installed_from_current_source || return 1
+  [ -f "${BASSTLER_INSTALLED_DECLARATIONS_FILE}" ] || return 1
+  [ "$(cat "${BASSTLER_INSTALLED_DECLARATIONS_FILE}")" = "$(package_declarations_digest)" ]
 }
 
 # missing_dependencies: prints the requirement specifiers - the package itself,
@@ -1184,6 +1217,7 @@ install_basstler_package_where_needed() {
     return 1
   fi
   if [ -z "${BASSTLER_PACKAGE_REQUIREMENTS}" ]; then
+    record_complete_package
     BASSTLER_PACKAGE_STATE=current
     return 0
   fi
@@ -1239,7 +1273,7 @@ basstler_package_failure_line() {
 ready_basstler_python() {
   installed_package_is_current && return 0
   if ! ensure_basstler_package; then
-    basstler_package_failure_line >&2
+    basstler_package_failure_line | text_without_credentials >&2
     exit 1
   fi
 }
@@ -1392,6 +1426,7 @@ install_basstler_into_environment() {
   fi
   printf '%s\n' "${source}" > "${BASSTLER_INSTALLED_SOURCE_FILE}"
   plugin_content_digest > "${BASSTLER_INSTALLED_PLUGIN_DIGEST_FILE}"
+  record_complete_package
 }
 
 # PLAN_STATE_SYNC_STAMP: file, kept in the git directory, recording the personal-notes commit
