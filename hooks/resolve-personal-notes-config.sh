@@ -1286,8 +1286,13 @@ package_declarations_are_recorded() {
 # package_is_recorded_complete: whether the environment was last known to hold
 # everything the package requires, and nothing changed since that a file tells.
 # Starts no Python, so it does not notice what was removed from the environment.
+# False where the locks' directory cannot be written, which the full check names.
 package_is_recorded_complete() {
   [ -x "${BASSTLER_ENVIRONMENT_INTERPRETER}" ] || return 1
+  if [ -e "${BASSTLER_INSTALL_LOCKS_DIRECTORY}" ]; then
+    [ -d "${BASSTLER_INSTALL_LOCKS_DIRECTORY}" ] || return 1
+    [ -w "${BASSTLER_INSTALL_LOCKS_DIRECTORY}" ] || return 1
+  fi
   basstler_install_in_progress && return 1
   installed_from_current_source || return 1
   package_declarations_are_recorded
