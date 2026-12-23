@@ -1,0 +1,107 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 10,
+  "duration_ms": 148560,
+  "total_cost_usd": 0.2535674,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 43466,
+   "cache_read_input_tokens": 220714,
+   "output_tokens": 5760,
+   "output_tokens_details": {
+    "thinking_tokens": 2467
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 43466,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 436,
+     "cache_read_input_tokens": 49184,
+     "cache_creation_input_tokens": 1036,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1036
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "I moved cache-read handling into `set_chat_usage_details`, removing the duplicate code in the streaming and non-streaming paths, and dropped a debug `print`; nothing is committed.\nThe 40 token-usage tests pass, and breaking each usage assignment or either call made some fail, so I added no tests; ruff is clean.\nThe full package run has 295 errors, with the same counts before my edits; those I sampled are missing `pytest-vcr`, so cassette tests are unverified here.\nBefore review: the new test uses a local HTTP server, while the repo's review instructions call for VCR cassettes; I couldn't run cassettes here, so I left it.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; git show HEAD --stat; git show HEAD; ls; cat AGENTS.md; git status"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; git show HEAD"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; head -c 14000 AGENTS.md"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/; P=instrumentation/opentelemetry-instrumentation-genai-openai; grep -rnE \"cache_write|audio_input_tokens|_tokens_details|cached_tokens|reasoning_tokens|image_input_tokens|text_output_tokens\" $P/src util/opentelemetry-util-genai/src instrumentation/*/src; ls $P/src/opentelemetry/instrumentation/genai/openai $P/tests $P/.changelog; cat $P/pyproject.toml $P/tests/requirements*.txt; pip list 2>/dev/null | grep -iE \"openai|opentelemetry\""
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/; P=instrumentation/opentelemetry-instrumentation-genai-openai; cat $P/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py | sed -n 60,140p; sed -n 180,240p $P/src/opentelemetry/instrumentation/genai/openai/patch.py; sed -n 40,100p $P/src/opentelemetry/instrumentation/genai/openai/utils.py; sed -n 1,80p $P/tests/conftest.py; python -c \"import openai,inspect;from openai.types.completion_usage import *;print(openai.__version__, PromptTokensDetails.model_fields.keys(), CompletionTokensDetails.model_fields.keys())\""
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/; P=instrumentation/opentelemetry-instrumentation-genai-openai; grep -niE -B1 -A2 \"vcr|cassette|mock|http server|print\" CONTRIBUTING.md .github/instructions/*.md $P/tests/README.md | head -70; S=$P/src/opentelemetry/instrumentation/genai/openai; grep -n \"_cached_prompt_tokens\\|_self_prompt_tokens\\|cache_read\" -r $S; sed -n 1,65p $S/utils.py; sed -n 580,680p $S/response_extractors.py; sed -n 220,265p util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py; python -m pytest -q $P/tests/test_chat_token_usage.py $P/tests/test_chat_completions.py $P/tests/test_async_chat_completions.py 2>&1 | tail -15"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/; P=instrumentation/opentelemetry-instrumentation-genai-openai; python -m pytest -q $P/tests/test_chat_completions.py 2>&1 | grep -m8 -E \"^E |Error\"; grep -m12 -n \"vcr\\b\\|use_cassette\\|mark.vcr\\|def test_\" $P/tests/test_chat_completions.py; cat util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/vcr.py | grep -n \"def \\|fixture\" ; pip list 2>/dev/null | grep -iE \"vcr|pytest\"; sed -n 160,200p $P/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/instrumentation/opentelemetry-instrumentation-genai-openai; cat > /tmp/edit.py <<'EOF'\nimport pathlib, re\nS = pathlib.Path(\"src/opentelemetry/instrumentation/genai/openai\")\ndef sub(path, old, new, count=1):\n    p = pathlib.Path(path); t = p.read_text()\n    assert t.count(old) == count, (path, old, t.count(old))\n    p.write_text(t.replace(old, new))\nc = S/\"chat_wrappers.py\"\nsub(c, '''            prompt_tokens_details = getattr(\n                usage, \"prompt_tokens_details\", None\n            )\n            if prompt_tokens_details is not None:\n                self._self_cached_prompt_tokens = get_property_value(\n                    prompt_tokens_details, \"cached_tokens\"\n                )\n''', '')\nsub(c, \"    _self_cached_prompt_tokens: int | None\\n\", \"\")\nsub(c, \"        self._self_cached_prompt_tokens = None\\n\", \"\", 2)\nsub(c, '''        self._self_invocation.cache_read_input_tokens = (\n            self._self_cached_prompt_tokens\n        )\n''', '')\nsub(c, '''from .utils import (\n    get_property_value,\n    map_finish_reason,\n    set_chat_usage_details,\n)\n''', '''from .utils import map_finish_reason, set_chat_usage_details\n''') if \"get_property_value(\" not in c.read_text() else None\np = S/\"patch.py\"\nsub(p, '''        prompt_tokens_details = getattr(\n            result.usage, \"prompt_tokens_details\", None\n        )\n        if prompt_tokens_details is not None:\n            chat_invocation.cache_read_input_tokens = get_property_value(\n                prompt_tokens_details, \"cached_tokens\"\n            )\n''', '')\nif not re.search(r\"get_property_value\\(\", p.read_text()):\n    sub(p, \"    get_property_value,\\n\", \"\")\nu = S/\"utils.py\"\nsub(u, '''    invocation.cache_write_input_tokens = get_property_value(''', '''    invocation.cache_read_input_tokens = get_property_value(\n        prompt_details, \"cached_tokens\"\n    )\n    invocation.cache_write_input_tokens = get_property_value(''')\nsub(\"tests/test_chat_token_usage.py\", '    print(json.dumps({\"exported_usage\": actual}, sort_keys=True))\\n', '')\nEOF\npython /tmp/edit.py && git diff --stat\nT=\"tests/test_chat_token_usage.py\"; python -m pytest -q $T 2>&1 | tail -3\ncat > /tmp/mutate.py <<'EOF'\nimport pathlib, re, subprocess\nS = pathlib.Path(\"src/opentelemetry/instrumentation/genai/openai\")\ndef run(name, f, old, new):\n    p = S/f; t = p.read_text(); assert old in t, name\n    p.write_text(t.replace(old, new, 1))\n    try:\n        r = subprocess.run([\"python\",\"-m\",\"pytest\",\"-q\",\"tests/test_chat_token_usage.py\"],capture_output=True,text=True)\n        print(name, r.stdout.strip().splitlines()[-1])\n    finally: p.write_text(t)\nfor k in [\"cache_read_input\",\"cache_write_input\",\"text_input\",\"image_input\",\"audio_input\",\"text_output\",\"audio_output\"]:\n    run(k,\"utils.py\",f\"invocation.{k}_tokens = \",f\"_{k} = \")\nrun(\"stream call\",\"chat_wrappers.py\",\"set_chat_usage_details(\\n                invocation\",\"dict(\\n                invocation\")\nrun(\"nonstream call\",\"patch.py\",\"set_chat_usage_details(invocation\",\"dict(invocation\")\nEOF\npython /tmp/mutate.py; python -m pytest -q tests 2>&1 | tail -3; git stash -q; python -m pytest -q tests 2>&1 | tail -1; git stash pop -q; ruff check . ; ruff format --check .; which pyright; git status --short"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; pyright instrumentation/opentelemetry-instrumentation-genai-openai/src 2>&1 | tail -8; git stash -q; pyright instrumentation/opentelemetry-instrumentation-genai-openai/src 2>&1 | tail -1; git stash pop -q; git status --short"
+   }
+  }
+ ],
+ "seconds": 149.3,
+ "case": "opentelemetry-python-genai-681",
+ "arm": "S",
+ "edits": "diff --git a/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py b/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py\nindex b2705ed..028359d 100644\n--- a/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py\n+++ b/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py\n@@ -25,11 +25,7 @@ from opentelemetry.util.genai.types import (\n )\n \n from .chat_buffers import ChoiceBuffer\n-from .utils import (\n-    get_property_value,\n-    map_finish_reason,\n-    set_chat_usage_details,\n-)\n+from .utils import map_finish_reason, set_chat_usage_details\n \n _logger = logging.getLogger(__name__)\n \n@@ -44,7 +40,6 @@ class _ChatStreamMixin:\n     _self_service_tier: str | None\n     _self_prompt_tokens: int | None\n     _self_completion_tokens: int | None\n-    _self_cached_prompt_tokens: int | None\n \n     def _set_response_model(self, chunk: ChatCompletionChunk) -> None:\n         # Set eagerly so the per-chunk streaming timing metrics carry\n@@ -102,13 +97,6 @@ class _ChatStreamMixin:\n         if usage:\n             self._self_completion_tokens = usage.completion_tokens\n             self._self_prompt_tokens = usage.prompt_tokens\n-            prompt_tokens_details = getattr(\n-                usage, \"prompt_tokens_details\", None\n-            )\n-            if prompt_tokens_details is not None:\n-                self._self_cached_prompt_tokens = get_property_value(\n-                    prompt_tokens_details, \"cached_tokens\"\n-                )\n             set_chat_usage_details(\n                 invocation=self._self_invocation, usage=usage\n             )\n@@ -173,9 +161,6 @@ class _ChatStreamMixin:\n         self._self_invocation.response_id = self._self_response_id\n         self._self_invocation.input_tokens = self._self_prompt_tokens\n         self._self_invocation.output_tokens = self._self_completion_tokens\n-        self._self_invocation.cache_read_input_tokens = (\n-            self._self_cached_prompt_tokens\n-        )\n         finish_reasons = [\n             choice.finish_reason\n             for choice in self._self_choice_buffers\n@@ -216,7 +201,6 @@ class ChatStreamWrapper(\n         self._self_service_tier = None\n         self._self_prompt_tokens = None\n         self._self_completion_tokens = None\n-        self._self_cached_prompt_tokens = None\n \n \n class AsyncChatStreamWrapper(\n@@ -237,7 +221,6 @@ class AsyncChatStreamWrapper(\n         self._self_service_tier = None\n         self._self_prompt_tokens = None\n         self._self_completion_tokens = None\n-        self._self_cached_prompt_tokens = None\n \n \n __all__ = [\ndiff --git a/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py b/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py\nindex ff449e5..e46d3ed 100644\n--- a/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py\n+++ b/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py\n@@ -23,7 +23,6 @@ from .chat_wrappers import AsyncChatStreamWrapper, ChatStreamWrapper\n from .utils import (\n     _prepare_output_messages,\n     create_chat_invocation,\n-    get_property_value,\n     get_server_address_and_port,\n     get_value,\n     is_streaming,\n@@ -202,13 +201,6 @@ def _set_response_properties(\n     if getattr(result, \"usage\", None):\n         chat_invocation.input_tokens = result.usage.prompt_tokens\n         chat_invocation.output_tokens = result.usage.completion_tokens\n-        prompt_tokens_details = getattr(\n-            result.usage, \"prompt_tokens_details\", None\n-        )\n-        if prompt_tokens_details is not None:\n-            chat_invocation.cache_read_input_tokens = get_property_value(\n-                prompt_tokens_details, \"cached_tokens\"\n-            )\n         set_chat_usage_details(invocation=chat_invocation, usage=result.usage)\n \n     if getattr(result, \"system_fingerprint\", None):\ndiff --git a/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py b/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py\nindex db6d616..a0d6bfe 100644\n--- a/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py\n+++ b/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py\n@@ -73,6 +73,9 @@ def set_chat_usage_details(\n     completion_details: object = get_property_value(\n         usage, \"completion_tokens_details\"\n     )\n+    invocation.cache_read_input_tokens = get_property_value(\n+        prompt_details, \"cached_tokens\"\n+    )\n     invocation.cache_write_input_tokens = get_property_value(\n         prompt_details, \"cache_write_tokens\"\n     )\ndiff --git a/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_token_usage.py b/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_token_usage.py\nindex cb34954..a51ae6f 100644\n--- a/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_token_usage.py\n+++ b/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_token_usage.py\n@@ -219,7 +219,6 @@ def assert_usage(\n         for key, value in span.attributes.items()\n         if key.startswith(\"gen_ai.usage.\")\n     }\n-    print(json.dumps({\"exported_usage\": actual}, sort_keys=True))\n     assert actual == expected\n \n \n"
+}
