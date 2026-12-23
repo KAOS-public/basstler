@@ -1,0 +1,420 @@
+# Decisions on set tuning
+
+Agreement: 198 of 237. Slowest: 6.9 s.
+
+| label | program: patch | minor | major |
+| --- | --- | --- | --- |
+| patch | 152 | 10 | 2 |
+| minor | 27 | 43 | 0 |
+| major | 0 | 0 | 3 |
+
+- #1: label patch, program major, DISAGREES
+  - removes or renames the skill `local-code-review` (plugin/skills/local-code-review/SKILL.md:1 in the base)
+  - removes or renames the configuration field `stack.toml upstream_repository` (src/basstler/stack.toml:27 in the base)
+- #2: label patch, program patch, agrees
+- #3: label patch, program patch, agrees
+- #5: label patch, program patch, agrees
+- #8: label patch, program patch, agrees
+- #9: label patch, program patch, agrees
+- #10: label patch, program minor, DISAGREES
+  - adds the shipped template `actions_budget.py.jinja` (src/basstler/templates/actions_budget.py.jinja:1 in the head)
+- #11: label patch, program minor, DISAGREES
+  - adds the configuration field `description` (src/basstler/plan_model.py:235 in the head)
+  - adds the configuration field `tracking_issue` (src/basstler/plan_model.py:240 in the head)
+  - adds the configuration field `schema_version` (src/basstler/plan_model.py:245 in the head)
+  - adds the configuration field `waves` (src/basstler/plan_model.py:250 in the head)
+  - adds the configuration field `tracks` (src/basstler/plan_model.py:255 in the head)
+  - adds the configuration field `name` (src/basstler/plan_model.py:260 in the head)
+  - adds the configuration field `wave` (src/basstler/plan_model.py:265 in the head)
+- #13: label patch, program patch, agrees
+- #14: label patch, program patch, agrees
+- #15: label minor, program patch, DISAGREES
+- #18: label patch, program patch, agrees
+- #32: label patch, program patch, agrees
+- #33: label patch, program patch, agrees
+- #43: label patch, program patch, agrees
+- #44: label minor, program patch, DISAGREES
+- #45: label minor, program patch, DISAGREES
+- #48: label minor, program patch, DISAGREES
+- #59: label minor, program patch, DISAGREES
+- #60: label patch, program patch, agrees
+- #61: label patch, program patch, agrees
+- #63: label minor, program patch, DISAGREES
+- #64: label patch, program patch, agrees
+- #65: label minor, program patch, DISAGREES
+- #68: label minor, program patch, DISAGREES
+- #69: label patch, program patch, agrees
+- #71: label patch, program patch, agrees
+- #72: label patch, program patch, agrees
+- #73: label patch, program patch, agrees
+- #74: label patch, program patch, agrees
+- #75: label minor, program minor, agrees
+  - adds the shipped template `dashboard_artifact.html` (src/basstler/templates/dashboard_artifact.html:1 in the head)
+  - adds the shipped template `dashboard_content.html` (src/basstler/templates/dashboard_content.html:1 in the head)
+  - adds the shipped template `dashboard_script.js` (src/basstler/templates/dashboard_script.js:1 in the head)
+  - adds the shipped template `dashboard_style.css` (src/basstler/templates/dashboard_style.css:1 in the head)
+- #78: label minor, program patch, DISAGREES
+- #79: label patch, program patch, agrees
+- #80: label patch, program patch, agrees
+- #81: label patch, program patch, agrees
+- #82: label patch, program patch, agrees
+- #83: label minor, program minor, agrees
+  - adds the plugin script `basstler.sh` (plugin/hooks/basstler.sh:1 in the head)
+- #84: label patch, program patch, agrees
+- #85: label patch, program patch, agrees
+- #88: label patch, program patch, agrees
+- #89: label patch, program patch, agrees
+- #90: label patch, program patch, agrees
+- #91: label minor, program patch, DISAGREES
+- #92: label minor, program minor, agrees
+  - adds the plugin script flag `save-pr-progress.sh --branch` (plugin/hooks/save-pr-progress.sh:54 in the head)
+  - adds the plugin script flag `save-pr-progress.sh --source` (plugin/hooks/save-pr-progress.sh:55 in the head)
+- #93: label patch, program patch, agrees
+- #94: label patch, program patch, agrees
+- #95: label minor, program patch, DISAGREES
+- #98: label minor, program minor, agrees
+  - adds the plugin script flag `save-plan.sh --read-at` (plugin/hooks/save-plan.sh:35 in the head)
+  - adds the plugin script flag `save-plan.sh --attempts` (plugin/hooks/save-plan.sh:39 in the head)
+- #100: label patch, program patch, agrees
+- #101: label patch, program minor, DISAGREES
+  - adds the environment variable `BASSTLER_PYTHON` (src/basstler/locations.py:201 in the head)
+- #102: label patch, program patch, agrees
+- #103: label patch, program patch, agrees
+- #104: label patch, program patch, agrees
+- #105: label minor, program minor, agrees
+  - adds the shipped template `plan_site_dispatch_workflow.yml` (src/basstler/templates/plan_site_dispatch_workflow.yml:1 in the head)
+  - adds the shipped template `plan_site_workflow.yml` (src/basstler/templates/plan_site_workflow.yml:1 in the head)
+- #108: label patch, program patch, agrees
+- #109: label patch, program patch, agrees
+- #110: label patch, program patch, agrees
+- #111: label patch, program patch, agrees
+- #112: label patch, program patch, agrees
+- #113: label patch, program patch, agrees
+- #114: label patch, program patch, agrees
+- #115: label major, program major, agrees
+  - removes or renames the skill `plan-dashboard` (plugin/skills/plan-dashboard/SKILL.md:1 in the base)
+- #118: label patch, program patch, agrees
+- #119: label patch, program patch, agrees
+- #120: label patch, program patch, agrees
+- #121: label patch, program patch, agrees
+- #122: label minor, program minor, agrees
+  - adds the shipped template `plan_site_merge_workflow.yml` (src/basstler/templates/plan_site_merge_workflow.yml:1 in the head)
+- #123: label minor, program minor, agrees
+  - adds the command group `basstler` (pyproject.toml:46 in the head)
+- #124: label patch, program patch, agrees
+- #125: label minor, program patch, DISAGREES
+- #128: label patch, program patch, agrees
+- #129: label patch, program patch, agrees
+- #130: label minor, program patch, DISAGREES
+- #131: label minor, program minor, agrees
+  - adds the plugin script flag `check-setup.sh --only` (plugin/hooks/check-setup.sh:68 in the head)
+- #138: label patch, program patch, agrees
+- #139: label minor, program patch, DISAGREES
+- #140: label minor, program minor, agrees
+  - adds the shipped template `plan_site_store_token_command.sh` (src/basstler/templates/plan_site_store_token_command.sh:1 in the head)
+- #141: label minor, program minor, agrees
+  - adds the shipped template `site_plan_pull_request_recheck.js` (src/basstler/templates/site_plan_pull_request_recheck.js:1 in the head)
+- #142: label patch, program patch, agrees
+- #143: label minor, program minor, agrees
+  - adds the command group `basstler repository-rules` (src/basstler/plan/repository_rules_command.py:40 in the head)
+- #145: label patch, program patch, agrees
+- #149: label patch, program patch, agrees
+- #150: label minor, program patch, DISAGREES
+- #154: label minor, program minor, agrees
+  - adds the command `basstler code-rules crossings` (src/basstler/code_rules/command_line.py:82 in the head)
+  - adds the command `basstler code-rules new-crossings` (src/basstler/code_rules/command_line.py:95 in the head)
+  - adds the code rule checker `PackageBoundaryChecker` (src/basstler/code_rules/package_boundaries.py:77 in the head)
+- #155: label patch, program patch, agrees
+- #158: label patch, program patch, agrees
+- #159: label patch, program patch, agrees
+- #160: label patch, program patch, agrees
+- #161: label patch, program patch, agrees
+- #162: label patch, program patch, agrees
+- #163: label patch, program patch, agrees
+- #164: label patch, program patch, agrees
+- #165: label patch, program patch, agrees
+- #168: label minor, program patch, DISAGREES
+- #169: label patch, program patch, agrees
+- #170: label patch, program patch, agrees
+- #171: label patch, program patch, agrees
+- #172: label patch, program patch, agrees
+- #173: label patch, program patch, agrees
+- #179: label patch, program patch, agrees
+- #180: label patch, program patch, agrees
+- #181: label minor, program minor, agrees
+  - adds the environment variable `BASSTLER_ENVIRONMENT_DIRECTORY` (src/basstler/locations.py:220 in the head)
+- #183: label patch, program patch, agrees
+- #184: label patch, program patch, agrees
+- #185: label patch, program patch, agrees
+- #191: label patch, program patch, agrees
+- #193: label patch, program patch, agrees
+- #194: label patch, program patch, agrees
+- #195: label patch, program patch, agrees
+- #198: label patch, program patch, agrees
+- #199: label patch, program minor, DISAGREES
+  - adds the configuration field `landed_item_count` (src/basstler/plan/model.py:384 in the head)
+  - adds the shipped template `site_live_progress.js` (src/basstler/templates/site_live_progress.js:1 in the head)
+  - adds the shipped template `site_live_state.js` (src/basstler/templates/site_live_state.js:1 in the head)
+- #202: label patch, program patch, agrees
+- #203: label patch, program patch, agrees
+- #204: label patch, program patch, agrees
+- #205: label patch, program patch, agrees
+- #208: label patch, program patch, agrees
+- #209: label minor, program minor, agrees
+  - adds the skill `plan-recommend-models` (plugin/skills/plan-recommend-models/SKILL.md:1 in the head)
+  - adds the configuration field `recommended_model` (src/basstler/plan/model.py:354 in the head)
+- #210: label patch, program major, DISAGREES
+  - removes or renames the command `basstler code-rules crossings` (src/basstler/code_rules/command_line.py:82 in the base)
+- #211: label patch, program patch, agrees
+- #213: label minor, program minor, agrees
+  - adds the command group `basstler review-triage` (src/basstler/review_triage/command_line.py:135 in the head)
+  - adds the shipped template `review_triage_report.md.jinja` (src/basstler/templates/review_triage_report.md.jinja:1 in the head)
+- #215: label minor, program minor, agrees
+  - adds the command flag `basstler review-triage mark-viewed --workflow-repository` (src/basstler/review_triage/command_line.py:150 in the head)
+  - adds the command flag `basstler review-triage mark-viewed --directly` (src/basstler/review_triage/command_line.py:151 in the head)
+  - adds the command `basstler review-triage request-mark-viewed` (src/basstler/review_triage/command_line.py:196 in the head)
+  - adds the command `basstler review-triage set-up-mark-viewed` (src/basstler/review_triage/command_line.py:229 in the head)
+  - adds the skill `setup-review-triage` (plugin/skills/setup-review-triage/SKILL.md:1 in the head)
+  - adds the code rule checker `HandBuiltAddressChecker` (src/basstler/code_rules/address_building.py:46 in the head)
+  - adds the shipped template `review_triage_mark_viewed_caller.yml` (src/basstler/templates/review_triage_mark_viewed_caller.yml:1 in the head)
+  - adds the shipped template `review_triage_mark_viewed_setup.md.jinja` (src/basstler/templates/review_triage_mark_viewed_setup.md.jinja:1 in the head)
+  - adds the shipped template `shared_token_store_command.sh` (src/basstler/templates/shared_token_store_command.sh:1 in the head)
+- #218: label patch, program patch, agrees
+- #219: label patch, program patch, agrees
+- #220: label patch, program minor, DISAGREES
+  - adds the code rule checker `BashByNameChecker` (src/basstler/code_rules/bash_by_name.py:23 in the head)
+  - adds the code rule checker `LocaleEncodingChecker` (src/basstler/code_rules/locale_encoding.py:77 in the head)
+  - adds the code rule checker `TreeRemovalChecker` (src/basstler/code_rules/tree_removal.py:23 in the head)
+- #222: label minor, program minor, agrees
+  - adds the command `basstler code-rules fix` (src/basstler/code_rules/command_line.py:86 in the head)
+  - adds the code rule checker `FixableChecker` (src/basstler/code_rules/fixes.py:144 in the head)
+  - adds the code rule checker `SyntaxTreeChecker` (src/basstler/code_rules/syntax_tree_checker.py:19 in the head)
+  - adds the code rule checker `TextFileChecker` (src/basstler/code_rules/text_file_usage.py:117 in the head)
+- #223: label patch, program minor, DISAGREES
+  - adds the distribution `basstler-build` (packages/build/pyproject.toml:6 in the head)
+  - adds the distribution `basstler-core` (packages/core/pyproject.toml:6 in the head)
+  - adds the distribution `basstler-git` (packages/git/pyproject.toml:6 in the head)
+  - adds the distribution `basstler-github` (packages/github/pyproject.toml:6 in the head)
+  - adds the distribution `basstler-hub` (packages/hub/pyproject.toml:6 in the head)
+  - adds the distribution `basstler-notes` (packages/notes/pyproject.toml:6 in the head)
+  - adds the distribution `basstler-plan` (packages/plan/pyproject.toml:6 in the head)
+  - adds the distribution `basstler-review-triage` (packages/review-triage/pyproject.toml:6 in the head)
+  - adds the distribution `basstler-reviews` (packages/reviews/pyproject.toml:6 in the head)
+  - adds the distribution `basstler-rules` (packages/rules/pyproject.toml:6 in the head)
+  - adds the distribution `basstler-stack` (packages/stack/pyproject.toml:6 in the head)
+- #225: label patch, program patch, agrees
+- #229: label patch, program patch, agrees
+- #230: label patch, program patch, agrees
+- #233: label minor, program minor, agrees
+  - adds the hook `PreToolUse plan_site.attach_approval` (plugin/hooks/hooks.json:19 in the head)
+- #234: label patch, program patch, agrees
+- #242: label patch, program patch, agrees
+- #243: label patch, program patch, agrees
+- #244: label patch, program patch, agrees
+- #248: label minor, program patch, DISAGREES
+- #249: label minor, program patch, DISAGREES
+- #250: label patch, program minor, DISAGREES
+  - adds the hook `PreToolUse plan_site.entry_point_approval` (plugin/hooks/hooks.json:29 in the head)
+- #251: label minor, program patch, DISAGREES
+- #252: label patch, program patch, agrees
+- #255: label patch, program patch, agrees
+- #258: label patch, program patch, agrees
+- #259: label patch, program patch, agrees
+- #260: label minor, program minor, agrees
+  - adds the code rule checker `HandWrittenPatternChecker` (packages/rules/src/basstler/code_rules/pattern_building.py:105 in the head)
+- #264: label patch, program patch, agrees
+- #268: label patch, program patch, agrees
+- #269: label minor, program minor, agrees
+  - adds the command `basstler plan-handover offer` (src/basstler/plan/handover_command.py:79 in the head)
+  - adds the command `basstler plan-handover delete-branches` (src/basstler/plan/handover_command.py:131 in the head)
+  - adds the command `basstler plan-handover remove` (src/basstler/plan/handover_command.py:165 in the head)
+  - adds the command flag `basstler plan-handover import --pull-request` (src/basstler/plan/handover_command.py:200 in the head)
+  - adds the command flag `basstler plan-handover import --all` (src/basstler/plan/handover_command.py:204 in the head)
+  - adds the command flag `basstler plan-handover import --leave-underway-work` (src/basstler/plan/handover_command.py:207 in the head)
+  - adds the shipped template `plan_handover_pull_request.md.jinja` (src/basstler/templates/plan_handover_pull_request.md.jinja:1 in the head)
+  - adds the shipped template `plan_handover_summary.md.jinja` (src/basstler/templates/plan_handover_summary.md.jinja:1 in the head)
+  - adds the shipped template `plan_handover_taken_over.md.jinja` (src/basstler/templates/plan_handover_taken_over.md.jinja:1 in the head)
+- #272: label minor, program patch, DISAGREES
+- #273: label minor, program patch, DISAGREES
+- #274: label minor, program patch, DISAGREES
+- #275: label major, program major, agrees
+  - removes or renames the command flag `basstler review-triage set-up-mark-viewed --on-every-pull-request` (src/basstler/review_triage/command_line.py:234 in the base)
+- #278: label patch, program patch, agrees
+- #279: label patch, program patch, agrees
+- #280: label patch, program patch, agrees
+- #281: label patch, program patch, agrees
+- #282: label patch, program patch, agrees
+- #283: label minor, program minor, agrees
+  - adds the command flag `basstler plan-handover export --without-dependencies` (packages/plan/src/basstler/plan/handover_command.py:60 in the head)
+  - adds the command flag `basstler plan-handover offer --without-dependencies` (packages/plan/src/basstler/plan/handover_command.py:102 in the head)
+  - adds the configuration field `external_dependencies` (packages/plan/src/basstler/plan/model.py:353 in the head)
+- #284: label patch, program patch, agrees
+- #288: label patch, program patch, agrees
+- #289: label minor, program minor, agrees
+  - adds the distribution `basstler-packaging` (packages/packaging/pyproject.toml:6 in the head)
+- #290: label minor, program minor, agrees
+  - adds the command group `basstler skills` (packages/core/src/basstler/playbook/skills_command.py:42 in the head)
+  - adds the playbook component `CommandGroup` (packages/core/src/basstler/playbook/command_group.py:15 in the head)
+  - adds the playbook component `HookDefinition` (packages/core/src/basstler/playbook/plugin.py:119 in the head)
+  - adds the playbook component `Ruleset` (packages/core/src/basstler/playbook/ruleset.py:14 in the head)
+  - adds the playbook component `SetupSteps` (packages/core/src/basstler/playbook/setup_steps.py:83 in the head)
+  - adds the playbook component `Skill` (packages/core/src/basstler/playbook/skill.py:44 in the head)
+  - adds the shipped template `skill.md.jinja` (packages/core/src/basstler/templates/skill.md.jinja:1 in the head)
+- #292: label patch, program patch, agrees
+- #293: label patch, program patch, agrees
+- #298: label patch, program patch, agrees
+- #310: label patch, program patch, agrees
+- #314: label patch, program patch, agrees
+- #321: label patch, program patch, agrees
+- #330: label minor, program minor, agrees
+  - adds the command group `basstler plan-site` (packages/hub/src/basstler/plan_site/local_commands.py:204 in the head)
+  - adds the shipped template `local_build_status.html` (packages/hub/src/basstler/templates/local_build_status.html:1 in the head)
+  - adds the shipped template `organization_repositories_with_plans.graphql` (packages/hub/src/basstler/templates/organization_repositories_with_plans.graphql:1 in the head)
+  - adds the shipped template `plan_site_launcher.desktop` (packages/hub/src/basstler/templates/plan_site_launcher.desktop:1 in the head)
+  - adds the shipped template `plan_site_user_service.service` (packages/hub/src/basstler/templates/plan_site_user_service.service:1 in the head)
+  - adds the shipped template `repositories_with_plans.graphql` (packages/hub/src/basstler/templates/repositories_with_plans.graphql:1 in the head)
+  - adds the shipped template `viewer_organizations.graphql` (packages/hub/src/basstler/templates/viewer_organizations.graphql:1 in the head)
+- #331: label patch, program patch, agrees
+- #333: label minor, program patch, DISAGREES
+- #334: label patch, program patch, agrees
+- #335: label minor, program minor, agrees
+  - adds the hook `Stop playbook.turn_end` (plugin/hooks/hooks.json:17 in the head)
+  - adds the playbook component `TurnEndStep` (packages/core/src/basstler/playbook/turn_end.py:133 in the head)
+- #338: label patch, program patch, agrees
+- #340: label patch, program patch, agrees
+- #341: label minor, program minor, agrees
+  - adds the code rule checker `HomeVariableChecker` (packages/rules/src/basstler/code_rules/home_variable.py:54 in the head)
+- #343: label minor, program minor, agrees
+  - adds the code rule checker `GitHubCommandLinePostChecker` (packages/rules/src/basstler/code_rules/github_command_line_post.py:77 in the head)
+  - adds the shipped template `github_post.md.jinja` (packages/github/src/basstler/templates/github_post.md.jinja:1 in the head)
+- #344: label minor, program minor, agrees
+  - adds the command `basstler plan-site update-service` (packages/hub/src/basstler/plan_site/local_commands.py:296 in the head)
+- #345: label patch, program patch, agrees
+- #348: label patch, program patch, agrees
+- #351: label patch, program patch, agrees
+- #353: label minor, program minor, agrees
+  - adds the configuration field `kind` (packages/plan/src/basstler/plan/model.py:392 in the head)
+  - adds the configuration field `focus` (packages/plan/src/basstler/plan/model.py:397 in the head)
+  - adds the playbook component `FocusArea` (packages/plan/src/basstler/plan/work_classification.py:44 in the head)
+  - adds the playbook component `NewItemRequirement` (packages/plan/src/basstler/plan/work_classification.py:65 in the head)
+- #358: label patch, program patch, agrees
+- #368: label patch, program patch, agrees
+- #369: label minor, program minor, agrees
+  - adds the skill `pull-request-resolve` (plugin/skills/pull-request-resolve/SKILL.md:1 in the head)
+- #373: label patch, program patch, agrees
+- #375: label patch, program patch, agrees
+- #384: label minor, program minor, agrees
+  - adds the command group `basstler plan-tracking-issue` (packages/plan/src/basstler/plan/tracking_issue_command.py:53 in the head)
+- #388: label minor, program minor, agrees
+  - adds the command group `basstler recommender` (packages/recommender/src/basstler/recommender/recommender_command.py:47 in the head)
+  - adds the configuration field `HasFocusAreaName focus_area_name` (packages/recommender/src/basstler/recommender/priority_policy.py:76 in the head)
+  - adds the configuration field `TaskSourceSlotsOfTheDay task_source_name` (packages/recommender/src/basstler/recommender/priority_policy.py:91 in the head)
+  - adds the configuration field `TaskSourceSlotsOfTheDay slot_count` (packages/recommender/src/basstler/recommender/priority_policy.py:96 in the head)
+  - adds the configuration field `DailyQueue maximum_point_budget_for_the_day` (packages/recommender/src/basstler/recommender/priority_policy.py:111 in the head)
+  - adds the configuration field `DailyQueue slots` (packages/recommender/src/basstler/recommender/priority_policy.py:116 in the head)
+  - adds the configuration field `WeeklyTarget least_point_share_of_the_week` (packages/recommender/src/basstler/recommender/priority_policy.py:134 in the head)
+  - adds the configuration field `SizeBucket name` (packages/recommender/src/basstler/recommender/priority_policy.py:151 in the head)
+  - adds the configuration field `SizeBucket points` (packages/recommender/src/basstler/recommender/priority_policy.py:156 in the head)
+  - adds the configuration field `SizeBucket most_changed_lines` (packages/recommender/src/basstler/recommender/priority_policy.py:161 in the head)
+  - adds the configuration field `WorkMatcher repositories` (packages/recommender/src/basstler/recommender/priority_policy.py:181 in the head)
+  - adds the configuration field `WorkMatcher path_patterns` (packages/recommender/src/basstler/recommender/priority_policy.py:186 in the head)
+  - adds the configuration field `WorkMatcher labels` (packages/recommender/src/basstler/recommender/priority_policy.py:192 in the head)
+  - adds the configuration field `WorkMatcher keywords` (packages/recommender/src/basstler/recommender/priority_policy.py:197 in the head)
+  - adds the configuration field `Topic name` (packages/recommender/src/basstler/recommender/priority_policy.py:220 in the head)
+  - adds the configuration field `Topic work_matcher` (packages/recommender/src/basstler/recommender/priority_policy.py:225 in the head)
+  - adds the configuration field `WritingProject repository` (packages/recommender/src/basstler/recommender/priority_policy.py:243 in the head)
+  - adds the configuration field `WritingProject target_page_count` (packages/recommender/src/basstler/recommender/priority_policy.py:248 in the head)
+  - adds the configuration field `WritingProject bibliography_files` (packages/recommender/src/basstler/recommender/priority_policy.py:253 in the head)
+  - adds the configuration field `PriorityPolicy kind_order` (packages/recommender/src/basstler/recommender/priority_policy.py:267 in the head)
+  - adds the configuration field `PriorityPolicy daily_queue` (packages/recommender/src/basstler/recommender/priority_policy.py:272 in the head)
+  - adds the configuration field `PriorityPolicy awaiting_review_limit` (packages/recommender/src/basstler/recommender/priority_policy.py:277 in the head)
+  - adds the configuration field `PriorityPolicy size_buckets` (packages/recommender/src/basstler/recommender/priority_policy.py:283 in the head)
+  - adds the configuration field `PriorityPolicy weekly_targets` (packages/recommender/src/basstler/recommender/priority_policy.py:293 in the head)
+  - adds the configuration field `PriorityPolicy topics` (packages/recommender/src/basstler/recommender/priority_policy.py:301 in the head)
+  - adds the configuration field `PriorityPolicy writing_projects` (packages/recommender/src/basstler/recommender/priority_policy.py:308 in the head)
+  - adds the distribution `basstler-recommender` (packages/recommender/pyproject.toml:6 in the head)
+- #394: label patch, program patch, agrees
+- #395: label patch, program patch, agrees
+- #399: label patch, program minor, DISAGREES
+  - adds the code rule checker `DownstreamRequirementChecker` (packages/rules/src/basstler/code_rules/downstream_requirements.py:56 in the head)
+- #401: label patch, program patch, agrees
+- #402: label patch, program patch, agrees
+- #404: label patch, program patch, agrees
+- #405: label patch, program patch, agrees
+- #408: label minor, program minor, agrees
+  - adds the command group `basstler stack` (packages/stack/src/basstler/pull_request_stack/command_line.py:101 in the head)
+- #411: label patch, program patch, agrees
+- #412: label major, program major, agrees
+  - removes or renames the playbook component `FocusArea` (packages/plan/src/basstler/plan/work_classification.py:44 in the base)
+- #413: label patch, program patch, agrees
+- #414: label patch, program patch, agrees
+- #418: label minor, program minor, agrees
+  - adds the command group `basstler model-scale` (packages/plan/src/basstler/plan/model_scale_command.py:34 in the head)
+  - adds the configuration field `difficulty` (packages/plan/src/basstler/plan/model.py:395 in the head)
+- #419: label minor, program minor, agrees
+  - adds the command `basstler recommender check-plan-focus` (packages/hub/src/basstler/plan_site/recommender_command.py:236 in the head)
+  - adds the configuration field `size` (packages/plan/src/basstler/plan/model.py:408 in the head)
+  - adds the shipped template `site_recommendations.html` (packages/hub/src/basstler/templates/site_recommendations.html:1 in the head)
+- #422: label minor, program minor, agrees
+  - adds the shipped template `site_copy_command.js` (packages/hub/src/basstler/templates/site_copy_command.js:1 in the head)
+  - adds the shipped template `site_ranking.js` (packages/hub/src/basstler/templates/site_ranking.js:1 in the head)
+  - adds the shipped template `site_ranking_parts.html` (packages/hub/src/basstler/templates/site_ranking_parts.html:1 in the head)
+- #423: label minor, program minor, agrees
+  - adds the configuration field `experiment` (packages/plan/src/basstler/plan/model.py:403 in the head)
+  - adds the configuration field `verdict` (packages/plan/src/basstler/plan/model.py:409 in the head)
+- #428: label patch, program patch, agrees
+- #429: label patch, program minor, DISAGREES
+  - adds the shipped template `plan_site_end_logon_task.ps1` (packages/hub/src/basstler/templates/plan_site_end_logon_task.ps1:1 in the head)
+- #430: label patch, program patch, agrees
+- #432: label patch, program patch, agrees
+- #433: label patch, program patch, agrees
+- #434: label minor, program patch, DISAGREES
+- #438: label minor, program minor, agrees
+  - adds the command flag `basstler plan-handover export --receiver-login` (packages/plan/src/basstler/plan/handover_command.py:64 in the head)
+  - adds the configuration field `handed_over` (packages/plan/src/basstler/plan/model.py:502 in the head)
+  - adds the configuration field `ReferenceSource citation_key` (packages/plan/src/basstler/plan/model.py:832 in the head)
+  - adds the configuration field `ReferenceSource citation_type` (packages/plan/src/basstler/plan/model.py:837 in the head)
+  - adds the configuration field `ReferenceSource title` (packages/plan/src/basstler/plan/model.py:842 in the head)
+  - adds the configuration field `ReferenceSource web_url` (packages/plan/src/basstler/plan/model.py:847 in the head)
+  - adds the configuration field `ReferenceSource relevance` (packages/plan/src/basstler/plan/model.py:852 in the head)
+  - adds the configuration field `HandoverRecord receiver_login` (packages/plan/src/basstler/plan/model.py:927 in the head)
+  - adds the configuration field `HandoverRecord pull_request_url` (packages/plan/src/basstler/plan/model.py:932 in the head)
+- #439: label minor, program patch, DISAGREES
+- #440: label minor, program minor, agrees
+  - adds the command flag `basstler plugin-updates --record` (packages/notes/src/basstler/setup/plugin_updates.py:298 in the head)
+  - adds the environment variable `BASSTLER_HOME` (packages/notes/src/basstler/setup/environment.py:15 in the head)
+- #441: label minor, program minor, agrees
+  - adds the shipped template `local_build_reload.js` (packages/hub/src/basstler/templates/local_build_reload.js:1 in the head)
+- #442: label minor, program minor, agrees
+  - adds the shipped template `site_plan_item_records.js` (packages/hub/src/basstler/templates/site_plan_item_records.js:1 in the head)
+- #443: label patch, program patch, agrees
+- #450: label patch, program patch, agrees
+- #451: label minor, program patch, DISAGREES
+- #453: label minor, program minor, agrees
+  - adds the command group `basstler orchestration` (packages/orchestration/src/basstler/orchestration/command_line.py:39 in the head)
+  - adds the shipped template `orchestration_delegation.md.jinja` (packages/orchestration/src/basstler/templates/orchestration_delegation.md.jinja:1 in the head)
+  - adds the distribution `basstler-orchestration` (packages/orchestration/pyproject.toml:6 in the head)
+- #478: label patch, program patch, agrees
+- #483: label patch, program patch, agrees
+- #484: label patch, program patch, agrees
+- #485: label minor, program minor, agrees
+  - adds the code rule checker `FileUriChecker` (packages/rules/src/basstler/code_rules/file_uri.py:78 in the head)
+  - adds the code rule checker `PatternExampleChecker` (packages/rules/src/basstler/code_rules/pattern_examples.py:53 in the head)
+  - adds the code rule checker `PosixPathTextChecker` (packages/rules/src/basstler/code_rules/posix_path_text.py:396 in the head)
+  - adds the code rule checker `DirectoryTreeRemovalChecker` (packages/rules/src/basstler/code_rules/tree_removal.py:141 in the head)
+- #498: label patch, program patch, agrees
+- #499: label patch, program patch, agrees
+- #501: label patch, program patch, agrees
+- #502: label patch, program patch, agrees
+- #503: label patch, program patch, agrees
+- #504: label minor, program patch, DISAGREES
+- #505: label patch, program patch, agrees
+- #508: label patch, program minor, DISAGREES
+  - adds the playbook component `SessionStartStep` (packages/core/src/basstler/playbook/session_start.py:86 in the head)
+- #509: label patch, program patch, agrees
+- #510: label patch, program patch, agrees
+- #513: label patch, program patch, agrees
+- #514: label patch, program patch, agrees
+- #518: label patch, program patch, agrees
+- #519: label patch, program patch, agrees
+- #520: label patch, program patch, agrees

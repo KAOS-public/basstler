@@ -122,6 +122,12 @@ class DatasetLocation(PathEnumeration):
     The dataset directory itself.
     """
 
+    RELEASE_DECISION = DIRECTORY / "release-decision"
+    """
+    The ``base`` files of a small repository, beside one directory per change holding
+    the files that change replaces or adds.
+    """
+
     NOTES_CITING_RETIRED_NAMES = (
         DIRECTORY / "document-references" / "notes-citing-retired-names.md"
     )

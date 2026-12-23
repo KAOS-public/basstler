@@ -1,0 +1,5 @@
+[project]
+name = "basstler"
+
+[project.scripts]
+basstler = "basstler.__main__:main"
