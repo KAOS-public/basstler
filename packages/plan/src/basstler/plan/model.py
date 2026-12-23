@@ -34,7 +34,6 @@ from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model_alias import ModelAlias
 from basstler.regular_expression import Anchor, RegularExpression, Separator, Wildcard
 from basstler.text_file import NamedTextStream, TextFile
-from basstler.title import HasTitle
 
 
 class ItemStatus(StrEnum):
@@ -685,7 +684,7 @@ class HasGuidance(Mixin):
 
 
 @dataclass(frozen=True, kw_only=True)
-class ExternalDependency(HasGuidance, HasTitle):
+class ExternalDependency(HasGuidance):
     """
     An item of a plan not kept alongside the plan whose item stacked on it, as it stood
     when that plan was handed over.
@@ -815,7 +814,7 @@ class ManifestEntry(ValidatedJSONModel):
 
 
 class ReferenceSource(
-    ManifestEntry, HasGuidance, HasTitle, config=pydantic.ConfigDict(extra="forbid")
+    ManifestEntry, HasGuidance, config=pydantic.ConfigDict(extra="forbid")
 ):
     """
     A page discussed while planning an item, to read while implementing it and compare

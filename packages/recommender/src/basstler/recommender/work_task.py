@@ -571,7 +571,7 @@ class WaitingReason(StrEnum):
         return cls.REVIEW
 
 
-class LinkedWork(HasWrittenRepository, HasTitle, ValidatedJSONModel):
+class LinkedWork(HasWrittenRepository, ValidatedJSONModel):
     """
     Work of one repository, with the page that shows it.
     """
