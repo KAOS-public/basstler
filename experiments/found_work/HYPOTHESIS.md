@@ -123,3 +123,14 @@ brought, four were already repaired in open pull requests, because nobody looked
 
 From round 1 on, `LOOP.md` and the prompts in `data/prompts/` stay as they are in the commit
 that adds this note.
+
+### 2026-12-23, during round 4: less time, and how tokens are counted
+
+- The time ends the same afternoon, so rounds are run until about 13:45 UTC and the report
+  says how many of the 12 it became. The rival is compared on the same number of changes,
+  or a smaller one if it has fewer. What is left is listed in the report.
+- Tokens are counted as those an agent reads for the first time or writes. The size of its
+  last request, first meant as the measure, forgets what a long agent dropped on the way,
+  and only the rival ran long enough for that.
+- The repairs of the seven known bugs are read by the same readers as a group of their own,
+  without real pull requests of their size beside them.
