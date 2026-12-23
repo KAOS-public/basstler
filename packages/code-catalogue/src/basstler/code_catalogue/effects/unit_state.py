@@ -16,7 +16,10 @@ from basstler.code_catalogue.effects.certainty import (
     OpenReason,
 )
 from basstler.code_catalogue.effects.code_units import CodeUnit
-from basstler.code_catalogue.effects.knowledge import CommitKnowledge
+from basstler.code_catalogue.effects.knowledge import (
+    HELD_DEPTH,
+    CommitKnowledge,
+)
 from basstler.code_catalogue.effects.observations import (
     EVERY_ASPECT,
     Aspect,
@@ -177,6 +180,13 @@ class UnitState:
     content_changes: int = 0
     """
     How often what it puts into objects has grown.
+    """
+
+    contents_told: dict[Origin, dict[tuple[bool, str | None], Value]] = field(
+        default_factory=dict
+    )
+    """
+    The answers of :meth:`held_in` since something was last put into each object.
     """
 
     reached: dict[frozenset[ObjectReference], frozenset[ObjectReference]] = field(
@@ -439,7 +449,7 @@ class UnitState:
         """
         if not self.path.is_reached:
             return
-        value = value.decided_by(self.path.deciding)
+        value = value.decided_by(self.path.deciding).nested_up_to(HELD_DEPTH)
         for reference in references:
             if reference == UNDECIDED_OBJECT:
                 continue
@@ -449,6 +459,7 @@ class UnitState:
             joined = known.joined(value)
             if joined != known:
                 held[key] = joined
+                self.contents_told.pop(reference.origin, None)
                 self.content_changes += 1
 
     def held_in(self, reference: ObjectReference, attribute: str | None) -> Value:
@@ -457,6 +468,18 @@ class UnitState:
         :param attribute: One of its attributes, ``None`` for anything it holds.
         :return: What was put there, and objects within it where it was not created
             here.
+        """
+        told = self.contents_told.setdefault(reference.origin, {})
+        question = (reference.is_within, attribute)
+        if question not in told:
+            told[question] = self.join_contents(reference, attribute)
+        return told[question]
+
+    def join_contents(self, reference: ObjectReference, attribute: str | None) -> Value:
+        """
+        :param reference: An object.
+        :param attribute: One of its attributes, ``None`` for anything it holds.
+        :return: As :meth:`held_in`.
         """
         held = self.contents.get(reference.origin, {})
         if attribute is None or reference.is_within:
@@ -613,7 +636,9 @@ class UnitState:
                 if not isinstance(reference.origin, CreatedOrigin)
             } or {UNDECIDED_OBJECT}
         return self.settled(
-            Value(frozenset((LibraryShape(path, holder),)), frozenset(references))
+            Value(
+                frozenset((LibraryShape(path, receiver=holder),)), frozenset(references)
+            )
         )
 
     def settled(self, value: Value) -> Value:

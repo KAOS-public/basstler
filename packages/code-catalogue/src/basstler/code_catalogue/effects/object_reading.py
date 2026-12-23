@@ -691,7 +691,7 @@ class ObjectReading(UnitState, ABC):
         path = f"{base.path}.{name}"
         library = self.knowledge.library
         if path in library.functions or library.defines(base.path, name):
-            return Value.of(LibraryShape(path, value))
+            return Value.of(LibraryShape(path, receiver=value))
         if path not in library.values:
             return None
         described = library.values[path]
@@ -837,7 +837,9 @@ class ObjectReading(UnitState, ABC):
                     sources=value.sources,
                 )
             is_bound = unit.is_class_method or (unit.is_method and is_instance)
-            function = Value.of(FunctionShape(unit.key, receiver if is_bound else None))
+            function = Value.of(
+                FunctionShape(unit.key, receiver=receiver if is_bound else None)
+            )
             found.append(self.decorated(function) if unit.is_replaced else function)
         return found[0].joined(*found[1:]) if found else NOTHING
 

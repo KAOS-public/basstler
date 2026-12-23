@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from functools import cache
 
@@ -327,6 +327,13 @@ class Shape:
     One thing a value may be.
     """
 
+    def nested_up_to(self, depth: int) -> Shape:
+        """
+        :param depth: How many levels of what it holds to keep.
+        :return: The same, what is held deeper left unknown.
+        """
+        return self
+
 
 Shapes = frozenset[Shape]
 """
@@ -378,6 +385,20 @@ class InstanceShape(Shape):
     Whether it is no instance of a subclass.
     """
 
+    def nested_up_to(self, depth: int) -> Shape:
+        """
+        As :meth:`Shape.nested_up_to`, for the type arguments.
+        """
+        return replace(
+            self,
+            arguments=tuple(
+                frozenset(shape.nested_up_to(depth - 1) for shape in held)
+                for held in self.arguments
+            )
+            if depth
+            else (),
+        )
+
 
 @dataclass(frozen=True, slots=True)
 class ClassShape(Shape):
@@ -397,7 +418,27 @@ class ClassShape(Shape):
 
 
 @dataclass(frozen=True, slots=True)
-class FunctionShape(Shape):
+class HasReceiver(Shape):
+    """
+    Something callable that may be bound to an object.
+    """
+
+    receiver: Value | None = field(default=None, kw_only=True)
+    """
+    The object or class it is bound to as a method.
+    """
+
+    def nested_up_to(self, depth: int) -> Shape:
+        """
+        As :meth:`Shape.nested_up_to`, for the receiver.
+        """
+        if self.receiver is None:
+            return self
+        return replace(self, receiver=self.receiver.nested_up_to(depth))
+
+
+@dataclass(frozen=True, slots=True)
+class FunctionShape(HasReceiver):
     """
     A function of the commit.
     """
@@ -405,11 +446,6 @@ class FunctionShape(Shape):
     unit: UnitKey
     """
     The function.
-    """
-
-    receiver: Value | None = None
-    """
-    The object or class it is bound to as a method.
     """
 
 
@@ -426,7 +462,7 @@ class ModuleShape(Shape):
 
 
 @dataclass(frozen=True, slots=True)
-class LibraryShape(Shape):
+class LibraryShape(HasReceiver):
     """
     Something outside the commit named by its path.
     """
@@ -434,11 +470,6 @@ class LibraryShape(Shape):
     path: str
     """
     Its dotted path.
-    """
-
-    receiver: Value | None = None
-    """
-    The object it is bound to as a method.
     """
 
 
@@ -614,6 +645,20 @@ class Value:
             self,
             assumptions=self.assumptions | other.assumptions,
             reasons=self.reasons | other.reasons,
+        )
+
+    def nested_up_to(self, depth: int) -> Value:
+        """
+        :param depth: How many levels of what it holds to keep.
+        :return: The same, what is held deeper left unknown.
+        """
+        if not depth:
+            return replace(
+                self, shapes=frozenset((UnknownShape(OpenReason.TOO_COMPLEX),))
+            )
+        return replace(
+            self,
+            shapes=frozenset(shape.nested_up_to(depth - 1) for shape in self.shapes),
         )
 
     @property

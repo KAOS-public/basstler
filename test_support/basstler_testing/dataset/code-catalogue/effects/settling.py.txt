@@ -38,3 +38,18 @@ def nests_a_dictionary(deep: int):
     calls: settling.nests_a_list, settling.nests_a_tuple
     """
     return {deep: nests_a_list(deep), "": nests_a_tuple(deep)} if deep else {}
+
+
+def holds_itself(rows: list[int]):
+    """
+    calls: builtins.list.append
+    raises: builtins.ValueError or a subclass?
+    """
+    held = []
+    for row in rows:
+        for first, second in held:
+            for third, fourth in held:
+                for fifth, sixth in held:
+                    held.append(((second, fifth), (row, first)))
+                    held.append((third, (sixth, fourth)))
+    return [first == second for first, second in held]

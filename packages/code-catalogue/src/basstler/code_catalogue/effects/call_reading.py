@@ -983,7 +983,7 @@ class CallReading(ObjectReading, ABC):
             return None
         return self.call(
             Value(
-                frozenset(FunctionShape(unit.key, receiver) for unit in units),
+                frozenset(FunctionShape(unit.key, receiver=receiver) for unit in units),
                 assumptions=frozenset(certainty.assumptions),
                 reasons=frozenset(certainty.reasons),
             ),
