@@ -138,6 +138,12 @@ class PlannedWork(ABC):
         """
 
     @abstractmethod
+    def is_effectively_done(self) -> bool:
+        """
+        Whether nothing of this work is left to wait for.
+        """
+
+    @abstractmethod
     def is_ready_to_unblock_dependents(self) -> bool:
         """
         Whether an item depending on this work can safely start stacking its own branch
@@ -588,6 +594,17 @@ class Plan(PlannedWork):
             bool(self.items)
             and self.landed_item_count == 0
             and not self.scheduled_items
+        )
+
+    def is_effectively_done(self) -> bool:
+        """
+        Every scheduled item is done; a plan that never held an item, or is deferred, is
+        not.
+        """
+        return (
+            self.has_held_items
+            and not self.is_deferred
+            and all(item.is_effectively_done() for item in self.scheduled_items)
         )
 
     def is_ready_to_unblock_dependents(self) -> bool:

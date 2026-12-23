@@ -1,0 +1,37 @@
+schema_version: 1
+id: circle
+title: Two items waiting on each other
+description: One item waits on the circle, another on everything in the plan of kinds.
+default_repository: owner/repo
+waves:
+- id: wave
+  name: Wave
+tracks:
+- id: track
+  name: Track
+  wave: wave
+items:
+- id: chicken
+  title: Waits on the egg
+  track: track
+  status: not started
+  depends_on:
+  - egg
+- id: egg
+  title: Waits on the chicken
+  track: track
+  status: not started
+  depends_on:
+  - chicken
+- id: farmer
+  title: Waits on the chicken
+  track: track
+  status: not started
+  depends_on:
+  - chicken
+- id: reader
+  title: Waits on the other plan as a whole
+  track: track
+  status: not started
+  depends_on:
+  - kinds/*

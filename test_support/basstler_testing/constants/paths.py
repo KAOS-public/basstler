@@ -211,6 +211,11 @@ class DatasetLocation(PathEnumeration):
     argument names, then succeeding, recording each run in the directory its first names.
     """
 
+    ENDLESS_WAITS_PLANS = DIRECTORY / "endless-waits"
+    """
+    A plan whose items wait on one end of every kind, and one holding a circle.
+    """
+
     BOOTSTRAP_PLAN = DIRECTORY / "bootstrap-plan.yaml"
     """
     The item-bootstrap fixture plan: two items, a folded note, blank lines between

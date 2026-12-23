@@ -1,0 +1,108 @@
+schema_version: 1
+id: kinds
+title: One wait of every kind
+description: Each item an end is named after waits on that end.
+default_repository: owner/repo
+waves:
+- id: wave
+  name: Wave
+tracks:
+- id: track
+  name: Track
+  wave: wave
+items:
+- id: drafted-lately
+  title: A draft with a recent commit
+  branch: drafted-lately
+  pull_request_number: 1
+  track: track
+  status: in progress
+- id: drafted-long-ago
+  title: A quiet draft whose checks pass
+  branch: drafted-long-ago
+  pull_request_number: 2
+  track: track
+  status: in progress
+- id: drafted-and-failing
+  title: A quiet draft whose checks fail
+  branch: drafted-and-failing
+  pull_request_number: 3
+  track: track
+  status: in progress
+- id: open-for-review
+  title: A pull request out of draft
+  branch: open-for-review
+  pull_request_number: 4
+  track: track
+  status: in progress
+- id: closed
+  title: A pull request closed without merging
+  branch: closed
+  pull_request_number: 5
+  track: track
+  status: in progress
+- id: merged
+  title: A merged pull request
+  branch: merged
+  pull_request_number: 6
+  track: track
+  status: in progress
+- id: undecided
+  title: An item with a written blocker
+  track: track
+  status: not started
+  blockers:
+  - Which format should the file have?
+- id: startable
+  title: An item anyone could start
+  track: track
+  status: not started
+- id: put-off
+  title: A deferred item
+  track: track
+  status: deferred
+  depends_on:
+  - startable
+- id: elsewhere
+  title: An item of another repository
+  repository: owner/other
+  track: track
+  status: not started
+- id: abandoned-branch
+  title: An item in progress on a branch nobody finds
+  branch: abandoned-branch
+  track: track
+  status: in progress
+- id: waits-on-merged
+  title: Held by nothing
+  track: track
+  status: not started
+  depends_on:
+  - merged
+- id: waits-once
+  title: Held by the startable item alone
+  track: track
+  status: not started
+  depends_on:
+  - startable
+- id: waits-twice
+  title: Held through another item, and by a review
+  track: track
+  status: not started
+  depends_on:
+  - waits-once
+  - open-for-review
+- id: waits-on-the-rest
+  title: Held by one end of every other kind
+  track: track
+  status: not started
+  depends_on:
+  - drafted-lately
+  - drafted-long-ago
+  - drafted-and-failing
+  - closed
+  - undecided
+  - put-off
+  - elsewhere
+  - abandoned-branch
+  - ghost

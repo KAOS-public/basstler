@@ -707,6 +707,17 @@ class PlanDirectory:
         self.plans_by_id[plan_id] = plan
         return plan
 
+    def every_plan(self) -> list[Plan]:
+        """
+        :return: Every plan the directory holds, in the order of their directories.
+        """
+        return [
+            self.plan(plan_id=manifest_path.parent.name)
+            for manifest_path in sorted(
+                self.directory.glob(f"*/{PlanDocument.MANIFEST}")
+            )
+        ]
+
     @cached_property
     def references_by_branch(self) -> dict[str, list[ItemReference]]:
         """
