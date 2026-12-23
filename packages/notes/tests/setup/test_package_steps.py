@@ -430,6 +430,23 @@ def test_never_removes_the_environment_the_session_runs(
     assert environment.directory.is_dir()
 
 
+def test_never_removes_the_environment_of_this_interpreter(
+    environment: PackageEnvironment,
+    project: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    Whatever the session names as its own, the one the step runs in is in use.
+    """
+    monkeypatch.setattr(sys, "prefix", str(environment.directory))
+    monkeypatch.setenv(BasstlerVariable.ENVIRONMENT_DIRECTORY, str(tmp_path))
+    project.rmdir()
+
+    assert environments_row(tmp_path) == NONE_REMOVED
+    assert environment.directory.is_dir()
+
+
 def test_nothing_is_removed_where_there_are_no_environments(
     environment: PackageEnvironment, tmp_path: Path
 ):
