@@ -1473,7 +1473,7 @@ class SetupCheckRuns:
             for run in (script, command)
         )
         error_output = script.stderr
-        for path in (repository.plugin_root, repository.project_root, directory):
+        for path in (repository.checkout_root, repository.project_root, directory):
             output = output.replace(BashPath(path=path).text, path.as_posix())
             error_output = error_output.replace(
                 BashPath(path=path).text, path.as_posix()
