@@ -60,6 +60,22 @@ def test_a_second_promotion_replaces_the_link_rather_than_appending_another():
     assert second.startswith(PromotionSampleText.PROSE)
 
 
+def test_a_section_is_replaced_in_a_description_saved_in_the_browser():
+    """
+    Recording a second promotion link leaves one promotion section, not two.
+    """
+    promoted = PullRequestDescription(
+        text=PromotionSampleText.PROSE
+    ).add_promotion_link(url=PromotionSampleText.FIRST_LINK)
+    saved_in_browser = promoted.replace("\n", "\r\n")
+
+    promoted_again = PullRequestDescription(text=saved_in_browser).add_promotion_link(
+        url=PromotionSampleText.SECOND_LINK
+    )
+
+    assert promoted_again.count(MaintenanceText.PROMOTION_HEADING) == 1
+
+
 # %% the upstream pull request section
 
 
