@@ -1,0 +1,17 @@
+"""
+Functions importing modules, whose packages run first.
+"""
+
+
+def imports_a_module_within_packages():
+    """
+    calls: packed, packed.deeper, packed.deeper.innermost
+    """
+    import packed.deeper.innermost  # noqa: F401
+
+
+def imports_a_value_from_within_packages():
+    """
+    calls: packed, packed.deeper, packed.deeper.innermost
+    """
+    from packed.deeper.innermost import VALUE  # noqa: F401

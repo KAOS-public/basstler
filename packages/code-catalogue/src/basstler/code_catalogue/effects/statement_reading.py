@@ -1121,6 +1121,7 @@ class StatementReading(ExpressionReading):
         reader = self.unit.reader
         for imported in reader.module.scope_reader.names_imported_by(node):
             target = reader.imports.imported(imported.path, reader.module.file)
+            self.run_packages(imported, node)
             for module in self.modules_loaded(imported, node):
                 self.run_module(
                     reader.imports.imported(module, reader.module.file), node
@@ -1130,6 +1131,34 @@ class StatementReading(ExpressionReading):
             if imported.bound_name == "*":
                 continue
             self.bind_name(imported.bound_name, self.target_value(target), node)
+
+    def run_packages(
+        self, imported: ImportedName, node: ast.Import | ast.ImportFrom
+    ) -> None:
+        """
+        Follow the packages around the module an import loads, which run before it.
+
+        :param imported: A name the import binds.
+        :param node: The import.
+        """
+        reader = self.unit.reader
+        separator = QualifiedNamePart.SEPARATOR
+        path = imported.path
+        parts, level = path.parts[: path.module_length], path.level
+        if isinstance(node, ast.Import):
+            parts = tuple(imported.written_path.split(separator))
+        for length in range(1, len(parts)):
+            package = reader.imports.imported(
+                ImportPath(parts[:length], level, length), reader.module.file
+            )
+            if (
+                isinstance(package, NameTarget)
+                and package.file is not None
+                and not self.unit.key.place.qualified_name.startswith(
+                    f"{package.qualified_name}{separator}"
+                )
+            ):
+                self.run_module(package, node)
 
     @staticmethod
     def modules_loaded(
