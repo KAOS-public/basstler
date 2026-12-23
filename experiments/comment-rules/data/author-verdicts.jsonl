@@ -292,3 +292,39 @@
 {"identifier": "value-stored-twice-2-28", "reader": "author", "accept": true, "reason": "the state holds the same manager"}
 {"identifier": "value-stored-twice-2-29", "reader": "author", "accept": false, "reason": "an error reporter is no place to read the options"}
 {"identifier": "value-stored-twice-2-30", "reader": "author", "accept": false, "reason": "the callee can be unwrapped before the call"}
+{"identifier": "mechanism-word-name-2-01", "reader": "author", "accept": true, "reason": "the bare word does not say it is the version"}
+{"identifier": "mechanism-word-name-2-02", "reader": "author", "accept": false, "reason": "the cache is the subject here"}
+{"identifier": "mechanism-word-name-2-03", "reader": "author", "accept": false, "reason": "the generated wrapper function is the subject here"}
+{"identifier": "mechanism-word-name-2-04", "reader": "author", "accept": false, "reason": "the cache is the subject here"}
+{"identifier": "mechanism-word-name-2-05", "reader": "author", "accept": true, "reason": "helper says nothing about which value it builds"}
+{"identifier": "mechanism-word-name-2-06", "reader": "author", "accept": false, "reason": "the cache is the subject here"}
+{"identifier": "mechanism-word-name-2-07", "reader": "author", "accept": true, "reason": "helper adds nothing to an already long name"}
+{"identifier": "mechanism-word-name-2-08", "reader": "author", "accept": false, "reason": "the cache is the subject here"}
+{"identifier": "mechanism-word-name-2-09", "reader": "author", "accept": false, "reason": "the generated wrapper function is the subject here"}
+{"identifier": "mechanism-word-name-2-10", "reader": "author", "accept": false, "reason": "the cache is the subject here"}
+{"identifier": "mechanism-word-name-2-11", "reader": "author", "accept": true, "reason": "every function could be a helper"}
+{"identifier": "mechanism-word-name-2-12", "reader": "author", "accept": false, "reason": "the generated wrapper function is the subject here"}
+{"identifier": "mechanism-word-name-2-13", "reader": "author", "accept": false, "reason": "the generated wrapper function is the subject here"}
+{"identifier": "mechanism-word-name-2-14", "reader": "author", "accept": false, "reason": "the generated wrapper function is the subject here"}
+{"identifier": "mechanism-word-name-2-15", "reader": "author", "accept": false, "reason": "the generated wrapper function is the subject here"}
+{"identifier": "mechanism-word-name-2-16", "reader": "author", "accept": false, "reason": "names the compatibility helpers of other packages"}
+{"identifier": "mechanism-word-name-2-17", "reader": "author", "accept": false, "reason": "the generated wrapper function is the subject here"}
+{"identifier": "mechanism-word-name-2-18", "reader": "author", "accept": false, "reason": "the generated wrapper function is the subject here"}
+{"identifier": "mechanism-word-name-2-19", "reader": "author", "accept": false, "reason": "the generated wrapper function is the subject here"}
+{"identifier": "mechanism-word-name-2-20", "reader": "author", "accept": true, "reason": "helper hides how it differs from the caller"}
+{"identifier": "mechanism-word-name-2-21", "reader": "author", "accept": false, "reason": "the generated wrapper function is the subject here"}
+{"identifier": "mechanism-word-name-2-22", "reader": "author", "accept": false, "reason": "the cache is the subject here"}
+{"identifier": "mechanism-word-name-2-23", "reader": "author", "accept": false, "reason": "the generated wrapper function is the subject here"}
+{"identifier": "hand-written-conversion-2-01", "reader": "author", "accept": false, "reason": "a summary for people, not a conversion"}
+{"identifier": "hand-written-conversion-2-02", "reader": "author", "accept": false, "reason": "a tagged format with converted values, which no generic conversion gives"}
+{"identifier": "hand-written-conversion-2-03", "reader": "author", "accept": false, "reason": "a summary for people, not a conversion"}
+{"identifier": "hand-written-conversion-2-04", "reader": "author", "accept": false, "reason": "a tagged format with converted values, which no generic conversion gives"}
+{"identifier": "hand-written-conversion-2-05", "reader": "author", "accept": false, "reason": "a summary for people, not a conversion"}
+{"identifier": "hand-written-conversion-2-06", "reader": "author", "accept": false, "reason": "a tagged format with converted values, which no generic conversion gives"}
+{"identifier": "hand-written-conversion-2-07", "reader": "author", "accept": false, "reason": "a tagged format with converted values, which no generic conversion gives"}
+{"identifier": "hand-written-conversion-2-08", "reader": "author", "accept": false, "reason": "a tagged format with converted values, which no generic conversion gives"}
+{"identifier": "hand-written-conversion-2-09", "reader": "author", "accept": false, "reason": "a tagged format with converted values, which no generic conversion gives"}
+{"identifier": "hand-written-conversion-2-10", "reader": "author", "accept": false, "reason": "a summary for people, not a conversion"}
+{"identifier": "hand-written-conversion-2-11", "reader": "author", "accept": true, "reason": "flat values under the same names"}
+{"identifier": "hand-written-conversion-2-12", "reader": "author", "accept": false, "reason": "a tagged format with converted values, which no generic conversion gives"}
+{"identifier": "hand-written-conversion-2-13", "reader": "author", "accept": false, "reason": "a tagged format with converted values, which no generic conversion gives"}
