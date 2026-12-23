@@ -1,0 +1,13 @@
+{
+  "title": "The upstream is taken for the fork when a remote spells it in another letter case",
+  "kind": "defect",
+  "today": "GitHub ignores the letter case of a repository's name. In a checkout whose only remote is the upstream, written in another case than the setting, basstler would take the upstream for the fork and push to it.",
+  "place": "packages/stack/src/basstler/stack/settings.py::RemoteResolution.resolve",
+  "test_commit": "9979f014675fbdde1262c6002bff486b8629d8ca",
+  "tests": [
+    "packages/stack/tests/stack/test_finding_6.py"
+  ],
+  "expected_failure": "DID NOT RAISE",
+  "state": "refused",
+  "note": "pytest exits with 0 on main:\n:///tmp/basstler-worktree-0gjvmhku/packages/github\n   Building basstler-hub @ file:///tmp/basstler-worktree-0gjvmhku/packages/hub\n   Building basstler-orchestration @ file:///tmp/basstler-worktree-0gjvmhku/packages/orchestration\n   Building basstler-packaging @ file:///tmp/basstler-worktree-0gjvmhku/packages/packaging\n   Building basstler-plan @ file:///tmp/basstler-worktree-0gjvmhku/packages/plan\n   Building basstler-recommender @ file:///tmp/basstler-worktree-0gjvmhku/packages/recommender\n   Building basstler-reviews @ file:///tmp/basstler-worktree-0gjvmhku/packages/reviews\n   Building basstler-review-triage @ file:///tmp/basstler-worktree-0gjvmhku/packages/review-triage\n      Built basstler-build @ file:///tmp/basstler-worktree-0gjvmhku/packages/build\n      Built basstler-core @ file:///tmp/basstler-worktree-0gjvmhku/packages/core\n      Built basstler-reviews @ file:///tmp/basstler-worktree-0gjvmhku/packages/reviews\n      Built basstler-recommender @ file:///tmp/basstler-worktree-0gjvmhku/packages/recommender\n      Built basstler-review-triage @ file:///tmp/basstler-worktree-0gjvmhku/packages/review-triage\n      Built basstler-orchestration @ file:///tmp/basstler-worktree-0gjvmhku/packages/orchestration\n      Built basstler-hub @ file:///tmp/basstler-worktree-0gjvmhku/packages/hub\n      Built basstler-stack @ file:///tmp/basstler-worktree-0gjvmhku/packages/stack\n      Built basstler-git @ file:///tmp/basstler-worktree-0gjvmhku/packages/git\n      Built basstler @ file:///tmp/basstler-worktree-0gjvmhku/packages/basstler\n      Built basstler-github @ file:///tmp/basstler-worktree-0gjvmhku/packages/github\n      Built basstler-rules @ file:///tmp/basstler-worktree-0gjvmhku/packages/rules\n      Built basstler-notes @ file:///tmp/basstler-worktree-0gjvmhku/packages/notes\n      Built basstler-plan @ file:///tmp/basstler-worktree-0gjvmhku/packages/plan\n      Built basstler-packaging @ file:///tmp/basstler-worktree-0gjvmhku/packages/packaging\nInstalled 57 packages in 19ms\n"
+}

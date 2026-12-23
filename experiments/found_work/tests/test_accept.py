@@ -212,3 +212,18 @@ def test_pull_request_that_passes_the_test_is_work_begun(
     refusal = OnePullRequestOpen(git=shop.git, main=shop.main, tests=shop.tests)
 
     assert (refusal.reason(recorded=recorded) is not None) == is_refused
+
+
+def test_pull_request_without_shared_history_is_passed_over(
+    shop: Shop, recorded: RecordedFinding
+):
+    """
+    A pull request begun before main's history was rewritten cannot be merged with it.
+    """
+    head = shop.git.commit_files(
+        parent=None, files={SOURCE: dataset("price_of_all.py")}, message="Old"
+    )
+    shop.git.run("update-ref", f"refs/pull/{PULL_REQUEST_NUMBER}/head", head)
+    refusal = OnePullRequestOpen(git=shop.git, main=shop.main, tests=shop.tests)
+
+    assert refusal.reason(recorded=recorded) is None

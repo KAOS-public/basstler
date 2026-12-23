@@ -1,0 +1,13 @@
+{
+  "title": "A conflicted file with a non-ASCII name is reported under a garbled name",
+  "kind": "defect",
+  "today": "When a merge or restack conflicts in a file such as café.txt, the report names \"caf\\303\\251.txt\", which is no file the user can open.",
+  "place": "packages/git/src/basstler/git/commands.py::GitCommandRunner.unmerged_paths",
+  "test_commit": "dc700cdfc08a1a16ab273994b5b7b129ea80548c",
+  "tests": [
+    "packages/git/tests/git/test_finding_2.py"
+  ],
+  "expected_failure": "('café.txt',)",
+  "state": "refused",
+  "note": "#642 makes the tests pass"
+}

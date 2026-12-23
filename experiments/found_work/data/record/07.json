@@ -1,0 +1,11 @@
+{
+  "title": "Checking one plan for updates hides the updates of every other plan",
+  "kind": "defect",
+  "today": "`plan-updates-since.sh` records what was last seen once for the whole clone. After checking plan A, checking plan B prints \"No changes.\" although B changed.",
+  "place": "plugin/hooks/plan-updates-since.sh::record_plan_state_sync_stamp",
+  "test_commit": "",
+  "tests": [],
+  "expected_failure": "",
+  "state": "found",
+  "note": "no test yet"
+}

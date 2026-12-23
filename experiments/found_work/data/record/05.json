@@ -1,0 +1,13 @@
+{
+  "title": "A pull request description edited in the browser gets a second promotion section",
+  "kind": "defect",
+  "today": "GitHub's web editor ends every line in a carriage return and a line feed. basstler then does not find the section it wrote before and adds a second one below, with the old link still above it.",
+  "place": "packages/github/src/basstler/github/pull_request_description.py::PullRequestDescription._partition",
+  "test_commit": "938ed825af277607a7b19d733afd472342b514cc",
+  "tests": [
+    "packages/github/tests/github/test_finding_5.py"
+  ],
+  "expected_failure": "assert 2 == 1",
+  "state": "accepted",
+  "note": "fails on 14d07201b"
+}

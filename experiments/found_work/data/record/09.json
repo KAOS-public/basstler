@@ -1,0 +1,11 @@
+{
+  "title": "A pull request with more than 100 review threads can be called ready to merge with a thread unresolved",
+  "kind": "defect",
+  "today": "Only the first 100 review threads are read. When the unresolved one comes later, the count says 0 and basstler recommends merging.",
+  "place": "packages/github/src/basstler/github/queries/open_pull_request_threads.graphql::reviewThreads",
+  "test_commit": "",
+  "tests": [],
+  "expected_failure": "",
+  "state": "found",
+  "note": "no test yet"
+}

@@ -13,8 +13,10 @@ directory with one JSON file for each finding, `01.json`, `02.json`, ...
 1. **Prepare.** `git fetch origin main`, then a worktree for this round:
    `git worktree add --detach <worktree> origin/main` and in it
    `uv sync --frozen --all-packages`.
-2. **Find.** Start a fresh agent with the finder's text below and the output of
-   `python accept.py show <record>`. Every third round, use the capability text.
+2. **Find.** Start a fresh agent with the finder's text below, the output of
+   `python accept.py show <record>` and the titles of the open pull requests
+   (`gh api "repos/<owner>/<name>/pulls?state=open&per_page=100" --jq '.[].title'`, every
+   page). Every third round, use the capability text.
    When it answers `nothing`, note it; after two such answers in a row, stop.
 3. **Accept.** Copy its JSON into the record and run `python accept.py accept <file>`. It
    refuses a finding that is on record, that its test does not prove, or that an open pull

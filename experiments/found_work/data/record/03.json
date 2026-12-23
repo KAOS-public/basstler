@@ -1,0 +1,13 @@
+{
+  "title": "A plan holding an item without an id cannot be saved again",
+  "kind": "defect",
+  "today": "An item may leave its id out, and then goes by its branch. A plan with such an item is accepted once, but the next save of any edit to it crashes with KeyError: 'id'.",
+  "place": "packages/plan/src/basstler/plan/merge.py::PlanVersion.items_by_identifier",
+  "test_commit": "a41eba1b1e2028f418a6204d4f005fceb21e2511",
+  "tests": [
+    "packages/plan/tests/plan/test_finding_3.py"
+  ],
+  "expected_failure": "KeyError: 'id'",
+  "state": "accepted",
+  "note": "fails on 14d07201b"
+}

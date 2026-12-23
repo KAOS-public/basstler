@@ -1,0 +1,13 @@
+{
+  "title": "`basstler stack check` reports a conflict for a branch that does not exist",
+  "kind": "defect",
+  "today": "For a branch that was never pushed or whose parent is gone, the check says CONFLICTS instead of naming the missing reference, so the user looks for a conflict that is not there.",
+  "place": "packages/stack/src/basstler/stack/report.py::StackReport.print_check",
+  "test_commit": "e4352d8213c27a0ec0408f8701ee79986fb0bee0",
+  "tests": [
+    "packages/stack/tests/stack/test_merge_probe.py::test_the_stack_check_names_each_branch_with_its_verdict"
+  ],
+  "expected_failure": "MergeVerdict.UNKNOWN",
+  "state": "accepted",
+  "note": "fails on 14d07201b"
+}

@@ -1,0 +1,13 @@
+{
+  "title": "An item added to an emptied plan breaks the plan's file",
+  "kind": "defect",
+  "today": "After the last item of a plan is removed, its file says `items: []`. The next item added is written below that, which is no valid YAML, so the plan can no longer be read.",
+  "place": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.add_item",
+  "test_commit": "5ef0638b22f3c0dee9796a36436bdab7ba85da41",
+  "tests": [
+    "packages/plan/tests/plan/item_bootstrap/test_finding_4.py"
+  ],
+  "expected_failure": "expected <block end>, but found '<block sequence start>'",
+  "state": "refused",
+  "note": "#642 makes the tests pass"
+}

@@ -325,6 +325,9 @@ class AlreadyInWork(Refusal):
         self.git.fetch(f"+refs/pull/*/head:{HEADS}/*", remote="origin")
         for reference in self.open_pull_requests():
             head = self.git.commit_at(reference=f"{HEADS}/{reference.number}")
+            if not self.git.share_history(first=self.main, second=head):
+                print(f"not checked, shares no history with main: #{reference.number}")
+                continue
             if not self.changes_a_file_named(name=finding.source_path.name, head=head):
                 continue
             merged = self.git.merge_commit(

@@ -1,0 +1,13 @@
+{
+  "title": "Items below an unindented comment in a plan cannot be edited or saved",
+  "kind": "defect",
+  "today": "YAML allows a comment at the start of a line anywhere. In a plan.yaml with such a comment between two items, setting a field of an item below it fails with \"no item ... in plan\", and saving a hand edit of it crashes.",
+  "place": "packages/plan/src/basstler/plan/item_bootstrap/vocabulary.py::ManifestLinePattern.TOP_LEVEL_KEY",
+  "test_commit": "7c084c57b5a9158f40200f09ed188ab9eb63944d",
+  "tests": [
+    "packages/plan/tests/plan/item_bootstrap/test_finding_1.py"
+  ],
+  "expected_failure": "no item 'a-second-item' in plan",
+  "state": "refused",
+  "note": "#642 makes the tests pass"
+}

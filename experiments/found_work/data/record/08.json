@@ -1,0 +1,11 @@
+{
+  "title": "Opening a plan item's pull request can hang for ever, and a lost connection ends in a traceback",
+  "kind": "defect",
+  "today": "The request that creates the pull request has no time limit, and only a refusal by GitHub is reported in words; a connection that fails is a raw traceback after the branch was already pushed.",
+  "place": "packages/plan/src/basstler/plan/item_bootstrap/opening.py::GitHubPullRequestOpener",
+  "test_commit": "",
+  "tests": [],
+  "expected_failure": "",
+  "state": "found",
+  "note": "no test yet"
+}
