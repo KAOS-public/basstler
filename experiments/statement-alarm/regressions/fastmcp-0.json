@@ -246,5 +246,477 @@
    "tests/tasks/server/test_guard_reentrant.py::test_racing_cancel_does_not_report_stale_leg_completed",
    "tests/tasks/server/test_guard_reentrant.py::test_racing_update_does_not_report_stale_leg_completed"
   ]
+ },
+ "cb021177b7d78753879ab0c02ff5441d3845d585": {
+  "date": "2026-12-22",
+  "title": "Accept object variants in alternate OpenAPI success responses (#7584)",
+  "tests": [
+   "tests/server/providers/openapi/test_alternate_json_success.py"
+  ],
+  "regressions": {},
+  "ran": 55,
+  "repaired": [
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_alternate_union_returns_each_object_directly[payload0]",
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_alternate_union_returns_each_object_directly[payload1]",
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_mixed_alternate_wraps_only_non_objects",
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_nullable_alternate_wraps_only_null"
+  ]
+ },
+ "836e9dcfc1b07603f4ffe98ef2c8dbebe8b9ade7": {
+  "date": "2026-12-20",
+  "title": "Reuse proxy backend sessions within requests (#4860)",
+  "tests": [
+   "tests/server/providers/proxy/test_request_sessions.py"
+  ],
+  "regressions": {},
+  "ran": 11,
+  "repaired": [
+   "tests/server/providers/proxy/test_request_sessions.py::test_cleanup_failure_does_not_replace_tool_response",
+   "tests/server/providers/proxy/test_request_sessions.py::test_concurrent_requests_use_distinct_backend_sessions",
+   "tests/server/providers/proxy/test_request_sessions.py::test_invalid_session_scope_is_rejected",
+   "tests/server/providers/proxy/test_request_sessions.py::test_operation_scope_preserves_per_operation_lifecycle",
+   "tests/server/providers/proxy/test_request_sessions.py::test_raw_tool_call_uses_one_backend_handshake",
+   "tests/server/providers/proxy/test_request_sessions.py::test_request_started_mid_call_gets_its_own_backend_session",
+   "tests/server/providers/proxy/test_request_sessions.py::test_second_request_uses_fresh_backend_session"
+  ]
+ },
+ "8d15b872add93fae53df97e6407d602b34a32e55": {
+  "date": "2026-12-16",
+  "title": "Coerce type-list CLI values like the equivalent anyOf (#7387)",
+  "tests": [
+   "tests/cli/test_client_commands.py"
+  ],
+  "regressions": {},
+  "ran": 166,
+  "repaired": [
+   "tests/cli/test_client_commands.py::TestParseToolArguments::test_type_list_matches_any_of[[1]-types0-expected0]",
+   "tests/cli/test_client_commands.py::TestParseToolArguments::test_type_list_matches_any_of[[1]-types2-expected2]",
+   "tests/cli/test_client_commands.py::TestParseToolArguments::test_type_list_matches_any_of[{\"a\": 1}-types1-expected1]"
+  ]
+ },
+ "a254862e5fb41a5a94d765a92e28e0d69ece9d71": {
+  "date": "2026-12-15",
+  "title": "Omit null defaults that a parameter's type rejects (#7403)",
+  "tests": [
+   "tests/tools/tool/test_null_default_schema.py"
+  ],
+  "regressions": {},
+  "ran": 11,
+  "repaired": [
+   "tests/tools/tool/test_null_default_schema.py::TestPromptAndTemplateNullDefaults::test_template_parameter_omits_null_default",
+   "tests/tools/tool/test_null_default_schema.py::TestToolNullDefaults::test_non_nullable_model_parameter_omits_null_default",
+   "tests/tools/tool/test_null_default_schema.py::TestToolNullDefaults::test_non_nullable_parameter_omits_null_default"
+  ]
+ },
+ "383a38e7c4e9ed1d1b17da9a5bc5e3208931ed10": {
+  "date": "2026-12-15",
+  "title": "Clear every key in KeyValueResponseCacheStore (#7404)",
+  "tests": [
+   "tests/client/client/test_kv_response_cache.py"
+  ],
+  "regressions": {},
+  "ran": 18,
+  "repaired": []
+ },
+ "af57f89d9e8ff869a4835113b2d498fd125347d1": {
+  "date": "2026-12-15",
+  "title": "Index LocalProvider components by name so registration isn't quadratic (#7397)",
+  "tests": [
+   "tests/fs/test_provider.py",
+   "tests/server/providers/test_local_provider.py"
+  ],
+  "regressions": {},
+  "ran": 100,
+  "repaired": []
+ },
+ "a600ed6e2e12411da438afa16cbcbc15246172f2": {
+  "date": "2026-12-15",
+  "title": "Add fastmcp install codex-cli (#6806)",
+  "tests": [
+   "tests/cli/test_install.py",
+   "tests/cli/test_install_cli_arguments.py"
+  ],
+  "regressions": {},
+  "ran": 187,
+  "repaired": []
+ },
+ "eccbd4ab332528768804b7340337811efc5352d5": {
+  "date": "2026-12-14",
+  "title": "apps dev: keep the app frame on its own page (#7372)",
+  "tests": [
+   "tests/cli/test_apps_dev_server.py"
+  ],
+  "regressions": {},
+  "ran": 264,
+  "repaired": [
+   "tests/cli/test_apps_dev_server.py::TestPages::test_host_pages_disallow_framing",
+   "tests/cli/test_apps_dev_server.py::TestPages::test_launch_page_keeps_app_frame_on_its_page",
+   "tests/cli/test_apps_dev_server.py::TestPages::test_proxy_omits_browser_cookies_and_origin"
+  ]
+ },
+ "1f2d3dc6c5c0eaf3534cee2b622ca780445294d2": {
+  "date": "2026-12-14",
+  "title": "Fix two flaky events tests and the webhook index race behind one (#7382)",
+  "tests": [
+   "tests/events/test_sources.py",
+   "tests/events/test_webhooks.py"
+  ],
+  "regressions": {},
+  "ran": 65,
+  "repaired": [
+   "tests/events/test_webhooks.py::test_concurrent_subscribes_both_stay_in_the_index"
+  ]
+ },
+ "25c95300cc7e739535c39619037471823845bedf": {
+  "date": "2026-12-14",
+  "title": "Let @mcp.tool and @mcp.prompt accept functools.partial (#7328)",
+  "tests": [
+   "tests/server/providers/test_decorator_partials.py"
+  ],
+  "regressions": {},
+  "ran": 3,
+  "repaired": [
+   "tests/server/providers/test_decorator_partials.py::test_prompt_decorator_accepts_partial",
+   "tests/server/providers/test_decorator_partials.py::test_tool_decorator_accepts_partial"
+  ]
+ },
+ "515ddaa42852ea2201aa902600c85e86574aa248": {
+  "date": "2026-12-14",
+  "title": "Stop client callback trampolines from keeping a dropped client alive (#7322)",
+  "tests": [
+   "tests/client/test_stdio.py"
+  ],
+  "regressions": {
+   "56c5ae01ae7ef0cd989fc7639316a85682532744": {
+    "date": "2026-11-23",
+    "title": "Make Client callback setters reach a live session (#6717)",
+    "tests": [
+     "tests/client/test_stdio.py::TestKeepAlive::test_keep_alive_true_exit_scope_kills_client_with_callback[elicitation-handler]",
+     "tests/client/test_stdio.py::TestKeepAlive::test_keep_alive_true_exit_scope_kills_client_with_callback[roots]",
+     "tests/client/test_stdio.py::TestKeepAlive::test_keep_alive_true_exit_scope_kills_client_with_callback[sampling-handler]"
+    ],
+    "same failure": false,
+    "message": "Failed: Subprocess 24932 was still alive after 5.0s",
+    "message at the change": "Failed: Subprocess 3813 was still alive after 5.0s"
+   }
+  },
+  "ran": 56,
+  "repaired": [
+   "tests/client/test_stdio.py::TestKeepAlive::test_keep_alive_true_exit_scope_kills_client_with_callback[elicitation-handler]",
+   "tests/client/test_stdio.py::TestKeepAlive::test_keep_alive_true_exit_scope_kills_client_with_callback[roots]",
+   "tests/client/test_stdio.py::TestKeepAlive::test_keep_alive_true_exit_scope_kills_client_with_callback[sampling-handler]"
+  ]
+ },
+ "0cebae3d66692cf6d14513e879171c889d209f1b": {
+  "date": "2026-12-14",
+  "title": "Keep prose heading blocks in docstring descriptions (#7316)",
+  "tests": [
+   "tests/utilities/test_docstring_parsing.py"
+  ],
+  "regressions": {},
+  "ran": 50,
+  "repaired": [
+   "tests/utilities/test_docstring_parsing.py::TestProseSections::test_leading_prose_heading_with_args",
+   "tests/utilities/test_docstring_parsing.py::TestProseSections::test_prose_heading_kept_alongside_args",
+   "tests/utilities/test_docstring_parsing.py::TestProseSections::test_prose_headings_keep_original_spelling"
+  ]
+ },
+ "54432dbe66be352afbc5aacdaeeb348758a4ff16": {
+  "date": "2026-12-14",
+  "title": "Fix generate-cli crash on boolean array items schemas (#7311)",
+  "tests": [
+   "tests/cli/test_generate_cli.py"
+  ],
+  "regressions": {},
+  "ran": 105,
+  "repaired": [
+   "tests/cli/test_generate_cli.py::TestSchemaToPythonType::test_array_with_boolean_items_schema",
+   "tests/cli/test_generate_cli.py::TestSchemaToPythonType::test_array_with_false_items_schema",
+   "tests/cli/test_generate_cli.py::TestToolFunctionSource::test_array_parameter_with_boolean_items_schema"
+  ]
+ },
+ "0b82149e2cdffb600c9f934b949eeb68715d36b6": {
+  "date": "2026-12-14",
+  "title": "Let Gemini project settings override same-name user servers (#7306)",
+  "tests": [
+   "tests/cli/test_discovery.py"
+  ],
+  "regressions": {},
+  "ran": 75,
+  "repaired": [
+   "tests/cli/test_discovery.py::TestScanGemini::test_project_overrides_user[gemini:weather]",
+   "tests/cli/test_discovery.py::TestScanGemini::test_project_overrides_user[weather]",
+   "tests/cli/test_discovery.py::TestScanGemini::test_project_replaces_entire_stdio_server"
+  ]
+ },
+ "83433358ff0e17a69c7d8b6df3bb6e070ea03584": {
+  "date": "2026-12-14",
+  "title": "Match resource templates that repeat a parameter (#7336)",
+  "tests": [
+   "tests/resources/test_resource_template.py",
+   "tests/resources/test_resource_template_repeated_params.py"
+  ],
+  "regressions": {},
+  "ran": 261,
+  "repaired": [
+   "tests/resources/test_resource_template_repeated_params.py::test_extra_group_for_a_mixed_repeat_avoids_other_names",
+   "tests/resources/test_resource_template_repeated_params.py::test_mixed_modifier_template_reads_a_value_with_a_slash[data://{tenant*}/{tenant}]",
+   "tests/resources/test_resource_template_repeated_params.py::test_mixed_modifier_template_reads_a_value_with_a_slash[data://{tenant}/{tenant*}]",
+   "tests/resources/test_resource_template_repeated_params.py::test_mixed_modifiers_round_trip_a_value_with_a_slash[data://{tenant*}/{tenant}]",
+   "tests/resources/test_resource_template_repeated_params.py::test_mixed_modifiers_round_trip_a_value_with_a_slash[data://{tenant}/{tenant*}]",
+   "tests/resources/test_resource_template_repeated_params.py::test_repeated_variable_must_match_its_first_occurrence[data://x?a={t}&b={t}-data://x?a=1&b=1-expected10]",
+   "tests/resources/test_resource_template_repeated_params.py::test_repeated_variable_must_match_its_first_occurrence[data://{path*}/-/{path*}-data://a/b/-/a/b-expected8]",
+   "tests/resources/test_resource_template_repeated_params.py::test_repeated_variable_must_match_its_first_occurrence[data://{tenant*}/{tenant}-data://a/b/a%2Fb-expected4]",
+   "tests/resources/test_resource_template_repeated_params.py::test_repeated_variable_must_match_its_first_occurrence[data://{tenant*}/{tenant}-data://acme/acme-expected3]",
+   "tests/resources/test_resource_template_repeated_params.py::test_repeated_variable_must_match_its_first_occurrence[data://{tenant}/x/{tenant}-data://a%2Fb/x/a%2Fb-expected2]",
+   "tests/resources/test_resource_template_repeated_params.py::test_repeated_variable_must_match_its_first_occurrence[data://{tenant}/{tenant*}-data://a%2Fb/a/b-expected6]",
+   "tests/resources/test_resource_template_repeated_params.py::test_repeated_variable_must_match_its_first_occurrence[data://{tenant}/{tenant}-data://acme/acme-expected0]",
+   "tests/resources/test_resource_template_repeated_params.py::test_repeated_variable_round_trips_through_expand",
+   "tests/resources/test_resource_template_repeated_params.py::test_template_with_repeated_variable_is_readable"
+  ]
+ },
+ "757a2121413f1514fd9c60c81e73f6d9b502619d": {
+  "date": "2026-12-14",
+  "title": "Resolve `$ref` parameters in `fastmcp list` signatures (#7275)",
+  "tests": [
+   "tests/cli/test_client_commands.py"
+  ],
+  "regressions": {},
+  "ran": 153,
+  "repaired": [
+   "tests/cli/test_client_commands.py::TestListCommandCLI::test_list_recursive_model_params[False]",
+   "tests/cli/test_client_commands.py::TestListCommandCLI::test_list_recursive_model_params[True]"
+  ]
+ },
+ "3302d8afb9a65cd923173df63b887650c7779cce": {
+  "date": "2026-12-14",
+  "title": "Keep tools when the Anthropic sampling tool_choice is none (#7044)",
+  "tests": [
+   "tests/client/sampling/handlers/test_anthropic_handler.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": []
+ },
+ "f40c61261d18ebb9416897d09f16fc91778b0baa": {
+  "date": "2026-12-14",
+  "title": "Handle watch --command positional args (#6892)",
+  "tests": [
+   "tests/events/test_cli.py"
+  ],
+  "regressions": {},
+  "ran": 19,
+  "repaired": [
+   "tests/events/test_cli.py::TestWatchCommandParsing::test_command_replaces_server_spec[argv0]",
+   "tests/events/test_cli.py::TestWatchCommandParsing::test_command_replaces_server_spec[argv1]",
+   "tests/events/test_cli.py::TestWatchCommandParsing::test_command_subscription_arguments[event_and_arguments0-quiet]",
+   "tests/events/test_cli.py::TestWatchCommandParsing::test_command_subscription_arguments[event_and_arguments1-loud]",
+   "tests/events/test_cli.py::TestWatchCommandParsing::test_command_subscription_arguments[event_and_arguments2-loud]"
+  ]
+ },
+ "fc60b83adb705977fe4cf6ed78ef032e7e13a973": {
+  "date": "2026-12-14",
+  "title": "Reject non-finite CLI arguments before they reach the wire (#6676)",
+  "tests": [
+   "tests/cli/test_client_nonfinite_args.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "repaired": [
+   "tests/cli/test_client_nonfinite_args.py::test_inf_key_value_arg_is_rejected",
+   "tests/cli/test_client_nonfinite_args.py::test_nan_in_input_json_is_rejected",
+   "tests/cli/test_client_nonfinite_args.py::test_nan_inside_array_is_rejected",
+   "tests/cli/test_client_nonfinite_args.py::test_nan_key_value_arg_is_rejected",
+   "tests/cli/test_client_nonfinite_args.py::test_overflow_to_infinity_in_input_json_is_rejected"
+  ]
+ },
+ "bfec79100f4ffd5b2389a5136615ea1a377d3034": {
+  "date": "2026-12-13",
+  "title": "Configure Prefab display modes, titles and icons at tool registration (#7298)",
+  "tests": [
+   "tests/server/providers/test_prefab_synthesis.py"
+  ],
+  "regressions": {},
+  "ran": 19,
+  "repaired": [
+   "tests/server/providers/test_prefab_synthesis.py::test_renderer_options[display-modes]",
+   "tests/server/providers/test_prefab_synthesis.py::test_renderer_options[icon]",
+   "tests/server/providers/test_prefab_synthesis.py::test_renderer_options[title]",
+   "tests/server/providers/test_prefab_synthesis.py::test_renderer_options_require_builtin_resource",
+   "tests/server/providers/test_prefab_synthesis.py::test_renderer_options_require_updated_prefab"
+  ]
+ },
+ "c111051d41ce9da1af797d8542237c49e965e187": {
+  "date": "2026-12-11",
+  "title": "sessions: key subjectless tokens' principal to the access token (#7258)",
+  "tests": [
+   "tests/server/test_session_scope.py",
+   "tests/server/test_sessions.py"
+  ],
+  "regressions": {},
+  "ran": 37,
+  "repaired": [
+   "tests/server/test_session_scope.py::TestSubjectlessTokens::test_uploads_are_not_shared_between_tokens",
+   "tests/server/test_session_scope.py::TestSubjectlessTokens::test_user_session_is_not_shared_between_tokens",
+   "tests/server/test_sessions.py::TestPrincipalHelpers::test_subjectless_tokens_of_one_client_are_distinct_principals"
+  ]
+ },
+ "4c42f260841f5adb99fe77b99a5170abc1268ba1": {
+  "date": "2026-12-11",
+  "title": "resources: bound matching of segments split among variables (#7255)",
+  "tests": [
+   "tests/resources/test_resource_template_backtracking.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "repaired": []
+ },
+ "cc460884c7352ed571c0bf07b7ab910c90f1c68a": {
+  "date": "2026-12-11",
+  "title": "Preserve binary downloads in HttpResource (#7096)",
+  "tests": [
+   "tests/resources/test_http_resources.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "repaired": [
+   "tests/resources/test_http_resources.py::test_http_resource_returns_binary_content_as_blob[Application/Octet-Stream; version=1-ascii bytes]",
+   "tests/resources/test_http_resources.py::test_http_resource_returns_binary_content_as_blob[application/octet-stream-\\x00\\xff\\x80\\x01]",
+   "tests/resources/test_http_resources.py::test_http_resource_returns_binary_content_as_blob[application/octet-stream-]",
+   "tests/resources/test_http_resources.py::test_http_resource_returns_binary_content_as_blob[application/pdf-%PDF-1.7\\n%\\xe2\\xe3\\xcf\\xd3]",
+   "tests/resources/test_http_resources.py::test_http_resource_returns_binary_content_as_blob[application/x-custom-ASCII-only payload]",
+   "tests/resources/test_http_resources.py::test_http_resource_returns_binary_content_as_blob[image/png-\\x89PNG\\r\\n\\x1a\\n\\xff]"
+  ]
+ },
+ "16d5683426c4f3fbe507a64385eac05a27f37ed8": {
+  "date": "2026-12-11",
+  "title": "Log how to allow a Host the loopback guard rejects (#7251)",
+  "tests": [
+   "tests/server/http/test_run_host_origin_default.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "repaired": [
+   "tests/server/http/test_run_host_origin_default.py::test_rejected_host_logs_how_to_allow_it"
+  ]
+ },
+ "afa3d9f029d6d29b0cb66b0c0af1c9ef42d2a88b": {
+  "date": "2026-12-11",
+  "title": "Fix uv init argument and remove ephemeral env dir on failure (#7151)",
+  "tests": [
+   "tests/utilities/test_uv_environment_prepare.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/utilities/test_uv_environment_prepare.py::test_ephemeral_prepare_removes_temp_dir_when_setup_fails"
+  ]
+ },
+ "9cf5e4f04449267da5a9e5158385db670cd72e34": {
+  "date": "2026-12-10",
+  "title": "Name the clash when CodeMode call_tool hits a shadowed backend tool (#7215)",
+  "tests": [
+   "tests/experimental/transforms/test_code_mode.py"
+  ],
+  "regressions": {},
+  "ran": 70,
+  "repaired": [
+   "tests/experimental/transforms/test_code_mode.py::test_code_mode_call_tool_names_clash_below_a_namespace",
+   "tests/experimental/transforms/test_code_mode.py::test_code_mode_call_tool_names_meta_tool_clash[execute-params2]",
+   "tests/experimental/transforms/test_code_mode.py::test_code_mode_call_tool_names_meta_tool_clash[get_schema-params1]",
+   "tests/experimental/transforms/test_code_mode.py::test_code_mode_call_tool_names_meta_tool_clash[search-params0]"
+  ]
+ },
+ "a45a734ec22232ad46dc47c1f796979fe2a15c33": {
+  "date": "2026-12-10",
+  "title": "Add Authplane auth provider (#4745)",
+  "tests": [
+   "tests/server/auth/providers/test_authplane.py"
+  ],
+  "regressions": {},
+  "ran": 31,
+  "repaired": []
+ },
+ "039ca250b5d3425256758462cbc773b55637fb80": {
+  "date": "2026-12-10",
+  "title": "Guard Host and Origin by default when run() binds to loopback (#7193)",
+  "tests": [
+   "tests/client/test_openapi.py",
+   "tests/server/http/test_run_host_origin_default.py",
+   "tests/server/test_transport.py",
+   "tests/test_settings.py"
+  ],
+  "regressions": {},
+  "ran": 55,
+  "repaired": []
+ },
+ "e491adaca19438da0fa8ed60b5f192467f05ec19": {
+  "date": "2026-12-09",
+  "title": "Resolve `file.py:object` specs as files in `fastmcp list` and `fastmcp call` (#6850)",
+  "tests": [
+   "tests/cli/test_client_commands.py",
+   "tests/cli/test_generate_skill_name.py"
+  ],
+  "regressions": {},
+  "ran": 160,
+  "repaired": [
+   "tests/cli/test_client_commands.py::TestResolveServerSpec::test_python_file_with_server_object",
+   "tests/cli/test_client_commands.py::TestResolveServerSpec::test_relative_python_file_with_server_object",
+   "tests/cli/test_generate_skill_name.py::test_generated_skill_name_is_valid[C:\\\\myapp\\\\weather.py:mcp-mcp-cli]"
+  ]
+ },
+ "f5203f667fd3916d95440983f117dec881c8a450": {
+  "date": "2026-12-09",
+  "title": "Skip unreadable JSON configs during CLI discovery (#7080)",
+  "tests": [
+   "tests/cli/test_discovery.py"
+  ],
+  "regressions": {},
+  "ran": 69,
+  "repaired": [
+   "tests/cli/test_discovery.py::TestDiscoverServers::test_skips_non_utf8_cursor_config"
+  ]
+ },
+ "50e4c8da623b4ad47d24e877f72dddf2ce0f2b3e": {
+  "date": "2026-12-09",
+  "title": "Give Client.new() clones their own HTTP session id (#7154)",
+  "tests": [
+   "tests/client/test_streamable_http.py"
+  ],
+  "regressions": {},
+  "ran": 21,
+  "repaired": [
+   "tests/client/test_streamable_http.py::test_new_client_reports_its_own_session_id",
+   "tests/client/test_streamable_http.py::test_new_config_client_reports_its_own_session_id"
+  ]
+ },
+ "0ec9c51e6f111289fab5e979abec8c7ab2351343": {
+  "date": "2026-12-08",
+  "title": "Show each discovered server under its actual configuration file (#7127)",
+  "tests": [
+   "tests/cli/test_discovery_output.py"
+  ],
+  "regressions": {},
+  "ran": 3,
+  "repaired": [
+   "tests/cli/test_discovery_output.py::test_discovery_reports_each_configuration_path[False]"
+  ]
+ },
+ "3c9a01c08faa1d46c27f7dbaeee39888108b571c": {
+  "date": "2026-12-08",
+  "title": "Discover Claude Code shared project MCP configuration (#7008)",
+  "tests": [
+   "tests/cli/test_claude_shared_discovery.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "repaired": [
+   "tests/cli/test_claude_shared_discovery.py::test_claude_scope_precedence[False]",
+   "tests/cli/test_claude_shared_discovery.py::test_claude_scope_precedence[True]",
+   "tests/cli/test_claude_shared_discovery.py::test_shared_claude_config_without_user_entries[None]",
+   "tests/cli/test_claude_shared_discovery.py::test_shared_claude_config_without_user_entries[[]]",
+   "tests/cli/test_claude_shared_discovery.py::test_shared_claude_config_without_user_entries[{bad]",
+   "tests/cli/test_claude_shared_discovery.py::test_shared_claude_config_without_user_entries[{}]"
+  ]
  }
 }

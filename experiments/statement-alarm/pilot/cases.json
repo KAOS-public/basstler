@@ -1,0 +1,143 @@
+[
+ {
+  "project": "mypy",
+  "change": "902ebb2a29df611e642e28b39bd8cbeb4eb1c876",
+  "date": "2026-11-04",
+  "title": "Use both sides of type context for generic type inference (part 1) (#22286)",
+  "message": "Use both sides of type context for generic type inference (part 1) (#22286)\n\nRef https://github.com/python/mypy/issues/22063\n\nFixes https://github.com/python/mypy/issues/4150\nFixes https://github.com/python/mypy/issues/5311\nFixes https://github.com/python/mypy/issues/5874\nFixes https://github.com/python/mypy/issues/5971\nFixes https://github.com/python/mypy/issues/8861\nFixes https://github.com/python/mypy/issues/10105\nFixes https://github.com/python/mypy/issues/12760\nFixes https://github.com/python/mypy/issues/15087\nFixes https://github.com/python/mypy/issues/15462\nFixes https://github.com/python/mypy/issues/15569\nFixes https://github.com/python/mypy/issues/16310\nFixes https://github.com/python/mypy/issues/16376\nFixes https://github.com/python/mypy/issues/16953\nFixes https://github.com/python/mypy/issues/17025\nFixes https://github.com/python/mypy/issues/17694\nFixes https://github.com/python/mypy/issues/18233\nFixes https://github.com/python/mypy/issues/18236\nFixes https://github.com/python/mypy/issues/18267\nFixes https://github.com/python/mypy/issues/18427\nFixes https://github.com/python/mypy/issues/18689\nFixes https://github.com/python/mypy/issues/19259\nFixes https://github.com/python/mypy/issues/19304\nFixes https://github.com/python/mypy/issues/20219\nFixes https://github.com/python/mypy/issues/20648\nFixes https://github.com/python/mypy/issues/21532\nFixes https://github.com/python/mypy/issues/21796\nFixes https://github.com/python/mypy/issues/21809\n\nI think this is the right thing to do, even though this unfortunately\n(but unsurprisingly) causes some visible slow-down (because we infer\n2-3x more constraints):\n\n```\nmaster                    4.013s (0.0%)  | stdev 0.011s \nnew-inference             4.081s (+1.7%) | stdev 0.005s\n```\nI add couple micro-optimizations in relevant code paths to minimize the\nimpact.\n\nThe implementation is generally straightforward: use both sides buy\ndefault, and only fall back to outer context if there are problems (to\ngive consistent type errors). My plan is to split the change into few\nsmaller things:\n1. Basic implementation of the idea (this PR).\n2. Targeted improvements of meet/join (as needed).\n3. Targeted improvements to the solver such us meet sorting and/or\npriming.\n4. Update the second pass of argument inference in the same manner.\n5. Remove (most of) existing special-casing (depends on step 4).\n6. Fix false-negative bug due to `Any` leaking from partial context.\nThis is present on master and quite benign, but may happen more often\nwith the new logic.\n7. Implement some targeted performance optimizations (like removing\n`pre_validate_solutions` hack, and making protocol checks faster).",
+  "size": 128,
+  "files": [
+   "mypy/checkexpr.py",
+   "mypy/constraints.py",
+   "mypy/infer.py",
+   "mypy/join.py",
+   "mypy/messages.py",
+   "mypy/typeops.py"
+  ],
+  "kind": "faulty",
+  "fault": {
+   "fix": "389a7933615b60bc518f344a3d7eab11439d9966",
+   "date": "2026-12-03",
+   "tests": [
+    "test-data/unit/check-inference-context.test::mypy::test::testcheck::TypeCheckSuite::check-inference-context::test::testInferenceContextNestedDictWithGradualCallableUnion",
+    "test-data/unit/check-inference-context.test::mypy::test::testcheck::TypeCheckSuite::check-inference-context::test::testInferenceContextNestedListWithGradualCallableUnion",
+    "test-data/unit/check-inference-context.test::mypy::test::testcheck::TypeCheckSuite::check-inference-context::test::testInferenceContextNestedListWithGradualUnion",
+    "test-data/unit/check-inference-context.test::mypy::test::testcheck::TypeCheckSuite::check-inference-context::test::testInferenceContextNestedLiteralWithGenericSibling",
+    "test-data/unit/check-inference-context.test::mypy::test::testcheck::TypeCheckSuite::check-inference-context::test::testInferenceContextNestedLiteralWithIgnoredSiblingError"
+   ],
+   "failure": "data: <work>/trees/mypy/test-data/unit/check-inference-context.test:1654:\nFailed: Unexpected type checker output (<work>/trees/mypy/test-data/unit/check-inference-context.test, line 1654)",
+   "title": "Keep exact return context in two-sided inference (#22594)",
+   "message": "Keep exact return context in two-sided inference (#22594)\n\nFixes #22513. Alternative to #22583 and #22573.\n\nWhen the return type context fixes a type variable exactly (T <: X and T\n:> X, typically from an invariant outer type context), drop additional\ninferred union items that are subtypes of X only through Any, i.e.\nprefer a simpler inferred type. This fixes various false positives\nintroduced by two-sided inference by falling back to behavior closer to\nthe old inference logic.\n\nThis may bring back some false positives from the old logic, but not\nregressing previously working use cases takes priority."
+  },
+  "other fixes": [
+   "6e41e625d30c79e37b8a79435942fa4ec13fd015"
+  ],
+  "key": "mypy-902ebb2"
+ },
+ {
+  "project": "django",
+  "change": "0804aed32017f835eb8aa7cf053a935f5bea7c7f",
+  "date": "2026-10-28",
+  "title": "Fixed #35899 -- Allowed multiline template tags.",
+  "message": "Fixed #35899 -- Allowed multiline template tags.\n\nCo-authored-by: tim-mccurrach <34194722+tim-mccurrach@users.noreply.github.com>",
+  "size": 99,
+  "files": [
+   "django/template/base.py",
+   "django/template/defaulttags.py",
+   "django/template/loader_tags.py"
+  ],
+  "kind": "faulty",
+  "fault": {
+   "fix": "bafcd3390d48a4cb7fb135948ec10f4fd421a303",
+   "date": "2026-11-23",
+   "tests": [
+    "django::template_tests.syntax_tests.test_verbatim.VerbatimTagTests.test_closing_tag_requires_separator"
+   ],
+   "failure": "KeyError: 'endverbatimnote'\nDuring handling of the above exception, another exception occurred:\ndjango.template.exceptions.TemplateSyntaxError: Template: closing_tag_without_separator, Invalid block tag on line 1: 'endverbatimnote', expected 'endverbatim'. Did you forget to register or load this tag?",
+   "title": "Fixed #37530, #37518 -- Fixed raw block closing tag matching for comment and verbatim tags.",
+   "message": "Fixed #37530, #37518 -- Fixed raw block closing tag matching for comment and verbatim tags.\n\nRegression in 0804aed32017f835eb8aa7cf053a935f5bea7c7f.\n\nCo-authored-by: Mariano Baragiola <mbaragiola@linux.com>"
+  },
+  "other fixes": [],
+  "key": "django-0804aed"
+ },
+ {
+  "project": "django",
+  "change": "4bbc27c8686f10f9556cef02dbfa9f5157fbcf56",
+  "date": "2026-06-03",
+  "title": "Fixed #36492 -- Restored exact boolean lookup against literals on SQLite.",
+  "message": "Fixed #36492 -- Restored exact boolean lookup against literals on SQLite.\n\nPerformance regression in 37e6c5b on SQLite. Just like MySQL, and presumably\nOracle, which don't have a native boolean type and incidently store booleans in\ninteger columns, indices on such columns cannot be used when explicit boolean\nliteral equalities are omitted.\n\nAdapt the logic introduced by refs #32691 for MySQL to be used for all backends\nthat don't support native boolean fields instead of special casing MySQL,\nSQLite, and Oracle in their own special way.\n\nNote that review of this work surfaced that SQLite's query planner also cannot\nmake use of indices when dealing with expressions of form\n\n   WHERE NOT (indexed_bool_field = false)\n\nbut that's a long standing problem unrelated to the restorative work performed\nin this patch.\n\nThanks Klaas van Schelven for the report.",
+  "size": 84,
+  "files": [
+   "django/db/backends/base/features.py",
+   "django/db/backends/base/operations.py",
+   "django/db/backends/mysql/operations.py",
+   "django/db/backends/oracle/operations.py",
+   "django/db/backends/postgresql/features.py",
+   "django/db/models/lookups.py"
+  ],
+  "kind": "faulty",
+  "fault": {
+   "fix": "84bc44fe170cc08106eda73f3a383a39c643d888",
+   "date": "2026-12-02",
+   "tests": [
+    "django::expressions.tests.NegatedExpressionTests.test_values_null"
+   ],
+   "failure": "AssertionError: Sequences differ: <QuerySet [('Example Inc.', False), ('Foobar Ltd.', False)]> != [('Example Inc.', False), ('Foobar Ltd.', None)]\nFirst differing element 1:\n('Foobar Ltd.', False)\n('Foobar Ltd.', None)\n? ----------                                          ^^^^   -\n+ [('Example Inc.', False), ('Foobar Ltd.', None)]\n?                                           ^^^",
+   "title": "Fixed #37520 -- Preserved NULL when negating nullable boolean expressions.",
+   "message": "Fixed #37520 -- Preserved NULL when negating nullable boolean expressions.\n\nNegatedExpression converted conditions to 1 or 0 with a CASE expression\nwhose ELSE branch mapped NULL to 0. This regressed in 6.1 on SQLite and\nalso affected MySQL and Oracle.\n\nIt's not possible to solve this below Oracle 23 without evaluating the\nSQL twice across two case statements, which could introduce subtle bugs\nif the expressions are volatile, so we xfail these tests there.\n\nRegression in 4bbc27c8686f10f9556cef02dbfa9f5157fbcf56.\n\nThank you Sarah Boyce for the reviews.\n\nCo-authored-by: Mariano Baragiola <mbaragiola@linux.com>\nCo-authored-by: Simon Charette <charette.s@gmail.com>"
+  },
+  "other fixes": [],
+  "key": "django-4bbc27c"
+ },
+ {
+  "project": "django",
+  "change": "3af5cb17b83eaaea6d4def494269694c009d89c5",
+  "date": "2026-04-19",
+  "title": "Added support for nested fields to XML deserializer.",
+  "message": "Added support for nested fields to XML deserializer.\n\nNeeded by Django MongoDB Backend's EmbeddedModelField.",
+  "size": 45,
+  "files": [
+   "django/core/serializers/xml_serializer.py"
+  ],
+  "kind": "harmless",
+  "partner of": "4bbc27c8686f10f9556cef02dbfa9f5157fbcf56",
+  "key": "django-3af5cb1"
+ },
+ {
+  "project": "django",
+  "change": "5c13b5a19864807cae7266339554c14e151e5961",
+  "date": "2026-10-26",
+  "title": "Fixed #37232 -- Added support for the HTTP QUERY method.",
+  "message": "Fixed #37232 -- Added support for the HTTP QUERY method.\n\nQUERY (RFC 10008) is a safe, idempotent method that carries the query in\nthe request content rather than in the URI's query component. Treat it as\nsafe throughout: exempt it from CSRF protection, evaluate request\npreconditions as for GET, accept it in require_safe(), and dispatch it\nfrom View. Query content is available as HttpRequest.body and is not\nparsed into HttpRequest.POST.\n\nCaching is left for a follow-up. Per RFC 10008 Section 2.7 the cache key\nfor a QUERY request must incorporate the request content, which the cache\nmiddleware and cache_page() don't do, so they continue to ignore QUERY.\n\nThanks Ben Atkinson, Jonathan Biemond, and Jacob Walls for reviews.",
+  "size": 40,
+  "files": [
+   "django/contrib/admin/options.py",
+   "django/contrib/auth/admin.py",
+   "django/middleware/common.py",
+   "django/middleware/csrf.py",
+   "django/middleware/http.py",
+   "django/utils/cache.py",
+   "django/views/decorators/http.py",
+   "django/views/generic/base.py"
+  ],
+  "kind": "harmless",
+  "partner of": "0804aed32017f835eb8aa7cf053a935f5bea7c7f",
+  "key": "django-5c13b5a"
+ },
+ {
+  "project": "mypy",
+  "change": "5f390532d58c32eb5eb35c0167044a6ca722ae06",
+  "date": "2026-11-17",
+  "title": "[mypyc] Fix range() loops with a step that overflows the index (#22501)",
+  "message": "[mypyc] Fix range() loops with a step that overflows the index (#22501)\n\nA for loop over range(a, b, step) with a literal step other than 1 or -1\ncould overflow the index near the limits of its type, and keep looping\nwith a wrapped-around index. For example, with u8 bounds, \nrange(250, 255, 2) produced 250, 252, 254, 0, 2, ...\n\nFor a native int index, exit the loop before the increment if index + step\nwouldn't fit in the type. Such a value would be past the end anyway.\nThis is a single compare against a constant. It's skipped if the step is \n1 or -1, or if the end is a constant that rules out overflow.\n\nFor a short int index, fall back to an int index if the step could overflow\na short int. This happens only for literal bounds near +-2**62 or huge\nsteps. Also load a step that doesn't fit in a short int as an int\nliteral. Previously this generated an out-of-range C literal, which either \nbroke the build or silently wrapped the step (so the loop could hang).\n\nAlternative to https://github.com/python/mypy/pull/22470. This\ngenerates a bit simpler IR and appears\nto be faster on my mac laptop (perf is similar on x86-64 Linux).",
+  "size": 127,
+  "files": [
+   "mypyc/ir/rtypes.py",
+   "mypyc/irbuild/for_helpers.py",
+   "mypyc/irbuild/ll_builder.py"
+  ],
+  "kind": "harmless",
+  "partner of": "902ebb2a29df611e642e28b39bd8cbeb4eb1c876",
+  "key": "mypy-5f39053"
+ }
+]

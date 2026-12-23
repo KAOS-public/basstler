@@ -1292,5 +1292,514 @@
   "regressions": {},
   "ran": 320,
   "repaired": []
+ },
+ "24e25d39ce15f92345de7b2806c72e556d2998df": {
+  "date": "2026-11-23",
+  "title": "ROB: Drop an article bead that names no page when appending (#4483)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 320,
+  "repaired": [
+   "tests/test_writer.py::test_no_p_in_articles"
+  ]
+ },
+ "d567809523ec715356d8e410be8dcdb6ee4b36c2": {
+  "date": "2026-11-23",
+  "title": "ROB: Bound xref rebuild input size and discovered object count (#4450)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 220,
+  "repaired": [
+   "tests/test_reader.py::test_rebuild_xref_table__maximum_entries",
+   "tests/test_reader.py::test_rebuild_xref_table__maximum_entries_from_objstm",
+   "tests/test_reader.py::test_rebuild_xref_table__maximum_input_length"
+  ]
+ },
+ "90a3575ce6fc1d0846a9f227a42419f3c21f4e73": {
+  "date": "2026-11-23",
+  "title": "MAINT: Use PEP 8 names in the encryption module (#4436)",
+  "tests": [
+   "tests/test_encryption.py",
+   "tests/test_reader.py",
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 648,
+  "repaired": [
+   "tests/test_encryption.py::test_alg_v5_generate_values",
+   "tests/test_encryption.py::test_read_non_boolean_encrypt_metadata",
+   "tests/test_reader.py::test_trailer_id__non_array_raises[/ID (bare-string)]",
+   "tests/test_reader.py::test_trailer_id__non_array_raises[/ID /Bogus]",
+   "tests/test_reader.py::test_trailer_id__non_array_raises[/ID 42]",
+   "tests/test_writer.py::test_clone_from__keep_file_identifier_bytes[leading-null-byte]",
+   "tests/test_writer.py::test_clone_from__keep_file_identifier_bytes[utf8-bom]",
+   "tests/test_writer.py::test_generate_file_identifiers__initially_identical",
+   "tests/test_writer.py::test_generate_file_identifiers__non_deterministic",
+   "tests/test_writer.py::test_generate_file_identifiers__update"
+  ]
+ },
+ "deea9f4be85583360747c57af90e4f0337c090ae": {
+  "date": "2026-11-22",
+  "title": "BUG: Keep the writer's state when used as a context manager (#4488)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 319,
+  "repaired": [
+   "tests/test_writer.py::test_context_manager_keeps_cloned_document",
+   "tests/test_writer.py::test_context_manager_keeps_constructor_arguments",
+   "tests/test_writer.py::test_context_manager_keeps_file_it_cloned_from",
+   "tests/test_writer.py::test_context_manager_writes_output_when_cloning_another_file"
+  ]
+ },
+ "54c6b01eaef8760796d81916e56717674ee64c04": {
+  "date": "2026-11-22",
+  "title": "TST: Cover parsing and tree edge cases of the generic data structures (#4473)",
+  "tests": [
+   "tests/generic/test_data_structures.py"
+  ],
+  "regressions": {},
+  "ran": 62,
+  "repaired": []
+ },
+ "4c71b6432f79a68bebc72285373989592031ec93": {
+  "date": "2026-11-22",
+  "title": "ROB: Only read the first descendant font of a composite font (#4496)",
+  "tests": [
+   "tests/generic/test_font.py"
+  ],
+  "regressions": {},
+  "ran": 35,
+  "repaired": [
+   "tests/generic/test_font.py::test_font__from_font_resource__descendant_fonts_not_an_array[descendant-not-a-dictionary]",
+   "tests/generic/test_font.py::test_font__from_font_resource__multiple_descendant_fonts"
+  ]
+ },
+ "260ea1b0104395cb18d14d1215722fd12dcb6484": {
+  "date": "2026-11-22",
+  "title": "ROB: Skip a font resource whose reference resolves to nothing (#4481)",
+  "tests": [
+   "tests/test_text_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 123,
+  "repaired": []
+ },
+ "5d7738f45d89cabe73cc088bafc02b486c2bee8d": {
+  "date": "2026-11-22",
+  "title": "BUG: Return bytes from PdfWriter._repr_mimebundle_ (#4487)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 315,
+  "repaired": [
+   "tests/test_writer.py::test_mime_jupyter__bytes"
+  ]
+ },
+ "c75761fac7b64e464ae8c1bee25d9b8cd12ea7f6": {
+  "date": "2026-11-22",
+  "title": "ROB: Resolve page label entry values stored as indirect objects (#4453)",
+  "tests": [
+   "tests/test_page_labels.py"
+  ],
+  "regressions": {},
+  "ran": 111,
+  "repaired": [
+   "tests/test_page_labels.py::test_get_label_from_nums__null_style",
+   "tests/test_page_labels.py::test_index2label__entry_values_stored_as_indirect_objects[all-three]",
+   "tests/test_page_labels.py::test_index2label__entry_values_stored_as_indirect_objects[prefix]",
+   "tests/test_page_labels.py::test_index2label__entry_values_stored_as_indirect_objects[start]",
+   "tests/test_page_labels.py::test_index2label__entry_values_stored_as_indirect_objects[style]"
+  ]
+ },
+ "423eb5e14892c99f03e86d0ffbe0989a8f8c8764": {
+  "date": "2026-11-22",
+  "title": "ROB: Bound annotations processed per page on append / merge (#4466)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 314,
+  "repaired": [
+   "tests/test_writer.py::test_append__annotations_maximum_per_page",
+   "tests/test_writer.py::test_merge_page__annotations_maximum_per_page"
+  ]
+ },
+ "41c04f6aee1729598e8ed66306a1005fafa8bcc7": {
+  "date": "2026-11-22",
+  "title": "ROB: Raise PdfReadError for a non-array trailer /ID (#4420)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 217,
+  "repaired": [
+   "tests/test_reader.py::test_trailer_id__non_array_raises[/ID (bare-string)]",
+   "tests/test_reader.py::test_trailer_id__non_array_raises[/ID /Bogus]",
+   "tests/test_reader.py::test_trailer_id__non_array_raises[/ID 42]",
+   "tests/test_reader.py::test_writer__clone_from__non_array_id_raises"
+  ]
+ },
+ "ac04ae11cb4d6ab1a49cf1ab7b8bf1ee5b8a6363": {
+  "date": "2026-11-21",
+  "title": "ROB: Fall back for unsupported RC4 key lengths (#4461)",
+  "tests": [
+   "tests/test_encryption.py"
+  ],
+  "regressions": {},
+  "ran": 112,
+  "repaired": [
+   "tests/test_encryption.py::test_read_rc4_pdf_with_48_bit_key"
+  ]
+ },
+ "b33ac277362955c37a80bd6e33169ef866938535": {
+  "date": "2026-11-21",
+  "title": "BUG: Do not break the line for a text move that no text follows (#4432)",
+  "tests": [
+   "tests/test_text_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 123,
+  "repaired": [
+   "tests/test_text_extraction.py::test_move_without_text_after_it_does_not_break_the_line[t-star-before-et-inside-a-word]",
+   "tests/test_text_extraction.py::test_move_without_text_after_it_does_not_break_the_line[td-before-et-between-label-and-value]",
+   "tests/test_text_extraction.py::test_moves_without_text_between_them_count_as_one"
+  ]
+ },
+ "c1294374251cd59b6315350e61316a429499b341": {
+  "date": "2026-11-21",
+  "title": "BUG: Remove every part of a combined ObjectDeletionFlag (#4446)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 312,
+  "repaired": [
+   "tests/test_writer.py::test_remove_objects_from_page__combined_flags[129-expected0]",
+   "tests/test_writer.py::test_remove_objects_from_page__combined_flags[240-expected2]",
+   "tests/test_writer.py::test_remove_objects_from_page__combined_flags[3-expected1]",
+   "tests/test_writer.py::test_remove_objects_from_page__list_keeps_text_filters",
+   "tests/test_writer.py::test_remove_objects_from_page__text_filters_only_narrow_text"
+  ]
+ },
+ "33f29dc968ed04b42e3a97d4bcd1f3fd8379596e": {
+  "date": "2026-11-21",
+  "title": "BUG: Ignore a missing or null normal appearance when collecting fonts (#4442)",
+  "tests": [
+   "tests/test_page.py"
+  ],
+  "regressions": {},
+  "ran": 162,
+  "repaired": [
+   "tests/test_page.py::test_get_fonts__malformed_appearance[down-appearance-only]",
+   "tests/test_page.py::test_get_fonts__malformed_appearance[no-normal-appearance]",
+   "tests/test_page.py::test_get_fonts__malformed_appearance[null]",
+   "tests/test_page.py::test_get_fonts__malformed_appearance[number]"
+  ]
+ },
+ "76e95306c50b1f809f17f223b5bd18572dcfe321": {
+  "date": "2026-11-21",
+  "title": "PI: Check inline image names against a set when listing page images (#4467)",
+  "tests": [
+   "tests/test_images.py"
+  ],
+  "regressions": {},
+  "ran": 53,
+  "repaired": [
+   "tests/test_images.py::test_images__index_access_on_page_with_many_inline_images",
+   "tests/test_images.py::test_images__inline_image_names_are_not_compared_one_by_one"
+  ]
+ },
+ "03f323beb48dc684c8a58fbffe66c64899a3d401": {
+  "date": "2026-11-21",
+  "title": "PI: Count duplicate form field names and radio states without rescanning (#4478)",
+  "tests": [
+   "tests/test_doc_common.py"
+  ],
+  "regressions": {
+   "d0620116c87df3dcb97365ae3d631af2f8c8dfa9": {
+    "date": "2026-11-20",
+    "title": "BUG: Make PageRange addition commutative for equal starts (#4468)",
+    "tests": [
+     "tests/test_doc_common.py::test_get_outline__speed"
+    ],
+    "same failure": true,
+    "message": "Failed: Timeout (>10.0s) from pytest-timeout.",
+    "message at the change": "Failed: Timeout (>10.0s) from pytest-timeout."
+   }
+  },
+  "ran": 102,
+  "repaired": [
+   "tests/test_doc_common.py::test_get_form_text_fields__name_which_is_not_a_string",
+   "tests/test_doc_common.py::test_get_outline__speed"
+  ]
+ },
+ "8266fc352390219e21ba97d7416ea5e9183e6bf5": {
+  "date": "2026-11-21",
+  "title": "ROB: Read an ICC profile without /N with the known number of components (#4443)",
+  "tests": [
+   "tests/generic/test_image_xobject.py"
+  ],
+  "regressions": {},
+  "ran": 72,
+  "repaired": [
+   "tests/generic/test_image_xobject.py::test_get_image_mode__icc_based_without_components[no-components-cmyk]",
+   "tests/generic/test_image_xobject.py::test_get_image_mode__icc_based_without_components[no-components-gray]",
+   "tests/generic/test_image_xobject.py::test_get_image_mode__icc_based_without_components[no-components-rgb]",
+   "tests/generic/test_image_xobject.py::test_get_image_mode__icc_based_without_components[no-components-with-alternate]"
+  ]
+ },
+ "d0620116c87df3dcb97365ae3d631af2f8c8dfa9": {
+  "date": "2026-11-20",
+  "title": "BUG: Make PageRange addition commutative for equal starts (#4468)",
+  "tests": [
+   "tests/test_pagerange.py",
+   "tests/test_papersizes.py"
+  ],
+  "regressions": {},
+  "ran": 89,
+  "repaired": [
+   "tests/test_pagerange.py::test_addition[a3-b3-expected3]"
+  ]
+ },
+ "8ffe8f2e3dda1fc34c312b71e1112ad9a361de6e": {
+  "date": "2026-11-20",
+  "title": "BUG: Refactor parsing encoding from embedded font files to fix #4343 and #2290 (#4392)",
+  "tests": [
+   "tests/test_cmap.py"
+  ],
+  "regressions": {},
+  "ran": 42,
+  "repaired": []
+ },
+ "adbe81c0c66483ef66aa71db3fecce6b068bd916": {
+  "date": "2026-11-20",
+  "title": "DEP: Deprecate parse_filename_page_ranges (#4472)",
+  "tests": [
+   "tests/test_pagerange.py"
+  ],
+  "regressions": {},
+  "ran": 64,
+  "repaired": [
+   "tests/test_pagerange.py::test_parse_filename_page_ranges[params0-expected0]",
+   "tests/test_pagerange.py::test_parse_filename_page_ranges[params1-expected1]",
+   "tests/test_pagerange.py::test_parse_filename_page_ranges_err"
+  ]
+ },
+ "b48b43f690c4f46208b3656e16216b2a82ea0f21": {
+  "date": "2026-11-20",
+  "title": "BUG: Keep named destinations added to a /Kids name tree (#4445)",
+  "tests": [
+   "tests/generic/test_files.py",
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 356,
+  "repaired": [
+   "tests/generic/test_files.py::test_embedded_file__create__nested_kids_based_name_tree",
+   "tests/generic/test_files.py::test_embedded_file__load__nested_kids_and_cycle",
+   "tests/test_writer.py::test_add_named_destination__kids_name_tree",
+   "tests/test_writer.py::test_get_named_dest_root__kids_cycle"
+  ]
+ },
+ "09b79f3036e7a250ed845343d59b171c0f72b63d": {
+  "date": "2026-11-20",
+  "title": "BUG: Fix RecursionError when cloning a cycle through a direct dictionary (#4441)",
+  "tests": [
+   "tests/generic/test_appearance_stream.py",
+   "tests/generic/test_data_structures.py"
+  ],
+  "regressions": {},
+  "ran": 85,
+  "repaired": [
+   "tests/generic/test_appearance_stream.py::test_text_stream_appearance__clone[False]",
+   "tests/generic/test_appearance_stream.py::test_text_stream_appearance__clone[True]",
+   "tests/generic/test_data_structures.py::test_dictionary_object__clone__cycle_through_direct_dictionary[self-reference]",
+   "tests/generic/test_data_structures.py::test_dictionary_object__clone__cycle_through_direct_dictionary[two-node-cycle]"
+  ]
+ },
+ "68ab6167bb6faade7df52413f3dde4d3346cd2cd": {
+  "date": "2026-11-20",
+  "title": "BUG: Count Tc and Tw in the advance used for space detection (#4227)",
+  "tests": [
+   "tests/test_text_extraction.py",
+   "tests/text_extraction/test_text_extraction_cache.py"
+  ],
+  "regressions": {},
+  "ran": 124,
+  "repaired": [
+   "tests/test_text_extraction.py::test_character_and_word_spacing_count_towards_the_advance[horizontal-scaling-of-character-spacing]",
+   "tests/test_text_extraction.py::test_character_and_word_spacing_count_towards_the_advance[horizontal-scaling-of-tj-offset]",
+   "tests/test_text_extraction.py::test_character_and_word_spacing_count_towards_the_advance[horizontal-scaling]",
+   "tests/test_text_extraction.py::test_character_and_word_spacing_count_towards_the_advance[word-spacing]",
+   "tests/test_text_extraction.py::test_get_text_operands__counts_character_codes[mixed-single-and-two-byte-codes]",
+   "tests/test_text_extraction.py::test_get_text_operands__counts_character_codes[simple-font]",
+   "tests/test_text_extraction.py::test_get_text_operands__counts_character_codes[two-byte-codes-forming-a-surrogate-pair]",
+   "tests/test_text_extraction.py::test_get_text_operands__counts_character_codes[two-byte-codes-without-word-spacing]",
+   "tests/text_extraction/test_text_extraction_cache.py::test_get_text_operands_caches_repeated_character_lookups",
+   "tests/text_extraction/test_text_extraction_cache.py::test_get_text_operands_dict_encoding_byte_caching"
+  ]
+ },
+ "e2940a559bd0b37e8735fb520ec104adf7a59b72": {
+  "date": "2026-11-20",
+  "title": "BUG: Fix AttributeError for /XRefStm in a cross-reference stream (#4451)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 213,
+  "repaired": [
+   "tests/test_reader.py::test_process_xref_stream__xrefstm"
+  ]
+ },
+ "d7f50bf1e9bdd3828d368e85538e26786a737385": {
+  "date": "2026-11-19",
+  "title": "TST: Cover link extraction and named destination edge cases (#4464)",
+  "tests": [
+   "tests/generic/test_link.py",
+   "tests/test_doc_common.py"
+  ],
+  "regressions": {},
+  "ran": 105,
+  "repaired": [
+   "tests/generic/test_link.py::test_extract_links__non_array_annotations"
+  ]
+ },
+ "91feeff6325a22a16734dd105525d2a61a4bf631": {
+  "date": "2026-11-19",
+  "title": "PI: Avoid copying the visited set for each nested outline item (#4455)",
+  "tests": [
+   "tests/test_doc_common.py"
+  ],
+  "regressions": {},
+  "ran": 95,
+  "repaired": [
+   "tests/test_doc_common.py::test_get_outline__speed"
+  ]
+ },
+ "552b168bf653b020b80020ba58aad164d3d73432": {
+  "date": "2026-11-19",
+  "title": "BUG: Compute merged annotation bounds from all four corners (#4423)",
+  "tests": [
+   "tests/test_page.py"
+  ],
+  "regressions": {},
+  "ran": 155,
+  "repaired": [
+   "tests/test_page.py::test_merge_page__annotation__rectangle_bounds[combined-affine-transform-reader-source]",
+   "tests/test_page.py::test_merge_page__annotation__rectangle_bounds[combined-affine-transform-writer-source]",
+   "tests/test_page.py::test_merge_page__annotation__rectangle_bounds[negative-45-degree-rotation-reader-source]",
+   "tests/test_page.py::test_merge_page__annotation__rectangle_bounds[negative-45-degree-rotation-writer-source]",
+   "tests/test_page.py::test_merge_page__annotation__rectangle_bounds[negative-x-shear-reader-source]",
+   "tests/test_page.py::test_merge_page__annotation__rectangle_bounds[negative-x-shear-writer-source]",
+   "tests/test_page.py::test_merge_page__annotation__rectangle_bounds[negative-y-shear-reader-source]",
+   "tests/test_page.py::test_merge_page__annotation__rectangle_bounds[negative-y-shear-writer-source]",
+   "tests/test_page.py::test_merge_page__annotation__rectangle_bounds[positive-45-degree-rotation-reader-source]",
+   "tests/test_page.py::test_merge_page__annotation__rectangle_bounds[positive-45-degree-rotation-writer-source]",
+   "tests/test_page.py::test_merge_page__annotation__rectangle_encloses_quad_points",
+   "tests/test_page.py::test_merge_page__annotation__rectangle_repeated_merge",
+   "tests/test_page.py::test_merge_rotated_page__annotation__rectangle_bounds"
+  ]
+ },
+ "92a209fae4b80dae6a55ab0b481724e3745ba04c": {
+  "date": "2026-11-19",
+  "title": "BUG: Resolve a viewer preference stored as an indirect object (#4422)",
+  "tests": [
+   "tests/generic/test_viewerpref.py"
+  ],
+  "regressions": {},
+  "ran": 71,
+  "repaired": [
+   "tests/generic/test_viewerpref.py::test_viewer_preference__resolves_an_indirect_value[direction-/Direction-/R2L]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference__resolves_an_indirect_value[enforce-/Enforce-value6]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference__resolves_an_indirect_value[hide_toolbar-/HideToolbar-value0]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference__resolves_an_indirect_value[num_copies-/NumCopies-3]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference__resolves_an_indirect_value[pick_tray_by_pdfsize-/PickTrayByPDFSize-value1]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference__resolves_an_indirect_value[print_pagerange-/PrintPageRange-value5]",
+   "tests/generic/test_viewerpref.py::test_viewer_preference__resolves_an_indirect_value[print_scaling-/PrintScaling-/None]"
+  ]
+ },
+ "212c465774d9a6a87c1985e3a8fc3423b147ca36": {
+  "date": "2026-11-19",
+  "title": "PI: Fix cache evaluation for XMP data retrieval (#4380)",
+  "tests": [
+   "tests/test_xmp.py"
+  ],
+  "regressions": {},
+  "ran": 74,
+  "repaired": []
+ },
+ "fb5697b6c30098fc8210f55943ac2736f4fa7e47": {
+  "date": "2026-11-19",
+  "title": "ROB: Handle missing or invalid object stream without TypeError/AssertionError (#4437)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 212,
+  "repaired": [
+   "tests/test_reader.py::test_get_object_from_stream__invalid_object_stream[missing-object-stream]",
+   "tests/test_reader.py::test_get_object_from_stream__invalid_object_stream[not-an-object-stream]"
+  ]
+ },
+ "6353efee8f37fe7344096cc4b265ff64fa651942": {
+  "date": "2026-11-18",
+  "title": "PI: Look up PageObject.page_number in constant time (#4439)",
+  "tests": [
+   "tests/test_page.py"
+  ],
+  "regressions": {},
+  "ran": 132,
+  "repaired": [
+   "tests/test_page.py::test_page_number_of_a_page_of_another_document"
+  ]
+ },
+ "9e2b69d071391948ee9119bd148b1258bb47a845": {
+  "date": "2026-11-18",
+  "title": "ROB: Guard ArrayObject.read_from_stream against uncaught RecursionError (#4430)",
+  "tests": [
+   "tests/generic/test_data_structures.py"
+  ],
+  "regressions": {},
+  "ran": 45,
+  "repaired": [
+   "tests/generic/test_data_structures.py::test_array_object__read_from_stream__deeply_nested_array_raises_pdfreaderror"
+  ]
+ },
+ "9dec168c33b6e36b40d55dabb3512a059ac16ef1": {
+  "date": "2026-11-18",
+  "title": "BUG: Insert outline items in front of `before` and cover more of PdfWriter (#4415)",
+  "tests": [
+   "tests/generic/test_data_structures.py",
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 348,
+  "repaired": [
+   "tests/generic/test_data_structures.py::test_tree_object__insert_child_in_first_position_with_next",
+   "tests/test_writer.py::test_add_outline_item__before[first]",
+   "tests/test_writer.py::test_add_outline_item__before[middle]",
+   "tests/test_writer.py::test_add_outline_item__before[only]",
+   "tests/test_writer.py::test_add_outline_item__before_nested_sibling"
+  ]
+ },
+ "8de3108398bf8b2faddfcce6eb68e44afd109cf9": {
+  "date": "2026-11-18",
+  "title": "BUG: Remove objects which only unreferenced objects use (#4426)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 289,
+  "repaired": [
+   "tests/test_writer.py::test_compress_identical_objects__keeps_encryption",
+   "tests/test_writer.py::test_compress_identical_objects__removes_what_only_unreferenced_objects_use"
+  ]
  }
 }

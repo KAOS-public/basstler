@@ -6,7 +6,14 @@
    "tests/admin_scripts/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 240,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::admin_scripts.tests.Listurls.test_bound_method_view_path"
   ]
@@ -18,7 +25,14 @@
    "tests/migrations/test_operations.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 184,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::migrations.test_operations.OperationTests.test_alter_unique_together_preserves_deferred_field_index",
    "django::migrations.test_operations.OperationTests.test_alter_unique_together_preserves_deferred_foreign_key",
@@ -33,7 +47,14 @@
    "tests/utils_tests/test_timesince.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 40,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::utils_tests.test_timesince.TZAwareTimesinceTests.test_end_of_february_pivot",
    "django::utils_tests.test_timesince.TimesinceTests.test_end_of_february_pivot"
@@ -46,7 +67,14 @@
    "tests/humanize_tests/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 16,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::humanize_tests.tests.HumanizeTests.test_naturaltime_depth"
   ]
@@ -58,7 +86,14 @@
    "tests/lookup/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 143,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::lookup.tests.LookupTests.test_in_append_or_isnull",
    "django::lookup.tests.LookupTests.test_in_append_or_isnull_join",
@@ -98,7 +133,14 @@
    "tests/fixtures_regress/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 66,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::fixtures_regress.tests.TestFixtures.test_unknown_format_no_ext",
    "django::fixtures_regress.tests.TestFixtures.test_unknown_format_no_ext_compressed",
@@ -112,7 +154,14 @@
    "tests/requests_tests/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 79,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::requests_tests.tests.RequestsTests.test_non_utf8_charset_POST_bad_request"
   ]
@@ -124,7 +173,14 @@
    "tests/annotations/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 105,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::annotations.tests.AliasTests.test_alias_after_relation",
    "django::annotations.tests.NonAggregateAnnotationTestCase.test_annotation_after_relation"
@@ -137,7 +193,14 @@
    "tests/extra_regress/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 23,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::extra_regress.tests.ExtraRegressTests.test_annotate_then_extra_raises_for_same_alias",
    "django::extra_regress.tests.ExtraRegressTests.test_extra_then_annotate_raises_for_same_alias"
@@ -163,7 +226,14 @@
    "tests/select_related/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1235,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::extra_regress.tests.ExtraDeprecationTests.test_extra_order_by_deprecation",
    "django::extra_regress.tests.ExtraDeprecationTests.test_extra_select_deprecation",
@@ -182,7 +252,14 @@
    "tests/forms_tests/tests/test_media.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 51,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::forms_tests.tests.test_media.MediaAssetTestCase.test_eq"
   ]
@@ -194,7 +271,14 @@
    "tests/modeladmin/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 50,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::modeladmin.tests.ModelAdminTests.test_get_deleted_objects_checks_delete_permission_for_model_outside_admin"
   ]
@@ -206,7 +290,14 @@
    "tests/migrations/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 75,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::migrations.test_writer.WriterTests.test_serialize_type_local_class"
   ]
@@ -218,7 +309,14 @@
    "tests/logging_tests/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 64,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::logging_tests.tests.LogFormattersTests.test_server_formatter_server_time_all_styles"
   ]
@@ -230,7 +328,14 @@
    "tests/annotations/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 103,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::annotations.tests.AliasTests.test_values_alias_containing_lookup_separator",
    "django::annotations.tests.AliasTests.test_values_transform_on_annotation_masked_by_values",
@@ -244,7 +349,14 @@
    "tests/signals/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 38,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::signals.tests.AsyncReceiversTests.test_asend_async_receiver_error_stops_dispatch",
    "django::signals.tests.AsyncReceiversTests.test_asend_async_receivers_run_sequentially_in_connection_order",
@@ -259,7 +371,14 @@
    "tests/generic_views/test_dates.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 75,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::generic_views.test_dates.DateDetailViewTests.test_previous_date_out_of_range",
    "django::generic_views.test_dates.DateDetailViewTests.test_year_out_of_range"
@@ -273,7 +392,14 @@
    "tests/lookup/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 149,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::expressions.test_queryset_values.ValuesExpressionsTests.test_values_expression_alias_bilateral_transform_null",
    "django::lookup.tests.LookupTests.test_range_lookup_requires_exactly_two_values",
@@ -287,7 +413,14 @@
    "tests/modeladmin/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 49,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::modeladmin.tests.ModelAdminTests.test_lookup_allowed_rejects_reverse_relation"
   ]
@@ -299,7 +432,14 @@
    "tests/modeladmin/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 48,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::modeladmin.tests.ModelAdminTests.test_disallowed_filtering_mti_pk",
    "django::modeladmin.tests.ModelAdminTests.test_disallowed_filtering_o2o_pk"
@@ -313,7 +453,14 @@
    "tests/requests_tests/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 756,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::cache.tests.CacheUtils.test_get_cache_key_dot_segments",
    "django::cache.tests.PrefixedCacheUtils.test_get_cache_key_dot_segments",
@@ -327,7 +474,14 @@
    "tests/utils_tests/test_text.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 24,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::utils_tests.test_text.TestUtilsText.test_truncate_chars_escapes_final_append"
   ]
@@ -403,7 +557,14 @@
    "tests/requests_tests/test_accept_header.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 24,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::requests_tests.test_accept_header.AcceptHeaderTests.test_unparsable_media_ranges_ignored"
   ]
@@ -414,8 +575,23 @@
   "tests": [
    "tests/model_formsets/tests.py"
   ],
-  "regressions": {},
+  "regressions": {
+   "856c915326768962806705ca7733e4abbb8f794f": {
+    "date": "2026-04-01",
+    "title": "Fixed #37004 -- Used QuerySet.totally_ordered in BaseModelFormSet.get_queryset() for stable ordering.",
+    "tests": [
+     "django::model_formsets.tests.ModelFormsetTest.test_ordered_sliced_queryset"
+    ],
+    "same failure": true,
+    "message": "TypeError: Cannot reorder a query once a slice has been taken.",
+    "message at the change": "TypeError: Cannot reorder a query once a slice has been taken."
+   }
+  },
+  "deeper": "2026-01-06",
   "ran": 82,
+  "probed": {
+   "2025-12-29": "passed"
+  },
   "repaired": [
    "django::model_formsets.tests.ModelFormsetTest.test_ordered_sliced_queryset",
    "django::model_formsets.tests.ModelFormsetTest.test_unordered_sliced_queryset"
@@ -428,7 +604,14 @@
    "tests/admin_changelist/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 102,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::admin_changelist.tests.ChangeListTests.test_list_display_deferred_foreign_key"
   ]
@@ -440,7 +623,14 @@
    "tests/queries/test_qs_combinators.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 75,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::queries.test_qs_combinators.QuerySetSetOperationTests.test_order_by_unselected_field_cloned_values"
   ]
@@ -487,7 +677,14 @@
    "tests/many_to_one/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 51,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::many_to_one.tests.ManyToOneTests.test_fetch_mode_fetch_peers_missing_related_object"
   ]
@@ -499,7 +696,14 @@
    "tests/queries/test_contains.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 7,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::queries.test_contains.ContainsTests.test_unsaved_obj"
   ]
@@ -511,7 +715,14 @@
    "tests/sessions_tests/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 657,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::sessions_tests.tests.FileSessionPathLibTests.test_clearsessions_command",
    "django::sessions_tests.tests.FileSessionPathLibTests.test_load_expired_integer_expiry",
@@ -536,7 +747,14 @@
    "tests/admin_inlines/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 95,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::admin_inlines.tests.TestTabularInlineDeleteRendering.test_inline_delete_heading_rendered_only_when_delete_allowed"
   ]
@@ -548,7 +766,14 @@
    "tests/serializers/test_jsonl.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 39,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::serializers.test_jsonl.JsonlSerializerTestCase.test_unicode_line_separators"
   ]
@@ -560,7 +785,14 @@
    "tests/cache/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 675,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::cache.tests.DBCacheTests.test_createcachetable_with_table_argument",
    "django::cache.tests.DBCacheWithTimeZoneTests.test_createcachetable_with_table_argument"
@@ -573,7 +805,14 @@
    "tests/view_tests/tests/test_debug.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 113,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::view_tests.tests.test_debug.ExceptionReporterTests.test_exception_group",
    "django::view_tests.tests.test_debug.ExceptionReporterTests.test_nested_exception_group"
@@ -586,7 +825,14 @@
    "tests/invalid_models_tests/test_models.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 140,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::invalid_models_tests.test_models.RelatedFieldTests.test_on_delete_db_variant_generic_relation"
   ]
@@ -598,7 +844,14 @@
    "tests/template_tests/syntax_tests/test_firstof.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 17,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::template_tests.syntax_tests.test_firstof.FirstOfTagTests.test_firstof_asvar_no_args"
   ]
@@ -610,7 +863,14 @@
    "tests/fixtures/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 54,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::fixtures.tests.FixtureLoadingTests.test_loading_dotted_path",
    "django::fixtures.tests.FixtureLoadingTests.test_loading_dotted_path_compressed",
@@ -624,7 +884,14 @@
    "tests/forms_tests/widget_tests/test_textarea.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 9,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::forms_tests.widget_tests.test_textarea.TextareaTest.test_input_type",
    "django::forms_tests.widget_tests.test_textarea.TextareaTest.test_render_hidden"
@@ -647,7 +914,14 @@
    "tests/annotations/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 102,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::annotations.tests.AliasTests.test_values_transform_on_alias",
    "django::annotations.tests.AliasTests.test_values_transform_on_annotation_masked_by_values",
@@ -684,7 +958,14 @@
    "tests/admin_utils/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 47,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::admin_utils.tests.UtilsTests.test_password_display_for_field_inherited_user_model",
    "django::admin_utils.tests.UtilsTests.test_password_display_for_field_other_user_model"
@@ -697,7 +978,14 @@
    "tests/cache/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 675,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::cache.tests.CacheUtils.test_cache_key_blank_header",
    "django::cache.tests.CacheUtils.test_learn_cache_key",
@@ -734,8 +1022,23 @@
   "tests": [
    "tests/requests_tests/tests.py"
   ],
-  "regressions": {},
+  "regressions": {
+   "7e9885f99cee771b51692fadc5592bdbf19641aa": {
+    "date": "2026-04-07",
+    "title": "Fixed CVE-2026-33033 -- Mitigated potential DoS in MultiPartParser.",
+    "tests": [
+     "django::requests_tests.tests.RequestsTests.test_multipart_file_upload_base64_streamed_in_chunks"
+    ],
+    "same failure": true,
+    "message": "AssertionError: 1 not greater than 1",
+    "message at the change": "AssertionError: 1 not greater than 1"
+   }
+  },
+  "deeper": "2026-01-06",
   "ran": 77,
+  "probed": {
+   "2025-12-29": "passed"
+  },
   "repaired": [
    "django::requests_tests.tests.RequestsTests.test_multipart_file_upload_base64_streamed_in_chunks",
    "django::requests_tests.tests.RequestsTests.test_multipart_file_upload_base64_whitespace_heavy"
@@ -748,7 +1051,14 @@
    "tests/defer/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 51,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::defer.tests.DeferTests.test_fetch_peers_accessed_instance_deleted",
    "django::defer.tests.DeferTests.test_fetch_peers_deleted_peer_does_not_cause_keyerror",
@@ -763,7 +1073,14 @@
    "tests/responses/test_cookie.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 17,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::responses.test_cookie.DeleteCookieTests.test_delete_cookie_http_prefix",
    "django::responses.test_cookie.DeleteCookieTests.test_delete_cookie_secure_prefix"
@@ -776,7 +1093,14 @@
    "tests/forms_tests/tests/test_forms.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 274,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::forms_tests.tests.test_forms.FormsTestCase.test_legend_has_required_css_class_multiple_render",
    "django::forms_tests.tests.test_forms.Jinja2FormsTestCase.test_legend_has_required_css_class_multiple_render"
@@ -791,7 +1115,14 @@
    "tests/template_tests/test_engine.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 85,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::template_tests.syntax_tests.test_basic.BasicSyntaxTests.test_allow_multiline_tags_disabled",
    "django::template_tests.syntax_tests.test_verbatim.VerbatimTagTests.test_named_verbatim_preserves_name_whitespace_legacy",
@@ -810,7 +1141,14 @@
    "tests/template_tests/test_base.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 136,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::template_tests.syntax_tests.test_basic.BasicSyntaxTests.test_multiline_block_tag_debug_info",
    "django::template_tests.syntax_tests.test_basic.BasicSyntaxTests.test_multiline_block_tag_error_inside_block",
@@ -837,7 +1175,14 @@
    "tests/queries/test_qs_combinators.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 73,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::queries.test_qs_combinators.QuerySetSetOperationTests.test_unsupported_operations_on_combined_qs"
   ]
@@ -849,7 +1194,14 @@
    "tests/queries/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 315,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::queries.tests.NullJoinPromotionOrTest.test_negated_xor_promotion",
    "django::queries.tests.NullJoinPromotionOrTest.test_xor_promotion"
@@ -868,7 +1220,14 @@
    "tests/test_client/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 891,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::admin_views.tests.AdminViewBasicTest.test_basic_add_QUERY",
    "django::conditional_processing.tests.ConditionalGet.test_query_if_modified_since",
@@ -921,7 +1280,14 @@
    "tests/multiple_database/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 81,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::multiple_database.tests.RouterTestCase.test_generic_key_subquery",
    "django::multiple_database.tests.RouterTestCase.test_generic_relation_queryset_uses_instance_database"
@@ -937,7 +1303,14 @@
    "tests/utils_tests/test_functional.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 221,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::utils_tests.test_functional.FunctionalTests.test_cached_property_deprecation_warning"
   ]
@@ -960,7 +1333,14 @@
    "tests/utils_tests/test_csp.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 44,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::middleware.test_csp.CSPMiddlewareTest.test_csp_nonce_only_directive_as_string_emits_none",
    "django::middleware.test_csp.CSPMiddlewareTest.test_csp_nonce_only_directive_emits_none",
@@ -978,7 +1358,14 @@
    "tests/utils_tests/test_os_utils.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 245,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::file_storage.tests.FileStoragePermissions.test_file_upload_directory_permissions",
    "django::staticfiles_tests.test_storage.TestStaticFilePermissions.test_collect_static_files_permissions",
@@ -993,7 +1380,14 @@
    "tests/queries/test_q.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 36,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::queries.test_q.QCheckTests.test_database_error_logged_escaped",
    "django::queries.test_q.QCheckTests.test_database_error_logged_trimmed"
@@ -1007,7 +1401,14 @@
    "tests/view_tests/tests/test_debug.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 133,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::utils_tests.test_text.TestUtilsText.test_trim_value",
    "django::utils_tests.test_text.TestUtilsText.test_trim_value_custom_limit",
@@ -1022,7 +1423,14 @@
    "tests/middleware/test_csp.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 18,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::middleware.test_csp.CSPStreamingTests.test_nonce_generated_during_streaming_is_in_header",
    "django::middleware.test_csp.CSPStreamingTests.test_unused_nonce_with_unsafe_inline"
@@ -1035,7 +1443,14 @@
    "tests/model_fields/test_uuid.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 35,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::model_fields.test_uuid.TestQuerying.test_startswith_query_does_not_mutate"
   ]
@@ -1057,7 +1472,14 @@
    "tests/cache/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 673,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::cache.tests.CacheUtils.test_get_max_age_strips_whitespace",
    "django::cache.tests.PrefixedCacheUtils.test_get_max_age_strips_whitespace"
@@ -1070,7 +1492,14 @@
    "tests/multiple_database/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 79,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::multiple_database.tests.RouterTestCase.test_reverse_foreign_object_related_queryset_routes_once"
   ]
@@ -1083,7 +1512,14 @@
    "tests/postgres_tests/test_hstore.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 72,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::forms_tests.field_tests.test_jsonfield.JSONFieldTest.test_invalid_deeply_nested",
    "django::forms_tests.field_tests.test_jsonfield.JSONFieldTest.test_redisplay_deeply_nested_input"
@@ -1098,7 +1534,14 @@
    "tests/template_tests/test_partials.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 49,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "did not run",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::template_tests.syntax_tests.test_verbatim.VerbatimTagTests.test_multiple_verbatim_tags_on_same_line",
    "django::template_tests.test_parser.ParserTests.test_repr",
@@ -1112,7 +1555,14 @@
    "tests/pagination/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 47,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::pagination.tests.ModelPaginationTests.test_paginating_unordered_queryset_raises_warning_async"
   ]
@@ -1124,7 +1574,14 @@
    "tests/template_tests/syntax_tests/test_now.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 11,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
   "repaired": [
    "django::template_tests.syntax_tests.test_now.NowTagTests.test_now_format_escaping",
    "django::template_tests.syntax_tests.test_now.NowTagTests.test_now_variable",
@@ -1150,6 +1607,13 @@
    }
   },
   "ran": 38,
+  "probed": {
+   "2026-10-06": "failed",
+   "2026-10-02": "failed",
+   "2026-09-07": "failed",
+   "2026-07-17": "failed",
+   "2026-04-19": "passed"
+  },
   "repaired": [
    "django::handlers.tests.TransactionsPerRequestTests.test_no_auto_transaction_async"
   ]
@@ -1161,7 +1625,14 @@
    "tests/model_fields/test_jsonfield.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 132,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
   "repaired": [
    "django::model_fields.test_jsonfield.TestQuerying.test_in_value_explicit_output_field"
   ]
@@ -1173,7 +1644,246 @@
    "tests/model_fields/test_jsonfield.py"
   ],
   "regressions": {},
-  "ran": 0,
+  "ran": 132,
+  "probed": {},
   "repaired": []
+ },
+ "66c40aafa2310abb9ec809c1584955b7caa2a706": {
+  "date": "2026-10-07",
+  "title": "Fixed #37297 -- Prevented crash on JSONField key lookups when an integer key is outside PostgreSQL's int4 range.",
+  "tests": [
+   "tests/model_fields/test_jsonfield.py"
+  ],
+  "regressions": {},
+  "ran": 130,
+  "probed": {},
+  "repaired": []
+ },
+ "a269574f1bcf4716502b9ba8c3492abf15dc93eb": {
+  "date": "2026-10-06",
+  "title": "Fixed #37405 -- Fixed crash if sort_keys option is used with YAML serializer.",
+  "tests": [
+   "tests/serializers/test_yaml.py"
+  ],
+  "regressions": {},
+  "deeper": "2026-01-06",
+  "ran": 31,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
+  "repaired": [
+   "django::serializers.test_yaml.YamlSerializerTestCase.test_sort_keys_option"
+  ]
+ },
+ "62ef9d40cf4ea75f16518436b44b8ab2515340df": {
+  "date": "2026-10-06",
+  "title": "Refs CVE-2026-15830 -- Fixed WKB geometry collection limit bypasses.",
+  "tests": [
+   "tests/gis_tests/geos_tests/test_geos.py",
+   "tests/gis_tests/geos_tests/test_geos_limit.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "83cbd21be57483e6b3eb6e4688a561c841aff75e": {
+  "date": "2026-10-06",
+  "title": "Fixed CVE-2026-87975 -- Prevented forging actions in model formsets with editable PKs.",
+  "tests": [
+   "tests/model_formsets/tests.py"
+  ],
+  "regressions": {},
+  "deeper": "2026-01-06",
+  "ran": 80,
+  "probed": {
+   "2025-12-29": "failed",
+   "2025-11-12": "failed",
+   "2025-08-25": "failed",
+   "2025-01-21": "failed"
+  },
+  "repaired": [
+   "django::model_formsets.tests.DeletionTests.test_deletion_not_allowed_outside_formset_queryset",
+   "django::model_formsets.tests.DeletionTests.test_deletion_not_allowed_outside_formset_queryset_editable_pk",
+   "django::model_formsets.tests.ModelFormsetTest.test_edit_only_editable_pk"
+  ]
+ },
+ "7ff7fcc0508864a4bc39693128ace38b1e95a890": {
+  "date": "2026-10-06",
+  "title": "Fixed CVE-2026-84429 -- Simplified parse_header_parameters by leveraging stdlib's Message.",
+  "tests": [
+   "tests/utils_tests/test_http.py"
+  ],
+  "regressions": {},
+  "deeper": "2026-01-06",
+  "ran": 53,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
+  "repaired": [
+   "django::utils_tests.test_http.ParseHeaderParameterTests.test_rfc2231_wrong_title"
+  ]
+ },
+ "c88b304cc2d90fc37d3bd1f5f3829706fa6c13bc": {
+  "date": "2026-10-06",
+  "title": "Fixed CVE-2026-77050 -- Prevented memory exhaustion in get_supported_language_variant().",
+  "tests": [
+   "tests/i18n/tests.py"
+  ],
+  "regressions": {},
+  "deeper": "2026-01-06",
+  "ran": 99,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
+  "repaired": [
+   "django::i18n.tests.MiscTests.test_get_supported_language_variant_strict_long_lang_code_not_cached",
+   "django::i18n.tests.MiscTests.test_get_supported_language_variant_truncated_cache_key"
+  ]
+ },
+ "08e4c0d8e7db6343567e7b02e25da8ea2226a7e0": {
+  "date": "2026-10-05",
+  "title": "Fixed #37322 -- Avoided transforms on spatial fields with srid=None.",
+  "tests": [
+   "tests/gis_tests/geoapp/test_regress.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "fabce94374e166e80e2643db8b85d1e3442427bf": {
+  "date": "2026-10-05",
+  "title": "Fixed #37377 -- Fixed JSONField __in crash/wrong result for Value() primitives.",
+  "tests": [
+   "tests/model_fields/test_jsonfield.py"
+  ],
+  "regressions": {},
+  "deeper": "2026-01-06",
+  "ran": 129,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
+  "repaired": [
+   "django::model_fields.test_jsonfield.TestQuerying.test_in_value_explicit_output_field",
+   "django::model_fields.test_jsonfield.TestQuerying.test_in_value_without_explicit_output_field"
+  ]
+ },
+ "8abacfc36d755d8e762a4d2074601b8dc412bfee": {
+  "date": "2026-10-05",
+  "title": "Refs #37386 -- Tailored error messages for the delete_confirmation_max_display=0 case.",
+  "tests": [
+   "tests/admin_inlines/tests.py",
+   "tests/admin_views/test_actions.py",
+   "tests/admin_views/tests.py"
+  ],
+  "regressions": {},
+  "deeper": "2026-01-06",
+  "ran": 564,
+  "probed": {
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
+  },
+  "repaired": [
+   "django::admin_inlines.tests.TestInline.test_delete_protected_message_lists_nothing_when_limit_zero",
+   "django::admin_views.test_actions.AdminActionsTest.test_delete_protected_message_lists_nothing_when_limit_zero",
+   "django::admin_views.tests.AdminViewDeletedObjectsTest.test_protected_zero_display"
+  ]
+ },
+ "7d94ee295df9b2503135158a7f2b55fb686785fc": {
+  "date": "2026-10-05",
+  "title": "Fixed #37386 -- Observed delete_confirmation_max_display=0 for inlines.",
+  "tests": [
+   "tests/admin_inlines/tests.py",
+   "tests/admin_views/test_actions.py",
+   "tests/admin_views/tests.py"
+  ],
+  "regressions": {},
+  "ran": 564,
+  "probed": {
+   "2026-10-01": "failed",
+   "2026-09-19": "failed",
+   "2026-09-02": "failed",
+   "2026-07-10": "did not run",
+   "2026-04-15": "did not run",
+   "2025-09-17": "did not run"
+  },
+  "repaired": [
+   "django::admin_inlines.tests.TestInline.test_delete_protected_message_lists_nothing_when_limit_zero",
+   "django::admin_views.test_actions.AdminActionsTest.test_delete_selected_hides_objects_when_limit_zero",
+   "django::admin_views.tests.AdminViewDeletedObjectsTest.test_protected_zero_display"
+  ]
+ },
+ "7847227a3fecde4b2a169552b84c60c6286b6025": {
+  "date": "2026-10-02",
+  "title": "Fixed #37361 -- Fixed permission renames for chained RenameModel operations.",
+  "tests": [
+   "tests/auth_tests/test_management.py"
+  ],
+  "regressions": {},
+  "ran": 79,
+  "probed": {
+   "2026-09-29": "failed",
+   "2026-09-18": "failed",
+   "2026-09-01": "failed",
+   "2026-07-10": "failed",
+   "2026-04-15": "did not run",
+   "2025-09-17": "did not run"
+  },
+  "repaired": [
+   "django::auth_tests.test_management.PermissionRenameOperationsTests.test_permission_rename_chain",
+   "django::auth_tests.test_management.PermissionRenameOperationsTests.test_permission_rename_chain_to_zero_uninterrupted",
+   "django::auth_tests.test_management.PermissionRenameOperationsTests.test_permission_rename_duplicate_codename_across_content_types"
+  ]
+ },
+ "3db0898eee4061d44de5052953ef0fe3afb5951f": {
+  "date": "2026-10-02",
+  "title": "Fixed #37376 -- Made UUID4() persist data in lowercase on Oracle.",
+  "tests": [
+   "tests/db_functions/test_uuid.py"
+  ],
+  "regressions": {},
+  "ran": 8,
+  "probed": {},
+  "repaired": []
+ },
+ "80ea222c8af501031b2eae4f7d9fdbf16cb507a7": {
+  "date": "2026-10-01",
+  "title": "Fixed #37167 -- Allowed email.headerregistry.Address objects as email addresses.",
+  "tests": [
+   "tests/mail/tests.py"
+  ],
+  "regressions": {},
+  "ran": 281,
+  "probed": {
+   "2026-09-28": "failed",
+   "2026-09-17": "failed",
+   "2026-08-31": "did not run",
+   "2026-07-08": "did not run",
+   "2026-04-13": "did not run",
+   "2025-09-17": "did not run"
+  },
+  "repaired": [
+   "django::mail.tests.EmailMessageTests.test_message_keeps_address_objects_unconverted",
+   "django::mail.tests.EmailMessageTestsWithMailers.test_message_keeps_address_objects_unconverted",
+   "django::mail.tests.MailAdminsAndManagersTests.test_mail_admins_and_managers_with_address_objects",
+   "django::mail.tests.MailAdminsAndManagersTests.test_wrong_admins_managers",
+   "django::mail.tests.MailAdminsAndManagersTestsWithMailers.test_mail_admins_and_managers_with_address_objects",
+   "django::mail.tests.MailAdminsAndManagersTestsWithMailers.test_wrong_admins_managers"
+  ]
  }
 }

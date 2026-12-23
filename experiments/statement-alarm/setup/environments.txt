@@ -1,0 +1,26 @@
+agents -e . pytest-asyncio inline-snapshot numpy websockets sqlalchemy cryptography pydantic redis fakeredis litellm any-llm-sdk
+aiohttp -e . proxy.py trustme re-assert freezegun gunicorn python-on-whales pytest-codspeed pytest-cov blockbuster time-machine isal zlib_ng setuptools-git
+astropy -e . pytest-astropy
+beets -e . pytest-asyncio requests_mock responses flask mutagen pyyaml pillow mock pylast
+django -e .
+fastmcp -e . pytest-asyncio inline-snapshot dirty-equals pytest-httpx pytest-timeout pytest-env pytest-flakefinder fastapi psutil lupa
+hypothesis -e . pexpect
+icalendar -e . tzdata pytz x-wr-timezone
+marimo -e . pandas polars pytest-timeout pytest-rerunfailures inline-snapshot dirty-equals httpx altair pyarrow
+narwhals -e . pandas polars pyarrow duckdb sqlglot pytest-env covdefaults
+networkx -e . numpy scipy pandas matplotlib
+nicegui -e . pytest-asyncio pytest-selenium
+optuna -e . scipy torch-stub
+poetry -e . httpretty deepdiff jaraco.classes pytest-timeout responses
+pydantic -e . pytz dirty-equals pytest-examples jsonschema email-validator tzdata pytest-memray pytest-pretty pytest-run-parallel pytest-benchmark
+pylint -e . pytest-benchmark pytest-timeout gitpython py towncrier requests
+pypdf -e .[full] pytest-socket fpdf2 pyyaml pytest-timeout
+pytest -e . attrs xmlschema pexpect pygments mock argcomplete decorator jinja2
+scrapy -e . testfixtures sybil pyftpdlib pexpect uvloop attrs
+sqlalchemy -e . greenlet
+sqlfluff -e . pytest-sugar
+sqlglot -e . python-dateutil duckdb pandas pytz
+strawberry -e . pytest-asyncio pytest-snapshot pytest-codspeed inline-snapshot starlette fastapi pydantic libcst typer rich email-validator pygments python-multipart opentelemetry-api django pytest-django aiohttp flask quart
+sympy -e .
+xarray -e . pandas dask scipy netcdf4 pytest-env pytest-timeout cftime bottleneck
+zarr -e . numcodecs fsspec requests aiohttp s3fs moto numpydoc packaging universal-pathlib

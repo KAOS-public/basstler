@@ -324,5 +324,96 @@
   "regressions": {},
   "ran": 0,
   "repaired": []
+ },
+ "ccbf32bd4c8d0246b47e43918d787e4a3c00acfa": {
+  "date": "2026-11-02",
+  "title": "Speed up bind_self() in edge cases involving protocols (#22319)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 204,
+  "repaired": []
+ },
+ "bcac597075136809881b2d844af88ff1f23a4c15": {
+  "date": "2026-10-26",
+  "title": "Make join of callables a bit more principled (#22296)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "5b0b7f9516e2cb359cd45c2c8b3c810b0c860d18": {
+  "date": "2026-10-24",
+  "title": "Check list multiplication operands in evaluation order (#22263)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 111,
+  "repaired": [
+   "test-data/unit/check-inference-context.test::mypy::test::testcheck::TypeCheckSuite::check-inference-context::test::testListMultiplyInContext"
+  ]
+ },
+ "62dad9ad6e6916da191a4478290a0b2c333ee9e5": {
+  "date": "2026-10-23",
+  "title": "[mypyc] fix indent tracking (#22283)",
+  "tests": [
+   "mypyc/test/test_emit.py"
+  ],
+  "regressions": {},
+  "ran": 21,
+  "repaired": [
+   "mypyc/test/test_emit.py::TestEmitter::test_emit_line_with_indented_braces"
+  ]
+ },
+ "8fdf43736393353c6c7291d1cd33c7d9dc112acc": {
+  "date": "2026-10-22",
+  "title": "Fix false positive on generic NamedTuple `__new__` (#22258)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 101,
+  "repaired": [
+   "test-data/unit/check-namedtuple.test::mypy::test::testcheck::TypeCheckSuite::check-namedtuple::test::testNamedTupleNew"
+  ]
+ },
+ "049dbf090d0920e08685ff372076a02cf003738f": {
+  "date": "2026-10-21",
+  "title": "Avoid unnecessary sum type expansion when narrowing (#22252)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 178,
+  "repaired": []
+ },
+ "62d0dec1fff34ee709fb890e1cdaf30816747c86": {
+  "date": "2026-10-21",
+  "title": "Improve negative narrowing in contains checks (#22242)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 178,
+  "repaired": [
+   "test-data/unit/check-narrowing.test::mypy::test::testcheck::TypeCheckSuite::check-narrowing::test::testConsistentNarrowingEqAndInWithCustomEq",
+   "test-data/unit/check-narrowing.test::mypy::test::testcheck::TypeCheckSuite::check-narrowing::test::testNarrowLiteralInLiteralContainer"
+  ]
+ },
+ "73d7fb16ee25582f560060b67a8fb234e73dffc0": {
+  "date": "2026-10-20",
+  "title": "Allow instantiation of type[None] (#19782)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 616,
+  "repaired": [
+   "test-data/unit/check-classes.test::mypy::test::testcheck::TypeCheckSuite::check-classes::test::testTypeUsingTypeCNoneType"
+  ]
  }
 }

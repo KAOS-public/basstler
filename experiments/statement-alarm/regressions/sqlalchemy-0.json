@@ -1494,5 +1494,225 @@
    "test/sql/test_functions.py::CompileTest::test_aggregate_strings_str[not_use_order_by]",
    "test/sql/test_functions.py::CompileTest::test_aggregate_strings_str[use_order_by]"
   ]
+ },
+ "b4e04dc28f8e3ee2ef8559cdc6451204fde73720": {
+  "date": "2026-10-05",
+  "title": "Merge \"fix AttributeError when resetting logging_token\" into main",
+  "tests": [
+   "test/engine/test_logging.py"
+  ],
+  "regressions": {},
+  "ran": 76,
+  "repaired": [
+   "test/engine/test_logging.py::LoggingTokenTest::test_logging_token_falsy_engine[empty]",
+   "test/engine/test_logging.py::LoggingTokenTest::test_logging_token_falsy_engine[none]",
+   "test/engine/test_logging.py::LoggingTokenTest::test_logging_token_falsy_fresh_connection[empty]",
+   "test/engine/test_logging.py::LoggingTokenTest::test_logging_token_falsy_fresh_connection[none]",
+   "test/engine/test_logging.py::LoggingTokenTest::test_logging_token_reset_twice"
+  ]
+ },
+ "8b7ea70576088aa991f23ed31450fc3ce86748d5": {
+  "date": "2026-10-05",
+  "title": "Merge \"emit change events for MutableDict |= and MutableList *=\" into main",
+  "tests": [
+   "test/ext/test_mutable.py"
+  ],
+  "regressions": {},
+  "ran": 282,
+  "repaired": [
+   "test/ext/test_mutable.py::CustomMutableAssociationScalarJSONTest::test_operator_update",
+   "test/ext/test_mutable.py::MutableAssocWithAttrInheritTest::test_operator_update",
+   "test/ext/test_mutable.py::MutableAssociationScalarJSONTest::test_operator_update",
+   "test/ext/test_mutable.py::MutableAssociationScalarPickleTest::test_operator_update",
+   "test/ext/test_mutable.py::MutableColumnCopyJSONTest::test_operator_update",
+   "test/ext/test_mutable.py::MutableDictNoHashTest::test_operator_update",
+   "test/ext/test_mutable.py::MutableListNoHashTest::test_operator_multiply",
+   "test/ext/test_mutable.py::MutableListNoHashTest::test_operator_multiply_zero",
+   "test/ext/test_mutable.py::MutableListWithScalarPickleTest::test_operator_multiply",
+   "test/ext/test_mutable.py::MutableListWithScalarPickleTest::test_operator_multiply_zero",
+   "test/ext/test_mutable.py::MutableWithScalarJSONTest::test_operator_update",
+   "test/ext/test_mutable.py::MutableWithScalarPickleTest::test_operator_update"
+  ]
+ },
+ "b82b06649735d4f0a0b4dfefdf307be046ceaa50": {
+  "date": "2026-10-05",
+  "title": "restore DOMAIN.adapt() to copy keyword-only arguments",
+  "tests": [
+   "test/dialect/postgresql/test_types.py",
+   "test/sql/test_types.py"
+  ],
+  "regressions": {},
+  "ran": 3822,
+  "repaired": [
+   "test/dialect/postgresql/test_types.py::NamedTypeAdaptionTest::test_copy_retains_arguments[adapt-domain]",
+   "test/dialect/postgresql/test_types.py::NamedTypeAdaptionTest::test_copy_retains_arguments[adapt-enum]",
+   "test/dialect/postgresql/test_types.py::NamedTypeAdaptionTest::test_copy_retains_arguments[copy-domain]",
+   "test/dialect/postgresql/test_types.py::NamedTypeAdaptionTest::test_copy_retains_arguments[copy-enum]",
+   "test/dialect/postgresql/test_types.py::NamedTypeAdaptionTest::test_copy_retains_arguments[dialect_impl-domain]",
+   "test/dialect/postgresql/test_types.py::NamedTypeAdaptionTest::test_copy_retains_arguments[dialect_impl-enum]",
+   "test/dialect/postgresql/test_types.py::NamedTypeAdaptionTest::test_copy_retains_arguments[mixin-domain]",
+   "test/dialect/postgresql/test_types.py::NamedTypeAdaptionTest::test_copy_retains_arguments[mixin-enum]",
+   "test/dialect/postgresql/test_types.py::NamedTypeAdaptionTest::test_copy_retains_arguments[to_metadata-domain]",
+   "test/dialect/postgresql/test_types.py::NamedTypeAdaptionTest::test_copy_retains_arguments[to_metadata-enum]",
+   "test/sql/test_types.py::EnumTest_sqlite+pysqlite_3_45_1::test_sort_key_function_copied[None]",
+   "test/sql/test_types.py::EnumTest_sqlite+pysqlite_3_45_1::test_sort_key_function_copied[len]"
+  ]
+ },
+ "ae11d43079207e159f3ba00f3c0e5188e2ccfe45": {
+  "date": "2026-10-05",
+  "title": "close cursor for compiled statements that return no rows",
+  "tests": [
+   "test/sql/test_compare.py",
+   "test/sql/test_resultset.py",
+   "test/sql/test_returning.py"
+  ],
+  "regressions": {},
+  "ran": 649,
+  "repaired": [
+   "test/sql/test_compare.py::CacheKeyTest::test_cache_key",
+   "test/sql/test_compare.py::CompareAndCopyTest::test_compare_labels",
+   "test/sql/test_resultset.py::CursorAutoCloseTest_sqlite+pysqlite_3_45_1::test_ddl[construct]",
+   "test/sql/test_resultset.py::CursorAutoCloseTest_sqlite+pysqlite_3_45_1::test_ddl[ddl_element]",
+   "test/sql/test_resultset.py::CursorAutoCloseTest_sqlite+pysqlite_3_45_1::test_metadata_create_drop",
+   "test/sql/test_resultset.py::CursorAutoCloseTest_sqlite+pysqlite_3_45_1::test_rows_prefetched[separate]"
+  ]
+ },
+ "a9956b1ab72561c4642ff9dfdf9ae52f3eb5d307": {
+  "date": "2026-10-03",
+  "title": "break reference cycles in Result iteration and row getters",
+  "tests": [
+   "test/aaa_profiling/test_memusage.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "890d62f4337fe4af1afc36358fb536cf754fc231": {
+  "date": "2026-10-02",
+  "title": "Merge \"render statement params with literal_binds\" into main",
+  "tests": [
+   "test/sql/test_statement_params.py"
+  ],
+  "regressions": {},
+  "ran": 16,
+  "repaired": [
+   "test/sql/test_statement_params.py::LiteralBindsTest::test_expanding",
+   "test/sql/test_statement_params.py::LiteralBindsTest::test_outer_params_take_precedence",
+   "test/sql/test_statement_params.py::LiteralBindsTest::test_override_bindparam_value",
+   "test/sql/test_statement_params.py::LiteralBindsTest::test_select",
+   "test/sql/test_statement_params.py::LiteralBindsTest::test_text",
+   "test/sql/test_statement_params.py::LiteralBindsTest::test_union"
+  ]
+ },
+ "049ed1db162ac36e35a40ce887d2cdbc27a962e0": {
+  "date": "2026-10-02",
+  "title": "preserve declaration order of unmapped dataclass mixin attributes",
+  "tests": [
+   "test/orm/declarative/test_dc_transforms.py",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py"
+  ],
+  "regressions": {},
+  "ran": 700,
+  "repaired": [
+   "test/orm/declarative/test_dc_transforms.py::MixinColumnOrderTest::test_mixin_column_order[default_factory-decorator]",
+   "test/orm/declarative/test_dc_transforms.py::MixinColumnOrderTest::test_mixin_column_order[default_factory-mixin]",
+   "test/orm/declarative/test_dc_transforms.py::MixinColumnOrderTest::test_mixin_column_order[default_factory-mixin_dc_base]",
+   "test/orm/declarative/test_dc_transforms.py::MixinColumnOrderTest::test_mixin_column_order[init_false-decorator]",
+   "test/orm/declarative/test_dc_transforms.py::MixinColumnOrderTest::test_mixin_column_order[init_false-mixin]",
+   "test/orm/declarative/test_dc_transforms.py::MixinColumnOrderTest::test_mixin_column_order[init_false-mixin_dc_base]",
+   "test/orm/declarative/test_dc_transforms.py::MixinColumnOrderTest::test_mixin_column_order[kw_only-decorator]",
+   "test/orm/declarative/test_dc_transforms.py::MixinColumnOrderTest::test_mixin_column_order[kw_only-mixin]",
+   "test/orm/declarative/test_dc_transforms.py::MixinColumnOrderTest::test_mixin_column_order[kw_only-mixin_dc_base]",
+   "test/orm/declarative/test_dc_transforms.py::MixinColumnOrderTest::test_mixin_column_order[non_field-decorator]",
+   "test/orm/declarative/test_dc_transforms.py::MixinColumnOrderTest::test_mixin_column_order[non_field-mixin]",
+   "test/orm/declarative/test_dc_transforms.py::MixinColumnOrderTest::test_mixin_column_order[non_field-mixin_dc_base]",
+   "test/orm/declarative/test_dc_transforms.py::MixinColumnOrderTest::test_mixin_column_order[pk_first-decorator]",
+   "test/orm/declarative/test_dc_transforms.py::MixinColumnOrderTest::test_mixin_column_order[pk_first-mixin]",
+   "test/orm/declarative/test_dc_transforms.py::MixinColumnOrderTest::test_mixin_column_order[pk_first-mixin_dc_base]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::MixinColumnOrderTest::test_mixin_column_order[default_factory-decorator]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::MixinColumnOrderTest::test_mixin_column_order[default_factory-mixin]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::MixinColumnOrderTest::test_mixin_column_order[default_factory-mixin_dc_base]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::MixinColumnOrderTest::test_mixin_column_order[init_false-decorator]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::MixinColumnOrderTest::test_mixin_column_order[init_false-mixin]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::MixinColumnOrderTest::test_mixin_column_order[init_false-mixin_dc_base]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::MixinColumnOrderTest::test_mixin_column_order[kw_only-decorator]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::MixinColumnOrderTest::test_mixin_column_order[kw_only-mixin]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::MixinColumnOrderTest::test_mixin_column_order[kw_only-mixin_dc_base]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::MixinColumnOrderTest::test_mixin_column_order[non_field-decorator]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::MixinColumnOrderTest::test_mixin_column_order[non_field-mixin]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::MixinColumnOrderTest::test_mixin_column_order[non_field-mixin_dc_base]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::MixinColumnOrderTest::test_mixin_column_order[pk_first-decorator]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::MixinColumnOrderTest::test_mixin_column_order[pk_first-mixin]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::MixinColumnOrderTest::test_mixin_column_order[pk_first-mixin_dc_base]"
+  ]
+ },
+ "f1693787ade67c1dbb62b2295122814c3abe3ae9": {
+  "date": "2026-10-02",
+  "title": "honor extra primaryjoin criteria for m2m selectinload",
+  "tests": [
+   "test/orm/test_eager_relations.py",
+   "test/orm/test_immediate_load.py",
+   "test/orm/test_lazy_relations.py",
+   "test/orm/test_relationships.py",
+   "test/orm/test_selectin_relations.py",
+   "test/orm/test_subquery_relations.py"
+  ],
+  "regressions": {},
+  "ran": 745,
+  "repaired": [
+   "test/orm/_join_criteria_fixtures.py::test::orm::test_selectin_relations::JoinCriteriaTest::test_m2m_primaryjoin_criteria_on_parent",
+   "test/orm/_join_criteria_fixtures.py::test::orm::test_selectin_relations::JoinCriteriaTest::test_m2m_primaryjoin_criteria_on_secondary",
+   "test/orm/_join_criteria_fixtures.py::test::orm::test_selectin_relations::JoinCriteriaTest::test_m2m_primaryjoin_criteria_parent_to_secondary",
+   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_bidirectional",
+   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_criteria[pk_only]",
+   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_criteria[plain]",
+   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_criteria[primaryjoin_crit_on_parent]",
+   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_criteria[primaryjoin_crit_on_secondary]",
+   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_criteria[primaryjoin_is_null_on_secondary]",
+   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_criteria[primaryjoin_non_eq_on_pk]",
+   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_criteria[primaryjoin_parent_to_secondary]",
+   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_criteria[secondaryjoin_crit_on_secondary]",
+   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_criteria[secondaryjoin_crit_on_target]",
+   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_false_no_secondary",
+   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_joins_from_composite_pk",
+   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_joins_from_inherited_subclass",
+   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_joins_from_parent_with_inheritance",
+   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_joins_from_superclass_relationship_from_subclass",
+   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_joins_only_on_unique_non_pk",
+   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_joins_only_on_unique_non_pk_to_subclass",
+   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_mapper_only_pk_false",
+   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_mapper_only_pk_true",
+   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_only_partial_of_composite_pk",
+   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_simple",
+   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_viewonly_association_table"
+  ]
+ },
+ "0649a731b14f30f694640d184d55f1470f194a95": {
+  "date": "2026-10-01",
+  "title": "Merge \"don't register adapted SchemaType copies with MetaData\" into main",
+  "tests": [
+   "test/dialect/postgresql/test_types.py",
+   "test/sql/test_metadata.py"
+  ],
+  "regressions": {},
+  "ran": 1358,
+  "repaired": [
+   "test/dialect/postgresql/test_types.py::NamedTypeMetaDataTest::test_get_schema_objects_ignores_adapted[metadata_arg-domain]",
+   "test/dialect/postgresql/test_types.py::NamedTypeMetaDataTest::test_get_schema_objects_ignores_adapted[metadata_arg-enum]",
+   "test/dialect/postgresql/test_types.py::NamedTypeMetaDataTest::test_get_schema_objects_ignores_adapted[not_metadata_arg-domain]",
+   "test/dialect/postgresql/test_types.py::NamedTypeMetaDataTest::test_get_schema_objects_ignores_adapted[not_metadata_arg-enum]",
+   "test/sql/test_metadata.py::MetaDataTest::test_get_schema_objects_ignores_adapted_enum[pep435-metadata_arg-DefaultDialect]",
+   "test/sql/test_metadata.py::MetaDataTest::test_get_schema_objects_ignores_adapted_enum[pep435-metadata_arg-PGDialect_psycopg]",
+   "test/sql/test_metadata.py::MetaDataTest::test_get_schema_objects_ignores_adapted_enum[pep435-metadata_arg-SQLiteDialect_pysqlite]",
+   "test/sql/test_metadata.py::MetaDataTest::test_get_schema_objects_ignores_adapted_enum[pep435-not_metadata_arg-DefaultDialect]",
+   "test/sql/test_metadata.py::MetaDataTest::test_get_schema_objects_ignores_adapted_enum[pep435-not_metadata_arg-PGDialect_psycopg]",
+   "test/sql/test_metadata.py::MetaDataTest::test_get_schema_objects_ignores_adapted_enum[pep435-not_metadata_arg-SQLiteDialect_pysqlite]",
+   "test/sql/test_metadata.py::MetaDataTest::test_get_schema_objects_ignores_adapted_enum[strings-metadata_arg-DefaultDialect]",
+   "test/sql/test_metadata.py::MetaDataTest::test_get_schema_objects_ignores_adapted_enum[strings-metadata_arg-PGDialect_psycopg]",
+   "test/sql/test_metadata.py::MetaDataTest::test_get_schema_objects_ignores_adapted_enum[strings-metadata_arg-SQLiteDialect_pysqlite]",
+   "test/sql/test_metadata.py::MetaDataTest::test_get_schema_objects_ignores_adapted_enum[strings-not_metadata_arg-DefaultDialect]",
+   "test/sql/test_metadata.py::MetaDataTest::test_get_schema_objects_ignores_adapted_enum[strings-not_metadata_arg-PGDialect_psycopg]",
+   "test/sql/test_metadata.py::MetaDataTest::test_get_schema_objects_ignores_adapted_enum[strings-not_metadata_arg-SQLiteDialect_pysqlite]"
+  ]
  }
 }

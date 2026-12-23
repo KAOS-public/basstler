@@ -581,5 +581,527 @@
    "tests/pydantic/test_generics.py::test_parametrized_generic_query_is_specialized_on_first_use",
    "tests/pydantic/test_generics.py::test_self_referencing_parametrized_generic_models_raise_an_error"
   ]
+ },
+ "6886cf3408041a29d19d63c1b0d83d8107bac25e": {
+  "date": "2026-10-25",
+  "title": "Map Pydantic types to GraphQL types and support forward references (#4700)",
+  "tests": [
+   "tests/pydantic/test_computed.py",
+   "tests/pydantic/test_fields.py",
+   "tests/pydantic/test_fields_future_annotations.py",
+   "tests/pydantic/test_forward_references.py",
+   "tests/pydantic/test_input_defaults.py",
+   "tests/pydantic/test_literals.py",
+   "tests/pydantic/test_resolver_fields.py",
+   "tests/pydantic/test_scalars.py"
+  ],
+  "regressions": {},
+  "ran": 220,
+  "repaired": []
+ },
+ "58be93684ef5d77058e598cfaf6dce40ee6c767b": {
+  "date": "2026-10-25",
+  "title": "Add resolver fields and computed fields to Pydantic types (#4699)",
+  "tests": [
+   "tests/pydantic/test_computed.py",
+   "tests/pydantic/test_fields.py",
+   "tests/pydantic/test_resolver_fields.py",
+   "tests/typecheckers/test_pydantic.py"
+  ],
+  "regressions": {},
+  "ran": 108,
+  "repaired": []
+ },
+ "3a1d7f45461d4842f89c6918c449d295eef22330": {
+  "date": "2026-10-25",
+  "title": "Add strawberry.pydantic.interface for Pydantic interfaces (#4698)",
+  "tests": [
+   "tests/pydantic/test_fields.py",
+   "tests/pydantic/test_interface.py",
+   "tests/pydantic/test_private.py",
+   "tests/pydantic/test_type.py",
+   "tests/typecheckers/test_pydantic.py"
+  ],
+  "regressions": {},
+  "ran": 67,
+  "repaired": []
+ },
+ "34c0b66943f22acb510beb0d32ab7df09cb8f535": {
+  "date": "2026-10-25",
+  "title": "Align Pydantic input defaults with Strawberry (#4696)",
+  "tests": [
+   "tests/pydantic/test_fields.py",
+   "tests/pydantic/test_input_defaults.py",
+   "tests/pydantic/test_inputs.py",
+   "tests/pydantic/test_nested_validation.py",
+   "tests/pydantic/test_validation_errors.py"
+  ],
+  "regressions": {},
+  "ran": 94,
+  "repaired": []
+ },
+ "df1a32dd64a96d395c46f054a3230e4dd8627661": {
+  "date": "2026-10-25",
+  "title": "Add strawberry.pydantic.input for Pydantic input types (#4695)",
+  "tests": [
+   "tests/pydantic/test_aliases.py",
+   "tests/pydantic/test_fields.py",
+   "tests/pydantic/test_inputs.py",
+   "tests/pydantic/test_nested_validation.py",
+   "tests/pydantic/test_private.py",
+   "tests/pydantic/test_queries_mutations.py",
+   "tests/pydantic/test_scalars.py",
+   "tests/pydantic/test_type.py",
+   "tests/pydantic/test_validation_errors.py",
+   "tests/typecheckers/test_pydantic.py"
+  ],
+  "regressions": {},
+  "ran": 117,
+  "repaired": []
+ },
+ "0e4977966ebdd9c3d5356a77f1fd533cf61de545": {
+  "date": "2026-10-25",
+  "title": "Add strawberry.pydantic.type for Pydantic output types (#4694)",
+  "tests": [
+   "tests/pydantic/test_description.py",
+   "tests/pydantic/test_fields.py",
+   "tests/pydantic/test_generics.py",
+   "tests/pydantic/test_nested_types.py",
+   "tests/pydantic/test_private.py",
+   "tests/pydantic/test_queries_mutations.py",
+   "tests/pydantic/test_scalars.py",
+   "tests/pydantic/test_shared_annotated_field.py",
+   "tests/pydantic/test_type.py",
+   "tests/test_optional_pydantic_dependency.py",
+   "tests/typecheckers/test_pydantic.py"
+  ],
+  "regressions": {},
+  "ran": 80,
+  "repaired": []
+ },
+ "09385de581836b3275a5506e10dbc751a8926067": {
+  "date": "2026-10-20",
+  "title": "Keep multi-line strings exact in schema codegen output (#4726)",
+  "tests": [
+   "tests/schema_codegen/test_string_escaping.py"
+  ],
+  "regressions": {},
+  "ran": 33,
+  "repaired": [
+   "tests/schema_codegen/test_string_escaping.py::test_multiline_description_with_triple_quotes",
+   "tests/schema_codegen/test_string_escaping.py::test_string_literals_round_trip[True-\\nstarts and ends with a newline\\n]",
+   "tests/schema_codegen/test_string_escaping.py::test_string_literals_round_trip[True-first line\\nsecond line]",
+   "tests/schema_codegen/test_string_escaping.py::test_string_literals_round_trip[True-multiline ending with a backslash \\\\\\n\\\\]",
+   "tests/schema_codegen/test_string_escaping.py::test_string_literals_round_trip[True-multiline ending with a quote\\n\"]",
+   "tests/schema_codegen/test_string_escaping.py::test_string_literals_round_trip[True-multiline with \"\"\"triple\"\"\" quotes\\n\"\"\"\"]"
+  ]
+ },
+ "489b91cd6dde3badff861f211a1bcd901decf3dd": {
+  "date": "2026-10-20",
+  "title": "Escape strings in schema codegen output (#4725)",
+  "tests": [
+   "tests/schema_codegen/test_string_escaping.py"
+  ],
+  "regressions": {},
+  "ran": 17,
+  "repaired": []
+ },
+ "73b6e484133f2414d53a292854cdcf3b800da22c": {
+  "date": "2026-10-17",
+  "title": "Remove the annotations added for fields with a resolver from Strawberry types (#4708)",
+  "tests": [
+   "tests/types/test_object_types.py"
+  ],
+  "regressions": {},
+  "ran": 41,
+  "repaired": [
+   "tests/types/test_object_types.py::test_annotations_of_fields_with_a_resolver_are_not_added",
+   "tests/types/test_object_types.py::test_fields_with_a_resolver_are_inherited_without_annotations"
+  ]
+ },
+ "770514ce17850750de7818f82ef925189129af6f": {
+  "date": "2026-10-14",
+  "title": "feat: drop support for Python 3.10 (#4706)",
+  "tests": [
+   "tests/channels/test_layers.py",
+   "tests/django/test_json.py",
+   "tests/fields/test_resolvers.py",
+   "tests/relay/test_connection.py",
+   "tests/relay/test_custom_edge.py",
+   "tests/relay/test_fields.py",
+   "tests/relay/test_types.py",
+   "tests/schema/test_generics.py",
+   "tests/schema/test_scalars.py",
+   "tests/schema/types/test_date.py",
+   "tests/test_printer/test_schema_directives.py",
+   "tests/test_type.py"
+  ],
+  "regressions": {},
+  "ran": 441,
+  "repaired": []
+ },
+ "d068f39d27c1bd655319300875bbe41faaa05420": {
+  "date": "2026-10-13",
+  "title": "[pre-commit.ci] pre-commit autoupdate (#4702)",
+  "tests": [
+   "tests/django/test_json.py",
+   "tests/objects/generics/test_generic_objects.py",
+   "tests/python_312/test_generic_objects.py",
+   "tests/schema/types/test_date.py",
+   "tests/schema/types/test_datetime.py",
+   "tests/schema/types/test_time.py",
+   "tests/types/resolving/test_union_pipe.py"
+  ],
+  "regressions": {},
+  "ran": 103,
+  "repaired": []
+ },
+ "dd7f84c7410974b15b0b36c7e15fa820fb9810cc": {
+  "date": "2026-10-13",
+  "title": "Resolve the type parameters of fields with the generic base declaring them (#4704)",
+  "tests": [
+   "tests/schema/test_generics.py",
+   "tests/utils/test_inspect.py"
+  ],
+  "regressions": {},
+  "ran": 56,
+  "repaired": []
+ },
+ "3ccff44091c92fd75876fd7a69a3f4544e690fa4": {
+  "date": "2026-10-12",
+  "title": "Share the helpers that read options from Annotated annotations (#4703)",
+  "tests": [
+   "tests/types/test_annotated_field_helpers.py"
+  ],
+  "regressions": {},
+  "ran": 11,
+  "repaired": []
+ },
+ "7f20e347c9864b57d77c6f8e5c6f01c60ae9f3d5": {
+  "date": "2026-10-12",
+  "title": "Resolve the graphql_type of shared Annotated fields in each type's module (#4693)",
+  "tests": [
+   "tests/types/test_shared_annotated_field.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": [
+   "tests/types/test_shared_annotated_field.py::test_annotated_field_ignores_the_namespace_set_on_the_shared_annotation",
+   "tests/types/test_shared_annotated_field.py::test_shared_annotated_field_resolves_graphql_type_in_each_module"
+  ]
+ },
+ "d995d7781b48a9af341331d59bd80c2ee161bccd": {
+  "date": "2026-10-11",
+  "title": "Fix the rich exception handler crashing when __main__ has no __file__ (#4692)",
+  "tests": [
+   "tests/exceptions/test_exception_handler.py",
+   "tests/exceptions/test_exception_source.py",
+   "tests/exceptions/test_source_finder.py"
+  ],
+  "regressions": {},
+  "ran": 26,
+  "repaired": [
+   "tests/exceptions/test_exception_handler.py::test_exception_handler_shows_error_raised_from_script",
+   "tests/exceptions/test_exception_handler.py::test_exception_handler_uses_original_when_rendering_fails",
+   "tests/exceptions/test_exception_handler.py::test_exception_handler_uses_original_when_source_cannot_be_found",
+   "tests/exceptions/test_exception_source.py::test_returns_absolute_path_when_outside_cwd",
+   "tests/exceptions/test_exception_source.py::test_returns_absolute_path_when_path_leaves_cwd_with_dotdot",
+   "tests/exceptions/test_exception_source.py::test_returns_absolute_path_when_relative_path_is_outside_cwd",
+   "tests/exceptions/test_exception_source.py::test_scalar_already_registered_error_with_other_scalar_outside_cwd",
+   "tests/exceptions/test_source_finder.py::test_finds_class_source_using_the_loader_when_module_has_no_file",
+   "tests/exceptions/test_source_finder.py::test_finds_source_declaring_a_non_utf8_encoding",
+   "tests/exceptions/test_source_finder.py::test_finds_source_using_the_loader_when_module_has_no_file",
+   "tests/exceptions/test_source_finder.py::test_finds_source_using_the_spec_when_module_has_no_file",
+   "tests/exceptions/test_source_finder.py::test_returns_none_for_module_not_in_sys_modules",
+   "tests/exceptions/test_source_finder.py::test_returns_none_for_union_call_without_a_source_file[<stdin>]",
+   "tests/exceptions/test_source_finder.py::test_returns_none_for_union_call_without_a_source_file[<string>]",
+   "tests/exceptions/test_source_finder.py::test_returns_none_when_loader_cannot_return_a_filename",
+   "tests/exceptions/test_source_finder.py::test_returns_none_when_module_has_no_location",
+   "tests/exceptions/test_source_finder.py::test_returns_none_when_source_file_does_not_exist"
+  ]
+ },
+ "fdd3c56f94b5b5bb6150b498b03488903ca4ec35": {
+  "date": "2026-10-11",
+  "title": "Raise an error for undecorated subclasses of Strawberry types (#4691)",
+  "tests": [
+   "tests/schema/test_undecorated_subclass.py"
+  ],
+  "regressions": {},
+  "ran": 18,
+  "repaired": []
+ },
+ "4f197dd3dbbab50088e595a970b17d1fbf92a684": {
+  "date": "2026-10-10",
+  "title": "Raise an error for input types with fields that have resolvers (#4682)",
+  "tests": [
+   "tests/schema/test_input.py"
+  ],
+  "regressions": {},
+  "ran": 16,
+  "repaired": []
+ },
+ "6ada5c661c02411fbb83ed209f59cdb6025ade2f": {
+  "date": "2026-10-09",
+  "title": "Fix lazy type resolution of Python 3.15 native imports (#4684)",
+  "tests": [
+   "tests/types/test_lazy_type_cache.py",
+   "tests/types/test_native_lazy_imports.py"
+  ],
+  "regressions": {},
+  "ran": 18,
+  "repaired": []
+ },
+ "8050d874fa90d1dc4c0acfb788b529384b55de96": {
+  "date": "2026-10-06",
+  "title": "Raise when a field of a OneOf input type is required or has a default (#4676)",
+  "tests": [
+   "tests/schema/test_one_of.py"
+  ],
+  "regressions": {},
+  "ran": 55,
+  "repaired": []
+ },
+ "304b04d53a473d896db2109a22008645a56aba36": {
+  "date": "2026-10-06",
+  "title": "Report null for Maybe fields and invalid GlobalIDs as StrawberryInputCoercionError (#4675)",
+  "tests": [
+   "tests/schema/test_input_coercion_errors.py"
+  ],
+  "regressions": {},
+  "ran": 5,
+  "repaired": [
+   "tests/schema/test_input_coercion_errors.py::test_invalid_global_id_is_an_input_error",
+   "tests/schema/test_input_coercion_errors.py::test_null_for_a_maybe_argument_in_the_query_is_an_input_error",
+   "tests/schema/test_input_coercion_errors.py::test_null_for_a_maybe_input_field_in_the_query_is_an_input_error",
+   "tests/schema/test_input_coercion_errors.py::test_null_for_a_maybe_input_field_in_variables_is_an_input_error"
+  ]
+ },
+ "7e94b0b227534e32d95f78f9cc2d73a10263e099": {
+  "date": "2026-10-05",
+  "title": "Fix federation schemas dropping Query directives and repeating @composeDirective (#4670)",
+  "tests": [
+   "tests/federation/printer/test_compose_directive.py",
+   "tests/federation/test_schema.py"
+  ],
+  "regressions": {},
+  "ran": 22,
+  "repaired": [
+   "tests/federation/printer/test_compose_directive.py::test_composes_each_directive_once_when_applied_multiple_times",
+   "tests/federation/test_schema.py::test_keeps_description_and_directives_of_query_type"
+  ]
+ },
+ "d1caf092080c8670309d35d0767453f5590f3b4c": {
+  "date": "2026-10-05",
+  "title": "Match federation Query fields by GraphQL name instead of Python name (#4671)",
+  "tests": [
+   "tests/federation/test_schema.py"
+  ],
+  "regressions": {},
+  "ran": 17,
+  "repaired": [
+   "tests/federation/test_schema.py::test_query_can_define_its_own_service_and_entities_fields",
+   "tests/federation/test_schema.py::test_query_can_define_its_own_service_field",
+   "tests/federation/test_schema.py::test_query_fields_are_matched_with_the_name_converter",
+   "tests/federation/test_schema.py::test_query_fields_named_like_federation_resolvers_are_kept"
+  ]
+ },
+ "8a5756517efdd18bd0e3ab60f02134f545c89c3f": {
+  "date": "2026-10-05",
+  "title": "Raise for strawberry.field() options using names defined later on Python 3.14 (#4666)",
+  "tests": [
+   "tests/types/test_annotated_fields_future_annotations.py"
+  ],
+  "regressions": {},
+  "ran": 35,
+  "repaired": [
+   "tests/types/test_annotated_fields_future_annotations.py::test_metadata_not_defined_yet_raises_error",
+   "tests/types/test_annotated_fields_future_annotations.py::test_strings_in_the_options_are_not_reported_as_names"
+  ]
+ },
+ "7bc547feac237a4642754ee7d05ead38eee437eb": {
+  "date": "2026-10-05",
+  "title": "fix: make nullable input fields optional for clients (#4568)",
+  "tests": [
+   "tests/schema/test_input.py",
+   "tests/schema/test_one_of.py",
+   "tests/types/test_lazy_types_future_annotations.py"
+  ],
+  "regressions": {},
+  "ran": 64,
+  "repaired": [
+   "tests/schema/test_input.py::test_nullable_input_field_without_default[query { test(input: {}) }-None]",
+   "tests/schema/test_input.py::test_nullable_input_field_without_default[query($input: TestInput!) { test(input: $input) }-variables2]",
+   "tests/schema/test_one_of.py::test_works[nullableTest-NullableOneOfInput-$input-variables1-expected1]",
+   "tests/schema/test_one_of.py::test_works[nullableTest-NullableOneOfInput-$input-variables3-expected3]",
+   "tests/schema/test_one_of.py::test_works[nullableTest-NullableOneOfInput-{ a: \"abc\" }-variables2-expected2]",
+   "tests/schema/test_one_of.py::test_works[nullableTest-NullableOneOfInput-{ b: $b }-variables0-expected0]"
+  ]
+ },
+ "fbf486d15ef51d9e98f189645b9235ce40a1b33a": {
+  "date": "2026-10-05",
+  "title": "Import pydantic only when the experimental integration is used (#4665)",
+  "tests": [
+   "tests/experimental/pydantic/test_error_extension.py",
+   "tests/test_optional_pydantic_dependency.py"
+  ],
+  "regressions": {},
+  "ran": 22,
+  "repaired": [
+   "tests/test_optional_pydantic_dependency.py::test_importing_strawberry_does_not_import_pydantic[from strawberry import *]",
+   "tests/test_optional_pydantic_dependency.py::test_importing_strawberry_does_not_import_pydantic[import strawberry]",
+   "tests/test_optional_pydantic_dependency.py::test_pydantic_error_extension_formats_errors_once_pydantic_is_used",
+   "tests/test_optional_pydantic_dependency.py::test_pydantic_error_extension_waits_for_pydantic_imported_by_another_thread",
+   "tests/test_optional_pydantic_dependency.py::test_strawberry_experimental_pydantic_is_imported_on_first_access[from strawberry.experimental import pydantic as module]",
+   "tests/test_optional_pydantic_dependency.py::test_strawberry_experimental_pydantic_is_imported_on_first_access[import strawberry.experimental.pydantic as module]",
+   "tests/test_optional_pydantic_dependency.py::test_strawberry_experimental_pydantic_is_imported_on_first_access[module = strawberry.experimental.pydantic]",
+   "tests/test_optional_pydantic_dependency.py::test_strawberry_works_with_a_broken_pydantic[raise ImportError(\"pydantic is broken\")]",
+   "tests/test_optional_pydantic_dependency.py::test_using_strawberry_experimental_pydantic_without_pydantic_raises_an_error[import strawberry\\nstrawberry.experimental.pydantic-AttributeError]"
+  ]
+ },
+ "e074abc807219350501fa8bbfd7052dabe38b74b": {
+  "date": "2026-10-04",
+  "title": "Fail instead of silently ignoring strawberry.field() options on types not defined yet (#4664)",
+  "tests": [
+   "tests/types/test_annotated_fields_future_annotations.py"
+  ],
+  "regressions": {},
+  "ran": 25,
+  "repaired": []
+ },
+ "4af9f49c57f0ce31ed8149e12d15ace2e914538a": {
+  "date": "2026-10-04",
+  "title": "Fix inherited classmethod and staticmethod resolvers being bound to the parent class (#4662)",
+  "tests": [
+   "tests/fields/test_resolvers.py"
+  ],
+  "regressions": {},
+  "ran": 45,
+  "repaired": [
+   "tests/fields/test_resolvers.py::test_classmethod_resolver_inherited_from_interface",
+   "tests/fields/test_resolvers.py::test_classmethod_resolver_on_generic_subclass",
+   "tests/fields/test_resolvers.py::test_classmethod_resolver_on_subclass",
+   "tests/fields/test_resolvers.py::test_classmethod_resolver_on_subclass_with_custom_field",
+   "tests/fields/test_resolvers.py::test_classmethod_resolver_overridden_in_subclass",
+   "tests/fields/test_resolvers.py::test_classmethod_resolver_reused_by_types",
+   "tests/fields/test_resolvers.py::test_resolvers_in_diamond_inheritance",
+   "tests/fields/test_resolvers.py::test_staticmethod_resolver_on_subclass"
+  ]
+ },
+ "06575382dbfd22214cbae4e56f469181108e3bb7": {
+  "date": "2026-10-04",
+  "title": "Fix duplicated interfaces when a type inherits an interface through an undecorated class (#4661)",
+  "tests": [
+   "tests/schema/test_interface.py"
+  ],
+  "regressions": {},
+  "ran": 15,
+  "repaired": [
+   "tests/schema/test_interface.py::test_input_cannot_inherit_from_interface_through_an_undecorated_class",
+   "tests/schema/test_interface.py::test_interface_implementing_an_interface_through_an_undecorated_class",
+   "tests/schema/test_interface.py::test_interface_inherited_through_an_undecorated_class_and_another_base",
+   "tests/schema/test_interface.py::test_interface_inherited_through_undecorated_classes",
+   "tests/schema/test_interface.py::test_relay_node_inherited_through_an_undecorated_class"
+  ]
+ },
+ "de258b9a5b1defe98af228b417b4203e1b58b2f4": {
+  "date": "2026-10-04",
+  "title": "Fix list defaults being shared and mutated across requests (#4660)",
+  "tests": [
+   "tests/benchmarks/test_arguments.py",
+   "tests/schema/test_arguments.py",
+   "tests/schema/test_from_input.py"
+  ],
+  "regressions": {},
+  "ran": 38,
+  "repaired": [
+   "tests/schema/test_arguments.py::test_each_request_gets_its_own_list_argument_defaults[inline]",
+   "tests/schema/test_arguments.py::test_each_request_gets_its_own_list_argument_defaults[variables]",
+   "tests/schema/test_arguments.py::test_each_request_gets_its_own_list_directive_argument_defaults",
+   "tests/schema/test_arguments.py::test_each_request_gets_its_own_list_input_field_defaults[inline]",
+   "tests/schema/test_arguments.py::test_each_request_gets_its_own_list_input_field_defaults[variables]",
+   "tests/schema/test_from_input.py::test_converted_list_defaults_are_not_shared_between_requests"
+  ]
+ },
+ "f6d9339a5dfe99d6c87860a05b61c9d29eec41f6": {
+  "date": "2026-10-03",
+  "title": "Add a to_input hook to convert input instances to input values (#4658)",
+  "tests": [
+   "tests/schema/test_to_input.py"
+  ],
+  "regressions": {},
+  "ran": 7,
+  "repaired": [
+   "tests/schema/test_to_input.py::test_fields_left_out_by_to_input_are_not_passed_to_from_input",
+   "tests/schema/test_to_input.py::test_none_returned_by_to_input_is_an_explicit_null",
+   "tests/schema/test_to_input.py::test_to_input_chooses_the_fields_of_a_default",
+   "tests/schema/test_to_input.py::test_to_input_is_kept_for_generic_specializations",
+   "tests/schema/test_to_input.py::test_to_input_is_used_for_instances_that_are_mappings",
+   "tests/schema/test_to_input.py::test_to_input_is_used_for_nested_instances_and_input_field_defaults",
+   "tests/schema/test_to_input.py::test_to_input_uses_python_names"
+  ]
+ },
+ "9f23f5f0f0136ad3077825cd42da5ad243a2737f": {
+  "date": "2026-10-02",
+  "title": "Add a from_input hook to build input types (#4655)",
+  "tests": [
+   "tests/extensions/test_directives_info.py",
+   "tests/schema/test_from_input.py",
+   "tests/utils/test_arguments_converter.py"
+  ],
+  "regressions": {},
+  "ran": 22,
+  "repaired": []
+ },
+ "a6e5934eca4bb4ebbf5e85a4879a6e994a81ba25": {
+  "date": "2026-10-02",
+  "title": "Fix input instances used as argument and input field defaults (#4654)",
+  "tests": [
+   "tests/schema/test_arguments.py",
+   "tests/test_printer/test_basic.py"
+  ],
+  "regressions": {},
+  "ran": 33,
+  "repaired": [
+   "tests/schema/test_arguments.py::test_dicts_as_input_type_defaults",
+   "tests/schema/test_arguments.py::test_each_request_gets_its_own_input_instance_default",
+   "tests/schema/test_arguments.py::test_generic_input_instances_as_defaults",
+   "tests/schema/test_arguments.py::test_global_ids_in_defaults",
+   "tests/schema/test_arguments.py::test_input_instances_as_argument_defaults",
+   "tests/schema/test_arguments.py::test_input_instances_as_input_field_defaults",
+   "tests/schema/test_arguments.py::test_introspection_of_input_instances_as_defaults",
+   "tests/schema/test_arguments.py::test_printing_input_instances_as_defaults",
+   "tests/test_printer/test_basic.py::test_input_with_unset_default"
+  ]
+ },
+ "14ad61e1a6cc72cc273b487dfb37e8bdc71dbf19": {
+  "date": "2026-10-02",
+  "title": "Resolve objects cast with strawberry.cast in unions (#4653)",
+  "tests": [
+   "tests/types/test_cast.py"
+  ],
+  "regressions": {},
+  "ran": 11,
+  "repaired": [
+   "tests/types/test_cast.py::test_ambiguous_casts_to_a_generic_type_in_interfaces",
+   "tests/types/test_cast.py::test_ambiguous_casts_to_a_generic_type_in_unions[False]",
+   "tests/types/test_cast.py::test_ambiguous_casts_to_a_generic_type_in_unions[True]",
+   "tests/types/test_cast.py::test_cast_objects_in_unions",
+   "tests/types/test_cast.py::test_cast_to_a_generic_type_implementing_an_interface",
+   "tests/types/test_cast.py::test_cast_to_a_generic_type_in_unions",
+   "tests/types/test_cast.py::test_cast_wins_over_is_type_of_in_unions"
+  ]
+ },
+ "71942833c0344ad8c9ce92d8618d303e93b65101": {
+  "date": "2026-10-02",
+  "title": "Raise an error for unions with the same name but different types (#4657)",
+  "tests": [
+   "tests/schema/test_duplicated_types.py"
+  ],
+  "regressions": {},
+  "ran": 12,
+  "repaired": [
+   "tests/schema/test_duplicated_types.py::test_schema_has_no_duplicated_types_in_unions_with_the_same_name",
+   "tests/schema/test_duplicated_types.py::test_schema_has_no_duplicated_union_names"
+  ]
  }
 }

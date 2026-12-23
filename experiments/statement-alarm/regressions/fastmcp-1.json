@@ -418,5 +418,551 @@
    "tests/cli/test_discovery.py::TestParseMcpConfig::test_reads_as_utf8_explicitly",
    "tests/test_mcp_config.py::test_mcp_config_file_io_uses_utf8"
   ]
+ },
+ "011e98afda6a33a66fa34ff6844757b9a5f852a3": {
+  "date": "2026-12-14",
+  "title": "Send objects and arrays nested in OpenAPI query parameters as JSON (#7321)",
+  "tests": [
+   "tests/utilities/openapi/test_nested_query_values.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "repaired": [
+   "tests/utilities/openapi/test_nested_query_values.py::test_nested_query_values_are_json[deep-object]",
+   "tests/utilities/openapi/test_nested_query_values.py::test_nested_query_values_are_json[form-exploded-array]",
+   "tests/utilities/openapi/test_nested_query_values.py::test_nested_query_values_are_json[form-exploded-object]",
+   "tests/utilities/openapi/test_nested_query_values.py::test_nested_query_values_are_json[form-object]",
+   "tests/utilities/openapi/test_nested_query_values.py::test_nested_query_values_are_json[pipe-delimited-array]",
+   "tests/utilities/openapi/test_nested_query_values.py::test_non_finite_nested_query_values_are_rejected"
+  ]
+ },
+ "f9bac858d6d8bf153714b658aea0477b94dd84ed": {
+  "date": "2026-12-14",
+  "title": "Flatten OpenAPI discriminator subtypes when mapping is implicit (#7313)",
+  "tests": [
+   "tests/server/providers/openapi/test_openapi_discriminator.py"
+  ],
+  "regressions": {},
+  "ran": 26,
+  "repaired": [
+   "tests/server/providers/openapi/test_openapi_discriminator.py::TestDiscriminatorRequestBodies::test_unresolvable_mapping_is_ignored[missing_name]",
+   "tests/server/providers/openapi/test_openapi_discriminator.py::TestDiscriminatorRequestBodies::test_unresolvable_mapping_is_ignored[missing_ref]",
+   "tests/server/providers/openapi/test_openapi_discriminator.py::TestDiscriminatorRequestBodies::test_unresolvable_mapping_is_ignored[remote_target]",
+   "tests/server/providers/openapi/test_openapi_discriminator.py::TestDiscriminatorRequestBodies::test_unresolvable_mapping_is_ignored[unsupported_pointer]",
+   "tests/server/providers/openapi/test_openapi_discriminator.py::TestImplicitDiscriminatorMapping::test_nested_parent_is_flattened",
+   "tests/server/providers/openapi/test_openapi_discriminator.py::TestImplicitDiscriminatorMapping::test_partial_mapping_keeps_explicit_entries",
+   "tests/server/providers/openapi/test_openapi_discriminator.py::TestImplicitDiscriminatorMapping::test_selected_variant_field_reaches_the_request_body",
+   "tests/server/providers/openapi/test_openapi_discriminator.py::TestImplicitDiscriminatorMapping::test_subtype_fields_are_advertised"
+  ]
+ },
+ "7a5143e001e640fd0123997e6622710593fc15f8": {
+  "date": "2026-12-14",
+  "title": "Read XREAD replies in every redis-py shape in RedisEventLog (#7308)",
+  "tests": [
+   "tests/events/test_redis_log.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "repaired": []
+ },
+ "cb56e2166bbe1b84e8a98ccbf3039468f207f006": {
+  "date": "2026-12-14",
+  "title": "Revert Prefab renderer options until prefab-ui supports them (#7348)",
+  "tests": [
+   "tests/server/providers/test_prefab_synthesis.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "repaired": []
+ },
+ "1953bc052a6f693e69e00d5beac6ee5076d3cc0c": {
+  "date": "2026-12-14",
+  "title": "Move email-validator from fastmcp-slim core into the client extra (#7338)",
+  "tests": [
+   "tests/utilities/json_schema_type/test_constraints.py"
+  ],
+  "regressions": {},
+  "ran": 47,
+  "repaired": [
+   "tests/utilities/json_schema_type/test_constraints.py::TestStringConstraints::test_email_without_email_validator_is_plain_text"
+  ]
+ },
+ "8d897fe5f9aab13ccfd1def518f0ca23818c5b58": {
+  "date": "2026-12-14",
+  "title": "Read the type field of remote MCP config entries as the transport (#7269)",
+  "tests": [
+   "tests/test_mcp_config.py"
+  ],
+  "regressions": {},
+  "ran": 60,
+  "repaired": [
+   "tests/test_mcp_config.py::test_parse_remote_config_with_type[entry0-SSETransport]",
+   "tests/test_mcp_config.py::test_parse_remote_config_with_type[entry1-StreamableHttpTransport]",
+   "tests/test_mcp_config.py::test_parse_remote_config_with_type[entry2-StreamableHttpTransport]"
+  ]
+ },
+ "7bf2e1303605585bbd5d7ebd1337ad60991b3b05": {
+  "date": "2026-12-14",
+  "title": "Surface HTTP disconnects in push event subscriptions (#7039)",
+  "tests": [
+   "tests/events/test_push_lifecycle.py"
+  ],
+  "regressions": {},
+  "ran": 15,
+  "repaired": [
+   "tests/events/test_push_lifecycle.py::test_closing_the_client_interrupts_push_reconnect_backoff",
+   "tests/events/test_push_lifecycle.py::test_http_disconnect_raises_inside_the_push_subscription"
+  ]
+ },
+ "9f189f911b010f8af70cc0bdd20dc36860bc83b7": {
+  "date": "2026-12-14",
+  "title": "Guard JSON-RPC ids in the dev log against unhashable values (#6879)",
+  "tests": [
+   "tests/cli/test_apps_dev_log_ids.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": [
+   "tests/cli/test_apps_dev_log_ids.py::test_unhashable_ids_do_not_crash_the_log[asyncio]"
+  ]
+ },
+ "17ec856be93f8060326efa2142693d83f71a6583": {
+  "date": "2026-12-14",
+  "title": "Anchor environment.project and environment.editable to fastmcp.json's directory (#6638)",
+  "tests": [
+   "tests/cli/test_config.py"
+  ],
+  "regressions": {},
+  "ran": 26,
+  "repaired": [
+   "tests/cli/test_config.py::TestMCPServerConfig::test_from_file_anchors_project_and_editable_relative_to_config"
+  ]
+ },
+ "b60a7933fec24d4e9336185f482ffd4dd49842cb": {
+  "date": "2026-12-12",
+  "title": "telemetry: accept opentelemetry-sdk 1.46 keeping creation attributes (#7277)",
+  "tests": [
+   "tests/telemetry/test_span_attributes.py"
+  ],
+  "regressions": {},
+  "ran": 21,
+  "repaired": []
+ },
+ "f67781fa756042c10a630abcbc24242e6df98d15": {
+  "date": "2026-12-11",
+  "title": "auth: key ID-JAG principals and task scopes by the asserting issuer (#7257)",
+  "tests": [
+   "tests/server/auth/oauth_proxy/test_identity_assertion.py",
+   "tests/server/auth/test_auth_source_identities.py"
+  ],
+  "regressions": {},
+  "ran": 97,
+  "repaired": [
+   "tests/server/auth/oauth_proxy/test_identity_assertion.py::TestCrossIssuerPrincipalIsolation::test_same_sub_from_two_issuers_yields_distinct_principals",
+   "tests/server/auth/oauth_proxy/test_identity_assertion.py::TestCrossIssuerPrincipalIsolation::test_user_session_and_session_id_isolated_across_issuers",
+   "tests/server/auth/test_auth_source_identities.py::test_plain_token_identity_retains_legacy_representation",
+   "tests/server/auth/test_auth_source_identities.py::test_task_scope_separates_issuers_sharing_a_subject"
+  ]
+ },
+ "c908677b8063e1058d11763f57189b3d6f50dd38": {
+  "date": "2026-12-11",
+  "title": "tasks: run mounted servers' middleware around task submission (#7254)",
+  "tests": [
+   "tests/tasks/server/test_task_mount.py"
+  ],
+  "regressions": {},
+  "ran": 26,
+  "repaired": [
+   "tests/tasks/server/test_task_mount.py::TestMiddlewareWithMountedTasks::test_child_auth_middleware_gates_task_submission",
+   "tests/tasks/server/test_task_mount.py::TestMiddlewareWithMountedTasks::test_every_mount_level_middleware_wraps_task_submission"
+  ]
+ },
+ "0ed290a90e8da7f6561a173dc1eac9deb774bb83": {
+  "date": "2026-12-11",
+  "title": "Convert OpenAPI subschemas under Draft 2020-12 applicator keywords (#7101)",
+  "tests": [
+   "tests/utilities/openapi/test_subschema_keyword_conversion.py"
+  ],
+  "regressions": {},
+  "ran": 15,
+  "repaired": [
+   "tests/utilities/openapi/test_subschema_keyword_conversion.py::test_from_openapi_tool_with_pattern_properties_and_conditionals",
+   "tests/utilities/openapi/test_subschema_keyword_conversion.py::test_map_subschema_keywords_are_converted[dependentSchemas]",
+   "tests/utilities/openapi/test_subschema_keyword_conversion.py::test_map_subschema_keywords_are_converted[patternProperties]",
+   "tests/utilities/openapi/test_subschema_keyword_conversion.py::test_prefix_items_subschemas_are_converted",
+   "tests/utilities/openapi/test_subschema_keyword_conversion.py::test_single_subschema_keywords_are_converted[contains]",
+   "tests/utilities/openapi/test_subschema_keyword_conversion.py::test_single_subschema_keywords_are_converted[contentSchema]",
+   "tests/utilities/openapi/test_subschema_keyword_conversion.py::test_single_subschema_keywords_are_converted[else]",
+   "tests/utilities/openapi/test_subschema_keyword_conversion.py::test_single_subschema_keywords_are_converted[if]",
+   "tests/utilities/openapi/test_subschema_keyword_conversion.py::test_single_subschema_keywords_are_converted[propertyNames]",
+   "tests/utilities/openapi/test_subschema_keyword_conversion.py::test_single_subschema_keywords_are_converted[then]",
+   "tests/utilities/openapi/test_subschema_keyword_conversion.py::test_single_subschema_keywords_are_converted[unevaluatedItems]",
+   "tests/utilities/openapi/test_subschema_keyword_conversion.py::test_single_subschema_keywords_are_converted[unevaluatedProperties]"
+  ]
+ },
+ "54a90fc75e63ad0fd62cd9fc5671737ae83c3b48": {
+  "date": "2026-12-11",
+  "title": "Treat an omitted sampling tool_choice mode as auto in the OpenAI and Anthropic handlers (#6913)",
+  "tests": [
+   "tests/client/sampling/handlers/test_anthropic_handler.py",
+   "tests/client/sampling/handlers/test_openai_handler.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": []
+ },
+ "eee0638020317aeabb158cbf215d9b7758dba8db": {
+  "date": "2026-12-10",
+  "title": "Check skill files against one resource listing per skills/list (#7218)",
+  "tests": [
+   "tests/skills/test_provider.py"
+  ],
+  "regressions": {},
+  "ran": 20,
+  "repaired": [
+   "tests/skills/test_provider.py::test_list_skills_resolves_files_from_one_listing"
+  ]
+ },
+ "3a2a762eed57e566ba196ab570984c84b49a60af": {
+  "date": "2026-12-10",
+  "title": "Keep Authplane's slashless issuer in protected-resource metadata",
+  "tests": [
+   "tests/server/auth/providers/test_authplane.py"
+  ],
+  "regressions": {},
+  "ran": 35,
+  "repaired": [
+   "tests/server/auth/providers/test_authplane.py::TestDefaults::test_advertises_issuer_as_authorization_server",
+   "tests/server/auth/providers/test_authplane.py::TestProtectedResourceMetadata::test_advertised_issuer_passes_sdk_issuer_validation[https://auth.example.com/]",
+   "tests/server/auth/providers/test_authplane.py::TestProtectedResourceMetadata::test_advertised_issuer_passes_sdk_issuer_validation[https://auth.example.com]"
+  ]
+ },
+ "29f127291a39d1a3a346589e67f3c2947a3ab95c": {
+  "date": "2026-12-10",
+  "title": "Honor version pins on hashed app-backend tool calls (#7211)",
+  "tests": [
+   "tests/server/test_hashed_tool_dispatch.py"
+  ],
+  "regressions": {},
+  "ran": 40,
+  "repaired": [
+   "tests/server/test_hashed_tool_dispatch.py::test_auth_middleware_checks_the_pinned_version_of_a_hashed_name",
+   "tests/server/test_hashed_tool_dispatch.py::test_hashed_name_honors_a_version_pin[auth-middleware]",
+   "tests/server/test_hashed_tool_dispatch.py::test_hashed_name_honors_a_version_pin[no-middleware]",
+   "tests/server/test_hashed_tool_dispatch.py::test_hashed_name_pin_does_not_reach_a_model_only_version",
+   "tests/server/test_hashed_tool_dispatch.py::test_hashed_name_pin_reaches_an_app_version_below_a_model_only_one[direct]",
+   "tests/server/test_hashed_tool_dispatch.py::test_hashed_name_pin_reaches_an_app_version_below_a_model_only_one[mounted]"
+  ]
+ },
+ "74f91b2f3cc444e657325411b0a4ebed114c53ec": {
+  "date": "2026-12-09",
+  "title": "Run the listed version when AuthMiddleware hides the highest one (#7139)",
+  "tests": [
+   "tests/pbt/test_middleware.py",
+   "tests/server/auth/test_authorization.py"
+  ],
+  "regressions": {},
+  "ran": 122,
+  "repaired": [
+   "tests/server/auth/test_authorization.py::TestAuthMiddlewareUnversionedFallback::test_context_middleware_between_two_auth_middlewares",
+   "tests/server/auth/test_authorization.py::TestAuthMiddlewareUnversionedFallback::test_fallback_skips_versions_any_layer_hides",
+   "tests/server/auth/test_authorization.py::TestAuthMiddlewareUnversionedFallback::test_later_auth_middleware_lowers_an_earlier_choice",
+   "tests/server/auth/test_authorization.py::TestAuthMiddlewareUnversionedFallback::test_resource_read_calls_check_resource_access_override",
+   "tests/server/auth/test_authorization.py::TestAuthMiddlewareUnversionedFallback::test_unversioned_prompt_render_uses_listed_version",
+   "tests/server/auth/test_authorization.py::TestAuthMiddlewareUnversionedFallback::test_unversioned_resource_read_uses_listed_version",
+   "tests/server/auth/test_authorization.py::TestAuthMiddlewareUnversionedFallback::test_unversioned_template_read_uses_listed_version",
+   "tests/server/auth/test_authorization.py::TestAuthMiddlewareUnversionedFallback::test_unversioned_tool_call_runs_listed_version",
+   "tests/server/auth/test_authorization.py::TestAuthMiddlewareUnversionedFallback::test_unversioned_tool_call_through_mount"
+  ]
+ },
+ "38c9e7772a6692cc8c4a07addad95cc97265b5d6": {
+  "date": "2026-12-09",
+  "title": "Show the wrapped return type in `fastmcp list` signatures (#6852)",
+  "tests": [
+   "tests/cli/test_client_commands.py"
+  ],
+  "regressions": {},
+  "ran": 145,
+  "repaired": [
+   "tests/cli/test_client_commands.py::TestFormatToolSignature::test_wrapped_output_schema_shows_result_type",
+   "tests/cli/test_client_commands.py::TestListCommandCLI::test_list_shows_return_type_of_wrapped_results",
+   "tests/cli/test_client_commands.py::TestListCommandCLI::test_list_wrapped_recursive_model_return[False]",
+   "tests/cli/test_client_commands.py::TestListCommandCLI::test_list_wrapped_recursive_model_return[True]",
+   "tests/cli/test_client_commands.py::TestListCommandCLI::test_list_wrapped_results_with_refs_and_boolean_schemas"
+  ]
+ },
+ "97b1fa893aa680f7d1c1089607d5136efce35b91": {
+  "date": "2026-12-09",
+  "title": "Don't pass the client's token through an authenticated proxy (#7156)",
+  "tests": [
+   "tests/server/providers/proxy/test_header_options.py"
+  ],
+  "regressions": {},
+  "ran": 16,
+  "repaired": [
+   "tests/server/providers/proxy/test_header_options.py::test_authenticated_proxy_does_not_pass_the_client_token_through"
+  ]
+ },
+ "efea50822cecd85d30e40eca28c45888370fac51": {
+  "date": "2026-12-09",
+  "title": "Load lazily imported request modules when the lifespan starts (#7153)",
+  "tests": [
+   "tests/server/test_server_lifespan.py"
+  ],
+  "regressions": {},
+  "ran": 27,
+  "repaired": [
+   "tests/server/test_server_lifespan.py::test_lifespan_start_loads_what_list_requests_import"
+  ]
+ },
+ "0ad32df76df3c7a1ab096f79b846b7e7e01dbf2c": {
+  "date": "2026-12-08",
+  "title": "Leave omitted generated-CLI options to the server's defaults (#7125)",
+  "tests": [
+   "tests/cli/test_generate_cli.py",
+   "tests/cli/test_generate_cli_arguments.py",
+   "tests/cli/test_generate_cli_defaults.py"
+  ],
+  "regressions": {},
+  "ran": 158,
+  "repaired": [
+   "tests/cli/test_generate_cli.py::TestToolFunctionSource::test_complex_type_with_default",
+   "tests/cli/test_generate_cli.py::TestToolFunctionSource::test_param_with_default",
+   "tests/cli/test_generate_cli_arguments.py::test_complex_parameter_preserves_parsed_suffix_parameter[True-object]",
+   "tests/cli/test_generate_cli_arguments.py::test_complex_parameter_preserves_parsed_suffix_parameter[True-string]",
+   "tests/cli/test_generate_cli_defaults.py::test_generated_cli_does_not_replace_a_secret_default",
+   "tests/cli/test_generate_cli_defaults.py::test_generated_cli_uses_current_server_default"
+  ]
+ },
+ "c681c9faf2fb1b556736b98aeb3c16228133c49b": {
+  "date": "2026-12-08",
+  "title": "Validate serialized event payloads before recording and delivery (#7030)",
+  "tests": [
+   "tests/events/test_emit_payload_shape.py"
+  ],
+  "regressions": {},
+  "ran": 9,
+  "repaired": [
+   "tests/events/test_emit_payload_shape.py::test_emit_rejects_non_object_data_before_changing_replay[payload0]",
+   "tests/events/test_emit_payload_shape.py::test_emit_rejects_non_object_data_before_changing_replay[payload1]",
+   "tests/events/test_emit_payload_shape.py::test_emit_rejects_non_object_data_before_changing_replay[payload2]",
+   "tests/events/test_emit_payload_shape.py::test_failed_conditional_serialization_does_not_poison_later_events",
+   "tests/events/test_emit_payload_shape.py::test_poll_rejects_non_object_post_hook_serialization"
+  ]
+ },
+ "304aa5462a423385605d6f7f6ad6e2967733f253": {
+  "date": "2026-12-08",
+  "title": "Respect optional server capabilities in CLI listings (#6986)",
+  "tests": [
+   "tests/cli/test_list_capabilities.py"
+  ],
+  "regressions": {},
+  "ran": 16,
+  "repaired": [
+   "tests/cli/test_list_capabilities.py::test_list_respects_advertised_capabilities[False-none-auto]",
+   "tests/cli/test_list_capabilities.py::test_list_respects_advertised_capabilities[False-none-legacy]",
+   "tests/cli/test_list_capabilities.py::test_list_respects_advertised_capabilities[False-prompts-auto]",
+   "tests/cli/test_list_capabilities.py::test_list_respects_advertised_capabilities[False-prompts-legacy]",
+   "tests/cli/test_list_capabilities.py::test_list_respects_advertised_capabilities[False-resources-auto]",
+   "tests/cli/test_list_capabilities.py::test_list_respects_advertised_capabilities[False-resources-legacy]",
+   "tests/cli/test_list_capabilities.py::test_list_respects_advertised_capabilities[False-tools-auto]",
+   "tests/cli/test_list_capabilities.py::test_list_respects_advertised_capabilities[False-tools-legacy]",
+   "tests/cli/test_list_capabilities.py::test_list_respects_advertised_capabilities[True-none-auto]",
+   "tests/cli/test_list_capabilities.py::test_list_respects_advertised_capabilities[True-none-legacy]",
+   "tests/cli/test_list_capabilities.py::test_list_respects_advertised_capabilities[True-prompts-auto]",
+   "tests/cli/test_list_capabilities.py::test_list_respects_advertised_capabilities[True-prompts-legacy]",
+   "tests/cli/test_list_capabilities.py::test_list_respects_advertised_capabilities[True-resources-auto]",
+   "tests/cli/test_list_capabilities.py::test_list_respects_advertised_capabilities[True-resources-legacy]",
+   "tests/cli/test_list_capabilities.py::test_list_respects_advertised_capabilities[True-tools-auto]",
+   "tests/cli/test_list_capabilities.py::test_list_respects_advertised_capabilities[True-tools-legacy]"
+  ]
+ },
+ "632e62ea8b51c1f759e919c989486cce1a949a9e": {
+  "date": "2026-12-08",
+  "title": "Preserve versions when materializing resource templates (#7017)",
+  "tests": [
+   "tests/resources/test_materialized_template_versions.py"
+  ],
+  "regressions": {},
+  "ran": 5,
+  "repaired": [
+   "tests/resources/test_materialized_template_versions.py::test_materialized_versions_can_coexist_and_be_pinned[function]",
+   "tests/resources/test_materialized_template_versions.py::test_materialized_versions_can_coexist_and_be_pinned[mounted]",
+   "tests/resources/test_materialized_template_versions.py::test_mounted_factory_keeps_selected_version_when_read_later"
+  ]
+ },
+ "295a3668a14afb919069986bba9e63408ed6ffd1": {
+  "date": "2026-12-07",
+  "title": "Reject AudioContent in sampling tool results instead of dropping it (#6881)",
+  "tests": [
+   "tests/client/sampling/handlers/test_anthropic_handler.py",
+   "tests/client/sampling/handlers/test_openai_handler.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": []
+ },
+ "2fcb979781adbe96f09ab0be3af85f1cedfafabe": {
+  "date": "2026-12-04",
+  "title": "Preserve explicit null in OpenAPI whole-body JSON requests (#6363)",
+  "tests": [
+   "tests/utilities/openapi/test_whole_body_null.py"
+  ],
+  "regressions": {},
+  "ran": 26,
+  "repaired": [
+   "tests/utilities/openapi/test_whole_body_null.py::test_whole_body_null_through_client[arguments0-null-False-auto]",
+   "tests/utilities/openapi/test_whole_body_null.py::test_whole_body_null_through_client[arguments0-null-False-legacy]",
+   "tests/utilities/openapi/test_whole_body_null.py::test_whole_body_null_through_client[arguments0-null-True-auto]",
+   "tests/utilities/openapi/test_whole_body_null.py::test_whole_body_null_through_client[arguments0-null-True-legacy]",
+   "tests/utilities/openapi/test_whole_body_null.py::test_whole_body_null_uses_declared_json_encoding[application/json-3.0.3-schema0]",
+   "tests/utilities/openapi/test_whole_body_null.py::test_whole_body_null_uses_declared_json_encoding[application/json-3.1.0-schema1]",
+   "tests/utilities/openapi/test_whole_body_null.py::test_whole_body_null_uses_declared_json_encoding[application/json-3.1.0-schema2]",
+   "tests/utilities/openapi/test_whole_body_null.py::test_whole_body_null_uses_declared_json_encoding[application/json-3.1.0-schema3]",
+   "tests/utilities/openapi/test_whole_body_null.py::test_whole_body_null_uses_declared_json_encoding[application/json; charset=utf-8-3.0.3-schema0]",
+   "tests/utilities/openapi/test_whole_body_null.py::test_whole_body_null_uses_declared_json_encoding[application/json; charset=utf-8-3.1.0-schema1]",
+   "tests/utilities/openapi/test_whole_body_null.py::test_whole_body_null_uses_declared_json_encoding[application/json; charset=utf-8-3.1.0-schema2]",
+   "tests/utilities/openapi/test_whole_body_null.py::test_whole_body_null_uses_declared_json_encoding[application/json; charset=utf-8-3.1.0-schema3]",
+   "tests/utilities/openapi/test_whole_body_null.py::test_whole_body_null_uses_declared_json_encoding[application/merge-patch+json-3.0.3-schema0]",
+   "tests/utilities/openapi/test_whole_body_null.py::test_whole_body_null_uses_declared_json_encoding[application/merge-patch+json-3.1.0-schema1]",
+   "tests/utilities/openapi/test_whole_body_null.py::test_whole_body_null_uses_declared_json_encoding[application/merge-patch+json-3.1.0-schema2]",
+   "tests/utilities/openapi/test_whole_body_null.py::test_whole_body_null_uses_declared_json_encoding[application/merge-patch+json-3.1.0-schema3]"
+  ]
+ },
+ "9b350ef9a75e437b68280fccf04dece5a732ce8c": {
+  "date": "2026-12-04",
+  "title": "Link the ambient HTTP span when MCP _meta owns the server span's parent (#6766)",
+  "tests": [
+   "tests/server/telemetry/test_span_links.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "repaired": [
+   "tests/server/telemetry/test_span_links.py::test_http_ambient_link_points_to_active_routing_span",
+   "tests/server/telemetry/test_span_links.py::test_malformed_meta_is_ignored",
+   "tests/server/telemetry/test_span_links.py::test_meta_is_parent_and_http_span_is_linked[tools/call greet-False]",
+   "tests/server/telemetry/test_span_links.py::test_meta_is_parent_and_http_span_is_linked[tools/call greet-True]",
+   "tests/server/telemetry/test_span_links.py::test_meta_is_parent_and_http_span_is_linked[tools/list-False]",
+   "tests/server/telemetry/test_span_links.py::test_meta_is_parent_and_http_span_is_linked[tools/list-True]",
+   "tests/server/telemetry/test_span_links.py::test_meta_wins_when_both_are_visible",
+   "tests/server/telemetry/test_span_links.py::test_propagation_only_parents_user_spans_under_meta",
+   "tests/server/telemetry/test_span_links.py::test_propagation_only_preserves_tool_middleware_parent"
+  ]
+ },
+ "f38491b2f7e4c893ccefec5d8713791abd67bbbc": {
+  "date": "2026-12-03",
+  "title": "Resolve respelled resource URIs to the URI a template forwards (#7055)",
+  "tests": [
+   "tests/server/auth/test_resource_auth_shadowing.py"
+  ],
+  "regressions": {},
+  "ran": 48,
+  "repaired": [
+   "tests/server/auth/test_resource_auth_shadowing.py::test_middleware_sees_concrete_uri_for_respelled_read",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board%2Dminutes-disable-mounted]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board%2Dminutes-disable-namespaced]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board%2Dminutes-disable-proxy]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board%2Dminutes-middleware-mounted]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board%2Dminutes-middleware-namespaced]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board%2Dminutes-middleware-proxy]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board%2dminutes-disable-mounted]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board%2dminutes-disable-namespaced]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board%2dminutes-disable-proxy]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board%2dminutes-middleware-mounted]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board%2dminutes-middleware-namespaced]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board%2dminutes-middleware-proxy]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board-minute%73-disable-mounted]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board-minute%73-disable-namespaced]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board-minute%73-disable-proxy]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board-minute%73-middleware-mounted]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board-minute%73-middleware-namespaced]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board-minute%73-middleware-proxy]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board-minutes#x-disable-mounted]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board-minutes#x-disable-namespaced]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board-minutes#x-disable-proxy]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board-minutes#x-middleware-mounted]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board-minutes#x-middleware-namespaced]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board-minutes#x-middleware-proxy]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board-minutes?-disable-mounted]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board-minutes?-disable-namespaced]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board-minutes?-disable-proxy]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board-minutes?-middleware-mounted]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board-minutes?-middleware-namespaced]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_concrete_resource_gate[board-minutes?-middleware-proxy]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_narrower_template_gate[disable-mounted]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_narrower_template_gate[disable-proxy]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_narrower_template_gate[middleware-mounted]",
+   "tests/server/auth/test_resource_auth_shadowing.py::test_respelled_uri_does_not_bypass_narrower_template_gate[middleware-proxy]"
+  ]
+ },
+ "2bc048cbacbf4e10f08ae0d8de28945e63f2765c": {
+  "date": "2026-11-30",
+  "title": "fix: preserve untyped object extras with an empty schema (#6569)",
+  "tests": [
+   "tests/client/test_reference_hydration.py",
+   "tests/client/test_result_hydration.py",
+   "tests/utilities/json_schema_type/test_sibling_reference.py",
+   "tests/utilities/json_schema_type/test_typed_extra_fields.py"
+  ],
+  "regressions": {},
+  "ran": 76,
+  "repaired": [
+   "tests/client/test_result_hydration.py::test_unconstrained_extras_survive_tool_result_hydration[extra_schema1-False]",
+   "tests/utilities/json_schema_type/test_typed_extra_fields.py::test_typed_extra_fields_are_preserved_and_hydrated[False-False-extra_schema3-value3-expected3]",
+   "tests/utilities/json_schema_type/test_typed_extra_fields.py::test_typed_extra_fields_are_preserved_and_hydrated[True-False-extra_schema3-value3-expected3]",
+   "tests/utilities/json_schema_type/test_typed_extra_fields.py::test_unconstrained_extra_fields_without_declared_properties[extra_schema1-False]"
+  ]
+ },
+ "06dba96698ec192fb6807e4e2d615864061b4021": {
+  "date": "2026-11-30",
+  "title": "Reject cycles when composing servers and providers (#6784)",
+  "tests": [
+   "tests/pbt/test_components_machine.py",
+   "tests/server/test_server_safety.py"
+  ],
+  "regressions": {},
+  "ran": 19,
+  "repaired": []
+ },
+ "6abaa0d2cd2d29e5356bf2bfb4514f2ffbb78f85": {
+  "date": "2026-11-30",
+  "title": "Send elicitation responses under the schema's property names (#6567)",
+  "tests": [
+   "tests/client/test_elicitation.py"
+  ],
+  "regressions": {},
+  "ran": 49,
+  "repaired": [
+   "tests/client/test_elicitation.py::TestAcceptedContentValidation::test_response_type_instance_uses_schema_property_names"
+  ]
+ },
+ "ddf9f06be8216028cdb57ecae1191dcd48251639": {
+  "date": "2026-11-29",
+  "title": "Fix lifespan shutdown crash when a lifespan holds a task group (#6864)",
+  "tests": [
+   "tests/server/test_server_lifespan.py"
+  ],
+  "regressions": {},
+  "ran": 26,
+  "repaired": [
+   "tests/server/test_server_lifespan.py::TestLifespanHoldingTaskGroup::test_clean_shutdown[extension]",
+   "tests/server/test_server_lifespan.py::TestLifespanHoldingTaskGroup::test_clean_shutdown[provider]",
+   "tests/server/test_server_lifespan.py::TestLifespanHoldingTaskGroup::test_clean_shutdown[server]",
+   "tests/server/test_server_lifespan.py::TestLifespanHoldingTaskGroup::test_shutdown_under_cancellation[extension]",
+   "tests/server/test_server_lifespan.py::TestLifespanHoldingTaskGroup::test_shutdown_under_cancellation[provider]",
+   "tests/server/test_server_lifespan.py::TestLifespanHoldingTaskGroup::test_shutdown_under_cancellation[server]"
+  ]
+ },
+ "b6dfe87bdeb268a9a7037db560cf739556721ad9": {
+  "date": "2026-11-26",
+  "title": "Refuse subscription arguments for event types without for_subscription (#6847)",
+  "tests": [
+   "tests/events/test_emit.py"
+  ],
+  "regressions": {},
+  "ran": 18,
+  "repaired": [
+   "tests/events/test_emit.py::test_a_model_without_for_subscription_takes_no_arguments"
+  ]
  }
 }

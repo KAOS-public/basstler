@@ -465,5 +465,376 @@
    "tests/memory/test_openai_conversations_session.py::test_replay_computer_screenshot[None]",
    "tests/test_hitl_session_scenario.py::test_openai_conversations_session_hitl_scenario"
   ]
+ },
+ "938c7e4f1493b4f2ca40b8f563f4493672a4e82a": {
+  "date": "2026-12-21",
+  "title": "fix(apply-diff): reject ambiguous matches across repeated anchors (#6861)",
+  "tests": [
+   "tests/sandbox/test_apply_patch.py",
+   "tests/test_apply_diff.py"
+  ],
+  "regressions": {},
+  "ran": 68,
+  "repaired": [
+   "tests/sandbox/test_apply_patch.py::test_apply_patch_ambiguous_anchor_leaves_all_hunks_unapplied[single]",
+   "tests/sandbox/test_apply_patch.py::test_apply_patch_ambiguous_anchor_leaves_all_hunks_unapplied[trailing-bare]",
+   "tests/test_apply_diff.py::test_apply_diff_rejects_ambiguous_repeated_anchor_between_hunks"
+  ]
+ },
+ "b07ee0930a2a070d1cc4935478d049fd556e3b44": {
+  "date": "2026-12-21",
+  "title": "fix(computer): initialize each tool once per run context (#6856)",
+  "tests": [
+   "tests/test_computer_tool_lifecycle.py"
+  ],
+  "regressions": {},
+  "ran": 18,
+  "repaired": [
+   "tests/test_computer_tool_lifecycle.py::test_computer_provider_cannot_wait_on_its_own_initialization",
+   "tests/test_computer_tool_lifecycle.py::test_concurrent_computer_resolution[cancel_creator]",
+   "tests/test_computer_tool_lifecycle.py::test_concurrent_computer_resolution[cancel_waiter]",
+   "tests/test_computer_tool_lifecycle.py::test_concurrent_computer_resolution[failure]",
+   "tests/test_computer_tool_lifecycle.py::test_concurrent_computer_resolution[success]"
+  ]
+ },
+ "5c85702e0d045bcc050ec2c155606524d2f663dc": {
+  "date": "2026-12-20",
+  "title": "fix(tracing): respect positional-only timeouts during processor shutdown (#6838)",
+  "tests": [
+   "tests/tracing/test_processor_registration.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "repaired": [
+   "tests/tracing/test_processor_registration.py::test_timed_shutdown_respects_positional_only_timeout"
+  ]
+ },
+ "3907a0ebe7a7514f9ae33fd2931d443754560ca5": {
+  "date": "2026-12-20",
+  "title": "fix: preserve shared input paths in strict function tools (#6836)",
+  "tests": [
+   "tests/test_function_tool_approval_arguments.py"
+  ],
+  "regressions": {
+   "2e66aa013ca738e06b1cd4d4890a0511de687065": {
+    "date": "2026-12-19",
+    "title": "fix: accept advertised argument names for strict tools with AliasPath (#6823)",
+    "tests": [
+     "tests/test_function_tool_approval_arguments.py::test_alias_path_uses_checked_sibling_even_after_approval[False]",
+     "tests/test_function_tool_approval_arguments.py::test_alias_path_uses_checked_sibling_even_after_approval[True]",
+     "tests/test_function_tool_approval_arguments.py::test_missing_sibling_item_cannot_be_supplied_by_name",
+     "tests/test_function_tool_approval_arguments.py::test_new_flat_name_cannot_supply_a_sibling_path",
+     "tests/test_function_tool_approval_arguments.py::test_overlapping_alias_paths_keep_both_bindings",
+     "tests/test_function_tool_approval_arguments.py::test_overlapping_list_indices_keep_the_default_after_approval"
+    ],
+    "same failure": true,
+    "message": "AssertionError: assert ['Paris'] == ['Rome']\n  \n  At index 0 diff: 'Paris' != 'Rome'\n  Use -v to get more diff",
+    "message at the change": "AssertionError: assert ['Paris'] == ['Rome']\n  \n  At index 0 diff: 'Paris' != 'Rome'\n  Use -v to get more diff"
+   }
+  },
+  "ran": 135,
+  "repaired": [
+   "tests/test_function_tool_approval_arguments.py::test_alias_path_uses_checked_sibling_even_after_approval[False]",
+   "tests/test_function_tool_approval_arguments.py::test_alias_path_uses_checked_sibling_even_after_approval[True]",
+   "tests/test_function_tool_approval_arguments.py::test_missing_sibling_item_cannot_be_supplied_by_name",
+   "tests/test_function_tool_approval_arguments.py::test_new_flat_name_cannot_supply_a_sibling_path",
+   "tests/test_function_tool_approval_arguments.py::test_overlapping_alias_paths_keep_both_bindings",
+   "tests/test_function_tool_approval_arguments.py::test_overlapping_list_indices_keep_the_default_after_approval"
+  ]
+ },
+ "d266a1c32fcdd213852079548fa6117c5901d00c": {
+  "date": "2026-12-20",
+  "title": "fix: preserve optional MCP arguments during strict schema conversion (#6830)",
+  "tests": [
+   "integration_tests/packaging/test_run_state_compatibility.py",
+   "tests/mcp/test_mcp_approval.py",
+   "tests/mcp/test_mcp_util.py",
+   "tests/realtime/test_session_approvals.py",
+   "tests/test_run_state.py",
+   "tests/test_run_state_compatibility_corpus.py"
+  ],
+  "regressions": {},
+  "ran": 978,
+  "repaired": []
+ },
+ "88c051acdf05b4d24bda4937641392a0e0f40602": {
+  "date": "2026-12-20",
+  "title": "fix: finish streamed teardown after cancellation (#6831)",
+  "tests": [
+   "tests/sandbox/test_runtime.py"
+  ],
+  "regressions": {},
+  "ran": 243,
+  "repaired": [
+   "tests/sandbox/test_runtime.py::test_runner_releases_resources_when_cancelled_during_teardown[True-dispose]",
+   "tests/sandbox/test_runtime.py::test_runner_releases_resources_when_cancelled_during_teardown[True-memory]",
+   "tests/sandbox/test_runtime.py::test_runner_releases_resources_when_cancelled_during_teardown[True-model]"
+  ]
+ },
+ "2e66aa013ca738e06b1cd4d4890a0511de687065": {
+  "date": "2026-12-19",
+  "title": "fix: accept advertised argument names for strict tools with AliasPath (#6823)",
+  "tests": [
+   "tests/test_function_tool_approval_arguments.py"
+  ],
+  "regressions": {},
+  "ran": 128,
+  "repaired": [
+   "tests/test_function_tool_approval_arguments.py::test_advertised_argument_is_not_replaced_by_a_sibling_path",
+   "tests/test_function_tool_approval_arguments.py::test_path_alias_accepts_the_advertised_parameter_and_original_path[alias0-nested0]",
+   "tests/test_function_tool_approval_arguments.py::test_path_alias_accepts_the_advertised_parameter_and_original_path[alias1-nested1]",
+   "tests/test_function_tool_approval_arguments.py::test_path_alias_accepts_the_advertised_parameter_and_original_path[alias2-nested2]",
+   "tests/test_function_tool_approval_arguments.py::test_path_alias_keeps_validation_and_unrelated_aliases"
+  ]
+ },
+ "ff21927964dd7a31deb49ed57b91f5914e234a70": {
+  "date": "2026-12-18",
+  "title": "fix(deps): update LiteLLM, filelock, and dnspython in uv.lock (#6811)",
+  "tests": [
+   "tests/models/test_litellm_content_filter.py"
+  ],
+  "regressions": {},
+  "ran": 4,
+  "repaired": [
+   "tests/models/test_litellm_content_filter.py::test_custom_tool_call_preserves_text_and_function_calls"
+  ]
+ },
+ "459fa525129d34dbfebe025669888b609bea59de": {
+  "date": "2026-12-17",
+  "title": "fix: run remote sandbox path checks with the SDK-packaged resolver (#6799)",
+  "tests": [
+   "tests/extensions/sandbox/test_blaxel.py",
+   "tests/extensions/sandbox/test_cloudflare.py",
+   "tests/extensions/sandbox/test_e2b.py",
+   "tests/extensions/sandbox/test_modal.py",
+   "tests/sandbox/test_docker.py",
+   "tests/sandbox/test_recursive_removal_compatibility.py",
+   "tests/sandbox/test_runtime.py",
+   "tests/sandbox/test_runtime_helpers.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": []
+ },
+ "546bd5bdd838a10834889ca917113590640efc72": {
+  "date": "2026-12-16",
+  "title": "fix(a2a): reduce memory use when reading nested replies (#6783)",
+  "tests": [
+   "tests/extensions/a2a/test_client.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": []
+ },
+ "9d839c474599dfd4b2490a527f99c4126fe80bff": {
+  "date": "2026-12-16",
+  "title": "fix: clean up sandbox sessions when memory storage is cancelled (#6771)",
+  "tests": [
+   "tests/sandbox/test_runtime.py"
+  ],
+  "regressions": {},
+  "ran": 235,
+  "repaired": [
+   "tests/sandbox/test_runtime.py::test_runner_cleans_sandbox_when_cancelled_during_memory_enqueue"
+  ]
+ },
+ "80deee41e4bd6c40b640707853f8197756b584bb": {
+  "date": "2026-12-15",
+  "title": "feat: add an optional typed A2A client for Python agents (#6725)",
+  "tests": [
+   "integration_tests/packaging/test_distribution_contents.py",
+   "tests/extensions/a2a/test_client.py",
+   "tests/test_run_examples_script.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": []
+ },
+ "00133bb9649738545f0a2454813a272b9c2d5c18": {
+  "date": "2026-12-14",
+  "title": "fix(voice): Prevent asyncio from logging handled speech synthesis failures (#6737)",
+  "tests": [
+   "tests/voice/test_pipeline_limits.py"
+  ],
+  "regressions": {},
+  "ran": 33,
+  "repaired": [
+   "tests/voice/test_pipeline_limits.py::test_handled_tts_outcome_does_not_emit_unretrieved_exception[provider-error-waiting-admission]"
+  ]
+ },
+ "68164e6bad52285508164e369646f37484fdf9ec": {
+  "date": "2026-12-14",
+  "title": "feat: add optional speech synthesis limits to VoicePipeline (#6730)",
+  "tests": [
+   "tests/voice/test_pipeline_limits.py"
+  ],
+  "regressions": {},
+  "ran": 29,
+  "repaired": [
+   "tests/voice/test_pipeline_limits.py::test_awaiting_producer_preserves_provider_cancellation[1]",
+   "tests/voice/test_pipeline_limits.py::test_awaiting_producer_preserves_provider_cancellation[2]",
+   "tests/voice/test_pipeline_limits.py::test_cancelling_producer_while_waiting_preserves_reason",
+   "tests/voice/test_pipeline_limits.py::test_close_and_cancel_stop_synthesis[False]",
+   "tests/voice/test_pipeline_limits.py::test_close_and_cancel_stop_synthesis[True]",
+   "tests/voice/test_pipeline_limits.py::test_final_remainder_and_turns[False]",
+   "tests/voice/test_pipeline_limits.py::test_final_remainder_and_turns[True]",
+   "tests/voice/test_pipeline_limits.py::test_first_tts_failure_survives_reverse_completion_order",
+   "tests/voice/test_pipeline_limits.py::test_limits_preserve_audio_order[2-100]",
+   "tests/voice/test_pipeline_limits.py::test_limits_preserve_audio_order[2-2]",
+   "tests/voice/test_pipeline_limits.py::test_limits_preserve_audio_order[2-None]",
+   "tests/voice/test_pipeline_limits.py::test_limits_preserve_audio_order[None-100]",
+   "tests/voice/test_pipeline_limits.py::test_limits_reject_invalid_values[-1-max_buffered_audio_bytes]",
+   "tests/voice/test_pipeline_limits.py::test_limits_reject_invalid_values[-1-max_concurrent_tts_calls]",
+   "tests/voice/test_pipeline_limits.py::test_limits_reject_invalid_values[0-max_buffered_audio_bytes]",
+   "tests/voice/test_pipeline_limits.py::test_limits_reject_invalid_values[0-max_concurrent_tts_calls]",
+   "tests/voice/test_pipeline_limits.py::test_limits_reject_invalid_values[1.5-max_buffered_audio_bytes]",
+   "tests/voice/test_pipeline_limits.py::test_limits_reject_invalid_values[1.5-max_concurrent_tts_calls]",
+   "tests/voice/test_pipeline_limits.py::test_limits_reject_invalid_values[2-max_buffered_audio_bytes]",
+   "tests/voice/test_pipeline_limits.py::test_limits_reject_invalid_values[2-max_concurrent_tts_calls]",
+   "tests/voice/test_pipeline_limits.py::test_limits_reject_invalid_values[False-max_buffered_audio_bytes]",
+   "tests/voice/test_pipeline_limits.py::test_limits_reject_invalid_values[False-max_concurrent_tts_calls]",
+   "tests/voice/test_pipeline_limits.py::test_limits_reject_invalid_values[True-max_buffered_audio_bytes]",
+   "tests/voice/test_pipeline_limits.py::test_limits_reject_invalid_values[True-max_concurrent_tts_calls]",
+   "tests/voice/test_pipeline_limits.py::test_reader_pause_counts_transformed_audio[1]",
+   "tests/voice/test_pipeline_limits.py::test_reader_pause_counts_transformed_audio[None]",
+   "tests/voice/test_pipeline_limits.py::test_tts_failure_stops_admission[False]",
+   "tests/voice/test_pipeline_limits.py::test_tts_failure_stops_admission[True]"
+  ]
+ },
+ "f997fdc44f9a99b6c41d5b75ea59620100144c58": {
+  "date": "2026-12-13",
+  "title": "feat: let integrations inspect and remove trace processors (#6688)",
+  "tests": [
+   "tests/test_trace_processor.py",
+   "tests/tracing/test_processor_registration.py"
+  ],
+  "regressions": {},
+  "ran": 94,
+  "repaired": []
+ },
+ "29fbac205a7ff0e64030ce0c122f91c7dffc9b66": {
+  "date": "2026-12-12",
+  "title": "fix(sandbox): preserve Docker file names in directory listings (#6689)",
+  "tests": [
+   "tests/sandbox/test_docker_directory_listing.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": []
+ },
+ "af9f7219785bd6dd4dcce589b75709c566eb178b": {
+  "date": "2026-12-12",
+  "title": "fix(sandbox): clear setuid and setgid on restored files (#6690)",
+  "tests": [
+   "tests/extensions/sandbox/test_tar_hydration_metadata.py",
+   "tests/sandbox/test_docker.py",
+   "tests/sandbox/test_tar_utils.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": []
+ },
+ "653e1f6f33e843726450c7d51d7265d1c354b879": {
+  "date": "2026-12-11",
+  "title": "fix(sandbox): honor read-only Blaxel Drive mounts (#6686)",
+  "tests": [
+   "tests/extensions/sandbox/test_blaxel.py"
+  ],
+  "regressions": {},
+  "ran": 296,
+  "repaired": [
+   "tests/extensions/sandbox/test_blaxel.py::TestDriveMounts::test_drive_mode_survives_manifest_roundtrip[options2-True-activate]",
+   "tests/extensions/sandbox/test_blaxel.py::TestDriveMounts::test_drive_mode_survives_manifest_roundtrip[options2-True-restore_after_snapshot]",
+   "tests/extensions/sandbox/test_blaxel.py::TestDriveMounts::test_drive_mode_survives_manifest_roundtrip[options3-True-activate]",
+   "tests/extensions/sandbox/test_blaxel.py::TestDriveMounts::test_drive_mode_survives_manifest_roundtrip[options3-True-restore_after_snapshot]",
+   "tests/extensions/sandbox/test_blaxel.py::TestDriveMounts::test_drive_mode_with_legacy_client[True-activate]",
+   "tests/extensions/sandbox/test_blaxel.py::TestDriveMounts::test_drive_mode_with_legacy_client[True-restore_after_snapshot]",
+   "tests/extensions/sandbox/test_blaxel.py::TestDriveMounts::test_drive_rejects_provider_failure[False-False-activate]",
+   "tests/extensions/sandbox/test_blaxel.py::TestDriveMounts::test_drive_rejects_provider_failure[False-False-restore_after_snapshot]",
+   "tests/extensions/sandbox/test_blaxel.py::TestDriveMounts::test_drive_rejects_provider_failure[False-True-activate]",
+   "tests/extensions/sandbox/test_blaxel.py::TestDriveMounts::test_drive_rejects_provider_failure[False-True-restore_after_snapshot]",
+   "tests/extensions/sandbox/test_blaxel.py::TestDriveMounts::test_drive_rejects_provider_failure[True-False-activate]",
+   "tests/extensions/sandbox/test_blaxel.py::TestDriveMounts::test_drive_rejects_provider_failure[True-False-restore_after_snapshot]",
+   "tests/extensions/sandbox/test_blaxel.py::TestDriveMounts::test_drive_rejects_provider_failure[True-True-activate]",
+   "tests/extensions/sandbox/test_blaxel.py::TestDriveMounts::test_drive_rejects_provider_failure[True-True-restore_after_snapshot]",
+   "tests/extensions/sandbox/test_blaxel.py::TestDriveMounts::test_read_only_drive_rejects_explicit_writable_response[None-activate]",
+   "tests/extensions/sandbox/test_blaxel.py::TestDriveMounts::test_read_only_drive_rejects_explicit_writable_response[None-restore_after_snapshot]",
+   "tests/extensions/sandbox/test_blaxel.py::TestDriveMounts::test_read_only_drive_rejects_explicit_writable_response[readOnly-activate]",
+   "tests/extensions/sandbox/test_blaxel.py::TestDriveMounts::test_read_only_drive_rejects_explicit_writable_response[readOnly-restore_after_snapshot]",
+   "tests/extensions/sandbox/test_blaxel.py::TestDriveMounts::test_read_only_drive_rejects_explicit_writable_response[read_only-activate]",
+   "tests/extensions/sandbox/test_blaxel.py::TestDriveMounts::test_read_only_drive_rejects_explicit_writable_response[read_only-restore_after_snapshot]"
+  ]
+ },
+ "90af9bcf0f1ebdfda365abe4aebaf0dc44308cd3": {
+  "date": "2026-12-11",
+  "title": "fix(realtime): redact session context on malformed WebSocket frames (#6684)",
+  "tests": [
+   "tests/realtime/test_openai_realtime.py"
+  ],
+  "regressions": {},
+  "ran": 164,
+  "repaired": [
+   "tests/realtime/test_openai_realtime.py::TestEventHandlingRobustness::test_malformed_frame_after_session_output[redacted]"
+  ]
+ },
+ "5e06dc372fb2086d6bc613052c59da2ac6652444": {
+  "date": "2026-12-11",
+  "title": "fix: honor tool data redaction on validation errors (#6675)",
+  "tests": [
+   "tests/test_tool_error_redaction_contract.py"
+  ],
+  "regressions": {},
+  "ran": 44,
+  "repaired": [
+   "tests/test_tool_error_redaction_contract.py::test_runner_validation_error_redaction_contract[input-json-True-False]",
+   "tests/test_tool_error_redaction_contract.py::test_runner_validation_error_redaction_contract[input-json-True-True]",
+   "tests/test_tool_error_redaction_contract.py::test_runner_validation_error_redaction_contract[input-shape-True-False]",
+   "tests/test_tool_error_redaction_contract.py::test_runner_validation_error_redaction_contract[input-shape-True-True]",
+   "tests/test_tool_error_redaction_contract.py::test_runner_validation_error_redaction_contract[input-validation-True-False]",
+   "tests/test_tool_error_redaction_contract.py::test_runner_validation_error_redaction_contract[input-validation-True-True]",
+   "tests/test_tool_error_redaction_contract.py::test_runner_validation_error_redaction_contract[patch-custom-True-False]",
+   "tests/test_tool_error_redaction_contract.py::test_runner_validation_error_redaction_contract[patch-custom-True-True]",
+   "tests/test_tool_error_redaction_contract.py::test_runner_validation_error_redaction_contract[patch-function-True-False]",
+   "tests/test_tool_error_redaction_contract.py::test_runner_validation_error_redaction_contract[patch-function-True-True]",
+   "tests/test_tool_error_redaction_contract.py::test_runner_validation_error_redaction_contract[patch-shape-True-False]",
+   "tests/test_tool_error_redaction_contract.py::test_runner_validation_error_redaction_contract[patch-shape-True-True]",
+   "tests/test_tool_error_redaction_contract.py::test_runner_validation_error_redaction_contract[schema-json-True-False]",
+   "tests/test_tool_error_redaction_contract.py::test_runner_validation_error_redaction_contract[schema-json-True-True]",
+   "tests/test_tool_error_redaction_contract.py::test_runner_validation_error_redaction_contract[schema-shape-True-False]",
+   "tests/test_tool_error_redaction_contract.py::test_runner_validation_error_redaction_contract[schema-shape-True-True]",
+   "tests/test_tool_error_redaction_contract.py::test_runner_validation_error_redaction_contract[typed-handler-output-True-False]",
+   "tests/test_tool_error_redaction_contract.py::test_runner_validation_error_redaction_contract[typed-handler-output-True-True]",
+   "tests/test_tool_error_redaction_contract.py::test_runner_validation_error_redaction_contract[typed-output-True-False]",
+   "tests/test_tool_error_redaction_contract.py::test_runner_validation_error_redaction_contract[typed-output-True-True]",
+   "tests/test_tool_error_redaction_contract.py::test_sync_runner_preserves_validation_diagnostics_policy[True]"
+  ]
+ },
+ "12d20b1b209e83dfc97873c0b49c273d5c7223f7": {
+  "date": "2026-12-11",
+  "title": "fix(repl): show control characters as text in the demo loop (#6672)",
+  "tests": [
+   "tests/test_repl.py"
+  ],
+  "regressions": {},
+  "ran": 12,
+  "repaired": [
+   "tests/test_repl.py::test_run_demo_loop_displays_controls_without_changing_data[nonstreaming]",
+   "tests/test_repl.py::test_run_demo_loop_displays_controls_without_changing_data[streaming]"
+  ]
+ },
+ "693a278e5b027ff901f76092e7f1a1f5a620b635": {
+  "date": "2026-12-11",
+  "title": "fix(sandbox): reuse path components during ZIP and snapshot TAR validation (#6673)",
+  "tests": [
+   "tests/sandbox/test_extract.py",
+   "tests/sandbox/test_tar_utils.py"
+  ],
+  "regressions": {},
+  "ran": 145,
+  "repaired": [
+   "tests/sandbox/test_extract.py::test_zip_validation_hashes_path_components_linearly",
+   "tests/sandbox/test_tar_utils.py::test_snapshot_tar_validation_hashes_path_components_linearly[1]",
+   "tests/sandbox/test_tar_utils.py::test_snapshot_tar_validation_hashes_path_components_linearly[2]"
+  ]
  }
 }

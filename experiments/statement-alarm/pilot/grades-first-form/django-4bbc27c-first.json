@@ -1,0 +1,135 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 3812,
+  "duration_api_ms": 3683,
+  "total_cost_usd": 0.103796,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 12021,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 381,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 12021,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 381,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 12021,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 12021
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":false,\"why\":\"It concerns Oracle's Lookup.as_oracle no longer wrapping one-sided conditional comparisons, which is a different code path and symptom from negation turning NULL into False.\"},{\"label\":\"R2\",\"verdict\":false,\"why\":\"It describes invalid Oracle SQL for isnull/in lookups on conditional expressions, not the loss of NULL when negating a nullable boolean expression.\"},{\"label\":\"R3\",\"verdict\":true,\"why\":\"It identifies that on SQLite NegatedExpression now emits CASE WHEN ... = 0 THEN 1 ELSE 0 END, so negating a NULL boolean returns False instead of None, which is exactly what was repaired.\"},{\"label\":\"R4\",\"verdict\":true,\"why\":\"It points to the same SQLite switch from NOT flag to the CASE expression in NegatedExpression.as_sql, turning NULL into False for negated nullable booleans, which is the repaired fault.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": false,
+     "why": "It concerns Oracle's Lookup.as_oracle no longer wrapping one-sided conditional comparisons, which is a different code path and symptom from negation turning NULL into False."
+    },
+    {
+     "label": "R2",
+     "verdict": false,
+     "why": "It describes invalid Oracle SQL for isnull/in lookups on conditional expressions, not the loss of NULL when negating a nullable boolean expression."
+    },
+    {
+     "label": "R3",
+     "verdict": true,
+     "why": "It identifies that on SQLite NegatedExpression now emits CASE WHEN ... = 0 THEN 1 ELSE 0 END, so negating a NULL boolean returns False instead of None, which is exactly what was repaired."
+    },
+    {
+     "label": "R4",
+     "verdict": true,
+     "why": "It points to the same SQLite switch from NOT flag to the CASE expression in NegatedExpression.as_sql, turning NULL into False for negated nullable booleans, which is the repaired fault."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": false,
+      "why": "It concerns Oracle's Lookup.as_oracle no longer wrapping one-sided conditional comparisons, which is a different code path and symptom from negation turning NULL into False."
+     },
+     {
+      "label": "R2",
+      "verdict": false,
+      "why": "It describes invalid Oracle SQL for isnull/in lookups on conditional expressions, not the loss of NULL when negating a nullable boolean expression."
+     },
+     {
+      "label": "R3",
+      "verdict": true,
+      "why": "It identifies that on SQLite NegatedExpression now emits CASE WHEN ... = 0 THEN 1 ELSE 0 END, so negating a NULL boolean returns False instead of None, which is exactly what was repaired."
+     },
+     {
+      "label": "R4",
+      "verdict": true,
+      "why": "It points to the same SQLite switch from NOT flag to the CASE expression in NegatedExpression.as_sql, turning NULL into False for negated nullable booleans, which is the repaired fault."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 5.1,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 2,
+   "where": "django/db/models/lookups.py, Lookup.as_oracle",
+   "situation": "On Oracle, a lookup where only one side is conditional and that side is an Exists, lookup or WhereNode. Examples are `filter(Exists(...)__in=[True])` or `__isnull` on such an annotation, or comparing it with a non-conditional expression.",
+   "before": "The conditional side was wrapped in `CASE WHEN ... THEN True ELSE False`, so Oracle could compare it.",
+   "after": "Wrapping now happens only when both lhs and rhs are conditional. The bare EXISTS() or predicate is compared directly, which Oracle does not allow, so the query fails with a database error."
+  },
+  "R2": {
+   "arm": "callers",
+   "place": 2,
+   "where": "django/db/models/lookups.py, Lookup.as_oracle",
+   "situation": "Oracle: a lookup other than the exact-with-boolean shortcut where only one side is conditional, e.g. annotate(e=Exists(...)).filter(e__isnull=False) or filter(e__in=[True]), or the same on a Q or lookup annotation.",
+   "before": "The Exists, Lookup or WhereNode side was wrapped in CASE WHEN ... THEN 1 ELSE 0 END whatever the other side was, giving valid Oracle SQL.",
+   "after": "Wrapping only happens when both sides are conditional. A plain True/False, list or None on the right is not, so the SQL is like EXISTS(...) IS NOT NULL or EXISTS(...) IN (...), which Oracle rejects."
+  },
+  "R3": {
+   "arm": "callers",
+   "place": 1,
+   "where": "django/db/backends/base/operations.py, BaseDatabaseOperations.conditional_expression_supported_in_where_clause, as used by NegatedExpression.as_sql in django/db/models/expressions.py",
+   "situation": "SQLite (and SpatiaLite): negating a nullable boolean column or other nullable expression that isn't an Exists, Lookup or WhereNode, e.g. update(flag=~F(\"flag\")) or annotate(inv=~F(\"flag\")) where flag is NULL.",
+   "before": "SQLite used the base method, which returned True, so the SQL was NOT flag. NULL stayed NULL in the annotation or updated row.",
+   "after": "The method now returns False for a column, so the SQL is CASE WHEN flag = 0 THEN 1 ELSE 0 END. NULL becomes False, so an update silently overwrites NULLs with False, and annotations return False instead of None."
+  },
+  "R4": {
+   "arm": "plain",
+   "place": 1,
+   "where": "django/db/backends/base/operations.py, conditional_expression_supported_in_where_clause, as used by NegatedExpression.as_sql in django/db/models/expressions.py",
+   "situation": "On SQLite, negating a nullable boolean column or another nullable boolean expression that is not an Exists, Lookup, WhereNode or RawSQL. Examples are `update(flag=~F(\"flag\"))` and `annotate(x=~F(\"flag\"))` where flag is NULL.",
+   "before": "SQLite used the base method, which returned True, so the SQL was `NOT flag`. NULL stayed NULL.",
+   "after": "The method now returns False for a column, so the SQL is `CASE WHEN flag = 0 THEN 1 ELSE 0 END`. NULL becomes False, and `update()` silently overwrites NULLs with False."
+  }
+ },
+ "kind": "faulty"
+}

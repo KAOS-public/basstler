@@ -1154,5 +1154,356 @@
    "tests/test_functional.py::test_functional[arguments_differ]",
    "tests/test_functional.py::test_functional[arguments_renamed]"
   ]
+ },
+ "4898321f0c4d3dfaf13f82f15197824226800e18": {
+  "date": "2026-10-10",
+  "title": "Fix protected-access false positive through a subscripted generic base (#11628)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 5,
+  "repaired": [
+   "tests/test_functional.py::test_functional[protected_access]"
+  ]
+ },
+ "59ebe7fed7d7be9c179fcabc0b8047fa4ce28de1": {
+  "date": "2026-10-10",
+  "title": "Ignore discard variable type redefinitions (#11546)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[redefined_variable_type]"
+  ]
+ },
+ "5fd80be56f4371b8073ee1155e6d9e08043ab5fd": {
+  "date": "2026-10-10",
+  "title": "Add visual indicator when score is below fail-under threshold  (#11087)",
+  "tests": [
+   "tests/test_self.py"
+  ],
+  "regressions": {},
+  "ran": 160,
+  "repaired": [
+   "tests/test_self.py::TestRunTC::test_fail_under_score_visual_indicator"
+  ]
+ },
+ "cb2f0ced4bfef4e254af0a7d8c3efc942279e2cb": {
+  "date": "2026-10-10",
+  "title": "[pyreverse] Fix hang/RecursionError with --all-associated on classes rebuilt on each inference (#11620)",
+  "tests": [
+   "tests/pyreverse/test_diadefs.py"
+  ],
+  "regressions": {},
+  "ran": 41,
+  "repaired": [
+   "tests/pyreverse/test_diadefs.py::test_all_associated_with_classes_rebuilt_on_each_inference[classes0]",
+   "tests/pyreverse/test_diadefs.py::test_all_associated_with_classes_rebuilt_on_each_inference[classes1]"
+  ]
+ },
+ "24eb2a9cb4a6abc475e9e03be9739a5d6fff17d8": {
+  "date": "2026-10-10",
+  "title": "Fix duplicate-code crash when min-similarity-lines is 0 (#11626)",
+  "tests": [
+   "tests/test_similar.py"
+  ],
+  "regressions": {},
+  "ran": 15,
+  "repaired": [
+   "tests/test_similar.py::TestSymilarCodeChecker::test_min_similarity_lines_zero_disables_checker"
+  ]
+ },
+ "8d86e624eeff1e775b3066bac2d5013ff14c6352": {
+  "date": "2026-10-10",
+  "title": "Fix `used-before-assignment` false positive for names bound by an earlier target (#11594)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": [
+   "tests/test_functional.py::test_functional[used_before_assignment_multiple_targets]",
+   "tests/test_functional.py::test_functional[used_before_assignment_with_items]"
+  ]
+ },
+ "cbe0779a2229a65f6fb5dd180ed643e11a01cdfd": {
+  "date": "2026-10-10",
+  "title": "Error when several output formats write to stdout (#11602)",
+  "tests": [
+   "tests/config/test_config.py"
+  ],
+  "regressions": {},
+  "ran": 28,
+  "repaired": [
+   "tests/config/test_config.py::test_several_output_formats_writing_to_stdout[colorized,no-header]",
+   "tests/config/test_config.py::test_several_output_formats_writing_to_stdout[json2:{tmp}/out.json,text,github]",
+   "tests/config/test_config.py::test_several_output_formats_writing_to_stdout[text,json2]"
+  ]
+ },
+ "306952a92cb3c9abebfe5e5d7687aa332697755a": {
+  "date": "2026-10-08",
+  "title": "Fix unreachable false positive for raising generators (#11604)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": [
+   "tests/test_functional.py::test_functional[unreachable]"
+  ]
+ },
+ "1e5861d712c1936d937c04c47a8ebe449c9e2843": {
+  "date": "2026-10-08",
+  "title": "Fix unexpected-keyword-arg false positive for pass-through decorators above a **kwargs decorator (#11517)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[unexpected_keyword_arg]"
+  ]
+ },
+ "1d73ad3c58fe90be9ef5c8df72009c0d758c28b3": {
+  "date": "2026-10-08",
+  "title": "Fix used-before-assignment false positive for lambda parameters (#9126) (#11577)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[used_before_assignment_issue9126]"
+  ]
+ },
+ "276d0a622638a29e057e0f274a118478949ce0cd": {
+  "date": "2026-10-08",
+  "title": "Fix false positive ``not-callable`` / ``not-an-iterable`` for code using ellipsis stubs (#11570)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 4,
+  "repaired": []
+ },
+ "39c08fbfa5d451bf410a78ec2bdced43b09cd18d": {
+  "date": "2026-10-07",
+  "title": "Fix nested-min-max suggesting a non-equivalent splat for multi-sequence inner calls (#11593)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 3,
+  "repaired": [
+   "tests/test_functional.py::test_functional[nested_min_max]"
+  ]
+ },
+ "ea1e1b518a3669106b41acbbd19ce60ff7751a7a": {
+  "date": "2026-10-07",
+  "title": "Fix used-before-assignment false positive for walrus in comprehension condition (#11483)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 28,
+  "repaired": [
+   "tests/test_functional.py::test_functional[used_before_assignment]"
+  ]
+ },
+ "1a7845c3dd12ab1abe7fc4b530aa1f54feb11c55": {
+  "date": "2026-10-07",
+  "title": "Fix `used-before-assignment` false positive for tuple targets in multi-item `with` (#11529)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[used_before_assignment_with_items]"
+  ]
+ },
+ "0627ac599f116b45bf810d5f0b73e75d36b6930e": {
+  "date": "2026-10-07",
+  "title": "Fix ``no-member`` false positive in a comprehension behind a false guard (#11578)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[no_member_if_statements]"
+  ]
+ },
+ "13972382d73b606509672bf30bba16e9842ab01b": {
+  "date": "2026-10-06",
+  "title": "Fix bare annotations hiding unbound names in exception paths (#11527)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[used_before_assignment_type_annotations]"
+  ]
+ },
+ "05ccf090d7180d3620eb6cb3ecf2df5aa1a3ec95": {
+  "date": "2026-10-06",
+  "title": "Fix ``unused-import`` for names used in a metaclass (#11569)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": [
+   "tests/test_functional.py::test_functional[metaclass_lineno_none]",
+   "tests/test_functional.py::test_functional[unused_import_metaclass]"
+  ]
+ },
+ "cb8d2b59dc359d42508319232988d4d8a7fbc059": {
+  "date": "2026-10-04",
+  "title": "Fix arguments-differ false positive for overload stubs in subclasses (#11425)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[arguments_differ_overload]"
+  ]
+ },
+ "34594e02ecb3d9fb0cdb0bcf5df78947477c6f34": {
+  "date": "2026-10-04",
+  "title": "Fix false positive ``useless-parent-delegation`` for modified keyword-only arguments (#11457)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": [
+   "tests/test_functional.py::test_functional[useless_parent_delegation]"
+  ]
+ },
+ "9d452288fc93ac43e491401e13183b4ca6be8e2a": {
+  "date": "2026-10-04",
+  "title": "Fix naming for all-caps callable aliases (#11172)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[invalid_name_module_level]"
+  ]
+ },
+ "8a4be1b80c3c70a2ac29ba77ac7a9c4e25f1890a": {
+  "date": "2026-10-04",
+  "title": "Fix unnecessary-ellipsis false positive for Protocol methods in conditional blocks (#11460)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[unnecessary_ellipsis]"
+  ]
+ },
+ "44b6e57e8397fef87674d7932226bc66a7986f6e": {
+  "date": "2026-10-04",
+  "title": "Avoid redefined-builtin for inherited parameter names (#11505)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": [
+   "tests/test_functional.py::test_functional[redefined_builtin]"
+  ]
+ },
+ "ed1c7cb881cda797d0be230d7b44a81bf77d9b23": {
+  "date": "2026-10-03",
+  "title": "Fix false positive attribute-defined-outside-init for classic property(fget, fset) setters (#11435)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": [
+   "tests/test_functional.py::test_functional[attribute_defined_outside_init]"
+  ]
+ },
+ "eff060e8676cd1d2820f891ee48c3abc98f754be": {
+  "date": "2026-10-03",
+  "title": "Fix useless-suppression false positive for line-too-long with a # in a string (#11447)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[line_too_long_hash_in_string]"
+  ]
+ },
+ "ff9047e82a89422bb5dfad5308e4aa22501ed313": {
+  "date": "2026-10-03",
+  "title": "Fix unnecessary-negation false positive for set subclasses (#11513)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[unnecessary_negation]"
+  ]
+ },
+ "2bc862cb24ad85712a30e08a2bd0af7290f2477d": {
+  "date": "2026-10-02",
+  "title": "Revert confidence non nullable 11530 (#11532)",
+  "tests": [
+   "tests/testutils/test_checker_test_case.py"
+  ],
+  "regressions": {},
+  "ran": 11,
+  "repaired": [
+   "tests/testutils/test_checker_test_case.py::TestCheckerTestCase::test_assert_adds_messages_confidence_none_is_deprecated"
+  ]
+ },
+ "ed8bb8f293f5c7442620a18dcaf5d268994b017a": {
+  "date": "2026-10-02",
+  "title": "Use `is_typing_member` to determine if a `typing.final` decorator is being used. (#11526)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": [
+   "tests/test_functional.py::test_functional[overridden_final_method_import_error]"
+  ]
+ },
+ "8aa55e96c1803610f4de1d31f6e35a990df01680": {
+  "date": "2026-10-02",
+  "title": "Fix crash on TypeVar used as context manager in a with statement (#11510) (#11515)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[not_context_manager_typevar]"
+  ]
+ },
+ "ce931fafc45a0370ee6da5bbc0d47d01b340eca4": {
+  "date": "2026-10-02",
+  "title": "Fix TypeError crash on metaclass with lineno-less name binding (#11511) (#11512)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[metaclass_lineno_none]"
+  ]
  }
 }

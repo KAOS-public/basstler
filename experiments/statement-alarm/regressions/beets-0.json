@@ -1,0 +1,813 @@
+{
+ "c7422d1933b294f9d39ebd19ed47cc201473be1d": {
+  "date": "2026-12-20",
+  "title": "fix(extension): prevent remux_mp3_in_wav from deleting .mp3 files (#7245)",
+  "tests": [
+   "test/test_importer.py",
+   "test/util/test_extension.py"
+  ],
+  "regressions": {},
+  "ran": 177,
+  "probed": {
+   "2026-12-11": "failed",
+   "2026-11-21": "failed",
+   "2026-10-21": "failed",
+   "2026-07-13": "did not run"
+  },
+  "repaired": [
+   "test/test_importer.py::TestMpeglayerWavImport::test_remux_mpeglayer3_wav_existing_mp3_extension",
+   "test/util/test_extension.py::test_remux_mpeglayer3_wav_existing_mp3_suffix['mpeglayer3.mp3']"
+  ]
+ },
+ "b78dc2b99582eb293c516ee96086b38c8c6d7c8a": {
+  "date": "2026-12-16",
+  "title": "Allow balanced braces in template function arguments (fixes #2676) (#7257)",
+  "tests": [
+   "test/util/test_functemplate.py"
+  ],
+  "regressions": {},
+  "ran": 52,
+  "probed": {
+   "2026-12-07": "failed",
+   "2026-11-21": "failed",
+   "2026-10-21": "failed",
+   "2026-07-13": "failed"
+  },
+  "repaired": [
+   "test/util/test_functemplate.py::EvalTest::test_balanced_braces_in_argument",
+   "test/util/test_functemplate.py::EvalTest::test_empty_braces_in_argument"
+  ]
+ },
+ "53172a1e2ba1b4d9d038b5dc47cbbc7a947af0d7": {
+  "date": "2026-12-11",
+  "title": "autobpm: New librosa tuning options --min-bpm, --max-bpm (#7138)",
+  "tests": [
+   "test/plugins/test_autobpm.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "d6f08c5ea43fb5fd1c4b7896e5d8cec49da0e553": {
+  "date": "2026-12-11",
+  "title": "Detach stdin when running badfiles checker commands (#6797)",
+  "tests": [
+   "test/plugins/test_badfiles.py"
+  ],
+  "regressions": {},
+  "ran": 4,
+  "probed": {
+   "2026-12-03": "failed",
+   "2026-11-16": "failed",
+   "2026-10-09": "failed",
+   "2026-07-05": "failed"
+  },
+  "repaired": [
+   "test/plugins/test_badfiles.py::BadFilesPluginTest::test_run_command_detaches_stdin"
+  ]
+ },
+ "34723d89499a067a3956295efafd34ebfbd820d1": {
+  "date": "2026-12-07",
+  "title": "Bareasc: Fix handle null column (#7120)",
+  "tests": [
+   "test/plugins/test_bareasc.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "probed": {
+   "2026-11-27": "failed",
+   "2026-11-15": "failed",
+   "2026-10-08": "failed",
+   "2026-07-03": "failed"
+  },
+  "repaired": [
+   "test/plugins/test_bareasc.py::TestBareascPlugin::test_bareasc_query_with_null_field"
+  ]
+ },
+ "e66f79e09e14a455fd366f1a6f2dd263af8fd434": {
+  "date": "2026-12-04",
+  "title": "lastgenre: one vote per track and keep ties for VA albums (#7165)",
+  "tests": [
+   "test/plugins/test_lastgenre.py"
+  ],
+  "regressions": {},
+  "ran": 173,
+  "probed": {
+   "2026-11-21": "failed",
+   "2026-11-11": "failed",
+   "2026-10-01": "failed",
+   "2026-06-29": "did not run"
+  },
+  "repaired": [
+   "test/plugins/test_lastgenre.py::LastGenrePluginTest::test_fetch_va_genres_keeps_all_tied_genres",
+   "test/plugins/test_lastgenre.py::LastGenrePluginTest::test_fetch_va_genres_one_vote_per_track",
+   "test/plugins/test_lastgenre.py::LastGenrePluginTest::test_fetch_va_genres_ties_ordered_by_mentions",
+   "test/plugins/test_lastgenre.py::LastGenrePluginTest::test_fetch_va_genres_votes_for_top_whitelisted_genre",
+   "test/plugins/test_lastgenre.py::LastGenrePluginTest::test_fetch_va_genres_votes_for_whitelisted_c14n_parent"
+  ]
+ },
+ "7b2dcc2e56a28bc930c35c682df22efe7d4cd188": {
+  "date": "2026-12-03",
+  "title": "Fix Merge all duplicate action when autotag is disabled (#7180)",
+  "tests": [
+   "test/test_importer.py"
+  ],
+  "regressions": {},
+  "ran": 171,
+  "probed": {
+   "2026-11-21": "failed",
+   "2026-11-08": "failed",
+   "2026-09-30": "failed",
+   "2026-06-29": "did not run"
+  },
+  "repaired": [
+   "test/test_importer.py::TestImportDuplicateAlbum::test_import_asis_skips_already_merged_task",
+   "test/test_importer.py::TestImportDuplicateAlbum::test_merge_duplicate_album_no_autotag"
+  ]
+ },
+ "52a113f91ab531bf545eec38251acaa2fc3cda28": {
+  "date": "2026-12-02",
+  "title": "lastgenre: honor the shared lastfm.api_key setting (#7176)",
+  "tests": [
+   "test/plugins/test_lastgenre.py"
+  ],
+  "regressions": {},
+  "ran": 168,
+  "probed": {
+   "2026-11-21": "failed",
+   "2026-11-08": "failed",
+   "2026-09-29": "failed",
+   "2026-06-27": "did not run"
+  },
+  "repaired": [
+   "test/plugins/test_lastgenre.py::TestLastfmApiKey::test_configured_api_key",
+   "test/plugins/test_lastgenre.py::TestLastfmApiKey::test_default_api_key",
+   "test/plugins/test_lastgenre.py::TestLastfmApiKey::test_fetch_uses_instance_network['album'-'get_album'-('albumartist', 'album')]",
+   "test/plugins/test_lastgenre.py::TestLastfmApiKey::test_fetch_uses_instance_network['album_artist'-'get_artist'-('albumartist',)]",
+   "test/plugins/test_lastgenre.py::TestLastfmApiKey::test_fetch_uses_instance_network['artist'-'get_artist'-('artist',)]",
+   "test/plugins/test_lastgenre.py::TestLastfmApiKey::test_fetch_uses_instance_network['track'-'get_track'-('artist', 'title')]"
+  ]
+ },
+ "053d78fce2ffc03ac855f924be97356d778d7bb3": {
+  "date": "2026-11-27",
+  "title": "Fix 6784 - playlist plugin support for current beets libraries (relative paths) (#6821)",
+  "tests": [
+   "test/plugins/test_playlist.py"
+  ],
+  "regressions": {},
+  "ran": 30,
+  "probed": {
+   "2026-11-19": "failed",
+   "2026-11-05": "failed",
+   "2026-09-29": "failed",
+   "2026-06-24": "failed"
+  },
+  "repaired": [
+   "test/plugins/test_playlist.py::PlaylistTestRelativeToActiveLib::test_ignores_blank_lines_and_comments_in_playlist",
+   "test/plugins/test_playlist.py::PlaylistTestRelativeToActiveLib::test_name_query_with_absolute_paths_in_playlist",
+   "test/plugins/test_playlist.py::PlaylistTestRelativeToActiveLib::test_name_query_with_relative_paths_in_playlist",
+   "test/plugins/test_playlist.py::PlaylistTestRelativeToActiveLib::test_path_query_with_absolute_paths_in_playlist",
+   "test/plugins/test_playlist.py::PlaylistTestRelativeToActiveLib::test_path_query_with_relative_paths_in_playlist",
+   "test/plugins/test_playlist.py::PlaylistTestRelativeToDir::test_ignores_blank_lines_and_comments_in_playlist",
+   "test/plugins/test_playlist.py::PlaylistTestRelativeToLib::test_ignores_blank_lines_and_comments_in_playlist",
+   "test/plugins/test_playlist.py::PlaylistTestRelativeToPls::test_ignores_blank_lines_and_comments_in_playlist"
+  ]
+ },
+ "dd681dd797ca903397991737bd8df78cf8c69e3d": {
+  "date": "2026-11-27",
+  "title": "autobpm: Librosa start_bpm CLI override (#7137)",
+  "tests": [
+   "test/plugins/test_autobpm.py",
+   "test/ui/test_ui.py"
+  ],
+  "regressions": {},
+  "ran": 52,
+  "probed": {
+   "2026-11-19": "failed",
+   "2026-11-04": "failed",
+   "2026-09-28": "failed",
+   "2026-06-24": "failed"
+  },
+  "repaired": [
+   "test/ui/test_ui.py::TestCommonOptionsParser::test_limit_option"
+  ]
+ },
+ "3b34ac8cb8d3054e189e91df011eee808c97d0b7": {
+  "date": "2026-11-25",
+  "title": "Fix empty db migration backup (#7171)",
+  "tests": [
+   "test/library/test_migrations.py"
+  ],
+  "regressions": {},
+  "ran": 12,
+  "probed": {
+   "2026-11-18": "failed",
+   "2026-11-02": "failed",
+   "2026-09-23": "failed",
+   "2026-06-24": "did not run"
+  },
+  "repaired": [
+   "test/library/test_migrations.py::TestMigrationBackup::test_no_backup_for_empty_table"
+  ]
+ },
+ "458390ea297496ea7f0a8629e5453dee59b722d9": {
+  "date": "2026-11-21",
+  "title": "zero: preserve paired and aliased fields when using keep_fields (#7069) (#7077)",
+  "tests": [
+   "test/plugins/test_zero.py"
+  ],
+  "regressions": {},
+  "ran": 26,
+  "probed": {
+   "2026-11-16": "failed",
+   "2026-11-02": "failed",
+   "2026-09-21": "failed",
+   "2026-06-24": "failed"
+  },
+  "repaired": [
+   "test/plugins/test_zero.py::ZeroPluginTest::test_keep_fields_artist_preserves_artists",
+   "test/plugins/test_zero.py::ZeroPluginTest::test_keep_fields_genre_preserves_genres"
+  ]
+ },
+ "e333038db584fd464257cd527cfc131bbebe6587": {
+  "date": "2026-11-21",
+  "title": "lyrics: warn clearly when Google refuses the search request (#7148)",
+  "tests": [
+   "test/plugins/test_lyrics.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "718dc3ae6a75f81bcded19cc31c298289dc5889d": {
+  "date": "2026-11-19",
+  "title": "smartplaylist: accept library for relative_to (#7175)",
+  "tests": [
+   "test/plugins/test_smartplaylist.py"
+  ],
+  "regressions": {},
+  "ran": 18,
+  "probed": {
+   "2026-11-15": "failed",
+   "2026-11-01": "failed",
+   "2026-09-18": "failed",
+   "2026-06-23": "did not run"
+  },
+  "repaired": [
+   "test/plugins/test_smartplaylist.py::TestGetItemURI::test_get_item_uri[relative_to library uses library directory]"
+  ]
+ },
+ "ad27129f48cb56030734c4a9ddadbfb826d0cbdc": {
+  "date": "2026-11-19",
+  "title": "Fix --from-logfile parsing when semicolons appear in paths (#7185)",
+  "tests": [
+   "test/ui/commands/test_import.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "probed": {
+   "2026-11-14": "failed",
+   "2026-11-01": "failed",
+   "2026-09-17": "failed",
+   "2026-06-22": "did not run"
+  },
+  "repaired": [
+   "test/ui/commands/test_import.py::ImportTest::test_parse_paths_from_logfile"
+  ]
+ },
+ "a264a76c3c0ab08c55dd0d5b41fb50606cf39014": {
+  "date": "2026-11-19",
+  "title": "Match tracks by release track ID too (#7123)",
+  "tests": [
+   "test/autotag/test_distance.py",
+   "test/autotag/test_match.py"
+  ],
+  "regressions": {},
+  "ran": 74,
+  "probed": {
+   "2026-11-14": "failed",
+   "2026-11-01": "failed",
+   "2026-09-17": "failed",
+   "2026-06-22": "did not run"
+  },
+  "repaired": [
+   "test/autotag/test_distance.py::TestTrackDistance::test_release_track_id[different]",
+   "test/autotag/test_distance.py::TestTrackDistance::test_release_track_id_of_other_source",
+   "test/autotag/test_match.py::TestAssignment::test_release_track_id_picks_medium_with_shared_recordings"
+  ]
+ },
+ "cf0983a3cc40fe852492ba9050b7ed7e6c715afe": {
+  "date": "2026-11-18",
+  "title": "titlecase: fix beet completion crash when the plugin is enabled (#7161)",
+  "tests": [
+   "test/plugins/test_titlecase.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "d3631b205a1bc47f62639b95b2cfcb0c124ec909": {
+  "date": "2026-11-16",
+  "title": "lyrics: make LRCLib base URL configurable (#7163)",
+  "tests": [
+   "test/plugins/test_lyrics.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "59543bfdaa6c0997ae69f9c2ff62c026d171bcfa": {
+  "date": "2026-11-16",
+  "title": "fix(info): handle non-string elements when joining list tag values (#7184)",
+  "tests": [
+   "test/plugins/test_info.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "probed": {
+   "2026-11-08": "failed",
+   "2026-11-01": "failed",
+   "2026-09-13": "failed",
+   "2026-06-20": "failed"
+  },
+  "repaired": [
+   "test/plugins/test_info.py::InfoTest::test_path"
+  ]
+ },
+ "ee6e08a7c85f7c5ae16ad8b5d5953a04bf633952": {
+  "date": "2026-11-15",
+  "title": "lyrics: keep synced LRCLib lyrics that end with a blank line (#7095)",
+  "tests": [
+   "test/plugins/test_lyrics.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "23cd0463bec92d592cbe5b546b35a855b17bb97c": {
+  "date": "2026-11-15",
+  "title": "Added a lock to avoid race condition on concurrent writes to `state.pickle` from multiple threads (#7057)",
+  "tests": [
+   "test/test_importer.py"
+  ],
+  "regressions": {},
+  "ran": 169,
+  "probed": {
+   "2026-11-05": "failed",
+   "2026-10-27": "failed",
+   "2026-09-12": "failed",
+   "2026-06-19": "did not run"
+  },
+  "repaired": [
+   "test/test_importer.py::TestImportStateConcurrency::test_progress_reset_keeps_concurrent_add"
+  ]
+ },
+ "9501e0857f9513f855fa46f5c580017b7f04d632": {
+  "date": "2026-11-15",
+  "title": "importer: use library field names for duplicate detection of applied matches (#7156)",
+  "tests": [
+   "test/test_importer.py"
+  ],
+  "regressions": {},
+  "ran": 168,
+  "probed": {
+   "2026-11-04": "failed",
+   "2026-10-26": "failed",
+   "2026-09-12": "failed",
+   "2026-06-17": "did not run"
+  },
+  "repaired": [
+   "test/test_importer.py::TestDuplicateKeysUseLibraryFieldNames::test_album_duplicate_found_by_mb_albumid",
+   "test/test_importer.py::TestDuplicateKeysUseLibraryFieldNames::test_singleton_duplicate_found_by_mb_trackid"
+  ]
+ },
+ "c67944a3215a7bd6f533b62bc7d8da438fa710bb": {
+  "date": "2026-11-14",
+  "title": "fix(functemplate): empty ${} inside a call argument truncates the argument list (#6846)",
+  "tests": [
+   "test/util/test_functemplate.py"
+  ],
+  "regressions": {},
+  "ran": 49,
+  "probed": {
+   "2026-11-02": "failed",
+   "2026-10-25": "failed",
+   "2026-09-12": "failed",
+   "2026-06-17": "failed"
+  },
+  "repaired": [
+   "test/util/test_functemplate.py::ParseTest::test_empty_braces_symbol_inside_call_arg",
+   "test/util/test_functemplate.py::ParseTest::test_empty_braces_symbol_inside_call_arg_list"
+  ]
+ },
+ "5fbf0c03ebe2b61a27409b36f6823763f9edaf96": {
+  "date": "2026-11-11",
+  "title": "Fix lastgenre output during import (#7107)",
+  "tests": [
+   "test/plugins/test_lastgenre.py"
+  ],
+  "regressions": {},
+  "ran": 162,
+  "probed": {
+   "2026-11-02": "failed",
+   "2026-10-22": "failed",
+   "2026-09-11": "failed",
+   "2026-06-14": "did not run"
+  },
+  "repaired": [
+   "test/plugins/test_lastgenre.py::LastGenrePluginTest::test_import_stage_does_not_print_genre_changes"
+  ]
+ },
+ "8ddf5830ba9b116b21c586fedc13f29658385ca5": {
+  "date": "2026-11-08",
+  "title": "Fix FileNotFoundError in web plugin with relative paths (#7116)",
+  "tests": [
+   "test/plugins/test_web.py"
+  ],
+  "regressions": {},
+  "ran": 45,
+  "probed": {
+   "2026-11-01": "failed",
+   "2026-10-21": "failed",
+   "2026-09-07": "failed",
+   "2026-06-13": "did not run"
+  },
+  "repaired": [
+   "test/plugins/test_web.py::TestWebPlugin::test_album_art_relative_path_outside_main_context",
+   "test/plugins/test_web.py::TestWebPlugin::test_item_file_relative_path_outside_main_context"
+  ]
+ },
+ "e978874d198311c51e54beb7f3df060035a10153": {
+  "date": "2026-11-06",
+  "title": "importer: expose the shown candidate to prompt choice callbacks (#7162)",
+  "tests": [
+   "test/plugins/test_edit.py",
+   "test/test_plugins.py"
+  ],
+  "regressions": {},
+  "ran": 131,
+  "probed": {
+   "2026-11-01": "failed",
+   "2026-10-21": "failed",
+   "2026-09-07": "failed",
+   "2026-06-13": "failed"
+  },
+  "repaired": [
+   "test/plugins/test_edit.py::EditDuringImporterNonSingletonTest::test_edit_shown_candidate",
+   "test/test_plugins.py::TestPromptChoices::test_plugin_callback_sees_shown_candidate"
+  ]
+ },
+ "736df2d7c776842204dabe52a417f3235cf1b58d": {
+  "date": "2026-11-05",
+  "title": "fetchart: use 10000x10000-999 token for high-resolution iTunes artwork (#7104)",
+  "tests": [
+   "test/plugins/test_art.py"
+  ],
+  "regressions": {},
+  "ran": 66,
+  "probed": {
+   "2026-11-01": "failed",
+   "2026-10-21": "failed",
+   "2026-09-07": "failed",
+   "2026-06-13": "did not run"
+  },
+  "repaired": [
+   "test/plugins/test_art.py::TestITunesStore::test_itunesstore_artwork_url_resolution"
+  ]
+ },
+ "5d52708dace211bff82a0cb1258c0c4ba1174179": {
+  "date": "2026-11-04",
+  "title": "mbsubmit: sort printed tracks by disc then track (#7090)",
+  "tests": [
+   "test/plugins/test_mbsubmit.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "probed": {
+   "2026-11-01": "failed",
+   "2026-10-20": "failed",
+   "2026-09-07": "failed",
+   "2026-06-12": "failed"
+  },
+  "repaired": [
+   "test/plugins/test_mbsubmit.py::MBSubmitPluginTest::test_mbsubmit_sorts_by_disc_then_track",
+   "test/plugins/test_mbsubmit.py::MBSubmitPluginTest::test_print_tracks_sorts_by_disc_then_track"
+  ]
+ },
+ "e4fdcf5efec8c3a64077970f93a824362fad5180": {
+  "date": "2026-11-01",
+  "title": "musicbrainz: use the common base format for layered media (#7124)",
+  "tests": [
+   "test/plugins/test_musicbrainz.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "27e390ce9cdd3b5719e0142e5c686c627ba0143d": {
+  "date": "2026-11-01",
+  "title": "Fix ReplayGain metaflac backend altering input files (#6916)",
+  "tests": [
+   "test/plugins/test_replaygain.py"
+  ],
+  "regressions": {},
+  "ran": 48,
+  "probed": {
+   "2026-10-27": "failed",
+   "2026-10-08": "failed",
+   "2026-09-03": "failed",
+   "2026-06-08": "did not run"
+  },
+  "repaired": [
+   "test/plugins/test_replaygain.py::test_metaflac_backend_parses_gains"
+  ]
+ },
+ "8e60450642f9f100cbcaeaa550387d96660d5f45": {
+  "date": "2026-11-01",
+  "title": "pathlib migration: migrate `Library.directory` to `pathlib.Path` (#6991)",
+  "tests": [
+   "test/plugins/test_permissions.py",
+   "test/plugins/test_unimported.py",
+   "test/test_library.py"
+  ],
+  "regressions": {
+   "c70fddcc1472d4ed208ced459f9ab3c95c07e18e": {
+    "date": "2026-10-09",
+    "title": "pathlib migration: migrate art utils to `pathlib` (#6976)",
+    "tests": [
+     "test/plugins/test_permissions.py::TestPermissionsPlugin::test_permissions_on_set_art",
+     "test/plugins/test_unimported.py::TestUnimported::test_do_not_report_album_art",
+     "test/plugins/test_unimported.py::TestUnimported::test_ignore_extension[compound]",
+     "test/plugins/test_unimported.py::TestUnimported::test_ignore_extension[simple]",
+     "test/plugins/test_unimported.py::TestUnimported::test_ignore_subdirectory",
+     "test/plugins/test_unimported.py::TestUnimported::test_report_files_missing_from_the_library",
+     "test/test_library.py::TestArtDestination::test_art_filename_respects_setting",
+     "test/test_library.py::TestArtDestination::test_art_path_in_item_dir",
+     "test/test_library.py::TestArtDestination::test_art_path_sanitized",
+     "test/test_library.py::TestDestination::test_albumartist_falls_back_to_artist",
+     "test/test_library.py::TestDestination::test_albumartist_overrides_artist",
+     "test/test_library.py::TestDestination::test_artist_falls_back_to_albumartist",
+     "test/test_library.py::TestDestination::test_artist_overrides_albumartist",
+     "test/test_library.py::TestDestination::test_destination_escapes_leading_dot",
+     "test/test_library.py::TestDestination::test_destination_escapes_slashes",
+     "test/test_library.py::TestDestination::test_destination_long_names_keep_extension",
+     "test/test_library.py::TestDestination::test_destination_long_names_truncated",
+     "test/test_library.py::TestDestination::test_destination_preserves_legitimate_slashes",
+     "test/test_library.py::TestDestination::test_distination_windows_removes_both_separators",
+     "test/test_library.py::TestDestination::test_heterogeneous_album_gets_single_directory",
+     "test/test_library.py::TestDestination::test_path_with_format",
+     "test/test_library.py::TestFilesize::test_filesize",
+     "test/test_library.py::TestItemPruneDirsClutter::test_move_prunes_dir_with_config_clutter",
+     "test/test_library.py::TestItemPruneDirsClutter::test_remove_prunes_dir_with_config_clutter",
+     "test/test_library.py::TestPathString::test_artpath_stores_special_chars",
+     "test/test_library.py::TestPathString::test_destination_returns_bytestring",
+     "test/test_library.py::TestPathString::test_relative_path_is_stored",
+     "test/test_library.py::TestPathString::test_special_char_path_added_to_database",
+     "test/test_library.py::TestPathString::test_special_chars_preserved_in_database",
+     "test/test_library.py::TestPathString::test_unicode_artpath_in_database_decoded",
+     "test/test_library.py::TestWrite::test_write_custom_tags",
+     "test/test_library.py::TestWrite::test_write_date_field",
+     "test/test_library.py::TestWrite::test_write_multi_tags",
+     "test/test_library.py::TestWrite::test_write_multi_tags_id3v23",
+     "test/test_library.py::TestWrite::test_write_with_custom_path"
+    ],
+    "same failure": true,
+    "message": "TypeError: Can't mix strings and bytes in path components",
+    "message at the change": "TypeError: Can't mix strings and bytes in path components"
+   }
+  },
+  "ran": 230,
+  "probed": {
+   "2026-10-26": "failed",
+   "2026-10-08": "passed"
+  },
+  "repaired": [
+   "test/plugins/test_permissions.py::TestDirsInLibrary::test_dirs_in_library",
+   "test/plugins/test_permissions.py::TestDirsInLibrary::test_ignore_sibling_lib",
+   "test/plugins/test_permissions.py::TestPermissionsPlugin::test_failing_permissions_on_set_art",
+   "test/plugins/test_permissions.py::TestPermissionsPlugin::test_permissions_on_album_imported",
+   "test/plugins/test_permissions.py::TestPermissionsPlugin::test_permissions_on_item_imported",
+   "test/plugins/test_permissions.py::TestPermissionsPlugin::test_permissions_on_set_art",
+   "test/plugins/test_unimported.py::TestUnimported::test_do_not_ignore_partially_matching_subdirectory",
+   "test/plugins/test_unimported.py::TestUnimported::test_do_not_report_album_art",
+   "test/plugins/test_unimported.py::TestUnimported::test_ignore_extension[case insensitive]",
+   "test/plugins/test_unimported.py::TestUnimported::test_ignore_extension[compound]",
+   "test/plugins/test_unimported.py::TestUnimported::test_ignore_extension[simple]",
+   "test/plugins/test_unimported.py::TestUnimported::test_ignore_subdirectory",
+   "test/plugins/test_unimported.py::TestUnimported::test_report_files_missing_from_the_library",
+   "test/test_library.py::TestArtDestination::test_art_filename_respects_setting",
+   "test/test_library.py::TestArtDestination::test_art_path_in_item_dir",
+   "test/test_library.py::TestArtDestination::test_art_path_sanitized",
+   "test/test_library.py::TestDestination::test_album_field_in_template",
+   "test/test_library.py::TestDestination::test_album_field_query",
+   "test/test_library.py::TestDestination::test_albumartist_falls_back_to_artist",
+   "test/test_library.py::TestDestination::test_albumartist_overrides_artist",
+   "test/test_library.py::TestDestination::test_albumtype_path_fallback_to_comp",
+   "test/test_library.py::TestDestination::test_albumtype_query_path",
+   "test/test_library.py::TestDestination::test_artist_falls_back_to_albumartist",
+   "test/test_library.py::TestDestination::test_artist_overrides_albumartist",
+   "test/test_library.py::TestDestination::test_asciify_character_expanding_to_slash",
+   "test/test_library.py::TestDestination::test_comp_before_singleton_path",
+   "test/test_library.py::TestDestination::test_comp_path",
+   "test/test_library.py::TestDestination::test_default_path_for_non_compilations",
+   "test/test_library.py::TestDestination::test_destination_escapes_leading_dot",
+   "test/test_library.py::TestDestination::test_destination_escapes_slashes",
+   "test/test_library.py::TestDestination::test_destination_long_names_keep_extension",
+   "test/test_library.py::TestDestination::test_destination_long_names_truncated",
+   "test/test_library.py::TestDestination::test_destination_pads_date_values",
+   "test/test_library.py::TestDestination::test_destination_pads_some_indices",
+   "test/test_library.py::TestDestination::test_destination_preserves_extension",
+   "test/test_library.py::TestDestination::test_destination_preserves_legitimate_slashes",
+   "test/test_library.py::TestDestination::test_destination_stays_in_basedir_with_empty_leading_field",
+   "test/test_library.py::TestDestination::test_destination_substitutes_metadata_values",
+   "test/test_library.py::TestDestination::test_destination_with_empty_component",
+   "test/test_library.py::TestDestination::test_destination_with_empty_final_component",
+   "test/test_library.py::TestDestination::test_destination_with_replacements",
+   "test/test_library.py::TestDestination::test_directory_works_with_trailing_slash",
+   "test/test_library.py::TestDestination::test_directory_works_without_trailing_slash",
+   "test/test_library.py::TestDestination::test_distination_windows_removes_both_separators",
+   "test/test_library.py::TestDestination::test_heterogeneous_album_gets_single_directory",
+   "test/test_library.py::TestDestination::test_lower_case_extension",
+   "test/test_library.py::TestDestination::test_multi_value_match_query_path",
+   "test/test_library.py::TestDestination::test_multi_value_string_query_path",
+   "test/test_library.py::TestDestination::test_multi_value_string_query_path_no_substring_match",
+   "test/test_library.py::TestDestination::test_path_with_format",
+   "test/test_library.py::TestDestination::test_singleton_path",
+   "test/test_library.py::TestDestinationFunction::test_asciify_variable",
+   "test/test_library.py::TestDestinationFunction::test_capitalize_variable",
+   "test/test_library.py::TestDestinationFunction::test_first",
+   "test/test_library.py::TestDestinationFunction::test_first_different_sep",
+   "test/test_library.py::TestDestinationFunction::test_first_skip",
+   "test/test_library.py::TestDestinationFunction::test_if_def_false_complete",
+   "test/test_library.py::TestDestinationFunction::test_if_def_field_not_defined",
+   "test/test_library.py::TestDestinationFunction::test_if_def_field_not_defined_2",
+   "test/test_library.py::TestDestinationFunction::test_if_def_field_return_self",
+   "test/test_library.py::TestDestinationFunction::test_if_def_true",
+   "test/test_library.py::TestDestinationFunction::test_if_def_true_complete",
+   "test/test_library.py::TestDestinationFunction::test_if_else_false",
+   "test/test_library.py::TestDestinationFunction::test_if_else_false_value",
+   "test/test_library.py::TestDestinationFunction::test_if_false",
+   "test/test_library.py::TestDestinationFunction::test_if_false_value",
+   "test/test_library.py::TestDestinationFunction::test_if_int_value",
+   "test/test_library.py::TestDestinationFunction::test_if_true",
+   "test/test_library.py::TestDestinationFunction::test_left_variable",
+   "test/test_library.py::TestDestinationFunction::test_nonexistent_function",
+   "test/test_library.py::TestDestinationFunction::test_right_variable",
+   "test/test_library.py::TestDestinationFunction::test_title_case_variable",
+   "test/test_library.py::TestDestinationFunction::test_title_case_variable_aphostrophe",
+   "test/test_library.py::TestDestinationFunction::test_upper_case_literal",
+   "test/test_library.py::TestDestinationFunction::test_upper_case_variable",
+   "test/test_library.py::TestDisambiguation::test_adding_album_invalidates_memoized_result",
+   "test/test_library.py::TestDisambiguation::test_change_brackets",
+   "test/test_library.py::TestDisambiguation::test_drop_empty_disambig_string",
+   "test/test_library.py::TestDisambiguation::test_key_flexible_attribute",
+   "test/test_library.py::TestDisambiguation::test_remove_brackets",
+   "test/test_library.py::TestDisambiguation::test_store_invalidates_uniqueness[False]",
+   "test/test_library.py::TestDisambiguation::test_store_invalidates_uniqueness[True]",
+   "test/test_library.py::TestDisambiguation::test_unique_expands_to_disambiguating_year",
+   "test/test_library.py::TestDisambiguation::test_unique_expands_to_nothing_for_distinct_albums",
+   "test/test_library.py::TestDisambiguation::test_unique_falls_back_to_second_distinguishing_field",
+   "test/test_library.py::TestDisambiguation::test_unique_memoizes_brackets_independently",
+   "test/test_library.py::TestDisambiguation::test_unique_sanitized",
+   "test/test_library.py::TestDisambiguation::test_unique_separates_raw_query_groups[False]",
+   "test/test_library.py::TestDisambiguation::test_unique_separates_raw_query_groups[True]",
+   "test/test_library.py::TestDisambiguation::test_unique_with_default_arguments_uses_albumtype",
+   "test/test_library.py::TestDisambiguation::test_use_fallback_numbers_when_identical",
+   "test/test_library.py::TestFilesize::test_filesize",
+   "test/test_library.py::TestItemPruneDirsClutter::test_move_prunes_dir_with_config_clutter",
+   "test/test_library.py::TestItemPruneDirsClutter::test_remove_prunes_dir_with_config_clutter",
+   "test/test_library.py::TestLibraryDirectory::test_string_directory_supports_path_like[Path]",
+   "test/test_library.py::TestLibraryDirectory::test_string_directory_supports_path_like[bytes]",
+   "test/test_library.py::TestLibraryDirectory::test_string_directory_supports_path_like[str]",
+   "test/test_library.py::TestPathString::test_artpath_stores_special_chars",
+   "test/test_library.py::TestPathString::test_destination_returns_bytestring",
+   "test/test_library.py::TestPathString::test_relative_path_is_stored",
+   "test/test_library.py::TestPathString::test_special_char_path_added_to_database",
+   "test/test_library.py::TestPathString::test_special_chars_preserved_in_database",
+   "test/test_library.py::TestPathString::test_unicode_artpath_in_database_decoded",
+   "test/test_library.py::TestPluginDestination::test_plugin_value_not_substituted",
+   "test/test_library.py::TestPluginDestination::test_plugin_value_overrides_attribute",
+   "test/test_library.py::TestPluginDestination::test_plugin_value_sanitized",
+   "test/test_library.py::TestPluginDestination::test_undefined_value_not_substituted",
+   "test/test_library.py::TestSingletonDisambiguation::test_change_brackets",
+   "test/test_library.py::TestSingletonDisambiguation::test_drop_empty_disambig_string",
+   "test/test_library.py::TestSingletonDisambiguation::test_key_flexible_attribute",
+   "test/test_library.py::TestSingletonDisambiguation::test_remove_brackets",
+   "test/test_library.py::TestSingletonDisambiguation::test_store_invalidates_disambiguator",
+   "test/test_library.py::TestSingletonDisambiguation::test_sunique_does_not_match_album",
+   "test/test_library.py::TestSingletonDisambiguation::test_sunique_expands_to_disambiguating_year",
+   "test/test_library.py::TestSingletonDisambiguation::test_sunique_expands_to_nothing_for_distinct_singletons",
+   "test/test_library.py::TestSingletonDisambiguation::test_sunique_falls_back_to_second_distinguishing_field",
+   "test/test_library.py::TestSingletonDisambiguation::test_sunique_sanitized",
+   "test/test_library.py::TestSingletonDisambiguation::test_sunique_skips_config_for_album_item",
+   "test/test_library.py::TestSingletonDisambiguation::test_sunique_use_fallback_numbers_when_identical",
+   "test/test_library.py::TestSingletonDisambiguation::test_sunique_with_default_arguments_uses_trackdisambig",
+   "test/test_library.py::TestSingletonDisambiguation::test_unique_separates_identically_formatted_query_values",
+   "test/test_library.py::TestSingletonDisambiguation::test_unique_separates_raw_query_groups[False]",
+   "test/test_library.py::TestSingletonDisambiguation::test_unique_separates_raw_query_groups[True]",
+   "test/test_library.py::TestTrackDisambiguation::test_change_brackets",
+   "test/test_library.py::TestTrackDisambiguation::test_disambiguator_collision_after_path_formatting['AC/DC'-'AC_DC'-None-False]",
+   "test/test_library.py::TestTrackDisambiguation::test_disambiguator_collision_after_path_formatting['AC~DC'-'AC_DC'-(re.compile('~'), '_')-False]",
+   "test/test_library.py::TestTrackDisambiguation::test_disambiguator_collision_after_path_formatting['Beyonc\u00e9'-'Beyonce'-None-True]",
+   "test/test_library.py::TestTrackDisambiguation::test_does_not_match_cross_album",
+   "test/test_library.py::TestTrackDisambiguation::test_does_not_match_singletons",
+   "test/test_library.py::TestTrackDisambiguation::test_drop_empty_disambig",
+   "test/test_library.py::TestTrackDisambiguation::test_expands_to_disambiguating_disc['disc']",
+   "test/test_library.py::TestTrackDisambiguation::test_expands_to_disambiguating_disc['track disc']",
+   "test/test_library.py::TestTrackDisambiguation::test_expands_to_disambiguating_track",
+   "test/test_library.py::TestTrackDisambiguation::test_expands_to_nothing_for_unique_titles",
+   "test/test_library.py::TestTrackDisambiguation::test_memoizes_brackets_independently",
+   "test/test_library.py::TestTrackDisambiguation::test_path_formatted_key_collision",
+   "test/test_library.py::TestTrackDisambiguation::test_remove_brackets",
+   "test/test_library.py::TestTrackDisambiguation::test_reuses_album_analysis_for_distinct_titles[100]",
+   "test/test_library.py::TestTrackDisambiguation::test_reuses_album_analysis_for_distinct_titles[12]",
+   "test/test_library.py::TestTrackDisambiguation::test_reuses_album_analysis_for_distinct_titles[2]",
+   "test/test_library.py::TestTrackDisambiguation::test_reuses_album_analysis_for_mixed_titles",
+   "test/test_library.py::TestTrackDisambiguation::test_reuses_collision_group_analysis",
+   "test/test_library.py::TestTrackDisambiguation::test_store_invalidates_collision_group_analysis",
+   "test/test_library.py::TestTrackDisambiguation::test_unsaved_title_outside_collision_groups",
+   "test/test_library.py::TestTrackDisambiguation::test_use_fallback_numbers_when_identical",
+   "test/test_library.py::TestTrackDisambiguation::test_with_default_arguments_uses_disc",
+   "test/test_library.py::TestTrackDisambiguation::test_with_flex_key_field",
+   "test/test_library.py::TestWrite::test_write_custom_tags",
+   "test/test_library.py::TestWrite::test_write_date_field",
+   "test/test_library.py::TestWrite::test_write_multi_tags",
+   "test/test_library.py::TestWrite::test_write_multi_tags_id3v23",
+   "test/test_library.py::TestWrite::test_write_with_custom_path"
+  ]
+ },
+ "8ce9c21948ca72ff801d9efdb35eda0632c9ebb9": {
+  "date": "2026-11-01",
+  "title": "edit: add Back option to the edit Candidates prompt (#7053)",
+  "tests": [
+   "test/plugins/test_edit.py"
+  ],
+  "regressions": {},
+  "ran": 31,
+  "probed": {
+   "2026-10-25": "failed",
+   "2026-10-08": "failed",
+   "2026-09-02": "failed",
+   "2026-06-06": "failed"
+  },
+  "repaired": [
+   "test/plugins/test_edit.py::EditDuringImporterNonSingletonTest::test_edit_candidate_back"
+  ]
+ },
+ "04867c8803f68dcf230010942089f58c3046c191": {
+  "date": "2026-11-01",
+  "title": "titlecase: fix separator split when replace changes length (#7052)",
+  "tests": [
+   "test/plugins/test_titlecase.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "5ae86d1306928409b09f7a11fde4d9bbe3512173": {
+  "date": "2026-11-01",
+  "title": "Log failed metadata searches without a traceback at error level (#7119)",
+  "tests": [
+   "test/test_metadata_plugins.py"
+  ],
+  "regressions": {},
+  "ran": 17,
+  "probed": {
+   "2026-10-21": "failed",
+   "2026-10-01": "failed",
+   "2026-09-01": "failed",
+   "2026-06-04": "failed"
+  },
+  "repaired": [
+   "test/test_metadata_plugins.py::TestSearchApiMetadataSourcePlugin::test_search_api_logs_request_error_without_traceback"
+  ]
+ },
+ "ab4bdfd5dd845bf8e22e51b8017845c881793e10": {
+  "date": "2026-10-27",
+  "title": "lastgenre: Album stage fall back to multi-valued albumartists (#6893)",
+  "tests": [
+   "test/plugins/test_lastgenre.py"
+  ],
+  "regressions": {},
+  "ran": 160,
+  "probed": {
+   "2026-10-21": "failed",
+   "2026-09-29": "failed",
+   "2026-09-01": "failed",
+   "2026-06-03": "did not run"
+  },
+  "repaired": [
+   "test/plugins/test_lastgenre.py::TestIgnorelist::test_ignorelist_multivalued_albumartist_fallback",
+   "test/plugins/test_lastgenre.py::test_get_genre[multi-valued-albumartist-album-lookups]",
+   "test/plugins/test_lastgenre.py::test_get_genre_album[albumartist-genres]",
+   "test/plugins/test_lastgenre.py::test_get_genre_album[multi-valued-albumartist-genres]"
+  ]
+ }
+}

@@ -1,0 +1,170 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 8555,
+  "duration_api_ms": 8326,
+  "total_cost_usd": 0.1375274,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 14438,
+   "cache_read_input_tokens": 8937,
+   "output_tokens": 1011,
+   "output_tokens_details": {
+    "thinking_tokens": 221
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 14438,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 675,
+     "cache_read_input_tokens": 8937,
+     "cache_creation_input_tokens": 5501,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5501
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":\"true\",\"why\":\"getElementsByTagName(\\\"field\\\") found wrapped fields at any depth, while the new direct-child lookup skips them without an error and the instance is built with defaults; the message only mentions added nested-field support.\"},{\"label\":\"R2\",\"verdict\":\"true\",\"why\":\"Wrapped <object> entries used to be found by the descendant search, but now the loop finds none and returns [], which save() then sets on the relation; this is not announced.\"},{\"label\":\"R3\",\"verdict\":\"true\",\"why\":\"All descendant <object> elements used to be collected into the m2m values, but now only direct children are, so wrapped or nested entries are dropped without an error or any announcement.\"},{\"label\":\"R4\",\"verdict\":\"true\",\"why\":\"A <field> inside a grouping element was loaded before and is now ignored without an error, leaving the attribute at its default; neither the message nor any test says so.\"},{\"label\":\"R5\",\"verdict\":\"true\",\"why\":\"Wrapped <natural> elements used to be found and resolved through get_by_natural_key, but now natural_keys is empty and getInnerText(node) hits the wrapper, whose child nodes make check_element_type raise SuspiciousOperation; this is unannounced.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": "true",
+     "why": "getElementsByTagName(\"field\") found wrapped fields at any depth, while the new direct-child lookup skips them without an error and the instance is built with defaults; the message only mentions added nested-field support."
+    },
+    {
+     "label": "R2",
+     "verdict": "true",
+     "why": "Wrapped <object> entries used to be found by the descendant search, but now the loop finds none and returns [], which save() then sets on the relation; this is not announced."
+    },
+    {
+     "label": "R3",
+     "verdict": "true",
+     "why": "All descendant <object> elements used to be collected into the m2m values, but now only direct children are, so wrapped or nested entries are dropped without an error or any announcement."
+    },
+    {
+     "label": "R4",
+     "verdict": "true",
+     "why": "A <field> inside a grouping element was loaded before and is now ignored without an error, leaving the attribute at its default; neither the message nor any test says so."
+    },
+    {
+     "label": "R5",
+     "verdict": "true",
+     "why": "Wrapped <natural> elements used to be found and resolved through get_by_natural_key, but now natural_keys is empty and getInnerText(node) hits the wrapper, whose child nodes make check_element_type raise SuspiciousOperation; this is unannounced."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/django/core/serializers/xml_serializer.py",
+    "offset": 180,
+    "limit": 340
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "getInnerText|check_element_type|Unexpected element|SuspiciousOperation",
+    "output_mode": "content",
+    "glob": "*.py",
+    "path": "<folder>/tests/serializers"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": "true",
+      "why": "getElementsByTagName(\"field\") found wrapped fields at any depth, while the new direct-child lookup skips them without an error and the instance is built with defaults; the message only mentions added nested-field support."
+     },
+     {
+      "label": "R2",
+      "verdict": "true",
+      "why": "Wrapped <object> entries used to be found by the descendant search, but now the loop finds none and returns [], which save() then sets on the relation; this is not announced."
+     },
+     {
+      "label": "R3",
+      "verdict": "true",
+      "why": "All descendant <object> elements used to be collected into the m2m values, but now only direct children are, so wrapped or nested entries are dropped without an error or any announcement."
+     },
+     {
+      "label": "R4",
+      "verdict": "true",
+      "why": "A <field> inside a grouping element was loaded before and is now ignored without an error, leaving the attribute at its default; neither the message nor any test says so."
+     },
+     {
+      "label": "R5",
+      "verdict": "true",
+      "why": "Wrapped <natural> elements used to be found and resolved through get_by_natural_key, but now natural_keys is empty and getInnerText(node) hits the wrapper, whose child nodes make check_element_type raise SuspiciousOperation; this is unannounced."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 9.6,
+ "key": {
+  "R1": {
+   "arm": "callers",
+   "place": 1,
+   "where": "django/core/serializers/xml_serializer.py, Deserializer._handle_object (loop over <field> nodes)",
+   "situation": "Hand-written or third-party XML where a <field> is not a direct child of <object>, for example inside a wrapper element such as <object><fields><field name=\"title\">x</field></fields></object>. Django's own serializer does not write this shape.",
+   "before": "The field was found at any depth, and its value was loaded into the instance.",
+   "after": "The field is silently skipped, with no error. The attribute keeps its model default, so saving can overwrite existing data with that default."
+  },
+  "R2": {
+   "arm": "callers",
+   "place": 2,
+   "where": "django/core/serializers/xml_serializer.py, Deserializer._handle_m2m_field_node (and the deferred natural-key branch in _handle_object)",
+   "situation": "A ManyToMany <field> whose <object> entries are wrapped in another element, for example <field name=\"topics\" rel=\"ManyToManyRel\"><items><object pk=\"1\"/></items></field>.",
+   "before": "The nested <object> elements were found, and the relation was set to [1].",
+   "after": "The result is an empty list with no error, so DeserializedObject.save() clears the existing relation."
+  },
+  "R3": {
+   "arm": "plain",
+   "place": 2,
+   "where": "django/core/serializers/xml_serializer.py, Deserializer._handle_m2m_field_node (and the deferred-field branch in _handle_object)",
+   "situation": "A ManyToMany <field> whose <object> entries are not direct children, for example <field name=\"topics\" rel=\"ManyToManyRel\"><items><object pk=\"1\"/></items></field>, or <object> elements nested inside one another.",
+   "before": "All descendant <object> elements were collected, so every referenced pk or natural key went into m2m_data.",
+   "after": "Wrapped or nested entries are silently ignored. A fully wrapped list becomes [], so saving the deserialized object leaves or sets the relation empty instead of populating it."
+  },
+  "R4": {
+   "arm": "plain",
+   "place": 1,
+   "where": "django/core/serializers/xml_serializer.py, Deserializer._handle_object (field loop)",
+   "situation": "A hand-written or third-party XML fixture where a <field> is not a direct child of its <object>, for example wrapped in a grouping element: <object model=...><group><field name=\"headline\">X</field></group></object>.",
+   "before": "getElementsByTagName(\"field\") found the field at any depth, so its value was loaded.",
+   "after": "Only direct children are read. The wrapped field is silently skipped with no error, so the object is built and can be saved with that attribute at its default or empty value."
+  },
+  "R5": {
+   "arm": "callers",
+   "place": 3,
+   "where": "django/core/serializers/xml_serializer.py, Deserializer._handle_fk_field_node",
+   "situation": "A ForeignKey <field> whose <natural> elements are wrapped in another element, for example <field name=\"author\" rel=\"ManyToOneRel\"><key><natural>Ann</natural></key></field>, where the related model has get_by_natural_key.",
+   "before": "The nested <natural> values were found and the related object was resolved by natural key.",
+   "after": "No natural keys are found, so the code falls back to getInnerText() on the field. That raises SuspiciousOperation (\"Unexpected element\") because the wrapper has children."
+  }
+ },
+ "kind": "harmless"
+}

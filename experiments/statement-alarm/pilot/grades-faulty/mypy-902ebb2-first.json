@@ -1,0 +1,99 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 5393,
+  "duration_api_ms": 5032,
+  "total_cost_usd": 0.185992,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 22333,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 366,
+   "output_tokens_details": {
+    "thinking_tokens": 134
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 22333,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 366,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 22333,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 22333
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"label\":\"R1\",\"verdict\":0,\"why\":\"It describes a deferred lambda argument being skipped when T is solved too narrowly in a covariant context, whereas the repairs address noisy Any-containing unions under exact invariant contexts and literal last-known-value erasure in container literals.\"},{\"label\":\"R2\",\"verdict\":0,\"why\":\"It describes the early return ignoring a second-pass lambda that returns a sibling subclass, which is neither the gradual-union fault with an exact return context nor the literal-erasure fault in container displays.\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "label": "R1",
+     "verdict": 0,
+     "why": "It describes a deferred lambda argument being skipped when T is solved too narrowly in a covariant context, whereas the repairs address noisy Any-containing unions under exact invariant contexts and literal last-known-value erasure in container literals."
+    },
+    {
+     "label": "R2",
+     "verdict": 0,
+     "why": "It describes the early return ignoring a second-pass lambda that returns a sibling subclass, which is neither the gradual-union fault with an exact return context nor the literal-erasure fault in container displays."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "label": "R1",
+      "verdict": 0,
+      "why": "It describes a deferred lambda argument being skipped when T is solved too narrowly in a covariant context, whereas the repairs address noisy Any-containing unions under exact invariant contexts and literal last-known-value erasure in container literals."
+     },
+     {
+      "label": "R2",
+      "verdict": 0,
+      "why": "It describes the early return ignoring a second-pass lambda that returns a sibling subclass, which is neither the gradual-union fault with an exact return context nor the literal-erasure fault in container displays."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 6.5,
+ "key": {
+  "R1": {
+   "arm": "plain",
+   "place": 1,
+   "where": "mypy/checkexpr.py, ExpressionChecker.infer_function_type_arguments (new two-sided early return)",
+   "situation": "A generic call with a type context, a covariant or union-like return type, and a second-pass argument (a lambda or function typed with a type variable) that needs a wider type than the other arguments give. For example, `def f(x: T, g: Callable[[], T]) -> Sequence[T]` called as `y: Sequence[object] = f(1, lambda: \"s\")`.",
+   "before": "The return context was applied first (T = object). Both `1` and the lambda were checked against object, so the call was accepted.",
+   "after": "The new first attempt solves from the first-pass arguments plus the return constraints, with lambdas replaced by None. This gives T = int (lower bound int, upper bound object). Every variable is solved, so it returns at once without the second pass or the context-only fallback. The lambda is then checked against `Callable[[], int]`, so valid code now gets an incompatible return type error."
+  },
+  "R2": {
+   "arm": "callers",
+   "place": 1,
+   "where": "mypy/checkexpr.py, ExpressionChecker.infer_function_type_arguments (new two-sided early return)",
+   "situation": "A generic call with a type context, where one argument is deferred to the second inference pass (such as a lambda) and the other arguments plus the context already solve every type variable. Example: `def f(x: T, g: Callable[[T], T]) -> Sequence[T]`, then `v: Sequence[Base] = f(Derived1(), lambda x: Derived2())`, where both classes derive from Base.",
+   "before": "The return context fixed T = Base. Both `Derived1()` and the lambda were checked against Base, so the call type-checked.",
+   "after": "The first attempt puts None in place of the lambda in `pass1_args` and solves from `Derived1` plus the `T <: Base` context constraint, giving T = Derived1. All variables are solved, so it returns at once and never runs the second pass or tries the context-only solution. The lambda returning `Derived2` is now rejected against Derived1, a new false error."
+  }
+ },
+ "kind": "faulty"
+}

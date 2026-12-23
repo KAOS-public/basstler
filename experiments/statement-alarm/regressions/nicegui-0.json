@@ -1,0 +1,86 @@
+{
+ "6566c554f8a4f22d2b9ac3c739dd06cb86d61789": {
+  "date": "2026-12-23",
+  "title": "Keep two quick entries in ui.input_chips on a slow connection (#6651)",
+  "tests": [
+   "tests/test_input_chips.py",
+   "tests/test_select.py"
+  ],
+  "regressions": {},
+  "ran": 50,
+  "probed": {
+   "2026-12-22": "failed",
+   "2026-12-18": "failed",
+   "2026-12-07": "failed",
+   "2026-10-16": "did not run",
+   "2026-04-13": "did not run"
+  },
+  "repaired": [
+   "tests/test_input_chips.py::test_add_new_values[add-unique]",
+   "tests/test_input_chips.py::test_add_new_values[add]",
+   "tests/test_input_chips.py::test_add_new_values[toggle]"
+  ]
+ },
+ "c539276253328bd57decf9ebbc76f87c72f0fc8b": {
+  "date": "2026-12-23",
+  "title": "Fix @router.page() removing unrelated routes from core.app (#6644)",
+  "tests": [
+   "tests/test_api_router.py"
+  ],
+  "regressions": {},
+  "ran": 7,
+  "probed": {
+   "2026-12-22": "failed",
+   "2026-12-18": "failed",
+   "2026-12-07": "failed",
+   "2026-10-16": "did not run",
+   "2026-04-10": "did not run"
+  },
+  "repaired": [
+   "tests/test_api_router.py::test_page_preserves_other_http_methods",
+   "tests/test_api_router.py::test_router_page_does_not_remove_app_route"
+  ]
+ },
+ "01bc6ca5b1b4ae5f5dacbd79cf951215338a480d": {
+  "date": "2026-12-23",
+  "title": "Fix `with group:` putting new objects into the wrong scene (#6650)",
+  "tests": [
+   "tests/test_scene.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "8a5d86bf8928b0537aeb5e7c41dd8359c4722c71": {
+  "date": "2026-12-22",
+  "title": "Fix ui.on_exception context for sync UI event handlers (#6645)",
+  "tests": [
+   "tests/test_event.py"
+  ],
+  "regressions": {},
+  "ran": 26,
+  "probed": {
+   "2026-12-21": "failed",
+   "2026-12-18": "failed",
+   "2026-12-07": "failed",
+   "2026-10-13": "did not run",
+   "2026-04-09": "did not run"
+  },
+  "repaired": [
+   "tests/test_event.py::test_ui_on_exception_from_ui_handler_triggered_outside_ui[sync]",
+   "tests/test_event.py::test_ui_on_exception_routes_to_owning_client_on_shared_binding"
+  ]
+ },
+ "92f4d605089eab7ac93ce92d364be93f5b20147e": {
+  "date": "2026-12-22",
+  "title": "Fix from_pandas for categorical columns with mixed object categories (#6637)",
+  "tests": [
+   "tests/test_table.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ }
+}

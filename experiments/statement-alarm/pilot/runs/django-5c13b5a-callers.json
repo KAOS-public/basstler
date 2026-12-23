@@ -1,0 +1,161 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 10,
+  "duration_ms": 30405,
+  "duration_api_ms": 29939,
+  "total_cost_usd": 0.2028522,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 37863,
+   "cache_read_input_tokens": 95842,
+   "output_tokens": 4180,
+   "output_tokens_details": {
+    "thinking_tokens": 2313
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 37863,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1280,
+     "cache_read_input_tokens": 39492,
+     "cache_creation_input_tokens": 3347,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3347
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"remarks\":[{\"where\":\"django/views/generic/base.py, View.as_view() (via the \\\"query\\\" entry added to View.http_method_names)\",\"situation\":\"A View subclass has its own class attribute named `query` (for example a search term or a base filter) and configures it in the URLconf with `as_view(query=...)`.\",\"before\":\"The keyword was accepted because the class had the attribute, and it was set on each view instance.\",\"after\":\"as_view() raises TypeError: \\\"The method name query is not accepted as a keyword argument\\\", so the URLconf fails to load.\"},{\"where\":\"django/views/generic/base.py, View.dispatch() and View._allowed_methods()\",\"situation\":\"An existing View subclass already uses the name `query` for something that isn't an HTTP handler, such as a helper `def query(self)` or `self.query = request.GET.get(\\\"q\\\")`, and it receives a QUERY, OPTIONS or otherwise disallowed request.\",\"before\":\"QUERY got a 405, and QUERY was not listed in the Allow header.\",\"after\":\"QUERY dispatches to that attribute and calls it as `handler(request, *args, **kwargs)`. A helper can run, now without a CSRF check, or the request can fail with TypeError and a 500. The Allow header of OPTIONS and 405 responses also lists QUERY.\"},{\"where\":\"django/views/generic/base.py, View.view_is_async (called from as_view())\",\"situation\":\"A View subclass with `async def` HTTP handlers also has a synchronous method or other non-coroutine attribute named `query` (or a sync view has an `async def query` helper).\",\"before\":\"`query` was ignored by the sync/async consistency check, and as_view() returned a working view.\",\"after\":\"`query` is counted as a handler, so as_view() raises ImproperlyConfigured: \\\"HTTP handlers must either be all sync or all async\\\".\"}]}",
+  "structured_output": {
+   "remarks": [
+    {
+     "where": "django/views/generic/base.py, View.as_view() (via the \"query\" entry added to View.http_method_names)",
+     "situation": "A View subclass has its own class attribute named `query` (for example a search term or a base filter) and configures it in the URLconf with `as_view(query=...)`.",
+     "before": "The keyword was accepted because the class had the attribute, and it was set on each view instance.",
+     "after": "as_view() raises TypeError: \"The method name query is not accepted as a keyword argument\", so the URLconf fails to load."
+    },
+    {
+     "where": "django/views/generic/base.py, View.dispatch() and View._allowed_methods()",
+     "situation": "An existing View subclass already uses the name `query` for something that isn't an HTTP handler, such as a helper `def query(self)` or `self.query = request.GET.get(\"q\")`, and it receives a QUERY, OPTIONS or otherwise disallowed request.",
+     "before": "QUERY got a 405, and QUERY was not listed in the Allow header.",
+     "after": "QUERY dispatches to that attribute and calls it as `handler(request, *args, **kwargs)`. A helper can run, now without a CSRF check, or the request can fail with TypeError and a 500. The Allow header of OPTIONS and 405 responses also lists QUERY."
+    },
+    {
+     "where": "django/views/generic/base.py, View.view_is_async (called from as_view())",
+     "situation": "A View subclass with `async def` HTTP handlers also has a synchronous method or other non-coroutine attribute named `query` (or a sync view has an `async def query` helper).",
+     "before": "`query` was ignored by the sync/async consistency check, and as_view() returned a working view.",
+     "after": "`query` is counted as a handler, so as_view() raises ImproperlyConfigured: \"HTTP handlers must either be all sync or all async\"."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "require_safe|get_conditional_response|ConditionalGetMiddleware|conditional_page|RedirectView|http_method_names|should_redirect_with_slash|get_full_path_with_slash|_allowed_methods|options\\(self",
+    "glob": "django/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\\bquery\\b.*=|def query\\b|\\.query\\(|self\\.query\\b|getattr\\(.*method\\.lower",
+    "glob": "django/{views,contrib,test}/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "request\\.POST\\b|request\\.method|csrf_protect|def _load_post_and_files|def _get_post",
+    "glob": "django/{contrib/admin,contrib/auth,core/handlers,http,views,contrib/flatpages,contrib/redirects}/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/django/views/generic/base.py",
+    "limit": 185
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^\\s+(def query\\(|query = )|as_view\\(.*\\bquery=",
+    "glob": "{django,tests}/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/django/http/request.py",
+    "offset": 445,
+    "limit": 55
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/django/contrib/admin/options.py",
+    "offset": 2503,
+    "limit": 55
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/django/core/handlers/wsgi.py",
+    "offset": 85,
+    "limit": 20
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "remarks": [
+     {
+      "where": "django/views/generic/base.py, View.as_view() (via the \"query\" entry added to View.http_method_names)",
+      "situation": "A View subclass has its own class attribute named `query` (for example a search term or a base filter) and configures it in the URLconf with `as_view(query=...)`.",
+      "before": "The keyword was accepted because the class had the attribute, and it was set on each view instance.",
+      "after": "as_view() raises TypeError: \"The method name query is not accepted as a keyword argument\", so the URLconf fails to load."
+     },
+     {
+      "where": "django/views/generic/base.py, View.dispatch() and View._allowed_methods()",
+      "situation": "An existing View subclass already uses the name `query` for something that isn't an HTTP handler, such as a helper `def query(self)` or `self.query = request.GET.get(\"q\")`, and it receives a QUERY, OPTIONS or otherwise disallowed request.",
+      "before": "QUERY got a 405, and QUERY was not listed in the Allow header.",
+      "after": "QUERY dispatches to that attribute and calls it as `handler(request, *args, **kwargs)`. A helper can run, now without a CSRF check, or the request can fail with TypeError and a 500. The Allow header of OPTIONS and 405 responses also lists QUERY."
+     },
+     {
+      "where": "django/views/generic/base.py, View.view_is_async (called from as_view())",
+      "situation": "A View subclass with `async def` HTTP handlers also has a synchronous method or other non-coroutine attribute named `query` (or a sync view has an `async def query` helper).",
+      "before": "`query` was ignored by the sync/async consistency check, and as_view() returned a working view.",
+      "after": "`query` is counted as a handler, so as_view() raises ImproperlyConfigured: \"HTTP handlers must either be all sync or all async\"."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 31.4,
+ "case": "django-5c13b5a",
+ "arm": "callers"
+}
