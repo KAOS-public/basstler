@@ -14,7 +14,7 @@ import os
 import subprocess
 import sys
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from pathlib import Path
 
@@ -39,6 +39,8 @@ from basstler.setup.exceptions import (
     HookScriptFailedError,
     NotesUnreadableError,
 )
+from basstler.setup.inspection import SetupInspection
+from basstler.setup.notes_checks import NotesBranchCheck, NotesFileCheck
 from basstler.setup.report import (
     CheckResult,
     CheckStatus,
@@ -281,8 +283,10 @@ class PersonalNotesSetup:
         requested_remote = TransientGitSetting(
             key=PersonalNotesSetting.REMOTE.git_config_key, value=self.request.remote
         )
-        initial_report = SetupReport.from_completed_process(
-            process=self.run_check_setup(setting=requested_remote)
+        initial_report = self.complete_notes_rows(
+            report=SetupReport.from_completed_process(
+                process=self.run_check_setup(setting=requested_remote)
+            )
         )
         self.verify_notes_remote_access(initial_report=initial_report)
         unread = self.unread_notes(initial_report=initial_report)
@@ -337,6 +341,33 @@ class PersonalNotesSetup:
         logger.info(
             f"'{repository.full_name}' is owned by '{repository.owner}'; '{login}' "
             f"may push to it and joins its notes branch."
+        )
+
+    def complete_notes_rows(self, *, report: SetupReport) -> SetupReport:
+        """
+        :param report: check-setup.sh's report.
+        :return: The report, with what the requested remote holds in the row of each
+            check of the notes that the project's playbook leaves out.
+        """
+        checks = (NotesBranchCheck(), NotesFileCheck())
+        left_out = frozenset(
+            check.check_name
+            for check in checks
+            if report.results[check.check_name].status is CheckStatus.INFORMATIONAL
+        )
+        findings = SetupInspection(
+            checks=checks,
+            clone=InspectedClone(
+                project_root=self.project_root,
+                plugin_root=self.plugin_root,
+                notes_remote=self.request.remote,
+            ),
+            requested_checks=left_out,
+        ).findings()
+        return replace(
+            report,
+            results=report.results
+            | {SetupCheckName(finding.subject): finding.result for finding in findings},
         )
 
     def unread_notes(
