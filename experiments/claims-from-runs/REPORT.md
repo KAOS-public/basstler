@@ -91,7 +91,9 @@ say which is better. Nobody checked the other disagreements.
   on plain pytest runs (`results/fixed-runs/`). Those of breaks were made by reading. For each
   break said to be noticed, the named test was then run with the break: 24 of 25 did fail. The
   25th did not, so that break counts as a real gap.
-- GAPRUNS The gaps in the bug pull requests rest on reading alone.
+- That no test at all notices the real gaps rests on the tool's runs and on reading. A run of the
+  session-start and setup test files against the four held-out gaps was too slow and was
+  stopped without a result, so some of these gaps may still be noticed by a test nobody named.
 - Held-out runs were first to stop at 13:20 UTC and went on to 13:33, for one more pull request.
 - `basstler code-rules check` still reports three findings in `probe.py`: it reads and writes
   text without `TextFile`, as it is copied alone into other environments. The full test suites
