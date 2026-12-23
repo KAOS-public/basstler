@@ -266,6 +266,29 @@ def test_a_directory_that_is_no_worktree_anymore_holds_no_branch(
     assert checkout.worktree_holding(branch="topic") is None
 
 
+@pytest.mark.parametrize(
+    ("branch", "moves"),
+    [("idle", True), ("new", True), ("main", False), ("topic", False)],
+)
+def test_a_branch_moves_only_while_no_worktree_has_it_checked_out(
+    checkout: GitCommandRunner, tmp_path: Path, branch: str, moves: bool
+) -> None:
+    """
+    A refused move leaves the branch where it was.
+    """
+    start = checkout.commit_at(reference="main")
+    target = checkout.commit_files(parent=start, files={}, message="Go on")
+    checkout.run("branch", "idle")
+    checkout.run(
+        "worktree", "add", "--quiet", "-b", "topic", (tmp_path / "other").as_posix()
+    )
+
+    moved = checkout.move_branch(branch=branch, reference=target)
+
+    assert moved.succeeded is moves
+    assert checkout.commit_at(reference=branch) == (target if moves else start)
+
+
 # %% a network command that gets no answer in time
 
 
