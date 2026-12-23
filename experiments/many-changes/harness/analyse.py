@@ -7,7 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import mean
 
-ARMS, STEPS = "ABC", 20
+ARMS, STEPS = "ABC", 21
 
 
 def chains(folder):
@@ -27,6 +27,11 @@ def chains(folder):
 
 def failing(record):
     return 100 * mean(not r["passed"] for r in record["rows"])
+
+
+def broken_cells(record):
+    """The pairs of a rule and the step from which it can be tried in which at least one scenario fails."""
+    return len({(r["rule"], r["since"]) for r in record["rows"] if not r["passed"]})
 
 
 def broken_later(records):
@@ -53,10 +58,10 @@ def growth(records, field):
 def numbers(records):
     last = records[-1]
     return {
-        "failing_at_the_end": failing(last), "failing_mean": mean(map(failing, records)),
+        "broken_cells": broken_cells(last), "failing_at_the_end": failing(last), "failing_mean": mean(map(failing, records)),
         "failing_new": share(records, "new"), "failing_carried": share(records, "carried"), "failing_old": share(records, "old"),
         "broken_later": broken_later(records), "steps_without_failure": sum(all(r["passed"] for r in s["rows"]) for s in records),
-        "dollars": sum(r["dollars"] for r in records), "minutes": sum(r["seconds"] for r in records) / 60,
+        "dollars": sum(r["dollars"] + r.get("dollars_of_lost_attempts", 0) for r in records), "minutes": sum(r["seconds"] for r in records) / 60,
         "output_tokens": sum(r["output_tokens"] for r in records), "input_tokens": sum(r["input_tokens"] for r in records),
         "dollar_growth": growth(records, "dollars"), "token_growth": growth(records, "output_tokens"),
         "code_lines_touched": mean(r["code_lines_touched"] for r in records[1:]),
@@ -94,7 +99,7 @@ def main():
             cells.append(f"{arm} {mean(values):9.2f} ({min(values):.2f} to {max(values):.2f})")
         print(f"{measure:24}", " | ".join(cells))
     comparisons = {}
-    for measure in ("failing_at_the_end", "failing_mean", "dollars", "output_tokens", "code_lines_touched", "lines"):
+    for measure in ("broken_cells", "failing_at_the_end", "failing_mean", "dollars", "output_tokens", "code_lines_touched", "lines"):
         for first, second in (("C", "B"), ("B", "A"), ("C", "A")):
             values = {k: t[measure] for k, t in table.items()}
             per_project = {p: round(mean(v for (q, a, _), v in values.items() if (q, a) == (p, first))
