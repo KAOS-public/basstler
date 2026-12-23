@@ -1,0 +1,310 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 21,
+  "duration_ms": 637401,
+  "total_cost_usd": 0.461722,
+  "usage": {
+   "input_tokens": 22,
+   "cache_creation_input_tokens": 77122,
+   "cache_read_input_tokens": 604100,
+   "output_tokens": 9278,
+   "output_tokens_details": {
+    "thinking_tokens": 3537
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 77122,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2178,
+     "cache_read_input_tokens": 83109,
+     "cache_creation_input_tokens": 949,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 949
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"findings\":[{\"file\":\"src/basstler/pull_request_source.py\",\"line\":189,\"finding\":\"Blocker: the bug this PR names is not fixed. The test commit says a refused pull request *listing* fails every plan, but only the repository details (`GET /repos/o/r`) are probed. A public repository, or a token with Metadata but no Pull requests permission, answers the details with 200 and the listing with 403. `list_pull_requests_of` then still raises; I reproduced this with the recorded client. `check_state` (line 173) and the issue read can raise the same way. Ask: record a refusal of the listing (and decide for the checks and issue reads) as the repository's read failure, using attempt-style reads. Add a test where the details succeed and the listing is refused.\"},{\"file\":\"src/basstler/plan/merged_items/__init__.py\",\"line\":53,\"finding\":\"Blocker, regression: `pull_request()` now returns None for an unreadable repository, so `plan.merged_items` exits SUCCESS when the network is down, the token is rejected or access is refused. `record` promises to end with the failed read's status, and `items` documents `:raises CommandFailure:`. The only trace is a log warning. The existing failure test uses a source that raises, so it does not catch this, and the new test checks only stderr. Ask: return a failing exit status (raise the kept failure here) and assert the status and the unchanged manifest.\"},{\"file\":\"src/basstler/pull_request_source.py\",\"line\":160,\"finding\":\"Every failure counts as 'unreadable', including 401, 429, a rate-limit 403, 5xx after retries and no network. The build now succeeds and can deploy a site with all live state blank over a good one, where before it failed loudly. The failure is also cached for the whole run. Ask: degrade only for access refusals (404, and a 403 that is not a rate limit) and let the others raise. If degrading on all of them is intended, that needs the maintainer's agreement and should be stated in the PR.\"},{\"file\":\"src/basstler/plan_site/item_classifier.py\",\"line\":193,\"finding\":\"`failure.error_message()` is printed on the published, public card. It includes the API path, which credential was used and GitHub's raw response body (or the socket error). GitHub's rate-limit body, for example, can name the token owner's user ID. Ask: show only the repository, the status and the fix on the page, and keep the full message in the build log.\"},{\"file\":\"src/basstler/plan_site/item_classifier.py\",\"line\":188,\"finding\":\"Any 403 is treated as 'repository not granted', so a rate-limit 403 tells the user to store PLAN_SITE_READ_TOKEN. 429 and 5xx get no correction at all (`ExternalCallFailed.suggest_correction` returns an empty string), although the commit message says every other failure gets its own. The probe output also shows an empty detail leaving ': ;' in the text. Ask: distinguish rate limiting, give the other statuses a correction or correct the claim, and tidy the punctuation.\"},{\"file\":\"src/basstler/plan_site/item_classifier.py\",\"line\":177,\"finding\":\"HTTP status policy and error wording sit in a static method of `ItemClassifier`, and `__main__` calls it to build a log line. That breaks single responsibility. Ask: move `READ_ACCESS_STATUSES` and the warning onto a type that owns a repository read failure (repository plus failure), used by both the card and the log.\"},{\"file\":\"src/basstler/plan_site/__main__.py\",\"line\":384,\"finding\":\"The log reuses the card text: '<plan>: ... so this item shows no live state', but names no item. It also fires for repositories that only foreign dependency items are on. Each failure is logged once by the source and again for every plan, against the commit's 'logs it once'. Ask: word the plan-level line for the log (naming the affected items), or drop one of the two.\"},{\"file\":\"src/basstler/plan/item_brief.py\",\"line\":178,\"finding\":\"The new item_brief behaviour is untested: no test drives `ItemBrief.read` with an unreadable repository. `RecordedPullRequestSource.read_failures` (tests/recorded_pull_requests.py:34) was added and no test ever sets it. Ask: add the item_brief test using that field, or remove the field.\"},{\"file\":\"src/basstler/plan/check_dependency_readiness.py\",\"line\":67,\"finding\":\"The pull request records and the unreadable repositories now travel together through `of_item`, `classify_live_states`, `classify_live_state`, `ItemClassifier` and `PlanPage`. The defaulted `frozenset()` lets a caller forget the second, which silently turns unreadable into NOT_FOUND. AGENTS.md asks for a dataclass for values that travel together and for interfaces that are hard to misuse. Ask: return one dataclass from the source and pass that.\"},{\"file\":\"src/basstler/pull_request_source.py\",\"line\":68,\"finding\":\"`read_failures_of` repeats the loop, the None-number skip and the `Repository.parse` of `pull_requests_of`, which breaks 'Never duplicate code'. Ask: extract the shared iteration over the dependencies' pull request references.\"},{\"file\":\"src/basstler/templates/site_plan.html\",\"line\":35,\"finding\":\"The card still carries `pull_request_api_url`, so the page script rechecks it in the browser. For a public repository, or after a passing build failure, the chip updates to Merged or Open while the warning under it still says the item shows no live state. Ask: hide the warning when the recheck succeeds, or word it as 'at build time'.\"},{\"file\":\"plugin/skills/plan-item-kickoff/plan-item-gathering.md\",\"line\":41,\"finding\":\"item_brief can now report `live_state: repository_unreadable` with `is_ready: false`, and the skill text does not mention it. An agent would read it as a dependency that is not ready rather than as unknown. Ask: say what it means and what to do (read the pull request another way, or fix access).\"},{\"file\":\"src/basstler/pull_request_source.py\",\"line\":1,\"finding\":\"PR description: CONTRIBUTING.md and AGENTS.md require it to say which release label applies and why, and neither the commit messages nor the title do. Ask: state it. I suggest `release:minor` for the new live state and card warning, or a stated reason for leaving it unlabelled as a patch. (This finding is about the description, not this line.)\"}]}",
+  "structured_output": {
+   "findings": [
+    {
+     "file": "src/basstler/pull_request_source.py",
+     "line": 189,
+     "finding": "Blocker: the bug this PR names is not fixed. The test commit says a refused pull request *listing* fails every plan, but only the repository details (`GET /repos/o/r`) are probed. A public repository, or a token with Metadata but no Pull requests permission, answers the details with 200 and the listing with 403. `list_pull_requests_of` then still raises; I reproduced this with the recorded client. `check_state` (line 173) and the issue read can raise the same way. Ask: record a refusal of the listing (and decide for the checks and issue reads) as the repository's read failure, using attempt-style reads. Add a test where the details succeed and the listing is refused."
+    },
+    {
+     "file": "src/basstler/plan/merged_items/__init__.py",
+     "line": 53,
+     "finding": "Blocker, regression: `pull_request()` now returns None for an unreadable repository, so `plan.merged_items` exits SUCCESS when the network is down, the token is rejected or access is refused. `record` promises to end with the failed read's status, and `items` documents `:raises CommandFailure:`. The only trace is a log warning. The existing failure test uses a source that raises, so it does not catch this, and the new test checks only stderr. Ask: return a failing exit status (raise the kept failure here) and assert the status and the unchanged manifest."
+    },
+    {
+     "file": "src/basstler/pull_request_source.py",
+     "line": 160,
+     "finding": "Every failure counts as 'unreadable', including 401, 429, a rate-limit 403, 5xx after retries and no network. The build now succeeds and can deploy a site with all live state blank over a good one, where before it failed loudly. The failure is also cached for the whole run. Ask: degrade only for access refusals (404, and a 403 that is not a rate limit) and let the others raise. If degrading on all of them is intended, that needs the maintainer's agreement and should be stated in the PR."
+    },
+    {
+     "file": "src/basstler/plan_site/item_classifier.py",
+     "line": 193,
+     "finding": "`failure.error_message()` is printed on the published, public card. It includes the API path, which credential was used and GitHub's raw response body (or the socket error). GitHub's rate-limit body, for example, can name the token owner's user ID. Ask: show only the repository, the status and the fix on the page, and keep the full message in the build log."
+    },
+    {
+     "file": "src/basstler/plan_site/item_classifier.py",
+     "line": 188,
+     "finding": "Any 403 is treated as 'repository not granted', so a rate-limit 403 tells the user to store PLAN_SITE_READ_TOKEN. 429 and 5xx get no correction at all (`ExternalCallFailed.suggest_correction` returns an empty string), although the commit message says every other failure gets its own. The probe output also shows an empty detail leaving ': ;' in the text. Ask: distinguish rate limiting, give the other statuses a correction or correct the claim, and tidy the punctuation."
+    },
+    {
+     "file": "src/basstler/plan_site/item_classifier.py",
+     "line": 177,
+     "finding": "HTTP status policy and error wording sit in a static method of `ItemClassifier`, and `__main__` calls it to build a log line. That breaks single responsibility. Ask: move `READ_ACCESS_STATUSES` and the warning onto a type that owns a repository read failure (repository plus failure), used by both the card and the log."
+    },
+    {
+     "file": "src/basstler/plan_site/__main__.py",
+     "line": 384,
+     "finding": "The log reuses the card text: '<plan>: ... so this item shows no live state', but names no item. It also fires for repositories that only foreign dependency items are on. Each failure is logged once by the source and again for every plan, against the commit's 'logs it once'. Ask: word the plan-level line for the log (naming the affected items), or drop one of the two."
+    },
+    {
+     "file": "src/basstler/plan/item_brief.py",
+     "line": 178,
+     "finding": "The new item_brief behaviour is untested: no test drives `ItemBrief.read` with an unreadable repository. `RecordedPullRequestSource.read_failures` (tests/recorded_pull_requests.py:34) was added and no test ever sets it. Ask: add the item_brief test using that field, or remove the field."
+    },
+    {
+     "file": "src/basstler/plan/check_dependency_readiness.py",
+     "line": 67,
+     "finding": "The pull request records and the unreadable repositories now travel together through `of_item`, `classify_live_states`, `classify_live_state`, `ItemClassifier` and `PlanPage`. The defaulted `frozenset()` lets a caller forget the second, which silently turns unreadable into NOT_FOUND. AGENTS.md asks for a dataclass for values that travel together and for interfaces that are hard to misuse. Ask: return one dataclass from the source and pass that."
+    },
+    {
+     "file": "src/basstler/pull_request_source.py",
+     "line": 68,
+     "finding": "`read_failures_of` repeats the loop, the None-number skip and the `Repository.parse` of `pull_requests_of`, which breaks 'Never duplicate code'. Ask: extract the shared iteration over the dependencies' pull request references."
+    },
+    {
+     "file": "src/basstler/templates/site_plan.html",
+     "line": 35,
+     "finding": "The card still carries `pull_request_api_url`, so the page script rechecks it in the browser. For a public repository, or after a passing build failure, the chip updates to Merged or Open while the warning under it still says the item shows no live state. Ask: hide the warning when the recheck succeeds, or word it as 'at build time'."
+    },
+    {
+     "file": "plugin/skills/plan-item-kickoff/plan-item-gathering.md",
+     "line": 41,
+     "finding": "item_brief can now report `live_state: repository_unreadable` with `is_ready: false`, and the skill text does not mention it. An agent would read it as a dependency that is not ready rather than as unknown. Ask: say what it means and what to do (read the pull request another way, or fix access)."
+    },
+    {
+     "file": "src/basstler/pull_request_source.py",
+     "line": 1,
+     "finding": "PR description: CONTRIBUTING.md and AGENTS.md require it to say which release label applies and why, and neither the commit messages nor the title do. Ask: state it. I suggest `release:minor` for the new live state and card warning, or a stated reason for leaving it unlabelled as a patch. (This finding is about the description, not this line.)"
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git log --oneline | head -5 && git show HEAD --stat && cat CLAUDE.md AGENTS.md CONTRIBUTING.md 2>/dev/null"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/root/.claude/projects/-work-repository/4653f059-a860-4725-9a35-916af335bec2/tool-results/b31k2ku0l.txt"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/src/basstler && cat pull_request_source.py github/client.py github/exceptions.py; git status --short"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat plan_site/item_classifier.py plan/merged_items.py; cat plan/item_brief.py; sed -n 340,480p plan/dependencies.py; cat repository.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository && grep -rnE \"LiveState\\.|live_state|pull_request_source|pull_requests_of|of_item|classify_live_states|PullRequestSource\\(|private_repository_correction|PLAN_SITE_READ_TOKEN\" src plugin README.md docs --include=* -I | grep -v \"^src/basstler/pull_request_source.py\""
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/src/basstler && sed -n 60,215p plan_site/item_classifier.py; cat plan/merged_items/__init__.py plan/merged_items/__main__.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 140,290p plan/item_brief.py; cat templates/site_plan_pull_request_recheck.js plan_site/live_state_display.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 200,330p plan_site/plan.py; sed -n 360,440p plan_site/__main__.py; sed -n 225,375p plan_site/hub.py; sed -n 35,70p plan_site/workflows.py; sed -n 140,175p plan_site/exceptions.py; cat maintenance/exceptions.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository && sed -n 250,275p plugin/skills/setup-personal-notes/SKILL.md; grep -rniE \"live state|merged_items|dependency readiness|check_dependency|is_ready|not_found\" plugin/skills README.md; python -m pytest -q 2>&1 | tail -8; ruff check . | tail -3; basstler code-rules check 2>&1 | tail -10; python scripts/format_docstrings.py --help 2>&1 | head -3"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "mkdir -p /tmp/probe/stub/playwright && cd /tmp/probe && printf 'Browser=Page=object\\ndef sync_playwright(): ...\\nclass Error(Exception): ...\\nTimeoutError=Error\\ndef expect(*a): ...\\n' > stub/playwright/sync_api.py && touch stub/playwright/__init__.py\ncat > probe.py <<'E'\nimport sys, tempfile\nfrom http import HTTPStatus\nsys.path.insert(0,'/work/repository')\nfrom tests.github.recorded_client import RecordedGitHubClient\nfrom basstler.pull_request_source import GitHubPullRequestSource\nfrom basstler.repository import Repository, PullRequestReference\nfrom basstler.plan_site.item_classifier import ItemClassifier\nr=Repository(\"o\",\"r\")\ns=GitHubPullRequestSource(RecordedGitHubClient(responses={f\"/{r.api_path}\":{}},refusal=HTTPStatus.FORBIDDEN))\ntry: print(s.pull_request(PullRequestReference(r,1)))\nexcept Exception as e: print(\"RAISES\",type(e).__name__,e)\nfor st in (403,401,429,500):\n    s=GitHubPullRequestSource(RecordedGitHubClient(refusal=HTTPStatus(st)))\n    f=s.read_failure_of(r); print(st, s.pull_request(PullRequestReference(r,1)), ItemClassifier.access_warning_of(r,f))\nE\nPYTHONDONTWRITEBYTECODE=1 python probe.py\ncd /work/repository; PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/tmp/probe/stub python -m pytest -q -p no:cacheprovider tests/plan_site/test_build_site.py tests/plan tests/test_pull_request_state.py 2>&1 | tail -15; basstler code-rules check; echo rc=$?; git status --short; grep -rn \"read_failures\" tests; sed -n 25,50p plugin/skills/plan-item-kickoff/plan-item-gathering.md; sed -n 215,240p src/basstler/plan/dependencies.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 100; cat /tmp/claude-0/-work-repository/05f484d7-e079-4f1d-9a48-17d49fbe91b8/tasks/b52j50wo2.output"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; grep -rn \"read_failures\" tests; sed -n 25,50p plugin/skills/plan-item-kickoff/plan-item-gathering.md; sed -n 215,240p src/basstler/plan/dependencies.py; grep -n \"def pull_request\\b\\|read_failures\\|class \\|RecordedGitHubClient\" tests/plan/test_item_brief.py | head -20\ngrep -n \"def read_failures_of\\|def pull_requests_of\\|READ_ACCESS_STATUSES = \\|def access_warning_of\\|def read_failure_of\\|def read_if_present\" -r src/basstler; grep -n \"def items\\|raises CommandFailure\" src/basstler/plan/merged_items/__init__.py; grep -n \"def test_recording_reports\\|def test_github_source_keeps\\|def test_github_source_reports\" -r tests"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 115; cat /tmp/claude-0/-work-repository/05f484d7-e079-4f1d-9a48-17d49fbe91b8/tasks/b52j50wo2.output | tail -20"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; grep -n \"private_repository\\|def publish\\|read_failures = \\|pull_requests_of\\|frozenset(pull\\|unreadable_repositories: frozenset\\[Repository\\] = \\|\\\"- A dependency\\\"\" src/basstler/plan_site/__main__.py src/basstler/plan/item_brief.py src/basstler/plan/check_dependency_readiness.py; grep -n \"unreadable\\|def test_github_source_answers_none_for_a_pull_request_on\" tests/plan/test_item_brief.py tests/plan_site/test_build_site.py | head"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 118; tail -20 /tmp/claude-0/-work-repository/05f484d7-e079-4f1d-9a48-17d49fbe91b8/tasks/b52j50wo2.output | cut -c1-200"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 119; tail -8 /tmp/claude-0/-work-repository/05f484d7-e079-4f1d-9a48-17d49fbe91b8/tasks/b52j50wo2.output | cut -c1-200; cd /work/repository; git status --short"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "passed|failed in|^FAILED|^ERROR|rc=|Timeout",
+    "path": "/tmp/claude-0/-work-repository/05f484d7-e079-4f1d-9a48-17d49fbe91b8/tasks/b52j50wo2.output",
+    "output_mode": "content",
+    "head_limit": 40
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/src/basstler; grep -n \"read_failure_of(\\|list_pull_requests_of(\\|all_pull_requests\\|check_state(\\|raise_if_failed\\|logger.warning\" pull_request_source.py; grep -n \"pull_request_source.pull_request(\\|def record\" plan/merged_items/__init__.py; grep -n \"access-warning\\|access_warning\" templates/site_plan.html; grep -n \"A dependency with\" ../../plugin/skills/plan-item-kickoff/plan-item-gathering.md"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "findings": [
+     {
+      "file": "src/basstler/pull_request_source.py",
+      "line": 189,
+      "finding": "Blocker: the bug this PR names is not fixed. The test commit says a refused pull request *listing* fails every plan, but only the repository details (`GET /repos/o/r`) are probed. A public repository, or a token with Metadata but no Pull requests permission, answers the details with 200 and the listing with 403. `list_pull_requests_of` then still raises; I reproduced this with the recorded client. `check_state` (line 173) and the issue read can raise the same way. Ask: record a refusal of the listing (and decide for the checks and issue reads) as the repository's read failure, using attempt-style reads. Add a test where the details succeed and the listing is refused."
+     },
+     {
+      "file": "src/basstler/plan/merged_items/__init__.py",
+      "line": 53,
+      "finding": "Blocker, regression: `pull_request()` now returns None for an unreadable repository, so `plan.merged_items` exits SUCCESS when the network is down, the token is rejected or access is refused. `record` promises to end with the failed read's status, and `items` documents `:raises CommandFailure:`. The only trace is a log warning. The existing failure test uses a source that raises, so it does not catch this, and the new test checks only stderr. Ask: return a failing exit status (raise the kept failure here) and assert the status and the unchanged manifest."
+     },
+     {
+      "file": "src/basstler/pull_request_source.py",
+      "line": 160,
+      "finding": "Every failure counts as 'unreadable', including 401, 429, a rate-limit 403, 5xx after retries and no network. The build now succeeds and can deploy a site with all live state blank over a good one, where before it failed loudly. The failure is also cached for the whole run. Ask: degrade only for access refusals (404, and a 403 that is not a rate limit) and let the others raise. If degrading on all of them is intended, that needs the maintainer's agreement and should be stated in the PR."
+     },
+     {
+      "file": "src/basstler/plan_site/item_classifier.py",
+      "line": 193,
+      "finding": "`failure.error_message()` is printed on the published, public card. It includes the API path, which credential was used and GitHub's raw response body (or the socket error). GitHub's rate-limit body, for example, can name the token owner's user ID. Ask: show only the repository, the status and the fix on the page, and keep the full message in the build log."
+     },
+     {
+      "file": "src/basstler/plan_site/item_classifier.py",
+      "line": 188,
+      "finding": "Any 403 is treated as 'repository not granted', so a rate-limit 403 tells the user to store PLAN_SITE_READ_TOKEN. 429 and 5xx get no correction at all (`ExternalCallFailed.suggest_correction` returns an empty string), although the commit message says every other failure gets its own. The probe output also shows an empty detail leaving ': ;' in the text. Ask: distinguish rate limiting, give the other statuses a correction or correct the claim, and tidy the punctuation."
+     },
+     {
+      "file": "src/basstler/plan_site/item_classifier.py",
+      "line": 177,
+      "finding": "HTTP status policy and error wording sit in a static method of `ItemClassifier`, and `__main__` calls it to build a log line. That breaks single responsibility. Ask: move `READ_ACCESS_STATUSES` and the warning onto a type that owns a repository read failure (repository plus failure), used by both the card and the log."
+     },
+     {
+      "file": "src/basstler/plan_site/__main__.py",
+      "line": 384,
+      "finding": "The log reuses the card text: '<plan>: ... so this item shows no live state', but names no item. It also fires for repositories that only foreign dependency items are on. Each failure is logged once by the source and again for every plan, against the commit's 'logs it once'. Ask: word the plan-level line for the log (naming the affected items), or drop one of the two."
+     },
+     {
+      "file": "src/basstler/plan/item_brief.py",
+      "line": 178,
+      "finding": "The new item_brief behaviour is untested: no test drives `ItemBrief.read` with an unreadable repository. `RecordedPullRequestSource.read_failures` (tests/recorded_pull_requests.py:34) was added and no test ever sets it. Ask: add the item_brief test using that field, or remove the field."
+     },
+     {
+      "file": "src/basstler/plan/check_dependency_readiness.py",
+      "line": 67,
+      "finding": "The pull request records and the unreadable repositories now travel together through `of_item`, `classify_live_states`, `classify_live_state`, `ItemClassifier` and `PlanPage`. The defaulted `frozenset()` lets a caller forget the second, which silently turns unreadable into NOT_FOUND. AGENTS.md asks for a dataclass for values that travel together and for interfaces that are hard to misuse. Ask: return one dataclass from the source and pass that."
+     },
+     {
+      "file": "src/basstler/pull_request_source.py",
+      "line": 68,
+      "finding": "`read_failures_of` repeats the loop, the None-number skip and the `Repository.parse` of `pull_requests_of`, which breaks 'Never duplicate code'. Ask: extract the shared iteration over the dependencies' pull request references."
+     },
+     {
+      "file": "src/basstler/templates/site_plan.html",
+      "line": 35,
+      "finding": "The card still carries `pull_request_api_url`, so the page script rechecks it in the browser. For a public repository, or after a passing build failure, the chip updates to Merged or Open while the warning under it still says the item shows no live state. Ask: hide the warning when the recheck succeeds, or word it as 'at build time'."
+     },
+     {
+      "file": "plugin/skills/plan-item-kickoff/plan-item-gathering.md",
+      "line": 41,
+      "finding": "item_brief can now report `live_state: repository_unreadable` with `is_ready: false`, and the skill text does not mention it. An agent would read it as a dependency that is not ready rather than as unknown. Ask: say what it means and what to do (read the pull request another way, or fix access)."
+     },
+     {
+      "file": "src/basstler/pull_request_source.py",
+      "line": 1,
+      "finding": "PR description: CONTRIBUTING.md and AGENTS.md require it to say which release label applies and why, and neither the commit messages nor the title do. Ask: state it. I suggest `release:minor` for the new live state and card warning, or a stated reason for leaving it unlabelled as a patch. (This finding is about the description, not this line.)"
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 638.1,
+ "case": "basstler-185",
+ "arm": "B",
+ "edits": ""
+}
