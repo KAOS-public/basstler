@@ -1,0 +1,91 @@
+{
+  "plan_identifier": "core-robustness",
+  "base_commit": "f5622eafe2d728d18bdaadb458cf2bca61564c58",
+  "test_command": ".venv/bin/python -m basstler.affected_tests run --changed-since {base} --unread-file runs-no-suite -- -n 2 -q",
+  "items": [
+    {
+      "identifier": "file-key-models",
+      "title": "Workflow, pyproject, hub, board and exchange-file keys spelled only inside their models",
+      "touched_paths": [],
+      "changed_lines": null,
+      "steps": []
+    },
+    {
+      "identifier": "report-key-models",
+      "title": "Command reports are dataclasses, and tests read them through those",
+      "touched_paths": [],
+      "changed_lines": null,
+      "steps": []
+    },
+    {
+      "identifier": "pull-request-record-model",
+      "title": "Fork pull requests are a pydantic model, not a dict read through PullRequestField",
+      "touched_paths": [],
+      "changed_lines": null,
+      "steps": []
+    },
+    {
+      "identifier": "workflow-template-values",
+      "title": "Each plan-site workflow's template values are a dataclass, not a dict of placeholder names",
+      "touched_paths": [],
+      "changed_lines": null,
+      "steps": []
+    },
+    {
+      "identifier": "hub-registry-rename",
+      "title": "Rename the hub's registry to hub_registry throughout",
+      "touched_paths": [],
+      "changed_lines": null,
+      "steps": []
+    },
+    {
+      "identifier": "has-repository-meaning",
+      "title": "HasRepository means belonging to one repository; a repository in a role is a named field",
+      "touched_paths": [],
+      "changed_lines": null,
+      "steps": []
+    },
+    {
+      "identifier": "has-remote-root",
+      "title": "Declare remote_root once, in a HasRemoteRoot mixin",
+      "touched_paths": [],
+      "changed_lines": null,
+      "steps": []
+    },
+    {
+      "identifier": "shared-field-mixins",
+      "title": "Declare title, the site pages' URLs and a written repository once, in Has<Field> mixins",
+      "touched_paths": [],
+      "changed_lines": null,
+      "steps": []
+    },
+    {
+      "identifier": "item-holds-plan",
+      "title": "An item holds its plan as a required field",
+      "touched_paths": [],
+      "changed_lines": null,
+      "steps": []
+    },
+    {
+      "identifier": "frozen-item",
+      "title": "An item holds only what its manifest says, and is frozen",
+      "touched_paths": [],
+      "changed_lines": null,
+      "steps": []
+    },
+    {
+      "identifier": "review-author-account",
+      "title": "A review or comment's author is a GitHubAccount",
+      "touched_paths": [],
+      "changed_lines": null,
+      "steps": []
+    },
+    {
+      "identifier": "review-timestamps-datetime",
+      "title": "Review and comment timestamps are datetime",
+      "touched_paths": [],
+      "changed_lines": null,
+      "steps": []
+    }
+  ]
+}
