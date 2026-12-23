@@ -703,6 +703,11 @@ class DatasetLocation(PathEnumeration):
     is wrong with it.
     """
 
+    PLAN_WITHOUT_ITEMS = DIRECTORY / "plan-without-items.yaml"
+    """
+    A plan no item was added to yet, with a section after its empty list of items.
+    """
+
     PLAN_WITH_EXTERNAL_DEPENDENCIES = DIRECTORY / "plan-with-external-dependencies.yaml"
     """
     A plan whose one item has neither notes nor a branch, but depends on work outside

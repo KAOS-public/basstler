@@ -17,6 +17,7 @@ from basstler.class_property import classproperty
 from basstler.directory_tree import DirectoryTree
 from basstler.exit_codes import CommandFailure, ExitCode, SizeLimitExitCode
 from basstler.plan.dependencies import ItemReference
+from basstler.plan.exceptions import NewPlanWithoutItemsError
 from basstler.plan.model import ItemSummaryKey, PlanDocument, PlanItem, PlanManifest
 from basstler.regular_expression import Anchor, CharacterClass, RegularExpression
 from basstler.standard_streams import StandardStreamHandler
@@ -696,7 +697,7 @@ class StagedPlan(StrEnum):
 
     REMOVED = "removed"
     """
-    Every item had landed, so the plan's directory was deleted.
+    No item was left, so the plan's directory was deleted.
     """
 
 
@@ -725,9 +726,12 @@ class PlanFiles:
         :param destination: Where the plan is saved; both files share one directory.
         :raises DocumentOverLimitError: If the pruned plan breaks a limit, other than
             in an unchanged item.
+        :raises NewPlanWithoutItemsError: If the plan has no items and was never saved.
         :return: Which of the two happened.
         """
         original = PlanManifest.from_file(path=self.manifest)
+        if not original.items and not destination.manifest.exists():
+            raise NewPlanWithoutItemsError(plan_identifier=original.identifier)
         manifest = original.without_landed_items()
         if not manifest.items:
             DirectoryTree(root=destination.manifest.parent).remove()

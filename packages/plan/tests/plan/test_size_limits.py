@@ -12,6 +12,7 @@ import pytest
 
 from basstler.exit_codes import SizeLimitExitCode
 from basstler.plan.dependencies import ItemReference
+from basstler.plan.exceptions import NewPlanWithoutItemsError
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
 from basstler.plan.size_limits import (
     DocumentLocation,
@@ -197,6 +198,23 @@ def test_staging_a_plan_with_nothing_landed_copies_its_text_unchanged(tmp_path):
     assert second.manifest.read_text(encoding="utf-8") == first.manifest.read_text(
         encoding="utf-8"
     )
+
+
+def test_staging_a_new_plan_without_items_is_refused(tmp_path):
+    """
+    A plan that was never saved and holds no item is an error, not one whose items have
+    all landed.
+    """
+    plan = PlanFiles(
+        manifest=DatasetLocation.PLAN_WITHOUT_ITEMS,
+        roadmap=DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    )
+    destination = destination_in(tmp_path)
+
+    with pytest.raises(NewPlanWithoutItemsError):
+        plan.stage(destination=destination)
+
+    assert not destination.manifest.parent.exists()
 
 
 def test_staging_a_plan_with_every_item_landed_removes_its_directory(tmp_path):
