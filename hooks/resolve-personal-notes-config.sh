@@ -223,9 +223,17 @@ UPSTREAM_NOTES_SOURCES="refs/basstler/personal-notes-source/upstream"
 # PERSONAL_NOTES_REFERENCE, leaving FETCH_HEAD to whoever else fetches, then keeps the
 # commit in that remote's own ref $2. The notes are read even where that ref cannot be
 # written; it then differs from PERSONAL_NOTES_REFERENCE and does not count.
+# Git refuses to move a reference another session of the clone moved meanwhile, so the
+# branch is then fetched again.
 fetch_personal_notes_branch_from() {
-  git fetch --quiet --no-write-fetch-head "$1" \
-    "+refs/heads/${NOTES_BRANCH}:${PERSONAL_NOTES_REFERENCE}" 2>/dev/null || return 1
+  local before after
+  before="$(git rev-parse --verify --quiet "${PERSONAL_NOTES_REFERENCE}" || true)"
+  until git fetch --quiet --no-write-fetch-head "$1" \
+      "+refs/heads/${NOTES_BRANCH}:${PERSONAL_NOTES_REFERENCE}" 2>/dev/null; do
+    after="$(git rev-parse --verify --quiet "${PERSONAL_NOTES_REFERENCE}" || true)"
+    [ "${after}" != "${before}" ] || return 1
+    before="${after}"
+  done
   git update-ref "$2" "${PERSONAL_NOTES_REFERENCE}" 2>/dev/null || true
 }
 
