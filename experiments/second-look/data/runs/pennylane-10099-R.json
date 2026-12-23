@@ -1,0 +1,119 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 12,
+  "duration_ms": 88757,
+  "total_cost_usd": 0.2533556,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 37470,
+   "cache_read_input_tokens": 289856,
+   "output_tokens": 7445,
+   "output_tokens_details": {
+    "thinking_tokens": 2754
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 37470,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 271,
+     "cache_read_input_tokens": 43617,
+     "cache_creation_input_tokens": 607,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 607
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "I added the missing changelog entry and noted in the `SemiAdder` docstring that the PPM rule uses `len(y_wires) + 1` work wires; I found no circuit bugs.\nA numpy simulation of the PPM ladder, with random inputs and outcomes, matched the adder (global phase included, work wires reset) on 8 register sizes up to 4+4.\nSemi-adder tests before these text-only edits: 117 passed, 1 xpassed, 6 failed because Catalyst isn't installed.\nSo the `qjit` path on `lightning.qubit` is still unverified: run those 6 in CI. `black` passes; `pylint` isn't installed, and I didn't run `isort` or `tach`.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git show HEAD && ls; ls .github; cat AGENTS.md CLAUDE.md 2>/dev/null | head -150"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat pennylane/templates/subroutines/arithmetic/semi_adder.py; head -80 doc/releases/changelog-dev.md; python -c \"import catalyst; print(catalyst.__version__)\"; python -m pytest tests/templates/subroutines/arithmetic/test_semi_adder.py -q -p no:cacheprovider 2>&1 | tail -30"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 180,320p pennylane/templates/subroutines/arithmetic/semi_adder.py; sed -n 550,720p pennylane/templates/subroutines/arithmetic/semi_adder.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "head -60 doc/releases/changelog-dev.md; python -c \"import catalyst; print(catalyst.__version__)\"; python -m pytest tests/templates/subroutines/arithmetic/test_semi_adder.py -q -p no:cacheprovider 2>&1 | tail -30"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat pennylane/ops/mid_measure/pauli_measure.py | sed -n 20,420p; grep -n \"def register_resources\" -A20 pennylane/decomposition/decomposition_rule.py; grep -rn \"compiler.active()\" pennylane --include=*.py | head; grep -rn \"PauliMeasure(\\\"\" pennylane | head"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "mkdir -p /tmp/sim && cat > /tmp/sim/s.py <<'EOF'\nimport collections, itertools, numpy as np\nimport pennylane as qp\nfrom pennylane.templates.subroutines.arithmetic import semi_adder as S\nrng=np.random.default_rng(1)\nP={\"X\":np.array([[0,1],[1,0]]),\"Y\":np.array([[0,-1j],[1j,0]]),\"Z\":np.diag([1,-1])}\ndef app(psi,M,w): return np.moveaxis(np.tensordot(M,psi,([1],[w])),0,w)\ndef pw(psi,word,ws):\n    for p,w in zip(word,ws): psi=app(psi,P[p],w)\n    return psi\ndef val(mv,o): \n    return mv.processing_fn(*[o[m.meas_uid] for m in mv.measurements])\ndef run(op,psi,o,cnt):\n    name=type(op).__name__\n    if name==\"Conditional\":\n        cnt[\"cond:\"+op.base.name]+=1\n        return run(op.base,psi,o,collections.Counter()) if val(op.meas_val,o) else psi\n    if name==\"PauliMeasure\":\n        cnt[op.pauli_word]+=1\n        a=pw(psi,op.pauli_word,op.wires); p0=(psi+a)/2; pr=np.linalg.norm(p0)**2\n        r=int(rng.random()>pr); o[op.meas_uid]=r; v=p0 if r==0 else (psi-a)/2\n        return v/np.linalg.norm(v)\n    if name==\"PauliRot\":\n        th=op.arguments[\"theta\"] if hasattr(op,\"arguments\") and \"theta\" in op.arguments else op.data[0]\n        word=op.arguments.get(\"pauli_word\") if hasattr(op,\"arguments\") else op.hyperparameters[\"pauli_word\"]\n        return np.cos(th/2)*psi-1j*np.sin(th/2)*pw(psi,word,op.wires)\n    if name==\"GlobalPhase\": return psi*np.exp(-1j*op.data[0])\n    if name in (\"PauliX\",\"PauliZ\"): return pw(psi,name[-1],op.wires)\n    raise ValueError(name)\ndef check(nx,ny,trials=40):\n    n=nx+2*ny+1\n    x=list(range(nx));y=list(range(nx,nx+ny));w=list(range(nx+ny,n))\n    for _ in range(trials):\n        d=rng.normal(size=(2**(nx+ny),2))@[1,1j]; d/=np.linalg.norm(d)\n        psi=np.zeros((2**(nx+ny),2**(ny+1)),complex); psi[:,0]=d\n        exp=np.zeros_like(psi)\n        for i in range(2**(nx+ny)):\n            a,b=i>>ny,i%2**ny; exp[(a<<ny)|((a+b)%2**ny),0]=d[i]\n        psi=psi.reshape((2,)*n)\n        with qp.queuing.AnnotatedQueue() as q:\n            S._semi_adder_ppm(qp.wires.Wires(x),qp.wires.Wires(y),w)\n        o={};cnt=collections.Counter()\n        for op in qp.tape.QuantumScript.from_queue(q).operations: psi=run(op,psi,o,cnt)\n        assert np.allclose(psi.ravel(),exp.ravel()),(nx,ny)\n    print(\"ok\",nx,ny)\nfor nx,ny in [(1,1),(2,2),(2,3),(3,3),(1,3),(3,2),(1,4),(4,4)]: check(nx,ny)\nEOF\npython -I /tmp/sim/s.py; cd /work/repository; grep -rn \"carry_flip\\|_semi_adder\\b\\|SemiAdder\" pennylane --include=*.py | grep -v \"semi_adder.py\" | head -20; sed -n 440,500p pennylane/ops/op_math/controlled_ops.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/sim/e.py <<'EOF'\nimport numpy as np\nfrom pennylane.templates.subroutines.arithmetic import semi_adder as S\nrng=np.random.default_rng(1)\nP={\"X\":np.array([[0,1],[1,0]]),\"Y\":np.array([[0,-1j],[1j,0]]),\"Z\":np.diag([1,-1])}\nst={}\ndef pw(psi,word,ws):\n    for p,w in zip(word,ws): psi=np.moveaxis(np.tensordot(P[p],psi,([1],[w])),0,w)\n    return psi\ndef ppm(word,wires):\n    st[\"n\"][word]+=1\n    psi=st[\"psi\"];a=pw(psi,word,wires);v=(psi+a)/2\n    r=int(rng.random()>np.linalg.norm(v)**2)\n    if r: v=(psi-a)/2\n    st[\"psi\"]=v/np.linalg.norm(v); return r\ndef cond(p,t,f=None):\n    def g(*a,**k):\n        if p: t(*a,**k)\n        elif f: f(*a,**k)\n    return g\ndef gate(l): return lambda w: st.__setitem__(\"psi\",pw(st[\"psi\"],l,[w]))\ndef rot(th,word,wires): st[\"psi\"]=np.cos(th/2)*st[\"psi\"]-1j*np.sin(th/2)*pw(st[\"psi\"],word,wires)\ndef gp(phi): st[\"psi\"]=st[\"psi\"]*np.exp(-1j*phi)\nS.pauli_measure,S.cond,S.X,S.Z,S.PauliRot,S.GlobalPhase=ppm,cond,gate(\"X\"),gate(\"Z\"),rot,gp\nimport collections\nfor nx,ny in [(1,1),(2,2),(2,3),(3,3),(1,3),(3,2),(1,4),(4,4)]:\n    n=nx+2*ny+1; w=list(range(nx+ny,n))\n    for _ in range(100):\n        d=rng.normal(size=(2**(nx+ny),2))@[1,1j]; d/=np.linalg.norm(d)\n        psi=np.zeros((2**(nx+ny),2**(ny+1)),complex); exp=psi.copy(); psi[:,0]=d\n        for i in range(2**(nx+ny)):\n            a,b=i>>ny,i%2**ny; exp[(a<<ny)|((a+b)%2**ny),0]=d[i]\n        st.update(psi=psi.reshape((2,)*n),n=collections.Counter())\n        S._ppm_ladder(list(range(nx)),list(range(nx,nx+ny)),w)\n        assert np.allclose(st[\"psi\"].ravel(),exp.ravel()),(nx,ny)\n    print(\"ok\",nx,ny)\nEOF\npython -I /tmp/sim/e.py\ncd /work/repository; grep -n \"compiler.active\\|_ppm\\b\\|_ppm)\" pennylane/ops/op_math/controlled_ops.py | head; grep -rn \"register_condition(.*compiler\\|compiler.active()$\" pennylane/templates | head"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; grep -rln \"pauli_measure\" tests | head -20; grep -rn -B8 \"pauli_measure\" tests | grep -i \"lightning\" | head; pylint -rn -sn --persistent=n --rcfile=.pylintrc pennylane/templates/subroutines/arithmetic/semi_adder.py; pylint -rn -sn --persistent=n --rcfile=tests/.pylintrc tests/templates/subroutines/arithmetic/test_semi_adder.py; black --config pyproject.toml --check pennylane/templates/subroutines/arithmetic/semi_adder.py tests/templates/subroutines/arithmetic/test_semi_adder.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; python -m pylint --version; python -m pylint -rn -sn --persistent=n --rcfile=.pylintrc pennylane/templates/subroutines/arithmetic/semi_adder.py; sed -n 20,60p tests/ops/test_pauli_measure.py; grep -n \"work wire\\|work_wires\" doc/releases/changelog-dev.md | head; grep -n \"^<h3>\" doc/releases/changelog-dev.md | head; grep -n \"SemiAdder\\|PPM\\|pauli_measure\\|Pauli product meas\" doc/releases/changelog-dev.md"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; sed -n 448,466p doc/releases/changelog-dev.md; sed -n 1570,1600p doc/releases/changelog-dev.md"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; python - <<'EOF'\ndef sub(path, old, new):\n    s=open(path).read(); assert s.count(old)==1,old; open(path,\"w\").write(s.replace(old,new))\nsub(\"doc/releases/changelog-dev.md\", \"* Sorts the gate counts in the display of resources\", \"\"\"* Added a decomposition of :class:`~.SemiAdder` into Pauli product rotations and Pauli product\n  measurements. It requires an active compiler and ``len(y_wires) + 1`` work wires, any of which\n  are dynamically allocated if not provided.\n  [(#10099)](https://github.com/PennyLaneAI/pennylane/pull/10099)\n\n* Sorts the gate counts in the display of resources\"\"\")\nsub(\"pennylane/templates/subroutines/arithmetic/semi_adder.py\", \"\"\"            addition uses ``len(y_wires) - 1`` work wires; any of them that are not provided are\n            dynamically allocated by the decomposition.\n\"\"\", \"\"\"            addition uses ``len(y_wires) - 1`` work wires, while the decomposition into Pauli\n            product measurements, available with an active compiler, uses ``len(y_wires) + 1``.\n            Any of them that are not provided are dynamically allocated by the decomposition.\n\"\"\")\nEOF\ngit diff --stat"
+   }
+  }
+ ],
+ "seconds": 89.4,
+ "case": "pennylane-10099",
+ "arm": "R",
+ "edits": "diff --git a/doc/releases/changelog-dev.md b/doc/releases/changelog-dev.md\nindex bc39c2f..516fda2 100644\n--- a/doc/releases/changelog-dev.md\n+++ b/doc/releases/changelog-dev.md\n@@ -452,6 +452,11 @@\n * Added decompositions of `CNOT`, `CZ`, `CY`, and `Hadamard` directly to PPMs.\n   [(#9865)](https://github.com/PennyLaneAI/pennylane/pull/9865)\n \n+* Added a decomposition of :class:`~.SemiAdder` into Pauli product rotations and Pauli product\n+  measurements. It requires an active compiler and ``len(y_wires) + 1`` work wires, any of which\n+  are dynamically allocated if not provided.\n+  [(#10099)](https://github.com/PennyLaneAI/pennylane/pull/10099)\n+\n * Sorts the gate counts in the display of resources produced from decompositions.\n   [(#9916)](https://github.com/PennyLaneAI/pennylane/pull/9916)\n \ndiff --git a/pennylane/templates/subroutines/arithmetic/semi_adder.py b/pennylane/templates/subroutines/arithmetic/semi_adder.py\nindex 2814bcc..330ed9d 100644\n--- a/pennylane/templates/subroutines/arithmetic/semi_adder.py\n+++ b/pennylane/templates/subroutines/arithmetic/semi_adder.py\n@@ -191,8 +191,9 @@ class SemiAdder(Operator2):\n             represent :math:`y` in binary. These wires are also used\n             to encode the integer :math:`x+y` which is computed modulo :math:`2^{\\text{len(y_wires)}}` in the computational basis.\n         work_wires (Optional(Sequence[int])): The auxiliary wires to use for the addition. The\n-            addition uses ``len(y_wires) - 1`` work wires; any of them that are not provided are\n-            dynamically allocated by the decomposition.\n+            addition uses ``len(y_wires) - 1`` work wires, while the decomposition into Pauli\n+            product measurements, available with an active compiler, uses ``len(y_wires) + 1``.\n+            Any of them that are not provided are dynamically allocated by the decomposition.\n \n     **Example**\n \n"
+}
