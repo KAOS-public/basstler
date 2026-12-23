@@ -14,13 +14,94 @@ from pathlib import Path
 
 import libcst
 from libcst import matchers
-from libcst.metadata import Assignment, BaseAssignment, ScopeProvider
+from libcst.helpers import get_full_name_for_node
+from libcst.metadata import Assignment, BaseAssignment, ClassScope, ScopeProvider
 
 from basstler.class_property import classproperty
 from basstler.code_modification.patterns import CodePattern
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.references import ReferenceTo
 from basstler.code_rules.posix_path_text import PARENT_ATTRIBUTE, PATH_METHODS
+
+# %% names bound out of sight
+
+
+class NameTakenInPlace(CodePattern):
+    """
+    A name bound by a pattern of a ``match`` statement or by ``:=``, which is saved as
+    :attr:`saved_name`.
+
+        >>> source = "[page for _ in pages if (page := _)]"
+        >>> NameTakenInPlace.sources_in(source=source)
+        ['(page := _)']
+    """
+
+    @classproperty
+    def saved_name(cls) -> str:
+        """
+        The name the bound name is saved under when the pattern matches.
+        """
+        return "name"
+
+    @classproperty
+    def matcher(cls) -> matchers.OneOf:
+        name = matchers.SaveMatchedNode(matchers.Name(), cls.saved_name)
+        return matchers.OneOf(
+            matchers.MatchAs(name=name),
+            matchers.MatchStar(name=name),
+            matchers.MatchMapping(rest=name),
+            matchers.NamedExpr(target=name),
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class UntracedBindings:
+    """
+    What a module binds in ways that a search for the assignments of a name misses.
+    """
+
+    module: PositionedModule
+    """
+    The module.
+    """
+
+    @cached_property
+    def names(self) -> frozenset[str]:
+        """
+        Every name bound within a pattern or an expression.
+        """
+        return frozenset(
+            NameTakenInPlace.captures(node=occurrence.node)[
+                NameTakenInPlace.saved_name
+            ].value
+            for occurrence in NameTakenInPlace.found_in(module=self.module)
+        )
+
+    @cached_property
+    def any_name(self) -> bool:
+        """
+        Whether the module imports every name of another, which may be any.
+        """
+        return any(
+            isinstance(node, libcst.ImportStar) for node in self.module.positions
+        )
+
+    def may_bind(self, *, reference: libcst.BaseExpression) -> bool:
+        """
+        :param reference: A name, or an attribute of one, in :attr:`module`.
+        :return: Whether the name may be bound out of sight.
+
+        >>> def may_bind(source: str) -> bool:
+        ...     module = PositionedModule(module=libcst.parse_module(source))
+        ...     return UntracedBindings(module=module).may_bind(
+        ...         reference=libcst.parse_expression("page.open")
+        ...     )
+        >>> may_bind("from pages import *"), may_bind("(page := 1)"), may_bind("page = 1")
+        (True, True, False)
+        """
+        full_name = get_full_name_for_node(reference) or ""
+        return self.any_name or full_name.partition(".")[0] in self.names
+
 
 # %% expressions of one kind
 
@@ -35,6 +116,13 @@ class KnownExpressions(ABC):
     """
     The module.
     """
+
+    @cached_property
+    def untraced_bindings(self) -> UntracedBindings:
+        """
+        What :attr:`module` binds out of sight.
+        """
+        return UntracedBindings(module=self.module)
 
     @cached_property
     def values_by_target(
@@ -59,11 +147,16 @@ class KnownExpressions(ABC):
         """
         :param expression: An expression of :attr:`module`.
         :param followed: The assignments that led to the expression.
-        :return: Whether it shows its kind itself, or is a name given nothing else.
+        :return: Whether it shows its kind itself, or is a name given nothing else; no
+            name in the body of a class, which may stand for two things there.
         """
         if not isinstance(expression, libcst.Name):
             return self.shows_kind(expression=expression, followed=followed)
         scope = self.module.metadata.resolve(ScopeProvider)[expression]
+        if isinstance(scope, ClassScope) or self.untraced_bindings.may_bind(
+            reference=expression
+        ):
+            return False
         assignments = scope[expression.value]
         return bool(assignments) and all(
             assignment not in followed
@@ -116,7 +209,7 @@ class NewPath(CodePattern):
         return matchers.Call(
             func=matchers.OneOf(
                 *(
-                    ReferenceTo(qualified_name=name).exact_matcher
+                    ReferenceTo(qualified_name=name).sole_matcher
                     for name in (
                         PATH_CLASS,
                         f"{PATH_CLASS}.{Path.cwd.__name__}",
@@ -170,7 +263,7 @@ class PathAnnotation(CodePattern):
     @classproperty
     def matcher(cls) -> matchers.OneOf:
         annotation = matchers.Annotation(
-            annotation=ReferenceTo(qualified_name=PATH_CLASS).exact_matcher
+            annotation=ReferenceTo(qualified_name=PATH_CLASS).sole_matcher
         )
         return matchers.OneOf(
             matchers.AnnAssign(annotation=annotation),
@@ -210,7 +303,7 @@ class KnownPaths(KnownExpressions):
         self, *, expression: libcst.BaseExpression, followed: frozenset[BaseAssignment]
     ) -> bool:
         if NewPath.matches(node=expression, metadata=self.module.metadata):
-            return True
+            return not self.untraced_bindings.may_bind(reference=expression)
         step = PathOfPath.captures(node=expression)
         return step is not None and self.include(
             expression=step[PathOfPath.saved_start_name], followed=followed

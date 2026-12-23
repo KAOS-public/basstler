@@ -46,6 +46,17 @@ class ReferenceTo:
             lambda names: self.qualified_name in {name.name for name in names},
         )
 
+    @property
+    def sole_matcher(self) -> matchers.MatchMetadataIfTrue:
+        """
+        :attr:`exact_matcher`, but only where the name can refer to nothing else, as one
+        imported in two ways does.
+        """
+        return matchers.MatchMetadataIfTrue(
+            QualifiedNameProvider,
+            lambda names: {self.qualified_name} == {name.name for name in names},
+        )
+
     def is_referred_to(self, *, names: set[QualifiedName]) -> bool:
         """
         :param names: The qualified names a node refers to.

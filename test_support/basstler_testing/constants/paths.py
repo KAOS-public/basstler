@@ -1439,6 +1439,12 @@ class ProgramToFix(PathEnumeration):
     Paths, hosts and texts put after ``file://``.
     """
 
+    UNPROVED_NAMES = DIRECTORY / "unproved-names.py"
+    """
+    Functions and methods named as those of files and paths, of what the program does
+    not prove to be one.
+    """
+
 
 class RuleFixExampleFile(StrEnum):
     """

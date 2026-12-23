@@ -118,6 +118,7 @@ Skips a test where fixed code is meant to give another text than before.
         *(example.before for example in EXAMPLES),
         ProgramToFix.TEXT_FILES,
         ProgramToFix.FILE_URLS,
+        ProgramToFix.UNPROVED_NAMES,
     ],
     ids=lambda program: program.relative_to(DatasetLocation.DIRECTORY).as_posix(),
 )
@@ -138,7 +139,10 @@ def test_a_fixed_program_does_what_it_did(program, tmp_path):
 
 
 @FIXES_CHANGE_PATHS
-@pytest.mark.parametrize("program", [ProgramToFix.TEXT_FILES, ProgramToFix.FILE_URLS])
+@pytest.mark.parametrize(
+    "program",
+    [ProgramToFix.TEXT_FILES, ProgramToFix.FILE_URLS, ProgramToFix.UNPROVED_NAMES],
+)
 def test_a_program_to_fix_runs_to_its_end(program, tmp_path):
     """
     A program that stopped early would show nothing of what comes after.

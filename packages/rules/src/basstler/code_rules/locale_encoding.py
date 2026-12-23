@@ -6,6 +6,7 @@ which on Windows is a code page that cannot encode most of Unicode, and fixes it
 from __future__ import annotations
 
 import builtins
+import io
 from collections.abc import Iterator
 from dataclasses import dataclass
 from encodings import normalize_encoding
@@ -511,10 +512,11 @@ class CompressedTextOpen(CodePattern):
 
 class OpenFunctionCall(CodePattern):
     """
-    A call of the function :func:`open`, also by its name in :mod:`io`.
+    A call of the function :func:`open`, also by its name in :mod:`io` or :mod:`builtins`.
 
-        >>> OpenFunctionCall.sources_in(source="import io; open(a); io.open(a); path.open()")
-        ['open(a)', 'io.open(a)']
+        >>> source = "import io; open(a); io.open(a); path.open(); open(b).read()"
+        >>> OpenFunctionCall.sources_in(source=source)
+        ['open(a)', 'io.open(a)', 'open(b)']
     """
 
     @classproperty
@@ -522,25 +524,59 @@ class OpenFunctionCall(CodePattern):
         """
         The matcher of a name of the function itself, not of another one named so.
         """
-        return matchers.OneOf(
-            ReferenceTo(
-                qualified_name=f"{builtins.__name__}.{TextFunction.OPEN}"
-            ).exact_matcher,
-            cls.reference_through_io,
+        return cls.named_as(
+            reference=matchers.OneOf(
+                *(
+                    ReferenceTo(qualified_name=name).sole_matcher
+                    for name in cls.qualified_names
+                )
+            )
         )
 
     @classproperty
-    def reference_through_io(cls) -> matchers.MatchMetadataIfTrue:
+    def qualified_names(cls) -> tuple[str, ...]:
         """
-        The matcher of the function called by its name in :mod:`io`.
+        The full names of the function.
         """
-        return ReferenceTo(qualified_name=f"io.{TextFunction.OPEN}").exact_matcher
+        return tuple(
+            f"{module.__name__}.{TextFunction.OPEN}" for module in (builtins, io)
+        )
+
+    @classproperty
+    def full_name(cls) -> matchers.OneOf:
+        """
+        The matcher of one of :attr:`qualified_names`, which the methods of what the
+        function returns have too.
+        """
+        return matchers.OneOf(
+            *(
+                ReferenceTo(qualified_name=name).exact_matcher
+                for name in cls.qualified_names
+            )
+        )
+
+    @staticmethod
+    def named_as(*, reference: matchers.OneOf) -> matchers.OneOf:
+        """
+        :param reference: The matcher of what the name refers to.
+        :return: The matcher of such a name or member of a module, but of no method of
+            what the function returns.
+        """
+        return matchers.OneOf(
+            matchers.Name(metadata=reference),
+            matchers.Attribute(
+                value=matchers.Name(),
+                attr=matchers.Name(TextFunction.OPEN),
+                metadata=reference,
+            ),
+        )
 
     @classproperty
     def matcher(cls) -> matchers.Call:
         return matchers.Call(
             func=matchers.OneOf(
-                matchers.Name(TextFunction.OPEN), cls.reference_through_io
+                matchers.Name(TextFunction.OPEN),
+                cls.named_as(reference=cls.full_name),
             )
         )
 
@@ -560,7 +596,7 @@ class OpenMethodCall(CodePattern):
                 attr=matchers.Name(TextFunction.OPEN),
                 metadata=matchers.DoesNotMatch(
                     matchers.OneOf(
-                        OpenFunctionCall.reference_through_io,
+                        OpenFunctionCall.full_name,
                         CompressedFileOpener.matcher,
                         ReferenceTo(qualified_name=OPEN_IN_BROWSER).exact_matcher,
                     )
@@ -648,6 +684,9 @@ class ComputedModeOpen(CodePattern):
         ['open(path, mode)']
         >>> ComputedModeOpen.sources_in(source="path.open('r' if text else 'rb')")
         ["path.open('r' if text else 'rb')"]
+        >>> source = "import io as i; from io import open as o; i.open(path, mode); o(path, mode)"
+        >>> ComputedModeOpen.sources_in(source=source)
+        ['i.open(path, mode)', 'o(path, mode)']
     """
 
     @classproperty
@@ -938,7 +977,7 @@ class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
             an encoding.
         """
         if TextFunctionReference.matches(node=function, metadata=paths.module.metadata):
-            return True
+            return not paths.untraced_bindings.may_bind(reference=function)
         return isinstance(function, libcst.Attribute) and paths.include(
             expression=function.value
         )

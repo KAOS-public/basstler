@@ -10,6 +10,7 @@ import sys
 from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
+from functools import cached_property
 from pathlib import Path, PurePath
 from typing import override
 
@@ -23,7 +24,7 @@ from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.specification import Specification
 from basstler.code_modification.symbolic_expression import SymbolicExpression
 from basstler.code_modification.syntax import ExpressionSyntax
-from basstler.code_rules.known_expressions import KnownExpressions
+from basstler.code_rules.known_expressions import KnownExpressions, KnownPaths
 from basstler.code_rules.plain_interpolation import PlainInterpolation
 from basstler.code_rules.fixes import (
     BehaviourDeclaration,
@@ -130,11 +131,7 @@ class PlainPath(CodePattern):
                 attr=matchers.DoesNotMatch(text),
             ),
             matchers.BinaryOperation(
-                left=matchers.MatchIfTrue(
-                    lambda start: (
-                        AbsolutePathCall.matches(node=start) or cls.matches(node=start)
-                    )
-                ),
+                left=matchers.MatchIfTrue(lambda start: cls.matches(node=start)),
                 operator=matchers.Divide(),
             ),
         )
@@ -274,11 +271,23 @@ class AbsolutePaths(KnownExpressions):
     The paths of a module that show themselves absolute.
     """
 
+    @cached_property
+    def paths(self) -> KnownPaths:
+        """
+        The paths of :attr:`module`, absolute or not.
+        """
+        return KnownPaths(module=self.module)
+
     @override
     def shows_kind(
         self, *, expression: libcst.BaseExpression, followed: frozenset[BaseAssignment]
     ) -> bool:
-        return AbsolutePathCall.matches(node=expression)
+        if AbsolutePathCall.matches(node=expression):
+            return self.paths.include(expression=expression)
+        return isinstance(expression, libcst.BinaryOperation) and (
+            isinstance(expression.operator, libcst.Divide)
+            and self.include(expression=expression.left, followed=followed)
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -386,8 +395,9 @@ class FileUriChecker(FixableChecker[PathAfterFileScheme]):
                 continue
             as_text = PathAsText.captures(node=following)
             path = as_text[PathAsText.saved_path_name] if as_text else following
-            is_absolute = absolute_paths.include(expression=path) or (
-                InterpolatedPath.matches(node=occurrence.node)
+            is_text = as_text or isinstance(occurrence.node, libcst.FormattedString)
+            is_absolute = InterpolatedPath.matches(node=occurrence.node) or (
+                is_text and absolute_paths.include(expression=path)
             )
             yield PathAfterFileScheme(
                 location=occurrence.location,
