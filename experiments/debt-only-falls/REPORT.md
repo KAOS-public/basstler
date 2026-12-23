@@ -1,5 +1,7 @@
 # Debt may only fall: report
 
+An independent judge checked this report: see [JUDGE.md](JUDGE.md).
+
 **Recommendation: drop it as a gate.** The comparison itself works, but the rules it would switch on mostly name things
 nobody would fix, and it misses three of the four success numbers. One bug found on the way deserves a small pull request.
 
