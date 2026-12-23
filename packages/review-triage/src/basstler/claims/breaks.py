@@ -197,9 +197,7 @@ class RemoveCall(BreakRule):
 
     def breaks(self, *, node: ast.AST) -> Iterator[BrokenNode]:
         if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call | ast.Await):
-            yield BrokenNode(
-                node=node, replacement="pass", kind=BreakKind.CALL_REMOVED
-            )
+            yield BrokenNode(node=node, replacement="pass", kind=BreakKind.CALL_REMOVED)
 
 
 class RemoveRaise(BreakRule):
@@ -702,6 +700,4 @@ class BreakChoice(Enum):
         """
         file = BreakableFile(code=code)
         undoings = file.undoings() if self is BreakChoice.CHOSEN else ()
-        return tuple(
-            dict.fromkeys((*undoings, *file.breaks_by(rules=self.rules)))
-        )
+        return tuple(dict.fromkeys((*undoings, *file.breaks_by(rules=self.rules))))

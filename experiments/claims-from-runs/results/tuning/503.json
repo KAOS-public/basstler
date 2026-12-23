@@ -1,0 +1,32 @@
+{
+ "title": "Pull request #503",
+ "base": "b0490d2433f80185f1177123dddf737bd22ce3c7",
+ "head": "98d9f1ad5afbb5d26e301caecd1c0f71703d42d1",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "packages/basstler/tests/test_windows_tests_workflow.py::test_the_browser_is_kept_until_the_locked_playwright_changes",
+   "kind": "New",
+   "reason": "Cannot run on the base: it stops before its check.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  }
+ ],
+ "functions": [],
+ "test_files_left_out": [],
+ "unbroken_files": [
+  ".github/workflows/windows-tests.yml"
+ ],
+ "seconds": {
+  "copies and environments": 14.0,
+  "tests at the head": 1.2,
+  "tests on the base": 2.6,
+  "breaks": 0.0,
+  "all": 17.8
+ }
+}

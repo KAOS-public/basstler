@@ -275,7 +275,11 @@ class Investigation:
         return (
             *changed,
             *sorted(
-                (path for path in graph.tests if path in reached and path not in changed),
+                (
+                    path
+                    for path in graph.tests
+                    if path in reached and path not in changed
+                ),
                 key=lambda path: (reached[path], path),
             ),
         )
@@ -322,11 +326,10 @@ class Investigation:
             for line in self.functions_by_line
             for test in recorded.tests_by_line.get(line, ())
         }
-        mine = {
-            case for case in recorded.endings if case.partition("[")[0] in touched
-        }
+        mine = {case for case in recorded.endings if case.partition("[")[0] in touched}
         base_files = [
-            TestFiles.file_of(test=test) for test in (*sorted(touched), *sorted(running))
+            TestFiles.file_of(test=test)
+            for test in (*sorted(touched), *sorted(running))
         ]
         # The base's own tests, then the head's in the same copy.
         touched_alone = ProbeSettings(

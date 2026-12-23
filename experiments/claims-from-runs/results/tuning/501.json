@@ -1,0 +1,68 @@
+{
+ "title": "Pull request #501",
+ "base": "f96815e372035534bca66053fd98be8a9279e86f",
+ "head": "b0490d2433f80185f1177123dddf737bd22ce3c7",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_a_cache_answers_only_to_its_exact_key",
+   "kind": "New",
+   "reason": "Cannot run on the base: it stops before its check.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_a_cache_key_names_how_the_shard_installs",
+   "kind": "New",
+   "reason": "Cannot run on the base: it stops before its check.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_a_cache_key_names_the_lock_and_the_requirements_it_was_resolved_from",
+   "kind": "New",
+   "reason": "Cannot run on the base: it stops before its check.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_each_cached_download_is_restored_before_the_suites_run",
+   "kind": "New",
+   "reason": "Cannot run on the base: it stops before its check.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [],
+   "details": []
+  }
+ ],
+ "functions": [],
+ "test_files_left_out": [],
+ "unbroken_files": [
+  ".github/workflows/tests.yml"
+ ],
+ "seconds": {
+  "copies and environments": 13.9,
+  "tests at the head": 1.1,
+  "tests on the base": 2.8,
+  "breaks": 0.0,
+  "all": 17.8
+ }
+}

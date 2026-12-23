@@ -1,0 +1,239 @@
+{
+ "title": "Pull request #499",
+ "base": "8e762b27d94ca3071e8d66e787b3257977225380",
+ "head": "f3b4e95c06d17d18f497271ba0d41382bce6529e",
+ "way": "chosen and usual",
+ "tests": [
+  {
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_a_shard_holding_none_of_a_suites_tests_does_not_fail",
+   "kind": "Fixed",
+   "reason": "Fails on the base on its own assertion, passes on the head.",
+   "change": "added",
+   "assertion": "assert f\"-ne {exit_code.value}\" in shard_script()",
+   "failing_value": "assert '-ne 5' in 'failed=\"\"\\nfor directory in packages/*/; do\\n  part=\"$(basename \"${directory}\")\"\\n  name=\"$(sed -n \\'s/^name = \"\\\\(.*...:\"\\ndone\\nif [ -n \"${failed}\" ]; then\\n  echo \"Tests failed for:${failed}\" >> \"${GITHUB_STEP_SUMMARY}\"\\n  exit 1\\nfi\\n'\n +  where 'failed=\"\"\\nfor directory in packages/*/; do\\n  part=\"$(basename \"${directory}\")\"\\n  name=\"$(sed -n \\'s/^name = \"\\\\(.*...:\"\\ndone\\nif [ -n \"${failed}\" ]; then\\n  echo \"Tests failed for:${failed}\" >> \"${GITHUB_STEP_SUMMARY}\"\\n  exit 1\\nfi\\n' = shard_script()",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_each_suite_runs_only_its_shard",
+   "kind": "Fixed",
+   "reason": "Fails on the base on its own assertion, passes on the head.",
+   "change": "added",
+   "assertion": "assert fragment in shard_script()",
+   "failing_value": "assert '-p basstler_testing.suite_shard' in 'failed=\"\"\\nfor directory in packages/*/; do\\n  part=\"$(basename \"${directory}\")\"\\n  name=\"$(sed -n \\'s/^name = \"\\\\(.*...:\"\\ndone\\nif [ -n \"${failed}\" ]; then\\n  echo \"Tests failed for:${failed}\" >> \"${GITHUB_STEP_SUMMARY}\"\\n  exit 1\\nfi\\n'\n +  where 'failed=\"\"\\nfor directory in packages/*/; do\\n  part=\"$(basename \"${directory}\")\"\\n  name=\"$(sed -n \\'s/^name = \"\\\\(.*...:\"\\ndone\\nif [ -n \"${failed}\" ]; then\\n  echo \"Tests failed for:${failed}\" >> \"${GITHUB_STEP_SUMMARY}\"\\n  exit 1\\nfi\\n' = shard_script()",
+   "cases": 3,
+   "all_cases": 3,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_every_python_the_shards_run_on_names_how_it_installs",
+   "kind": "New",
+   "reason": "Cannot run on the base: it stops before its check.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_one_job_reports_whether_every_shard_passed",
+   "kind": "New",
+   "reason": "Cannot run on the base: it stops before its check.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_the_job_fails_unless_the_shards_succeeded",
+   "kind": "New",
+   "reason": "Cannot run on the base: it stops before its check.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_the_job_reports_even_when_a_shard_did_not_pass",
+   "kind": "New",
+   "reason": "Cannot run on the base: it stops before its check.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_the_shards_are_numbered_from_zero_up_to_their_count",
+   "kind": "New",
+   "reason": "Cannot run on the base: it stops before its check.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_a_push_to_main_runs_the_shards_whatever_the_files_changed",
+   "kind": "Not touched",
+   "reason": "Passes on both, and runs no changed line of Python.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_the_suites_a_shard_failed_are_named_in_the_summary",
+   "kind": "Not touched",
+   "reason": "Passes on both, and runs no changed line of Python.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": ".github/actions_budget.py",
+   "function": "actions_budget",
+   "is_new": false,
+   "first_line": 14,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": ".github/actions_budget.py",
+     "line": 18,
+     "function": "actions_budget",
+     "kind": "a named argument is dropped",
+     "original": "ActionsBudget(\n        overrides={\n            # The Windows shards it calls run only for a push to main, yet are counted\n            # on every pull-request push; so are the two combinations its matrix includes,\n            # which add keys to existing ones.\n            \"tests.yml\": WorkflowLimits(jobs_per_push_run=17),\n            # The choice of distributions and the four Windows shards it calls; a draft\n            # runs none of them, and a change affecting no distribution only the first.\n            \"windows-pull-request-tests.yml\": WorkflowLimits(jobs_per_push_run=5),\n        },\n    )",
+     "replacement": "ActionsBudget()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -16,13 +16,3 @@\n     :return: This repository's Actions budget.\n     \"\"\"\n-    return ActionsBudget(\n-        overrides={\n-            # The Windows shards it calls run only for a push to main, yet are counted\n-            # on every pull-request push; so are the two combinations its matrix includes,\n-            # which add keys to existing ones.\n-            \"tests.yml\": WorkflowLimits(jobs_per_push_run=17),\n-            # The choice of distributions and the four Windows shards it calls; a draft\n-            # runs none of them, and a change affecting no distribution only the first.\n-            \"windows-pull-request-tests.yml\": WorkflowLimits(jobs_per_push_run=5),\n-        },\n-    )+    return ActionsBudget()"
+    },
+    {
+     "path": ".github/actions_budget.py",
+     "line": 18,
+     "function": "actions_budget",
+     "kind": "None is returned instead",
+     "original": "ActionsBudget(\n        overrides={\n            # The Windows shards it calls run only for a push to main, yet are counted\n            # on every pull-request push; so are the two combinations its matrix includes,\n            # which add keys to existing ones.\n            \"tests.yml\": WorkflowLimits(jobs_per_push_run=17),\n            # The choice of distributions and the four Windows shards it calls; a draft\n            # runs none of them, and a change affecting no distribution only the first.\n            \"windows-pull-request-tests.yml\": WorkflowLimits(jobs_per_push_run=5),\n        },\n    )",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -16,13 +16,3 @@\n     :return: This repository's Actions budget.\n     \"\"\"\n-    return ActionsBudget(\n-        overrides={\n-            # The Windows shards it calls run only for a push to main, yet are counted\n-            # on every pull-request push; so are the two combinations its matrix includes,\n-            # which add keys to existing ones.\n-            \"tests.yml\": WorkflowLimits(jobs_per_push_run=17),\n-            # The choice of distributions and the four Windows shards it calls; a draft\n-            # runs none of them, and a change affecting no distribution only the first.\n-            \"windows-pull-request-tests.yml\": WorkflowLimits(jobs_per_push_run=5),\n-        },\n-    )+    return None"
+    },
+    {
+     "path": ".github/actions_budget.py",
+     "line": 21,
+     "function": "actions_budget",
+     "kind": "this part of the change is undone",
+     "original": "            # on every pull-request push; so are the two combinations its matrix includes,\n            # which add keys to existing ones.\n            \"tests.yml\": WorkflowLimits(jobs_per_push_run=17),\n",
+     "replacement": "            # on every pull-request push.\n            \"tests.yml\": WorkflowLimits(jobs_per_push_run=8),\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -19,7 +19,6 @@\n         overrides={\n             # The Windows shards it calls run only for a push to main, yet are counted\n-            # on every pull-request push; so are the two combinations its matrix includes,\n-            # which add keys to existing ones.\n-            \"tests.yml\": WorkflowLimits(jobs_per_push_run=17),\n+            # on every pull-request push.\n+            \"tests.yml\": WorkflowLimits(jobs_per_push_run=8),\n             # The choice of distributions and the four Windows shards it calls; a draft\n             # runs none of them, and a change affecting no distribution only the first.\n"
+    },
+    {
+     "path": ".github/actions_budget.py",
+     "line": 23,
+     "function": "actions_budget",
+     "kind": "a named argument is dropped",
+     "original": "WorkflowLimits(jobs_per_push_run=17)",
+     "replacement": "WorkflowLimits()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -21,5 +21,5 @@\n             # on every pull-request push; so are the two combinations its matrix includes,\n             # which add keys to existing ones.\n-            \"tests.yml\": WorkflowLimits(jobs_per_push_run=17),\n+            \"tests.yml\": WorkflowLimits(),\n             # The choice of distributions and the four Windows shards it calls; a draft\n             # runs none of them, and a change affecting no distribution only the first.\n"
+    },
+    {
+     "path": ".github/actions_budget.py",
+     "line": 23,
+     "function": "actions_budget",
+     "kind": "a number is one higher",
+     "original": "17",
+     "replacement": "18",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -21,5 +21,5 @@\n             # on every pull-request push; so are the two combinations its matrix includes,\n             # which add keys to existing ones.\n-            \"tests.yml\": WorkflowLimits(jobs_per_push_run=17),\n+            \"tests.yml\": WorkflowLimits(jobs_per_push_run=18),\n             # The choice of distributions and the four Windows shards it calls; a draft\n             # runs none of them, and a change affecting no distribution only the first.\n"
+    },
+    {
+     "path": ".github/actions_budget.py",
+     "line": 23,
+     "function": "actions_budget",
+     "kind": "a text is changed",
+     "original": "\"tests.yml\"",
+     "replacement": "'XXtests.ymlXX'",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -21,5 +21,5 @@\n             # on every pull-request push; so are the two combinations its matrix includes,\n             # which add keys to existing ones.\n-            \"tests.yml\": WorkflowLimits(jobs_per_push_run=17),\n+            'XXtests.ymlXX': WorkflowLimits(jobs_per_push_run=17),\n             # The choice of distributions and the four Windows shards it calls; a draft\n             # runs none of them, and a change affecting no distribution only the first.\n"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [],
+ "unbroken_files": [
+  ".github/workflows/tests.yml"
+ ],
+ "seconds": {
+  "copies and environments": 14.0,
+  "tests at the head": 2.2,
+  "tests on the base": 2.0,
+  "breaks": 0.0,
+  "breaks only the further ways make": 0.0,
+  "all": 18.2
+ }
+}

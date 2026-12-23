@@ -209,8 +209,7 @@ class TestChange:
         return tuple(
             one
             for one in found
-            if (one.base and one.head)
-            or (one.head or one.base).meaning not in moved
+            if (one.base and one.head) or (one.head or one.base).meaning not in moved
         )
 
     @property

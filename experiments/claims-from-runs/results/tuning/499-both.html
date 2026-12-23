@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the tests prove</title>
+<style>
+:root { --ground:#f6f7f5; --card:#fff; --ink:#1c2321; --quiet:#5b6663; --line:#dbe0dd;
+  --good:#1d6b45; --good-ground:#e3f1e9; --bad:#a3341c; --bad-ground:#fbe9e4;
+  --warn:#7d5600; --warn-ground:#faf0d7; --code:#eef1ef; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --ground:#141917; --card:#1c2320; --ink:#e6ebe8;
+  --quiet:#9aa7a2; --line:#323c38; --good:#7fd0a5; --good-ground:#1b3529; --bad:#f2a18d;
+  --bad-ground:#40211a; --warn:#e8c26a; --warn-ground:#3a2f14; --code:#262f2b; } }
+:root[data-theme=dark] { --ground:#141917; --card:#1c2320; --ink:#e6ebe8;
+  --quiet:#9aa7a2; --line:#323c38; --good:#7fd0a5; --good-ground:#1b3529; --bad:#f2a18d;
+  --bad-ground:#40211a; --warn:#e8c26a; --warn-ground:#3a2f14; --code:#262f2b; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--ground); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+main { max-width:56rem; margin:0 auto; padding:1.5rem 1rem 4rem; }
+h1 { font-size:1.6rem; line-height:1.25; margin:0 0 .25rem; text-wrap:balance; }
+h2 { font-size:1.2rem; margin:2.25rem 0 .25rem; }
+h3 { font-size:1rem; margin:1.25rem 0 .5rem; overflow-wrap:anywhere; }
+p { margin:.25rem 0 .75rem; max-width:44rem; }
+.quiet { color:var(--quiet); }
+.small { font-size:.875rem; }
+code,pre { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.8125rem; }
+code { overflow-wrap:anywhere; }
+pre { background:var(--code); padding:.6rem .75rem; margin:.4rem 0; border-radius:6px;
+  overflow-x:auto; max-height:22rem; }
+.answer { list-style:none; margin:1rem 0; padding:0; }
+.answer li { padding:.45rem 0; border-top:1px solid var(--line); display:flex; gap:.75rem; }
+.answer b { flex:0 0 3rem; text-align:right; font-variant-numeric:tabular-nums; }
+.item { background:var(--card); border:1px solid var(--line); border-radius:8px;
+  padding:.7rem .85rem; margin:.6rem 0; }
+.item p { margin:.25rem 0; }
+.word { font-weight:600; font-size:.8125rem; padding:.1rem .45rem; border-radius:4px;
+  background:var(--code); white-space:nowrap; }
+.good { color:var(--good); background:var(--good-ground); }
+.bad { color:var(--bad); background:var(--bad-ground); }
+.warn { color:var(--warn); background:var(--warn-ground); }
+.removed { color:var(--bad); } .added { color:var(--good); }
+summary { cursor:pointer; padding:.3rem 0; }
+summary:focus-visible { outline:2px solid var(--good); outline-offset:2px; }
+ul.plain { margin:.25rem 0; padding-left:1.1rem; }
+</style>
+</head>
+<body>
+<main id="page"></main>
+<script>
+const claims = {
+ "title": "Pull request #499",
+ "base": "8e762b27d94ca3071e8d66e787b3257977225380",
+ "head": "f3b4e95c06d17d18f497271ba0d41382bce6529e",
+ "way": "chosen and usual",
+ "tests": [
+  {
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_a_shard_holding_none_of_a_suites_tests_does_not_fail",
+   "kind": "Fixed",
+   "reason": "Fails on the base on its own assertion, passes on the head.",
+   "change": "added",
+   "assertion": "assert f\"-ne {exit_code.value}\" in shard_script()",
+   "failing_value": "assert '-ne 5' in 'failed=\"\"\\nfor directory in packages/*/; do\\n  part=\"$(basename \"${directory}\")\"\\n  name=\"$(sed -n \\'s/^name = \"\\\\(.*...:\"\\ndone\\nif [ -n \"${failed}\" ]; then\\n  echo \"Tests failed for:${failed}\" >> \"${GITHUB_STEP_SUMMARY}\"\\n  exit 1\\nfi\\n'\n +  where 'failed=\"\"\\nfor directory in packages/*/; do\\n  part=\"$(basename \"${directory}\")\"\\n  name=\"$(sed -n \\'s/^name = \"\\\\(.*...:\"\\ndone\\nif [ -n \"${failed}\" ]; then\\n  echo \"Tests failed for:${failed}\" >> \"${GITHUB_STEP_SUMMARY}\"\\n  exit 1\\nfi\\n' = shard_script()",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_each_suite_runs_only_its_shard",
+   "kind": "Fixed",
+   "reason": "Fails on the base on its own assertion, passes on the head.",
+   "change": "added",
+   "assertion": "assert fragment in shard_script()",
+   "failing_value": "assert '-p basstler_testing.suite_shard' in 'failed=\"\"\\nfor directory in packages/*/; do\\n  part=\"$(basename \"${directory}\")\"\\n  name=\"$(sed -n \\'s/^name = \"\\\\(.*...:\"\\ndone\\nif [ -n \"${failed}\" ]; then\\n  echo \"Tests failed for:${failed}\" >> \"${GITHUB_STEP_SUMMARY}\"\\n  exit 1\\nfi\\n'\n +  where 'failed=\"\"\\nfor directory in packages/*/; do\\n  part=\"$(basename \"${directory}\")\"\\n  name=\"$(sed -n \\'s/^name = \"\\\\(.*...:\"\\ndone\\nif [ -n \"${failed}\" ]; then\\n  echo \"Tests failed for:${failed}\" >> \"${GITHUB_STEP_SUMMARY}\"\\n  exit 1\\nfi\\n' = shard_script()",
+   "cases": 3,
+   "all_cases": 3,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_every_python_the_shards_run_on_names_how_it_installs",
+   "kind": "New",
+   "reason": "Cannot run on the base: it stops before its check.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_one_job_reports_whether_every_shard_passed",
+   "kind": "New",
+   "reason": "Cannot run on the base: it stops before its check.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_the_job_fails_unless_the_shards_succeeded",
+   "kind": "New",
+   "reason": "Cannot run on the base: it stops before its check.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_the_job_reports_even_when_a_shard_did_not_pass",
+   "kind": "New",
+   "reason": "Cannot run on the base: it stops before its check.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_the_shards_are_numbered_from_zero_up_to_their_count",
+   "kind": "New",
+   "reason": "Cannot run on the base: it stops before its check.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_a_push_to_main_runs_the_shards_whatever_the_files_changed",
+   "kind": "Not touched",
+   "reason": "Passes on both, and runs no changed line of Python.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_the_suites_a_shard_failed_are_named_in_the_summary",
+   "kind": "Not touched",
+   "reason": "Passes on both, and runs no changed line of Python.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": ".github/actions_budget.py",
+   "function": "actions_budget",
+   "is_new": false,
+   "first_line": 14,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": ".github/actions_budget.py",
+     "line": 18,
+     "function": "actions_budget",
+     "kind": "a named argument is dropped",
+     "original": "ActionsBudget(\n        overrides={\n            # The Windows shards it calls run only for a push to main, yet are counted\n            # on every pull-request push; so are the two combinations its matrix includes,\n            # which add keys to existing ones.\n            \"tests.yml\": WorkflowLimits(jobs_per_push_run=17),\n            # The choice of distributions and the four Windows shards it calls; a draft\n            # runs none of them, and a change affecting no distribution only the first.\n            \"windows-pull-request-tests.yml\": WorkflowLimits(jobs_per_push_run=5),\n        },\n    )",
+     "replacement": "ActionsBudget()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -16,13 +16,3 @@\n     :return: This repository's Actions budget.\n     \"\"\"\n-    return ActionsBudget(\n-        overrides={\n-            # The Windows shards it calls run only for a push to main, yet are counted\n-            # on every pull-request push; so are the two combinations its matrix includes,\n-            # which add keys to existing ones.\n-            \"tests.yml\": WorkflowLimits(jobs_per_push_run=17),\n-            # The choice of distributions and the four Windows shards it calls; a draft\n-            # runs none of them, and a change affecting no distribution only the first.\n-            \"windows-pull-request-tests.yml\": WorkflowLimits(jobs_per_push_run=5),\n-        },\n-    )+    return ActionsBudget()"
+    },
+    {
+     "path": ".github/actions_budget.py",
+     "line": 18,
+     "function": "actions_budget",
+     "kind": "None is returned instead",
+     "original": "ActionsBudget(\n        overrides={\n            # The Windows shards it calls run only for a push to main, yet are counted\n            # on every pull-request push; so are the two combinations its matrix includes,\n            # which add keys to existing ones.\n            \"tests.yml\": WorkflowLimits(jobs_per_push_run=17),\n            # The choice of distributions and the four Windows shards it calls; a draft\n            # runs none of them, and a change affecting no distribution only the first.\n            \"windows-pull-request-tests.yml\": WorkflowLimits(jobs_per_push_run=5),\n        },\n    )",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -16,13 +16,3 @@\n     :return: This repository's Actions budget.\n     \"\"\"\n-    return ActionsBudget(\n-        overrides={\n-            # The Windows shards it calls run only for a push to main, yet are counted\n-            # on every pull-request push; so are the two combinations its matrix includes,\n-            # which add keys to existing ones.\n-            \"tests.yml\": WorkflowLimits(jobs_per_push_run=17),\n-            # The choice of distributions and the four Windows shards it calls; a draft\n-            # runs none of them, and a change affecting no distribution only the first.\n-            \"windows-pull-request-tests.yml\": WorkflowLimits(jobs_per_push_run=5),\n-        },\n-    )+    return None"
+    },
+    {
+     "path": ".github/actions_budget.py",
+     "line": 21,
+     "function": "actions_budget",
+     "kind": "this part of the change is undone",
+     "original": "            # on every pull-request push; so are the two combinations its matrix includes,\n            # which add keys to existing ones.\n            \"tests.yml\": WorkflowLimits(jobs_per_push_run=17),\n",
+     "replacement": "            # on every pull-request push.\n            \"tests.yml\": WorkflowLimits(jobs_per_push_run=8),\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -19,7 +19,6 @@\n         overrides={\n             # The Windows shards it calls run only for a push to main, yet are counted\n-            # on every pull-request push; so are the two combinations its matrix includes,\n-            # which add keys to existing ones.\n-            \"tests.yml\": WorkflowLimits(jobs_per_push_run=17),\n+            # on every pull-request push.\n+            \"tests.yml\": WorkflowLimits(jobs_per_push_run=8),\n             # The choice of distributions and the four Windows shards it calls; a draft\n             # runs none of them, and a change affecting no distribution only the first.\n"
+    },
+    {
+     "path": ".github/actions_budget.py",
+     "line": 23,
+     "function": "actions_budget",
+     "kind": "a named argument is dropped",
+     "original": "WorkflowLimits(jobs_per_push_run=17)",
+     "replacement": "WorkflowLimits()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -21,5 +21,5 @@\n             # on every pull-request push; so are the two combinations its matrix includes,\n             # which add keys to existing ones.\n-            \"tests.yml\": WorkflowLimits(jobs_per_push_run=17),\n+            \"tests.yml\": WorkflowLimits(),\n             # The choice of distributions and the four Windows shards it calls; a draft\n             # runs none of them, and a change affecting no distribution only the first.\n"
+    },
+    {
+     "path": ".github/actions_budget.py",
+     "line": 23,
+     "function": "actions_budget",
+     "kind": "a number is one higher",
+     "original": "17",
+     "replacement": "18",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -21,5 +21,5 @@\n             # on every pull-request push; so are the two combinations its matrix includes,\n             # which add keys to existing ones.\n-            \"tests.yml\": WorkflowLimits(jobs_per_push_run=17),\n+            \"tests.yml\": WorkflowLimits(jobs_per_push_run=18),\n             # The choice of distributions and the four Windows shards it calls; a draft\n             # runs none of them, and a change affecting no distribution only the first.\n"
+    },
+    {
+     "path": ".github/actions_budget.py",
+     "line": 23,
+     "function": "actions_budget",
+     "kind": "a text is changed",
+     "original": "\"tests.yml\"",
+     "replacement": "'XXtests.ymlXX'",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -21,5 +21,5 @@\n             # on every pull-request push; so are the two combinations its matrix includes,\n             # which add keys to existing ones.\n-            \"tests.yml\": WorkflowLimits(jobs_per_push_run=17),\n+            'XXtests.ymlXX': WorkflowLimits(jobs_per_push_run=17),\n             # The choice of distributions and the four Windows shards it calls; a draft\n             # runs none of them, and a change affecting no distribution only the first.\n"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [],
+ "unbroken_files": [
+  ".github/workflows/tests.yml"
+ ],
+ "seconds": {
+  "copies and environments": 14.0,
+  "tests at the head": 2.2,
+  "tests on the base": 2.0,
+  "breaks": 0.0,
+  "breaks only the further ways make": 0.0,
+  "all": 18.2
+ }
+};
+
+// Builds one element; texts are always set as text, never as markup.
+function element(name, options = {}, ...children) {
+  const made = document.createElement(name);
+  if (options.class) made.className = options.class;
+  if (options.text !== undefined) made.textContent = options.text;
+  made.append(...children.filter(Boolean));
+  return made;
+}
+const shortName = (test) => test.split("::").slice(1).join("::");
+const fileName = (test) => test.split("::")[0];
+const count = (number, one, many) => `${number} ${number === 1 ? one : many}`;
+const TONES = { "Fixed": "good", "Weakened": "bad", "Failing": "bad", "Crashed before": "good",
+  "Unsettled": "warn", "Not held": "bad", "Not run": "warn", "Held": "good" };
+const word = (text) => element("span", { class: `word ${TONES[text] || ""}`, text });
+
+function diff(text) {
+  const block = element("pre");
+  for (const line of text.split("\n")) {
+    const tone = line.startsWith("-") ? "removed" : line.startsWith("+") ? "added" : "";
+    block.append(element("span", { class: tone, text: line + "\n" }));
+  }
+  return block;
+}
+
+function testItem(claim) {
+  const cases = claim.all_cases > 1
+    ? ` ${claim.cases} of its ${claim.all_cases} cases.` : "";
+  return element("div", { class: "item" },
+    element("p", {}, word(claim.kind), " ", element("code", { text: shortName(claim.test) })),
+    element("p", { class: "small", text: claim.reason + cases }),
+    claim.assertion && element("pre", { text: claim.assertion }),
+    claim.failing_value && element("p", { class: "small quiet", text: "On the base it said:" }),
+    claim.failing_value && element("pre", { text: claim.failing_value }),
+    ...claim.details.map((detail) => element("pre", { text: detail })),
+    element("p", { class: "small quiet" }, `${claim.change} · `,
+      element("code", { text: fileName(claim.test) })));
+}
+
+function breakItem(one) {
+  return element("div", { class: "item" },
+    element("p", {}, word(one.verdict), " ", `line ${one.line}: ${one.kind}`),
+    diff(one.diff),
+    element("p", { class: "small quiet", text:
+      one.verdict === "Not held" ? `${count(one.tests, "test runs this line and still passes",
+        "tests run this line and all still pass")}.`
+      : one.verdict === "Not run" ? "No test that ran reaches this line."
+      : one.verdict === "Held" ? `Noticed by ${one.noticed_by}` : "" }));
+}
+
+function folded(title, ...children) {
+  return element("details", {}, element("summary", { text: title }), ...children);
+}
+
+const page = document.getElementById("page");
+const tests = (kind) => claims.tests.filter((one) => one.kind === kind);
+const breaks = claims.functions.flatMap((one) => one.breaks);
+const broken = (verdict) => breaks.filter((one) => one.verdict === verdict);
+const tried = breaks.length - broken("Not run").length - broken("Not tried").length;
+
+page.append(
+  element("h1", { text: `${claims.title}: what the tests prove` }),
+  element("p", { class: "quiet small", text: `Base ${claims.base.slice(0, 9)}, head ${claims.head.slice(0, 9)}. `
+    + `Every line below comes from running tests, ${Math.round(claims.seconds.all / 6) / 10} minutes in all.` }));
+
+const answer = element("ul", { class: "answer" });
+for (const [number, text] of [
+  [tests("Fixed").length, "tests fail on the base on their own assertion and pass now: something was fixed or changed"],
+  [tests("Crashed before").length, "tests met an error in the base's code and pass now"],
+  [tests("New").length, "tests cannot run on the base, as what they need is new: they prove no fix"],
+  [tests("Kept").length, "tests run changed lines and pass before and after"],
+  [tests("Weakened").length, "tests check less than before, or now expect something else"],
+  [broken("Not held").length, `of ${tried} deliberate breaks of the changed lines went unnoticed`],
+  [broken("Not run").length, "more breaks are on lines no test runs"],
+]) answer.append(element("li", {}, element("b", { text: number }), element("span", { text })));
+page.append(answer);
+
+const SECTIONS = [
+  ["Failing", "Failing", "These fail on the head where this ran."],
+  ["Weakened", "Weakened tests", "Read these first: a green result says less than it did."],
+  ["Fixed", "Fixed", "Run on the base's code, each of these fails on its own assertion; on the head it passes. Both were run twice."],
+  ["Crashed before", "Crashed before", "On the base the tested code raised an error before the test could check anything."],
+];
+for (const [kind, title, text] of SECTIONS) {
+  const found = tests(kind);
+  if (!found.length) continue;
+  page.append(element("h2", { text: `${title} (${found.length})` }),
+    element("p", { class: "quiet", text }), ...found.slice(0, 12).map(testItem));
+  if (found.length > 12) page.append(folded(`${found.length - 12} more`, ...found.slice(12).map(testItem)));
+}
+
+page.append(element("h2", { text: `Not held (${broken("Not held").length})` }),
+  element("p", { class: "quiet", text: "Each of these is a changed line broken on purpose, after which every test that runs it still passed. Some breaks change nothing that matters; the rest are gaps." }));
+for (const claim of claims.functions) {
+  const missed = claim.breaks.filter((one) => one.verdict === "Not held");
+  if (!missed.length) continue;
+  page.append(element("h3", {}, element("code", { text: `${claim.path.split("/").pop()} ${claim.function}` })),
+    ...missed.map(breakItem));
+}
+
+page.append(element("h2", { text: `Each changed function (${claims.functions.length})` }));
+for (const claim of claims.functions) {
+  const by = (verdict) => claim.breaks.filter((one) => one.verdict === verdict);
+  const tryable = claim.breaks.length - by("Not run").length - by("Not tried").length;
+  const state = !claim.tests.length ? "Not run" : by("Not held").length ? "Not held" : tryable ? "Held" : "Kept";
+  page.append(element("div", { class: "item" },
+    element("p", {}, claim.tests.length && !tryable ? null : word(state), " ",
+      element("code", { text: claim.function || "code outside functions" })),
+    element("p", { class: "small", text: [
+      claim.is_new ? "New." : "Edited.",
+      claim.tests.length ? `${count(claim.tests.length, "test runs", "tests run")} its changed lines.` : "No test that ran reaches its changed lines, other than by loading the file.",
+      tryable ? `${by("Held").length} of ${count(tryable, "break", "breaks")} noticed.` : "",
+      by("Unsettled").length ? `${by("Unsettled").length} not settled in time.` : "",
+      by("Not tried").length ? `${by("Not tried").length} not tried in time.` : "",
+      claim.lines_not_run.length ? `Lines no test runs: ${claim.lines_not_run.join(", ")}.` : "",
+    ].filter(Boolean).join(" ") }),
+    element("p", { class: "small quiet" }, element("code", { text: claim.path })),
+    claim.breaks.length ? folded("Every break", ...claim.breaks.map(breakItem)) : null));
+}
+
+page.append(element("h2", { text: "The other tests" }));
+for (const [kind, text] of [["New", "cannot run on the base, as what they need is new"],
+    ["Kept", "pass on both and run changed lines"], ["Not touched", "were edited, pass on both and run no changed line of Python"],
+    ["Unsettled", "did not end the same way twice"]]) {
+  const found = tests(kind);
+  if (found.length) page.append(folded(`${kind}: ${found.length} ${text}`, ...found.map(testItem)));
+}
+
+const notes = element("ul", { class: "plain small quiet" });
+for (const text of [
+  claims.unbroken_files.length && `Not broken, as they are not Python: ${claims.unbroken_files.join(", ")}.`,
+  claims.test_files_left_out.length && `${claims.test_files_left_out.length} test files import the changed code only from far away and were not run, as the time was up. One of them may notice a break shown as not held.`,
+  "Nobody wrote these claims and no language model decided one.",
+]) if (text) notes.append(element("li", { text }));
+page.append(element("h2", { text: "What this does not say" }), notes);
+</script>
+</body>
+</html>

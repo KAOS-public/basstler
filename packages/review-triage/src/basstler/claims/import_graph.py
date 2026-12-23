@@ -134,9 +134,7 @@ class ImportGraph:
                     found.setdefault(configuration, set()).add(path)
         return {path: frozenset(files) for path, files in found.items()}
 
-    def distances(
-        self, *, paths: Iterable[PurePosixPath]
-    ) -> dict[PurePosixPath, int]:
+    def distances(self, *, paths: Iterable[PurePosixPath]) -> dict[PurePosixPath, int]:
         """
         :return: Every file that imports one of *paths*, however indirectly, with the
             number of imports between them.

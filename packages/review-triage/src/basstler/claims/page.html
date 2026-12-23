@@ -92,8 +92,8 @@ function breakItem(one) {
     element("p", {}, word(one.verdict), " ", `line ${one.line}: ${one.kind}`),
     diff(one.diff),
     element("p", { class: "small quiet", text:
-      one.verdict === "Not held" ? `${count(one.tests, "test runs this line and still passes",
-        "tests run this line and all still pass")}.`
+      one.verdict === "Not held" ? `${count(one.tests, "test that could notice still passes",
+        "tests that could notice all still pass")}.`
       : one.verdict === "Not run" ? "No test that ran reaches this line."
       : one.verdict === "Held" ? `Noticed by ${one.noticed_by}` : "" }));
 }
@@ -140,7 +140,7 @@ for (const [kind, title, text] of SECTIONS) {
 }
 
 page.append(element("h2", { text: `Not held (${broken("Not held").length})` }),
-  element("p", { class: "quiet", text: "Each of these is a changed line broken on purpose, after which every test that runs it still passed. Some breaks change nothing that matters; the rest are gaps." }));
+  element("p", { class: "quiet", text: "Each of these is a changed line broken on purpose, after which every test that runs it, and the other tests in the same files, still passed. Some breaks change nothing that matters; the rest are gaps." }));
 for (const claim of claims.functions) {
   const missed = claim.breaks.filter((one) => one.verdict === "Not held");
   if (!missed.length) continue;

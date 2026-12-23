@@ -287,9 +287,7 @@ class TestClaims:
         run = self.runs.head_tests_on_base
         return run.endings.get(case) or run.endings.get(case.partition("::")[0])
 
-    def kind_of(
-        self, *, case: str, change: TestFunctionChange | None
-    ) -> TestClaimKind:
+    def kind_of(self, *, case: str, change: TestFunctionChange | None) -> TestClaimKind:
         """
         :return: What the runs of one case show.
         """

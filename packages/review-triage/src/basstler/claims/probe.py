@@ -370,23 +370,21 @@ class Probe:
         """
         original = builtins.__import__
 
-        def lenient_import(
-            name: str,
-            globals: dict[str, Any] | None = None,
-            locals: dict[str, Any] | None = None,
-            fromlist: tuple[str, ...] | None = (),
-            level: int = 0,
-        ) -> object:
-            importer = str((globals or {}).get("__file__", ""))
+        def lenient_import(name: str, *arguments: Any, **named: Any) -> object:
+            is_statement = len(arguments) == 4
+            namespace, _, fromlist, level = (
+                arguments if is_statement else (None, None, None, 0)
+            )
+            importer = str((namespace or {}).get("__file__", ""))
             if level or not self.is_test(importer):
-                return original(name, globals, locals, fromlist, level)
+                return original(name, *arguments, **named)
             if fromlist and not self.is_importable(name):
                 stand_in = ModuleType(name)
                 vars(stand_in).update(
                     {word: MissingName(f"{name}.{word}") for word in fromlist}
                 )
                 return stand_in
-            module = original(name, globals, locals, fromlist, level)
+            module = original(name, *arguments, **named)
             if not fromlist or not self.is_own_code(sys.modules[name]):
                 return module
             present = {word for word in fromlist or () if hasattr(module, word)}
@@ -584,7 +582,9 @@ class Probe:
         if call.excinfo.typename == "Skipped":
             return
         failure = self.failure_of(call.excinfo.value, call.when)
-        named = self.missing_names_of(item.function) if hasattr(item, "function") else []
+        named = (
+            self.missing_names_of(item.function) if hasattr(item, "function") else []
+        )
         if named and not failure["missing_name"]:
             failure["missing_name"] = named[0]
         self.failures[item.nodeid] = failure

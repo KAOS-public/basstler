@@ -217,21 +217,65 @@ class BreakTrial:
             }
             if not running:
                 return None
+        kept, is_every_test = self.within_time(tests=running, distances=distances)
+        neighbours = self.neighbours_of(tests=running)
+        added, _ = self.within_time(
+            tests=neighbours, distances={}, spent=self.seconds_of(tests=kept)
+        )
+        return TestsForBreak(tests=(*kept, *added), is_every_test=is_every_test)
+
+    def neighbours_of(self, *, tests: set[str]) -> set[str]:
+        """
+        :return: The other tests that may depend on what *tests* run without being seen
+            to, as an earlier test filled a cache: those the change touches, and those
+            of the same files.
+        """
+        files = {TestFiles.file_of(test=test) for test in tests}
+        return {
+            test
+            for test, ending in self.recorded.endings.items()
+            if ending.passed
+            and test not in tests
+            and (
+                test.partition("[")[0] in self.touched_tests
+                or TestFiles.file_of(test=test) in files
+            )
+        }
+
+    def seconds_of(self, *, tests: Iterable[str]) -> float:
+        """
+        :return: How long *tests* took together at the head.
+        """
+        return sum(self.recorded.endings[test].seconds for test in tests)
+
+    def within_time(
+        self,
+        *,
+        tests: set[str],
+        distances: Mapping[PurePosixPath, int],
+        spent: float = 0.0,
+    ) -> tuple[tuple[str, ...], bool]:
+        """
+        :param distances: How indirectly each test file imports the broken one.
+        :param spent: The seconds other tests of the same break already take.
+        :return: The likeliest of *tests* to notice that one break has time for, and
+            whether they are all of them.
+        """
         ordered = sorted(
-            running,
+            tests,
             key=lambda test: (
                 test.partition("[")[0] not in self.touched_tests,
                 distances.get(TestFiles.file_of(test=test), 0),
                 self.recorded.endings[test].seconds,
             ),
         )
-        kept, total = [], 0.0
+        kept, total = [], spent
         for test in ordered:
             total += self.recorded.endings[test].seconds
-            if kept and total > self.seconds_per_break:
+            if (kept or spent) and total > self.seconds_per_break:
                 break
             kept.append(test)
-        return TestsForBreak(tests=tuple(kept), is_every_test=len(kept) == len(ordered))
+        return tuple(kept), len(kept) == len(ordered)
 
     def groups_of(self, *, tests: tuple[str, ...]) -> Iterator[TestFiles]:
         """
@@ -294,7 +338,7 @@ class BreakTrial:
         TextFile(path=path).write(text=chosen.code_break.broken_text(text=text))
         os.utime(path, (FIRST_BROKEN_TIME + position + 1,) * 2)
         failed = ""
-        estimate = sum(self.recorded.endings[test].seconds for test in tests)
+        estimate = self.seconds_of(tests=tests)
         for group in self.groups_of(tests=tests):
             result = checkout.run_group(
                 files=group,

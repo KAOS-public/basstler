@@ -24,7 +24,9 @@ logger = StandardStreamHandler.logger_for(module_name=__name__)
 This module's logger, which prints the command's answer.
 """
 
-claims_app = App(name="claims", help="Say what a change's tests prove, by running them.")
+claims_app = App(
+    name="claims", help="Say what a change's tests prove, by running them."
+)
 """
 The command.
 """
@@ -85,11 +87,15 @@ class ChangeEnds:
         ).split()
         if merges:
             return cls(
-                title=title, base=git.commit_at(reference=f"{merges[0]}^1"), head=merges[0]
+                title=title,
+                base=git.commit_at(reference=f"{merges[0]}^1"),
+                head=merges[0],
             )
         git.run("fetch", "--quiet", remote, f"refs/pull/{number}/head")
         head = git.run("rev-parse", "FETCH_HEAD").strip()
-        return cls(title=title, base=git.merge_base(first=landed, second=head), head=head)
+        return cls(
+            title=title, base=git.merge_base(first=landed, second=head), head=head
+        )
 
 
 # %% the command

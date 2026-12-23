@@ -1,0 +1,46 @@
+{
+ "title": "Pull request #502",
+ "base": "98d9f1ad5afbb5d26e301caecd1c0f71703d42d1",
+ "head": "5cf660d1322c41a38051ea8c46ae72b987c7e153",
+ "way": "chosen and usual",
+ "tests": [
+  {
+   "test": "packages/basstler/tests/test_tests_workflow.py::test_the_first_shard_runs_the_tests_of_test_support",
+   "kind": "Fixed",
+   "reason": "Fails on the base on its own assertion, passes on the head.",
+   "change": "added",
+   "assertion": "assert f\"pytest {TEST_SUPPORT_DIRECTORY}\" in script",
+   "failing_value": "assert 'pytest test_support' in 'failed=\"\"\\nfor directory in packages/*/; do\\n  part=\"$(basename \"${directory}\")\"\\n  name=\"$(sed -n \\'s/^name = \"\\\\(.*...hon ${{ matrix.python-version }}, shard ${{ matrix.shard }} for:${failed}\" >> \"${GITHUB_STEP_SUMMARY}\"\\n  exit 1\\nfi\\n'",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "test_support/basstler_testing/test_path_filtered_workflows.py::test_the_windows_setup_workflow_is_path_filtered",
+   "kind": "Not touched",
+   "reason": "Passes on both, and runs no changed line of Python.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  }
+ ],
+ "functions": [],
+ "test_files_left_out": [],
+ "unbroken_files": [
+  ".github/workflows/tests.yml",
+  "README.md"
+ ],
+ "seconds": {
+  "copies and environments": 13.7,
+  "tests at the head": 1.1,
+  "tests on the base": 3.4,
+  "breaks": 0.0,
+  "breaks only the further ways make": 0.0,
+  "all": 18.1
+ }
+}

@@ -583,9 +583,7 @@ class SuiteCheckout:
         """
         :return: Every file of *commit*.
         """
-        return tuple(
-            self.git.run("ls-tree", "-r", "--name-only", commit).splitlines()
-        )
+        return tuple(self.git.run("ls-tree", "-r", "--name-only", commit).splitlines())
 
     def restore(self) -> None:
         """
