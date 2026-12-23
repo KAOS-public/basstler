@@ -26,9 +26,9 @@ from basstler.shell_configuration import FetchedBranchReference
 from basstler.text_file import TextFile
 from basstler.git.command_options import GitOption
 
-NO_HOOKS_DIRECTORY = "/dev/null"
+NO_HOOKS = "core.hooksPath=/dev/null"
 """
-A hooks directory holding no hooks, so git runs none.
+The git setting naming a hooks directory that holds no hooks, so git runs none.
 """
 
 # %% writing
@@ -55,6 +55,7 @@ class ScratchWorktree:
     """
     A detached worktree of :attr:`FetchedBranchReference.PERSONAL_NOTES` in a temporary
     directory, removed on exit.
+    The project's checkout hook does not run in it.
     """
 
     git: GitCommandRunner
@@ -73,6 +74,8 @@ class ScratchWorktree:
         """
         self.directory = Path(tempfile.mkdtemp())
         self.git.run(
+            GitOption.CONFIGURATION,
+            NO_HOOKS,
             "worktree",
             "add",
             GitOption.DETACH,
@@ -163,8 +166,8 @@ class NotesBranchWriter:
         """
         Apply *edit* to the latest notes branch in one commit, and push it to the remote
         it was fetched from; a rejected push is retried from a fresh fetch. The
-        project's commit hooks do not run: the notes branch carries none of the
-        project's files they check.
+        project's commit hooks do not run, since the branch carries none of the files
+        they check, and files the clone ignores are written too.
 
         :param edit: The change to make.
         :param message: The commit message.
@@ -176,14 +179,14 @@ class NotesBranchWriter:
             remote = self.branch.fetch()
             with ScratchWorktree(git=self.branch.git) as worktree:
                 edit.apply(root=worktree.working_directory)
-                worktree.run("add", GitOption.ALL_CHANGES)
+                worktree.run("add", GitOption.ALL_CHANGES, GitOption.FORCE)
                 if worktree.attempt(
                     "diff", GitOption.STAGED, GitOption.QUIET
                 ).succeeded:
                     return NotesWriteOutcome.UNCHANGED
                 worktree.run(
                     GitOption.CONFIGURATION,
-                    f"core.hooksPath={NO_HOOKS_DIRECTORY}",
+                    NO_HOOKS,
                     "commit",
                     GitOption.QUIET,
                     GitOption.MESSAGE,

@@ -102,6 +102,11 @@ class GitOption(StrEnum):
     Deletes the named reference.
     """
 
+    DESTINATION_PREFIX = "--dst-prefix"
+    """
+    Puts its value before every path a diff names on the new side.
+    """
+
     DETACH = "--detach"
     """
     Checks out a commit without a branch.
@@ -125,6 +130,12 @@ class GitOption(StrEnum):
     EXTENDED_REGULAR_EXPRESSION = "--extended-regexp"
     """
     Reads the pattern as a POSIX extended regular expression.
+    """
+
+    FAST_FORWARD = "--ff"
+    """
+    Merges by fast-forward where that is possible and with a merge commit elsewhere,
+    whatever the configuration says about either.
     """
 
     FAST_FORWARD_ONLY = "--ff-only"
@@ -262,6 +273,11 @@ class GitOption(StrEnum):
     Ignores any external diff program the configuration names.
     """
 
+    NO_LOG = "--no-log"
+    """
+    Leaves the subjects of the commits merged out of the merge commit's message.
+    """
+
     NO_MERGES = "--no-merges"
     """
     Leaves merge commits out.
@@ -275,6 +291,12 @@ class GitOption(StrEnum):
     NO_PEELED_TAGS = "--refs"
     """
     Leaves out peeled tags and pseudo-references.
+    """
+
+    NO_SHOW_SIGNATURE = "--no-show-signature"
+    """
+    Leaves out what checking a commit's signature said, whatever the configuration says
+    about showing it.
     """
 
     NO_SUBMODULES = "--recurse-submodules=no"
@@ -434,6 +456,11 @@ class GitOption(StrEnum):
     SHOW_CURRENT = "--show-current"
     """
     Prints the checked-out branch's name.
+    """
+
+    SOURCE_PREFIX = "--src-prefix"
+    """
+    Puts its value before every path a diff names on the old side.
     """
 
     STAGED = "--cached"
