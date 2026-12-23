@@ -1,0 +1,119 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 12,
+  "duration_ms": 245668,
+  "total_cost_usd": 0.2370912,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 32052,
+   "cache_read_input_tokens": 323252,
+   "output_tokens": 7651,
+   "output_tokens_details": {
+    "thinking_tokens": 2650
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 32052,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 257,
+     "cache_read_input_tokens": 38009,
+     "cache_creation_input_tokens": 797,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 797
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "I fixed a 500 when the entity row lock hit a deadlock or lock timeout (now 409), and contention detection matching \"deadlock\" in SQL or user data.\nI also corrected comments that still said the insert deadlock returns 422, documented 409 in the API spec, and added tests.\nThe dataset API and versioning unit tests pass (184), and ruff is clean.\nThe two integration tests errored here (`no such table: css_templates`), and nothing was run against MySQL or Postgres; changes are uncommitted.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git show HEAD && ls && cat AGENTS.md | head -150"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --format= --stat && git show HEAD --format= -- superset tests ':!superset/translations' | head -600"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 690,880p superset/datasets/api.py; cat superset/utils/decorators.py | sed -n '/^def on_error/,$p'; grep -n -B8 'def run' superset/commands/dataset/update.py | head -30; grep -n -A45 'def lock_entity_for_update' superset/versioning/api_helpers.py; grep -n -A30 'def identity_filter' superset/versioning/queries.py; sed -n 70,200p superset/versioning/db_errors.py; grep -rn \"is_lock_contention\\|deadlock\\|40P01\" superset --include=*.py | grep -v \"^superset/versioning/db_errors\\|migrations\" | head -20; git show HEAD --format= -- superset/translations"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 578,690p superset/datasets/api.py; grep -rn \"responses/409\\|^ *409:\" superset --include=*.py | head"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/fix.py <<'EOF'\nimport re\ndef sub(p, a, b, n=1):\n    s = open(p).read()\n    assert s.count(a) == n, (p, a, s.count(a))\n    open(p, \"w\").write(s.replace(a, b))\napi = \"superset/datasets/api.py\"\nresp = '''self.response(\n                409,\n                message=_(\n                    \"Another save is in progress for this dataset. \"\n                    \"Retry the same request.\"\n                ),\n            )'''\nstart = \"        conditional = is_conditional_write()\\n        if conditional:\\n\"\nend = \"        try:\\n            raise_for_stale_write(\"\ns = open(api).read()\ni, j = s.index(start), s.index(end)\nnew = '''        # On the conditional path the live transaction id is also read under\n        # an exclusive row lock: a plain read is served from the request's\n        # REPEATABLE READ snapshot on MySQL and can miss a concurrent commit,\n        # letting a stale If-Match token pass the guard. A lock race lost at\n        # either lock (deadlock / lock wait) proves concurrent CONTENTION,\n        # not that this request's token is stale \u2014 so it maps to a retryable\n        # 409, and the client should retry the SAME request.\n        conditional = is_conditional_write()\n        try:\n            if conditional:\n                lock_entity_for_update(SqlaTable, pk)\n\n            # Live version identifiers before the update (empty + query-free\n            # when ``ENABLE_VERSIONING_CAPTURE`` is off).\n            old_info = current_entity_version_info(\n                SqlaTable, pk, lock_for_stale_check=conditional\n            )\n        except OperationalError as ex:\n            if not (conditional and is_lock_contention_error(ex)):\n                raise\n            # Not a unit of work: this only clears the failed transaction\n            # before responding.\n            db.session.rollback()  # pylint: disable=consider-using-transaction\n            return ''' + resp + \"\\n\\n\"\nopen(api, \"w\").write(s[:i] + new + s[j:])\nsub(api, '''            412:\n              description: >-\n                The dataset changed since the version identified by the\n                request's ``If-Match`` header; the update was not applied.''', '''            409:\n              description: >-\n                A conditional (``If-Match``) update lost a database lock race\n                with another save; retry the same request.\n              content:\n                application/json:\n                  schema:\n                    type: object\n                    properties:\n                      message:\n                        type: string\n            412:\n              description: >-\n                The dataset changed since the version identified by the\n                request's ``If-Match`` header; the update was not applied.''') if False else None\ns = open(api).read()\na = s.index(\"    def put(self, pk: int) -> Response:  # noqa: C901\")\nk = s.index(\"            412:\\n\", a)\ns = s[:k] + '''            409:\n              description: >-\n                A conditional (``If-Match``) update lost a database lock race\n                with another save; retry the same request.\n              content:\n                application/json:\n                  schema:\n                    type: object\n                    properties:\n                      message:\n                        type: string\n''' + s[k:]\nopen(api, \"w\").write(s)\n\nsub(\"superset/versioning/queries.py\", '''maps it to a retryable 409. At Continuum's version-row INSERT inside\n    the update command it surfaces as the command's pre-existing 422\n    error mapping. In both cases''', '''maps it to a retryable 409. At Continuum's version-row INSERT inside\n    the update command it arrives as the cause of the command's update\n    failure, which the PUT path also maps to 409. In both cases''')\n\nd = \"superset/versioning/db_errors.py\"\nsub(d, '''    driver args without raising.\n    \"\"\"\n    if exc is None:\n        return False''', '''    driver args without raising. Anything that is not a ``DBAPIError``\n    is not contention.\n    \"\"\"\n    if not isinstance(exc, DBAPIError):\n        return False''')\nsub(d, '''    text = str(exc).lower()\n    return''', '''    # The driver's message only: ``str(exc)`` also carries the SQL and its\n    # parameters, so user-supplied text could match.\n    text = str(orig).lower()\n    return''')\n\nt = \"tests/unit_tests/versioning/test_db_errors.py\"\nsub(t, '''    err = OperationalError(\"deadlock detected somewhere\", None, Exception())\n    err.orig = None\n    assert is_lock_contention_error(err) is True\n''', '''    err = OperationalError(\"stmt\", None, Exception(\"deadlock detected\"))\n    assert is_lock_contention_error(err) is True\n\n\ndef test_lock_contention_ignores_statement_and_parameters() -> None:\n    err = OperationalError(\n        \"UPDATE tables SET description=?\",\n        (\"deadlock dashboard\",),\n        Exception(\"server closed the connection\"),\n    )\n    assert is_lock_contention_error(err) is False\n''')\n\nu = \"tests/unit_tests/datasets/api_tests.py\"\nsub(u, '''def test_put_dataset_without_if_match_never_locks(''', '''@pytest.mark.parametrize(\n    \"target\",\n    [\n        \"superset.datasets.api.lock_entity_for_update\",\n        \"superset.datasets.api.UpdateDatasetCommand\",\n    ],\n)\ndef test_put_dataset_maps_contention_outside_the_read_to_409(\n    session: Session,\n    client: Any,\n    full_api_access: None,\n    target: str,\n) -> None:\n    \"\"\"The entity lock and the update command classify contention alike.\"\"\"\n    from sqlalchemy.exc import OperationalError\n\n    from superset.commands.dataset.exceptions import DatasetUpdateFailedError\n\n    dataset = _create_dataset(\"test_put_contention_elsewhere\")\n    deadlock = OperationalError(\"stmt\", None, Exception(\"Deadlock found\"))\n    error: Exception = deadlock\n    if target.endswith(\"UpdateDatasetCommand\"):\n        error = DatasetUpdateFailedError()\n        error.__cause__ = deadlock\n\n    with patch(target) as mocked:\n        if target.endswith(\"UpdateDatasetCommand\"):\n            mocked.return_value.run.side_effect = error\n        else:\n            mocked.side_effect = error\n        response = client.put(\n            f\"/api/v1/dataset/{dataset.id}\",\n            json={\"description\": \"from a racing tab\"},\n            headers={\"If-Match\": f'\"{_token(dataset)}\"'},\n        )\n\n    assert response.status_code == 409\n    assert \"Retry the same request\" in response.get_data(as_text=True)\n\n\ndef test_put_dataset_without_if_match_never_locks(''')\nEOF\npython /tmp/fix.py && grep -n \"If-Match\\|^def _\\|unversioned_entity_token\\|^import pytest\" tests/unit_tests/datasets/api_tests.py | head -30"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n '/^def is_conditional_write/,$p' superset/versioning/etag.py; grep -n \"^import\\|^from\" tests/unit_tests/datasets/api_tests.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -i 's/headers={\"If-Match\": f'\"'\"'\"{_token(dataset)}\"'\"'\"'},/headers={\"If-Match\": \"*\"},/; s/^from unittest.mock import MagicMock, patch$/from unittest.mock import MagicMock, patch\\n\\nimport pytest/' tests/unit_tests/datasets/api_tests.py\nsed -n 18,28p tests/unit_tests/datasets/api_tests.py\npython -m pytest -q tests/unit_tests/datasets/api_tests.py tests/unit_tests/versioning 2>&1 | tail -15; python -m pytest -q tests/integration_tests/versioning/conditional_token_lock_tests.py 2>&1 | tail -5; ruff check superset tests/unit_tests/datasets tests/unit_tests/versioning 2>&1 | tail; ruff format --check superset/datasets superset/versioning tests/unit_tests; git diff --stat"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -i '/^import pytest$/{n;/^$/d}' tests/unit_tests/datasets/api_tests.py; ruff check superset tests/unit_tests/datasets tests/unit_tests/versioning tests/integration_tests/versioning; python -m pytest -q tests/integration_tests/versioning/conditional_token_lock_tests.py 2>&1 | grep -m5 \"^E \"; python -m pytest -q tests/unit_tests/datasets/api_tests.py tests/unit_tests/versioning 2>&1 | tail -3"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'EOF'\np=\"superset/versioning/queries.py\"\ns=open(p).read()\ns=s.replace('''failure, which the PUT path also maps to 409. In both cases the loser's ``If-Match`` token is NOT\n    proven stale and the correct client action is to retry the same\n    request. The lock''','''failure, which the PUT path also maps to 409. In both cases the\n    loser's ``If-Match`` token is NOT proven stale and the correct client\n    action is to retry the same request. The lock''')\nopen(p,\"w\").write(s)\nEOF\nruff check superset tests/unit_tests/datasets tests/unit_tests/versioning && ruff format --check superset tests; python -m pytest -q tests/unit_tests/datasets/api_tests.py tests/unit_tests/versioning 2>&1 | tail -1; git status --short"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -i 's/^    action is to retry the same request\\. The lock also briefly blocks retention pruning of this$/    action is to retry the same request. The lock also briefly blocks\\n    retention pruning of this/' superset/versioning/queries.py && sed -i '/^    retention pruning of this$/{N;s/\\n    entity/ entity/}' superset/versioning/queries.py && sed -n 250,266p superset/versioning/queries.py; ruff check superset tests/unit_tests/datasets tests/unit_tests/versioning && ruff format --check superset tests; python -m pytest -q tests/unit_tests/datasets/api_tests.py tests/unit_tests/versioning 2>&1 | tail -1"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'EOF'\np=\"superset/versioning/queries.py\"\ns=open(p).read()\ni=s.index(\"    Residual, documented rather\"); j=s.index(\"    Deliberately a plain row query\", i)\ns=s[:i]+'''    Residual, documented rather than removed: on MySQL a locking read\n    over an empty range (an entity with no live version row yet) takes a\n    gap lock, and two concurrent conditional writers whose version rows\n    share a primary-key gap can deadlock. That can surface at this read\n    (rare -- gap locks are mutually compatible, so both readers usually\n    succeed) or at Continuum's version-row INSERT inside the update\n    command, and the PUT path maps both to a retryable 409: the loser's\n    ``If-Match`` token is NOT proven stale, so the client should retry\n    the same request. The lock also briefly blocks retention pruning of\n    this entity's version rows for the duration of the request\n    transaction.\n\n'''+s[j:]\nopen(p,\"w\").write(s)\nEOF\nruff check superset tests/unit_tests/datasets tests/unit_tests/versioning && ruff format --check superset tests; python -m pytest -q tests/unit_tests/datasets/api_tests.py tests/unit_tests/versioning 2>&1 | tail -1; git diff --stat"
+   }
+  }
+ ],
+ "seconds": 246.3,
+ "case": "superset-44091",
+ "arm": "R",
+ "edits": "diff --git a/superset/datasets/api.py b/superset/datasets/api.py\nindex 420f928..320281b 100644\n--- a/superset/datasets/api.py\n+++ b/superset/datasets/api.py\n@@ -676,6 +676,17 @@ class DatasetRestApi(SoftDeleteApiMixin, BaseSupersetModelRestApi):\n               $ref: '#/components/responses/403'\n             404:\n               $ref: '#/components/responses/404'\n+            409:\n+              description: >-\n+                A conditional (``If-Match``) update lost a database lock race\n+                with another save; retry the same request.\n+              content:\n+                application/json:\n+                  schema:\n+                    type: object\n+                    properties:\n+                      message:\n+                        type: string\n             412:\n               description: >-\n                 The dataset changed since the version identified by the\n@@ -707,30 +718,28 @@ class DatasetRestApi(SoftDeleteApiMixin, BaseSupersetModelRestApi):\n         # the live version, the command writes, and the two must not interleave\n         # with another request's. Only a conditional save pays for the locks; an\n         # unconditional PUT behaves exactly as it did before the guard existed.\n+        # On the conditional path the live transaction id is also read under\n+        # an exclusive row lock: a plain read is served from the request's\n+        # REPEATABLE READ snapshot on MySQL and can miss a concurrent commit,\n+        # letting a stale If-Match token pass the guard. A lock race lost at\n+        # either lock (deadlock / lock wait) proves concurrent CONTENTION,\n+        # not that this request's token is stale \u2014 so it maps to a retryable\n+        # 409, and the client should retry the SAME request.\n         conditional = is_conditional_write()\n-        if conditional:\n-            lock_entity_for_update(SqlaTable, pk)\n-\n-        # Live version identifiers before the update (empty + query-free when\n-        # ``ENABLE_VERSIONING_CAPTURE`` is off). On the conditional path the\n-        # live transaction id is read under an exclusive row lock: a plain\n-        # read is served from the request's REPEATABLE READ snapshot on MySQL\n-        # and can miss a concurrent commit, letting a stale If-Match token\n-        # pass the guard. A lock race lost at that read (deadlock / lock\n-        # wait) proves concurrent CONTENTION, not that this request's token\n-        # is stale \u2014 so it maps to a retryable 409, and the client should\n-        # retry the SAME request. (A deadlock at Continuum's version-row\n-        # insert inside the command surfaces as the pre-existing 422 via the\n-        # command's error mapping.)\n         try:\n+            if conditional:\n+                lock_entity_for_update(SqlaTable, pk)\n+\n+            # Live version identifiers before the update (empty + query-free\n+            # when ``ENABLE_VERSIONING_CAPTURE`` is off).\n             old_info = current_entity_version_info(\n                 SqlaTable, pk, lock_for_stale_check=conditional\n             )\n         except OperationalError as ex:\n             if not (conditional and is_lock_contention_error(ex)):\n                 raise\n-            # Not a unit of work: the transaction is already dead (deadlock\n-            # rollback); this clears the aborted session before responding.\n+            # Not a unit of work: this only clears the failed transaction\n+            # before responding.\n             db.session.rollback()  # pylint: disable=consider-using-transaction\n             return self.response(\n                 409,\ndiff --git a/superset/versioning/db_errors.py b/superset/versioning/db_errors.py\nindex 19b12a6..56118a7 100644\n--- a/superset/versioning/db_errors.py\n+++ b/superset/versioning/db_errors.py\n@@ -51,9 +51,10 @@ def is_lock_contention_error(exc: BaseException | None) -> bool:\n     conflict (409, retry the same request) rather than a 500 -- or a 412,\n     whose refetch-the-token guidance would be wrong here. Accepts ``None``\n     (e.g. an exception with no ``__cause__``) and errors with empty\n-    driver args without raising.\n+    driver args without raising. Anything that is not a ``DBAPIError``\n+    is not contention.\n     \"\"\"\n-    if exc is None:\n+    if not isinstance(exc, DBAPIError):\n         return False\n     orig = getattr(exc, \"orig\", None)\n     args = getattr(orig, \"args\", None)\n@@ -62,7 +63,9 @@ def is_lock_contention_error(exc: BaseException | None) -> bool:\n     sqlstate = getattr(orig, \"pgcode\", None) or getattr(orig, \"sqlstate\", None)\n     if sqlstate in _PG_LOCK_CONTENTION:\n         return True\n-    text = str(exc).lower()\n+    # The driver's message only: ``str(exc)`` also carries the SQL and its\n+    # parameters, so user-supplied text could match.\n+    text = str(orig).lower()\n     return \"deadlock\" in text or \"lock wait timeout\" in text\n \n \ndiff --git a/superset/versioning/queries.py b/superset/versioning/queries.py\nindex b1116a1..fedc630 100644\n--- a/superset/versioning/queries.py\n+++ b/superset/versioning/queries.py\n@@ -250,15 +250,14 @@ def current_live_transaction_id_locked(\n     Residual, documented rather than removed: on MySQL a locking read\n     over an empty range (an entity with no live version row yet) takes a\n     gap lock, and two concurrent conditional writers whose version rows\n-    share a primary-key gap can deadlock. That deadlock has two surfacing\n-    points with different outcomes. At THIS read (rare -- gap locks are\n-    mutually compatible, so both readers usually succeed) the PUT path\n-    maps it to a retryable 409. At Continuum's version-row INSERT inside\n-    the update command it surfaces as the command's pre-existing 422\n-    error mapping. In both cases the loser's ``If-Match`` token is NOT\n-    proven stale and the correct client action is to retry the same\n-    request. The lock also briefly blocks retention pruning of this\n-    entity's version rows for the duration of the request transaction.\n+    share a primary-key gap can deadlock. That can surface at this read\n+    (rare -- gap locks are mutually compatible, so both readers usually\n+    succeed) or at Continuum's version-row INSERT inside the update\n+    command, and the PUT path maps both to a retryable 409: the loser's\n+    ``If-Match`` token is NOT proven stale, so the client should retry\n+    the same request. The lock also briefly blocks retention pruning of\n+    this entity's version rows for the duration of the request\n+    transaction.\n \n     Deliberately a plain row query, not the aggregate\n     :func:`current_version_info` -- locking clauses do not combine with\ndiff --git a/tests/unit_tests/datasets/api_tests.py b/tests/unit_tests/datasets/api_tests.py\nindex cb2e65e..164ff4d 100644\n--- a/tests/unit_tests/datasets/api_tests.py\n+++ b/tests/unit_tests/datasets/api_tests.py\n@@ -18,6 +18,7 @@\n from typing import Any\n from unittest.mock import MagicMock, patch\n \n+import pytest\n from sqlalchemy.orm.session import Session\n \n from superset import db\n@@ -521,6 +522,46 @@ def test_put_dataset_maps_lock_contention_to_retryable_409(\n     # read raised before the update command ever ran.\n \n \n+@pytest.mark.parametrize(\n+    \"target\",\n+    [\n+        \"superset.datasets.api.lock_entity_for_update\",\n+        \"superset.datasets.api.UpdateDatasetCommand\",\n+    ],\n+)\n+def test_put_dataset_maps_contention_outside_the_read_to_409(\n+    session: Session,\n+    client: Any,\n+    full_api_access: None,\n+    target: str,\n+) -> None:\n+    \"\"\"The entity lock and the update command classify contention alike.\"\"\"\n+    from sqlalchemy.exc import OperationalError\n+\n+    from superset.commands.dataset.exceptions import DatasetUpdateFailedError\n+\n+    dataset = _create_dataset(\"test_put_contention_elsewhere\")\n+    deadlock = OperationalError(\"stmt\", None, Exception(\"Deadlock found\"))\n+    error: Exception = deadlock\n+    if target.endswith(\"UpdateDatasetCommand\"):\n+        error = DatasetUpdateFailedError()\n+        error.__cause__ = deadlock\n+\n+    with patch(target) as mocked:\n+        if target.endswith(\"UpdateDatasetCommand\"):\n+            mocked.return_value.run.side_effect = error\n+        else:\n+            mocked.side_effect = error\n+        response = client.put(\n+            f\"/api/v1/dataset/{dataset.id}\",\n+            json={\"description\": \"from a racing tab\"},\n+            headers={\"If-Match\": \"*\"},\n+        )\n+\n+    assert response.status_code == 409\n+    assert \"Retry the same request\" in response.get_data(as_text=True)\n+\n+\n def test_put_dataset_without_if_match_never_locks(\n     session: Session,\n     client: Any,\ndiff --git a/tests/unit_tests/versioning/test_db_errors.py b/tests/unit_tests/versioning/test_db_errors.py\nindex 0457cb7..8787ac0 100644\n--- a/tests/unit_tests/versioning/test_db_errors.py\n+++ b/tests/unit_tests/versioning/test_db_errors.py\n@@ -149,11 +149,19 @@ def test_lock_contention_positive(orig: _Orig) -> None:\n \n \n def test_lock_contention_text_fallback() -> None:\n-    err = OperationalError(\"deadlock detected somewhere\", None, Exception())\n-    err.orig = None\n+    err = OperationalError(\"stmt\", None, Exception(\"deadlock detected\"))\n     assert is_lock_contention_error(err) is True\n \n \n+def test_lock_contention_ignores_statement_and_parameters() -> None:\n+    err = OperationalError(\n+        \"UPDATE tables SET description=?\",\n+        (\"deadlock dashboard\",),\n+        Exception(\"server closed the connection\"),\n+    )\n+    assert is_lock_contention_error(err) is False\n+\n+\n @pytest.mark.parametrize(\n     \"orig\",\n     [\n"
+}
