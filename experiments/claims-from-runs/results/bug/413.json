@@ -1,0 +1,386 @@
+{
+ "title": "Pull request #413",
+ "base": "1f33f29fc4b22e1fd75d193a2a096cc4fba536e1",
+ "head": "1d9a9728803bc8a467f7c4db5b61aad164e5664c",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_drops_a_tracking_ref_the_fork_has_no_branch_for_when_fast_forwarding",
+   "kind": "Fixed",
+   "reason": "Fails on the base on its own assertion, passes on the head.",
+   "change": "added",
+   "assertion": "assert (",
+   "failing_value": "assert 'd79aaaf113041524d464489942bafca2a5c6ef42' is None\n +  where 'd79aaaf113041524d464489942bafca2a5c6ef42' = commit_or_none('refs/remotes/origin/a-session-branch')\n +    where commit_or_none = GitCommandRunner(working_directory=PosixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/project')).commit_or_none\n +      where GitCommandRunner(working_directory=PosixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/project')) = ScratchRepository(project_root=PosixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/project'...xPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/personal-notes.git'), work_remote_path=None).git\n +        where ScratchRepository(project_root=PosixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/project'...xPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/personal-notes.git'), work_remote_path=None) = ForkedScratchRepository(repository=ScratchRepository(project_root=PosixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_...sixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/github/an-upstream-owner/a-project.git'))).repository\n +    and   'refs/remotes/origin/a-session-branch' = ForkedScratchRepository(repository=ScratchRepository(project_root=PosixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_...sixPath('/tmp/basstler-claims-o4ojb7fv/tests/test_drops_a_tracking_ref_the_0/github/an-upstream-owner/a-project.git'))).session_branch_tracking_reference",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.catch_up_checked_out_branch",
+    "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.drop_stale_tracking_reference"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_keeps_the_tracking_ref_of_a_session_branch_the_fork_has",
+   "kind": "New",
+   "reason": "Cannot run on the base: `dropped_tracking_reference` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.catch_up_checked_out_branch",
+    "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.drop_stale_tracking_reference"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_keeps_the_tracking_ref_of_a_session_branch_with_commits_of_its_own",
+   "kind": "New",
+   "reason": "Cannot run on the base: `dropped_tracking_reference` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_never_drops_a_tracking_ref_naming_commits_the_base_does_not_have",
+   "kind": "New",
+   "reason": "Cannot run on the base: `drop_stale_tracking_reference` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.drop_stale_tracking_reference"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_fast_forwards_a_session_branch_with_no_commits_of_its_own",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.catch_up_checked_out_branch",
+    "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.drop_stale_tracking_reference"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_follows_its_own_remote_when_no_upstream_is_named",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.catch_up_checked_out_branch",
+    "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.drop_stale_tracking_reference"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_never_moves_the_checked_out_branch_but_says_how_far_behind_it_is",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchReport.follow_up_rows"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_reports_a_base_that_already_matches",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchReport.follow_up_rows"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_reports_a_clone_with_nothing_to_catch_up_with",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchReport.follow_up_rows"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+   "function": "DefaultBranchReport.follow_up_rows",
+   "is_new": false,
+   "first_line": 173,
+   "tests": [
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_never_moves_the_checked_out_branch_but_says_how_far_behind_it_is",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_reports_a_base_that_already_matches",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_reports_a_clone_with_nothing_to_catch_up_with"
+   ],
+   "lines_not_run": [
+    209
+   ],
+   "breaks": [
+    {
+     "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+     "line": 203,
+     "function": "DefaultBranchReport.follow_up_rows",
+     "kind": "the call is removed",
+     "original": "rows.append(\n                f\"fast-forwarded '{self.checked_out_branch}' \"\n                f\"{self.checked_out_branch_fast_forwarded} commit(s) onto \"\n                f\"'{self.base_branch}' - it had no commits of its own\"\n            )",
+     "replacement": "pass",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -201,9 +201,5 @@\n                 )\n         if self.checked_out_branch_fast_forwarded:\n-            rows.append(\n-                f\"fast-forwarded '{self.checked_out_branch}' \"\n-                f\"{self.checked_out_branch_fast_forwarded} commit(s) onto \"\n-                f\"'{self.base_branch}' - it had no commits of its own\"\n-            )\n+            pass\n         if self.dropped_tracking_reference:\n             rows.append(\n"
+    },
+    {
+     "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+     "line": 208,
+     "function": "DefaultBranchReport.follow_up_rows",
+     "kind": "the condition always holds",
+     "original": "self.dropped_tracking_reference",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_reports_a_base_that_already_matches",
+     "tests": 28,
+     "seconds": 7.06,
+     "diff": "@@ -206,5 +206,5 @@\n                 f\"'{self.base_branch}' - it had no commits of its own\"\n             )\n-        if self.dropped_tracking_reference:\n+        if True:\n             rows.append(\n                 f\"deleted '{self.dropped_tracking_reference}', which named no branch on \"\n"
+    },
+    {
+     "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+     "line": 208,
+     "function": "DefaultBranchReport.follow_up_rows",
+     "kind": "the condition never holds",
+     "original": "self.dropped_tracking_reference",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -206,5 +206,5 @@\n                 f\"'{self.base_branch}' - it had no commits of its own\"\n             )\n-        if self.dropped_tracking_reference:\n+        if False:\n             rows.append(\n                 f\"deleted '{self.dropped_tracking_reference}', which named no branch on \"\n"
+    },
+    {
+     "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+     "line": 209,
+     "function": "DefaultBranchReport.follow_up_rows",
+     "kind": "the call is removed",
+     "original": "rows.append(\n                f\"deleted '{self.dropped_tracking_reference}', which named no branch on \"\n                f\"'{self.fork_remote}' - it would count the fast-forward as unpushed work\"\n            )",
+     "replacement": "pass",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -207,8 +207,5 @@\n             )\n         if self.dropped_tracking_reference:\n-            rows.append(\n-                f\"deleted '{self.dropped_tracking_reference}', which named no branch on \"\n-                f\"'{self.fork_remote}' - it would count the fast-forward as unpushed work\"\n-            )\n+            pass\n         if self.checked_out_branch_behind:\n             rows.append(\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+   "function": "DefaultBranchSync.catch_up_checked_out_branch",
+   "is_new": false,
+   "first_line": 409,
+   "tests": [
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_drops_a_tracking_ref_the_fork_has_no_branch_for_when_fast_forwarding",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_fast_forwards_a_session_branch_with_no_commits_of_its_own",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_follows_its_own_remote_when_no_upstream_is_named",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_keeps_the_tracking_ref_of_a_session_branch_the_fork_has"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+   "function": "DefaultBranchSync.drop_stale_tracking_reference",
+   "is_new": true,
+   "first_line": 439,
+   "tests": [
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_drops_a_tracking_ref_the_fork_has_no_branch_for_when_fast_forwarding",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_fast_forwards_a_session_branch_with_no_commits_of_its_own",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_follows_its_own_remote_when_no_upstream_is_named",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_keeps_the_tracking_ref_of_a_session_branch_the_fork_has",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_never_drops_a_tracking_ref_naming_commits_the_base_does_not_have"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+     "line": 453,
+     "function": "DefaultBranchSync.drop_stale_tracking_reference",
+     "kind": "the condition always holds",
+     "original": "self.git.commit_or_none(tracking_reference) != previous_tip",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_drops_a_tracking_ref_the_fork_has_no_branch_for_when_fast_forwarding",
+     "tests": 28,
+     "seconds": 4.85,
+     "diff": "@@ -451,5 +451,5 @@\n         \"\"\"\n         tracking_reference = f\"refs/remotes/{self.source.fork_remote}/{branch}\"\n-        if self.git.commit_or_none(tracking_reference) != previous_tip:\n+        if True:\n             return \"\"\n         if not self.git.contains(previous_tip, base_tip):\n"
+    },
+    {
+     "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+     "line": 453,
+     "function": "DefaultBranchSync.drop_stale_tracking_reference",
+     "kind": "the condition never holds",
+     "original": "self.git.commit_or_none(tracking_reference) != previous_tip",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 28,
+     "seconds": 15.49,
+     "diff": "@@ -451,5 +451,5 @@\n         \"\"\"\n         tracking_reference = f\"refs/remotes/{self.source.fork_remote}/{branch}\"\n-        if self.git.commit_or_none(tracking_reference) != previous_tip:\n+        if False:\n             return \"\"\n         if not self.git.contains(previous_tip, base_tip):\n"
+    },
+    {
+     "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+     "line": 455,
+     "function": "DefaultBranchSync.drop_stale_tracking_reference",
+     "kind": "the condition always holds",
+     "original": "not self.git.contains(previous_tip, base_tip)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_drops_a_tracking_ref_the_fork_has_no_branch_for_when_fast_forwarding",
+     "tests": 28,
+     "seconds": 4.95,
+     "diff": "@@ -453,5 +453,5 @@\n         if self.git.commit_or_none(tracking_reference) != previous_tip:\n             return \"\"\n-        if not self.git.contains(previous_tip, base_tip):\n+        if True:\n             return \"\"\n         listed = self.git.attempt(\n"
+    },
+    {
+     "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+     "line": 455,
+     "function": "DefaultBranchSync.drop_stale_tracking_reference",
+     "kind": "the condition never holds",
+     "original": "not self.git.contains(previous_tip, base_tip)",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_never_drops_a_tracking_ref_naming_commits_the_base_does_not_have",
+     "tests": 28,
+     "seconds": 5.7,
+     "diff": "@@ -453,5 +453,5 @@\n         if self.git.commit_or_none(tracking_reference) != previous_tip:\n             return \"\"\n-        if not self.git.contains(previous_tip, base_tip):\n+        if False:\n             return \"\"\n         listed = self.git.attempt(\n"
+    },
+    {
+     "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+     "line": 464,
+     "function": "DefaultBranchSync.drop_stale_tracking_reference",
+     "kind": "the condition always holds",
+     "original": "listed.exit_status != NO_MATCHING_REFERENCES_STATUS",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_drops_a_tracking_ref_the_fork_has_no_branch_for_when_fast_forwarding",
+     "tests": 28,
+     "seconds": 3.01,
+     "diff": "@@ -462,5 +462,5 @@\n             f\"refs/heads/{branch}\",\n         )\n-        if listed.exit_status != NO_MATCHING_REFERENCES_STATUS:\n+        if True:\n             return \"\"\n         deleted = self.git.attempt(\"update-ref\", \"-d\", tracking_reference, previous_tip)\n"
+    },
+    {
+     "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+     "line": 464,
+     "function": "DefaultBranchSync.drop_stale_tracking_reference",
+     "kind": "the condition never holds",
+     "original": "listed.exit_status != NO_MATCHING_REFERENCES_STATUS",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_keeps_the_tracking_ref_of_a_session_branch_the_fork_has",
+     "tests": 28,
+     "seconds": 4.95,
+     "diff": "@@ -462,5 +462,5 @@\n             f\"refs/heads/{branch}\",\n         )\n-        if listed.exit_status != NO_MATCHING_REFERENCES_STATUS:\n+        if False:\n             return \"\"\n         deleted = self.git.attempt(\"update-ref\", \"-d\", tracking_reference, previous_tip)\n"
+    },
+    {
+     "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+     "line": 467,
+     "function": "DefaultBranchSync.drop_stale_tracking_reference",
+     "kind": "the condition always holds",
+     "original": "deleted.succeeded",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 28,
+     "seconds": 13.04,
+     "diff": "@@ -465,5 +465,5 @@\n             return \"\"\n         deleted = self.git.attempt(\"update-ref\", \"-d\", tracking_reference, previous_tip)\n-        return tracking_reference if deleted.succeeded else \"\"\n+        return tracking_reference if True else \"\"\n \n     def move_local_base(self, local_tip: str | None, upstream_tip: str) -> bool:\n"
+    },
+    {
+     "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+     "line": 467,
+     "function": "DefaultBranchSync.drop_stale_tracking_reference",
+     "kind": "the condition never holds",
+     "original": "deleted.succeeded",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_drops_a_tracking_ref_the_fork_has_no_branch_for_when_fast_forwarding",
+     "tests": 28,
+     "seconds": 2.84,
+     "diff": "@@ -465,5 +465,5 @@\n             return \"\"\n         deleted = self.git.attempt(\"update-ref\", \"-d\", tracking_reference, previous_tip)\n-        return tracking_reference if deleted.succeeded else \"\"\n+        return tracking_reference if False else \"\"\n \n     def move_local_base(self, local_tip: str | None, upstream_tip: str) -> bool:\n"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [],
+ "tests_skipped": 0,
+ "unbroken_files": [],
+ "seconds": {
+  "copies and environments": 14.8,
+  "tests at the head": 13.7,
+  "tests on the base": 8.1,
+  "breaks": 21.1,
+  "all": 57.7
+ }
+}
