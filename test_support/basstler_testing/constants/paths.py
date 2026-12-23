@@ -1946,6 +1946,33 @@ class ShardSuite(PathEnumeration):
     """
 
 
+class SuiteInstallProgram(PathEnumeration):
+    """
+    Programs standing in for those that install a suite's environment.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "suite-installs"
+    """
+    The directory holding every one of them.
+    """
+
+    JOURNALING = DIRECTORY / "journaling_install.py"
+    """
+    Names itself on both standard streams and writes when it starts and ends into a
+    journal; called with the journal's path, its name and how many seconds it takes.
+    """
+
+    DRAWING_PROGRESS_BAR = DIRECTORY / "progress_bar_install.py"
+    """
+    Prints a character outside ASCII.
+    """
+
+    FAILING = DIRECTORY / "failing_install.py"
+    """
+    Prints why it failed and exits with an error.
+    """
+
+
 class StraceTrace(PathEnumeration):
     """
     What ``strace`` writes for the file calls of a traced program, under the root
