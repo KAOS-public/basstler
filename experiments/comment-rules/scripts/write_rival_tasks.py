@@ -39,7 +39,12 @@ class Task(ValidatedJSONModel):
 
     given: str | None
     """
-    The module the writer is shown and imports from.
+    The module that is in the repository the code is written for.
+    """
+
+    is_shown: bool
+    """
+    Whether the writer sees that module, or only learns that it exists.
     """
 
     task: str
@@ -141,7 +146,11 @@ def written(*, task: Task, kind: Instructions, sentence: str) -> WrittenCode:
     given = ""
     if task.given is not None:
         given = TextFile(path=ExperimentFile.PROMPTS / "given" / task.given).read()
-        question.append(f"Import what you need from `{task.given}`:\n\n{given}")
+        question.append(
+            f"Import what you need from `{task.given}`:\n\n{given}"
+            if task.is_shown
+            else f"The module joins a repository that has a module `{task.given}`."
+        )
     question.append("Answer with one Python module in one code block, nothing else.")
     with tempfile.TemporaryDirectory() as directory:
         answer = Sonnet(

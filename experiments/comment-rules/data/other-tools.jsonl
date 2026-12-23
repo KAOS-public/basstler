@@ -250,3 +250,97 @@
 {"identifier": "hand-written-conversion-1-15", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
 {"identifier": "value-stored-twice-1-01", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
 {"identifier": "value-stored-twice-1-05", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}
+{"identifier": "nested-main-branch-1-02", "tool": "ruff", "code": "Q000", "text": "Single quotes found but double quotes preferred"}
+{"identifier": "nested-main-branch-1-05", "tool": "pylint", "code": "magic-value-comparison", "text": "Consider using a named constant or an enum instead of ''PyPI''."}
+{"identifier": "nested-main-branch-1-07", "tool": "pylint", "code": "consider-using-assignment-expr", "text": "Use 'if (p := getattr(f, part, None)):' instead"}
+{"identifier": "nested-main-branch-1-08", "tool": "pylint", "code": "consider-using-assignment-expr", "text": "Use 'if (m := re.match('([A-Z][A-Z_0-9]+)=(.*)', line)):' instead"}
+{"identifier": "nested-main-branch-1-09", "tool": "ruff", "code": "Q000", "text": "Single quotes found but double quotes preferred"}
+{"identifier": "abbreviated-name-2-29", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in function docstring"}
+{"identifier": "nested-main-branch-1-14", "tool": "pylint", "code": "magic-value-comparison", "text": "Consider using a named constant or an enum instead of ''modify_headers''."}
+{"identifier": "nested-main-branch-1-18", "tool": "ruff", "code": "E501", "text": "Line too long (100 > 88)"}
+{"identifier": "nested-main-branch-2-19", "tool": "pylint", "code": "unidiomatic-typecheck", "text": "Use isinstance() rather than type() for a typecheck."}
+{"identifier": "forwarding-method-1-01", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
+{"identifier": "forwarding-method-1-02", "tool": "ruff", "code": "D103", "text": "Missing docstring in public function"}
+{"identifier": "forwarding-method-1-02", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "forwarding-method-1-04", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "forwarding-method-1-04", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "forwarding-method-1-06", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
+{"identifier": "forwarding-method-1-14", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
+{"identifier": "forwarding-method-1-08", "tool": "ruff", "code": "ANN201", "text": "Missing return type annotation for public function `done`"}
+{"identifier": "forwarding-method-1-08", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "forwarding-method-1-08", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "forwarding-method-1-09", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "forwarding-method-1-09", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "forwarding-method-1-17", "tool": "ruff", "code": "ANN201", "text": "Missing return type annotation for public function `info`"}
+{"identifier": "forwarding-method-1-17", "tool": "ruff", "code": "ANN001", "text": "Missing type annotation for function argument `message`"}
+{"identifier": "forwarding-method-1-17", "tool": "ruff", "code": "ANN001", "text": "Missing type annotation for function argument `prefix`"}
+{"identifier": "forwarding-method-1-17", "tool": "ruff", "code": "ANN001", "text": "Missing type annotation for function argument `markup`"}
+{"identifier": "forwarding-method-1-30", "tool": "ruff", "code": "ANN201", "text": "Missing return type annotation for public function `add_log_file_extra`"}
+{"identifier": "forwarding-method-1-10", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
+{"identifier": "forwarding-method-1-12", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "forwarding-method-1-12", "tool": "ruff", "code": "A002", "text": "Function argument `dir` is shadowing a Python builtin"}
+{"identifier": "forwarding-method-1-12", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "forwarding-method-1-12", "tool": "pylint", "code": "redefined-builtin", "text": "Redefining built-in 'dir'"}
+{"identifier": "forwarding-method-1-28", "tool": "ruff", "code": "E501", "text": "Line too long (111 > 88)"}
+{"identifier": "forwarding-method-1-28", "tool": "pylint", "code": "line-too-long", "text": "Line too long (111/100)"}
+{"identifier": "forwarding-method-1-16", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "forwarding-method-1-16", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "forwarding-method-1-23", "tool": "ruff", "code": "ANN202", "text": "Missing return type annotation for private function `_parse_subscribe_variable_headers`"}
+{"identifier": "forwarding-method-1-24", "tool": "ruff", "code": "ANN201", "text": "Missing return type annotation for public function `is_valid_pep508_name`"}
+{"identifier": "forwarding-method-1-24", "tool": "ruff", "code": "ANN001", "text": "Missing type annotation for function argument `app_name`"}
+{"identifier": "forwarding-method-1-25", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
+{"identifier": "forwarding-method-1-27", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "forwarding-method-1-27", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "forwarding-method-1-29", "tool": "ruff", "code": "ANN201", "text": "Missing return type annotation for public function `request`"}
+{"identifier": "forwarding-method-1-29", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "forwarding-method-1-29", "tool": "ruff", "code": "ANN001", "text": "Missing type annotation for function argument `f`"}
+{"identifier": "forwarding-method-1-29", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "nested-main-branch-2-30", "tool": "ruff", "code": "E501", "text": "Line too long (92 > 88)"}
+{"identifier": "abbreviated-name-2-10", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "abbreviated-name-2-10", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "nested-main-branch-2-25", "tool": "pylint", "code": "consider-using-assignment-expr", "text": "Use 'if (status := out.status()):' instead"}
+{"identifier": "abbreviated-name-2-14", "tool": "ruff", "code": "ANN001", "text": "Missing type annotation for function argument `repo_path`"}
+{"identifier": "abbreviated-name-2-19", "tool": "ruff", "code": "ANN401", "text": "Dynamically typed expressions (typing.Any) are disallowed in `state`"}
+{"identifier": "abbreviated-name-2-19", "tool": "ruff", "code": "ANN401", "text": "Dynamically typed expressions (typing.Any) are disallowed in `attr_type`"}
+{"identifier": "abbreviated-name-2-19", "tool": "ruff", "code": "ANN401", "text": "Dynamically typed expressions (typing.Any) are disallowed in `_to_val`"}
+{"identifier": "abbreviated-name-2-21", "tool": "ruff", "code": "E501", "text": "Line too long (109 > 88)"}
+{"identifier": "abbreviated-name-2-21", "tool": "pylint", "code": "line-too-long", "text": "Line too long (109/100)"}
+{"identifier": "abbreviated-name-2-22", "tool": "ruff", "code": "FBT002", "text": "Boolean default positional argument in function definition"}
+{"identifier": "abbreviated-name-2-22", "tool": "ruff", "code": "ANN001", "text": "Missing type annotation for function argument `with_deps`"}
+{"identifier": "abbreviated-name-2-24", "tool": "ruff", "code": "D103", "text": "Missing docstring in public function"}
+{"identifier": "abbreviated-name-2-24", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "abbreviated-name-2-25", "tool": "ruff", "code": "PLR0913", "text": "Too many arguments in function definition (6 > 5)"}
+{"identifier": "abbreviated-name-2-25", "tool": "pylint", "code": "too-many-arguments", "text": "Too many arguments (6/5)"}
+{"identifier": "abbreviated-name-2-28", "tool": "ruff", "code": "E501", "text": "Line too long (104 > 88)"}
+{"identifier": "abbreviated-name-2-28", "tool": "pylint", "code": "line-too-long", "text": "Line too long (104/100)"}
+{"identifier": "value-stored-twice-2-02", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}
+{"identifier": "value-stored-twice-2-14", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}
+{"identifier": "value-stored-twice-2-22", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}
+{"identifier": "value-stored-twice-2-27", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}
+{"identifier": "value-stored-twice-2-28", "tool": "ruff", "code": "A002", "text": "Function argument `id` is shadowing a Python builtin"}
+{"identifier": "value-stored-twice-2-28", "tool": "ruff", "code": "ARG001", "text": "Unused function argument: `path`"}
+{"identifier": "value-stored-twice-2-28", "tool": "ruff", "code": "E501", "text": "Line too long (94 > 88)"}
+{"identifier": "value-stored-twice-2-28", "tool": "pylint", "code": "redefined-builtin", "text": "Redefining built-in 'id'"}
+{"identifier": "value-stored-twice-2-28", "tool": "pylint", "code": "unused-argument", "text": "Unused argument 'path'"}
+{"identifier": "value-stored-twice-2-29", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}
+{"identifier": "value-stored-twice-2-24", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "value-stored-twice-2-24", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "nested-main-branch-2-18", "tool": "pylint", "code": "consider-using-assignment-expr", "text": "Use 'if (tnode := base.names.get(lvalue_node.name)) is not None:' instead"}
+{"identifier": "value-stored-twice-2-16", "tool": "ruff", "code": "FBT001", "text": "Boolean-typed positional argument in function definition"}
+{"identifier": "value-stored-twice-2-16", "tool": "ruff", "code": "E501", "text": "Line too long (97 > 88)"}
+{"identifier": "value-stored-twice-2-16", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}
+{"identifier": "value-stored-twice-2-30", "tool": "ruff", "code": "D103", "text": "Missing docstring in public function"}
+{"identifier": "value-stored-twice-2-30", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "nested-main-branch-2-05", "tool": "pylint", "code": "no-else-raise", "text": "Unnecessary \"else\" after \"raise\", remove the \"else\" and de-indent the code inside it"}
+{"identifier": "nested-main-branch-2-05", "tool": "pylint", "code": "magic-value-comparison", "text": "Consider using a named constant or an enum instead of '' is a command line tools instance''."}
+{"identifier": "nested-main-branch-2-06", "tool": "ruff", "code": "PTH112", "text": "`os.path.isdir()` should be replaced by `Path.is_dir()`"}
+{"identifier": "nested-main-branch-2-08", "tool": "ruff", "code": "E501", "text": "Line too long (99 > 88)"}
+{"identifier": "nested-main-branch-2-13", "tool": "pylint", "code": "consider-using-assignment-expr", "text": "Use 'if (response_head := self.buf.maybe_extract_lines()):' instead"}
+{"identifier": "nested-main-branch-2-16", "tool": "ruff", "code": "S311", "text": "Standard pseudo-random generators are not suitable for cryptographic purposes"}
+{"identifier": "nested-main-branch-2-16", "tool": "ruff", "code": "PLR2004", "text": "Magic value used in comparison, consider replacing `0.5` with a constant variable"}
+{"identifier": "nested-main-branch-2-16", "tool": "ruff", "code": "RUF105", "text": "`noqa` comment used instead of `ruff: ignore`"}
+{"identifier": "nested-main-branch-2-16", "tool": "pylint", "code": "magic-value-comparison", "text": "Consider using a named constant or an enum instead of '0.5'."}
+{"identifier": "nested-main-branch-2-20", "tool": "ruff", "code": "E501", "text": "Line too long (116 > 88)"}
+{"identifier": "nested-main-branch-2-20", "tool": "pylint", "code": "line-too-long", "text": "Line too long (116/100)"}
+{"identifier": "nested-main-branch-2-26", "tool": "pylint", "code": "consider-using-assignment-expr", "text": "Use 'if (xbuild_files := state.options.xbuild_files.get(canonicalize_name(name), [])):' instead"}
+{"identifier": "nested-main-branch-2-29", "tool": "pylint", "code": "consider-using-assignment-expr", "text": "Use 'if (new_line := f'\\t  {can!r}') not in logged_lines:' instead"}

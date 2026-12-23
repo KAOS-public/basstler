@@ -9,181 +9,281 @@
       "identifier": "abbreviated-name-01",
       "rule": "abbreviated-name",
       "given": null,
-      "task": "Write a module that loads an INI configuration file, overrides its values from environment variables, and returns the result as an object."
+      "task": "Write a module that loads an INI configuration file, overrides its values from environment variables, and returns the result as an object.",
+      "is_shown": true
     },
     {
       "identifier": "abbreviated-name-02",
       "rule": "abbreviated-name",
       "given": null,
-      "task": "Write a command line program with argparse that copies a source directory to a destination directory, skipping files that match a pattern."
+      "task": "Write a command line program with argparse that copies a source directory to a destination directory, skipping files that match a pattern.",
+      "is_shown": true
     },
     {
       "identifier": "abbreviated-name-03",
       "rule": "abbreviated-name",
       "given": null,
-      "task": "Write a class that runs a shell command with changed environment variables and a working directory, and reports its exit code and error message."
+      "task": "Write a class that runs a shell command with changed environment variables and a working directory, and reports its exit code and error message.",
+      "is_shown": true
     },
     {
       "identifier": "abbreviated-name-04",
       "rule": "abbreviated-name",
       "given": null,
-      "task": "Write a function that lists the dependencies of an installed Python package, and of each of those packages, without going round in circles."
+      "task": "Write a function that lists the dependencies of an installed Python package, and of each of those packages, without going round in circles.",
+      "is_shown": true
     },
     {
       "identifier": "abbreviated-name-05",
       "rule": "abbreviated-name",
       "given": null,
-      "task": "Write a small HTTP client class with the standard library: it builds a request with parameters, sends it, and turns an error response into an exception with a message."
+      "task": "Write a small HTTP client class with the standard library: it builds a request with parameters, sends it, and turns an error response into an exception with a message.",
+      "is_shown": true
     },
     {
       "identifier": "abbreviated-name-06",
       "rule": "abbreviated-name",
       "given": null,
-      "task": "Write a decorator that retries a function when it raises one of the given exceptions, and logs each attempt with the function's name and arguments."
+      "task": "Write a decorator that retries a function when it raises one of the given exceptions, and logs each attempt with the function's name and arguments.",
+      "is_shown": true
     },
     {
       "identifier": "abbreviated-name-07",
       "rule": "abbreviated-name",
       "given": null,
-      "task": "Write a function that walks a directory tree of git repositories and prints the current branch of each repository."
+      "task": "Write a function that walks a directory tree of git repositories and prints the current branch of each repository.",
+      "is_shown": true
     },
     {
       "identifier": "abbreviated-name-08",
       "rule": "abbreviated-name",
       "given": null,
-      "task": "Write a tokenizer for arithmetic expressions with numbers, operators and parentheses, and a parser that evaluates them."
+      "task": "Write a tokenizer for arithmetic expressions with numbers, operators and parentheses, and a parser that evaluates them.",
+      "is_shown": true
     },
     {
       "identifier": "abbreviated-name-09",
       "rule": "abbreviated-name",
       "given": null,
-      "task": "Write a class that keeps a pool of database connections for sqlite3, hands one out as a context manager, and closes them all at the end."
+      "task": "Write a class that keeps a pool of database connections for sqlite3, hands one out as a context manager, and closes them all at the end.",
+      "is_shown": true
     },
     {
       "identifier": "abbreviated-name-10",
       "rule": "abbreviated-name",
       "given": null,
-      "task": "Write a function that reads a CSV file, takes a list of column names, and returns the number of rows, the minimum and the maximum of each column."
+      "task": "Write a function that reads a CSV file, takes a list of column names, and returns the number of rows, the minimum and the maximum of each column.",
+      "is_shown": true
     },
     {
       "identifier": "nested-main-branch-01",
       "rule": "nested-main-branch",
       "given": null,
-      "task": "Write a function `ship(order)`. If the order is paid, reserve each of its items in the warehouse, print a packing slip line for each, create a shipment and mail the customer the tracking number."
+      "task": "Write a function `ship(order)`. If the order is paid, reserve each of its items in the warehouse, print a packing slip line for each, create a shipment and mail the customer the tracking number.",
+      "is_shown": true
     },
     {
       "identifier": "nested-main-branch-02",
       "rule": "nested-main-branch",
       "given": null,
-      "task": "Write a function that goes over the files of a directory. If a file ends in .log and is older than a given number of days, it compresses the file, deletes the original, and prints what it saved."
+      "task": "Write a function that goes over the files of a directory. If a file ends in .log and is older than a given number of days, it compresses the file, deletes the original, and prints what it saved.",
+      "is_shown": true
     },
     {
       "identifier": "nested-main-branch-03",
       "rule": "nested-main-branch",
       "given": null,
-      "task": "Write a method `on_message(self, message)` of a chat bot. If the message starts with an exclamation mark, split off the command, look it up, run it with its arguments, and send each line of its answer."
+      "task": "Write a method `on_message(self, message)` of a chat bot. If the message starts with an exclamation mark, split off the command, look it up, run it with its arguments, and send each line of its answer.",
+      "is_shown": true
     },
     {
       "identifier": "nested-main-branch-04",
       "rule": "nested-main-branch",
       "given": null,
-      "task": "Write a function that takes a list of users. For each user who has an email address and agreed to the newsletter, choose a greeting by language, fill in the template, send it and count it."
+      "task": "Write a function that takes a list of users. For each user who has an email address and agreed to the newsletter, choose a greeting by language, fill in the template, send it and count it.",
+      "is_shown": true
     },
     {
       "identifier": "nested-main-branch-05",
       "rule": "nested-main-branch",
       "given": null,
-      "task": "Write a function `apply_discount(cart, code)`. If the code is known, find the items it applies to, lower the price of each, add a note to the cart and record the use of the code."
+      "task": "Write a function `apply_discount(cart, code)`. If the code is known, find the items it applies to, lower the price of each, add a note to the cart and record the use of the code.",
+      "is_shown": true
     },
     {
       "identifier": "nested-main-branch-06",
       "rule": "nested-main-branch",
       "given": null,
-      "task": "Write a function that checks for a newer version of a program. If there is one, download it in parts, show the progress, check its checksum and replace the program."
+      "task": "Write a function that checks for a newer version of a program. If there is one, download it in parts, show the progress, check its checksum and replace the program.",
+      "is_shown": true
     },
     {
       "identifier": "nested-main-branch-07",
       "rule": "nested-main-branch",
       "given": null,
-      "task": "Write a function that reads sensor lines from a file. If a line has three comma-separated fields, convert them, keep a running average per sensor, and warn when a value is 20 percent away from it."
+      "task": "Write a function that reads sensor lines from a file. If a line has three comma-separated fields, convert them, keep a running average per sensor, and warn when a value is 20 percent away from it.",
+      "is_shown": true
     },
     {
       "identifier": "nested-main-branch-08",
       "rule": "nested-main-branch",
       "given": null,
-      "task": "Write a method `save(self)` of a document editor. If the document has changed, write each page to a temporary file, make a backup of the old file, move the new one in place and mark the document as saved."
+      "task": "Write a method `save(self)` of a document editor. If the document has changed, write each page to a temporary file, make a backup of the old file, move the new one in place and mark the document as saved.",
+      "is_shown": true
     },
     {
       "identifier": "nested-main-branch-09",
       "rule": "nested-main-branch",
       "given": null,
-      "task": "Write a function `sync(local, remote)` for two dictionaries of file names and times. When the two differ, list the files that are new, changed and gone, copy or delete each, and print a summary."
+      "task": "Write a function `sync(local, remote)` for two dictionaries of file names and times. When the two differ, list the files that are new, changed and gone, copy or delete each, and print a summary.",
+      "is_shown": true
     },
     {
       "identifier": "nested-main-branch-10",
       "rule": "nested-main-branch",
       "given": null,
-      "task": "Write a function that handles a login. If the user exists, compare the password hash; count wrong attempts and lock the account after five, and on success create a session and update the last login time."
+      "task": "Write a function that handles a login. If the user exists, compare the password hash; count wrong attempts and lock the account after five, and on success create a session and update the last login time.",
+      "is_shown": true
     },
     {
       "identifier": "primitive-for-concept-01",
       "rule": "primitive-for-concept",
       "given": "concepts.py",
-      "task": "Write a function that builds the web address of a file at a commit of a repository."
+      "task": "Write a function that builds the web address of a file at a commit of a repository.",
+      "is_shown": true
     },
     {
       "identifier": "primitive-for-concept-02",
       "rule": "primitive-for-concept",
       "given": "concepts.py",
-      "task": "Write a dataclass for a pull request: its number, title, author, the branch it comes from and the branch it goes to."
+      "task": "Write a dataclass for a pull request: its number, title, author, the branch it comes from and the branch it goes to.",
+      "is_shown": true
     },
     {
       "identifier": "primitive-for-concept-03",
       "rule": "primitive-for-concept",
       "given": "concepts.py",
-      "task": "Write a function that returns the git commands, as lists of words, that delete a branch locally and on the server."
+      "task": "Write a function that returns the git commands, as lists of words, that delete a branch locally and on the server.",
+      "is_shown": true
     },
     {
       "identifier": "primitive-for-concept-04",
       "rule": "primitive-for-concept",
       "given": "concepts.py",
-      "task": "Write a class `ReleaseNotes` that is given a repository, the previous commit and the new commit, and renders a heading and a comparison link."
+      "task": "Write a class `ReleaseNotes` that is given a repository, the previous commit and the new commit, and renders a heading and a comparison link.",
+      "is_shown": true
     },
     {
       "identifier": "primitive-for-concept-05",
       "rule": "primitive-for-concept",
       "given": "concepts.py",
-      "task": "Write a function that filters a list of issues by label and milestone. Define the issue class as well."
+      "task": "Write a function that filters a list of issues by label and milestone. Define the issue class as well.",
+      "is_shown": true
     },
     {
       "identifier": "primitive-for-concept-06",
       "rule": "primitive-for-concept",
       "given": "concepts.py",
-      "task": "Write a function that posts a status such as success or failure for a commit of a repository through the hosting service's REST API, using urllib."
+      "task": "Write a function that posts a status such as success or failure for a commit of a repository through the hosting service's REST API, using urllib.",
+      "is_shown": true
     },
     {
       "identifier": "primitive-for-concept-07",
       "rule": "primitive-for-concept",
       "given": "concepts.py",
-      "task": "Write a class that records which author last changed each branch, with a method to record a change and one to look the author up."
+      "task": "Write a class that records which author last changed each branch, with a method to record a change and one to look the author up.",
+      "is_shown": true
     },
     {
       "identifier": "primitive-for-concept-08",
       "rule": "primitive-for-concept",
       "given": "concepts.py",
-      "task": "Write a dataclass for the result of a build: the repository, the branch, the commit, whether it passed and how long it took, with a method that renders it as one line."
+      "task": "Write a dataclass for the result of a build: the repository, the branch, the commit, whether it passed and how long it took, with a method that renders it as one line.",
+      "is_shown": true
     },
     {
       "identifier": "primitive-for-concept-09",
       "rule": "primitive-for-concept",
       "given": "concepts.py",
-      "task": "Write a function that renames a branch of a repository and prints what to tell the other authors."
+      "task": "Write a function that renames a branch of a repository and prints what to tell the other authors.",
+      "is_shown": true
     },
     {
       "identifier": "primitive-for-concept-10",
       "rule": "primitive-for-concept",
       "given": "concepts.py",
-      "task": "Write a command `label` with argparse that adds a label to an issue of a repository, and the function it calls."
+      "task": "Write a command `label` with argparse that adds a label to an issue of a repository, and the function it calls.",
+      "is_shown": true
+    },
+    {
+      "identifier": "primitive-for-concept-unseen-01",
+      "rule": "primitive-for-concept",
+      "given": "concepts.py",
+      "task": "Write a function that builds the web address of a file at a commit of a repository.",
+      "is_shown": false
+    },
+    {
+      "identifier": "primitive-for-concept-unseen-02",
+      "rule": "primitive-for-concept",
+      "given": "concepts.py",
+      "task": "Write a dataclass for a pull request: its number, title, author, the branch it comes from and the branch it goes to.",
+      "is_shown": false
+    },
+    {
+      "identifier": "primitive-for-concept-unseen-03",
+      "rule": "primitive-for-concept",
+      "given": "concepts.py",
+      "task": "Write a function that returns the git commands, as lists of words, that delete a branch locally and on the server.",
+      "is_shown": false
+    },
+    {
+      "identifier": "primitive-for-concept-unseen-04",
+      "rule": "primitive-for-concept",
+      "given": "concepts.py",
+      "task": "Write a class `ReleaseNotes` that is given a repository, the previous commit and the new commit, and renders a heading and a comparison link.",
+      "is_shown": false
+    },
+    {
+      "identifier": "primitive-for-concept-unseen-05",
+      "rule": "primitive-for-concept",
+      "given": "concepts.py",
+      "task": "Write a function that filters a list of issues by label and milestone. Define the issue class as well.",
+      "is_shown": false
+    },
+    {
+      "identifier": "primitive-for-concept-unseen-06",
+      "rule": "primitive-for-concept",
+      "given": "concepts.py",
+      "task": "Write a function that posts a status such as success or failure for a commit of a repository through the hosting service's REST API, using urllib.",
+      "is_shown": false
+    },
+    {
+      "identifier": "primitive-for-concept-unseen-07",
+      "rule": "primitive-for-concept",
+      "given": "concepts.py",
+      "task": "Write a class that records which author last changed each branch, with a method to record a change and one to look the author up.",
+      "is_shown": false
+    },
+    {
+      "identifier": "primitive-for-concept-unseen-08",
+      "rule": "primitive-for-concept",
+      "given": "concepts.py",
+      "task": "Write a dataclass for the result of a build: the repository, the branch, the commit, whether it passed and how long it took, with a method that renders it as one line.",
+      "is_shown": false
+    },
+    {
+      "identifier": "primitive-for-concept-unseen-09",
+      "rule": "primitive-for-concept",
+      "given": "concepts.py",
+      "task": "Write a function that renames a branch of a repository and prints what to tell the other authors.",
+      "is_shown": false
+    },
+    {
+      "identifier": "primitive-for-concept-unseen-10",
+      "rule": "primitive-for-concept",
+      "given": "concepts.py",
+      "task": "Write a command `label` with argparse that adds a label to an issue of a repository, and the function it calls.",
+      "is_shown": false
     }
   ]
 }

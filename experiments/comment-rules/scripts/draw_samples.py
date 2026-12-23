@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import argparse
 import random
-import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import cached_property
@@ -92,9 +91,13 @@ class ShownCode:
                 *lines[finding.first_line - 5 : finding.first_line + 5],
             ]
         )
+        words = "".join(
+            character if character.isalnum() or character == "_" else " "
+            for character in beside
+        ).split()
         named = [
             f"\n# class {name}, from elsewhere in the project\n{self.class_sources[name]}"
-            for name in dict.fromkeys(re.findall(r"\w+", beside))
+            for name in dict.fromkeys(words)
             if name in self.class_sources
         ]
         return "\n".join([f"# {finding.path}", *shown, *named[:3]])
@@ -114,7 +117,9 @@ def in_random_order(
     projects = [project.name for project in ProjectList.from_file().projects]
     shuffled = []
     for project in projects:
-        of_project = [finding for finding in findings if finding.project == project]
+        of_project = [
+            finding for finding in findings if finding.project_name == project
+        ]
         generator.shuffle(of_project)
         shuffled.append(of_project)
     for turn in zip_longest(*shuffled):
@@ -136,7 +141,7 @@ def main() -> None:
     arguments = parser.parse_args()
     samples = DrawnFinding.read_all(path=ExperimentFile.SAMPLES)
     drawn = {
-        (old.finding.project, old.finding.path, old.finding.first_line)
+        (old.finding.project_name, old.finding.path, old.finding.first_line)
         for old in samples
         if old.finding.rule == arguments.rule
     }
@@ -144,7 +149,7 @@ def main() -> None:
         finding
         for finding in Finding.read_all(path=ExperimentFile.FINDINGS)
         if finding.rule == arguments.rule
-        and (finding.project, finding.path, finding.first_line) not in drawn
+        and (finding.project_name, finding.path, finding.first_line) not in drawn
     ]
     generator = random.Random(f"{arguments.rule}-{arguments.draw}")
     chosen = list(in_random_order(findings=findings, generator=generator))[
@@ -156,13 +161,13 @@ def main() -> None:
                 directory=(arguments.clones / project).resolve()
             )
         )
-        for project in {finding.project for finding in chosen}
+        for project in {finding.project_name for finding in chosen}
     }
     samples.extend(
         DrawnFinding(
             identifier=f"{arguments.rule}-{arguments.draw}-{place:02}",
             finding=finding,
-            code=shown[finding.project].around(finding=finding),
+            code=shown[finding.project_name].around(finding=finding),
         )
         for place, finding in enumerate(chosen, start=1)
     )

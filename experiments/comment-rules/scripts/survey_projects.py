@@ -49,7 +49,7 @@ def findings_of(*, project: Project, result: SurveyResult) -> Iterator[Finding]:
     for finding in result.findings:
         if project.left_out is None or not finding.path.startswith(project.left_out):
             yield Finding(
-                project=project.name,
+                project_name=project.name,
                 rule=finding.rule_name,
                 path=finding.path,
                 first_line=finding.first_line,
@@ -76,7 +76,7 @@ def main() -> None:
         result = RepositorySurvey(directory=directory, checkers=checkers).run()
         counts.append(
             ProjectCount(
-                project=project.name,
+                project_name=project.name,
                 files=len(result.files),
                 lines=result.line_count,
                 unparsed_files=len(result.unparsed_paths),

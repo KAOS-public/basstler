@@ -90,9 +90,9 @@ def main() -> None:
     drawn = DrawnFinding.read_all(path=ExperimentFile.SAMPLES)
     by_file: dict[Path, list[DrawnFinding]] = {}
     for one in drawn:
-        by_file.setdefault(clones / one.finding.project / one.finding.path, []).append(
-            one
-        )
+        by_file.setdefault(
+            clones / one.finding.project_name / one.finding.path, []
+        ).append(one)
     messages: list[OtherToolMessage] = []
     for path, findings in by_file.items():
         said = [*ruff_messages(path=path), *pylint_messages(path=path)]

@@ -58,7 +58,7 @@ class SuiteRun(Record):
     A project's tests without and with the fixes.
     """
 
-    project: str
+    project_name: str
     """
     The project.
     """
@@ -180,10 +180,10 @@ def show_findings() -> None:
     Print each rule's findings, in all and per 1,000 lines.
     """
     counts = ProjectCount.read_all(path=ExperimentFile.COUNTS)
-    lines = {count.project: count.lines for count in counts}
+    lines = {count.project_name: count.lines for count in counts}
     show(title="lines read", rows=[*lines.items(), ("all", sum(lines.values()))])
     found = Counter(
-        (finding.rule, finding.project)
+        (finding.rule, finding.project_name)
         for finding in Finding.read_all(path=ExperimentFile.FINDINGS)
     )
     for rule in sorted({rule for rule, _ in found}):
@@ -205,7 +205,7 @@ def show_fixes_and_pull_requests() -> None:
     """
     fixed = Counter()
     for one in FixedFile.read_all(path=ExperimentFile.DATA / "fixed-files.jsonl"):
-        fixed[one.project] += one.fixed_places
+        fixed[one.project_name] += one.fixed_places
     show(title=f"places fixed: {fixed.total()}", rows=fixed.items())
     show(
         title="tests",
@@ -248,7 +248,8 @@ def show_rival() -> None:
             chosen = [
                 answer
                 for answer in answers
-                if answer.instructions is kind and answer.identifier.startswith(rule)
+                if answer.instructions is kind
+                and answer.identifier.rpartition("-")[0] == rule
             ]
             rows.append(
                 f"{kind}: {sum(len(answer.violations) for answer in chosen)} "

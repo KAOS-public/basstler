@@ -149,7 +149,7 @@ class ProjectCount(Record):
     How much of a project was read.
     """
 
-    project: str
+    project_name: str
     """
     Its name.
     """
@@ -178,7 +178,7 @@ class Finding(Record):
     One place a checker reports.
     """
 
-    project: str
+    project_name: str
     """
     The project it is in.
     """

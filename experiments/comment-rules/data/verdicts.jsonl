@@ -202,3 +202,27 @@
 {"identifier": "abbreviated-name-1-04", "reader": "sonnet", "accept": true, "reason": "`python_ver` is a local; `python_version` is clearer at little cost."}
 {"identifier": "abbreviated-name-1-05", "reader": "sonnet", "accept": true, "reason": "`envs` means environments; private function's parameter is safe to spell out."}
 {"identifier": "abbreviated-name-1-06", "reader": "sonnet", "accept": false, "reason": "Here `req` means requirement, not request; the suggested expansion is wrong."}
+{"identifier": "abbreviated-name-2-01", "reader": "sonnet", "accept": false, "reason": "Here `opt` means optional, not option, so the requested expansion would mislead."}
+{"identifier": "abbreviated-name-2-02", "reader": "sonnet", "accept": true, "reason": "Local loop names abbreviate attribute; spelling it out is cheap and clear."}
+{"identifier": "abbreviated-name-2-03", "reader": "sonnet", "accept": true, "reason": "`proc` is a local abbreviating process; renaming is small and improves clarity."}
+{"identifier": "abbreviated-name-2-04", "reader": "sonnet", "accept": false, "reason": "Name mirrors the `pass_env` config key; expanding it would break that correspondence."}
+{"identifier": "abbreviated-name-2-05", "reader": "sonnet", "accept": true, "reason": "Local `ve_dir` abbreviates directory; renaming is trivial and reads better."}
+{"identifier": "abbreviated-name-2-06", "reader": "sonnet", "accept": true, "reason": "Local `extra_env` abbreviates environment; `extra_environment` is clear and safe to rename."}
+{"identifier": "abbreviated-name-2-07", "reader": "sonnet", "accept": true, "reason": "Local `ret` breaks the rule; a descriptive spelled-out name reads better."}
+{"identifier": "abbreviated-name-2-08", "reader": "sonnet", "accept": false, "reason": "Spelling it `object` shadows the builtin and tells readers nothing more."}
+{"identifier": "abbreviated-name-2-09", "reader": "sonnet", "accept": true, "reason": "Local variable; `generated_environments` is a safe, clear rename that follows the rule."}
+{"identifier": "abbreviated-name-2-10", "reader": "sonnet", "accept": true, "reason": "Method name abbreviates `dependencies`; `dependencies_cached` is clear and follows the rule."}
+{"identifier": "abbreviated-name-2-11", "reader": "sonnet", "accept": false, "reason": "Test code is exempt, and `tmp_path` is pytest's fixed fixture name."}
+{"identifier": "abbreviated-name-2-12", "reader": "sonnet", "accept": true, "reason": "Local `attr` breaks the rule; `attribute` is a cheap, clear rename."}
+{"identifier": "abbreviated-name-2-13", "reader": "sonnet", "accept": true, "reason": "Parameter `proc` breaks the rule; `process` is clearer and collides with nothing."}
+{"identifier": "abbreviated-name-2-14", "reader": "sonnet", "accept": true, "reason": "`repo_path` uses `repo` in a private function; `repository_path` is a safe rename."}
+{"identifier": "abbreviated-name-2-15", "reader": "sonnet", "accept": true, "reason": "Local `cmd` breaks the rule; renaming to `command` is cheap and clear."}
+{"identifier": "abbreviated-name-2-16", "reader": "sonnet", "accept": true, "reason": "Local `future_to_env` contains `env`; `future_to_environment` is a cheap, contained rename."}
+{"identifier": "abbreviated-name-2-17", "reader": "sonnet", "accept": true, "reason": "Parameter `dep` breaks the rule; `dependency` reads better in this private method."}
+{"identifier": "abbreviated-name-2-18", "reader": "sonnet", "accept": true, "reason": "Loop variable uses `dst`; spelling out `destination` follows the rule at little cost."}
+{"identifier": "abbreviated-name-2-19", "reader": "sonnet", "accept": true, "reason": "Private helper abbreviates \"value\"; renaming to `_to_value` is cheap and clearer."}
+{"identifier": "abbreviated-name-2-20", "reader": "sonnet", "accept": true, "reason": "Local loop variable; `sdk_directory` is a safe, clearer rename."}
+{"identifier": "abbreviated-name-2-21", "reader": "sonnet", "accept": true, "reason": "Local loop variable holds attribute names; `attribute_name` is clearer and safe."}
+{"identifier": "abbreviated-name-2-22", "reader": "sonnet", "accept": false, "reason": "Shared keyword with sibling and `collect_granular`; renaming here alone risks breaking callers."}
+{"identifier": "abbreviated-name-2-23", "reader": "sonnet", "accept": true, "reason": "Private function's parameter; `extracted_directory` is a small, safe improvement."}
+{"identifier": "abbreviated-name-2-24", "reader": "sonnet", "accept": true, "reason": "`attr` breaks the rule; the shown call passes it positionally, so renaming is safe."}

@@ -22,7 +22,7 @@ class FixedFile(Record):
     A file of a project that was fixed.
     """
 
-    project: str
+    project_name: str
     """
     The project's name.
     """
@@ -60,13 +60,13 @@ def main() -> None:
     found = [
         finding.path
         for finding in Finding.read_all(path=ExperimentFile.FINDINGS)
-        if (finding.project, finding.rule) == (clone.name, arguments.rule)
+        if (finding.project_name, finding.rule) == (clone.name, arguments.rule)
     ]
     output = ExperimentFile.DATA / "fixed-files.jsonl"
     records = [
         record
         for record in FixedFile.read_all(path=output)
-        if (record.project, record.rule) != (clone.name, arguments.rule)
+        if (record.project_name, record.rule) != (clone.name, arguments.rule)
     ]
     for path in dict.fromkeys(found):
         source_file = EditablePythonSourceFile(path=clone / path)
@@ -74,7 +74,7 @@ def main() -> None:
         TextFile(path=source_file.path).write(text=fixed.code)
         records.append(
             FixedFile(
-                project=clone.name,
+                project_name=clone.name,
                 rule=arguments.rule,
                 path=path,
                 fixed_places=found.count(path),
