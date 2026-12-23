@@ -205,8 +205,15 @@ class ChangePlanter:
         """
         for node in self.function.nodes:
             body = node.body[1:] if ast.get_docstring(node) is not None else node.body
-            for statement in body:
-                for part in ast.walk(statement):
+            parts = [part for statement in body for part in ast.walk(statement)]
+            texts_of_f_strings = [
+                text
+                for part in parts
+                if isinstance(part, ast.JoinedStr)
+                for text in part.values
+            ]
+            for part in parts:
+                if part not in texts_of_f_strings:
                     yield from self.changes_of(part)
 
     def changes_of(self, node: ast.AST) -> Iterator[PlantedChange]:
