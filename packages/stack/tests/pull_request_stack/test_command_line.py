@@ -166,6 +166,35 @@ def test_restack_exits_needing_attention_when_a_branch_is_left_behind(
     assert exit_code is StackExitCode.BRANCH_NEEDS_ATTENTION
 
 
+def test_restack_exits_needing_attention_when_a_branch_is_checked_out_elsewhere(
+    monkeypatch, fork_checkout: ForkCheckout
+):
+    """
+    The caller has to move that branch themselves.
+    """
+    fork_checkout.branch_from(name=StackBranch.ENGINE, start_point=StackBranch.BASE)
+    fork_checkout.branch_from(
+        name=StackBranch.ENGINE_UI, start_point=StackBranch.ENGINE
+    )
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+    fork_checkout.run_git(
+        "worktree",
+        "add",
+        "--quiet",
+        (fork_checkout.project_root.parent / "engine").as_posix(),
+        StackBranch.ENGINE,
+    )
+    monkeypatch.chdir(fork_checkout.project_root)
+
+    exit_code = run_command(
+        monkeypatch, a_chain().client(), StackCommand.RESTACK, StackBranch.ENGINE
+    )
+
+    assert exit_code is StackExitCode.BRANCH_NEEDS_ATTENTION
+
+
 def test_restack_succeeds_when_every_branch_builds_on_what_it_should(
     monkeypatch, fork_checkout: ForkCheckout
 ):

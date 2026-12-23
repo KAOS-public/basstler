@@ -23,6 +23,10 @@ content, stored the same way and never merged anywhere:
 | PR progress | Plan, progress and next steps for the current branch's PR | `.claude/personal/pr-progress/<branch>.md` | [`save-pr-progress.sh`](./save-pr-progress.sh) |
 | Plan | A multi-PR initiative's manifest and roadmap | `.claude/personal/plans/<plan-id>/` | [`save-plan.sh`](./save-plan.sh) |
 
+When another session saved the same notes or progress since this one read them, a save merges the two,
+on the branch and in the text you edited. Where both changed the same lines it saves nothing and leaves
+both versions in that text, for you to join before saving again.
+
 The PR-progress section appears on any branch that isn't the default branch, a detached `HEAD`, or
 the notes branch itself, as an empty scaffold even before anything has been saved.
 
@@ -287,7 +291,8 @@ the narrative that doesn't belong in structured data.
   [`plan-updates-since.sh`](./plan-updates-since.sh) `<plan-id> [--since <sha>]`. Every
   `session-start.sh` run stamps the notes-branch commit it just fetched (kept in the repository's git
   directory as `basstler/plan-state-sync-sha`), so this can diff the plan's directory from that stamp and print
-  only the tracking-issue comments newer than it. Needs no Claude Code session: it prefers the `gh`
+  only the tracking-issue comments newer than it. A check then moves the baseline of the plan it
+  checked, never of another one. Needs no Claude Code session: it prefers the `gh`
   CLI when installed, otherwise `GH_TOKEN`/`GITHUB_TOKEN` with `curl`.
 - Know which Python dependencies are absent →
   [`packages/notes/src/basstler/setup/dependencies.py`](../../packages/notes/src/basstler/setup/dependencies.py), which prints the
