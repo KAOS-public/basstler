@@ -1439,6 +1439,12 @@ class PlaybookSnippet(PathEnumeration):
     replaced by a check that hangs.
     """
 
+    SETUP_CHECK_OTHER_REPOSITORIES = DIRECTORY / "setup-check-other-repositories"
+    """
+    A project whose playbook module declares one setup check alone, which also reports on
+    other repositories.
+    """
+
     SETUP_VERDICT = DIRECTORY / "setup-verdict"
     """
     A project whose playbook module declares only the setup verdict and its checks.

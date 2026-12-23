@@ -4,6 +4,7 @@ The reasons the personal-notes setup stops before it finishes.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path, PurePath
 from typing import TYPE_CHECKING
@@ -15,7 +16,7 @@ from basstler.exit_codes import CommandFailure, PersonalNotesSetupExitCode
 from basstler.github.repository import Repository
 
 if TYPE_CHECKING:
-    from basstler.setup.report import SetupCheckName
+    from basstler.setup.report import CheckResult, SetupCheckName
 
 
 @dataclass(kw_only=True)
@@ -80,6 +81,34 @@ class HookScriptFailedError(CommandFailure, DataclassException, RuntimeError):
 
     def suggest_correction(self) -> str:
         return "its own output above says why; fix that and run the setup again"
+
+
+@dataclass(kw_only=True)
+class NotesUnreadableError(CommandFailure, DataclassException, RuntimeError):
+    """
+    Raised when the setup cannot tell what the notes remote holds, so neither whether to
+    create the notes nor that they are there.
+    """
+
+    @classproperty
+    def exit_code(cls) -> PersonalNotesSetupExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return PersonalNotesSetupExitCode.NOTES_UNREADABLE
+
+    unread: Mapping[SetupCheckName, CheckResult]
+    """
+    What the check of each part of the notes that could not be read says.
+    """
+
+    def error_message(self) -> str:
+        reasons = "".join(
+            f"\n  {check_name}: {result.detail}"
+            for check_name, result in self.unread.items()
+        )
+        return f"could not read the notes, so nothing was set up:{reasons}"
+
+    def suggest_correction(self) -> str:
+        return "set right what the lines above name, then run the setup again"
 
 
 @dataclass(kw_only=True)
