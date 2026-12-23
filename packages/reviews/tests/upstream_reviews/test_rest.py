@@ -86,6 +86,39 @@ def test_a_review_not_submitted_is_left_out_of_the_rest_read():
     assert snapshot.reviews == read_over_graphql().reviews
 
 
+@pytest.mark.parametrize(
+    "comments",
+    [
+        pytest.param(RecordedRestResponse.REVIEW_COMMENTS, id="drafts not listed"),
+        pytest.param(
+            RecordedRestResponse.REVIEW_COMMENTS_WITH_DRAFTS, id="drafts listed"
+        ),
+    ],
+)
+def test_a_pending_review_s_comments_are_left_out_of_the_rest_read(
+    comments: RecordedRestResponse,
+):
+    """
+    The pending review replies in one thread and starts another, which reads as if it
+    did neither.
+    """
+    responses = pull_request_responses()
+    responses[ROUTE.reviews(number=NUMBER)] = (
+        RecordedRestResponse.REVIEWS_WITH_A_DRAFT.load()
+    )
+    responses[ROUTE.review_threads(number=NUMBER)] = (
+        RecordedRestResponse.REVIEW_THREADS_WITH_DRAFTS.load()
+    )
+    responses[ROUTE.review_comments(number=NUMBER)] = comments.load()
+
+    without_drafts = make_reader(pull_request_responses())
+
+    assert (
+        make_reader(responses).read_current_state(pull_request_number=NUMBER).threads
+        == without_drafts.read_current_state(pull_request_number=NUMBER).threads
+    )
+
+
 # %% threads
 
 

@@ -996,6 +996,14 @@ class RecordedRankedWorkAnswer(PathEnumeration):
     of #13 is resolved, the one read of #14 is not.
     """
 
+    OPEN_PULL_REQUEST_THREADS_WITH_A_DRAFT = (
+        DIRECTORY / "open-pull-request-threads-with-a-draft.json"
+    )
+    """
+    One pull request, #15, with two threads not resolved, one of them opened by a
+    comment that is not submitted.
+    """
+
     OPEN_PULL_REQUEST_THREADS_REFUSED = (
         DIRECTORY / "open-pull-request-threads-refused.json"
     )

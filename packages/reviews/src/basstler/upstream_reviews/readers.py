@@ -32,7 +32,6 @@ from basstler.github.rest_models import (
 )
 from basstler.github.review_models import (
     BranchPullRequest,
-    Review,
     ReviewThread,
 )
 from basstler.github.states import PullRequestState
@@ -91,6 +90,19 @@ class PullRequestSource(ABC):
         :param pull_request_number: The upstream pull request's number.
         :return: Every review thread, in the order GitHub lists them.
         """
+
+    @staticmethod
+    def submitted_threads(*, threads: list[ReviewThread]) -> list[ReviewThread]:
+        """
+        :param threads: The threads GitHub lists to the reader, drafts of its own among
+            them.
+        :return: What everyone can read of them, without the threads that leaves empty.
+        """
+        return [
+            replace(thread, comments=thread.submitted_comments)
+            for thread in threads
+            if thread.submitted_comments
+        ]
 
     def find_pull_request_number(self, *, branch: str) -> int | None:
         """
@@ -201,12 +213,9 @@ class UpstreamPullRequestReader(PullRequestSource):
                 query=request.query, variables=request.variables
             )
         )
-        threads = [
-            replace(thread, comments=thread.submitted_comments)
-            for page in pages
-            for thread in page.review_threads.threads
-            if thread.submitted_comments
-        ]
+        threads = self.submitted_threads(
+            threads=[thread for page in pages for thread in page.review_threads.threads]
+        )
         reviews = [
             review
             for page in pages
@@ -258,7 +267,7 @@ class UpstreamRestRoute(HasRepository):
     def reviews(self, *, number: int) -> str:
         """
         :param number: The pull request's number.
-        :return: Its submitted reviews.
+        :return: Its reviews, one the reader has not submitted yet included.
         """
         return f"{self.pull_request(number=number)}/reviews?per_page={self.page_size}"
 
@@ -348,47 +357,71 @@ class RestPullRequestReader(PullRequestSource):
                 path=self.route.pull_request(number=pull_request_number)
             )
         )
+        reviews = self._reviews(pull_request_number=pull_request_number)
         return UpstreamPullRequestSnapshot(
             reference=PullRequestReference(
                 repository=self.route.repository, number=pull_request.number
             ),
             title=pull_request.title,
-            reviews=self._reviews(pull_request_number=pull_request_number),
-            threads=self.read_review_threads(pull_request_number=pull_request_number),
+            reviews=[review.review for review in reviews if review.review.is_submitted],
+            threads=self._threads(
+                pull_request_number=pull_request_number,
+                pending_review_identifiers=frozenset(
+                    review.identifier
+                    for review in reviews
+                    if review.identifier is not None and not review.review.is_submitted
+                ),
+            ),
             checks=self._checks(sha=pull_request.head.commit),
         )
 
-    def _reviews(self, *, pull_request_number: int) -> list[Review]:
+    def _reviews(self, *, pull_request_number: int) -> list[RestReview]:
         """
         :param pull_request_number: The pull request's number.
-        :return: Every submitted review, oldest first.
+        :return: Every review GitHub lists to the reader, oldest first.
         """
-        reviews = [
-            RestReview.from_json(data=entry).review
+        return [
+            RestReview.from_json(data=entry)
             for page in self.client.get_pages(
                 path=self.route.reviews(number=pull_request_number)
             )
             for entry in page
         ]
-        return [review for review in reviews if review.is_submitted]
 
     def read_review_threads(self, *, pull_request_number: int) -> list[ReviewThread]:
+        return self._threads(
+            pull_request_number=pull_request_number,
+            pending_review_identifiers=frozenset(),
+        )
+
+    def _threads(
+        self, *, pull_request_number: int, pending_review_identifiers: frozenset[int]
+    ) -> list[ReviewThread]:
+        """
+        :param pull_request_number: The pull request's number.
+        :param pending_review_identifiers: The reviews whose comments are left out.
+        :return: Every review thread with a comment left, in the order GitHub lists
+            them.
+        """
         comments = {
-            comment.database_identifier: comment
+            comment.database_identifier: comment.comment
             for comment in (
-                RestReviewComment.from_json(data=entry).comment
+                RestReviewComment.from_json(data=entry)
                 for page in self.client.get_pages(
                     path=self.route.review_comments(number=pull_request_number)
                 )
                 for entry in page
             )
+            if comment.review_identifier not in pending_review_identifiers
         }
-        return [
-            RestReviewThread.from_json(data=entry).thread(comments=comments)
-            for entry in self.client.get(
-                path=self.route.review_threads(number=pull_request_number)
-            )
-        ]
+        return self.submitted_threads(
+            threads=[
+                RestReviewThread.from_json(data=entry).thread(comments=comments)
+                for entry in self.client.get(
+                    path=self.route.review_threads(number=pull_request_number)
+                )
+            ]
+        )
 
     def _checks(self, *, sha: str) -> CheckStatus | None:
         """

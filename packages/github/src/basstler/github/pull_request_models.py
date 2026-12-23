@@ -22,7 +22,12 @@ from basstler.github.review_models import (
     ReviewThreadPage,
     ReviewThreadState,
 )
-from basstler.github.states import CheckOutcome, CombinedCheckState, ConclusionOutcome
+from basstler.github.states import (
+    CheckOutcome,
+    CombinedCheckState,
+    ConclusionOutcome,
+    ReviewCommentState,
+)
 from basstler.github.web_url import AbsentAsEmpty
 from basstler.json_model import ValidatedJSONModel
 
@@ -220,7 +225,7 @@ class PullRequest(ValidatedJSONModel):
 
     reviews: ReviewPage
     """
-    The page of submitted reviews this response carried.
+    The page of reviews this response carried.
     """
 
     review_threads: Annotated[ReviewThreadPage, Field(alias="reviewThreads")]
@@ -346,13 +351,35 @@ class ReviewThreadsPageResult(ValidatedJSONModel):
 # %% the review threads of every open pull request
 
 
+class ListedReviewThread(ReviewThreadState):
+    """
+    A review thread, with the state of its first comment as all that is read of them.
+    """
+
+    first_comment_state: Annotated[
+        ReviewCommentState,
+        Field(validation_alias=AliasPath("comments", "nodes", 0, "state")),
+    ] = ReviewCommentState.SUBMITTED
+    """
+    Whether the comment that opened the thread is submitted, and so the thread itself.
+    """
+
+    @property
+    def is_unresolved(self) -> bool:
+        """:return: Whether everyone can read the thread and it is not resolved."""
+        return (
+            self.first_comment_state is ReviewCommentState.SUBMITTED
+            and not self.is_resolved
+        )
+
+
 class ReviewThreadStatePage(ValidatedJSONModel):
     """
     The first page of a pull request's review threads, each read only for whether it is
-    resolved.
+    submitted and resolved.
     """
 
-    threads: Annotated[list[ReviewThreadState], Field(alias="nodes")]
+    threads: Annotated[list[ListedReviewThread], Field(alias="nodes")]
     """
     The threads on the page.
     """
@@ -370,7 +397,7 @@ class ReviewThreadStatePage(ValidatedJSONModel):
         How many of :attr:`threads` are not resolved, ``None`` when none is but more
         threads follow, any of which may be unresolved.
         """
-        count = sum(not thread.is_resolved for thread in self.threads)
+        count = sum(thread.is_unresolved for thread in self.threads)
         return None if count == 0 and self.has_next_page else count
 
 
