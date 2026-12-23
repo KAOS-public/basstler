@@ -1,0 +1,784 @@
+{
+ "6b827b7ce58cd14c9835e17c3516a1846a7272a6": {
+  "date": "2026-12-22",
+  "title": "Bump typing deps. (#8606)",
+  "tests": [
+   "tests/test_crawl.py",
+   "tests/test_pipeline_files.py",
+   "tests/test_request_cb_kwargs.py"
+  ],
+  "regressions": {},
+  "ran": 197,
+  "repaired": []
+ },
+ "9d8afd772516bb11b2f4b73ccc1c3ece65acfe91": {
+  "date": "2026-12-22",
+  "title": "Reject Python keywords as project names in startproject (#8578)",
+  "tests": [
+   "tests/test_command_startproject.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "repaired": [
+   "tests/test_command_startproject.py::TestStartprojectCommand::test_startproject_keyword[None]",
+   "tests/test_command_startproject.py::TestStartprojectCommand::test_startproject_keyword[async]",
+   "tests/test_command_startproject.py::TestStartprojectCommand::test_startproject_keyword[class]"
+  ]
+ },
+ "d2052b866c35f036d00307b80208b47ba1f9aa6f": {
+  "date": "2026-11-27",
+  "title": "Ignore sitemaps without a root element instead of raising StopIteration (#8532)",
+  "tests": [
+   "tests/test_spider_sitemap.py",
+   "tests/test_utils_sitemap.py"
+  ],
+  "regressions": {},
+  "ran": 87,
+  "repaired": [
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_parse_sitemap_without_root_element",
+   "tests/test_utils_sitemap.py::test_sitemap_without_root_element[   \\n  ]",
+   "tests/test_utils_sitemap.py::test_sitemap_without_root_element[<!-- a comment -->]",
+   "tests/test_utils_sitemap.py::test_sitemap_without_root_element[<?xml version='1.0' encoding='UTF-8'?>]",
+   "tests/test_utils_sitemap.py::test_sitemap_without_root_element[\\n<!-- one -->\\n<!-- two -->\\n]",
+   "tests/test_utils_sitemap.py::test_sitemap_without_root_element[not xml at all]"
+  ]
+ },
+ "e68d0e38616d352e5ff980a2c37181875c50c2d0": {
+  "date": "2026-11-27",
+  "title": "Allow configured URL schemes in commands (#8520)",
+  "tests": [
+   "tests/test_command_fetch.py",
+   "tests/test_command_parse.py"
+  ],
+  "regressions": {},
+  "ran": 61,
+  "repaired": [
+   "tests/test_command_fetch.py::TestFetchCommand::test_data_url",
+   "tests/test_command_fetch.py::TestFetchCommandWithSpider::test_custom_scheme",
+   "tests/test_command_parse.py::TestParseCommand::test_custom_scheme"
+  ]
+ },
+ "531bc329984701fcfa02993720382072f3a390d5": {
+  "date": "2026-11-23",
+  "title": "Close the reactorless loop of AsyncCrawlerProcess instances never started (#8528)",
+  "tests": [
+   "tests/test_crawler.py"
+  ],
+  "regressions": {},
+  "ran": 71,
+  "repaired": []
+ },
+ "00acf3f31a322871a47aead5fec610d900263103": {
+  "date": "2026-11-19",
+  "title": "Return exceptions instead of Failures from send_catch_log(). (#8519)",
+  "tests": [
+   "tests/test_utils_signal.py"
+  ],
+  "regressions": {},
+  "ran": 19,
+  "repaired": [
+   "tests/test_utils_signal.py::TestSendCatchLog::test_send_catch_log",
+   "tests/test_utils_signal.py::TestSendCatchLog::test_send_catch_log_dont_log"
+  ]
+ },
+ "86e136b9f3a0fb07f96eec0952d6efe028d281d4": {
+  "date": "2026-11-18",
+  "title": "Match allowed_domains case-insensitively in OffsiteMiddleware (#8514)",
+  "tests": [
+   "tests/test_downloadermiddleware_offsite.py"
+  ],
+  "regressions": {},
+  "ran": 55,
+  "repaired": [
+   "tests/test_downloadermiddleware_offsite.py::test_process_request_domain_filtering[EXAMPLE.COM-http://example.com/1-True]",
+   "tests/test_downloadermiddleware_offsite.py::test_process_request_domain_filtering[Example.com-http://sub.example.com/1-True]",
+   "tests/test_downloadermiddleware_offsite.py::test_request_scheduled_domain_filtering[EXAMPLE.COM-http://example.com/1-True]",
+   "tests/test_downloadermiddleware_offsite.py::test_request_scheduled_domain_filtering[Example.com-http://sub.example.com/1-True]"
+  ]
+ },
+ "c0e00895d574a5d51552eb371ca86549f532e31b": {
+  "date": "2026-11-18",
+  "title": "Keep CSV columns aligned when include_headers_line is False (#8515)",
+  "tests": [
+   "tests/test_exporters.py"
+  ],
+  "regressions": {},
+  "ran": 261,
+  "repaired": [
+   "tests/test_exporters.py::TestCsvItemExporter::test_column_alignment[extra-False]",
+   "tests/test_exporters.py::TestCsvItemExporter::test_column_alignment[missing-False]",
+   "tests/test_exporters.py::TestCsvItemExporter::test_column_alignment[reordered-False]",
+   "tests/test_exporters.py::TestCsvItemExporter::test_csv_dropped_fields_warning[False]",
+   "tests/test_exporters.py::TestCsvItemExporterDataclass::test_column_alignment[extra-False]",
+   "tests/test_exporters.py::TestCsvItemExporterDataclass::test_column_alignment[missing-False]",
+   "tests/test_exporters.py::TestCsvItemExporterDataclass::test_column_alignment[reordered-False]",
+   "tests/test_exporters.py::TestCsvItemExporterDataclass::test_csv_dropped_fields_warning[False]"
+  ]
+ },
+ "fdeac2f26c665d497b8234b4e1ef0720f0e25d7c": {
+  "date": "2026-11-18",
+  "title": "Privatize more utils (#8508)",
+  "tests": [
+   "tests/test_crawl.py",
+   "tests/test_pipeline_media.py",
+   "tests/test_spider.py",
+   "tests/test_spidermiddleware.py",
+   "tests/test_spidermiddleware_base.py",
+   "tests/test_spidermiddleware_depth.py",
+   "tests/test_spidermiddleware_stickymeta.py",
+   "tests/test_utils_asyncio.py",
+   "tests/test_utils_defer.py",
+   "tests/test_utils_python.py",
+   "tests/test_utils_signal.py"
+  ],
+  "regressions": {},
+  "ran": 373,
+  "repaired": []
+ },
+ "49ed471a611d81ee5d55834ee95827f7ae3992bc": {
+  "date": "2026-11-18",
+  "title": "Privatize core manager modules (#8512)",
+  "tests": [
+   "tests/test_addons.py",
+   "tests/test_downloadermiddleware.py",
+   "tests/test_downloadermiddleware_httpcache.py",
+   "tests/test_middleware.py",
+   "tests/test_spidermiddleware.py"
+  ],
+  "regressions": {},
+  "ran": 235,
+  "repaired": []
+ },
+ "b48959aca607431e23df26627dd73e89e4bb5997": {
+  "date": "2026-11-18",
+  "title": "Make the scraper API private. (#8509)",
+  "tests": [
+   "tests/test_core_scraper.py",
+   "tests/test_engine.py",
+   "tests/test_engine_close_spider.py"
+  ],
+  "regressions": {},
+  "ran": 62,
+  "repaired": []
+ },
+ "1eea4acd836ea92bf225e0c630558b723c0b726a": {
+  "date": "2026-11-18",
+  "title": "skip nested async function in is_generator_with_return_value (#8497)",
+  "tests": [
+   "tests/test_utils_misc/test_return_with_argument_inside_generator.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "repaired": [
+   "tests/test_utils_misc/test_return_with_argument_inside_generator.py::test_generators_return_none"
+  ]
+ },
+ "d19f1f8b55375c6429201c553e34a4338b67b2b8": {
+  "date": "2026-11-18",
+  "title": "Add Headers.raw and document the class (#8511)",
+  "tests": [
+   "tests/test_downloadermiddleware_stats.py",
+   "tests/test_http_headers.py"
+  ],
+  "regressions": {},
+  "ran": 43,
+  "repaired": [
+   "tests/test_http_headers.py::test_raw[headers0-expected0]",
+   "tests/test_http_headers.py::test_raw[headers1-expected1]",
+   "tests/test_http_headers.py::test_raw[headers2-expected2]",
+   "tests/test_http_headers.py::test_raw[headers3-expected3]"
+  ]
+ },
+ "6609a421b7ca80df485895fd6463c6a8fabe49bb": {
+  "date": "2026-11-18",
+  "title": "Use a private loop in the reactorless mode. (#8510)",
+  "tests": [
+   "tests/test_crawler_subprocess.py"
+  ],
+  "regressions": {},
+  "ran": 108,
+  "repaired": [
+   "tests/test_crawler_subprocess.py::TestAsyncCrawlerProcessSubprocess::test_reactorless_current_loop",
+   "tests/test_crawler_subprocess.py::TestAsyncCrawlerProcessSubprocess::test_reactorless_start_running_loop",
+   "tests/test_crawler_subprocess.py::TestAsyncCrawlerProcessSubprocess::test_reactorless_two_processes"
+  ]
+ },
+ "953a7f423a6e506bf47e44d52c7dd0e45c979b8b": {
+  "date": "2026-11-16",
+  "title": "Fix a merge error. (#8495)",
+  "tests": [
+   "tests/test_spider_sitemap.py"
+  ],
+  "regressions": {
+   "e63a574c767d7a9438c21db158f605f1c44c6e6a": {
+    "date": "2026-11-13",
+    "title": "Keep robots.txt rules of HTTP and HTTPS URLs apart (#8435)",
+    "tests": [
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_alternate_url_locs",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_get_sitemap_urls_from_robots_parsed_signal",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_get_sitemap_urls_from_robotstxt",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_get_sitemap_urls_from_robotstxt_invalid_utf8_urls",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_relative_and_protocol_relative_locs",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_robots_txt_sitemap_comment",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_empty_loc",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_filter",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_filter_with_alternate_links",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_filter_with_rule[english-result0]",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_filter_with_rule[nonexistent-result1]",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_follow[1.xml-result0]",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_follow[nonexistent-result2]",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_follow[sitemap\\\\d-result1]",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_follow_robotstxt[1.xml-result0]",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_follow_robotstxt[nonexistent-result2]",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_follow_robotstxt[sitemap\\\\d-result1]",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_request",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_request_for_alternate_links",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_request_source[robotstxt]",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_request_source[sitemapindex]",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_request_source[urlset]",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_rules_with_callable",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_schemes_robotstxt",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_schemes_source_scheme",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_schemes_urlset[None-expected0]",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_schemes_urlset[schemes2-expected2]",
+     "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemapindex_filter"
+    ],
+    "same failure": true,
+    "message": "NameError: name 'urlparse_cached' is not defined",
+    "message at the change": "NameError: name 'urlparse_cached' is not defined"
+   }
+  },
+  "ran": 68,
+  "repaired": [
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_alternate_url_locs",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_get_sitemap_urls_from_robots_parsed_signal",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_get_sitemap_urls_from_robots_parsed_signal_other_scheme",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_get_sitemap_urls_from_robotstxt",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_get_sitemap_urls_from_robotstxt_invalid_utf8_urls",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_relative_and_protocol_relative_locs",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_robots_parsed_signal_schedules_sitemaps_for_skipped_netloc",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_robots_txt_sitemap_comment",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_empty_loc",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_filter",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_filter_with_alternate_links",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_filter_with_rule[english-result0]",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_filter_with_rule[nonexistent-result1]",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_follow[1.xml-result0]",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_follow[nonexistent-result2]",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_follow[sitemap\\\\d-result1]",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_follow_robots_parsed_signal",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_follow_robotstxt[1.xml-result0]",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_follow_robotstxt[nonexistent-result2]",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_follow_robotstxt[sitemap\\\\d-result1]",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_request",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_request_for_alternate_links",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_request_source[robotstxt]",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_request_source[sitemapindex]",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_request_source[urlset]",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_rules_with_callable",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_schemes_robots_parsed_signal",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_schemes_robotstxt",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_schemes_source_scheme",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_schemes_urlset[None-expected0]",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_schemes_urlset[schemes2-expected2]",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemapindex_filter"
+  ]
+ },
+ "0eb447b33490ea2ec1c747e0650f751b52a9ed5c": {
+  "date": "2026-11-16",
+  "title": "Return True from is_asyncio_available() before a reactor or loop exists. (#8494)",
+  "tests": [
+   "tests/test_utils_asyncio.py"
+  ],
+  "regressions": {},
+  "ran": 24,
+  "repaired": []
+ },
+ "e63a574c767d7a9438c21db158f605f1c44c6e6a": {
+  "date": "2026-11-13",
+  "title": "Keep robots.txt rules of HTTP and HTTPS URLs apart (#8435)",
+  "tests": [
+   "tests/test_downloadermiddleware_robotstxt.py",
+   "tests/test_spider_sitemap.py"
+  ],
+  "regressions": {},
+  "ran": 124,
+  "repaired": []
+ },
+ "1bdb3488f86dfe5689ff364242ae8ebaa7d5175e": {
+  "date": "2026-11-13",
+  "title": "Allow empty port or creds in FTPFilesStore. (#8490)",
+  "tests": [
+   "tests/test_pipeline_files.py"
+  ],
+  "regressions": {},
+  "ran": 117,
+  "repaired": [
+   "tests/test_pipeline_files.py::TestFTPFileStore::test_uri[ftp://example.com/files-settings0-expected0]",
+   "tests/test_pipeline_files.py::TestFTPFileStore::test_uri[ftp://example.com/files-settings2-expected2]",
+   "tests/test_pipeline_files.py::TestFTPFileStore::test_uri[ftp://user:pass@example.com:2121/files-settings1-expected1]"
+  ]
+ },
+ "034d9bc9caf989f08964cbd9552121d7adcddcaa": {
+  "date": "2026-11-13",
+  "title": "Stop passing media_downloaded() errors to media_failed(). (#8489)",
+  "tests": [
+   "tests/test_pipeline_crawl.py",
+   "tests/test_pipeline_media.py"
+  ],
+  "regressions": {},
+  "ran": 93,
+  "repaired": [
+   "tests/test_pipeline_crawl.py::TestFileDownloadCrawl::test_download_media_failed_response",
+   "tests/test_pipeline_crawl.py::TestFileDownloadCrawl::test_download_media_redirected_default_failure",
+   "tests/test_pipeline_crawl.py::TestFileDownloadCrawl::test_download_media_wrong_urls",
+   "tests/test_pipeline_media.py::TestMediaDownloadedError::test_error_skips_media_failed"
+  ]
+ },
+ "758eb5bb46e9db75d92624ea0f2419061021090f": {
+  "date": "2026-11-13",
+  "title": "Use canonical HTTP status names from stdlib. (#8487)",
+  "tests": [
+   "tests/test_downloadermiddleware_stats.py",
+   "tests/test_utils_response.py"
+  ],
+  "regressions": {},
+  "ran": 38,
+  "repaired": [
+   "tests/test_downloadermiddleware_stats.py::TestDownloaderStats::test_response_bytes_status[429-HTTP/1.1 429 Too Many Requests\\r\\n\\r\\nbody]",
+   "tests/test_utils_response.py::test_response_status_message"
+  ]
+ },
+ "f1e29c3822468f03f090d22714020f86b3d6e9a2": {
+  "date": "2026-11-12",
+  "title": "Do not warn about requests built by get_retry_request() (#8472)",
+  "tests": [
+   "tests/test_spidermiddleware_metacopy.py"
+  ],
+  "regressions": {},
+  "ran": 12,
+  "repaired": [
+   "tests/test_spidermiddleware_metacopy.py::test_no_warning_for_retry_request",
+   "tests/test_spidermiddleware_metacopy.py::test_no_warning_for_second_retry_request",
+   "tests/test_spidermiddleware_metacopy.py::test_warns_on_copied_meta_after_retry_request"
+  ]
+ },
+ "47c83aa964b78a88d2a6f0d29c98a3f4d0617e8c": {
+  "date": "2026-11-12",
+  "title": "Limit response headers size like browsers (#7813)",
+  "tests": [
+   "tests/test_downloader_handler_httpx.py",
+   "tests/test_downloader_handler_twisted_http11.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": []
+ },
+ "0d4b674ed976a9bead536d3039cb29e57bf2753e": {
+  "date": "2026-11-12",
+  "title": "Add Settings.getsecret() (#7591)",
+  "tests": [
+   "tests/test_settings/test_secrets.py"
+  ],
+  "regressions": {},
+  "ran": 25,
+  "repaired": []
+ },
+ "0e77fdf6e4a69770162542d8f22fe193725cd7ce": {
+  "date": "2026-11-12",
+  "title": "Unify HTTP code handling configuration for the error and redirect middlewares (#7799)",
+  "tests": [
+   "tests/test_downloadermiddleware_redirect.py",
+   "tests/test_downloadermiddleware_retry.py",
+   "tests/test_pipeline_media.py",
+   "tests/test_spidermiddleware_httperror.py"
+  ],
+  "regressions": {},
+  "ran": 292,
+  "repaired": [
+   "tests/test_downloadermiddleware_redirect.py::TestRedirect201::test_request_meta_handling[meta1]",
+   "tests/test_downloadermiddleware_redirect.py::TestRedirect201::test_request_meta_status_handling",
+   "tests/test_downloadermiddleware_redirect.py::TestRedirect201::test_setting_handling",
+   "tests/test_downloadermiddleware_redirect.py::TestRedirect300::test_request_meta_handling[meta1]",
+   "tests/test_downloadermiddleware_redirect.py::TestRedirect300::test_request_meta_status_handling",
+   "tests/test_downloadermiddleware_redirect.py::TestRedirect300::test_setting_handling",
+   "tests/test_downloadermiddleware_redirect.py::TestRedirectMiddleware::test_deprecated_meta_combines_with_spider_attribute[meta0]",
+   "tests/test_downloadermiddleware_redirect.py::TestRedirectMiddleware::test_deprecated_meta_combines_with_spider_attribute[meta1]",
+   "tests/test_downloadermiddleware_redirect.py::TestRedirectMiddleware::test_meta_overrides_spider_attribute",
+   "tests/test_downloadermiddleware_redirect.py::TestRedirectMiddleware::test_request_meta_handling",
+   "tests/test_downloadermiddleware_redirect.py::TestRedirectMiddleware::test_request_meta_handling_deprecated",
+   "tests/test_downloadermiddleware_redirect.py::TestRedirectMiddleware::test_setting_handling",
+   "tests/test_downloadermiddleware_redirect.py::TestRedirectMiddleware::test_setting_handling_all",
+   "tests/test_downloadermiddleware_redirect.py::TestRedirectMiddleware::test_spider_handling",
+   "tests/test_downloadermiddleware_retry.py::test_retry_redirect_dupefilter",
+   "tests/test_downloadermiddleware_retry.py::test_retry_redirect_dupefilter_legacy_scheduler[_LegacyScheduler]",
+   "tests/test_downloadermiddleware_retry.py::test_retry_redirect_dupefilter_legacy_scheduler[_OverridingScheduler]",
+   "tests/test_pipeline_media.py::TestAsyncMediaDownloaded::test_modify_media_request",
+   "tests/test_pipeline_media.py::TestAsyncMediaDownloaded::test_modify_media_request_keeps_meta",
+   "tests/test_pipeline_media.py::TestBaseMediaPipeline::test_modify_media_request",
+   "tests/test_pipeline_media.py::TestBaseMediaPipeline::test_modify_media_request_keeps_meta",
+   "tests/test_pipeline_media.py::TestMediaFailedFailure::test_modify_media_request",
+   "tests/test_pipeline_media.py::TestMediaFailedFailure::test_modify_media_request_keeps_meta",
+   "tests/test_pipeline_media.py::TestMediaFailedNone::test_modify_media_request",
+   "tests/test_pipeline_media.py::TestMediaFailedNone::test_modify_media_request_keeps_meta",
+   "tests/test_pipeline_media.py::TestMediaPipeline::test_modify_media_request",
+   "tests/test_pipeline_media.py::TestMediaPipeline::test_modify_media_request_keeps_meta",
+   "tests/test_pipeline_media.py::TestMediaPipelineAllowRedirectSettings::test_allow_redirects[settings0]",
+   "tests/test_pipeline_media.py::TestMediaPipelineAllowRedirectSettings::test_allow_redirects[settings1]",
+   "tests/test_pipeline_media.py::TestMediaPipelineAllowRedirectSettings::test_deprecated_attribute_get",
+   "tests/test_pipeline_media.py::TestMediaPipelineAllowRedirectSettings::test_deprecated_attribute_set[None-True]",
+   "tests/test_pipeline_media.py::TestMediaPipelineAllowRedirectSettings::test_deprecated_attribute_set[value1-expected1]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddleware::test_meta",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddleware::test_process_spider_exception",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddleware::test_process_spider_input",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareDeprecated::test_allow_all_setting",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareDeprecated::test_attributes_get[False-False-handle_list2]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareDeprecated::test_attributes_get[True-True-handle_list0]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareDeprecated::test_attributes_get[setting1-False-handle_list1]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareDeprecated::test_attributes_set",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareDeprecated::test_meta_all",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareDeprecated::test_meta_all_false",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareDeprecated::test_meta_all_false_defers_to_meta_list",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareDeprecated::test_meta_all_true_beats_meta_list",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareDeprecated::test_meta_key_warning_once_per_crawl",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareDeprecated::test_meta_list",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareDeprecated::test_meta_overrides_spider_attribute",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareDeprecated::test_new_meta_key_wins",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareDeprecated::test_new_setting_wins",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareDeprecated::test_settings",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareDeprecated::test_spider_attribute",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareDeprecated::test_spider_attribute_overrides_settings",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareHandleAll::test_meta_false_overrides_settings",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareHandleAll::test_meta_overrides_settings",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareHandleAll::test_process_spider_input",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareIntegrational::test_setting",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareIntegrational::test_setting_all",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareSettings::test_meta_false_overrides_settings",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareSettings::test_meta_none_ignored",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareSettings::test_meta_overrides_settings",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareSettings::test_process_spider_input",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_meta[402-True0]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_meta[402-True1]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_meta[False-False]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_meta[True-True]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_meta[value4-True]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_meta[value5-False]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_meta[value6-True]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_setting[-False]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_setting[0-False]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_setting[1-True]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_setting[402,404-True]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_setting[402-True0]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_setting[402-True1]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_setting[False-False0]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_setting[False-False1]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_setting[True-True0]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_setting[True-True1]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_setting[false-False]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_setting[true-True]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_setting[value12-True]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_setting[value13-True]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_setting[value14-True]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_setting[value15-True]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_setting[value16-True]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_setting[value17-False]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_setting[value18-False]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_setting[value19-True]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_setting[value20-True]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_unsupported_value[None]",
+   "tests/test_spidermiddleware_httperror.py::TestHttpErrorMiddlewareValues::test_unsupported_value[value1]"
+  ]
+ },
+ "f9d89010f691060b9af5b7968969e4ca4cb88302": {
+  "date": "2026-11-12",
+  "title": "Decouple est() from Crawler internals. (#8482)",
+  "tests": [
+   "tests/test_crawl.py",
+   "tests/test_engine.py"
+  ],
+  "regressions": {},
+  "ran": 120,
+  "repaired": [
+   "tests/test_crawl.py::TestCrawl::test_engine_progress",
+   "tests/test_crawl.py::TestCrawl::test_engine_status",
+   "tests/test_crawl.py::TestCrawl::test_format_engine_status",
+   "tests/test_engine.py::test_progress_before_open"
+  ]
+ },
+ "aeaec6a5bd8433a22c29782ea751695602f10f72": {
+  "date": "2026-11-12",
+  "title": "Force download timeouts in BaseStreamingDownloadHandler. (#8481)",
+  "tests": [
+   "tests/test_downloader_handler_aioftp.py"
+  ],
+  "regressions": {},
+  "ran": 33,
+  "repaired": [
+   "tests/test_downloader_handler_aioftp.py::test_timeout_slow_transfer"
+  ]
+ },
+ "f7b1fd3f2f57c9d01f45276c1c3194f58cb0c1ea": {
+  "date": "2026-11-10",
+  "title": "Support coros in schedulers and dupefilters. (#8479)",
+  "tests": [
+   "tests/test_engine_lifecycle.py",
+   "tests/test_scheduler_base.py"
+  ],
+  "regressions": {},
+  "ran": 65,
+  "repaired": []
+ },
+ "ad817afb88079241437320adbb211d4ee3efae4f": {
+  "date": "2026-11-10",
+  "title": "Remove remnants of w3lib < 2.6 support. (#8474)",
+  "tests": [
+   "tests/test_downloadermiddleware_httpcache.py",
+   "tests/test_http_response_text.py",
+   "tests/test_utils_url.py"
+  ],
+  "regressions": {},
+  "ran": 604,
+  "repaired": []
+ },
+ "2aefa609f1a9c82763df4ee3c9506051f145b0b4": {
+  "date": "2026-11-09",
+  "title": "Decode Bash ANSI-C escapes in Request.from_curl() (#8433)",
+  "tests": [
+   "tests/test_utils_curl.py"
+  ],
+  "regressions": {},
+  "ran": 60,
+  "repaired": [
+   "tests/test_utils_curl.py::TestCurlToRequestKwargs::test_post_data_raw_ansi_c_quoting[$'A\\\\400B'-A]",
+   "tests/test_utils_curl.py::TestCurlToRequestKwargs::test_post_data_raw_ansi_c_quoting[$'\\\\101\\\\0101\\\\1012'-A\\x081A2]",
+   "tests/test_utils_curl.py::TestCurlToRequestKwargs::test_post_data_raw_ansi_c_quoting[$'\\\\303\\\\251'-\\xe9]",
+   "tests/test_utils_curl.py::TestCurlToRequestKwargs::test_post_data_raw_ansi_c_quoting[$'\\\\303\\\\251\\\\xe9'-\\xe9\\xe9]",
+   "tests/test_utils_curl.py::TestCurlToRequestKwargs::test_post_data_raw_ansi_c_quoting[$'\\\\U0001F600\\\\U41'-\\U0001f600A]",
+   "tests/test_utils_curl.py::TestCurlToRequestKwargs::test_post_data_raw_ansi_c_quoting[$'\\\\a\\\\b\\\\e\\\\E\\\\f\\\\n\\\\r\\\\t\\\\v\\\\\\\\\\\\'\\\\\"\\\\?'-\\x07\\x08\\x1b\\x1b\\x0c\\n\\r\\t\\x0b\\\\'\"?]",
+   "tests/test_utils_curl.py::TestCurlToRequestKwargs::test_post_data_raw_ansi_c_quoting[$'\\\\ca\\\\cZ\\\\c[\\\\c?\\\\c\\\\\\\\x'-\\x01\\x1a\\x1b\\x7f\\x1cx]",
+   "tests/test_utils_curl.py::TestCurlToRequestKwargs::test_post_data_raw_ansi_c_quoting[$'\\\\u00e9\\\\u20AC\\\\u41G'-\\xe9\\u20acAG]",
+   "tests/test_utils_curl.py::TestCurlToRequestKwargs::test_post_data_raw_ansi_c_quoting[$'\\\\x41\\\\x4G\\\\x414'-A\\x04GA4]",
+   "tests/test_utils_curl.py::TestCurlToRequestKwargs::test_post_data_raw_ansi_c_quoting[$'\\\\xff'-\\xff]",
+   "tests/test_utils_curl.py::TestCurlToRequestKwargs::test_post_data_raw_ansi_c_quoting[$'caf\\\\xe9'-caf\\xe9]",
+   "tests/test_utils_curl.py::TestCurlToRequestKwargs::test_post_data_raw_ansi_c_quoting[$'line1\\\\nline2'-line1\\nline2]",
+   "tests/test_utils_curl.py::TestCurlToRequestKwargs::test_post_data_raw_ansi_c_quoting[$'{\"name\":\"O\\\\'Brien\",\"city\":\"Z\\\\xfcrich \\\\ud83d\\\\ude00\"}'-{\"name\":\"O'Brien\",\"city\":\"Z\\xfcrich \\U0001f600\"}]",
+   "tests/test_utils_curl.py::TestCurlToRequestKwargs::test_post_data_raw_ansi_c_quoting[$'{\"name\":\"O\\\\'Brien\"}'-{\"name\":\"O'Brien\"}]",
+   "tests/test_utils_curl.py::TestCurlToRequestKwargs::test_post_data_raw_ansi_c_quoting[x$'a\\\\0b'y-xay]",
+   "tests/test_utils_curl.py::TestCurlToRequestKwargs::test_post_data_raw_ansi_c_quoting_error[$'\\\\U00110000'-chr\\\\(\\\\) arg not in range]",
+   "tests/test_utils_curl.py::TestCurlToRequestKwargs::test_post_data_raw_ansi_c_quoting_error[$'\\\\ud800'-can't decode]",
+   "tests/test_utils_curl.py::TestCurlToRequestKwargs::test_post_data_raw_ansi_c_quoting_error[$'\\\\ude00\\\\ud83d'-can't decode]"
+  ]
+ },
+ "0a0df7c3c64bb096c30ee7d5b12218f9cca6646c": {
+  "date": "2026-11-09",
+  "title": "Strip comments from robots.txt Sitemap lines (#8434)",
+  "tests": [
+   "tests/test_spider_sitemap.py"
+  ],
+  "regressions": {},
+  "ran": 66,
+  "repaired": [
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_get_sitemap_urls_from_robotstxt_invalid_utf8_urls",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_robots_txt_sitemap_comment"
+  ]
+ },
+ "1bc0473909e4e5a3d0b62710715b6383c5641765": {
+  "date": "2026-11-07",
+  "title": "Upgrade CI pins (#8469)",
+  "tests": [
+   "tests/benchmarks/test_urls.py",
+   "tests/test_downloader_handler_twisted_http2.py",
+   "tests/test_pipeline_files.py",
+   "tests/test_scrapy__getattr__.py",
+   "tests/test_spidermiddleware.py",
+   "tests/test_utils_serialize.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": []
+ },
+ "c6b1743d02f50c4da1d3106fbfd9ef4c4d586047": {
+  "date": "2026-11-06",
+  "title": "Make MetaRefresh a dataclass not exported from scrapy.http",
+  "tests": [
+   "tests/test_http_response_text.py"
+  ],
+  "regressions": {},
+  "ran": 360,
+  "repaired": [
+   "tests/test_http_response_text.py::TestCustomResponse::test_html_metadata_set",
+   "tests/test_http_response_text.py::TestHtmlResponse::test_html_metadata_set",
+   "tests/test_http_response_text.py::TestTextResponse::test_html_metadata_set",
+   "tests/test_http_response_text.py::TestXmlResponse::test_html_metadata_set"
+  ]
+ },
+ "2b30fee435639c6194998219f97e7c00e22a49fa": {
+  "date": "2026-11-06",
+  "title": "Link extractors and SitemapSpider follow file://, ftp:// and s3:// URLs from crawled content",
+  "tests": [
+   "tests/test_linkextractors.py",
+   "tests/test_spider_sitemap.py"
+  ],
+  "regressions": {},
+  "ran": 115,
+  "repaired": [
+   "tests/test_linkextractors.py::TestLxmlLinkExtractor::test_default_schemes[file:///tmp/index.html-extra_urls3]",
+   "tests/test_linkextractors.py::TestLxmlLinkExtractor::test_default_schemes[ftp://example.com/index.html-extra_urls2]",
+   "tests/test_linkextractors.py::TestLxmlLinkExtractor::test_default_schemes[http://example.com/index.html-extra_urls0]",
+   "tests/test_linkextractors.py::TestLxmlLinkExtractor::test_default_schemes[https://example.com/index.html-extra_urls1]",
+   "tests/test_linkextractors.py::TestLxmlLinkExtractor::test_link_allowed_is_false_with_bad_url_prefix",
+   "tests/test_linkextractors.py::TestLxmlLinkExtractor::test_link_allowed_is_false_with_empty_url",
+   "tests/test_linkextractors.py::TestLxmlLinkExtractor::test_link_allowed_is_false_with_missing_url_prefix",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_schemes_robots_parsed_signal",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_schemes_robotstxt",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_schemes_sitemapindex[None-False]",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_schemes_urlset[None-expected0]",
+   "tests/test_spider_sitemap.py::TestSitemapSpider::test_sitemap_schemes_urlset[schemes2-expected2]"
+  ]
+ },
+ "5204544619b57f50739cf16ff64f21f812f62220": {
+  "date": "2026-11-06",
+  "title": "Files and images pipelines send S3 requests over plaintext HTTP by default",
+  "tests": [
+   "tests/test_pipeline_files.py"
+  ],
+  "regressions": {},
+  "ran": 114,
+  "repaired": []
+ },
+ "08f41768f5f1a25f5a88d3ff0b1ee790593232c3": {
+  "date": "2026-11-06",
+  "title": "Per-request http_user and http_pass credentials leaked on cross-domain redirects",
+  "tests": [
+   "tests/test_downloadermiddleware_httpauth.py"
+  ],
+  "regressions": {},
+  "ran": 59,
+  "repaired": [
+   "tests/test_downloadermiddleware_httpauth.py::test_origin_setdefault[headers1-meta2-https://example.com/a-https://example.com]",
+   "tests/test_downloadermiddleware_httpauth.py::test_origin_setdefault[headers1-meta3-http://example.com/a-http://example.com]",
+   "tests/test_downloadermiddleware_httpauth.py::test_origin_setdefault[headers1-meta4-https://example.com:443/a-https://example.com]",
+   "tests/test_downloadermiddleware_httpauth.py::test_origin_setdefault[headers1-meta5-http://example.com:80/a-http://example.com]",
+   "tests/test_downloadermiddleware_httpauth.py::test_origin_setdefault[headers1-meta6-https://example.com:80/a-https://example.com:80]",
+   "tests/test_downloadermiddleware_httpauth.py::test_origin_setdefault[headers1-meta7-http://example.com:443/a-http://example.com:443]",
+   "tests/test_downloadermiddleware_httpauth.py::test_origin_setdefault[headers1-meta8-https://example.com:1234/a-https://example.com:1234]",
+   "tests/test_downloadermiddleware_httpauth.py::test_origin_setdefault[headers1-meta9-http://example.com:1234/a-http://example.com:1234]"
+  ]
+ },
+ "06c866b557fafcc0db42d53ac0a61e38a3f8c6f4": {
+  "date": "2026-11-06",
+  "title": "Unbounded Content-Encoding decompression chain allows denial of service",
+  "tests": [
+   "tests/test_downloadermiddleware_httpcompression.py"
+  ],
+  "regressions": {},
+  "ran": 74,
+  "repaired": [
+   "tests/test_downloadermiddleware_httpcompression.py::TestHttpCompression::test_max_encodings_default",
+   "tests/test_downloadermiddleware_httpcompression.py::TestHttpCompression::test_max_encodings_rejects_before_decompressing"
+  ]
+ },
+ "9ddd3a70c76d733bf0803f00c87ab132d95d35ba": {
+  "date": "2026-11-06",
+  "title": "Do not count body_file requests toward RESPONSE_MAX_ACTIVE_SIZE (#8466)",
+  "tests": [
+   "tests/test_downloader.py"
+  ],
+  "regressions": {
+   "a0e3b34479d272129b1710f6aabe0652ddb9939c": {
+    "date": "2026-11-05",
+    "title": "Limit memory used by media pipeline and other download_async() requests (#8417)",
+    "tests": [
+     "tests/test_downloader.py::TestResponseRoughSize::test_body_file_download_async"
+    ],
+    "same failure": true,
+    "message": "assert 1 == 2",
+    "message at the change": "assert 1 == 2"
+   }
+  },
+  "ran": 43,
+  "repaired": [
+   "tests/test_downloader.py::TestResponseRoughSize::test_body_file",
+   "tests/test_downloader.py::TestResponseRoughSize::test_body_file_download_async"
+  ]
+ },
+ "ae4c0cee172630b4516ef793840336bac13c80d6": {
+  "date": "2026-11-06",
+  "title": "Frostwork integration (#8393)",
+  "tests": [
+   "tests/benchmarks/test_encoding.py",
+   "tests/test_contracts.py",
+   "tests/test_downloader_handler_httpx.py",
+   "tests/test_downloadermiddleware_httpcache.py",
+   "tests/test_downloadermiddleware_httpproxy.py",
+   "tests/test_downloadermiddleware_redirect.py",
+   "tests/test_downloadermiddleware_redirect_metarefresh.py",
+   "tests/test_http2_client_protocol.py",
+   "tests/test_http_response_text.py",
+   "tests/test_logformatter.py",
+   "tests/test_pipeline_images.py",
+   "tests/test_request_attribute_binding.py",
+   "tests/test_selector.py",
+   "tests/test_squeues_request.py",
+   "tests/test_utils_iterators.py",
+   "tests/test_utils_request.py",
+   "tests/test_utils_response.py"
+  ],
+  "regressions": {},
+  "ran": 1018,
+  "repaired": []
+ },
+ "36a7e21239f4be2941ce2059400d79702d5d7986": {
+  "date": "2026-11-05",
+  "title": "Return partial HTTP/2 responses on timeout when fail_on_dataloss is False (#8464)",
+  "tests": [
+   "tests/test_downloader_handler_twisted_http2.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": []
+ },
+ "a0e3b34479d272129b1710f6aabe0652ddb9939c": {
+  "date": "2026-11-05",
+  "title": "Limit memory used by media pipeline and other download_async() requests (#8417)",
+  "tests": [
+   "tests/test_downloader.py",
+   "tests/test_engine.py"
+  ],
+  "regressions": {},
+  "ran": 81,
+  "repaired": [
+   "tests/test_downloader.py::TestRequestBackout::test_response_max_active_size_bypass[1-2000-1-]",
+   "tests/test_downloader.py::TestRequestBackout::test_response_max_active_size_bypass[4-300-3- (+1 more)]",
+   "tests/test_downloader.py::TestRequestBackout::test_response_max_active_size_collects_cycles[False]",
+   "tests/test_downloader.py::TestRequestBackout::test_response_max_active_size_collects_cycles[True]",
+   "tests/test_downloader.py::TestRequestBackout::test_response_max_active_size_media_downloads[False]",
+   "tests/test_downloader.py::TestRequestBackout::test_response_max_active_size_media_downloads[True]",
+   "tests/test_downloader.py::TestRequestBackout::test_response_max_active_size_no_cycles[callback-exception]",
+   "tests/test_downloader.py::TestRequestBackout::test_response_max_active_size_no_cycles[downloader-middleware-ignore]",
+   "tests/test_downloader.py::TestRequestBackout::test_response_max_active_size_no_cycles[errback-failure]",
+   "tests/test_downloader.py::TestRequestBackout::test_response_max_active_size_no_cycles[errback]",
+   "tests/test_downloader.py::TestRequestBackout::test_response_max_active_size_no_cycles[no-errback]",
+   "tests/test_downloader.py::TestRequestBackout::test_response_max_active_size_no_cycles[selector]",
+   "tests/test_downloader.py::TestRequestBackout::test_response_max_active_size_no_cycles[spider-middleware-exception]",
+   "tests/test_downloader.py::TestRequestBackout::test_response_max_active_size_no_cycles_media",
+   "tests/test_downloader.py::TestRequestBackout::test_response_max_active_size_scheduled_bypass",
+   "tests/test_downloader.py::TestRequestBackout::test_response_max_active_size_scheduled_request_behind_held_back"
+  ]
+ },
+ "00436ad5cfe69d47584d22df0a0627f833acbe7f": {
+  "date": "2026-11-05",
+  "title": "Deprecate non-asyncio reactors (#8454)",
+  "tests": [
+   "tests/test_command_crawl.py",
+   "tests/test_command_runspider.py",
+   "tests/test_commands.py",
+   "tests/test_crawler.py",
+   "tests/test_crawler_subprocess.py",
+   "tests/test_feedexport_async.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ }
+}

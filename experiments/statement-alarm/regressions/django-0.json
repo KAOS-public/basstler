@@ -1,0 +1,1179 @@
+{
+ "27f4a03918208f8dcf6a5479cc3177e7576f6f2f": {
+  "date": "2026-12-18",
+  "title": "Fixed #37604 -- Fixed bound method paths in listurls.",
+  "tests": [
+   "tests/admin_scripts/tests.py"
+  ],
+  "regressions": {},
+  "ran": 240,
+  "repaired": [
+   "django::admin_scripts.tests.Listurls.test_bound_method_view_path"
+  ]
+ },
+ "f608b2407eb85b6874ba1b80c7fd4967bfef8164": {
+  "date": "2026-12-11",
+  "title": "Fixed #37519, Refs #31317 -- Preserved unrelated deferred SQL when removing unique_together.",
+  "tests": [
+   "tests/migrations/test_operations.py"
+  ],
+  "regressions": {},
+  "ran": 184,
+  "repaired": [
+   "django::migrations.test_operations.OperationTests.test_alter_unique_together_preserves_deferred_field_index",
+   "django::migrations.test_operations.OperationTests.test_alter_unique_together_preserves_deferred_foreign_key",
+   "django::migrations.test_operations.OperationTests.test_alter_unique_together_preserves_deferred_meta_index",
+   "django::migrations.test_operations.OperationTests.test_alter_unique_together_preserves_deferred_named_unique_constraint"
+  ]
+ },
+ "6fa1a5a554c0d6e0c643604d2125376d181eea7c": {
+  "date": "2026-12-11",
+  "title": "Fixed #37578 -- Fixed timesince() and timeuntil() when the pivot falls in February of a leap year.",
+  "tests": [
+   "tests/utils_tests/test_timesince.py"
+  ],
+  "regressions": {},
+  "ran": 40,
+  "repaired": [
+   "django::utils_tests.test_timesince.TZAwareTimesinceTests.test_end_of_february_pivot",
+   "django::utils_tests.test_timesince.TimesinceTests.test_end_of_february_pivot"
+  ]
+ },
+ "ef0196228539ed15c84f3d84c0ce902839c83d33": {
+  "date": "2026-12-10",
+  "title": "Fixed #36307 -- Added a depth argument to the naturaltime template filter.",
+  "tests": [
+   "tests/humanize_tests/tests.py"
+  ],
+  "regressions": {},
+  "ran": 16,
+  "repaired": [
+   "django::humanize_tests.tests.HumanizeTests.test_naturaltime_depth"
+  ]
+ },
+ "de37857e23ad9852f0df343ffb38a69683fd0691": {
+  "date": "2026-12-10",
+  "title": "Fixed #37372 -- Made handling of NULL values in __in lookups consistent.",
+  "tests": [
+   "tests/lookup/tests.py"
+  ],
+  "regressions": {},
+  "ran": 143,
+  "repaired": [
+   "django::lookup.tests.LookupTests.test_in_append_or_isnull",
+   "django::lookup.tests.LookupTests.test_in_append_or_isnull_join",
+   "django::lookup.tests.LookupTests.test_in_negated_none"
+  ]
+ },
+ "1d2ebc1a6649140abc35c23ed390010f7fe76779": {
+  "date": "2026-12-10",
+  "title": "Fixed #37574 -- Handled a missing package in DJANGO_SETTINGS_MODULE.",
+  "tests": [
+   "tests/admin_scripts/tests.py",
+   "tests/settings_tests/tests.py"
+  ],
+  "regressions": {
+   "537c6df3e641ebc21e9da76c86aea4d36e6a32e2": {
+    "date": "2026-07-16",
+    "title": "Fixed #32915 -- Suppressed fewer ImportErrors in management commands.",
+    "tests": [
+     "django::settings_tests.tests.SettingsTests.test_import_error_from_existing_settings_module"
+    ],
+    "same failure": true,
+    "message": "ImportError: cannot import name 'x' from 'fake_settings_module'\nThe above exception was the direct cause of the following exception:\ndjango.core.exceptions.ImproperlyConfigured: No module named 'fake_settings_module'.",
+    "message at the change": "ImportError: cannot import name 'x' from 'fake_settings_module'\nThe above exception was the direct cause of the following exception:\ndjango.core.exceptions.ImproperlyConfigured: No module named 'fake_settings_module'."
+   }
+  },
+  "ran": 299,
+  "repaired": [
+   "django::admin_scripts.tests.DjangoAdminNoSettings.test_commands_with_settings_in_missing_package",
+   "django::settings_tests.tests.SettingsTests.test_import_error_from_existing_settings_module",
+   "django::settings_tests.tests.SettingsTests.test_unable_to_import_settings_module"
+  ]
+ },
+ "b8c210089282f3656b4b833cdefa77be4ec45e5b": {
+  "date": "2026-12-10",
+  "title": "Fixed #13680 -- Reported unknown fixture formats when no extension was specified.",
+  "tests": [
+   "tests/fixtures_regress/tests.py"
+  ],
+  "regressions": {},
+  "ran": 66,
+  "repaired": [
+   "django::fixtures_regress.tests.TestFixtures.test_unknown_format_no_ext",
+   "django::fixtures_regress.tests.TestFixtures.test_unknown_format_no_ext_compressed",
+   "django::fixtures_regress.tests.TestFixtures.test_unknown_format_no_ext_with_known_format_verbose"
+  ]
+ },
+ "06ab068c2e7f8d30f77f34f0d1359158a1920935": {
+  "date": "2026-12-09",
+  "title": "Fixed #37555 -- Fixed handling of CSRF + non UTF-8 encodings.",
+  "tests": [
+   "tests/requests_tests/tests.py"
+  ],
+  "regressions": {},
+  "ran": 79,
+  "repaired": [
+   "django::requests_tests.tests.RequestsTests.test_non_utf8_charset_POST_bad_request"
+  ]
+ },
+ "f10b8bdb493e9dddea3cd3ac52ddf6a32cf35a1b": {
+  "date": "2026-12-09",
+  "title": "Fixed #37525 -- Stopped resolving annotation names after relations.",
+  "tests": [
+   "tests/annotations/tests.py"
+  ],
+  "regressions": {},
+  "ran": 105,
+  "repaired": [
+   "django::annotations.tests.AliasTests.test_alias_after_relation",
+   "django::annotations.tests.NonAggregateAnnotationTestCase.test_annotation_after_relation"
+  ]
+ },
+ "0d27781fae8fc6b2c2abdd859191559b184f6e68": {
+  "date": "2026-12-09",
+  "title": "Refs #37373 -- Prevented reusing the same alias in extra() and annotate().",
+  "tests": [
+   "tests/extra_regress/tests.py"
+  ],
+  "regressions": {},
+  "ran": 23,
+  "repaired": [
+   "django::extra_regress.tests.ExtraRegressTests.test_annotate_then_extra_raises_for_same_alias",
+   "django::extra_regress.tests.ExtraRegressTests.test_extra_then_annotate_raises_for_same_alias"
+  ]
+ },
+ "775ec034c9592ac994cea2b80abdc8575cf2244f": {
+  "date": "2026-12-09",
+  "title": "Fixed #37373 -- Deprecated QuerySet.extra(select, where, order_by).",
+  "tests": [
+   "tests/aggregation/tests.py",
+   "tests/aggregation_regress/tests.py",
+   "tests/annotations/tests.py",
+   "tests/basic/tests.py",
+   "tests/defer/tests.py",
+   "tests/delete_regress/tests.py",
+   "tests/extra_regress/tests.py",
+   "tests/filtered_relation/tests.py",
+   "tests/lookup/tests.py",
+   "tests/many_to_one/tests.py",
+   "tests/ordering/tests.py",
+   "tests/queries/test_qs_combinators.py",
+   "tests/queries/tests.py",
+   "tests/select_related/tests.py"
+  ],
+  "regressions": {},
+  "ran": 1235,
+  "repaired": [
+   "django::extra_regress.tests.ExtraDeprecationTests.test_extra_order_by_deprecation",
+   "django::extra_regress.tests.ExtraDeprecationTests.test_extra_select_deprecation",
+   "django::extra_regress.tests.ExtraDeprecationTests.test_extra_where_deprecation",
+   "django::extra_regress.tests.ExtraDeprecationTests.test_query_extra_deprecation_shim",
+   "django::extra_regress.tests.ExtraDeprecationTests.test_query_extra_order_by_deprecation_shim",
+   "django::extra_regress.tests.ExtraDeprecationTests.test_query_extra_select_deprecation_shim",
+   "django::extra_regress.tests.ExtraDeprecationTests.test_query_extra_select_mask_deprecation_shim",
+   "django::extra_regress.tests.ExtraDeprecationTests.test_query_set_extra_mask_deprecation_shim"
+  ]
+ },
+ "aee0a97dfd60d0d241d028cfb89d00355d726d9d": {
+  "date": "2026-12-08",
+  "title": "Fixed #37310 -- Prevented attributed MediaAsset equality with strings.",
+  "tests": [
+   "tests/forms_tests/tests/test_media.py"
+  ],
+  "regressions": {},
+  "ran": 51,
+  "repaired": [
+   "django::forms_tests.tests.test_media.MediaAssetTestCase.test_eq"
+  ]
+ },
+ "81cf005f834a2c3fecadd11797749894838f2570": {
+  "date": "2026-12-08",
+  "title": "Fixed #20151 -- Made ModelAdmin.get_deleted_objects() check delete permissions of unregistered models.",
+  "tests": [
+   "tests/modeladmin/tests.py"
+  ],
+  "regressions": {},
+  "ran": 50,
+  "repaired": [
+   "django::modeladmin.tests.ModelAdminTests.test_get_deleted_objects_checks_delete_permission_for_model_outside_admin"
+  ]
+ },
+ "16a253bfbad6e5f0029264847e8c291707f0d52a": {
+  "date": "2026-12-07",
+  "title": "Fixed #37304 -- Prevented serializing local classes in migrations.",
+  "tests": [
+   "tests/migrations/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 75,
+  "repaired": [
+   "django::migrations.test_writer.WriterTests.test_serialize_type_local_class"
+  ]
+ },
+ "6016ff95f8e67cea25dd3161aeb895bc5eab19d7": {
+  "date": "2026-12-07",
+  "title": "Fixed #37352 -- Made ServerFormatter.uses_server_time() style-agnostic.",
+  "tests": [
+   "tests/logging_tests/tests.py"
+  ],
+  "regressions": {},
+  "ran": 64,
+  "repaired": [
+   "django::logging_tests.tests.LogFormattersTests.test_server_formatter_server_time_all_styles"
+  ]
+ },
+ "2f9b2a6bb04f93e9226d9ebed80da19745049551": {
+  "date": "2026-12-07",
+  "title": "Fixed #37480 -- Corrected FieldError for annotations masked by values().",
+  "tests": [
+   "tests/annotations/tests.py"
+  ],
+  "regressions": {},
+  "ran": 103,
+  "repaired": [
+   "django::annotations.tests.AliasTests.test_values_alias_containing_lookup_separator",
+   "django::annotations.tests.AliasTests.test_values_transform_on_annotation_masked_by_values",
+   "django::annotations.tests.NonAggregateAnnotationTestCase.test_values_masked_annotation_error_message_after_values_pk"
+  ]
+ },
+ "5af01c5de62d33bbe407e02ece4c8f8f2b7b5dde": {
+  "date": "2026-12-07",
+  "title": "Fixed #37479 -- Made async signal receivers run sequentially.",
+  "tests": [
+   "tests/signals/tests.py"
+  ],
+  "regressions": {},
+  "ran": 38,
+  "repaired": [
+   "django::signals.tests.AsyncReceiversTests.test_asend_async_receiver_error_stops_dispatch",
+   "django::signals.tests.AsyncReceiversTests.test_asend_async_receivers_run_sequentially_in_connection_order",
+   "django::signals.tests.AsyncReceiversTests.test_send_async_receiver_error_stops_dispatch",
+   "django::signals.tests.AsyncReceiversTests.test_send_async_receivers_run_sequentially_in_connection_order"
+  ]
+ },
+ "2bf461858594c1f1248f8f67be8cee8eee9346cd": {
+  "date": "2026-12-04",
+  "title": "Fixed #37417 -- Returned HTTP 404 for date overflows in date-based views.",
+  "tests": [
+   "tests/generic_views/test_dates.py"
+  ],
+  "regressions": {},
+  "ran": 75,
+  "repaired": [
+   "django::generic_views.test_dates.DateDetailViewTests.test_previous_date_out_of_range",
+   "django::generic_views.test_dates.DateDetailViewTests.test_year_out_of_range"
+  ]
+ },
+ "1eb6104c5805d55fca4cd6cf9c715521934d45fc": {
+  "date": "2026-12-02",
+  "title": "Fixed CVE-2026-132092 -- Prevented SQL injection via Range and In lookups.",
+  "tests": [
+   "tests/expressions/test_queryset_values.py",
+   "tests/lookup/tests.py"
+  ],
+  "regressions": {},
+  "ran": 149,
+  "repaired": [
+   "django::expressions.test_queryset_values.ValuesExpressionsTests.test_values_expression_alias_bilateral_transform_null",
+   "django::lookup.tests.LookupTests.test_range_lookup_requires_exactly_two_values",
+   "django::lookup.tests.LookupTests.test_range_lookup_requires_two_values_with_percent_alias"
+  ]
+ },
+ "83f15ad66da658d121f4d3beefc5f30ffdfd328a": {
+  "date": "2026-12-02",
+  "title": "Fixed CVE-2026-127929 -- Rejected reverse relations in ModelAdmin.lookup_allowed().",
+  "tests": [
+   "tests/modeladmin/tests.py"
+  ],
+  "regressions": {},
+  "ran": 49,
+  "repaired": [
+   "django::modeladmin.tests.ModelAdminTests.test_lookup_allowed_rejects_reverse_relation"
+  ]
+ },
+ "3a88a554a0f45792e91e9338bbd01346af654b57": {
+  "date": "2026-12-02",
+  "title": "Fixed CVE-2026-119642 -- Handled the \"pk\" alias in ModelAdmin.lookup_allowed().",
+  "tests": [
+   "tests/modeladmin/tests.py"
+  ],
+  "regressions": {},
+  "ran": 48,
+  "repaired": [
+   "django::modeladmin.tests.ModelAdminTests.test_disallowed_filtering_mti_pk",
+   "django::modeladmin.tests.ModelAdminTests.test_disallowed_filtering_o2o_pk"
+  ]
+ },
+ "bc2ceaddafbedbb047c860805e63d855dc855051": {
+  "date": "2026-12-02",
+  "title": "Fixed CVE-2026-125673 -- Prevented cache poisoning via dot segments in request paths.",
+  "tests": [
+   "tests/cache/tests.py",
+   "tests/requests_tests/tests.py"
+  ],
+  "regressions": {},
+  "ran": 756,
+  "repaired": [
+   "django::cache.tests.CacheUtils.test_get_cache_key_dot_segments",
+   "django::cache.tests.PrefixedCacheUtils.test_get_cache_key_dot_segments",
+   "django::requests_tests.tests.BuildAbsoluteURITests.test_build_absolute_uri_preserves_request_path"
+  ]
+ },
+ "454f44fc8f52d0b925a7661b9809061f257eeac9": {
+  "date": "2026-12-02",
+  "title": "Fixed CVE-2026-115868 -- Escaped text which fits exactly in Truncator.chars.",
+  "tests": [
+   "tests/utils_tests/test_text.py"
+  ],
+  "regressions": {},
+  "ran": 24,
+  "repaired": [
+   "django::utils_tests.test_text.TestUtilsText.test_truncate_chars_escapes_final_append"
+  ]
+ },
+ "a3934abd4c0d43430efec34d6ae933794df2c2f5": {
+  "date": "2026-12-02",
+  "title": "Fixed CVE-2026-124827 -- Rejected non-default drivers when assigning data definitions to RasterField.",
+  "tests": [
+   "tests/gis_tests/rasterapp/test_rasterfield.py",
+   "tests/gis_tests/test_fields.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "84bc44fe170cc08106eda73f3a383a39c643d888": {
+  "date": "2026-12-02",
+  "title": "Fixed #37520 -- Preserved NULL when negating nullable boolean expressions.",
+  "tests": [
+   "tests/expressions/tests.py"
+  ],
+  "regressions": {
+   "4bbc27c8686f10f9556cef02dbfa9f5157fbcf56": {
+    "date": "2026-06-03",
+    "title": "Fixed #36492 -- Restored exact boolean lookup against literals on SQLite.",
+    "tests": [
+     "django::expressions.tests.NegatedExpressionTests.test_values_null"
+    ],
+    "same failure": true,
+    "message": "AssertionError: Sequences differ: <QuerySet [('Example Inc.', False), ('Foobar Ltd.', False)]> != [('Example Inc.', False), ('Foobar Ltd.', None)]\nFirst differing element 1:\n('Foobar Ltd.', False)\n('Foobar Ltd.', None)\n? ----------                                          ^^^^   -\n+ [('Example Inc.', False), ('Foobar Ltd.', None)]\n?                                           ^^^",
+    "message at the change": "AssertionError: Sequences differ: <QuerySet [('Example Inc.', False), ('Foobar Ltd.', False)]> != [('Example Inc.', False), ('Foobar Ltd.', None)]\nFirst differing element 1:\n('Foobar Ltd.', False)\n('Foobar Ltd.', None)\n? ----------                                          ^^^^   -\n+ [('Example Inc.', False), ('Foobar Ltd.', None)]\n?                                           ^^^"
+   }
+  },
+  "ran": 206,
+  "repaired": [
+   "django::expressions.tests.NegatedExpressionTests.test_values_null"
+  ]
+ },
+ "3a9325587d6029406462be7b1c7a1cea32d35e0a": {
+  "date": "2026-12-01",
+  "title": "Fixed #37506 -- Reverted \"Fixed #37411 -- Added compatibility for oracledb 26.0.0+.\"",
+  "tests": [
+   "tests/backends/tests.py"
+  ],
+  "regressions": {},
+  "ran": 57,
+  "repaired": []
+ },
+ "2f3b1ef1235c500019a1dc6de44cc15b1389fd53": {
+  "date": "2026-12-01",
+  "title": "Reverted \"Fixed #37536, Refs #36593 -- Skipped deferred foreign keys in automatic admin changelist joins.\"",
+  "tests": [
+   "tests/admin_changelist/tests.py"
+  ],
+  "regressions": {},
+  "ran": 101,
+  "repaired": []
+ },
+ "c2478276cf75bc1d3aff93358ef58f7fcf0907c1": {
+  "date": "2026-12-01",
+  "title": "Reverted \"Fixed #37531, Refs #37004 -- Preserved ordering of sliced querysets in model formsets.\"",
+  "tests": [
+   "tests/model_formsets/tests.py"
+  ],
+  "regressions": {},
+  "ran": 80,
+  "repaired": []
+ },
+ "c896b3e536e55ca6cf55515b236ba11cfda072b0": {
+  "date": "2026-11-27",
+  "title": "Fixed #37538, Refs CVE-2026-84429 -- Ignored unparsable media ranges in Accept headers.",
+  "tests": [
+   "tests/requests_tests/test_accept_header.py"
+  ],
+  "regressions": {},
+  "ran": 24,
+  "repaired": [
+   "django::requests_tests.test_accept_header.AcceptHeaderTests.test_unparsable_media_ranges_ignored"
+  ]
+ },
+ "f0e7bd90884b5da0a7418f3c78d1fd309c905014": {
+  "date": "2026-11-26",
+  "title": "Fixed #37531, Refs #37004 -- Preserved ordering of sliced querysets in model formsets.",
+  "tests": [
+   "tests/model_formsets/tests.py"
+  ],
+  "regressions": {},
+  "ran": 82,
+  "repaired": [
+   "django::model_formsets.tests.ModelFormsetTest.test_ordered_sliced_queryset",
+   "django::model_formsets.tests.ModelFormsetTest.test_unordered_sliced_queryset"
+  ]
+ },
+ "8afdd2bda1063a737bca7e3ecfa41bbbaf03c161": {
+  "date": "2026-11-26",
+  "title": "Fixed #37536, Refs #36593 -- Skipped deferred foreign keys in automatic admin changelist joins.",
+  "tests": [
+   "tests/admin_changelist/tests.py"
+  ],
+  "regressions": {},
+  "ran": 102,
+  "repaired": [
+   "django::admin_changelist.tests.ChangeListTests.test_list_display_deferred_foreign_key"
+  ]
+ },
+ "29d2c0ba4ec475d355f7a18a1a6ab47ddea4a7ca": {
+  "date": "2026-11-23",
+  "title": "Fixed #37474 -- Fixed crash when cloning combined queries ordered by unselected fields.",
+  "tests": [
+   "tests/queries/test_qs_combinators.py"
+  ],
+  "regressions": {},
+  "ran": 75,
+  "repaired": [
+   "django::queries.test_qs_combinators.QuerySetSetOperationTests.test_order_by_unselected_field_cloned_values"
+  ]
+ },
+ "bafcd3390d48a4cb7fb135948ec10f4fd421a303": {
+  "date": "2026-11-23",
+  "title": "Fixed #37530, #37518 -- Fixed raw block closing tag matching for comment and verbatim tags.",
+  "tests": [
+   "tests/template_tests/syntax_tests/test_basic.py",
+   "tests/template_tests/syntax_tests/test_verbatim.py"
+  ],
+  "regressions": {
+   "0804aed32017f835eb8aa7cf053a935f5bea7c7f": {
+    "date": "2026-10-28",
+    "title": "Fixed #35899 -- Allowed multiline template tags.",
+    "tests": [
+     "django::template_tests.syntax_tests.test_verbatim.VerbatimTagTests.test_closing_tag_requires_separator"
+    ],
+    "same failure": true,
+    "message": "KeyError: 'endverbatimnote'\nDuring handling of the above exception, another exception occurred:\ndjango.template.exceptions.TemplateSyntaxError: Template: closing_tag_without_separator, Invalid block tag on line 1: 'endverbatimnote', expected 'endverbatim'. Did you forget to register or load this tag?",
+    "message at the change": "KeyError: 'endverbatimnote'\nDuring handling of the above exception, another exception occurred:\ndjango.template.exceptions.TemplateSyntaxError: Template: closing_tag_without_separator, Invalid block tag on line 1: 'endverbatimnote', expected 'endverbatim'. Did you forget to register or load this tag?"
+   }
+  },
+  "ran": 76,
+  "repaired": [
+   "django::template_tests.syntax_tests.test_basic.BasicSyntaxTests.test_multiline_raw_closing_tags_disabled",
+   "django::template_tests.syntax_tests.test_verbatim.VerbatimTagTests.test_closing_tag_requires_separator"
+  ]
+ },
+ "10b25774fabaed05fd400968ba6a01b15318bdea": {
+  "date": "2026-11-23",
+  "title": "Fixed #37505 -- Fixed crash when combining querysets with Meta.ordering referencing related fields.",
+  "tests": [
+   "tests/queries/test_qs_combinators.py"
+  ],
+  "regressions": {},
+  "ran": 74,
+  "repaired": []
+ },
+ "c67d872765e05ebd009fadf7de8d834b01bae9e4": {
+  "date": "2026-11-19",
+  "title": "Fixed #37513 -- Raised DoesNotExist for missing non-nullable FKs with FETCH_PEERS.",
+  "tests": [
+   "tests/many_to_one/tests.py"
+  ],
+  "regressions": {},
+  "ran": 51,
+  "repaired": [
+   "django::many_to_one.tests.ManyToOneTests.test_fetch_mode_fetch_peers_missing_related_object"
+  ]
+ },
+ "9e2e5a31e2ef2e8673d3c2a38d2a391dbf42cf23": {
+  "date": "2026-11-17",
+  "title": "Fixed #37499 -- Clarified QuerySet.contains() error for unset primary keys.",
+  "tests": [
+   "tests/queries/test_contains.py"
+  ],
+  "regressions": {},
+  "ran": 7,
+  "repaired": [
+   "django::queries.test_contains.ContainsTests.test_unsaved_obj"
+  ]
+ },
+ "102c3c327d4974a58883b47a68f8d85da0be3648": {
+  "date": "2026-11-17",
+  "title": "Fixed #37423 -- Enforced integer expiry times for file-based sessions.",
+  "tests": [
+   "tests/sessions_tests/tests.py"
+  ],
+  "regressions": {},
+  "ran": 657,
+  "repaired": [
+   "django::sessions_tests.tests.FileSessionPathLibTests.test_clearsessions_command",
+   "django::sessions_tests.tests.FileSessionPathLibTests.test_load_expired_integer_expiry",
+   "django::sessions_tests.tests.FileSessionTests.test_clearsessions_command",
+   "django::sessions_tests.tests.FileSessionTests.test_load_expired_integer_expiry"
+  ]
+ },
+ "d3954c981368eb4439be63f2f165d400f33bcd70": {
+  "date": "2026-11-16",
+  "title": "Fixed #37491 -- Reraised RecursionError as ValueError for deeply nested GeoJSON.",
+  "tests": [
+   "tests/gis_tests/test_geoforms.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "29b7829d6a6ff553feabc99688504a61aa00de3f": {
+  "date": "2026-11-16",
+  "title": "Fixed #36067 -- Removed \"Delete?\" in admin TabularInline when deletion is not allowed.",
+  "tests": [
+   "tests/admin_inlines/tests.py"
+  ],
+  "regressions": {},
+  "ran": 95,
+  "repaired": [
+   "django::admin_inlines.tests.TestTabularInlineDeleteRendering.test_inline_delete_heading_rendered_only_when_delete_allowed"
+  ]
+ },
+ "c57c20ff4e8b98b21fa85029614f36c933830790": {
+  "date": "2026-11-13",
+  "title": "Fixed #37442 -- Fixed JSONL deserialization of Unicode line separators.",
+  "tests": [
+   "tests/serializers/test_jsonl.py"
+  ],
+  "regressions": {},
+  "ran": 39,
+  "repaired": [
+   "django::serializers.test_jsonl.JsonlSerializerTestCase.test_unicode_line_separators"
+  ]
+ },
+ "a0f2e29e0a98ee14aa808ebe38ec5fb79c8af71f": {
+  "date": "2026-11-12",
+  "title": "Fixed #37317 -- Deprecated passing table names to createcachetable.",
+  "tests": [
+   "tests/cache/tests.py"
+  ],
+  "regressions": {},
+  "ran": 675,
+  "repaired": [
+   "django::cache.tests.DBCacheTests.test_createcachetable_with_table_argument",
+   "django::cache.tests.DBCacheWithTimeZoneTests.test_createcachetable_with_table_argument"
+  ]
+ },
+ "2d89a635128e1fe91fb01ebd6ec2672ab1f2dd0a": {
+  "date": "2026-11-12",
+  "title": "Fixed #33752 -- Added support for exception groups to technical 500 debug pages.",
+  "tests": [
+   "tests/view_tests/tests/test_debug.py"
+  ],
+  "regressions": {},
+  "ran": 113,
+  "repaired": [
+   "django::view_tests.tests.test_debug.ExceptionReporterTests.test_exception_group",
+   "django::view_tests.tests.test_debug.ExceptionReporterTests.test_nested_exception_group"
+  ]
+ },
+ "5d6d1f051e0930537b8eda9760d05441d4279594": {
+  "date": "2026-11-12",
+  "title": "Fixed #37471 -- Made models.E050 detect generic relations with database-level on_delete.",
+  "tests": [
+   "tests/invalid_models_tests/test_models.py"
+  ],
+  "regressions": {},
+  "ran": 140,
+  "repaired": [
+   "django::invalid_models_tests.test_models.RelatedFieldTests.test_on_delete_db_variant_generic_relation"
+  ]
+ },
+ "3f079b9d84a52bf0b04f5ede7125c898fa2a0bcf": {
+  "date": "2026-11-10",
+  "title": "Fixed #36998 -- Rejected firstof tags without arguments before \"as\".",
+  "tests": [
+   "tests/template_tests/syntax_tests/test_firstof.py"
+  ],
+  "regressions": {},
+  "ran": 17,
+  "repaired": [
+   "django::template_tests.syntax_tests.test_firstof.FirstOfTagTests.test_firstof_asvar_no_args"
+  ]
+ },
+ "2d50268e63b2ea6faeb69b8d39f36c6b5b57c645": {
+  "date": "2026-11-10",
+  "title": "Fixed #37081 -- Allowed dots in fixture directory paths in loaddata.",
+  "tests": [
+   "tests/fixtures/tests.py"
+  ],
+  "regressions": {},
+  "ran": 54,
+  "repaired": [
+   "django::fixtures.tests.FixtureLoadingTests.test_loading_dotted_path",
+   "django::fixtures.tests.FixtureLoadingTests.test_loading_dotted_path_compressed",
+   "django::fixtures.tests.FixtureLoadingTests.test_loading_dotted_path_with_parent_directory"
+  ]
+ },
+ "a1f2b45ce5a327f42437bdb620a817839d0bd067": {
+  "date": "2026-11-06",
+  "title": "Fixed #30306 -- Added input_type to Textarea widget.",
+  "tests": [
+   "tests/forms_tests/widget_tests/test_textarea.py"
+  ],
+  "regressions": {},
+  "ran": 9,
+  "repaired": [
+   "django::forms_tests.widget_tests.test_textarea.TextareaTest.test_input_type",
+   "django::forms_tests.widget_tests.test_textarea.TextareaTest.test_render_hidden"
+  ]
+ },
+ "d9d05f104e3187bd42b4bc288234ef1523a2cc73": {
+  "date": "2026-11-06",
+  "title": "Fixed #36642 -- Fixed capitalization of locale suggestions in makemessages.",
+  "tests": [
+   "tests/i18n/test_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 71,
+  "repaired": []
+ },
+ "8e3dec67c42f1557fe0ecb11b620ed707b01f498": {
+  "date": "2026-11-05",
+  "title": "Fixed #37330 -- Fixed QuerySet.values() crash with an annotation transform.",
+  "tests": [
+   "tests/annotations/tests.py"
+  ],
+  "regressions": {},
+  "ran": 102,
+  "repaired": [
+   "django::annotations.tests.AliasTests.test_values_transform_on_alias",
+   "django::annotations.tests.AliasTests.test_values_transform_on_annotation_masked_by_values",
+   "django::annotations.tests.NonAggregateAnnotationTestCase.test_values_annotation_with_transform",
+   "django::annotations.tests.NonAggregateAnnotationTestCase.test_values_transform_on_annotation_of_related_field",
+   "django::annotations.tests.NonAggregateAnnotationTestCase.test_values_unsupported_transform_on_annotation"
+  ]
+ },
+ "1860f0a3f41e54f265e57de76d320ea0887d6b1c": {
+  "date": "2026-11-03",
+  "title": "Fixed #37469 -- Made psycopg adapter UTF8Dumper handle None.",
+  "tests": [
+   "tests/postgres_tests/test_search.py"
+  ],
+  "regressions": {},
+  "ran": 80,
+  "repaired": []
+ },
+ "3a2ec4378b53c7b8ff5283ad7eba624ffa6f2b2f": {
+  "date": "2026-11-03",
+  "title": "Fixed CVE-2026-114582 -- Blocked file and network access when setting SRS on GDAL 3.9+.",
+  "tests": [
+   "tests/gis_tests/gdal_tests/test_srs.py",
+   "tests/gis_tests/test_checks.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "f5b039a619b3b5394ea5b966e17c7546fda6f937": {
+  "date": "2026-11-03",
+  "title": "Fixed CVE-2026-113733 -- Fixed password hash disclosure to \"view only\" admin users with custom user models.",
+  "tests": [
+   "tests/admin_utils/tests.py"
+  ],
+  "regressions": {},
+  "ran": 47,
+  "repaired": [
+   "django::admin_utils.tests.UtilsTests.test_password_display_for_field_inherited_user_model",
+   "django::admin_utils.tests.UtilsTests.test_password_display_for_field_other_user_model"
+  ]
+ },
+ "c0b7e5e4e4546e8ddc58262f1945938bb9d9ac2d": {
+  "date": "2026-11-03",
+  "title": "Fixed CVE-2026-113593 -- Differentiated empty and missing headers in response cache.",
+  "tests": [
+   "tests/cache/tests.py"
+  ],
+  "regressions": {},
+  "ran": 675,
+  "repaired": [
+   "django::cache.tests.CacheUtils.test_cache_key_blank_header",
+   "django::cache.tests.CacheUtils.test_learn_cache_key",
+   "django::cache.tests.CacheUtils.test_learn_cache_key_no_header_collision",
+   "django::cache.tests.PrefixedCacheUtils.test_cache_key_blank_header",
+   "django::cache.tests.PrefixedCacheUtils.test_learn_cache_key",
+   "django::cache.tests.PrefixedCacheUtils.test_learn_cache_key_no_header_collision"
+  ]
+ },
+ "ecb2b77b49890d6b2120f73fb3d7eb7ac7650143": {
+  "date": "2026-11-03",
+  "title": "Fixed CVE-2026-111362 -- Blocked external CRS values in GeoJSON geometries.",
+  "tests": [
+   "tests/gis_tests/gdal_tests/test_geom.py",
+   "tests/gis_tests/test_geoforms.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "af4319f7217e33ad5db747226765f09b49ec07ba": {
+  "date": "2026-11-03",
+  "title": "Fixed CVE-2026-111211 -- Escaped log messages in BaseGeometryWidget.deserialize().",
+  "tests": [
+   "tests/gis_tests/test_geoforms.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "5d95d9236fa4ededfb1931c60a65432385ece85f": {
+  "date": "2026-11-03",
+  "title": "Fixed CVE-2026-108147 -- Bounded memory use of base64 file uploads in MultiPartParser.",
+  "tests": [
+   "tests/requests_tests/tests.py"
+  ],
+  "regressions": {},
+  "ran": 77,
+  "repaired": [
+   "django::requests_tests.tests.RequestsTests.test_multipart_file_upload_base64_streamed_in_chunks",
+   "django::requests_tests.tests.RequestsTests.test_multipart_file_upload_base64_whitespace_heavy"
+  ]
+ },
+ "6b212c29e7dfa94f92110d5be034033f449a0cf2": {
+  "date": "2026-11-02",
+  "title": "Fixed #37436 -- Avoided overwriting when FETCH_PEERS fetches deferred fields.",
+  "tests": [
+   "tests/defer/tests.py"
+  ],
+  "regressions": {},
+  "ran": 51,
+  "repaired": [
+   "django::defer.tests.DeferTests.test_fetch_peers_accessed_instance_deleted",
+   "django::defer.tests.DeferTests.test_fetch_peers_deleted_peer_does_not_cause_keyerror",
+   "django::defer.tests.DeferTests.test_fetch_peers_preserves_local_modification",
+   "django::defer.tests.DeferTests.test_fetch_peers_skips_peer_without_pk"
+  ]
+ },
+ "308b6d6ac0927d2095d380c84d9c7d101c851d4f": {
+  "date": "2026-11-02",
+  "title": "Fixed #37467 -- Fixed deletion of cookies with __Http- and __Host-Http- prefixes.",
+  "tests": [
+   "tests/responses/test_cookie.py"
+  ],
+  "regressions": {},
+  "ran": 17,
+  "repaired": [
+   "django::responses.test_cookie.DeleteCookieTests.test_delete_cookie_http_prefix",
+   "django::responses.test_cookie.DeleteCookieTests.test_delete_cookie_secure_prefix"
+  ]
+ },
+ "817df1c4d6d38f416460d7d9354d7deab9d35139": {
+  "date": "2026-10-29",
+  "title": "Fixed #37463 -- Fixed attrs mutation in legend_tag().",
+  "tests": [
+   "tests/forms_tests/tests/test_forms.py"
+  ],
+  "regressions": {},
+  "ran": 274,
+  "repaired": [
+   "django::forms_tests.tests.test_forms.FormsTestCase.test_legend_has_required_css_class_multiple_render",
+   "django::forms_tests.tests.test_forms.Jinja2FormsTestCase.test_legend_has_required_css_class_multiple_render"
+  ]
+ },
+ "e74c8a808ea232480674ec0ca73bac83ba8594aa": {
+  "date": "2026-10-28",
+  "title": "Refs #35899 -- Added allow_multiline_tags transitional template option to disable multiline template tags.",
+  "tests": [
+   "tests/template_tests/syntax_tests/test_basic.py",
+   "tests/template_tests/syntax_tests/test_verbatim.py",
+   "tests/template_tests/test_engine.py"
+  ],
+  "regressions": {},
+  "ran": 85,
+  "repaired": [
+   "django::template_tests.syntax_tests.test_basic.BasicSyntaxTests.test_allow_multiline_tags_disabled",
+   "django::template_tests.syntax_tests.test_verbatim.VerbatimTagTests.test_named_verbatim_preserves_name_whitespace_legacy",
+   "django::template_tests.test_engine.EngineTest.test_allow_multiline_tags_option_deprecated"
+  ]
+ },
+ "0804aed32017f835eb8aa7cf053a935f5bea7c7f": {
+  "date": "2026-10-28",
+  "title": "Fixed #35899 -- Allowed multiline template tags.",
+  "tests": [
+   "tests/template_tests/syntax_tests/test_basic.py",
+   "tests/template_tests/syntax_tests/test_comment.py",
+   "tests/template_tests/syntax_tests/test_named_endblock.py",
+   "tests/template_tests/syntax_tests/test_partials.py",
+   "tests/template_tests/syntax_tests/test_verbatim.py",
+   "tests/template_tests/test_base.py"
+  ],
+  "regressions": {},
+  "ran": 136,
+  "repaired": [
+   "django::template_tests.syntax_tests.test_basic.BasicSyntaxTests.test_multiline_block_tag_debug_info",
+   "django::template_tests.syntax_tests.test_basic.BasicSyntaxTests.test_multiline_block_tag_error_inside_block",
+   "django::template_tests.syntax_tests.test_basic.BasicSyntaxTests.test_multiline_block_tag_error_message",
+   "django::template_tests.syntax_tests.test_basic.BasicSyntaxTests.test_multiline_block_tag_message_truncates_source",
+   "django::template_tests.syntax_tests.test_basic.BasicSyntaxTests.test_multiline_block_tags",
+   "django::template_tests.syntax_tests.test_basic.BasicSyntaxTests.test_unclosed_multiline_block_tag_error_suggests_templatetag",
+   "django::template_tests.syntax_tests.test_comment.CommentSyntaxTests.test_multiline_raw_block_closing_tags",
+   "django::template_tests.syntax_tests.test_named_endblock.NamedEndblockTests.test_namedendblock_multiline",
+   "django::template_tests.syntax_tests.test_partials.PartialTagTests.test_basic_parse_errors",
+   "django::template_tests.syntax_tests.test_partials.PartialTagTests.test_multiline_named_closing_tag",
+   "django::template_tests.syntax_tests.test_partials.PartialTagTests.test_partial_with_syntax_error_exception_info",
+   "django::template_tests.syntax_tests.test_verbatim.VerbatimTagTests.test_multiline_named_closing_tag",
+   "django::template_tests.syntax_tests.test_verbatim.VerbatimTagTests.test_multiline_raw_block_closing_tags",
+   "django::template_tests.syntax_tests.test_verbatim.VerbatimTagTests.test_named_verbatim_name_whitespace_not_preserved",
+   "django::template_tests.test_base.DebugLexerTests.test_tokenize_multiline_block",
+   "django::template_tests.test_base.LexerTests.test_tokenize_multiline_block"
+  ]
+ },
+ "360ccd4bd89d8c2404d5d29bdc71a4a465c7e740": {
+  "date": "2026-10-27",
+  "title": "Fixed #37432 -- Made select_for_update() raise after combined queries.",
+  "tests": [
+   "tests/queries/test_qs_combinators.py"
+  ],
+  "regressions": {},
+  "ran": 73,
+  "repaired": [
+   "django::queries.test_qs_combinators.QuerySetSetOperationTests.test_unsupported_operations_on_combined_qs"
+  ]
+ },
+ "77eea99b455396145188305c31284720751df6f5": {
+  "date": "2026-10-27",
+  "title": "Fixed #37438 -- Fixed join promotion for XOR conditions.",
+  "tests": [
+   "tests/queries/tests.py"
+  ],
+  "regressions": {},
+  "ran": 315,
+  "repaired": [
+   "django::queries.tests.NullJoinPromotionOrTest.test_negated_xor_promotion",
+   "django::queries.tests.NullJoinPromotionOrTest.test_xor_promotion"
+  ]
+ },
+ "5c13b5a19864807cae7266339554c14e151e5961": {
+  "date": "2026-10-26",
+  "title": "Fixed #37232 -- Added support for the HTTP QUERY method.",
+  "tests": [
+   "tests/admin_views/tests.py",
+   "tests/conditional_processing/tests.py",
+   "tests/csrf_tests/tests.py",
+   "tests/decorators/test_http.py",
+   "tests/generic_views/test_base.py",
+   "tests/middleware/tests.py",
+   "tests/test_client/tests.py"
+  ],
+  "regressions": {},
+  "ran": 891,
+  "repaired": [
+   "django::admin_views.tests.AdminViewBasicTest.test_basic_add_QUERY",
+   "django::conditional_processing.tests.ConditionalGet.test_query_if_modified_since",
+   "django::conditional_processing.tests.ConditionalGet.test_query_if_none_match",
+   "django::csrf_tests.tests.CsrfViewMiddlewareTests.test_query_accepted",
+   "django::csrf_tests.tests.CsrfViewMiddlewareUseSessionsTests.test_query_accepted",
+   "django::decorators.test_http.RequireSafeDecoratorTest.test_require_safe_accepts_only_safe_methods",
+   "django::decorators.test_http.RequireSafeDecoratorTest.test_require_safe_accepts_only_safe_methods_async_view",
+   "django::generic_views.test_base.RedirectViewTest.test_redirect_QUERY",
+   "django::generic_views.test_base.ViewTest.test_query",
+   "django::middleware.tests.CommonMiddlewareTest.test_append_slash_no_redirect_in_DEBUG",
+   "django::middleware.tests.ConditionalQueryMiddlewareTest.test_etag_extended_cache_control",
+   "django::middleware.tests.ConditionalQueryMiddlewareTest.test_if_modified_since_and_last_modified_in_the_past",
+   "django::middleware.tests.ConditionalQueryMiddlewareTest.test_if_modified_since_and_same_last_modified",
+   "django::middleware.tests.ConditionalQueryMiddlewareTest.test_if_none_match_and_same_etag",
+   "django::middleware.tests.ConditionalQueryMiddlewareTest.test_middleware_calculates_etag",
+   "django::middleware.tests.ConditionalQueryMiddlewareTest.test_no_unsafe",
+   "django::middleware.tests.ConditionalQueryMiddlewareTest.test_not_modified_headers"
+  ]
+ },
+ "45fe4636d8d147b87040170a6cee4ab036ed2324": {
+  "date": "2026-10-26",
+  "title": "Fixed #37450 -- Fixed parsing of comment and verbatim tags without spaces.",
+  "tests": [
+   "tests/template_tests/syntax_tests/test_comment.py",
+   "tests/template_tests/syntax_tests/test_verbatim.py"
+  ],
+  "regressions": {
+   "1a9fba7a6c2a0acead19bbb45c25ceb0fdcca7c8": {
+    "date": "2026-10-13",
+    "title": "Fixed #23424 -- Corrected tokenization of verbatim blocks.",
+    "tests": [
+     "django::template_tests.syntax_tests.test_verbatim.VerbatimTagTests.test_tags_without_spaces"
+    ],
+    "same failure": true,
+    "message": "django.template.exceptions.TemplateSyntaxError: Template: no_spaces_in_closing_tag, Unclosed tag on line 1: 'verbatim'. Looking for one of: endverbatim.",
+    "message at the change": "django.template.exceptions.TemplateSyntaxError: Template: no_spaces_in_closing_tag, Unclosed tag on line 1: 'verbatim'. Looking for one of: endverbatim."
+   }
+  },
+  "ran": 33,
+  "repaired": [
+   "django::template_tests.syntax_tests.test_comment.CommentSyntaxTests.test_tags_without_spaces",
+   "django::template_tests.syntax_tests.test_verbatim.VerbatimTagTests.test_tags_without_spaces"
+  ]
+ },
+ "a2a0b4f2764f7b192bff4bb75ed56ce017931a71": {
+  "date": "2026-10-26",
+  "title": "Fixed #37427 -- Kept generic relation queryset routing lazy.",
+  "tests": [
+   "tests/multiple_database/tests.py"
+  ],
+  "regressions": {},
+  "ran": 81,
+  "repaired": [
+   "django::multiple_database.tests.RouterTestCase.test_generic_key_subquery",
+   "django::multiple_database.tests.RouterTestCase.test_generic_relation_queryset_uses_instance_database"
+  ]
+ },
+ "512b92a493f8006e149bb924957561acc6714e52": {
+  "date": "2026-10-23",
+  "title": "Fixed #30949 -- Deprecated django.utils.functional.cached_property.",
+  "tests": [
+   "tests/admin_docs/test_views.py",
+   "tests/prefetch_related/tests.py",
+   "tests/sphinx_tests/test_github_links.py",
+   "tests/utils_tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 221,
+  "repaired": [
+   "django::utils_tests.test_functional.FunctionalTests.test_cached_property_deprecation_warning"
+  ]
+ },
+ "a26ceb0903189bb534394db62e031403b2b9fa93": {
+  "date": "2026-10-23",
+  "title": "Fixed test_asgeojson() on MySQL 9.5.",
+  "tests": [
+   "tests/gis_tests/geoapp/test_functions.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "549605de8c7834a0e62c42ad651d9285382c9d4a": {
+  "date": "2026-10-22",
+  "title": "Fixed #37395 -- Emitted 'none' for CSP directives left empty by an unused nonce.",
+  "tests": [
+   "tests/middleware/test_csp.py",
+   "tests/utils_tests/test_csp.py"
+  ],
+  "regressions": {},
+  "ran": 44,
+  "repaired": [
+   "django::middleware.test_csp.CSPMiddlewareTest.test_csp_nonce_only_directive_as_string_emits_none",
+   "django::middleware.test_csp.CSPMiddlewareTest.test_csp_nonce_only_directive_emits_none",
+   "django::middleware.test_csp.CSPMiddlewareTest.test_csp_report_only_nonce_only_directive",
+   "django::utils_tests.test_csp.CSPBuildPolicyTest.test_config_with_nonce_only_directive_as_string",
+   "django::utils_tests.test_csp.CSPBuildPolicyTest.test_config_with_nonce_only_directive_without_nonce"
+  ]
+ },
+ "4b09d8c2c84b41931ca17e460edaa2f849e03170": {
+  "date": "2026-10-22",
+  "title": "Fixed #37401 -- Aligned safe_makedirs() with os.makedirs() semantics.",
+  "tests": [
+   "tests/file_storage/tests.py",
+   "tests/staticfiles_tests/test_storage.py",
+   "tests/utils_tests/test_os_utils.py"
+  ],
+  "regressions": {},
+  "ran": 245,
+  "repaired": [
+   "django::file_storage.tests.FileStoragePermissions.test_file_upload_directory_permissions",
+   "django::staticfiles_tests.test_storage.TestStaticFilePermissions.test_collect_static_files_permissions",
+   "django::utils_tests.test_os_utils.SafeMakeDirsTests.test_permissions_restricted_by_process_umask",
+   "django::utils_tests.test_os_utils.SafeMakeDirsTests.test_process_umask_unchanged"
+  ]
+ },
+ "5190bbc3b70ae6c359a7604b7bc55e1fe3440841": {
+  "date": "2026-10-22",
+  "title": "Fixed #37433 -- Escaped database error messages logged by Q.check().",
+  "tests": [
+   "tests/queries/test_q.py"
+  ],
+  "regressions": {},
+  "ran": 36,
+  "repaired": [
+   "django::queries.test_q.QCheckTests.test_database_error_logged_escaped",
+   "django::queries.test_q.QCheckTests.test_database_error_logged_trimmed"
+  ]
+ },
+ "7d89d63c899ea323f91aa35783bf2d2da27406f9": {
+  "date": "2026-10-22",
+  "title": "Refs #37433 -- Added django.utils.text.trim_value() helper.",
+  "tests": [
+   "tests/utils_tests/test_text.py",
+   "tests/view_tests/tests/test_debug.py"
+  ],
+  "regressions": {},
+  "ran": 133,
+  "repaired": [
+   "django::utils_tests.test_text.TestUtilsText.test_trim_value",
+   "django::utils_tests.test_text.TestUtilsText.test_trim_value_custom_limit",
+   "django::utils_tests.test_text.TestUtilsText.test_trim_value_non_string",
+   "django::view_tests.tests.test_debug.ExceptionReporterTests.test_too_large_values_handling"
+  ]
+ },
+ "3d3d943b7442f1f5278ed876331a06047fa96ea8": {
+  "date": "2026-10-21",
+  "title": "Fixed #37419 -- Included CSP nonces in headers for streaming responses.",
+  "tests": [
+   "tests/middleware/test_csp.py"
+  ],
+  "regressions": {},
+  "ran": 18,
+  "repaired": [
+   "django::middleware.test_csp.CSPStreamingTests.test_nonce_generated_during_streaming_is_in_header",
+   "django::middleware.test_csp.CSPStreamingTests.test_unused_nonce_with_unsafe_inline"
+  ]
+ },
+ "6de4b35a79b8131cffe433aab67c20cae7ad8e56": {
+  "date": "2026-10-21",
+  "title": "Fixed #37407 -- Prevented UUIDTextMixin from mutating the lookup in-place.",
+  "tests": [
+   "tests/model_fields/test_uuid.py"
+  ],
+  "regressions": {},
+  "ran": 35,
+  "repaired": [
+   "django::model_fields.test_uuid.TestQuerying.test_startswith_query_does_not_mutate"
+  ]
+ },
+ "2fff3e9f493a9c85fb8a2294358c6751575ee4bf": {
+  "date": "2026-10-20",
+  "title": "Fixed #37431 -- Added support for serializing frozendicts in migrations.",
+  "tests": [
+   "tests/migrations/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 74,
+  "repaired": []
+ },
+ "80c997fc23b08897d8611b5439c1877485a4676f": {
+  "date": "2026-10-14",
+  "title": "Fixed #37424 -- Fixed whitespace handling when parsing max-age directives.",
+  "tests": [
+   "tests/cache/tests.py"
+  ],
+  "regressions": {},
+  "ran": 673,
+  "repaired": [
+   "django::cache.tests.CacheUtils.test_get_max_age_strips_whitespace",
+   "django::cache.tests.PrefixedCacheUtils.test_get_max_age_strips_whitespace"
+  ]
+ },
+ "adeef108afa7c6c50959cf2c94a4d4efbf1fae91": {
+  "date": "2026-10-13",
+  "title": "Refs #32980 -- Avoided unnecessary router and connection lookups for reverse FKs.",
+  "tests": [
+   "tests/multiple_database/tests.py"
+  ],
+  "regressions": {},
+  "ran": 79,
+  "repaired": [
+   "django::multiple_database.tests.RouterTestCase.test_reverse_foreign_object_related_queryset_routes_once"
+  ]
+ },
+ "9014ca519c1cc825709a8fce0934f9919861ffb9": {
+  "date": "2026-10-13",
+  "title": "Fixed #37418 -- Fixed JSONField/HStoreField crash on deeply nested JSON.",
+  "tests": [
+   "tests/forms_tests/field_tests/test_jsonfield.py",
+   "tests/postgres_tests/test_hstore.py"
+  ],
+  "regressions": {},
+  "ran": 72,
+  "repaired": [
+   "django::forms_tests.field_tests.test_jsonfield.JSONFieldTest.test_invalid_deeply_nested",
+   "django::forms_tests.field_tests.test_jsonfield.JSONFieldTest.test_redisplay_deeply_nested_input"
+  ]
+ },
+ "1a9fba7a6c2a0acead19bbb45c25ceb0fdcca7c8": {
+  "date": "2026-10-13",
+  "title": "Fixed #23424 -- Corrected tokenization of verbatim blocks.",
+  "tests": [
+   "tests/template_tests/syntax_tests/test_verbatim.py",
+   "tests/template_tests/test_parser.py",
+   "tests/template_tests/test_partials.py"
+  ],
+  "regressions": {},
+  "ran": 49,
+  "repaired": [
+   "django::template_tests.syntax_tests.test_verbatim.VerbatimTagTests.test_multiple_verbatim_tags_on_same_line",
+   "django::template_tests.test_parser.ParserTests.test_repr",
+   "django::template_tests.test_partials.FindPartialSourceTests.test_partial_with_named_verbatim_blocks"
+  ]
+ },
+ "f1d11117c6a3e227ce7cdd263cf0743f0eb73070": {
+  "date": "2026-10-12",
+  "title": "Fixed #28219 -- Made UnorderedObjectListWarning skip Django frames.",
+  "tests": [
+   "tests/pagination/tests.py"
+  ],
+  "regressions": {},
+  "ran": 47,
+  "repaired": [
+   "django::pagination.tests.ModelPaginationTests.test_paginating_unordered_queryset_raises_warning_async"
+  ]
+ },
+ "bef1986b9ae31fd19d84c933e5d351fdae949d0d": {
+  "date": "2026-10-09",
+  "title": "Fixed #37118 -- Added variable support to the {% now %} template tag.",
+  "tests": [
+   "tests/template_tests/syntax_tests/test_now.py"
+  ],
+  "regressions": {},
+  "ran": 11,
+  "repaired": [
+   "django::template_tests.syntax_tests.test_now.NowTagTests.test_now_format_escaping",
+   "django::template_tests.syntax_tests.test_now.NowTagTests.test_now_variable",
+   "django::template_tests.syntax_tests.test_now.NowTagTests.test_now_variable_as"
+  ]
+ },
+ "93d7e82b6a67aa56a2d9dababfefb8bda543786e": {
+  "date": "2026-10-09",
+  "title": "Fixed #37382, Refs #29303 -- Made @non_atomic_requests recognize async views.",
+  "tests": [
+   "tests/handlers/tests.py"
+  ],
+  "regressions": {
+   "bdbda29c3e126754c3ae04ceb5c5d35d49aae01c": {
+    "date": "2026-07-13",
+    "title": "Fixed #29303 -- Avoided mutating original view in non_atomic_requests().",
+    "tests": [
+     "django::handlers.tests.TransactionsPerRequestTests.test_no_auto_transaction_async"
+    ],
+    "same failure": true,
+    "message": "ValueError: The view handlers.views.not_in_transaction_async didn't return an HttpResponse object. It returned an unawaited coroutine instead. You may need to add an 'await' into your view.",
+    "message at the change": "ValueError: The view handlers.views.not_in_transaction_async didn't return an HttpResponse object. It returned an unawaited coroutine instead. You may need to add an 'await' into your view."
+   }
+  },
+  "ran": 38,
+  "repaired": [
+   "django::handlers.tests.TransactionsPerRequestTests.test_no_auto_transaction_async"
+  ]
+ },
+ "1b4d021b6525bff6439b9d3b8d5388a1a1906ecd": {
+  "date": "2026-10-08",
+  "title": "Fixed #37403 -- Fixed JSONField __in crash on SQLite with Value(None) expressions.",
+  "tests": [
+   "tests/model_fields/test_jsonfield.py"
+  ],
+  "regressions": {},
+  "ran": 132,
+  "repaired": [
+   "django::model_fields.test_jsonfield.TestQuerying.test_in_value_explicit_output_field"
+  ]
+ },
+ "7f48e266a83110d62ffb4663d72c9e347db75a9b": {
+  "date": "2026-10-07",
+  "title": "Refs #37297 -- Prevented crash on JSONField __isnull lookups on Oracle when a key is outside its integer range.",
+  "tests": [
+   "tests/model_fields/test_jsonfield.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ }
+}

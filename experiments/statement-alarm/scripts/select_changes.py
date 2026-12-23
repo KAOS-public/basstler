@@ -3,9 +3,9 @@
 usage: select_changes.py CLONES REGRESSIONS_FOLDER OUT.json SEED
 
 A case is one change. Rules, the same for both kinds: at most 400 changed lines of source in at most 12
-files, a whole diff of at most 60,000 characters, not a revert. A fault counts if its test failed in the
-same way at the change as just before the fix. The harmless partner is drawn among the ten changes of the
-project nearest in size that were merged within 45 days of the case, none of whose lines a later fix wrote over.
+files, a whole diff of at most 60,000 characters, not a revert. A fault counts if its test failed at the change with the same
+error as just before the fix, numbers and paths aside; the others are listed to be read by hand. The harmless partner is drawn among the ten changes of the
+project nearest in size that were merged within 45 days of the case and at least 20 days before the end of the history, none of whose lines a later fix wrote over.
 """
 
 import collections
@@ -65,14 +65,18 @@ def written_over(project, commit, merged):
     return False
 
 
+def first_line(message):
+    """The kind of error, without what differs from commit to commit."""
+    return re.sub(r"\d+|/\S+", "", (message or "").strip().split("\n")[0])[:80]
+
+
 faults, dropped = collections.OrderedDict(), collections.Counter()
 for file in sorted(regressions.glob("*.json")):
     project = file.stem.rsplit("-", 1)[0]
     for fix, row in json.loads(file.read_text()).items():
         for change, found in row["regressions"].items():
-            if not found["same failure"] or not found["tests"]:
-                dropped["fails in another way"] += 1
-                continue
+            if first_line(found["message"]) != first_line(found["message at the change"]):
+                print("READ BY HAND: fails in another way", project, change[:9], fix[:9], first_line(found["message"]), "|", first_line(found["message at the change"]))
             faults.setdefault((project, change), []).append({"fix": fix, "date": row["date"], "tests": found["tests"], "failure": found["message"]})
 cases = []
 for (project, change), found in faults.items():
@@ -80,14 +84,16 @@ for (project, change), found in faults.items():
     if not about:
         dropped["too large, no source or a revert"] += 1
         continue
-    first = min(found, key=lambda f: (f["date"], f["fix"]))
-    first |= {"title": git(project, "log", "-1", "--format=%s", first["fix"]).strip(), "message": git(project, "log", "--no-merges", "--format=%B", f"{first['fix']}^1..{first['fix']}").strip()[:5000]}
-    cases.append(about | {"kind": "faulty", "fault": first, "other fixes": [f["fix"] for f in found if f is not first]})
+    found.sort(key=lambda f: (f["date"], f["fix"]))
+    for fault in found:
+        fault |= {"title": git(project, "log", "-1", "--format=%s", fault["fix"]).strip(),
+                  "message": git(project, "log", "--no-merges", "--format=%B", f"{fault['fix']}^1..{fault['fix']}").strip()[:5000]}
+    cases.append(about | {"kind": "faulty", "faults": found})
 used = {c["change"] for c in cases} | {change for _, change in faults}
 harmless = []
 for case in cases:
     merged = [line.split("\t", 2) for line in git(case["project"], "log", "--first-parent", "--format=%H%x09%cs%x09%s").splitlines()][:-1]
-    near = [m for m in merged if m[0] not in used and abs(days(m[1]) - days(case["date"])) <= 45]
+    near = [m for m in merged if m[0] not in used and abs(days(m[1]) - days(case["date"])) <= 45 and days(m[1]) <= days(merged[0][1]) - 20]
     random.Random(f"{seed}{case['change']}").shuffle(near)
     described = [d for m in near[:150] if (d := describe(case["project"], m[0]))]
     described.sort(key=lambda d: abs(d["size"] - case["size"]))

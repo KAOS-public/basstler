@@ -1,0 +1,912 @@
+{
+ "f79d2749669abdb531bee8c696a430bdf42ddde8": {
+  "date": "2026-12-23",
+  "title": "Merge pull request #15316 from doubledare704/fix-logfinish-on-reraised-exception",
+  "tests": [
+   "testing/test_runner.py"
+  ],
+  "regressions": {},
+  "ran": 80,
+  "repaired": [
+   "testing/test_runner.py::TestExecutionNonForked::test_logfinish_called_on_reraised_exception[pytest.exit('stop')]",
+   "testing/test_runner.py::TestExecutionNonForked::test_logfinish_called_on_reraised_exception[raise KeyboardInterrupt]"
+  ]
+ },
+ "35ace931358c9907d4f06f62612b55e92dfbb080": {
+  "date": "2026-12-22",
+  "title": "Merge pull request #15515 from SP2213/fix-13198-where-explanation",
+  "tests": [
+   "testing/test_assertrewrite.py"
+  ],
+  "regressions": {},
+  "ran": 139,
+  "repaired": [
+   "testing/test_assertrewrite.py::test_compare_diff_preserves_nested_comparison_details",
+   "testing/test_assertrewrite.py::test_compare_diff_preserves_operand_explanations[[1, 2, '100%'] == get_data('50%')-expected3-args0]",
+   "testing/test_assertrewrite.py::test_compare_diff_preserves_operand_explanations[[1, 2, '100%'] == get_data('50%')-expected3-args1]",
+   "testing/test_assertrewrite.py::test_compare_diff_preserves_operand_explanations[[1, 2, 3] == get_data(identity(2))-expected1-args0]",
+   "testing/test_assertrewrite.py::test_compare_diff_preserves_operand_explanations[[1, 2, 3] == get_data(identity(2))-expected1-args1]",
+   "testing/test_assertrewrite.py::test_compare_diff_preserves_operand_explanations[get_data(0) != get_data(3) == get_data(2)-expected2-args0]",
+   "testing/test_assertrewrite.py::test_compare_diff_preserves_operand_explanations[get_data(0) != get_data(3) == get_data(2)-expected2-args1]",
+   "testing/test_assertrewrite.py::test_compare_diff_preserves_operand_explanations[get_data(3) == get_data(2)-expected0-args0]",
+   "testing/test_assertrewrite.py::test_compare_diff_preserves_operand_explanations[get_data(3) == get_data(2)-expected0-args1]",
+   "testing/test_assertrewrite.py::test_compare_diff_preserves_where_explanation[args0]",
+   "testing/test_assertrewrite.py::test_compare_diff_preserves_where_explanation[args1]"
+  ]
+ },
+ "0c96a2979c9751db93514103d568ea996b987b69": {
+  "date": "2026-12-22",
+  "title": "Merge pull request #14717 from vidigoat/fix/items-view-unhashable-diff",
+  "tests": [
+   "testing/test_assertion.py"
+  ],
+  "regressions": {},
+  "ran": 220,
+  "repaired": [
+   "testing/test_assertion.py::TestSetAssertions::test_dict_items_view_unhashable_values[<=]",
+   "testing/test_assertion.py::TestSetAssertions::test_dict_items_view_unhashable_values[==]"
+  ]
+ },
+ "ac98dd5dc43034f7d5f7f19519e2ef3e51a20fd7": {
+  "date": "2026-12-22",
+  "title": "Merge pull request #15310 from arieleven/fix/mapping-compare-list-keys",
+  "tests": [
+   "testing/test_assertion.py"
+  ],
+  "regressions": {
+   "aaa3e7ec82875eac1edd6885a5b33c3f6911baad": {
+    "date": "2026-10-09",
+    "title": "Merge pull request #14463 from RonnyPfannschmidt/fix/14461-mapping-assertrepr",
+    "tests": [
+     "testing/test_assertion.py::TestAssert_reprcompare::test_mapping_with_list_keys"
+    ],
+    "same failure": true,
+    "message": "assert [\"(pytest_ass...y __repr__.)'] == ['Omitting 1 ...et more diff']\n  \n  At index 0 diff: \"(pytest_assertion plugin: representation of details failed: <work>/trees/pytest/src/_pytest/assertion/_compare_mapping.py:29: TypeError: unsupported operand type(s) for &: 'list' and 'list'.\" != 'Omitting 1 identical items, use -vv to show'\n  Right contains 4 more items, first extra item: \"{'a': 0} != {'a': 1}\"\n  Use -v to get more diff",
+    "message at the change": "assert [\"(pytest_ass...y __repr__.)'] == ['Omitting 1 ...et more diff']\n  \n  At index 0 diff: \"(pytest_assertion plugin: representation of details failed: <work>/trees/pytest/src/_pytest/assertion/_compare_mapping.py:29: TypeError: unsupported operand type(s) for &: 'list' and 'list'.\" != 'Omitting 1 identical items, use -vv to show'\n  Right contains 4 more items, first extra item: \"{'a': 0} != {'a': 1}\"\n  Use -v to get more diff"
+   }
+  },
+  "ran": 218,
+  "repaired": [
+   "testing/test_assertion.py::TestAssert_reprcompare::test_mapping_with_list_keys"
+  ]
+ },
+ "10089ddf7e3740427806acb64074af96203d463c": {
+  "date": "2026-12-22",
+  "title": "Merge pull request #15707 from oriya-peretz/fix/match-case-traceback-source",
+  "tests": [
+   "testing/code/test_excinfo.py",
+   "testing/code/test_source.py"
+  ],
+  "regressions": {},
+  "ran": 270,
+  "repaired": [
+   "testing/code/test_excinfo.py::TestExceptionInfoFormatter::test_repr_source_later_match_case",
+   "testing/code/test_excinfo.py::TestExceptionInfoFormatter::test_repr_source_parenthesized_match_case",
+   "testing/code/test_source.py::TestMatch::test_first_case_line",
+   "testing/code/test_source.py::TestMatch::test_later_case_line",
+   "testing/code/test_source.py::TestMatch::test_match_line",
+   "testing/code/test_source.py::TestMatch::test_parenthesized_pattern[    case 1:\\n        pass\\n]",
+   "testing/code/test_source.py::TestMatch::test_parenthesized_pattern[]"
+  ]
+ },
+ "43771998b98b3016849ba99f7f848e7ab07893f3": {
+  "date": "2026-12-22",
+  "title": "Count failed subtests separately in the terminal summary (#15559)",
+  "tests": [
+   "testing/test_pytester.py",
+   "testing/test_subtests.py"
+  ],
+  "regressions": {},
+  "ran": 110,
+  "repaired": [
+   "testing/test_pytester.py::test_parse_summary_line_subtests",
+   "testing/test_subtests.py::TestLogging::test_no_logging",
+   "testing/test_subtests.py::TestUnittestSubTest::test_failed_subtest_fails_test",
+   "testing/test_subtests.py::TestUnittestSubTest::test_failures",
+   "testing/test_subtests.py::TestUnittestSubTest::test_non_subtest_skip",
+   "testing/test_subtests.py::TestUnittestSubTest::test_skip_with_failure",
+   "testing/test_subtests.py::test_do_not_swallow_pytest_exit",
+   "testing/test_subtests.py::test_exitfirst",
+   "testing/test_subtests.py::test_failures",
+   "testing/test_subtests.py::test_nested",
+   "testing/test_subtests.py::test_subtest_failures_not_double_counted",
+   "testing/test_subtests.py::test_subtests_and_parametrization",
+   "testing/test_subtests.py::test_subtests_do_not_overwrite_top_level_failure",
+   "testing/test_subtests.py::test_subtests_fail_top_level_test",
+   "testing/test_subtests.py::test_subtests_last_failed_step_wise[--last-failed]",
+   "testing/test_subtests.py::test_subtests_last_failed_step_wise[--stepwise]"
+  ]
+ },
+ "8eab7c4a86d13eac48346df64852616a6737128f": {
+  "date": "2026-12-22",
+  "title": "Avoid duplicate function arguments when `--showlocals` is enabled (#15156)",
+  "tests": [
+   "testing/test_terminal.py"
+  ],
+  "regressions": {},
+  "ran": 247,
+  "repaired": [
+   "testing/test_terminal.py::TestTerminalFunctional::test_showlocals_no_duplicate_funcargs"
+  ]
+ },
+ "a3853d0f0dd67d34fa133ea95e99899035751ba4": {
+  "date": "2026-12-22",
+  "title": "Merge pull request #14941 from Amine-LG/fix-exceptiongroup-tracebackhide-recursion",
+  "tests": [
+   "testing/code/test_excinfo.py"
+  ],
+  "regressions": {},
+  "ran": 203,
+  "repaired": [
+   "testing/code/test_excinfo.py::test_tracebackhide_in_exceptiongroup_distinguishes_same_line_frames"
+  ]
+ },
+ "ceb77ff4f46460a2c0cc432aaa1d1113517dd6b7": {
+  "date": "2026-12-22",
+  "title": "Merge pull request #15522 from scribu/quiet-progress-13224",
+  "tests": [
+   "testing/test_terminal.py"
+  ],
+  "regressions": {},
+  "ran": 246,
+  "repaired": [
+   "testing/test_terminal.py::TestFineGrainedTestCase::test_execute_negative_2",
+   "testing/test_terminal.py::TestFineGrainedTestCase::test_execute_skipped_negative_2",
+   "testing/test_terminal.py::TestTerminalFunctional::test_more_quiet_no_output_on_success",
+   "testing/test_terminal.py::TestTerminalFunctional::test_more_quiet_shows_only_failures"
+  ]
+ },
+ "b4259ca8afbe0e35b61e61426a65b3776c26aac5": {
+  "date": "2026-12-22",
+  "title": "Merge pull request #15540 from Alexander683/fix-14920-mark-autouse-fixtures",
+  "tests": [
+   "testing/python/show_fixtures_per_test.py",
+   "testing/test_setuponly.py"
+  ],
+  "regressions": {},
+  "ran": 40,
+  "repaired": [
+   "testing/python/show_fixtures_per_test.py::test_autouse_fixtures",
+   "testing/test_setuponly.py::test_show_fixtures_with_autouse[--setup-only]",
+   "testing/test_setuponly.py::test_show_fixtures_with_autouse[--setup-plan]",
+   "testing/test_setuponly.py::test_show_fixtures_with_autouse[--setup-show]",
+   "testing/test_setuponly.py::test_show_fixtures_with_autouse_params_and_deps[--setup-only]",
+   "testing/test_setuponly.py::test_show_fixtures_with_autouse_params_and_deps[--setup-plan]",
+   "testing/test_setuponly.py::test_show_fixtures_with_autouse_params_and_deps[--setup-show]"
+  ]
+ },
+ "a320d0b195683c90a69a17f7b18e332825a77e51": {
+  "date": "2026-12-22",
+  "title": "Preserve encoding and error handling of the replaced streams (#15059)",
+  "tests": [
+   "testing/acceptance_test.py",
+   "testing/test_capture.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": []
+ },
+ "0a323d2d6a3e528c57919747cb2332417612b4d8": {
+  "date": "2026-12-22",
+  "title": "Merge pull request #15404 from RonnyPfannschmidt/fix/cache-dir-resolve-15295",
+  "tests": [
+   "testing/test_cacheprovider.py"
+  ],
+  "regressions": {
+   "2a9e201ee0ad4e593ff9ead05e4d1ef108324863": {
+    "date": "2026-08-18",
+    "title": "Merge pull request #14884 from RonnyPfannschmidt/cache-key-containment",
+    "tests": [
+     "testing/test_cacheprovider.py::test_cache_dir_with_dotdot",
+     "testing/test_cacheprovider.py::test_tox_env_dir_with_dotdot"
+    ],
+    "same failure": false,
+    "message": "ValueError: Pytest terminal summary report not found. Plugins that modify pytest's terminal output can break outcome parsing. Disable the plugin for the test run, for example with `-p no:<plugin>`, or disable plugin autoloading with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`.",
+    "message at the change": "ValueError: Pytest terminal summary report not found"
+   }
+  },
+  "ran": 75,
+  "repaired": [
+   "testing/test_cacheprovider.py::test_cache_clear_skips_untagged_dir",
+   "testing/test_cacheprovider.py::test_cache_dir_dotdot_through_symlinked_rootdir",
+   "testing/test_cacheprovider.py::test_cache_dir_with_dotdot",
+   "testing/test_cacheprovider.py::test_tox_env_dir_with_dotdot"
+  ]
+ },
+ "0a444c57b16a920aba94bbfe07a5ccf7cfdc2639": {
+  "date": "2026-12-21",
+  "title": "Merge pull request #15343 from obaseyi2/fix/rm-rf-readonly-parent-15341",
+  "tests": [
+   "testing/test_tmpdir.py"
+  ],
+  "regressions": {},
+  "ran": 78,
+  "repaired": [
+   "testing/test_tmpdir.py::TestRmRf::test_on_rm_rf_error_chmods_empty_dir_parents"
+  ]
+ },
+ "d1be9125e96cf00b919825f2a764d5de7f2ca8e0": {
+  "date": "2026-12-21",
+  "title": "Report invalid minversion and verbosity_assertions at startup (#15685)",
+  "tests": [
+   "testing/test_assertion.py",
+   "testing/test_config.py"
+  ],
+  "regressions": {},
+  "ran": 535,
+  "repaired": [
+   "testing/test_assertion.py::TestTruncateExplanation::test_verbosity_assertions_invalid",
+   "testing/test_config.py::TestParseIni::test_ini_invalid_minversion"
+  ]
+ },
+ "7586d9531944a185895592449c0ffad1b8e41991": {
+  "date": "2026-12-21",
+  "title": "Merge pull request #15613 from romilp619/cursor/fix-parametrize-exception-frames-6fa4",
+  "tests": [
+   "testing/test_runner.py"
+  ],
+  "regressions": {},
+  "ran": 78,
+  "repaired": [
+   "testing/test_runner.py::test_parametrized_exception_caught_by_raises_does_not_keep_test_frame",
+   "testing/test_runner.py::test_parametrized_exception_chain_is_reported_then_restored",
+   "testing/test_runner.py::test_parametrized_exception_does_not_keep_test_frame",
+   "testing/test_runner.py::test_parametrized_exception_raised_in_fixture_does_not_keep_test_frame",
+   "testing/test_runner.py::test_parametrized_exception_teardown_chain_is_reported_then_restored",
+   "testing/test_runner.py::test_preexisting_parametrized_exception_cause_is_restored"
+  ]
+ },
+ "9db96df38251e6214b4be103d2aa21897594fbd4": {
+  "date": "2026-12-21",
+  "title": "Keep user site importable when HOME is redirected (#15569)",
+  "tests": [
+   "testing/test_pytester.py"
+  ],
+  "regressions": {},
+  "ran": 68,
+  "repaired": [
+   "testing/test_pytester.py::test_pytester_pins_user_site_when_enabled"
+  ]
+ },
+ "d44655787fe62ea915000c8f138ee0045103c908": {
+  "date": "2026-12-21",
+  "title": "Merge pull request #15590 from s-fiori/hw6-15376-encoding",
+  "tests": [
+   "testing/test_pytester.py"
+  ],
+  "regressions": {},
+  "ran": 62,
+  "repaired": [
+   "testing/test_pytester.py::test_popen_uses_utf8_mode_by_default"
+  ]
+ },
+ "1ea3d2a3d4b1d1f58907e2764291d3149d44c242": {
+  "date": "2026-12-21",
+  "title": "Report invalid numeric ini values as usage errors (#15637)",
+  "tests": [
+   "testing/test_assertion.py",
+   "testing/test_faulthandler.py",
+   "testing/test_tmpdir.py",
+   "testing/test_warnings.py"
+  ],
+  "regressions": {},
+  "ran": 380,
+  "repaired": [
+   "testing/test_assertion.py::TestTruncateExplanation::test_truncation_limit_invalid[truncation_limit_chars]",
+   "testing/test_assertion.py::TestTruncateExplanation::test_truncation_limit_invalid[truncation_limit_lines]",
+   "testing/test_faulthandler.py::test_timeout_invalid",
+   "testing/test_faulthandler.py::test_timeout_not_finite_or_too_large[-inf--inf]",
+   "testing/test_faulthandler.py::test_timeout_not_finite_or_too_large[1e20-1e+20]",
+   "testing/test_faulthandler.py::test_timeout_not_finite_or_too_large[inf-inf]",
+   "testing/test_faulthandler.py::test_timeout_not_finite_or_too_large[nan-nan]",
+   "testing/test_tmpdir.py::TestConfigTmpPath::test_retention_count_invalid",
+   "testing/test_warnings.py::TestMaxWarnings::test_max_warnings_invalid[ini]",
+   "testing/test_warnings.py::TestMaxWarnings::test_max_warnings_invalid[toml]"
+  ]
+ },
+ "d97ba6e2ada75abc22858565c50382edb20fd792": {
+  "date": "2026-12-21",
+  "title": "Merge pull request #15164 from MaciejZiel/fix-10651-syspathinsert-subprocess",
+  "tests": [
+   "testing/test_pytester.py"
+  ],
+  "regressions": {},
+  "ran": 60,
+  "repaired": [
+   "testing/test_pytester.py::test_syspathinsert_multiple_calls[subprocess]",
+   "testing/test_pytester.py::test_syspathinsert_runpytest_subprocess"
+  ]
+ },
+ "0ff802a49f4e6b704461216a62cd1b90d8f66da4": {
+  "date": "2026-12-20",
+  "title": "Merge pull request #15660 from Yash456k/fix/doctest-namespace-shadow-warning-9586",
+  "tests": [
+   "testing/test_doctest.py"
+  ],
+  "regressions": {},
+  "ran": 176,
+  "repaired": []
+ },
+ "281e8636a5634f9cf63ebad8b8330e8f9aeb5247": {
+  "date": "2026-12-20",
+  "title": "Merge pull request #15566 from Yaraill/fix/ini-string-warning-factory",
+  "tests": [
+   "testing/test_config.py"
+  ],
+  "regressions": {},
+  "ran": 317,
+  "repaired": [
+   "testing/test_config.py::TestConfigAPI::test_addini_string_non_str_warning_not_shared_across_raises"
+  ]
+ },
+ "2ff92706a723ffaa2fd9ec1662ef97b94404888d": {
+  "date": "2026-12-20",
+  "title": "Merge pull request #15643 from pytest-dev/claude/project-thread-zvwnsm",
+  "tests": [
+   "testing/test_assertrewrite.py"
+  ],
+  "regressions": {},
+  "ran": 128,
+  "repaired": []
+ },
+ "7d9941133c44e191e86f7bda9eb7c445bf4a177c": {
+  "date": "2026-12-20",
+  "title": "junitxml: make record_xml_attribute work with pytest-xdist (#15492)",
+  "tests": [
+   "testing/test_junitxml.py"
+  ],
+  "regressions": {},
+  "ran": 157,
+  "repaired": [
+   "testing/test_junitxml.py::test_record_attribute_on_test_and_teardown_failure[xunit1]",
+   "testing/test_junitxml.py::test_record_attribute_on_test_and_teardown_failure[xunit2]",
+   "testing/test_junitxml.py::test_record_attribute_xdist[xunit1]",
+   "testing/test_junitxml.py::test_record_attribute_xdist[xunit2]"
+  ]
+ },
+ "45dea6ca71ae2a13164154fb1f4c0fb7fd0b2587": {
+  "date": "2026-12-19",
+  "title": "Always warn about always-true tuple assertions (#15622)",
+  "tests": [
+   "testing/test_assertion.py"
+  ],
+  "regressions": {},
+  "ran": 214,
+  "repaired": [
+   "testing/test_assertion.py::test_assert_tuple_warning",
+   "testing/test_assertion.py::test_assert_tuple_warning_as_error"
+  ]
+ },
+ "15a837dff1d8572f63eeb380abe6aa9e59dad0ac": {
+  "date": "2026-12-17",
+  "title": "Merge pull request #15567 from JOEL-JOSEPH-KB/fix/14218-keyword-path-fragments",
+  "tests": [
+   "testing/test_mark.py"
+  ],
+  "regressions": {},
+  "ran": 148,
+  "repaired": [
+   "testing/test_mark.py::TestKeywordSelection::test_select_relative_path[/common-test_in_common-directory]",
+   "testing/test_mark.py::TestKeywordSelection::test_select_relative_path[/common-test_in_common-package]",
+   "testing/test_mark.py::TestKeywordSelection::test_select_relative_path[COMMON/test_common.py and test_in_common-test_in_common-directory]",
+   "testing/test_mark.py::TestKeywordSelection::test_select_relative_path[COMMON/test_common.py and test_in_common-test_in_common-package]",
+   "testing/test_mark.py::TestKeywordSelection::test_select_relative_path[not common/-test_in_desktop-directory]",
+   "testing/test_mark.py::TestKeywordSelection::test_select_relative_path[not common/-test_in_desktop-package]"
+  ]
+ },
+ "a40310949e7bdb5b1ade54c1db44dd8afc72d502": {
+  "date": "2026-12-15",
+  "title": "Merge pull request #15585 from harmin-parra/main",
+  "tests": [
+   "testing/test_runner.py"
+  ],
+  "regressions": {},
+  "ran": 72,
+  "repaired": [
+   "testing/test_runner.py::test_pytest_xfail_pytrace_false",
+   "testing/test_runner.py::test_pytest_xfail_pytrace_true"
+  ]
+ },
+ "29fb1dbcbb1355b15a60022a5670f3c8620789f8": {
+  "date": "2026-12-09",
+  "title": "Merge pull request #15571 from tomaionescu/fix/dataclass-class-compare",
+  "tests": [
+   "testing/test_assertion.py"
+  ],
+  "regressions": {},
+  "ran": 213,
+  "repaired": [
+   "testing/test_assertion.py::TestAssert_reprcompare_dataclass::test_comparing_dataclass_types"
+  ]
+ },
+ "fbd7387aa9d5b49352e62a881d524e4624ce4db0": {
+  "date": "2026-12-09",
+  "title": "Merge pull request #14888 from Pierre-Sassoulas/match-case-compare-any",
+  "tests": [
+   "testing/test_assertion.py"
+  ],
+  "regressions": {},
+  "ran": 212,
+  "repaired": []
+ },
+ "83fd69e144595ccf5e54511e43880e0e93649b71": {
+  "date": "2026-11-30",
+  "title": "Merge pull request #15454 from surkuar/junitxml-file-forward-slashes",
+  "tests": [
+   "testing/test_junitxml.py"
+  ],
+  "regressions": {},
+  "ran": 152,
+  "repaired": []
+ },
+ "f8229198459edd2083b38436fce6ba54eb30d826": {
+  "date": "2026-11-29",
+  "title": "fix(rewrite): skip assertion rewriting in class bodies (#15476)",
+  "tests": [
+   "testing/test_assertrewrite.py"
+  ],
+  "regressions": {},
+  "ran": 126,
+  "repaired": [
+   "testing/test_assertrewrite.py::TestIssue9582::test_class_body_assert_ast_preserved",
+   "testing/test_assertrewrite.py::TestIssue9582::test_enum_class_body_assert"
+  ]
+ },
+ "461052fc4697c3c60d8bb629bc0b2a92a9ce651a": {
+  "date": "2026-11-29",
+  "title": "Merge pull request #15497 from Harp404/fix-12731-pytester-basetemp",
+  "tests": [
+   "testing/test_pytester.py"
+  ],
+  "regressions": {},
+  "ran": 57,
+  "repaired": [
+   "testing/test_pytester.py::test_runpytest_keeps_inner_tmp_path_of_earlier_tests[inprocess]",
+   "testing/test_pytester.py::test_runpytest_keeps_inner_tmp_path_of_earlier_tests[subprocess]"
+  ]
+ },
+ "98b6887efeeb73a0b0e3703c4e313824183a7f8a": {
+  "date": "2026-11-28",
+  "title": "Warn when `monkeypatch.setenv(prepend=...)` hits a set but empty variable, add `empty=` (#15433)",
+  "tests": [
+   "testing/test_collection.py",
+   "testing/test_monkeypatch.py",
+   "testing/test_pluginmanager.py"
+  ],
+  "regressions": {},
+  "ran": 201,
+  "repaired": [
+   "testing/test_collection.py::test_collect_pyargs_with_testpaths",
+   "testing/test_monkeypatch.py::test_setenv_invalid_empty",
+   "testing/test_monkeypatch.py::test_setenv_prepend_empty_existing_explicit[keep-2-]",
+   "testing/test_monkeypatch.py::test_setenv_prepend_empty_existing_explicit[skip-2]",
+   "testing/test_monkeypatch.py::test_setenv_prepend_empty_existing_warns",
+   "testing/test_monkeypatch.py::test_setenv_prepend_unset[None]",
+   "testing/test_monkeypatch.py::test_setenv_prepend_unset[keep]",
+   "testing/test_monkeypatch.py::test_setenv_prepend_unset[skip]",
+   "testing/test_pluginmanager.py::TestPytestPluginManager::test_consider_env_fails_to_import"
+  ]
+ },
+ "b5b89d99ef8e8b13f50f87e73aefb50eb5b6ada2": {
+  "date": "2026-11-28",
+  "title": "Merge pull request #15482 from Harp404/fix-13296-conftest-case",
+  "tests": [
+   "testing/test_conftest.py",
+   "testing/test_pluginmanager.py"
+  ],
+  "regressions": {},
+  "ran": 90,
+  "repaired": []
+ },
+ "e3ad0868ef64756cb7755c11b031ae528eda32f3": {
+  "date": "2026-11-28",
+  "title": "Merge pull request #15238 from Spikhalskiy/fix-concurrent-logger-capture",
+  "tests": [
+   "testing/logging/test_fixture.py"
+  ],
+  "regressions": {},
+  "ran": 32,
+  "repaired": [
+   "testing/logging/test_fixture.py::test_concurrent_logger_registration_during_capture"
+  ]
+ },
+ "71e8b57bcd1c1f352d888f1eb4f8575b29804ad4": {
+  "date": "2026-11-27",
+  "title": "Merge pull request #15468 from wiski-i/fix/restore-disabled-loggers",
+  "tests": [
+   "testing/logging/test_reporting.py"
+  ],
+  "regressions": {},
+  "ran": 59,
+  "repaired": [
+   "testing/logging/test_reporting.py::test_disable_loggers_restores_state[False]"
+  ]
+ },
+ "bac4ab901a7f4eee1116911b80467cf7afd86ce5": {
+  "date": "2026-11-27",
+  "title": "Merge pull request #15416 from Jamarlli/fix-dead-symlink-cleanup-oserror",
+  "tests": [
+   "testing/test_tmpdir.py"
+  ],
+  "regressions": {},
+  "ran": 75,
+  "repaired": [
+   "testing/test_tmpdir.py::TestNumberedDir::test_cleanup_keeps_symlink_that_cannot_be_resolved"
+  ]
+ },
+ "67b5a463f2d66060a5190d4c2226c39400ae3a0e": {
+  "date": "2026-11-27",
+  "title": "Merge pull request #15174 from zyv/feature/fix-symlink-cleanup-race",
+  "tests": [
+   "testing/test_tmpdir.py"
+  ],
+  "regressions": {},
+  "ran": 74,
+  "repaired": [
+   "testing/test_tmpdir.py::TestNumberedDir::test_cleanup_dead_symlink_removed_concurrently"
+  ]
+ },
+ "92a58b069eba8268cf08d546cd1b6a79ff781943": {
+  "date": "2026-11-27",
+  "title": "Merge pull request #15458 from JMerrill-Fairness/garbage-sweep-race",
+  "tests": [
+   "testing/test_pathlib.py",
+   "testing/test_tmpdir.py"
+  ],
+  "regressions": {},
+  "ran": 187,
+  "repaired": []
+ },
+ "6ee1cb9c1dd5892ddf34f5e152128cf30015331e": {
+  "date": "2026-11-25",
+  "title": "Merge pull request #15411 from pytest-dev/claude/project-thread-jklmc2",
+  "tests": [
+   "testing/test_terminal.py"
+  ],
+  "regressions": {},
+  "ran": 244,
+  "repaired": [
+   "testing/test_terminal.py::TestCodeHighlight::test_code_highlight_custom_theme",
+   "testing/test_terminal.py::TestCodeHighlight::test_code_highlight_custom_theme_truecolor"
+  ]
+ },
+ "ad958066c17c62e7df9be82c73aab8a26fcd7a71": {
+  "date": "2026-11-19",
+  "title": "Merge pull request #15039 from SemTiOne/fix/2353-preregister-assert-rewrite",
+  "tests": [
+   "testing/test_assertrewrite.py"
+  ],
+  "regressions": {},
+  "ran": 124,
+  "repaired": [
+   "testing/test_assertrewrite.py::TestRewriteOnImport::test_plugin_imported_as_side_effect_is_rewritten"
+  ]
+ },
+ "0ac456ab46cdfff1a5fd791b540cdc0361c6bbad": {
+  "date": "2026-11-19",
+  "title": "Merge pull request #14963 from antnewman/pytester-subprocess-encoding",
+  "tests": [
+   "testing/test_pytester.py"
+  ],
+  "regressions": {},
+  "ran": 55,
+  "repaired": [
+   "testing/test_pytester.py::test_run_undecodable_output"
+  ]
+ },
+ "e550ae40b082af782082b904d2ca5a40f64c5abe": {
+  "date": "2026-11-19",
+  "title": "Merge pull request #15409 from pytest-dev/claude/project-thread-bae6py",
+  "tests": [
+   "testing/test_terminal.py"
+  ],
+  "regressions": {},
+  "ran": 243,
+  "repaired": []
+ },
+ "9255aa01e48f47be636987293471a5b102d78c26": {
+  "date": "2026-11-19",
+  "title": "Merge pull request #14630 from RonnyPfannschmidt/fix/iter-markers-mro-closest-first",
+  "tests": [
+   "testing/test_mark.py",
+   "testing/test_skipping.py",
+   "testing/test_warnings.py"
+  ],
+  "regressions": {},
+  "ran": 316,
+  "repaired": [
+   "testing/test_mark.py::TestFunctional::test_mark_closest_mro",
+   "testing/test_mark.py::TestFunctional::test_mark_closest_mro_with_dynamic_class_marker",
+   "testing/test_mark.py::test_addmarker_order",
+   "testing/test_mark.py::test_mark_class_own_markers_rewritten_by_plugin[add_marker-prepend]",
+   "testing/test_mark.py::test_mark_class_own_markers_rewritten_by_plugin[insert-before-run]",
+   "testing/test_mark.py::test_pytestmark_accepts_any_sequence",
+   "testing/test_mark.py::test_pytestmark_tuple_on_module_and_class",
+   "testing/test_skipping.py::test_skipif_subclass_mark_beats_base_class",
+   "testing/test_skipping.py::test_xfail_subclass_mark_beats_base_class",
+   "testing/test_warnings.py::test_filterwarnings_closest_mark_wins"
+  ]
+ },
+ "6665a79fb9a6553ce4e1be5574c21a9e3b769eec": {
+  "date": "2026-11-18",
+  "title": "Merge pull request #15367 from neutrinoceros/enh/no-warning-skip-w-kwarg-reason",
+  "tests": [
+   "testing/test_skipping.py"
+  ],
+  "regressions": {
+   "aa0096a0b5c09e1c5c950a11a3f617c98da20323": {
+    "date": "2026-11-09",
+    "title": "Warn when pytest.mark.skip reason looks like a condition (#15252)",
+    "tests": [
+     "testing/test_skipping.py::test_skip_reason_looks_like_condition_kwarg[os.name == 'nt']",
+     "testing/test_skipping.py::test_skip_reason_looks_like_condition_kwarg[sys.platform.startswith('win')]",
+     "testing/test_skipping.py::test_skip_reason_looks_like_condition_kwarg[sys.version_info < (3, 6)]"
+    ],
+    "same failure": true,
+    "message": "AssertionError: assert {'passed': 0,...rors': 0, ...} == {'passed': 0,...rors': 0, ...}\n  \n  Omitting 6 identical items, use -vv to show\n  Differing items:\n  {'warnings': 1} != {'warnings': 0}\n  Use -v to get more diff",
+    "message at the change": "AssertionError: assert {'passed': 0,...rors': 0, ...} == {'passed': 0,...rors': 0, ...}\n  \n  Omitting 6 identical items, use -vv to show\n  Differing items:\n  {'warnings': 1} != {'warnings': 0}\n  Use -v to get more diff"
+   }
+  },
+  "ran": 106,
+  "repaired": [
+   "testing/test_skipping.py::test_skip_reason_looks_like_condition_kwarg[os.name == 'nt']",
+   "testing/test_skipping.py::test_skip_reason_looks_like_condition_kwarg[sys.platform.startswith('win')]",
+   "testing/test_skipping.py::test_skip_reason_looks_like_condition_kwarg[sys.version_info < (3, 6)]",
+   "testing/test_skipping.py::test_skip_reason_looks_like_condition_warns[os.name == 'nt']",
+   "testing/test_skipping.py::test_skip_reason_looks_like_condition_warns[sys.platform.startswith('win')]",
+   "testing/test_skipping.py::test_skip_reason_looks_like_condition_warns[sys.version_info < (3, 6)]"
+  ]
+ },
+ "50234b4e670064c42a4c29cb6258115a2079ba4c": {
+  "date": "2026-11-15",
+  "title": "Fix startup crash on Python 3.10.0 caused by missing NodeId cache (#15342)",
+  "tests": [
+   "testing/test_nodeid.py"
+  ],
+  "regressions": {},
+  "ran": 31,
+  "repaired": [
+   "testing/test_nodeid.py::TestNodeId::test_str_missing_str_cache"
+  ]
+ },
+ "1b6f4419c6fe9371a8d8c52c12ed0a1577c2504a": {
+  "date": "2026-11-10",
+  "title": "Merge pull request #15361 from pytest-dev/claude/project-thread-zb2mnu",
+  "tests": [
+   "testing/test_nodes.py"
+  ],
+  "regressions": {},
+  "ran": 16,
+  "repaired": [
+   "testing/test_nodes.py::test_collector_repr_failure_collect_error[args0-]"
+  ]
+ },
+ "aa0096a0b5c09e1c5c950a11a3f617c98da20323": {
+  "date": "2026-11-09",
+  "title": "Warn when pytest.mark.skip reason looks like a condition (#15252)",
+  "tests": [
+   "testing/test_junitxml.py",
+   "testing/test_skipping.py",
+   "testing/test_terminal.py",
+   "testing/test_warnings.py"
+  ],
+  "regressions": {},
+  "ran": 560,
+  "repaired": [
+   "testing/test_skipping.py::test_skip_reason_looks_like_condition_warns[os.name == 'nt']",
+   "testing/test_skipping.py::test_skip_reason_looks_like_condition_warns[sys.platform.startswith('win')]",
+   "testing/test_skipping.py::test_skip_reason_looks_like_condition_warns[sys.version_info < (3, 6)]",
+   "testing/test_skipping.py::test_skip_reason_looks_like_condition_warns_once_per_reason"
+  ]
+ },
+ "08017d9ada4c72a7b6a78f7873c238070e24c982": {
+  "date": "2026-11-04",
+  "title": "Merge pull request #15296 from pytest-dev/claude/project-thread-cukdhn",
+  "tests": [
+   "testing/test_config.py",
+   "testing/test_tmpdir.py"
+  ],
+  "regressions": {},
+  "ran": 384,
+  "repaired": [
+   "testing/test_config.py::TestNativeTomlOptionTypes::test_get_verbosity_numeric_string_deprecated",
+   "testing/test_tmpdir.py::TestConfigTmpPath::test_retention_count_toml_string_deprecated"
+  ]
+ },
+ "0212785e34eb635b3359e4eccc757de95bf39036": {
+  "date": "2026-10-30",
+  "title": "Merge pull request #15298 from RonnyPfannschmidt/callinfo-duration",
+  "tests": [
+   "testing/test_runner.py",
+   "testing/test_subtests.py"
+  ],
+  "regressions": {},
+  "ran": 108,
+  "repaired": [
+   "testing/test_runner.py::test_callinfo_timing",
+   "testing/test_runner.py::test_callinfo_timing_setters",
+   "testing/test_subtests.py::test_timing_unaffected_by_mocked_time"
+  ]
+ },
+ "082ed70e314ee8e1ab117763d17fe801648f7508": {
+  "date": "2026-10-25",
+  "title": "Merge pull request #15255 from pytest-dev/claude/project-thread-eoi3d6",
+  "tests": [
+   "testing/test_tmpdir.py"
+  ],
+  "regressions": {},
+  "ran": 67,
+  "repaired": [
+   "testing/test_tmpdir.py::TestTmpPathHandler::test_counted_dir_gives_up",
+   "testing/test_tmpdir.py::TestTmpPathHandler::test_counted_dir_jumps_past_long_run",
+   "testing/test_tmpdir.py::TestTmpPathHandler::test_counted_dir_overlapping_prefixes",
+   "testing/test_tmpdir.py::TestTmpPathHandler::test_counted_dir_retries_other_errors",
+   "testing/test_tmpdir.py::TestTmpPathHandler::test_counted_dir_skips_unexpected_entries[dangling_symlink]",
+   "testing/test_tmpdir.py::TestTmpPathHandler::test_counted_dir_skips_unexpected_entries[dir]",
+   "testing/test_tmpdir.py::TestTmpPathHandler::test_counted_dir_skips_unexpected_entries[file]",
+   "testing/test_tmpdir.py::TestTmpPathHandler::test_mktemp_does_not_list_basetemp"
+  ]
+ },
+ "7d646b595cf6e5e0111bbb41bac5e1f5cdf2881b": {
+  "date": "2026-10-25",
+  "title": "Merge pull request #15173 from HakeemTheEmperor/fix-frozendict-print",
+  "tests": [
+   "testing/io/test_pprint.py"
+  ],
+  "regressions": {},
+  "ran": 84,
+  "repaired": []
+ },
+ "4088e1a84ef1cb8ba80aac4e75449459fc092c12": {
+  "date": "2026-10-23",
+  "title": "Merge pull request #15202 from LuanaPBueno/deprecate-write-line-bytes",
+  "tests": [
+   "testing/deprecated_test.py"
+  ],
+  "regressions": {},
+  "ran": 29,
+  "repaired": [
+   "testing/deprecated_test.py::test_terminal_write_line_bytes_deprecated"
+  ]
+ },
+ "c9c19f8e62c12834ad83193a1869cc82fe9c700e": {
+  "date": "2026-10-13",
+  "title": "[pre-commit.ci] pre-commit autoupdate (#15170)",
+  "tests": [
+   "testing/test_assertrewrite.py"
+  ],
+  "regressions": {},
+  "ran": 123,
+  "repaired": []
+ },
+ "4e64e831268758cf0040c52c144e0f09f46cd8a3": {
+  "date": "2026-10-10",
+  "title": "Merge pull request #15145 from pytest-dev/claude/project-thread-0ll2wg",
+  "tests": [
+   "testing/test_terminal.py"
+  ],
+  "regressions": {},
+  "ran": 242,
+  "repaired": [
+   "testing/test_terminal.py::test_format_node_duration[0.00099996- 1.000ms]",
+   "testing/test_terminal.py::test_format_node_duration[0.0099996- 10.00ms]",
+   "testing/test_terminal.py::test_format_node_duration[0.099996- 100.0ms]",
+   "testing/test_terminal.py::test_format_node_duration[0.99996- 1.000s]",
+   "testing/test_terminal.py::test_format_node_duration[119.6- 2m 0s]",
+   "testing/test_terminal.py::test_format_node_duration[3599.6- 1h 0m]",
+   "testing/test_terminal.py::test_format_node_duration[59.9996- 1m 0s]",
+   "testing/test_terminal.py::test_format_node_duration[9.9996e-05- 100.0us]",
+   "testing/test_terminal.py::test_format_node_duration[9.9996e-06- 10.00us]"
+  ]
+ },
+ "4fa645fe43855630b4492fc3fdec13050152f4ef": {
+  "date": "2026-10-10",
+  "title": "Merge pull request #15040 from GangEunzzang/fix/mark-editable-plugins-for-rewrite",
+  "tests": [
+   "testing/test_config.py"
+  ],
+  "regressions": {},
+  "ran": 312,
+  "repaired": []
+ },
+ "e4f7f174bc4a1686b31639d29a3e211941390979": {
+  "date": "2026-10-09",
+  "title": "Merge pull request #15153 from pytest-dev/claude/project-thread-ts7rab",
+  "tests": [
+   "testing/logging/test_reporting.py",
+   "testing/test_config.py"
+  ],
+  "regressions": {},
+  "ran": 364,
+  "repaired": [
+   "testing/logging/test_reporting.py::test_log_cli_level_toml[20]",
+   "testing/logging/test_reporting.py::test_log_level_toml_zero",
+   "testing/test_config.py::TestNativeTomlOptionTypes::test_get_verbosity",
+   "testing/test_config.py::TestNativeTomlOptionTypes::test_getini[log_auto_indent-4-4-4]",
+   "testing/test_config.py::TestNativeTomlOptionTypes::test_getini[log_auto_indent-true-true-True]",
+   "testing/test_config.py::TestNativeTomlOptionTypes::test_getini[log_cli_level-20-20-20]",
+   "testing/test_config.py::TestNativeTomlOptionTypes::test_getini[log_file_level-30-30-30]",
+   "testing/test_config.py::TestNativeTomlOptionTypes::test_getini[log_level-10-10-10]",
+   "testing/test_config.py::TestNativeTomlOptionTypes::test_getini[tmp_path_retention_count-0-0-0]",
+   "testing/test_config.py::TestNativeTomlOptionTypes::test_getini[verbosity_assertions-2-2-2]",
+   "testing/test_config.py::TestNativeTomlOptionTypes::test_getini[verbosity_test_cases--1--1--1]",
+   "testing/test_config.py::TestNativeTomlOptionTypes::test_invalid_value[log_file_mode-\"x\"]",
+   "testing/test_config.py::TestNativeTomlOptionTypes::test_invalid_value[parametrize_long_str_id_strategy-\"bogus\"]",
+   "testing/test_config.py::TestNativeTomlOptionTypes::test_invalid_value[verbosity_assertions-\"loud\"]"
+  ]
+ },
+ "adf183f4d3113b50e6eefa488c0e2a37a782d14a": {
+  "date": "2026-10-09",
+  "title": "Merge pull request #15133 from hfycium/codex/faulthandler-toml-type",
+  "tests": [
+   "testing/test_faulthandler.py"
+  ],
+  "regressions": {},
+  "ran": 15,
+  "repaired": [
+   "testing/test_faulthandler.py::test_timeout_toml[0.01-0.01]",
+   "testing/test_faulthandler.py::test_timeout_toml[5-5]"
+  ]
+ },
+ "aaa3e7ec82875eac1edd6885a5b33c3f6911baad": {
+  "date": "2026-10-09",
+  "title": "Merge pull request #14463 from RonnyPfannschmidt/fix/14461-mapping-assertrepr",
+  "tests": [
+   "testing/test_assertion.py"
+  ],
+  "regressions": {},
+  "ran": 208,
+  "repaired": [
+   "testing/test_assertion.py::TestAssert_reprcompare::test_mapping_with_own_key_equivalence"
+  ]
+ },
+ "8cb80978556fe0211d2f797216e171d7405e733d": {
+  "date": "2026-10-08",
+  "title": "Merge pull request #15150 from pytest-dev/claude/project-thread-73tyoe",
+  "tests": [
+   "testing/test_junitxml.py"
+  ],
+  "regressions": {},
+  "ran": 151,
+  "repaired": []
+ },
+ "3e34325a991b0f3b77f2ca27a227addcc0570bc2": {
+  "date": "2026-10-08",
+  "title": "Merge pull request #15149 from pytest-dev/claude/project-thread-o2uoxy",
+  "tests": [
+   "testing/code/test_excinfo.py",
+   "testing/test_subtests.py"
+  ],
+  "regressions": {},
+  "ran": 237,
+  "repaired": [
+   "testing/code/test_excinfo.py::test_excinfo_exconly_tryshort_assert",
+   "testing/test_subtests.py::TestUnittestSubTest::test_assert_crash_line"
+  ]
+ },
+ "b4a8bc6b823c78951f781a900ec0a533e154693b": {
+  "date": "2026-10-06",
+  "title": "Bugfix 14412 subtests timing (#14670)",
+  "tests": [
+   "testing/test_terminal.py"
+  ],
+  "regressions": {},
+  "ran": 233,
+  "repaired": [
+   "testing/test_terminal.py::TestTerminal::test_console_output_style_times_with_subtests",
+   "testing/test_terminal.py::TestTerminal::test_console_output_style_times_with_subtests_xdist"
+  ]
+ },
+ "980445e88fae083d9ff91649bd22913a8abbaf18": {
+  "date": "2026-10-05",
+  "title": "fix: stop reusing shared PytestWarning instances whose tracebacks grow under -W error (#14931)",
+  "tests": [
+   "testing/deprecated_test.py"
+  ],
+  "regressions": {},
+  "ran": 28,
+  "repaired": [
+   "testing/deprecated_test.py::test_deprecation_warning_instance_not_shared_across_raises"
+  ]
+ }
+}

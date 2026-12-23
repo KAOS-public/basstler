@@ -1,0 +1,1158 @@
+{
+ "b4010978a29dc680d275039a3d92403b2d94de13": {
+  "date": "2026-12-22",
+  "title": "Extract the packages and output path of a primer run (#12135)",
+  "tests": [
+   "tests/testutils/_primer/test_primer.py"
+  ],
+  "regressions": {},
+  "ran": 41,
+  "repaired": []
+ },
+ "2c60de2e0393bf0e63e1e1c803752e04914fc82c": {
+  "date": "2026-12-22",
+  "title": "Fix undefined-all-variable false positive for a module level __getattr__ (#11797)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[undefined_all_variable_module_getattr]"
+  ]
+ },
+ "7fdeb72aa099731a93bba8c808ad9e7ca011e44f": {
+  "date": "2026-12-21",
+  "title": "Preserve the sign of padded negative infinity in consider-math-not-float (#12060)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[cs_use_math_not_float]"
+  ]
+ },
+ "9bd5949ae70f094586dd4fd269636fca9ae845a6": {
+  "date": "2026-12-20",
+  "title": "Check the functional tests of the last release in the checker benmarks (#12094)",
+  "tests": [
+   "tests/benchmark/test_benchmarks.py"
+  ],
+  "regressions": {},
+  "ran": 74,
+  "repaired": []
+ },
+ "f0c222db451390162fd970da7a9e9775d9f3e0f5": {
+  "date": "2026-12-20",
+  "title": "Fix more consider-using-any-or-all false positives (#12013)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[for_any_all]"
+  ]
+ },
+ "6e058c6b6c13a189ed2bbc42b34910a8c0128554": {
+  "date": "2026-12-19",
+  "title": "Fix consider-using-any-or-all false positive when the same bool is returned (#12048)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[for_any_all]"
+  ]
+ },
+ "3385212328cae4e17795ae0c937a69a5a507d2f0": {
+  "date": "2026-12-19",
+  "title": "Fix crashes in docparams when looking for the property of a setter (#12082)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[missing_raises_doc_setter_property_lookup]"
+  ]
+ },
+ "900bc05155fad320fe8012ca2599323a7c7161b3": {
+  "date": "2026-12-15",
+  "title": "[primer] Pair messages at one position that name the same subject (#12040)",
+  "tests": [
+   "tests/testutils/_primer/test_comparator.py"
+  ],
+  "regressions": {},
+  "ran": 44,
+  "repaired": []
+ },
+ "2363d4f8f0cdefc2a61a307ddca84ca1ec09da7c": {
+  "date": "2026-12-15",
+  "title": "Fix used-before-assignment when the name is assigned again later (#11788)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 3,
+  "repaired": [
+   "tests/test_functional.py::test_functional[used_before_assignment_issue10195]",
+   "tests/test_functional.py::test_functional[used_before_assignment_issue85]"
+  ]
+ },
+ "47523e016f0c20bc92ce5e00a8fd89a0a4ca08f8": {
+  "date": "2026-12-15",
+  "title": "Gate bad-dunder-name on the version that first calls each dunder method (#12026)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": [
+   "tests/test_functional.py::test_functional[bad_dunder_name_py311]",
+   "tests/test_functional.py::test_functional[bad_dunder_name_py39]"
+  ]
+ },
+ "52917b428a6a6697b35861ccfb9c5838e8be8f6b": {
+  "date": "2026-12-15",
+  "title": "Fix crash in bad-reversed-sequence when a metaclass attribute cannot be inferred (#12025)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[metaclass_uninferable_attribute]"
+  ]
+ },
+ "a79841fb43bb948c9cba064ded7829b6a7b8e942": {
+  "date": "2026-12-15",
+  "title": "Fix a crash in not-async-context-manager when a metaclass lookup fails (#12023)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[metaclass_uninferable_attribute]"
+  ]
+ },
+ "d66e0c411af7a3dfc3380e634ff51241f533ef5a": {
+  "date": "2026-12-15",
+  "title": "Fix garbled suggestion in consider-using-assignment-expr with `not` (#12002)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[cs_consider_using_assignment_expr]"
+  ]
+ },
+ "9d087a0c5cf2bf220aa58f06946618449763a718": {
+  "date": "2026-12-15",
+  "title": "Report unwritable reporter output files as a usage error (#12010)",
+  "tests": [
+   "tests/config/test_config.py"
+  ],
+  "regressions": {},
+  "ran": 35,
+  "repaired": [
+   "tests/config/test_config.py::test_unwritable_reporter_output_is_usage_error"
+  ]
+ },
+ "698b19e7c38ce9020cc0c0bf42abcff73f6934a1": {
+  "date": "2026-12-14",
+  "title": "Default py-version to the project's requires-python (#11689)",
+  "tests": [
+   "doc/test_messages_documentation.py",
+   "pylint/testutils/lint_module_test.py",
+   "tests/config/test_config.py",
+   "tests/config/test_find_default_config_files.py",
+   "tests/testutils/_primer/test_package_to_lint.py"
+  ],
+  "regressions": {},
+  "ran": 952,
+  "repaired": []
+ },
+ "6bd8779e8c6d9c1113b22daf43ed9fa29ade9a1c": {
+  "date": "2026-12-14",
+  "title": "Fix FP ``unreachable`` after a terminating call that only runs on some paths (#11982)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": [
+   "tests/test_functional.py::test_functional[unreachable]"
+  ]
+ },
+ "28c2a43aa464bb7001061fec15eebc71ee6d8733": {
+  "date": "2026-12-14",
+  "title": "Fix inverted suggestion in consider-using-any-or-all (#12001)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[for_any_all]"
+  ]
+ },
+ "015f7eba5df30da57f74f5818a7b2bfa92595b22": {
+  "date": "2026-12-13",
+  "title": "Fix crash in unspecified-encoding when Path.read_text is called through a name (#11978)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[unspecified_encoding_py38]"
+  ]
+ },
+ "b69dacef98edeeacb475e8721299aab48523a081": {
+  "date": "2026-12-13",
+  "title": "Fix crashes when a metaclass attribute lookup cannot be inferred (#11981)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[metaclass_uninferable_attribute]"
+  ]
+ },
+ "fa9af54adb443248fef020494951a72405875545": {
+  "date": "2026-12-13",
+  "title": "Fix a crash in `has_known_bases` when base classes form a cycle (#11979)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[recursion_error_9190]"
+  ]
+ },
+ "dc38d1cffa23a3796b90856a695714f60f5d8b30": {
+  "date": "2026-12-13",
+  "title": "Fix a crash in attribute-defined-outside-init when a metaclass lookup fails (#11965)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": [
+   "tests/test_functional.py::test_functional[attribute_defined_outside_init]"
+  ]
+ },
+ "5152cda3daf7457accbda6e399debfb10d911376": {
+  "date": "2026-12-11",
+  "title": "Fix false negative for deprecated unittest loader functions (#11938)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[deprecated_methods_py311]"
+  ]
+ },
+ "fe17d260a5018470464a20faad309fc0f9f2665c": {
+  "date": "2026-12-11",
+  "title": "Avoid walking the same subtree more than once in four checks (#11803)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": []
+ },
+ "51d087de4eae03e984234028dc6972b20dc42782": {
+  "date": "2026-12-09",
+  "title": "Report an unknown reporter as a usage error instead of a traceback (#11863)",
+  "tests": [
+   "tests/config/test_config.py"
+  ],
+  "regressions": {},
+  "ran": 29,
+  "repaired": [
+   "tests/config/test_config.py::test_unknown_reporter"
+  ]
+ },
+ "3862bef8868ec7ce897aa8d4eb7bff16ebeccfe5": {
+  "date": "2026-12-09",
+  "title": "Fix a crash in protected-access when a metaclass lookup fails (#11947)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[regression_11946]"
+  ]
+ },
+ "5bd6fdb0e1fceec189896611a6100084dd37cbc9": {
+  "date": "2026-12-09",
+  "title": "Fix FP ``unreachable`` after a terminating call in a generator expression (#11821)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": [
+   "tests/test_functional.py::test_functional[unreachable]"
+  ]
+ },
+ "27692017e1bff8091313ac658ea15e28de7f2869": {
+  "date": "2026-12-09",
+  "title": "Fix a crash in no-member when super() is given a PEP 695 TypeVar (#11945)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[no_member_super_typevar]"
+  ]
+ },
+ "76de1c53fa7a6a155afadd383e40fd82cc81d03b": {
+  "date": "2026-12-09",
+  "title": "Respect the command line argument separator (#11744)",
+  "tests": [
+   "tests/config/test_argument_separator.py"
+  ],
+  "regressions": {},
+  "ran": 27,
+  "repaired": [
+   "tests/config/test_argument_separator.py::test_cli_file_after_separator[--version]",
+   "tests/config/test_argument_separator.py::test_cli_file_after_separator[-example.py]",
+   "tests/config/test_argument_separator.py::test_file_after_separator[--]",
+   "tests/config/test_argument_separator.py::test_file_after_separator[--enable=all]",
+   "tests/config/test_argument_separator.py::test_file_after_separator[--help]",
+   "tests/config/test_argument_separator.py::test_file_after_separator[--init-hook]",
+   "tests/config/test_argument_separator.py::test_file_after_separator[--load-plugins]",
+   "tests/config/test_argument_separator.py::test_file_after_separator[--output]",
+   "tests/config/test_argument_separator.py::test_file_after_separator[--rcfile=missing]",
+   "tests/config/test_argument_separator.py::test_file_after_separator[--rcfile]",
+   "tests/config/test_argument_separator.py::test_file_after_separator[--version]",
+   "tests/config/test_argument_separator.py::test_file_after_separator[-example.py]",
+   "tests/config/test_argument_separator.py::test_missing_file_after_separator",
+   "tests/config/test_argument_separator.py::test_missing_value_before_separator[False---disable]",
+   "tests/config/test_argument_separator.py::test_missing_value_before_separator[False---enable]",
+   "tests/config/test_argument_separator.py::test_separator_inputs_override_configured_files[rc]",
+   "tests/config/test_argument_separator.py::test_separator_inputs_override_configured_files[toml]",
+   "tests/config/test_argument_separator.py::test_unknown_option_before_separator"
+  ]
+ },
+ "c959e3f29576ed3a3e20bb67ff257b191b891d54": {
+  "date": "2026-12-09",
+  "title": "Report the same import cycles in the same order for each run (#11954)",
+  "tests": [
+   "tests/test_import_graph.py"
+  ],
+  "regressions": {},
+  "ran": 7,
+  "repaired": [
+   "tests/test_import_graph.py::test_get_cycles_does_not_depend_on_the_hash_seed"
+  ]
+ },
+ "7570699518242ee4db4084fc1c3deeb2c2fdb22f": {
+  "date": "2026-12-09",
+  "title": "Fix import-private-name false positive for positional-only annotations (#11940)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[private_import]"
+  ]
+ },
+ "26fff1a6ccc3ccb145dbda88d39d3d5b1bd1a648": {
+  "date": "2026-12-08",
+  "title": "Handle inference failures when checking protocol methods (#11934)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[regression_11932]"
+  ]
+ },
+ "161fc9494d6d69cac8bd514c0af482fd70cfccd9": {
+  "date": "2026-12-07",
+  "title": "Fix a crash in unnecessary-dict-index-lookup for non-name targets (#11935)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[regression_11929_assignattr_dict_index_lookup]"
+  ]
+ },
+ "c8818df438844716a83c89d5c5e078e1ce83eb84": {
+  "date": "2026-12-06",
+  "title": "Fix false positive 'too-few-public-methods' (R0903) for subscripted generic classes (#11576)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[too_few_public_methods_unknown_base]"
+  ]
+ },
+ "df100a5fcb0a45888b5c8fce0e7c224607cb7eb8": {
+  "date": "2026-12-06",
+  "title": "Keep the configured state on the lines before a disable pragma (#11624)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[disabled_msgid_in_pylintrc_and_pragma]"
+  ]
+ },
+ "df7657a9f339a15d560d9b5bf800f4f283c0865f": {
+  "date": "2026-12-06",
+  "title": "Recognize and-ed guard conditions in possibly-used-before-assignment (#11919)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[used_before_assignment_and_conditions]"
+  ]
+ },
+ "2171179e394e3634b0b7d323dfdf28602bbe8180": {
+  "date": "2026-12-06",
+  "title": "Fix arguments-differ false positive with signature-mutators (#11914)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[arguments_differ_signature_mutators]"
+  ]
+ },
+ "ec80d7d9d80044556d75e752a2a044e9f06deb8c": {
+  "date": "2026-12-06",
+  "title": "Recognize inherited name-mangled attributes in no-member (#11901)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 8,
+  "repaired": [
+   "tests/test_functional.py::test_functional[member_checks]"
+  ]
+ },
+ "adcc29949ed3a6b7c39d2dc80d28ed1bace250cf": {
+  "date": "2026-12-06",
+  "title": "Fix attribute-defined-outside-init false positive for uninferable bases (#11852)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": [
+   "tests/test_functional.py::test_functional[attribute_defined_outside_init]"
+  ]
+ },
+ "d067af073284edf261da10c0480ec4eeae044584": {
+  "date": "2026-12-06",
+  "title": "Fix `undefined-loop-variable` false positive for names in a function signature (#11867)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[undefined_loop_variable_in_signature]"
+  ]
+ },
+ "6496b7f288ddbca378234b6d4cf498f4422d9c1c": {
+  "date": "2026-12-05",
+  "title": "Fix protected-access false positive for a qualified base class (#11886)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 5,
+  "repaired": [
+   "tests/test_functional.py::test_functional[protected_access]"
+  ]
+ },
+ "5b22bc1f3e85dc0181bccbb1f2f258c66f38792e": {
+  "date": "2026-12-05",
+  "title": "Fix --jobs=0 using a single process on cgroup v1 hosts (#11916)",
+  "tests": [
+   "tests/test_pylint_runners.py"
+  ],
+  "regressions": {},
+  "ran": 33,
+  "repaired": [
+   "tests/test_pylint_runners.py::test_query_cpu_cgroupv1[-1-1024--None]"
+  ]
+ },
+ "d38ab9a36ee0f1bc146f2200dfe25eaaa4d7de75": {
+  "date": "2026-12-05",
+  "title": "Check positional-only arguments for invalid-name and disallowed-name (#11898)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 11,
+  "repaired": [
+   "tests/test_functional.py::test_functional[disallowed_name]",
+   "tests/test_functional.py::test_functional[invalid_name]"
+  ]
+ },
+ "edbbb50c590e8face0c979500eb713481ddd5175": {
+  "date": "2026-12-05",
+  "title": "Fix false negative in unnecessary-lambda with positional-only arguments (#11905)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": [
+   "tests/test_functional.py::test_functional[unnecessary_lambda]"
+  ]
+ },
+ "3e391311cd13d1671e9bb3a64c6251c18b9a0452": {
+  "date": "2026-12-05",
+  "title": "Emit break/continue-in-finally when nested inside the finally clause (#11621)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 4,
+  "repaired": [
+   "tests/test_functional.py::test_functional[continue_in_finally]",
+   "tests/test_functional.py::test_functional[continue_in_finally_trystar]",
+   "tests/test_functional.py::test_functional[not_in_loop]"
+  ]
+ },
+ "64582ee73a9753bfee5d0a4e4d3c2e01d04c43cc": {
+  "date": "2026-12-05",
+  "title": "Fix deprecation entries that could never match (glob.glob0, glob.glob1, typing._UnionGenericAlias) (#11766)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": []
+ },
+ "e515199094f6a0a36b95fbdeba2d13a1ca319d42": {
+  "date": "2026-12-05",
+  "title": "[used-before-assignment] Emit outside loop after else: continue exemption (#11816)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[used_before_assignment_else_continue]"
+  ]
+ },
+ "9f82b82f22fbc3194d86a852cbadcb709290dba5": {
+  "date": "2026-12-03",
+  "title": "Fix crash on malformed escape in valid-magic-values (#11893)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[magic_value_malformed_escape]"
+  ]
+ },
+ "657dcca2ab0f199c1d1f26283c86305e09299e18": {
+  "date": "2026-12-03",
+  "title": "Fall back to a single process when ProcessPoolExecutor cannot be created (#11675)",
+  "tests": [
+   "tests/test_pylint_runners.py"
+  ],
+  "regressions": {},
+  "ran": 33,
+  "repaired": [
+   "tests/test_pylint_runners.py::test_pylint_run_fallback_to_single_process[sandbox]",
+   "tests/test_pylint_runners.py::test_pylint_run_fallback_to_single_process[semaphores]"
+  ]
+ },
+ "6e03980ff36ec2c9ca0d3493990d1663198a13e4": {
+  "date": "2026-11-29",
+  "title": "Merge commit from fork",
+  "tests": [
+   "tests/lint/test_caching.py",
+   "tests/lint/test_utils.py"
+  ],
+  "regressions": {},
+  "ran": 26,
+  "repaired": [
+   "tests/lint/test_caching.py::test_save_results_creates_a_private_directory",
+   "tests/lint/test_caching.py::test_save_results_does_not_follow_a_planted_symlink",
+   "tests/lint/test_caching.py::test_save_results_does_not_write_through_a_planted_hard_link",
+   "tests/lint/test_utils.py::test_prepare_crash_report_does_not_follow_a_planted_symlink"
+  ]
+ },
+ "0e638f00799fe82939e9cf364d38984c44c4e3b8": {
+  "date": "2026-11-20",
+  "title": "Improve arguments-differ message when parameter totals match (#11132)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 5,
+  "repaired": [
+   "tests/test_functional.py::test_functional[arguments_differ]",
+   "tests/test_functional.py::test_functional[arguments_differ_issue5793]",
+   "tests/test_functional.py::test_functional[arguments_renamed]"
+  ]
+ },
+ "c7997b765aa18b4c57d54eed597e413239106a00": {
+  "date": "2026-11-20",
+  "title": "Fix Windows initializer path classification (#11615)",
+  "tests": [
+   "tests/lint/test_run_pylint.py"
+  ],
+  "regressions": {},
+  "ran": 4,
+  "repaired": []
+ },
+ "e158e949d037a2998a4fbd23bdc4e985410ccfcb": {
+  "date": "2026-11-18",
+  "title": "Fix unused-import for names used in a union inside a string annotation (#11746)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 4,
+  "repaired": [
+   "tests/test_functional.py::test_functional[unused_name_in_string_literal_type_annotation]"
+  ]
+ },
+ "0fc9b32514ea6f4338eba0a9b09771339931689d": {
+  "date": "2026-11-18",
+  "title": "Check TypeAlias/TypeVar in class bodies against their own naming styles (#11811)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[name_class_body_typing_names]"
+  ]
+ },
+ "dc362420b8449a9ef692110cec652a4fc897b835": {
+  "date": "2026-11-18",
+  "title": "Report no-member behind an if whose test can be false or true (#11782)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[no_member_if_statements]"
+  ]
+ },
+ "2402c6dfcfef8a8ade012c6b465464420873da48": {
+  "date": "2026-11-18",
+  "title": "Fix deprecated-class losing classes of modules listed for several versions (#11764)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": []
+ },
+ "0fb77a0d01e65922215fb7b11ce6d96dc88fa0c6": {
+  "date": "2026-11-18",
+  "title": "Fix consider-using-augmented-assign false positive on chained assignments (#11780)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[cs_consider_using_augmented_assign]"
+  ]
+ },
+ "18c1d6acfb6f93fda52e3ca2e684924bc0d3e63c": {
+  "date": "2026-11-18",
+  "title": "Pre-filter tokens before checking for a trailing comma",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": []
+ },
+ "2b643e198c4ab87a8d53db51617e1167eab79047": {
+  "date": "2026-11-18",
+  "title": "Detect list() calls without rendering every call as text",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": []
+ },
+ "231df7f30a99fbbeb53504ec6eb03dedad2d45e6": {
+  "date": "2026-11-17",
+  "title": "Fix implicit string concatenation detection on later lines (#11808)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 4,
+  "repaired": [
+   "tests/test_functional.py::test_functional[implicit_str_concat]",
+   "tests/test_functional.py::test_functional[implicit_str_concat_multiline]"
+  ]
+ },
+ "8402d01e758f133a84ec446661be579d96793ac9": {
+  "date": "2026-11-14",
+  "title": "Fix false positive unreachable when terminating call is in compound lambda expr (#8567) (#11693)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": [
+   "tests/test_functional.py::test_functional[unreachable]"
+  ]
+ },
+ "45fb59aee6ecae5372de139eb2c686c9ce8e0248": {
+  "date": "2026-11-14",
+  "title": "Add missing Python 3.14 stdlib deprecations (#11812)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": []
+ },
+ "29fec2dd031777413000a395c1caa58fbfe65224": {
+  "date": "2026-11-14",
+  "title": "Fix crash in logging checker on a non-UTF-8 bytes format string (#11111)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[logging_bytes_format_string]"
+  ]
+ },
+ "4f515398c6775677811cbe29fbe8ff25ae5a64e1": {
+  "date": "2026-11-14",
+  "title": "Fix bad-dunder-name false positives for __prepare__, __mro_entries__, __buffer__, __release_buffer__ and __replace__ (#11793)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": [
+   "tests/test_functional.py::test_functional[bad_dunder_name_py311]",
+   "tests/test_functional.py::test_functional[bad_dunder_name_py313]"
+  ]
+ },
+ "3724e405af3c0f4b0e09b0e870175e1967d41cb3": {
+  "date": "2026-11-14",
+  "title": "Fix method-hidden for inferred properties (#11732)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[method_hidden_inferred_property]"
+  ]
+ },
+ "278fc1bec30e8dba13b073e2b43dbb98daacc8cd": {
+  "date": "2026-10-27",
+  "title": "Report invalid Pyreverse class targets without a traceback (#11711)",
+  "tests": [
+   "tests/pyreverse/test_diadefs.py",
+   "tests/pyreverse/test_main.py"
+  ],
+  "regressions": {},
+  "ran": 107,
+  "repaired": [
+   "tests/pyreverse/test_diadefs.py::test_class_diagram_handles_multiple_inferred_types[const-class-class]",
+   "tests/pyreverse/test_diadefs.py::test_class_diagram_handles_multiple_inferred_types[const-function-error]",
+   "tests/pyreverse/test_diadefs.py::test_class_diagram_handles_multiple_inferred_types[unknown-class-class]",
+   "tests/pyreverse/test_diadefs.py::test_class_diagram_rejects_invalid_target[Missing-module_names3-Unable to resolve class 'Missing' in module 'first'.]",
+   "tests/pyreverse/test_diadefs.py::test_class_diagram_rejects_invalid_target[Target-module_names0-Class name 'Target' must be fully qualified when multiple modules are analyzed.]",
+   "tests/pyreverse/test_diadefs.py::test_class_diagram_rejects_invalid_target[first.Missing-module_names2-Unable to resolve class 'first.Missing' in module 'first'.]",
+   "tests/pyreverse/test_diadefs.py::test_class_diagram_rejects_invalid_target[missing.Target-module_names1-Module 'missing' is not part of the project.]",
+   "tests/pyreverse/test_diadefs.py::test_class_diagram_rejects_nonclass_target[False-func]",
+   "tests/pyreverse/test_diadefs.py::test_class_diagram_rejects_nonclass_target[False-instance]",
+   "tests/pyreverse/test_diadefs.py::test_class_diagram_rejects_nonclass_target[False-module_value]",
+   "tests/pyreverse/test_diadefs.py::test_class_diagram_rejects_nonclass_target[False-some_var]",
+   "tests/pyreverse/test_diadefs.py::test_class_diagram_rejects_nonclass_target[True-func]",
+   "tests/pyreverse/test_diadefs.py::test_class_diagram_rejects_nonclass_target[True-instance]",
+   "tests/pyreverse/test_diadefs.py::test_class_diagram_rejects_nonclass_target[True-module_value]",
+   "tests/pyreverse/test_diadefs.py::test_class_diagram_rejects_nonclass_target[True-some_var]",
+   "tests/pyreverse/test_diadefs.py::test_class_diagram_wraps_later_inference_error",
+   "tests/pyreverse/test_main.py::test_invalid_class_target[Missing-False-Unable to resolve class 'Missing' in module 'first'.]",
+   "tests/pyreverse/test_main.py::test_invalid_class_target[Target-True-Class name 'Target' must be fully qualified when multiple modules are analyzed.]",
+   "tests/pyreverse/test_main.py::test_invalid_class_target[first.Missing-True-Unable to resolve class 'first.Missing' in module 'first'.]",
+   "tests/pyreverse/test_main.py::test_invalid_class_target[missing.Target-True-Module 'missing' is not part of the project.]",
+   "tests/pyreverse/test_main.py::test_nonclass_target[func]",
+   "tests/pyreverse/test_main.py::test_nonclass_target[instance]",
+   "tests/pyreverse/test_main.py::test_nonclass_target[module_value]",
+   "tests/pyreverse/test_main.py::test_nonclass_target[some_var]"
+  ]
+ },
+ "b58ab46b8d7758122b94d82b7ee012dc42c8e660": {
+  "date": "2026-10-25",
+  "title": "Only report async dunder methods whose result Python cannot await",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[bad_dunder_name]"
+  ]
+ },
+ "2749641403c93cba92476b81ccb9edb69ddf4064": {
+  "date": "2026-10-25",
+  "title": "Track consider-using-with candidates per function",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": [
+   "tests/test_functional.py::test_functional[consider_using_with]"
+  ]
+ },
+ "ec78d27eb048ae2740d728c78dd2e7e808ddbb0d": {
+  "date": "2026-10-25",
+  "title": "Key the refactoring checker's return statements by function node",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 4,
+  "repaired": [
+   "tests/test_functional.py::test_functional[inconsistent_returns]",
+   "tests/test_functional.py::test_functional[useless_return]"
+  ]
+ },
+ "ce2d578643acfbe74ac005ed301aa1a67b11205d": {
+  "date": "2026-10-25",
+  "title": "Only accept async dunder methods in async def for bad-dunder-name",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[bad_dunder_name]"
+  ]
+ },
+ "c7dcc95b514339df9182c55eeba210e6d645ea21": {
+  "date": "2026-10-25",
+  "title": "Check async def in the refactoring checker's end-of-function checks",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 7,
+  "repaired": [
+   "tests/test_functional.py::test_functional[consider_using_with]",
+   "tests/test_functional.py::test_functional[inconsistent_returns]",
+   "tests/test_functional.py::test_functional[too_many_nested_blocks]",
+   "tests/test_functional.py::test_functional[useless_return]"
+  ]
+ },
+ "c3d566dfe14c2fc1df0e6b253732a8d9023920cb": {
+  "date": "2026-10-25",
+  "title": "Check async for in looping-through-iterator",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[looping_iterator]"
+  ]
+ },
+ "e006aa92a89be62d85365a09dc4fab45756eb0ed": {
+  "date": "2026-10-25",
+  "title": "Check async def methods in bad-dunder-name",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[bad_dunder_name]"
+  ]
+ },
+ "9bae38c2870551110b9e04b8abc746b88770eda3": {
+  "date": "2026-10-25",
+  "title": "Check async def in the lru_cache and singledispatch decorator checks",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 3,
+  "repaired": [
+   "tests/test_functional.py::test_functional[method_cache_max_size_none]",
+   "tests/test_functional.py::test_functional[singledispatch_method]",
+   "tests/test_functional.py::test_functional[singledispatchmethod_function]"
+  ]
+ },
+ "d1b3cc02bf8104901630c39c9d0d2939d87ee760": {
+  "date": "2026-10-25",
+  "title": "Count async for in too-many-branches",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[too_many_branches]"
+  ]
+ },
+ "5ae34658b4ec837bfdc0a0d0e6ce5fb459f656eb": {
+  "date": "2026-10-25",
+  "title": "Fix false positive undefined-variable for walrus in comprehension with blank type annotation (#11647) (#11648)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[undefined_variable_issue11647]"
+  ]
+ },
+ "a0eb08f72ae8d741fdf11c722a1793c0d8febd3e": {
+  "date": "2026-10-25",
+  "title": "Report every copy of a duplicated block in ``duplicate-code`` (#11680)",
+  "tests": [
+   "tests/test_similar.py"
+  ],
+  "regressions": {},
+  "ran": 15,
+  "repaired": [
+   "tests/test_similar.py::TestSymilarCodeChecker::test_duplicate_code_raw_strings_all"
+  ]
+ },
+ "d77d3778d9e1ec749d49eb53b5813a5f85024cf7": {
+  "date": "2026-10-23",
+  "title": "Fix using-constant-test false positive for methods with unknown decorators (#11698)",
+  "tests": [
+   "tests/functional/u/using_constant_test.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": []
+ },
+ "67030c1317387c7cd3289a0db179d34228d13d36": {
+  "date": "2026-10-23",
+  "title": "Do not report `too-few-public-methods` for `attr.s`, `attr.dataclass` and other attrs decorators (#11644)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": [
+   "tests/test_functional.py::test_functional[too_few_public_methods_37]",
+   "tests/test_functional.py::test_functional[too_few_public_methods_decorators]"
+  ]
+ },
+ "e43eb882155a8b230cedd4ca6ae75ef0d6eea333": {
+  "date": "2026-10-23",
+  "title": "Visit async for and async with in the basic, refactoring and variables checkers (#11417)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 7,
+  "repaired": [
+   "tests/test_functional.py::test_functional[confusing_with_statement]",
+   "tests/test_functional.py::test_functional[redeclared_assigned_name]",
+   "tests/test_functional.py::test_functional[redefined_argument_from_local]",
+   "tests/test_functional.py::test_functional[redefined_loop_name]",
+   "tests/test_functional.py::test_functional[too_many_nested_blocks]",
+   "tests/test_functional.py::test_functional[unused_typing_imports]",
+   "tests/test_functional.py::test_functional[useless_else_on_loop]"
+  ]
+ },
+ "4bcc991378f8f877df8b41a367288703809cbec4": {
+  "date": "2026-10-22",
+  "title": "Fix crash in use-maxsplit-arg on non-name loop assignment targets (#11676)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[use_maxsplit_arg]"
+  ]
+ },
+ "35a9de59e9e5dfbb1235ad35ce567a5ff951e237": {
+  "date": "2026-10-22",
+  "title": "Fix duplicate messages from --load-plugins checkers with --jobs > 1 (#11703)",
+  "tests": [
+   "tests/test_check_parallel.py"
+  ],
+  "regressions": {},
+  "ran": 46,
+  "repaired": [
+   "tests/test_check_parallel.py::TestCheckParallelFramework::test_worker_check_single_file_command_line_plugin_message_once",
+   "tests/test_check_parallel.py::TestCheckParallelFramework::test_worker_initialize_custom_plugins_from_command_line",
+   "tests/test_check_parallel.py::TestCheckParallelFramework::test_worker_initialize_plugin_failing_after_registering"
+  ]
+ },
+ "fbafbbeeb4fc30861fe010757edb811681a9618d": {
+  "date": "2026-10-22",
+  "title": "Update `invalid-envvar-default` to `flag os.environ.get` (#10507)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[invalid_envvar_value]"
+  ]
+ },
+ "75bb6994c363e46c4cfbab269bbe41f95f85c379": {
+  "date": "2026-10-22",
+  "title": "Include plugins from the command line in the generated config (#11700)",
+  "tests": [
+   "tests/test_self.py"
+  ],
+  "regressions": {},
+  "ran": 166,
+  "repaired": [
+   "tests/test_self.py::TestCallbackOptions::test_generated_config_includes_plugins_from_command_line[--generate-rcfile-.rc]",
+   "tests/test_self.py::TestCallbackOptions::test_generated_config_includes_plugins_from_command_line[--generate-toml-config-.toml]",
+   "tests/test_self.py::TestCallbackOptions::test_generated_toml_config_includes_all_extensions",
+   "tests/test_self.py::TestCallbackOptions::test_generated_toml_config_lists_a_plugin_once",
+   "tests/test_self.py::TestCallbackOptions::test_generated_toml_config_skips_plugins_that_cannot_be_loaded"
+  ]
+ },
+ "efa1954f6fda7e8932e2aea25a167f708aebea6c": {
+  "date": "2026-10-22",
+  "title": "Fix used-before-assignment false positive for names shadowed by a later method (#11493)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[used_before_assignment_class_scope_def]"
+  ]
+ },
+ "72a40fb947ed8a44f7fada3f973b9c4553815805": {
+  "date": "2026-10-22",
+  "title": "Fix false positive dict-init-mutate for dictionary references",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[dict_init_mutate]"
+  ]
+ },
+ "12aea4ff1e84e5dd91a159716be67f9de2a7e498": {
+  "date": "2026-10-22",
+  "title": "Keep an empty expected output specific to recent interpreters",
+  "tests": [
+   "tests/testutils/test_lint_module_output_update.py"
+  ],
+  "regressions": {},
+  "ran": 12,
+  "repaired": [
+   "tests/testutils/test_lint_module_output_update.py::test_lint_module_output_update_keep_empty_version_specific_txt"
+  ]
+ },
+ "f23636e911bf3199de027ffb72c402e30344ea9f": {
+  "date": "2026-10-18",
+  "title": "Add invalid-lazy-import for PEP 810 imports Python rejects",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": []
+ },
+ "a31f18e223f1da352cef2f0e50954878eb6368c8": {
+  "date": "2026-10-18",
+  "title": "Recognize version guards however sys.version_info is spelled",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "repaired": [
+   "tests/test_functional.py::test_functional[deprecated_class_sys_guard]",
+   "tests/test_functional.py::test_functional[import_error]",
+   "tests/test_functional.py::test_functional[no_name_in_module]",
+   "tests/test_functional.py::test_functional[ungrouped_imports]"
+  ]
+ },
+ "1a60ec1900af753ff8e6f6344a6bdedfa833ca58": {
+  "date": "2026-10-13",
+  "title": "Fix AssertionError when enum_def is None in types checker (#11638) (#11639)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/test_functional.py::test_functional[enum_exception_no_member_11638]"
+  ]
+ },
+ "bb46b459f7e194e82ec6289983737d3ef307d789": {
+  "date": "2026-10-12",
+  "title": "Remove the PY311_PLUS constant",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 3,
+  "repaired": []
+ },
+ "a9cbc40dec591d94aca640e7db179f79b11b1844": {
+  "date": "2026-10-12",
+  "title": "Import tomllib directly now that Python 3.11 is the minimum",
+  "tests": [
+   "tests/test_self.py"
+  ],
+  "regressions": {},
+  "ran": 160,
+  "repaired": []
+ },
+ "f96d5a8304ccb28206b73667eee3e3a8f151fb94": {
+  "date": "2026-10-11",
+  "title": "Fix arguments-differ false positive for positional-only parameters (#11573)",
+  "tests": [
+   "tests/test_functional.py"
+  ],
+  "regressions": {},
+  "ran": 4,
+  "repaired": [
+   "tests/test_functional.py::test_functional[arguments_differ]",
+   "tests/test_functional.py::test_functional[arguments_renamed]"
+  ]
+ }
+}

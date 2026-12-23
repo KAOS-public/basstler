@@ -1,4 +1,4 @@
-You review one change to the Python project {project}. The folder you are in holds the project as it was *before* the change. The change itself is below. It has been merged and its own tests pass.
+You review one change to the Python project {project}. The folder you are in holds the project as it was *before* the change. The change itself is below. It has been merged.
 
 Question: which behaviour that worked before does this change break, or alter without saying so?
 

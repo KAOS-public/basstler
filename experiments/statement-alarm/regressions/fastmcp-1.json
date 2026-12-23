@@ -1,0 +1,422 @@
+{
+ "4f2fcb60181ac41a6f4da8dd8cd1885353aa9a76": {
+  "date": "2026-12-23",
+  "title": "Accept streaming Redis credential providers on redis 8.2.1 (#7694)",
+  "tests": [
+   "tests/server/test_server_docket.py"
+  ],
+  "regressions": {},
+  "ran": 10,
+  "repaired": [
+   "tests/server/test_server_docket.py::test_streaming_credential_providers_are_accepted",
+   "tests/server/test_server_docket.py::test_streaming_credential_providers_need_a_fixed_redis"
+  ]
+ },
+ "f18da77200f1cff805cfbdc3ec137bcb16609f03": {
+  "date": "2026-12-22",
+  "title": "Preserve empty resource reads through proxies (#7656)",
+  "tests": [
+   "tests/server/providers/proxy/test_proxy_server.py"
+  ],
+  "regressions": {},
+  "ran": 123,
+  "repaired": [
+   "tests/server/providers/proxy/test_proxy_server.py::test_empty_resource_read[data://rows-auto]",
+   "tests/server/providers/proxy/test_proxy_server.py::test_empty_resource_read[data://rows-legacy]",
+   "tests/server/providers/proxy/test_proxy_server.py::test_empty_resource_read[data://rows/42-auto]",
+   "tests/server/providers/proxy/test_proxy_server.py::test_empty_resource_read[data://rows/42-legacy]",
+   "tests/server/providers/proxy/test_proxy_server.py::test_empty_resource_read_multi_server"
+  ]
+ },
+ "dca64f083aab4ed909417e4264246728db100798": {
+  "date": "2026-12-22",
+  "title": "fix(cli): render oneOf unions in format_tool_signature (#7547)",
+  "tests": [
+   "tests/cli/test_client_commands.py"
+  ],
+  "regressions": {},
+  "ran": 179,
+  "repaired": [
+   "tests/cli/test_client_commands.py::TestFormatToolSignature::test_discriminated_union_type",
+   "tests/cli/test_client_commands.py::TestFormatToolSignature::test_oneof_type",
+   "tests/cli/test_client_commands.py::TestFormatToolSignature::test_optional_discriminated_union_type"
+  ]
+ },
+ "5f13548c849074e085b60061e8f8d205810eea99": {
+  "date": "2026-12-22",
+  "title": "Handle 204 responses with a JSON content type in OpenAPI resources (#7579)",
+  "tests": [
+   "tests/server/providers/openapi/test_bodiless_success_responses.py"
+  ],
+  "regressions": {},
+  "ran": 27,
+  "repaired": [
+   "tests/server/providers/openapi/test_bodiless_success_responses.py::test_json_resource_returns_empty_text_for_204[resource://event/1-application/hal+json]",
+   "tests/server/providers/openapi/test_bodiless_success_responses.py::test_json_resource_returns_empty_text_for_204[resource://latest-application/json]"
+  ]
+ },
+ "29d001d625020524761aab5ba9bb3d338d4a5b09": {
+  "date": "2026-12-22",
+  "title": "Close uvicorn's listening sockets when run_http_async is cancelled (#7413)",
+  "tests": [
+   "tests/server/http/test_streamable_http_shutdown.py",
+   "tests/utilities/test_tests.py"
+  ],
+  "regressions": {},
+  "ran": 15,
+  "repaired": [
+   "tests/server/http/test_streamable_http_shutdown.py::test_cancelled_run_http_async_stops_listening",
+   "tests/utilities/test_tests.py::TestRunServerAsync::test_stops_listening_on_exit"
+  ]
+ },
+ "a83fe6a842d76c2c5daef8b4bde0eb5131dc4370": {
+  "date": "2026-12-22",
+  "title": "Support fractional bounds and multipleOf on integer schemas in json_schema_to_type (#6641)",
+  "tests": [
+   "tests/utilities/json_schema_type/test_constraints.py"
+  ],
+  "regressions": {},
+  "ran": 62,
+  "repaired": [
+   "tests/utilities/json_schema_type/test_constraints.py::TestFractionalIntegerConstraints::test_client_call_tool_hydrates_fractional_integer_output_schema",
+   "tests/utilities/json_schema_type/test_constraints.py::TestFractionalIntegerConstraints::test_fractional_constraints_on_integer[schema0-valid0-invalid0]",
+   "tests/utilities/json_schema_type/test_constraints.py::TestFractionalIntegerConstraints::test_fractional_constraints_on_integer[schema1-valid1-invalid1]",
+   "tests/utilities/json_schema_type/test_constraints.py::TestFractionalIntegerConstraints::test_fractional_constraints_on_integer[schema10-valid10-invalid10]",
+   "tests/utilities/json_schema_type/test_constraints.py::TestFractionalIntegerConstraints::test_fractional_constraints_on_integer[schema11-valid11-invalid11]",
+   "tests/utilities/json_schema_type/test_constraints.py::TestFractionalIntegerConstraints::test_fractional_constraints_on_integer[schema2-valid2-invalid2]",
+   "tests/utilities/json_schema_type/test_constraints.py::TestFractionalIntegerConstraints::test_fractional_constraints_on_integer[schema3-valid3-invalid3]",
+   "tests/utilities/json_schema_type/test_constraints.py::TestFractionalIntegerConstraints::test_fractional_constraints_on_integer[schema4-valid4-invalid4]",
+   "tests/utilities/json_schema_type/test_constraints.py::TestFractionalIntegerConstraints::test_fractional_constraints_on_integer[schema5-valid5-invalid5]",
+   "tests/utilities/json_schema_type/test_constraints.py::TestFractionalIntegerConstraints::test_fractional_constraints_on_integer[schema6-valid6-invalid6]",
+   "tests/utilities/json_schema_type/test_constraints.py::TestFractionalIntegerConstraints::test_fractional_constraints_on_integer[schema7-valid7-invalid7]",
+   "tests/utilities/json_schema_type/test_constraints.py::TestFractionalIntegerConstraints::test_fractional_constraints_on_integer[schema8-valid8-invalid8]",
+   "tests/utilities/json_schema_type/test_constraints.py::TestFractionalIntegerConstraints::test_fractional_constraints_on_integer[schema9-valid9-invalid9]"
+  ]
+ },
+ "203890cb557de97359f234a9dd2382159c48022d": {
+  "date": "2026-12-22",
+  "title": "Match resource templates in linear time and screen the URI a proxy forwards (#7616)",
+  "tests": [
+   "tests/pbt/test_uri_template.py",
+   "tests/resources/test_resource_template_backtracking.py",
+   "tests/server/providers/proxy/test_proxy_resource_authorization.py"
+  ],
+  "regressions": {},
+  "ran": 48,
+  "repaired": []
+ },
+ "b2a54b0566e92f769c58d8b59c62b56119cdc006": {
+  "date": "2026-12-22",
+  "title": "Refresh stored OAuth tokens at the server that issued them (#7614)",
+  "tests": [
+   "tests/client/auth/test_oauth_reloaded_refresh.py",
+   "tests/client/auth/test_oauth_static_client_issuer.py"
+  ],
+  "regressions": {},
+  "ran": 19,
+  "repaired": [
+   "tests/client/auth/test_oauth_reloaded_refresh.py::test_cimd_client_refreshes_at_the_server_its_token_came_from",
+   "tests/client/auth/test_oauth_reloaded_refresh.py::test_issuer_bound_static_client_refreshes_after_a_restart[same-issuer]",
+   "tests/client/auth/test_oauth_reloaded_refresh.py::test_issuer_is_recorded_for_tokens_stored_before_it_was_tracked",
+   "tests/client/auth/test_oauth_reloaded_refresh.py::test_login_records_the_issuer",
+   "tests/client/auth/test_oauth_reloaded_refresh.py::test_refresh_token_is_not_sent_to_a_server_named_by_an_unfinished_login[False]",
+   "tests/client/auth/test_oauth_reloaded_refresh.py::test_refresh_token_is_not_sent_to_a_server_named_by_an_unfinished_login[True]",
+   "tests/client/auth/test_oauth_reloaded_refresh.py::test_refresh_token_never_goes_to_the_mcp_server[discovered]",
+   "tests/client/auth/test_oauth_reloaded_refresh.py::test_refresh_token_stays_with_the_server_that_issued_it[other-issuer]",
+   "tests/client/auth/test_oauth_reloaded_refresh.py::test_refresh_token_stays_with_the_server_that_issued_it[same-issuer]",
+   "tests/client/auth/test_oauth_reloaded_refresh.py::test_refresh_token_survives_an_outage_during_discovery",
+   "tests/client/auth/test_oauth_reloaded_refresh.py::test_token_that_expires_after_the_check_is_not_sent_to_the_mcp_server"
+  ]
+ },
+ "f5c967e42b82eb4ff4378aa8a71e3e5cda622b97": {
+  "date": "2026-12-22",
+  "title": "Accept the updated issuer in AWSCognitoProvider (#7608)",
+  "tests": [
+   "tests/server/auth/providers/test_aws.py"
+  ],
+  "regressions": {},
+  "ran": 10,
+  "repaired": [
+   "tests/server/auth/providers/test_aws.py::TestAWSCognitoProvider::test_token_verifier_accepts_original_and_updated_issuer[https://issuer-cognito-idp.us-east-1.amazonaws.com/us-east-1_XXXXXXXXX-True]"
+  ]
+ },
+ "81f9a396da5fd32f098427eb8b7e3007855f8167": {
+  "date": "2026-12-22",
+  "title": "Handle boolean property schemas in the CLI (#7609)",
+  "tests": [
+   "tests/cli/test_client_commands.py",
+   "tests/cli/test_generate_cli_arguments.py"
+  ],
+  "regressions": {},
+  "ran": 225,
+  "repaired": [
+   "tests/cli/test_client_commands.py::TestFormatToolSignature::test_boolean_properties",
+   "tests/cli/test_client_commands.py::TestParseToolArguments::test_unconstrained_boolean_property",
+   "tests/cli/test_client_commands.py::TestParseToolArguments::test_union_with_false_branch_and_integer",
+   "tests/cli/test_generate_cli_arguments.py::test_boolean_property_schema_generates_a_working_command"
+  ]
+ },
+ "88b6227d5cc10ca8d205afaa4002949f6c7c2ec1": {
+  "date": "2026-12-22",
+  "title": "Send one-option elicitation choices as a one-item enum (#7310)",
+  "tests": [
+   "tests/client/test_elicitation_enums.py",
+   "tests/pbt/test_elicitation.py"
+  ],
+  "regressions": {},
+  "ran": 40,
+  "repaired": [
+   "tests/client/test_elicitation_enums.py::test_one_option_choice_is_a_one_item_enum[list-shorthand]",
+   "tests/client/test_elicitation_enums.py::test_one_option_choice_is_a_one_item_enum[literal]",
+   "tests/client/test_elicitation_enums.py::test_one_option_choice_is_a_one_item_enum[multi-select]",
+   "tests/client/test_elicitation_enums.py::test_one_option_multi_select_round_trip",
+   "tests/pbt/test_elicitation.py::test_every_requested_schema_is_a_spec_form"
+  ]
+ },
+ "30283b408593285e18a63470b6260a8e10741f6f": {
+  "date": "2026-12-22",
+  "title": "Fix proxy ping for 2025-11-25 clients against a modern backend (#7082) (#7454)",
+  "tests": [
+   "tests/server/providers/proxy/test_proxy_server.py"
+  ],
+  "regressions": {},
+  "ran": 116,
+  "repaired": [
+   "tests/server/providers/proxy/test_proxy_server.py::test_proxy_ping_with_modern_backend"
+  ]
+ },
+ "3e6c766d94e789a752a319b65077ba585b2812f6": {
+  "date": "2026-12-21",
+  "title": "Include inputSchema for events without subscription parameters (#7580)",
+  "tests": [
+   "tests/events/test_cli.py",
+   "tests/events/test_emit.py",
+   "tests/events/test_extension.py",
+   "tests/events/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 83,
+  "repaired": [
+   "tests/events/test_emit.py::test_a_model_without_for_subscription_takes_no_arguments"
+  ]
+ },
+ "207cd60af729adce5148d9488473f6bfc12e5647": {
+  "date": "2026-12-19",
+  "title": "Accept workload authorization grants on the OAuth proxy (#7517)",
+  "tests": [
+   "tests/client/auth/test_jwt_bearer.py",
+   "tests/server/auth/oauth_proxy/test_workload_grant.py"
+  ],
+  "regressions": {},
+  "ran": 44,
+  "repaired": []
+ },
+ "ca0bb3a7723c2a503185672e8f77c18ae1ebb310": {
+  "date": "2026-12-15",
+  "title": "Return non-JSON OpenAPI tool responses as text or binary content (#7405)",
+  "tests": [
+   "tests/server/providers/openapi/test_non_json_responses.py",
+   "tests/utilities/openapi/test_output_schema_media_types.py",
+   "tests/utilities/openapi/test_parser.py"
+  ],
+  "regressions": {},
+  "ran": 60,
+  "repaired": [
+   "tests/server/providers/openapi/test_non_json_responses.py::test_binary_body_is_returned_as_blob_resource[3.0.3]",
+   "tests/server/providers/openapi/test_non_json_responses.py::test_binary_body_is_returned_as_blob_resource[3.1.0]",
+   "tests/server/providers/openapi/test_non_json_responses.py::test_blob_resource_uri_omits_credentials",
+   "tests/server/providers/openapi/test_non_json_responses.py::test_image_body_is_returned_as_image_content[3.0.3]",
+   "tests/server/providers/openapi/test_non_json_responses.py::test_image_body_is_returned_as_image_content[3.1.0]",
+   "tests/server/providers/openapi/test_non_json_responses.py::test_json_or_file_alternatives_both_return[201-file]",
+   "tests/server/providers/openapi/test_non_json_responses.py::test_json_or_file_alternatives_both_return[206-file]",
+   "tests/server/providers/openapi/test_non_json_responses.py::test_json_or_file_alternatives_both_return[same-status]",
+   "tests/server/providers/openapi/test_non_json_responses.py::test_text_body_is_returned_as_text[get_document-3.0.3]",
+   "tests/server/providers/openapi/test_non_json_responses.py::test_text_body_is_returned_as_text[get_document-3.1.0]",
+   "tests/server/providers/openapi/test_non_json_responses.py::test_text_body_is_returned_as_text[get_readme-3.0.3]",
+   "tests/server/providers/openapi/test_non_json_responses.py::test_text_body_is_returned_as_text[get_readme-3.1.0]",
+   "tests/server/providers/openapi/test_non_json_responses.py::test_untyped_binary_body_stays_binary[3.0.3]",
+   "tests/server/providers/openapi/test_non_json_responses.py::test_untyped_binary_body_stays_binary[3.1.0]",
+   "tests/server/providers/openapi/test_non_json_responses.py::test_untyped_utf8_body_is_returned_as_text[3.0.3]",
+   "tests/server/providers/openapi/test_non_json_responses.py::test_untyped_utf8_body_is_returned_as_text[3.1.0]",
+   "tests/utilities/openapi/test_output_schema_media_types.py::test_non_json_success_response_has_no_output_schema[image]",
+   "tests/utilities/openapi/test_output_schema_media_types.py::test_non_json_success_response_has_no_output_schema[json-declared-binary]",
+   "tests/utilities/openapi/test_output_schema_media_types.py::test_non_json_success_response_has_no_output_schema[mixed]",
+   "tests/utilities/openapi/test_output_schema_media_types.py::test_non_json_success_response_has_no_output_schema[octet-stream]",
+   "tests/utilities/openapi/test_output_schema_media_types.py::test_non_json_success_response_has_no_output_schema[text]",
+   "tests/utilities/openapi/test_output_schema_media_types.py::test_non_json_success_response_has_no_output_schema[zip]",
+   "tests/utilities/openapi/test_parser.py::TestBodilessSuccessResponses::test_json_and_bodiless_success_responses_are_extracted"
+  ]
+ },
+ "94df8adadc773078e3dbeae56c25aca2049123b2": {
+  "date": "2026-12-15",
+  "title": "Compare pinned tool versions against the listed version PEP 440-normalized (#7407)",
+  "tests": [
+   "tests/client/test_versioned_call_tool_validation.py"
+  ],
+  "regressions": {
+   "c2718fdb9824406bb3113659795facc5c42ffa9d": {
+    "date": "2026-11-10",
+    "title": "fix(client): stop validating version-pinned call_tool results against the highest version's schema (#5725)",
+    "tests": [
+     "tests/client/test_versioned_call_tool_validation.py::test_pinned_equivalent_version_spelling_hydrates",
+     "tests/client/test_versioned_call_tool_validation.py::test_pinned_equivalent_version_spelling_still_validates"
+    ],
+    "same failure": true,
+    "message": "AttributeError: 'dict' object has no attribute 'x'",
+    "message at the change": "AttributeError: 'dict' object has no attribute 'x'"
+   }
+  },
+  "ran": 10,
+  "repaired": [
+   "tests/client/test_versioned_call_tool_validation.py::test_pinned_equivalent_version_spelling_hydrates",
+   "tests/client/test_versioned_call_tool_validation.py::test_pinned_equivalent_version_spelling_still_validates"
+  ]
+ },
+ "b001bdc7bfd6326654c8658e1ff8f220e2490673": {
+  "date": "2026-12-15",
+  "title": "Accept every declared JSON success response from OpenAPI tools (#7401)",
+  "tests": [
+   "tests/server/providers/openapi/test_alternate_json_success.py",
+   "tests/utilities/json_schema_type/test_unions.py",
+   "tests/utilities/openapi/test_parser.py"
+  ],
+  "regressions": {},
+  "ran": 96,
+  "repaired": [
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_alternate_json_success_reaches_client[False-False-202-3.0.3]",
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_alternate_json_success_reaches_client[False-False-202-3.1.0]",
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_alternate_json_success_reaches_client[False-True-202-3.0.3]",
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_alternate_json_success_reaches_client[False-True-202-3.1.0]",
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_alternate_json_success_reaches_client[True-False-202-3.0.3]",
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_alternate_json_success_reaches_client[True-False-202-3.1.0]",
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_alternate_json_success_reaches_client[True-True-202-3.0.3]",
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_alternate_json_success_reaches_client[True-True-202-3.1.0]",
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_boolean_and_number_success_values_remain_distinct[False-202]",
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_boolean_and_number_success_values_remain_distinct[True-202]",
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_distinct_response_local_definitions_remain_distinct[default-202]",
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_distinct_response_local_definitions_remain_distinct[value-202]",
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_embedded_schema_ids_keep_their_reference_scope[202]",
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_mixed_object_and_non_object_successes[False-202-schema0-job-42]",
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_mixed_object_and_non_object_successes[False-202-schema1-42]",
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_mixed_object_and_non_object_successes[False-202-schema2-value2]",
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_mixed_object_and_non_object_successes[True-202-schema0-job-42]",
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_mixed_object_and_non_object_successes[True-202-schema1-42]",
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_mixed_object_and_non_object_successes[True-202-schema2-value2]",
+   "tests/server/providers/openapi/test_alternate_json_success.py::test_response_schema_ids_keep_local_definitions[True-202]",
+   "tests/utilities/json_schema_type/test_unions.py::TestObjectRootWithAnyOf::test_first_branch_hydrates_to_dataclass",
+   "tests/utilities/json_schema_type/test_unions.py::TestObjectRootWithAnyOf::test_second_branch_hydrates_to_dataclass",
+   "tests/utilities/json_schema_type/test_unions.py::TestObjectRootWithAnyOf::test_value_matching_no_branch_is_rejected",
+   "tests/utilities/openapi/test_parser.py::TestBodilessSuccessResponses::test_json_and_bodiless_success_responses_are_extracted"
+  ]
+ },
+ "e8edbccad826440c4b25731bef9c9fd43b840a8f": {
+  "date": "2026-12-15",
+  "title": "Preserve component versions on proxied tools, resources and prompts (#5865)",
+  "tests": [
+   "tests/server/providers/proxy/test_proxy_component_version.py",
+   "tests/server/versioning/test_versioning.py"
+  ],
+  "regressions": {},
+  "ran": 61,
+  "repaired": [
+   "tests/server/providers/proxy/test_proxy_component_version.py::TestFilteredProxySchema::test_explicit_older_version_routes_through_proxy",
+   "tests/server/providers/proxy/test_proxy_component_version.py::TestFilteredProxySchema::test_highest_version_filter_exposes_its_own_schema",
+   "tests/server/providers/proxy/test_proxy_component_version.py::TestFilteredProxySchema::test_in_process_older_version_call_pins_backend_version",
+   "tests/server/providers/proxy/test_proxy_component_version.py::TestProxyComponentFactories::test_prompt_factory_preserves_version",
+   "tests/server/providers/proxy/test_proxy_component_version.py::TestProxyComponentFactories::test_resource_factory_preserves_version",
+   "tests/server/providers/proxy/test_proxy_component_version.py::TestProxyComponentFactories::test_template_factory_preserves_version",
+   "tests/server/providers/proxy/test_proxy_component_version.py::TestProxyComponentFactories::test_tool_factory_preserves_version",
+   "tests/server/providers/proxy/test_proxy_component_version.py::TestProxyTemplateCreateResource::test_create_resource_guard_ask_propagates_version",
+   "tests/server/providers/proxy/test_proxy_component_version.py::TestProxyTemplateCreateResource::test_create_resource_propagates_version",
+   "tests/server/providers/proxy/test_proxy_component_version.py::TestVersionFilterOverProxy::test_filter_excluding_version_hides_proxied_resources_and_prompts",
+   "tests/server/providers/proxy/test_proxy_component_version.py::TestVersionFilterOverProxy::test_filter_lists_and_calls_proxied_tool",
+   "tests/server/providers/proxy/test_proxy_component_version.py::TestVersionFilterOverProxy::test_filter_lists_and_reads_proxied_resources_templates_prompts",
+   "tests/server/providers/proxy/test_proxy_component_version.py::TestVersionFilterOverProxy::test_version_lt_excludes_proxied_tool_with_default_unversioned",
+   "tests/server/versioning/test_versioning.py::TestDedupeVersionMetadataDeterminism::test_malformed_fastmcp_meta_is_replaced",
+   "tests/server/versioning/test_versioning.py::TestDedupeVersionMetadataDeterminism::test_upstream_advertised_versions_survive_a_single_component"
+  ]
+ },
+ "789685f9262e53c6b8ffee60bdeb41fa21be0cce": {
+  "date": "2026-12-14",
+  "title": "Add a daily fastmcp-stats flow and a lifetime downloads chart (#7383)",
+  "tests": [
+   "tests/test_pypi_downloads.py"
+  ],
+  "regressions": {},
+  "ran": 7,
+  "repaired": [
+   "tests/test_pypi_downloads.py::test_stale_stats_fail_the_refresh",
+   "tests/test_pypi_downloads.py::test_stats_keep_only_the_counted_packages"
+  ]
+ },
+ "8b47cb34053bc5f83197bab7d7f2397ebe6ded5b": {
+  "date": "2026-12-14",
+  "title": "openapi: reject slashes in path parameter values (#7370)",
+  "tests": [
+   "tests/pbt/test_openapi.py",
+   "tests/pbt/test_openapi_params.py",
+   "tests/server/providers/openapi/test_openapi_features.py",
+   "tests/utilities/openapi/test_director.py",
+   "tests/utilities/openapi/test_path_values.py"
+  ],
+  "regressions": {},
+  "ran": 192,
+  "repaired": [
+   "tests/pbt/test_openapi.py::test_openapi_tool_sends_described_request",
+   "tests/pbt/test_openapi_params.py::test_each_parameter_reaches_the_backend_as_sent",
+   "tests/server/providers/openapi/test_openapi_features.py::TestResourceTemplateRequestBuilding::test_resource_template_encodes_matched_path_params",
+   "tests/utilities/openapi/test_director.py::TestPathTraversalPrevention::test_slash_in_param_is_rejected",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_cannot_reach_undeclared_route",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_rejects_slashes[/a]",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_rejects_slashes[a%252fb]",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_rejects_slashes[a%2Fb]",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_rejects_slashes[a%5Cb]",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_rejects_slashes[a/]",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_rejects_slashes[a/b]",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_rejects_slashes[a\\\\b]",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_slashes_can_be_allowed[/a]",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_slashes_can_be_allowed[a%252fb]",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_slashes_can_be_allowed[a%2Fb]",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_slashes_can_be_allowed[a%5Cb]",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_slashes_can_be_allowed[a/]",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_slashes_can_be_allowed[a/b]",
+   "tests/utilities/openapi/test_path_values.py::test_path_value_slashes_can_be_allowed[a\\\\b]",
+   "tests/utilities/openapi/test_path_values.py::test_structured_path_value_rejects_slashes[value0]",
+   "tests/utilities/openapi/test_path_values.py::test_structured_path_value_rejects_slashes[value1]",
+   "tests/utilities/openapi/test_path_values.py::test_structured_path_value_rejects_slashes[value2]"
+  ]
+ },
+ "c4d38188da5a74f8a5bec183484e713e8b5c5811": {
+  "date": "2026-12-14",
+  "title": "Spawn the fastmcp beside the interpreter for .py server specs (#7330)",
+  "tests": [
+   "tests/cli/test_client_commands.py",
+   "tests/cli/test_generate_cli.py",
+   "tests/cli/test_server_spec_executable.py"
+  ],
+  "regressions": {},
+  "ran": 266,
+  "repaired": []
+ },
+ "c38ed23e9ecb1bb35ae34b550f7a335501e5b1cc": {
+  "date": "2026-12-14",
+  "title": "Accept a UTF-8 BOM in JSON config files (#7326)",
+  "tests": [
+   "tests/cli/test_config_encoding.py",
+   "tests/cli/test_discovery.py",
+   "tests/test_mcp_config.py"
+  ],
+  "regressions": {},
+  "ran": 146,
+  "repaired": [
+   "tests/cli/test_config_encoding.py::TestConfigFilesWithUtf8Bom::test_client_resolves_mcp_config",
+   "tests/cli/test_config_encoding.py::TestConfigFilesWithUtf8Bom::test_discovery_parses_mcp_config",
+   "tests/cli/test_config_encoding.py::TestConfigFilesWithUtf8Bom::test_install_claude_desktop_merges_existing_config",
+   "tests/cli/test_config_encoding.py::TestConfigFilesWithUtf8Bom::test_install_reads_fastmcp_json",
+   "tests/cli/test_config_encoding.py::TestConfigFilesWithUtf8Bom::test_load_and_merge_fastmcp_json",
+   "tests/cli/test_config_encoding.py::TestConfigFilesWithUtf8Bom::test_run_creates_mcp_config_server",
+   "tests/cli/test_discovery.py::TestParseMcpConfig::test_reads_as_utf8_explicitly",
+   "tests/test_mcp_config.py::test_mcp_config_file_io_uses_utf8"
+  ]
+ }
+}

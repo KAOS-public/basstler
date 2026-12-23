@@ -1,0 +1,1498 @@
+{
+ "ee6b3f96209770b7f491e0d87604255829d666c9": {
+  "date": "2026-12-17",
+  "title": "Merge \"include all primary key cols in RETURNING for unsorted return_defaults\" into main",
+  "tests": [
+   "test/dialect/mysql/test_on_duplicate.py",
+   "test/dialect/postgresql/test_compiler.py",
+   "test/dialect/postgresql/test_on_conflict.py",
+   "test/dialect/sqlite/test_on_conflict.py",
+   "test/sql/test_insert_exec.py",
+   "test/sql/test_returning.py"
+  ],
+  "regressions": {},
+  "ran": 1438,
+  "repaired": [
+   "<string>::test::sql::test_insert_exec::IMVSentinelTest_sqlite+pysqlite_3_45_1::test_return_defaults_composite_pk[not_sort_by_parameter_order-randomize_returning-client_default]",
+   "<string>::test::sql::test_insert_exec::IMVSentinelTest_sqlite+pysqlite_3_45_1::test_return_defaults_composite_pk[not_sort_by_parameter_order-randomize_returning-explicit]",
+   "test/dialect/postgresql/test_compiler.py::InsertOnConflictTest::test_return_defaults_pk[executemany-plain-do_nothing]",
+   "test/dialect/postgresql/test_compiler.py::InsertOnConflictTest::test_return_defaults_pk[executemany-plain-do_update]",
+   "test/dialect/postgresql/test_compiler.py::InsertOnConflictTest::test_return_defaults_pk[executemany-plain-none]",
+   "test/dialect/postgresql/test_compiler.py::InsertOnConflictTest::test_return_defaults_pk[executemany-supplemental-do_nothing]",
+   "test/dialect/postgresql/test_compiler.py::InsertOnConflictTest::test_return_defaults_pk[executemany-supplemental-do_update]",
+   "test/dialect/postgresql/test_compiler.py::InsertOnConflictTest::test_return_defaults_pk[executemany-supplemental-none]",
+   "test/dialect/postgresql/test_compiler.py::InsertOnConflictTest::test_return_defaults_pk[single-plain-do_nothing]",
+   "test/dialect/postgresql/test_compiler.py::InsertOnConflictTest::test_return_defaults_pk[single-plain-do_update]",
+   "test/dialect/postgresql/test_compiler.py::InsertOnConflictTest::test_return_defaults_pk[single-supplemental-do_nothing]",
+   "test/dialect/postgresql/test_compiler.py::InsertOnConflictTest::test_return_defaults_pk[single-supplemental-do_update]",
+   "test/dialect/postgresql/test_compiler.py::InsertOnConflictTest::test_return_defaults_pk[sorted-plain-do_nothing]",
+   "test/dialect/postgresql/test_compiler.py::InsertOnConflictTest::test_return_defaults_pk[sorted-plain-do_update]",
+   "test/dialect/postgresql/test_compiler.py::InsertOnConflictTest::test_return_defaults_pk[sorted-supplemental-do_nothing]",
+   "test/dialect/postgresql/test_compiler.py::InsertOnConflictTest::test_return_defaults_pk[sorted-supplemental-do_update]",
+   "test/dialect/sqlite/test_on_conflict.py::OnConflictTest_sqlite+pysqlite_3_45_1::test_return_defaults_pk[client_default-executemany-do_nothing]",
+   "test/dialect/sqlite/test_on_conflict.py::OnConflictTest_sqlite+pysqlite_3_45_1::test_return_defaults_pk[client_default-executemany-do_update]",
+   "test/dialect/sqlite/test_on_conflict.py::OnConflictTest_sqlite+pysqlite_3_45_1::test_return_defaults_pk[client_default-not_executemany-do_nothing]",
+   "test/dialect/sqlite/test_on_conflict.py::OnConflictTest_sqlite+pysqlite_3_45_1::test_return_defaults_pk[client_default-not_executemany-do_update]",
+   "test/dialect/sqlite/test_on_conflict.py::OnConflictTest_sqlite+pysqlite_3_45_1::test_return_defaults_pk[explicit-executemany-do_nothing]",
+   "test/dialect/sqlite/test_on_conflict.py::OnConflictTest_sqlite+pysqlite_3_45_1::test_return_defaults_pk[explicit-executemany-do_update]",
+   "test/dialect/sqlite/test_on_conflict.py::OnConflictTest_sqlite+pysqlite_3_45_1::test_return_defaults_pk[explicit-not_executemany-do_nothing]",
+   "test/dialect/sqlite/test_on_conflict.py::OnConflictTest_sqlite+pysqlite_3_45_1::test_return_defaults_pk[explicit-not_executemany-do_update]",
+   "test/dialect/sqlite/test_on_conflict.py::OnConflictTest_sqlite+pysqlite_3_45_1::test_return_defaults_pk_implicit_returning_disabled[executemany]",
+   "test/dialect/sqlite/test_on_conflict.py::OnConflictTest_sqlite+pysqlite_3_45_1::test_return_defaults_pk_implicit_returning_disabled[not_executemany]",
+   "test/dialect/sqlite/test_on_conflict.py::OnConflictTest_sqlite+pysqlite_3_45_1::test_return_defaults_prefix_skips_rows[executemany]",
+   "test/dialect/sqlite/test_on_conflict.py::OnConflictTest_sqlite+pysqlite_3_45_1::test_return_defaults_sorted_prefix_skips_rows",
+   "test/sql/test_insert_exec.py::IMVSentinelTest_sqlite+pysqlite_3_45_1::test_return_defaults_implicit_returning_disabled[not_sort_by_parameter_order-randomize_returning-inline]",
+   "test/sql/test_insert_exec.py::IMVSentinelTest_sqlite+pysqlite_3_45_1::test_return_defaults_implicit_returning_disabled[not_sort_by_parameter_order-randomize_returning-table]",
+   "test/sql/test_insert_exec.py::IMVSentinelTest_sqlite+pysqlite_3_45_1::test_sentinel_on_non_autoinc_primary_key[not_sort_by_parameter_order-not_randomize_returning-as_uuid-native_uuid-add_sentinel_flag_to_col-return_defaults]",
+   "test/sql/test_insert_exec.py::IMVSentinelTest_sqlite+pysqlite_3_45_1::test_sentinel_on_non_autoinc_primary_key[not_sort_by_parameter_order-not_randomize_returning-as_uuid-native_uuid-not_add_sentinel_flag_to_col-return_defaults]",
+   "test/sql/test_insert_exec.py::IMVSentinelTest_sqlite+pysqlite_3_45_1::test_sentinel_on_non_autoinc_primary_key[not_sort_by_parameter_order-not_randomize_returning-as_uuid-not_native_uuid-add_sentinel_flag_to_col-return_defaults]",
+   "test/sql/test_insert_exec.py::IMVSentinelTest_sqlite+pysqlite_3_45_1::test_sentinel_on_non_autoinc_primary_key[not_sort_by_parameter_order-not_randomize_returning-as_uuid-not_native_uuid-not_add_sentinel_flag_to_col-return_defaults]",
+   "test/sql/test_insert_exec.py::IMVSentinelTest_sqlite+pysqlite_3_45_1::test_sentinel_on_non_autoinc_primary_key[not_sort_by_parameter_order-not_randomize_returning-not_as_uuid-native_uuid-add_sentinel_flag_to_col-return_defaults]",
+   "test/sql/test_insert_exec.py::IMVSentinelTest_sqlite+pysqlite_3_45_1::test_sentinel_on_non_autoinc_primary_key[not_sort_by_parameter_order-not_randomize_returning-not_as_uuid-native_uuid-not_add_sentinel_flag_to_col-return_defaults]",
+   "test/sql/test_insert_exec.py::IMVSentinelTest_sqlite+pysqlite_3_45_1::test_sentinel_on_non_autoinc_primary_key[not_sort_by_parameter_order-not_randomize_returning-not_as_uuid-not_native_uuid-add_sentinel_flag_to_col-return_defaults]",
+   "test/sql/test_insert_exec.py::IMVSentinelTest_sqlite+pysqlite_3_45_1::test_sentinel_on_non_autoinc_primary_key[not_sort_by_parameter_order-not_randomize_returning-not_as_uuid-not_native_uuid-not_add_sentinel_flag_to_col-return_defaults]",
+   "test/sql/test_insert_exec.py::IMVSentinelTest_sqlite+pysqlite_3_45_1::test_sentinel_on_non_autoinc_primary_key[not_sort_by_parameter_order-randomize_returning-as_uuid-native_uuid-add_sentinel_flag_to_col-return_defaults]",
+   "test/sql/test_insert_exec.py::IMVSentinelTest_sqlite+pysqlite_3_45_1::test_sentinel_on_non_autoinc_primary_key[not_sort_by_parameter_order-randomize_returning-as_uuid-native_uuid-not_add_sentinel_flag_to_col-return_defaults]",
+   "test/sql/test_insert_exec.py::IMVSentinelTest_sqlite+pysqlite_3_45_1::test_sentinel_on_non_autoinc_primary_key[not_sort_by_parameter_order-randomize_returning-as_uuid-not_native_uuid-add_sentinel_flag_to_col-return_defaults]",
+   "test/sql/test_insert_exec.py::IMVSentinelTest_sqlite+pysqlite_3_45_1::test_sentinel_on_non_autoinc_primary_key[not_sort_by_parameter_order-randomize_returning-as_uuid-not_native_uuid-not_add_sentinel_flag_to_col-return_defaults]",
+   "test/sql/test_insert_exec.py::IMVSentinelTest_sqlite+pysqlite_3_45_1::test_sentinel_on_non_autoinc_primary_key[not_sort_by_parameter_order-randomize_returning-not_as_uuid-native_uuid-add_sentinel_flag_to_col-return_defaults]",
+   "test/sql/test_insert_exec.py::IMVSentinelTest_sqlite+pysqlite_3_45_1::test_sentinel_on_non_autoinc_primary_key[not_sort_by_parameter_order-randomize_returning-not_as_uuid-native_uuid-not_add_sentinel_flag_to_col-return_defaults]",
+   "test/sql/test_insert_exec.py::IMVSentinelTest_sqlite+pysqlite_3_45_1::test_sentinel_on_non_autoinc_primary_key[not_sort_by_parameter_order-randomize_returning-not_as_uuid-not_native_uuid-add_sentinel_flag_to_col-return_defaults]",
+   "test/sql/test_insert_exec.py::IMVSentinelTest_sqlite+pysqlite_3_45_1::test_sentinel_on_non_autoinc_primary_key[not_sort_by_parameter_order-randomize_returning-not_as_uuid-not_native_uuid-not_add_sentinel_flag_to_col-return_defaults]"
+  ]
+ },
+ "afe1ff60fd51cde3995b71b1cfae08aafba51888": {
+  "date": "2026-12-16",
+  "title": "raise on commit/rollback of closed aiosqlite connection",
+  "tests": [
+   "test/dialect/sqlite/test_async_sqlite.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "725bd1d6cd4d4a584fda4082e9ca6b36be73caa8": {
+  "date": "2026-12-16",
+  "title": "Merge \"validate mssql collation names; quote mysql DDL collations\" into main",
+  "tests": [
+   "test/dialect/mssql/test_compiler.py",
+   "test/dialect/mysql/test_types.py"
+  ],
+  "regressions": {},
+  "ran": 321,
+  "repaired": [
+   "test/dialect/mssql/test_compiler.py::CompileTest::test_collation_name_invalid[Latin1-General-ddl]",
+   "test/dialect/mssql/test_compiler.py::CompileTest::test_collation_name_invalid[Latin1-General-expression]",
+   "test/dialect/mssql/test_compiler.py::CompileTest::test_collation_name_invalid[Latin1_General_CI_AS NOT NULL-ddl]",
+   "test/dialect/mssql/test_compiler.py::CompileTest::test_collation_name_invalid[Latin1_General_CI_AS NOT NULL-expression]",
+   "test/dialect/mssql/test_compiler.py::CompileTest::test_collation_name_invalid[[Latin1_General_CI_AS]-ddl]",
+   "test/dialect/mssql/test_compiler.py::CompileTest::test_collation_name_invalid[[Latin1_General_CI_AS]-expression]",
+   "test/dialect/mssql/test_compiler.py::CompileTest::test_collation_name_invalid[not a collation-ddl]",
+   "test/dialect/mssql/test_compiler.py::CompileTest::test_collation_name_invalid[not a collation-expression]",
+   "test/dialect/mysql/test_types.py::TypeCompileTest::test_charset[ENUM-args28-kw28-ENUM('foo','bar') COLLATE `utf8 bin`]",
+   "test/dialect/mysql/test_types.py::TypeCompileTest::test_charset[String-args27-kw27-VARCHAR(20) COLLATE `not a collation`]"
+  ]
+ },
+ "1210142c794df3acde9e223bae6c8425887dd429": {
+  "date": "2026-12-16",
+  "title": "cast attgenerated to text for PostgreSQL computed column reflection",
+  "tests": [
+   "test/dialect/postgresql/test_reflection.py"
+  ],
+  "regressions": {},
+  "ran": 36,
+  "repaired": []
+ },
+ "9a038afe71595aa9904de946baec8d10ff50a0a6": {
+  "date": "2026-12-10",
+  "title": "restore mysql-connector-python to CI; run drivers per database",
+  "tests": [
+   "lib/sqlalchemy/testing/suite/test_insert.py",
+   "lib/sqlalchemy/testing/suite/test_types.py",
+   "test/base/test_testing_provision.py"
+  ],
+  "regressions": {},
+  "ran": 8,
+  "repaired": [
+   "test/base/test_testing_provision.py::GenerateDBURLsTest::test_backends_kept_separate",
+   "test/base/test_testing_provision.py::GenerateDBURLsTest::test_dburi_drivers_used_with_each_url",
+   "test/base/test_testing_provision.py::GenerateDBURLsTest::test_extra_driver_placed_on_first_url",
+   "test/base/test_testing_provision.py::GenerateDBURLsTest::test_extra_driver_query_string",
+   "test/base/test_testing_provision.py::GenerateDBURLsTest::test_no_preferred_url_uses_first_accepted",
+   "test/base/test_testing_provision.py::GenerateDBURLsTest::test_preferred_url",
+   "test/base/test_testing_provision.py::GenerateDBURLsTest::test_rejected_url",
+   "test/base/test_testing_provision.py::GenerateDBURLsTest::test_url_objects"
+  ]
+ },
+ "70fabe2ff1a0d9408a5cb130b1bbc00c82e7d3b2": {
+  "date": "2026-12-04",
+  "title": "Merge \"Expose Two Phase Transaction in async layer\" into main",
+  "tests": [
+   "test/ext/asyncio/test_engine.py"
+  ],
+  "regressions": {},
+  "ran": 17,
+  "repaired": []
+ },
+ "4945aa9f0639068dfca5b07ed94044e19d78b875": {
+  "date": "2026-12-04",
+  "title": "Merge \"align synchronize_session evaluation with the database\" into main",
+  "tests": [
+   "test/orm/dml/test_evaluator.py",
+   "test/orm/dml/test_orm_upd_del_basic.py"
+  ],
+  "regressions": {},
+  "ran": 254,
+  "repaired": [
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_set_boolean[and]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_set_boolean[in_empty]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_set_boolean[in_w_null]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_set_boolean[not_in_empty]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_set_boolean[not_in_w_null]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_set_boolean[tuple_in]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_set_boolean[tuple_not_in]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_set_numeric[mod]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_set_numeric[mod_cols]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_set_numeric[mod_cols_reverse]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_set_numeric[mod_neg_divisor]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_where[and]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_where[in_empty]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_where[in_w_null]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_where[in_w_null_match]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_where[mod]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_where[mod_neg_divisor]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_where[not_and]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_where[not_and_in_empty]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_where[not_in_empty]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_where[not_in_w_null]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_where[not_in_w_null_match]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_where[tuple_eq]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_where[tuple_ge]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_where[tuple_in]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_where[tuple_in_empty]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_where[tuple_lt]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_where[tuple_ne]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_where[tuple_not_in]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_where[tuple_not_in_empty]",
+   "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_where[tuple_not_in_two]",
+   "test/orm/dml/test_evaluator.py::EvaluateTest::test_boolean_ops",
+   "test/orm/dml/test_evaluator.py::EvaluateTest::test_in_three_valued[<lambda>-False-False-False]",
+   "test/orm/dml/test_evaluator.py::EvaluateTest::test_in_three_valued[<lambda>-False-None-None]",
+   "test/orm/dml/test_evaluator.py::EvaluateTest::test_in_three_valued[<lambda>-True-None-None]",
+   "test/orm/dml/test_evaluator.py::EvaluateTest::test_in_three_valued[<lambda>-True-True-True0]",
+   "test/orm/dml/test_evaluator.py::EvaluateTest::test_in_three_valued[<lambda>-True-True-True1]",
+   "test/orm/dml/test_evaluator.py::EvaluateTest::test_in_tuples",
+   "test/orm/dml/test_evaluator.py::EvaluateTest::test_mod_sign_of_dividend[-3-2--1]",
+   "test/orm/dml/test_evaluator.py::EvaluateTest::test_mod_sign_of_dividend[3--2-1]",
+   "test/orm/dml/test_evaluator.py::EvaluateTest::test_tuple_comparison[<lambda>0]",
+   "test/orm/dml/test_evaluator.py::EvaluateTest::test_tuple_comparison[<lambda>1]",
+   "test/orm/dml/test_evaluator.py::EvaluateTest::test_tuple_comparison[<lambda>2]",
+   "test/orm/dml/test_evaluator.py::EvaluateTest::test_tuple_comparison[<lambda>3]",
+   "test/orm/dml/test_evaluator.py::EvaluateTest::test_tuple_comparison[<lambda>4]",
+   "test/orm/dml/test_evaluator.py::EvaluateTest::test_tuple_comparison[<lambda>5]",
+   "test/orm/dml/test_orm_upd_del_basic.py::SynchronizeSessionAgreesWithDatabaseTest_sqlite+pysqlite_3_45_1::test_set_value_reads_expired_attribute[auto]",
+   "test/orm/dml/test_orm_upd_del_basic.py::SynchronizeSessionAgreesWithDatabaseTest_sqlite+pysqlite_3_45_1::test_set_value_reads_expired_attribute[evaluate]",
+   "test/orm/dml/test_orm_upd_del_basic.py::SynchronizeSessionAgreesWithDatabaseTest_sqlite+pysqlite_3_45_1::test_set_value_reads_expired_attribute[fetch]",
+   "test/orm/dml/test_orm_upd_del_basic.py::SynchronizeSessionAgreesWithDatabaseTest_sqlite+pysqlite_3_45_1::test_set_value_reads_onupdate_column[auto]",
+   "test/orm/dml/test_orm_upd_del_basic.py::SynchronizeSessionAgreesWithDatabaseTest_sqlite+pysqlite_3_45_1::test_set_value_reads_onupdate_column[evaluate]",
+   "test/orm/dml/test_orm_upd_del_basic.py::SynchronizeSessionAgreesWithDatabaseTest_sqlite+pysqlite_3_45_1::test_set_value_reads_onupdate_column[fetch]",
+   "test/orm/dml/test_orm_upd_del_basic.py::SynchronizeSessionAgreesWithDatabaseTest_sqlite+pysqlite_3_45_1::test_set_values_read_each_other[auto]",
+   "test/orm/dml/test_orm_upd_del_basic.py::SynchronizeSessionAgreesWithDatabaseTest_sqlite+pysqlite_3_45_1::test_set_values_read_each_other[evaluate]",
+   "test/orm/dml/test_orm_upd_del_basic.py::SynchronizeSessionAgreesWithDatabaseTest_sqlite+pysqlite_3_45_1::test_set_values_read_each_other[fetch]",
+   "test/orm/dml/test_orm_upd_del_basic.py::SynchronizeSessionAgreesWithDatabaseTest_sqlite+pysqlite_3_45_1::test_update_where_reads_expired_attribute[not_row_matches-auto]",
+   "test/orm/dml/test_orm_upd_del_basic.py::SynchronizeSessionAgreesWithDatabaseTest_sqlite+pysqlite_3_45_1::test_update_where_reads_expired_attribute[not_row_matches-evaluate]",
+   "test/orm/dml/test_orm_upd_del_basic.py::SynchronizeSessionAgreesWithDatabaseTest_sqlite+pysqlite_3_45_1::test_update_where_reads_expired_attribute[row_matches-auto]",
+   "test/orm/dml/test_orm_upd_del_basic.py::SynchronizeSessionAgreesWithDatabaseTest_sqlite+pysqlite_3_45_1::test_update_where_reads_expired_attribute[row_matches-evaluate]",
+   "test/orm/dml/test_orm_upd_del_basic.py::UpdateDeleteTest_sqlite+pysqlite_3_45_1::test_evaluate_dont_refresh_expired_objects[False-True]",
+   "test/orm/dml/test_orm_upd_del_basic.py::UpdateDeleteTest_sqlite+pysqlite_3_45_1::test_evaluate_dont_refresh_expired_objects[True-True]"
+  ]
+ },
+ "b97fa558e812e0b08ad8d1eceb7b77b607866d1d": {
+  "date": "2026-12-04",
+  "title": "Merge \"close aiosqlite cursor when execute is interrupted\" into main",
+  "tests": [
+   "test/dialect/sqlite/test_async_sqlite.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "f57e36c6be1db8e208786b5eff56390cd109b88b": {
+  "date": "2026-12-04",
+  "title": "Merge \"map asyncpg SQLSTATE classes to their PEP 249 exceptions\" into main",
+  "tests": [
+   "test/dialect/postgresql/test_async_pg.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "3aeaa68b50c695ea57644758df5c99f8ca027dd9": {
+  "date": "2026-12-03",
+  "title": "Merge \"render Oracle JSON path with literal_execute\" into main",
+  "tests": [
+   "lib/sqlalchemy/testing/suite/test_types.py",
+   "test/dialect/oracle/test_compiler.py"
+  ],
+  "regressions": {},
+  "ran": 142,
+  "repaired": [
+   "test/dialect/oracle/test_compiler.py::JSONCompileTest::test_json_path_is_literal_execute[postcompile-<lambda>-CASE JSON_VALUE(t.data, {path}) WHEN 'true' THEN...fcc07d03-'$.\"k1\"']",
+   "test/dialect/oracle/test_compiler.py::JSONCompileTest::test_json_path_is_literal_execute[postcompile-<lambda>-JSON_QUERY(t.data, {path})-'$.\"k1\"']",
+   "test/dialect/oracle/test_compiler.py::JSONCompileTest::test_json_path_is_literal_execute[postcompile-<lambda>-JSON_QUERY(t.data, {path})-'$.\"k1\"[5].\"k2\"']",
+   "test/dialect/oracle/test_compiler.py::JSONCompileTest::test_json_path_is_literal_execute[postcompile-<lambda>-JSON_QUERY(t.data, {path})-'$[5]']",
+   "test/dialect/oracle/test_compiler.py::JSONCompileTest::test_json_path_is_literal_execute[postcompile-<lambda>-JSON_VALUE(t.data, {path} RETURNING FLOAT ERROR ON ERROR)-'$.\"k1\"']",
+   "test/dialect/oracle/test_compiler.py::JSONCompileTest::test_json_path_is_literal_execute[postcompile-<lambda>-JSON_VALUE(t.data, {path} RETURNING INTEGER ERROR ON ERROR)-'$.\"k1\"']",
+   "test/dialect/oracle/test_compiler.py::JSONCompileTest::test_json_path_is_literal_execute[postcompile-<lambda>-JSON_VALUE(t.data, {path} RETURNING NUMBER(10, 2...bbb6270c-'$.\"k1\"']",
+   "test/dialect/oracle/test_compiler.py::JSONCompileTest::test_json_path_is_literal_execute[postcompile-<lambda>-JSON_VALUE(t.data, {path} RETURNING VARCHAR2(400...aa13b397-'$.\"k1\"']"
+  ]
+ },
+ "e6f4a5fbeb7bd23023b6b6acca26b6ab16fac3a1": {
+  "date": "2026-12-02",
+  "title": "refuse placeholder token text in identifiers and literals",
+  "tests": [
+   "test/sql/test_insert_exec.py",
+   "test/sql/test_quote.py"
+  ],
+  "regressions": {},
+  "ran": 1300,
+  "repaired": [
+   "test/sql/test_insert_exec.py::InsertManyValuesTest_sqlite+pysqlite_3_45_1::test_names_resembling_former_tokens",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[alias-default-__[SCHEMA_]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[alias-default-a__[BINDMARKER_~~x~~]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[alias-default-a__[EXECMANY_INDEX]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[alias-default-a__[EXECMANY_VALUES]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[alias-default-a__[IMV_VALUES_COUNTER]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[alias-default-a__[POSTCOMPILE_param_1]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[alias-default-a__[SCHEMA_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[alias-default-a__[SOMEFUTURETOKEN_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[alias-mssql-__[SCHEMA_]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[alias-mssql-a__[BINDMARKER_~~x~~]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[alias-mssql-a__[EXECMANY_INDEX]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[alias-mssql-a__[EXECMANY_VALUES]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[alias-mssql-a__[IMV_VALUES_COUNTER]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[alias-mssql-a__[POSTCOMPILE_param_1]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[alias-mssql-a__[SCHEMA_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[alias-mssql-a__[SOMEFUTURETOKEN_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[column-default-__[SCHEMA_]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[column-default-a__[BINDMARKER_~~x~~]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[column-default-a__[EXECMANY_INDEX]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[column-default-a__[EXECMANY_VALUES]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[column-default-a__[IMV_VALUES_COUNTER]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[column-default-a__[POSTCOMPILE_param_1]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[column-default-a__[SCHEMA_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[column-default-a__[SOMEFUTURETOKEN_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[column-mssql-__[SCHEMA_]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[column-mssql-a__[BINDMARKER_~~x~~]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[column-mssql-a__[EXECMANY_INDEX]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[column-mssql-a__[EXECMANY_VALUES]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[column-mssql-a__[IMV_VALUES_COUNTER]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[column-mssql-a__[POSTCOMPILE_param_1]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[column-mssql-a__[SCHEMA_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[column-mssql-a__[SOMEFUTURETOKEN_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_index-default-__[SCHEMA_]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_index-default-a__[BINDMARKER_~~x~~]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_index-default-a__[EXECMANY_INDEX]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_index-default-a__[EXECMANY_VALUES]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_index-default-a__[IMV_VALUES_COUNTER]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_index-default-a__[POSTCOMPILE_param_1]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_index-default-a__[SCHEMA_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_index-default-a__[SOMEFUTURETOKEN_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_index-mssql-__[SCHEMA_]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_index-mssql-a__[BINDMARKER_~~x~~]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_index-mssql-a__[EXECMANY_INDEX]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_index-mssql-a__[EXECMANY_VALUES]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_index-mssql-a__[IMV_VALUES_COUNTER]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_index-mssql-a__[POSTCOMPILE_param_1]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_index-mssql-a__[SCHEMA_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_index-mssql-a__[SOMEFUTURETOKEN_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_table-default-__[SCHEMA_]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_table-default-a__[BINDMARKER_~~x~~]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_table-default-a__[EXECMANY_INDEX]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_table-default-a__[EXECMANY_VALUES]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_table-default-a__[IMV_VALUES_COUNTER]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_table-default-a__[POSTCOMPILE_param_1]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_table-default-a__[SCHEMA_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_table-default-a__[SOMEFUTURETOKEN_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_table-mssql-__[SCHEMA_]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_table-mssql-a__[BINDMARKER_~~x~~]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_table-mssql-a__[EXECMANY_INDEX]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_table-mssql-a__[EXECMANY_VALUES]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_table-mssql-a__[IMV_VALUES_COUNTER]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_table-mssql-a__[POSTCOMPILE_param_1]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_table-mssql-a__[SCHEMA_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[create_table-mssql-a__[SOMEFUTURETOKEN_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[cte-default-__[SCHEMA_]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[cte-default-a__[BINDMARKER_~~x~~]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[cte-default-a__[EXECMANY_INDEX]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[cte-default-a__[EXECMANY_VALUES]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[cte-default-a__[IMV_VALUES_COUNTER]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[cte-default-a__[POSTCOMPILE_param_1]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[cte-default-a__[SCHEMA_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[cte-default-a__[SOMEFUTURETOKEN_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[cte-mssql-__[SCHEMA_]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[cte-mssql-a__[BINDMARKER_~~x~~]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[cte-mssql-a__[EXECMANY_INDEX]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[cte-mssql-a__[EXECMANY_VALUES]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[cte-mssql-a__[IMV_VALUES_COUNTER]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[cte-mssql-a__[POSTCOMPILE_param_1]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[cte-mssql-a__[SCHEMA_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[cte-mssql-a__[SOMEFUTURETOKEN_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[label-default-__[SCHEMA_]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[label-default-a__[BINDMARKER_~~x~~]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[label-default-a__[EXECMANY_INDEX]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[label-default-a__[EXECMANY_VALUES]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[label-default-a__[IMV_VALUES_COUNTER]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[label-default-a__[POSTCOMPILE_param_1]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[label-default-a__[SCHEMA_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[label-default-a__[SOMEFUTURETOKEN_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[label-mssql-__[SCHEMA_]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[label-mssql-a__[BINDMARKER_~~x~~]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[label-mssql-a__[EXECMANY_INDEX]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[label-mssql-a__[EXECMANY_VALUES]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[label-mssql-a__[IMV_VALUES_COUNTER]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[label-mssql-a__[POSTCOMPILE_param_1]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[label-mssql-a__[SCHEMA_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[label-mssql-a__[SOMEFUTURETOKEN_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[schema-default-__[SCHEMA_]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[schema-default-a__[BINDMARKER_~~x~~]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[schema-default-a__[EXECMANY_INDEX]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[schema-default-a__[EXECMANY_VALUES]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[schema-default-a__[IMV_VALUES_COUNTER]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[schema-default-a__[POSTCOMPILE_param_1]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[schema-default-a__[SCHEMA_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[schema-default-a__[SOMEFUTURETOKEN_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[schema-mssql-__[SCHEMA_]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[schema-mssql-a__[BINDMARKER_~~x~~]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[schema-mssql-a__[EXECMANY_INDEX]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[schema-mssql-a__[EXECMANY_VALUES]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[schema-mssql-a__[IMV_VALUES_COUNTER]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[schema-mssql-a__[POSTCOMPILE_param_1]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[schema-mssql-a__[SCHEMA_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[schema-mssql-a__[SOMEFUTURETOKEN_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[table-default-__[SCHEMA_]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[table-default-a__[BINDMARKER_~~x~~]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[table-default-a__[EXECMANY_INDEX]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[table-default-a__[EXECMANY_VALUES]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[table-default-a__[IMV_VALUES_COUNTER]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[table-default-a__[POSTCOMPILE_param_1]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[table-default-a__[SCHEMA_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[table-default-a__[SOMEFUTURETOKEN_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[table-mssql-__[SCHEMA_]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[table-mssql-a__[BINDMARKER_~~x~~]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[table-mssql-a__[EXECMANY_INDEX]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[table-mssql-a__[EXECMANY_VALUES]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[table-mssql-a__[IMV_VALUES_COUNTER]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[table-mssql-a__[POSTCOMPILE_param_1]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[table-mssql-a__[SCHEMA_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[table-mssql-a__[SOMEFUTURETOKEN_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_insertmanyvalues_column",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_in_rejected[__[SCHEMA_]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_in_rejected[a__[BINDMARKER_~~x~~]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_in_rejected[a__[EXECMANY_INDEX]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_in_rejected[a__[EXECMANY_VALUES]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_in_rejected[a__[IMV_VALUES_COUNTER]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_in_rejected[a__[POSTCOMPILE_param_1]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_in_rejected[a__[SCHEMA_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_in_rejected[a__[SOMEFUTURETOKEN_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_rejected[literal_binds-__[SCHEMA_]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_rejected[literal_binds-a__[BINDMARKER_~~x~~]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_rejected[literal_binds-a__[EXECMANY_INDEX]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_rejected[literal_binds-a__[EXECMANY_VALUES]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_rejected[literal_binds-a__[IMV_VALUES_COUNTER]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_rejected[literal_binds-a__[POSTCOMPILE_param_1]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_rejected[literal_binds-a__[SCHEMA_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_rejected[literal_binds-a__[SOMEFUTURETOKEN_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_rejected[literal_execute-__[SCHEMA_]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_rejected[literal_execute-a__[BINDMARKER_~~x~~]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_rejected[literal_execute-a__[EXECMANY_INDEX]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_rejected[literal_execute-a__[EXECMANY_VALUES]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_rejected[literal_execute-a__[IMV_VALUES_COUNTER]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_rejected[literal_execute-a__[POSTCOMPILE_param_1]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_rejected[literal_execute-a__[SCHEMA_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_literal_rejected[literal_execute-a__[SOMEFUTURETOKEN_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_mssql_postcompile_label",
+   "test/sql/test_quote.py::ReservedTokenTest::test_quoted_name_rejected[__[SCHEMA_]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_quoted_name_rejected[a__[BINDMARKER_~~x~~]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_quoted_name_rejected[a__[EXECMANY_INDEX]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_quoted_name_rejected[a__[EXECMANY_VALUES]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_quoted_name_rejected[a__[IMV_VALUES_COUNTER]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_quoted_name_rejected[a__[POSTCOMPILE_param_1]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_quoted_name_rejected[a__[SCHEMA_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_quoted_name_rejected[a__[SOMEFUTURETOKEN_x]b]",
+   "test/sql/test_quote.py::ReservedTokenTest::test_schema_translate_label"
+  ]
+ },
+ "7729f88db0e157074974a0917d0cddd5dec9da84": {
+  "date": "2026-12-01",
+  "title": "Merge \"consider packet sequence errors as disconnect for pymysql\" into main",
+  "tests": [
+   "test/dialect/mysql/test_dialect.py"
+  ],
+  "regressions": {},
+  "ran": 99,
+  "repaired": [
+   "test/dialect/mysql/test_dialect.py::DialectTest_sqlite+pysqlite_3_45_1::test_is_disconnect[None-Packet sequence number wrong - got 2 expected 1-InternalError-aiomysql-True]",
+   "test/dialect/mysql/test_dialect.py::DialectTest_sqlite+pysqlite_3_45_1::test_is_disconnect[None-Packet sequence number wrong - got 2 expected 1-InternalError-asyncmy-True]",
+   "test/dialect/mysql/test_dialect.py::DialectTest_sqlite+pysqlite_3_45_1::test_is_disconnect[None-Packet sequence number wrong - got 2 expected 1-InternalError-pymysql-True]"
+  ]
+ },
+ "a754bdfeb83e5eff76a496a9368e37bb0b749850": {
+  "date": "2026-11-30",
+  "title": "Merge \"Fix filter_by() raising AmbiguousColumnError for expressions on the same entity\" into main",
+  "tests": [
+   "test/ext/test_hybrid.py",
+   "test/orm/test_core_compilation.py"
+  ],
+  "regressions": {},
+  "ran": 456,
+  "repaired": [
+   "test/ext/test_hybrid.py::PropertyExpressionTest::test_access_from_unmapped",
+   "test/ext/test_hybrid.py::PropertyExpressionTest::test_entity_namespace_annotation[not_use_aliased]",
+   "test/ext/test_hybrid.py::PropertyExpressionTest::test_entity_namespace_annotation[use_aliased]",
+   "test/ext/test_hybrid.py::PropertyExpressionTest::test_filter_by_joined_inh[not_use_aliased]",
+   "test/ext/test_hybrid.py::PropertyExpressionTest::test_filter_by_joined_inh[use_aliased]",
+   "test/orm/test_core_compilation.py::FilterByTest::test_filter_by_w_mapped_attribute_and_hybrid[not_use_aliased]",
+   "test/orm/test_core_compilation.py::FilterByTest::test_filter_by_w_mapped_attribute_and_hybrid[use_aliased]",
+   "test/orm/test_core_compilation.py::FilterByTest::test_filter_by_w_mapped_attribute_and_table[cast]",
+   "test/orm/test_core_compilation.py::FilterByTest::test_filter_by_w_mapped_attribute_and_table[entity_w_func]",
+   "test/orm/test_core_compilation.py::FilterByTest::test_filter_by_w_mapped_attribute_and_table[func]",
+   "test/orm/test_core_compilation.py::FilterByTest::test_filter_by_w_mapped_attribute_and_table[label]",
+   "test/orm/test_core_compilation.py::FilterByTest::test_filter_by_w_mapped_attribute_and_table[select_from_table]",
+   "test/orm/test_core_compilation.py::FilterByTest::test_filter_by_w_mapped_attribute_and_table[table_column]",
+   "test/orm/test_core_compilation.py::FilterByTest::test_filter_by_w_mapped_attribute_and_unmapped_hybrid"
+  ]
+ },
+ "6738ac96b38e6da79ba24ecf0c54eedbdfc67119": {
+  "date": "2026-11-30",
+  "title": "handle NULL scope_identity() / @@identity on SQL Server",
+  "tests": [
+   "test/dialect/mssql/test_query.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "6c517d6f07eb5a11b463ba51a7d8f638a696ec91": {
+  "date": "2026-11-29",
+  "title": "accept plain collection type for function collection_class",
+  "tests": [
+   "test/orm/declarative/test_dc_transforms.py",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py"
+  ],
+  "regressions": {},
+  "ran": 806,
+  "repaired": [
+   "test/orm/declarative/test_dc_transforms.py::RelationshipDefaultFactoryTest::test_no_funny_business_custom_collection[ordering_list_separate_function]",
+   "test/orm/declarative/test_dc_transforms.py::RelationshipDefaultFactoryTest::test_no_funny_business_custom_collection[ordering_list_set]",
+   "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_default_factory_function_collection[False-plain-function]",
+   "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_default_factory_function_collection[False-plain-ordering_list]",
+   "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_default_factory_function_collection[True-plain-function]",
+   "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_default_factory_function_collection[True-plain-ordering_list]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::RelationshipDefaultFactoryTest::test_no_funny_business_custom_collection[ordering_list_separate_function]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::RelationshipDefaultFactoryTest::test_no_funny_business_custom_collection[ordering_list_set]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_default_factory_function_collection[False-plain-function]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_default_factory_function_collection[False-plain-ordering_list]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_default_factory_function_collection[True-plain-function]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_default_factory_function_collection[True-plain-ordering_list]"
+  ]
+ },
+ "9c88919beb770ff0b14deab7e914ff7aaa5c4bd2": {
+  "date": "2026-11-24",
+  "title": "look up event registry dict after allocating weakrefs",
+  "tests": [
+   "test/base/test_events.py"
+  ],
+  "regressions": {},
+  "ran": 89,
+  "repaired": [
+   "test/base/test_events.py::RemovalTest::test_collection_gced_during_stored_in_collection"
+  ]
+ },
+ "3d52fd4501222eb471630c4f3766477076a9f8d2": {
+  "date": "2026-11-19",
+  "title": "Merge \"limit relationship and_() criteria to the level it refers to\" into main",
+  "tests": [
+   "test/orm/test_relationship_criteria.py",
+   "test/sql/test_compare.py"
+  ],
+  "regressions": {
+   "5a7032b5b0b0e4e59e878144f28644785fe30fe2": {
+    "date": "2026-11-10",
+    "title": "Merge \"use cached options for subqueryload\" into main",
+    "tests": [
+     "test/orm/test_relationship_criteria.py::SelfRefCriteriaTest::test_criteria_first_level_only[subqueryload-subqueryload]"
+    ],
+    "same failure": true,
+    "message": "AssertionError: ([2], [[4]]) != ([2], [[4, 5]])\nassert ([2], [[4]]) == ([2], [[4, 5]])\n  \n  At index 1 diff: [[4]] != [[4, 5]]\n  Use -v to get more diff",
+    "message at the change": "AssertionError: ([2], [[4]]) != ([2], [[4, 5]])\nassert ([2], [[4]]) == ([2], [[4, 5]])\n  \n  At index 1 diff: [[4]] != [[4, 5]]\n  Use -v to get more diff"
+   }
+  },
+  "ran": 463,
+  "repaired": [
+   "test/orm/test_relationship_criteria.py::SelfRefCriteriaTest::test_criteria_each_level[lazyload]",
+   "test/orm/test_relationship_criteria.py::SelfRefCriteriaTest::test_criteria_each_level[selectinload]",
+   "test/orm/test_relationship_criteria.py::SelfRefCriteriaTest::test_criteria_first_level_only[joinedload-lazyload]",
+   "test/orm/test_relationship_criteria.py::SelfRefCriteriaTest::test_criteria_first_level_only[joinedload-selectinload]",
+   "test/orm/test_relationship_criteria.py::SelfRefCriteriaTest::test_criteria_first_level_only[joinedload-subqueryload]",
+   "test/orm/test_relationship_criteria.py::SelfRefCriteriaTest::test_criteria_first_level_only[lazyload-lazyload]",
+   "test/orm/test_relationship_criteria.py::SelfRefCriteriaTest::test_criteria_first_level_only[lazyload-selectinload]",
+   "test/orm/test_relationship_criteria.py::SelfRefCriteriaTest::test_criteria_first_level_only[lazyload-subqueryload]",
+   "test/orm/test_relationship_criteria.py::SelfRefCriteriaTest::test_criteria_first_level_only[none-lazyload]",
+   "test/orm/test_relationship_criteria.py::SelfRefCriteriaTest::test_criteria_first_level_only[none-selectinload]",
+   "test/orm/test_relationship_criteria.py::SelfRefCriteriaTest::test_criteria_first_level_only[none-subqueryload]",
+   "test/orm/test_relationship_criteria.py::SelfRefCriteriaTest::test_criteria_first_level_only[selectinload-lazyload]",
+   "test/orm/test_relationship_criteria.py::SelfRefCriteriaTest::test_criteria_first_level_only[selectinload-selectinload]",
+   "test/orm/test_relationship_criteria.py::SelfRefCriteriaTest::test_criteria_first_level_only[selectinload-subqueryload]",
+   "test/orm/test_relationship_criteria.py::SelfRefCriteriaTest::test_criteria_first_level_only[subqueryload-lazyload]",
+   "test/orm/test_relationship_criteria.py::SelfRefCriteriaTest::test_criteria_first_level_only[subqueryload-selectinload]",
+   "test/orm/test_relationship_criteria.py::SelfRefCriteriaTest::test_criteria_first_level_only[subqueryload-subqueryload]",
+   "test/orm/test_relationship_criteria.py::SelfRefCriteriaTest::test_criteria_within_recursion_depth[1-third_level0]",
+   "test/orm/test_relationship_criteria.py::SelfRefCriteriaTest::test_lazyload_sql",
+   "test/sql/test_compare.py::HasCacheKeySubclass::test_init_args_in_traversal[LoaderCriteriaOption]"
+  ]
+ },
+ "06652347f7737135a8f4237713c5a9511f978e27": {
+  "date": "2026-11-16",
+  "title": "Merge \"don't adapt subclass table to aliased columns in compound eager\" into main",
+  "tests": [
+   "test/orm/inheritance/test_relationship.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "d5d268db229811510393efe5babf3dffd2d009dd": {
+  "date": "2026-11-16",
+  "title": "Merge \"copy CTEs from all FROM locations when cloning select()\" into main",
+  "tests": [
+   "test/sql/test_external_traversal.py"
+  ],
+  "regressions": {},
+  "ran": 207,
+  "repaired": [
+   "test/sql/test_external_traversal.py::ClauseTest::test_clone_cte_not_in_columns[cloned_traverse-columns_with_only_columns]",
+   "test/sql/test_external_traversal.py::ClauseTest::test_clone_cte_not_in_columns[cloned_traverse-join_from]",
+   "test/sql/test_external_traversal.py::ClauseTest::test_clone_cte_not_in_columns[cloned_traverse-join_with_only_columns]",
+   "test/sql/test_external_traversal.py::ClauseTest::test_clone_cte_not_in_columns[cloned_traverse-select_from]",
+   "test/sql/test_external_traversal.py::ClauseTest::test_clone_cte_not_in_columns[cloned_traverse-select_from_grouping]",
+   "test/sql/test_external_traversal.py::ClauseTest::test_clone_cte_not_in_columns[cloned_traverse-select_from_join]",
+   "test/sql/test_external_traversal.py::ClauseTest::test_replace_from_with_join[<lambda>-SELECT a.x FROM a JOIN (b JOIN c ON b.id = c.id)...e9e1befc0]",
+   "test/sql/test_external_traversal.py::ClauseTest::test_replace_from_with_join[<lambda>-SELECT a.x FROM a JOIN (b JOIN c ON b.id = c.id)...e9e1befc1]"
+  ]
+ },
+ "fe8e67751891de18ba27171bbc8aa23b28bb8348": {
+  "date": "2026-11-15",
+  "title": "Merge \"Fix update_query_pairs with repeated key and sequence value\" into main",
+  "tests": [
+   "test/engine/test_parseconnect.py"
+  ],
+  "regressions": {},
+  "ran": 154,
+  "repaired": [
+   "test/engine/test_parseconnect.py::URLTest::test_update_query_pairs",
+   "test/engine/test_parseconnect.py::URLTest::test_update_query_pairs_append"
+  ]
+ },
+ "789437ba3258a1461b39484bc90853a41d3dc180": {
+  "date": "2026-11-15",
+  "title": "Merge \"Improve operator classes\" into main",
+  "tests": [
+   "test/sql/test_operators.py"
+  ],
+  "regressions": {},
+  "ran": 814,
+  "repaired": [
+   "test/sql/test_operators.py::OperatorClassTest::test_list_hstore[<lambda>-(xyz NOT IN (:xyz_1_1))]",
+   "test/sql/test_operators.py::OperatorClassTest::test_list_hstore[<lambda>-:param_1 = ALL (xyz)]",
+   "test/sql/test_operators.py::OperatorClassTest::test_list_hstore[<lambda>-:param_1 = ANY (xyz)]",
+   "test/sql/test_operators.py::OperatorClassTest::test_list_hstore[<lambda>-xyz IN (:xyz_1_1)]",
+   "test/sql/test_operators.py::OperatorClassTest::test_scalar_hstore[eq-IS NULL]",
+   "test/sql/test_operators.py::OperatorClassTest::test_scalar_hstore[is_distinct_from-IS DISTINCT FROM NULL]",
+   "test/sql/test_operators.py::OperatorClassTest::test_scalar_hstore[is_not_distinct_from-IS NOT DISTINCT FROM NULL]",
+   "test/sql/test_operators.py::OperatorClassTest::test_scalar_hstore[ne-IS NOT NULL]"
+  ]
+ },
+ "4f5ca4b21d515ad88a96839b3aec580b51694c74": {
+  "date": "2026-11-13",
+  "title": "Merge \"adapt correlated LATERAL for remaining loaders\" into main",
+  "tests": [
+   "test/orm/test_ac_relationships.py"
+  ],
+  "regressions": {},
+  "ran": 24,
+  "repaired": [
+   "test/orm/test_ac_relationships.py::LateralRelationshipCompileTest::test_from_aliased_parent[join]",
+   "test/orm/test_ac_relationships.py::LateralRelationshipCompileTest::test_from_aliased_parent[joinedload]",
+   "test/orm/test_ac_relationships.py::LateralRelationshipCompileTest::test_nested_joinedload_wrapped",
+   "test/orm/test_ac_relationships.py::LateralRelationshipCompileTest::test_orm_join[aliased]"
+  ]
+ },
+ "0864f02ac3736f731cafc8f4c80a40e51d614922": {
+  "date": "2026-11-13",
+  "title": "Merge \"adapt correlated LATERAL within nested joined eager load\" into main",
+  "tests": [
+   "test/orm/test_ac_relationships.py",
+   "test/sql/test_external_traversal.py"
+  ],
+  "regressions": {},
+  "ran": 211,
+  "repaired": [
+   "test/orm/test_ac_relationships.py::LateralRelationshipCompileTest::test_joinedload_wrapped[m2o_distinct]",
+   "test/orm/test_ac_relationships.py::LateralRelationshipCompileTest::test_joinedload_wrapped[m2o_group_by]",
+   "test/orm/test_ac_relationships.py::LateralRelationshipCompileTest::test_joinedload_wrapped[o2m_limit]",
+   "test/orm/test_ac_relationships.py::LateralRelationshipCompileTest::test_joinedload_wrapped_own_from_not_adapted",
+   "test/sql/test_external_traversal.py::SpliceJoinsTest::test_splice_lateral_correlated[aliased_lateral]",
+   "test/sql/test_external_traversal.py::SpliceJoinsTest::test_splice_lateral_correlated[auto]",
+   "test/sql/test_external_traversal.py::SpliceJoinsTest::test_splice_lateral_correlated[explicit]",
+   "test/sql/test_external_traversal.py::SpliceJoinsTest::test_splice_lateral_correlated[explicit_except]",
+   "test/sql/test_external_traversal.py::SpliceJoinsTest::test_splice_lateral_correlated[nested]",
+   "test/sql/test_external_traversal.py::SpliceJoinsTest::test_splice_lateral_own_from_not_adapted"
+  ]
+ },
+ "5fb557889df5ab52c0c0feb31ce32af998987b53": {
+  "date": "2026-11-13",
+  "title": "Merge \"don't use DefaultGenerator as dataclass scalar default\" into main",
+  "tests": [
+   "test/orm/declarative/test_dc_transforms.py",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py"
+  ],
+  "regressions": {
+   "679372836fe7343683248467d276036a6d6f1673": {
+    "date": "2026-11-02",
+    "title": "Merge \"flush dataclass defaults for use_existing_column\" into main",
+    "tests": [
+     "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_orm_insert_sentinel[True]",
+     "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_orm_insert_sentinel[True]"
+    ],
+    "same failure": true,
+    "message": "sqlalchemy.exc.ProgrammingError: (sqlite3.ProgrammingError) Error binding parameter 2: type '_InsertSentinelColumnDefault' is not supported\n[SQL: INSERT INTO a (data, _sentinel) VALUES (?, ?), (?, ?) RETURNING id, _sentinel]\n[parameters: ('d1', _InsertSentinelColumnDefault(None), 'd2', _InsertSentinelColumnDefault(None))]\n(Background on this error at: https://sqlalche.me/e/21/f405)",
+    "message at the change": "sqlalchemy.exc.ProgrammingError: (sqlite3.ProgrammingError) Error binding parameter 2: type '_InsertSentinelColumnDefault' is not supported\n[SQL: INSERT INTO a (data, _sentinel) VALUES (?, ?), (?, ?) RETURNING id, _sentinel]\n[parameters: ('d1', _InsertSentinelColumnDefault(None), 'd2', _InsertSentinelColumnDefault(None))]\n(Background on this error at: https://sqlalche.me/e/21/f405)"
+   }
+  },
+  "ran": 786,
+  "repaired": [
+   "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_default_generator_as_default[True-column_default]",
+   "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_default_generator_as_default[True-sequence]",
+   "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_orm_insert_sentinel[True]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_default_generator_as_default[True-column_default]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_default_generator_as_default[True-sequence]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_orm_insert_sentinel[True]"
+  ]
+ },
+ "b857e33350bdbb588bdf4db5ef77f2a91d62cb7f": {
+  "date": "2026-11-13",
+  "title": "skip other sessions' locked rows in mssql pk reflection",
+  "tests": [
+   "test/dialect/mssql/test_reflection.py"
+  ],
+  "regressions": {},
+  "ran": 28,
+  "repaired": []
+ },
+ "4e974a083b5258bcb5817e430bc3b4c441d715a7": {
+  "date": "2026-11-11",
+  "title": "order post_update FK clear after child save, before parent delete",
+  "tests": [
+   "test/orm/test_cycles.py"
+  ],
+  "regressions": {},
+  "ran": 40,
+  "repaired": [
+   "test/orm/test_cycles.py::OneToManyManyToOneTest_legacy_style::test_no_double_update_on_delete_bidirectional_post_update",
+   "test/orm/test_cycles.py::OneToManyManyToOneTest_legacy_style::test_no_double_update_on_delete_bidirectional_post_update_dirty",
+   "test/orm/test_cycles.py::OneToManyManyToOneTest_new_style::test_no_double_update_on_delete_bidirectional_post_update",
+   "test/orm/test_cycles.py::OneToManyManyToOneTest_new_style::test_no_double_update_on_delete_bidirectional_post_update_dirty",
+   "test/orm/test_cycles.py::SelfReferentialPostUpdateTest::test_o2m_post_update_delete_parent"
+  ]
+ },
+ "cd2eccb7f2c64be2b703348af95ea846c443918a": {
+  "date": "2026-11-10",
+  "title": "Merge \"omit unrelated options from top level selectin polymorphic loads\" into main",
+  "tests": [
+   "test/orm/inheritance/test_poly_loading.py"
+  ],
+  "regressions": {},
+  "ran": 80,
+  "repaired": [
+   "test/orm/inheritance/test_poly_loading.py::OptionsAgainstOtherRootEntityTest::test_options_against_aliased_root[defer-aliased]",
+   "test/orm/inheritance/test_poly_loading.py::OptionsAgainstOtherRootEntityTest::test_options_against_aliased_root[defer-wp]",
+   "test/orm/inheritance/test_poly_loading.py::OptionsAgainstOtherRootEntityTest::test_options_against_aliased_root[defer-wp_aliased]",
+   "test/orm/inheritance/test_poly_loading.py::OptionsAgainstOtherRootEntityTest::test_options_against_aliased_root[joinedload-aliased]",
+   "test/orm/inheritance/test_poly_loading.py::OptionsAgainstOtherRootEntityTest::test_options_against_aliased_root[joinedload-wp]",
+   "test/orm/inheritance/test_poly_loading.py::OptionsAgainstOtherRootEntityTest::test_options_against_aliased_root[joinedload-wp_aliased]",
+   "test/orm/inheritance/test_poly_loading.py::OptionsAgainstOtherRootEntityTest::test_options_against_aliased_root[load_only-aliased]",
+   "test/orm/inheritance/test_poly_loading.py::OptionsAgainstOtherRootEntityTest::test_options_against_aliased_root[load_only-wp]",
+   "test/orm/inheritance/test_poly_loading.py::OptionsAgainstOtherRootEntityTest::test_options_against_aliased_root[load_only-wp_aliased]",
+   "test/orm/inheritance/test_poly_loading.py::OptionsAgainstOtherRootEntityTest::test_options_against_aliased_root[selectinload-aliased]",
+   "test/orm/inheritance/test_poly_loading.py::OptionsAgainstOtherRootEntityTest::test_options_against_aliased_root[selectinload-wp]",
+   "test/orm/inheritance/test_poly_loading.py::OptionsAgainstOtherRootEntityTest::test_options_against_aliased_root[selectinload-wp_aliased]",
+   "test/orm/inheritance/test_poly_loading.py::OptionsAgainstOtherRootEntityTest::test_options_against_aliased_root[selectinload_nested-aliased]",
+   "test/orm/inheritance/test_poly_loading.py::OptionsAgainstOtherRootEntityTest::test_options_against_aliased_root[selectinload_nested-wp]",
+   "test/orm/inheritance/test_poly_loading.py::OptionsAgainstOtherRootEntityTest::test_options_against_aliased_root[selectinload_nested-wp_aliased]",
+   "test/orm/inheritance/test_poly_loading.py::OptionsAgainstOtherRootEntityTest::test_options_against_aliased_root[undefer-aliased]",
+   "test/orm/inheritance/test_poly_loading.py::OptionsAgainstOtherRootEntityTest::test_options_against_aliased_root[undefer-wp]",
+   "test/orm/inheritance/test_poly_loading.py::OptionsAgainstOtherRootEntityTest::test_options_against_aliased_root[undefer-wp_aliased]",
+   "test/orm/inheritance/test_poly_loading.py::OptionsAgainstOtherRootEntityTest::test_options_against_other_entity"
+  ]
+ },
+ "5a7032b5b0b0e4e59e878144f28644785fe30fe2": {
+  "date": "2026-11-10",
+  "title": "Merge \"use cached options for subqueryload\" into main",
+  "tests": [
+   "test/orm/test_subquery_relations.py"
+  ],
+  "regressions": {},
+  "ran": 123,
+  "repaired": [
+   "test/orm/test_subquery_relations.py::NestedOptsUnderAliasedSubqloadCachedTest::test_nested_opts[alias_root-load_only]",
+   "test/orm/test_subquery_relations.py::NestedOptsUnderAliasedSubqloadCachedTest::test_nested_opts[alias_root-selectinload]",
+   "test/orm/test_subquery_relations.py::NestedOptsUnderAliasedSubqloadCachedTest::test_nested_opts[alias_root-subqueryload]",
+   "test/orm/test_subquery_relations.py::NestedOptsUnderAliasedSubqloadCachedTest::test_nested_opts[alias_root-undefer]",
+   "test/orm/test_subquery_relations.py::NestedOptsUnderAliasedSubqloadCachedTest::test_nested_opts[not_alias_root-load_only]",
+   "test/orm/test_subquery_relations.py::NestedOptsUnderAliasedSubqloadCachedTest::test_nested_opts[not_alias_root-selectinload]",
+   "test/orm/test_subquery_relations.py::NestedOptsUnderAliasedSubqloadCachedTest::test_nested_opts[not_alias_root-subqueryload]",
+   "test/orm/test_subquery_relations.py::NestedOptsUnderAliasedSubqloadCachedTest::test_nested_opts[not_alias_root-undefer]",
+   "test/orm/test_subquery_relations.py::NestedOptsUnderAliasedSubqloadCachedTest::test_nested_opts_w_criteria[nested]",
+   "test/orm/test_subquery_relations.py::NestedOptsUnderAliasedSubqloadCachedTest::test_nested_opts_w_criteria[outer]",
+   "test/orm/test_subquery_relations.py::NestedOptsUnderAliasedSubqloadCachedTest::test_nested_opts_w_different_parent_stmts[alias_root-order0]",
+   "test/orm/test_subquery_relations.py::NestedOptsUnderAliasedSubqloadCachedTest::test_nested_opts_w_different_parent_stmts[alias_root-order1]",
+   "test/orm/test_subquery_relations.py::NestedOptsUnderAliasedSubqloadCachedTest::test_nested_opts_w_different_parent_stmts[not_alias_root-order0]",
+   "test/orm/test_subquery_relations.py::NestedOptsUnderAliasedSubqloadCachedTest::test_nested_opts_w_different_parent_stmts[not_alias_root-order1]"
+  ]
+ },
+ "882f5dc53346419f857e3aa5efc9775a5d3f9421": {
+  "date": "2026-11-10",
+  "title": "Merge \"use cached options for selectin polymorphic loads\" into main",
+  "tests": [
+   "test/orm/inheritance/test_poly_loading.py"
+  ],
+  "regressions": {},
+  "ran": 61,
+  "repaired": [
+   "test/orm/inheritance/test_poly_loading.py::NestedOptsUnderSelectinPolyCachedTest::test_nested_opts_w_different_parent_stmts[not_use_criteria-order0]",
+   "test/orm/inheritance/test_poly_loading.py::NestedOptsUnderSelectinPolyCachedTest::test_nested_opts_w_different_parent_stmts[not_use_criteria-order1]",
+   "test/orm/inheritance/test_poly_loading.py::NestedOptsUnderSelectinPolyCachedTest::test_nested_opts_w_different_parent_stmts[use_criteria-order0]",
+   "test/orm/inheritance/test_poly_loading.py::NestedOptsUnderSelectinPolyCachedTest::test_nested_opts_w_different_parent_stmts[use_criteria-order1]"
+  ]
+ },
+ "babad5f9065472310c5c018337389357c388712a": {
+  "date": "2026-11-09",
+  "title": "Merge \"log cancellation of terminate() at debug level\" into main",
+  "tests": [
+   "test/engine/test_pool.py"
+  ],
+  "regressions": {},
+  "ran": 151,
+  "repaired": [
+   "test/engine/test_pool.py::QueuePoolTest::test_close_connection_logging[has_terminate-terminate-cancelled]"
+  ]
+ },
+ "0a2d36000e6b5a1112d194f15d20f6d3f1e43774": {
+  "date": "2026-11-09",
+  "title": "Merge \"apply override binds to previously collected parameters\" into main",
+  "tests": [
+   "test/orm/test_relationship_criteria.py",
+   "test/sql/test_compare.py"
+  ],
+  "regressions": {},
+  "ran": 436,
+  "repaired": [
+   "test/orm/test_relationship_criteria.py::RelationshipCriteriaTest::test_local_criteria_aliased_subquery_cached[lazyload]",
+   "test/orm/test_relationship_criteria.py::RelationshipCriteriaTest::test_local_criteria_aliased_subquery_cached[selectinload]",
+   "test/orm/test_relationship_criteria.py::RelationshipCriteriaTest::test_nested_criteria_aliased_subquery_cached[lazyload]",
+   "test/orm/test_relationship_criteria.py::RelationshipCriteriaTest::test_nested_criteria_aliased_subquery_cached[selectinload]",
+   "test/sql/test_compare.py::CacheKeyTest::test_apply_params_to_element_previously_visited"
+  ]
+ },
+ "4b13b4a246f3c53b8ed717648194f8893e70ff30": {
+  "date": "2026-11-07",
+  "title": "docs: resolve various small comment 'codespell' reports (#13723)",
+  "tests": [
+   "test/dialect/mssql/test_query.py",
+   "test/orm/inheritance/test_single.py",
+   "test/sql/test_select.py"
+  ],
+  "regressions": {},
+  "ran": 162,
+  "repaired": []
+ },
+ "2918faf29c58e027091e9aba881ceb9179ceccb9": {
+  "date": "2026-11-07",
+  "title": "Merge \"include correlate(None), correlate_except(None) in Select cache key\" into main",
+  "tests": [
+   "test/sql/test_compare.py",
+   "test/sql/test_compiler.py"
+  ],
+  "regressions": {},
+  "ran": 785,
+  "repaired": [
+   "test/sql/test_compare.py::CacheKeyTest::test_cache_key",
+   "test/sql/test_compare.py::CompareAndCopyTest::test_compare_labels",
+   "test/sql/test_compiler.py::CorrelateTest::test_correlate_none_cached[auto]",
+   "test/sql/test_compiler.py::CorrelateTest::test_correlate_none_cached[except_none]",
+   "test/sql/test_compiler.py::CorrelateTest::test_correlate_none_cached[none]"
+  ]
+ },
+ "cd10f43e3f91e2377968225ef3b654a9f02897d2": {
+  "date": "2026-11-06",
+  "title": "postgresql: reflect tsquery and regconfig columns",
+  "tests": [
+   "test/dialect/postgresql/test_reflection.py"
+  ],
+  "regressions": {},
+  "ran": 36,
+  "repaired": [
+   "test/dialect/postgresql/test_reflection.py::CustomTypeReflectionTest::test_tsquery_and_regconfig_reflected"
+  ]
+ },
+ "9beced5540457089870116c5af7295cf3f2bbfcb": {
+  "date": "2026-11-03",
+  "title": "Merge \"Add SessionTransaction.connections and bound_connection()\" into main",
+  "tests": [
+   "test/ext/asyncio/test_session.py",
+   "test/orm/test_transaction.py"
+  ],
+  "regressions": {},
+  "ran": 394,
+  "repaired": [
+   "test/orm/test_transaction.py::TransactionConnectionsTest_sqlite+pysqlite_3_45_1::test_closed_transaction",
+   "test/orm/test_transaction.py::TransactionConnectionsTest_sqlite+pysqlite_3_45_1::test_connection_bind",
+   "test/orm/test_transaction.py::TransactionConnectionsTest_sqlite+pysqlite_3_45_1::test_engine_bind",
+   "test/orm/test_transaction.py::TransactionConnectionsTest_sqlite+pysqlite_3_45_1::test_inactive_transaction",
+   "test/orm/test_transaction.py::TransactionConnectionsTest_sqlite+pysqlite_3_45_1::test_invalidated_connection",
+   "test/orm/test_transaction.py::TransactionConnectionsTest_sqlite+pysqlite_3_45_1::test_multiple_binds",
+   "test/orm/test_transaction.py::TransactionConnectionsTest_sqlite+pysqlite_3_45_1::test_none_acquired",
+   "test/orm/test_transaction.py::TransactionConnectionsTest_sqlite+pysqlite_3_45_1::test_option_engine_bind",
+   "test/orm/test_transaction.py::TransactionConnectionsTest_sqlite+pysqlite_3_45_1::test_same_engine_bind_and_binds",
+   "test/orm/test_transaction.py::TransactionConnectionsTest_sqlite+pysqlite_3_45_1::test_snapshot",
+   "test/orm/test_transaction.py::TransactionConnectionsTest_sqlite+pysqlite_3_45_1::test_subtransaction_uses_parent"
+  ]
+ },
+ "a1a59d3a04105c9d57ca4ab1abea47b1496f5de7": {
+  "date": "2026-11-03",
+  "title": "Fix URL.difference_update_query() consuming an iterable twice",
+  "tests": [
+   "test/engine/test_parseconnect.py"
+  ],
+  "regressions": {},
+  "ran": 151,
+  "repaired": [
+   "test/engine/test_parseconnect.py::URLTest::test_difference_update_query_generator"
+  ]
+ },
+ "10901e3102260d0b39df253bdfc88fb57e244969": {
+  "date": "2026-11-03",
+  "title": "use object_id() to resolve mssql temp table names for reflection",
+  "tests": [
+   "test/dialect/mssql/test_reflection.py"
+  ],
+  "regressions": {},
+  "ran": 28,
+  "repaired": []
+ },
+ "57ddc05ffafeec2ea81237dcdf51a0ac02fb589b": {
+  "date": "2026-11-02",
+  "title": "Merge \"raise for differing of_type() targets on same relationship\" into main",
+  "tests": [
+   "test/orm/test_of_type.py"
+  ],
+  "regressions": {},
+  "ran": 123,
+  "repaired": [
+   "test/orm/test_of_type.py::MultipleOfTypeTest::test_differing_targets_raise[aliased_aliased-contains_eager]",
+   "test/orm/test_of_type.py::MultipleOfTypeTest::test_differing_targets_raise[aliased_aliased-joined]",
+   "test/orm/test_of_type.py::MultipleOfTypeTest::test_differing_targets_raise[aliased_aliased-selectin]",
+   "test/orm/test_of_type.py::MultipleOfTypeTest::test_differing_targets_raise[plain_aliased-contains_eager]",
+   "test/orm/test_of_type.py::MultipleOfTypeTest::test_differing_targets_raise[plain_aliased-joined]",
+   "test/orm/test_of_type.py::MultipleOfTypeTest::test_differing_targets_raise[plain_aliased-selectin]"
+  ]
+ },
+ "24c2817c055d3e756e4202dbf2dd768bfaa07b10": {
+  "date": "2026-11-02",
+  "title": "Merge \"group _OverrideBinds as its wrapped element\" into main",
+  "tests": [
+   "test/orm/test_relationship_criteria.py",
+   "test/sql/test_compare.py"
+  ],
+  "regressions": {},
+  "ran": 431,
+  "repaired": [
+   "test/orm/test_relationship_criteria.py::RelationshipCriteriaTest::test_local_criteria_or_grouping_cached[lazyload]",
+   "test/orm/test_relationship_criteria.py::RelationshipCriteriaTest::test_local_criteria_or_grouping_cached[selectinload]",
+   "test/orm/test_relationship_criteria.py::RelationshipCriteriaTest::test_local_criteria_or_grouping_cached[subqueryload]",
+   "test/sql/test_compare.py::CacheKeyTest::test_apply_params_to_element_self_group[<lambda>-<lambda>-(a.a + :a_1) * :param_1-<lambda>]",
+   "test/sql/test_compare.py::CacheKeyTest::test_apply_params_to_element_self_group[<lambda>-<lambda>-NOT (a.a = :a_1 OR a.b = :b_1)-<lambda>]",
+   "test/sql/test_compare.py::CacheKeyTest::test_apply_params_to_element_self_group[<lambda>-<lambda>-a.a > :a_1 AND (a.a = :a_2 OR a.b = :b_1)-<lambda>]"
+  ]
+ },
+ "7a05a08b6fab11d77bd986280cfa14a688cefa1b": {
+  "date": "2026-11-02",
+  "title": "Merge \"allow Column to be assigned to a wider Named annotation\" into main",
+  "tests": [
+   "test/sql/test_typed_froms.py"
+  ],
+  "regressions": {},
+  "ran": 48,
+  "repaired": []
+ },
+ "abdfa88f85923227aa428535ffad51efd61b1bd1": {
+  "date": "2026-11-02",
+  "title": "Merge \"use asyncio.timeout() for AsyncAdaptedQueue waits on py311\" into main",
+  "tests": [
+   "test/base/test_concurrency.py"
+  ],
+  "regressions": {},
+  "ran": 17,
+  "repaired": []
+ },
+ "679372836fe7343683248467d276036a6d6f1673": {
+  "date": "2026-11-02",
+  "title": "Merge \"flush dataclass defaults for use_existing_column\" into main",
+  "tests": [
+   "test/orm/declarative/test_dc_transforms.py",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py",
+   "test/sql/test_metadata.py"
+  ],
+  "regressions": {},
+  "ran": 1470,
+  "repaired": [
+   "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_column_property_default_persisted[True]",
+   "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_use_existing_column_default[True-not_use_attr_init-not_parent_default]",
+   "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_use_existing_column_default[True-not_use_attr_init-parent_default]",
+   "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_use_existing_column_default[True-use_attr_init-not_parent_default]",
+   "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_use_existing_column_default[True-use_attr_init-parent_default]",
+   "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_use_existing_column_default_explicit_none[True]",
+   "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_use_existing_column_default_refresh_flush[True]",
+   "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_use_existing_column_default_siblings[True]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_column_property_default_persisted[True]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_use_existing_column_default[True-not_use_attr_init-not_parent_default]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_use_existing_column_default[True-not_use_attr_init-parent_default]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_use_existing_column_default[True-use_attr_init-not_parent_default]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_use_existing_column_default[True-use_attr_init-parent_default]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_use_existing_column_default_explicit_none[True]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_use_existing_column_default_refresh_flush[True]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_use_existing_column_default_siblings[True]",
+   "test/sql/test_metadata.py::ColumnDefaultsTest::test_compare",
+   "test/sql/test_metadata.py::ColumnDefaultsTest::test_compare_argument",
+   "test/sql/test_metadata.py::ColumnDefaultsTest::test_compare_argument_sentinel",
+   "test/sql/test_metadata.py::ColumnDefaultsTest::test_compare_copy"
+  ]
+ },
+ "4766e1e1e62da74c1574f0df95f6cac88a571e8f": {
+  "date": "2026-11-02",
+  "title": "apply savepoint execution options once",
+  "tests": [
+   "test/orm/test_transaction.py"
+  ],
+  "regressions": {},
+  "ran": 240,
+  "repaired": []
+ },
+ "1b20ec2056c1bde92c618c5b5507f213b8527483": {
+  "date": "2026-11-01",
+  "title": "Merge \"give fairy_ref a callback so GC clears it early\" into main",
+  "tests": [
+   "test/engine/test_pool.py"
+  ],
+  "regressions": {},
+  "ran": 139,
+  "repaired": []
+ },
+ "c6494316e0b42b724433cd0d14491f3c229ba14f": {
+  "date": "2026-10-30",
+  "title": "Merge \"validate FK keyword phrases by character, not by keyword list\" into main",
+  "tests": [
+   "test/dialect/oracle/test_compiler.py",
+   "test/dialect/postgresql/test_compiler.py",
+   "test/sql/test_compiler.py"
+  ],
+  "regressions": {},
+  "ran": 952,
+  "repaired": [
+   "test/dialect/oracle/test_compiler.py::CompileTest::test_fk_ondelete_validated",
+   "test/dialect/postgresql/test_compiler.py::CompileTest::test_create_foreign_key_constraint_ondelete_column_list_validated[SET NULL (a)); DROP TABLE pktable; --(b)-None]",
+   "test/sql/test_compiler.py::DDLTest::test_fk_illegal_sql_phrases[ CASCADE-match]",
+   "test/sql/test_compiler.py::DDLTest::test_fk_illegal_sql_phrases[\"CASCADE\"-match]",
+   "test/sql/test_compiler.py::DDLTest::test_fk_illegal_sql_phrases['CASCADE'-match]",
+   "test/sql/test_compiler.py::DDLTest::test_fk_illegal_sql_phrases[-match]",
+   "test/sql/test_compiler.py::DDLTest::test_fk_illegal_sql_phrases[CASCADE -- comment-match]",
+   "test/sql/test_compiler.py::DDLTest::test_fk_illegal_sql_phrases[CASCADE -match]",
+   "test/sql/test_compiler.py::DDLTest::test_fk_illegal_sql_phrases[CASCADE /* comment */-match]",
+   "test/sql/test_compiler.py::DDLTest::test_fk_illegal_sql_phrases[CASCADE; DROP TABLE b-match]",
+   "test/sql/test_compiler.py::DDLTest::test_fk_illegal_sql_phrases[SET NULL(postgresql_db.some_column)-match]",
+   "test/sql/test_compiler.py::DDLTest::test_fk_keyword_phrases[CASCADE-initially-INITIALLY]",
+   "test/sql/test_compiler.py::DDLTest::test_fk_keyword_phrases[SET NULL-initially-INITIALLY]",
+   "test/sql/test_compiler.py::DDLTest::test_fk_keyword_phrases[SOME FUTURE KEYWORD-initially-INITIALLY]",
+   "test/sql/test_compiler.py::DDLTest::test_fk_keyword_phrases[SOME FUTURE KEYWORD-ondelete-ON DELETE]",
+   "test/sql/test_compiler.py::DDLTest::test_fk_keyword_phrases[SOME FUTURE KEYWORD-onupdate-ON UPDATE]",
+   "test/sql/test_compiler.py::DDLTest::test_fk_keyword_phrases[set  default-initially-INITIALLY]",
+   "test/sql/test_compiler.py::DDLTest::test_fk_keyword_phrases[set  default-ondelete-ON DELETE]",
+   "test/sql/test_compiler.py::DDLTest::test_fk_keyword_phrases[set  default-onupdate-ON UPDATE]"
+  ]
+ },
+ "0cd0748ae333e4c0ca10e8ae24c7ecea85eeaec4": {
+  "date": "2026-10-30",
+  "title": "honor Connection class-level events when engine has none",
+  "tests": [
+   "test/engine/test_execute.py"
+  ],
+  "regressions": {},
+  "ran": 178,
+  "repaired": [
+   "test/engine/test_execute.py::EngineEventsTest::test_connection_clslevel_events[not_engine_has_events]",
+   "test/engine/test_execute.py::EngineEventsTest::test_connection_clslevel_events_after_connect[not_engine_has_events]"
+  ]
+ },
+ "2d8e64920e61872d40ccf8430d289ab1cb4688b5": {
+  "date": "2026-10-29",
+  "title": "Merge \"don't treat is_ / is_not as COMPARISON operators\" into main",
+  "tests": [
+   "test/sql/test_operators.py"
+  ],
+  "regressions": {},
+  "ran": 805,
+  "repaired": [
+   "test/sql/test_operators.py::OperatorClassTest::test_is_is_not_are_base_operators[is_-IS NULL]",
+   "test/sql/test_operators.py::OperatorClassTest::test_is_is_not_are_base_operators[is_not-IS NOT NULL]",
+   "test/sql/test_operators.py::OperatorClassTest::test_is_is_not_hstore"
+  ]
+ },
+ "5c2970e9e5cb233ed530c274d96c73ebdbdbfc8a": {
+  "date": "2026-10-26",
+  "title": "Merge \"honor hide_parameters in Connection._cursor_execute()\" into main",
+  "tests": [
+   "test/engine/test_logging.py"
+  ],
+  "regressions": {},
+  "ran": 79,
+  "repaired": [
+   "test/engine/test_logging.py::LogParamsTest_sqlite+pysqlite_3_45_1::test_log_column_default_large_parameter",
+   "test/engine/test_logging.py::LogParamsTest_sqlite+pysqlite_3_45_1::test_log_column_default_parameters[hide_parameters]"
+  ]
+ },
+ "df5fa627fb37b4b7cda15e4c6fc8b2efb1ba1bd1": {
+  "date": "2026-10-26",
+  "title": "adapt secondaryjoin to aliased target for m2m selectinload",
+  "tests": [
+   "test/orm/test_selectin_relations.py"
+  ],
+  "regressions": {},
+  "ran": 139,
+  "repaired": [
+   "test/orm/_join_criteria_fixtures.py::test::orm::test_selectin_relations::JoinCriteriaTest::test_m2m_plain[aliased]",
+   "test/orm/_join_criteria_fixtures.py::test::orm::test_selectin_relations::JoinCriteriaTest::test_m2m_plain[subclass]",
+   "test/orm/_join_criteria_fixtures.py::test::orm::test_selectin_relations::JoinCriteriaTest::test_m2m_secondaryjoin_criteria_on_secondary[aliased]",
+   "test/orm/_join_criteria_fixtures.py::test::orm::test_selectin_relations::JoinCriteriaTest::test_m2m_secondaryjoin_criteria_on_secondary[subclass]",
+   "test/orm/_join_criteria_fixtures.py::test::orm::test_selectin_relations::JoinCriteriaTest::test_m2m_secondaryjoin_criteria_on_target[aliased]",
+   "test/orm/_join_criteria_fixtures.py::test::orm::test_selectin_relations::JoinCriteriaTest::test_m2m_secondaryjoin_criteria_on_target[subclass]",
+   "test/orm/test_selectin_relations.py::M2MOmitJoinTest_sqlite+pysqlite_3_45_1::test_m2m_selectin_of_type_aliased"
+  ]
+ },
+ "7663f5c48a2b2bbad70d3d79a86ae098605bb315": {
+  "date": "2026-10-26",
+  "title": "accept plain collection type for relationship default_factory",
+  "tests": [
+   "test/orm/declarative/test_dc_transforms.py",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py"
+  ],
+  "regressions": {},
+  "ran": 738,
+  "repaired": [
+   "test/orm/declarative/test_dc_transforms.py::RelationshipDefaultFactoryTest::test_no_funny_business_custom_collection[keyed_dict_list]",
+   "test/orm/declarative/test_dc_transforms.py::RelationshipDefaultFactoryTest::test_no_funny_business_custom_collection[keyed_dict_separate_class]",
+   "test/orm/declarative/test_dc_transforms.py::RelationshipDefaultFactoryTest::test_no_funny_business_custom_collection[list_subclass_set]",
+   "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_default_factory_custom_collection[False-plain-attr_keyed_dict]",
+   "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_default_factory_custom_collection[False-plain-col_keyed_dict]",
+   "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_default_factory_custom_collection[False-plain-list_subclass]",
+   "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_default_factory_custom_collection[False-plain-set_subclass]",
+   "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_default_factory_custom_collection[True-plain-attr_keyed_dict]",
+   "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_default_factory_custom_collection[True-plain-col_keyed_dict]",
+   "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_default_factory_custom_collection[True-plain-list_subclass]",
+   "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_default_factory_custom_collection[True-plain-set_subclass]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::RelationshipDefaultFactoryTest::test_no_funny_business_custom_collection[keyed_dict_list]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::RelationshipDefaultFactoryTest::test_no_funny_business_custom_collection[keyed_dict_separate_class]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::RelationshipDefaultFactoryTest::test_no_funny_business_custom_collection[list_subclass_set]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_default_factory_custom_collection[False-plain-attr_keyed_dict]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_default_factory_custom_collection[False-plain-col_keyed_dict]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_default_factory_custom_collection[False-plain-list_subclass]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_default_factory_custom_collection[False-plain-set_subclass]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_default_factory_custom_collection[True-plain-attr_keyed_dict]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_default_factory_custom_collection[True-plain-col_keyed_dict]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_default_factory_custom_collection[True-plain-list_subclass]",
+   "test/orm/declarative/test_dc_transforms_future_anno_sync.py::UseDescriptorDefaultsTest::test_default_factory_custom_collection[True-plain-set_subclass]"
+  ]
+ },
+ "10f4d1e2d706a7722ca78e79ce05b00333a7aa5b": {
+  "date": "2026-10-23",
+  "title": "disable autoflush within Session.merge_all()",
+  "tests": [
+   "test/orm/test_merge.py"
+  ],
+  "regressions": {},
+  "ran": 151,
+  "repaired": [
+   "test/orm/test_merge.py::MergeTest::test_resolve_conflicts_pending[merge_all]",
+   "test/orm/test_merge.py::MergeTest::test_resolve_conflicts_persistent[merge_all]",
+   "test/orm/test_merge.py::MergeTest::test_transient_to_pending_collection[merge_all]"
+  ]
+ },
+ "69e49c9c07e434b479a250eaf15fa7f8136123a4": {
+  "date": "2026-10-22",
+  "title": "don't apply loader criteria within its own criteria at any level",
+  "tests": [
+   "test/orm/test_relationship_criteria.py"
+  ],
+  "regressions": {},
+  "ran": 153,
+  "repaired": [
+   "test/orm/test_relationship_criteria.py::LoaderCriteriaTest::test_mutual_criteria_compile[explicit-address-SELECT addresses.id FROM addresses WHERE EXISTS ...4f3d7302]",
+   "test/orm/test_relationship_criteria.py::LoaderCriteriaTest::test_mutual_criteria_compile[explicit-user-SELECT users.id FROM users WHERE EXISTS (SELECT ...cecdcb1a]",
+   "test/orm/test_relationship_criteria.py::LoaderCriteriaTest::test_mutual_criteria_compile[relationship-address-SELECT addresses.id FROM addresses WHERE EXISTS ...89ddfd16]",
+   "test/orm/test_relationship_criteria.py::LoaderCriteriaTest::test_mutual_criteria_compile[relationship-user-SELECT users.id FROM users WHERE EXISTS (SELECT ...c42f28f9]",
+   "test/orm/test_relationship_criteria.py::LoaderCriteriaTest::test_mutual_criteria_execute[explicit-address-expected3]",
+   "test/orm/test_relationship_criteria.py::LoaderCriteriaTest::test_mutual_criteria_execute[explicit-user-expected2]",
+   "test/orm/test_relationship_criteria.py::LoaderCriteriaTest::test_mutual_criteria_execute[relationship-address-expected1]",
+   "test/orm/test_relationship_criteria.py::LoaderCriteriaTest::test_mutual_criteria_execute[relationship-user-expected0]"
+  ]
+ },
+ "cab7d900f624ce8fa8b1784060e53ef039142252": {
+  "date": "2026-10-21",
+  "title": "Merge \"escape backslashes in mysql enum/set value rendering\" into main",
+  "tests": [
+   "test/dialect/mysql/test_types.py"
+  ],
+  "regressions": {},
+  "ran": 132,
+  "repaired": [
+   "test/dialect/mysql/test_types.py::TypeCompileTest::test_enum_set_backslash_escaping[type_0-ENUM('a','b\\\\\\\\')]",
+   "test/dialect/mysql/test_types.py::TypeCompileTest::test_enum_set_backslash_escaping[type_1-SET('a\\\\\\\\','b')]",
+   "test/dialect/mysql/test_types.py::TypeCompileTest::test_enum_set_backslash_escaping[type_2-ENUM('O''Brien','x\\\\\\\\y')]"
+  ]
+ },
+ "6721d16d5ff2b35630b81b75e2d1ac4a35137cff": {
+  "date": "2026-10-21",
+  "title": "Merge \"don't emit SQL when checking replaced identity in flush\" into main",
+  "tests": [
+   "test/orm/test_session.py"
+  ],
+  "regressions": {},
+  "ran": 247,
+  "repaired": [
+   "test/orm/test_session.py::ReplaceStaleIdentityTest::test_replace_expired_identity_emits_no_sql",
+   "test/orm/test_session.py::ReplaceStaleIdentityTest::test_replace_expired_identity_gc_during_flush"
+  ]
+ },
+ "ca87553c6aa3661f3fc72ea20d93eac498c21a12": {
+  "date": "2026-10-21",
+  "title": "Merge \"apply WHERE-located entity criteria only for non-correlated FROMs\" into main",
+  "tests": [
+   "test/orm/inheritance/test_single.py",
+   "test/orm/test_relationship_criteria.py"
+  ],
+  "regressions": {},
+  "ran": 243,
+  "repaired": [
+   "test/orm/inheritance/test_single.py::RelationshipToSingleTest::test_correlated_single_inh_entity[scalar_subquery_in_columns]",
+   "test/orm/inheritance/test_single.py::RelationshipToSingleTest::test_correlated_single_inh_entity[where_exists]",
+   "test/orm/test_relationship_criteria.py::LoaderCriteriaTest::test_criteria_not_applied_to_correlated_entity[aliased]",
+   "test/orm/test_relationship_criteria.py::LoaderCriteriaTest::test_criteria_not_applied_to_correlated_entity[correlate_except]",
+   "test/orm/test_relationship_criteria.py::LoaderCriteriaTest::test_criteria_not_applied_to_correlated_entity[delete]",
+   "test/orm/test_relationship_criteria.py::LoaderCriteriaTest::test_criteria_not_applied_to_correlated_entity[explicit_correlate_two_levels]",
+   "test/orm/test_relationship_criteria.py::LoaderCriteriaTest::test_criteria_not_applied_to_correlated_entity[lateral]",
+   "test/orm/test_relationship_criteria.py::LoaderCriteriaTest::test_criteria_not_applied_to_correlated_entity[scalar_subquery_in_columns]",
+   "test/orm/test_relationship_criteria.py::LoaderCriteriaTest::test_criteria_not_applied_to_correlated_entity[update]",
+   "test/orm/test_relationship_criteria.py::LoaderCriteriaTest::test_criteria_not_applied_to_correlated_entity[where_exists]",
+   "test/orm/test_relationship_criteria.py::LoaderCriteriaTest::test_criteria_not_applied_to_correlated_entity[where_in]",
+   "test/orm/test_relationship_criteria.py::LoaderCriteriaTest::test_multiple_correlated_criteria_compile",
+   "test/orm/test_relationship_criteria.py::LoaderCriteriaTest::test_multiple_correlated_criteria_execute"
+  ]
+ },
+ "8301becbe64bb7dd87671c2c5285df9f0e22547f": {
+  "date": "2026-10-20",
+  "title": "apply FromStatement params() when compiling without cache key",
+  "tests": [
+   "test/orm/test_text.py"
+  ],
+  "regressions": {},
+  "ran": 40,
+  "repaired": [
+   "test/orm/test_text.py::TextTest::test_from_statement_params_compile[select]",
+   "test/orm/test_text.py::TextTest::test_from_statement_params_compile[text]",
+   "test/orm/test_text.py::TextTest::test_from_statement_params_execute[not_use_cache-select]",
+   "test/orm/test_text.py::TextTest::test_from_statement_params_execute[not_use_cache-text]"
+  ]
+ },
+ "93b3ac6aba158a5b9f6889c11ca9f45d862a1a45": {
+  "date": "2026-10-20",
+  "title": "Merge \"fully fetch rows within AsyncResult.freeze()\" into main",
+  "tests": [
+   "test/ext/asyncio/test_engine.py",
+   "test/ext/asyncio/test_session.py"
+  ],
+  "regressions": {},
+  "ran": 153,
+  "repaired": []
+ },
+ "c106d6c487b1bdc5c2284b27ffe51f7e04ba6335": {
+  "date": "2026-10-20",
+  "title": "Merge \"add keep_blank_values option to make_url, update_query_string\" into main",
+  "tests": [
+   "test/engine/test_parseconnect.py"
+  ],
+  "regressions": {},
+  "ran": 150,
+  "repaired": [
+   "test/engine/test_parseconnect.py::URLTest::test_blank_values_round_trip",
+   "test/engine/test_parseconnect.py::URLTest::test_make_url_blank_values[drop-x-default_query3-blanks_query3]",
+   "test/engine/test_parseconnect.py::URLTest::test_make_url_blank_values[drop-x=&x=1-default_query2-blanks_query2]",
+   "test/engine/test_parseconnect.py::URLTest::test_make_url_blank_values[drop-x=&y=1-default_query1-blanks_query1]",
+   "test/engine/test_parseconnect.py::URLTest::test_make_url_blank_values[drop-x=-default_query0-blanks_query0]",
+   "test/engine/test_parseconnect.py::URLTest::test_make_url_blank_values[keep-x-default_query3-blanks_query3]",
+   "test/engine/test_parseconnect.py::URLTest::test_make_url_blank_values[keep-x=&x=1-default_query2-blanks_query2]",
+   "test/engine/test_parseconnect.py::URLTest::test_make_url_blank_values[keep-x=&y=1-default_query1-blanks_query1]",
+   "test/engine/test_parseconnect.py::URLTest::test_make_url_blank_values[keep-x=-default_query0-blanks_query0]",
+   "test/engine/test_parseconnect.py::URLTest::test_make_url_blank_values_url_passthrough",
+   "test/engine/test_parseconnect.py::URLTest::test_update_query_string_blank_values[drop-x=&y=1-default_query1-blanks_query1]",
+   "test/engine/test_parseconnect.py::URLTest::test_update_query_string_blank_values[drop-x=-default_query0-blanks_query0]",
+   "test/engine/test_parseconnect.py::URLTest::test_update_query_string_blank_values[drop-z=-default_query2-blanks_query2]",
+   "test/engine/test_parseconnect.py::URLTest::test_update_query_string_blank_values[keep-x=&y=1-default_query1-blanks_query1]",
+   "test/engine/test_parseconnect.py::URLTest::test_update_query_string_blank_values[keep-x=-default_query0-blanks_query0]",
+   "test/engine/test_parseconnect.py::URLTest::test_update_query_string_blank_values[keep-z=-default_query2-blanks_query2]"
+  ]
+ },
+ "092caa5d1b80812e791c812da72d4b3f8c2dea94": {
+  "date": "2026-10-20",
+  "title": "Merge \"carry AsyncResult unique() / columns() into scalars() / mappings()\" into main",
+  "tests": [
+   "test/ext/asyncio/test_engine.py",
+   "test/ext/asyncio/test_session.py"
+  ],
+  "regressions": {},
+  "ran": 151,
+  "repaired": []
+ },
+ "ac3deaea1e2fd9538896cc553a434dc16a600d07": {
+  "date": "2026-10-19",
+  "title": "Merge \"detach fairy and Connection when close is interrupted\" into main",
+  "tests": [
+   "test/engine/test_pool.py",
+   "test/engine/test_reconnect.py",
+   "test/ext/asyncio/test_cancellation.py"
+  ],
+  "regressions": {},
+  "ran": 196,
+  "repaired": [
+   "test/engine/test_pool.py::QueuePoolTest::test_reset_interrupted_detaches_fairy",
+   "test/engine/test_reconnect.py::MockReconnectTest::test_close_interrupted_during_reset[close]",
+   "test/engine/test_reconnect.py::MockReconnectTest::test_close_interrupted_during_reset[context_manager]"
+  ]
+ },
+ "2f1c80e3cde1d6aa4e32f36409a1f2039378c9e5": {
+  "date": "2026-10-19",
+  "title": "Merge \"include Insert.from_select defaults, Delete.return_defaults in cache key\" into main",
+  "tests": [
+   "test/sql/test_compare.py",
+   "test/sql/test_defaults.py",
+   "test/sql/test_returning.py"
+  ],
+  "regressions": {},
+  "ran": 424,
+  "repaired": [
+   "test/sql/test_compare.py::CacheKeyTest::test_cache_key",
+   "test/sql/test_compare.py::CompareAndCopyTest::test_compare_labels",
+   "test/sql/test_defaults.py::InsertFromSelectTest_sqlite+pysqlite_3_45_1::test_insert_from_select_include_defaults_cached[include_defaults_first]",
+   "test/sql/test_defaults.py::InsertFromSelectTest_sqlite+pysqlite_3_45_1::test_insert_from_select_include_defaults_cached[not_include_defaults_first]",
+   "test/sql/test_returning.py::DeleteReturnDefaultsTest_sqlite+pysqlite_3_45_1::test_delete_return_defaults_cached[columns]",
+   "test/sql/test_returning.py::DeleteReturnDefaultsTest_sqlite+pysqlite_3_45_1::test_delete_return_defaults_cached[supplemental]"
+  ]
+ },
+ "a38c6af9ca88a78c2cab42a15403e7cae694d6cf": {
+  "date": "2026-10-19",
+  "title": "Merge \"uniquify expanded IN element names against other bind names\" into main",
+  "tests": [
+   "test/dialect/sqlite/test_compiler.py",
+   "test/sql/test_compiler.py",
+   "test/sql/test_query.py"
+  ],
+  "regressions": {},
+  "ran": 575,
+  "repaired": [
+   "test/dialect/sqlite/test_compiler.py::SQLTest::test_in_tuple",
+   "test/sql/test_compiler.py::BindParameterTest::test_expanding_element_name_collides_tuple_elements",
+   "test/sql/test_compiler.py::BindParameterTest::test_expanding_element_name_collides_w_anon_bind[in_first-named]",
+   "test/sql/test_compiler.py::BindParameterTest::test_expanding_element_name_collides_w_anon_bind[in_first-numeric]",
+   "test/sql/test_compiler.py::BindParameterTest::test_expanding_element_name_collides_w_anon_bind[in_first-qmark]",
+   "test/sql/test_compiler.py::BindParameterTest::test_expanding_element_name_collides_w_anon_bind[not_in_first-named]",
+   "test/sql/test_compiler.py::BindParameterTest::test_expanding_element_name_collides_w_anon_bind[not_in_first-numeric]",
+   "test/sql/test_compiler.py::BindParameterTest::test_expanding_element_name_collides_w_anon_bind[not_in_first-qmark]",
+   "test/sql/test_compiler.py::BindParameterTest::test_expanding_element_name_collides_w_expanding",
+   "test/sql/test_compiler.py::BindParameterTest::test_expanding_element_name_collides_w_named_bind",
+   "test/sql/test_compiler.py::BindParameterTest::test_tuple_expanding_in_no_values",
+   "test/sql/test_compiler.py::BindParameterTest::test_tuple_expanding_in_values",
+   "test/sql/test_query.py::QueryTest_sqlite+pysqlite_3_45_1::test_expanding_in_element_name_collision[not_other_expanding]",
+   "test/sql/test_query.py::QueryTest_sqlite+pysqlite_3_45_1::test_expanding_in_element_name_collision[other_expanding]"
+  ]
+ },
+ "91c835abb27b16ab4bb099ccec7e5c1dd5f577e1": {
+  "date": "2026-10-18",
+  "title": "Merge \"Avoid instrumentation conflicts between unrelated generic classes\" into main",
+  "tests": [
+   "test/base/test_utils.py",
+   "test/ext/test_extendedattr.py"
+  ],
+  "regressions": {},
+  "ran": 436,
+  "repaired": [
+   "test/base/test_utils.py::TestClassHierarchy::test_generic",
+   "test/base/test_utils.py::TestClassHierarchy::test_generic_diamond_stays_connected",
+   "test/base/test_utils.py::TestClassHierarchy::test_generic_families_are_independent",
+   "test/base/test_utils.py::TestClassHierarchy::test_generic_shared_base_stays_connected",
+   "test/base/test_utils.py::TestClassHierarchy::test_shared_base_alongside_generic_stays_connected",
+   "test/ext/test_extendedattr.py::InstrumentationCollisionTest::test_independent_generic_instrumentation[False]",
+   "test/ext/test_extendedattr.py::InstrumentationCollisionTest::test_independent_generic_instrumentation[True]"
+  ]
+ },
+ "ebce1a5165cdd19d59d9a5573b856eed9061f526": {
+  "date": "2026-10-16",
+  "title": "Merge \"propagate cancellation from stranded connection cleanup\" into main",
+  "tests": [
+   "test/engine/test_pool.py",
+   "test/ext/asyncio/test_cancellation.py"
+  ],
+  "regressions": {},
+  "ran": 139,
+  "repaired": [
+   "test/engine/test_pool.py::QueuePoolTest::test_invalidate_interrupted_before_close"
+  ]
+ },
+ "fe060eb8c4d4a40cd2e4150de18bed15d87cf806": {
+  "date": "2026-10-15",
+  "title": "Merge \"copy dialect kwargs for ForeignKeyConstraint, CheckConstraint\" into main",
+  "tests": [
+   "test/sql/test_metadata.py"
+  ],
+  "regressions": {},
+  "ran": 692,
+  "repaired": [
+   "test/sql/test_metadata.py::CopyDialectOptionsTest::test_dialect_options_are_copied[column_check]",
+   "test/sql/test_metadata.py::CopyDialectOptionsTest::test_dialect_options_are_copied[foreign_key]",
+   "test/sql/test_metadata.py::CopyDialectOptionsTest::test_dialect_options_are_copied[foreign_key_constraint]",
+   "test/sql/test_metadata.py::CopyDialectOptionsTest::test_dialect_options_are_copied[table_check]"
+  ]
+ },
+ "f46ead8007f8f814f0639b785c637b29afdaec79": {
+  "date": "2026-10-14",
+  "title": "Merge \"add Unmapped / unmapped_column(); deprecate excluding declared attrs\" into main",
+  "tests": [
+   "test/orm/declarative/test_inheritance.py",
+   "test/orm/declarative/test_tm_future_annotations_sync.py",
+   "test/orm/declarative/test_typed_mapping.py"
+  ],
+  "regressions": {},
+  "ran": 1360,
+  "repaired": []
+ },
+ "d1e074bd960d2a048f3a668f3c0ddb640f95cc79": {
+  "date": "2026-10-13",
+  "title": "expire postfetch cols for all objects matched by ORM UPDATE",
+  "tests": [
+   "test/orm/dml/test_orm_upd_del_assorted.py"
+  ],
+  "regressions": {},
+  "ran": 220,
+  "repaired": [
+   "test/orm/dml/test_orm_upd_del_assorted.py::OnUpdatePopulationTest_sqlite+pysqlite_3_45_1::test_server_onupdate_expired_all_matched[auto]",
+   "test/orm/dml/test_orm_upd_del_assorted.py::OnUpdatePopulationTest_sqlite+pysqlite_3_45_1::test_server_onupdate_expired_all_matched[evaluate]",
+   "test/orm/dml/test_orm_upd_del_assorted.py::OnUpdatePopulationTest_sqlite+pysqlite_3_45_1::test_server_onupdate_expired_all_matched[fetch]",
+   "test/orm/dml/test_orm_upd_del_assorted.py::OnUpdatePopulationTest_sqlite+pysqlite_3_45_1::test_sql_expr_unloaded_expired_all_matched[auto]",
+   "test/orm/dml/test_orm_upd_del_assorted.py::OnUpdatePopulationTest_sqlite+pysqlite_3_45_1::test_sql_expr_unloaded_expired_all_matched[evaluate]",
+   "test/orm/dml/test_orm_upd_del_assorted.py::OnUpdatePopulationTest_sqlite+pysqlite_3_45_1::test_sql_expr_unloaded_expired_all_matched[fetch]"
+  ]
+ },
+ "cc5822a8e57cb211fb42193d896155ddc5ba7ed5": {
+  "date": "2026-10-12",
+  "title": "discard pooled connection when its close is interrupted",
+  "tests": [
+   "test/engine/test_pool.py"
+  ],
+  "regressions": {},
+  "ran": 134,
+  "repaired": [
+   "test/engine/test_pool.py::QueuePoolTest::test_invalidate_close_interrupted"
+  ]
+ },
+ "744da52d0432c0877e3dbd3cc96278c1230114d9": {
+  "date": "2026-10-12",
+  "title": "Merge \"reflect PostgreSQL 18 temporal foreign keys\" into main",
+  "tests": [
+   "test/dialect/postgresql/test_reflection.py"
+  ],
+  "regressions": {},
+  "ran": 35,
+  "repaired": [
+   "test/dialect/postgresql/test_reflection.py::RegexTest::test_fk_parsing[FOREIGN KEY (\"parent id\", PERIOD \"valid at\") REF...b7d92b89-expected31]",
+   "test/dialect/postgresql/test_reflection.py::RegexTest::test_fk_parsing[FOREIGN KEY (parent_id, PERIOD valid) REFERENCES...42bd84fc-expected30]"
+  ]
+ },
+ "3c5e31f76855d14c32ff5c3c4439420a94965a55": {
+  "date": "2026-10-07",
+  "title": "Merge \"fix leak and masked error after failed asyncpg BEGIN\" into main",
+  "tests": [
+   "test/dialect/postgresql/test_async_pg.py",
+   "test/engine/test_reconnect.py"
+  ],
+  "regressions": {},
+  "ran": 54,
+  "repaired": [
+   "test/engine/test_reconnect.py::MockReconnectTest::test_noreconnect_rollback_on_close[close]",
+   "test/engine/test_reconnect.py::MockReconnectTest::test_noreconnect_rollback_on_close[context_manager]"
+  ]
+ },
+ "baff8f671c241ef947324d1d1305e6404b7c50af": {
+  "date": "2026-10-06",
+  "title": "Merge \"don't warn for MetaData assigned to 'metadata' on mapped class\" into main",
+  "tests": [
+   "test/orm/declarative/test_mixin.py"
+  ],
+  "regressions": {},
+  "ran": 143,
+  "repaired": [
+   "test/orm/declarative/test_mixin.py::DeclarativeMixinTest::test_custom_metadata_placement[declarative_base-on_class]",
+   "test/orm/declarative/test_mixin.py::DeclarativeMixinTest::test_custom_metadata_placement[legacy_base-on_class]"
+  ]
+ },
+ "1a00836574006a43d89751057e5a9ed08c3a478a": {
+  "date": "2026-10-06",
+  "title": "Merge \"fix truediv on mssql when divisor type is not numeric\" into main",
+  "tests": [
+   "lib/sqlalchemy/testing/suite/test_types.py",
+   "test/dialect/mssql/test_compiler.py"
+  ],
+  "regressions": {},
+  "ran": 173,
+  "repaired": [
+   "test/dialect/mssql/test_compiler.py::CompileTest::test_truediv[<lambda>-SELECT t.f / (nullif(t.f, :nullif_1) + 0.0) AS anon_1 FROM t]",
+   "test/dialect/mssql/test_compiler.py::CompileTest::test_truediv[<lambda>-SELECT t.f / (t.f + 0.0) AS anon_1 FROM t]",
+   "test/dialect/mssql/test_compiler.py::CompileTest::test_truediv[<lambda>-SELECT t.i / (:param_1 + 0.0) AS anon_1 FROM t]",
+   "test/dialect/mssql/test_compiler.py::CompileTest::test_truediv[<lambda>-SELECT t.i / (t.i + 0.0) AS anon_1 FROM t]"
+  ]
+ },
+ "529fa3520bcc59ffc884ffe5bcb46d7a9961ebd5": {
+  "date": "2026-10-06",
+  "title": "Merge \"fix TypeError compiling aggregate_strings with str compiler\" into main",
+  "tests": [
+   "test/sql/test_functions.py"
+  ],
+  "regressions": {},
+  "ran": 169,
+  "repaired": [
+   "test/sql/test_functions.py::CompileTest::test_aggregate_strings[SELECT aggregate_strings(t.value, ',') AS aggregate_strings_1 FROM t-default_enhanced]",
+   "test/sql/test_functions.py::CompileTest::test_aggregate_strings_default_dialect_raises[not_use_order_by]",
+   "test/sql/test_functions.py::CompileTest::test_aggregate_strings_default_dialect_raises[use_order_by]",
+   "test/sql/test_functions.py::CompileTest::test_aggregate_strings_order_by[SELECT aggregate_strings(t.value, ',' ORDER BY t.ordering DESC) AS aggregate_strings_1 FROM t-default_enhanced]",
+   "test/sql/test_functions.py::CompileTest::test_aggregate_strings_str[not_use_order_by]",
+   "test/sql/test_functions.py::CompileTest::test_aggregate_strings_str[use_order_by]"
+  ]
+ }
+}

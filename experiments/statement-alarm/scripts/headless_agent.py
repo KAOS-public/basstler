@@ -13,6 +13,12 @@ KEPT = (
 """What is kept of the result: everything measured, nothing naming the account, session or model."""
 
 
+def answered(outcome):
+    """Whether a run ended well and gave the structured answer asked for."""
+    result = outcome["result"] or {}
+    return result.get("subtype") == "success" and not result.get("is_error") and bool(result.get("structured_output"))
+
+
 def run(prompt, folder, model, tools="Read,Grep,Glob", schema=None, extra=(), timeout=900, allowed=None):
     """Run the agent in a folder and return what the command printed, as parsed JSON."""
     command = [
@@ -24,7 +30,7 @@ def run(prompt, folder, model, tools="Read,Grep,Glob", schema=None, extra=(), ti
         command += ["--allowedTools", allowed or tools]
     if schema:
         command += ["--json-schema", json.dumps(schema)]
-    environment = {k: v for k, v in os.environ.items() if not k.startswith("BASSTLER_")}
+    environment = {k: v for k, v in os.environ.items() if not k.startswith(("BASSTLER_", "CLAUDE_CODE_ADDITIONAL"))}
     environment["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
     started = time.time()
     try:
@@ -44,4 +50,8 @@ def run(prompt, folder, model, tools="Read,Grep,Glob", schema=None, extra=(), ti
         for e in events if e.get("type") == "assistant"
         for block in e["message"]["content"] if block["type"] == "tool_use"
     ]
+    models = sorted({e["message"]["model"] for e in events if e.get("type") == "assistant"})
+    if log := os.environ.get("MODEL_LOG"):
+        with open(log, "a") as file:
+            file.write(f"{folder} {models}\n")
     return {"result": result, "steps": steps, "seconds": round(time.time() - started, 1)}

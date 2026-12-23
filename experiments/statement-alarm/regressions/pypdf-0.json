@@ -1,0 +1,1296 @@
+{
+ "809818480c88503d789f587e56c037f760437904": {
+  "date": "2026-12-23",
+  "title": "ROB: Ignore data after %%EOF when its last line ends with % (#4645)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 267,
+  "repaired": [
+   "tests/test_reader.py::test_data_after_eof_marker_ending_with_percent[non-strict-directly-below]",
+   "tests/test_reader.py::test_data_after_eof_marker_ending_with_percent[non-strict-header-after-marker]",
+   "tests/test_reader.py::test_data_after_eof_marker_ending_with_percent[non-strict-header-glued-to-marker]",
+   "tests/test_reader.py::test_data_after_eof_marker_ending_with_percent[non-strict-one-line-between]",
+   "tests/test_reader.py::test_data_after_eof_marker_ending_with_percent[strict-directly-below]",
+   "tests/test_reader.py::test_data_after_eof_marker_ending_with_percent[strict-header-after-marker]",
+   "tests/test_reader.py::test_data_after_eof_marker_ending_with_percent[strict-header-glued-to-marker]",
+   "tests/test_reader.py::test_data_after_eof_marker_ending_with_percent[strict-one-line-between]"
+  ]
+ },
+ "11b66ace4e0d41f3b8fb95def53e16f8d27c0e89": {
+  "date": "2026-12-23",
+  "title": "ENH: Apply predictor parameters to BrotliDecode streams (#4544)",
+  "tests": [
+   "tests/test_filters.py"
+  ],
+  "regressions": {},
+  "ran": 110,
+  "repaired": []
+ },
+ "a9178664fa61816b185db9fc35fa192be21c9ecf": {
+  "date": "2026-12-23",
+  "title": "BUG: Decode PNG predictors of images with fewer than 8 bits per component (#4698)",
+  "tests": [
+   "tests/test_filters.py"
+  ],
+  "regressions": {},
+  "ran": 109,
+  "repaired": [
+   "tests/test_filters.py::test_flatedecode__decode_png_prediction__matches_png_decoder[grayscale-alpha]",
+   "tests/test_filters.py::test_flatedecode__decode_png_prediction__matches_png_decoder[grayscale]",
+   "tests/test_filters.py::test_flatedecode__decode_png_prediction__matches_png_decoder[rgb]",
+   "tests/test_filters.py::test_flatedecode__decode_png_prediction__matches_png_decoder[rgba]",
+   "tests/test_filters.py::test_flatedecode__decode_png_prediction__speed",
+   "tests/test_filters.py::test_flatedecode__png_sub_filter__fewer_than_8_bits_per_component[1-bit-gray]",
+   "tests/test_filters.py::test_flatedecode__png_sub_filter__fewer_than_8_bits_per_component[2-bit-gray]",
+   "tests/test_filters.py::test_flatedecode__png_sub_filter__fewer_than_8_bits_per_component[2-bit-rgb]",
+   "tests/test_filters.py::test_flatedecode__png_sub_filter__fewer_than_8_bits_per_component[4-bit-gray]",
+   "tests/test_filters.py::test_flatedecode__png_sub_filter__fewer_than_8_bits_per_component[4-bit-rgb]"
+  ]
+ },
+ "21e7f851b92b7692f7fcd7c84f721eeb988a5791": {
+  "date": "2026-12-22",
+  "title": "MAINT: Allow integer coordinates in RectangleObject getter annotations (#4687)",
+  "tests": [
+   "tests/test_generic.py"
+  ],
+  "regressions": {},
+  "ran": 204,
+  "repaired": []
+ },
+ "e9e5e7977b021422b1be4cfa27229cf123ae50b5": {
+  "date": "2026-12-22",
+  "title": "ROB: Skip missing annotations in append() and accept link actions without /S (#4647)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 371,
+  "repaired": [
+   "tests/test_writer.py::test_insert_filtered_annotations__annotation_is_missing_object",
+   "tests/test_writer.py::test_malformed_link_destination_does_not_crash_transfer[action-without-s]"
+  ]
+ },
+ "0b9b2f0764314b762b765df863d56bc151fbbf41": {
+  "date": "2026-12-22",
+  "title": "MAINT: Interpret content streams for text outside of PageObject (#4670)",
+  "tests": [
+   "tests/test_text_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 134,
+  "repaired": []
+ },
+ "3b2749bea089be88bd2a0f90ce0466463061d9d2": {
+  "date": "2026-12-22",
+  "title": "BUG: Find pages and objects by identity before comparing their content (#4681)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 369,
+  "repaired": [
+   "tests/test_writer.py::test_get_reference__equal_objects",
+   "tests/test_writer.py::test_remove_page__equal_pages[page]",
+   "tests/test_writer.py::test_remove_page__equal_pages[reference]"
+  ]
+ },
+ "8ce5fdb6b6d6f606b31077a665d1890cb5f63213": {
+  "date": "2026-12-22",
+  "title": "SEC: Avoid retaining decoded_self for embedded files and XFA streams (#4678)",
+  "tests": [
+   "tests/generic/test_files.py",
+   "tests/test_doc_common.py"
+  ],
+  "regressions": {},
+  "ran": 177,
+  "repaired": [
+   "tests/generic/test_files.py::test_embedded_file__does_not_retain_decoded_cache",
+   "tests/test_doc_common.py::test_xfa__does_not_retain_decoded_cache"
+  ]
+ },
+ "fa5939af062f53a7cee1de063b1417f894d0d5ce": {
+  "date": "2026-12-22",
+  "title": "ENH: _cmap.py: Derive an encoding from an embedded truetype fontfile (#4609)",
+  "tests": [
+   "tests/generic/test_font.py",
+   "tests/test_cmap.py"
+  ],
+  "regressions": {},
+  "ran": 121,
+  "repaired": []
+ },
+ "2137b4fe68eedfb1dfb88e1644d2476920241280": {
+  "date": "2026-12-22",
+  "title": "ROB: Tolerate a trailer without /Size when cloning a reader (#4651)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 366,
+  "repaired": [
+   "tests/test_writer.py::test_clone_from_reader__with_indirect_trailer_size",
+   "tests/test_writer.py::test_clone_from_reader__with_unusable_trailer_size[missing]",
+   "tests/test_writer.py::test_clone_from_reader__with_unusable_trailer_size[name]",
+   "tests/test_writer.py::test_clone_from_reader__with_unusable_trailer_size[string]"
+  ]
+ },
+ "f48addc09a8a0d2fe8a9d5587586ac5ee9168f8d": {
+  "date": "2026-12-21",
+  "title": "ROB: Handle direct dictionary fields in get_fields() (#4638)",
+  "tests": [
+   "tests/test_doc_common.py"
+  ],
+  "regressions": {},
+  "ran": 118,
+  "repaired": [
+   "tests/test_doc_common.py::test_get_fields__direct_dictionary_fields"
+  ]
+ },
+ "c38cdd44e20f0c31bc0b31af38a291da3f3f2662": {
+  "date": "2026-12-21",
+  "title": "BUG: Flag two-dimensional encoding when decoding CCITT Group 3 data (#4628)",
+  "tests": [
+   "tests/test_filters.py"
+  ],
+  "regressions": {},
+  "ran": 104,
+  "repaired": [
+   "tests/test_filters.py::test_ccitt_fax_decode",
+   "tests/test_filters.py::test_ccitt_fax_decode__encodings[group-3-two-dimensional]"
+  ]
+ },
+ "2550097432a05e044155ddc3be1266c6b3e181a3": {
+  "date": "2026-12-19",
+  "title": "SEC: Avoid retaining decoded data for object streams, /ToUnicode CMaps and Type1 font files (#4676)",
+  "tests": [
+   "tests/test_cmap.py",
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 301,
+  "repaired": [
+   "tests/test_cmap.py::test_parse_encoding_from_embedded_font__does_not_retain_decoded_font_file",
+   "tests/test_cmap.py::test_prepare_cm__does_not_retain_decoded_to_unicode_stream",
+   "tests/test_reader.py::test_get_object_from_stream__does_not_retain_decoded_object_stream"
+  ]
+ },
+ "2ca1a5e027cdc4f871f22a2f257be8b2b9ead2e2": {
+  "date": "2026-12-19",
+  "title": "BUG: Decode image samples with 16 bits per component (#4435)",
+  "tests": [
+   "tests/test_filters.py",
+   "tests/test_images.py"
+  ],
+  "regressions": {},
+  "ran": 169,
+  "repaired": [
+   "tests/test_filters.py::test_flatedecode__tiff_predictor__add_16_bit_samples[gray]",
+   "tests/test_filters.py::test_flatedecode__tiff_predictor__add_16_bit_samples[rgb]",
+   "tests/test_images.py::test_images__keep_high_byte_of_16_bit_samples[flate-cmyk]",
+   "tests/test_images.py::test_images__keep_high_byte_of_16_bit_samples[flate-gray]",
+   "tests/test_images.py::test_images__keep_high_byte_of_16_bit_samples[flate-rgb]",
+   "tests/test_images.py::test_images__keep_high_byte_of_16_bit_samples[no-filter-cmyk]",
+   "tests/test_images.py::test_images__keep_high_byte_of_16_bit_samples[no-filter-gray]",
+   "tests/test_images.py::test_images__keep_high_byte_of_16_bit_samples[no-filter-rgb]",
+   "tests/test_images.py::test_xobj_to_image__lzw_ascii85_16_bit_samples[raw-ascii85]",
+   "tests/test_images.py::test_xobj_to_image__lzw_ascii85_16_bit_samples[raw-lzw]"
+  ]
+ },
+ "cb81e6e4bb4ba3cfc24989298b44d9160e9f4f7f": {
+  "date": "2026-12-18",
+  "title": "MAINT: Measure a shown string without checking its orientation (#4665)",
+  "tests": [
+   "tests/test_text_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 133,
+  "repaired": []
+ },
+ "7e86aa62a89185314ceaea623c0e84f8cc010f4b": {
+  "date": "2026-12-18",
+  "title": "BUG: Include font descent when auto-sizing multi-line form fields (#4630)",
+  "tests": [
+   "tests/generic/test_appearance_stream.py"
+  ],
+  "regressions": {},
+  "ran": 44,
+  "repaired": [
+   "tests/generic/test_appearance_stream.py::test_scale_text__multiline_descenders_stay_inside_field"
+  ]
+ },
+ "583b99ea93b4f49aee3801e078e174611b3c36fa": {
+  "date": "2026-12-18",
+  "title": "ROB: Ignore a trailer /Prev or /XRefStm that is not an integer (#4615)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 244,
+  "repaired": [
+   "tests/test_reader.py::test_trailer_offset_not_an_integer[/Prev /Name-/Prev in the trailer is not an integer: '/Name']",
+   "tests/test_reader.py::test_trailer_offset_not_an_integer[/Prev 2 0 R-/Prev in the trailer is not an integer: 2 0 R]",
+   "tests/test_reader.py::test_trailer_offset_not_an_integer[/Prev 999 0 R-/Prev in the trailer is not an integer: 999 0 R]",
+   "tests/test_reader.py::test_trailer_offset_not_an_integer[/XRefStm 999 0 R-/XRefStm in the trailer is not an integer: 999 0 R]",
+   "tests/test_reader.py::test_xref_stream_offset_not_an_integer[/Prev]",
+   "tests/test_reader.py::test_xref_stream_offset_not_an_integer[/XRefStm]"
+  ]
+ },
+ "a15ef0df68c3840970349677a823795d2df95369": {
+  "date": "2026-12-17",
+  "title": "BUG: Find the fonts of a page in layout mode as in plain mode (#4620)",
+  "tests": [
+   "tests/test_text_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 133,
+  "repaired": []
+ },
+ "4fadfb7ad96fb606731d63afebd87869894301e4": {
+  "date": "2026-12-17",
+  "title": "SEC: Limit memory for ASCII85 filter (#4661)",
+  "tests": [
+   "tests/test_filters.py"
+  ],
+  "regressions": {},
+  "ran": 99,
+  "repaired": []
+ },
+ "2a69aa1e31b1d921b0c318eed3d5631ccd339d0b": {
+  "date": "2026-12-15",
+  "title": "ROB: Disallow nested object streams (#4592)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 238,
+  "repaired": [
+   "tests/test_reader.py::test_get_object_from_stream__circular_reference[direct]",
+   "tests/test_reader.py::test_get_object_from_stream__circular_reference[intermediate-1]",
+   "tests/test_reader.py::test_get_object_from_stream__circular_reference[intermediate-2]",
+   "tests/test_reader.py::test_get_object_from_stream__circular_reference[intermediate-4]"
+  ]
+ },
+ "a4962d63ffeee15e93fdd8d78ce49bfe2dd425d2": {
+  "date": "2026-12-15",
+  "title": "PI: Look up generation numbers once when cloning in incremental mode (#4624)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 361,
+  "repaired": [
+   "tests/test_writer.py::test_clone_reader_document_root__incremental__many_generations"
+  ]
+ },
+ "4576e7aea8fa18192472e10240e1eabf0674e28d": {
+  "date": "2026-12-15",
+  "title": "ROB: Recover from a negative xref offset and a rebuild during index correction (#4619)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 237,
+  "repaired": [
+   "tests/test_reader.py::test_read_standard_xref_table__negative_offset[False]",
+   "tests/test_reader.py::test_read_standard_xref_table__negative_offset[True]",
+   "tests/test_reader.py::test_read_xref_table__rebuilt_while_fixing_the_xref_index"
+  ]
+ },
+ "1efe143a669e3c595c49d81e7ec7f4d472d18ca5": {
+  "date": "2026-12-14",
+  "title": "ROB: Raise PdfReadError for a non-dictionary trailer (#4617)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 232,
+  "repaired": [
+   "tests/test_reader.py::test_non_dictionary_trailer_raises_pdfreaderror[array]",
+   "tests/test_reader.py::test_non_dictionary_trailer_raises_pdfreaderror[number]"
+  ]
+ },
+ "bb9ecca786fb0a4cb742e9ec16a3f1200bbf96df": {
+  "date": "2026-12-14",
+  "title": "SEC: Avoid retaining decoded_self for XObject images and XMP streams (#4637)",
+  "tests": [
+   "tests/generic/test_image_xobject.py",
+   "tests/test_xmp.py"
+  ],
+  "regressions": {},
+  "ran": 191,
+  "repaired": [
+   "tests/generic/test_image_xobject.py::test_xobj_to_image__does_not_retain_decoded_cache",
+   "tests/test_xmp.py::test_xmp_information__does_not_retain_decoded_cache"
+  ]
+ },
+ "072b4babb3bad548138e8970268f9422b89a3bd4": {
+  "date": "2026-12-14",
+  "title": "SEC: Avoid storing EncodedStreamObject data for text extraction (#4635)",
+  "tests": [
+   "tests/generic/test_data_structures.py"
+  ],
+  "regressions": {},
+  "ran": 103,
+  "repaired": [
+   "tests/generic/test_data_structures.py::test_content_stream__array__keeps_order_and_data",
+   "tests/generic/test_data_structures.py::test_content_stream__single__keeps_bytes_without_source_cache"
+  ]
+ },
+ "5b521a3b34d3791bf328b515c418fcb6538d35fa": {
+  "date": "2026-12-14",
+  "title": "SEC: Limit amount of allowed articles (#4634)",
+  "tests": [
+   "tests/test_merger.py",
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 370,
+  "repaired": [
+   "tests/test_writer.py::test_add_articles_thread__cyclic"
+  ]
+ },
+ "cd93830a453ae9dfb46005749a34a45a505d5340": {
+  "date": "2026-12-14",
+  "title": "BUG: Measure multiline form text using glyph widths (#4629)",
+  "tests": [
+   "tests/generic/test_appearance_stream.py"
+  ],
+  "regressions": {},
+  "ran": 43,
+  "repaired": [
+   "tests/generic/test_appearance_stream.py::test_scale_text"
+  ]
+ },
+ "0ccd760ca8c547a8ca745936a6da4f99fea0aaf9": {
+  "date": "2026-12-10",
+  "title": "ROB: Handle missing PageLabels /Nums without KeyError (#4585)",
+  "tests": [
+   "tests/test_page_labels.py"
+  ],
+  "regressions": {},
+  "ran": 115,
+  "repaired": [
+   "tests/test_page_labels.py::test_index2labels__kid_leaf_missing_nums"
+  ]
+ },
+ "fc7d4cfb4523981a5b7b1d56f63421f98d1c493b": {
+  "date": "2026-12-09",
+  "title": "ENH: Load image content lazily (#4614)",
+  "tests": [
+   "tests/generic/test_image_xobject.py",
+   "tests/test_filters.py",
+   "tests/test_images.py",
+   "tests/test_workflows.py"
+  ],
+  "regressions": {},
+  "ran": 273,
+  "repaired": [
+   "tests/test_images.py::test_get_inline_image_without_xobject_resources",
+   "tests/test_images.py::test_image_file__stream__error_cases",
+   "tests/test_workflows.py::test_replace_image"
+  ]
+ },
+ "51c2dc89e343e4551d4d91455cec0bcdd2be754f": {
+  "date": "2026-12-09",
+  "title": "MAINT: Measure shown strings in one Font method for both modes (#4608)",
+  "tests": [
+   "tests/generic/test_font.py",
+   "tests/test_text_extraction.py",
+   "tests/text_extraction/test_text_extraction_cache.py"
+  ],
+  "regressions": {},
+  "ran": 195,
+  "repaired": [
+   "tests/generic/test_font.py::test_font_get_advance[simple-font]",
+   "tests/generic/test_font.py::test_font_get_advance[two-byte-codes]",
+   "tests/generic/test_font.py::test_font_get_spacing[code-32-showing-another-glyph]",
+   "tests/generic/test_font.py::test_font_get_spacing[mixed-single-and-two-byte-codes]",
+   "tests/generic/test_font.py::test_font_get_spacing[odd-trailing-byte-is-a-code]",
+   "tests/generic/test_font.py::test_font_get_spacing[simple-font]",
+   "tests/generic/test_font.py::test_font_get_spacing[two-byte-code-32-gets-no-word-spacing]",
+   "tests/generic/test_font.py::test_font_get_spacing[two-byte-codes-forming-a-surrogate-pair]",
+   "tests/test_text_extraction.py::test_extract_text__word_spacing_skips_two_byte_space_code[layout]",
+   "tests/test_text_extraction.py::test_get_text_operands__advance[bytes]",
+   "tests/test_text_extraction.py::test_get_text_operands__advance[space-added-for-a-tj-gap]",
+   "tests/test_text_extraction.py::test_get_text_operands__advance[text-string]"
+  ]
+ },
+ "5390aa0824fd4e93dcf96b4a6b1e32ef49e77611": {
+  "date": "2026-12-09",
+  "title": "ROB: Keep decrypted AES data when the padding length is out of range (#4573)",
+  "tests": [
+   "tests/test_encryption.py"
+  ],
+  "regressions": {},
+  "ran": 122,
+  "repaired": [
+   "tests/test_encryption.py::test_aes_decrypt__padding_length_out_of_range[0]",
+   "tests/test_encryption.py::test_aes_decrypt__padding_length_out_of_range[17]",
+   "tests/test_encryption.py::test_aes_decrypt__padding_length_out_of_range[255]",
+   "tests/test_encryption.py::test_aes_decrypt__padding_length_out_of_range[47]"
+  ]
+ },
+ "327d95381153685aad4d3a150bb44223e4947915": {
+  "date": "2026-12-09",
+  "title": "BUG: Decode image masks without BitsPerComponent (#4590)",
+  "tests": [
+   "tests/generic/test_image_xobject.py"
+  ],
+  "regressions": {},
+  "ran": 104,
+  "repaired": [
+   "tests/generic/test_image_xobject.py::test_xobj_to_image__flate_image_mask[implicit-depth]"
+  ]
+ },
+ "7a614d43ef812064c67d2ff709b4c374f61ea280": {
+  "date": "2026-12-09",
+  "title": "ROB: Harden XRefStm seek and short /W parsing (#4587)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 230,
+  "repaired": [
+   "tests/test_reader.py::test_read_xref__negative_xref_stm_is_ignored",
+   "tests/test_reader.py::test_read_xref__w_too_short"
+  ]
+ },
+ "4321e4fc5f7098c15036331d4a64cf4057b489b7": {
+  "date": "2026-12-09",
+  "title": "BUG: Parse timezone-less ISO 8601 XMP dates and escape fractional-second separator (#4604)",
+  "tests": [
+   "tests/test_xmp.py"
+  ],
+  "regressions": {},
+  "ran": 84,
+  "repaired": [
+   "tests/test_xmp.py::test_converter_date_invalid_formats[2024-01-02T03:04:05:12Z]",
+   "tests/test_xmp.py::test_converter_date_invalid_formats[2024-01-02T03:04:05x123Z]",
+   "tests/test_xmp.py::test_converter_date_invalid_formats[2024-01-02garbage]",
+   "tests/test_xmp.py::test_converter_date_without_timezone[  2024-01-02T14:35:20  -expected4]",
+   "tests/test_xmp.py::test_converter_date_without_timezone[2024-01-02T14:35-expected2]",
+   "tests/test_xmp.py::test_converter_date_without_timezone[2024-01-02T14:35:20-expected0]",
+   "tests/test_xmp.py::test_converter_date_without_timezone[2024-01-02T14:35:20.123-expected1]"
+  ]
+ },
+ "9670da35180e6b1e1e965d49d7b530e277f19988": {
+  "date": "2026-12-08",
+  "title": "ROB: Raise PdfStreamError on invalid Ascii85 encoded data (#4524)",
+  "tests": [
+   "tests/test_filters.py"
+  ],
+  "regressions": {},
+  "ran": 93,
+  "repaired": [
+   "tests/test_filters.py::test_ascii85decode__error_is_pypdf_exception",
+   "tests/test_filters.py::test_ascii85decode__non_recoverable",
+   "tests/test_filters.py::test_ascii85decode__overflow_group",
+   "tests/test_filters.py::test_ascii85decode_with_overflow"
+  ]
+ },
+ "fa6c6b8fc6b5b091806a1160f1cdd5643a4ec9b4": {
+  "date": "2026-12-08",
+  "title": "BUG: Apply /Predictor when decoding /LZWDecode streams (#4307)",
+  "tests": [
+   "tests/test_filters.py"
+  ],
+  "regressions": {},
+  "ran": 91,
+  "repaired": []
+ },
+ "976b5f51592475ad20466d121be5c820e89c607b": {
+  "date": "2026-12-08",
+  "title": "SEC: Limit CMap work for /ToUnicode early (#4613)",
+  "tests": [
+   "tests/test_cmap.py"
+  ],
+  "regressions": {},
+  "ran": 51,
+  "repaired": [
+   "tests/test_cmap.py::test_prepare_cm__rejects_oversized_structure_before_expand"
+  ]
+ },
+ "d507d56b0062a26df68f3be2e2215cd3042d2a14": {
+  "date": "2026-12-08",
+  "title": "SEC: Add missing named destinations limits (#4612)",
+  "tests": [
+   "tests/test_doc_common.py"
+  ],
+  "regressions": {},
+  "ran": 117,
+  "repaired": [
+   "tests/test_doc_common.py::test_named_destinations__names_limit[/Dests]",
+   "tests/test_doc_common.py::test_named_destinations__names_limit[/Names]"
+  ]
+ },
+ "0cb24f681782d3ba56e65c316b0a65dca13c44a8": {
+  "date": "2026-12-08",
+  "title": "SEC: Limit outline work in writer (#4610)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 359,
+  "repaired": [
+   "tests/test_writer.py::test_get_filtered_outline__outline_maximum_depth[append]",
+   "tests/test_writer.py::test_get_filtered_outline__outline_maximum_depth[merge]",
+   "tests/test_writer.py::test_get_filtered_outline__outline_maximum_entries[append]",
+   "tests/test_writer.py::test_get_filtered_outline__outline_maximum_entries[merge]"
+  ]
+ },
+ "997412129c7d926d5151e9284f8957a54ebe388a": {
+  "date": "2026-12-07",
+  "title": "MAINT: Give character codes their text in one Font method for both modes (#4602)",
+  "tests": [
+   "tests/generic/test_font.py",
+   "tests/test_text_extraction.py",
+   "tests/text_extraction/test_text_extraction_cache.py"
+  ],
+  "regressions": {},
+  "ran": 189,
+  "repaired": [
+   "tests/generic/test_font.py::test_font_decode[mixed-single-and-two-byte-codes]",
+   "tests/generic/test_font.py::test_font_decode[odd-byte-count]",
+   "tests/generic/test_font.py::test_font_decode[simple-font-code-without-encoding-entry]",
+   "tests/generic/test_font.py::test_font_decode[simple-font-codes-ignore-the-encoding]",
+   "tests/generic/test_font.py::test_font_decode[two-byte-codes-forming-a-surrogate-pair]",
+   "tests/generic/test_font.py::test_font_decode[two-byte-codes]",
+   "tests/generic/test_font.py::test_font_get_unicode_characters[code-in-to-unicode-map]",
+   "tests/generic/test_font.py::test_font_get_unicode_characters[code-missing-from-map-whose-text-is-another-mapped-code]",
+   "tests/generic/test_font.py::test_font_get_unicode_characters[code-without-encoding-entry]",
+   "tests/generic/test_font.py::test_font_get_unicode_characters[two-byte-codes-with-and-without-map-entry]",
+   "tests/generic/test_font.py::test_font_get_unicode_characters[unresolved-glyph-name-split-into-characters]",
+   "tests/text_extraction/test_text_extraction_cache.py::test_get_display_str_caches_repeated_character_lookups",
+   "tests/text_extraction/test_text_extraction_cache.py::test_get_display_str_invalidates_caches_after_visitor_callback",
+   "tests/text_extraction/test_text_extraction_cache.py::test_get_display_str_skips_character_lookups_without_rtl_characters"
+  ]
+ },
+ "b2ab0a70dcbad15e07ff7928fb88a522ca1f551d": {
+  "date": "2026-12-07",
+  "title": "ROB: Reject non-positive image width or height (#4586)",
+  "tests": [
+   "tests/generic/test_image_xobject.py"
+  ],
+  "regressions": {},
+  "ran": 102,
+  "repaired": [
+   "tests/generic/test_image_xobject.py::test_xobj_to_image__non_positive_dimensions"
+  ]
+ },
+ "7fda1c9f548c6812f9c9f364e49ad5944780446b": {
+  "date": "2026-12-06",
+  "title": "MAINT: Decode shown strings in one place for plain and layout mode (#4599)",
+  "tests": [
+   "tests/generic/test_font.py"
+  ],
+  "regressions": {},
+  "ran": 49,
+  "repaired": [
+   "tests/generic/test_font.py::test_font_decode[mixed-single-and-two-byte-codes]",
+   "tests/generic/test_font.py::test_font_decode[odd-byte-count]",
+   "tests/generic/test_font.py::test_font_decode[simple-font-code-without-encoding-entry]",
+   "tests/generic/test_font.py::test_font_decode[simple-font-codes-differ-from-text]",
+   "tests/generic/test_font.py::test_font_decode[two-byte-codes-forming-a-surrogate-pair]",
+   "tests/generic/test_font.py::test_font_decode[two-byte-codes]"
+  ]
+ },
+ "456b58c962176dc5cacaf01e5ebcda6930765c80": {
+  "date": "2026-12-04",
+  "title": "ROB: Raise PdfReadError for BI with preceding operands (#4588)",
+  "tests": [
+   "tests/generic/test_data_structures.py"
+  ],
+  "regressions": {},
+  "ran": 96,
+  "repaired": [
+   "tests/generic/test_data_structures.py::test_content_stream__bi_with_preceding_operands"
+  ]
+ },
+ "4c0073e2bc4ef56aeb87a4c38c185d291a0822e7": {
+  "date": "2026-12-04",
+  "title": "ROB: Bound XMP XML nesting depth to avoid RecursionError in minidom (#4581)",
+  "tests": [
+   "tests/test_xmp.py"
+  ],
+  "regressions": {},
+  "ran": 76,
+  "repaired": [
+   "tests/test_xmp.py::test_xmp_information__nesting_depth_limit",
+   "tests/test_xmp.py::test_xmp_information__recursion_during_namespace_walk_is_pdf_read_error"
+  ]
+ },
+ "8e6046f3f0cd634d5d910e0d8cc52217b89d7402": {
+  "date": "2026-12-04",
+  "title": "PI: Read hex strings in chunks instead of byte by byte (#4567)",
+  "tests": [
+   "tests/test_generic.py"
+  ],
+  "regressions": {},
+  "ran": 204,
+  "repaired": []
+ },
+ "172b74d2fbfb0cbaae27c2783947e36ff230b0b1": {
+  "date": "2026-12-04",
+  "title": "PI: Cache object recovery offsets across get_object misses (#4535)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 228,
+  "repaired": [
+   "tests/test_reader.py::test_get_object__missing_ids_scan_stream_once"
+  ]
+ },
+ "8d0702565ba1a40fd010b4bf17c0ee5d190103af": {
+  "date": "2026-12-04",
+  "title": "ENH: Un-premultiply soft-mask /Matte colors when extracting images (#4506)",
+  "tests": [
+   "tests/generic/test_image_xobject.py",
+   "tests/test_images.py"
+  ],
+  "regressions": {},
+  "ran": 154,
+  "repaired": [
+   "tests/generic/test_image_xobject.py::test_image_replace__preserves_dct_smask_matte_colors_issue_2256",
+   "tests/generic/test_image_xobject.py::test_xobj_to_image__malformed_smask_matte[boolean-item]",
+   "tests/generic/test_image_xobject.py::test_xobj_to_image__malformed_smask_matte[non-numeric-item]",
+   "tests/generic/test_image_xobject.py::test_xobj_to_image__malformed_smask_matte[not-an-array]",
+   "tests/generic/test_image_xobject.py::test_xobj_to_image__malformed_smask_matte[wrong-length]",
+   "tests/generic/test_image_xobject.py::test_xobj_to_image__smask_matte_on_rgba_source_and_null_matte",
+   "tests/generic/test_image_xobject.py::test_xobj_to_image__smask_matte_unpremultiply[cmyk-black-zero-matte]",
+   "tests/generic/test_image_xobject.py::test_xobj_to_image__smask_matte_unpremultiply[gray-white-matte]",
+   "tests/generic/test_image_xobject.py::test_xobj_to_image__smask_matte_unpremultiply[rgb-black-matte-and-clamp-high]",
+   "tests/generic/test_image_xobject.py::test_xobj_to_image__smask_matte_unpremultiply[rgb-mixed-matte-and-clamp-low]"
+  ]
+ },
+ "ba985b88ea95a9536dc23f8fcc435b17530ea321": {
+  "date": "2026-12-03",
+  "title": "BUG: Key cloned objects by object number and generation (#4551)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 355,
+  "repaired": [
+   "tests/test_writer.py::test_id_translated_holds_the_source_document",
+   "tests/test_writer.py::test_writer_clone__preserves_object_generation[append-False]",
+   "tests/test_writer.py::test_writer_clone__preserves_object_generation[append-True]",
+   "tests/test_writer.py::test_writer_clone__preserves_object_generation[clone-from-False]",
+   "tests/test_writer.py::test_writer_clone__preserves_object_generation[clone-from-True]"
+  ]
+ },
+ "84b65dc6198ce3b41d1e8dc2b6b24a4a08b123cd": {
+  "date": "2026-12-03",
+  "title": "BUG: Support /Kids number trees in PdfWriter.set_page_label() (#4560)",
+  "tests": [
+   "tests/test_page_labels.py"
+  ],
+  "regressions": {},
+  "ran": 114,
+  "repaired": [
+   "tests/test_page_labels.py::test_set_page_label__cyclic_kids_tree",
+   "tests/test_page_labels.py::test_set_page_label__kids_tree[nested]",
+   "tests/test_page_labels.py::test_set_page_label__kids_tree[single-level]"
+  ]
+ },
+ "c0cf9db06867533d0247a207988f4402d0a70a14": {
+  "date": "2026-12-03",
+  "title": "BUG: Fix flatten-only mode resetting checkbox /V and /AS to /Off (#4537)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 351,
+  "repaired": [
+   "tests/test_writer.py::test_update_form_fields__flatten_only_keeps_btn_value"
+  ]
+ },
+ "e875b85e691c6861eb4738c6c67961c9355111a5": {
+  "date": "2026-12-03",
+  "title": "ROB: Raise PdfReadError on invalid xref subsection header (#4521)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 225,
+  "repaired": [
+   "tests/test_reader.py::test_read_xref__invalid_subsection_header"
+  ]
+ },
+ "7069d0af75201ab8588ba22d431d013f5c22e2b8": {
+  "date": "2026-12-03",
+  "title": "BUG: Clip generated field appearances and fill list box highlights (#4574)",
+  "tests": [
+   "tests/generic/test_appearance_stream.py",
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 393,
+  "repaired": [
+   "tests/generic/test_appearance_stream.py::test_comb",
+   "tests/generic/test_appearance_stream.py::test_text_stream_appearance_clips_text_inside_border",
+   "tests/generic/test_appearance_stream.py::test_text_stream_appearance_highlights_selected_options"
+  ]
+ },
+ "149ee0813eb2f8b6af77ba2c1a5e365cb5efc1a4": {
+  "date": "2026-12-02",
+  "title": "PI: Walk shared arrays of name trees only once (#4575)",
+  "tests": [
+   "tests/generic/test_files.py",
+   "tests/test_doc_common.py"
+  ],
+  "regressions": {},
+  "ran": 172,
+  "repaired": [
+   "tests/generic/test_files.py::test_embedded_file__create__shared_names_array",
+   "tests/generic/test_files.py::test_embedded_file__load__shared_names_array",
+   "tests/test_doc_common.py::test_get_named_destinations__shared_kids",
+   "tests/test_doc_common.py::test_get_named_destinations__shared_names"
+  ]
+ },
+ "e522140c626fb3004565d6048029d68a028f4dbb": {
+  "date": "2026-12-02",
+  "title": "PI: Add a transformation to a page without parsing its content (#4571)",
+  "tests": [
+   "tests/test_images.py",
+   "tests/test_page.py"
+  ],
+  "regressions": {},
+  "ran": 239,
+  "repaired": [
+   "tests/test_page.py::test_add_transformation__content_is_not_parsed",
+   "tests/test_page.py::test_add_transformation__parsed_content"
+  ]
+ },
+ "92783cd6caa078c0999379292585630e723f4122": {
+  "date": "2026-12-02",
+  "title": "ROB: End a recovered stream at the end-of-line before endstream (#4557)",
+  "tests": [
+   "tests/generic/test_data_structures.py"
+  ],
+  "regressions": {},
+  "ran": 95,
+  "repaired": [
+   "tests/generic/test_data_structures.py::test_dictionary_object__read_unsized_from_stream__end_of_line[carriage-return-line-feed]",
+   "tests/generic/test_data_structures.py::test_dictionary_object__read_unsized_from_stream__end_of_line[empty]",
+   "tests/generic/test_data_structures.py::test_dictionary_object__read_unsized_from_stream__end_of_line[no-end-of-line]"
+  ]
+ },
+ "ef3639ef00088ec729de4a86bf001b3f8f54df5f": {
+  "date": "2026-12-02",
+  "title": "ROB: Read a null /Rotate as no rotation (#4564)",
+  "tests": [
+   "tests/test_page.py"
+  ],
+  "regressions": {},
+  "ran": 184,
+  "repaired": [
+   "tests/test_page.py::test_page_rotation__null[direct]",
+   "tests/test_page.py::test_page_rotation__null[indirect]"
+  ]
+ },
+ "cfad2836fb4ea7a916b40985cf09bdc15cb84548": {
+  "date": "2026-12-01",
+  "title": "PI: Avoid the linear /Kids search when deleting a page (#4449)",
+  "tests": [
+   "tests/test_page.py",
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 532,
+  "repaired": [
+   "tests/test_page.py::test_delete_page__page_referenced_twice[flat]",
+   "tests/test_page.py::test_delete_page__page_referenced_twice[nested]"
+  ]
+ },
+ "1296f50a3b12658f00f426850b2cda735c7d0de6": {
+  "date": "2026-12-01",
+  "title": "MAINT: Walk named destination trees with _iter_name_tree (#4534)",
+  "tests": [
+   "tests/test_doc_common.py"
+  ],
+  "regressions": {},
+  "ran": 113,
+  "repaired": [
+   "tests/test_doc_common.py::test_get_named_destinations__kid_is_not_a_dictionary[number]",
+   "tests/test_doc_common.py::test_get_named_destinations__kid_is_not_a_dictionary[string]"
+  ]
+ },
+ "865bfd1228641fd83dd70048be887071a466f7bb": {
+  "date": "2026-12-01",
+  "title": "BUG: Scale the glyph widths of Type3 fonts by their font matrix (#4495)",
+  "tests": [
+   "tests/generic/test_font.py",
+   "tests/test_text_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 168,
+  "repaired": [
+   "tests/generic/test_font.py::test_type3_font_widths_follow_the_font_matrix[2048-units-per-em]",
+   "tests/generic/test_font.py::test_type3_font_widths_follow_the_font_matrix[text-space-units]"
+  ]
+ },
+ "8069d3dd37b0953597f22bd27887f8c6a8532813": {
+  "date": "2026-12-01",
+  "title": "ROB: Set checkbox value when widget has no /AP dictionary (#4536)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 350,
+  "repaired": [
+   "tests/test_writer.py::test_update_page_form_field_values__checkbox_without_appearance"
+  ]
+ },
+ "ec6b97dbab8cd1229a7b07d71adce569a66adf76": {
+  "date": "2026-11-30",
+  "title": "BUG: Scale every viewport of a page and accept an empty /VP in scale() (#4491)",
+  "tests": [
+   "tests/test_page.py"
+  ],
+  "regressions": {},
+  "ran": 170,
+  "repaired": [
+   "tests/test_page.py::test_scale__viewports[bbox-with-two-values]",
+   "tests/test_page.py::test_scale__viewports[empty-array]",
+   "tests/test_page.py::test_scale__viewports[indirect-viewport]",
+   "tests/test_page.py::test_scale__viewports[null-viewport]",
+   "tests/test_page.py::test_scale__viewports[two-viewports]",
+   "tests/test_page.py::test_scale__viewports[viewport-without-bbox]"
+  ]
+ },
+ "859631396bb7dd9103e212c9d36c653d8f2205c2": {
+  "date": "2026-11-30",
+  "title": "MAINT: Remove Ruff ignore B905 (#4512)",
+  "tests": [
+   "tests/generic/test_utils.py",
+   "tests/test_cmap.py",
+   "tests/test_doc_common.py",
+   "tests/test_filters.py",
+   "tests/test_generic.py",
+   "tests/test_images.py",
+   "tests/test_page.py",
+   "tests/test_papersizes.py",
+   "tests/test_reader.py",
+   "tests/test_text_extraction.py",
+   "tests/test_workflows.py"
+  ],
+  "regressions": {},
+  "ran": 1049,
+  "repaired": []
+ },
+ "c4fbb8eb95c325ce1d3e98a1a6a60bd73a40dfd5": {
+  "date": "2026-11-30",
+  "title": "BUG: Store the reference of a page object given to Destination (#4555)",
+  "tests": [
+   "tests/generic/test_data_structures.py",
+   "tests/generic/test_link.py",
+   "tests/test_doc_common.py"
+  ],
+  "regressions": {
+   "6353efee8f37fe7344096cc4b265ff64fa651942": {
+    "date": "2026-11-18",
+    "title": "PI: Look up PageObject.page_number in constant time (#4439)",
+    "tests": [
+     "tests/test_doc_common.py::test_get_destination_page_number__page_given_as_object[direct-page-dictionary-writer]",
+     "tests/test_doc_common.py::test_get_destination_page_number__page_given_as_object[page-object-writer]"
+    ],
+    "same failure": true,
+    "message": "TypeError: unhashable type: 'DictionaryObject'",
+    "message at the change": "TypeError: unhashable type: 'DictionaryObject'"
+   }
+  },
+  "ran": 213,
+  "repaired": [
+   "tests/generic/test_data_structures.py::test_destination__direct_page_dictionary_becomes_null",
+   "tests/generic/test_data_structures.py::test_destination__page_object_is_written_as_reference",
+   "tests/generic/test_link.py::test_named_reference_link_find_referenced_page[direct-page-dictionary]",
+   "tests/generic/test_link.py::test_named_reference_link_find_referenced_page[null]",
+   "tests/generic/test_link.py::test_named_reference_link_find_referenced_page[page-number]",
+   "tests/generic/test_link.py::test_named_reference_link_find_referenced_page[page-object]",
+   "tests/test_doc_common.py::test_get_destination_page_number__page_given_as_object[direct-page-dictionary-reader]",
+   "tests/test_doc_common.py::test_get_destination_page_number__page_given_as_object[direct-page-dictionary-writer]",
+   "tests/test_doc_common.py::test_get_destination_page_number__page_given_as_object[page-object-reader]",
+   "tests/test_doc_common.py::test_get_destination_page_number__page_given_as_object[page-object-writer]"
+  ]
+ },
+ "9ae5aaeff29d23a9c48a812fffb53258700eae9f": {
+  "date": "2026-11-30",
+  "title": "ROB: Read a null /AcroForm or /Annots as missing in update_page_form_field_values() and xfa (#4548)",
+  "tests": [
+   "tests/test_doc_common.py",
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 453,
+  "repaired": [
+   "tests/test_doc_common.py::test_xfa__null_acro_form[False]",
+   "tests/test_doc_common.py::test_xfa__null_acro_form[True]",
+   "tests/test_writer.py::test_update_page_form_field_values__null_acro_form[null]",
+   "tests/test_writer.py::test_update_page_form_field_values__null_acro_form[reference-to-null]",
+   "tests/test_writer.py::test_update_page_form_field_values__null_annotations[null]",
+   "tests/test_writer.py::test_update_page_form_field_values__null_annotations[reference-to-null]"
+  ]
+ },
+ "5bfd8c9a9c899090abff483fcb2434ea32214257": {
+  "date": "2026-11-30",
+  "title": "ENH: Mask password field values in generated appearance streams (#4553)",
+  "tests": [
+   "tests/generic/test_appearance_stream.py"
+  ],
+  "regressions": {},
+  "ran": 41,
+  "repaired": [
+   "tests/generic/test_appearance_stream.py::test_password_field_appearance_masks_value[False]",
+   "tests/generic/test_appearance_stream.py::test_password_field_appearance_masks_value[True]"
+  ]
+ },
+ "075b6ed22591ad4ea7f12a5dbf6ff5f25de135ef": {
+  "date": "2026-11-30",
+  "title": "ROB: Skip the /Indexed lookup when its base has no component width (#4558)",
+  "tests": [
+   "tests/generic/test_image_xobject.py"
+  ],
+  "regressions": {},
+  "ran": 91,
+  "repaired": [
+   "tests/generic/test_image_xobject.py::test_handle_flate__indexed_empty_lookup",
+   "tests/generic/test_image_xobject.py::test_handle_flate__indexed_hival_above_maximum__unsupported_base"
+  ]
+ },
+ "f7a6880c2cb2014cab1c4ef65ec3374de0c8e235": {
+  "date": "2026-11-30",
+  "title": "BUG: Track the font through q/Q when removing text by font name (#4516)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 345,
+  "repaired": [
+   "tests/test_writer.py::test_remove_objects_from_page__text_filters_follow_the_graphics_state"
+  ]
+ },
+ "13df9dd2d302399662c00d0c87eed9f5b7b7f742": {
+  "date": "2026-11-30",
+  "title": "BUG: Keep /Indexed images with a CMYK base as PNG (#4550)",
+  "tests": [
+   "tests/test_images.py"
+  ],
+  "regressions": {
+   "da93da31859584ee995b45cfcdf4f46a760b5f7a": {
+    "date": "2026-11-26",
+    "title": "SEC: Limit size of indexed color space lookup tables (#4532)",
+    "tests": [
+     "tests/test_images.py::test_handle_flate__indexed_cmyk_palette"
+    ],
+    "same failure": true,
+    "message": "AssertionError: assert 'TIFF' == 'PNG'\n  \n  - PNG\n  + TIFF",
+    "message at the change": "AssertionError: assert 'TIFF' == 'PNG'\n  \n  - PNG\n  + TIFF"
+   }
+  },
+  "ran": 53,
+  "repaired": [
+   "tests/test_images.py::test_handle_flate__indexed_cmyk_palette"
+  ]
+ },
+ "b6fee78fa49593a00e1652afee82ecd3c62b1614": {
+  "date": "2026-11-30",
+  "title": "ROB: Skip pages without indirect reference in _get_page_number_by_indirect (#4520)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 224,
+  "repaired": [
+   "tests/test_reader.py::test_get_destination_page_number__page_as_direct_object_in_kids"
+  ]
+ },
+ "a1a2674bc74dfa5f3564a3bd718ef9daf0b489de": {
+  "date": "2026-11-27",
+  "title": "STY: Use descriptive variable names in _merge_page (#4517)",
+  "tests": [
+   "tests/test_page.py"
+  ],
+  "regressions": {},
+  "ran": 162,
+  "repaired": []
+ },
+ "51a284c93a1bbeecf97589d49540b3c970d199ca": {
+  "date": "2026-11-27",
+  "title": "PI: Insert pages into a flat page tree without walking all previous pages (#4509)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 343,
+  "repaired": []
+ },
+ "d5e78aa50fdaae936e6e18fcaac18add93389c33": {
+  "date": "2026-11-27",
+  "title": "DEP: Deprecate ViewerPreferences.PRINT_SCALING (#4543)",
+  "tests": [
+   "tests/generic/test_viewerpref.py",
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 398,
+  "repaired": [
+   "tests/generic/test_viewerpref.py::test_print_scaling_is_deprecated"
+  ]
+ },
+ "deba32f9303c66d5de69375bd40fc1e036e4659f": {
+  "date": "2026-11-27",
+  "title": "ROB: Read a null /AcroForm, /Fields or /Annots as missing in reattach\u2026 (#4492)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 326,
+  "repaired": [
+   "tests/test_writer.py::test_reattach_fields__null_entries[acroform-null]",
+   "tests/test_writer.py::test_reattach_fields__null_entries[acroform-reference-to-null]",
+   "tests/test_writer.py::test_reattach_fields__null_entries[annots-null]",
+   "tests/test_writer.py::test_reattach_fields__null_entries[annots-reference-to-null]",
+   "tests/test_writer.py::test_reattach_fields__null_entries[fields-null]",
+   "tests/test_writer.py::test_reattach_fields__null_entries[fields-reference-to-null]"
+  ]
+ },
+ "966627c0534de8c684bfd98d97b6bb7e862dd266": {
+  "date": "2026-11-26",
+  "title": "PI: Return embedded JPEG images unchanged instead of re-encoding them (#4448)",
+  "tests": [
+   "tests/generic/test_image_xobject.py"
+  ],
+  "regressions": {},
+  "ran": 89,
+  "repaired": [
+   "tests/generic/test_image_xobject.py::test_xobj_to_image__dct_decode_icc_based_pass_through[1-True]",
+   "tests/generic/test_image_xobject.py::test_xobj_to_image__dct_decode_icc_based_pass_through[3-True]",
+   "tests/generic/test_image_xobject.py::test_xobj_to_image__dct_decode_returns_embedded_jpeg_unchanged[/DeviceGray-L]",
+   "tests/generic/test_image_xobject.py::test_xobj_to_image__dct_decode_returns_embedded_jpeg_unchanged[/DeviceRGB-RGB]",
+   "tests/generic/test_image_xobject.py::test_xobj_to_image__dct_decode_returns_embedded_jpeg_unchanged[color_space2-RGB]",
+   "tests/generic/test_image_xobject.py::test_xobj_to_image__dct_decode_returns_embedded_jpeg_unchanged[color_space3-L]"
+  ]
+ },
+ "b758a0e14b0509c389f53b86e9e51d0c850f6260": {
+  "date": "2026-11-26",
+  "title": "PI: Avoid copying the stream in get_stream_size() and get_stream_data() (#4378)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {
+   "a3061e34b169d34478d520f5f049c53cfb1482b2": {
+    "date": "2026-10-21",
+    "title": "SEC: Limit size of standard xref table (#4239)",
+    "tests": [
+     "tests/test_reader.py::test_reader_does_not_copy_the_stream"
+    ],
+    "same failure": false,
+    "message": "AssertionError: assert (102817 - 0) < (100446 // 2)\n +  where 100446 = len(b'%PDF-1.3\\n%\\xe2\\xe3\\xcf\\xd3\\n1 0 obj\\n<<\\n/Producer (pypdf)\\n/Padding (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...00100125 00000 n \\n0000100174 00000 n \\ntrailer\\n<<\\n/Size 5\\n/Root 3 0 R\\n/Info 1 0 R\\n>>\\nstartxref\\n100268\\n%%EOF\\n')",
+    "message at the change": "AssertionError: assert (103193 - 0) < (100446 // 2)\n +  where 100446 = len(b'%PDF-1.3\\n%\\xe2\\xe3\\xcf\\xd3\\n1 0 obj\\n<<\\n/Producer (pypdf)\\n/Padding (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...00100125 00000 n \\n0000100174 00000 n \\ntrailer\\n<<\\n/Size 5\\n/Root 3 0 R\\n/Info 1 0 R\\n>>\\nstartxref\\n100268\\n%%EOF\\n')"
+   }
+  },
+  "ran": 223,
+  "repaired": [
+   "tests/test_reader.py::test_reader_does_not_copy_the_stream"
+  ]
+ },
+ "0fbb2dd611ea67c2e18c09f43a9bda6b15c55247": {
+  "date": "2026-11-26",
+  "title": "MAINT: Enable Ruff rule TRY004 (#4505)",
+  "tests": [
+   "tests/test_annotations.py",
+   "tests/test_generic.py",
+   "tests/test_page.py",
+   "tests/test_reader.py",
+   "tests/test_utils.py",
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 1122,
+  "repaired": [
+   "tests/test_annotations.py::test_markup_annotation_in_reply_to_unregistered",
+   "tests/test_generic.py::test_dictionaryobject_key_is_no_pdfobject",
+   "tests/test_generic.py::test_dictionaryobject_setdefault_key_is_no_pdfobject",
+   "tests/test_generic.py::test_dictionaryobject_setdefault_value_is_no_pdfobject",
+   "tests/test_generic.py::test_dictionaryobject_value_is_no_pdfobject",
+   "tests/test_page.py::test_get_rectangle__value_is_not_an_array[dictionary]",
+   "tests/test_page.py::test_get_rectangle__value_is_not_an_array[number]",
+   "tests/test_page.py::test_get_rectangle__value_is_not_an_array[string]",
+   "tests/test_utils.py::test_version_compare_lt_str"
+  ]
+ },
+ "12dfbbc129a8aba17dfc176e693082c97efe4997": {
+  "date": "2026-11-26",
+  "title": "PI: Parse simple content stream tokens with one regular expression (#4501)",
+  "tests": [
+   "tests/generic/test_data_structures.py"
+  ],
+  "regressions": {},
+  "ran": 88,
+  "repaired": [
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[all-whitespace-characters]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[decimal-at-safe-length]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[error-decimal-above-safe-length]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[error-decimal-too-long]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[error-indirect-reference]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[error-integer-above-safe-length]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[error-integer-too-long]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[error-name-above-safe-length]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[error-name-too-long]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[error-operator-above-safe-length]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[error-vertical-tab]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[inline-image]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[integer-at-safe-length]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[integers-before-reference-lookalike]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[malformed-numbers]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[name-at-safe-length]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[names-requiring-decoding]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[operator-at-safe-length]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[operator-longer-than-simple-token]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[overlong-numbers-and-operators]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[signed-and-decimal-numbers]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[simple-path]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[strings-arrays-and-comment]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens[tokens-next-to-delimiters]",
+   "tests/generic/test_data_structures.py::test_content_stream__parse_content_stream__simple_tokens_without_read_object"
+  ]
+ },
+ "ab0395b8db3554e47c53b302ee0fd02791f8e5b9": {
+  "date": "2026-11-26",
+  "title": "SEC: Limit memory for embedded files dictionary API (#4533)",
+  "tests": [
+   "tests/generic/test_files.py",
+   "tests/test_doc_common.py"
+  ],
+  "regressions": {},
+  "ran": 156,
+  "repaired": [
+   "tests/generic/test_files.py::test_attachments__content_limit",
+   "tests/generic/test_files.py::test_embedded_file__get_names_array__maximum_count__flat",
+   "tests/generic/test_files.py::test_embedded_file__get_names_array__maximum_count__tree[at-limit]",
+   "tests/generic/test_files.py::test_embedded_file__get_names_array__maximum_count__tree[over-limit]",
+   "tests/generic/test_files.py::test_embedded_file__load__maximum_count",
+   "tests/test_doc_common.py::test_get_attachments__alternative_name_is_none"
+  ]
+ },
+ "da93da31859584ee995b45cfcdf4f46a760b5f7a": {
+  "date": "2026-11-26",
+  "title": "SEC: Limit size of indexed color space lookup tables (#4532)",
+  "tests": [
+   "tests/generic/test_image_xobject.py"
+  ],
+  "regressions": {},
+  "ran": 77,
+  "repaired": [
+   "tests/generic/test_image_xobject.py::test_handle_flate__indexed_device_n__hival_above_maximum",
+   "tests/generic/test_image_xobject.py::test_handle_flate__indexed_hival_above_maximum[device-cmyk]",
+   "tests/generic/test_image_xobject.py::test_handle_flate__indexed_hival_above_maximum[device-gray]",
+   "tests/generic/test_image_xobject.py::test_handle_flate__indexed_hival_above_maximum[device-rgb]"
+  ]
+ },
+ "9cf6e8bdde4cbbde3f62730c993c6664dae13519": {
+  "date": "2026-11-26",
+  "title": "SEC: Avoid cmap data splitting before size validation (#4531)",
+  "tests": [
+   "tests/test_cmap.py"
+  ],
+  "regressions": {},
+  "ran": 50,
+  "repaired": []
+ },
+ "06317683225c0aef9991e1958952e1e1de04821f": {
+  "date": "2026-11-25",
+  "title": "BUG: Preserve merged content streams during encryption (#4477)",
+  "tests": [
+   "tests/test_encryption.py"
+  ],
+  "regressions": {
+   "8cd1b7948f479a85a1483f2f4f1996dbdce776a3": {
+    "date": "2026-11-06",
+    "title": "SEC: Make file identifiers non-deterministic (#4366)",
+    "tests": [
+     "tests/test_encryption.py::test_encrypt_keeps_merged_page_content[AES-256-False]",
+     "tests/test_encryption.py::test_encrypt_keeps_merged_page_content[None-False]"
+    ],
+    "same failure": true,
+    "message": "AssertionError: assert b'Do' in [b'q', b'q', b'cm', b'BT', b'Tf', b'Td', ...]",
+    "message at the change": "AssertionError: assert b'Do' in [b'q', b'q', b'cm', b'BT', b'Tf', b'Td', ...]"
+   }
+  },
+  "ran": 118,
+  "repaired": [
+   "tests/test_encryption.py::test_encrypt_keeps_merged_page_content[AES-256-False]",
+   "tests/test_encryption.py::test_encrypt_keeps_merged_page_content[AES-256-True]",
+   "tests/test_encryption.py::test_encrypt_keeps_merged_page_content[None-False]",
+   "tests/test_encryption.py::test_encrypt_keeps_merged_page_content[None-True]"
+  ]
+ },
+ "52c3a2c29aeced69a8dce42e88d81739a7fef418": {
+  "date": "2026-11-24",
+  "title": "BUG: Escape the font name in generated text field appearances (#4489)",
+  "tests": [
+   "tests/generic/test_appearance_stream.py"
+  ],
+  "regressions": {},
+  "ran": 39,
+  "repaired": [
+   "tests/generic/test_appearance_stream.py::test_text_annotation_font_name_is_escaped[delimiter]",
+   "tests/generic/test_appearance_stream.py::test_text_annotation_font_name_is_escaped[whitespace]"
+  ]
+ },
+ "8e68ce89e9912e5f8807c088bc246fba7f3929d9": {
+  "date": "2026-11-24",
+  "title": "ROB: Skip invalid entries in font encoding /Differences (#4433)",
+  "tests": [
+   "tests/test_cmap.py"
+  ],
+  "regressions": {},
+  "ran": 48,
+  "repaired": [
+   "tests/test_cmap.py::test_get_encoding__differences_with_indirect_entries",
+   "tests/test_cmap.py::test_get_encoding__differences_with_invalid_entry[array]",
+   "tests/test_cmap.py::test_get_encoding__differences_with_invalid_entry[boolean]",
+   "tests/test_cmap.py::test_get_encoding__differences_with_invalid_entry[dictionary]",
+   "tests/test_cmap.py::test_get_encoding__differences_with_invalid_entry[float]",
+   "tests/test_cmap.py::test_get_encoding__differences_with_invalid_entry[null]"
+  ]
+ },
+ "92b5618255fcdd49d5aa23144c2940bfac30be98": {
+  "date": "2026-11-24",
+  "title": "DEP: Deprecate encryption_key of ContentStream.write_to_stream (#4508)",
+  "tests": [
+   "tests/generic/test_data_structures.py"
+  ],
+  "regressions": {},
+  "ran": 63,
+  "repaired": [
+   "tests/generic/test_data_structures.py::test_content_stream__write_to_stream__encryption_key"
+  ]
+ },
+ "57d86cd3b65b777a40f6c5ecb6bedc416b1eefd6": {
+  "date": "2026-11-23",
+  "title": "MAINT: Count the codes of text strings, not the TJ gap space (#4469)",
+  "tests": [
+   "tests/test_text_extraction.py",
+   "tests/text_extraction/test_text_extraction_cache.py"
+  ],
+  "regressions": {},
+  "ran": 131,
+  "repaired": [
+   "tests/test_text_extraction.py::test_get_text_operands__counts_character_codes[space-added-for-a-tj-gap]"
+  ]
+ },
+ "9722a7b382e0d7498a2a831051906a321973033d": {
+  "date": "2026-11-23",
+  "title": "BUG: Keep the generation number of objects in incremental updates (#4484)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 320,
+  "repaired": []
+ }
+}

@@ -1,0 +1,250 @@
+{
+ "074cc94f22b4bfa4a4016cc5b8f5789b6c35aa6a": {
+  "date": "2026-12-23",
+  "title": "Configure app display modes, titles and icons with Prefab 0.22 (#7358)",
+  "tests": [
+   "tests/server/providers/test_prefab_synthesis.py"
+  ],
+  "regressions": {
+   "cb56e2166bbe1b84e8a98ccbf3039468f207f006": {
+    "date": "2026-12-14",
+    "title": "Revert Prefab renderer options until prefab-ui supports them (#7348)",
+    "tests": [
+     "tests/server/providers/test_prefab_synthesis.py::test_renderer_options[display-modes]",
+     "tests/server/providers/test_prefab_synthesis.py::test_renderer_options[icon]",
+     "tests/server/providers/test_prefab_synthesis.py::test_renderer_options[title]",
+     "tests/server/providers/test_prefab_synthesis.py::test_renderer_options_require_builtin_resource",
+     "tests/server/providers/test_prefab_synthesis.py::test_renderer_options_require_updated_prefab",
+     "tests/server/providers/test_prefab_synthesis.py::test_renderer_options_with_installed_prefab"
+    ],
+    "same failure": true,
+    "message": "AssertionError: assert {'resourceUri...'fullscreen']} == {'resourceUri...enderer.html'}\n  \n  Omitting 1 identical items, use -vv to show\n  Left contains 1 more item:\n  {'display_modes': ['inline', 'fullscreen']}\n  Use -v to get more diff",
+    "message at the change": "AssertionError: assert {'resourceUri...'fullscreen']} == {'resourceUri...enderer.html'}\n  \n  Omitting 1 identical items, use -vv to show\n  Left contains 1 more item:\n  {'display_modes': ['inline', 'fullscreen']}\n  Use -v to get more diff"
+   }
+  },
+  "ran": 23,
+  "repaired": [
+   "tests/server/providers/test_prefab_synthesis.py::test_renderer_options[display-modes]",
+   "tests/server/providers/test_prefab_synthesis.py::test_renderer_options[icon]",
+   "tests/server/providers/test_prefab_synthesis.py::test_renderer_options[title]",
+   "tests/server/providers/test_prefab_synthesis.py::test_renderer_options_require_builtin_resource",
+   "tests/server/providers/test_prefab_synthesis.py::test_renderer_options_require_updated_prefab",
+   "tests/server/providers/test_prefab_synthesis.py::test_renderer_options_with_installed_prefab"
+  ]
+ },
+ "27a7312ca902719a55af0435babe7af8f89dad34": {
+  "date": "2026-12-23",
+  "title": "Send a kept-alive backend's callbacks to the current proxy caller (#7692)",
+  "tests": [
+   "tests/server/providers/proxy/test_log_forwarding.py"
+  ],
+  "regressions": {},
+  "ran": 7,
+  "repaired": [
+   "tests/server/providers/proxy/test_log_forwarding.py::test_an_idle_connection_does_not_make_a_callback_ambiguous",
+   "tests/server/providers/proxy/test_log_forwarding.py::test_elicitations_from_a_kept_alive_backend_reach_the_current_caller",
+   "tests/server/providers/proxy/test_log_forwarding.py::test_proxy_of_a_kept_alive_backend_forwards_every_log"
+  ]
+ },
+ "db09d426962120451589d444ef222dfc050e7616": {
+  "date": "2026-12-22",
+  "title": "[Python] Preserve other servers in mcp.json during fastmcp install (#7634)",
+  "tests": [
+   "tests/cli/test_install.py"
+  ],
+  "regressions": {},
+  "ran": 67,
+  "repaired": [
+   "tests/cli/test_install.py::TestClaudeDesktopConfigFile::test_install_keeps_other_settings_in_existing_config_file"
+  ]
+ },
+ "aeb6b4802cd23965becb23b1d5e720c490342eed": {
+  "date": "2026-12-22",
+  "title": "Keep a listed tool callable when a rename has no matching source (#7605)",
+  "tests": [
+   "tests/server/test_tool_transformation.py"
+  ],
+  "regressions": {},
+  "ran": 22,
+  "repaired": [
+   "tests/server/test_tool_transformation.py::test_rename_only_claims_its_public_version[1-rename0]",
+   "tests/server/test_tool_transformation.py::test_rename_only_claims_its_public_version[2-rename1]",
+   "tests/server/test_tool_transformation.py::test_rename_resolves_the_listed_tool[filtered-real]",
+   "tests/server/test_tool_transformation.py::test_rename_resolves_the_listed_tool[missing-real]"
+  ]
+ },
+ "ec0e75c37a06374094441a30153e0e7f83b9cce7": {
+  "date": "2026-12-22",
+  "title": "fix(cli): accept leading whitespace in positional JSON (#7420)",
+  "tests": [
+   "tests/cli/test_client_commands.py"
+  ],
+  "regressions": {},
+  "ran": 175,
+  "repaired": [
+   "tests/cli/test_client_commands.py::TestCallCommandParsing::test_positional_json_whitespace[server_arguments0]",
+   "tests/cli/test_client_commands.py::TestCallCommandParsing::test_positional_json_whitespace[server_arguments1]",
+   "tests/cli/test_client_commands.py::TestParseToolArguments::test_single_json_object_as_positional[ \\n\\t]",
+   "tests/cli/test_client_commands.py::TestParseToolArguments::test_single_json_object_as_positional[ ]",
+   "tests/cli/test_client_commands.py::TestParseToolArguments::test_single_json_object_as_positional[\\r\\n]",
+   "tests/cli/test_client_commands.py::TestParseToolArguments::test_single_json_object_as_positional[\\t]"
+  ]
+ },
+ "aeb860d2d4d0588c89e1b7abc1a6e71e4bca45d2": {
+  "date": "2026-12-22",
+  "title": "Resolve escaped and percent-encoded JSON Pointers in OpenAPI references (#6900)",
+  "tests": [
+   "tests/utilities/openapi/test_parser.py"
+  ],
+  "regressions": {},
+  "ran": 33,
+  "repaired": [
+   "tests/utilities/openapi/test_parser.py::TestEncodedReferencePointers::test_ref_into_paths[#/paths/~1pets~1%7BpetId%7D/put/requestBody/content/application~1json/schema%2F-3.0.3]",
+   "tests/utilities/openapi/test_parser.py::TestEncodedReferencePointers::test_ref_into_paths[#/paths/~1pets~1%7BpetId%7D/put/requestBody/content/application~1json/schema%2F-3.1.0]",
+   "tests/utilities/openapi/test_parser.py::TestEncodedReferencePointers::test_ref_into_paths[#/paths/~1pets~1%7BpetId%7D/put/requestBody/content/application~1json/schema-3.0.3]",
+   "tests/utilities/openapi/test_parser.py::TestEncodedReferencePointers::test_ref_into_paths[#/paths/~1pets~1%7BpetId%7D/put/requestBody/content/application~1json/schema-3.1.0]",
+   "tests/utilities/openapi/test_parser.py::TestEncodedReferencePointers::test_ref_into_paths[#/paths/~1pets~1%7BpetId%7D/put/requestBody/content/application~1json/schema/-3.0.3]",
+   "tests/utilities/openapi/test_parser.py::TestEncodedReferencePointers::test_ref_into_paths[#/paths/~1pets~1%7BpetId%7D/put/requestBody/content/application~1json/schema/-3.1.0]",
+   "tests/utilities/openapi/test_parser.py::TestEncodedReferencePointers::test_ref_into_paths[#/paths/~1pets~1{petId}/put/requestBody/content/application~1json/schema-3.0.3]",
+   "tests/utilities/openapi/test_parser.py::TestEncodedReferencePointers::test_ref_into_paths[#/paths/~1pets~1{petId}/put/requestBody/content/application~1json/schema-3.1.0]"
+  ]
+ },
+ "4c7894adb933208c6b096dae2d76d40aaacc66fb": {
+  "date": "2026-12-22",
+  "title": "Keep sessions and background tasks with the caller and tool they belong to (#7612)",
+  "tests": [
+   "tests/server/http/test_client_supplied_session_id.py",
+   "tests/server/http/test_session_owner_enforcement.py",
+   "tests/tasks/server/test_subjectless_task_scope.py",
+   "tests/tasks/server/test_task_mount.py"
+  ],
+  "regressions": {
+   "b4c48a284b9ffc430590715e10cbb65ada8334a1": {
+    "date": "2026-11-10",
+    "title": "Keep task config and execution on transformed tools (#5793)",
+    "tests": [
+     "tests/tasks/server/test_task_mount.py::TestMiddlewareWithMountedTasks::test_child_auth_middleware_checks_the_version_the_task_runs[renamed]",
+     "tests/tasks/server/test_task_mount.py::TestMiddlewareWithMountedTasks::test_child_auth_middleware_gates_transformed_task_submission[renamed_argument]",
+     "tests/tasks/server/test_task_mount.py::TestMiddlewareWithMountedTasks::test_child_auth_middleware_gates_transformed_task_submission[tool_names]",
+     "tests/tasks/server/test_task_mount.py::TestMiddlewareWithMountedTasks::test_child_auth_middleware_gates_transformed_task_submission[tool_transform]",
+     "tests/tasks/server/test_task_mount.py::TestSlowMountedTaskCancellation::test_child_middleware_that_answers_the_call_stops_the_task[renamed]"
+    ],
+    "same failure": true,
+    "message": "Failed: DID NOT RAISE AuthorizationError",
+    "message at the change": "Failed: DID NOT RAISE AuthorizationError"
+   }
+  },
+  "ran": 64,
+  "repaired": [
+   "tests/server/http/test_client_supplied_session_id.py::test_header_cannot_name_another_users_scope",
+   "tests/server/http/test_client_supplied_session_id.py::test_same_header_is_separate_for_each_user",
+   "tests/server/http/test_client_supplied_session_id.py::test_sessionless_request_cannot_name_an_issued_session",
+   "tests/server/http/test_session_owner_enforcement.py::test_subjectless_session_is_bound_to_its_token[token-b-404]",
+   "tests/server/http/test_session_owner_enforcement.py::test_subjectless_sse_session_is_bound_to_its_token",
+   "tests/tasks/server/test_subjectless_task_scope.py::test_subjectless_tokens_have_separate_scopes",
+   "tests/tasks/server/test_task_mount.py::TestMiddlewareWithMountedTasks::test_child_auth_middleware_checks_the_version_the_task_runs[namespace]",
+   "tests/tasks/server/test_task_mount.py::TestMiddlewareWithMountedTasks::test_child_auth_middleware_checks_the_version_the_task_runs[renamed]",
+   "tests/tasks/server/test_task_mount.py::TestMiddlewareWithMountedTasks::test_child_auth_middleware_gates_transformed_task_submission[renamed_argument]",
+   "tests/tasks/server/test_task_mount.py::TestMiddlewareWithMountedTasks::test_child_auth_middleware_gates_transformed_task_submission[tool_names]",
+   "tests/tasks/server/test_task_mount.py::TestMiddlewareWithMountedTasks::test_child_auth_middleware_gates_transformed_task_submission[tool_transform]",
+   "tests/tasks/server/test_task_mount.py::TestMiddlewareWithMountedTasks::test_colliding_renamed_tools_run_the_first",
+   "tests/tasks/server/test_task_mount.py::TestMiddlewareWithMountedTasks::test_task_refuses_a_colliding_tool_the_worker_would_not_run[child-False]",
+   "tests/tasks/server/test_task_mount.py::TestMiddlewareWithMountedTasks::test_task_refuses_a_colliding_tool_the_worker_would_not_run[child-True]",
+   "tests/tasks/server/test_task_mount.py::TestMiddlewareWithMountedTasks::test_task_refuses_a_colliding_tool_the_worker_would_not_run[parent-False]",
+   "tests/tasks/server/test_task_mount.py::TestMiddlewareWithMountedTasks::test_task_refuses_a_version_child_middleware_switches_to",
+   "tests/tasks/server/test_task_mount.py::TestMiddlewareWithMountedTasks::test_task_runs_the_tool_the_call_resolves_when_mounts_collide",
+   "tests/tasks/server/test_task_mount.py::TestMiddlewareWithMountedTasks::test_transformed_task_masks_errors_as_its_own_server_does[False]",
+   "tests/tasks/server/test_task_mount.py::TestMiddlewareWithMountedTasks::test_transformed_task_masks_errors_as_its_own_server_does[True]",
+   "tests/tasks/server/test_task_mount.py::TestMiddlewareWithMountedTasks::test_transformed_task_refuses_middleware_argument_rewrite",
+   "tests/tasks/server/test_task_mount.py::TestMiddlewareWithMountedTasks::test_transformed_task_runs_child_middleware_with_mapped_arguments",
+   "tests/tasks/server/test_task_mount.py::TestMiddlewareWithMountedTasks::test_wrapped_mounted_tool_runs_each_middleware_and_factory_once[True]",
+   "tests/tasks/server/test_task_mount.py::TestRemoteWorkerServerResolution::test_resolve_owning_server_follows_a_rename",
+   "tests/tasks/server/test_task_mount.py::TestSlowMountedTaskCancellation::test_child_middleware_that_answers_the_call_stops_the_task[renamed]",
+   "tests/tasks/server/test_task_mount.py::TestSlowMountedTaskCancellation::test_task_refuses_a_tool_child_middleware_switches_to[namespace]",
+   "tests/tasks/server/test_task_mount.py::TestSlowMountedTaskCancellation::test_task_refuses_a_tool_child_middleware_switches_to[renamed]"
+  ]
+ },
+ "b7a409632f9233226256ccaf0e9c93263a34c6eb": {
+  "date": "2026-12-22",
+  "title": "Limit request bodies on every OAuth route (#7615)",
+  "tests": [
+   "tests/server/auth/test_cimd_validators.py",
+   "tests/server/auth/test_oauth_request_body_limit.py"
+  ],
+  "regressions": {},
+  "ran": 71,
+  "repaired": [
+   "tests/server/auth/test_cimd_validators.py::TestCIMDAssertionValidator::test_jti_cache_does_not_grow_past_capacity",
+   "tests/server/auth/test_oauth_request_body_limit.py::test_oversized_body_is_rejected_unread[provider-token-chunked]",
+   "tests/server/auth/test_oauth_request_body_limit.py::test_oversized_body_is_rejected_unread[provider-token-sized]",
+   "tests/server/auth/test_oauth_request_body_limit.py::test_oversized_body_is_rejected_unread[proxy-authorize-chunked]",
+   "tests/server/auth/test_oauth_request_body_limit.py::test_oversized_body_is_rejected_unread[proxy-authorize-sized]",
+   "tests/server/auth/test_oauth_request_body_limit.py::test_oversized_body_is_rejected_unread[proxy-consent-chunked]",
+   "tests/server/auth/test_oauth_request_body_limit.py::test_oversized_body_is_rejected_unread[proxy-consent-sized]",
+   "tests/server/auth/test_oauth_request_body_limit.py::test_oversized_body_is_rejected_unread[proxy-register-chunked]",
+   "tests/server/auth/test_oauth_request_body_limit.py::test_oversized_body_is_rejected_unread[proxy-register-sized]",
+   "tests/server/auth/test_oauth_request_body_limit.py::test_oversized_body_is_rejected_unread[proxy-token-chunked]",
+   "tests/server/auth/test_oauth_request_body_limit.py::test_oversized_body_is_rejected_unread[proxy-token-sized]",
+   "tests/server/auth/test_oauth_request_body_limit.py::test_rejection_keeps_cors_headers[/register]",
+   "tests/server/auth/test_oauth_request_body_limit.py::test_rejection_keeps_cors_headers[/token]"
+  ]
+ },
+ "f3f06528b4d7f3a05bdb2a9c9dd90f23eb2ce241": {
+  "date": "2026-12-22",
+  "title": "Let the events client list events from 4.2.10 servers (#7611)",
+  "tests": [
+   "tests/events/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 8,
+  "repaired": [
+   "tests/events/test_reader.py::test_listing_without_an_input_schema_is_accepted"
+  ]
+ },
+ "0c2c5e89568d76036aaa1518ec0f62f00a6b42e6": {
+  "date": "2026-12-22",
+  "title": "Fix client exits ignored after contexts cross long-lived tasks (#7606)",
+  "tests": [
+   "tests/client/client/test_client.py"
+  ],
+  "regressions": {
+   "de37675d566bad2d963176161599df6617516d8d": {
+    "date": "2026-10-25",
+    "title": "fix(client): keep stale contexts from closing newer sessions (#6018)",
+    "tests": [
+     "tests/client/client/test_client.py::test_long_lived_tasks_can_exit_contexts_entered_by_each_other"
+    ],
+    "same failure": false,
+    "message": "assert not True\n +  where True = is_connected()\n +    where is_connected = <fastmcp.client.client.Client object at 0x7f129e7e8b90>.is_connected",
+    "message at the change": "assert not True\n +  where True = is_connected()\n +    where is_connected = <fastmcp.client.client.Client object at 0x7f6a29e3ae10>.is_connected"
+   }
+  },
+  "ran": 61,
+  "repaired": [
+   "tests/client/client/test_client.py::test_long_lived_tasks_can_exit_contexts_entered_by_each_other"
+  ]
+ },
+ "4bc8838fb417633e6b0ee2a061df65e71a4be1d8": {
+  "date": "2026-12-22",
+  "title": "Require pydocket 0.33.1 so a list or dict default cannot stop the worker (#6935)",
+  "tests": [
+   "tests/tasks/server/test_task_methods.py"
+  ],
+  "regressions": {},
+  "ran": 16,
+  "repaired": []
+ },
+ "be03bf638019423f7cf1d6c4cbb8c4f21f209658": {
+  "date": "2026-12-22",
+  "title": "fix(tasks): revalidate leg before inlining completed result (#7409)",
+  "tests": [
+   "tests/tasks/server/test_guard_reentrant.py"
+  ],
+  "regressions": {},
+  "ran": 12,
+  "repaired": [
+   "tests/tasks/server/test_guard_reentrant.py::test_racing_cancel_does_not_report_stale_leg_completed",
+   "tests/tasks/server/test_guard_reentrant.py::test_racing_update_does_not_report_stale_leg_completed"
+  ]
+ }
+}

@@ -1,6 +1,7 @@
 """Find changes that broke something a later fix repaired, by running the fix's own tests on older commits.
 
 usage: find_regressions.py CLONES WORK OUT_FOLDER FIXES_SINCE PROJECT [SHARD/SHARDS]
+With DEEPER_THAN=<date> set, only fixes already looked at without a regression are tried again, on commits older than that date.
 
 A test counts if it fails just before the fix and passes after it. If it passed at an older commit, a
 bisection over the merged changes finds the one that broke it. Every state is the code of one commit with
@@ -97,18 +98,23 @@ for place, (commit, date, title) in enumerate(merged):
     if source and tests and len(names) <= 60:
         fixes.append((place, commit, date, title, files, tests, selected))
 target = pathlib.Path(out, f"{project}-{shard}.json")
+DEEPER = os.environ.get("DEEPER_THAN")
 saved = json.loads(target.read_text()) if target.exists() else {}
 for number, (place, fix, date, title, files, tests, selected) in list(enumerate(fixes))[shard::shards]:
-    if fix in saved:
+    if (fix in saved) != bool(DEEPER) or DEEPER and (saved[fix]["regressions"] or not saved[fix].get("repaired") or "deeper" in saved[fix]):
         continue
-    row = saved[fix] = {"date": date, "title": title, "tests": tests, "regressions": {}}
+    row = saved[fix] = {"date": date, "title": title, "tests": tests, "regressions": {}} | ({"deeper": DEEPER} if DEEPER else {})
     everything = [*tests, *selected]
     after = results(fix, fix, files, everything)
     row["ran"] = len(after)
+    row["probed"] = {}
     broken = results(f"{fix}^1", fix, files, everything) if after else {}
     row["repaired"] = repaired = sorted(n for n, r in after.items() if r["outcome"] == "passed" and broken.get(n, {}).get("outcome") == "failed")
     named = repaired if len(repaired) <= 40 and not selected and all("::" in n for n in repaired) else everything
     seen, probes = {}, [place + 1 + step for step in (8, 25, 70, 200, 500, 1100) if place + 1 + step < len(merged)]
+    if DEEPER:
+        edge = next((n for n, m in enumerate(merged) if m[1] < DEEPER), len(merged))
+        probes = [edge + step for step in (5, 150, 400, 900) if edge + step < len(merged)]
 
     def passing(position):
         if position not in seen:
@@ -118,6 +124,7 @@ for number, (place, fix, date, title, files, tests, selected) in list(enumerate(
     newest = place + 1
     for probe in probes if repaired else ():
         held = passing(probe)
+        row["probed"][merged[probe][1]] = "passed" if held else "failed" if any(n in seen[probe] for n in repaired) else "did not run"
         if held:
             chosen, bad, good = sorted(held)[0], newest, probe
             while good - bad > 1:

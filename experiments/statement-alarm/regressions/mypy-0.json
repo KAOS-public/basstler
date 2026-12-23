@@ -1,0 +1,328 @@
+{
+ "17e20772a221097ec8b57846f45d3ab45a2bc04f": {
+  "date": "2026-12-21",
+  "title": "Give PEP 604 unions built from expressions a line and column (#22689)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 162,
+  "repaired": [
+   "test-data/unit/check-typevar-tuple.test::mypy::test::testcheck::TypeCheckSuite::check-typevar-tuple::test::testInvalidUnpackOfPEP604UnionInBaseHasLine"
+  ]
+ },
+ "451ef657df4a2c9450f8ba90e563bade55446a5e": {
+  "date": "2026-12-20",
+  "title": "Use `Generator` annotations for context managers (#22678)",
+  "tests": [
+   "mypy/test/test_config_parser.py",
+   "mypy/test/test_nativeparse.py",
+   "mypyc/test/test_run.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "23ad2a57c20ea3b8965db6b9e16c27d06541ea10": {
+  "date": "2026-12-18",
+  "title": "Add support for None-coalescing operator (PEP 824) (#22655)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "80c17a3fe08e37b10c58af9d124b7f9885ec572c": {
+  "date": "2026-12-18",
+  "title": "Add undocumented flag for use with trusted file watchers (#22516)",
+  "tests": [
+   "mypy/test/test_find_sources.py"
+  ],
+  "regressions": {},
+  "ran": 12,
+  "repaired": []
+ },
+ "2b76a344f44c0c334b4023317d121fc19fe9ef2c": {
+  "date": "2026-12-18",
+  "title": "Drop support for running with Python 3.10 (#22658)",
+  "tests": [
+   "mypy/test/meta/test_parse_data.py"
+  ],
+  "regressions": {},
+  "ran": 4,
+  "repaired": [
+   "mypy/test/meta/test_parse_data.py::ParseTestDataSuite::test_bad_eq_version_check",
+   "mypy/test/meta/test_parse_data.py::ParseTestDataSuite::test_bad_ge_version_check"
+  ]
+ },
+ "c80b4b8fd45817a5eda7c8be9fef9e6d5dcc6b11": {
+  "date": "2026-12-04",
+  "title": "[mypyc] Add test-only check that IR build doesn't transform a node twice (#22598)",
+  "tests": [
+   "mypyc/test/test_run.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "6e41e625d30c79e37b8a79435942fa4ec13fd015": {
+  "date": "2026-12-03",
+  "title": "Narrow types only if they match after removing last known values (#22582)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {
+   "902ebb2a29df611e642e28b39bd8cbeb4eb1c876": {
+    "date": "2026-11-04",
+    "title": "Use both sides of type context for generic type inference (part 1) (#22286)",
+    "tests": [
+     "test-data/unit/check-inference-context.test::mypy::test::testcheck::TypeCheckSuite::check-inference-context::test::testInferenceContextSequenceOfLiteralPairs"
+    ],
+    "same failure": true,
+    "message": "data: <work>/trees/mypy/test-data/unit/check-inference-context.test:1758:\nFailed: Unexpected type checker output (<work>/trees/mypy/test-data/unit/check-inference-context.test, line 1758)",
+    "message at the change": "data: <work>/trees/mypy/test-data/unit/check-inference-context.test:1758:\nFailed: Unexpected type checker output (<work>/trees/mypy/test-data/unit/check-inference-context.test, line 1758)"
+   }
+  },
+  "ran": 122,
+  "repaired": [
+   "test-data/unit/check-inference-context.test::mypy::test::testcheck::TypeCheckSuite::check-inference-context::test::testInferenceContextSequenceOfLiteralCallbacks",
+   "test-data/unit/check-inference-context.test::mypy::test::testcheck::TypeCheckSuite::check-inference-context::test::testInferenceContextSequenceOfLiteralPairs"
+  ]
+ },
+ "389a7933615b60bc518f344a3d7eab11439d9966": {
+  "date": "2026-12-03",
+  "title": "Keep exact return context in two-sided inference (#22594)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {
+   "902ebb2a29df611e642e28b39bd8cbeb4eb1c876": {
+    "date": "2026-11-04",
+    "title": "Use both sides of type context for generic type inference (part 1) (#22286)",
+    "tests": [
+     "test-data/unit/check-inference-context.test::mypy::test::testcheck::TypeCheckSuite::check-inference-context::test::testInferenceContextNestedDictWithGradualCallableUnion",
+     "test-data/unit/check-inference-context.test::mypy::test::testcheck::TypeCheckSuite::check-inference-context::test::testInferenceContextNestedListWithGradualCallableUnion",
+     "test-data/unit/check-inference-context.test::mypy::test::testcheck::TypeCheckSuite::check-inference-context::test::testInferenceContextNestedListWithGradualUnion",
+     "test-data/unit/check-inference-context.test::mypy::test::testcheck::TypeCheckSuite::check-inference-context::test::testInferenceContextNestedLiteralWithGenericSibling",
+     "test-data/unit/check-inference-context.test::mypy::test::testcheck::TypeCheckSuite::check-inference-context::test::testInferenceContextNestedLiteralWithIgnoredSiblingError"
+    ],
+    "same failure": true,
+    "message": "data: <work>/trees/mypy/test-data/unit/check-inference-context.test:1654:\nFailed: Unexpected type checker output (<work>/trees/mypy/test-data/unit/check-inference-context.test, line 1654)",
+    "message at the change": "data: <work>/trees/mypy/test-data/unit/check-inference-context.test:1654:\nFailed: Unexpected type checker output (<work>/trees/mypy/test-data/unit/check-inference-context.test, line 1654)"
+   }
+  },
+  "ran": 281,
+  "repaired": [
+   "test-data/unit/check-inference-context.test::mypy::test::testcheck::TypeCheckSuite::check-inference-context::test::testInferenceContextNestedDictWithGradualCallableUnion",
+   "test-data/unit/check-inference-context.test::mypy::test::testcheck::TypeCheckSuite::check-inference-context::test::testInferenceContextNestedListWithGradualCallableUnion",
+   "test-data/unit/check-inference-context.test::mypy::test::testcheck::TypeCheckSuite::check-inference-context::test::testInferenceContextNestedListWithGradualUnion",
+   "test-data/unit/check-inference-context.test::mypy::test::testcheck::TypeCheckSuite::check-inference-context::test::testInferenceContextNestedLiteralWithGenericSibling",
+   "test-data/unit/check-inference-context.test::mypy::test::testcheck::TypeCheckSuite::check-inference-context::test::testInferenceContextNestedLiteralWithIgnoredSiblingError"
+  ]
+ },
+ "cb9ff76e3fb85412b2266503b3914fe14c6d850a": {
+  "date": "2026-12-03",
+  "title": "[mypyc] Speed up fixed length tuple truthiness (#22569)",
+  "tests": [
+   "mypyc/test/test_ircheck.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "repaired": [
+   "mypyc/test/test_ircheck.py::TestIrcheck::test_can_coerce_to"
+  ]
+ },
+ "0570905586f270327e51ed71710786ebf8b2a272": {
+  "date": "2026-11-27",
+  "title": "[mypyc] Fix C types of constant operands in native int shifts and arithmetic (#22557)",
+  "tests": [
+   "mypyc/test/test_emitfunc.py"
+  ],
+  "regressions": {},
+  "ran": 93,
+  "repaired": [
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_int_op_constant_operand"
+  ]
+ },
+ "cf7282f29c07fa96081d983af90b1e5041e6306a": {
+  "date": "2026-11-26",
+  "title": "[mypyc] Make native int arithmetic wrap around on overflow (#22556)",
+  "tests": [
+   "mypyc/test/test_emitfunc.py",
+   "mypyc/test/test_ircheck.py"
+  ],
+  "regressions": {},
+  "ran": 106,
+  "repaired": [
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_int_op_narrow_unsigned",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_int_op_no_overflow",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_int_op_wraps_around",
+   "mypyc/test/test_ircheck.py::TestIrcheck::test_int_op_no_overflow",
+   "mypyc/test/test_ircheck.py::TestIrcheck::test_int_op_no_overflow_not_supported"
+  ]
+ },
+ "b3b2e1dcd9f7a1a2b94bb685f331492daabc352a": {
+  "date": "2026-11-24",
+  "title": "[mypyc] Give defined semantics for native int shifts (#22547)",
+  "tests": [
+   "mypyc/test/test_emitfunc.py"
+  ],
+  "regressions": {},
+  "ran": 89,
+  "repaired": [
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_int_op_narrow_unsigned",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_int_op_native_int_shift"
+  ]
+ },
+ "f43d77a027a2d8da18ff9aa17e0cce4c040f71da": {
+  "date": "2026-11-24",
+  "title": "[mypyc] Make tuple struct names unambiguous (#22472)",
+  "tests": [
+   "mypyc/test/test_tuplename.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": [
+   "mypyc/test/test_tuplename.py::TestTupleNames::test_names",
+   "mypyc/test/test_tuplename.py::TestTupleNames::test_names_unambiguous"
+  ]
+ },
+ "4ceccf0ebf5011dc77086f7a04a65632cdb0bfa9": {
+  "date": "2026-11-15",
+  "title": "[mypyc] Preserve the debug ABI flag in extension suffixes (#22490)",
+  "tests": [
+   "mypyc/test/test_target_python.py"
+  ],
+  "regressions": {},
+  "ran": 11,
+  "repaired": [
+   "mypyc/test/test_target_python.py::TestTargetPython::test_ext_suffix"
+  ]
+ },
+ "c76426e811c0f95c227266acec0bcf5ba1e9b44b": {
+  "date": "2026-11-13",
+  "title": "[mypyc] Use bitsets in data-flow analyses (#22426)",
+  "tests": [
+   "mypyc/test/test_bitset.py"
+  ],
+  "regressions": {},
+  "ran": 4,
+  "repaired": []
+ },
+ "c3c7a2353bf0a5276aba412206d4bf74568f39d5": {
+  "date": "2026-11-12",
+  "title": "[mypyc] Support the i8 native integer type (#22447)",
+  "tests": [
+   "mypyc/test/test_irbuild.py",
+   "mypyc/test/test_run.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "332915e151c64a804bdd37b08b45700d14b0e219": {
+  "date": "2026-11-12",
+  "title": "Tighten detection of non-local partial None types (#22437)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 330,
+  "repaired": []
+ },
+ "7827987647ca5a7c7bcb9952c896eb835bff82a2": {
+  "date": "2026-11-10",
+  "title": "Fix native parser cache version mismatch for non-UTF-8 files (#22434)",
+  "tests": [
+   "mypy/test/test_nativeparse.py"
+  ],
+  "regressions": {},
+  "ran": 259,
+  "repaired": [
+   "mypy/test/test_nativeparse.py::TestNativeParserCustomEncoding::test_latin1_function"
+  ]
+ },
+ "a0dda1c08e861018029fea6aaa2140e4d6c58333": {
+  "date": "2026-11-10",
+  "title": "Use both sides of type context for generic type inference (part 2) (#22394)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 236,
+  "repaired": [
+   "test-data/unit/check-inference-context.test::mypy::test::testcheck::TypeCheckSuite::check-inference-context::test::testInferenceContextBothSidesCallable"
+  ]
+ },
+ "1e2ea5350dd8fa4d44a1d381b1ae0097d880ed2d": {
+  "date": "2026-11-09",
+  "title": "[mypyc] Support the u64 native integer type (#22384)",
+  "tests": [
+   "mypyc/test/test_irbuild.py",
+   "mypyc/test/test_run.py",
+   "mypyc/test/test_tuplename.py",
+   "mypyc/test/test_typeops.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "67c7290a506143ce1634b7b371a5bcc74cf300db": {
+  "date": "2026-11-05",
+  "title": "[mypyc] Report errors for native classes with unsupported bases (#22374)",
+  "tests": [
+   "mypyc/test/test_safe_bases.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": []
+ },
+ "94fc15bbd1a033cfe9245b07e8552f99e3f54595": {
+  "date": "2026-11-05",
+  "title": "[mypyc] Support the u32 native integer type (#22373)",
+  "tests": [
+   "mypyc/test/test_irbuild.py",
+   "mypyc/test/test_run.py",
+   "mypyc/test/test_tuplename.py",
+   "mypyc/test/test_typeops.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "879da562a4bba1ff8023799afad195bc364b730a": {
+  "date": "2026-11-05",
+  "title": "Make joins with Any more precise (#22336)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "6db02fc4bb25f163d5ce73d5ef2c78695b7473bd": {
+  "date": "2026-11-04",
+  "title": "[mypyc] Support the u16 native integer type (#22368)",
+  "tests": [
+   "mypyc/test/test_emitfunc.py",
+   "mypyc/test/test_irbuild.py",
+   "mypyc/test/test_run.py",
+   "mypyc/test/test_tuplename.py",
+   "mypyc/test/test_typeops.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "902ebb2a29df611e642e28b39bd8cbeb4eb1c876": {
+  "date": "2026-11-04",
+  "title": "Use both sides of type context for generic type inference (part 1) (#22286)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ }
+}

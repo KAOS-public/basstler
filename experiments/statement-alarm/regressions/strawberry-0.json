@@ -1,0 +1,585 @@
+{
+ "7a26ff5cce757150ac595d879eaf1196c210ba3f": {
+  "date": "2026-12-20",
+  "title": "Fix custom directives on merged field selections (#4890)",
+  "tests": [
+   "tests/schema/test_directives.py"
+  ],
+  "regressions": {},
+  "ran": 43,
+  "repaired": [
+   "tests/schema/test_directives.py::test_directives_on_merged_fields[False-query6-DUCKx]",
+   "tests/schema/test_directives.py::test_directives_on_merged_fields[False-{ ... on Query { name } ... on Query { name @uppercase } }-DUCK]",
+   "tests/schema/test_directives.py::test_directives_on_merged_fields[False-{ alias: name ...F } fragment F on Query { alias: name @uppercase }-DUCK]",
+   "tests/schema/test_directives.py::test_directives_on_merged_fields[False-{ name ...F } fragment F on Query { name @uppercase }-DUCK]",
+   "tests/schema/test_directives.py::test_directives_on_merged_fields[False-{ name @uppercase ...F } fragment F on Query { name @append(suffix: \"x\") }-DUCKx]",
+   "tests/schema/test_directives.py::test_directives_on_merged_fields[True-query6-DUCKx]",
+   "tests/schema/test_directives.py::test_directives_on_merged_fields[True-{ ... on Query { name } ... on Query { name @uppercase } }-DUCK]",
+   "tests/schema/test_directives.py::test_directives_on_merged_fields[True-{ alias: name ...F } fragment F on Query { alias: name @uppercase }-DUCK]",
+   "tests/schema/test_directives.py::test_directives_on_merged_fields[True-{ name ...F } fragment F on Query { name @uppercase }-DUCK]",
+   "tests/schema/test_directives.py::test_directives_on_merged_fields[True-{ name @uppercase ...F } fragment F on Query { name @append(suffix: \"x\") }-DUCKx]"
+  ]
+ },
+ "0909e1b511a358d0426b8ec1151d5af266240dd5": {
+  "date": "2026-12-20",
+  "title": "Match pending batch tasks by cache key in DataLoader.prime_many (#4894)",
+  "tests": [
+   "tests/test_dataloaders.py"
+  ],
+  "regressions": {},
+  "ran": 72,
+  "repaired": [
+   "tests/test_dataloaders.py::test_prime_many_duplicate_cache_keys_match_cache_precedence[False]",
+   "tests/test_dataloaders.py::test_prime_many_duplicate_cache_keys_match_cache_precedence[True]",
+   "tests/test_dataloaders.py::test_prime_many_unhashable_pending_key_with_cache_key_fn",
+   "tests/test_dataloaders.py::test_prime_matches_pending_load_with_cache_key_fn[False]",
+   "tests/test_dataloaders.py::test_prime_matches_pending_load_with_cache_key_fn[True]",
+   "tests/test_dataloaders.py::test_prime_matches_pending_user_class_with_cache_key_fn[False]",
+   "tests/test_dataloaders.py::test_prime_matches_pending_user_class_with_cache_key_fn[True]"
+  ]
+ },
+ "8d98cde62f4d2d390012562788ea4fa47c8ee38d": {
+  "date": "2026-12-20",
+  "title": "Fix schema-codegen ordering for enum default values (#4760)",
+  "tests": [
+   "tests/schema_codegen/test_order.py"
+  ],
+  "regressions": {},
+  "ran": 5,
+  "repaired": [
+   "tests/schema_codegen/test_order.py::test_generates_enum_before_input_using_it_as_default",
+   "tests/schema_codegen/test_order.py::test_generates_enum_before_input_using_it_in_a_list_default"
+  ]
+ },
+ "839bdecb377160408c8ee12f6aeef585ce907dc4": {
+  "date": "2026-12-17",
+  "title": "Don't cancel every caller of a cached DataLoader key when one caller is cancelled (#4803)",
+  "tests": [
+   "tests/schema/test_dataloaders.py",
+   "tests/test_dataloaders.py"
+  ],
+  "regressions": {},
+  "ran": 65,
+  "repaired": []
+ },
+ "d7651b64dfc22189e6d60ac58abf052010501b4e": {
+  "date": "2026-12-16",
+  "title": "Handle cancelled futures in DataLoader.prime_many (#4870)",
+  "tests": [
+   "tests/test_dataloaders.py"
+  ],
+  "regressions": {},
+  "ran": 41,
+  "repaired": [
+   "tests/test_dataloaders.py::test_prime_after_cancelled_pending_load[False-False]",
+   "tests/test_dataloaders.py::test_prime_after_cancelled_pending_load[False-True]",
+   "tests/test_dataloaders.py::test_prime_after_cancelled_pending_load[True-False]",
+   "tests/test_dataloaders.py::test_prime_after_cancelled_pending_load[True-True]",
+   "tests/test_dataloaders.py::test_prime_replaces_cancelled_cached_future_after_dispatch"
+  ]
+ },
+ "186bef651d78486dfacb37d6a5f7af492d7c5879": {
+  "date": "2026-12-16",
+  "title": "Require is_websocket_origin_allowed to return a boolean (#4887)",
+  "tests": [
+   "tests/asgi/test_websocket_origin.py"
+  ],
+  "regressions": {},
+  "ran": 15,
+  "repaired": []
+ },
+ "85db3e247c93311da296db0d318a6d34282d9c68": {
+  "date": "2026-12-13",
+  "title": "fix: preserve None annotations on explicit fields (#4523)",
+  "tests": [
+   "tests/schema/test_scalars.py"
+  ],
+  "regressions": {},
+  "ran": 22,
+  "repaired": [
+   "tests/schema/test_scalars.py::test_void_field_with_strawberry_field"
+  ]
+ },
+ "6a35fbfc2511ddcb74338e4a96275c70d83e207a": {
+  "date": "2026-12-07",
+  "title": "Return empty slice in SliceMetadata when after is at or past before (#4867)",
+  "tests": [
+   "tests/relay/test_connection.py",
+   "tests/relay/test_utils.py"
+  ],
+  "regressions": {},
+  "ran": 112,
+  "repaired": [
+   "tests/relay/test_connection.py::test_crossed_or_equal_cursors_return_empty_page[False-0-0--0]",
+   "tests/relay/test_connection.py::test_crossed_or_equal_cursors_return_empty_page[False-2-2-, last: 2-0]",
+   "tests/relay/test_connection.py::test_crossed_or_equal_cursors_return_empty_page[False-2-2--5]",
+   "tests/relay/test_connection.py::test_crossed_or_equal_cursors_return_empty_page[False-5-2-, first: 2-10]",
+   "tests/relay/test_connection.py::test_crossed_or_equal_cursors_return_empty_page[True-0-0--0]",
+   "tests/relay/test_connection.py::test_crossed_or_equal_cursors_return_empty_page[True-2-2-, last: 2-0]",
+   "tests/relay/test_connection.py::test_crossed_or_equal_cursors_return_empty_page[True-2-2--5]",
+   "tests/relay/test_connection.py::test_crossed_or_equal_cursors_return_empty_page[True-5-2-, first: 2-10]",
+   "tests/relay/test_connection.py::test_crossed_or_equal_cursors_return_empty_page_async[0-0--0]",
+   "tests/relay/test_connection.py::test_crossed_or_equal_cursors_return_empty_page_async[2-2--5]",
+   "tests/relay/test_connection.py::test_crossed_or_equal_cursors_return_empty_page_async[5-2-, last: 2-10]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_after_at_or_past_before[0-0-None-None]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_after_at_or_past_before[2-2-0-0]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_after_at_or_past_before[2-2-5-None]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_after_at_or_past_before[2-2-None-5]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_after_at_or_past_before[2-2-None-None]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_after_at_or_past_before[5-2-10-None]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_after_at_or_past_before[5-2-None-10]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_after_at_or_past_before[5-2-None-None]"
+  ]
+ },
+ "7d046a756e4e304f766bc5db622ce0b00c655034": {
+  "date": "2026-12-07",
+  "title": "Allow unhashable values in strawberry.enum_value (#4822)",
+  "tests": [
+   "tests/enums/test_enum.py"
+  ],
+  "regressions": {},
+  "ran": 20,
+  "repaired": [
+   "tests/enums/test_enum.py::test_enum_value_with_unhashable_value"
+  ]
+ },
+ "a25f8cc3fc078e8c852ecc0908cd6d883063f6e3": {
+  "date": "2026-12-06",
+  "title": "Resolve an interface's implementation by its converted name (#4858)",
+  "tests": [
+   "tests/schema/test_name_converter.py"
+  ],
+  "regressions": {},
+  "ran": 5,
+  "repaired": [
+   "tests/schema/test_name_converter.py::test_interface_resolves_its_implementation_by_its_converted_name"
+  ]
+ },
+ "8e6f804c3e8bc9aa69047ed4b0b092d0bfe5c7ba": {
+  "date": "2026-12-03",
+  "title": "Harden strawberry dev: bind to 127.0.0.1, allow only local CORS origins, pin IDE assets (#4846)",
+  "tests": [
+   "tests/cli/test_dev.py",
+   "tests/http/test_graphql_ide.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "47320313f891fd6bd636ef9623bf0d1159553ead": {
+  "date": "2026-12-03",
+  "title": "Harden graphql-ws connection init and the WebSocket origin hook (#4845)",
+  "tests": [
+   "tests/asgi/test_websocket_origin.py",
+   "tests/websockets/test_graphql_ws.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "e124e61ad89724e031700324bc728649c172ddfd": {
+  "date": "2026-12-01",
+  "title": "Walk each fragment once in limiters, selected_fields and ListConnection (#4841)",
+  "tests": [
+   "tests/relay/test_fields.py",
+   "tests/relay/test_types.py",
+   "tests/schema/extensions/test_max_aliases.py",
+   "tests/schema/extensions/test_query_depth_limiter.py",
+   "tests/schema/test_info.py"
+  ],
+  "regressions": {},
+  "ran": 366,
+  "repaired": []
+ },
+ "7ef0f2cae3ecd24906a7f671f9c1f2a9fd23574d": {
+  "date": "2026-12-01",
+  "title": "Cap before pagination and reject invalid cursor offsets in ListConnection (#4807)",
+  "tests": [
+   "tests/relay/test_connection.py",
+   "tests/relay/test_utils.py"
+  ],
+  "regressions": {},
+  "ran": 89,
+  "repaired": [
+   "tests/relay/test_connection.py::test_invalid_cursor_offsets_are_rejected[False- 1-after]",
+   "tests/relay/test_connection.py::test_invalid_cursor_offsets_are_rejected[False- 1-before]",
+   "tests/relay/test_connection.py::test_invalid_cursor_offsets_are_rejected[False-+1-after]",
+   "tests/relay/test_connection.py::test_invalid_cursor_offsets_are_rejected[False-+1-before]",
+   "tests/relay/test_connection.py::test_invalid_cursor_offsets_are_rejected[False--5-after]",
+   "tests/relay/test_connection.py::test_invalid_cursor_offsets_are_rejected[False--5-before]",
+   "tests/relay/test_connection.py::test_invalid_cursor_offsets_are_rejected[False--after]",
+   "tests/relay/test_connection.py::test_invalid_cursor_offsets_are_rejected[False--before]",
+   "tests/relay/test_connection.py::test_invalid_cursor_offsets_are_rejected[False-abc-after]",
+   "tests/relay/test_connection.py::test_invalid_cursor_offsets_are_rejected[False-abc-before]",
+   "tests/relay/test_connection.py::test_invalid_cursor_offsets_are_rejected[True- 1-after]",
+   "tests/relay/test_connection.py::test_invalid_cursor_offsets_are_rejected[True- 1-before]",
+   "tests/relay/test_connection.py::test_invalid_cursor_offsets_are_rejected[True-+1-after]",
+   "tests/relay/test_connection.py::test_invalid_cursor_offsets_are_rejected[True-+1-before]",
+   "tests/relay/test_connection.py::test_invalid_cursor_offsets_are_rejected[True--5-after]",
+   "tests/relay/test_connection.py::test_invalid_cursor_offsets_are_rejected[True--5-before]",
+   "tests/relay/test_connection.py::test_invalid_cursor_offsets_are_rejected[True--after]",
+   "tests/relay/test_connection.py::test_invalid_cursor_offsets_are_rejected[True--before]",
+   "tests/relay/test_connection.py::test_invalid_cursor_offsets_are_rejected[True-abc-after]",
+   "tests/relay/test_connection.py::test_invalid_cursor_offsets_are_rejected[True-abc-before]",
+   "tests/relay/test_connection.py::test_max_results_with_before[5-100]",
+   "tests/relay/test_connection.py::test_max_results_with_before[None-5]",
+   "tests/relay/test_utils.py::test_get_slice_metadata[200-None-None-None-100-expected8-101]",
+   "tests/relay/test_utils.py::test_get_slice_metadata[500-10-None-None-100-expected9-112]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_with_invalid_cursor[YXJyYXljb25uZWN0aW9uOg==-after]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_with_invalid_cursor[YXJyYXljb25uZWN0aW9uOg==-before]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_with_invalid_cursor[YXJyYXljb25uZWN0aW9uOi0x-after]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_with_invalid_cursor[YXJyYXljb25uZWN0aW9uOi0x-before]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_with_invalid_cursor[YXJyYXljb25uZWN0aW9uOiAx-after]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_with_invalid_cursor[YXJyYXljb25uZWN0aW9uOiAx-before]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_with_invalid_cursor[YXJyYXljb25uZWN0aW9uOisx-after]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_with_invalid_cursor[YXJyYXljb25uZWN0aW9uOisx-before]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_with_invalid_cursor[YXJyYXljb25uZWN0aW9uOjFfMDAw-after]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_with_invalid_cursor[YXJyYXljb25uZWN0aW9uOjFfMDAw-before]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_with_invalid_cursor[YXJyYXljb25uZWN0aW9uOjQ2MTE2ODYwMTg0MjczODc5MDQ=-after]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_with_invalid_cursor[YXJyYXljb25uZWN0aW9uOjQ2MTE2ODYwMTg0MjczODc5MDQ=-before]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_with_invalid_cursor[YXJyYXljb25uZWN0aW9uOjkyMjMzNzIwMzY4NTQ3NzU4MDc=-after]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_with_invalid_cursor[YXJyYXljb25uZWN0aW9uOjkyMjMzNzIwMzY4NTQ3NzU4MDc=-before]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_with_invalid_cursor[YXJyYXljb25uZWN0aW9uOmFiYw==-after]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_with_invalid_cursor[YXJyYXljb25uZWN0aW9uOmFiYw==-before]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_with_invalid_cursor[cursor6-after]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_with_invalid_cursor[cursor6-before]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_with_invalid_cursor[not a cursor-after]",
+   "tests/relay/test_utils.py::test_get_slice_metadata_with_invalid_cursor[not a cursor-before]"
+  ]
+ },
+ "4cf5f24559466895f5d0291f0ccfb981747f963a": {
+  "date": "2026-12-01",
+  "title": "Fix ListConnection returning every item for `last: 0` (#4646)",
+  "tests": [
+   "tests/relay/test_fields.py"
+  ],
+  "regressions": {},
+  "ran": 272,
+  "repaired": [
+   "tests/relay/test_fields.py::test_query_last_zero[fruitAlikeConnectionCustomResolver]",
+   "tests/relay/test_fields.py::test_query_last_zero[fruitsAliasLazy]",
+   "tests/relay/test_fields.py::test_query_last_zero[fruitsAlias]",
+   "tests/relay/test_fields.py::test_query_last_zero[fruitsConcreteResolver]",
+   "tests/relay/test_fields.py::test_query_last_zero[fruitsCustomResolverGenerator]",
+   "tests/relay/test_fields.py::test_query_last_zero[fruitsCustomResolverIterable]",
+   "tests/relay/test_fields.py::test_query_last_zero[fruitsCustomResolverIterator]",
+   "tests/relay/test_fields.py::test_query_last_zero[fruitsCustomResolverLazy]",
+   "tests/relay/test_fields.py::test_query_last_zero[fruitsCustomResolver]",
+   "tests/relay/test_fields.py::test_query_last_zero[fruitsLazy]",
+   "tests/relay/test_fields.py::test_query_last_zero[fruits]",
+   "tests/relay/test_fields.py::test_query_last_zero_async[fruitAlikeConnectionCustomResolver]",
+   "tests/relay/test_fields.py::test_query_last_zero_async[fruitsAliasLazy]",
+   "tests/relay/test_fields.py::test_query_last_zero_async[fruitsAlias]",
+   "tests/relay/test_fields.py::test_query_last_zero_async[fruitsAsync]",
+   "tests/relay/test_fields.py::test_query_last_zero_async[fruitsConcreteResolver]",
+   "tests/relay/test_fields.py::test_query_last_zero_async[fruitsCustomResolverAsyncGenerator]",
+   "tests/relay/test_fields.py::test_query_last_zero_async[fruitsCustomResolverAsyncIterable]",
+   "tests/relay/test_fields.py::test_query_last_zero_async[fruitsCustomResolverAsyncIterator]",
+   "tests/relay/test_fields.py::test_query_last_zero_async[fruitsCustomResolverGenerator]",
+   "tests/relay/test_fields.py::test_query_last_zero_async[fruitsCustomResolverIterable]",
+   "tests/relay/test_fields.py::test_query_last_zero_async[fruitsCustomResolverIterator]",
+   "tests/relay/test_fields.py::test_query_last_zero_async[fruitsCustomResolverLazy]",
+   "tests/relay/test_fields.py::test_query_last_zero_async[fruitsCustomResolver]",
+   "tests/relay/test_fields.py::test_query_last_zero_async[fruitsLazy]",
+   "tests/relay/test_fields.py::test_query_last_zero_async[fruits]",
+   "tests/relay/test_fields.py::test_query_last_zero_does_not_consume_the_whole_source",
+   "tests/relay/test_fields.py::test_query_last_zero_does_not_consume_the_whole_source_async"
+  ]
+ },
+ "d9c9a42f8e78629f0f5ca7e1cfd9fe2a44786c7a": {
+  "date": "2026-12-01",
+  "title": "Keep the permission classes of overridden fields (#4840)",
+  "tests": [
+   "tests/experimental/pydantic/test_inherited_fields.py",
+   "tests/fields/test_resolvers.py",
+   "tests/pydantic/test_fields.py",
+   "tests/pydantic/test_inherited_fields.py",
+   "tests/schema/test_inherited_fields.py",
+   "tests/tools/test_merge_types.py"
+  ],
+  "regressions": {},
+  "ran": 158,
+  "repaired": [
+   "tests/experimental/pydantic/test_inherited_fields.py::test_overrides_keep_the_permission_classes",
+   "tests/fields/test_resolvers.py::test_resolvers_in_diamond_inheritance",
+   "tests/pydantic/test_fields.py::test_redeclared_fields_override_the_strawberry_interface_configuration",
+   "tests/pydantic/test_inherited_fields.py::test_overrides_keep_the_permission_classes",
+   "tests/pydantic/test_inherited_fields.py::test_overrides_keep_the_permission_classes_of_models",
+   "tests/pydantic/test_inherited_fields.py::test_plain_annotations_cannot_override_guarded_fields",
+   "tests/pydantic/test_inherited_fields.py::test_plain_annotations_cannot_override_guarded_fields_of_models[UndecoratedAccount]",
+   "tests/pydantic/test_inherited_fields.py::test_plain_annotations_cannot_override_guarded_fields_of_models[UndecoratedCompany]",
+   "tests/pydantic/test_inherited_fields.py::test_resolver_overrides_keep_the_permission_classes",
+   "tests/pydantic/test_inherited_fields.py::test_unrelated_parents_with_different_guards_conflict",
+   "tests/schema/test_inherited_fields.py::test_diamonds_can_inherit_fields_that_only_differ_in_directives",
+   "tests/schema/test_inherited_fields.py::test_diamonds_can_inherit_the_same_permission_classes",
+   "tests/schema/test_inherited_fields.py::test_diamonds_cannot_inherit_conflicting_fields",
+   "tests/schema/test_inherited_fields.py::test_input_types_can_override_guarded_fields",
+   "tests/schema/test_inherited_fields.py::test_mutation_overrides_keep_the_permission_classes",
+   "tests/schema/test_inherited_fields.py::test_overrides_cannot_change_the_resolver_of_fields_with_extensions",
+   "tests/schema/test_inherited_fields.py::test_overrides_cannot_inherit_from_parents_that_conflict",
+   "tests/schema/test_inherited_fields.py::test_overrides_in_annotated_keep_the_permission_classes",
+   "tests/schema/test_inherited_fields.py::test_overrides_keep_the_extensions[<lambda>-Staff only]",
+   "tests/schema/test_inherited_fields.py::test_overrides_keep_the_extensions[<lambda>-expected1]",
+   "tests/schema/test_inherited_fields.py::test_overrides_keep_the_permission_classes[<lambda>0]",
+   "tests/schema/test_inherited_fields.py::test_overrides_keep_the_permission_classes[<lambda>1]",
+   "tests/schema/test_inherited_fields.py::test_overrides_keep_the_permission_classes[<lambda>2]",
+   "tests/schema/test_inherited_fields.py::test_overrides_keep_the_permission_classes[<lambda>3]",
+   "tests/schema/test_inherited_fields.py::test_overrides_keep_the_permission_classes[field]",
+   "tests/schema/test_inherited_fields.py::test_overrides_of_overrides_keep_the_permission_classes",
+   "tests/schema/test_inherited_fields.py::test_parents_with_different_permission_classes_conflict",
+   "tests/schema/test_inherited_fields.py::test_relay_connection_overrides_keep_the_permission_classes",
+   "tests/schema/test_inherited_fields.py::test_removing_the_extensions_keeps_the_permission_classes",
+   "tests/schema/test_inherited_fields.py::test_resolver_overrides_keep_the_permission_classes",
+   "tests/schema/test_inherited_fields.py::test_unrelated_parents_with_different_guards_conflict[bases0]",
+   "tests/schema/test_inherited_fields.py::test_unrelated_parents_with_different_guards_conflict[bases1]",
+   "tests/tools/test_merge_types.py::test_fields_with_different_permission_classes_conflict"
+  ]
+ },
+ "c7c45e3bded2a0dc8c8496953309165a8f1b2fec": {
+  "date": "2026-12-01",
+  "title": "Reject inherited fields that would lose their permission classes (#4837)",
+  "tests": [
+   "tests/experimental/pydantic/test_inherited_fields.py",
+   "tests/fields/test_resolvers.py",
+   "tests/schema/test_inherited_fields.py",
+   "tests/typecheckers/test_federation.py",
+   "tests/typecheckers/test_federation_fields.py",
+   "tests/typecheckers/test_fields.py",
+   "tests/typecheckers/test_fields_input.py",
+   "tests/typecheckers/test_fields_keyword.py",
+   "tests/typecheckers/test_fields_resolver.py",
+   "tests/typecheckers/test_fields_resolver_async.py"
+  ],
+  "regressions": {},
+  "ran": 79,
+  "repaired": []
+ },
+ "d5fb50ac07b69357fc0916f7c4da8c3612ebda2d": {
+  "date": "2026-11-23",
+  "title": "Raise a clear error for list annotations without an item type (#4821)",
+  "tests": [
+   "tests/types/test_annotation.py"
+  ],
+  "regressions": {},
+  "ran": 55,
+  "repaired": []
+ },
+ "c23739e10bbfb3a6b087f90a414452cad7beb994": {
+  "date": "2026-11-07",
+  "title": "Raise an error for strawberry.Maybe fields on output types (#4797)",
+  "tests": [
+   "tests/pydantic/test_maybe.py",
+   "tests/schema/test_maybe.py",
+   "tests/schema/test_maybe_future_annotations.py"
+  ],
+  "regressions": {},
+  "ran": 73,
+  "repaired": []
+ },
+ "bff5644f77b9d300ebf674464af5c3163026f60d": {
+  "date": "2026-11-07",
+  "title": "Report null for Maybe fields of pydantic inputs as a validation error (#4796)",
+  "tests": [
+   "tests/pydantic/test_maybe.py"
+  ],
+  "regressions": {},
+  "ran": 36,
+  "repaired": [
+   "tests/pydantic/test_maybe.py::test_null_in_nested_inputs_and_lists_is_reported_at_the_value",
+   "tests/pydantic/test_maybe.py::test_null_is_a_validation_error_when_the_type_does_not_allow_it[literal]",
+   "tests/pydantic/test_maybe.py::test_null_is_a_validation_error_when_the_type_does_not_allow_it[variable]",
+   "tests/pydantic/test_maybe.py::test_null_is_reported_with_the_other_problems"
+  ]
+ },
+ "44527aaaf38d5f403efad638c156988634c009f2": {
+  "date": "2026-11-07",
+  "title": "Support strawberry.Maybe on pydantic inputs (#4795)",
+  "tests": [
+   "tests/pydantic/test_input_defaults.py",
+   "tests/pydantic/test_maybe.py",
+   "tests/pydantic/test_maybe_future_annotations.py"
+  ],
+  "regressions": {},
+  "ran": 58,
+  "repaired": []
+ },
+ "6eec7aae85b5bf29f939df6f9ae8092a6899f85e": {
+  "date": "2026-11-05",
+  "title": "feat: add sort_schema config option to sort GraphQL schema lexicographically (#4733)",
+  "tests": [
+   "tests/schema/test_sort_schema.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": [
+   "tests/schema/test_sort_schema.py::test_sort_schema_export",
+   "tests/schema/test_sort_schema.py::test_sort_schema_introspection"
+  ]
+ },
+ "32133beb4914877bbe675a4e3163a6423269b012": {
+  "date": "2026-11-05",
+  "title": "Skip generic check in StrawberryAnnotation.resolve() without a type definition (#4790)",
+  "tests": [
+   "tests/types/test_annotation.py"
+  ],
+  "regressions": {},
+  "ran": 50,
+  "repaired": [
+   "tests/types/test_annotation.py::test_resolve_without_type_definition_skips_generic_check"
+  ]
+ },
+ "abaaea7b3263dd45cb8528f6fe0f26259b1c57af": {
+  "date": "2026-11-05",
+  "title": "Completing one subscription silently breaks delivery for sibling subscriptions sharing a Channels group (#4685)",
+  "tests": [
+   "tests/channels/test_layers.py"
+  ],
+  "regressions": {},
+  "ran": 12,
+  "repaired": []
+ },
+ "016a96e0bfd28d6cb886196d1a41dac6268a2f4f": {
+  "date": "2026-10-31",
+  "title": "Keep the name of Annotated enums used as resolver arguments (#4775)",
+  "tests": [
+   "tests/enums/test_enum.py",
+   "tests/fields/test_arguments.py"
+  ],
+  "regressions": {},
+  "ran": 41,
+  "repaired": [
+   "tests/enums/test_enum.py::test_annotated_enum_with_name_as_resolver_parameter",
+   "tests/enums/test_enum.py::test_annotated_enum_with_name_in_annotated_resolver_parameters",
+   "tests/fields/test_arguments.py::test_annotated_private_type_as_an_argument_type",
+   "tests/fields/test_arguments.py::test_private_type_as_an_argument_type"
+  ]
+ },
+ "0fd3bbb946f04bb8263f60946b33bfb352c6309b": {
+  "date": "2026-10-29",
+  "title": "Reject cross-origin WebSocket handshakes by default (#4769)",
+  "tests": [
+   "tests/asgi/test_websocket_origin.py",
+   "tests/channels/test_router.py",
+   "tests/http/test_websocket_origin.py",
+   "tests/websockets/test_origin.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "cd4752c92caafe76ea7ce4edc52f5f0e9ce5ae9e": {
+  "date": "2026-10-26",
+  "title": "Require permissions to return a boolean (#4764)",
+  "tests": [
+   "tests/schema/test_permission.py"
+  ],
+  "regressions": {},
+  "ran": 69,
+  "repaired": [
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access[mutation { deleteEverything }-async-generator]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access[mutation { deleteEverything }-generator]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access[mutation { deleteEverything }-none]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access[mutation { deleteEverything }-sync-returning-async-generator]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access[mutation { deleteEverything }-truthy]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access[{ secret }-async-generator]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access[{ secret }-generator]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access[{ secret }-none]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access[{ secret }-sync-returning-async-generator]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access[{ secret }-truthy]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[mutation { asyncDeleteEverything }-async-generator]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[mutation { asyncDeleteEverything }-async-returning-async-generator]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[mutation { asyncDeleteEverything }-async-returning-coroutine]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[mutation { asyncDeleteEverything }-async-truthy]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[mutation { asyncDeleteEverything }-generator]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[mutation { asyncDeleteEverything }-none]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[mutation { asyncDeleteEverything }-sync-returning-async-generator]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[mutation { asyncDeleteEverything }-truthy]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[mutation { deleteEverything }-async-generator]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[mutation { deleteEverything }-async-returning-async-generator]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[mutation { deleteEverything }-async-returning-coroutine]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[mutation { deleteEverything }-async-truthy]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[mutation { deleteEverything }-generator]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[mutation { deleteEverything }-none]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[mutation { deleteEverything }-sync-returning-async-generator]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[mutation { deleteEverything }-truthy]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[{ asyncSecret }-async-generator]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[{ asyncSecret }-async-returning-async-generator]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[{ asyncSecret }-async-returning-coroutine]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[{ asyncSecret }-async-truthy]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[{ asyncSecret }-generator]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[{ asyncSecret }-none]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[{ asyncSecret }-sync-returning-async-generator]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[{ asyncSecret }-truthy]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[{ secret }-async-generator]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[{ secret }-async-returning-async-generator]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[{ secret }-async-returning-coroutine]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[{ secret }-async-truthy]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[{ secret }-generator]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[{ secret }-none]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[{ secret }-sync-returning-async-generator]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_denies_access_on_async_execution[{ secret }-truthy]",
+   "tests/schema/test_permission.py::test_permission_returning_non_boolean_is_not_silenced_by_fail_silently"
+  ]
+ },
+ "082c5991f91208e0caae78643afa286c39e0bc26": {
+  "date": "2026-10-25",
+  "title": "fix(codegen): resolve nested fragment spreads regardless of definition order (#4747)",
+  "tests": [
+   "tests/codegen/test_query_codegen.py"
+  ],
+  "regressions": {},
+  "ran": 53,
+  "repaired": [
+   "tests/codegen/test_query_codegen.py::test_nested_fragment_spread_does_not_depend_on_definition_order[PythonPlugin]",
+   "tests/codegen/test_query_codegen.py::test_nested_fragment_spread_does_not_depend_on_definition_order[TypeScriptPlugin]"
+  ]
+ },
+ "cc317219c27e18d73c0dce3326885db790231b6a": {
+  "date": "2026-10-25",
+  "title": "First-class Pydantic v2+ support (#3965)",
+  "tests": [
+   "tests/pydantic/test_experimental_integration.py",
+   "tests/pydantic/test_federation.py",
+   "tests/pydantic/test_relay.py",
+   "tests/pydantic/test_relay_future_annotations.py",
+   "tests/pydantic/test_type.py"
+  ],
+  "regressions": {},
+  "ran": 40,
+  "repaired": []
+ },
+ "63b3863b937c4a32686f129674cec38143c4e30f": {
+  "date": "2026-10-25",
+  "title": "Raise an error for Pydantic serializers on output types (#4714)",
+  "tests": [
+   "tests/pydantic/test_serializers.py"
+  ],
+  "regressions": {},
+  "ran": 12,
+  "repaired": []
+ },
+ "76cee48dae2986ef7dcffc19ef53a547387415e9": {
+  "date": "2026-10-25",
+  "title": "Use parametrized generic models directly (#4713)",
+  "tests": [
+   "tests/pydantic/test_fields.py",
+   "tests/pydantic/test_generics.py"
+  ],
+  "regressions": {},
+  "ran": 65,
+  "repaired": [
+   "tests/pydantic/test_fields.py::test_parametrized_generic_models_need_a_decorated_generic_model",
+   "tests/pydantic/test_generics.py::test_federation_finds_entities_through_generic_additional_types",
+   "tests/pydantic/test_generics.py::test_instances_of_the_generic_model_can_be_returned",
+   "tests/pydantic/test_generics.py::test_lazy_generic_union_members_are_specialized",
+   "tests/pydantic/test_generics.py::test_nested_parametrized_generic_models",
+   "tests/pydantic/test_generics.py::test_parametrized_generic_inputs",
+   "tests/pydantic/test_generics.py::test_parametrized_generic_interfaces",
+   "tests/pydantic/test_generics.py::test_parametrized_generic_models_are_graphql_types",
+   "tests/pydantic/test_generics.py::test_parametrized_generic_models_cant_be_decorated",
+   "tests/pydantic/test_generics.py::test_parametrized_generic_models_keep_the_options_of_their_generic_model",
+   "tests/pydantic/test_generics.py::test_parametrized_generic_query_is_specialized_on_first_use",
+   "tests/pydantic/test_generics.py::test_self_referencing_parametrized_generic_models_raise_an_error"
+  ]
+ }
+}

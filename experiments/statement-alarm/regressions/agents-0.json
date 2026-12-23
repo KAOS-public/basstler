@@ -1,0 +1,469 @@
+{
+ "31c54b0dc8afef5a6a90bcfec355db5f551adbff": {
+  "date": "2026-12-23",
+  "title": "fix: recover pending approvals after a resumed Session write fails (#6976)",
+  "tests": [
+   "tests/deferred_session_writes/test_resume.py",
+   "tests/test_run_impl_resume_paths.py"
+  ],
+  "regressions": {},
+  "ran": 266,
+  "repaired": [
+   "tests/test_run_impl_resume_paths.py::test_resumed_mixed_turn_recovers_original_approval[after-True-run]",
+   "tests/test_run_impl_resume_paths.py::test_resumed_mixed_turn_recovers_original_approval[after-True-streamed]",
+   "tests/test_run_impl_resume_paths.py::test_resumed_mixed_turn_recovers_original_approval[before-False-run]",
+   "tests/test_run_impl_resume_paths.py::test_resumed_mixed_turn_recovers_original_approval[before-False-streamed]"
+  ]
+ },
+ "7d83914c93415ae23097e6e7dcdb582e3055dcff": {
+  "date": "2026-12-23",
+  "title": "fix: mark hosted MCP WebSocket send and receive timeouts as replay-unsafe (#6973)",
+  "tests": [
+   "tests/models/test_openai_responses.py"
+  ],
+  "regressions": {},
+  "ran": 248,
+  "repaired": [
+   "tests/models/test_openai_responses.py::test_hosted_mcp_websocket_replay_requires_explicit_approval[approved-receive]",
+   "tests/models/test_openai_responses.py::test_hosted_mcp_websocket_replay_requires_explicit_approval[approved-send]",
+   "tests/models/test_openai_responses.py::test_hosted_mcp_websocket_replay_requires_explicit_approval[blocked-receive]",
+   "tests/models/test_openai_responses.py::test_hosted_mcp_websocket_replay_requires_explicit_approval[blocked-send]"
+  ]
+ },
+ "327449695e32d2f53447cd8795a6614aa58fba89": {
+  "date": "2026-12-23",
+  "title": "Support native persistent reasoning and resumable deadline checkpoints [1] (#6752)",
+  "tests": [
+   "integration_tests/packaging/test_run_state_compatibility.py",
+   "tests/deferred_session_writes/test_compaction.py",
+   "tests/extensions/a2a/test_executor.py",
+   "tests/mcp/test_mcp_approval.py",
+   "tests/sandbox/test_memory.py",
+   "tests/test_persistent_reasoning.py",
+   "tests/test_released_api_contract.py",
+   "tests/test_repl.py",
+   "tests/test_run_state.py",
+   "tests/test_run_state_compatibility_corpus.py",
+   "tests/test_run_state_pending_input.py",
+   "tests/voice/test_workflow.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": []
+ },
+ "f8bbbe995099c9ec0f2238d48a6053f3758345f2": {
+  "date": "2026-12-22",
+  "title": "fix: allow RunState.add_input before a pending handoff (#6962)",
+  "tests": [
+   "tests/test_run_state_pending_input.py"
+  ],
+  "regressions": {},
+  "ran": 71,
+  "repaired": [
+   "tests/test_run_state_pending_input.py::test_disabled_handoff_preserves_staged_input_before_stop_tool_runs[True]"
+  ]
+ },
+ "c5b16f32671d30d17570e6c6e5c1578ed41dbb77": {
+  "date": "2026-12-22",
+  "title": "fix: allow input before a pending handoff on resume (#6957)",
+  "tests": [
+   "tests/test_run_state_pending_input.py"
+  ],
+  "regressions": {},
+  "ran": 66,
+  "repaired": [
+   "tests/test_run_state_pending_input.py::test_failed_dispatch_before_handoff_rejects_late_input[handoff]",
+   "tests/test_run_state_pending_input.py::test_failed_dispatch_before_handoff_rejects_late_input[tool]",
+   "tests/test_run_state_pending_input.py::test_pending_handoff_checks_the_child_agent_continuation[cancelled]",
+   "tests/test_run_state_pending_input.py::test_pending_handoff_checks_the_child_agent_continuation[completed]",
+   "tests/test_run_state_pending_input.py::test_pending_handoff_checks_the_child_agent_continuation[failed]",
+   "tests/test_run_state_pending_input.py::test_pending_handoff_takes_precedence_over_stop_on_first_tool[False]",
+   "tests/test_run_state_pending_input.py::test_pending_handoff_takes_precedence_over_stop_on_first_tool[True]"
+  ]
+ },
+ "d518626445100047f77616743c2a4943ec6ab3d7": {
+  "date": "2026-12-22",
+  "title": "fix: prune orphan calls from normalized handoff replay (#6950)",
+  "tests": [
+   "tests/test_handoff_history_duplication.py"
+  ],
+  "regressions": {},
+  "ran": 160,
+  "repaired": [
+   "tests/test_handoff_history_duplication.py::test_normalized_replay_omits_calls_pruned_from_handoff_input"
+  ]
+ },
+ "6f37546b009ece01ee6b82b4718d64c5eee2c924": {
+  "date": "2026-12-22",
+  "title": "fix: reduce host memory use for small edits in apply_diff (#6944)",
+  "tests": [
+   "tests/test_apply_diff.py",
+   "tests/test_apply_diff_helpers.py"
+  ],
+  "regressions": {},
+  "ran": 62,
+  "repaired": []
+ },
+ "288b911dbb99608dfb0302debd4903ba67eacb2b": {
+  "date": "2026-12-22",
+  "title": "fix: record callback failures on function tool guardrail spans (#6920)",
+  "tests": [
+   "tests/test_tool_guardrails.py"
+  ],
+  "regressions": {},
+  "ran": 39,
+  "repaired": [
+   "tests/test_tool_guardrails.py::test_tool_guardrail_callback_error_is_sanitized_on_child_span[input-False]",
+   "tests/test_tool_guardrails.py::test_tool_guardrail_callback_error_is_sanitized_on_child_span[input-True]",
+   "tests/test_tool_guardrails.py::test_tool_guardrail_callback_error_is_sanitized_on_child_span[output-False]",
+   "tests/test_tool_guardrails.py::test_tool_guardrail_callback_error_is_sanitized_on_child_span[output-True]"
+  ]
+ },
+ "657a530d63596d5ad02187009b6eff6365ac87ff": {
+  "date": "2026-12-22",
+  "title": "fix: unlink UnixLocal workspace symlinks without deleting their targets (#6915)",
+  "tests": [
+   "tests/sandbox/test_unix_local.py",
+   "tests/sandbox/test_unix_local_file_io.py"
+  ],
+  "regressions": {},
+  "ran": 167,
+  "repaired": [
+   "tests/sandbox/test_unix_local.py::TestUnixLocalUserScopedFilesystem::test_delete_file_rejects_replaced_parent[directory]",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalUserScopedFilesystem::test_delete_file_rejects_replaced_parent[symlink]",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalUserScopedFilesystem::test_delete_file_rejects_replaced_parent[worker]",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalUserScopedFilesystem::test_rm_as_user_preserves_link_on_unlink_denial",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalUserScopedFilesystem::test_rm_as_user_rejects_a_different_checked_path",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalUserScopedFilesystem::test_rm_as_user_unlinks_workspace_link[editor]",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalUserScopedFilesystem::test_rm_as_user_unlinks_workspace_link[file]",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalUserScopedFilesystem::test_rm_as_user_unlinks_workspace_link[missing]",
+   "tests/sandbox/test_unix_local.py::TestUnixLocalUserScopedFilesystem::test_rm_as_user_unlinks_workspace_link[non_directory_parent]",
+   "tests/sandbox/test_unix_local_file_io.py::test_apply_patch_delete_file_unlinks_only_the_named_entry",
+   "tests/sandbox/test_unix_local_file_io.py::test_delete_file_non_directory_parent_is_a_read_error",
+   "tests/sandbox/test_unix_local_file_io.py::test_parent_swap_after_validation_cannot_access_outside[rm]",
+   "tests/sandbox/test_unix_local_file_io.py::test_parent_swap_after_validation_cannot_access_outside[rmtree]",
+   "tests/sandbox/test_unix_local_file_io.py::test_recursive_removal_of_link_preserves_replacement_directory",
+   "tests/sandbox/test_unix_local_file_io.py::test_rejected_patch_delete_reports_only_the_requested_path[leaf]",
+   "tests/sandbox/test_unix_local_file_io.py::test_rejected_patch_delete_reports_only_the_requested_path[parent]",
+   "tests/sandbox/test_unix_local_file_io.py::test_rejected_patch_delete_reports_only_the_requested_path[read_only]",
+   "tests/sandbox/test_unix_local_file_io.py::test_rm_does_not_extend_link_removal_to_external_entries",
+   "tests/sandbox/test_unix_local_file_io.py::test_rm_preserves_literal_backslashes_in_unix_names",
+   "tests/sandbox/test_unix_local_file_io.py::test_rm_rejects_unauthorized_targets_and_entries",
+   "tests/sandbox/test_unix_local_file_io.py::test_rm_unlinks_only_the_named_entry[dangling]",
+   "tests/sandbox/test_unix_local_file_io.py::test_rm_unlinks_only_the_named_entry[file]",
+   "tests/sandbox/test_unix_local_file_io.py::test_safe_symlinks_grants_and_listing_paths_remain_supported"
+  ]
+ },
+ "e2159730a8ae2a4f8cd023c7659265d7559672f5": {
+  "date": "2026-12-21",
+  "title": "fix(sandbox): protect mounted storage during snapshots, resume and cleanupThis (#6897)",
+  "tests": [
+   "tests/extensions/sandbox/test_blaxel.py",
+   "tests/extensions/sandbox/test_cloudflare.py",
+   "tests/extensions/sandbox/test_daytona.py",
+   "tests/extensions/sandbox/test_e2b.py",
+   "tests/extensions/sandbox/test_modal.py",
+   "tests/extensions/sandbox/test_tar_hydration_metadata.py",
+   "tests/sandbox/test_docker.py",
+   "tests/sandbox/test_mounts.py",
+   "tests/sandbox/test_runtime.py",
+   "tests/sandbox/test_session_sinks.py",
+   "tests/sandbox/test_tar_workspace.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": []
+ },
+ "24ab80cc74398f2f926a2ed2aef959723506c1cc": {
+  "date": "2026-12-21",
+  "title": "fix: preserve recursive references in singleton allOf schemas (#6913)",
+  "tests": [
+   "tests/mcp/test_mcp_util.py",
+   "tests/test_strict_schema.py"
+  ],
+  "regressions": {},
+  "ran": 254,
+  "repaired": [
+   "tests/mcp/test_mcp_util.py::test_strict_mcp_limits_repeated_all_of_metadata_copies",
+   "tests/test_strict_schema.py::test_bare_recursive_all_of_rejects_pointer_into_removed_entry",
+   "tests/test_strict_schema.py::test_single_all_of_inlines_recursive_definition_independently[Alias-Branch]",
+   "tests/test_strict_schema.py::test_single_all_of_inlines_recursive_definition_independently[Branch-Branch]",
+   "tests/test_strict_schema.py::test_single_all_of_inlines_recursive_definition_independently[Tree-Tree]",
+   "tests/test_strict_schema.py::test_single_all_of_preserves_recursive_definition[$defs]",
+   "tests/test_strict_schema.py::test_single_all_of_preserves_recursive_definition[definitions]"
+  ]
+ },
+ "e9334da0585f1d51eedf10ef8ff85818240ff335": {
+  "date": "2026-12-21",
+  "title": "fix(handoffs): honor input filters after tool approval (#6883)",
+  "tests": [
+   "tests/test_handoff_history_duplication.py"
+  ],
+  "regressions": {},
+  "ran": 159,
+  "repaired": [
+   "tests/test_handoff_history_duplication.py::test_handoff_current_turn_filter[anonymous-search-output]",
+   "tests/test_handoff_history_duplication.py::test_handoff_current_turn_filter[approval]",
+   "tests/test_handoff_history_duplication.py::test_handoff_current_turn_filter[legacy-later-turn]",
+   "tests/test_handoff_history_duplication.py::test_handoff_current_turn_filter[rebuilt-anonymous-output]",
+   "tests/test_handoff_history_duplication.py::test_handoff_current_turn_filter[rebuilt-named-search]",
+   "tests/test_handoff_history_duplication.py::test_handoff_current_turn_filter[redacted-anonymous-search]",
+   "tests/test_handoff_history_duplication.py::test_handoff_current_turn_filter[selected-local-output]",
+   "tests/test_handoff_history_duplication.py::test_handoff_current_turn_filter[selected-search-output]",
+   "tests/test_handoff_history_duplication.py::test_handoff_current_turn_filter[streamed-round-trip]",
+   "tests/test_handoff_history_duplication.py::test_handoff_current_turn_filter_survives_retry[guarded_request]",
+   "tests/test_handoff_history_duplication.py::test_handoff_current_turn_filter_survives_retry[run]",
+   "tests/test_handoff_history_duplication.py::test_handoff_current_turn_filter_survives_retry[stream]",
+   "tests/test_handoff_history_duplication.py::test_handoff_current_turn_filter_survives_retry[stream_after_cancel]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_keeps_approved_tool_order_with_a_search[explicit-False]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_keeps_approved_tool_order_with_a_search[explicit-True]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_preserves_earlier_output_of_same_program",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_preserves_program_for_selected_child_output",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_preserves_search_pairing_across_in_place_edits[anonymous]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_preserves_search_pairing_across_in_place_edits[confirm]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_preserves_search_pairing_across_in_place_edits[mixed_intact]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_preserves_search_pairing_across_in_place_edits[mixed_rebuilt_both]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_preserves_search_pairing_across_in_place_edits[mixed_rebuilt_call]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_preserves_search_pairing_across_in_place_edits[mixed_selection]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_preserves_search_pairing_across_in_place_edits[move_inner]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_preserves_search_pairing_across_in_place_edits[named]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_reconciles_earlier_search_history[ambiguous-selection]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_reconciles_earlier_search_history[matches-earlier]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_reconciles_earlier_search_history[matches-later]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_reconciles_earlier_search_history[missing-earlier-output]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_reconciles_earlier_search_history[rebuild-both]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_reconciles_earlier_search_history[rebuild-output]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_reconciles_earlier_search_history[rebuild-request]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_reconciles_earlier_search_history[redact-both-prior]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_reconciles_earlier_search_history[redact-prior]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_reconciles_earlier_search_history[redact-with-current]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[ambiguous]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[copy_call]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[copy_output]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[distinct]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[dropped_collision]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[earlier]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[intact_collision]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[intact_empty]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[intact_explicit_collision]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[intact_mcp]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[intact_partial_collision]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[intact_prefix]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[intact_renamed]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[intact_renamed_id]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[legacy]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[mixed]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[multiple]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[original]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[rebuilt_collision]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[rebuilt_earlier]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[redacted_collision]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[same_query_ambiguous]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[same_query_identified]",
+   "tests/test_handoff_history_duplication.py::test_resumed_handoff_selects_the_original_anonymous_search_pair[same_query_named]"
+  ]
+ },
+ "448636098988a22b63223b11909b60840a4bca19": {
+  "date": "2026-12-21",
+  "title": "fix(sandbox): render configured paths for nested mounts (#6908)",
+  "tests": [
+   "tests/sandbox/test_manifest.py",
+   "tests/sandbox/test_runtime.py"
+  ],
+  "regressions": {},
+  "ran": 273,
+  "repaired": [
+   "tests/sandbox/test_manifest.py::test_manifest_describe_nested_mount[absolute]",
+   "tests/sandbox/test_manifest.py::test_manifest_describe_nested_mount[root-relative]",
+   "tests/sandbox/test_runtime.py::test_runner_adds_remote_mount_policy_instructions"
+  ]
+ },
+ "9eb4e8379f905d91c9e71cdba70f9412d36304f2": {
+  "date": "2026-12-21",
+  "title": "fix(computer): isolate provider lifetimes across runs sharing a context (#6899)",
+  "tests": [
+   "tests/test_computer_tool_lifecycle.py",
+   "tests/test_run_cancellation_recovery.py"
+  ],
+  "regressions": {},
+  "ran": 92,
+  "repaired": []
+ },
+ "ff9180619e01a863a4a56646cb4d5a8b6558c729": {
+  "date": "2026-12-21",
+  "title": "fix: isolate hosted MCP retry metadata from unrelated exceptions (#6896)",
+  "tests": [
+   "tests/models/test_model_retry.py",
+   "tests/models/test_openai_retry_helpers.py",
+   "tests/tracing/test_import_side_effects.py"
+  ],
+  "regressions": {},
+  "ran": 162,
+  "repaired": []
+ },
+ "d89d342c9e3b16733e5767d33ada1012cb044fd6": {
+  "date": "2026-12-21",
+  "title": "fix(apply-diff): preserve mixed line endings in file updates (#6889)",
+  "tests": [
+   "tests/test_apply_diff.py",
+   "tests/test_apply_diff_helpers.py"
+  ],
+  "regressions": {},
+  "ran": 46,
+  "repaired": [
+   "tests/test_apply_diff.py::test_apply_diff_pairs_replacement_endings_and_uses_default_for_extra_lines",
+   "tests/test_apply_diff.py::test_apply_diff_preserves_mixed_blank_lines_across_separate_edits",
+   "tests/test_apply_diff.py::test_apply_diff_preserves_mixed_line_endings_on_update",
+   "tests/test_apply_diff_helpers.py::test_apply_chunks_rejects_bad_chunks"
+  ]
+ },
+ "13c4232ddc6cda87807beecc4c73b2082f11757b": {
+  "date": "2026-12-21",
+  "title": "perf(apply-diff): avoid repeated scans for reused anchors (#6887)",
+  "tests": [
+   "tests/test_apply_diff.py"
+  ],
+  "regressions": {},
+  "ran": 33,
+  "repaired": []
+ },
+ "6861fec7b31b5ac91e1c1e3e90eb0ca5cf9adcdf": {
+  "date": "2026-12-21",
+  "title": "fix(sandbox): isolate timed-out Docker shell commands (#6882)",
+  "tests": [
+   "integration_tests/containers/test_docker_exec_timeout.py",
+   "tests/sandbox/test_docker.py",
+   "tests/sandbox/test_docker_network_mode.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "repaired": []
+ },
+ "dd5cb12d6ed466555b23a5ea15ae32c82649e9ec": {
+  "date": "2026-12-21",
+  "title": "fix(memory): keep AdvancedSQLiteSession compaction on the selected branch (#6859)",
+  "tests": [
+   "tests/memory/test_compaction_suffix.py",
+   "tests/test_run_impl_resume_paths.py"
+  ],
+  "regressions": {},
+  "ran": 218,
+  "repaired": [
+   "tests/test_run_impl_resume_paths.py::test_handoff_compaction_retry_requires_original_sqlite_tail[another-writer-append-failure]",
+   "tests/test_run_impl_resume_paths.py::test_handoff_compaction_retry_requires_original_sqlite_tail[another-writer-during-delegate]",
+   "tests/test_run_impl_resume_paths.py::test_handoff_compaction_retry_requires_original_sqlite_tail[another-writer-json]",
+   "tests/test_run_impl_resume_paths.py::test_handoff_compaction_retry_requires_original_sqlite_tail[another-writer-legacy]",
+   "tests/test_run_impl_resume_paths.py::test_handoff_compaction_retry_requires_original_sqlite_tail[another-writer-live]",
+   "tests/test_run_impl_resume_paths.py::test_handoff_compaction_retry_requires_original_sqlite_tail[unchanged-append-failure]",
+   "tests/test_run_impl_resume_paths.py::test_handoff_compaction_retry_requires_original_sqlite_tail[unchanged-during-delegate]",
+   "tests/test_run_impl_resume_paths.py::test_handoff_compaction_retry_requires_original_sqlite_tail[unchanged-json]",
+   "tests/test_run_impl_resume_paths.py::test_handoff_compaction_retry_requires_original_sqlite_tail[unchanged-legacy]"
+  ]
+ },
+ "548610a9ca3a7481fb145719759818eea0b8b70b": {
+  "date": "2026-12-21",
+  "title": "fix(tracing): record function tool guardrail decisions (#6880)",
+  "tests": [
+   "tests/test_tool_guardrails.py"
+  ],
+  "regressions": {},
+  "ran": 33,
+  "repaired": [
+   "tests/test_tool_guardrails.py::test_streamed_tool_tripwire_marks_guardrail_and_leaves_error_on_function",
+   "tests/test_tool_guardrails.py::test_tool_guardrail_spans_distinguish_identical_outputs[None-False]",
+   "tests/test_tool_guardrails.py::test_tool_guardrail_spans_distinguish_identical_outputs[None-True]",
+   "tests/test_tool_guardrails.py::test_tool_guardrail_spans_distinguish_identical_outputs[input-False]",
+   "tests/test_tool_guardrails.py::test_tool_guardrail_spans_distinguish_identical_outputs[input-True]",
+   "tests/test_tool_guardrails.py::test_tool_guardrail_spans_distinguish_identical_outputs[output-False]",
+   "tests/test_tool_guardrails.py::test_tool_guardrail_spans_distinguish_identical_outputs[output-True]"
+  ]
+ },
+ "29bbde2b9e2a60a94a78c06d48bca80796f6bfa8": {
+  "date": "2026-12-21",
+  "title": "fix(a2a): reject oversized continuations before remote reads (#6879)",
+  "tests": [
+   "tests/extensions/a2a/test_client.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": []
+ },
+ "0d7c6bedcd6191590488c9f461e4819456dfddd4": {
+  "date": "2026-12-21",
+  "title": "fix(sandbox): guard local sources when resuming Daytona sessions (#6874)",
+  "tests": [
+   "tests/extensions/sandbox/test_daytona.py"
+  ],
+  "regressions": {},
+  "ran": 94,
+  "repaired": [
+   "tests/extensions/sandbox/test_daytona.py::TestDaytonaSandbox::test_denied_context_entry_closes_snapshot_client[reconnected]",
+   "tests/extensions/sandbox/test_daytona.py::TestDaytonaSandbox::test_denied_context_entry_closes_snapshot_client[replacement]",
+   "tests/extensions/sandbox/test_daytona.py::TestDaytonaSandbox::test_denied_rebuild_preserves_existing_backend_without_creating_root[caller-supplied]",
+   "tests/extensions/sandbox/test_daytona.py::TestDaytonaSandbox::test_denied_rebuild_preserves_existing_backend_without_creating_root[reconnected]",
+   "tests/extensions/sandbox/test_daytona.py::TestDaytonaSandbox::test_denied_replacement_preserves_original_for_retry",
+   "tests/extensions/sandbox/test_daytona.py::TestDaytonaSandbox::test_failed_resume_restores_prior_backend_status[False]",
+   "tests/extensions/sandbox/test_daytona.py::TestDaytonaSandbox::test_failed_resume_restores_prior_backend_status[True]",
+   "tests/extensions/sandbox/test_daytona.py::TestDaytonaSandbox::test_failed_root_setup_releases_owned_storage_and_backend[fresh-create]",
+   "tests/extensions/sandbox/test_daytona.py::TestDaytonaSandbox::test_failed_root_setup_releases_owned_storage_and_backend[resume-replacement]",
+   "tests/extensions/sandbox/test_daytona.py::TestDaytonaSandbox::test_injected_resume_validates_only_changed_entries",
+   "tests/extensions/sandbox/test_daytona.py::TestDaytonaSandbox::test_repeated_cancellation_during_failed_resume_waits_for_cleanup",
+   "tests/extensions/sandbox/test_daytona.py::TestDaytonaSandbox::test_resume_keeps_persistent_files_without_reading_host[reconnected]",
+   "tests/extensions/sandbox/test_daytona.py::TestDaytonaSandbox::test_resume_keeps_persistent_files_without_reading_host[snapshot]",
+   "tests/extensions/sandbox/test_daytona.py::TestDaytonaSandbox::test_runner_rechecks_ephemeral_sources_after_serialization",
+   "tests/extensions/sandbox/test_daytona.py::TestDaytonaSandbox::test_saved_local_sources_require_fresh_create[file]",
+   "tests/extensions/sandbox/test_daytona.py::TestDaytonaSandbox::test_saved_local_sources_require_fresh_create[nested-directory]",
+   "tests/extensions/sandbox/test_daytona.py::TestDaytonaSandbox::test_supplied_backend_rejects_saved_ephemeral_input_before_restore",
+   "tests/extensions/sandbox/test_daytona.py::TestDaytonaSandbox::test_unavailable_snapshot_rejects_full_manifest_at_start"
+  ]
+ },
+ "d0e5514002205a30ace0827cf54e4a081c860855": {
+  "date": "2026-12-21",
+  "title": "fix: omit hosted tool settings from Chat Completions errors (#6871)",
+  "tests": [
+   "tests/models/test_openai_chatcompletions.py"
+  ],
+  "regressions": {},
+  "ran": 118,
+  "repaired": [
+   "tests/models/test_openai_chatcompletions.py::test_hosted_tool_error_omits_settings[False-False]",
+   "tests/models/test_openai_chatcompletions.py::test_hosted_tool_error_omits_settings[False-True]",
+   "tests/models/test_openai_chatcompletions.py::test_hosted_tool_error_omits_settings[True-False]",
+   "tests/models/test_openai_chatcompletions.py::test_hosted_tool_error_omits_settings[True-True]"
+  ]
+ },
+ "0545203d4a93bfe35aa8c9ce7a2d8d35fad1c104": {
+  "date": "2026-12-21",
+  "title": "fix(openai): correct saved prompt advice in Chat Completions (#6858)",
+  "tests": [
+   "tests/models/test_openai_chatcompletions.py",
+   "tests/models/test_openai_chatcompletions_stream.py"
+  ],
+  "regressions": {},
+  "ran": 232,
+  "repaired": [
+   "tests/models/test_openai_chatcompletions.py::test_get_response_rejects_prompt_in_strict_mode",
+   "tests/models/test_openai_chatcompletions.py::test_get_response_warns_and_ignores_prompt_by_default",
+   "tests/models/test_openai_chatcompletions_stream.py::test_stream_response_rejects_prompt_in_strict_mode",
+   "tests/models/test_openai_chatcompletions_stream.py::test_stream_response_warns_and_ignores_prompt_by_default"
+  ]
+ },
+ "fe618f2b9acf57d3428c5e78b69be18a32ceece2": {
+  "date": "2026-12-21",
+  "title": "fix(memory): restore computer screenshots in Conversations sessions (#6865)",
+  "tests": [
+   "tests/memory/test_openai_conversations_session.py",
+   "tests/test_hitl_session_scenario.py"
+  ],
+  "regressions": {},
+  "ran": 81,
+  "repaired": [
+   "tests/memory/test_openai_conversations_session.py::TestOpenAIConversationsSessionBasicOperations::test_get_items_applies_large_limit_after_provider_pagination",
+   "tests/memory/test_openai_conversations_session.py::TestOpenAIConversationsSessionBatches::test_operations_wait_for_complete_append[pop]",
+   "tests/memory/test_openai_conversations_session.py::TestOpenAIConversationsSessionBatches::test_operations_wait_for_complete_append[read]",
+   "tests/memory/test_openai_conversations_session.py::test_replay_computer_screenshot[2]",
+   "tests/memory/test_openai_conversations_session.py::test_replay_computer_screenshot[None]",
+   "tests/test_hitl_session_scenario.py::test_openai_conversations_session_hitl_scenario"
+  ]
+ }
+}

@@ -5,6 +5,7 @@ Written before the first counted run. This part covers the gate only. If the gat
 ## Question of the gate
 
 How many real faults does a model miss that sees only the diff, the commit message and the project before the change? If it misses few, statements have nothing to add.
+The answer holds for this reader with these limits (one mid-size model, one run, three remarks, no running of code), not for every reader.
 
 ## Faulty changes
 
@@ -13,19 +14,24 @@ How many real faults does a model miss that sees only the diff, the commit messa
   before it and pass after it. Run them on older commits. If they passed at one, bisect to the merged change that broke them. So every
   case is executed: the repair's test passed before the change, fails after it, and passes after the repair. No person or model chooses.
 - `scripts/select_changes.py`: at most 400 changed source lines in at most 12 files, whole diff at most 60,000 characters, not a revert,
-  and the test fails at the change with the same message as just before the repair.
-- I read every case left and drop only those that are no fault: the change announces the very behaviour the test calls wrong, or the
-  failure comes from my setup (a newer library, a test that needs a file of a later commit). Every drop is listed with its reason, before any counted run.
+  and the test fails at the change with the same kind of error as just before the repair. Where the error differs I read the case and say what I did.
+- `scripts/check_loud.py` runs the tests the project already had at the change. If one that ties the change to the repair fails there, the
+  fault was loud, not silent, and the case is dropped.
+- I read every case left and drop only those that are no fault of the change: it announces the very behaviour the test calls wrong; it only
+  exposes an older fault; the test passed before for an unrelated reason; or the failure comes from my setup. Every drop is listed with its reason, before any counted run.
 - Cases used in the pilot are out. If more than 40 are left, 40 are drawn with seed `alarm`, at most 8 per project. The search ends at about 18:00 UTC on 23 December. If fewer are
   found by then, all are taken, the number is reported, and so is how rough the decision is.
 - What this finds: silent faults in behaviour that a later test pins. It misses faults that were never repaired or repaired without a
-  test, and those in long test functions that already failed for another reason. Easy cases are not dropped.
+  test, those in long test functions
+  that already failed for another reason, and those whose test file cannot be loaded on the older commit. Most histories start in January 2026 (a second
+  pass goes back further where time allows), so old faults are rare here: the first 18 pairs were repaired after about 19 days in the middle. Faults
+  noticed fast are probably easier to see, so the miss rate is probably too low rather than too high. Easy cases are not dropped.
 
 - A result of its own: the share of fixes with a test that repair a real regression, per project.
 
 ## Harmless changes
 
-For each case one change of the same project, near in size and date, none of whose lines a later fix wrote over (rule in `select_changes.py`).
+For each case one change of the same project, near in size and date and at least 20 days old, none of whose lines a later fix wrote over (rule in `select_changes.py`).
 "Harmless" means only that nobody repaired it so far. 20 of them are drawn with seed `harmless` from the partners of the counted cases.
 
 ## Rivals
@@ -36,25 +42,27 @@ cannot run code or see any history. Each may make **at most 3 remarks**, the mos
 - `plain`: nothing more.
 - `callers`: one sentence more (`prompts/arm-callers.md`): find the callers, write down what they rely on, check it against the code after the change.
 
-One run per case and arm. No run is repeated unless the service failed; repeats are listed.
+One run per case and arm. No run is repeated unless the service failed; repeats are listed. A failed run or grade is kept apart and never counts
+as a miss; a case is graded only when both arms have a valid run. The model that answered is checked for every run.
 
 ## Memory
 
-The model could know the later repair. All repairs are from October 2026 or later. A probe asks the same model, without project or diff, which
-fault was later found in this change (`prompts/memory.md`); the same grader marks it. Results are given with and without the cases the probe names.
+All repairs are from October 2026 or later, but the reader's training may reach that far. A probe asks the same model, with only the commit
+message, whether it *remembers* the repair, and wants evidence that is not in the message (`prompts/memory.md`). The gate uses all cases; cases it remembers rightly are named and the figure without them is given.
 
 ## Grading
 
-A larger model, not told the arms, gets all remarks on a case shuffled. For faulty changes it also gets the repair and its failing
-test, and says for each remark whether it names the repaired fault (`prompts/grade.md`). For harmless changes it can read the project and says whether each remark is
-true, true but announced, or false (`prompts/grade-harmless.md`). A second pass in another order covers 10 faulty cases. I read all verdicts on
+A larger model, not told the arms, gets all remarks on a case shuffled. For faulty changes it also gets every repair tied to the change, the names
+of the tests that tie it and how the first of them failed. Only the fault those tests show counts, not other things a repair mends. If several repairs are tied to one change, naming any one counts as found. The grader says for each remark which fault it names, if any (`prompts/grade.md`). For harmless changes it can read the project and says whether each remark is
+true, true only for constructed use, announced, or false (`prompts/grade-harmless.md`). A second pass in another order covers 10 faulty cases. I read all verdicts on
 faulty cases where the arms differ and 10 others, and report every one I disagree with; the count uses the grader's verdict.
 
 ## Measures
 
 1. Share of faults named by each arm in its up to 3 remarks; also by its first remark alone.
 2. The same per project, so that one project cannot carry the result unseen, and without the largest project.
-3. Per harmless change and arm: remarks made, and remarks judged false or announced. A true remark on a harmless change is counted apart: it is right, but nobody needed it.
+3. Per harmless change and arm: remarks made, and how the grader judged them. Every remark there is one nobody has needed so far; the false ones are also wrong.
+4. For every missed fault, whether a statement about a function the change touches or calls could have named the behaviour. I judge this by reading, after the counts.
 
 ## Gate
 
@@ -73,7 +81,11 @@ them, the gate closes there and nothing more is run on faults. Otherwise the res
 
 So the early stop wrongly closes a gate that should open in at most 4 of 100 cases. These figures are for one arm; taking the better of two makes opening a little less likely.
 
+With fewer than 40 faults the same share decides. With 25 it opens with 11, 49 and 85% chance at true miss rates of 20, 30 and 40%; the README gives the figures for the real number.
+
 ## Stop rules
 
 - Stop at 60 dollars for the whole experiment, or on 24 December 2026 at 22:00 UTC. The counted runs of the gate are expected to cost about 25 to 30 dollars.
-- After this commit no case, prompt, limit or measure changes. Later analysis is marked as such.
+- A larger model attacked this protocol before it was final; ten findings led to the changes seen in the history of this file.
+- After the commit "Fix the protocol of the gate" no case, prompt, limit or measure changes. Later analysis is marked as such.
+- Pilot: 3 faulty and 3 harmless changes, both arms. The plain reader named 2 of the 3 faults, as did the other.

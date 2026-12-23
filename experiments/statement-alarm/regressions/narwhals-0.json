@@ -1,0 +1,26 @@
+{
+ "283214d65d620f7df92a10b853709a72868e06c6": {
+  "date": "2026-12-23",
+  "title": "chore(deps): lock file maintenance (#4364)",
+  "tests": [
+   "tests/expr_and_series/str/to_time_test.py"
+  ],
+  "regressions": {},
+  "ran": 61,
+  "probed": {},
+  "repaired": []
+ },
+ "16dd1ebf323c3259bd1908d574d0208ba425757b": {
+  "date": "2026-12-20",
+  "title": "fix: preserve nulls in `from_dict`, `from_dicts` and `from_numpy` with a `String` schema on pandas pre v3.0.0 (#4303)",
+  "tests": [
+   "tests/frame/from_dict_test.py",
+   "tests/frame/from_dicts_test.py",
+   "tests/frame/from_numpy_test.py"
+  ],
+  "regressions": {},
+  "ran": 208,
+  "probed": {},
+  "repaired": []
+ }
+}
