@@ -57,6 +57,33 @@ def test_repository_round_trips_through_the_form_github_uses():
     assert str(Repository.parse(text=REPOSITORY.full_name)) == REPOSITORY.full_name
 
 
+@pytest.mark.parametrize(
+    ("full_name", "is_same"),
+    [
+        (REPOSITORY.full_name.upper(), True),
+        (f"{REPOSITORY.owner.upper()}/{REPOSITORY.name}", True),
+        (f"{REPOSITORY.full_name}-of-another-name", False),
+    ],
+)
+def test_a_repository_is_the_same_one_in_any_letter_case(full_name: str, is_same: bool):
+    """
+    GitHub finds a repository in any letter case, so lists and lookups do too.
+    """
+    other = Repository.parse(text=full_name)
+
+    assert (other == REPOSITORY) is is_same
+    assert (other in {REPOSITORY}) is is_same
+
+
+def test_a_repository_keeps_the_spelling_it_was_named_in():
+    """
+    Comparing names regardless of letter case leaves the name shown as written.
+    """
+    spelling = REPOSITORY.full_name.upper()
+
+    assert Repository.parse(text=spelling).full_name == spelling
+
+
 @pytest.mark.parametrize("malformed", ["no-separator", "/no-owner", "no-name/"])
 def test_repository_rejects_a_reference_that_is_not_owner_and_name(malformed: str):
     """

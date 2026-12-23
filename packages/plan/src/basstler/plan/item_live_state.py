@@ -216,7 +216,7 @@ class UncheckedSection(SectionReading):
         :param failure: Why it cannot be read.
         :return: The section, unread for that refusal.
         """
-        return cls(reason=f"{repository} cannot be read: {failure.error_message()}")
+        return cls(reason=failure.describe_unread_repository(repository=repository))
 
     @classmethod
     def from_pull_request_state(cls, *, live_state: LiveState) -> UncheckedSection:
@@ -549,7 +549,10 @@ class OpenPullRequestSection(LiveStateSection, ABC):
         """
         See :meth:`LiveStateSection.unchecked`: unread unless the pull request is open.
         """
-        if context.live_state is LiveState.REPOSITORY_UNREADABLE:
+        if context.live_state in {
+            LiveState.REPOSITORY_UNREADABLE,
+            LiveState.NOT_CHECKED,
+        }:
             return context.unreadable(repository=context.repository)
         if context.live_state not in {LiveState.OPEN_DRAFT, LiveState.OPEN_READY}:
             return UncheckedSection.from_pull_request_state(

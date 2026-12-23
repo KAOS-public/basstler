@@ -812,6 +812,33 @@ def test_a_plan_with_every_item_landed_is_removed(
     assert not saved_plan_directory(save_plan_repository, plan_identifier).exists()
 
 
+def test_a_plan_whose_last_item_was_taken_out_is_not_said_to_have_landed(
+    save_plan_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    A plan is removed with its last item, whether that landed or was dropped.
+    """
+    saved = save_from_files(
+        save_plan_repository,
+        DatasetLocation.PLAN_WITH_LANDED_ITEMS,
+        DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    )
+    assert saved.returncode == 0, saved.stderr
+    manifest = PlanManifest.from_file(path=DatasetLocation.PLAN_WITH_LANDED_ITEMS)
+    without_items = tmp_path / PlanDocument.MANIFEST
+    PlanManifest(content={**manifest.content, ManifestKey.ITEMS.key: []}).write(
+        path=without_items
+    )
+
+    result = save_from_files(
+        save_plan_repository, without_items, DatasetLocation.ROADMAP_OF_STANDING_RULES
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert not saved_plan_directory(save_plan_repository, manifest.identifier).exists()
+    assert "landed" not in result.stdout
+
+
 def test_a_roadmap_with_a_dated_section_is_refused(
     save_plan_repository: ScratchRepository,
 ):
