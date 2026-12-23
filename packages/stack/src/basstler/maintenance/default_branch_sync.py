@@ -497,7 +497,11 @@ class DefaultBranchSync:
         head = self.git.commit_at(reference="HEAD")
         if self.git.contains(candidate=head, descendant=base_tip) and (
             self.git.attempt(
-                "merge", GitOption.FAST_FORWARD_ONLY, GitOption.QUIET, base_tip
+                "merge",
+                GitOption.FAST_FORWARD_ONLY,
+                GitOption.NO_AUTOSTASH,
+                GitOption.QUIET,
+                base_tip,
             ).succeeded
         ):
             return {
@@ -563,6 +567,7 @@ class DefaultBranchSync:
             .attempt(
                 "merge",
                 GitOption.FAST_FORWARD_ONLY,
+                GitOption.NO_AUTOSTASH,
                 GitOption.NO_OVERWRITE_IGNORED,
                 GitOption.QUIET,
                 upstream_tip,
