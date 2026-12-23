@@ -15,6 +15,7 @@ from basstler_testing.fixtures import (
 from basstler_testing.notes_fixtures import git_calls, notes_repository
 from basstler_testing.repository_fixtures import (
     fork_checkout,
+    fork_checkout_original,
     scratch_repository,
 )
 
@@ -24,6 +25,7 @@ __all__ = [
     "browser",
     "browser_page",
     "fork_checkout",
+    "fork_checkout_original",
     "git_calls",
     "notes_repository",
     "package_environment_of_the_suite",
