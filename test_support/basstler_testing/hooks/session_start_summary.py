@@ -292,16 +292,6 @@ class SummaryMessage(StrEnum):
     missing.
     """
 
-    ENVIRONMENTS_NONE_REMOVED = "environments_line_none_removed"
-    """
-    Every other package environment still has its project.
-    """
-
-    ENVIRONMENTS_REMOVED = "environments_line_removed"
-    """
-    Package environments whose project directory is gone were removed.
-    """
-
     DEPENDENCIES_ALREADY_INSTALLED = "dependencies_line_already_installed"
     """
     The package's environment already had every requirement, so nothing was installed.

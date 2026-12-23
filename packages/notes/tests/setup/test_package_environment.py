@@ -226,6 +226,20 @@ def test_keeps_the_environment_a_live_install_holds(
     assert environment.install_lock.holder_record.is_file()
 
 
+def test_keeps_the_environment_a_lock_without_a_process_number_holds(
+    environment: PackageEnvironment, project: Path
+):
+    """
+    An install that has just taken the lock has not recorded its process yet.
+    """
+    environment.install_lock.directory.mkdir(parents=True)
+    project.rmdir()
+
+    assert not environment.remove_if_abandoned()
+    assert environment.directory.is_dir()
+    assert environment.install_lock.directory.is_dir()
+
+
 def test_removes_the_environment_an_ended_install_left_locked(
     environment: PackageEnvironment, project: Path
 ):

@@ -1628,7 +1628,7 @@ class PlaybookSnippet(PathEnumeration):
 
     PACKAGE_STEPS = DIRECTORY / "package-steps"
     """
-    A project whose playbook module declares only the session start's step about the
+    A project whose playbook module declares only the session start's steps about the
     installed package.
     """
 

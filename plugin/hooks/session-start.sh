@@ -161,15 +161,6 @@ if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
   } >> "${CLAUDE_ENV_FILE}"
 fi
 
-# Environments whose project is gone are never used again.
-REMOVED_ENVIRONMENTS="$(remove_abandoned_basstler_environments)"
-if [ -z "${REMOVED_ENVIRONMENTS}" ]; then
-  SUMMARY_ENVIRONMENTS="$(environments_line_none_removed)"
-else
-  SUMMARY_ENVIRONMENTS="$(environments_line_removed \
-    "$(printf '%s' "${REMOVED_ENVIRONMENTS}" | paste -s -d ' ' -)")"
-fi
-
 if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" 2>/dev/null; then
   [ "${WROTE_ANYTHING}" = "1" ] && printf '\n' >> "${OUTPUT_FILE}"
   cat <<HEADER >> "${OUTPUT_FILE}"
@@ -449,14 +440,17 @@ fi
 DEFAULT_BRANCH_ROW="$(session_start_rows_labelled "default branch" "${SESSION_START_ROWS}")"
 PLUGIN_UPDATES_ROW="$(session_start_rows_labelled "plugin updates" "${SESSION_START_ROWS}")"
 RELEASE_ROW="$(session_start_rows_labelled "release" "${SESSION_START_ROWS}")"
+ENVIRONMENTS_ROW="$(session_start_rows_labelled "environments" "${SESSION_START_ROWS}")"
 SETUP_ROW="$(session_start_rows_labelled "setup" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "default branch" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "plugin updates" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "release" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "environments" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "setup" "${SESSION_START_ROWS}")"
 # Never left out: a runner that failed, or one of an older package an install that failed
-# left in place, has no such row.
+# left in place, has no such rows.
 RELEASE_ROW="${RELEASE_ROW:-  release:         $(session_start_step_line_not_checked)}"
+ENVIRONMENTS_ROW="${ENVIRONMENTS_ROW:-  environments:    $(session_start_step_line_not_checked)}"
 if [ -z "${SETUP_ROW}" ]; then
   SETUP_ROW="  setup:           $(setup_line_not_checked \
     '"${BASSTLER_PLUGIN_ROOT}/hooks/check-setup.sh"')"
@@ -479,7 +473,7 @@ ${DEFAULT_BRANCH_ROW}}
   dependencies:    ${SUMMARY_DEPENDENCIES}
 ${RELEASE_ROW}${PLUGIN_UPDATES_ROW:+
 ${PLUGIN_UPDATES_ROW}}
-  environments:    ${SUMMARY_ENVIRONMENTS}${SESSION_START_ROWS:+
+${ENVIRONMENTS_ROW}${SESSION_START_ROWS:+
 ${SESSION_START_ROWS}}
 ${SETUP_ROW}
   plan state SHA:  $(last_recorded_plan_state_sha) (run plan-updates-since.sh <plan-id> to recheck from here later)

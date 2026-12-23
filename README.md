@@ -70,7 +70,9 @@ project, under `~/.local/share/basstler/environments` (`$BASSTLER_HOME/environme
 into it at that project's plugin release. Worktrees of a project share its environment, and a
 session runs its project's environment in every repository it has attached; the session start
 exports it as `$BASSTLER_ENVIRONMENT_DIRECTORY` and its interpreter as `$BASSTLER_PYTHON`. Its
-`environments:` line names any environment it removed because its project directory is gone.
+`environments:` line names any environment it removed because its project directory is gone, and
+any it could not remove. A project playbook without the `AbandonedEnvironmentRemoval` step
+removes none, and its line then says `not checked`.
 
 Releases before per-project environments shared one at `~/.local/share/basstler/venv`. Nothing
 here uses it or removes it, since a project still on an older plugin runs it: delete it once

@@ -42,7 +42,10 @@ from basstler.setup.notes_location_checks import (
     NotesRemoteCheck,
     NotesRemoteUrlCheck,
 )
-from basstler.setup.package_steps import ReleaseComparison
+from basstler.setup.package_steps import (
+    AbandonedEnvironmentRemoval,
+    ReleaseComparison,
+)
 from basstler.setup.release_checks import BasstlerVersionCheck, PluginUpdatesCheck
 from basstler.setup.session_checks import GitIdentityCheck, NotesRepositoryAccessCheck
 from basstler.setup.session_start_steps import PluginUpdatesReport, SetupVerdict
@@ -111,6 +114,7 @@ class NotesContribution(PackageContribution):
             SessionStartHook(
                 command=PackageModuleCommand(module=basstler.review_comments)
             ),
+            AbandonedEnvironmentRemoval(),
             ReleaseComparison(),
             PluginUpdatesReport(),
             SetupVerdict(),

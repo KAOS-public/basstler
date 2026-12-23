@@ -60,7 +60,10 @@ from basstler.package_map import Distribution
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.playbook.playbook import PlaybookFile, PlaybookFileVariable
 from basstler.playbook.session_start import NOT_CHECKED_PREFIX, SummaryRow
-from basstler.setup.package_steps import ReleaseComparison
+from basstler.setup.package_steps import (
+    AbandonedEnvironmentRemoval,
+    ReleaseComparison,
+)
 from basstler.setup.report import CheckStatus, SetupCheckName
 from basstler.setup.session_start_steps import SetupVerdict
 from basstler.shell_configuration import (
@@ -3064,20 +3067,21 @@ def test_the_checks_of_github_are_not_checked_where_the_repository_is_unknown(
         assert row.rendered in result.stdout.splitlines()
 
 
-def test_the_release_row_says_so_where_no_step_reports_it(
+def test_the_package_s_rows_say_so_where_no_step_reports_them(
     session_start_repository: ScratchRepository,
 ):
     """
     The package an install that failed left in place may be of a release before the
-    step, which must not go unsaid.
+    steps, which must not go unsaid.
     """
     result = run_with_playbook(session_start_repository, PlaybookSnippet.EMPTY)
 
     assert result.returncode == 0, result.stderr
     assert f"  {SummaryLine.SESSION_START_STEPS}:" not in result.stdout
-    assert summary_value(result.stdout, SummaryLine.RELEASE) == summary_message(
-        SummaryMessage.SESSION_START_STEP_NOT_CHECKED
-    )
+    for label in (SummaryLine.RELEASE, SummaryLine.ENVIRONMENTS):
+        assert summary_value(result.stdout, label) == summary_message(
+            SummaryMessage.SESSION_START_STEP_NOT_CHECKED
+        )
 
 
 def test_a_runner_that_fails_leaves_one_row_saying_so(
@@ -3101,12 +3105,10 @@ def test_a_runner_that_fails_leaves_one_row_saying_so(
             f'"${{BASSTLER_PYTHON}}" -m {basstler.playbook.session_start.__name__}',
         )
     )
-    assert summary_value(result.stdout, SummaryLine.RELEASE) == summary_message(
-        SummaryMessage.SESSION_START_STEP_NOT_CHECKED
-    )
-    assert summary_value(result.stdout, SummaryLine.ENVIRONMENTS) == summary_message(
-        SummaryMessage.ENVIRONMENTS_NONE_REMOVED
-    )
+    for label in (SummaryLine.RELEASE, SummaryLine.ENVIRONMENTS):
+        assert summary_value(result.stdout, label) == summary_message(
+            SummaryMessage.SESSION_START_STEP_NOT_CHECKED
+        )
     assert summary_value(result.stdout, SummaryLine.SETUP) == summary_message(
         SummaryMessage.SETUP_NOT_CHECKED, SetupVerdict.retry_command
     )
@@ -3246,17 +3248,14 @@ def test_removes_the_environment_of_a_project_that_is_gone(
     """Removes the environment of a project that is gone."""
     project = other_project(session_start_repository)
     abandoned = environment_of(session_start_repository, project)
-    abandoned_as_the_shell_names_it = configuration_value_in(
-        session_start_repository, project, BasstlerVariable.ENVIRONMENT_DIRECTORY
-    )
     DirectoryTree(root=project).remove()
 
-    result = publish_and_run(session_start_repository)
+    result = run_with_playbook(session_start_repository, PlaybookSnippet.PACKAGE_STEPS)
 
     assert result.returncode == 0, result.stderr
     assert not abandoned.exists()
-    assert summary_value(result.stdout, SummaryLine.ENVIRONMENTS) == summary_message(
-        SummaryMessage.ENVIRONMENTS_REMOVED, abandoned_as_the_shell_names_it
+    assert summary_value(result.stdout, SummaryLine.ENVIRONMENTS) == (
+        AbandonedEnvironmentRemoval.row_of(removed=(abandoned,)).line
     )
 
 
@@ -3268,13 +3267,13 @@ def test_keeps_the_environment_of_a_project_that_still_exists(
         session_start_repository, other_project(session_start_repository)
     )
 
-    result = publish_and_run(session_start_repository)
+    result = run_with_playbook(session_start_repository, PlaybookSnippet.PACKAGE_STEPS)
 
     assert result.returncode == 0, result.stderr
     assert kept.is_dir()
     assert Path(environment_directory(session_start_repository)).is_dir()
-    assert summary_value(result.stdout, SummaryLine.ENVIRONMENTS) == summary_message(
-        SummaryMessage.ENVIRONMENTS_NONE_REMOVED
+    assert summary_value(result.stdout, SummaryLine.ENVIRONMENTS) == (
+        AbandonedEnvironmentRemoval.row_of(removed=()).line
     )
 
 
@@ -3293,7 +3292,7 @@ def test_keeps_the_environment_a_live_install_holds(
     TextFile(path=marker).write(text=f"{running_shell_process_id}\n")
     DirectoryTree(root=project).remove()
 
-    result = publish_and_run(session_start_repository)
+    result = run_with_playbook(session_start_repository, PlaybookSnippet.PACKAGE_STEPS)
 
     assert result.returncode == 0, result.stderr
     assert installing.is_dir()
@@ -3312,8 +3311,9 @@ def test_never_removes_the_environment_the_session_runs(
     )
     DirectoryTree(root=project).remove()
 
-    result = publish_and_run(
+    result = run_with_playbook(
         session_start_repository,
+        PlaybookSnippet.PACKAGE_STEPS,
         environment={BasstlerVariable.ENVIRONMENT_DIRECTORY: exported},
     )
 

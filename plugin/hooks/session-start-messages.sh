@@ -299,21 +299,6 @@ dependencies_line_release_not_named() {
     "${plugin_root}"
 }
 
-# %% the environments line
-
-# environments_line_none_removed: every other package environment still has
-# its project.
-environments_line_none_removed() {
-  printf 'none removed'
-}
-
-# environments_line_removed: the package environments of projects that are gone
-# were removed.
-environments_line_removed() {
-  local removed="$1"
-  printf 'removed %s - their projects are gone' "${removed}"
-}
-
 # %% the session-start steps line
 
 # session_start_steps_line_not_run: the runner of the session-start steps failed, so

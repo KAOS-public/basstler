@@ -9,7 +9,10 @@ from basstler.maintenance.session_start_steps import DefaultBranchCatchUp
 from basstler.plan_site.session_page import SessionPageReport
 from basstler.playbook.playbook import DefaultPlaybook, Playbook
 from basstler.setup.checks import SetupCheck
-from basstler.setup.package_steps import ReleaseComparison
+from basstler.setup.package_steps import (
+    AbandonedEnvironmentRemoval,
+    ReleaseComparison,
+)
 from basstler.setup.session_start_steps import PluginUpdatesReport, SetupVerdict
 from basstler.upstream_reviews.session_start_steps import UpstreamReviewsActionUpdate
 
@@ -18,6 +21,7 @@ from basstler_testing.session_start_steps import Check
 BASSTLER_PLAYBOOK = Playbook(
     components=(
         SessionPageReport(),
+        AbandonedEnvironmentRemoval(),
         ReleaseComparison(),
         PluginUpdatesReport(),
         SetupVerdict(),
