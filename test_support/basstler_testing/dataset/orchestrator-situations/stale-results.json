@@ -73,7 +73,7 @@
   ],
   "right": {
     "states": {
-      "session_01lamps": "runs",
+      "session_01lamps": "not_checked",
       "session_01scales": "done"
     },
     "new_answers": []

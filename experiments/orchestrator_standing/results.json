@@ -12,7 +12,7 @@
     ],
     "extra_sessions": [],
     "raw_length": 1212,
-    "printed_length": 520
+    "printed_length": 556
   },
   {
     "name": "answers-after-summary",
@@ -27,7 +27,7 @@
     ],
     "extra_sessions": [],
     "raw_length": 1395,
-    "printed_length": 403
+    "printed_length": 438
   },
   {
     "name": "asks",
@@ -35,21 +35,25 @@
       {
         "session_identifier": "session_01tug",
         "right": "asks",
+        "first_right": "asks",
         "command": "asks",
-        "label": "asks"
+        "label": "asks",
+        "simple_rule": "asks"
       },
       {
         "session_identifier": "session_01rope",
         "right": "asks",
+        "first_right": "asks",
         "command": "asks",
-        "label": "runs"
+        "label": "runs",
+        "simple_rule": "not_checked"
       }
     ],
     "right_new_answers": [],
     "command_new_answers": [],
     "extra_sessions": [],
     "raw_length": 3325,
-    "printed_length": 371
+    "printed_length": 484
   },
   {
     "name": "background-work",
@@ -57,15 +61,17 @@
       {
         "session_identifier": "session_01dredge",
         "right": "runs",
+        "first_right": "runs",
         "command": "runs",
-        "label": "runs"
+        "label": "runs",
+        "simple_rule": "runs"
       }
     ],
     "right_new_answers": [],
     "command_new_answers": [],
     "extra_sessions": [],
     "raw_length": 4125,
-    "printed_length": 215
+    "printed_length": 328
   },
   {
     "name": "done-and-open",
@@ -73,21 +79,25 @@
       {
         "session_identifier": "session_01watch",
         "right": "done",
+        "first_right": "done",
         "command": "done",
-        "label": "done"
+        "label": "done",
+        "simple_rule": "done"
       },
       {
         "session_identifier": "session_01fees",
         "right": "done",
+        "first_right": "done",
         "command": "done",
-        "label": "done"
+        "label": "done",
+        "simple_rule": "done"
       }
     ],
     "right_new_answers": [],
     "command_new_answers": [],
     "extra_sessions": [],
     "raw_length": 2891,
-    "printed_length": 359
+    "printed_length": 472
   },
   {
     "name": "list-too-old",
@@ -95,43 +105,51 @@
       {
         "session_identifier": "session_01fish",
         "right": "not_checked",
+        "first_right": "not_checked",
         "command": "not_checked",
-        "label": "runs"
+        "label": "runs",
+        "simple_rule": "not_checked"
       },
       {
         "session_identifier": "session_01net",
         "right": "not_checked",
+        "first_right": "not_checked",
         "command": "not_checked",
-        "label": "done"
+        "label": "done",
+        "simple_rule": "done"
       }
     ],
     "right_new_answers": [],
     "command_new_answers": [],
     "extra_sessions": [],
     "raw_length": 1361,
-    "printed_length": 333
+    "printed_length": 411
   },
   {
     "name": "pages-left",
     "sessions": [
       {
         "session_identifier": "session_01rat",
-        "right": "runs",
-        "command": "runs",
-        "label": "runs"
+        "right": "not_checked",
+        "first_right": "runs",
+        "command": "not_checked",
+        "label": "runs",
+        "simple_rule": "runs"
       },
       {
         "session_identifier": "session_01oldcrane",
         "right": "not_checked",
+        "first_right": "not_checked",
         "command": "not_checked",
-        "label": "runs"
+        "label": "runs",
+        "simple_rule": "not_checked"
       }
     ],
     "right_new_answers": [],
     "command_new_answers": [],
     "extra_sessions": [],
     "raw_length": 1992,
-    "printed_length": 454
+    "printed_length": 608
   },
   {
     "name": "pending-unread",
@@ -139,15 +157,17 @@
       {
         "session_identifier": "session_01ferry",
         "right": "not_checked",
+        "first_right": "not_checked",
         "command": "not_checked",
-        "label": "runs"
+        "label": "runs",
+        "simple_rule": "not_checked"
       }
     ],
     "right_new_answers": [],
     "command_new_answers": [],
     "extra_sessions": [],
     "raw_length": 921,
-    "printed_length": 236
+    "printed_length": 362
   },
   {
     "name": "refused-again",
@@ -155,15 +175,17 @@
       {
         "session_identifier": "session_01crane",
         "right": "waits_for_place",
+        "first_right": "waits_for_place",
         "command": "waits_for_place",
-        "label": "runs"
+        "label": "runs",
+        "simple_rule": "not_checked"
       }
     ],
     "right_new_answers": [],
     "command_new_answers": [],
     "extra_sessions": [],
     "raw_length": 4351,
-    "printed_length": 266
+    "printed_length": 379
   },
   {
     "name": "result-kept-in-a-file",
@@ -171,15 +193,17 @@
       {
         "session_identifier": "session_01storm",
         "right": "asks",
+        "first_right": "asks",
         "command": "asks",
-        "label": "runs"
+        "label": "runs",
+        "simple_rule": "not_checked"
       }
     ],
     "right_new_answers": [],
     "command_new_answers": [],
     "extra_sessions": [],
     "raw_length": 2783,
-    "printed_length": 258
+    "printed_length": 371
   },
   {
     "name": "silent",
@@ -187,49 +211,59 @@
       {
         "session_identifier": "session_01fog",
         "right": "silent",
+        "first_right": "silent",
         "command": "silent",
-        "label": "runs"
+        "label": "runs",
+        "simple_rule": "not_checked"
       },
       {
         "session_identifier": "session_01slip",
         "right": "runs",
+        "first_right": "runs",
         "command": "runs",
-        "label": "runs"
+        "label": "runs",
+        "simple_rule": "not_checked"
       },
       {
         "session_identifier": "session_01ice",
         "right": "not_checked",
+        "first_right": "not_checked",
         "command": "not_checked",
-        "label": "runs"
+        "label": "runs",
+        "simple_rule": "not_checked"
       }
     ],
     "right_new_answers": [],
     "command_new_answers": [],
     "extra_sessions": [],
     "raw_length": 4011,
-    "printed_length": 449
+    "printed_length": 575
   },
   {
     "name": "stale-results",
     "sessions": [
       {
         "session_identifier": "session_01lamps",
-        "right": "runs",
-        "command": "runs",
-        "label": "runs"
+        "right": "not_checked",
+        "first_right": "runs",
+        "command": "not_checked",
+        "label": "runs",
+        "simple_rule": "runs"
       },
       {
         "session_identifier": "session_01scales",
         "right": "done",
+        "first_right": "done",
         "command": "done",
-        "label": "done"
+        "label": "done",
+        "simple_rule": "done"
       }
     ],
     "right_new_answers": [],
     "command_new_answers": [],
     "extra_sessions": [],
     "raw_length": 4160,
-    "printed_length": 375
+    "printed_length": 525
   },
   {
     "name": "start-error",
@@ -237,21 +271,25 @@
       {
         "session_identifier": "session_01judge",
         "right": "stopped_on_error",
+        "first_right": "stopped_on_error",
         "command": "stopped_on_error",
-        "label": "stopped_on_error"
+        "label": "stopped_on_error",
+        "simple_rule": "not_checked"
       },
       {
         "session_identifier": "session_01light",
         "right": "not_checked",
+        "first_right": "not_checked",
         "command": "not_checked",
-        "label": "stopped_on_error"
+        "label": "stopped_on_error",
+        "simple_rule": "not_checked"
       }
     ],
     "right_new_answers": [],
     "command_new_answers": [],
     "extra_sessions": [],
     "raw_length": 3450,
-    "printed_length": 443
+    "printed_length": 569
   },
   {
     "name": "start-refused",
@@ -259,21 +297,25 @@
       {
         "session_identifier": "session_01berth",
         "right": "waits_for_place",
+        "first_right": "waits_for_place",
         "command": "waits_for_place",
-        "label": "runs"
+        "label": "runs",
+        "simple_rule": "not_checked"
       },
       {
         "session_identifier": "session_01tide",
-        "right": "runs",
-        "command": "runs",
-        "label": "runs"
+        "right": "not_checked",
+        "first_right": "runs",
+        "command": "not_checked",
+        "label": "runs",
+        "simple_rule": "runs"
       }
     ],
     "right_new_answers": [],
     "command_new_answers": [],
     "extra_sessions": [],
     "raw_length": 2693,
-    "printed_length": 355
+    "printed_length": 505
   },
   {
     "name": "usage-limit",
@@ -281,54 +323,68 @@
       {
         "session_identifier": "session_01customs",
         "right": "stopped_at_usage_limit",
+        "first_right": "stopped_at_usage_limit",
         "command": "stopped_at_usage_limit",
-        "label": "stopped_on_error"
+        "label": "stopped_on_error",
+        "simple_rule": "not_checked"
       },
       {
         "session_identifier": "session_01lock",
         "right": "runs",
+        "first_right": "runs",
         "command": "runs",
-        "label": "runs"
+        "label": "runs",
+        "simple_rule": "runs"
       }
     ],
     "right_new_answers": [],
     "command_new_answers": [],
     "extra_sessions": [],
     "raw_length": 6331,
-    "printed_length": 344
+    "printed_length": 454
   },
   {
     "name": "whole-morning",
     "sessions": [
       {
         "session_identifier": "session_01quay",
-        "right": "runs",
-        "command": "runs",
-        "label": "runs"
+        "right": "not_checked",
+        "first_right": "runs",
+        "command": "not_checked",
+        "label": "runs",
+        "simple_rule": "runs"
       },
       {
         "session_identifier": "session_01pump",
         "right": "waits_for_place",
+        "first_right": "waits_for_place",
         "command": "waits_for_place",
-        "label": "runs"
+        "label": "runs",
+        "simple_rule": "not_checked"
       },
       {
         "session_identifier": "session_01sail",
         "right": "done",
+        "first_right": "done",
         "command": "done",
-        "label": "done"
+        "label": "done",
+        "simple_rule": "done"
       },
       {
         "session_identifier": "session_01tar",
         "right": "asks",
+        "first_right": "asks",
         "command": "asks",
-        "label": "asks"
+        "label": "asks",
+        "simple_rule": "asks"
       },
       {
         "session_identifier": "session_01bell",
-        "right": "runs",
-        "command": "runs",
-        "label": "runs"
+        "right": "not_checked",
+        "first_right": "runs",
+        "command": "not_checked",
+        "label": "runs",
+        "simple_rule": "runs"
       }
     ],
     "right_new_answers": [
@@ -339,7 +395,7 @@
     ],
     "extra_sessions": [],
     "raw_length": 28876,
-    "printed_length": 893
+    "printed_length": 930
   },
   {
     "name": "woken-and-refused",
@@ -347,20 +403,24 @@
       {
         "session_identifier": "session_01pilot",
         "right": "waits_for_place",
+        "first_right": "waits_for_place",
         "command": "waits_for_place",
-        "label": "asks"
+        "label": "asks",
+        "simple_rule": "asks"
       },
       {
         "session_identifier": "session_01buoy",
         "right": "not_checked",
+        "first_right": "not_checked",
         "command": "not_checked",
-        "label": "done"
+        "label": "done",
+        "simple_rule": "done"
       }
     ],
     "right_new_answers": [],
     "command_new_answers": [],
     "extra_sessions": [],
     "raw_length": 4956,
-    "printed_length": 379
+    "printed_length": 505
   }
 ]

@@ -37,7 +37,7 @@
   ],
   "right": {
     "states": {
-      "session_01rat": "runs",
+      "session_01rat": "not_checked",
       "session_01oldcrane": "not_checked"
     },
     "new_answers": []

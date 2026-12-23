@@ -45,7 +45,7 @@
   "right": {
     "states": {
       "session_01berth": "waits_for_place",
-      "session_01tide": "runs"
+      "session_01tide": "not_checked"
     },
     "new_answers": []
   }

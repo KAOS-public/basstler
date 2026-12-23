@@ -116,11 +116,11 @@
   ],
   "right": {
     "states": {
-      "session_01quay": "runs",
+      "session_01quay": "not_checked",
       "session_01pump": "waits_for_place",
       "session_01sail": "done",
       "session_01tar": "asks",
-      "session_01bell": "runs"
+      "session_01bell": "not_checked"
     },
     "new_answers": [
       "bell-hours"

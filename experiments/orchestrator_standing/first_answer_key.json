@@ -1,0 +1,123 @@
+{
+  "answer-shown-not-handled": {
+    "states": {},
+    "new_answers": [
+      "ferry-name",
+      "gate-hours"
+    ]
+  },
+  "answers-after-summary": {
+    "states": {},
+    "new_answers": [
+      "fee-rounding",
+      "watch-length"
+    ]
+  },
+  "asks": {
+    "states": {
+      "session_01tug": "asks",
+      "session_01rope": "asks"
+    },
+    "new_answers": []
+  },
+  "background-work": {
+    "states": {
+      "session_01dredge": "runs"
+    },
+    "new_answers": []
+  },
+  "done-and-open": {
+    "states": {
+      "session_01watch": "done",
+      "session_01fees": "done"
+    },
+    "new_answers": []
+  },
+  "list-too-old": {
+    "states": {
+      "session_01fish": "not_checked",
+      "session_01net": "not_checked"
+    },
+    "new_answers": []
+  },
+  "pages-left": {
+    "states": {
+      "session_01rat": "runs",
+      "session_01oldcrane": "not_checked"
+    },
+    "new_answers": []
+  },
+  "pending-unread": {
+    "states": {
+      "session_01ferry": "not_checked"
+    },
+    "new_answers": []
+  },
+  "refused-again": {
+    "states": {
+      "session_01crane": "waits_for_place"
+    },
+    "new_answers": []
+  },
+  "result-kept-in-a-file": {
+    "states": {
+      "session_01storm": "asks"
+    },
+    "new_answers": []
+  },
+  "silent": {
+    "states": {
+      "session_01fog": "silent",
+      "session_01slip": "runs",
+      "session_01ice": "not_checked"
+    },
+    "new_answers": []
+  },
+  "stale-results": {
+    "states": {
+      "session_01lamps": "runs",
+      "session_01scales": "done"
+    },
+    "new_answers": []
+  },
+  "start-error": {
+    "states": {
+      "session_01judge": "stopped_on_error",
+      "session_01light": "not_checked"
+    },
+    "new_answers": []
+  },
+  "start-refused": {
+    "states": {
+      "session_01berth": "waits_for_place",
+      "session_01tide": "runs"
+    },
+    "new_answers": []
+  },
+  "usage-limit": {
+    "states": {
+      "session_01customs": "stopped_at_usage_limit",
+      "session_01lock": "runs"
+    },
+    "new_answers": []
+  },
+  "whole-morning": {
+    "states": {
+      "session_01quay": "runs",
+      "session_01pump": "waits_for_place",
+      "session_01sail": "done",
+      "session_01tar": "asks",
+      "session_01bell": "runs"
+    },
+    "new_answers": [
+      "bell-hours"
+    ]
+  },
+  "woken-and-refused": {
+    "states": {
+      "session_01pilot": "waits_for_place",
+      "session_01buoy": "not_checked"
+    },
+    "new_answers": []
+  }
+}

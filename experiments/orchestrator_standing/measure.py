@@ -6,7 +6,8 @@ situations, and prepares and grades the questions put to fresh agents.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from datetime import datetime, timedelta
 from enum import StrEnum
 from pathlib import Path
 from string import Template
@@ -16,11 +17,16 @@ from cyclopts import App
 
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import PathEnumeration
-from basstler.orchestration.standing.judgement import StandingState
+from basstler.orchestration.standing.sessions.judgement import StandingState
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import OrchestratorSituationLocation
-from basstler_testing.orchestrator_situations import ListSessionsStep, Situation
+from basstler_testing.orchestrator_situations import (
+    InventedSession,
+    ListSessionsStep,
+    RightStanding,
+    Situation,
+)
 
 # %% the files
 
@@ -33,6 +39,11 @@ class ExperimentFile(PathEnumeration):
     QUESTION = Path(__file__).parent / "question.txt"
     """
     The question put to a fresh agent.
+    """
+
+    FIRST_ANSWER_KEY = Path(__file__).parent / "first_answer_key.json"
+    """
+    The right answers written down before the command was built, by situation.
     """
 
     RESULTS = Path(__file__).parent / "results.json"
@@ -60,6 +71,68 @@ The state each label of the session list stands for when read literally.
 """
 
 
+WHOLE_MORNING = "whole-morning"
+"""
+The situation with the longest session list.
+"""
+
+CLOSED_SESSION_COUNTS = (45, 20, 10, 0)
+"""
+How many closed sessions the longest list is given, as written first, then fewer.
+"""
+
+
+@dataclass(frozen=True)
+class ListReader:
+    """
+    A reader who judges a session by the list alone.
+    """
+
+    now: datetime
+    """
+    When it judges.
+    """
+
+    trusted_for: timedelta = timedelta(hours=1)
+    """
+    How long a running session may show no change before the simple rule doubts it.
+    """
+
+    @staticmethod
+    def literal_state(*, session: InventedSession) -> StandingState:
+        """
+        :param session: A row of the list.
+        :return: The state its label stands for.
+        """
+        return LABEL_STATES[session.bucket]
+
+    def simple_rule_state(self, *, session: InventedSession) -> StandingState:
+        """
+        :param session: A row of the list.
+        :return: The state its label stands for, or that its events have to be read:
+            when it is pending, failed, or running and unchanged for long.
+        """
+        is_doubtful = (
+            session.status == "PENDING"
+            or session.bucket == "FAILED"
+            or (
+                session.status == "RUNNING"
+                and self.now - session.updated > self.trusted_for
+            )
+        )
+        if is_doubtful:
+            return StandingState.NOT_CHECKED
+        return self.literal_state(session=session)
+
+
+def first_answer_key() -> dict[str, RightStanding]:
+    """
+    :return: The right answers written down before the command was built, by situation.
+    """
+    key = json.loads(TextFile(path=ExperimentFile.FIRST_ANSWER_KEY.value).read())
+    return {name: RightStanding.from_json(data=right) for name, right in key.items()}
+
+
 # %% the numbers of a situation
 
 
@@ -75,6 +148,11 @@ class SessionResult(ValidatedJSONModel):
 
     right: StandingState
     """
+    The state that is right for the command as it is now.
+    """
+
+    first_right: StandingState
+    """
     The state written down before the command was built.
     """
 
@@ -86,6 +164,11 @@ class SessionResult(ValidatedJSONModel):
     label: StandingState
     """
     The state the list's own label stands for.
+    """
+
+    simple_rule: StandingState
+    """
+    The state the label stands for, not checked where a simple rule doubts it.
     """
 
 
@@ -106,7 +189,7 @@ class SituationResult(ValidatedJSONModel):
 
     right_new_answers: list[str]
     """
-    The answers nobody handled, written down before the command was built.
+    The answers nobody handled.
     """
 
     command_new_answers: list[str]
@@ -173,31 +256,45 @@ class MeasuredSituation:
         :param path: A situation's file.
         :return: The situation after the command ran in it.
         """
-        situation = Situation.read(path=path)
+        return cls.of(name=path.stem, situation=Situation.read(path=path))
+
+    @classmethod
+    def of(cls, *, name: str, situation: Situation) -> MeasuredSituation:
+        """
+        :param name: The situation's file, without its suffix.
+        :param situation: The situation.
+        :return: The situation after the command ran in it.
+        """
         with TemporaryDirectory() as directory:
             orchestrator = situation.played(directory=Path(directory))
             report = orchestrator.session.standing(now=situation.now)
-        states = {
-            standing.session_identifier: standing.state for standing in report.sessions
-        }
-        labels = {
-            session.id: LABEL_STATES[session.bucket]
+            printed_text = report.text
+            states = {
+                standing.session_identifier: standing.state
+                for standing in report.sessions
+            }
+        rows = {
+            session.id: session
             for step in situation.steps
             if isinstance(step, ListSessionsStep)
             for session in step.sessions
         }
+        reader = ListReader(now=situation.now)
+        first_states = first_answer_key()[name].states
         return cls(
-            name=path.stem,
+            name=name,
             situation=situation,
-            printed_text=report.text,
+            printed_text=printed_text,
             result=SituationResult(
-                name=path.stem,
+                name=name,
                 sessions=[
                     SessionResult(
                         session_identifier=identifier,
                         right=right,
+                        first_right=first_states[identifier],
                         command=states.get(identifier),
-                        label=labels[identifier],
+                        label=reader.literal_state(session=rows[identifier]),
+                        simple_rule=reader.simple_rule_state(session=rows[identifier]),
                     )
                     for identifier, right in situation.right.states.items()
                 ],
@@ -207,9 +304,22 @@ class MeasuredSituation:
                 ),
                 extra_sessions=sorted(set(states) - set(situation.right.states)),
                 raw_length=sum(len(text) for text in orchestrator.raw_results),
-                printed_length=len(report.text),
+                printed_length=len(printed_text),
             ),
         )
+
+    def with_closed_sessions(self, *, count: int) -> MeasuredSituation:
+        """
+        :param count: How many closed sessions every list ends with.
+        :return: The situation played again with those lists.
+        """
+        steps = [
+            replace(step, closed_sessions=count)
+            if isinstance(step, ListSessionsStep)
+            else step
+            for step in self.situation.steps
+        ]
+        return self.of(name=self.name, situation=replace(self.situation, steps=steps))
 
     def question(self, *, knowledge: str) -> str:
         """
@@ -299,48 +409,108 @@ def measure() -> str:
 
     :return: What they say of each hypothesis.
     """
-    results = [measured.result for measured in play_all()]
+    played = play_all()
+    results = [measured.result for measured in played]
     TextFile(path=ExperimentFile.RESULTS.value).write(
         text=json.dumps([result.to_json() for result in results], indent=2) + "\n"
     )
-    sessions = [session for result in results for session in result.sessions]
-    checked = [
-        session for session in sessions if session.right != StandingState.NOT_CHECKED
-    ]
-    raw_length = sum(result.raw_length for result in results)
-    printed_length = sum(result.printed_length for result in results)
-    worst = max(results, key=lambda result: result.printed_length / result.raw_length)
-    longest = max(results, key=lambda result: result.raw_length)
     return "\n".join(
         [
-            "H1 situations wholly right: "
-            + share(
-                part=sum(result.is_right for result in results), whole=len(results)
-            ),
-            "H1 open sessions given the right state: "
-            + share(
-                part=sum(session.command is session.right for session in sessions),
-                whole=len(sessions),
-            ),
-            "H2 open sessions the list's label gets wrong, of those that can be told: "
-            + share(
-                part=sum(session.label is not session.right for session in checked),
-                whole=len(checked),
-            ),
-            "H2 the same, counting those that cannot be told as wrong: "
-            + share(
-                part=sum(session.label is not session.right for session in sessions),
-                whole=len(sessions),
-            ),
-            "H3 characters printed: " + share(part=printed_length, whole=raw_length),
-            f"H3 worst situation, {worst.name}: "
-            + share(part=worst.printed_length, whole=worst.raw_length),
-            f"H3 all but the longest situation, {longest.name}: "
-            + share(
-                part=printed_length - longest.printed_length,
-                whole=raw_length - longest.raw_length,
-            ),
+            *correctness_lines(results=results),
+            *list_reader_lines(results=results),
+            *length_lines(played=played),
         ]
+    )
+
+
+def correctness_lines(*, results: list[SituationResult]) -> list[str]:
+    """
+    :param results: The numbers of every situation.
+    :return: What they say of H1.
+    """
+    sessions = [session for result in results for session in result.sessions]
+    changed = [
+        session for session in sessions if session.command is not session.first_right
+    ]
+    withheld = [
+        session for session in changed if session.command is StandingState.NOT_CHECKED
+    ]
+    return [
+        "H1 situations wholly right: "
+        + share(part=sum(result.is_right for result in results), whole=len(results)),
+        "H1 open sessions given the right state: "
+        + share(
+            part=sum(session.command is session.right for session in sessions),
+            whole=len(sessions),
+        ),
+        "H1 open sessions given another state than was written down before building: "
+        + f"{share(part=len(changed), whole=len(sessions))}, "
+        + f"{len(withheld)} of them called not checked",
+    ]
+
+
+def list_reader_lines(*, results: list[SituationResult]) -> list[str]:
+    """
+    :param results: The numbers of every situation.
+    :return: What they say of H2, over the sessions whose state could be told before the
+        command was built.
+    """
+    told = [
+        session
+        for result in results
+        for session in result.sessions
+        if session.first_right is not StandingState.NOT_CHECKED
+    ]
+    ruled_wrong = [
+        session
+        for session in told
+        if session.simple_rule not in (session.first_right, StandingState.NOT_CHECKED)
+    ]
+    read = [
+        session for session in told if session.simple_rule is StandingState.NOT_CHECKED
+    ]
+    return [
+        "H2 sessions the list's label gets wrong: "
+        + share(
+            part=sum(session.label is not session.first_right for session in told),
+            whole=len(told),
+        ),
+        "H2 sessions the simple rule gets wrong: "
+        + share(part=len(ruled_wrong), whole=len(told))
+        + f", after reading the events of {len(read)}",
+    ]
+
+
+def length_lines(*, played: list[MeasuredSituation]) -> list[str]:
+    """
+    :param played: Every situation after the command ran in it.
+    :return: What they say of H3.
+    """
+    results = [measured.result for measured in played]
+    worst = max(results, key=lambda result: result.printed_length / result.raw_length)
+    lines = [f"H3 worst situation, {worst.name}: {printed_share(results=[worst])}"]
+    for count in CLOSED_SESSION_COUNTS:
+        changed = [
+            measured.with_closed_sessions(count=count).result
+            if measured.name == WHOLE_MORNING
+            else measured.result
+            for measured in played
+        ]
+        lines.append(
+            f"H3 characters printed, with {count} closed sessions in {WHOLE_MORNING}: "
+            + printed_share(results=changed)
+        )
+    return lines
+
+
+def printed_share(*, results: list[SituationResult]) -> str:
+    """
+    :param results: The numbers of some situations.
+    :return: How much of what the tools answered in them the command prints.
+    """
+    return share(
+        part=sum(result.printed_length for result in results),
+        whole=sum(result.raw_length for result in results),
     )
 
 
@@ -373,7 +543,8 @@ def write_questions() -> None:
 @measure_app.command
 def grade(answers: Path) -> str:
     """
-    Count a session's state and a situation's set of answers as one question each.
+    Count a session's state and a situation's set of answers as one question each,
+    against the right answers the questions were written with.
 
     :param answers: A directory holding each agent's JSON, named as its question with
         the suffix ``.json``.
@@ -382,11 +553,10 @@ def grade(answers: Path) -> str:
     lines = []
     for knowledge in Knowledge:
         wrong = asked = 0
-        for path in Situation.paths():
-            right = Situation.read(path=path).right
+        for name, right in first_answer_key().items():
             answer = AgentAnswer.from_json(
                 data=json.loads(
-                    TextFile(path=answers / f"{path.stem}.{knowledge}.json").read()
+                    TextFile(path=answers / f"{name}.{knowledge}.json").read()
                 )
             )
             wrong += sum(
