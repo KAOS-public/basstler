@@ -216,6 +216,30 @@ def test_a_finding_quoting_a_service_does_not_break_the_verdict_s_layout(
     assert report.details == (StepReport.printable(text=finding.summary_line),)
 
 
+def test_the_verdict_takes_the_notes_as_the_session_start_fetched_them(
+    tmp_path: Path, plugin_root: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    No remote is asked for them a second time.
+    """
+    inspected: list[SetupInspection] = []
+
+    def find_nothing(inspection: SetupInspection) -> tuple[SetupFinding, ...]:
+        """
+        :param inspection: The inspection asked, which is noted.
+        :return: No finding.
+        """
+        inspected.append(inspection)
+        return ()
+
+    monkeypatch.setattr(SetupInspection, "findings", find_nothing)
+
+    SetupVerdict().run(project_root=tmp_path)
+
+    (inspection,) = inspected
+    assert inspection.script.clone.has_fetched_notes
+
+
 def test_the_verdict_is_waited_for_past_the_deadline(
     tmp_path: Path, plugin_root: Path, monkeypatch: pytest.MonkeyPatch
 ):

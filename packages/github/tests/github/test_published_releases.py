@@ -11,8 +11,13 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandRunner
-from basstler.github.release_version import PublishedReleases, ReleaseVersion
+from basstler.github.release_version import (
+    PublishedReleases,
+    ReleaseVersion,
+    SharedPublishedReleases,
+)
 from basstler.package_map import Distribution
+from basstler.shared_read import SharedRead
 
 # %% a repository with tags
 
@@ -76,6 +81,22 @@ def test_an_unreachable_repository_names_no_latest_release(tmp_path: Path):
     )
 
     assert unreachable.latest_if_reachable() is None
+
+
+def test_shared_releases_are_listed_once_and_others_every_time(
+    published: PublishedReleases, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    A process that ends soon shares the answer; one that runs on sees a new release.
+    """
+    monkeypatch.setattr(SharedRead, "answers", {})
+    shared = SharedPublishedReleases(git=published.git, remote=published.remote)
+    before = shared.latest()
+    newer = ReleaseVersion(major=2, minor=0, patch=0)
+    published.git.run("tag", newer.tag)
+
+    assert shared.latest() == shared.latest_if_reachable() == before
+    assert published.latest() == newer
 
 
 # %% an installed release behind it

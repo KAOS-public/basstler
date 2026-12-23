@@ -6,6 +6,7 @@ the others.
 from __future__ import annotations
 
 import os
+from collections.abc import Iterable
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -75,24 +76,32 @@ class SetupFinding:
     @classmethod
     def from_answer(
         cls, *, check: SetupCheck, answer: Future[CheckResult | None]
-    ) -> SetupFinding | None:
+    ) -> tuple[SetupFinding, ...]:
         """
         :param check: The check that ran.
         :param answer: Its answer, waited for.
-        :return: What it found, or why it was not checked; ``None`` where only
-            check-setup.sh can say.
+        :return: What it found, of the clone and then of other repositories, or why it
+            was not checked; nothing where only check-setup.sh can say.
         """
         error = answer.exception()
         if error is not None:
-            return cls.from_failure(
-                subject=check.check_name,
-                error=error,
-                status=check.status_when_unreadable,
+            return (
+                cls.from_failure(
+                    subject=check.check_name,
+                    error=error,
+                    status=check.status_when_unreadable,
+                ),
             )
         result = answer.result()
         if result is None:
-            return None
-        return cls(subject=check.check_name, result=result)
+            return ()
+        return (
+            cls(subject=check.check_name, result=result),
+            *(
+                cls(subject=RepositoryCheck.PLAN_SITE_REPOSITORY, result=other)
+                for other in result.other_repositories
+            ),
+        )
 
     @property
     def report_row(self) -> str:
@@ -132,9 +141,12 @@ class SetupInspection:
     """
 
     @classmethod
-    def from_project(cls, *, project_root: Path) -> SetupInspection:
+    def from_project(
+        cls, *, project_root: Path, has_fetched_notes: bool = False
+    ) -> SetupInspection:
         """
         :param project_root: The root of the clone to check.
+        :param has_fetched_notes: Whether the clone fetched its notes just before.
         :return: The inspection with the checks the project's playbook holds.
         """
         return cls(
@@ -145,6 +157,7 @@ class SetupInspection:
                 clone=InspectedClone(
                     project_root=project_root,
                     plugin_root=PluginRoot.locate(environment=os.environ),
+                    has_fetched_notes=has_fetched_notes,
                 ),
                 environment=os.environ,
             ),
@@ -164,11 +177,13 @@ class SetupInspection:
             found = [
                 finding
                 for check, answer in answers
-                if (finding := SetupFinding.from_answer(check=check, answer=answer))
+                for finding in SetupFinding.from_answer(check=check, answer=answer)
             ]
             unanswered = frozenset(SetupCheckName) - {
                 finding.subject for finding in found
             }
+            if not unanswered:
+                return self.ordered(findings=found)
             scripted = executor.submit(self.script.report, requested_checks=unanswered)
             error = scripted.exception()
         script_failures = []
@@ -190,17 +205,25 @@ class SetupInspection:
                 )
                 for result in report.repository_results
             ]
+        return (*self.ordered(findings=found), *script_failures)
+
+    @staticmethod
+    def ordered(*, findings: Iterable[SetupFinding]) -> tuple[SetupFinding, ...]:
+        """
+        :param findings: What was found, in any order.
+        :return: It in the order of :class:`SetupCheckName`, what is about other
+            repositories after the plan site's.
+        """
         order = list(SetupCheckName)
-        return (
-            *sorted(
-                found,
+        return tuple(
+            sorted(
+                findings,
                 key=lambda finding: order.index(
                     SetupCheckName.PLAN_SITE
                     if finding.subject in RepositoryCheck
                     else finding.subject
                 ),
-            ),
-            *script_failures,
+            )
         )
 
 

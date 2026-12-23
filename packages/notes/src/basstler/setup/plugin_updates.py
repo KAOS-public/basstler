@@ -15,7 +15,9 @@ from typing import Annotated
 from cyclopts import App
 from pydantic import Field, TypeAdapter
 
-from basstler.github.release_version import ReleaseVersion
+from basstler.git.commands import GitCommandRunner
+from basstler.github.basstler_project import BasstlerProject
+from basstler.github.release_version import ReleaseVersion, SharedPublishedReleases
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import (
     ClaudeCodeStateLocation,
@@ -25,6 +27,7 @@ from basstler.locations import (
 from basstler.package_map import Distribution
 from basstler.plugin_root import PluginRoot
 from basstler.setup.basstler_home import BasstlerHome
+from basstler.setup.environment import SetupBasstlerVariable
 from basstler.setup.locations import BasstlerHomeFile
 from basstler.setup.report import CheckResult, CheckStatus
 from basstler.standard_streams import StandardStreamHandler
@@ -249,6 +252,18 @@ class PluginInstallation:
             *(settings.marketplaces.get(marketplace) for settings in declared),
         ]
         return any(entry.auto_update for entry in entries if entry is not None)
+
+    def published_releases(self) -> SharedPublishedReleases:
+        """
+        :return: The releases of the repository the plugin's package comes from.
+        """
+        return SharedPublishedReleases(
+            git=GitCommandRunner.build_with_network_timeout(
+                working_directory=self.project_root
+            ),
+            remote=SetupBasstlerVariable.REPOSITORY_URL.read()
+            or BasstlerProject.repository.clone_url,
+        )
 
     def record(self, *, running: ReleaseVersion | None) -> None:
         """
