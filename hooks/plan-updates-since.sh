@@ -162,7 +162,7 @@ else
     exit 1
   fi
 
-  SINCE_TIMESTAMP_UTC="$(date -u -d "@$(git show -s --format=%ct "${SINCE_SHA}")" '+%Y-%m-%dT%H:%M:%SZ')"
+  SINCE_TIMESTAMP_UTC="$(date -u -d "@$(git show -s --no-show-signature --format=%ct "${SINCE_SHA}")" '+%Y-%m-%dT%H:%M:%SZ')"
   echo "=== Tracking issue #${TRACKING_ISSUE} comments since ${SINCE_TIMESTAMP_UTC} ==="
   print_issue_comments_since "${DEFAULT_REPOSITORY}" "${TRACKING_ISSUE}" "${SINCE_TIMESTAMP_UTC}"
 fi
