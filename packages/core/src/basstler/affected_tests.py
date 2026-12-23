@@ -363,6 +363,11 @@ class BackgroundInstaller:
     the one running when it is left.
     """
 
+    directory: Path = field(default_factory=Path.cwd)
+    """
+    The directory the programs are started in.
+    """
+
     leaving: threading.Event = field(default_factory=threading.Event)
     """
     Set once no install is needed any more.
@@ -410,7 +415,11 @@ class BackgroundInstaller:
                 mode="w+", encoding="utf-8", errors="backslashreplace"
             ) as printed,
             subprocess.Popen(
-                call.words, env=variables, stdout=printed, stderr=subprocess.STDOUT
+                call.words,
+                cwd=self.directory,
+                env=variables,
+                stdout=printed,
+                stderr=subprocess.STDOUT,
             ) as program,
         ):
             while program.poll() is None and not self.leaving.wait(
@@ -622,7 +631,7 @@ class SuiteRun:
 
         :return: Those that failed, or whose environment did not install.
         """
-        with BackgroundInstaller() as installer:
+        with BackgroundInstaller(directory=self.workspace.root) as installer:
             installations = {
                 distribution: installer.worker.submit(
                     self.install, distribution=distribution, installer=installer
@@ -668,7 +677,9 @@ class SuiteRun:
         :return: The status pytest exited with.
         """
         return subprocess.run(
-            self.pytest_call(suite=suite).words, env=variables
+            self.pytest_call(suite=suite).words,
+            cwd=self.workspace.root,
+            env=variables,
         ).returncode
 
 
@@ -698,7 +709,7 @@ class TracedSuiteRun(SuiteRun):
                     PythonVariable.NO_BYTECODE: EnvironmentFlag.TRUE,
                     PythonVariable.BYTECODE_DIRECTORY: bytecode_directory,
                 },
-                directory=Path.cwd(),
+                directory=self.workspace.root,
             )
         traced.reads.record_of(
             suite=self.suite_directory(suite=suite),
