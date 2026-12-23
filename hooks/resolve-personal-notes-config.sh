@@ -121,9 +121,11 @@ SILENT_NOTES_REMOTE=""
 
 # stop_silent_fetch <process> <directory>: stops the git process once its remote has sent
 # nothing for NETWORK_LIMIT_SECONDS, leaving a file "stopped" in the directory, where git
-# notes what it receives. As basstler.git.remote_traffic.RemoteTraffic does.
+# notes what it receives. As basstler.git.remote_traffic.RemoteTraffic does. Deletes the
+# directory where this shell ended first, since it holds the contents of the notes.
 stop_silent_fetch() {
   local last_received="${SECONDS}"
+  trap 'rm -rf "${watched}"; exit' TERM
   while kill -0 "$1"; do
     if [ -s "$2/received" ]; then
       : > "$2/received"
@@ -132,10 +134,16 @@ stop_silent_fetch() {
     elif [ $((SECONDS - last_received)) -gt "${NETWORK_LIMIT_SECONDS}" ]; then
       : > "$2/stopped"
       kill "$1"
-      return
+      break
     fi
-    sleep 0.2
+    # Waited for in the background, since a trap runs only once a command has ended.
+    sleep 0.2 &
+    wait "$!"
   done
+  # The shell that fetches ends this process once it has read the directory.
+  sleep 5 &
+  wait "$!"
+  rm -rf "$2"
 }
 
 # remove_unfinished_pack <directory>: deletes the pack a stopped fetch left half written.
@@ -174,12 +182,12 @@ fetch_quietly() {
   stop_silent_fetch "${fetching}" "${watched}" > /dev/null &
   watching=$!
   wait "${fetching}" || fetched=$?
-  kill "${watching}" || true
-  wait "${watching}" || true
   if [ "${fetched}" != 0 ] && [ -e "${watched}/stopped" ]; then
     SILENT_NOTES_REMOTE="$1"
     remove_unfinished_pack "${watched}"
   fi
+  kill "${watching}" || true
+  wait "${watching}" || true
   rm -rf "${watched}"
   return "${fetched}"
 } 2>/dev/null
