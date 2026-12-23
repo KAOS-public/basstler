@@ -59,6 +59,26 @@ def test_creates_the_branch_from_a_branch_with_no_upstream(
     assert published.returncode == 0
 
 
+def test_a_branch_whose_name_ends_in_the_notes_branch_s_is_no_notes_branch(
+    branch_creation_repository: ScratchRepository,
+) -> None:
+    """
+    The remote has only a longer name, so the notes branch is still to be created.
+    """
+    branch_creation_repository.run_git(
+        "push",
+        "--quiet",
+        str(branch_creation_repository.notes_remote_path),
+        f"HEAD:refs/heads/someone/{ScratchBranch.PERSONAL_NOTES}",
+    )
+
+    result = branch_creation_repository.run_hook_script(
+        script_name=PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.name
+    )
+
+    assert result.returncode == 0, result.stderr
+
+
 # %% the project's commit hooks
 
 

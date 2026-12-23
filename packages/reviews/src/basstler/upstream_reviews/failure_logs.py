@@ -287,8 +287,8 @@ class FailureLogReader:
         Excerpt what each failed check's job left behind: its log where this credential
         may read it, else its check run's annotations.
 
-        A check still running has no failure to describe, and one whose link names no
-        job has nothing to read, so both are left out rather than reported empty.
+        A check still running, skipped or neutral, or whose link names no job, has
+        nothing to describe and is left out rather than reported empty.
 
         :param checks: The head commit's checks, where it reported any.
         :return: One excerpt per failed check with a job behind it.
@@ -296,7 +296,7 @@ class FailureLogReader:
         if checks is None:
             return []
         excerpts = []
-        for result in checks.unsuccessful:
+        for result in checks.holding_back:
             if result.outcome is CheckOutcome.PENDING:
                 continue
             job = FailedJob.behind(result=result)
