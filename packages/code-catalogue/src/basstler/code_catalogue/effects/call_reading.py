@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import ast
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from types import MappingProxyType
 
@@ -19,6 +19,7 @@ from basstler.code_catalogue.effects.class_table import (
     AnnotatedField,
     ClassEntry,
     DescribedBase,
+    LinearBase,
     UndecidedBase,
 )
 from basstler.code_catalogue.effects.code_units import CodeUnit
@@ -36,7 +37,6 @@ from basstler.code_catalogue.effects.observations import (
     Handler,
     PassedValue,
     SourceRead,
-    StoredValue,
     UnitSummary,
     WorldChange,
 )
@@ -65,6 +65,7 @@ from basstler.code_catalogue.effects.values import (
     ValueSource,
     WorldPart,
     WorldSource,
+    sources_of_caller,
 )
 from basstler.code_catalogue.reader import DefinitionReader
 from basstler.code_catalogue.references import DefinitionPlace
@@ -96,6 +97,11 @@ GENERATED_METHODS = frozenset(
 )
 """
 The methods the dataclass decorator may write, which run those of the fields.
+"""
+
+ORDER_METHODS = ("__lt__", "__le__", "__gt__", "__ge__")
+"""
+The comparisons :func:`functools.total_ordering` writes from one of them.
 """
 
 HELD_OPERATIONS = MappingProxyType(
@@ -599,9 +605,9 @@ class CallReading(ObjectReading, ABC):
             self.path.is_reached = False
             return NOTHING
         translation = Translation(self, passed, variables, self.created(node, "result"))
-        for stored in summary.stored:
-            self.apply_stored(stored, translation)
+        self.apply_stored(summary, translation)
         self.apply_deferred(unit, summary, passed, node)
+        translation = translation.renewed()
         given = summary.elements if gives_elements else summary.result
         if not given.is_reached:
             self.path.is_reached = self.path.is_reached and gives_elements
@@ -627,15 +633,23 @@ class CallReading(ObjectReading, ABC):
             around = self.knowledge.units[around].enclosing
         return dict(self.path.variables) if around is not None else {}
 
-    def apply_stored(self, stored: StoredValue, translation: Translation) -> None:
+    def apply_stored(self, summary: UnitSummary, translation: Translation) -> None:
         """
-        Put into an object what a called unit put there.
+        Put into objects what a called unit put there.
 
-        :param stored: What it put where.
+        :param summary: What is known of the unit.
         :param translation: What turns its objects into this unit's.
         """
-        targets = translation.references(frozenset((ObjectReference(stored.target),)))
-        self.put(targets, stored.attribute, translation.value(stored.value))
+        translated = [
+            (
+                translation.references(frozenset((ObjectReference(stored.target),))),
+                stored.attribute,
+                translation.value(stored.value),
+            )
+            for stored in summary.stored
+        ]
+        for targets, attribute, value in translated:
+            self.put(targets, attribute, value)
 
     def apply_deferred(
         self,
@@ -780,11 +794,6 @@ class CallReading(ObjectReading, ABC):
             *(self.sources_within(value) for value in arguments.values)
         )
         instance = Value(frozenset((instance_shape,)), frozenset((reference,)), sources)
-        if not shape.is_exact:
-            self.assume(Assumption.SUBCLASSES_ARE_KNOWN)
-            for entry in classes.overriding(place, INITIALIZER):
-                for unit in entry.functions.get(INITIALIZER, ()):
-                    self.call_unit(unit, instance, arguments, node, certainty)
         entries = [one for one in order if isinstance(one, ClassEntry)]
         if any(entry.is_rewritten for entry in entries) or any(
             "__init_subclass__" in entry.functions for entry in entries[1:]
@@ -793,44 +802,158 @@ class CallReading(ObjectReading, ABC):
                 OpenReason.GENERATED_CODE, node, f"{place.qualified_name}.__init__"
             )
             self.give_away((instance, *arguments.values))
-        for entry in order:
-            if isinstance(entry, UndecidedBase):
-                path = entry.path and f"{entry.path}.{INITIALIZER}"
-                self.call_unknown(
-                    OpenReason.OUTSIDE_COMMIT if path else OpenReason.UNKNOWN_BASE,
-                    arguments,
-                    node,
-                    path,
-                    receiver=instance,
-                )
-                return instance
-            if isinstance(entry, DescribedBase):
-                self.fill_described(entry, reference, arguments)
-                return instance
-            for unit in entry.functions.get("__new__", ()):
-                created = self.call_unit(
-                    unit,
-                    Value.of(shape),
-                    arguments,
-                    node,
-                    certainty,
-                )
-                if not created.is_reached:
-                    return NOTHING
-            initializers = entry.functions.get(INITIALIZER, ())
-            if initializers:
-                for unit in initializers:
-                    self.call_unit(unit, instance, arguments, node, certainty)
-                return instance
-            if entry.is_dataclass:
-                self.fill_dataclass(place, instance, arguments, node, certainty)
-                return instance
+        instance = self.allocate(shape, instance, arguments, node, certainty)
+        if instance.is_reached:
+            self.initialize(shape, instance, arguments, node, certainty)
         return instance
+
+    def allocate(
+        self,
+        shape: ClassShape,
+        instance: Value,
+        arguments: CallArguments,
+        node: ast.AST,
+        certainty: Certainty,
+    ) -> Value:
+        """
+        Follow the ``__new__`` a class has in the commit.
+
+        :param shape: The class.
+        :param instance: What it gives where the commit defines none.
+        :param arguments: What the class is passed.
+        :param node: The step creating the instance.
+        :param certainty: How certain it is that this class is called.
+        :return: The new instance, nothing when no path gives one.
+        """
+        entry = self.first_defining(shape, "__new__")
+        units = entry.functions["__new__"] if isinstance(entry, ClassEntry) else ()
+        given = self.call_alternatives(
+            [*units, *self.overriding_units(shape, "__new__")],
+            Value.of(shape),
+            arguments,
+            node,
+            certainty,
+        )
+        if given is None:
+            return instance
+        known = frozenset(
+            one for one in given.shapes if not isinstance(one, UnknownShape)
+        )
+        if not given.is_reached:
+            return NOTHING if units else instance
+        if units and known == given.shapes:
+            return given
+        return replace(given, shapes=known).joined(instance)
+
+    def initialize(
+        self,
+        shape: ClassShape,
+        instance: Value,
+        arguments: CallArguments,
+        node: ast.AST,
+        certainty: Certainty,
+    ) -> None:
+        """
+        Follow the initializer of a class.
+
+        :param shape: The class.
+        :param instance: The new instance.
+        :param arguments: What the class is passed.
+        :param node: The step creating the instance.
+        :param certainty: How certain it is that this class is called.
+        """
+        entry = self.first_defining(shape, INITIALIZER)
+        units: tuple[CodeUnit, ...] = ()
+        if isinstance(entry, UndecidedBase):
+            path = entry.path and f"{entry.path}.{INITIALIZER}"
+            self.call_unknown(
+                OpenReason.OUTSIDE_COMMIT if path else OpenReason.UNKNOWN_BASE,
+                arguments,
+                node,
+                path,
+                receiver=instance,
+            )
+        elif isinstance(entry, DescribedBase):
+            self.fill_described(entry, instance.references, arguments)
+        elif INITIALIZER in entry.functions:
+            units = entry.functions[INITIALIZER]
+        else:
+            self.fill_dataclass(shape.class_place, instance, arguments, node, certainty)
+        self.call_alternatives(
+            [*units, *self.overriding_units(shape, INITIALIZER)],
+            instance,
+            arguments,
+            node,
+            certainty,
+        )
+
+    def first_defining(self, shape: ClassShape, name: str) -> LinearBase:
+        """
+        :param shape: A class called.
+        :param name: ``__new__`` or ``__init__``.
+        :return: The first class it inherits the method from, or whose base may have it.
+        """
+        order = self.knowledge.classes.lookup_order(shape.class_place)
+        return next(
+            (
+                base
+                for base in order
+                if not isinstance(base, ClassEntry)
+                or name in base.functions
+                or (name == INITIALIZER and base.has_generated_initializer)
+            ),
+            order[-1],
+        )
+
+    def overriding_units(self, shape: ClassShape, name: str) -> list[CodeUnit]:
+        """
+        :param shape: A class called.
+        :param name: The name of a method.
+        :return: The functions subclasses the class may stand for define by that name.
+        """
+        if shape.is_exact:
+            return []
+        self.assume(Assumption.SUBCLASSES_ARE_KNOWN)
+        return [
+            unit
+            for entry in self.knowledge.classes.overriding(shape.class_place, name)
+            for unit in entry.functions.get(name, ())
+        ]
+
+    def call_alternatives(
+        self,
+        units: list[CodeUnit],
+        receiver: Value,
+        arguments: CallArguments,
+        node: ast.AST,
+        certainty: Certainty,
+    ) -> Value | None:
+        """
+        Follow the call of one of several methods.
+
+        :param units: The methods.
+        :param receiver: What each is bound to.
+        :param arguments: What it is passed.
+        :param node: The step calling it.
+        :param certainty: How certain it is that one of them is called.
+        :return: What the call gives, ``None`` without any method.
+        """
+        if not units:
+            return None
+        return self.call(
+            Value(
+                frozenset(FunctionShape(unit.key, receiver) for unit in units),
+                assumptions=frozenset(certainty.assumptions),
+                reasons=frozenset(certainty.reasons),
+            ),
+            arguments,
+            node,
+        )
 
     def fill_described(
         self,
         base: DescribedBase,
-        reference: ObjectReference,
+        references: Iterable[ObjectReference],
         arguments: CallArguments,
     ) -> None:
         """
@@ -838,11 +961,11 @@ class CallReading(ObjectReading, ABC):
         given.
 
         :param base: The library's class.
-        :param reference: The new instance.
+        :param references: The new instance.
         :param arguments: What it is passed.
         """
         for value in arguments.values:
-            self.put((reference,), None, value)
+            self.put(references, None, value)
 
     def fill_dataclass(
         self,
@@ -936,6 +1059,8 @@ class CallReading(ObjectReading, ABC):
         path = shape.path
         self.note_outside_call(path, node, certainty)
         described = library.functions.get(path)
+        if path in PLAIN_ASSIGNMENTS:
+            return self.assign_plainly(shape, arguments, node)
         special = SPECIAL_FUNCTIONS.get(path)
         if special is not None:
             return special(self, arguments, node)
@@ -945,7 +1070,7 @@ class CallReading(ObjectReading, ABC):
             return self.call_described(described, shape, arguments, node, certainty)
         if path in library.classes:
             reference = self.created(node, path)
-            self.fill_described(DescribedBase(path), reference, arguments)
+            self.fill_described(DescribedBase(path), (reference,), arguments)
             is_exception = library.is_subclass(path, BASE_EXCEPTION)
             if not is_exception and path != "builtins.object":
                 self.leave_open(
@@ -968,7 +1093,8 @@ class CallReading(ObjectReading, ABC):
             node,
             path,
             receiver=shape.receiver,
-            may_call_back=any(map(self.may_lead_back, given)),
+            may_call_back=path.partition(".")[0] in RUNNING_ANY_CODE
+            or any(map(self.may_lead_back, given)),
         )
 
     def may_lead_back(self, value: Value) -> bool:
@@ -1356,6 +1482,60 @@ class CallReading(ObjectReading, ABC):
             self.assign_attribute(holder, name, value, node)
         return Value.of(NONE_TYPE)
 
+    def assign_plainly(
+        self, shape: LibraryShape, arguments: CallArguments, node: ast.AST
+    ) -> Value:
+        """
+        Follow a call of :meth:`object.__setattr__` or :meth:`object.__delattr__`, which
+        runs no method of the same name an instance has.
+
+        :param shape: The method.
+        :param arguments: What it is passed.
+        :param node: The step calling it.
+        :return:``None``.
+        """
+        is_bound = shape.receiver is not None
+        name = self.constant_argument(node, 0 if is_bound else 1)
+        given = [*([shape.receiver] if is_bound else ()), *arguments.positional]
+        if not given:
+            self.leave_open(OpenReason.COMPUTED, node)
+        elif name is None:
+            self.leave_open(OpenReason.COMPUTED, node)
+            self.note_change(given[0], node)
+            self.put(given[0].references, None, NOTHING.joined(*given[2:]))
+        else:
+            self.assign_attribute(
+                given[0], name, NOTHING.joined(*given[2:]), node, runs_hooks=False
+            )
+        return Value.of(NONE_TYPE)
+
+    def make_plain_instance(self, arguments: CallArguments, node: ast.AST) -> Value:
+        """
+        Follow a call of the ``__new__`` of a class of the library that only makes the
+        instance.
+
+        :param arguments: What it is passed, first the class of the instance.
+        :param node: The step calling it.
+        :return: The instance.
+        """
+        if len(arguments.values) > 1:
+            self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+        if not arguments.positional:
+            return Value.unknown(OpenReason.UNKNOWN_CLASS)
+        value = arguments.positional[0]
+        return Value(
+            frozenset(
+                InstanceShape(shape.class_place, is_exact=shape.is_exact)
+                if isinstance(shape, ClassShape)
+                else UnknownShape(OpenReason.UNKNOWN_CLASS)
+                for shape in value.shapes
+            ),
+            frozenset((self.created(node, "instance"),)),
+            frozenset().union(*(self.sources_within(one) for one in arguments.values)),
+            value.assumptions,
+            value.reasons,
+        )
+
     def class_of_argument(self, arguments: CallArguments, node: ast.AST) -> Value:
         """
         Follow a call of :class:`type`.
@@ -1565,6 +1745,27 @@ class CallReading(ObjectReading, ABC):
                     and not is_defined
                 ):
                     self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+                if (
+                    isinstance(base, ClassEntry)
+                    and base.has_generated_order
+                    and name in ORDER_METHODS
+                    and not is_defined
+                ):
+                    self.assume(Assumption.LIBRARY_IS_DESCRIBED)
+                    self.operate(
+                        self.instance(shape, value),
+                        ("__eq__",),
+                        UNKNOWN_ARGUMENTS,
+                        node,
+                    )
+                    written = [one for one in ORDER_METHODS if one in base.functions]
+                    return (
+                        self.member(
+                            shape, self.instance(shape, value), written[0], node
+                        )
+                        if written
+                        else None
+                    )
                 if is_defined:
                     return self.member(
                         replace(shape, is_exact=True)
@@ -1853,6 +2054,10 @@ SPECIAL_FUNCTIONS = MappingProxyType(
         "builtins.setattr": CallReading.assign_attribute_by_name,
         "builtins.delattr": CallReading.assign_attribute_by_name,
         "builtins.type": CallReading.class_of_argument,
+        "builtins.object.__new__": CallReading.make_plain_instance,
+        "builtins.str.__new__": CallReading.make_plain_instance,
+        "builtins.int.__new__": CallReading.make_plain_instance,
+        "builtins.float.__new__": CallReading.make_plain_instance,
         "builtins.eval": CallReading.run_computed_code,
         "builtins.exec": CallReading.run_computed_code,
         "builtins.compile": CallReading.run_computed_code,
@@ -1864,6 +2069,34 @@ SPECIAL_FUNCTIONS = MappingProxyType(
 )
 """
 How to follow each function whose effect depends on more than its description.
+"""
+
+PLAIN_ASSIGNMENTS = frozenset(
+    ("builtins.object.__setattr__", "builtins.object.__delattr__")
+)
+"""
+The methods assigning or deleting an attribute without asking the object's class.
+"""
+
+RUNNING_ANY_CODE = frozenset(
+    (
+        "code",
+        "copyreg",
+        "doctest",
+        "gc",
+        "importlib",
+        "multiprocessing",
+        "pickle",
+        "pkgutil",
+        "pytest",
+        "runpy",
+        "shelve",
+        "timeit",
+        "unittest",
+    )
+)
+"""
+The modules outside the commit that find the code they run by themselves.
 """
 
 MODE_POSITIONS = MappingProxyType(
@@ -1904,12 +2137,49 @@ class Translation:
     What stands for every object the unit creates.
     """
 
+    known_sources: dict[frozenset[ValueSource], frozenset[ValueSource]] = field(
+        default_factory=dict
+    )
+    """
+    The answers of :meth:`sources` so far, which hold until the caller puts something
+    into an object.
+    """
+
+    known_references: dict[frozenset[ObjectReference], frozenset[ObjectReference]] = (
+        field(default_factory=dict)
+    )
+    """
+    The answers of :meth:`references` so far, which hold as long.
+    """
+
+    known_shapes: dict[Shapes, Shapes] = field(default_factory=dict)
+    """
+    The answers of :meth:`shapes` so far, which hold as long.
+    """
+
+    def renewed(self) -> Translation:
+        """
+        :return: The same after the caller put something into an object.
+        """
+        return Translation(self.caller, self.passed, self.variables, self.created)
+
     def references(
         self, references: frozenset[ObjectReference]
     ) -> frozenset[ObjectReference]:
         """
         :param references: Objects as the called unit knows them.
         :return: The same as the caller knows them.
+        """
+        if references not in self.known_references:
+            self.known_references[references] = self.translated_references(references)
+        return self.known_references[references]
+
+    def translated_references(
+        self, references: frozenset[ObjectReference]
+    ) -> frozenset[ObjectReference]:
+        """
+        :param references: Objects as the called unit knows them.
+        :return: As :meth:`references`.
         """
         found: set[ObjectReference] = set()
         for reference in references:
@@ -1940,8 +2210,20 @@ class Translation:
         :param sources: What decides a value of the called unit.
         :return: What decides it for the caller.
         """
-        found: set[ValueSource] = set()
-        for source in sources:
+        if sources not in self.known_sources:
+            self.known_sources[sources] = self.translated_sources(sources)
+        return self.known_sources[sources]
+
+    def translated_sources(
+        self, sources: frozenset[ValueSource]
+    ) -> frozenset[ValueSource]:
+        """
+        :param sources: What decides a value of the called unit.
+        :return: As :meth:`sources`.
+        """
+        own: list[ValueSource] = []
+        given: list[frozenset[ValueSource]] = []
+        for source in sources_of_caller(sources):
             value = None
             if isinstance(source, ArgumentSource):
                 value = self.passed.get(source.name)
@@ -1950,16 +2232,24 @@ class Translation:
                 and source.unit == self.caller.unit.key
             ):
                 value = self.variables.get(source.name)
-            if value is None:
-                found.add(source)
-            else:
-                found |= self.caller.sources_within(value)
-        return frozenset(found)
+            if value is not None:
+                own.append(source)
+                given.append(self.caller.sources_within(value))
+        return sources.difference(own).union(*given)
 
     def shapes(self, shapes: Shapes) -> Shapes:
         """
         :param shapes: What a value of the called unit may be.
         :return: What it may be for the caller.
+        """
+        if shapes not in self.known_shapes:
+            self.known_shapes[shapes] = self.translated_shapes(shapes)
+        return self.known_shapes[shapes]
+
+    def translated_shapes(self, shapes: Shapes) -> Shapes:
+        """
+        :param shapes: What a value of the called unit may be.
+        :return: As :meth:`shapes`.
         """
         found: set[Shape] = set()
         for shape in shapes:

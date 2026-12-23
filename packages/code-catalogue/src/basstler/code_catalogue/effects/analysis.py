@@ -60,6 +60,12 @@ class CommitReading(CommitKnowledge):
     How often each unit was read.
     """
 
+    finished: dict[UnitKey, int] = field(default_factory=dict)
+    """
+    The place of each unit in the order their first readings ended, which puts most
+    units after those they call.
+    """
+
     being_read: set[UnitKey] = field(default_factory=set)
     """
     The units whose reading is under way.
@@ -92,12 +98,16 @@ class CommitReading(CommitKnowledge):
         """
         for key in self.units:
             self.read_first(key)
+        self.settle()
+
+    def settle(self) -> None:
+        """
+        Read outdated units until there are none, those others call first.
+        """
         while self.outdated:
-            pending = list(self.outdated)
-            self.outdated.clear()
-            for key in pending:
-                self.outdated.pop(key, None)
-                self.read(key)
+            key = min(self.outdated, key=lambda one: self.finished.get(one, 0))
+            del self.outdated[key]
+            self.read(key)
 
     def read_first(self, key: UnitKey) -> None:
         if key in self.readings:
@@ -120,6 +130,7 @@ class CommitReading(CommitKnowledge):
         reading = StatementReading(self, self.units[key])
         reading.read()
         self.being_read.discard(key)
+        self.finished.setdefault(key, len(self.finished))
         self.observed[key] = reading.observed
         if self.readings[key] > self.most_readings:
             self.give_up(key)

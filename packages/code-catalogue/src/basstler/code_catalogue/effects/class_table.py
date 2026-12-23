@@ -226,19 +226,66 @@ class ClassEntry:
             and named.qualified_name in names
         )
 
+    def decorator_named(self, path: str) -> ast.expr | None:
+        """
+        :param path: The dotted path of a decorator outside the commit.
+        :return: Where it is applied to the class, ``None`` when it is not known to be.
+        """
+        reader = self.code.reader
+        return next(
+            (
+                decorator
+                for decorator in self.code.node.decorator_list
+                if self.is_among(
+                    frozenset((path,)), reader.applied(decorator), self.code.generic
+                )
+            ),
+            None,
+        )
+
     @cached_property
     def is_dataclass(self) -> bool:
         """
         Whether the standard dataclass decorator is known to be applied to it.
         """
-        reader = self.code.reader
-        return any(
-            self.is_among(
-                frozenset(("dataclasses.dataclass",)),
-                reader.applied(decorator),
-                self.code.generic,
-            )
-            for decorator in self.code.node.decorator_list
+        return self.decorator_named("dataclasses.dataclass") is not None
+
+    @cached_property
+    def has_generated_initializer(self) -> bool:
+        """
+        Whether the dataclass decorator writes its initializer.
+        """
+        decorator = self.decorator_named("dataclasses.dataclass")
+        is_told_not_to = isinstance(decorator, ast.Call) and any(
+            keyword.arg == "init"
+            and isinstance(keyword.value, ast.Constant)
+            and not keyword.value.value
+            for keyword in decorator.keywords
+        )
+        return decorator is not None and not is_told_not_to
+
+    @cached_property
+    def has_generated_order(self) -> bool:
+        """
+        Whether :func:`functools.total_ordering` writes the comparisons it lacks.
+        """
+        return self.decorator_named("functools.total_ordering") is not None
+
+    @property
+    def metaclass(self) -> ast.expr | None:
+        """
+        The metaclass its header names, ``None`` for none or one adding no code.
+        """
+        return next(
+            (
+                keyword.value
+                for keyword in self.code.node.keywords
+                if keyword.arg == "metaclass"
+                and not self.is_among(
+                    HARMLESS_METACLASSES, keyword.value, self.code.generic
+                )
+            ),
+            None,
         )
 
 

@@ -9,6 +9,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from enum import StrEnum
+from functools import cache
 
 from basstler.code_catalogue.effects.certainty import (
     Assumption,
@@ -229,6 +230,21 @@ class EnclosingVariableSource(ValueSource):
     @property
     def description(self) -> str:
         return f"variable {self.name} of {self.unit.place.qualified_name}"
+
+
+SourcesOfCaller = ArgumentSource | EnclosingVariableSource
+"""
+What the caller of a unit may know as something else.
+"""
+
+
+@cache
+def sources_of_caller(sources: frozenset[ValueSource]) -> tuple[SourcesOfCaller, ...]:
+    """
+    :param sources: What decides a value of a unit.
+    :return: Those the unit's caller may know as something else.
+    """
+    return tuple(source for source in sources if isinstance(source, SourcesOfCaller))
 
 
 class WorldPart(StrEnum):

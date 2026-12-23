@@ -184,6 +184,14 @@ class UnitState:
     What each group of objects asked for reaches.
     """
 
+    sources_reached: dict[frozenset[ObjectReference], frozenset[ValueSource]] = field(
+        default_factory=dict
+    )
+    """
+    The answers of :meth:`sources_within` for the objects asked about since
+    :attr:`reached_at`.
+    """
+
     reached_at: int = 0
     """
     The value of :attr:`content_changes` those answers hold for.
@@ -433,6 +441,7 @@ class UnitState:
         asked = frozenset(references)
         if self.reached_at != self.content_changes:
             self.reached.clear()
+            self.sources_reached.clear()
             self.reached_at = self.content_changes
         if asked not in self.reached:
             self.reached[asked] = frozenset(self.follow_references(asked))
@@ -467,20 +476,17 @@ class UnitState:
         :param value: A value.
         :return: What may decide it or anything it holds.
         """
-        origins = {
-            reference.origin
-            for reference in (
-                *value.references,
-                *self.reached_through(value.references),
+        reached = self.reached_through(value.references)
+        if value.references not in self.sources_reached:
+            origins = {reference.origin for reference in (*value.references, *reached)}
+            self.sources_reached[value.references] = frozenset().union(
+                *(
+                    held.sources
+                    for origin in origins
+                    for held in self.contents.get(origin, {}).values()
+                )
             )
-        }
-        return value.sources.union(
-            *(
-                held.sources
-                for origin in origins
-                for held in self.contents.get(origin, {}).values()
-            )
-        )
+        return value.sources | self.sources_reached[value.references]
 
     def give_away(self, values: Iterable[Value]) -> None:
         """

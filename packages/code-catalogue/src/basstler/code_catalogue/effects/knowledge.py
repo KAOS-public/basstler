@@ -8,7 +8,7 @@ import ast
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
-from functools import cached_property
+from functools import cache, cached_property
 from pathlib import PurePosixPath
 
 from basstler.code_catalogue.effects.certainty import OpenReason
@@ -60,6 +60,18 @@ class SummaryTopic(Topic):
 class ModuleValueTopic(Topic):
     """
     What a module or class body binds a name to.
+    """
+
+    place: DefinitionPlace
+    """
+    The name's qualified name and file.
+    """
+
+
+@dataclass(frozen=True, slots=True)
+class ReplacementTopic(Topic):
+    """
+    Whether code outside a module or class binds one of its names.
     """
 
     place: DefinitionPlace
@@ -130,6 +142,7 @@ class SharedValue:
         return Value(cls.shapes(value.shapes), assumptions=value.assumptions)
 
     @classmethod
+    @cache
     def shapes(cls, shapes: Shapes, depth: int = HELD_DEPTH) -> Shapes:
         """
         :param shapes: What a value may be.
@@ -421,7 +434,16 @@ class CommitKnowledge(ABC):
         """
         if place not in self.replaced:
             self.replaced.add(place)
-            self.outdate(self.units)
+            self.outdate(self.dependents.get(ReplacementTopic(place), ()))
+
+    def is_replaced(self, place: DefinitionPlace, asker: UnitKey) -> bool:
+        """
+        :param place: A name of a module or class.
+        :param asker: The unit asking.
+        :return: Whether some code read so far binds it from outside.
+        """
+        self.dependents.setdefault(ReplacementTopic(place), set()).add(asker)
+        return place in self.replaced
 
     def outdate(self, units: Iterable[UnitKey]) -> None:
         """

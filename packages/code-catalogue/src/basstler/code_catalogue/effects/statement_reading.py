@@ -9,7 +9,10 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field, replace
 from functools import singledispatchmethod
 
-from basstler.code_catalogue.effects.call_reading import CallArguments
+from basstler.code_catalogue.effects.call_reading import (
+    UNKNOWN_ARGUMENTS,
+    CallArguments,
+)
 from basstler.code_catalogue.effects.certainty import (
     Assumption,
     Certainty,
@@ -955,6 +958,7 @@ class StatementReading(ExpressionReading):
         self.class_bodies.pop()
         self.path.variables = around
         self.start_subclass(entry, node)
+        self.ask_metaclass(entry, node)
         value = self.class_value(place)
         for decorator in reversed(node.decorator_list) if entry.is_rewritten else ():
             self.call(
@@ -986,6 +990,21 @@ class StatementReading(ExpressionReading):
                         ),
                         node,
                     )
+                return
+
+    def ask_metaclass(self, entry: ClassEntry, node: ast.ClassDef) -> None:
+        """
+        Follow the metaclass making a class.
+
+        :param entry: The class.
+        :param node: Its definition.
+        """
+        for base in self.knowledge.classes.lookup_order(entry.place):
+            if isinstance(base, ClassEntry) and base.metaclass is not None:
+                metaclass = self.evaluated_elsewhere(
+                    base.metaclass, base.code.reader, base.code.generic
+                )
+                self.call(metaclass, UNKNOWN_ARGUMENTS, node)
                 return
 
     # %%% imports

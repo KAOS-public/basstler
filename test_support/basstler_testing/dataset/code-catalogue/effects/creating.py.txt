@@ -1,0 +1,208 @@
+"""
+Functions creating objects and classes in unusual ways.
+"""
+
+import functools
+import pickle
+from dataclasses import dataclass
+
+COUNT = 0
+
+
+def counts():
+    """
+    reads: creating.COUNT
+    changes: creating.COUNT
+    """
+    global COUNT
+    COUNT += 1
+
+
+class Event:
+    def __init__(self, status):
+        """
+        calls: creating.counts
+        reads: creating.COUNT
+        changes: creating.COUNT, field creating.Event.status of argument self
+        """
+        counts()
+        self.status = status
+
+
+@dataclass(init=False)
+class Response(Event):
+    status: int
+
+
+def creates_without_a_generated_initializer():
+    """
+    calls: creating.Event.__init__
+    reads: creating.COUNT
+    changes: creating.COUNT
+    """
+    return Response(status=200)
+
+
+@dataclass(frozen=True)
+class Frozen:
+    text: str
+
+    def assigns_past_the_freezing(self):
+        """
+        calls: builtins.object.__setattr__
+        changes: field creating.Frozen.text of argument self
+        """
+        object.__setattr__(self, "text", "")
+
+    def assigns_past_it_by_a_computed_name(self, name):
+        """
+        calls: builtins.object.__setattr__
+        changes: argument self
+        open: computed
+        """
+        object.__setattr__(self, name, "")
+
+
+class Hooked:
+    def __setattr__(self, name, value):
+        """
+        calls: builtins.object.__setattr__
+        changes: argument self
+        open: computed
+        """
+        super().__setattr__(name, value)
+
+    def assigns_past_the_hook(self):
+        """
+        calls: builtins.object.__setattr__
+        changes: field creating.Hooked.level of argument self
+        """
+        super().__setattr__("level", 3)
+
+
+class Counting(type):
+    def __new__(cls, name, bases, body):
+        """
+        calls: builtins.type.__new__, creating.counts
+        reads: creating.COUNT
+        changes: creating.COUNT
+        open: outside the commit builtins.type.__new__
+        """
+        counts()
+        return super().__new__(cls, name, bases, body)
+
+
+def defines_a_counted_class():
+    """
+    calls: creating.Counting.__new__
+    reads: creating.COUNT
+    changes: creating.COUNT
+    open: outside the commit builtins.type.__init__, outside the commit builtins.type.__new__
+    """
+
+    class Counted(metaclass=Counting):
+        pass
+
+    return Counted
+
+
+class Closed:
+    def __new__(cls):
+        """
+        raises: builtins.TypeError
+        """
+        raise TypeError
+
+    def become_something_else(self):
+        """
+        changes: field creating.Closed.__class__ of argument self
+        open: computed
+        """
+        self.__class__ = Event
+
+
+class Opened(Closed):
+    def __new__(cls):
+        """
+        calls: builtins.object.__new__, creating.counts
+        reads: creating.COUNT
+        changes: creating.COUNT
+        """
+        counts()
+        return object.__new__(cls)
+
+
+def creates_despite_a_closed_base():
+    """
+    calls: creating.Opened.__new__, creating.counts
+    reads: creating.COUNT
+    changes: creating.COUNT
+    """
+    Opened()
+    counts()
+
+
+class Checked[Checks]:
+    def __get__(self, instance, owner):
+        """
+        calls: creating.counts
+        reads: creating.COUNT
+        changes: creating.COUNT
+        """
+        counts()
+
+
+class Metadata:
+    version: Checked[str] = Checked()
+
+
+def reads_an_annotated_descriptor(metadata: Metadata):
+    """
+    calls: creating.Checked.__get__
+    reads: creating.COUNT
+    changes: creating.COUNT
+    """
+    return metadata.version
+
+
+def loads_anything(content: bytes):
+    """
+    calls: pickle.loads
+    open: outside the commit pickle.loads
+    """
+    return pickle.loads(content)
+
+
+@functools.total_ordering
+class Ordered:
+    def __eq__(self, other):
+        """
+        calls: creating.counts
+        reads: creating.COUNT
+        changes: creating.COUNT
+        """
+        counts()
+        return True
+
+    def __lt__(self, other):
+        """
+        """
+        return True
+
+
+def compares_the_generated_way(first: Ordered, second: Ordered):
+    """
+    calls: creating.Ordered.__eq__, creating.Ordered.__lt__
+    reads: creating.COUNT
+    changes: creating.COUNT
+    """
+    return first >= second
+
+
+def compares_for_difference(first: Ordered, second: Ordered):
+    """
+    calls: creating.Ordered.__eq__
+    reads: creating.COUNT
+    changes: creating.COUNT
+    """
+    return first != second

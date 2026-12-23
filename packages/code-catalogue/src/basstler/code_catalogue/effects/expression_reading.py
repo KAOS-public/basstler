@@ -854,7 +854,11 @@ class ExpressionReading(CallReading, ABC):
                 if name in base.functions and isinstance(shape, ClassShape):
                     receiver = replace(receiver, shapes=frozenset((shape,)))
                 value = self.member_of_entry(base, exact, receiver, name, node)
-                if value is None and name == "__init__" and base.is_dataclass:
+                if (
+                    value is None
+                    and name == "__init__"
+                    and base.has_generated_initializer
+                ):
                     return base, Value.unknown(OpenReason.GENERATED_CODE)
             else:
                 value = self.member_of_described(base, receiver, name)
@@ -1015,10 +1019,10 @@ class ExpressionReading(CallReading, ABC):
             sources |= self.sources_within(right)
             name = COMPARISON_METHODS.get(type(operator))
             if name is not None:
-                self.operate(left, (name,), CallArguments((right,)), node)
-                self.operate(
-                    right, (REFLECTED_METHODS[name],), CallArguments((left,)), node
-                )
+                reflected = REFLECTED_METHODS[name]
+                also = ("__eq__",) if name == "__ne__" else ()
+                self.operate(left, (name, *also), CallArguments((right,)), node)
+                self.operate(right, (reflected, *also), CallArguments((left,)), node)
             elif isinstance(operator, (ast.In, ast.NotIn)):
                 self.look_for(left, right, node)
             left = right

@@ -94,7 +94,7 @@ class ObjectReading(UnitState, ABC):
         if isinstance(target, UnknownReason):
             return Value.unknown(FOLLOWED_REASONS.get(target, OpenReason.UNKNOWN_NAME))
         place = DefinitionPlace(target.qualified_name, target.file)
-        if place in self.knowledge.replaced:
+        if self.knowledge.is_replaced(place, self.unit.key):
             return Value.unknown(
                 OpenReason.COMPUTED, frozenset((ModuleValueSource(place),))
             )
@@ -280,7 +280,7 @@ class ObjectReading(UnitState, ABC):
                 f"{resolver.module.name}{QualifiedNamePart.SEPARATOR}{node.id}",
                 resolver.module.file,
             )
-            if place not in self.knowledge.replaced:
+            if not self.knowledge.is_replaced(place, self.unit.key):
                 value = self.module_value(place)
                 return self.note_source(value, node)
         return self.note_source(self.target_value(named), node)
@@ -627,7 +627,7 @@ class ObjectReading(UnitState, ABC):
         )
         if not is_bound:
             return None
-        if place in self.knowledge.replaced:
+        if self.knowledge.is_replaced(place, self.unit.key):
             return Value.unknown(OpenReason.COMPUTED)
         if units and name in entry.receiver_names:
             return Value.unknown(OpenReason.UNKNOWN_CLASS)
@@ -636,6 +636,14 @@ class ObjectReading(UnitState, ABC):
         nested = self.knowledge.classes.entries.get(place)
         if nested is not None:
             return self.class_value(place)
+        if name in entry.fields and name in entry.body_names:
+            described = self.described_by(
+                self.knowledge.value(AttributeTopic(name, entry.place), self.unit.key),
+                value,
+                node,
+            )
+            if described is not None:
+                return described
         if name in entry.fields:
             field = entry.fields[name]
             return self.field_value(
@@ -757,7 +765,12 @@ class ObjectReading(UnitState, ABC):
             )
 
     def assign_attribute(
-        self, holder: Value, name: str, value: Value, node: ast.AST
+        self,
+        holder: Value,
+        name: str,
+        value: Value,
+        node: ast.AST,
+        runs_hooks: bool = True,
     ) -> None:
         """
         Follow the assignment of an attribute.
@@ -766,8 +779,11 @@ class ObjectReading(UnitState, ABC):
         :param name: The attribute's name.
         :param value: What it is assigned, nothing when it is deleted.
         :param node: The step assigning it.
+        :param runs_hooks: Whether the object's ``__setattr__`` is asked.
         """
         self.assume(*holder.assumptions)
+        if name == "__class__":
+            self.leave_open(OpenReason.COMPUTED, node)
         part = PropertyPart.SETTER if value.is_reached else PropertyPart.DELETER
         place = DefinitionPlace(name)
         for shape in holder.shapes:
@@ -786,7 +802,7 @@ class ObjectReading(UnitState, ABC):
                 continue
             if isinstance(shape, (InstanceShape, ClassShape)):
                 handled, place = self.assign_member(
-                    shape, holder, name, value, node, part
+                    shape, holder, name, value, node, part, runs_hooks
                 )
                 if handled:
                     continue
@@ -823,6 +839,7 @@ class ObjectReading(UnitState, ABC):
         value: Value,
         node: ast.AST,
         part: PropertyPart,
+        runs_hooks: bool,
     ) -> tuple[bool, DefinitionPlace]:
         """
         Follow the assignment of an attribute of an instance or a class.
@@ -833,6 +850,7 @@ class ObjectReading(UnitState, ABC):
         :param value: What it is assigned.
         :param node: The step assigning it.
         :param part: Which function of a property the step runs.
+        :param runs_hooks: As :meth:`assign_attribute`.
         :return: Whether a property's function does the rest, and the field's place.
         """
         place = self.member_place(shape.class_place, name)
@@ -845,7 +863,9 @@ class ObjectReading(UnitState, ABC):
                 continue
             hook = "__setattr__" if part is PropertyPart.SETTER else "__delattr__"
             hooks = (
-                base.functions.get(hook, ()) if isinstance(shape, InstanceShape) else ()
+                base.functions.get(hook, ())
+                if runs_hooks and isinstance(shape, InstanceShape)
+                else ()
             )
             for unit in hooks:
                 written = Value.of(InstanceShape(DefinitionPlace("builtins.str")))

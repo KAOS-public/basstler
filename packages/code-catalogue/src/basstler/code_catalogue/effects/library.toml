@@ -444,6 +444,9 @@ names = ["__eq__", "__ne__"]
 returns = "builtins.bool"
 
 [[functions]]
+names = ["builtins.object.__new__", "builtins.str.__new__", "builtins.int.__new__", "builtins.float.__new__"]
+
+[[functions]]
 owner = "builtins.object"
 names = ["__hash__", "__sizeof__"]
 returns = "builtins.int"
