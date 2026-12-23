@@ -399,13 +399,20 @@ class InspectedClone:
     Whether the clone fetched its notes just before, as a session start does.
     """
 
+    notes_remote: str | None = None
+    """
+    The remote its notes are kept on, ``None`` for the one its configuration names.
+    """
+
     def fetched_notes(self) -> FetchedNotes:
         """
         :return: The clone's notes branch, fetched at most once in this process.
         :raises GitCommandFailed: If a remote that may have the branch cannot be read.
         """
         return NotesFetch(
-            project_root=self.project_root, is_already_made=self.has_fetched_notes
+            project_root=self.project_root,
+            is_already_made=self.has_fetched_notes,
+            remote=self.notes_remote,
         ).answer()
 
 
