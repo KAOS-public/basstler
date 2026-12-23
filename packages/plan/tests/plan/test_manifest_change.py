@@ -14,6 +14,7 @@ import pytest
 from basstler.exit_codes import ManifestToolsExitCode
 from basstler.github.repository import PullRequestReference
 from basstler.plan.dependencies import ItemReference
+from basstler.plan.manifest_change import ManifestChange
 from basstler.plan.merged_items.plan_items import MergedItems
 from basstler.plan.model import PlanDocument, PlanManifest
 from basstler.plan.size_limits import PlanFiles
@@ -68,6 +69,56 @@ class CommentedPlan(StrEnum):
         The plan as written.
         """
         return TextFile(path=self.path).read()
+
+
+class PlanWrittenWhole(StrEnum):
+    """
+    The plans of :attr:`DatasetLocation.PLANS_WRITTEN_WHOLE`, whose item ``first`` is in
+    progress and whose item ``second`` waits for ``other-plan/first``, each written in a
+    way that leaves no single place to change.
+    """
+
+    STATUS_OVER_SEVERAL_LINES = "status-over-several-lines.yaml"
+    """
+    A status that stands on the lines below its key.
+    """
+
+    REPEATED_KEY = "repeated-key.yaml"
+    """
+    An item that sets its dependencies twice, of which YAML keeps the last.
+    """
+
+    ITEMS_LISTED_TWICE = "items-listed-twice.yaml"
+    """
+    A plan that lists its items twice, of which YAML keeps the last.
+    """
+
+    KEYS_BEHIND_QUESTION_MARKS = "keys-behind-question-marks.yaml"
+    """
+    A key on a line of its own, with its colon on the next.
+    """
+
+    ANOTHER_LINE_BREAK = "another-line-break.yaml"
+    """
+    A comment that ends with a character YAML breaks lines at and an editor may not.
+    """
+
+    NAMED_LIST = "named-list.yaml"
+    """
+    A list given a name other values could repeat it by.
+    """
+
+    TYPED_LIST = "typed-list.yaml"
+    """
+    A list with its type written out.
+    """
+
+    @property
+    def text(self) -> str:
+        """
+        The plan as written.
+        """
+        return TextFile(path=DatasetLocation.PLANS_WRITTEN_WHOLE / self).read()
 
 
 @pytest.fixture
@@ -168,7 +219,7 @@ def test_a_plan_repeating_a_value_by_name_is_written_whole_with_a_warning(
 ):
     """
     Editing a list two items share would change both or neither, so the plan is written
-    anew, and the reader is told which file lost its comments.
+    anew, and the reader is told which plan lost its comments.
     """
     plan = CommentedPlan.REPEATED_BY_NAME
     manifest = saved(plan=plan, plans_directory=plans_directory)
@@ -183,4 +234,27 @@ def test_a_plan_repeating_a_value_by_name_is_written_whole_with_a_warning(
         }
     )
     assert TextFile(path=manifest).read() == released.text
-    assert manifest.as_posix() in capsys.readouterr().err
+    assert released.identifier in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("plan", PlanWrittenWhole)
+def test_a_plan_without_a_single_place_to_change_is_written_whole_with_a_warning(
+    plan: PlanWrittenWhole, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    """
+    Each way of writing a value that an edit in place would break has the plan written
+    anew, and the reader is told which plan lost its comments.
+    """
+    changed = (
+        PlanManifest.from_yaml(text=plan.text)
+        .mark_items_done(identifiers={"first"})
+        .without_dependencies(identifiers={"other-plan/first"})
+    )
+    manifest = tmp_path / PlanDocument.MANIFEST
+
+    ManifestChange(written_text=plan.text, changed_manifest=changed).write(
+        path=manifest
+    )
+
+    assert TextFile(path=manifest).read() == changed.text
+    assert changed.identifier in capsys.readouterr().err

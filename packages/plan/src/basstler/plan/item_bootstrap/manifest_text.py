@@ -146,12 +146,10 @@ class ManifestText:
     def line_start(self, *, line_number: int) -> int:
         """
         :param line_number: A line, counted from zero.
-        :return: The position in :attr:`text` it starts at, the text's end for the line
-            after the last.
+        :return: The position in :attr:`text` it starts at, one past the text's end for
+            the line after the last.
         """
-        return min(
-            sum(len(line) + 1 for line in self.lines[:line_number]), len(self.text)
-        )
+        return sum(len(line) + 1 for line in self.lines[:line_number])
 
     def entry_bounds(self, *, entry: yaml.Node) -> tuple[int, int]:
         """
