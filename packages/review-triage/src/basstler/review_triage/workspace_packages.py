@@ -6,15 +6,24 @@ built from the tree it is applied to and read without importing any of it.
 from __future__ import annotations
 
 import ast
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from functools import cached_property
 from pathlib import Path
 
+from basstler.code_modification.actions import Action, ActionPlan, PlanBuilder
+from basstler.code_modification.file_actions import (
+    FileCreation,
+    FileDeletion,
+    FileMove,
+)
+from basstler.code_modification.module_relocation import ImportRoots, ModuleRelocation
 from basstler.code_modification.source_tree import SourceTree
+from basstler.locations import WorkspaceLocation
 from basstler.package_map import Distribution
 from basstler.review_triage.locations import SinglePackageLocation
+from basstler.review_triage.commit_tree import PythonFileName
 from basstler.locations import FileSuffix
 
 
@@ -32,6 +41,18 @@ class NamePrefix(StrEnum):
     TEST_MODULE = "test_"
     """
     Starts the name of a module holding tests.
+    """
+
+
+class SharedTestHome(StrEnum):
+    """
+    Where a test file goes when it belongs to no one distribution, in place of a
+    distribution's name.
+    """
+
+    TEST_SUPPORT = "test support"
+    """
+    The helpers, fixtures and data the tests of several distributions share.
     """
 
 
@@ -224,3 +245,350 @@ class TemplateReaders:
                 if word is not None:
                     readers.setdefault(word, set()).add(distribution)
         return {word: frozenset(found) for word, found in readers.items()}
+
+
+# %% the tests and their helpers
+
+
+@dataclass(frozen=True, kw_only=True)
+class TestHomes:
+    """
+    The distribution, or :attr:`SharedTestHome.TEST_SUPPORT`, each Python file of the tests' package
+    goes to.
+    """
+
+    tree: SourceTree
+    """
+    The single-package tree.
+    """
+
+    declared: DeclaredDistributions
+    """
+    The distribution of each of its modules.
+    """
+
+    def home_of(self, *, path: Path) -> str | None:
+        """
+        :param path: A file under :attr:`SinglePackageLocation.TESTS`.
+        :return: Where it goes: the distribution whose tests it is or helps, or
+            :attr:`SharedTestHome.TEST_SUPPORT`; ``None`` for a helper no test imports.
+        """
+        if path in self.helpers:
+            return self.helper_homes.get(path)
+        relative = path.relative_to(SinglePackageLocation.TESTS)
+        if path == SinglePackageLocation.SHARED_FIXTURES or relative.parts[0] in (
+            SinglePackageLocation.DATASET.name,
+            SinglePackageLocation.TEST_CONSTANTS.name,
+        ):
+            return SharedTestHome.TEST_SUPPORT
+        tested = (
+            relative.parts[0]
+            if len(relative.parts) > 1
+            else relative.stem.removeprefix(NamePrefix.TEST_MODULE)
+        )
+        return (
+            self.declared.distribution_of(module=(tested,)) or Distribution.META_PACKAGE
+        )
+
+    @staticmethod
+    def module_name(*, path: Path) -> str:
+        """
+        :param path: A Python file of the tests' package.
+        :return: The dotted name it is imported by.
+        """
+        parts = path.with_suffix("").parts
+        return ".".join(
+            parts[:-1] if path.name == PythonFileName.PACKAGE_INITIALIZER else parts
+        )
+
+    @cached_property
+    def helpers(self) -> frozenset[Path]:
+        """
+        The modules of the tests' package that hold no tests: neither a test module, a
+        package initializer, a ``conftest`` nor a file of the shared directories.
+        """
+        return frozenset(
+            path
+            for path in self.modules.values()
+            if not path.name.startswith(NamePrefix.TEST_MODULE)
+            and path.name
+            not in (
+                PythonFileName.PACKAGE_INITIALIZER,
+                SinglePackageLocation.SHARED_FIXTURES.name,
+            )
+            and path.relative_to(SinglePackageLocation.TESTS).parts[0]
+            not in (
+                SinglePackageLocation.DATASET.name,
+                SinglePackageLocation.TEST_CONSTANTS.name,
+            )
+        )
+
+    @cached_property
+    def modules(self) -> dict[str, Path]:
+        """
+        The Python files of the tests' package outside its dataset, by dotted name.
+        """
+        return {
+            self.module_name(path=path): path
+            for path in self.tree.files
+            if path.suffix == FileSuffix.PYTHON
+            and path.is_relative_to(SinglePackageLocation.TESTS)
+            and not path.is_relative_to(SinglePackageLocation.DATASET)
+        }
+
+    @cached_property
+    def importers(self) -> dict[Path, frozenset[Path]]:
+        """
+        The files of :attr:`modules` importing each one.
+        """
+        importers: dict[Path, set[Path]] = {}
+        for importer in self.modules.values():
+            for imported in self.imported_by(importer=importer):
+                importers.setdefault(imported, set()).add(importer)
+        return {path: frozenset(found) for path, found in importers.items()}
+
+    def imported_by(self, *, importer: Path) -> Iterator[Path]:
+        """
+        :param importer: A file of :attr:`modules`.
+        :return: The files of :attr:`modules` it imports.
+        """
+        name = self.module_name(path=importer).split(".")
+        package = (
+            name if importer.name == PythonFileName.PACKAGE_INITIALIZER else name[:-1]
+        )
+        for node in ast.walk(ast.parse(self.tree.files[importer])):
+            if isinstance(node, ast.ImportFrom):
+                base = package[: len(package) - node.level + 1] if node.level else []
+                written = ".".join([*base, *([node.module] if node.module else [])])
+                for candidate in (
+                    written,
+                    *(f"{written}.{alias.name}" for alias in node.names),
+                ):
+                    if candidate in self.modules:
+                        yield self.modules[candidate]
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name in self.modules:
+                        yield self.modules[alias.name]
+
+    @cached_property
+    def helper_homes(self) -> dict[Path, str]:
+        """
+        Where each helper some test imports goes: the one place every file importing it
+        goes, or :attr:`SharedTestHome.TEST_SUPPORT` when they go to several.
+        """
+        homes: dict[Path, str] = {}
+        for helper in sorted(self.helpers):
+            found = self.importer_homes(helper=helper, seen=frozenset({helper}))
+            if found:
+                homes[helper] = (
+                    next(iter(found))
+                    if len(found) == 1
+                    else SharedTestHome.TEST_SUPPORT
+                )
+        return homes
+
+    def importer_homes(self, *, helper: Path, seen: frozenset[Path]) -> frozenset[str]:
+        """
+        :param helper: A helper.
+        :param seen: The helpers already followed, so an import cycle ends.
+        :return: Where the files importing *helper* go, a helper importing it counting
+            for where the files importing that helper go.
+        """
+        homes: set[str] = set()
+        for importer in self.importers.get(helper, frozenset()) - seen:
+            if importer in self.helpers:
+                homes |= self.importer_homes(helper=importer, seen=seen | {importer})
+            elif importer.name != PythonFileName.PACKAGE_INITIALIZER:
+                homes.add(self.home_of(path=importer))
+        return frozenset(homes)
+
+
+# %% the plan
+
+
+@dataclass(frozen=True, kw_only=True)
+class PackageSplit:
+    """
+    Where each file of a single-package tree goes once the tree is split into a
+    directory per distribution.
+    """
+
+    tree: SourceTree
+    """
+    The single-package tree.
+    """
+
+    @cached_property
+    def declared(self) -> DeclaredDistributions:
+        """
+        The distribution of each module, as the tree's package map declares it.
+        """
+        return DeclaredDistributions.read(tree=self.tree)
+
+    def destination(self, *, path: Path) -> Path | None:
+        """
+        :param path: A file of the tree.
+        :return: Where it goes, ``None`` for a file that stays where it is.
+        """
+        if path.is_relative_to(SinglePackageLocation.TEMPLATES):
+            distribution = self.template_readers.distribution_of(template=path.name)
+            return self.source_path(distribution=distribution, path=path)
+        if path.is_relative_to(SinglePackageLocation.SOURCE):
+            return self.source_path(
+                distribution=self.declared.source_distribution(path=path), path=path
+            )
+        if path.is_relative_to(SinglePackageLocation.TESTS):
+            return self.test_path(home=self.test_homes.home_of(path=path), path=path)
+        return None
+
+    @cached_property
+    def template_readers(self) -> TemplateReaders:
+        """
+        The distribution reading each template.
+        """
+        return TemplateReaders(tree=self.tree, declared=self.declared)
+
+    @cached_property
+    def test_homes(self) -> TestHomes:
+        """
+        Where each file of the tests' package goes.
+        """
+        return TestHomes(tree=self.tree, declared=self.declared)
+
+    @staticmethod
+    def source_path(*, distribution: str | None, path: Path) -> Path | None:
+        """
+        :param distribution: The distribution shipping *path*, or ``None``.
+        :param path: A file under :attr:`SinglePackageLocation.SOURCE`.
+        :return: Its path in the distribution's part of the package.
+        """
+        if distribution is None:
+            return None
+        return (
+            WorkspaceLocation.PACKAGES
+            / DeclaredDistributions.directory_name(distribution=distribution)
+            / WorkspaceLocation.PACKAGE_SOURCE
+            / path.relative_to(SinglePackageLocation.SOURCE)
+        )
+
+    @staticmethod
+    def test_path(*, home: str | None, path: Path) -> Path | None:
+        """
+        :param home: Where *path* goes, or ``None``.
+        :param path: A file under :attr:`SinglePackageLocation.TESTS`.
+        :return: Its path in the distribution's tests or in the shared test support.
+        """
+        if home is None:
+            return None
+        if path == SinglePackageLocation.SHARED_FIXTURES:
+            return Path(WorkspaceLocation.SHARED_FIXTURES)
+        relative = path.relative_to(SinglePackageLocation.TESTS)
+        if home == SharedTestHome.TEST_SUPPORT:
+            return WorkspaceLocation.TEST_SUPPORT_PACKAGE / relative
+        return (
+            WorkspaceLocation.PACKAGES
+            / DeclaredDistributions.directory_name(distribution=home)
+            / WorkspaceLocation.TESTS
+            / relative
+        )
+
+    @property
+    def import_roots(self) -> ImportRoots:
+        """
+        Where modules are imported from, before the split and after it.
+        """
+        return ImportRoots(
+            directories=(
+                SinglePackageLocation.SOURCE.parent,
+                Path(),
+                Path(WorkspaceLocation.TEST_SUPPORT),
+                *(
+                    root
+                    for directory in sorted(self.declared.directories)
+                    for root in (
+                        WorkspaceLocation.PACKAGES / directory,
+                        WorkspaceLocation.PACKAGES
+                        / directory
+                        / WorkspaceLocation.PACKAGE_SOURCE.parent,
+                    )
+                ),
+            )
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class WorkspacePackagesPlan(PlanBuilder[SourceTree]):
+    """
+    Moves every module, template and test of the single package into the directory of
+    its distribution, and the helpers the tests of several distributions share into the
+    test support; rewrites the imports the moves break and makes the package a namespace
+    package.
+    """
+
+    def build(self, *, target: SourceTree) -> Action[SourceTree]:
+        split = PackageSplit(tree=target)
+        moves = tuple(
+            FileMove(source=path, destination=destination)
+            for path in sorted(target.files)
+            if path not in self.removed
+            and (destination := split.destination(path=path)) not in (None, path)
+        )
+        destinations = {move.destination for move in moves} | (
+            target.files.keys() - {move.source for move in moves} - set(self.removed)
+        )
+        return ActionPlan(
+            actions=(
+                *(
+                    FileDeletion(path=path, content=target.files[path])
+                    for path in self.removed
+                    if path in target.files
+                ),
+                ModuleRelocation(moves=moves, import_roots=split.import_roots),
+                *(
+                    FileCreation(path=path, content=b"")
+                    for path in sorted(self.package_initializers(paths=destinations))
+                ),
+            )
+        )
+
+    @property
+    def removed(self) -> tuple[Path, ...]:
+        """
+        The package initializers the split leaves without a package of their own.
+        """
+        return (
+            Path(SinglePackageLocation.PACKAGE_INITIALIZER),
+            Path(SinglePackageLocation.TESTS_INITIALIZER),
+        )
+
+    @staticmethod
+    def package_initializers(*, paths: set[Path]) -> set[Path]:
+        """
+        :param paths: The files of the split tree.
+        :return: The empty initializers the split tree lacks: one in each directory of
+            a distribution's tests or of the test support that holds a Python module, and
+            in each directory between it and the tests' root.
+        """
+        roots = {
+            Path(*path.parts[:3])
+            for path in paths
+            if path.is_relative_to(WorkspaceLocation.PACKAGES)
+            and len(path.parts) > 3
+            and path.parts[2] == WorkspaceLocation.TESTS.name
+        } | {Path(WorkspaceLocation.TEST_SUPPORT_PACKAGE)}
+        dataset = (
+            WorkspaceLocation.TEST_SUPPORT_PACKAGE / SinglePackageLocation.DATASET.name
+        )
+        needed = set()
+        for path in paths:
+            if path.suffix != FileSuffix.PYTHON or path.is_relative_to(dataset):
+                continue
+            root = next((root for root in roots if path.is_relative_to(root)), None)
+            if root is None:
+                continue
+            directory = path.parent
+            while directory.is_relative_to(root):
+                needed.add(directory / PythonFileName.PACKAGE_INITIALIZER)
+                directory = directory.parent
+        return needed - paths
