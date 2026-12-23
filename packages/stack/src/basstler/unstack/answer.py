@@ -125,22 +125,25 @@ class UnstackAnswer(JSONSerializable):
         What is in its way and what was run, a sentence each.
         """
         reasons = []
-        if self.needed.placement.kept:
+        if self.standing is Standing.NEEDS_OTHERS:
             numbers = ", ".join(f"#{one.number}" for one in self.needed.placement.kept)
-            reasons.append(
-                f"Would need {numbers} of the {len(self.change.below)} below it"
-            )
+            reasons.append(f"Needs {numbers} of the {len(self.change.below)} below it")
         if self.conflicting_paths:
             reasons.append(
-                f"Alone it conflicts in {len(self.conflicting_paths)} files, such as "
-                f"{self.conflicting_paths[0].name}"
+                f"Alone it conflicts in {self._listed(paths=self.conflicting_paths)}"
             )
         elif self.needed.alone.missing:
             uses = ", ".join(str(one.use) for one in self.needed.alone.missing)
             reasons.append(f"The default branch lacks {uses}")
+        left = self.needed.placement.conflict
+        if self.standing is Standing.COLLIDES and left is not None:
+            reasons.append(
+                f"With those below it, #{left.change.number} still conflicts in "
+                f"{self._listed(paths=left.paths)}"
+            )
         if self.standing is Standing.IN_PART:
             names = ", ".join(sorted(path.name for path in self.partial.left_out))
-            reasons.append(f"Leave out {names}, and the rest stands alone")
+            reasons.append(f"Stands alone without {names}")
         for need in self.needed_by_name:
             brought = [path.name for path in need.changed_paths] + [
                 lack.use.identifier for lack in need.uses
@@ -152,6 +155,15 @@ class UnstackAnswer(JSONSerializable):
         if self.proof is not None:
             reasons.append(self.proof.sentence)
         return tuple(reasons)
+
+    @staticmethod
+    def _listed(*, paths: tuple[PurePosixPath, ...]) -> str:
+        """
+        :param paths: At least one file.
+        :return: The name of the first, and how many more there are.
+        """
+        more = f" and {len(paths) - 1} more" if len(paths) > 1 else ""
+        return f"{paths[0].name}{more}"
 
     def to_json(self) -> dict[str, Any]:
         return {

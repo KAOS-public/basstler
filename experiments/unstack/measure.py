@@ -14,17 +14,14 @@ from pathlib import Path
 from typing import Any
 
 from cases import Half, Question
+from prove import ProvenForm
 
 from basstler.text_file import TextFile
+from basstler.unstack.partial_placement import LARGEST_SHARE
 
 LINES_READ_AT_ONCE = 400
 """
 The longest change one person reads at once.
-"""
-
-SMALL_SHARE = 0.2
-"""
-The largest share of the lines that counts as a small part.
 """
 
 
@@ -79,12 +76,12 @@ class Measurement:
         return self._read(name="needs.jsonl")
 
     @cached_property
-    def proofs(self) -> dict[tuple[str, int, bool], dict[str, Any]]:
+    def proofs(self) -> dict[tuple[str, int, str], dict[str, Any]]:
         """
-        What step 3 said, by question, number and whether the smallest set was kept.
+        What step 3 said, by question, number and the form that was proven.
         """
         return {
-            (proof["question"], proof["number"], bool(proof["kept"])): proof
+            (proof["question"], proof["number"], proof["form"]): proof
             for proof in self._read(name="proofs.jsonl")
         }
 
@@ -129,7 +126,7 @@ class Measurement:
                 need
                 for need in self.needs
                 if need["half"] == half
-                and (need["question"], need["number"], False) in self.proofs
+                and (need["question"], need["number"], ProvenForm.ALONE) in self.proofs
             ]
             proven = [self._is_proven(need=need) for need in tried]
             step_two = Share.of_cases(
@@ -167,9 +164,19 @@ class Measurement:
                 f"{question}: set shorter than the chain {Share.of_cases(holds=shorter)}; "
                 f"the one directly below suffices {Share.of_cases(holds=nearest)}",
             ]
-        kept = [proof for (_, _, is_kept), proof in self.proofs.items() if is_kept]
-        proven = Share.of_cases(holds=[proof["proves"] for proof in kept])
-        return [*lines, f"smallest set proven: {proven}"]
+        return [*lines, self._proven_in(form=ProvenForm.NEEDED)]
+
+    def _proven_in(self, *, form: ProvenForm) -> str:
+        """
+        :param form: A form of a change.
+        :return: How many of those tried in it are proven, and which.
+        """
+        tried = [proof for proof in self.proofs.values() if proof["form"] == form]
+        proven = [proof["number"] for proof in tried if proof["proves"]]
+        return (
+            f"proven in the form {form}: "
+            f"{Share(holding=len(proven), total=len(tried))}: {proven}"
+        )
 
     def _by_name(self) -> list[str]:
         """
@@ -214,29 +221,29 @@ class Measurement:
         """
         lines = []
         for question in (Question.MAIN, Question.START):
-            conflicting = {
+            waiting = {
                 need["number"]
                 for need in self._of(question=question)
-                if "missing" not in need["alone"]
+                if not need["stands_alone"]
             }
             parts = [
                 part
                 for part in self._read(name="small_parts.jsonl")
-                if part["question"] == question and part["number"] in conflicting
+                if part["question"] == question and part["number"] in waiting
             ]
-            small = [part["number"] for part in parts if part["share"] <= SMALL_SHARE]
+            small = [part["number"] for part in parts if part["share"] <= LARGEST_SHARE]
             lines.append(
                 f"{question}: stand but for a small part "
                 f"{Share(holding=len(small), total=len(parts))}: {small}"
             )
-        return lines
+        return [*lines, self._proven_in(form=ProvenForm.PARTIAL)]
 
     def _is_proven(self, *, need: dict[str, Any]) -> bool:
         """
         :param need: What steps 1 and 2 said of a change.
         :return: Whether step 3 proved it alone; one it did not run on counts as not.
         """
-        key = (need["question"], need["number"], False)
+        key = (need["question"], need["number"], ProvenForm.ALONE)
         return key in self.proofs and self.proofs[key]["proves"]
 
     def _of(self, *, question: Question) -> list[dict[str, Any]]:

@@ -11,9 +11,10 @@ from pathlib import PurePosixPath
 from typing import Any
 
 from cases import Question, RecordedCases
+from prove import ProvenForm
 
 from basstler.text_file import TextFile
-from basstler.unstack.answer import LandingOrder, UnstackAnswer, UnstackSearch
+from basstler.unstack.answer import LandingOrder, Standing, UnstackAnswer, UnstackSearch
 from basstler.unstack.proof import ProofResult
 
 
@@ -28,19 +29,14 @@ class RecordedProof:
     Where the change was put.
     """
 
-    half: str
-    """
-    The half it belongs to.
-    """
-
     number: int
     """
     The pull request.
     """
 
-    kept: tuple[int, ...]
+    form: ProvenForm
     """
-    Those below kept under it.
+    What of it was put there.
     """
 
     result: ProofResult
@@ -57,9 +53,8 @@ class RecordedProof:
         entry: dict[str, Any] = json.loads(line)
         return cls(
             question=Question(entry["question"]),
-            half=entry["half"],
             number=entry["number"],
-            kept=tuple(entry["kept"]),
+            form=ProvenForm(entry["form"]),
             result=ProofResult(
                 failed_checks=tuple(entry["failed_checks"]),
                 test_count=entry["test_count"],
@@ -93,17 +88,22 @@ class RecordedAnswers:
 
     def answers(self) -> Iterator[UnstackAnswer]:
         """
-        :return: The answer for each, with its proof where its change alone was proven.
+        :return: The answer for each, with the proof the command would run.
         """
         proofs = {
-            proof.number: proof.result
+            (proof.number, proof.form): proof.result
             for proof in self.proofs
-            if proof.question is Question.MAIN and not proof.kept
+            if proof.question is Question.MAIN
+        }
+        forms = {
+            Standing.UNTESTED: ProvenForm.ALONE,
+            Standing.IN_PART: ProvenForm.PARTIAL,
         }
         search = UnstackSearch(stacks=self.cases.open_stacks, reader=self.cases.reader)
         for change in search.stacks.stacked:
             answer = search.answer(change=change)
-            yield replace(answer, proof=proofs.get(change.number))
+            form = forms.get(answer.standing)
+            yield replace(answer, proof=proofs.get((change.number, form)))
 
     def order(self) -> LandingOrder:
         """

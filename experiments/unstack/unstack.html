@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which stacked pull requests of KAOS-public/basstler can go alone</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --quiet: #666666; --line: #e7e7e7;
+  --PROVEN: #1a7f4b; --NOT_PROVEN: #c4482f; --UNTESTED: #257de0; --IN_PART: #1a7f4b; --NEEDS_OTHERS: #257de0; --COLLIDES: #767676;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --quiet: #9c9c9c; --line: #303030;
+    --PROVEN: #3fb27a; --NOT_PROVEN: #ea7a62; --UNTESTED: #5aa2f2; --IN_PART: #3fb27a; --NEEDS_OTHERS: #5aa2f2; --COLLIDES: #9a9a9a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.45 system-ui, sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 28px 16px 60px; }
+h1 { font-size: 27px; line-height: 1.25; margin: 0 0 14px; text-wrap: balance; }
+h2 { font-size: 19px; line-height: 1.3; margin: 0; }
+p { margin: 0 0 10px; max-width: 72ch; }
+a { color: inherit; }
+.quiet { color: var(--quiet); }
+.groups { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin: 14px 0; }
+details { border-top: 1px solid var(--line); }
+details:first-child { border-top: 0; }
+summary { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px 16px; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary:hover { background: color-mix(in srgb, var(--standing) 9%, transparent); }
+.count { font-size: 30px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--standing); text-align: right; }
+ul.members { margin: 0; padding: 0 16px 14px 86px; list-style: none; font-size: 14px; }
+ul.members > li { padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+ul.members ul { margin: 3px 0 0; padding-left: 16px; font-size: 13px; color: var(--quiet); }
+@media (max-width: 640px) { h1 { font-size: 22px; } ul.members { padding-left: 16px; } }
+</style>
+</head>
+<body>
+<main>
+<h1>1 of 70 stacked pull requests are proven to stand on the default branch without the ones below them; 3 more apply, but were not tested</h1>
+<p>A stacked pull request is opened on the branch of another open one, so it waits for that one. Here its own change was taken alone and put on the default branch, to see whether it has to.</p>
+<p>Take them in this order: <a href="https://github.com/KAOS-public/basstler/pull/615">#615</a> (361 lines), <a href="https://github.com/KAOS-public/basstler/pull/602">#602</a> (164 lines), <a href="https://github.com/KAOS-public/basstler/pull/603">#603</a> (566 lines), <a href="https://github.com/KAOS-public/basstler/pull/579">#579</a> (682 lines).</p>
+<div class="groups">
+<details style="--standing: var(--PROVEN)" open>
+<summary><span class="count">1</span><h2>Can go now</h2></summary>
+<ul class="members">
+<li><a href="https://github.com/KAOS-public/basstler/pull/615">#615</a> Let a session-start step write a section of CLAUDE.local.md <span class="quiet">361 lines in 3 files, waits for 7</span>
+<ul>
+<li>Checks and 604 tests pass; 6 of its own tests fail without it</li>
+</ul>
+</li>
+</ul>
+</details>
+<details style="--standing: var(--UNTESTED)">
+<summary><span class="count">3</span><h2>Applies, checks and tests not run</h2></summary>
+<ul class="members">
+<li><a href="https://github.com/KAOS-public/basstler/pull/602">#602</a> Stop session start&#39;s own notes fetches after 10 seconds <span class="quiet">164 lines in 3 files, waits for 3</span>
+<ul>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/603">#603</a> Follow the pointer to the notes&#39; repository in Python <span class="quiet">566 lines in 9 files, waits for 4</span>
+<ul>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/579">#579</a> Register each turn-end step on its own <span class="quiet">682 lines in 24 files, waits for 1</span>
+<ul>
+</ul>
+</li>
+</ul>
+</details>
+<details style="--standing: var(--IN_PART)">
+<summary><span class="count">2</span><h2>Can go without a small part</h2></summary>
+<ul class="members">
+<li><a href="https://github.com/KAOS-public/basstler/pull/619">#619</a> Read a clone&#39;s default branch in Python as the hooks do <span class="quiet">167 lines in 9 files, waits for 11</span>
+<ul>
+<li>The default branch lacks member PlanProjectLocation.PULL_REQUEST_PROGRESS, name plan.test_handover_saving.PlanProjectLocation</li>
+<li>Stands alone without test_handover_saving.py</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/600">#600</a> Fetch and read the notes in Python in setup and the plan commands <span class="quiet">309 lines in 13 files, waits for 1</span>
+<ul>
+<li>Alone it conflicts in fetched_notes.py and 1 more</li>
+<li>Stands alone without conftest.py, fetched_notes.py</li>
+</ul>
+</li>
+</ul>
+</details>
+<details style="--standing: var(--NEEDS_OTHERS)">
+<summary><span class="count">3</span><h2>Needs some of those below it</h2></summary>
+<ul class="members">
+<li><a href="https://github.com/KAOS-public/basstler/pull/580">#580</a> Import only the steps a turn&#39;s end runs <span class="quiet">204 lines in 6 files, waits for 2</span>
+<ul>
+<li>Needs #579 of the 2 below it</li>
+<li>Alone it conflicts in contribution.py and 3 more</li>
+<li>Builds on hook_step.py, test_hook_step.py, steps_in_group and 10 more of #579</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/584">#584</a> Look for missing dependencies in a session-start step <span class="quiet">397 lines in 12 files, waits for 2</span>
+<ul>
+<li>Needs #582, #583 of the 2 below it</li>
+<li>Alone it conflicts in test_session_start.py and 7 more</li>
+<li>Builds on package_steps.py, test_package_steps.py, basstler_playbook.py of #582</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/583">#583</a> Remove abandoned environments in a session-start step <span class="quiet">584 lines in 15 files, waits for 1</span>
+<ul>
+<li>Needs #582 of the 1 below it</li>
+<li>Alone it conflicts in test_session_start.py and 8 more</li>
+<li>Builds on package_steps.py, test_package_steps.py, basstler_playbook.py of #582</li>
+</ul>
+</li>
+</ul>
+</details>
+<details style="--standing: var(--COLLIDES)">
+<summary><span class="count">61</span><h2>The default branch moved on</h2></summary>
+<ul class="members">
+<li><a href="https://github.com/KAOS-public/basstler/pull/305">#305</a> Review triage: keep reason line numbers right in files whose module documentation is left out <span class="quiet">66 lines in 5 files, waits for 4</span>
+<ul>
+<li>Alone it conflicts in python_source.py and 2 more</li>
+<li>With those below it, #299 still conflicts in directory_tree.py and 48 more</li>
+<li>Builds on test_keyword_arguments.py of #299</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/617">#617</a> Keep saved notes from being replaced by a CLAUDE.local.md without them <span class="quiet">72 lines in 5 files, waits for 9</span>
+<ul>
+<li>Alone it conflicts in test_personal_notes_saving.py</li>
+<li>With those below it, #617 still conflicts in test_personal_notes_saving.py</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/493">#493</a> Review triage: prove binding renames in Markdown code blocks <span class="quiet">74 lines in 3 files, waits for 3</span>
+<ul>
+<li>Alone it conflicts in comparison.py and 2 more</li>
+<li>With those below it, #487 still conflicts in commands.py and 7 more</li>
+<li>Builds on member_renames.py, test_binding_renames.py, module_text and 4 more of #488</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/307">#307</a> Review triage: report the reasons of the judgment that renamed a file&#39;s members <span class="quiet">75 lines in 4 files, waits for 6</span>
+<ul>
+<li>Alone it conflicts in comparison.py and 1 more</li>
+<li>With those below it, #299 still conflicts in directory_tree.py and 48 more</li>
+<li>Builds on test_binding_renames.py, NO_DEFINITION, reasons and 4 more of #299</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/460">#460</a> Plan items: the plan page shows who holds each item <span class="quiet">88 lines in 6 files, waits for 5</span>
+<ul>
+<li>Alone it conflicts in model.py and 2 more</li>
+<li>With those below it, #455 still conflicts in exceptions.py and 3 more</li>
+<li>Builds on claimed_at, session_or_machine, ItemClaim and 2 more of #455</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/494">#494</a> Review triage: a Python module that does not parse needs review <span class="quiet">92 lines in 9 files, waits for 5</span>
+<ul>
+<li>Alone it conflicts in comparison.py and 6 more</li>
+<li>With those below it, #487 still conflicts in commands.py and 7 more</li>
+<li>Builds on definition_moves.py, subclass_substitutions.py, file_candidates and 4 more of #486</li>
+<li>Builds on add_all of #490</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/317">#317</a> Prove an import added only for an identity decorator <span class="quiet">102 lines in 10 files, waits for 8</span>
+<ul>
+<li>Alone it conflicts in comparison.py and 3 more</li>
+<li>With those below it, #299 still conflicts in directory_tree.py and 48 more</li>
+<li>Builds on test_keyword_arguments.py, base_definitions, is_identity and 2 more of #299</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/326">#326</a> Push the triage&#39;s viewed checkpoints with the GitHub credential or over SSH <span class="quiet">103 lines in 7 files, waits for 3</span>
+<ul>
+<li>Alone it conflicts in branch.py and 2 more</li>
+<li>With those below it, #487 still conflicts in commands.py and 7 more</li>
+<li>Builds on review-triage.sh of #488</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/605">#605</a> Record merged plan items from the notes the session start fetched <span class="quiet">110 lines in 5 files, waits for 6</span>
+<ul>
+<li>Alone it conflicts in branch.py</li>
+<li>With those below it, #600 still conflicts in conftest.py</li>
+<li>Builds on take, reference, remote of #604</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/322">#322</a> Read a signature through a decorator the commit defines as an identity <span class="quiet">121 lines in 11 files, waits for 9</span>
+<ul>
+<li>Alone it conflicts in signatures.py and 2 more</li>
+<li>With those below it, #299 still conflicts in directory_tree.py and 48 more</li>
+<li>Builds on signatures.py, test_keyword_arguments.py, is_identity of #299</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/308">#308</a> Review triage: give a reassigned parameter its annotated class before the reassignment <span class="quiet">122 lines in 7 files, waits for 5</span>
+<ul>
+<li>Alone it conflicts in name_scopes.py and 2 more</li>
+<li>With those below it, #299 still conflicts in directory_tree.py and 48 more</li>
+<li>Builds on name_scopes.py, test_keyword_arguments.py, parameters of #299</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/319">#319</a> Prove keyword arguments pytest.raises passes on to its callable <span class="quiet">147 lines in 7 files, waits for 9</span>
+<ul>
+<li>Alone it conflicts in keyword_arguments.py and 2 more</li>
+<li>With those below it, #299 still conflicts in directory_tree.py and 48 more</li>
+<li>Builds on keyword_arguments.py, test_keyword_arguments.py, first_position of #299</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/462">#462</a> Plan items: session start lists every plan&#39;s claims <span class="quiet">150 lines in 7 files, waits for 7</span>
+<ul>
+<li>Alone it conflicts in test_session_start.py and 3 more</li>
+<li>With those below it, #455 still conflicts in exceptions.py and 3 more</li>
+<li>Builds on claims.md of #456</li>
+<li>Builds on checked_at, client of #458</li>
+<li>Builds on session_or_machine_from_environment of #459</li>
+<li>Builds on claim_report.py, of_plans, of_plans and 5 more of #461</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/380">#380</a> Filter a goal page&#39;s milestones and count them by state <span class="quiet">228 lines in 6 files, waits for 3</span>
+<ul>
+<li>Alone it conflicts in locations.py and 4 more</li>
+<li>With those below it, #235 still conflicts in __main__.py and 30 more</li>
+<li>Builds on goal_page.py, site_goal.html, test_goal_page.py of #235</li>
+<li>Builds on MOVES_TRIAGED, REVIEW_DIFF_REDUCED, RULE_FIXES_LANDED and 5 more of #376</li>
+<li>Builds on FIXES, FIXES of #378</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/379">#379</a> Let a goal carry a description, links and a note on each milestone <span class="quiet">233 lines in 8 files, waits for 2</span>
+<ul>
+<li>Alone it conflicts in site.css and 6 more</li>
+<li>With those below it, #235 still conflicts in __main__.py and 30 more</li>
+<li>Builds on site_goal.html, test_goal_page.py, goal.py and 16 more of #235</li>
+<li>Builds on milestone, milestones of #376</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/489">#489</a> Test review-triage.sh taking a pull request URL and marking files viewed from a fresh clone <span class="quiet">250 lines in 4 files, waits for 3</span>
+<ul>
+<li>Alone it conflicts in test_script.py</li>
+<li>With those below it, #487 still conflicts in commands.py and 7 more</li>
+<li>Builds on test_script.py, InstalledTriage of #486</li>
+<li>Builds on review-triage.sh of #488</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/616">#616</a> Check the names the notes cite in a session-start step <span class="quiet">276 lines in 7 files, waits for 8</span>
+<ul>
+<li>Alone it conflicts in test_session_start.py</li>
+<li>With those below it, #600 still conflicts in conftest.py</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/300">#300</a> Install basstler from a clone of its workspace in review-triage.sh <span class="quiet">277 lines in 6 files, waits for 4</span>
+<ul>
+<li>Alone it conflicts in review-triage.md and 4 more</li>
+<li>With those below it, #487 still conflicts in commands.py and 7 more</li>
+<li>Builds on test_script.py, home of #486</li>
+<li>Builds on review-triage.sh, review-triage.sh of #488</li>
+<li>Builds on call_log of #489</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/601">#601</a> Read the stack settings from the notes the session start fetched <span class="quiet">289 lines in 12 files, waits for 2</span>
+<ul>
+<li>Alone it conflicts in shell_configuration.py</li>
+<li>With those below it, #600 still conflicts in conftest.py</li>
+<li>Builds on from_clone, git of #600</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/312">#312</a> Keep the files seen viewed on the personal-notes branch <span class="quiet">297 lines in 8 files, waits for 4</span>
+<ul>
+<li>Alone it conflicts in review-triage.md and 5 more</li>
+<li>With those below it, #299 still conflicts in directory_tree.py and 48 more</li>
+<li>Builds on viewed_states.py, test_viewed_states.py, from_json and 3 more of #303</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/377">#377</a> Let a goal make a milestone wait for another beyond its plans <span class="quiet">303 lines in 8 files, waits for 2</span>
+<ul>
+<li>Alone it conflicts in site.css and 6 more</li>
+<li>With those below it, #235 still conflicts in __main__.py and 30 more</li>
+<li>Builds on site_goal.html, test_goal_page.py, goal.py and 12 more of #235</li>
+<li>Builds on ACTIONS_MARK_VIEWED, MOVES_TRIAGED, REVIEW_DIFF_REDUCED and 13 more of #376</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/470">#470</a> Record each prompt the user submits through playbook steps <span class="quiet">303 lines in 8 files, waits for 6</span>
+<ul>
+<li>Alone it conflicts in hook_event.py and 2 more</li>
+<li>With those below it, #464 still conflicts in plugin.py and 5 more</li>
+<li>Builds on hook_event.py, HookEvent of #464</li>
+<li>Builds on answer_hook_input of #466</li>
+<li>Builds on print_answer, run_module, StepHook and 2 more of #467</li>
+<li>Builds on RecordHook, RecordStep, HookWarning of #468</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/469">#469</a> Run the playbook&#39;s record steps after a tool call <span class="quiet">317 lines in 9 files, waits for 5</span>
+<ul>
+<li>Alone it conflicts in plugin.py and 3 more</li>
+<li>With those below it, #464 still conflicts in plugin.py and 5 more</li>
+<li>Builds on hook_event.py, HookEvent of #464</li>
+<li>Builds on answer_hook_input, ShellArguments of #466</li>
+<li>Builds on print_answer, run_module, StepHook and 2 more of #467</li>
+<li>Builds on tool_result.py, test_tool_result.py, from_json and 6 more of #468</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/468">#468</a> Add record steps that write down what a tool call did <span class="quiet">344 lines in 6 files, waits for 4</span>
+<ul>
+<li>Alone it conflicts in step_failure.py and 1 more</li>
+<li>With those below it, #464 still conflicts in plugin.py and 5 more</li>
+<li>Builds on step_failure.py, test_step_failure.py, caught and 6 more of #467</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/320">#320</a> Judge python examples in docstrings as code <span class="quiet">346 lines in 10 files, waits for 10</span>
+<ul>
+<li>Alone it conflicts in comparison.py and 2 more</li>
+<li>With those below it, #299 still conflicts in directory_tree.py and 48 more</li>
+<li>Builds on test_keyword_arguments.py, split of #299</li>
+<li>Builds on CODE_CHANGED, CODE_CHANGED of #318</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/620">#620</a> Load the pull request&#39;s progress in a session-start step <span class="quiet">410 lines in 14 files, waits for 12</span>
+<ul>
+<li>Alone it conflicts in test_save_pr_progress.py and 7 more</li>
+<li>With those below it, #618 still conflicts in session-start.sh</li>
+<li>Builds on session_start_steps.py, test_session_start_steps.py, cls and 1 more of #616</li>
+<li>Builds on local_instructions.py of #618</li>
+<li>Builds on PULL_REQUEST_PROGRESS of #619</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/472">#472</a> Stamp at each session&#39;s start which hooks are live in it <span class="quiet">420 lines in 13 files, waits for 8</span>
+<ul>
+<li>Alone it conflicts in locations.py and 7 more</li>
+<li>With those below it, #464 still conflicts in plugin.py and 5 more</li>
+<li>Builds on HookEvent of #464</li>
+<li>Builds on step_failure.py, test_step_failure.py, caught and 3 more of #467</li>
+<li>Builds on record_step.py, from_json, HookWarning of #468</li>
+<li>Builds on session_state.py, SESSIONS, session_id and 5 more of #471</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/323">#323</a> Count docstrings gained or lost as mechanical where a rule says so <span class="quiet">423 lines in 11 files, waits for 10</span>
+<ul>
+<li>Alone it conflicts in comparison.py and 5 more</li>
+<li>With those below it, #299 still conflicts in directory_tree.py and 48 more</li>
+<li>Builds on rules.py, test_rules.py, lines and 2 more of #299</li>
+<li>Builds on shapes.py of #304</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/311">#311</a> Prove an import respelled to the module a re-export reads from <span class="quiet">438 lines in 31 files, waits for 7</span>
+<ul>
+<li>Alone it conflicts in commit_tree.py and 5 more</li>
+<li>With those below it, #299 still conflicts in directory_tree.py and 48 more</li>
+<li>Builds on referents.py, MemberResolver, committed_pull_request of #299</li>
+<li>Builds on head_resolver of #304</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/324">#324</a> Read a signature through a decorator returning a forwarding wrapper <span class="quiet">438 lines in 16 files, waits for 10</span>
+<ul>
+<li>Alone it conflicts in definitions.py and 3 more</li>
+<li>With those below it, #299 still conflicts in directory_tree.py and 48 more</li>
+<li>Builds on definitions.py, signatures.py, test_keyword_arguments.py of #299</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/378">#378</a> Share a goal&#39;s milestones out into lanes, each with its owner <span class="quiet">454 lines in 9 files, waits for 2</span>
+<ul>
+<li>Alone it conflicts in goal_page.py and 7 more</li>
+<li>With those below it, #235 still conflicts in __main__.py and 30 more</li>
+<li>Builds on goal_page.py, site_goal.html, test_goal_page.py and 17 more of #235</li>
+<li>Builds on MOVES_TRIAGED, REVIEW_DIFF_REDUCED, RULE_FIXES_LANDED and 7 more of #376</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/471">#471</a> Let a turn-end step keep the turn going once when it breaks <span class="quiet">456 lines in 10 files, waits for 7</span>
+<ul>
+<li>Alone it conflicts in step_failure.py and 3 more</li>
+<li>With those below it, #464 still conflicts in plugin.py and 5 more</li>
+<li>Builds on step_answer of #465</li>
+<li>Builds on step_failure.py, caught, caught and 3 more of #467</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/466">#466</a> Run the playbook&#39;s tool-call steps before a tool call <span class="quiet">461 lines in 11 files, waits for 2</span>
+<ul>
+<li>Alone it conflicts in plugin.py and 3 more</li>
+<li>With those below it, #464 still conflicts in plugin.py and 5 more</li>
+<li>Builds on tool_call.py, test_tool_call.py, tool_call and 1 more of #464</li>
+<li>Builds on tool_call_steps.py, Refused, ToolCall and 3 more of #465</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/459">#459</a> Plan items: a save may take a stale claim, recording the claim it took <span class="quiet">465 lines in 10 files, waits for 4</span>
+<ul>
+<li>Alone it conflicts in claims.py and 9 more</li>
+<li>With those below it, #455 still conflicts in exceptions.py and 3 more</li>
+<li>Builds on renewed_at, taken_from, ItemClaim and 1 more of #455</li>
+<li>Builds on claims.py, test_claims.py, claims.md and 2 more of #456</li>
+<li>Builds on client, session_or_machine of #457</li>
+<li>Builds on NOT_CHECKED, checked_at, life and 7 more of #458</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/456">#456</a> Plan items: release a claim when its item is not started or done <span class="quiet">467 lines in 9 files, waits for 1</span>
+<ul>
+<li>Alone it conflicts in exceptions.py and 3 more</li>
+<li>With those below it, #455 still conflicts in exceptions.py and 3 more</li>
+<li>Builds on claimed_at, session_or_machine, ItemClaim and 2 more of #455</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/301">#301</a> Review triage: resolve a namespace package&#39;s modules by their project&#39;s src directory <span class="quiet">468 lines in 21 files, waits for 1</span>
+<ul>
+<li>Alone it conflicts in review-triage.md and 8 more</li>
+<li>With those below it, #299 still conflicts in directory_tree.py and 48 more</li>
+<li>Builds on commit_tree.py, test_definition_moves.py, test_script.py and 4 more of #299</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/465">#465</a> Let playbook steps refuse a tool call <span class="quiet">478 lines in 3 files, waits for 1</span>
+<ul>
+<li>Alone it conflicts in tool_call.py and 1 more</li>
+<li>With those below it, #464 still conflicts in plugin.py and 5 more</li>
+<li>Builds on tool_call.py, test_tool_call.py, Allowed and 2 more of #464</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/461">#461</a> Plan items: sort a plan&#39;s claims into yours, others&#39;, stale and not checked <span class="quiet">496 lines in 5 files, waits for 6</span>
+<ul>
+<li>Alone it conflicts in claims.py and 2 more</li>
+<li>With those below it, #455 still conflicts in exceptions.py and 3 more</li>
+<li>Builds on session_or_machine, login, session_or_machine and 6 more of #455</li>
+<li>Builds on claims.py, claims.py of #456</li>
+<li>Builds on is_same_holder, is_same_person, saving_as and 1 more of #457</li>
+<li>Builds on NOT_CHECKED, life, state_of and 8 more of #458</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/473">#473</a> Add basstler hooks check, failing where the hooks are not live <span class="quiet">522 lines in 5 files, waits for 9</span>
+<ul>
+<li>Alone it conflicts in core_contribution.py</li>
+<li>With those below it, #464 still conflicts in plugin.py and 5 more</li>
+<li>Builds on HookEvent of #464</li>
+<li>Builds on caught, caught, StepFailure of #467</li>
+<li>Builds on session_id, user_sessions_directory, user_sessions_directory and 1 more of #471</li>
+<li>Builds on basstler_version, read_registrations, written_at and 3 more of #472</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/458">#458</a> Plan items: tell whether a claim&#39;s holder still shows signs of life <span class="quiet">533 lines in 13 files, waits for 3</span>
+<ul>
+<li>Alone it conflicts in repository.py and 2 more</li>
+<li>With those below it, #455 still conflicts in exceptions.py and 3 more</li>
+<li>Builds on renewed_at, ITEM_CLAIM of #455</li>
+<li>Builds on claims.md of #456</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/618">#618</a> Load the session rules and the personal notes in session-start steps <span class="quiet">552 lines in 11 files, waits for 10</span>
+<ul>
+<li>Alone it conflicts in test_session_start.py and 4 more</li>
+<li>With those below it, #618 still conflicts in session-start.sh</li>
+<li>Builds on local_instructions of #615</li>
+<li>Builds on session_start_steps.py, test_session_start_steps.py of #616</li>
+<li>Builds on read_whole_file_at, commit, path of #617</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/318">#318</a> Name the reason for every file that needs review <span class="quiet">559 lines in 14 files, waits for 9</span>
+<ul>
+<li>Alone it conflicts in comparison.py and 6 more</li>
+<li>With those below it, #299 still conflicts in directory_tree.py and 48 more</li>
+<li>Builds on keyword_arguments.py, tree_matching.py, test_keyword_arguments.py and 3 more of #299</li>
+<li>Builds on head_line of #305</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/604">#604</a> Find and fetch a session&#39;s notes in one process, asking no remote twice <span class="quiet">595 lines in 7 files, waits for 5</span>
+<ul>
+<li>Alone it conflicts in session-start.sh</li>
+<li>With those below it, #600 still conflicts in conftest.py</li>
+<li>Builds on MODULE_FAILING_TO_IMPORT_STUB, MODULE_FAILING_TO_IMPORT_STUB of #559</li>
+<li>Builds on from_clone, git of #600</li>
+<li>Builds on FOLLOWED, NOT_READ, OVERRIDDEN and 18 more of #603</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/457">#457</a> Plan items: save-plan refuses changes to another holder&#39;s claim <span class="quiet">602 lines in 10 files, waits for 2</span>
+<ul>
+<li>Alone it conflicts in claims.py and 7 more</li>
+<li>With those below it, #455 still conflicts in exceptions.py and 3 more</li>
+<li>Builds on renewed_at, session_or_machine, session_or_machine_pattern and 7 more of #455</li>
+<li>Builds on claims.py, test_claims.py, claims.md and 4 more of #456</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/467">#467</a> Share what a hook step kind needs before adding a second one <span class="quiet">611 lines in 13 files, waits for 3</span>
+<ul>
+<li>Alone it conflicts in plugin.py and 4 more</li>
+<li>With those below it, #464 still conflicts in plugin.py and 5 more</li>
+<li>Builds on tool_call.py, test_tool_call.py of #464</li>
+<li>Builds on tools, ToolCall, ToolCallCheck and 1 more of #465</li>
+<li>Builds on answer_hook_input, answer_hook_input of #466</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/309">#309</a> Mark viewed for every reviewer, on their own schedule <span class="quiet">622 lines in 21 files, waits for 4</span>
+<ul>
+<li>Alone it conflicts in repository.py and 9 more</li>
+<li>With those below it, #299 still conflicts in directory_tree.py and 48 more</li>
+<li>Builds on test_command_line.py of #299</li>
+<li>Builds on for_pull_request, ViewedCheckpoints of #303</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/304">#304</a> Review triage: prove a definition moved under a new name mechanical by which head definition reproduces it <span class="quiet">1,037 lines in 35 files, waits for 3</span>
+<ul>
+<li>Alone it conflicts in comparison.py and 10 more</li>
+<li>With those below it, #299 still conflicts in directory_tree.py and 48 more</li>
+<li>Builds on definition_moves.py, member_renames.py, moved_definitions.py and 21 more of #299</li>
+<li>Builds on OwnerImports of #302</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/303">#303</a> Review triage: triage each file from where the viewer last viewed it <span class="quiet">1,352 lines in 27 files, waits for 3</span>
+<ul>
+<li>Alone it conflicts in review-triage.md and 8 more</li>
+<li>With those below it, #299 still conflicts in directory_tree.py and 48 more</li>
+<li>Builds on test_command_line.py, send_retrying, MERGE_BASE and 8 more of #299</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/492">#492</a> Review triage: prove a file mechanical by replaying the code modification plan its commit recorded <span class="quiet">1,392 lines in 64 files, waits for 4</span>
+<ul>
+<li>Alone it conflicts in commands.py and 10 more</li>
+<li>With those below it, #487 still conflicts in commands.py and 7 more</li>
+<li>Builds on test_command_line.py, WORKSPACE_PACKAGES, base_tree and 19 more of #486</li>
+<li>Builds on test_commit_tree.py, GIT_TEXT_ENCODING of #487</li>
+<li>Builds on TriageSummary of #490</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/376">#376</a> Group a goal&#39;s path into milestones <span class="quiet">1,461 lines in 16 files, waits for 1</span>
+<ul>
+<li>Alone it conflicts in __main__.py and 12 more</li>
+<li>With those below it, #235 still conflicts in __main__.py and 30 more</li>
+<li>Builds on site_goal.html, test_goal_page.py, goal.py and 39 more of #235</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/302">#302</a> Review triage: prove a class attribute moved into a like class mechanical where it is read <span class="quiet">1,591 lines in 30 files, waits for 2</span>
+<ul>
+<li>Alone it conflicts in commit_tree.py and 7 more</li>
+<li>With those below it, #299 still conflicts in directory_tree.py and 48 more</li>
+<li>Builds on commit_tree.py, member_renames.py, referents.py and 48 more of #299</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/306">#306</a> Review triage: prove a property read turned into a method call mechanical <span class="quiet">1,740 lines in 57 files, waits for 5</span>
+<ul>
+<li>Alone it conflicts in calls.py and 11 more</li>
+<li>With those below it, #299 still conflicts in directory_tree.py and 48 more</li>
+<li>Builds on calls.py, definitions.py, keyword_arguments.py and 36 more of #299</li>
+<li>Builds on alike, FILE_KEY_SEPARATOR of #302</li>
+<li>Builds on head_line of #305</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/372">#372</a> Add /work-on, routed to the kickoff or resolve skill by recorded state <span class="quiet">1,795 lines in 23 files, waits for 1</span>
+<ul>
+<li>Alone it conflicts in repository.py and 7 more</li>
+<li>With those below it, #371 still conflicts in contribution.py and 2 more</li>
+<li>Builds on PullRequestKickoffSkill of #371</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/490">#490</a> Make review triage faster, show its progress and keep mark-viewed quiet <span class="quiet">2,213 lines in 88 files, waits for 3</span>
+<ul>
+<li>Alone it conflicts in commands.py and 34 more</li>
+<li>With those below it, #487 still conflicts in commands.py and 7 more</li>
+<li>Builds on test_commands.py, commit_tree.py, definition_moves.py and 27 more of #486</li>
+<li>Builds on calls.py, keyword_arguments.py, markdown.py and 16 more of #487</li>
+<li>Builds on referents.py, base_modules, head_modules and 2 more of #488</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/374">#374</a> Work on GitHub issues through /work-on <span class="quiet">2,314 lines in 34 files, waits for 2</span>
+<ul>
+<li>Alone it conflicts in test_command_line.py and 17 more</li>
+<li>With those below it, #371 still conflicts in contribution.py and 2 more</li>
+<li>Builds on issue_reference.py, test_issue_reference.py, work_routing.py and 9 more of #372</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/381">#381</a> Goal features integration: milestones, waits, lanes, description and page filters <span class="quiet">2,620 lines in 22 files, waits for 1</span>
+<ul>
+<li>Alone it conflicts in locations.py and 14 more</li>
+<li>With those below it, #235 still conflicts in __main__.py and 30 more</li>
+<li>Builds on goal_page.py, site_goal.html, test_goal_page.py and 40 more of #235</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/491">#491</a> Review triage: prove a rule fix mechanical by recomputing it on the base <span class="quiet">3,074 lines in 101 files, waits for 4</span>
+<ul>
+<li>Alone it conflicts in directory_tree.py and 29 more</li>
+<li>With those below it, #487 still conflicts in commands.py and 7 more</li>
+<li>Builds on test_definition_moves.py, test_script.py, every_version_parses and 5 more of #486</li>
+<li>Builds on test_signatures.py, conversion, scopes of #487</li>
+<li>Builds on star, review-triage.sh of #488</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/488">#488</a> Review triage: prove a rename of a module-level binding or class attribute mechanical <span class="quiet">3,757 lines in 114 files, waits for 2</span>
+<ul>
+<li>Alone it conflicts in calls.py and 13 more</li>
+<li>With those below it, #487 still conflicts in commands.py and 7 more</li>
+<li>Builds on commit_tree.py, definitions.py, attribute_name and 27 more of #486</li>
+<li>Builds on calls.py, markdown_document.py, name_scopes.py and 26 more of #487</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/238">#238</a> Experiments package: compare receiver inference with mypy, pyright and Pyrefly <span class="quiet">3,849 lines in 37 files, waits for 6</span>
+<ul>
+<li>Alone it conflicts in package_map.py and 9 more</li>
+<li>With those below it, #487 still conflicts in commands.py and 7 more</li>
+<li>Builds on MODULE_DOCUMENTATION, base_definitions, base_tree and 13 more of #486</li>
+<li>Builds on test_keyword_arguments.py, KEYWORD_ARGUMENTS, RECEIVER_TYPE_AMBIGUOUS and 23 more of #487</li>
+<li>Builds on receivers of #488</li>
+<li>Builds on test_rule_fixes.py, test_source_renaming.py, end_column of #495</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/487">#487</a> Review triage: prove keyword-argument changes mechanical <span class="quiet">4,588 lines in 59 files, waits for 1</span>
+<ul>
+<li>Alone it conflicts in commands.py and 9 more</li>
+<li>With those below it, #487 still conflicts in commands.py and 7 more</li>
+<li>Builds on test_commands.py, commit_tree.py, definition_moves.py and 54 more of #486</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/495">#495</a> Split proven mechanical changes out of a pull request, and leave one sample per rename <span class="quiet">5,638 lines in 159 files, waits for 5</span>
+<ul>
+<li>Alone it conflicts in directory_tree.py and 49 more</li>
+<li>With those below it, #487 still conflicts in commands.py and 7 more</li>
+<li>Builds on test_commands.py, definition_moves.py, definitions.py and 44 more of #486</li>
+<li>Builds on test_signatures.py, conversion, scopes and 1 more of #487</li>
+<li>Builds on member_renames.py, test_binding_renames.py, module_text and 6 more of #488</li>
+<li>Builds on add_all of #490</li>
+<li>Builds on file_triager, BaseBranchMergedError, MissingHeadRepositoryError and 1 more of #492</li>
+</ul>
+</li>
+</ul>
+</details>
+</div>
+<p class="quiet">Open a row for its pull requests. Read 2026-12-23 10:37 UTC, against commit 40e16e1b. Nothing was changed: every try was made in memory or in a scratch copy.</p>
+</main>
+</body>
+</html>

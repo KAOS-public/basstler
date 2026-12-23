@@ -53,9 +53,12 @@ class UnstackReport(JSONSerializable, HasRepository, TemplatePage):
         """
         The whole finding in one sentence.
         """
+        proven = len(self.members(Standing.PROVEN))
+        untested = len(self.members(Standing.UNTESTED))
+        more = f"; {untested} more apply, but were not tested" if untested else ""
         return (
-            f"{len(self.order.answers)} of {len(self.answers)} stacked pull requests "
-            f"can go to the default branch without the ones below them"
+            f"{proven} of {len(self.answers)} stacked pull requests are proven to stand "
+            f"on the default branch without the ones below them{more}"
         )
 
     def members(self, standing: Standing) -> tuple[UnstackAnswer, ...]:
