@@ -76,6 +76,7 @@ from basstler_testing.constants.environment import (
     InterpreterStubVariable,
     ServiceControllerStubVariable,
     PullRequestStubVariable,
+    SessionStartStepVariable,
     ScrubbedEnvironmentPrefix,
     SearchPathVariable,
 )
@@ -108,7 +109,7 @@ from basstler_testing.scratch_repository import (
     write_interpreter_wrapper,
 )
 from basstler_testing.script_runner import configuration_value
-from basstler_testing.session_start_steps import Check
+from basstler_testing.session_start_steps import Check, FileCheck
 
 from ..bash_path import BashPath
 
@@ -1609,6 +1610,127 @@ def test_installs_what_is_missing_though_the_record_says_nothing_is(
     assert TextFile(path=call_log).read().splitlines() == [
         uv_installer_call(session_start_repository, **search_path)
     ]
+
+
+def test_an_install_between_two_runs_of_the_steps_loses_no_change_and_no_answer(
+    session_start_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+):
+    """
+    The environment the first run removed is named though the second finds none, and the
+    check answers for what the install left.
+    """
+    project = other_project(session_start_repository)
+    abandoned = environment_of(session_start_repository, project)
+    DirectoryTree(root=project).remove()
+    require_the_uninstallable(session_start_repository)
+    session_start_repository.configuration_output(
+        command=ShellConfigurationFunction.RECORD_COMPLETE_PACKAGE
+    )
+    stub_bin.install(executable_name=PackageManager.UV)
+    call_log = tmp_path / "uv-calls"
+
+    result = run_with_playbook(
+        session_start_repository,
+        PlaybookSnippet.PACKAGE_INSTALL_SEEN,
+        environment={
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+            StubVariable.UV_CALL_LOG: str(call_log),
+            SessionStartStepVariable.CHECKED_FILE: str(call_log),
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert not abandoned.exists()
+    (check,) = (
+        PlaybookFile(project_root=session_start_repository.project_root)
+        .read()
+        .components_of(kind=FileCheck)
+    )
+    assert (
+        summary_value(result.stdout, SummaryLine.ENVIRONMENTS)
+        == AbandonedEnvironmentRemoval.row_of(removed=(abandoned,)).line
+    )
+    assert (
+        SummaryRow(summary_label=check.summary_label, line=check.line).rendered
+        in result.stdout.splitlines()
+    )
+
+
+def test_a_change_is_reported_though_the_run_after_an_install_fails(
+    session_start_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+):
+    """
+    The install writes its call into the playbook, which can no longer be read.
+    """
+    project = other_project(session_start_repository)
+    abandoned = environment_of(session_start_repository, project)
+    DirectoryTree(root=project).remove()
+    require_the_uninstallable(session_start_repository)
+    session_start_repository.configuration_output(
+        command=ShellConfigurationFunction.RECORD_COMPLETE_PACKAGE
+    )
+    stub_bin.install(executable_name=PackageManager.UV)
+    playbook = session_start_repository.project_root / ProjectLocation.PLAYBOOK
+
+    result = run_with_playbook(
+        session_start_repository,
+        PlaybookSnippet.PACKAGE_INSTALL_SEEN,
+        environment={
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+            StubVariable.UV_CALL_LOG: str(playbook),
+            SessionStartStepVariable.CHECKED_FILE: str(playbook),
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert summary_value(result.stdout, SummaryLine.SESSION_START_STEPS) == (
+        summary_message(
+            SummaryMessage.SESSION_START_STEPS_NOT_RUN,
+            f"{SyntaxError.__name__}: invalid syntax",
+            f'"${{BASSTLER_PYTHON}}" -m {basstler.playbook.session_start.__name__}',
+        )
+    )
+    assert (
+        summary_value(result.stdout, SummaryLine.ENVIRONMENTS)
+        == AbandonedEnvironmentRemoval.row_of(removed=(abandoned,)).line
+    )
+
+
+@pytest.mark.parametrize("is_missing", [False, True])
+def test_a_check_and_an_install_record_the_environment_complete(
+    session_start_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    is_missing: bool,
+):
+    """
+    The next session start then looks for nothing itself.
+    """
+    if is_missing:
+        require_the_uninstallable(session_start_repository)
+    stub_bin.install(executable_name=PackageManager.UV)
+    record = Path(
+        session_start_repository.configuration_value(
+            variable_name=ConfigurationVariable.INSTALLED_DECLARATIONS_FILE
+        )
+    )
+    record.unlink()
+
+    result = publish_and_run(
+        session_start_repository,
+        environment={
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path()
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    recorded = TextFile(path=record).read()
+    session_start_repository.configuration_output(
+        command=ShellConfigurationFunction.RECORD_COMPLETE_PACKAGE
+    )
+    assert recorded == TextFile(path=record).read()
 
 
 def test_a_complete_environment_another_session_installs_into_is_not_called_complete(

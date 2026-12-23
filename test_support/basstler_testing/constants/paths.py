@@ -1504,6 +1504,12 @@ class PlaybookSnippet(PathEnumeration):
     installed package.
     """
 
+    PACKAGE_INSTALL_SEEN = DIRECTORY / "package-install-seen"
+    """
+    A project whose playbook module declares the removal of abandoned environments and a
+    check of whether the package was installed, but no look for what is missing.
+    """
+
     SESSION_START_SLOW_UPDATE = DIRECTORY / "session-start-slow-update"
     """
     A project whose playbook module declares a step that takes a while to write what

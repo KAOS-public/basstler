@@ -367,14 +367,21 @@ if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PERSONAL_SETTINGS_PATH}" 2>/de
   fi
 fi
 
-# The playbook's session-start steps, each printing its own row. Never fatal: a runner
-# that cannot run leaves one row saying so.
+# The playbook's session-start steps, each printing its own row, given the arguments. The
+# rows printed so far are read by a run that continues theirs. Never fatal: a runner that
+# cannot run leaves those rows, and one saying so.
+SESSION_START_ROWS=""
 run_session_start_steps() {
-  local errors
+  local errors rows
   errors="$(mktemp)"
-  if ! SESSION_START_ROWS="$(BASSTLER_ENVIRONMENT_DIRECTORY="${BASSTLER_ENVIRONMENT_DIRECTORY}" \
-      "${BASSTLER_PYTHON}" -m "${SESSION_START_MODULE}" < /dev/null 2> "${errors}")"; then
-    SESSION_START_ROWS="  steps:           $(session_start_steps_line_not_run \
+  if rows="$(printf '%s' "${SESSION_START_ROWS}" \
+      | BASSTLER_ENVIRONMENT_DIRECTORY="${BASSTLER_ENVIRONMENT_DIRECTORY}" \
+        "${BASSTLER_PYTHON}" -m "${SESSION_START_MODULE}" "$@" 2> "${errors}")"; then
+    SESSION_START_ROWS="${rows}"
+  else
+    rows="$(session_start_rows_not_labelled "steps" "${SESSION_START_ROWS}")"
+    SESSION_START_ROWS="${rows}${rows:+
+}  steps:           $(session_start_steps_line_not_run \
       "$(tail -n 1 "${errors}")" \
       "\"\${BASSTLER_PYTHON}\" -m ${SESSION_START_MODULE}")"
   fi
@@ -384,10 +391,11 @@ run_session_start_steps() {
 run_session_start_steps
 DEPENDENCIES_ROW="$(session_start_rows_labelled "dependencies" "${SESSION_START_ROWS}")"
 # The record was wrong, or no step looked: ready the package as if there were none, and
-# run the steps again where that installed something.
+# continue the run of the steps where that installed something.
 if [ -z "${SUMMARY_DEPENDENCIES}${DEPENDENCIES_ROW}" ]; then
   ensure_basstler_environment
-  [ "${BASSTLER_PACKAGE_STATE}" != installed ] || run_session_start_steps
+  [ "${BASSTLER_PACKAGE_STATE}" != installed ] \
+    || run_session_start_steps --continues-earlier-run
 fi
 if [ -n "${SUMMARY_DEPENDENCIES}" ]; then
   DEPENDENCIES_ROW="  dependencies:    ${SUMMARY_DEPENDENCIES}"

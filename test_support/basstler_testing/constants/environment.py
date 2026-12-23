@@ -91,6 +91,12 @@ class ConfigurationVariable(StrEnum):
     for.
     """
 
+    INSTALLED_DECLARATIONS_FILE = "BASSTLER_INSTALLED_DECLARATIONS_FILE"
+    """
+    The file recording what the package declared when its environment was last known to
+    hold all of it.
+    """
+
     INSTALL_LOCK = "BASSTLER_INSTALL_LOCK"
     """
     The directory held while the package's environment is installed into.
@@ -243,6 +249,17 @@ class ShellExitStatus(IntEnum):
     COMMAND_NOT_FOUND = 127
     """
     A command bash was asked to run does not exist.
+    """
+
+
+class SessionStartStepVariable(StrEnum):
+    """
+    The environment variables the session-start steps of the tests read.
+    """
+
+    CHECKED_FILE = "BASSTLER_TESTING_CHECKED_FILE"
+    """
+    The file a check says whether it is there.
     """
 
 
