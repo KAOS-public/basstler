@@ -1,0 +1,207 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 11,
+  "duration_ms": 119341,
+  "total_cost_usd": 0.3084347,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 46834,
+   "cache_read_input_tokens": 214907,
+   "output_tokens": 9958,
+   "output_tokens_details": {
+    "thinking_tokens": 5609
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 46834,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1568,
+     "cache_read_input_tokens": 53546,
+     "cache_creation_input_tokens": 224,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 224
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"findings\":[{\"file\":\"homeassistant/components/xbox/config_flow.py\",\"line\":91,\"finding\":\"Reauth still leaves the entry dead if the auth failure happened during setup. The update listener is only registered after a successful setup, and async_update_and_abort does not reload. Reproduced: a SETUP_ERROR entry stays SETUP_ERROR after a new token is written. The behaviour predates this commit, but the commit sets out to make reauth recover. Ask: in the reauth step, call async_schedule_reload after updating (at least when the entry is not LOADED, ideally always), and add an end-to-end reauth test. Reloading always from the flow would also let has_auth_failure and the auth_implementation check be removed.\"},{\"file\":\"homeassistant/components/xbox/__init__.py\",\"line\":68,\"finding\":\"A subentry added or removed during setup can be lost for good. The snapshot is taken after the first refreshes, and the listener is only registered after the platforms are forwarded. Reproduced: a friend added during the status refresh is in the snapshot but was not in the presence fetch, and a later token write causes 0 reloads. Before this commit, the next write would have reloaded and fixed it. Ask: take the snapshot before the first refresh, then compare it once right after registering the listener and schedule a reload if it differs.\"},{\"file\":\"homeassistant/components/xbox/__init__.py\",\"line\":113,\"finding\":\"has_auth_failure() cannot tell a reauth write from any other write. While one coordinator is auth-failed, an hourly token refresh made by another coordinator, or a title or options change, also reloads. If Xbox Live still rejects the account, setup ends in SETUP_ERROR with no listener, so the later reauth is not picked up (see the config_flow finding). This is from reading the code, not reproduced. Ask: trigger the reload from the reauth flow instead of inferring it here.\"},{\"file\":\"homeassistant/components/xbox/api.py\",\"line\":55,\"finding\":\"Re-reading the OAuth token does not clear the cached user_token and xsts_token, which the library keeps until they expire. After a reauth with no reload (no coordinator had failed yet), Xbox Live calls can keep using tokens from the old grant. If those were revoked, a 401 from a data call becomes UpdateFailed. The commit message also overstates the old loop: a rejected user-token request raises HTTPStatusError (ConfigEntryNotReady), not a reauth. Ask: clear user_token and xsts_token when the access token changes and test it, or reload on every reauth, and correct the message.\"},{\"file\":\"homeassistant/components/xbox/coordinator.py\",\"line\":69,\"finding\":\"The OAuth2TokenRequestReauthError arm looks unreachable and has no test. Coordinator requests go through AsyncConfigEntryAuth.refresh_tokens, which converts that error to ConfigEntryAuthFailed. Ask: drop it, or add a test showing the path that raises it.\"},{\"file\":\"homeassistant/components/xbox/__init__.py\",\"line\":94,\"finding\":\"The listener docstring is far longer than AGENTS.md allows ('Keep comments concise'). It repeats what the commit message and has_auth_failure already say. Ask: cut it to one or two lines on the non-obvious constraint.\"},{\"file\":\"homeassistant/components/xbox/api.py\",\"line\":51,\"finding\":\"The four-line comment is too long, and 'instead of continuing to use the one captured when this object was created' justifies the change by reference to the old code, which AGENTS.md forbids. Ask: use one line, such as 'Reauth can replace the token without a reload'.\"},{\"file\":\"tests/components/xbox/test_init.py\",\"line\":285,\"finding\":\"The new listener tests repeat the same setup, patch and assert body about ten times, although AGENTS.md says to merge such tests with pytest.mark.parametrize and pytest.param ids. Ask: one parametrized test for the entry and subentry writes (action plus expected reload count), and one for the two coordinator-failure cases.\"},{\"file\":\"homeassistant/components/xbox/__init__.py\",\"line\":93,\"finding\":\"The PR title, 'Reload Xbox only on subentry change', no longer matches the behaviour: the entry also reloads on an auth_implementation change and after a coordinator auth failure. The second commit-message section still says 'a coordinator is not updating successfully', which the last section replaces. Ask: retitle, for example 'Don't reload Xbox on routine token refresh', and describe only the final behaviour in the PR description.\"}]}",
+  "structured_output": {
+   "findings": [
+    {
+     "file": "homeassistant/components/xbox/config_flow.py",
+     "line": 91,
+     "finding": "Reauth still leaves the entry dead if the auth failure happened during setup. The update listener is only registered after a successful setup, and async_update_and_abort does not reload. Reproduced: a SETUP_ERROR entry stays SETUP_ERROR after a new token is written. The behaviour predates this commit, but the commit sets out to make reauth recover. Ask: in the reauth step, call async_schedule_reload after updating (at least when the entry is not LOADED, ideally always), and add an end-to-end reauth test. Reloading always from the flow would also let has_auth_failure and the auth_implementation check be removed."
+    },
+    {
+     "file": "homeassistant/components/xbox/__init__.py",
+     "line": 68,
+     "finding": "A subentry added or removed during setup can be lost for good. The snapshot is taken after the first refreshes, and the listener is only registered after the platforms are forwarded. Reproduced: a friend added during the status refresh is in the snapshot but was not in the presence fetch, and a later token write causes 0 reloads. Before this commit, the next write would have reloaded and fixed it. Ask: take the snapshot before the first refresh, then compare it once right after registering the listener and schedule a reload if it differs."
+    },
+    {
+     "file": "homeassistant/components/xbox/__init__.py",
+     "line": 113,
+     "finding": "has_auth_failure() cannot tell a reauth write from any other write. While one coordinator is auth-failed, an hourly token refresh made by another coordinator, or a title or options change, also reloads. If Xbox Live still rejects the account, setup ends in SETUP_ERROR with no listener, so the later reauth is not picked up (see the config_flow finding). This is from reading the code, not reproduced. Ask: trigger the reload from the reauth flow instead of inferring it here."
+    },
+    {
+     "file": "homeassistant/components/xbox/api.py",
+     "line": 55,
+     "finding": "Re-reading the OAuth token does not clear the cached user_token and xsts_token, which the library keeps until they expire. After a reauth with no reload (no coordinator had failed yet), Xbox Live calls can keep using tokens from the old grant. If those were revoked, a 401 from a data call becomes UpdateFailed. The commit message also overstates the old loop: a rejected user-token request raises HTTPStatusError (ConfigEntryNotReady), not a reauth. Ask: clear user_token and xsts_token when the access token changes and test it, or reload on every reauth, and correct the message."
+    },
+    {
+     "file": "homeassistant/components/xbox/coordinator.py",
+     "line": 69,
+     "finding": "The OAuth2TokenRequestReauthError arm looks unreachable and has no test. Coordinator requests go through AsyncConfigEntryAuth.refresh_tokens, which converts that error to ConfigEntryAuthFailed. Ask: drop it, or add a test showing the path that raises it."
+    },
+    {
+     "file": "homeassistant/components/xbox/__init__.py",
+     "line": 94,
+     "finding": "The listener docstring is far longer than AGENTS.md allows ('Keep comments concise'). It repeats what the commit message and has_auth_failure already say. Ask: cut it to one or two lines on the non-obvious constraint."
+    },
+    {
+     "file": "homeassistant/components/xbox/api.py",
+     "line": 51,
+     "finding": "The four-line comment is too long, and 'instead of continuing to use the one captured when this object was created' justifies the change by reference to the old code, which AGENTS.md forbids. Ask: use one line, such as 'Reauth can replace the token without a reload'."
+    },
+    {
+     "file": "tests/components/xbox/test_init.py",
+     "line": 285,
+     "finding": "The new listener tests repeat the same setup, patch and assert body about ten times, although AGENTS.md says to merge such tests with pytest.mark.parametrize and pytest.param ids. Ask: one parametrized test for the entry and subentry writes (action plus expected reload count), and one for the two coordinator-failure cases."
+    },
+    {
+     "file": "homeassistant/components/xbox/__init__.py",
+     "line": 93,
+     "finding": "The PR title, 'Reload Xbox only on subentry change', no longer matches the behaviour: the entry also reloads on an auth_implementation change and after a coordinator auth failure. The second commit-message section still says 'a coordinator is not updating successfully', which the last section replaces. Ask: retitle, for example 'Don't reload Xbox on routine token refresh', and describe only the final behaviour in the PR description."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git show HEAD && ls && ls homeassistant/components/xbox tests/components/xbox"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/homeassistant/components/xbox && cat __init__.py api.py coordinator.py; cat config_flow.py; cat entity.py; cat CLAUDE.md /work/repository/AGENTS.md"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python -m pytest tests/components/xbox -q 2>&1 | tail -15; grep -n \"def async_update_and_abort\\|def async_update_reload_and_abort\\|def _async_update_reload\\|update_listeners\\|def async_schedule_reload\\|def _async_schedule_save\\|def _async_update_entry\\b\" -A3 homeassistant/config_entries.py | head -120; python -c \"import pythonxbox,inspect; from pythonxbox.authentication.manager import AuthenticationManager as A; print(inspect.getsource(A))\""
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 180,520p homeassistant/helpers/update_coordinator.py; grep -n \"async def async_ensure_token_valid\" -B3 -A30 homeassistant/helpers/config_entry_oauth2_flow.py; grep -rn \"async_get_image\\|AuthenticationException\\|refresh_tokens\\|client\\.session\\|auth\\.\" homeassistant/components/xbox"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/homeassistant/components/xbox && cat api.py; sed -n 70,460p coordinator.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/homeassistant && cat components/xbox/config_flow.py | sed -n 1,200p; sed -n 100,200p components/xbox/__init__.py; sed -n 3550,3615p config_entries.py; sed -n 2464,2490p config_entries.py; sed -n 520,640p helpers/update_coordinator.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; git status --short; cat AGENTS.md; ruff check homeassistant/components/xbox tests/components/xbox; ruff format --check homeassistant/components/xbox tests/components/xbox\nmkdir -p /tmp/rv && cp -r homeassistant tests pyproject.toml /tmp/rv/ && cat > /tmp/rv/tests/components/xbox/test_zz.py <<'EOF'\nfrom datetime import timedelta\nfrom unittest.mock import AsyncMock\nfrom httpx import HTTPStatusError, Request, Response\nfrom homeassistant.components.xbox.const import DOMAIN\nfrom homeassistant.config_entries import ConfigEntryState\nfrom homeassistant.exceptions import ConfigEntryAuthFailed\nfrom tests.common import MockConfigEntry\n\nasync def test_reauth_after_setup_auth_failure(hass, config_entry, xbox_live_client):\n    config_entry.add_to_hass(hass)\n    xbox_live_client.smartglass.get_console_list.side_effect = ConfigEntryAuthFailed\n    await hass.config_entries.async_setup(config_entry.entry_id)\n    await hass.async_block_till_done()\n    xbox_live_client.smartglass.get_console_list.side_effect = None\n    hass.config_entries.async_update_entry(config_entry, data={**config_entry.data, \"token\": {**config_entry.data[\"token\"], \"access_token\": \"new\"}})\n    await hass.async_block_till_done()\n    print(\"STATE after reauth write\", config_entry.state)\n\nasync def test_subentry_removed_during_setup(hass, config_entry, xbox_live_client):\n    config_entry.add_to_hass(hass)\n    sid = next(iter(config_entry.subentries))\n    orig = xbox_live_client.people.get_friends_own.return_value\n    async def f(*a, **k):\n        if sid in config_entry.subentries:\n            hass.config_entries.async_remove_subentry(config_entry, sid)\n        return orig\n    xbox_live_client.people.get_friends_own.side_effect = f\n    await hass.config_entries.async_setup(config_entry.entry_id)\n    await hass.async_block_till_done()\n    print(\"SNAPSHOT\", config_entry.runtime_data.subentries.keys(), list(config_entry.runtime_data.presence.data.presence))\nEOF\ncd /tmp/rv && python -m pytest tests/components/xbox/test_zz.py -q -s -p no:cacheprovider 2>&1 | grep -E \"STATE|SNAPSHOT|passed|failed|Error\" | head -20"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /tmp/rv && cat >> tests/components/xbox/test_zz.py <<'EOF'\n\nasync def test_late_add(hass, config_entry, xbox_live_client):\n    import asyncio\n    from types import MappingProxyType\n    from unittest.mock import patch\n    from homeassistant.config_entries import ConfigSubentry\n    config_entry.add_to_hass(hass)\n    ret = xbox_live_client.smartglass.get_console_status.return_value\n    done = []\n    async def f(*a, **k):\n        for _ in range(20):\n            await asyncio.sleep(0)\n        if not done:\n            done.append(1)\n            hass.config_entries.async_add_subentry(config_entry, ConfigSubentry(data=MappingProxyType({}), subentry_type=\"friend\", title=\"late\", unique_id=\"999\"))\n        return ret\n    xbox_live_client.smartglass.get_console_status.side_effect = f\n    await hass.config_entries.async_setup(config_entry.entry_id)\n    await hass.async_block_till_done()\n    with patch(\"homeassistant.config_entries.ConfigEntries.async_reload\") as r:\n        hass.config_entries.async_update_entry(config_entry, data={**config_entry.data, \"token\": {**config_entry.data[\"token\"], \"access_token\": \"n\"}})\n        await hass.async_block_till_done()\n    print(\"LATE in snapshot\", any(s[\"unique_id\"] == \"999\" for s in config_entry.runtime_data.subentries.values()), \"reloads\", r.call_count)\nEOF\npython -m pytest tests/components/xbox/test_zz.py -q -s -p no:cacheprovider -k late 2>&1 | grep -E \"LATE|passed|failed|Error\" | head; grep -n \"\" /work/repository/homeassistant/components/xbox/__init__.py | sed -n '64,116p'; grep -n \"async_update_and_abort\" /work/repository/homeassistant/components/xbox/config_flow.py; grep -n \"self.oauth = self._get\\|# The token in\" /work/repository/homeassistant/components/xbox/api.py; grep -n \"def has_auth\\|OAuth2TokenRequestReauthError),\" /work/repository/homeassistant/components/xbox/coordinator.py; grep -n \"^async def test_\\|def test_\" /work/repository/tests/components/xbox/test_init.py | tail -10; rm -rf /tmp/rv"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git status --short && echo ---end"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "findings": [
+     {
+      "file": "homeassistant/components/xbox/config_flow.py",
+      "line": 91,
+      "finding": "Reauth still leaves the entry dead if the auth failure happened during setup. The update listener is only registered after a successful setup, and async_update_and_abort does not reload. Reproduced: a SETUP_ERROR entry stays SETUP_ERROR after a new token is written. The behaviour predates this commit, but the commit sets out to make reauth recover. Ask: in the reauth step, call async_schedule_reload after updating (at least when the entry is not LOADED, ideally always), and add an end-to-end reauth test. Reloading always from the flow would also let has_auth_failure and the auth_implementation check be removed."
+     },
+     {
+      "file": "homeassistant/components/xbox/__init__.py",
+      "line": 68,
+      "finding": "A subentry added or removed during setup can be lost for good. The snapshot is taken after the first refreshes, and the listener is only registered after the platforms are forwarded. Reproduced: a friend added during the status refresh is in the snapshot but was not in the presence fetch, and a later token write causes 0 reloads. Before this commit, the next write would have reloaded and fixed it. Ask: take the snapshot before the first refresh, then compare it once right after registering the listener and schedule a reload if it differs."
+     },
+     {
+      "file": "homeassistant/components/xbox/__init__.py",
+      "line": 113,
+      "finding": "has_auth_failure() cannot tell a reauth write from any other write. While one coordinator is auth-failed, an hourly token refresh made by another coordinator, or a title or options change, also reloads. If Xbox Live still rejects the account, setup ends in SETUP_ERROR with no listener, so the later reauth is not picked up (see the config_flow finding). This is from reading the code, not reproduced. Ask: trigger the reload from the reauth flow instead of inferring it here."
+     },
+     {
+      "file": "homeassistant/components/xbox/api.py",
+      "line": 55,
+      "finding": "Re-reading the OAuth token does not clear the cached user_token and xsts_token, which the library keeps until they expire. After a reauth with no reload (no coordinator had failed yet), Xbox Live calls can keep using tokens from the old grant. If those were revoked, a 401 from a data call becomes UpdateFailed. The commit message also overstates the old loop: a rejected user-token request raises HTTPStatusError (ConfigEntryNotReady), not a reauth. Ask: clear user_token and xsts_token when the access token changes and test it, or reload on every reauth, and correct the message."
+     },
+     {
+      "file": "homeassistant/components/xbox/coordinator.py",
+      "line": 69,
+      "finding": "The OAuth2TokenRequestReauthError arm looks unreachable and has no test. Coordinator requests go through AsyncConfigEntryAuth.refresh_tokens, which converts that error to ConfigEntryAuthFailed. Ask: drop it, or add a test showing the path that raises it."
+     },
+     {
+      "file": "homeassistant/components/xbox/__init__.py",
+      "line": 94,
+      "finding": "The listener docstring is far longer than AGENTS.md allows ('Keep comments concise'). It repeats what the commit message and has_auth_failure already say. Ask: cut it to one or two lines on the non-obvious constraint."
+     },
+     {
+      "file": "homeassistant/components/xbox/api.py",
+      "line": 51,
+      "finding": "The four-line comment is too long, and 'instead of continuing to use the one captured when this object was created' justifies the change by reference to the old code, which AGENTS.md forbids. Ask: use one line, such as 'Reauth can replace the token without a reload'."
+     },
+     {
+      "file": "tests/components/xbox/test_init.py",
+      "line": 285,
+      "finding": "The new listener tests repeat the same setup, patch and assert body about ten times, although AGENTS.md says to merge such tests with pytest.mark.parametrize and pytest.param ids. Ask: one parametrized test for the entry and subentry writes (action plus expected reload count), and one for the two coordinator-failure cases."
+     },
+     {
+      "file": "homeassistant/components/xbox/__init__.py",
+      "line": 93,
+      "finding": "The PR title, 'Reload Xbox only on subentry change', no longer matches the behaviour: the entry also reloads on an auth_implementation change and after a coordinator auth failure. The second commit-message section still says 'a coordinator is not updating successfully', which the last section replaces. Ask: retitle, for example 'Don't reload Xbox on routine token refresh', and describe only the final behaviour in the PR description."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 120.0,
+ "case": "core-181228",
+ "arm": "B",
+ "edits": ""
+}
