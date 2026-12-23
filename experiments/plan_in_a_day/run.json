@@ -27,9 +27,10 @@
         "packages/stack/src/basstler/maintenance/board.py",
         "packages/stack/src/basstler/stack/model.py",
         "packages/stack/tests/stack/test_model.py",
+        "test_support/basstler_testing/dataset/actions-budget/workflows/conditional-cancellation.yml",
         "test_support/basstler_testing/project_declaration.py"
       ],
-      "changed_lines": 1095,
+      "changed_lines": 1124,
       "steps": [
         {
           "stage": "being built",
@@ -48,6 +49,24 @@
           "at": "2026-12-23T12:09:45.071268Z",
           "commit": "ae8322dd39edd6e66ce6e925e0234d275b138d44",
           "note": ""
+        },
+        {
+          "stage": "to be fixed",
+          "at": "2026-12-23T12:56:25.829225Z",
+          "commit": "ae8322dd39edd6e66ce6e925e0234d275b138d44",
+          "note": "an expression for cancel-in-progress was refused"
+        },
+        {
+          "stage": "waits for its judge",
+          "at": "2026-12-23T12:56:28.159919Z",
+          "commit": "fda1a8b9aa365975fbbe94a5b0f64cccd0ceb116",
+          "note": "tests of the packages the correction touches"
+        },
+        {
+          "stage": "fit to be merged",
+          "at": "2026-12-23T12:56:28.159966Z",
+          "commit": "fda1a8b9aa365975fbbe94a5b0f64cccd0ceb116",
+          "note": "the judge's conditions are met, which only the builder checked"
         }
       ]
     },
@@ -55,7 +74,9 @@
       "identifier": "report-key-models",
       "title": "Command reports are dataclasses, and tests read them through those",
       "touched_paths": [
+        "packages/basstler/tests/plan/item_bootstrap/test_branch_items.py",
         "packages/basstler/tests/plan/item_bootstrap/test_command_line.py",
+        "packages/basstler/tests/plan/item_bootstrap/test_open.py",
         "packages/core/src/basstler/exit_status.py",
         "packages/github/src/basstler/github/actions_usage.py",
         "packages/github/src/basstler/github/release_version.py",
@@ -82,7 +103,7 @@
         "packages/stack/tests/maintenance/test_promotion_context.py",
         "packages/stack/tests/maintenance/test_report.py"
       ],
-      "changed_lines": 1250,
+      "changed_lines": 1313,
       "steps": [
         {
           "stage": "being built",
@@ -101,20 +122,113 @@
           "at": "2026-12-23T12:18:37.183066Z",
           "commit": "da26d7e5a2ed09ed24301ac981f0abcaca2bc218",
           "note": ""
+        },
+        {
+          "stage": "to be fixed",
+          "at": "2026-12-23T12:56:26.102248Z",
+          "commit": "da26d7e5a2ed09ed24301ac981f0abcaca2bc218",
+          "note": "a printed key was gone; numeric blockers refused; two tests weaker"
+        },
+        {
+          "stage": "waits for its judge",
+          "at": "2026-12-23T12:56:28.494686Z",
+          "commit": "aa1d563525a10ab604e877e18575e1b570244081",
+          "note": "tests of the packages the correction touches"
+        },
+        {
+          "stage": "fit to be merged",
+          "at": "2026-12-23T12:56:28.494745Z",
+          "commit": "aa1d563525a10ab604e877e18575e1b570244081",
+          "note": "the judge's conditions are met, which only the builder checked"
         }
       ]
     },
     {
       "identifier": "pull-request-record-model",
       "title": "Fork pull requests are a pydantic model, not a dict read through PullRequestField",
-      "touched_paths": [],
-      "changed_lines": null,
+      "touched_paths": [
+        "packages/basstler/tests/setup/test_personal_notes.py",
+        "packages/core/src/basstler/json_model.py",
+        "packages/github/src/basstler/github/pull_request_record.py",
+        "packages/github/src/basstler/github/pull_request_source.py",
+        "packages/github/src/basstler/github/pull_request_state.py",
+        "packages/github/src/basstler/github/repository_access.py",
+        "packages/github/src/basstler/github/wire_form.py",
+        "packages/github/tests/github/test_pull_request_record.py",
+        "packages/github/tests/github/test_pull_request_source.py",
+        "packages/github/tests/github/test_pull_request_state.py",
+        "packages/hub/src/basstler/plan_site/site_vocabulary.py",
+        "packages/hub/src/basstler/templates/site_live_progress.js",
+        "packages/hub/src/basstler/templates/site_live_state.js",
+        "packages/hub/src/basstler/templates/site_plan.html",
+        "packages/hub/src/basstler/templates/site_plan_pull_request_recheck.js",
+        "packages/hub/tests/plan_site/test_build_site.py",
+        "packages/hub/tests/plan_site/test_draft_recheck.py",
+        "packages/hub/tests/plan_site/test_live_item_records.py",
+        "packages/hub/tests/plan_site/test_live_progress.py",
+        "packages/hub/tests/plan_site/test_live_states.py",
+        "packages/hub/tests/plan_site/test_promotion_recheck.py",
+        "packages/notes/src/basstler/personal_notes/git_identity.py",
+        "packages/notes/src/basstler/personal_notes/progress_notes.py",
+        "packages/notes/tests/personal_notes/test_git_identity.py",
+        "packages/notes/tests/personal_notes/test_progress_notes.py",
+        "packages/notes/tests/setup/test_session_checks.py",
+        "packages/plan/src/basstler/plan/item_bootstrap/opening.py",
+        "packages/plan/tests/plan/test_dependency_pull_requests.py",
+        "packages/plan/tests/plan/test_merged_items.py",
+        "packages/plan/tests/plan/test_model_scale_command.py",
+        "packages/reviews/src/basstler/upstream_reviews/action/open_pull_requests.py",
+        "packages/stack/src/basstler/maintenance/board.py",
+        "packages/stack/src/basstler/maintenance/promotion.py",
+        "packages/stack/src/basstler/maintenance/promotion_context.py",
+        "packages/stack/src/basstler/maintenance/restack_steps.py",
+        "packages/stack/src/basstler/maintenance/upstream_pull_request_synchronization.py",
+        "packages/stack/tests/maintenance/recorded_fork.py",
+        "packages/stack/tests/maintenance/test_board.py",
+        "test_support/basstler_testing/constants/paths.py",
+        "test_support/basstler_testing/dataset/pull-requests-by-branch.json",
+        "test_support/basstler_testing/dataset/rest-pull-request-read-alone.json",
+        "test_support/basstler_testing/github/listed_repository.py",
+        "test_support/basstler_testing/github/pull_request_api.py",
+        "test_support/basstler_testing/maintenance/fork.py"
+      ],
+      "changed_lines": 1473,
       "steps": [
         {
           "stage": "waits for its judge",
           "at": "2026-12-23T12:09:31.184685Z",
           "commit": null,
           "note": "5c7f1d590"
+        },
+        {
+          "stage": "tests failed",
+          "at": "2026-12-23T12:29:17.807973Z",
+          "commit": "5c7f1d590e1cc7ac74d0b668632b24ee0cdcbe3a",
+          "note": ""
+        },
+        {
+          "stage": "waits for its judge",
+          "at": "2026-12-23T12:56:28.771474Z",
+          "commit": null,
+          "note": "failed only as another run removed its temporary folder"
+        },
+        {
+          "stage": "to be fixed",
+          "at": "2026-12-23T12:56:28.771499Z",
+          "commit": null,
+          "note": "a null head crashed; a name taken twice; no real answer read"
+        },
+        {
+          "stage": "waits for its judge",
+          "at": "2026-12-23T12:56:28.773691Z",
+          "commit": "dec000b1717e420d54244e3b7398e9440f159d43",
+          "note": "tests of the packages the correction touches"
+        },
+        {
+          "stage": "fit to be merged",
+          "at": "2026-12-23T12:56:28.773731Z",
+          "commit": "dec000b1717e420d54244e3b7398e9440f159d43",
+          "note": "the judge's conditions are met, which only the builder checked"
         }
       ]
     },
@@ -128,7 +242,7 @@
         "packages/hub/src/basstler/templates/plan_site_store_token_command.sh",
         "packages/hub/tests/plan_site/test_template_values.py"
       ],
-      "changed_lines": 266,
+      "changed_lines": 265,
       "steps": [
         {
           "stage": "being built",
@@ -141,6 +255,24 @@
           "at": "2026-12-23T11:16:08.258560Z",
           "commit": "6b1c73bc4d9cbb6886f92d47c6b6e7f9c8b98fe2",
           "note": ""
+        },
+        {
+          "stage": "to be fixed",
+          "at": "2026-12-23T12:56:24.430567Z",
+          "commit": "6b1c73bc4d9cbb6886f92d47c6b6e7f9c8b98fe2",
+          "note": "a stray blank line; rendered output identical"
+        },
+        {
+          "stage": "waits for its judge",
+          "at": "2026-12-23T12:56:26.640109Z",
+          "commit": "0a8735ef30cf716a91746885065ce822f0280960",
+          "note": "tests of the packages the correction touches"
+        },
+        {
+          "stage": "fit to be merged",
+          "at": "2026-12-23T12:56:26.640176Z",
+          "commit": "0a8735ef30cf716a91746885065ce822f0280960",
+          "note": "the judge's conditions are met, which only the builder checked"
         }
       ]
     },
@@ -226,12 +358,13 @@
         "packages/hub/tests/plan_site/test_site_workflow_refresh.py",
         "packages/hub/tests/plan_site/test_token_storage.py",
         "packages/notes/src/basstler/setup/steps.py",
+        "packages/reviews/src/basstler/upstream_reviews/readers.py",
         "packages/rules/src/basstler/code_rules/rules/code_quality.py",
         "packages/stack/src/basstler/stack/exceptions.py",
         "packages/stack/src/basstler/stack/settings.py",
         "packages/stack/tests/stack/test_settings.py"
       ],
-      "changed_lines": 326,
+      "changed_lines": 304,
       "steps": [
         {
           "stage": "being built",
@@ -244,6 +377,24 @@
           "at": "2026-12-23T10:48:00.242800Z",
           "commit": "2e229a033e1a5b1c0950c2d57393d0c0dd2ea8a0",
           "note": ""
+        },
+        {
+          "stage": "to be fixed",
+          "at": "2026-12-23T12:56:24.960247Z",
+          "commit": "2e229a033e1a5b1c0950c2d57393d0c0dd2ea8a0",
+          "note": "two fields repeat their type's name; one class not explained"
+        },
+        {
+          "stage": "waits for its judge",
+          "at": "2026-12-23T12:56:27.311687Z",
+          "commit": "1471d457bccebf63636c7491159d2c7534612d99",
+          "note": "tests of the packages the correction touches"
+        },
+        {
+          "stage": "fit to be merged",
+          "at": "2026-12-23T12:56:27.311734Z",
+          "commit": "1471d457bccebf63636c7491159d2c7534612d99",
+          "note": "the judge's conditions are met, which only the builder checked"
         }
       ]
     },
@@ -252,12 +403,11 @@
       "title": "Declare remote_root once, in a HasRemoteRoot mixin",
       "touched_paths": [
         "packages/github/src/basstler/github/repository.py",
-        "packages/hub/src/basstler/plan_site/__main__.py",
         "packages/hub/src/basstler/plan_site/local_repositories.py",
         "packages/hub/src/basstler/plan_site/publication.py",
         "packages/plan/src/basstler/plan/other_repository_plans.py"
       ],
-      "changed_lines": 127,
+      "changed_lines": 41,
       "steps": [
         {
           "stage": "being built",
@@ -270,6 +420,24 @@
           "at": "2026-12-23T11:03:12.155285Z",
           "commit": "9122947a2206d2d6e93395d8204166f770a54cf9",
           "note": ""
+        },
+        {
+          "stage": "to be fixed",
+          "at": "2026-12-23T12:56:24.079125Z",
+          "commit": "9122947a2206d2d6e93395d8204166f770a54cf9",
+          "note": "freezing the site classes made the site read late; only the three classes frozen already"
+        },
+        {
+          "stage": "waits for its judge",
+          "at": "2026-12-23T12:56:26.368105Z",
+          "commit": "74c60b86e207dde5b1f0ee57cf07450d1c672e1c",
+          "note": "tests of the packages the correction touches"
+        },
+        {
+          "stage": "fit to be merged",
+          "at": "2026-12-23T12:56:26.368198Z",
+          "commit": "74c60b86e207dde5b1f0ee57cf07450d1c672e1c",
+          "note": "the judge's conditions are met, which only the builder checked"
         }
       ]
     },
@@ -290,16 +458,14 @@
         "packages/hub/src/basstler/plan_site/hub.py",
         "packages/hub/src/basstler/plan_site/hub_page.py",
         "packages/hub/src/basstler/plan_site/plan_page.py",
-        "packages/plan/src/basstler/plan/model.py",
         "packages/plan/src/basstler/plan/structure.py",
         "packages/recommender/src/basstler/recommender/priority_policy.py",
         "packages/recommender/src/basstler/recommender/task_source.py",
         "packages/recommender/src/basstler/recommender/work_task.py",
         "packages/rules/src/basstler/code_rules/rule.py",
-        "packages/rules/src/basstler/code_rules/rules/code_quality.py",
-        "packages/stack/src/basstler/maintenance/promotion_context.py"
+        "packages/rules/src/basstler/code_rules/rules/code_quality.py"
       ],
-      "changed_lines": 312,
+      "changed_lines": 299,
       "steps": [
         {
           "stage": "being built",
@@ -312,6 +478,24 @@
           "at": "2026-12-23T11:46:23.914638Z",
           "commit": "8a4ef76ffb6b5b9c101e3ec587ffb4ba66225cda",
           "note": ""
+        },
+        {
+          "stage": "to be fixed",
+          "at": "2026-12-23T12:56:25.539079Z",
+          "commit": "8a4ef76ffb6b5b9c101e3ec587ffb4ba66225cda",
+          "note": "a report's key order changed; three titles declared twice"
+        },
+        {
+          "stage": "waits for its judge",
+          "at": "2026-12-23T12:56:27.865404Z",
+          "commit": "a5f6394ab7c2dd1e2c40468605c74f0337ac979d",
+          "note": "tests of the packages the correction touches"
+        },
+        {
+          "stage": "fit to be merged",
+          "at": "2026-12-23T12:56:27.865450Z",
+          "commit": "a5f6394ab7c2dd1e2c40468605c74f0337ac979d",
+          "note": "the judge's conditions are met, which only the builder checked"
         }
       ]
     },
@@ -336,11 +520,12 @@
         "packages/github/src/basstler/github/account.py",
         "packages/github/src/basstler/github/rest_models.py",
         "packages/github/src/basstler/github/review_models.py",
+        "packages/github/tests/github/test_account.py",
         "packages/notes/src/basstler/review_comments/owner_words.py",
         "packages/notes/tests/review_comments/test_owner_words.py",
         "packages/reviews/tests/upstream_reviews/test_validated_models.py"
       ],
-      "changed_lines": 95,
+      "changed_lines": 119,
       "steps": [
         {
           "stage": "being built",
@@ -353,6 +538,24 @@
           "at": "2026-12-23T10:29:11.369050Z",
           "commit": "9e6913bfcf903b214188677bdefdd620b44efe60",
           "note": ""
+        },
+        {
+          "stage": "fit to be merged",
+          "at": "2026-12-23T12:56:24.688988Z",
+          "commit": "9e6913bfcf903b214188677bdefdd620b44efe60",
+          "note": "add a test of a deleted account on an issue"
+        },
+        {
+          "stage": "waits for its judge",
+          "at": "2026-12-23T12:56:27.024790Z",
+          "commit": "51ae8962fe47ace38d769166239b00b0838c81dd",
+          "note": "tests of the packages the correction touches"
+        },
+        {
+          "stage": "fit to be merged",
+          "at": "2026-12-23T12:56:27.024841Z",
+          "commit": "51ae8962fe47ace38d769166239b00b0838c81dd",
+          "note": "the judge's conditions are met, which only the builder checked"
         }
       ]
     },
@@ -363,17 +566,24 @@
         "packages/basstler/tests/hooks/test_plan_updates_since.py",
         "packages/github/src/basstler/github/actions_usage.py",
         "packages/github/src/basstler/github/issue.py",
+        "packages/github/src/basstler/github/queries/review_threads_page.graphql",
         "packages/github/src/basstler/github/rest_models.py",
         "packages/github/src/basstler/github/review_models.py",
+        "packages/github/src/basstler/github/states.py",
         "packages/github/src/basstler/github/timestamp.py",
+        "packages/github/tests/github/test_timestamp.py",
         "packages/notes/src/basstler/review_comments/owner_words.py",
         "packages/notes/tests/review_comments/test_owner_words.py",
         "packages/plan/src/basstler/plan/item_live_state.py",
         "packages/plan/tests/plan/test_item_live_state.py",
+        "packages/reviews/src/basstler/upstream_reviews/readers.py",
         "packages/reviews/src/basstler/upstream_reviews/report.py",
-        "packages/reviews/tests/upstream_reviews/test_command_line.py"
+        "packages/reviews/tests/upstream_reviews/test_command_line.py",
+        "test_support/basstler_testing/dataset/upstream-review-responses/pull_request_page_one.json",
+        "test_support/basstler_testing/dataset/upstream-review-responses/pull_request_page_two.json",
+        "test_support/basstler_testing/dataset/upstream-review-responses/pull_request_without_checks.json"
       ],
-      "changed_lines": 121,
+      "changed_lines": 306,
       "steps": [
         {
           "stage": "being built",
@@ -386,6 +596,24 @@
           "at": "2026-12-23T11:28:42.728499Z",
           "commit": "9554e96032b34e97255b3576c943f93053b60dda",
           "note": ""
+        },
+        {
+          "stage": "to be fixed",
+          "at": "2026-12-23T12:56:25.243008Z",
+          "commit": "9554e96032b34e97255b3576c943f93053b60dda",
+          "note": "times outside UTC; an unsubmitted review could be posted"
+        },
+        {
+          "stage": "waits for its judge",
+          "at": "2026-12-23T12:56:27.587516Z",
+          "commit": "b54ac483c94eaed7241fff36a5deda6baa5eb115",
+          "note": "tests of the packages the correction touches"
+        },
+        {
+          "stage": "fit to be merged",
+          "at": "2026-12-23T12:56:27.587558Z",
+          "commit": "b54ac483c94eaed7241fff36a5deda6baa5eb115",
+          "note": "the judge's conditions are met, which only the builder checked"
         }
       ]
     }
