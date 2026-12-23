@@ -59,6 +59,16 @@ def test_an_encoding_passed_by_position_is_not_reported():
     )
 
 
+def test_a_compressed_file_is_text_only_where_its_mode_says_so():
+    """
+    It is opened for bytes by default, and its encoding is the fourth argument.
+    """
+    snippet = MarkedSnippet(path=LocaleEncodingSnippet.COMPRESSED_FILES)
+    assert (
+        snippet.reported_lines(checker=LocaleEncodingChecker()) == snippet.marked_lines
+    )
+
+
 # %% calls that are not of open
 
 
