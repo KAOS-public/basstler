@@ -1,0 +1,1 @@
+Before you answer, find the callers of each changed function, write down what they rely on (accepted inputs, results for every kind of input, order, errors, side effects), and check each of these against the code after the change.
