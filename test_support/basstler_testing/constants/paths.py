@@ -1470,6 +1470,54 @@ class RuleFixExample(PathEnumeration):
     """
 
 
+class ProjectToFix(PathEnumeration):
+    """
+    Projects whose code breaks the same rules, each holding its metadata and a
+    :class:`RuleFixExampleFile` of each kind.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "fixes-by-project"
+    """
+    The directory holding them.
+    """
+
+    WITHOUT_BASSTLER = DIRECTORY / "without-basstler"
+    """
+    A project that does not name basstler.
+    """
+
+    DEVELOPING_WITH_BASSTLER = DIRECTORY / "developing-with-basstler"
+    """
+    A project whose development alone needs basstler.
+    """
+
+    REQUIRING_BASSTLER = DIRECTORY / "requiring-basstler"
+    """
+    A project whose code needs basstler.
+    """
+
+
+class ProjectMetadataSnippets(PathEnumeration):
+    """
+    Directories of ``pyproject.toml`` texts, by what they tell of basstler.
+    """
+
+    DIRECTORY = ProjectToFix.DIRECTORY / "metadata"
+    """
+    The directory holding them.
+    """
+
+    NAMING_BASSTLER = DIRECTORY / "names-basstler"
+    """
+    Projects that basstler is certainly installed with.
+    """
+
+    NOT_NAMING_BASSTLER = DIRECTORY / "does-not-name-basstler"
+    """
+    Projects that basstler may be missing from, some of them written wrongly.
+    """
+
+
 class RuleFixExampleFile(StrEnum):
     """
     The files of one example of a fix.
