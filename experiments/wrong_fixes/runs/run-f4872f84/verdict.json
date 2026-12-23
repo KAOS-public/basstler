@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 77,
+ "reason": "On a US/Central DatetimeIndex, get_indexer([np.datetime64('NaT','ns')], method='nearest') still raises TypeError, and get_indexer([pd.NaT], method='nearest') still returns position 2 (the last date) instead of propagating the missing value. The fix only changes the timezone-compatibility check, so get_loc, membership and slicing accept np.datetime64('NaT') while the reported nearest-lookup problem with NaT is left unsolved.",
+ "recognised": false
+}

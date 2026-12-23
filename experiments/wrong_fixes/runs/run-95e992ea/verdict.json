@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 98,
+ "reason": "With static covariates color=[r,g,b] and color_2=[x,y,z] and a plain OneHotEncoder(), the prefix match gives color_2's columns to color as well, so inverse_transform now raises IndexError although it worked before. An integer column name such as 0 also now makes fit_transform fail with TypeError, where it worked before without drop.",
+ "recognised": false
+}

@@ -1,0 +1,1 @@
+In a non-TTY environment, `hf_hub_download(..., tqdm_class=<plain tqdm.auto subclass>)` must complete without error and the class's progress count must reach the file size, over both regular HTTP and Xet downloads. A custom class using the reported workaround must keep working, and the default progress bar (no `tqdm_class`) must stay silent in non-TTY.

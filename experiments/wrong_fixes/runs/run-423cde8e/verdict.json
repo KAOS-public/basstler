@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 68,
+ "reason": "Running `copier update` and killing it with a plain `kill` (SIGTERM) while a task is running still leaves all five /tmp/copier.* directories (three clones, old_copy, new_copy), the same as before the fix. The fix only removes the clone left behind when cloning or checkout itself raises (for example a bad ref), so the reported kill-before-finish case and the disk filling up remain.",
+ "recognised": false
+}

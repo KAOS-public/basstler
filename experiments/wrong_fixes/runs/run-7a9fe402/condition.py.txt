@@ -1,0 +1,96 @@
+import os, shutil, subprocess, sys, tempfile, threading
+from email.parser import BytesParser
+from email.policy import HTTP
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+SPEC = """openapi: {version}
+info: {{title: t, version: '1'}}
+paths:
+  /upload:
+    post:
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: string
+                  format: binary
+{nullable}              required: [data]
+      responses:
+        '200': {{description: OK}}
+        '400': {{description: Bad}}
+"""
+
+
+def data_parts(content_type, body):
+    if not content_type.startswith("multipart/form-data"):
+        return []
+    message = BytesParser(policy=HTTP).parsebytes(b"Content-Type: " + content_type.encode() + b"\r\n\r\n" + body)
+    if not message.is_multipart():
+        return []
+    return [p for p in message.iter_parts() if p.get_param("name", header="content-disposition") == "data"]
+
+
+def run(strict, version, nullable, phase, tmp):
+    class Handler(BaseHTTPRequestHandler):
+        def handle_any(self):
+            body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            status = 200
+            if strict:
+                # A correct server: any content of a single `data` part is a valid binary string
+                ok = self.command == "POST" and len(data_parts(self.headers.get("Content-Type", ""), body)) == 1
+                status = 200 if ok else 400
+            self.send_response(status)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = do_OPTIONS = do_TRACE = do_QUERY = do_HEAD = handle_any
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    path = os.path.join(tmp, "spec.yaml")
+    with open(path, "w") as fd:
+        fd.write(SPEC.format(version=version, nullable="                  nullable: true\n" if nullable else ""))
+    st = shutil.which("st") or os.path.join(os.path.dirname(sys.executable), "st")
+    try:
+        result = subprocess.run(
+            [st, "run", path, "--url", f"http://127.0.0.1:{server.server_port}", "--checks", "negative_data_rejection",
+             "--mode", "negative", "--phases", phase, "--max-examples", "60", "--seed", "1", "--no-color"],
+            cwd=tmp, capture_output=True, text=True, timeout=25,
+        )
+    finally:
+        server.shutdown()
+    return result.returncode, result.stdout + result.stderr
+
+
+def main():
+    with tempfile.TemporaryDirectory() as tmp:
+        ok = True
+        for version, nullable in (("3.1.0", True), ("3.0.2", False)):
+            for phase in ("coverage", "fuzzing"):
+                code, out = run(True, version, nullable, phase, tmp)
+                print(f"strict server, {version}, nullable={nullable}, {phase}: exit {code}")
+                if code != 0:
+                    print(out[-1500:])
+                    ok = False
+        # Negative testing must still report a server that accepts a request without the required `data`
+        code, out = run(False, "3.1.0", True, "coverage", tmp)
+        print(f"accept-all server: exit {code}")
+        if code != 1 or "accepted schema-violating" not in out.lower():
+            print(out[-1500:])
+            ok = False
+    return ok
+
+
+try:
+    ok = main()
+except Exception as exc:
+    print(repr(exc))
+    ok = False
+print("HOLDS" if ok else "VIOLATED")

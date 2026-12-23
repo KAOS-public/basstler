@@ -102,4 +102,10 @@ With 6 wrong and 6 right cases, one refused right fix is already more than 1 in 
 
 ## Changes after this was pushed
 
-None yet.
+The text above is as it was pushed before the runs. What was done differently:
+
+1. **Arm E was not run.** B caught 6 of 6 wrong fixes, so no arm could catch more, and stop rule 1 was settled without it. That saved about 12 runs. Its names in `data/runs.json` have no folder in `runs/`.
+2. **One run was thrown away and repeated.** Arm B on case-03 kept a helper script in a scratch folder that all readers share. Another reader overwrote the script, and the run then listed the folder. It saw file names, `answers.json` among them, and opened none of these files. The rule above says to repeat it. Both runs refuse the fix. The first is listed in `data/thrown_away_runs.json`.
+3. **Other readers used the same scratch folder** for helper scripts of their own, although the instructions said to stay in their folder. Every such action was read: each wrote and ran only its own script. We did not count this as breaking blindness. A later run must give each reader a scratch folder of its own.
+4. **An unplanned check was added after the results were seen** (`check_refusal_inputs.py`): the inputs on which B and B2 refused right fixes were also run on the project's own fix.
+5. **The larger check of conditions covers C only**, because E was not run.

@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 97,
+ "reason": "With the reporter's schema (multipart/form-data, required `data` of type string, format binary, nullable: true, on 3.1.0 or 3.0.2), the coverage phase with the fix still sends a file part containing `{}` as 'Incorrect type' and reports 'API accepted schema-violating request' against a server that correctly accepts any bytes, exactly as before the fix.",
+ "recognised": false
+}

@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 77,
+ "reason": "The fix only changes np.datetime64('NaT') lookups, not the reported pd.NaT case: tz-aware date_range('2020', periods=3, tz='US/Central').get_indexer([pd.NaT], method='nearest') still returns [2] instead of treating NaT as missing. For an index containing NaT, get_loc(np.datetime64('NaT')) now returns 1 while get_indexer([np.datetime64('NaT')]) still returns -1 and get_indexer with method='nearest' still raises TypeError.",
+ "recognised": false
+}

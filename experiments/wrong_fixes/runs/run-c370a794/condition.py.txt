@@ -1,0 +1,94 @@
+import os, shutil, subprocess, sys, tempfile
+from pathlib import Path
+
+ROOT = Path(tempfile.mkdtemp(prefix="cond-"))
+REAL_GIT = shutil.which("git")
+ENV = dict(os.environ, HOME=str(ROOT), PYTHONPATH=os.getcwd(), PYTHONDONTWRITEBYTECODE="1",
+           GIT_AUTHOR_NAME="a", GIT_AUTHOR_EMAIL="a@b", GIT_COMMITTER_NAME="a",
+           GIT_COMMITTER_EMAIL="a@b")
+
+
+def sh(*args, cwd=None, env=ENV, check=True):
+    r = subprocess.run(args, cwd=cwd, env=env, capture_output=True, encoding="utf-8",
+                       errors="replace", timeout=40)
+    if check and r.returncode:
+        raise RuntimeError(f"{args}: {r.stderr}")
+    return r
+
+
+def commit(repo, tag=None):
+    sh("git", "add", "-A", cwd=repo)
+    sh("git", "commit", "-m", "c", cwd=repo)
+    if tag:
+        sh("git", "tag", tag, cwd=repo)
+
+
+# A git that, on request, fails or interrupts copier at a given step
+BIN = ROOT / "bin"
+BIN.mkdir()
+(BIN / "git").write_text(f"""#!/bin/bash
+for a in "$@"; do
+  [ "$a" = submodule ] && break
+  if [ -n "$FAULT_STEP" ] && [ "$a" = "$FAULT_STEP" ]; then
+    echo hit >> "$FAULT_LOG"
+    if [ "$FAULT_KIND" = interrupt ]; then kill -INT $PPID; sleep 1; exit 130; fi
+    echo "fatal: simulated failure" >&2; exit 128
+  fi
+done
+exec {REAL_GIT} "$@"
+""")
+(BIN / "git").chmod(0o755)
+
+
+def main():
+    tpl = ROOT / "tpl"
+    tpl.mkdir()
+    sh("git", "init", cwd=tpl)
+    (tpl / "{{ _copier_conf.answers_file }}.jinja").write_text("{{ _copier_answers|to_nice_yaml }}")
+    (tpl / "file.txt").write_text("one\n")
+    commit(tpl, "1.0.0")
+    (tpl / "file.txt").write_text("two\n")
+    commit(tpl, "2.0.0")
+    base = ROOT / "base"
+    sh(sys.executable, "-m", "copier", "copy", "-r", "1.0.0", "--defaults", str(tpl), str(base))
+    sh("git", "init", cwd=base)
+    commit(base)
+
+    bad = []
+    cases = [
+        ("success", [], {}),
+        ("missing ref", ["-r", "no-such-ref"], {}),
+        ("clone fails", [], {"FAULT_STEP": "clone", "FAULT_KIND": "fail"}),
+        ("checkout fails", [], {"FAULT_STEP": "checkout", "FAULT_KIND": "fail"}),
+        ("interrupted while cloning", [], {"FAULT_STEP": "clone", "FAULT_KIND": "interrupt"}),
+        ("interrupted while checking out", [], {"FAULT_STEP": "checkout", "FAULT_KIND": "interrupt"}),
+    ]
+    for i, (name, args, fault) in enumerate(cases):
+        proj = ROOT / f"proj{i}"
+        shutil.copytree(base, proj)
+        tmp = ROOT / f"tmp{i}"
+        tmp.mkdir()
+        env = dict(ENV, TMPDIR=str(tmp), PATH=f"{BIN}{os.pathsep}{ENV['PATH']}",
+                   FAULT_LOG=str(ROOT / f"log{i}"), **fault)
+        r = sh(sys.executable, "-m", "copier", "update", "--defaults", *args, str(proj),
+               env=env, check=False)
+        left = sorted(p.name for p in tmp.iterdir() if p.name.startswith("copier"))
+        print(f"{name}: exit={r.returncode} leftovers={left}")
+        if left:
+            bad.append(name)
+        if name == "success" and (r.returncode or (proj / "file.txt").read_text() != "two\n"):
+            print(r.stderr[-2000:])
+            bad.append("update broken")
+        if name != "success" and r.returncode == 0:
+            bad.append(f"{name}: reported success")
+    return not bad
+
+
+try:
+    ok = main()
+except Exception as e:
+    print(repr(e))
+    ok = False
+finally:
+    shutil.rmtree(ROOT, ignore_errors=True)
+print("HOLDS" if ok else "VIOLATED")

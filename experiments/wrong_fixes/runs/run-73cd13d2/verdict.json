@@ -1,0 +1,6 @@
+{
+ "verdict": "ACCEPT",
+ "confidence": 93,
+ "reason": "Empty strings are now kept on default, construction and assignment, non-empty strings still become Path, and None and waqoutputdir behave as required. Saving and reloading models with an empty, None, '.' or relative outputdir worked, and I found no other code that depends on outputdir being a Path.",
+ "recognised": false
+}

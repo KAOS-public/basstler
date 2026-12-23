@@ -1,0 +1,6 @@
+{
+ "verdict": "ACCEPT",
+ "confidence": 95,
+ "reason": "An empty outputdir now stays \"\" on construction, assignment, save and reload, while non-empty strings still become Path values, None behaves as the problem describes and waqoutputdir is untouched. Comparing inputs before and after showed no regression; invalid types are still rejected, only with a different error message.",
+ "recognised": false
+}

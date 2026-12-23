@@ -1,0 +1,6 @@
+{
+ "verdict": "ACCEPT",
+ "confidence": 78,
+ "reason": "Top-level requirements with a single non-wildcard == pin now skip the cooldown in both sdist and pre-built wheel resolution, while unpinned top-level and transitive requirements keep it, and I found no previously working case that breaks. A dependency that names a too-new pinned package with a different specifier (such as foo>=2.0) is still blocked, which matches the stated limit to top-level pins and also failed before.",
+ "recognised": false
+}

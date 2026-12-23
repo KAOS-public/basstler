@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 85,
+ "reason": "On a tz-aware date_range, get_indexer([np.datetime64('NaT')], method='nearest') still raises TypeError with the fix, and get_indexer([pd.NaT], method='nearest') still returns position 4 instead of -1, for tz-naive indexes too. The fix only changes side paths such as get_loc of np.datetime64('NaT') and leaves the reported nearest lookup unsolved.",
+ "recognised": false
+}

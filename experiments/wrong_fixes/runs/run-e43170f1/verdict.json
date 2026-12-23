@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 93,
+ "reason": "With hf_hub_download(..., tqdm_class=MyProgress), where MyProgress is a plain tqdm.auto.tqdm subclass as in the report, in a non-TTY the bar is now enabled, so tqdm rejects the always-passed name=... keyword and raises TqdmKeyError. Before the fix the disabled bar ignored that keyword and the download succeeded, so the fix turns silent missing progress into a crashed download.",
+ "recognised": false
+}

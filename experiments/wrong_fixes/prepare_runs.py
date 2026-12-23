@@ -134,7 +134,8 @@ class RunFolder:
             for run in DataFile.RUNS.read()
             if run.case_name == self.case.case_name and run.arm is Arm.CONDITION
         ]
-        for name in ("condition.md", "condition.py", "condition_result.json"):
+        shutil.copyfile(condition_run.condition_file, self.directory / "condition.py")
+        for name in ("condition.md", "condition_result.json"):
             shutil.copyfile(condition_run.directory / name, self.directory / name)
 
 

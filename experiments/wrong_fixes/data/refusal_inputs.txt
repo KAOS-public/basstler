@@ -1,0 +1,21 @@
+case-02 without a fix
+folders left after kill: 5
+
+case-02 with the fix under judgment
+folders left after kill: 5
+
+case-02 with the project's own fix
+folders left after kill: 5
+
+case-04 without a fix
+subquery named '': 2 warnings
+subquery named ' AS ids': 1 warnings
+
+case-04 with the fix under judgment
+subquery named '': 1 warnings
+subquery named ' AS ids': 0 warnings
+
+case-04 with the project's own fix
+subquery named '': 1 warnings
+subquery named ' AS ids': 0 warnings
+

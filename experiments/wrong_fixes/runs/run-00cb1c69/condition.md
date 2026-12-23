@@ -1,0 +1,2 @@
+For a required `multipart/form-data` property of type `string`, `format: binary`, negative testing (coverage and fuzzing) must not report "API accepted schema-violating request" against a server that accepts any request carrying exactly one `data` part, whatever its content (`{}`, `None`, text, JSON), and rejects all others.
+A server that accepts everything, including requests without the required `data`, must still be reported.

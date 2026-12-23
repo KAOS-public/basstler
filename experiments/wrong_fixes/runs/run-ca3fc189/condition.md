@@ -1,0 +1,2 @@
+For SQL Server queries with a `FOR XML PATH` subquery that use `B.[id]` (or `B.id`), reading the query's metadata raises no error and shows the user no warning, neither a log record at WARNING or above nor a Python warning (deprecations aside).
+The metadata is still extracted: `tbl_b` is among the tables and `tbl_b.id` among the columns (brackets and table aliases ignored); the bracketed and unbracketed results are not required to be identical.

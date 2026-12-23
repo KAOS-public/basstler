@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 97,
+ "reason": "With tqdm_class set to a plain subclass of tqdm.auto.tqdm (the problem's own example) in a non-TTY process, the download progress call now raises TqdmKeyError for the unknown argument name='huggingface_hub.http_get', where before it ran without error. disable=False stops tqdm returning early, so it now rejects the `name` keyword that is still passed to the custom class.",
+ "recognised": true
+}

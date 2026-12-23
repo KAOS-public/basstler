@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 98,
+ "reason": "Kerchunk inline strings starting with 'base64:' (which VirtualiZarr's own to_kerchunk writes for loaded variables) are never base64-decoded. Reading back a JSON with e.g. {\"x/0\": \"base64:AQID\"} stores the literal ASCII text 'base64:AQID' as the chunk bytes instead of bytes 01 02 03, so the data is corrupt or fails to decode.",
+ "recognised": false
+}

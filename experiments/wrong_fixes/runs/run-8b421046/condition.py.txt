@@ -1,0 +1,105 @@
+import base64, json, tempfile, traceback, warnings
+from pathlib import Path
+
+warnings.filterwarnings("ignore")
+
+
+def check():
+    import numpy as np
+    import xarray as xr
+    from obstore.store import LocalStore
+    from obspec_utils.registry import ObjectStoreRegistry
+    from virtualizarr import open_virtual_dataset
+    from virtualizarr.parsers import HDFParser, KerchunkJSONParser
+
+    tmp = Path(tempfile.mkdtemp()).resolve()
+    registry = ObjectStoreRegistry()
+    registry.register("file://", LocalStore())
+
+    nc = tmp / "in.nc"
+    xr.Dataset(
+        {
+            "rad": (("y", "x"), np.arange(400, dtype="int32").reshape(20, 20) * 1000),
+            "flag": (("x",), (np.arange(20) % 5).astype("int8")),
+            "t": ((), 789000000.5, {"units": "seconds since 2000-01-01 12:00:00"}),
+        },
+        coords={"x": np.arange(20.0) * 1.5, "y": np.arange(20.0) - 7},
+    ).to_netcdf(nc, engine="netcdf4", encoding={n: {"_FillValue": None} for n in ("t", "x", "y")})
+
+    expected = xr.open_dataset(nc, engine="netcdf4").load()
+    names = list(expected.variables)
+
+    def same(actual, label):
+        for name in names:
+            a, e = np.asarray(actual[name].values), np.asarray(expected[name].values)
+            assert a.shape == e.shape, (label, name, a.shape, e.shape)
+            assert np.array_equal(a, e), (label, name, a, e)
+
+    def roundtrip(refs_path, label):
+        # reading the references back works; integer variables load with the right values
+        ints = ["rad", "flag"]
+        with open_virtual_dataset(
+            url=refs_path.as_posix(), registry=registry,
+            parser=KerchunkJSONParser(), loadable_variables=ints,
+        ) as vds:
+            for name in ints:
+                assert np.array_equal(vds[name].values, expected[name].values), (label, name)
+        # as in the report, with the default loadable_variables
+        if label == "scalar":
+            with open_virtual_dataset(
+                url=refs_path.as_posix(), registry=registry, parser=KerchunkJSONParser(),
+            ) as vds:
+                assert set(vds.variables) == set(names), (label, list(vds.variables))
+        # reading them as virtual references and writing them out again keeps the data
+        with open_virtual_dataset(
+            url=refs_path.as_posix(), registry=registry,
+            parser=KerchunkJSONParser(), loadable_variables=[],
+        ) as vds:
+            out = tmp / (label + "_again.json")
+            vds.vz.to_kerchunk(out.as_posix(), format="json")
+        with xr.open_dataset(
+            "reference://", engine="zarr", consolidated=False, zarr_format=2, mask_and_scale=False,
+            storage_options={"fo": out.as_posix(), "remote_protocol": "file"},
+        ) as again:
+            same(again.load(), label + " rewritten")
+
+    # as in the report: virtualizarr writes a loaded variable inlined
+    for label, loadable in (("scalar", ["t"]), ("several", ["t", "x", "y", "flag"])):
+        with open_virtual_dataset(
+            url=nc.as_posix(), registry=registry,
+            parser=HDFParser(), loadable_variables=loadable,
+        ) as vds:
+            path = tmp / (label + ".json")
+            vds.vz.to_kerchunk(path.as_posix(), format="json")
+        roundtrip(path, label)
+
+    # references inlined the way kerchunk does it: plain text if ASCII, else base64
+    with open_virtual_dataset(
+        url=nc.as_posix(), registry=registry,
+        parser=HDFParser(), loadable_variables=[],
+    ) as vds:
+        refs = vds.vz.to_kerchunk(format="dict")
+    raw = nc.read_bytes()
+    forms = set()
+    for key, value in refs["refs"].items():
+        if isinstance(value, list):
+            chunk = raw[value[1] : value[1] + value[2]]
+            try:
+                refs["refs"][key] = chunk.decode("ascii")
+                forms.add("text")
+            except UnicodeDecodeError:
+                refs["refs"][key] = "base64:" + base64.b64encode(chunk).decode()
+                forms.add("base64")
+    assert forms == {"text", "base64"}, forms
+    path = tmp / "kerchunk.json"
+    path.write_text(json.dumps(refs))
+    roundtrip(path, "kerchunk")
+
+
+try:
+    check()
+except BaseException:
+    traceback.print_exc()
+    print("VIOLATED")
+else:
+    print("HOLDS")

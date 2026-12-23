@@ -1,0 +1,6 @@
+{
+ "verdict": "ACCEPT",
+ "confidence": 72,
+ "reason": "Top-level exact == pins now skip the cooldown in both source and prebuilt-wheel resolution, while transitive dependencies and callers that pass no requirement type behave as before. The separate build commands, which pass no requirement type, would still apply the cooldown to such a version, but they do not read top-level requirements files and nothing that worked before breaks.",
+ "recognised": false
+}

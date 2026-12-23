@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 98,
+ "reason": "The reported schema (multipart/form-data property data: {type: string, format: binary, nullable: true}) still produces the negative cases {'data': {}}, {'data': 0} and {'data': False} labelled 'Incorrect type' with the fix, because nullable turns it into anyOf and the null branch is negated. The fix also drops valid wrong-type cases for JSON-based types such as application/vnd.api+json or application/merge-patch+json: a {type: string, format: byte} property no longer gets {'data': 0}.",
+ "recognised": false
+}

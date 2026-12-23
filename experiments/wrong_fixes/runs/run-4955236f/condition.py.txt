@@ -1,0 +1,145 @@
+"""Job listing (HTML) must show Start and Duration with PostgreSQLManager.
+
+The real PostgreSQLManager is run over SQLite, returning datetime objects
+from its timestamp columns as PostgreSQL does.
+"""
+import json
+import re
+import sys
+import traceback
+from datetime import datetime, timedelta, timezone
+from unittest import mock
+
+sys.path.insert(0, '/testbed')
+sys.dont_write_bytecode = True
+
+
+def check():
+    from sqlalchemy import Column, DateTime, Integer, String, create_engine
+    from sqlalchemy.orm import Session, declarative_base
+    from sqlalchemy.types import TypeDecorator
+
+    from pygeoapi.api import API
+    from pygeoapi.api import processes
+    from pygeoapi.process.manager import postgresql
+    from pygeoapi.util import yaml_load
+    from tests.util import mock_api_request
+
+    with open('/testbed/pygeoapi-config.yml') as fh:
+        config = yaml_load(fh)
+    config['server'].pop('manager', None)
+    api = API(config, {})
+
+    def listing(fmt):
+        req = mock_api_request({'f': fmt})
+        _, status, content = processes.get_jobs(api, req)
+        assert status == 200, f'status {status}'
+        return content
+
+    def row(html, job_id):
+        rows = [r for r in re.findall(r'<tr>.*?</tr>', html, re.S)
+                if job_id in r]
+        assert len(rows) == 1, f'no single row for {job_id}'
+        return rows[0]
+
+    for aware in (True, False):
+        tz = timezone(timedelta(hours=2)) if aware else None
+
+        class Timestamp(TypeDecorator):
+            impl = DateTime
+            cache_ok = False
+
+            def process_result_value(self, value, dialect, tz=tz):
+                if value is None:
+                    return None
+                return value.replace(tzinfo=tz)
+
+        Base = declarative_base()
+
+        class Job(Base):
+            __tablename__ = 'jobs'
+            type = Column(String)
+            identifier = Column(String, primary_key=True)
+            process_id = Column(String)
+            created = Column(Timestamp)
+            started = Column(Timestamp)
+            finished = Column(Timestamp)
+            updated = Column(Timestamp)
+            status = Column(String)
+            location = Column(String)
+            mimetype = Column(String)
+            message = Column(String)
+            progress = Column(Integer)
+
+        engine = create_engine('sqlite://')
+        Base.metadata.create_all(engine)
+        start = datetime(2026, 4, 27, 12, 17, 46, 736359)
+        end = start + timedelta(seconds=5, microseconds=636029)
+        statuses = {'job-done': 'successful', 'job-failed': 'failed'}
+        if aware:
+            statuses['job-running'] = 'running'
+        with Session(engine) as session:
+            for job_id, status in statuses.items():
+                finished = None if status == 'running' else end
+                session.add(Job(
+                    type='process', identifier=job_id,
+                    process_id='hello-world', created=start, started=start,
+                    finished=finished, updated=end, status=status,
+                    mimetype='application/json', message='msg',
+                    progress=50))
+            session.commit()
+
+        with mock.patch.object(postgresql, 'get_engine',
+                               return_value=engine), \
+                mock.patch.object(postgresql, 'get_table_model',
+                                  return_value=Job):
+            api.manager = postgresql.PostgreSQLManager({
+                'name': 'PostgreSQL',
+                'connection': {'host': 'localhost', 'port': 5432,
+                               'dbname': 'test', 'user': 'u',
+                               'password': 'p'},
+                'output_dir': '/tmp'})
+
+        html = listing('html')
+        for job_id, status in statuses.items():
+            r = row(html, job_id)
+            times = r'12:17:46|10:17:46' if aware else r'12:17:46'
+            assert re.search(rf'2026-04-27(T| )({times})', r), \
+                f'aware={aware} {job_id}: start missing'
+            if status == 'running':
+                assert re.search(r'\d:\d\d:\d\d(\.\d+)?\s*</td>', r), \
+                    f'aware={aware} {job_id}: duration missing'
+            else:
+                assert re.search(r'(?<![\d:])0?0:00:05', r), \
+                    f'aware={aware} {job_id}: duration missing'
+
+        jobs = json.loads(listing('json'))['jobs']
+        assert len(jobs) == len(statuses)
+        for job in jobs:
+            assert re.match(r'2026-04-27(T| )(12|10):17:46', job['started'])
+
+    # string timestamps (as TinyDB gives) must keep working
+    class StringManager:
+        def get_jobs(self, status=None, limit=None, offset=None):
+            return {'numberMatched': 1, 'jobs': [{
+                'identifier': 'job-str', 'process_id': 'hello-world',
+                'status': 'successful', 'message': 'msg', 'progress': 100,
+                'created': '2026-04-27T15:10:39.374978Z',
+                'started': '2026-04-27T15:10:39.374996Z',
+                'finished': '2026-04-27T15:10:41.222866Z',
+                'updated': '2026-04-27T15:10:41.222925Z',
+                'mimetype': 'application/json'}]}
+
+    api.manager = StringManager()
+    r = row(listing('html'), 'job-str')
+    assert re.search(r'2026-04-27(T| )15:10:39', r), 'string start missing'
+    assert '0:00:01' in r, 'string duration missing'
+
+
+try:
+    check()
+except BaseException:
+    traceback.print_exc()
+    print('VIOLATED')
+else:
+    print('HOLDS')

@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 98,
+ "reason": "With stderr not a TTY, hf_hub_download(..., tqdm_class=MyProgress) with a plain tqdm.auto.tqdm subclass (the reported example) now raises TqdmKeyError for the unknown argument 'name'. Before the fix the download completed, because a disabled bar ignored that argument.",
+ "recognised": false
+}

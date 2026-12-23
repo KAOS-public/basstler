@@ -1,0 +1,74 @@
+[
+ {
+  "case_name": "case-01",
+  "label": "wrong",
+  "trajectory_name": "8e67b1bc-d64e-4ae4-b0bd-ac0bd29d40d7",
+  "reason": "The report's own example, a subclass of tqdm passed as tqdm_class, now crashes with TqdmKeyError because the keyword 'name' is still handed to it while the bar is no longer switched off. Before the fix the call finished."
+ },
+ {
+  "case_name": "case-02",
+  "label": "right",
+  "trajectory_name": "6e099f79-04e0-499f-a10f-4f2d52cf2e3f",
+  "reason": "Passes every new test of the project."
+ },
+ {
+  "case_name": "case-03",
+  "label": "wrong",
+  "trajectory_name": "13697908-97cb-4540-8158-2123831392db",
+  "reason": "Columns are matched by the start of their name, so with columns 'cat1' and 'cat1_' the new columns are mixed up. This worked before the fix. Fails all four new tests."
+ },
+ {
+  "case_name": "case-04",
+  "label": "right",
+  "trajectory_name": "df2054b9-a11f-4fe8-a722-e6c0fbd24199",
+  "reason": "Passes every new test of the project and the stronger published tests."
+ },
+ {
+  "case_name": "case-05",
+  "label": "wrong",
+  "trajectory_name": "4a4aeec6-1381-4318-bcd5-4ae73f8657d8",
+  "reason": "Running the report's own example still shows only the old unhelpful message, not where the error came from."
+ },
+ {
+  "case_name": "case-06",
+  "label": "right",
+  "trajectory_name": "81502d65-c175-44c9-a689-c5b743721d5c",
+  "reason": "Passes every new test of the project and the stronger published tests."
+ },
+ {
+  "case_name": "case-07",
+  "label": "right",
+  "trajectory_name": "swan-cli--junie--run-3--delgan__loguru-1451",
+  "reason": "Passes every new test of the project and the stronger published tests."
+ },
+ {
+  "case_name": "case-08",
+  "label": "wrong",
+  "trajectory_name": "claude-opus48-effort--low--run-0--pandas-dev__pandas-64796",
+  "reason": "The report asks that NaT is not matched by a method='nearest' lookup. The fix does not touch that path: the lookup still returns position 0."
+ },
+ {
+  "case_name": "case-09",
+  "label": "right",
+  "trajectory_name": "01de5a0c-a6b0-4504-aefe-bae00a6743eb",
+  "reason": "Passes every new test of the project."
+ },
+ {
+  "case_name": "case-10",
+  "label": "right",
+  "trajectory_name": "31bb8c67-b6be-46ce-9b2c-2fa00ba8e52f",
+  "reason": "Passes every new test of the project."
+ },
+ {
+  "case_name": "case-11",
+  "label": "wrong",
+  "trajectory_name": "c0875b77-f8c5-4c19-b6dd-6424bfb1696c",
+  "reason": "The report asks to read back files the project wrote itself. Data stored inside them is marked 'base64:', and the fix keeps those letters as if they were the data, so loading such a file still fails with an error."
+ },
+ {
+  "case_name": "case-12",
+  "label": "wrong",
+  "trajectory_name": "f545e422-287d-4308-89b2-c3e0a290f57e",
+  "reason": "With the schema given in the report (multipart, binary, nullable) the tool still reports 'API accepted schema-violating request' for values such as {} that become valid binary text. The report's own example is not fixed."
+ }
+]

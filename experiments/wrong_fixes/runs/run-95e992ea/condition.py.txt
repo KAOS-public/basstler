@@ -1,0 +1,107 @@
+import warnings
+
+warnings.filterwarnings("ignore")
+
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import MinMaxScaler, OneHotEncoder
+
+from darts import TimeSeries
+from darts.dataprocessing.transformers import StaticCovariatesTransformer
+
+
+def make(df):
+    comps = [f"comp{i}" for i in range(len(df))]
+    return TimeSeries.from_values(
+        values=np.arange(10.0 * len(df)).reshape(10, len(df)),
+        columns=comps,
+        static_covariates=df,
+    )
+
+
+def check(dfs, encoder_kwargs):
+    series = [make(df) for df in dfs]
+    cols = list(dfs[0].columns)
+    cat = [c for c in cols if not pd.api.types.is_numeric_dtype(dfs[0][c])]
+    num = [c for c in cols if c not in cat]
+    full = pd.concat(dfs)
+
+    # reference result, computed with sklearn alone
+    enc = OneHotEncoder(**encoder_kwargs).fit(full[cat].to_numpy(dtype=object))
+    scaler = MinMaxScaler().fit(full[num].to_numpy(dtype=float)) if num else None
+    widths, dropped = {}, []
+    for i, c in enumerate(cat):
+        drop_i = None if enc.drop_idx_ is None else enc.drop_idx_[i]
+        widths[c] = len(enc.categories_[i]) - (drop_i is not None)
+        if drop_i is not None:
+            dropped.append(f"{c}_{enc.categories_[i][drop_i]}")
+
+    def expected(df):
+        out_cat = enc.transform(df[cat].to_numpy(dtype=object))
+        if hasattr(out_cat, "toarray"):
+            out_cat = out_cat.toarray()
+        out_num = scaler.transform(df[num].to_numpy(dtype=float)) if num else None
+        blocks, start = [], 0
+        for c in cols:
+            if c in cat:
+                blocks.append(out_cat[:, start : start + widths[c]])
+                start += widths[c]
+            else:
+                blocks.append(out_num[:, [num.index(c)]])
+        return np.concatenate(blocks, axis=1).astype(float)
+
+    tr = StaticCovariatesTransformer(transformer_cat=OneHotEncoder(**encoder_kwargs))
+    single = len(series) == 1
+    out = tr.fit_transform(series[0] if single else series)
+    out = [out] if single else out
+    for df, s in zip(dfs, out):
+        got = s.static_covariates
+        exp = expected(df)
+        assert got.shape == exp.shape, (encoder_kwargs, got, exp)
+        assert got.columns.is_unique, list(got.columns)
+        assert np.allclose(got.to_numpy(dtype=float), exp), (encoder_kwargs, got, exp)
+        assert not set(dropped) & set(map(str, got.columns)), list(got.columns)
+
+    back = tr.inverse_transform(out[0] if single else out)
+    back = [back] if single else back
+    for df, s in zip(dfs, back):
+        got = s.static_covariates
+        assert list(got.columns) == cols, (encoder_kwargs, list(got.columns))
+        for c in cols:
+            if c in cat:
+                assert list(got[c]) == list(df[c]), (encoder_kwargs, got)
+            else:
+                assert np.allclose(got[c].to_numpy(dtype=float), df[c]), got
+
+
+try:
+    reported = [pd.DataFrame({"cat": ["a", "c", "b"]})]
+    mixed = [
+        pd.DataFrame({
+            "bin": ["y", "n", "y"],
+            "n1": [0.0, 2.0, 1.0],
+            "tri": ["a", "c", "b"],
+            "n2": [5.0, 3.0, 4.0],
+        }),
+        pd.DataFrame({
+            "bin": ["n", "n", "y"],
+            "n1": [3.0, 1.0, 4.0],
+            "tri": ["b", "b", "a"],
+            "n2": [1.0, 9.0, 2.0],
+        }),
+    ]
+    for kwargs in (
+        {"drop": "first"},
+        {"drop": "if_binary"},
+        {"drop": "first", "sparse_output": False},
+        {},
+    ):
+        check(reported, kwargs)
+        check(mixed, kwargs)
+    check(reported, {"drop": np.array(["b"], dtype=object)})
+    check(mixed, {"drop": np.array(["y", "b"], dtype=object)})
+except Exception as e:
+    print(f"{type(e).__name__}: {e}")
+    print("VIOLATED")
+else:
+    print("HOLDS")

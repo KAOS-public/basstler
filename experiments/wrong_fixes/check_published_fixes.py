@@ -2,7 +2,8 @@
 Runs every condition over the project's own fix and the other published fixes drawn for
 its task.
 
-Usage: ``python -m wrong_fixes.check_published_fixes <directory of the parquet files>``
+Usage: ``python -m wrong_fixes.check_published_fixes <directory of the parquet files>
+<arm>...``
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import duckdb
+
 from basstler.json_model import ValidatedJSONModel
 from basstler.text_file import TextFile
 from wrong_fixes.check_conditions import ConditionCheck
@@ -70,7 +72,8 @@ class PublishedFixResult(ValidatedJSONModel):
 
     outcome: ConditionOutcome | None
     """
-    What the condition says, or none if no part of the fix is shown.
+    What the condition says, or none if the fix changes nothing but tests and scratch
+    scripts, or if git cannot apply it as published.
     """
 
 
@@ -133,13 +136,13 @@ class PublishedFixCheck:
         with tempfile.TemporaryDirectory() as directory:
             change = Path(directory) / "fix.diff"
             TextFile(path=change).write(text=text)
+            if not container.accepts_change(change=change):
+                return dict.fromkeys(self.condition_runs)
             container.record_state(state=CodeState.AFTER, change=change)
         outcomes = {}
         for run in self.condition_runs:
             container.switch(state=CodeState.AFTER)
-            container.copy_in(
-                source=run.directory / "condition.py", target="/tmp/condition.py"
-            )
+            container.copy_in(source=run.condition_file, target="/tmp/condition.py")
             outcomes[run], _ = ConditionCheck.outcome(container=container)
         return outcomes
 
@@ -207,13 +210,13 @@ if __name__ == "__main__":
             condition_runs=tuple(
                 run
                 for run in runs
-                if run.case_name == case.case_name and run.arm.writes_condition
+                if run.case_name == case.case_name and run.arm in sys.argv[2:]
             ),
             fixes=drawn_fixes.fixes(case=case),
         )
         for case in DataFile.CASES.read()
     ]
-    with ThreadPoolExecutor(max_workers=4) as executor:
+    with ThreadPoolExecutor(max_workers=6) as executor:
         found = [
             result
             for results in executor.map(PublishedFixCheck.results, checks)

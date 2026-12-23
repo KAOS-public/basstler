@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 99,
+ "reason": "The problem's own example (an Instrument subclass whose property foo returns the missing self.bar, then accessing foo) still reports only \"'Foo' object and its delegates have no attribute 'foo'\", with no mention of bar. The retained __getattr__ is still called by Python after __getattribute__ raises, so its new error replaces the original one.",
+ "recognised": false
+}

@@ -1,0 +1,78 @@
+import os
+import tempfile
+import traceback
+from pathlib import Path
+
+failures = []
+
+
+def check(label, actual, expected):
+    if type(actual) is not type(expected) or actual != expected:
+        failures.append(f"{label}: expected {expected!r}, got {actual!r}")
+
+
+def saved_value(model, path, key):
+    model.save(Path(path))
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            name, sep, rest = line.partition("=")
+            if sep and name.strip().lower() == key:
+                return rest.split("#")[0].strip()
+    return None
+
+
+try:
+    from hydrolib.core.dflowfm.mdu.models import FMModel
+
+    check("default", FMModel().output.outputdir, "")
+
+    model = FMModel()
+    model.output.outputdir = ""
+    check("assign empty", model.output.outputdir, "")
+
+    check("construct empty", FMModel(**{"output": {"outputdir": ""}}).output.outputdir, "")
+    check("construct None", FMModel(**{"output": {"outputdir": None}}).output.outputdir, "")
+
+    model = FMModel()
+    model.output.outputdir = None
+    check("assign None", model.output.outputdir, None)
+
+    for text in ["out", "some/dir", "."]:
+        built = FMModel(**{"output": {"outputdir": text}})
+        check(f"construct {text!r}", built.output.outputdir, Path(text))
+        model = FMModel()
+        model.output.outputdir = ""
+        model.output.outputdir = text
+        check(f"assign {text!r}", model.output.outputdir, Path(text))
+
+    # waqoutputdir keeps its existing coercion
+    model = FMModel()
+    model.output.waqoutputdir = ""
+    check("assign empty waqoutputdir", model.output.waqoutputdir, Path("."))
+    built = FMModel(**{"output": {"waqoutputdir": ""}})
+    check("construct empty waqoutputdir", built.output.waqoutputdir, Path("."))
+
+    # generated MDU files
+    with tempfile.TemporaryDirectory() as folder:
+        for index, how in enumerate(["assigned", "constructed"]):
+            if how == "assigned":
+                model = FMModel()
+                model.output.outputdir = ""
+            else:
+                model = FMModel(**{"output": {"outputdir": ""}})
+            path = os.path.join(folder, f"empty{index}.mdu")
+            check(f"saved empty ({how})", saved_value(model, path, "outputdir"), "")
+            check(f"reloaded empty ({how})", FMModel(Path(path)).output.outputdir, "")
+
+        model = FMModel()
+        model.output.outputdir = "out"
+        path = os.path.join(folder, "full.mdu")
+        check("saved non-empty", saved_value(model, path, "outputdir"), "out")
+        check("reloaded non-empty", FMModel(Path(path)).output.outputdir, Path("out"))
+except Exception:
+    traceback.print_exc()
+    failures.append("exception raised")
+
+for failure in failures:
+    print(failure)
+print("VIOLATED" if failures else "HOLDS")

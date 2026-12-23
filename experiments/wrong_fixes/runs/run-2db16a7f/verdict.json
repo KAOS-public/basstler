@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 97,
+ "reason": "For the reported schema (multipart/form-data, required `data: {type: string, format: binary, nullable: true}`), the fixed code still emits the negative cases `data = {}`, 0, false and [null, null] as 'Incorrect type', because the `null` branch of the nullable anyOf still generates them. It also breaks working behaviour: for `application/merge-patch+json` or `application/problem+json` with a property `{type: string, format: byte}`, all the valid wrong-type negatives (0, false, null, {}, arrays) are no longer generated.",
+ "recognised": false
+}

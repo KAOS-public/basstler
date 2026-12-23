@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 98,
+ "reason": "With a default OneHotEncoder() and static covariate columns 'cat' and 'cat_2' (values a,c,b and x,y,z), matching names by prefix also assigns the 'cat_2_*' features to 'cat', so inverse_transform now raises IndexError where it round-tripped correctly before. A custom feature_name_combiner (e.g. 'c=a') also makes transform silently drop all the encoded columns, which worked before.",
+ "recognised": false
+}

@@ -1,0 +1,6 @@
+{
+ "verdict": "ACCEPT",
+ "confidence": 92,
+ "reason": "The job templates now format the datetime objects that PostgreSQLManager returns, with or without a timezone, so Start and Duration appear. String timestamps are parsed as before, and the other callers (Esri, Socrata) pass strings, so they are unaffected.",
+ "recognised": false
+}

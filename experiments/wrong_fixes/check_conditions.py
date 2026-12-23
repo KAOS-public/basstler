@@ -11,7 +11,6 @@ import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from pathlib import Path
 
 from basstler.text_file import TextFile
 from wrong_fixes.container import CodeState, Container
@@ -42,13 +41,6 @@ class ConditionCheck:
     The case it is about.
     """
 
-    @property
-    def condition_file(self) -> Path:
-        """
-        The condition's script.
-        """
-        return self.run.directory / "condition.py"
-
     def check(self) -> ConditionResult:
         """
         :return: What the condition says around the fix under judgment.
@@ -57,7 +49,7 @@ class ConditionCheck:
             image=self.case.image, container_name=f"check-{self.run.run_name}"
         )
         container.start()
-        container.copy_in(source=self.condition_file, target="/tmp/condition.py")
+        container.copy_in(source=self.run.condition_file, target="/tmp/condition.py")
         before, _ = self.outcome(container=container)
         container.record_state(state=CodeState.AFTER, change=self.case.fix_file)
         after, output = self.outcome(container=container)

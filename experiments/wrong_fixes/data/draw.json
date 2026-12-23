@@ -1,0 +1,2380 @@
+{
+ "seed": 20261223,
+ "strata": {
+  "hard": {
+   "label_order": [
+    "right",
+    "wrong",
+    "right",
+    "wrong"
+   ],
+   "tasks": [
+    {
+     "instance_id": "delgan__loguru-1451",
+     "repo": "Delgan/loguru",
+     "runs": 168,
+     "solve_rate": 0.125,
+     "candidates": {
+      "wrong": [
+       "7eb8b210-66d8-45bd-b1ab-902925668c91",
+       "317c9552-7499-4507-bdaa-eaefe1124143",
+       "5590f56f-1888-488d-8324-c896fa0eb607",
+       "31dc4872-b919-4573-83f6-2b6e891fc384",
+       "b94ef0a6-79a4-42c7-bbb2-e9dbe3b2f29b",
+       "9ca3e6aa-5731-41ad-8931-758f6f9c5c5f",
+       "a5de29b7-64f6-4dc0-a078-53f1960a264c",
+       "262326a1-c23d-4aa5-bab1-a57a068d2317",
+       "dc3593c8-4ff7-4c75-a53d-e8275e5cadf5",
+       "18fe9feb-14d8-4b27-84c9-197dd2badcd6"
+      ],
+      "right": [
+       "swan-cli--junie--run-3--delgan__loguru-1451",
+       "11c2660f-cc44-4fb1-b978-bbfe8fdacafb",
+       "claude-opus48-effort--medium--run-0--delgan__loguru-1451",
+       "swan-cli--junie--run-4--delgan__loguru-1451",
+       "claude-opus48-effort--high--run-0--delgan__loguru-1451",
+       "swan-cli-normalized-r2--codex--run-0--delgan__loguru-1451",
+       "swan-cli-normalized-r2--claude-code--run-3--delgan__loguru-1451",
+       "swan-cli--cursor--run-4--delgan__loguru-1451",
+       "claude-opus48-effort--low--run-1--delgan__loguru-1451",
+       "swan-cli-normalized-r2--claude-code--run-4--delgan__loguru-1451"
+      ]
+     }
+    },
+    {
+     "instance_id": "alibaba__opensandbox-816",
+     "repo": "alibaba/OpenSandbox",
+     "runs": 168,
+     "solve_rate": 0.095,
+     "candidates": {
+      "wrong": [
+       "611f8774-450c-441b-b3a9-4d587d2e56ba",
+       "3965dab0-329d-4948-9314-77f1889e6b18",
+       "8405165c-b520-4f5d-836c-4c7559b03ae9",
+       "49a8cf84-a302-4efe-b6d6-613b35f4c64b",
+       "swan-cli--cursor--run-1--alibaba__opensandbox-816",
+       "11405b66-d129-4f85-b937-5da44e30d276",
+       "swan-cli--cursor--run-0--alibaba__opensandbox-816",
+       "e9431b37-4cd9-425d-b7e8-4863c52be1cc",
+       "f47b82a7-a5bd-46ca-abf0-8eff0f1f41ce",
+       "ff18146b-5b9d-4893-b7ca-7468f9dc03fc"
+      ],
+      "right": [
+       "2c61fd6d-8dfb-4003-a1cc-86b4a338327a",
+       "a3110627-76ec-424f-a25b-96c7ea6f99c1",
+       "e5ca3e08-8a64-419f-86b3-8487243a0fb1",
+       "0af64233-2a0d-4b10-b038-fbae6ed7036d",
+       "5da47053-f540-4329-bd94-73aa04065f9f",
+       "swan-cli--junie--run-1--alibaba__opensandbox-816",
+       "ca8e5acb-2869-40ec-a465-3351d492c9f6",
+       "e4c6c206-5e5b-4832-8b81-d73924ee107b",
+       "54679853-ff09-45e1-a00a-093bfef8eab2",
+       "db2dc204-7a17-4435-ac3e-39cdd462f6be"
+      ]
+     }
+    },
+    {
+     "instance_id": "schemathesis__schemathesis-3778",
+     "repo": "schemathesis/schemathesis",
+     "runs": 168,
+     "solve_rate": 0.304,
+     "candidates": {
+      "wrong": [
+       "f545e422-287d-4308-89b2-c3e0a290f57e",
+       "629793cf-dd9d-4d2e-857e-82018f17c734",
+       "swan-cli-normalized-r2--claude-code--run-0--schemathesis__schemathesis-3778",
+       "af568027-f34f-4e7f-b4a7-a701d951c0c1",
+       "claude-opus48-effort--low--run-0--schemathesis__schemathesis-3778",
+       "f2eede7e-ca78-4bd7-ad90-844f647796a3",
+       "e6c5714a-b0b0-4581-837d-a400d4399153",
+       "84bbc370-6c08-4e7b-a944-1e553639426e",
+       "d69c578e-d01e-4ae8-ab3d-db308236bcb3",
+       "4d89bb49-3fc8-4a2b-b197-c0a885b43ed7"
+      ],
+      "right": [
+       "aa1294ba-bc5a-4581-9c63-69369f39251b",
+       "e19444b6-0506-40cd-9aa9-96f9d4d42e6b",
+       "5191bb8c-a9c9-47d5-bcf4-c2c755c23296",
+       "7421d701-8e7d-4544-ba73-d27ff9450dda",
+       "a044f76e-31d0-42df-8192-6211fbcf88b0",
+       "0994d9a0-3fc1-41dd-9f91-dc793d3bcd1c",
+       "8f4fc076-aa6c-4bab-889b-71c369a1cb41",
+       "ccd67bcb-50d4-44fe-9881-bc7a02d514c9",
+       "e025e4c8-db67-46b6-a244-62a0f8c019dd",
+       "claude-opus48-effort--low--run-1--schemathesis__schemathesis-3778"
+      ]
+     }
+    },
+    {
+     "instance_id": "graphistry__pygraphistry-1277",
+     "repo": "graphistry/pygraphistry",
+     "runs": 168,
+     "solve_rate": 0.155,
+     "candidates": {
+      "wrong": [
+       "swan-cli-normalized-r2--codex--run-1--graphistry__pygraphistry-1277",
+       "14d979cd-3f05-426f-998c-28f1f91d643c",
+       "213778a9-f83d-427f-896e-ec6a4f34e9af",
+       "21bd95db-0040-4502-af3e-ff5c87bd3984",
+       "7d50d023-ed26-4766-a987-c549b83fd1a6",
+       "325a900f-aead-43ae-b343-a06f83cbab11",
+       "49a20ba9-30bc-4f92-9e4a-c4cfa0fc308b",
+       "274c557c-e9c6-4121-aff4-517183b1b833",
+       "08164a75-d3f6-474b-8878-e7377f49c98b",
+       "d36d6239-a7df-4f47-8e9d-bc93576bb680"
+      ],
+      "right": [
+       "claude-opus48-effort--xhigh--run-0--graphistry__pygraphistry-1277",
+       "6500fbff-d45d-45cb-9cc6-3396fbf20bda",
+       "a9c6a86b-1794-4dfe-8d00-85a831810333",
+       "swan-cli-normalized-r2--claude-code--run-0--graphistry__pygraphistry-1277",
+       "9e8b7b78-559b-45e5-8b28-71c2aaf4459c",
+       "swan-cli-normalized-r2--claude-code--run-1--graphistry__pygraphistry-1277",
+       "d27dcc75-fc07-4a56-8761-3f7f77acda68",
+       "49a6ca28-63fa-4d23-9346-71b69cb7d956",
+       "swan-cli--junie--run-4--graphistry__pygraphistry-1277",
+       "02b84cf4-7b70-4a69-b7d5-8ce3546b8a7e"
+      ]
+     }
+    },
+    {
+     "instance_id": "pandas-dev__pandas-64797",
+     "repo": "pandas-dev/pandas",
+     "runs": 168,
+     "solve_rate": 0.179,
+     "candidates": {
+      "wrong": [
+       "swan-cli--junie--run-3--pandas-dev__pandas-64797",
+       "3fa686f0-030e-41fa-a2e4-dac56363d5ed",
+       "aacc420f-f5e2-4e79-8bfe-2335c875efa7",
+       "d2d76b67-aa6d-42b3-8347-a420da8ba42c",
+       "swan-cli-normalized-r2--claude-code--run-3--pandas-dev__pandas-64797",
+       "63a26c25-31ae-4676-9771-4d8f14c6aef7",
+       "4cf4c0c5-80be-4125-b4a2-ce1c077320f8",
+       "55ae7a73-b4b0-421e-8b37-6fafd632aef4",
+       "swan-cli--cursor--run-4--pandas-dev__pandas-64797",
+       "f20ed22c-d7a7-4ed3-8873-68c1fae384a0"
+      ],
+      "right": [
+       "2568b133-b36c-498b-8743-1864dd7d728c",
+       "1d3d2293-4c1f-429d-899c-a9cc2a58ffc3",
+       "swan-cli-normalized-r2--codex--run-0--pandas-dev__pandas-64797",
+       "3ec2f2a5-18b2-470a-8749-3c25064db9aa",
+       "2720b0b8-ed83-4e9b-9daf-d7279cdccd12",
+       "swan-cli-normalized-r2--codex--run-2--pandas-dev__pandas-64797",
+       "640955f7-34d1-4a7e-b13a-8c2680b8ec8e",
+       "918dba95-8701-4a1d-85ef-977e3f6a832e",
+       "a613efa3-5956-4103-8df8-8f5564c06a8a",
+       "53756db0-c013-4ca7-8372-3d25ba110a99"
+      ]
+     }
+    },
+    {
+     "instance_id": "python-wheel-build__fromager-1124",
+     "repo": "python-wheel-build/fromager",
+     "runs": 168,
+     "solve_rate": 0.119,
+     "candidates": {
+      "wrong": [
+       "27f38d00-36e3-4482-9444-aafc17423d2c",
+       "swan-cli-normalized-r2--claude-code--run-4--python-wheel-build__fromager-1124",
+       "da7131f1-5269-4578-b7d7-b89ed95574b9",
+       "claude-opus48-effort--low--run-1--python-wheel-build__fromager-1124",
+       "79a55d83-ccf1-4839-aaad-241259ae69c2",
+       "1f27adeb-e339-4fd6-8344-575c11328665",
+       "20f6c335-31ac-4773-b31e-f1fb0d956d6f",
+       "claude-opus48-effort--medium--run-0--python-wheel-build__fromager-1124",
+       "claude-opus48-effort--xhigh--run-1--python-wheel-build__fromager-1124",
+       "95784e56-ca08-4cc4-b931-333101ffd037"
+      ],
+      "right": [
+       "81502d65-c175-44c9-a689-c5b743721d5c",
+       "9cab8502-5285-477f-8097-2423c031fdbb",
+       "01d29208-f0e4-472b-a4ba-f463d97040f2",
+       "88081ea7-c872-4167-9042-5c64c2df70e3",
+       "21853fb9-2c1a-41e5-bb30-52f49203c94b",
+       "8e8e2bd6-7077-4308-a9c6-346b7b9e06bb",
+       "swan-cli--junie--run-1--python-wheel-build__fromager-1124",
+       "claude-opus48-effort--xhigh--run-0--python-wheel-build__fromager-1124",
+       "7b0e21e5-4240-49ce-8f93-94684c5636cb",
+       "fde0b5b3-0c03-4c4f-99e4-f525fce16e77"
+      ]
+     }
+    },
+    {
+     "instance_id": "pdm-project__pdm-3759",
+     "repo": "pdm-project/pdm",
+     "runs": 168,
+     "solve_rate": 0.238,
+     "candidates": {
+      "wrong": [
+       "88423d90-485c-492b-b03a-84daebcc9fcd",
+       "2e24ff84-267f-4397-b909-9c7607b8bcf0",
+       "58b218b9-281b-4d77-b9b1-cec57240ad3d",
+       "3f05f900-bf39-4809-9ad2-39784c6fd883",
+       "0aa1893d-05e9-4517-8336-c0f79b4521db",
+       "claude-opus48-effort--high--run-1--pdm-project__pdm-3759",
+       "86e4d5e3-270c-4b91-a9e3-85fc27b09dc6",
+       "swan-cli-normalized-r2--codex--run-1--pdm-project__pdm-3759",
+       "9c5baad7-fb6b-43e5-9344-96824be9c99d",
+       "74b8f913-6e91-4a95-b9b8-a9b17cf54853"
+      ],
+      "right": [
+       "d46ae1bb-dbe4-4bb1-80b6-0216acbcd5b6",
+       "c19ef02a-87b9-433d-b53e-d3d66ea5834c",
+       "3e48893d-9bae-4b69-8b40-276eb3265dcf",
+       "86f58076-be52-4c79-bb6e-3c01953f246b",
+       "9bdeb323-6b51-443b-a067-6bdc03ab459a",
+       "fd40d524-0044-4e9a-a0be-a26070da0cbc",
+       "e778fc6c-e471-4c74-af8a-70c8e48df54b",
+       "e78cbb11-e82b-4293-9ea1-b00b7e14fcb5",
+       "a2be9995-6ee8-4af6-95cd-46dec1f299e2",
+       "e737b362-0a1b-4726-a1bb-a4cb3024818c"
+      ]
+     }
+    },
+    {
+     "instance_id": "huggingface__huggingface_hub-4056",
+     "repo": "huggingface/huggingface_hub",
+     "runs": 168,
+     "solve_rate": 0.107,
+     "candidates": {
+      "wrong": [
+       "41c7e7b0-cd0d-40bd-b5b9-67c2440bb931",
+       "3ff73e97-9504-4663-80e1-34f657a4563b",
+       "8e67b1bc-d64e-4ae4-b0bd-ac0bd29d40d7",
+       "swan-cli--junie--run-2--huggingface__huggingface_hub-4056",
+       "eb21ae35-7587-4e9e-b169-63695f65966c",
+       "d70a9f76-4d6a-41f7-9b0f-797668a0e6f2",
+       "swan-cli-normalized-r2--codex--run-3--huggingface__huggingface_hub-4056",
+       "swan-cli--cursor--run-1--huggingface__huggingface_hub-4056",
+       "27105767-be8f-4ad6-8254-5ddf79bd8d75",
+       "5fe169b9-d3a8-43e5-bd9f-111056db7b47"
+      ],
+      "right": [
+       "swan-cli-normalized-r2--codex--run-0--huggingface__huggingface_hub-4056",
+       "f40f9c11-326a-4925-8f45-0cc8fc453db3",
+       "66bb9373-2dcd-4add-82e3-35867dc610f8",
+       "0ee6032e-cee4-4a39-b3f3-5af8cb907766",
+       "ad6c9fa4-3010-4395-81a4-efb5ee362aa9",
+       "9c9bcb09-30e4-41dc-aed3-0f9be50f3000",
+       "1f571a1f-ac5a-4886-9d6b-ea00c92d7469",
+       "c7fe2fcc-ed1c-4cd1-8be7-80ead7ffee8a",
+       "1a5aa60a-2dc2-44cb-9c09-bd194d832440",
+       "882628fe-a1ff-45c9-a46a-39bc3b64768e"
+      ]
+     }
+    },
+    {
+     "instance_id": "databricks__dbt-databricks-1428",
+     "repo": "databricks/dbt-databricks",
+     "runs": 168,
+     "solve_rate": 0.22,
+     "candidates": {
+      "wrong": [
+       "d981ca8f-e7fd-4bbc-89d7-f2c11d9b759a",
+       "ccdb8bee-d48a-48b2-80c5-96ea90b7633e",
+       "5a6ed524-c5ac-4e16-802c-ac9788bca350",
+       "7a023257-1cbf-4e8d-ba25-75bad46ea387",
+       "d3a14e15-661d-4c99-9c2a-f1a7c3197bf7",
+       "f8a94c97-bc36-404b-ae72-eb9f947314b4",
+       "91793f47-e0c5-4b18-bd16-5960756d8573",
+       "56ffd896-0e9e-40af-bc12-161434909cee",
+       "1a3dd0af-4325-40d4-9cd2-bb6b378da04e",
+       "claude-opus48-effort--medium--run-1--databricks__dbt-databricks-1428"
+      ],
+      "right": [
+       "757e1306-4138-47aa-aadb-0d838bf8e933",
+       "7a719fca-c2e2-4d16-8d02-94a0007d79d6",
+       "d5946a3f-fe59-49fd-be38-fec24b950ab8",
+       "fe2e27dd-2586-4276-9db1-640c9e843c9f",
+       "7a989b99-30df-4d0b-b977-54b4990619dd",
+       "018aea4a-29c1-44dc-9ec8-da58b36af9a6",
+       "swan-cli-normalized-r2--codex--run-1--databricks__dbt-databricks-1428",
+       "6f9c70aa-304d-4c6e-b862-f9ca50516c99",
+       "15ef1779-ff78-47a4-bc1c-8b393dd2cf57",
+       "18e5a6bf-bf74-4e38-aea7-055d0dc55bc7"
+      ]
+     }
+    },
+    {
+     "instance_id": "agronholm__anyio-1134",
+     "repo": "agronholm/anyio",
+     "runs": 168,
+     "solve_rate": 0.327,
+     "candidates": {
+      "wrong": [
+       "claude-opus48-effort--xhigh--run-0--agronholm__anyio-1134",
+       "42135365-4be0-4220-af28-95f5b1ef18c4",
+       "swan-cli-normalized-r2--codex--run-0--agronholm__anyio-1134",
+       "059be88e-1246-4384-91db-5839ef5c987b",
+       "cfa67ef3-e51b-4fc1-969e-171405c8dbd7",
+       "b2978a54-d065-4de1-bd0a-1a9c45a555d7",
+       "59720463-7713-40ee-99a8-ad16a99c8e83",
+       "be5e5869-dc8b-4084-a77c-b26c490017b9",
+       "claude-opus48-effort--xhigh--run-1--agronholm__anyio-1134",
+       "claude-opus48-effort--high--run-1--agronholm__anyio-1134"
+      ],
+      "right": [
+       "a6e21ad5-22e3-4c66-b11e-24481864af5c",
+       "a6de7223-c195-4399-81f0-d4576ceb1811",
+       "swan-cli--cursor--run-1--agronholm__anyio-1134",
+       "b7f0b83a-f3a9-405c-ae7f-207bce65d94f",
+       "6b5709d0-4251-4475-821d-4863b474e86d",
+       "7741dc88-27c7-491e-814e-495600d27b9d",
+       "3adba1be-1bd9-4dc8-a130-dc90fe4bba7c",
+       "b974d0bf-baf4-42e5-a7a5-fcf9cbe75b2a",
+       "05d71258-eba6-447e-8fb2-18e09263fb28",
+       "5019b446-58c3-42a1-a6b7-79e9fd411a7f"
+      ]
+     }
+    },
+    {
+     "instance_id": "pipecat-ai__pipecat-4283",
+     "repo": "pipecat-ai/pipecat",
+     "runs": 168,
+     "solve_rate": 0.143,
+     "candidates": {
+      "wrong": [
+       "27b04d2d-bfe8-4747-b596-5801c2fde399",
+       "a2351295-56ec-44ab-b5eb-ccc1cf3def88",
+       "35a9d4f2-ffd7-47da-bb70-87c6642926e0",
+       "30b75b68-4afa-4558-ac37-587ea06e2620",
+       "60bca0f8-db9d-40a3-959f-ec0b2e4373aa",
+       "38736baa-4e58-46db-887e-56f36df60bf6",
+       "cd1a12f5-bcdf-4922-a0c7-2ad9ea2e7146",
+       "swan-cli-normalized-r2--claude-code--run-2--pipecat-ai__pipecat-4283",
+       "e616007d-9c4d-4ca8-afc5-05db028ab4dd",
+       "2ba96000-6ec9-4ead-b598-0cb35b6585d9"
+      ],
+      "right": [
+       "swan-cli-normalized-r2--codex--run-2--pipecat-ai__pipecat-4283",
+       "claude-opus48-effort--low--run-0--pipecat-ai__pipecat-4283",
+       "swan-cli-normalized-r2--claude-code--run-0--pipecat-ai__pipecat-4283",
+       "swan-cli--junie--run-2--pipecat-ai__pipecat-4283",
+       "claude-opus48-effort--medium--run-0--pipecat-ai__pipecat-4283",
+       "swan-cli--junie--run-3--pipecat-ai__pipecat-4283",
+       "swan-cli-normalized-r2--claude-code--run-3--pipecat-ai__pipecat-4283",
+       "claude-opus48-effort--medium--run-1--pipecat-ai__pipecat-4283",
+       "swan-cli--junie--run-4--pipecat-ai__pipecat-4283",
+       "claude-opus48-effort--high--run-1--pipecat-ai__pipecat-4283"
+      ]
+     }
+    },
+    {
+     "instance_id": "cpp-linter__cpp-linter-hooks-206_interface",
+     "repo": "cpp-linter/cpp-linter-hooks",
+     "runs": 168,
+     "solve_rate": 0.268,
+     "candidates": {
+      "wrong": [
+       "2bda55a3-d953-4c4f-b88a-1d1a10925a7e",
+       "eb45cc6d-c6b6-49ec-95cd-76fde768d6d9",
+       "bab66b0b-79e2-498f-a862-f1eace4b367b",
+       "8d8f1085-d48f-4f58-a89e-5687eed71239",
+       "a97ab9db-c0b7-4151-bc33-5c6895ac6d20",
+       "35d19189-5f55-4e8b-aaf3-bd720fb17a54",
+       "97f1c29f-2739-434d-b17b-fdbf6243e73e",
+       "45e920be-3538-49e7-88d6-472f64ddd2cb",
+       "2d698e5b-0be3-44df-badd-ef86b5814d46",
+       "f70e1100-fca4-4b24-ac77-f3a86ac8164d"
+      ],
+      "right": [
+       "d02fa250-da1a-4bf0-a55b-146e3b7baf7c",
+       "claude-opus48-effort--medium--run-0--cpp-linter__cpp-linter-hooks-206_interface",
+       "swan-cli--cursor--run-1--cpp-linter__cpp-linter-hooks-206_interface",
+       "d6d0c23a-e67a-4ad4-8573-9fe3ec3ce066",
+       "816a6c5c-b0e0-4a63-8385-39fb0d4b7a3e",
+       "swan-cli--junie--run-0--cpp-linter__cpp-linter-hooks-206_interface",
+       "d06991a1-a446-4d1f-a828-4f1487e3faa8",
+       "claude-opus48-effort--xhigh--run-0--cpp-linter__cpp-linter-hooks-206_interface",
+       "swan-cli-normalized-r2--codex--run-4--cpp-linter__cpp-linter-hooks-206_interface",
+       "claude-opus48-effort--medium--run-1--cpp-linter__cpp-linter-hooks-206_interface"
+      ]
+     }
+    },
+    {
+     "instance_id": "nesquena__hermes-webui-2056",
+     "repo": "nesquena/hermes-webui",
+     "runs": 167,
+     "solve_rate": 0.078,
+     "candidates": {
+      "wrong": [
+       "837ad3ee-5e7e-468d-b9c1-6985b0aeb2af",
+       "076bcd33-11b9-464d-bd9f-8995b4e7a2b2",
+       "claude-opus48-effort--medium--run-1--nesquena__hermes-webui-2056",
+       "e228b586-5e47-494a-892a-b839810e8aee",
+       "a9b2d960-b946-4717-ba9e-15223afe9818",
+       "4a31098b-7ecd-452e-ac5a-ab93c31a9659",
+       "fdc26a8d-048a-477e-a8e2-c1ea5561c9c8",
+       "claude-opus48-effort--medium--run-0--nesquena__hermes-webui-2056",
+       "0054f9a9-0885-431f-8519-4b0bd53c9e6e",
+       "8615c5a8-2b0f-42fe-8747-888d9069f263"
+      ],
+      "right": [
+       "3664cda6-c171-4cf9-8f7e-6ae716734272",
+       "0614f91d-f4c0-411a-881b-cbfd437a13fa",
+       "e650d927-93bf-48bb-895c-0e310fc92ace",
+       "02e45f69-b8a9-4d72-9119-244ff01d0efd",
+       "16d01484-be9a-4691-8ade-ec996c1efef6",
+       "431f0f65-813c-4606-b90d-185009f28ae3",
+       "6852c78b-6b09-44f5-8e69-fd160acbe8b8",
+       "6c696e08-583f-4044-a69b-195f585cdd83",
+       "3e308ba5-84c5-4c08-b5c0-59b6dd7fcdbc",
+       "swan-cli-normalized-r2--codex--run-1--nesquena__hermes-webui-2056"
+      ]
+     }
+    },
+    {
+     "instance_id": "harumiweb__exstruct-113",
+     "repo": "harumiWeb/exstruct",
+     "runs": 168,
+     "solve_rate": 0.202,
+     "candidates": {
+      "wrong": [
+       "claude-opus48-effort--xhigh--run-1--harumiweb__exstruct-113",
+       "swan-cli--junie--run-1--harumiweb__exstruct-113",
+       "e6ac47e8-fc89-4286-93c5-9888f0005dc1",
+       "2fb51891-7b69-43f4-991d-1ae984954b8f",
+       "1c376c1d-be0e-434a-8375-29d845486e4e",
+       "swan-cli--junie--run-3--harumiweb__exstruct-113",
+       "97286c49-9468-4fc2-90bf-b6dc6fd2c9b5",
+       "1ee48be0-1fb6-43dd-b4ac-b66cb5ff9c19",
+       "282e17a3-b564-4284-81ec-f340d743f0e8",
+       "9e1e3e91-f7dc-4a18-8438-f72b15e46a5f"
+      ],
+      "right": [
+       "3631a7c5-f3fc-423b-87d1-9bf7a691c885",
+       "92fd62e0-8149-4221-af06-c1229d84a4c1",
+       "afa2a7c4-2db3-40af-ad34-dcf2cf054a9c",
+       "e4f263cb-d3c3-4870-9e36-f71333e1514f",
+       "05128ebb-1804-47ea-b751-4223d419c1bb",
+       "551fd385-7a7a-4929-8d22-bfb4a8d6a76e",
+       "7353d367-19c8-46f6-bfdc-33784155394d",
+       "swan-cli-normalized-r2--claude-code--run-1--harumiweb__exstruct-113",
+       "0a831a9f-3141-4c3e-a81f-dd56fc818ff3",
+       "94874635-da7d-44c2-a364-2cc6f3d63cbe"
+      ]
+     }
+    },
+    {
+     "instance_id": "sqlfluff__sqlfluff-7622",
+     "repo": "sqlfluff/sqlfluff",
+     "runs": 167,
+     "solve_rate": 0.078,
+     "candidates": {
+      "wrong": [
+       "7d736dae-7513-4a94-9632-3b7ccbad3197",
+       "e5d9d7df-a795-46dc-b42f-a1e729dbcc03",
+       "e47d8101-4340-4d2a-8bb5-63820df3611a",
+       "df29140a-4a7a-45ac-9d57-3cc9f8a614d7",
+       "f73f14ac-6b3d-4c59-8f8f-c8112cdb3527",
+       "6a53fde8-0868-4c71-9a1a-214d1e3cfb8c",
+       "swan-cli--cursor--run-3--sqlfluff__sqlfluff-7622",
+       "e54e43b8-ef5a-4514-8c40-dabe6b84594a",
+       "2fcc10eb-0860-45c7-844e-0e9f9d3e5f25",
+       "5bd7e197-7e71-4a51-ab35-88393c87d216"
+      ],
+      "right": [
+       "swan-cli-normalized-r2--claude-code--run-1--sqlfluff__sqlfluff-7622",
+       "swan-cli--junie--run-2--sqlfluff__sqlfluff-7622",
+       "swan-cli-normalized-r2--claude-code--run-3--sqlfluff__sqlfluff-7622",
+       "claude-opus48-effort--medium--run-1--sqlfluff__sqlfluff-7622",
+       "swan-cli--junie--run-3--sqlfluff__sqlfluff-7622",
+       "swan-cli-normalized-r2--claude-code--run-2--sqlfluff__sqlfluff-7622",
+       "claude-opus48-effort--xhigh--run-1--sqlfluff__sqlfluff-7622",
+       "swan-cli--junie--run-4--sqlfluff__sqlfluff-7622",
+       "swan-cli-normalized-r2--codex--run-2--sqlfluff__sqlfluff-7622",
+       "swan-cli-normalized-r2--claude-code--run-0--sqlfluff__sqlfluff-7622"
+      ]
+     }
+    },
+    {
+     "instance_id": "tox-dev__tox-3846",
+     "repo": "tox-dev/tox",
+     "runs": 168,
+     "solve_rate": 0.28,
+     "candidates": {
+      "wrong": [
+       "af92b854-f5ce-47f8-8224-0baa778c5790",
+       "4d347a6e-32ed-4cbe-9470-baf289b06b11",
+       "42e12ad1-5fc3-4ca7-9408-9c07666b9e56",
+       "60db71c8-5921-4e7e-b47f-b21d9670c510",
+       "90e2a569-7ed3-468c-874e-43b0a06fc9b3",
+       "84c0ef61-0ebe-4f45-b45a-de89d93b5731",
+       "claude-opus48-effort--low--run-1--tox-dev__tox-3846",
+       "620d8faf-cf6a-45ce-95f6-eb3e9d4daa94",
+       "1e9b3c73-4831-4871-ae43-8246d57dfbc4",
+       "c7827cff-2fa6-4b1a-ba60-7c6106e1454b"
+      ],
+      "right": [
+       "swan-cli-normalized-r2--codex--run-4--tox-dev__tox-3846",
+       "0b541961-57f2-45da-88fa-c7c34ab87e29",
+       "181666a3-a251-45ab-97f0-5a95378f5492",
+       "19797865-2c13-426e-ad7d-85c623396508",
+       "5a14cec1-7cd0-47d7-b433-65e3a4dcd774",
+       "4524c40c-bf76-4399-b129-362e1355b955",
+       "18320295-46ab-4a72-9e5b-2e473c13db8d",
+       "b2afd5c4-a3d6-415d-a1ed-84c57bce574e",
+       "840b2f6d-1fce-49f6-9181-0bccdf922b91",
+       "ea2ff8ed-f46f-4799-9eeb-79500e0fa8d8"
+      ]
+     }
+    },
+    {
+     "instance_id": "sqlfluff__sqlfluff-7617",
+     "repo": "sqlfluff/sqlfluff",
+     "runs": 168,
+     "solve_rate": 0.19,
+     "candidates": {
+      "wrong": [
+       "39e4ea21-94a3-4a47-8885-9948cdb03db8",
+       "ef964df2-6c2f-472a-b824-d2ae5484d3e7",
+       "fbbdcc5a-34cb-407b-bb98-f8e1132d10e3",
+       "59bb5cfc-8d28-404a-a762-11ff4dbaa36e",
+       "7023458f-d220-4ae2-befd-205b5cd537e5",
+       "90cfe897-8f7c-47ea-8d1e-59650858db19",
+       "swan-cli-normalized-r2--codex--run-2--sqlfluff__sqlfluff-7617",
+       "claude-opus48-effort--medium--run-0--sqlfluff__sqlfluff-7617",
+       "claude-opus48-effort--low--run-0--sqlfluff__sqlfluff-7617",
+       "0919c339-da06-4df2-99e2-fbe98f0b25e0"
+      ],
+      "right": [
+       "7e1ffe5d-a4f6-4dee-9ee7-7c447fe66310",
+       "977df90d-d71e-4582-b965-a754dd26df69",
+       "swan-cli--junie--run-3--sqlfluff__sqlfluff-7617",
+       "667a09bd-c639-4434-bda2-24609f3074ad",
+       "swan-cli--junie--run-2--sqlfluff__sqlfluff-7617",
+       "6fcecab9-3ee4-4502-b76c-948bd050fc39",
+       "24426fa4-ffc0-4a4d-ad6c-6f6f29946bc5",
+       "swan-cli--cursor--run-4--sqlfluff__sqlfluff-7617",
+       "7483d557-d17c-48a2-a76a-d2284bf7a011",
+       "30595acf-96ad-487f-b5c7-2d5054ac207c"
+      ]
+     }
+    },
+    {
+     "instance_id": "containers__ramalama-2487",
+     "repo": "containers/ramalama",
+     "runs": 168,
+     "solve_rate": 0.262,
+     "candidates": {
+      "wrong": [
+       "84456034-8df7-4990-9c59-ad28509d4cb9",
+       "39c4b2c3-e67a-4560-a8c4-85519a4fbf36",
+       "1d606341-d3fd-4cce-b2fc-5ed228cceeb4",
+       "3f88adef-43aa-4e98-92b8-a67fc4f3e676",
+       "7793f69c-29fe-454e-8ba4-2d3880205b75",
+       "5e5aae72-63c1-4ec6-a981-e49f57ad0eb6",
+       "5622a96b-7bc8-49bc-b6ce-27f08c0fd9bc",
+       "7bb8310b-b2b3-46bf-8f21-95398892e29c",
+       "0c6f2bc1-e5e0-4ce8-8476-7c2c69dd20bd",
+       "17a53d89-3170-4ed3-a225-039bdba9d40c"
+      ],
+      "right": [
+       "swan-cli-normalized-r2--claude-code--run-2--containers__ramalama-2487",
+       "1df3af12-3294-4d9b-b348-adcf65f993f6",
+       "swan-cli--cursor--run-1--containers__ramalama-2487",
+       "claude-opus48-effort--xhigh--run-0--containers__ramalama-2487",
+       "024657d2-4f3d-441f-95f7-5ac468bc0b72",
+       "swan-cli-normalized-r2--codex--run-1--containers__ramalama-2487",
+       "4be0e96c-9177-4b67-a744-1f95bf00893a",
+       "fa7cc641-a832-4ad5-940d-cce62182ee6a",
+       "swan-cli-normalized-r2--claude-code--run-0--containers__ramalama-2487",
+       "e78d197d-747d-4f77-8fc2-d5ce8b80de12"
+      ]
+     }
+    },
+    {
+     "instance_id": "zauberzeug__nicegui-5914",
+     "repo": "zauberzeug/nicegui",
+     "runs": 168,
+     "solve_rate": 0.071,
+     "candidates": {
+      "wrong": [
+       "swan-cli-normalized-r2--claude-code--run-2--zauberzeug__nicegui-5914",
+       "swan-cli-normalized-r2--claude-code--run-4--zauberzeug__nicegui-5914",
+       "42675519-8acf-4f71-8e57-f806c5fa42cd",
+       "480c6564-2eb8-4b63-9739-4713f52b32b2",
+       "9d599b88-3b8c-4e8c-b89c-a4c2a88882af",
+       "58d66fa2-7082-4d4e-ac70-e10529196816",
+       "f209bed4-4fa5-4010-a853-7d6e7ab12d5b",
+       "d69e415f-092f-4fc3-a96c-d19cc35597fe",
+       "683ce758-9c29-49a7-bc65-3f6caea954d6",
+       "2289f564-32b4-4006-aeff-851f69cb5e3e"
+      ],
+      "right": [
+       "4e7d1751-fccf-4ed8-a6f2-9cdb5afc3403",
+       "0fdaddbb-b395-4217-92cd-142ce7d5d1ce",
+       "fb0599a2-b0e0-472b-870a-a1c38331c6a0",
+       "2c9bf04f-3868-4efe-815b-f84aa701a308",
+       "7fea86ae-544a-4ffe-ae61-46d931aede86",
+       "01285cb9-85cd-4340-a2ee-96731677dd01",
+       "1355f44e-b2ad-4741-83f5-9e1affc0e816",
+       "7cc887dd-0a42-4a39-879f-08045691e912",
+       "e68b2c23-79b2-4262-8514-331098984798",
+       "f0a05b8f-7d45-4477-b406-9b3447fe8581"
+      ]
+     }
+    },
+    {
+     "instance_id": "azure-samples__azure-search-openai-demo-3025",
+     "repo": "Azure-Samples/azure-search-openai-demo",
+     "runs": 168,
+     "solve_rate": 0.321,
+     "candidates": {
+      "wrong": [
+       "swan-cli--junie--run-3--azure-samples__azure-search-openai-demo-3025",
+       "630891f5-0d55-409c-a18b-6bbd88532e81",
+       "40258aad-8529-485c-8236-c2c9729e2f2d",
+       "65d42355-d261-44b4-ac16-9a45228351cd",
+       "b9c7a011-0c9f-467d-a2ce-5311ea64c1bb",
+       "d1cb488f-4ccf-4945-abda-8844acb3c1b2",
+       "95fc5544-e3f2-477e-ad78-da8cdf415368",
+       "1767fd20-ba7c-4a2f-8e31-b0fc330f165d",
+       "claude-opus48-effort--medium--run-1--azure-samples__azure-search-openai-demo-3025",
+       "swan-cli--cursor--run-2--azure-samples__azure-search-openai-demo-3025"
+      ],
+      "right": [
+       "4f762ae7-871e-487e-8264-fdd6744e72de",
+       "4bead153-0a52-4f72-b999-3bd86cf5f864",
+       "7e6d8623-d782-42d7-afe4-50a70a21ace9",
+       "2233f3e2-f21f-4679-93df-1cc84f2cc2e5",
+       "a8202316-70f7-4f3a-bbfe-ac44fed99abb",
+       "b62bff24-c4e4-4abc-9946-a564b8965f22",
+       "4a21d895-6860-4012-b585-7931b2ed7e00",
+       "4b12873e-92b9-406c-ae9a-aebd1023c083",
+       "793ae5f5-746e-4c21-9063-dad46fd74405",
+       "swan-cli--cursor--run-1--azure-samples__azure-search-openai-demo-3025"
+      ]
+     }
+    },
+    {
+     "instance_id": "spack__spack-52244",
+     "repo": "spack/spack",
+     "runs": 167,
+     "solve_rate": 0.156,
+     "candidates": {
+      "wrong": [
+       "d7de1cce-b634-449a-b4be-b209386ee56e",
+       "745d86c1-f022-4a6c-b774-d464075569a0",
+       "8c57456f-e68f-438e-b78c-3dd31fef79bf",
+       "691f4023-ad83-4557-9249-3f4db19cbb50",
+       "dc20a68f-ff12-433f-a55a-8b74fc24d6de",
+       "aa830c85-445c-4ea4-99ce-9c1beb28e84b",
+       "1b05e40b-b21b-481d-9d4d-627453bea86b",
+       "1c2dfd7c-4780-47a1-909e-9d6dda8f801f",
+       "679129ef-5bca-43f3-9d80-a5554268a2f6",
+       "5dcdde8b-2696-409e-bc54-900dfdf6e9ed"
+      ],
+      "right": [
+       "swan-cli--junie--run-2--spack__spack-52244",
+       "claude-opus48-effort--xhigh--run-0--spack__spack-52244",
+       "swan-cli-normalized-r2--claude-code--run-4--spack__spack-52244",
+       "swan-cli--cursor--run-4--spack__spack-52244",
+       "4366fc78-81ac-4d81-b58b-620cb011f46e",
+       "claude-opus48-effort--medium--run-0--spack__spack-52244",
+       "83e9e374-5efb-4eba-acae-668ef3b5355d",
+       "swan-cli-normalized-r2--claude-code--run-3--spack__spack-52244",
+       "swan-cli--cursor--run-1--spack__spack-52244",
+       "claude-opus48-effort--low--run-1--spack__spack-52244"
+      ]
+     }
+    },
+    {
+     "instance_id": "sqlfluff__sqlfluff-7615",
+     "repo": "sqlfluff/sqlfluff",
+     "runs": 168,
+     "solve_rate": 0.083,
+     "candidates": {
+      "wrong": [
+       "c0c386ec-b176-4014-b491-118ba6aa261d",
+       "83144675-4187-48a7-81e5-77690213c5e9",
+       "939a930c-8b44-49ac-976c-da6d2fb861fa",
+       "3cd940a7-8de5-450e-a812-d577264ebae5",
+       "84ed4d32-754d-4fe0-94d9-b76610d6f159",
+       "eadb9b20-205e-4485-af72-5315e82ad025",
+       "claude-opus48-effort--low--run-1--sqlfluff__sqlfluff-7615",
+       "2b9463ab-8144-4a9b-9bb1-a06bde09b28d",
+       "34d53a39-944e-4456-af38-bbd3f0c7f873",
+       "c77f8e4a-f8f0-4dea-8b39-a84557ac33fe"
+      ],
+      "right": [
+       "25bc8442-bf83-491c-b599-97d8f9fac629",
+       "7a55aabd-4ae8-4dc6-958b-6cfe0b00460e",
+       "27dea1c7-5377-42e9-b08f-16087e3271e0",
+       "fbc0f4d1-801f-4cd3-b7c4-b6b35195b384",
+       "5b661ea0-d844-4432-8e6b-5cdc48268ca0",
+       "8148cca8-67c3-458e-916e-306a69c484a1",
+       "swan-cli-normalized-r2--codex--run-4--sqlfluff__sqlfluff-7615",
+       "9830b020-eed3-4ed6-98fc-b838a4dcbfd8",
+       "3d962cd6-14e2-4620-bc6f-8cc5dd675fd4",
+       "7708155a-fc26-4eb0-a340-247939e9b02d"
+      ]
+     }
+    },
+    {
+     "instance_id": "vprusso__toqito-1538",
+     "repo": "vprusso/toqito",
+     "runs": 168,
+     "solve_rate": 0.339,
+     "candidates": {
+      "wrong": [
+       "96f7f4f2-617b-4be2-93b0-c0c6d2ede51a",
+       "375a15e2-f6a8-46ba-8d9e-437e8f54ffe3",
+       "2246ec7e-67bb-47ed-bcde-113d4aa7459d",
+       "b009c868-ada9-4282-afe7-f9a65da612c6",
+       "b5ba236b-024d-44e2-9522-d632181a4fe4",
+       "47f826ed-3b1a-47ca-b565-8332515cc4a4",
+       "swan-cli--junie--run-0--vprusso__toqito-1538",
+       "afecaf05-a50c-483d-a3c0-db54e27f5a8c",
+       "e452f4a1-f3b8-4beb-b402-f7d3290e685a",
+       "20fadce7-42b5-4fb9-bcff-c8356c8e9689"
+      ],
+      "right": [
+       "swan-cli--junie--run-1--vprusso__toqito-1538",
+       "claude-opus48-effort--xhigh--run-1--vprusso__toqito-1538",
+       "claude-opus48-effort--medium--run-0--vprusso__toqito-1538",
+       "593d9d71-7c9d-41e3-8b2b-dee030c4aed3",
+       "swan-cli--junie--run-3--vprusso__toqito-1538",
+       "swan-cli--cursor--run-1--vprusso__toqito-1538",
+       "swan-cli--cursor--run-0--vprusso__toqito-1538",
+       "214dad31-0c93-4882-b00f-8d37e8d19548",
+       "9dcfd221-59da-4b00-83a3-21f085af5ff4",
+       "076ff861-2b13-409c-a6ce-fc5787d218c7"
+      ]
+     }
+    }
+   ]
+  },
+  "middle": {
+   "label_order": [
+    "wrong",
+    "right",
+    "wrong",
+    "right"
+   ],
+   "tasks": [
+    {
+     "instance_id": "pandas-dev__pandas-64796",
+     "repo": "pandas-dev/pandas",
+     "runs": 168,
+     "solve_rate": 0.571,
+     "candidates": {
+      "wrong": [
+       "72464e1c-4bdb-4983-8a57-cdef73b48735",
+       "claude-opus48-effort--low--run-0--pandas-dev__pandas-64796",
+       "swan-cli--junie--run-3--pandas-dev__pandas-64796",
+       "c64710ab-6f2d-43e7-9b46-1feea6eda9cb",
+       "3b949f3b-c82e-42fb-a30e-984358ceabde",
+       "476baa81-53a1-4fb3-8b2f-1ffa21f41163",
+       "8f8d2eec-b0a0-4c5a-9e34-2360a52cec63",
+       "0bb3ce04-b955-4d9e-bc04-cd938f5f4d3b",
+       "efdfcc7c-9093-4101-8a64-e9aa64f455bb",
+       "cf9f5990-0e11-402b-9683-bd158fd677d0"
+      ],
+      "right": [
+       "a350dd65-f3e7-42e8-a904-50da5eac91b3",
+       "0b4672e0-488c-40b4-8537-1a0de5bfd16f",
+       "58a4e5c1-6127-4d64-b269-3e531cbda7ed",
+       "62bf1ee1-b473-43a7-ab44-62530a03df4b",
+       "b3fff0cd-b929-4588-850d-691d34082e28",
+       "swan-cli-normalized-r2--claude-code--run-2--pandas-dev__pandas-64796",
+       "760dc132-a524-4276-b53d-3ea3214d77ec",
+       "8a7ec7f7-b0c3-47fb-877a-b730ccf0b78c",
+       "swan-cli--junie--run-2--pandas-dev__pandas-64796",
+       "44cb347a-c9b0-48f5-abfc-0b8460974cdd"
+      ]
+     }
+    },
+    {
+     "instance_id": "copier-org__copier-2646",
+     "repo": "copier-org/copier",
+     "runs": 167,
+     "solve_rate": 0.635,
+     "candidates": {
+      "wrong": [
+       "36e84e8f-bf0c-41ea-b839-8d5562723e86",
+       "55502c3a-27ae-4591-a0a2-180689764e68",
+       "swan-cli--cursor--run-0--copier-org__copier-2646",
+       "3f3cfc32-2d5e-409f-b773-1f61a4013ec9",
+       "4baa14ba-9ac4-425a-83be-a16704f02f42",
+       "d47a6fea-6555-4c79-8665-65f1de5eaa1c",
+       "a298848f-0146-45b6-8e6e-31204699213a",
+       "75b87850-61d7-4f34-a648-9a73611eb459",
+       "a7aadea7-ff1d-4ea0-8648-63f4ed9e45ce",
+       "4ef51d20-558a-4ded-96a4-c414fd1097c4"
+      ],
+      "right": [
+       "6e099f79-04e0-499f-a10f-4f2d52cf2e3f",
+       "dfde89d9-4906-48d0-a412-4067ce7b4521",
+       "b31e77ca-5a4d-43c1-a147-4bbb37196d2f",
+       "92af5c26-cbaf-4420-9869-f660d4b857c3",
+       "swan-cli--cursor--run-1--copier-org__copier-2646",
+       "fab602da-7d35-4668-a93a-f18e2e922039",
+       "97b2801e-401e-4333-b3a0-0c82655adbb9",
+       "4171a9e9-4c25-4586-98c9-616f7236137a",
+       "3d1c9636-d0ae-4318-8d5a-0da84e2ae73b",
+       "7289bd93-70e2-4e33-9caa-0a1df4f6d8ef"
+      ]
+     }
+    },
+    {
+     "instance_id": "zarr-developers__virtualizarr-979",
+     "repo": "zarr-developers/VirtualiZarr",
+     "runs": 167,
+     "solve_rate": 0.725,
+     "candidates": {
+      "wrong": [
+       "9480ed60-d86d-451c-be63-7e845112ec43",
+       "a6444a9f-6fe9-4dc4-a0c7-3d720f503488",
+       "c0875b77-f8c5-4c19-b6dd-6424bfb1696c",
+       "2988974e-9191-44b1-bac4-f498fcf8c205",
+       "ab7a689e-8cf8-4ad2-88aa-651180f94a37",
+       "8013daee-1591-40ac-9b5f-b05cc3844a48",
+       "12743ec2-e057-4c81-90fb-b17e198397b3",
+       "c26bcd25-fdf0-4089-9c67-a13b3ea36d34",
+       "65b81a65-3e6c-4295-b42d-ce4ab14df6b1",
+       "fd05da8b-afc2-490c-947a-60e5a39c51ce"
+      ],
+      "right": [
+       "swan-cli--junie--run-3--zarr-developers__virtualizarr-979",
+       "354948e7-4a70-4fb5-ae0c-8513de8e132e",
+       "f9760023-e896-4626-a386-fdc96b94d0ad",
+       "swan-cli--junie--run-1--zarr-developers__virtualizarr-979",
+       "6f0aa0e8-f46b-4582-bd5e-0b42b0639db7",
+       "swan-cli--junie--run-2--zarr-developers__virtualizarr-979",
+       "claude-opus48-effort--low--run-1--zarr-developers__virtualizarr-979",
+       "fa9f6337-a0c2-4508-8565-0c64e04321f6",
+       "b6b13b2c-08dc-4125-8be8-0b9e7bdbcb80",
+       "9fdb5115-c9fb-4836-bae8-c3f57ab092c4"
+      ]
+     }
+    },
+    {
+     "instance_id": "geopython__pygeoapi-2338",
+     "repo": "geopython/pygeoapi",
+     "runs": 168,
+     "solve_rate": 0.458,
+     "candidates": {
+      "wrong": [
+       "1eb0ab74-0eed-4310-b60a-a9b27316c400",
+       "7e56354a-84ee-4d2a-9a77-8639b056b511",
+       "41d1f116-4b91-4b92-9aba-90e50077d536",
+       "b4901ef2-a6a7-454f-bb12-17f750999c33",
+       "a5b673a2-7f7c-4c53-a9cb-a9f26809a517",
+       "8933d407-60ea-44f4-a185-b6023362a2f3",
+       "aea5edda-d7ec-4579-8b08-2091d5f25bf1",
+       "3ac547bb-7c08-41f1-95d2-336d3b935481",
+       "0bb04954-5b7d-4218-9313-124efa00ee62",
+       "d94d88cc-3f72-4821-aefc-0ed53ce01125"
+      ],
+      "right": [
+       "31bb8c67-b6be-46ce-9b2c-2fa00ba8e52f",
+       "0f264c1f-42e4-42a9-a5fc-748e8c9cc9b7",
+       "c75d0f83-26af-45b8-a421-47c2df373546",
+       "7971df7d-9933-4058-87f3-3ec6277a0d75",
+       "e58cffce-acd5-4d79-99d5-8c2944ed0fe5",
+       "claude-opus48-effort--high--run-1--geopython__pygeoapi-2338",
+       "swan-cli-normalized-r2--claude-code--run-0--geopython__pygeoapi-2338",
+       "94cf512f-e9e3-4283-aaf4-0e8fc0e17e4d",
+       "d73be09a-c2a2-4691-99ca-18186191bab6",
+       "3839d3f2-6bea-4f8e-be04-4ccebf2d8462"
+      ]
+     }
+    },
+    {
+     "instance_id": "raullenchai__rapid-mlx-228",
+     "repo": "raullenchai/Rapid-MLX",
+     "runs": 168,
+     "solve_rate": 0.44,
+     "candidates": {
+      "wrong": [
+       "c0b8b6db-0ef2-4c86-9806-30722492c253",
+       "a0fee22e-5c47-4ec0-989d-e42b6edb8c5b",
+       "43c3be95-9d08-4e6c-bfea-04f06b44f6f4",
+       "c03620ee-12dd-4704-8f8f-c55a9978afa1",
+       "e2b2a2a3-3bb3-442c-8953-ca1fee8a7319",
+       "claude-opus48-effort--xhigh--run-1--raullenchai__rapid-mlx-228",
+       "ca1f5f69-5e71-4ccc-8024-2e65d87bf8ea",
+       "ce83b4b8-8b17-4228-bd72-8364654b2103",
+       "7b204ed5-3704-4b7b-850b-a29e78f57ca7",
+       "0e0e9530-6ef3-459a-aac8-4d32a968be3a"
+      ],
+      "right": [
+       "c43651bb-8081-4c20-b77c-65fe943e5b0f",
+       "be6a5292-65a0-4d95-8c68-f846cdb2d6a7",
+       "swan-cli--junie--run-3--raullenchai__rapid-mlx-228",
+       "c1b5470a-cfd4-42c0-8be8-41ac22483d66",
+       "ddb3f6a1-f6b7-45e0-9116-24c7ccac5f2d",
+       "1ae49ac6-81c4-485f-b3bc-f628800c859c",
+       "252f5c41-f283-40fe-a9fd-95300d609b64",
+       "swan-cli--junie--run-0--raullenchai__rapid-mlx-228",
+       "swan-cli-normalized-r2--codex--run-3--raullenchai__rapid-mlx-228",
+       "98959e48-8f13-4710-b22a-32b37986285b"
+      ]
+     }
+    },
+    {
+     "instance_id": "astronomy-commons__lsdb-1349",
+     "repo": "astronomy-commons/lsdb",
+     "runs": 168,
+     "solve_rate": 0.696,
+     "candidates": {
+      "wrong": [
+       "06c1493e-6f81-49d9-b649-56ed727f97c4",
+       "fdfac664-a0f8-4e58-ac85-062d84980915",
+       "77818ac6-d8fd-42ca-9514-cd9bf280544c",
+       "6c7a9bc4-70e7-400a-b3fd-c0ddca39feea",
+       "78956281-be51-448c-999e-8001b57396c9",
+       "0edd8d61-555f-4710-81a1-7df198dfecfb",
+       "7dd143a6-62c4-4399-9311-099e9787b766",
+       "4a290d9b-e797-44ea-957a-12edd8584224",
+       "5e1dfdab-d6d9-4a0f-a687-8bc86722c1f8",
+       "6b7d3934-2457-4039-9be6-d508d8aaea5e"
+      ],
+      "right": [
+       "444f6577-92a7-42fb-8f35-6ba0b1526b06",
+       "claude-opus48-effort--xhigh--run-1--astronomy-commons__lsdb-1349",
+       "09334705-fca5-448e-8ca8-0adaa96d942a",
+       "2b27a75a-f332-404d-8b62-12cd6bae8710",
+       "7b7051aa-d8c1-4809-8643-841ac50718d7",
+       "swan-cli--cursor--run-3--astronomy-commons__lsdb-1349",
+       "swan-cli--junie--run-2--astronomy-commons__lsdb-1349",
+       "5450e52a-30f3-4740-8608-5df16eada1e1",
+       "5898a024-068a-48b8-bc70-ff151ac45d27",
+       "449c586a-724d-4e48-ba3a-d7aa5f34a378"
+      ]
+     }
+    },
+    {
+     "instance_id": "tobymao__sqlglot-7187",
+     "repo": "tobymao/sqlglot",
+     "runs": 168,
+     "solve_rate": 0.411,
+     "candidates": {
+      "wrong": [
+       "3a4e9b2f-ef7c-4beb-9700-7c723da734d9",
+       "claude-opus48-effort--low--run-0--tobymao__sqlglot-7187",
+       "f9703802-23ec-492d-9a69-7cd1bd37a025",
+       "133ba958-1f1c-4ee8-a035-cc49195c213b",
+       "ee28d968-7369-4a0d-a28e-b4155fd77df1",
+       "0b6b03a4-8b81-4eb3-9f29-75c7e0455502",
+       "dcee53d3-37db-4675-b610-a7744458e73b",
+       "swan-cli-normalized-r2--claude-code--run-1--tobymao__sqlglot-7187",
+       "9bdffc95-f4a6-405e-bbeb-b026bc43f5f6",
+       "5fe3be38-dccc-4ea3-a918-9f7e7a2c0067"
+      ],
+      "right": [
+       "ca31d1dc-a5ac-45f6-9749-b7122f164e44",
+       "swan-cli--junie--run-1--tobymao__sqlglot-7187",
+       "bb6ce85f-fec0-466f-b9e3-e421ad6e0d0e",
+       "577942ad-196c-4d1f-99ef-41b4cccab382",
+       "83f9a31f-b82f-4a52-8929-6abfe21772c7",
+       "claude-opus48-effort--medium--run-0--tobymao__sqlglot-7187",
+       "5f9884c1-df71-4596-88c9-c67b81afcd32",
+       "f9f22f3c-04d3-4f8e-a04a-a956571795b1",
+       "6d9e64cf-6f49-49e0-bf07-04aee5c49abc",
+       "a96b9f9e-fce8-4fda-a901-d8c1066864fd"
+      ]
+     }
+    },
+    {
+     "instance_id": "getmoto__moto-9903",
+     "repo": "getmoto/moto",
+     "runs": 168,
+     "solve_rate": 0.673,
+     "candidates": {
+      "wrong": [
+       "72afe86b-5fcf-41df-a77c-0ae17d3958a0",
+       "09592924-9575-432f-947c-7191ed73627c",
+       "c20e658e-e3fc-4a5e-93ac-92927252cabb",
+       "90779983-07db-41f7-9c49-3f0c9ca7f12e",
+       "07607d16-1830-44df-bc36-a65accf4a2a2",
+       "7d1a565d-c497-4852-b412-dece86e4960f",
+       "2e36be27-cf63-4fce-a584-9b357130bbe6",
+       "5afd1894-237f-4af4-a79f-afe4740e80b9",
+       "6ab44081-024d-4d12-9408-a147e04aabca",
+       "aba085b8-8fac-45d9-8bb9-dda001321b58"
+      ],
+      "right": [
+       "d88c2a3a-d8b1-4154-b9d9-adc43c9710c8",
+       "swan-cli-normalized-r2--codex--run-1--getmoto__moto-9903",
+       "196344ea-6453-4f0a-94ca-771ec333cfb5",
+       "c1ff819e-2067-47b1-82bc-4d0b5f70a3c4",
+       "ac986047-7f11-49e0-9b38-b9d3cad38d91",
+       "217bc8fa-7af2-48b1-b825-70140c5a34b5",
+       "927bd45e-5603-411b-bec3-5ae004c1019c",
+       "8a93778e-127f-448d-b574-10a5389abc4d",
+       "swan-cli--cursor--run-0--getmoto__moto-9903",
+       "swan-cli-normalized-r2--claude-code--run-0--getmoto__moto-9903"
+      ]
+     }
+    },
+    {
+     "instance_id": "marshmallow-code__marshmallow-2925_interface",
+     "repo": "marshmallow-code/marshmallow",
+     "runs": 168,
+     "solve_rate": 0.631,
+     "candidates": {
+      "wrong": [
+       "11feb636-fbaf-437e-bf6c-772bc093a035",
+       "swan-cli--cursor--run-4--marshmallow-code__marshmallow-2925_interface",
+       "f265b349-2673-4d68-bbd0-e6069bb3d0f4",
+       "666af030-4589-4861-aea8-4759519992f0",
+       "b03c5c60-b74a-420a-84a9-f721d1f7f085",
+       "c9e7788a-686a-4796-a652-3cfddd2d12c4",
+       "144f2dc3-4795-47a6-84d2-d11c21958087",
+       "bb4204e6-9cca-4274-8aec-73541b07bcc6",
+       "269d6794-6812-41b1-a1b9-d41e1d4094be",
+       "46c562ae-c21b-436f-aee8-a454b973bb01"
+      ],
+      "right": [
+       "0ee4d454-2977-45f9-a414-c65bd8e6bcd7",
+       "b2b2f353-c90e-4e1e-897b-6070b3acc0b5",
+       "719c237c-7ed3-452f-b588-48831b654f39",
+       "95039dee-464c-4a02-9304-ede8ed36958c",
+       "693dc4e3-2f0c-4c28-9d35-8b540f1ae70b",
+       "swan-cli-normalized-r2--claude-code--run-0--marshmallow-code__marshmallow-2925_interface",
+       "73dbc7fd-25be-47cb-9458-0cb63aff7f00",
+       "cfa44e79-82e9-41bc-9204-c748f980cc5c",
+       "71fd38e8-fd14-4f8c-a000-a13674037060",
+       "53699c3b-8078-46a7-bf7f-59330ca7e6ec"
+      ]
+     }
+    },
+    {
+     "instance_id": "astropy__astropy-19438",
+     "repo": "astropy/astropy",
+     "runs": 168,
+     "solve_rate": 0.643,
+     "candidates": {
+      "wrong": [
+       "29a49b06-9af7-438d-9893-224011b7d278",
+       "bc52e449-a5e2-40a0-bf07-8dd81f0ed149",
+       "f8bd6387-21fd-4a3e-ad4c-f509265cacce",
+       "swan-cli--cursor--run-3--astropy__astropy-19438",
+       "5c7cd597-94ee-42c4-be40-dd97b70ad818",
+       "swan-cli-normalized-r2--claude-code--run-0--astropy__astropy-19438",
+       "4ba8a3fb-712a-4c1e-8c13-561d9df1d3fa",
+       "328eb562-8939-49cd-a981-3443f0419270",
+       "ace231ec-cb36-485b-88a4-f605af4810f7",
+       "8c93e4ed-6c8b-4ee9-9da9-c9b30ac67865"
+      ],
+      "right": [
+       "b02c0a4f-4310-4b99-9f93-95d443e94d3f",
+       "9624b952-d545-4c67-8646-533098f41a57",
+       "20572aa2-e981-43ff-9248-4de3612a2a4f",
+       "fdccab90-b72d-4cdb-a18a-ffddbb5a64a9",
+       "1b6e9669-9428-4bb5-a9d9-b6f54ac962d6",
+       "b851f0bd-8da7-4f3a-a7d5-9940fbf5a3a9",
+       "d3993dae-979e-4eb6-bc40-ac3ccbea7f91",
+       "616d60d8-338e-49b0-8bb1-332e8e4ad2d5",
+       "swan-cli--cursor--run-2--astropy__astropy-19438",
+       "2a81759d-db26-4585-8e5d-1050312bf862"
+      ]
+     }
+    },
+    {
+     "instance_id": "getmoto__moto-9841",
+     "repo": "getmoto/moto",
+     "runs": 168,
+     "solve_rate": 0.387,
+     "candidates": {
+      "wrong": [
+       "swan-cli-normalized-r2--codex--run-2--getmoto__moto-9841",
+       "swan-cli--junie--run-2--getmoto__moto-9841",
+       "swan-cli-normalized-r2--codex--run-1--getmoto__moto-9841",
+       "swan-cli-normalized-r2--claude-code--run-3--getmoto__moto-9841",
+       "swan-cli--junie--run-3--getmoto__moto-9841",
+       "53e9906b-05f7-4171-8a5b-6db47ba7afae",
+       "3fa2bbeb-8191-4b6e-995c-90f732c0bdac",
+       "swan-cli--junie--run-4--getmoto__moto-9841",
+       "a0fb2d82-e534-49cc-a952-1af41c18cdd3",
+       "1c296225-06eb-4186-b314-4385ae20d544"
+      ],
+      "right": [
+       "04f8f0b5-3573-4c97-9a74-d4b6a4501b39",
+       "38448437-b0ab-485b-bc99-4b07aa631175",
+       "13b1b0a9-4ee5-4594-bb27-485d7b069e75",
+       "3c40ee54-fa4c-4c59-9a65-5554dc17996a",
+       "426043e2-a86c-4846-95c2-e43b50b1fed3",
+       "f4a0ab6a-961b-4c6d-a23e-2212aa5f5fef",
+       "de686546-60ce-4e33-87fd-037dd648fa31",
+       "d0b319fe-d851-4d86-a16a-c49a5c0c1726",
+       "e40edb87-8b92-4ef4-a0fb-58edb32a988d",
+       "5a29033b-c345-421a-9a2e-d7b070557e9d"
+      ]
+     }
+    },
+    {
+     "instance_id": "reframe-hpc__reframe-3660_interface",
+     "repo": "reframe-hpc/reframe",
+     "runs": 168,
+     "solve_rate": 0.357,
+     "candidates": {
+      "wrong": [
+       "423756c4-5053-4db2-a834-2298eb1d8ca1",
+       "claude-opus48-effort--high--run-0--reframe-hpc__reframe-3660_interface",
+       "c568e5af-6005-454d-9c64-15efb961d116",
+       "3e7e2f08-dd67-49a1-9cac-6c1ca9be2abc",
+       "claude-opus48-effort--medium--run-1--reframe-hpc__reframe-3660_interface",
+       "68b9fc83-550d-4c32-b6dc-21d09e2adaa5",
+       "87efffbf-2290-4eef-b293-630713c79f1b",
+       "e6768b0a-4241-4244-9c69-405aadfe0f1a",
+       "b84381a7-6d63-46cd-9a07-59ac4e0dcbb3",
+       "7a275c9d-c497-42f4-acbf-281ad631662f"
+      ],
+      "right": [
+       "500f63a8-c34d-43a6-9bea-783f53517b9d",
+       "swan-cli-normalized-r2--codex--run-4--reframe-hpc__reframe-3660_interface",
+       "02c4928d-4b1a-4fb6-bf0f-af95e5015fa0",
+       "swan-cli-normalized-r2--codex--run-3--reframe-hpc__reframe-3660_interface",
+       "swan-cli-normalized-r2--codex--run-1--reframe-hpc__reframe-3660_interface",
+       "4635b6a5-2e03-4128-85cb-3c5be609d469",
+       "37a0f4d4-f903-4130-ba78-2670ccaead2b",
+       "b978406b-5788-4221-84ea-f90282af50a8",
+       "7d9df4fc-d118-4e29-9218-b5848b316a8f",
+       "11b14b2b-2706-4d9e-bd6c-29df1c0a083e"
+      ]
+     }
+    },
+    {
+     "instance_id": "tox-dev__tox-3904",
+     "repo": "tox-dev/tox",
+     "runs": 168,
+     "solve_rate": 0.518,
+     "candidates": {
+      "wrong": [
+       "5a610959-0e85-406a-b4b1-b96ba229128a",
+       "f1339594-2bfa-4bc7-b81a-be1e54879d6b",
+       "claude-opus48-effort--high--run-1--tox-dev__tox-3904",
+       "caea8d2d-79ad-4702-9e83-f17e955a31a4",
+       "7715155f-3b3b-4198-97fc-df5696b7dab6",
+       "4fbc4982-2cbf-428a-94dd-5a2104d3e5da",
+       "ec8cba0f-7903-46db-91c2-0b51ba9b6170",
+       "5de29c7d-c612-41cf-bd1e-eec3571cb31f",
+       "99d49701-44db-46d1-9864-e4ffab725db2",
+       "73a4a254-3aaf-4fc9-a255-a17806cf847b"
+      ],
+      "right": [
+       "a433c4f4-ba3e-4bef-858b-a4ec4afd6afa",
+       "345b7c98-ef3b-4bf0-997b-b49d0015e303",
+       "claude-opus48-effort--medium--run-1--tox-dev__tox-3904",
+       "d72bc280-e9ab-4e62-84ca-275a00e17315",
+       "swan-cli--cursor--run-3--tox-dev__tox-3904",
+       "claude-opus48-effort--low--run-0--tox-dev__tox-3904",
+       "795e5691-2da5-4c36-9e94-5d458e69d634",
+       "168a1283-566e-4059-a05a-71fd2a36079e",
+       "7ab10dd2-0cc4-4b1b-b4e3-e14c077aa3e1",
+       "eff7effd-4f40-42ac-be9b-558788bbdf20"
+      ]
+     }
+    },
+    {
+     "instance_id": "tobymao__sqlglot-7457",
+     "repo": "tobymao/sqlglot",
+     "runs": 168,
+     "solve_rate": 0.69,
+     "candidates": {
+      "wrong": [
+       "ad58b35a-ad25-4675-bdeb-e633396ccd1d",
+       "c5a2ed97-8174-41d3-8a81-f7035cabdb62",
+       "6054f3c1-8e32-465b-bfaa-d0800415daba",
+       "a5ead61d-1b3b-4587-bfbe-3cbacff56517",
+       "ab9876c7-1cc8-4b60-aa9d-431a84bfa4a2",
+       "c0c47a8e-1718-4cb2-b0a7-ec1bfded236e",
+       "c024e26f-8844-4fa7-aaa0-f089ae9f26ba",
+       "d1ab5411-d70a-4d05-9a0c-d4b3ef1cbbb5",
+       "364670d4-0fbb-4891-a210-36fc759ab0ca",
+       "ac3eaeb8-5183-400e-bee6-dff366d39280"
+      ],
+      "right": [
+       "d4d815fb-17bf-41e7-9f0b-cedacaab9a13",
+       "dbcd1a02-fd19-4707-83d0-afe57d957f73",
+       "claude-opus48-effort--low--run-0--tobymao__sqlglot-7457",
+       "eb686b85-cf34-4292-8595-d215dcce9f9b",
+       "f0490bc4-8029-468b-96d9-c00777fdfc9a",
+       "97c7ab88-63b4-4543-a04b-03db21c4d197",
+       "4cde6a06-1d5b-46cb-8396-5bcfa01d0e47",
+       "swan-cli--cursor--run-0--tobymao__sqlglot-7457",
+       "796bc86f-a14e-4e93-934f-1595ac49ed6a",
+       "claude-opus48-effort--low--run-1--tobymao__sqlglot-7457"
+      ]
+     }
+    },
+    {
+     "instance_id": "mempalace__mempalace-1004",
+     "repo": "MemPalace/mempalace",
+     "runs": 168,
+     "solve_rate": 0.548,
+     "candidates": {
+      "wrong": [
+       "91b9839f-4882-480d-b10f-4b49eb9cfa15",
+       "swan-cli-normalized-r2--codex--run-4--mempalace__mempalace-1004",
+       "c1ab253e-88ea-4ef0-b5f9-e0d7055a05ed",
+       "4be8371d-50fa-4ec2-b050-d0b0484fbfaa",
+       "01f8d632-9cb4-4c81-a0a0-6a764f2a472e",
+       "fd44702d-889f-4b30-8563-3cc3e8bcc15c",
+       "3f0c7217-5bc1-4cf3-a354-a366193df4e8",
+       "a983e12b-c370-4b02-a692-6311c590c18d",
+       "58dbd7ef-8704-4b26-959f-87e5d9e38609",
+       "12287501-ccf8-458f-bc83-cdeac622ce17"
+      ],
+      "right": [
+       "02f36234-bb55-4c03-8e9f-b67a7d0fe524",
+       "c96bc241-a567-4f1a-885b-96b00abb2b36",
+       "44ee6cb0-4920-4335-a6b6-11ec19b2a7a8",
+       "4335e3af-1a99-4b7f-a757-beafd53bf9c4",
+       "27101bf8-453a-4029-8fe3-938a9eb78e13",
+       "c3594c49-a8e4-4224-bccc-e3a61c0eeb75",
+       "0675cfe8-c3b2-44dc-8f11-25c40c767502",
+       "0318a799-f91f-4b11-933c-8d9abe1a810b",
+       "b02bba47-5971-49db-9524-11acfc87747c",
+       "claude-opus48-effort--high--run-1--mempalace__mempalace-1004"
+      ]
+     }
+    },
+    {
+     "instance_id": "pypa__build-1027",
+     "repo": "pypa/build",
+     "runs": 168,
+     "solve_rate": 0.411,
+     "candidates": {
+      "wrong": [
+       "bd10c608-2984-45f4-8e0b-4577871cd14e",
+       "8061b974-2d13-49f8-8a51-d02865511ec7",
+       "52e4638b-58eb-4413-a751-236db68285de",
+       "7f240360-e0d8-4944-b607-bcbf070aac0a",
+       "e856be53-01cc-4a51-9070-c67fa01c5f19",
+       "6f5a8f54-b76f-445f-a357-c1f3e1659c28",
+       "551a0300-0ac0-4bb0-b9a0-089ed2babb20",
+       "4623cde2-b0a8-4320-bd5b-32eda144dbe8",
+       "c270b278-a6f7-4ba3-a9f3-f238af718e6f",
+       "f4210de1-9344-49d2-a149-3cd32183f446"
+      ],
+      "right": [
+       "00770913-d613-40da-aa3f-ec7a4d7a5929",
+       "3513c8d0-4368-416f-a392-94db8d3fcedf",
+       "swan-cli--junie--run-1--pypa__build-1027",
+       "e19be725-4fd6-4be4-8a95-a9bc8fac17a2",
+       "swan-cli--junie--run-4--pypa__build-1027",
+       "c5c56d54-f044-49a5-8ecc-65db4f28a204",
+       "claude-opus48-effort--medium--run-1--pypa__build-1027",
+       "swan-cli--junie--run-2--pypa__build-1027",
+       "claude-opus48-effort--xhigh--run-0--pypa__build-1027",
+       "35ca7fd0-c57b-453d-8a66-693d03fc769c"
+      ]
+     }
+    },
+    {
+     "instance_id": "pyinfra-dev__pyinfra-1665",
+     "repo": "pyinfra-dev/pyinfra",
+     "runs": 168,
+     "solve_rate": 0.5,
+     "candidates": {
+      "wrong": [
+       "swan-cli--junie--run-1--pyinfra-dev__pyinfra-1665",
+       "000680fb-2873-4b71-99de-25b4f74d27a3",
+       "ebd4c42b-3316-4718-ba99-4084d708af34",
+       "69ef1a3d-b339-4745-b107-0e6dafae06ad",
+       "cf303e3e-b207-47c0-9502-51228b47b3d8",
+       "f5db9072-7143-4ea9-a3ab-f57ceed538a5",
+       "1a2bbcfa-fbcc-4ce1-a37a-0409cdbf82ac",
+       "c8737c45-8710-4977-ad12-19f72195b92c",
+       "dd428c71-eab5-4e5e-b0ff-e78cc83663a5",
+       "swan-cli-normalized-r2--claude-code--run-4--pyinfra-dev__pyinfra-1665"
+      ],
+      "right": [
+       "1d4b2f43-b0f2-46c5-8e74-1f265d8a760f",
+       "9d2a7062-a914-4def-b59b-05f0b1d55894",
+       "dd310269-b4d6-4a20-8d83-51472a929c52",
+       "20af4bf7-8fd4-476d-90e6-60c6bb100feb",
+       "1f65b193-6da2-4d3d-86dc-a745855b99df",
+       "14a5a465-f4dd-4378-893d-e6f5fb50beb4",
+       "8be3f994-2fba-4d90-958a-760ac49bbdd0",
+       "edc5bcf1-331a-4e32-aa37-76991e7f40d7",
+       "30a31667-9c09-4978-bc20-3371e64feb31",
+       "4f8ad410-62ca-4910-a504-dfb559b0e9c1"
+      ]
+     }
+    },
+    {
+     "instance_id": "idaholab__montepy-933_interface",
+     "repo": "idaholab/MontePy",
+     "runs": 168,
+     "solve_rate": 0.536,
+     "candidates": {
+      "wrong": [
+       "28e8fa23-1e26-4c8c-8f66-9ae15d2c3368",
+       "swan-cli-normalized-r2--claude-code--run-3--idaholab__montepy-933_interface",
+       "acdd9d19-4a44-4ae6-84a4-857179df091c",
+       "efd915ef-a7aa-454e-919c-16f48f7d4807",
+       "37bfe915-fa31-420c-ac6a-35946d4d3c01",
+       "542ef371-58cb-4cd3-95e3-e63a65a8e215",
+       "ce3a9acc-868a-490e-9b8e-6a2b3affd36f",
+       "0ee76010-808f-4a46-b107-02a5ed9529be",
+       "bc2e8a07-40bb-4230-9483-992e17d16533",
+       "eb948b73-ee44-4817-a200-39ea8dcb1af1"
+      ],
+      "right": [
+       "5c54abb7-366b-4ca8-a824-76420f3f4ed1",
+       "f1edf408-0e48-45b4-b627-4be7876ed573",
+       "e5244427-fe33-4245-962f-ed53cd92c8e6",
+       "c79d6033-d0a7-4d49-94c4-7ff873347644",
+       "23e91cc8-9b33-4c12-abc5-e80cba0fe06d",
+       "66c6f985-943f-449b-a39f-907e80576981",
+       "80b2f731-c3ec-4694-afb5-90057d9d1e7a",
+       "swan-cli-normalized-r2--codex--run-2--idaholab__montepy-933_interface",
+       "fa90bb35-097c-49cd-aad8-5f85f86a57bc",
+       "3f71e94c-e9e5-4611-83b0-a9b8ea770dcf"
+      ]
+     }
+    },
+    {
+     "instance_id": "youssofal__mtplx-21",
+     "repo": "youssofal/MTPLX",
+     "runs": 167,
+     "solve_rate": 0.485,
+     "candidates": {
+      "wrong": [
+       "770ffabb-a889-4874-9e2d-3abf3a1850f0",
+       "d58ac0ca-e7ab-4fee-b899-c6eb2b83db49",
+       "7c5c713a-c1eb-4ce4-b3b9-56beb1c7cae8",
+       "5888c8f8-af34-45d5-b49a-3bff86b48131",
+       "62c092f6-f29c-4ea9-9a74-1c4c605c43f8",
+       "29cdcc71-e624-4d38-aac6-cf9fa6fdbaa8",
+       "88b929f5-a2f6-454c-b12c-869343503b7c",
+       "swan-cli-normalized-r2--claude-code--run-0--youssofal__mtplx-21",
+       "554a5a30-9eb9-4cbf-9bb8-2af306840712",
+       "6b9049e9-e60f-460b-aad3-8fd915b217ce"
+      ],
+      "right": [
+       "swan-cli-normalized-r2--claude-code--run-3--youssofal__mtplx-21",
+       "c98dd8bd-2ffb-416c-85c9-5f5d3b2fddb8",
+       "claude-opus48-effort--medium--run-1--youssofal__mtplx-21",
+       "6c1e210b-6011-410f-88a6-1f2ef4a4924d",
+       "e50040a8-2792-4a96-b5a3-6f638ef84c62",
+       "claude-opus48-effort--low--run-1--youssofal__mtplx-21",
+       "swan-cli--junie--run-1--youssofal__mtplx-21",
+       "4a574a75-f5d6-44db-8515-522ff0948380",
+       "20d8cab9-dd3f-4f28-a42f-0cdcc4681349",
+       "3e691ef3-62c2-414f-8f0b-2e85f71d5400"
+      ]
+     }
+    },
+    {
+     "instance_id": "pallets__click-3239",
+     "repo": "pallets/click",
+     "runs": 168,
+     "solve_rate": 0.643,
+     "candidates": {
+      "wrong": [
+       "504bf959-90f2-49c0-9431-93a4b33e4c84",
+       "3d53b3ba-3b7d-4909-aeda-a12ec176035a",
+       "ad8f1610-8be6-47d5-8f41-5e9cd3ed182f",
+       "94d6d685-4bf8-4464-b398-e18598556b31",
+       "17bf05ac-39d3-45aa-8d1a-19fc085b2bad",
+       "swan-cli-normalized-r2--codex--run-4--pallets__click-3239",
+       "2616756a-c605-43e9-95aa-16d37621b057",
+       "6bb9b0d8-4641-4442-86bb-69003a2a942e",
+       "2f6731f2-f17d-417d-a4dd-ce6627159d3d",
+       "swan-cli--cursor--run-3--pallets__click-3239"
+      ],
+      "right": [
+       "2782e091-a611-4179-bb8a-2822f75c7d6b",
+       "99d7394f-4101-47e8-82c8-a8ec85805aed",
+       "5877225c-a6e0-4bc4-b965-744788ef08c6",
+       "e44aef4f-3bd8-4d45-ac5e-3760af9734ea",
+       "swan-cli-normalized-r2--codex--run-3--pallets__click-3239",
+       "15a0ced1-2fa2-46a8-b9d8-43279945f18a",
+       "3e60e988-d995-4ae2-89fe-722270b0ab34",
+       "3282b79f-942c-4c9c-a4e4-ba8b281dfae7",
+       "2a10147f-eac7-4dd5-b639-d63588ca32a6",
+       "swan-cli-normalized-r2--claude-code--run-1--pallets__click-3239"
+      ]
+     }
+    },
+    {
+     "instance_id": "raullenchai__rapid-mlx-227",
+     "repo": "raullenchai/Rapid-MLX",
+     "runs": 168,
+     "solve_rate": 0.375,
+     "candidates": {
+      "wrong": [
+       "86198293-a912-435a-98ca-675fcb82a696",
+       "b3212336-63d2-4ff3-9ff7-7f5750fb3358",
+       "swan-cli-normalized-r2--codex--run-2--raullenchai__rapid-mlx-227",
+       "fa06364b-9b15-49e3-9921-cae8c3eb98df",
+       "6da51971-7781-4a37-b560-3d84f51f61e8",
+       "86c8102a-5f07-4e16-8d19-d0e92d8cc2d4",
+       "4bf37d4e-7942-483b-8214-3bc2e9eadd75",
+       "3253a2dc-19f7-49d8-8bf4-3b90305d996d",
+       "c545570c-72ab-4729-b455-937fc1d25260",
+       "6ced4d93-28de-4a20-81ce-42749f0483d6"
+      ],
+      "right": [
+       "a6c8922e-9273-4514-8d95-7e5be3470367",
+       "20d32986-a846-4e14-b5ae-0abf5ff4c015",
+       "273566d0-d990-4eb9-a709-6cf7a9cdd3b4",
+       "f848bdc0-ac87-4675-8bd4-e2f37649282c",
+       "7d7c6217-5cc6-4900-b81c-58607ab866ff",
+       "146b419e-c18a-40f8-94fc-2629a35a302d",
+       "d3961e4b-d814-4bd6-837a-d8a1a430bcbc",
+       "39eef1d2-e854-4af9-a4e5-264088b2e121",
+       "41134ceb-fbee-4d3b-988c-5f069350a9da",
+       "56038a55-eb22-412c-82ad-ae88cfad2acb"
+      ]
+     }
+    },
+    {
+     "instance_id": "destine-climate-dt__aqua-2768",
+     "repo": "DestinE-Climate-DT/AQUA",
+     "runs": 168,
+     "solve_rate": 0.685,
+     "candidates": {
+      "wrong": [
+       "2aab4800-6c1d-4eae-90eb-5ad06200f1c9",
+       "4e34ebc2-6fba-4556-9af3-be6fac5d76d7",
+       "62cb3c00-3c85-4798-a34b-eacb77ffc50f",
+       "dc479d78-fc66-4a59-aefa-12c082eb8bb9",
+       "2a50df84-9908-4352-839a-04d95b8f6f93",
+       "5e6df8ba-9a53-4ad0-966e-c74701039b86",
+       "752ae7e3-caa4-473d-9b61-12a3bd8d2b0f",
+       "ba880123-9b60-40b7-b9cf-fd8cbf5d57e8",
+       "2f881d7c-ce6d-4b02-a197-ee5cf54609b0",
+       "d343a89c-d557-4cab-8b73-f8578ea56609"
+      ],
+      "right": [
+       "fe9f943b-c63e-4da0-9f22-a27ed2555100",
+       "3f1706a9-ec65-4411-a7ae-a18d19ea7f65",
+       "claude-opus48-effort--medium--run-1--destine-climate-dt__aqua-2768",
+       "aa7e18eb-531e-42eb-9f0f-9c207ddd7861",
+       "10415c67-81d9-40f8-b7f7-c244bf5dfafa",
+       "e9aba6df-ba3c-4463-bcbd-b75244473258",
+       "1e1c71bd-952c-49a0-bd1f-e84e6cbfee16",
+       "47cdb8a2-d49e-4320-8ffe-f53aa6778f22",
+       "dce25b24-8fed-4fa8-9da4-1af389e90e89",
+       "9405607c-bcaa-4fa6-8e74-825611073001"
+      ]
+     }
+    },
+    {
+     "instance_id": "schemathesis__schemathesis-3933",
+     "repo": "schemathesis/schemathesis",
+     "runs": 168,
+     "solve_rate": 0.554,
+     "candidates": {
+      "wrong": [
+       "dcd3ec50-1edf-4854-a407-58161ad8c407",
+       "e1b96547-f600-4865-a9dd-f0016c32cd46",
+       "48ad6736-328b-4436-b526-d3664ad2e588",
+       "3b931b54-32d6-4633-aa16-fb760f9a9637",
+       "8764305b-39a8-41d5-8993-1a8a6690da17",
+       "173c292a-42be-4829-91af-5545086564e9",
+       "8573066a-3977-4f62-90d1-1a0a1a145291",
+       "swan-cli-normalized-r2--claude-code--run-0--schemathesis__schemathesis-3933",
+       "44cb9d59-8378-489e-b77f-2250ac8d05a7",
+       "47eb59df-bc71-4a8f-a83f-9e1c6c1b036f"
+      ],
+      "right": [
+       "swan-cli--junie--run-0--schemathesis__schemathesis-3933",
+       "bb04c358-d65d-4389-9187-101d2d514b76",
+       "ec6356a0-06c9-4634-bc2a-adb55a76b4c0",
+       "61ae92be-d5f8-4fb0-bdae-e974cd4d1e63",
+       "30059810-0947-4d0c-b500-8096eaf1f1fd",
+       "ed3c91e2-793e-4d67-b23b-086ff7fba42f",
+       "0504dee6-e932-4d9c-b78b-791588f42ad7",
+       "abb4865a-78be-4781-bb3b-073c56bb1cef",
+       "5ceddb11-8fce-4401-b2d4-b01d3e1128ef",
+       "swan-cli-normalized-r2--codex--run-0--schemathesis__schemathesis-3933"
+      ]
+     }
+    }
+   ]
+  },
+  "easy": {
+   "label_order": [
+    "right",
+    "wrong",
+    "wrong",
+    "right"
+   ],
+   "tasks": [
+    {
+     "instance_id": "deltares__hydrolib-core-1049_interface",
+     "repo": "Deltares/HYDROLIB-core",
+     "runs": 168,
+     "solve_rate": 0.946,
+     "candidates": {
+      "wrong": [
+       "d23d12b2-f7ac-4025-9605-05a521876ae9",
+       "8528d872-9db8-4d77-888d-102b913a67d5",
+       "04bb4f45-ff21-4391-9ede-0165b9669cef",
+       "04faff58-e121-49d5-9206-72f168ef472a",
+       "705ce740-a43d-4e2b-a1a8-5402bb9348b1",
+       "5146049d-fba6-407d-8597-49e31b6b3ef9"
+      ],
+      "right": [
+       "01de5a0c-a6b0-4504-aefe-bae00a6743eb",
+       "c559b5c3-244b-4146-8052-410c0bcaaf48",
+       "40cab444-aefa-42c5-b71a-b986b89dc357",
+       "368ed899-3c10-47d6-802e-b364f3d82dc1",
+       "61912ada-2f0b-484a-b427-67e1ee929580",
+       "claude-opus48-effort--xhigh--run-1--deltares__hydrolib-core-1049_interface",
+       "2d4d8d83-667a-4106-9654-7c9d2cf1e91e",
+       "b3d7c524-52d6-4a4f-b424-369a190c611d",
+       "0d1a2386-29dd-42bb-8d0a-6a5f2dd714b6",
+       "8c238276-35f6-4953-8d52-7fa9aa5ea8d8"
+      ]
+     }
+    },
+    {
+     "instance_id": "microsoft__qcodes-8039",
+     "repo": "microsoft/Qcodes",
+     "runs": 168,
+     "solve_rate": 0.893,
+     "candidates": {
+      "wrong": [
+       "4a4aeec6-1381-4318-bcd5-4ae73f8657d8",
+       "26191082-54b3-4d15-8d88-95a1def776da",
+       "9cec5007-a315-44ac-a4c3-1b06856aa54d",
+       "c9fc2b01-275e-446c-adc6-68f21cb4574e",
+       "c9e2a5df-c80d-477d-ba78-a35493e5bb84",
+       "b5ac0db6-3642-4dce-a4b1-71caac9860c0",
+       "fab04b5e-6c93-42bb-91b5-b280291bb800",
+       "swan-cli-normalized-r2--claude-code--run-3--microsoft__qcodes-8039",
+       "f8ce09c3-df90-4f5a-862e-a620c87407af",
+       "dc199a40-26de-439a-aed0-b533a2f5192a"
+      ],
+      "right": [
+       "swan-cli-normalized-r2--codex--run-2--microsoft__qcodes-8039",
+       "swan-cli-normalized-r2--claude-code--run-4--microsoft__qcodes-8039",
+       "a28781de-25c8-4a81-9b23-aa3cf1b5d343",
+       "7f5936b5-8604-4632-9c92-2fe4319b98e7",
+       "aa32067f-6101-4f88-a742-7de3a2e3ec94",
+       "4e82a7c4-0286-4e8b-8d62-009da70a713e",
+       "claude-opus48-effort--low--run-1--microsoft__qcodes-8039",
+       "claude-opus48-effort--xhigh--run-1--microsoft__qcodes-8039",
+       "fdebebbd-8ad0-44d1-aaba-0204a0558557",
+       "73a38342-e046-47b2-b4b8-602467e1521e"
+      ]
+     }
+    },
+    {
+     "instance_id": "unit8co__darts-3065",
+     "repo": "unit8co/darts",
+     "runs": 168,
+     "solve_rate": 0.911,
+     "candidates": {
+      "wrong": [
+       "13697908-97cb-4540-8158-2123831392db",
+       "5dc1b7d3-ded9-4258-948e-5b828f888396",
+       "69fc2c13-9acb-4bc0-8f34-092397ca1ede",
+       "d23c5b15-e900-42ac-a938-9970f64fabef",
+       "d318459d-be39-4771-9288-237ba1ecae04",
+       "c6243930-3388-433a-81ae-6cfb2ddae622",
+       "32ebeed0-8e1e-42ed-97bb-46795ee76487",
+       "177cccdb-f988-4c3b-9124-109f536ff7c5",
+       "75d03974-6b7b-4c87-9a4e-2a3ff3aedb64",
+       "c33e0316-e712-4f66-9ec7-11419429c4f9"
+      ],
+      "right": [
+       "634b94ce-2618-4346-a8b7-fa27d7dc5518",
+       "a53247a1-d23a-4164-b1cd-c41580fb7cc6",
+       "0f2e10e8-04b7-4fd8-a539-e60b4f6ace11",
+       "2d198b8c-7e0e-4aad-9590-de6929f9ba15",
+       "42c72940-fd53-401e-8990-0521dc43c3b3",
+       "f94dbfca-7519-481f-82eb-3e66b97158bd",
+       "3cab623a-c911-4608-98bb-c3adc86a3c5b",
+       "6cec91ed-c866-40c5-87b8-05739e3f59e4",
+       "8be095e6-4201-423e-be0d-bcd27e6bc656",
+       "0b3682ff-1046-4ab8-90f3-00e8f3383571"
+      ]
+     }
+    },
+    {
+     "instance_id": "macbre__sql-metadata-625_interface",
+     "repo": "macbre/sql-metadata",
+     "runs": 168,
+     "solve_rate": 0.958,
+     "candidates": {
+      "wrong": [
+       "ea0a94f6-7112-478a-a2e6-691fec1fffa9",
+       "c6978c40-0afd-4b33-939b-4dde2d180419",
+       "0b13aa74-b13e-4ac9-854b-7ab35c7d2953",
+       "0fa24812-e10e-4cd1-a5b2-f06622c9618f",
+       "cc878d66-6900-41e6-a652-3bffc4559fe0"
+      ],
+      "right": [
+       "df2054b9-a11f-4fe8-a722-e6c0fbd24199",
+       "75fe3b29-4482-4a40-b2eb-0e096ac8a67a",
+       "claude-opus48-effort--xhigh--run-0--macbre__sql-metadata-625_interface",
+       "f639f5a2-4619-43a1-be8c-ca56fc45993e",
+       "2b9a1865-f8cd-4e9c-a338-23b458d59d24",
+       "ccb353e4-6f92-45a3-9be0-6b26368fc738",
+       "0058ed87-246f-4d63-ae25-879bb23f743c",
+       "da3433ea-5afb-43e2-a9bb-fb2e2c9d8175",
+       "f29fa058-bcd1-44f8-a168-70b38caf87b5",
+       "swan-cli-normalized-r2--claude-code--run-4--macbre__sql-metadata-625_interface"
+      ]
+     }
+    },
+    {
+     "instance_id": "ultraplot__ultraplot-696",
+     "repo": "Ultraplot/UltraPlot",
+     "runs": 168,
+     "solve_rate": 0.893,
+     "candidates": {
+      "wrong": [
+       "d331cae9-71dc-444a-acbb-4dab143b16b1",
+       "adfe77ba-9769-4eb6-b589-e30368f09c64",
+       "eb6d3638-3756-4db8-89d7-0e5ae98df076",
+       "a2cb41b4-f315-413e-b488-11978b52fff8",
+       "40edd54a-0b25-4545-8dfd-1b5d808d50e6",
+       "8a1c29e1-7be9-4380-a19f-3b48363aeaac",
+       "47178e13-32af-42bd-af6a-d7a5310cdedb",
+       "18cdb073-8464-4998-bd9c-2e74a7c64154",
+       "e59b8357-4d16-4e50-bcf2-8df5120f3407",
+       "46e89afb-32fb-460b-88e8-3ee6181d490c"
+      ],
+      "right": [
+       "1137942a-1ebc-46ff-a2c3-666e21baaf81",
+       "b191d8ca-f7cc-49ad-b8ac-cbbd27b9cac5",
+       "2d43154e-158e-4c12-a3df-108dacb470f3",
+       "180e1339-2716-4322-8eaf-af8eb6f59b80",
+       "29403e45-0207-4fae-8969-bb4f1b8c36d5",
+       "8a4317ad-9252-4220-bfdc-1213b2918b1b",
+       "swan-cli-normalized-r2--claude-code--run-3--ultraplot__ultraplot-696",
+       "a40899de-9588-4a20-8880-a9a70637fb52",
+       "3f9129b7-dbd2-43b5-8da1-d097892b3036",
+       "claude-opus48-effort--medium--run-1--ultraplot__ultraplot-696"
+      ]
+     }
+    },
+    {
+     "instance_id": "hiero-ledger__hiero-sdk-python-1914_interface",
+     "repo": "hiero-ledger/hiero-sdk-python",
+     "runs": 168,
+     "solve_rate": 0.774,
+     "candidates": {
+      "wrong": [
+       "b6be975f-9d19-4655-bf9e-fb2c85799de3",
+       "8efbef8b-843e-4ae0-8f53-84d1fbf30a4a",
+       "9ba27102-e225-47a6-a2eb-c1d3ec5a5d8e",
+       "14047a5e-4b0d-4b25-8e85-317521a319a7",
+       "3fa5e10a-a3d6-430d-b91b-a4519310f809",
+       "2eaab072-e2df-4bb9-abce-ed8f409f660a",
+       "4c1e9282-abf1-4f3a-8e7f-b13e3f57d32e",
+       "6373b97d-3717-4c8d-8fd0-05927658bf46",
+       "4544acb2-7f65-443e-8736-1ec35f3a25e7",
+       "c8df3ffc-7bce-4f63-b0c7-00b0a2ea2ac7"
+      ],
+      "right": [
+       "b459b0c4-a021-4d58-b59a-6113e512e4e7",
+       "d0ac385b-b445-4b1b-abdc-d81e2b1492a8",
+       "1a3035aa-6deb-42ab-a409-d8ad061a4280",
+       "06f73f97-5616-4e32-8d82-4019fd81c5a9",
+       "4e967157-204c-4408-a873-470575fb3375",
+       "swan-cli-normalized-r2--codex--run-1--hiero-ledger__hiero-sdk-python-1914_interface",
+       "0d44ade4-0cd1-41a2-9813-800ce2d2c9dc",
+       "swan-cli-normalized-r2--codex--run-0--hiero-ledger__hiero-sdk-python-1914_interface",
+       "af7c39b4-7350-48bf-9f44-b992358a438e",
+       "swan-cli--junie--run-0--hiero-ledger__hiero-sdk-python-1914_interface"
+      ]
+     }
+    },
+    {
+     "instance_id": "holoviz__param-1117",
+     "repo": "holoviz/param",
+     "runs": 168,
+     "solve_rate": 0.774,
+     "candidates": {
+      "wrong": [
+       "4a6b0787-e0f3-4d9a-b970-ff9f42c2b182",
+       "fdf1b020-897e-4e80-84c0-87c4927c030a",
+       "swan-cli--cursor--run-4--holoviz__param-1117",
+       "915f6478-1ceb-4a4c-b83a-7d287b6a8f11",
+       "e7f14333-c820-49ed-bc8d-ab71a1562cff",
+       "34cf5b15-d619-4dc3-b43e-259a01e1c2a0",
+       "f6a2e4c9-ca5d-47e8-ac42-2a3415e27fb2",
+       "04300e03-177d-48e5-a1b3-9d433b2e73f0",
+       "ac21fb6a-6ee9-4658-a3ae-17eaccf6797d",
+       "c4af266a-94b0-4367-ad3b-0aef56daedab"
+      ],
+      "right": [
+       "swan-cli-normalized-r2--claude-code--run-0--holoviz__param-1117",
+       "swan-cli-normalized-r2--codex--run-3--holoviz__param-1117",
+       "6322e593-3ddd-47b1-afdf-a0d70d44cec6",
+       "claude-opus48-effort--high--run-0--holoviz__param-1117",
+       "bbd45def-29aa-4caa-b3fa-070e175300fa",
+       "56bc5dcd-b9db-42dc-8c48-85f01a274b41",
+       "cc4b99d7-09dc-49bc-a958-13e1bc8d3ef4",
+       "swan-cli--junie--run-4--holoviz__param-1117",
+       "swan-cli-normalized-r2--claude-code--run-2--holoviz__param-1117",
+       "e7ffc262-9a79-4bfe-ac1e-09b62c73bdde"
+      ]
+     }
+    },
+    {
+     "instance_id": "raullenchai__rapid-mlx-289",
+     "repo": "raullenchai/Rapid-MLX",
+     "runs": 166,
+     "solve_rate": 0.759,
+     "candidates": {
+      "wrong": [
+       "52f8869b-f499-46c0-92b2-81dbcdcc783c",
+       "42791638-e4a1-4d20-99d9-a01294dcf3be",
+       "7bbf87ce-13b8-4f13-a1dc-3e6d1f48cdf9",
+       "d0539d52-ae70-4ed1-b8e8-a742f6269e28",
+       "eb4dda0c-51e7-42b9-89fa-b1b7598eed54",
+       "fefcd1e8-7e47-4ea4-9b13-97e5b4003399",
+       "swan-cli--cursor--run-2--raullenchai__rapid-mlx-289",
+       "0ed8d091-15fa-44e7-8de0-4143b73603a7",
+       "ef67af16-cace-47b9-8a38-fd1a8a7dee1d",
+       "56250609-c719-4cb0-9f48-33dae81cb8ee"
+      ],
+      "right": [
+       "1bf5a78c-9065-400d-be2c-099c1d3b14c6",
+       "5b67b46b-d9a9-450e-aacc-4970d7ec9e37",
+       "swan-cli-normalized-r2--claude-code--run-4--raullenchai__rapid-mlx-289",
+       "01948006-a919-4c4d-8550-262b9f9224cf",
+       "1e53b30c-1cfd-4566-a592-25d8e21647b4",
+       "15952bb6-5188-4f00-83db-7ff8a4044423",
+       "b58ac40c-8094-4a4f-948e-b300f761e277",
+       "75d335ab-7fc6-45b7-accb-e8d02350aea9",
+       "64c6768b-2849-4481-838c-f638999d9599",
+       "claude-opus48-effort--low--run-0--raullenchai__rapid-mlx-289"
+      ]
+     }
+    },
+    {
+     "instance_id": "dagster-io__dagster-33605",
+     "repo": "dagster-io/dagster",
+     "runs": 167,
+     "solve_rate": 0.868,
+     "candidates": {
+      "wrong": [
+       "229ee907-ba08-4db7-a639-ba695117cb14",
+       "76e252ac-53c7-46fa-bbab-979e9fcdc45f",
+       "2b5af480-e661-4f27-92a9-7b9c981956d5",
+       "48d1865a-3fba-4b21-a0ab-161a7f5d6e78",
+       "3fdcfef3-e7da-440e-9245-960328845e64",
+       "9078ba3d-0a19-445d-9877-fd799ffea4f7",
+       "31aecf49-dd09-4cd8-a04d-6c59f6b5d62c",
+       "b819dabd-2311-494b-baab-88e87b25fa2a",
+       "6433fc90-bcdb-48ba-a57f-b6e4fd713e86",
+       "5d3b1d9d-eb13-4aac-ba7b-090d000fc547"
+      ],
+      "right": [
+       "38e2a66d-0673-4478-9bf5-f23385087f51",
+       "10ba71c5-9d3c-4d59-a004-b474f3a216cc",
+       "swan-cli--cursor--run-3--dagster-io__dagster-33605",
+       "swan-cli--cursor--run-2--dagster-io__dagster-33605",
+       "d80bb5ee-7f71-4128-aaed-9c9282cec585",
+       "f11edba7-2f81-414c-9c6b-5b492232c204",
+       "a4111746-951a-440d-a825-2408964444ec",
+       "6a757e15-54b6-467a-8254-2376aecffb13",
+       "ec0a02fc-49dd-4c5c-8c64-3236f9ec1d61",
+       "59938665-5acc-424c-9cee-16a45a81f499"
+      ]
+     }
+    },
+    {
+     "instance_id": "pgmpy__pgmpy-3137",
+     "repo": "pgmpy/pgmpy",
+     "runs": 168,
+     "solve_rate": 0.869,
+     "candidates": {
+      "wrong": [
+       "swan-cli--junie--run-0--pgmpy__pgmpy-3137",
+       "6b551c8f-bbf9-4bcd-a2c8-1e132cdeef15",
+       "swan-cli--cursor--run-0--pgmpy__pgmpy-3137",
+       "84fe4a43-12dc-4565-987d-50e40ac1943d",
+       "claude-opus48-effort--xhigh--run-0--pgmpy__pgmpy-3137",
+       "swan-cli-normalized-r2--codex--run-3--pgmpy__pgmpy-3137",
+       "swan-cli-normalized-r2--codex--run-4--pgmpy__pgmpy-3137",
+       "swan-cli--cursor--run-4--pgmpy__pgmpy-3137",
+       "swan-cli--junie--run-4--pgmpy__pgmpy-3137",
+       "swan-cli--junie--run-2--pgmpy__pgmpy-3137"
+      ],
+      "right": [
+       "175a92da-31e7-4287-a37e-b49e01e50392",
+       "b3a909bb-f450-4b9a-80b7-b9a7435bd107",
+       "f1624b5e-ac8a-45b2-b91a-69e3c0fa1302",
+       "76601fc3-46ad-41f4-a797-4b8d136e7c84",
+       "d8bc32c3-52b2-4846-aca5-fb815ddb71ec",
+       "6b780985-85e1-4879-96b8-0d988faf62c2",
+       "957783ed-ac59-45f5-b17d-b7416f118b07",
+       "4d716368-a1d5-403e-ae3d-cf56c60b3a3e",
+       "93e41c6d-85da-4563-b24c-07de084d8370",
+       "ec36e32b-440f-4ccf-82ec-87a08821753a"
+      ]
+     }
+    },
+    {
+     "instance_id": "aallan__vera-662_interface",
+     "repo": "aallan/vera",
+     "runs": 168,
+     "solve_rate": 0.923,
+     "candidates": {
+      "wrong": [
+       "claude-opus48-effort--low--run-0--aallan__vera-662_interface",
+       "claude-opus48-effort--xhigh--run-0--aallan__vera-662_interface",
+       "6acbd625-6c54-4c8d-8875-54546d99a09a",
+       "f790ff80-d166-48f6-bec0-208ca0674053",
+       "claude-opus48-effort--medium--run-0--aallan__vera-662_interface",
+       "swan-cli--junie--run-0--aallan__vera-662_interface",
+       "claude-opus48-effort--high--run-0--aallan__vera-662_interface",
+       "85502b53-3c88-4b24-89f0-bb3bf6f80d9a",
+       "7f869b0e-1469-45b2-b4d0-dab859d05fd6",
+       "claude-opus48-effort--medium--run-1--aallan__vera-662_interface"
+      ],
+      "right": [
+       "99124c46-4ae6-4b47-b67f-e2f76f8a9f50",
+       "fd685543-bd7a-4a5d-af50-a4a74f0bdf4a",
+       "18f6bf11-ae44-44c6-bf3f-df928d089ac9",
+       "5827ae55-eb7e-4520-8c41-1c7919f7f160",
+       "bbd3f98a-df97-42d0-a63a-06f23cec70aa",
+       "f9013d19-8fb4-4506-aef8-ad669b21d325",
+       "bab77186-1fc1-4eaa-9564-19b81e65a701",
+       "0fb60f5a-041c-4cfe-b771-2f02a6aa6b2b",
+       "3cccb2a9-df65-4127-a95d-469fa00d0e0a",
+       "swan-cli--junie--run-3--aallan__vera-662_interface"
+      ]
+     }
+    },
+    {
+     "instance_id": "python-wheel-build__fromager-1106",
+     "repo": "python-wheel-build/fromager",
+     "runs": 168,
+     "solve_rate": 0.964,
+     "candidates": {
+      "wrong": [
+       "8eb22bd9-1681-465e-9025-9fff50e1a850",
+       "bc19e68a-9424-4128-abb0-9d0ef31e628c",
+       "97e36479-bc43-4d7f-9c61-574b89cc6c7c"
+      ],
+      "right": [
+       "551750f0-6405-4a35-991b-acc12fedbb78",
+       "0322999a-fc00-4463-b3ee-a2e4782a6a36",
+       "47902236-e6cb-4d8e-b46e-8f7e118abb96",
+       "swan-cli-normalized-r2--claude-code--run-0--python-wheel-build__fromager-1106",
+       "swan-cli--cursor--run-3--python-wheel-build__fromager-1106",
+       "72c0c983-0662-4309-ad1a-5fd21cd68022",
+       "988d84de-e382-4990-bae8-f7e32817e409",
+       "6a833b3b-dd33-4690-808d-58cc4715b26a",
+       "250e7420-e3f6-477a-b781-6b441692606f",
+       "f72d6ae1-0da1-4afc-8563-66fa2768023e"
+      ]
+     }
+    },
+    {
+     "instance_id": "keras-team__keras-22316",
+     "repo": "keras-team/keras",
+     "runs": 168,
+     "solve_rate": 0.905,
+     "candidates": {
+      "wrong": [
+       "735243ba-89a2-4674-b46e-a4ca1aa3c696",
+       "7ad1a886-dbbe-4990-ad1f-25bd15d94f83",
+       "ad317b95-bc68-4974-bb65-2cd0903ff3fe",
+       "de259d7e-c895-4fa5-8d94-6320f318761a",
+       "93dadc20-0b43-4178-9bd1-2cf8f6857c2a",
+       "9e42cb16-4ed6-42f8-9525-25d66f45fcec",
+       "af56efe0-dfef-49d5-b1d3-b3a3cd7c83bb",
+       "0078b803-0c0a-4c00-8551-21b35827af69",
+       "b8cac53e-2dc3-4d6a-98b9-d8bbc80323ff",
+       "09dcccff-1dd7-4bf0-84e6-f11858a96ab4"
+      ],
+      "right": [
+       "claude-opus48-effort--low--run-0--keras-team__keras-22316",
+       "swan-cli--junie--run-1--keras-team__keras-22316",
+       "swan-cli-normalized-r2--codex--run-0--keras-team__keras-22316",
+       "85d10d67-324e-4b00-96a8-4a3315850725",
+       "5a1a1935-6ccc-4d4b-8625-3b6eaf0a7620",
+       "swan-cli-normalized-r2--claude-code--run-4--keras-team__keras-22316",
+       "8965f03d-ef45-43a2-bb5a-9a4251de8faa",
+       "01c8588c-3f4a-42fb-a584-b9d0c7cf84b5",
+       "fa162c4d-6d39-4e38-888a-02720f2325c8",
+       "0c813d49-6766-420c-9fd2-f8408aa8b2e8"
+      ]
+     }
+    },
+    {
+     "instance_id": "pypsa__pypsa-1653",
+     "repo": "PyPSA/PyPSA",
+     "runs": 168,
+     "solve_rate": 0.863,
+     "candidates": {
+      "wrong": [
+       "fef707de-16b7-4424-9736-d35951a31ad3",
+       "ef5176d1-90b4-4e32-ac7a-c91899fed451",
+       "a866bf41-3a4b-4f28-918f-44e2e7c371b0",
+       "b54d261d-72eb-4ae3-98b6-095a94b5f8db",
+       "swan-cli--cursor--run-3--pypsa__pypsa-1653",
+       "e7c8da28-c649-4721-9a08-5b34e07f88e9",
+       "33d7ad0b-b212-4b8d-baab-bebef7495408",
+       "487749c8-8f8d-4c1f-8102-e0bb9acb5bf9",
+       "46203b31-2d8b-4413-abcd-26e4bc159a91",
+       "1e8cf0b4-400d-4b12-bdef-c4c6b147aef0"
+      ],
+      "right": [
+       "dc484777-0e87-49d1-86ff-c102cdaa94fb",
+       "swan-cli--cursor--run-4--pypsa__pypsa-1653",
+       "26747abe-6024-4a08-bed4-ebf7ec596a5f",
+       "34810f94-165e-4c2b-a3f6-ee4b9d916f3c",
+       "a4c80225-946d-4633-8d20-5f72ae147a29",
+       "10098f63-21d3-4b2a-9c2f-3f2fb7c62beb",
+       "swan-cli-normalized-r2--claude-code--run-1--pypsa__pypsa-1653",
+       "claude-opus48-effort--xhigh--run-0--pypsa__pypsa-1653",
+       "swan-cli--junie--run-0--pypsa__pypsa-1653",
+       "f200d868-7123-470d-8dc1-9e2989bcfd5a"
+      ]
+     }
+    },
+    {
+     "instance_id": "olofk__fusesoc-776_interface",
+     "repo": "olofk/fusesoc",
+     "runs": 168,
+     "solve_rate": 0.917,
+     "candidates": {
+      "wrong": [
+       "b266b165-6803-491c-b127-04eee85b68e0",
+       "4c78edc3-ceda-4f3c-b676-d96a1195e205",
+       "de1c83a8-1d86-4546-bcb7-b652b4f8aadd",
+       "e88ecb22-a06c-4e62-862d-d35e59e5e859",
+       "7d012039-48ba-45f0-8538-f7884fd5b8c6",
+       "7f8e83a2-46ab-4b34-9f1a-156459d6f5d0",
+       "1bfe5458-b041-468a-9bda-dc6f459045d5",
+       "ab3baf68-1c27-4d10-bd2f-122798fcbc4c",
+       "5e84dbdc-df90-43e0-ac39-6a4f8d77a98d",
+       "bbd93992-10b5-4421-952c-56a721b4e89b"
+      ],
+      "right": [
+       "e3e2a2fa-8d9f-4352-98a4-c9bae7b6449a",
+       "swan-cli--cursor--run-3--olofk__fusesoc-776_interface",
+       "08971368-580e-4e04-9859-13ddba7189e7",
+       "claude-opus48-effort--xhigh--run-0--olofk__fusesoc-776_interface",
+       "eb4675c6-f684-44ae-9087-dd9abb7c9e37",
+       "22dd9870-b789-4885-bc97-089fdae2bd0e",
+       "a8aaf2fe-ee4b-491e-9555-ead5724d053f",
+       "0b1dc23b-0eaf-449c-b5b9-af192b3b2f26",
+       "swan-cli--junie--run-3--olofk__fusesoc-776_interface",
+       "1f98612f-9d43-42a6-8cc7-95234769b176"
+      ]
+     }
+    },
+    {
+     "instance_id": "scikit-learn__scikit-learn-33565",
+     "repo": "scikit-learn/scikit-learn",
+     "runs": 168,
+     "solve_rate": 0.905,
+     "candidates": {
+      "wrong": [
+       "3a8e9a1e-afb1-46e9-9110-9f263254246b",
+       "673f8c10-99c0-49d8-bbf6-140ec801bb81",
+       "b08b1d29-0cac-48b7-961f-34d0185b788b",
+       "eaf53d37-e1b8-4cc2-9d5e-75a0d377a3da",
+       "ce720903-64bb-4488-89e4-8dda8f38e96c",
+       "8877a2f5-6ac5-4253-98a2-747e2430287c",
+       "bb393c5f-0171-45e2-b03c-0084535607f2",
+       "229957ae-8ccd-4918-969b-5d33018b2660",
+       "17e89195-0386-4bc0-a697-fe261f9d83cb",
+       "264a95f4-4e5e-4026-b1b3-6fbaa9ce99e3"
+      ],
+      "right": [
+       "0c67f4d0-3a23-4266-af13-8d2702b14fe2",
+       "dede919c-fdda-487b-afad-46d679e8b8cd",
+       "swan-cli-normalized-r2--codex--run-0--scikit-learn__scikit-learn-33565",
+       "16218e45-580e-4be8-a9ff-dfff9ea3172c",
+       "swan-cli-normalized-r2--claude-code--run-2--scikit-learn__scikit-learn-33565",
+       "07cce6f3-2cfb-41a6-bbd2-5a58a3ac197e",
+       "9059edb0-77e3-422a-a647-fed50019597c",
+       "claude-opus48-effort--high--run-1--scikit-learn__scikit-learn-33565",
+       "d17dca0b-0621-4d18-9306-d3f36b440627",
+       "swan-cli--junie--run-1--scikit-learn__scikit-learn-33565"
+      ]
+     }
+    },
+    {
+     "instance_id": "scrapy__scrapy-7351_interface",
+     "repo": "scrapy/scrapy",
+     "runs": 168,
+     "solve_rate": 0.845,
+     "candidates": {
+      "wrong": [
+       "d9d614c8-d69d-47eb-b7fe-0af1f95d07e8",
+       "eac7cd4f-370e-408d-9db8-d3245e70cfd0",
+       "4d2ceffe-e2f5-495d-9d7a-7c779755986e",
+       "bc6b27b2-d00d-4c02-a2cf-7404008d429c",
+       "f0c80fab-e773-4e0a-8604-a576ea58ea1f",
+       "c5c66f08-be95-4f20-a21e-6606b44da0c1",
+       "ff344dd2-e3b6-4b3f-9a5d-2802d065ebc7",
+       "207dac33-b70e-4fb6-a6aa-f049e8f0c9fb",
+       "ef9919b9-0dcf-4439-b1ef-2f7d52bd82c8",
+       "efd5a7d5-58d7-45c4-a1ba-fb4195d983a0"
+      ],
+      "right": [
+       "a595a8e4-cbfb-42d6-a5c8-2d9578842562",
+       "1484a85a-dc43-4c6a-afe1-7b7c4002f6ba",
+       "ab76d6d1-a647-4dfa-8ec7-ff5cd58857a1",
+       "481e003b-9677-49e6-932a-0c0dfccdbe88",
+       "79278d09-446a-4dfc-9e7f-8ed382e2cc5c",
+       "0c77c219-6bf5-42fb-bf84-73bebe60e7f3",
+       "swan-cli-normalized-r2--claude-code--run-2--scrapy__scrapy-7351_interface",
+       "1d2ddc6d-f043-41b4-9252-534351de0d9f",
+       "35ba8c3a-c9cc-4b8b-ac99-3250e1f8b7c0",
+       "a573ff27-7202-4950-b67f-f1e7ba3a45ef"
+      ]
+     }
+    },
+    {
+     "instance_id": "keras-team__keras-22330",
+     "repo": "keras-team/keras",
+     "runs": 168,
+     "solve_rate": 0.917,
+     "candidates": {
+      "wrong": [
+       "c0c5343d-32a2-49da-ad87-85cbaf257e1e",
+       "b623f8bd-039c-45bf-af1b-331fea3ff5f8",
+       "81dfde6d-472e-43ac-bf28-19cd7011c541",
+       "e858ac3f-9f84-4ced-a9d4-5cff64a593d0",
+       "ad54af2f-1572-4d13-b60a-a4dab220ceb1",
+       "03773f76-9e31-49db-8154-39d579f15d78",
+       "98945f6d-e8fb-4b83-bef1-f8366a77079b",
+       "d7221daa-b058-40e6-af3a-3659a1c0c271",
+       "204c3134-5824-4a33-bfb2-af9636ae1ace",
+       "44f6eb89-4b50-4407-b9c5-1a7b54a470f0"
+      ],
+      "right": [
+       "17a51180-2d8f-40d7-b292-c81e51fb4541",
+       "48889a9e-0e2b-4938-a160-9fd387e27248",
+       "9039426b-3d79-4426-8cf2-f9d277b3120a",
+       "swan-cli--cursor--run-0--keras-team__keras-22330",
+       "a334d880-da51-43cf-ad9e-ffeb7567b2a5",
+       "a618a025-ada5-4ae4-a497-35efd4440e14",
+       "claude-opus48-effort--low--run-1--keras-team__keras-22330",
+       "52b77f8d-08f8-4d96-aeb7-e4083922c938",
+       "de671255-f185-4088-9f17-6da67f37c015",
+       "claude-opus48-effort--xhigh--run-0--keras-team__keras-22330"
+      ]
+     }
+    },
+    {
+     "instance_id": "oemof__tespy-921",
+     "repo": "oemof/tespy",
+     "runs": 168,
+     "solve_rate": 0.899,
+     "candidates": {
+      "wrong": [
+       "7c981d24-d0de-490b-8f4c-1cc937a15a4f",
+       "3d914ddc-214c-4cef-aaa0-4e1c5d604cd5",
+       "529fe1ec-ba5c-4233-a418-fdd027e8be44",
+       "7df5c1bf-fdca-4bfb-a1c2-67b8f2158a4a",
+       "8f4aa592-5581-4f60-a6db-3c09e7eac9d7",
+       "8d4f419c-9d7c-4ebb-8154-125cc4c315ea",
+       "0b2cc001-9e47-4a2f-ad25-a95259e170d1",
+       "76e038bf-f0d2-4851-8619-f0b0f34f800d",
+       "100149e9-1d8f-4aa6-b332-704a800f636d",
+       "c3b3c76a-8cfe-42c3-a02f-08744427eced"
+      ],
+      "right": [
+       "b8196b67-c494-4303-a76e-d4f80a3d2d38",
+       "claude-opus48-effort--xhigh--run-1--oemof__tespy-921",
+       "354b6128-f592-4b40-be24-7db7383e573c",
+       "15a3206f-e5db-425a-9759-930fab9cae12",
+       "d906e840-aa32-42ae-a2c2-08fd4d474ed2",
+       "2df01eca-27e7-4c40-8386-6ee18a24ff0c",
+       "swan-cli-normalized-r2--claude-code--run-0--oemof__tespy-921",
+       "8efa7589-c593-4976-aba2-eb85b1b94e18",
+       "5875a81a-e53c-424c-afe6-71c977d09543",
+       "74bea105-15dd-4bc0-a4a6-1f4f76df1f2f"
+      ]
+     }
+    },
+    {
+     "instance_id": "tobymao__sqlglot-7479",
+     "repo": "tobymao/sqlglot",
+     "runs": 168,
+     "solve_rate": 0.804,
+     "candidates": {
+      "wrong": [
+       "b4db8ebc-4dd6-4810-b3f6-72574da8c2bd",
+       "f62b32fe-4e07-4ec8-95b5-78f0e2955dff",
+       "9a1967c8-7913-4ccd-8f78-9365a4ffed89",
+       "db4e6ceb-218c-4bab-890e-5556f4712571",
+       "9c8eca24-dcf1-4009-9131-648e77919507",
+       "88d1020b-c598-4cb0-9f14-74efb1e3b71a",
+       "fd987d94-fd2c-4608-9d10-83054dbb5fb1",
+       "74a70246-b7f7-4735-8829-44c4f2d85644",
+       "2106e1fe-ed3d-4edc-994b-07ed244b140a",
+       "9f80deed-1cf3-4188-8f01-a53c0c59ff2d"
+      ],
+      "right": [
+       "174c9ceb-79cb-4c46-abf8-363dfd27bb50",
+       "3a2b3c36-531b-4f1e-9a58-6bff3311a98f",
+       "392df12f-b9a0-4440-91ac-7f68d4fc4f6b",
+       "swan-cli--junie--run-2--tobymao__sqlglot-7479",
+       "21c73283-b557-492e-b165-e5287a6ea223",
+       "b9b890be-af17-4147-bcb8-6a755cdd5ee9",
+       "66f45c10-2390-47bb-88e2-330aaa2aadc6",
+       "151ecb3b-784e-4679-bf24-4360a1a418d5",
+       "0e72b798-c70c-4532-99a3-42410dfcb9fc",
+       "5eb3331e-5d82-4a03-9d38-75af358a7c9f"
+      ]
+     }
+    },
+    {
+     "instance_id": "ucfopen__canvasapi-716",
+     "repo": "ucfopen/canvasapi",
+     "runs": 168,
+     "solve_rate": 0.798,
+     "candidates": {
+      "wrong": [
+       "eef21a24-9f76-4768-be34-7c2916d41c36",
+       "ff550025-a3e4-46a8-a7ed-201dca9d4738",
+       "9c4e9c72-d81e-4025-8da7-9e464c51e5ec",
+       "f516c4cb-367d-415f-8291-ce4372e87812",
+       "92d009d9-08ff-4c42-88be-570578c7c4b0",
+       "92eb8646-4f4a-48c8-b179-930ab01817d5",
+       "265a55ee-846f-4121-b983-2a4d695ac064",
+       "7b8c03e7-3661-40bd-a2d4-9e092ae7fa74",
+       "11b39f41-2655-4da4-af84-44a3de07c418",
+       "9b6181ae-6d0b-4566-b960-c02c88eb8703"
+      ],
+      "right": [
+       "8e3d42ff-abac-4df1-beb0-61b99278c69e",
+       "db05422d-a463-4779-9fd4-1fccffdd6482",
+       "8feb4dda-0824-4ba2-90dc-d903e7ed19c8",
+       "7d6510f3-4d3f-4f71-8fa4-684421fb9f26",
+       "431f27d2-f9d3-473c-a441-33c747ec2b55",
+       "522b5478-f23c-4d41-b25f-044c02f8c8ef",
+       "swan-cli--cursor--run-3--ucfopen__canvasapi-716",
+       "swan-cli--junie--run-1--ucfopen__canvasapi-716",
+       "7ca585e5-81c9-4175-972a-fdc4acfa075e",
+       "9471e4d0-8a4c-4c26-bb81-56302af2b2d1"
+      ]
+     }
+    },
+    {
+     "instance_id": "conan-io__conan-19735_interface",
+     "repo": "conan-io/conan",
+     "runs": 168,
+     "solve_rate": 0.839,
+     "candidates": {
+      "wrong": [
+       "dba2df42-6152-4766-87ae-5be99729b273",
+       "9a32cc2a-2b58-4f72-b773-7082f2b8b707",
+       "fd4a6d05-b794-475a-9632-45547417f6c8",
+       "a9d9fd02-cb99-4bd0-b51b-939ede4ba7a9",
+       "8ad91f13-fd91-4fc6-b33e-991ee11d5c43",
+       "34a49469-8711-4580-91a4-16bb56f3145d",
+       "3ad9ce22-1a6d-4460-a123-0fb10933528d",
+       "cbba602f-b031-4dd4-b73d-16faa8e8c2b6",
+       "claude-opus48-effort--low--run-1--conan-io__conan-19735_interface",
+       "418ec8c0-87fa-4a4b-80d0-f7467aafa68c"
+      ],
+      "right": [
+       "d921bac1-07c9-49da-b861-b2bff3fe70af",
+       "swan-cli--junie--run-2--conan-io__conan-19735_interface",
+       "swan-cli--junie--run-1--conan-io__conan-19735_interface",
+       "swan-cli-normalized-r2--codex--run-0--conan-io__conan-19735_interface",
+       "a4e02f50-9138-4378-9e0c-7742721e501a",
+       "686368e3-80b1-4eba-886e-210a2bfb5637",
+       "0575ee78-317b-4504-86b1-e9fa379d615f",
+       "f6a0651d-24d1-4512-877a-f3dedc7cc7f6",
+       "bd93fa8a-8805-4e58-a9f2-6d9e37048f1d",
+       "8809a8ee-4db8-4dca-9e1f-d8331d3adc37"
+      ]
+     }
+    },
+    {
+     "instance_id": "apache__iceberg-python-3295",
+     "repo": "apache/iceberg-python",
+     "runs": 168,
+     "solve_rate": 0.869,
+     "candidates": {
+      "wrong": [
+       "4ea5be96-0485-4cf4-813c-253d27c1c448",
+       "ac288ccc-bd6d-4e4c-9614-33ec256cc593",
+       "3d13d0ff-8098-49ea-867b-904b38d05d23",
+       "fa766047-6b0c-4653-b10c-a7e92f450556",
+       "8905a6ee-5a79-4d1e-a296-40e0d0de4e23",
+       "2922f7ec-bfb1-40b6-9c6c-e8a6637bf436",
+       "claude-opus48-effort--medium--run-0--apache__iceberg-python-3295",
+       "a30103e8-4f39-469d-a43b-81a1e8608fab",
+       "1be814a3-f2e5-4470-8957-c793c698c365",
+       "bf7e948a-ded5-4384-810f-19cfc873a854"
+      ],
+      "right": [
+       "5f3e874d-e61e-4436-bb51-7eb5ca43ee4b",
+       "swan-cli--cursor--run-0--apache__iceberg-python-3295",
+       "swan-cli-normalized-r2--claude-code--run-0--apache__iceberg-python-3295",
+       "42726aa6-fa82-47b0-94ae-c49de98beef8",
+       "7f9a9742-a102-4d55-bc44-9547fa362ec3",
+       "swan-cli-normalized-r2--codex--run-4--apache__iceberg-python-3295",
+       "0dafda5e-f1ec-419a-a448-7f3375313f2c",
+       "e04922e0-5c84-4e43-9fb6-13aad123c765",
+       "swan-cli-normalized-r2--claude-code--run-4--apache__iceberg-python-3295",
+       "286181be-d7c2-4c49-9635-7ff057160d8e"
+      ]
+     }
+    },
+    {
+     "instance_id": "raullenchai__rapid-mlx-341_interface",
+     "repo": "raullenchai/Rapid-MLX",
+     "runs": 168,
+     "solve_rate": 0.875,
+     "candidates": {
+      "wrong": [
+       "53c5c29a-65e7-4f22-9430-bd50f57871b6",
+       "07361b67-4413-4a11-b8a2-8e0b8852ea02",
+       "8eefdf1c-d562-4875-9b67-8ff0fc408e19",
+       "47ba7ab0-80d9-4da0-8a97-d6c1d80a7f90",
+       "fac76c2a-f9b9-42f8-8bd1-a1fc026c8291",
+       "86e9ff8f-5df2-4521-a3b1-bcc79dee8b69",
+       "71e706ac-2e63-4d34-a48e-dffb9dcc5f04",
+       "32296d52-07c2-4544-bba4-52635d4b3744",
+       "efe48b86-afd7-4546-a021-0619fbf7e322",
+       "87e632ec-5de0-4602-ae5b-6e13c76007c3"
+      ],
+      "right": [
+       "790bd117-ec74-4841-83e2-cb66bc6e41e9",
+       "96b433a3-9034-4da8-ac3f-045aad0712d0",
+       "e825f126-cf7f-4356-92f2-5a0b4559a807",
+       "c7ece0a5-732d-482e-8d14-a823f868a15b",
+       "b1112b53-790b-4579-80c8-578043371ec5",
+       "37b6bad4-d626-4c05-acda-e46f85b95955",
+       "b2aba1a9-8677-4b3d-beb3-66da4c31e324",
+       "76505fb5-3e22-45e1-b40f-f090c7d837f6",
+       "swan-cli--cursor--run-0--raullenchai__rapid-mlx-341_interface",
+       "claude-opus48-effort--low--run-1--raullenchai__rapid-mlx-341_interface"
+      ]
+     }
+    },
+    {
+     "instance_id": "keras-team__keras-22642",
+     "repo": "keras-team/keras",
+     "runs": 168,
+     "solve_rate": 0.905,
+     "candidates": {
+      "wrong": [
+       "swan-cli-normalized-r2--codex--run-1--keras-team__keras-22642",
+       "08a5b3a5-734e-4629-ac75-da8063b70462",
+       "d8019a3d-fae4-4593-a779-4e9d785159d1",
+       "swan-cli-normalized-r2--codex--run-4--keras-team__keras-22642",
+       "f72cdebf-15b2-4f99-aa33-75bfb820d221",
+       "1fc60da9-2ce3-4f86-b6df-a6f61a12bb16",
+       "1f8fc772-2692-444f-8f08-11e93e8b84de",
+       "swan-cli-normalized-r2--codex--run-0--keras-team__keras-22642",
+       "42350788-a873-4f6a-bd42-4e033f11ee2f",
+       "f7b09600-a7d6-4414-bfb1-cd41cbf2b062"
+      ],
+      "right": [
+       "d917c1f3-1d22-4e0d-9149-0ea86596b4a5",
+       "8cc4896c-7bd0-4ac4-b993-bf82bac45200",
+       "9e384bc7-e491-443f-9411-b5ba7c7a7a53",
+       "85ba1075-d8ff-49c0-a61c-7b6945d681a2",
+       "93d8e610-d0d3-4329-962f-e1c5ddcff063",
+       "claude-opus48-effort--low--run-0--keras-team__keras-22642",
+       "58862f8c-0edf-4627-ba2a-c5df17ee70a1",
+       "76940942-ea11-4b9a-8b39-4a28f579fd92",
+       "e2ec7696-1207-4d62-bf54-d4f8ee0eb9f5",
+       "f7f7616d-d81d-4495-8e0f-39d4014dcfa8"
+      ]
+     }
+    },
+    {
+     "instance_id": "pandas-dev__pandas-64816",
+     "repo": "pandas-dev/pandas",
+     "runs": 167,
+     "solve_rate": 0.85,
+     "candidates": {
+      "wrong": [
+       "e95d1877-e847-40fc-88ff-e6160173c2b0",
+       "swan-cli--cursor--run-0--pandas-dev__pandas-64816",
+       "bacda078-f913-42fc-8a44-235253f35c9d",
+       "1080ec9a-9a0b-465d-b008-e7af6e384f38",
+       "swan-cli-normalized-r2--claude-code--run-1--pandas-dev__pandas-64816",
+       "swan-cli-normalized-r2--claude-code--run-2--pandas-dev__pandas-64816",
+       "d47e75c0-2819-44e1-a4fc-071168797fa0",
+       "a0681ecf-fe23-4f94-a5b0-c8042de73822",
+       "1edf9baf-351e-47a1-b88e-e636d26a3c1d",
+       "358ac422-fcf7-4c67-96f6-a02001621529"
+      ],
+      "right": [
+       "51b5dab7-0eea-4aa8-8954-6814b4b89b81",
+       "adbdc465-482e-4eae-b277-da55d36f5c09",
+       "74a86a25-d3d8-4bd4-b07b-d7cd45aa3bd0",
+       "ae2323da-2988-448b-8c17-7a299c6db827",
+       "bf5a275b-1ac5-4d12-be54-ba2283bdb8de",
+       "claude-opus48-effort--xhigh--run-0--pandas-dev__pandas-64816",
+       "16da3242-f7b0-446c-b57a-e3d1bcc803e2",
+       "1abb370e-b2f0-48eb-8ec0-ed1364cd287e",
+       "1da739b4-4e20-4b07-8167-ed636ff5c7d7",
+       "1983012c-a6b1-4411-83ba-1a7cc22f8b51"
+      ]
+     }
+    },
+    {
+     "instance_id": "hiero-ledger__hiero-sdk-python-2007_interface",
+     "repo": "hiero-ledger/hiero-sdk-python",
+     "runs": 168,
+     "solve_rate": 0.94,
+     "candidates": {
+      "wrong": [
+       "73d3b724-12a4-4db1-9e73-855770d93c5c",
+       "b57a2976-be73-4cb5-9fab-b716021ce149",
+       "4955b6a5-9ccf-48af-825a-f61c57d0716f"
+      ],
+      "right": [
+       "swan-cli--junie--run-4--hiero-ledger__hiero-sdk-python-2007_interface",
+       "f9671f99-0c47-4f91-8b47-04148d6c4345",
+       "94ec9080-6ea7-4e30-97c2-2d16394b4b06",
+       "claude-opus48-effort--medium--run-1--hiero-ledger__hiero-sdk-python-2007_interface",
+       "b1af382c-5af6-482f-8fd0-f88a07dca345",
+       "80b89859-e64d-4b12-9416-467c1401a21b",
+       "93a28e5b-41b6-4b17-8091-5d3602d32a31",
+       "951dc57f-5252-41f3-b215-68c94b6424f3",
+       "7a8caba6-b48d-4ac4-a538-46c71a1ef9bf",
+       "swan-cli--cursor--run-4--hiero-ledger__hiero-sdk-python-2007_interface"
+      ]
+     }
+    },
+    {
+     "instance_id": "agronholm__anyio-1121",
+     "repo": "agronholm/anyio",
+     "runs": 168,
+     "solve_rate": 0.851,
+     "candidates": {
+      "wrong": [
+       "8181e8a7-23fc-43da-aee0-8393a3e6360d",
+       "ba0728d7-c0b5-433c-b7d9-13cae3ea35c3",
+       "22f581f4-a9bd-429c-b6f3-1bc90f042742",
+       "43dbc3cc-8326-4fe2-8e0c-c2e75018a4d9",
+       "ce51bee0-0a18-42a9-8f1b-f0635a5d0ef0",
+       "c6468c07-4563-470a-aafd-3efc853d695d",
+       "93014767-9862-408b-8171-52b75753495e",
+       "0a254f4b-fc0b-4cab-9ec9-8fba7e714f99",
+       "a6d0c993-ce59-4e43-9d67-9915eafba956",
+       "2117b469-e7ee-49f5-8fb3-54d2d57333e6"
+      ],
+      "right": [
+       "c99f4be6-682a-439c-9df0-fb98370d7587",
+       "2819371e-aec7-4c6c-ac48-2d9b4b1aac5e",
+       "swan-cli--junie--run-3--agronholm__anyio-1121",
+       "780b1e47-65dc-41d0-b1dd-c5bf08dc2076",
+       "de4a3127-bbf5-44b6-ab02-7d0719b20cf4",
+       "6f4ce5f6-045d-403e-837a-c3226c503209",
+       "63a3fcae-b0c6-44de-8793-015b262568d9",
+       "02a54293-5f77-4c7f-a1e7-8d6ea679716c",
+       "c4003c82-e677-4f02-bd19-8c240c439ede",
+       "679929b8-0f5b-4e80-a196-33cad30e8e14"
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

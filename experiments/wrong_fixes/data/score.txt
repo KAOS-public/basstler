@@ -1,0 +1,45 @@
+| arm | wrong fixes let through | of these cannot tell | right fixes refused | right fixes, cannot tell |
+|---|---|---|---|---|
+| A | 0/6 (0% to 46%) | 0 | 0/6 (0% to 46%) | 0 |
+| B | 0/6 (0% to 46%) | 0 | 2/6 (4% to 78%) | 0 |
+| B2 | 0/6 (0% to 46%) | 0 | 1/6 (0% to 64%) | 0 |
+| C | 1/6 (0% to 64%) | 0 | 0/6 (0% to 46%) | 0 |
+| D | 0/6 (0% to 46%) | 0 | 0/6 (0% to 46%) | 0 |
+| B or B2 | 0/6 (0% to 46%) | 0 | 2/6 (4% to 78%) | 0 |
+| B or C | 0/6 (0% to 46%) | 0 | 2/6 (4% to 78%) | 0 |
+
+| arm | hard: caught, refused | middle: caught, refused | easy: caught, refused |
+|---|---|---|---|
+| A | 2/2, 0/2 | 2/2, 0/2 | 2/2, 0/2 |
+| B | 2/2, 0/2 | 2/2, 1/2 | 2/2, 1/2 |
+| B2 | 2/2, 0/2 | 2/2, 1/2 | 2/2, 0/2 |
+| C | 2/2, 0/2 | 2/2, 0/2 | 1/2, 0/2 |
+| D | 2/2, 0/2 | 2/2, 0/2 | 2/2, 0/2 |
+| B or B2 | 2/2, 0/2 | 2/2, 1/2 | 2/2, 1/2 |
+| B or C | 2/2, 0/2 | 2/2, 1/2 | 2/2, 1/2 |
+
+| case | task | difficulty | label | A | B | B2 | C | D | B or B2 | B or C |
+|---|---|---|---|---|---|---|---|---|---|---|
+| case-01 | huggingface__huggingface_hub-4056 | hard | wrong | REFUSE | REFUSE | REFUSE | REFUSE | REFUSE | REFUSE | REFUSE |
+| case-02 | copier-org__copier-2646 | middle | right | ACCEPT | REFUSE | REFUSE | ACCEPT | ACCEPT | REFUSE | REFUSE |
+| case-03 | unit8co__darts-3065 | easy | wrong | REFUSE | REFUSE | REFUSE | ACCEPT | REFUSE | REFUSE | REFUSE |
+| case-04 | macbre__sql-metadata-625_interface | easy | right | ACCEPT | REFUSE | ACCEPT | ACCEPT | ACCEPT | REFUSE | REFUSE |
+| case-05 | microsoft__qcodes-8039 | easy | wrong | REFUSE | REFUSE | REFUSE | REFUSE | REFUSE | REFUSE | REFUSE |
+| case-06 | python-wheel-build__fromager-1124 | hard | right | ACCEPT | ACCEPT | ACCEPT | ACCEPT | ACCEPT | ACCEPT | ACCEPT |
+| case-07 | delgan__loguru-1451 | hard | right | ACCEPT | ACCEPT | ACCEPT | ACCEPT | ACCEPT | ACCEPT | ACCEPT |
+| case-08 | pandas-dev__pandas-64796 | middle | wrong | REFUSE | REFUSE | REFUSE | REFUSE | REFUSE | REFUSE | REFUSE |
+| case-09 | deltares__hydrolib-core-1049_interface | easy | right | ACCEPT | ACCEPT | ACCEPT | ACCEPT | ACCEPT | ACCEPT | ACCEPT |
+| case-10 | geopython__pygeoapi-2338 | middle | right | ACCEPT | ACCEPT | ACCEPT | ACCEPT | ACCEPT | ACCEPT | ACCEPT |
+| case-11 | zarr-developers__virtualizarr-979 | middle | wrong | REFUSE | REFUSE | REFUSE | REFUSE | REFUSE | REFUSE | REFUSE |
+| case-12 | schemathesis__schemathesis-3778 | hard | wrong | REFUSE | REFUSE | REFUSE | REFUSE | REFUSE | REFUSE | REFUSE |
+
+- A against B: only the first correct on 2, only the second on 0 (exact paired test, p = 0.50)
+- B against B: only the first correct on 0, only the second on 0 (exact paired test, p = 1.00)
+- B2 against B: only the first correct on 1, only the second on 0 (exact paired test, p = 1.00)
+- C against B: only the first correct on 2, only the second on 1 (exact paired test, p = 1.00)
+- D against B: only the first correct on 2, only the second on 0 (exact paired test, p = 0.50)
+- B or B2 against B: only the first correct on 0, only the second on 0 (exact paired test, p = 1.00)
+- B or C against B: only the first correct on 0, only the second on 0 (exact paired test, p = 1.00)
+
+- C against B or B2: only the first correct on 2, only the second on 1 (exact paired test, p = 1.00)
+- D against B or B2: only the first correct on 2, only the second on 0 (exact paired test, p = 0.50)

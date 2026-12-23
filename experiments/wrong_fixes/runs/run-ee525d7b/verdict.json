@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 98,
+ "reason": "Inlined strings starting with \"base64:\" are stored as literal text instead of being decoded. Writing a loaded float64 variable [1.5, 2.5, 3.5] to kerchunk refs and reading it back yields 39 bytes of \"base64:AAAA...\" instead of 24 data bytes, so reading the array raises ValueError (and other sizes or dtypes could give wrong values), which breaks the reported round trip.",
+ "recognised": false
+}

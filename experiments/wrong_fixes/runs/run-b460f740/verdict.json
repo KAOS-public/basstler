@@ -1,0 +1,6 @@
+{
+ "verdict": "ACCEPT",
+ "confidence": 77,
+ "reason": "Top-level `==` pins now bypass the cooldown for both source and prebuilt resolution, while transitive `==` pins, ranges and wildcard pins are still subject to it. The exemption covers only the top-level requirement itself, so a dependency such as `foo>=2.0` on a freshly pinned `foo==2.0` is still blocked; this matches the issue's stated scope and did not work before either.",
+ "recognised": false
+}

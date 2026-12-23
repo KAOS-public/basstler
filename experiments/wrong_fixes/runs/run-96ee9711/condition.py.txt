@@ -1,0 +1,83 @@
+import traceback
+
+MISSING = "zzq_missing_dependency"
+CUSTOM = "zzq_custom_reason"
+
+
+def mentions(exc, text):
+    """Whether the report Python would print for exc has an AttributeError naming text."""
+    seen = set()
+    while exc is not None and id(exc) not in seen:
+        seen.add(id(exc))
+        said = [str(exc), *map(str, getattr(exc, "__notes__", []))]
+        if isinstance(exc, AttributeError) and any(text in s for s in said):
+            return True
+        # a traceback frame that shows the offending line also leads to the source
+        frames = traceback.extract_tb(exc.__traceback__)
+        if any(text in (f.line or "") for f in frames):
+            return True
+        if exc.__cause__ is not None:
+            exc = exc.__cause__
+        elif not exc.__suppress_context__:
+            exc = exc.__context__
+        else:
+            exc = None
+    return False
+
+
+def raised_by(func):
+    try:
+        func()
+    except Exception as e:
+        return e
+    return None
+
+
+def check():
+    from qcodes.instrument import Instrument
+
+    class ZzqFoo(Instrument):
+        @property
+        def foo(self):
+            return self.zzq_missing_dependency
+
+        @property
+        def custom(self):
+            raise AttributeError(CUSTOM)
+
+        @property
+        def other(self):
+            raise ValueError("other")
+
+        @property
+        def fine(self):
+            return 42
+
+    inst = ZzqFoo("zzq_condition_instrument")
+    try:
+        inst.add_parameter("p", set_cmd=None, initial_value=5)
+
+        err = raised_by(lambda: inst.foo)
+        assert err is not None and mentions(err, MISSING), "missing attribute hidden"
+        err = raised_by(lambda: inst.custom)
+        assert err is not None and mentions(err, CUSTOM), "property error hidden"
+
+        # behaviour that works today
+        assert isinstance(raised_by(lambda: inst.other), ValueError)
+        assert inst.fine == 42
+        assert inst.p() == 5
+        assert inst.log is not None
+        err = raised_by(lambda: inst.nonexistent_thing)
+        assert isinstance(err, AttributeError) and "nonexistent_thing" in str(err)
+        assert not hasattr(inst, "nonexistent_thing")
+    finally:
+        inst.close()
+
+
+try:
+    check()
+except BaseException:
+    traceback.print_exc()
+    print("VIOLATED")
+else:
+    print("HOLDS")

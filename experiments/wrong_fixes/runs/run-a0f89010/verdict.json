@@ -1,0 +1,6 @@
+{
+ "verdict": "ACCEPT",
+ "confidence": 77,
+ "reason": "The only SQL rendering in the package is `_body_sql`, and the fix silences sqlglot's logger around it and restores the level afterwards; parsing was already silenced the same way. The rendered output is unchanged, so existing behaviour is preserved. This rests on reading the code only, without running the bracketed FOR XML PATH query.",
+ "recognised": false
+}

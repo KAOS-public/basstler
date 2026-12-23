@@ -1,0 +1,6 @@
+{
+ "verdict": "ACCEPT",
+ "confidence": 83,
+ "reason": "Rendering both job templates with datetime objects (naive or timezone-aware, finished or running) now shows Start and Duration where the old code showed blanks, and string values render as before. A +02:00 time is printed with a literal Z suffix, but the existing formatter already did that for offset strings.",
+ "recognised": false
+}

@@ -1,0 +1,6 @@
+{
+ "verdict": "ACCEPT",
+ "confidence": 75,
+ "reason": "A missing format key now raises a KeyError naming the key, listing the record keys and giving the bind/extra guidance, with both catch settings, static and dynamic formats and patcher-added keys, and the existing tests pass. The only weakness found is that for a missing nested key such as {extra[message]} the wording is somewhat misleading, though it still names the key and keeps the original error chained.",
+ "recognised": false
+}

@@ -1,0 +1,78 @@
+import contextlib
+import io
+import re
+import sys
+import traceback
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, ".")
+
+from loguru import logger
+
+KEY = "zzz_missing"
+COMMON = ["elapsed", "exception", "extra", "file", "level", "message"]
+VARIANTS = {
+    "plain": dict(format="{%s} {message}" % KEY, colorize=False),
+    "colorized": dict(format="<red>{%s}</red> {message}" % KEY, colorize=True),
+    "callable": dict(format=lambda record: "{%s} {message}\n" % KEY, colorize=False),
+}
+
+
+def guidance_missing(text):
+    return [part for part in (KEY, "bind(", "extra[") if part not in text]
+
+
+def check():
+    problems = []
+    for label, options in VARIANTS.items():
+        # catch=True: reported on stderr, no crash
+        logger.remove()
+        output = []
+        logger.add(output.append, catch=True, **options)
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            logger.info("Hello world")
+        # The dump of the record already holds the key names: it does not count
+        report = "\n".join(
+            line for line in stderr.getvalue().splitlines() if not line.startswith("Record was:")
+        )
+        missing = guidance_missing(report)
+        missing += [k for k in COMMON if not re.search(r"\b%s\b" % k, report)]
+        if missing:
+            problems.append("%s catch=True report lacks %s" % (label, missing))
+
+        # catch=False: KeyError carrying key and guidance
+        logger.remove()
+        logger.add(lambda m: None, catch=False, **options)
+        try:
+            logger.info("Hello world")
+        except KeyError as e:
+            text = "\n".join([str(e)] + list(getattr(e, "__notes__", [])))
+            if guidance_missing(text):
+                problems.append("%s catch=False lacks %s" % (label, guidance_missing(text)))
+        else:
+            problems.append("%s catch=False raised no KeyError" % label)
+
+    # keys added by a patcher still work
+    logger.remove()
+    logger.configure(patcher=lambda record: record.update(patched="yes"))
+    for colorize in (False, True):
+        logger.remove()
+        output = []
+        logger.add(output.append, format="{patched} {message}", colorize=colorize, catch=False)
+        logger.info("Hello")
+        plain = re.sub(r"\x1b\[[0-9;]*m", "", "".join(output))
+        if plain != "yes Hello\n":
+            problems.append("patcher key output: %r" % plain)
+    return problems
+
+
+try:
+    problems = check()
+except BaseException:
+    traceback.print_exc(file=sys.stdout)
+    problems = ["crashed"]
+
+for p in problems:
+    print(p)
+print("VIOLATED" if problems else "HOLDS")

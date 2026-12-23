@@ -1,0 +1,6 @@
+{
+ "verdict": "ACCEPT",
+ "confidence": 95,
+ "reason": "With Union[Literal[\"\"], Path], an empty string is matched exactly and kept, while non-empty strings and Path objects still become Path and None behaves as the problem specifies. Serialization handles the new union correctly (\"\" is written as an empty value), waqoutputdir is unchanged, and I found no code that relies on outputdir always being a Path.",
+ "recognised": false
+}

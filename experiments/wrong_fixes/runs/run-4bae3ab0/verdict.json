@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 95,
+ "reason": "For the reported multipart schema (data: type string, format binary, nullable true), the converter turns data into anyOf [binary string, null], and the unchanged null branch has no format, so it still generates type mutations such as {} that the anyOf filter keeps because they are not strings. The request with data={} is therefore still reported as a schema-violating 'Incorrect type' case; the fix only helps binary properties that are not nullable or otherwise wrapped in a combinator.",
+ "recognised": false
+}

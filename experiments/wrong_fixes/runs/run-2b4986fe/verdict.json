@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 97,
+ "reason": "The fix assigns output features to columns by name prefix, so with categorical columns `cat` (x, y, z) and `cat_2` (p, q, r) and a plain OneHotEncoder(), `cat` also claims all of `cat_2`'s features. The inverse-transform mask then has 9 entries for 6 columns, so `inverse_transform` raises IndexError on input that worked before.",
+ "recognised": false
+}

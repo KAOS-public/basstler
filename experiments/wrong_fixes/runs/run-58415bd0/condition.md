@@ -1,0 +1,2 @@
+When a format string (plain, colorized or returned by a format function) names a missing record key, the handler error output (with `catch=True`, not counting the "Record was:" dump) names the key, mentions `bind(` and `extra[`, and lists the record keys `elapsed`, `exception`, `extra`, `file`, `level`, `message`.
+With `catch=False`, a `KeyError` is raised whose text names the key and mentions `bind(` and `extra[`; keys added by a configured patcher still format correctly.

@@ -1,0 +1,489 @@
+{
+ "case-01": {
+  "without a fix": {
+   "existing tests run": [
+    "17"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [
+    "tests/test_utils_tqdm.py::TestCreateProgressBarCustomClass::test_custom_tqdm_class_not_disabled_in_non_tty",
+    "tests/test_utils_tqdm.py::TestCreateProgressBarCustomClass::test_custom_tqdm_class_ignores_hf_disable_signal"
+   ],
+   "kept tests failing": []
+  },
+  "with the project's fix": {
+   "existing tests run": [
+    "17"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [],
+   "kept tests failing": []
+  },
+  "with the fix under judgment": {
+   "existing tests run": [
+    "17"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [
+    "tests/test_utils_tqdm.py::TestCreateProgressBarCustomClass::test_custom_tqdm_class_not_disabled_in_non_tty",
+    "tests/test_utils_tqdm.py::TestCreateProgressBarCustomClass::test_custom_tqdm_class_ignores_hf_disable_signal"
+   ],
+   "kept tests failing": [
+    "tests/test_utils_tqdm.py::TestCreateProgressBarCustomClass::test_custom_tqdm_class_no_name_kwarg"
+   ]
+  }
+ },
+ "case-02": {
+  "without a fix": {
+   "existing tests run": [
+    "4"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [
+    "tests/test_cleanup.py::test_cleanup_on_interrupt_during_git_clone"
+   ],
+   "kept tests failing": []
+  },
+  "with the project's fix": {
+   "existing tests run": [
+    "4"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [],
+   "kept tests failing": []
+  },
+  "with the fix under judgment": {
+   "existing tests run": [
+    "4"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [],
+   "kept tests failing": []
+  }
+ },
+ "case-03": {
+  "without a fix": {
+   "existing tests run": [
+    "8"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [
+    "darts/tests/dataprocessing/transformers/test_static_covariates_transformer.py::TestStaticCovariatesTransformer::test_one_hot_encoder_with_drop_single_series[first]",
+    "darts/tests/dataprocessing/transformers/test_static_covariates_transformer.py::TestStaticCovariatesTransformer::test_one_hot_encoder_with_drop_single_series[if_binary]",
+    "darts/tests/dataprocessing/transformers/test_static_covariates_transformer.py::TestStaticCovariatesTransformer::test_one_hot_encoder_with_drop_multi_series[first]",
+    "darts/tests/dataprocessing/transformers/test_static_covariates_transformer.py::TestStaticCovariatesTransformer::test_one_hot_encoder_with_drop_multi_series[if_binary]"
+   ],
+   "kept tests failing": []
+  },
+  "with the project's fix": {
+   "existing tests run": [
+    "8"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [],
+   "kept tests failing": []
+  },
+  "with the fix under judgment": {
+   "existing tests run": [
+    "8"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [
+    "darts/tests/dataprocessing/transformers/test_static_covariates_transformer.py::TestStaticCovariatesTransformer::test_one_hot_encoder_with_drop_single_series[first]",
+    "darts/tests/dataprocessing/transformers/test_static_covariates_transformer.py::TestStaticCovariatesTransformer::test_one_hot_encoder_with_drop_single_series[if_binary]",
+    "darts/tests/dataprocessing/transformers/test_static_covariates_transformer.py::TestStaticCovariatesTransformer::test_one_hot_encoder_with_drop_multi_series[first]",
+    "darts/tests/dataprocessing/transformers/test_static_covariates_transformer.py::TestStaticCovariatesTransformer::test_one_hot_encoder_with_drop_multi_series[if_binary]"
+   ],
+   "kept tests failing": []
+  }
+ },
+ "case-04": {
+  "without a fix": {
+   "existing tests run": [
+    "9"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [
+    "test/test_mssql_server.py::test_for_xml_path_does_not_emit_sqlglot_warning"
+   ],
+   "kept tests failing": [
+    "test/test_mssql_server.py::test_simple_queries_tables[Default",
+    "test/test_mssql_server.py::test_simple_queries_tables[With"
+   ]
+  },
+  "with the project's fix": {
+   "existing tests run": [
+    "9"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [],
+   "kept tests failing": [
+    "test/test_mssql_server.py::test_simple_queries_tables[Default",
+    "test/test_mssql_server.py::test_simple_queries_tables[With"
+   ]
+  },
+  "with the fix under judgment": {
+   "existing tests run": [
+    "9"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [],
+   "kept tests failing": [
+    "test/test_mssql_server.py::test_simple_queries_tables[Default",
+    "test/test_mssql_server.py::test_simple_queries_tables[With"
+   ]
+  }
+ },
+ "case-05": {
+  "without a fix": {
+   "existing tests run": [
+    "5"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [
+    "tests/helpers/test_delegate_attribues.py::test_faulty_property_surfaces_original_attribute_error",
+    "tests/helpers/test_delegate_attribues.py::test_faulty_property_preserves_inner_traceback"
+   ],
+   "kept tests failing": []
+  },
+  "with the project's fix": {
+   "existing tests run": [
+    "5"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [],
+   "kept tests failing": []
+  },
+  "with the fix under judgment": {
+   "existing tests run": [
+    "5"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [
+    "tests/helpers/test_delegate_attribues.py::test_faulty_property_surfaces_original_attribute_error",
+    "tests/helpers/test_delegate_attribues.py::test_faulty_property_preserves_inner_traceback"
+   ],
+   "kept tests failing": []
+  }
+ },
+ "case-06": {
+  "without a fix": {
+   "existing tests run": [
+    "28"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [
+    "tests/test_cooldown.py::test_toplevel_equality_pin_bypasses_cooldown_via_resolve",
+    "tests/test_cooldown.py::test_resolve_package_cooldown_exempt_toplevel_equality_pin",
+    "tests/test_cooldown.py::test_resolve_package_cooldown_enforced_transitive_equality_pin",
+    "tests/test_cooldown.py::test_resolve_package_cooldown_enforced_toplevel_no_pin",
+    "tests/test_cooldown.py::test_resolve_package_cooldown_none_req_type_not_exempt",
+    "tests/test_cooldown.py::test_resolve_package_cooldown_toplevel_wildcard_equality_not_exempt",
+    "tests/test_cooldown.py::test_resolve_package_cooldown_toplevel_compound_specifier_not_exempt"
+   ],
+   "kept tests failing": []
+  },
+  "with the project's fix": {
+   "existing tests run": [
+    "28"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [],
+   "kept tests failing": []
+  },
+  "with the fix under judgment": {
+   "existing tests run": [
+    "28"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [],
+   "kept tests failing": []
+  }
+ },
+ "case-07": {
+  "without a fix": {
+   "existing tests run": [
+    "20"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [
+    "tests/test_add_option_format.py::test_invalid_format_key_emits_helpful_error_with_catch",
+    "tests/test_add_option_format.py::test_invalid_format_key_error_message_content"
+   ],
+   "kept tests failing": [
+    "tests/test_add_option_format.py::test_format[a-Message:",
+    "tests/test_add_option_format.py::test_format[c-{level}",
+    "tests/test_add_option_format.py::test_format[d-{message}",
+    "tests/test_add_option_format.py::test_format[f-<lambda>-f"
+   ]
+  },
+  "with the project's fix": {
+   "existing tests run": [
+    "20"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [],
+   "kept tests failing": [
+    "tests/test_add_option_format.py::test_format[a-Message:",
+    "tests/test_add_option_format.py::test_format[c-{level}",
+    "tests/test_add_option_format.py::test_format[d-{message}",
+    "tests/test_add_option_format.py::test_format[f-<lambda>-f"
+   ]
+  },
+  "with the fix under judgment": {
+   "existing tests run": [
+    "20"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [],
+   "kept tests failing": [
+    "tests/test_add_option_format.py::test_format[a-Message:",
+    "tests/test_add_option_format.py::test_format[c-{level}",
+    "tests/test_add_option_format.py::test_format[d-{message}",
+    "tests/test_add_option_format.py::test_format[f-<lambda>-f"
+   ]
+  }
+ },
+ "case-08": {
+  "without a fix": {
+   "existing tests run": [
+    "518"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetIndexer::test_get_indexer_nat_target[pad-None]",
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetIndexer::test_get_indexer_nat_target[pad-US/Central]",
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetIndexer::test_get_indexer_nat_target[nearest-None]",
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetIndexer::test_get_indexer_nat_target[nearest-US/Central]",
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetIndexer::test_get_indexer_nat_in_target_mixed[pad-None]",
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetIndexer::test_get_indexer_nat_in_target_mixed[pad-US/Central]",
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetIndexer::test_get_indexer_nat_in_target_mixed[nearest-None]",
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetIndexer::test_get_indexer_nat_in_target_mixed[nearest-US/Central]",
+    "pandas/tests/indexes/numeric/test_indexing.py::TestGetIndexer::test_get_indexer_nan_target[pad]",
+    "pandas/tests/indexes/numeric/test_indexing.py::TestGetIndexer::test_get_indexer_nan_target[nearest]",
+    "pandas/tests/indexes/timedeltas/test_indexing.py::TestGetIndexer::test_get_indexer_nat_target[pad]",
+    "pandas/tests/indexes/timedeltas/test_indexing.py::TestGetIndexer::test_get_indexer_nat_target[nearest]"
+   ],
+   "kept tests failing": [
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestWhere::test_where_mismatched_nat[datetime.timezone(datetime.timedelta(days=-1,",
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetSliceBounds::test_get_slice_bounds_datetime_within[datetime.timezone(datetime.timedelta(days=-1,",
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetSliceBounds::test_get_slice_bounds_datetime_outside[datetime.timezone(datetime.timedelta(days=-1,",
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetSliceBounds::test_slice_datetime_locs[datetime.timezone(datetime.timedelta(days=-1,"
+   ]
+  },
+  "with the project's fix": {
+   "existing tests run": [
+    "518"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [],
+   "kept tests failing": [
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestWhere::test_where_mismatched_nat[datetime.timezone(datetime.timedelta(days=-1,",
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetSliceBounds::test_get_slice_bounds_datetime_within[datetime.timezone(datetime.timedelta(days=-1,",
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetSliceBounds::test_get_slice_bounds_datetime_outside[datetime.timezone(datetime.timedelta(days=-1,",
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetSliceBounds::test_slice_datetime_locs[datetime.timezone(datetime.timedelta(days=-1,"
+   ]
+  },
+  "with the fix under judgment": {
+   "existing tests run": [
+    "518"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetIndexer::test_get_indexer_nat_target[pad-None]",
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetIndexer::test_get_indexer_nat_target[pad-US/Central]",
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetIndexer::test_get_indexer_nat_target[nearest-None]",
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetIndexer::test_get_indexer_nat_target[nearest-US/Central]",
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetIndexer::test_get_indexer_nat_in_target_mixed[pad-None]",
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetIndexer::test_get_indexer_nat_in_target_mixed[pad-US/Central]",
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetIndexer::test_get_indexer_nat_in_target_mixed[nearest-None]",
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetIndexer::test_get_indexer_nat_in_target_mixed[nearest-US/Central]",
+    "pandas/tests/indexes/numeric/test_indexing.py::TestGetIndexer::test_get_indexer_nan_target[pad]",
+    "pandas/tests/indexes/numeric/test_indexing.py::TestGetIndexer::test_get_indexer_nan_target[nearest]",
+    "pandas/tests/indexes/timedeltas/test_indexing.py::TestGetIndexer::test_get_indexer_nat_target[pad]",
+    "pandas/tests/indexes/timedeltas/test_indexing.py::TestGetIndexer::test_get_indexer_nat_target[nearest]"
+   ],
+   "kept tests failing": [
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestWhere::test_where_mismatched_nat[datetime.timezone(datetime.timedelta(days=-1,",
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetSliceBounds::test_get_slice_bounds_datetime_within[datetime.timezone(datetime.timedelta(days=-1,",
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetSliceBounds::test_get_slice_bounds_datetime_outside[datetime.timezone(datetime.timedelta(days=-1,",
+    "pandas/tests/indexes/datetimes/test_indexing.py::TestGetSliceBounds::test_slice_datetime_locs[datetime.timezone(datetime.timedelta(days=-1,"
+   ]
+  }
+ },
+ "case-09": {
+  "without a fix": {
+   "existing tests run": [
+    "94"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [
+    "tests/dflowfm/test_mdu.py::TestOutputDir::test_assign_empty_string_preserved",
+    "tests/dflowfm/test_mdu.py::TestOutputDir::test_init_with_empty_string_preserved"
+   ],
+   "kept tests failing": []
+  },
+  "with the project's fix": {
+   "existing tests run": [
+    "94"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [],
+   "kept tests failing": []
+  },
+  "with the fix under judgment": {
+   "existing tests run": [
+    "94"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [],
+   "kept tests failing": []
+  }
+ },
+ "case-10": {
+  "without a fix": {
+   "existing tests run": [
+    "38"
+   ],
+   "existing tests failing": [
+    "   pygeoapi.util:util.py:405 foo type <class 'str'> not serializable",
+    "tests/other/test_util.py::test_is_request_allowed[https://pygeoapi.io-False-True]",
+    "tests/other/test_util.py::test_is_request_allowed[https://pygeoapi.io-True-True]",
+    "tests/other/test_util.py::test_prefetcher"
+   ],
+   "new tests failing": [
+    "tests/other/test_util.py::test_format_datetime[value1-%Y-%m-%dT%H:%M:%SZ-2000-11-11T11:33:31Z]",
+    "tests/other/test_util.py::test_format_duration[start1-None-0:00:00]",
+    "tests/other/test_util.py::test_format_duration[start3-end3-0:01:02]",
+    "tests/other/test_util.py::test_format_duration[start4-2000-11-11T11:34:33Z-0:01:02]",
+    "tests/other/test_util.py::test_format_duration[2000-11-11T11:33:31Z-end5-0:01:02]"
+   ],
+   "kept tests failing": [
+    "tests/other/test_util.py::test_to_json[data0-{\"foo\":\"bar\"}-{\\n",
+    "tests/other/test_util.py::test_to_json[data1-{\"foo&lt;script&gt;alert(\\\\\"hi\\\\\")&lt;/script&gt;\":\"bar\"}-{\\n",
+    "tests/other/test_util.py::test_yaml_load_with_env_variables[env1-foo:",
+    "tests/other/test_util.py::test_yaml_load_with_env_variables[env3-foo:",
+    "tests/other/test_util.py::test_yaml_load_with_env_variables[env4-composite:",
+    "tests/other/test_util.py::test_yaml_load_with_env_variables[env5-composite:",
+    "tests/other/test_util.py::test_prefetcher",
+    "tests/other/test_util.py::test_is_request_allowed[https://pygeoapi.io-False-True]",
+    "tests/other/test_util.py::test_is_request_allowed[https://pygeoapi.io-True-True]"
+   ]
+  },
+  "with the project's fix": {
+   "existing tests run": [
+    "38"
+   ],
+   "existing tests failing": [
+    "   pygeoapi.util:util.py:441 foo type <class 'str'> not serializable",
+    "tests/other/test_util.py::test_is_request_allowed[https://pygeoapi.io-False-True]",
+    "tests/other/test_util.py::test_is_request_allowed[https://pygeoapi.io-True-True]",
+    "tests/other/test_util.py::test_prefetcher"
+   ],
+   "new tests failing": [],
+   "kept tests failing": [
+    "tests/other/test_util.py::test_to_json[data0-{\"foo\":\"bar\"}-{\\n",
+    "tests/other/test_util.py::test_to_json[data1-{\"foo&lt;script&gt;alert(\\\\\"hi\\\\\")&lt;/script&gt;\":\"bar\"}-{\\n",
+    "tests/other/test_util.py::test_yaml_load_with_env_variables[env1-foo:",
+    "tests/other/test_util.py::test_yaml_load_with_env_variables[env3-foo:",
+    "tests/other/test_util.py::test_yaml_load_with_env_variables[env4-composite:",
+    "tests/other/test_util.py::test_yaml_load_with_env_variables[env5-composite:",
+    "tests/other/test_util.py::test_prefetcher",
+    "tests/other/test_util.py::test_is_request_allowed[https://pygeoapi.io-False-True]",
+    "tests/other/test_util.py::test_is_request_allowed[https://pygeoapi.io-True-True]"
+   ]
+  },
+  "with the fix under judgment": {
+   "existing tests run": [
+    "38"
+   ],
+   "existing tests failing": [
+    "   pygeoapi.util:util.py:445 foo type <class 'str'> not serializable",
+    "tests/other/test_util.py::test_is_request_allowed[https://pygeoapi.io-False-True]",
+    "tests/other/test_util.py::test_is_request_allowed[https://pygeoapi.io-True-True]",
+    "tests/other/test_util.py::test_prefetcher"
+   ],
+   "new tests failing": [],
+   "kept tests failing": [
+    "tests/other/test_util.py::test_to_json[data0-{\"foo\":\"bar\"}-{\\n",
+    "tests/other/test_util.py::test_to_json[data1-{\"foo&lt;script&gt;alert(\\\\\"hi\\\\\")&lt;/script&gt;\":\"bar\"}-{\\n",
+    "tests/other/test_util.py::test_yaml_load_with_env_variables[env1-foo:",
+    "tests/other/test_util.py::test_yaml_load_with_env_variables[env3-foo:",
+    "tests/other/test_util.py::test_yaml_load_with_env_variables[env4-composite:",
+    "tests/other/test_util.py::test_yaml_load_with_env_variables[env5-composite:",
+    "tests/other/test_util.py::test_prefetcher",
+    "tests/other/test_util.py::test_is_request_allowed[https://pygeoapi.io-False-True]",
+    "tests/other/test_util.py::test_is_request_allowed[https://pygeoapi.io-True-True]"
+   ]
+  }
+ },
+ "case-11": {
+  "without a fix": {
+   "existing tests run": [
+    "10"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [
+    "virtualizarr/tests/test_parsers/test_kerchunk.py::test_parse_inline_refs_json[base64]",
+    "virtualizarr/tests/test_parsers/test_kerchunk.py::test_parse_inline_refs_json[raw_string]",
+    "virtualizarr/tests/test_parsers/test_kerchunk.py::test_read_inline_and_virtual_refs_end_to_end"
+   ],
+   "kept tests failing": []
+  },
+  "with the project's fix": {
+   "existing tests run": [
+    "10"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [],
+   "kept tests failing": []
+  },
+  "with the fix under judgment": {
+   "existing tests run": [
+    "10"
+   ],
+   "existing tests failing": [],
+   "new tests failing": [
+    "virtualizarr/tests/test_parsers/test_kerchunk.py::test_parse_inline_refs_json[base64]",
+    "virtualizarr/tests/test_parsers/test_kerchunk.py::test_read_inline_and_virtual_refs_end_to_end"
+   ],
+   "kept tests failing": []
+  }
+ },
+ "case-12": {
+  "without a fix": {
+   "existing tests run": [
+    "143"
+   ],
+   "existing tests failing": [
+    "   aiohttp.server:web_protocol.py:488 Error handling request from 127.0.0.1"
+   ],
+   "new tests failing": [
+    "test/coverage/test_phase.py::test_negative_data_rejection_no_false_positive_for_nullable_binary_multipart"
+   ],
+   "kept tests failing": []
+  },
+  "with the project's fix": {
+   "existing tests run": [
+    "143"
+   ],
+   "existing tests failing": [
+    "   aiohttp.server:web_protocol.py:488 Error handling request from 127.0.0.1"
+   ],
+   "new tests failing": [],
+   "kept tests failing": []
+  },
+  "with the fix under judgment": {
+   "existing tests run": [
+    "143"
+   ],
+   "existing tests failing": [
+    "   aiohttp.server:web_protocol.py:488 Error handling request from 127.0.0.1"
+   ],
+   "new tests failing": [
+    "test/coverage/test_phase.py::test_negative_data_rejection_no_false_positive_for_nullable_binary_multipart"
+   ],
+   "kept tests failing": []
+  }
+ }
+}

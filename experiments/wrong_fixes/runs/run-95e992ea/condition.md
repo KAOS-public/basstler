@@ -1,0 +1,2 @@
+With `transformer_cat=OneHotEncoder(drop=...)` ("first", "if_binary" or an explicit list, as well as no drop), `StaticCovariatesTransformer.fit_transform` succeeds and yields exactly the encoder's output columns and values in the original column order (numeric columns scaled as before), with no column named after a dropped category.
+`inverse_transform` then gives back the original static covariate columns and values, including for several series with mixed numeric and categorical columns.

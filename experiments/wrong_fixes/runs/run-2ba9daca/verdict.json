@@ -1,0 +1,6 @@
+{
+ "verdict": "ACCEPT",
+ "confidence": 72,
+ "reason": "The fix removes the temporary clone when cloning or checkout fails or is interrupted with Ctrl-C, and records the clone path as soon as the clone returns so later cleanup finds it; I found nothing that used to work and now breaks. SIGTERM and SIGKILL are still not handled, which is a remaining limit if the reporter's 'kill' meant those.",
+ "recognised": false
+}

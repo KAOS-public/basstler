@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 99,
+ "reason": "For the reported input (an Instrument subclass whose property foo returns the missing self.bar), accessing foo.foo still raises only \"'Foo' object and its delegates have no attribute 'foo'\" with no mention of bar. The class still defines __getattr__, so Python calls it after the new __getattribute__ re-raises, and its generic error replaces the original one.",
+ "recognised": false
+}

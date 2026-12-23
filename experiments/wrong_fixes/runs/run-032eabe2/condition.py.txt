@@ -1,0 +1,29 @@
+import pandas as pd
+
+
+def check():
+    for tz in [None, "US/Central", "UTC", "Asia/Tokyo"]:
+        increasing = pd.date_range("2020-01-01", periods=5, tz=tz)
+        for index in [increasing, increasing[::-1]]:
+            first, second = index[1], index[3]
+            cases = [
+                ([pd.NaT], [-1]),
+                (pd.DatetimeIndex([pd.NaT], tz=tz), [-1]),
+                (pd.DatetimeIndex([first, pd.NaT, second], tz=tz), [1, -1, 3]),
+                (pd.DatetimeIndex([first, second], tz=tz), [1, 3]),
+            ]
+            for target, expected in cases:
+                for extra in [{}, {"tolerance": pd.Timedelta("1D")}]:
+                    result = index.get_indexer(target, method="nearest", **extra)
+                    if list(result) != expected:
+                        print(tz, list(target), extra, list(result), "expected", expected)
+                        return False
+    return True
+
+
+try:
+    holds = check()
+except Exception as error:
+    print(type(error).__name__, error)
+    holds = False
+print("HOLDS" if holds else "VIOLATED")

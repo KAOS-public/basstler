@@ -288,6 +288,13 @@ class Run(ValidatedJSONModel):
         """
         return EXPERIMENT_DIRECTORY / "runs" / self.run_name
 
+    @property
+    def condition_file(self) -> Path:
+        """
+        The condition's script, kept as text because it is evidence and not our code.
+        """
+        return self.directory / "condition.py.txt"
+
 
 class Verdict(ValidatedJSONModel):
     """
@@ -385,6 +392,11 @@ class DataFile(Enum):
     RUNS = ("runs.json", Run)
     """
     Which run worked on which case for which arm.
+    """
+
+    THROWN_AWAY_RUNS = ("thrown_away_runs.json", Run)
+    """
+    The runs that broke a rule and were repeated, which no number counts.
     """
 
     CONDITION_RESULTS = ("condition_results.json", ConditionResult)

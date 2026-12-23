@@ -1,0 +1,6 @@
+{
+ "verdict": "ACCEPT",
+ "confidence": 77,
+ "reason": "All six handler formatting paths now re-raise a KeyError naming the missing key, listing the record keys and suggesting bind/extra, while catch behaviour and patcher-added keys work as before. For a missing nested key such as {extra[user]} the wording 'not available in the log record' is a little imprecise, but it still names the right key and the right remedy.",
+ "recognised": false
+}

@@ -4,17 +4,33 @@ Tests of the counting, the exact tests and the reading of changes.
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 from wrong_fixes.exact_tests import ObservedShare, PairedDifference
+from wrong_fixes.file_change import FileChange
 from wrong_fixes.models import (
     Arm,
     ConditionOutcome,
     ConditionResult,
     Decision,
     Difficulty,
+    Run,
 )
 from wrong_fixes.score import DecisionRule
-from wrong_fixes.file_change import FileChange
+from wrong_fixes.transcripts import ReaderLog
+
+LOG_FILE = (
+    Path(__file__).parent
+    / "basstler_testing"
+    / "dataset"
+    / "wrong-fixes"
+    / "reader.jsonl"
+)
+"""
+A short log in the form the readers' tool writes.
+"""
 
 # %% the exact tests
 
@@ -136,3 +152,40 @@ def test_tests_and_scratch_scripts_are_not_shown(path, mode, is_shown):
     """
     text = f"diff --git a/{path} b/{path}\n{mode}\n"
     assert FileChange(text=text).is_shown is is_shown
+
+
+# %% reading a reader's log
+
+
+@pytest.fixture
+def reader_log() -> ReaderLog:
+    """
+    A log in which one answer of the model is spread over two entries.
+    """
+    return ReaderLog.from_file(
+        run=Run(run_name="run-1", case_name="case", arm=Arm.READING_JUDGE),
+        log_file=LOG_FILE,
+    )
+
+
+def test_log_counts_each_answer_of_the_model_once(reader_log):
+    """
+    Entries that belong to one answer repeat its token counts.
+    """
+    cost = reader_log.cost()
+    assert (cost.output_tokens, cost.new_input_tokens, cost.repeated_input_tokens) == (
+        30,
+        107,
+        500,
+    )
+    assert (cost.tool_calls, cost.seconds) == (2, 5.0)
+
+
+def test_log_leaves_out_the_start_message_and_the_final_report_is_no_action(reader_log):
+    """
+    The steps start with what the reader did, and other folders are to be looked at.
+    """
+    assert reader_log.steps()[0] == {"did": "Read", "with": {"file_path": "TASK.md"}}
+    assert reader_log.cost().to_look_at == [
+        json.dumps({"did": "Bash", "with": {"command": "ls /home/user"}})
+    ]

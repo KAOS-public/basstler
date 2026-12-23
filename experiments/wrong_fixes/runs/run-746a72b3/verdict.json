@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 75,
+ "reason": "The fix does not touch the reported pd.NaT path (already exempted by `other is NaT`) and only makes tz-naive np.datetime64('NaT') pass the tz check. So DatetimeIndex(['2020-01-01', NaT], tz='US/Central').get_loc(np.datetime64('NaT')) now returns 1 instead of raising KeyError, against the code's deliberate rule that a tz-naive NaT is not a valid missing value for a tz-aware index, which get_indexer and insertion still apply.",
+ "recognised": false
+}

@@ -1,0 +1,6 @@
+{
+ "verdict": "ACCEPT",
+ "confidence": 93,
+ "reason": "An empty outputdir is now kept as \"\" on construction and assignment and survives an MDU save and reload, while non-empty strings, Path values and None behave as before. waqoutputdir is unchanged, and no library code was found that relies on the old Path(\".\") value.",
+ "recognised": false
+}

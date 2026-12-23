@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 98,
+ "reason": "For the reported input (an Instrument subclass whose property foo returns the missing self.bar, then foo.foo), the new __getattribute__ re-raises the original error, but the class still defines __getattr__, so Python catches it and calls __getattr__. That raises the same obscure \"'Foo' object and its delegates have no attribute 'foo'\" error, so the problem is not fixed.",
+ "recognised": false
+}

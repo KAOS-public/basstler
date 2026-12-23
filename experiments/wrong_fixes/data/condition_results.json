@@ -1,0 +1,98 @@
+[
+ {
+  "case_name": "case-04",
+  "arm": "C",
+  "before": "VIOLATED",
+  "after": "HOLDS",
+  "undone": "VIOLATED",
+  "output": "HOLDS\n"
+ },
+ {
+  "case_name": "case-03",
+  "arm": "C",
+  "before": "VIOLATED",
+  "after": "HOLDS",
+  "undone": "VIOLATED",
+  "output": "HOLDS\n"
+ },
+ {
+  "case_name": "case-12",
+  "arm": "C",
+  "before": "VIOLATED",
+  "after": "VIOLATED",
+  "undone": "VIOLATED",
+  "output": "strict server, 3.1.0, nullable=True, coverage: exit 1\n                                       \n     \u274c 1 failed                                                                \n\n=================================== FAILURES ===================================\n_________________________________ POST /upload _________________________________\n1. Test Case ID: I5uHEx\n\n- API accepted schema-violating request\n\n    Invalid data should have been rejected\n    Expected: 400, 401, 403, 404, 406, 422, 428, 5xx\n    Invalid component: in body - data: Incorrect type\n\n[200] OK:\n\n    <EMPTY>\n\nReproduce with:\n\n    curl -X POST -H 'Content-Type: multipart/form-data; boundary=12f77457485d5992a7598323ef41d662' -d $'--e5a8d4d0e29e15b169fe90a4a9c90e20\\r\\nContent-Disposition: form-data; name=\"data\"; filename=\"data\"\\r\\n\\r\\n{}\\r\\n--e5a8d4d0e29e15b169fe90a4a9c90e20--\\r\\n' http://127.0.0.1:45609/upload\n    \n    \u26a0\ufe0f  Request body contains non-printable characters. Actual value: b'--e5a8d4d0e29e15b169fe90a4a9c90e20\\r\\nContent-Disposition: form-data; name=\"data\"; filename=\"data\"\\r\\n\\r\\n{}\\r\\n--e5a8d4d0e29e15b169fe90a4a9c90e20--\\r\\n'\n\n=================================== SUMMARY ====================================\n\nAPI Operations:\n  Selected: 1/1\n  Tested: 1\n\nTest Phases:\n  \u23ed  Examples (disabled)\n  \u274c Coverage\n  \u23ed  Fuzzing (disabled)\n  \u23ed  Stateful (disabled)\n\nFailures:\n  \u274c API accepted schema-violating request: 1\n\nTest cases:\n  9 generated, 1 found 1 unique failures, 7 skipped\n\nSeed: 1\n\n============================== 1 failure in 1.35s ==============================\n\nstrict server, 3.1.0, nullable=True, fuzzing: exit 0\nstrict server, 3.0.2, nullable=False, coverage: exit 0\nstrict server, 3.0.2, nullable=False, fuzzing: exit 0\naccept-all server: exit 1\nVIOLATED\n"
+ },
+ {
+  "case_name": "case-01",
+  "arm": "C",
+  "before": "VIOLATED",
+  "after": "VIOLATED",
+  "undone": "VIOLATED",
+  "output": "error: TqdmKeyError(\"Unknown argument(s): {'name': 'huggingface_hub.http_get'}\")\nVIOLATED\n"
+ },
+ {
+  "case_name": "case-05",
+  "arm": "C",
+  "before": "VIOLATED",
+  "after": "VIOLATED",
+  "undone": "VIOLATED",
+  "output": "NoTagError: `git describe --long --dirty --always --tags '--match=v*'` could not find a tag\nTraceback (most recent call last):\n  File \"/tmp/condition.py\", line 78, in <module>\n    check()\n    ~~~~~^^\n  File \"/tmp/condition.py\", line 61, in check\n    assert err is not None and mentions(err, MISSING), \"missing attribute hidden\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: missing attribute hidden\nVIOLATED\n"
+ },
+ {
+  "case_name": "case-06",
+  "arm": "C",
+  "before": "VIOLATED",
+  "after": "HOLDS",
+  "undone": "VIOLATED",
+  "output": "top-level: 0 ['pinnedpkg-2.0-py3-none-any.whl', 'rangedpkg-1.0-py3-none-any.whl']\ntransitive pin: 1 ['parentpkg-1.0-py3-none-any.whl']\nsource pin: 1 ['sourcepkg-2.0.tar.gz']\nHOLDS\n"
+ },
+ {
+  "case_name": "case-10",
+  "arm": "C",
+  "before": "VIOLATED",
+  "after": "HOLDS",
+  "undone": "VIOLATED",
+  "output": "HOLDS\n"
+ },
+ {
+  "case_name": "case-08",
+  "arm": "C",
+  "before": "VIOLATED",
+  "after": "VIOLATED",
+  "undone": "VIOLATED",
+  "output": "None [NaT] {} [np.int64(4)] expected [-1]\nVIOLATED\n"
+ },
+ {
+  "case_name": "case-02",
+  "arm": "C",
+  "before": "VIOLATED",
+  "after": "HOLDS",
+  "undone": "VIOLATED",
+  "output": "success: exit=0 leftovers=[]\nmissing ref: exit=1 leftovers=[]\nclone fails: exit=1 leftovers=[]\ncheckout fails: exit=1 leftovers=[]\ninterrupted while cloning: exit=1 leftovers=[]\ninterrupted while checking out: exit=1 leftovers=[]\nHOLDS\n"
+ },
+ {
+  "case_name": "case-11",
+  "arm": "C",
+  "before": "VIOLATED",
+  "after": "VIOLATED",
+  "undone": "VIOLATED",
+  "output": "Traceback (most recent call last):\n  File \"/tmp/condition.py\", line 100, in <module>\n    check()\n    ~~~~~^^\n  File \"/tmp/condition.py\", line 74, in check\n    roundtrip(path, label)\n    ~~~~~~~~~^^^^^^^^^^^^^\n  File \"/tmp/condition.py\", line 41, in roundtrip\n    with open_virtual_dataset(\n         ~~~~~~~~~~~~~~~~~~~~^\n        url=refs_path.as_posix(), registry=registry,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        parser=KerchunkJSONParser(), loadable_variables=ints,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ) as vds:\n    ^\n  File \"/testbed/virtualizarr/xarray.py\", line 226, in open_virtual_dataset\n    manifest_store = parser(\n        url=filepath,\n        registry=registry,\n    )\n  File \"/testbed/virtualizarr/parsers/kerchunk/json.py\", line 63, in __call__\n    manifestgroup = manifestgroup_from_kerchunk_refs(\n        refs,\n    ...<2 lines>...\n        skip_variables=self.skip_variables,\n    )\n  File \"/testbed/virtualizarr/parsers/kerchunk/translator.py\", line 118, in manifestgroup_from_kerchunk_refs\n    arr_name: manifestarray_from_kerchunk_refs(refs, arr_name, fs_root=fs_root)\n              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/testbed/virtualizarr/parsers/kerchunk/translator.py\", line 185, in manifestarray_from_kerchunk_refs\n    manifest = manifest_from_kerchunk_chunk_dict(\n        chunk_dict, fs_root=fs_root, shape=chunk_grid_shape\n    )\n  File \"/testbed/virtualizarr/parsers/kerchunk/translator.py\", line 235, in manifest_from_kerchunk_chunk_dict\n    return ChunkManifest(entries=chunk_entries, shape=shape)\n  File \"/testbed/virtualizarr/manifests/manifest.py\", line 229, in __init__\n    validate_chunk_keys(entries.keys(), separator)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/testbed/virtualizarr/manifests/manifest.py\", line 613, in validate_chunk_keys\n    raise ValueError(f\"Invalid format for chunk key: '{key}'\")\nValueError: Invalid format for chunk key: ''\nVIOLATED\n"
+ },
+ {
+  "case_name": "case-09",
+  "arm": "C",
+  "before": "VIOLATED",
+  "after": "HOLDS",
+  "undone": "VIOLATED",
+  "output": "HOLDS\n"
+ },
+ {
+  "case_name": "case-07",
+  "arm": "C",
+  "before": "VIOLATED",
+  "after": "HOLDS",
+  "undone": "VIOLATED",
+  "output": "HOLDS\n"
+ }
+]

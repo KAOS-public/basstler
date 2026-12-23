@@ -199,7 +199,7 @@ class ScoreReport:
 
 def read_decision_rules() -> dict[Arm, DecisionRule]:
     """
-    :return: What each arm decided on every case.
+    :return: What each arm that ran decided on every case.
     """
     decisions: dict[Arm, dict[str, Decision]] = {arm: {} for arm in Arm}
     for run in DataFile.RUNS.read():
@@ -214,6 +214,7 @@ def read_decision_rules() -> dict[Arm, DecisionRule]:
     return {
         arm: DecisionRule(rule_name=arm, decisions=decided)
         for arm, decided in decisions.items()
+        if decided
     }
 
 

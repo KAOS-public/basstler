@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 82,
+ "reason": "With the fix, `Parser(\"SELECT A.[id], (SELECT B.[id] FROM [tbl2] B WHERE B.[x]=A.[id] FOR XML PATH('')) FROM [tbl1] A\").columns` still logs sqlglot's \"Unsupported query option.\" warning. The fix only silences `_body_sql`, while `column_extractor.py` line 544 also renders the unaliased subquery with `str(expr)`, so users still see internal rendering warnings.",
+ "recognised": false
+}

@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 97,
+ "reason": "A custom tqdm_class subclassing tqdm.auto.tqdm, as in the report's own reproduction, run without a TTY, now raises TqdmKeyError \"Unknown argument(s): {'name': 'huggingface_hub.http_get'}\" because the bar is no longer disabled and plain tqdm rejects the extra name argument. Before the fix the same call completed, only with silent progress.",
+ "recognised": false
+}

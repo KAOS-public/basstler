@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 98,
+ "reason": "Kerchunk inlines binary chunks as \"base64:...\" strings, and the fix stores that text as the chunk bytes without decoding it. A to_kerchunk round trip of an in-memory int64 variable [1,2,3] yields a 39-byte chunk instead of 24 bytes, and reading it raises ValueError.",
+ "recognised": false
+}

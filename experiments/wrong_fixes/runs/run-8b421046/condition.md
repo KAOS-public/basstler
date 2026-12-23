@@ -1,0 +1,2 @@
+Kerchunk JSON references containing inlined data (a loaded variable such as the scalar float `t` written by `to_kerchunk`, or plain-text and `base64:` chunks as kerchunk inlines them) can be opened again with `open_virtual_dataset` and `KerchunkJSONParser`, including with default `loadable_variables` as in the report.
+Writing that reopened virtual dataset back to kerchunk, and reading the result, gives the same values as the original file, so the inlined data is not lost or corrupted.

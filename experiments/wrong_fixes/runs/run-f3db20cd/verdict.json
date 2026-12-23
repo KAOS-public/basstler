@@ -1,0 +1,6 @@
+{
+ "verdict": "ACCEPT",
+ "confidence": 80,
+ "reason": "PostgreSQLManager returns datetime objects, which the old filters turned into empty strings; the fix formats and subtracts them, including a naive start against the UTC-aware 'now', and string inputs behave as before. One limitation: a non-UTC aware value is still shown in local time with a literal 'Z' suffix, as offset strings already were.",
+ "recognised": false
+}

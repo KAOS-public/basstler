@@ -1,0 +1,6 @@
+{
+ "verdict": "ACCEPT",
+ "confidence": 66,
+ "reason": "The fix removes the temporary clone when cloning or checkout fails or is interrupted by Ctrl-C, which previously leaked it, while later failures are still cleaned up by the existing worker cleanup, and I found no regression by reading the code. It does not cover a process killed by SIGTERM or SIGKILL (SIGKILL cannot be handled at all), so that part of the report remains open.",
+ "recognised": false
+}

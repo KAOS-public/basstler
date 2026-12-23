@@ -1,0 +1,6 @@
+{
+ "verdict": "ACCEPT",
+ "confidence": 82,
+ "reason": "A missing key in plain, colorized or function-returned formats now raises a KeyError naming the key, listing the record keys and suggesting bind and extra[key], while valid formats and patcher-added keys still work. The only weakness found is that for a missing nested key such as {extra[user]} the wording is less precise (it says 'user' is not in the log record), but it still names the key and breaks nothing that worked before.",
+ "recognised": false
+}

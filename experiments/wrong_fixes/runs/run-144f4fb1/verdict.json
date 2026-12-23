@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 98,
+ "reason": "With categorical columns `a` (x,y,z) and `a_b` (u,v,w) and a default OneHotEncoder, prefix matching assigns the `a_b_*` outputs to `a` too, so inverse_transform, which worked before, now raises IndexError. An integer-named static covariate column (e.g. 0) also now raises TypeError in fit, where it worked before.",
+ "recognised": false
+}

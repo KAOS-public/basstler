@@ -1,0 +1,6 @@
+{
+ "verdict": "ACCEPT",
+ "confidence": 88,
+ "reason": "The fix silences the sqlglot 'Unsupported query option' warnings raised while rendering FOR XML/JSON subquery and CTE bodies, restoring the logger level afterwards. In before/after runs on bracketed and unbracketed queries the only difference was that those warnings disappeared; the extracted metadata was identical.",
+ "recognised": false
+}

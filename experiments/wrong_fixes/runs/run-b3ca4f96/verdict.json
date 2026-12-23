@@ -1,0 +1,6 @@
+{
+ "verdict": "ACCEPT",
+ "confidence": 85,
+ "reason": "A missing key now raises a KeyError that names it, lists the record keys and suggests bind()/extra[key], with both catch settings, static, dynamic and colorized formats, while valid and patcher-added keys still format. The only flaw found is slightly imprecise wording for nested lookups such as {extra[user]}, which still names the missing key and breaks nothing that worked before.",
+ "recognised": false
+}

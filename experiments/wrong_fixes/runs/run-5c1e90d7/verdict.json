@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 98,
+ "reason": "The fix assigns encoded features to columns by name prefix, so with categorical columns `a` (x,y,z) and `a_b` (p,q,r) and a plain OneHotEncoder(), `a` also claims the `a_b_*` features and fit_transform raises IndexError, although it worked before. A OneHotEncoder with a custom feature_name_combiner, such as category@column, also worked before but now silently returns empty static covariates.",
+ "recognised": false
+}

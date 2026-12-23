@@ -1,0 +1,6 @@
+{
+ "verdict": "ACCEPT",
+ "confidence": 65,
+ "reason": "The fix makes Start and Duration render for datetime objects, including offset-aware ones, and string inputs behave as before. One caveat is that an aware +02:00 start is shown as local time with a literal Z suffix, which comes from the existing display format that already treated offset strings this way.",
+ "recognised": false
+}

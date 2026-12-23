@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 98,
+ "reason": "The fix never decodes the `base64:` prefix that `to_kerchunk` uses for inlined data: an int64 coordinate x=[0,1000,2000,3000] written with loadable_variables=['x'] and reopened with KerchunkJSONParser fails with a ValueError about dtype size, because the base64 text is used as the chunk bytes. The reported case with an inlined scalar `t` also still fails, with \"Invalid format for chunk key: ''\".",
+ "recognised": false
+}

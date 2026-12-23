@@ -1,0 +1,125 @@
+"""hf_hub_download with a custom tqdm_class must track progress when stderr is not a TTY."""
+
+import io
+import os
+import sys
+import tempfile
+import threading
+import types
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+tmp = tempfile.TemporaryDirectory()
+for key in list(os.environ):
+    if key.startswith(("HF_", "TQDM_")) or key.lower().endswith("_proxy"):
+        del os.environ[key]
+os.environ["HF_HOME"] = tmp.name
+sys.dont_write_bytecode = True
+
+CONTENT = b"x" * 4096
+XET = {"on": False}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def _send(self, body):
+        self.send_response(200)
+        if "xet-read-token" in self.path:
+            self.send_header("X-Xet-Cas-Url", "http://127.0.0.1:1")
+            self.send_header("X-Xet-Access-Token", "token")
+            self.send_header("X-Xet-Token-Expiration", "9999999999")
+        self.send_header("X-Repo-Commit", "a" * 40)
+        self.send_header("ETag", '"%s"' % ("b" * 40))
+        if XET["on"]:
+            self.send_header("X-Xet-Hash", "c" * 64)
+            self.send_header("X-Xet-Refresh-Route", "http://%s/api/models/u/r/xet-read-token/main" % self.headers["Host"])
+        self.send_header("Content-Length", str(len(CONTENT)))
+        self.end_headers()
+        if body:
+            self.wfile.write(CONTENT)
+
+    def do_HEAD(self):
+        self._send(False)
+
+    def do_GET(self):
+        self._send(True)
+
+
+# Stand-in for the Xet transfer library (no network): reports progress and writes the file.
+def download_files(infos, *args, progress_updater=None, **kwargs):
+    for info in infos:
+        with open(info.destination_path, "wb") as f:
+            f.write(CONTENT)
+    for updater in progress_updater or []:
+        updater(len(CONTENT))
+
+
+class PyXetDownloadInfo:
+    def __init__(self, destination_path, hash, file_size=None):
+        self.destination_path = destination_path
+
+
+fake = types.ModuleType("hf_xet")
+fake.download_files = download_files
+fake.PyXetDownloadInfo = PyXetDownloadInfo
+fake.__version__ = "99.0.0"
+sys.modules["hf_xet"] = fake
+
+
+def main():
+    from tqdm.auto import tqdm
+
+    from huggingface_hub import hf_hub_download
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    endpoint = "http://127.0.0.1:%d" % server.server_address[1]
+
+    seen = []
+
+    class Plain(tqdm):
+        def update(self, n=1):
+            super().update(n)
+            seen.append(self.n)
+
+    class Workaround(Plain):
+        def __init__(self, *args, **kwargs):
+            kwargs.pop("name", None)
+            kwargs["disable"] = False
+            super().__init__(*args, **kwargs)
+
+    def download(tqdm_class):
+        seen.clear()
+        real, sys.stderr = sys.stderr, io.StringIO()  # not a TTY
+        try:
+            kwargs = {} if tqdm_class is None else {"tqdm_class": tqdm_class}
+            hf_hub_download(
+                "u/r", filename="some-file.bin", endpoint=endpoint, token=False,
+                cache_dir=tempfile.mkdtemp(dir=tmp.name), **kwargs,
+            )
+            return sys.stderr.getvalue()
+        finally:
+            sys.stderr = real
+
+    ok = True
+    for xet in (False, True):
+        XET["on"] = xet
+        for cls in (Plain, Workaround):
+            download(cls)
+            final = seen[-1] if seen else None
+            print("xet=%s class=%s final n=%s expected %d" % (xet, cls.__name__, final, len(CONTENT)))
+            ok &= final == len(CONTENT)
+        output = download(None)
+        print("xet=%s default bar output in non-TTY: %r" % (xet, output[:200]))
+        ok &= "some-file.bin" not in output
+    server.shutdown()
+    return ok
+
+
+try:
+    result = main()
+except BaseException as error:
+    print("error: %r" % (error,))
+    result = False
+print("HOLDS" if result else "VIOLATED")

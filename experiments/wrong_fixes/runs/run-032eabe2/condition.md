@@ -1,0 +1,1 @@
+For a DatetimeIndex, both tz-naive and tz-aware, `get_indexer(..., method="nearest")` (with or without a tolerance) must not raise and must give -1 (no match) for each NaT target, while valid targets in the same call still get their correct positions. `get_loc` is not checked, because it no longer accepts `method` in this version.

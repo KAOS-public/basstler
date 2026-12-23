@@ -1,0 +1,6 @@
+{
+ "verdict": "ACCEPT",
+ "confidence": 80,
+ "reason": "The bracketed FOR XML PATH queries I tried logged a sqlglot 'Unsupported query option' warning before the fix and log nothing after it, and the metadata I compared is identical. The sqlglot logger level is restored after each render.",
+ "recognised": false
+}

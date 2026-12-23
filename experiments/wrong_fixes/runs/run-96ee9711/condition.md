@@ -1,0 +1,1 @@
+When a property of an instrument raises an AttributeError (for example because it reads a missing `self.bar`), the error reported to the user, including its chained causes, must show that underlying error or the line that caused it, not only that `foo` does not exist. Working properties, parameters, other property exceptions and ordinary missing-attribute errors behave as before.

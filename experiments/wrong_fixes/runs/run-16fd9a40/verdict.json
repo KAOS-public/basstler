@@ -1,0 +1,6 @@
+{
+ "verdict": "REFUSE",
+ "confidence": 60,
+ "reason": "Running `copier update` and killing it with a plain `kill` (SIGTERM) partway through, as the report describes, still leaves three copier._vcs.clone.* directories plus the old_copy and new_copy directories behind, the same as without the fix. The fix does clean up when the clone or checkout itself fails (for example `-r nope`), but it adds nothing to handle termination.",
+ "recognised": false
+}

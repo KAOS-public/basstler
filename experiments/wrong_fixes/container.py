@@ -127,6 +127,23 @@ class Container:
             capture_output=True,
         )
 
+    def accepts_change(self, *, change: Path) -> bool:
+        """
+        :param change: A change, as git writes one.
+        :return: Whether git can apply it to the code without the fix.
+        """
+        self.switch(state=CodeState.BEFORE)
+        self.copy_in(source=change, target="/tmp/checked_change.diff")
+        checked = subprocess.run(
+            [
+                *("docker", "exec", "--workdir", REPOSITORY_DIRECTORY),
+                *(self.container_name, "git", "apply", "--check"),
+                "/tmp/checked_change.diff",
+            ],
+            capture_output=True,
+        )
+        return checked.returncode == 0
+
     def record_state(self, *, state: CodeState, change: Path) -> None:
         """
         Apply a change to the code without the fix and tag the result.

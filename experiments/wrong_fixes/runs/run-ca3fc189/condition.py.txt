@@ -1,0 +1,81 @@
+import logging
+import re
+import sys
+import warnings
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, ".")
+
+records = []
+
+
+class Capture(logging.Handler):
+    def emit(self, record):
+        if record.levelno >= logging.WARNING:
+            records.append(f"{record.name}: {record.getMessage()}")
+
+
+logging.getLogger().addHandler(Capture())
+
+QUERIES = [
+    "SELECT A.{i}, (SELECT B.{i} FROM tbl_b B WHERE B.a_id = A.id "
+    "FOR XML PATH('')) AS ids FROM tbl_a A",
+    "SELECT A.id, (SELECT B.{i} FROM tbl_b B WHERE B.a_id = A.id "
+    "FOR XML PATH('')) AS ids FROM tbl_a A",
+    "SELECT A.id, STUFF((SELECT ',' + B.{i} FROM tbl_b B WHERE B.a_id = A.id "
+    "FOR XML PATH('')), 1, 1, '') AS ids FROM tbl_a A",
+    "SELECT x.{i} FROM (SELECT B.{i} FROM tbl_b B FOR XML PATH('')) AS x",
+    "SELECT A.[id], (SELECT B.[id] FROM [tbl_b] B WHERE B.[a_id] = A.[id] "
+    "FOR XML PATH('')) AS ids FROM [tbl_a] A",
+]
+
+PROPERTIES = [
+    "query_type", "tables", "tables_aliases", "columns", "columns_dict",
+    "columns_aliases", "columns_aliases_names", "subqueries",
+    "subqueries_names", "with_names", "with_queries", "output_columns",
+]
+
+
+def normalise(name):
+    name = re.sub(r"[\[\]]", "", name)
+    for alias, table in (("A.", "tbl_a."), ("B.", "tbl_b.")):
+        if name.startswith(alias):
+            name = table + name[len(alias):]
+    return name
+
+
+def check():
+    from sql_metadata import Parser
+
+    problems = []
+    for template in QUERIES:
+        for identifier in ("id", "[id]"):
+            query = template.format(i=identifier)
+            records.clear()
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always")
+                parser = Parser(query)
+                values = {name: getattr(parser, name) for name in PROPERTIES}
+            noise = records + [
+                str(w.message)
+                for w in caught
+                if not issubclass(
+                    w.category, (DeprecationWarning, PendingDeprecationWarning)
+                )
+            ]
+            if noise:
+                problems.append(f"warnings {noise} for {query}")
+            tables = {normalise(t) for t in values["tables"]}
+            columns = {normalise(c) for c in values["columns"]}
+            if "tbl_b" not in tables or "tbl_b.id" not in columns:
+                problems.append(f"metadata lost {tables} {columns} for {query}")
+    return problems
+
+
+try:
+    problems = check()
+except Exception as error:
+    problems = [f"raised {error!r}"]
+for problem in problems:
+    print(problem)
+print("VIOLATED" if problems else "HOLDS")
