@@ -5,7 +5,7 @@ The reasons the personal-notes setup stops before it finishes.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path, PurePath
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from krrood.exceptions import DataclassException
@@ -153,27 +153,3 @@ class UnknownSkillError(CommandFailure, DataclassException, LookupError):
 
     def suggest_correction(self) -> str:
         return f"name one of: {', '.join(self.gated_skill_names)}"
-
-
-@dataclass(kw_only=True)
-class UnusableStackConfigurationError(DataclassException, ValueError):
-    """
-    Raised when a ``stack.toml`` cannot be read as text, is no TOML, or names an
-    upstream that is no repository.
-    """
-
-    path: PurePath
-    """
-    The file, from the root of the project or of the notes branch.
-    """
-
-    reason: str
-    """
-    What is wrong with it.
-    """
-
-    def error_message(self) -> str:
-        return f"{self.path.as_posix()} cannot be used: {self.reason}"
-
-    def suggest_correction(self) -> str:
-        return "correct the file, then run the check again"
