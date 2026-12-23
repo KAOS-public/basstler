@@ -70,7 +70,6 @@ NOTES_ACCESS="$("${BASSTLER_PYTHON}" -m "${NOTES_ACCESS_MODULE}" \
   --retry "\"\${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh\"" 2>/dev/null || true)"
 
 if ! fetch_personal_notes_branch; then
-  mark_sections_unread
   # Said, so a session never starts without its notes and no word why.
   SUMMARY_NOTES=""
   if [ -n "${SILENT_NOTES_REMOTE}" ]; then
@@ -411,7 +410,6 @@ if [ "${WROTE_ANYTHING}" = "1" ]; then
 else
   rm -f "${OUTPUT_FILE}"
 fi
-mark_sections_read PERSONAL-NOTES PR-PROGRESS
 
 # Git identity from the notes branch, only where the clone has no local one: the
 # identity of the account this session works as (git_identity_path).
