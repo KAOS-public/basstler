@@ -43,6 +43,10 @@ fi
 RECOVER_PLUGIN_ROOT
 fi
 
+# A remote that says nothing must not hold the session. As long as
+# basstler.network_timeout.NETWORK_TIMEOUT, which the package's own fetches take.
+NETWORK_LIMIT_SECONDS=10
+
 # Before anything reads the notes: origin's pointer may name where they live.
 follow_notes_repository_pointer
 case "${NOTES_REPOSITORY_POINTER_STATE}" in
@@ -67,10 +71,22 @@ NOTES_ACCESS="$("${BASSTLER_PYTHON}" -m "${NOTES_ACCESS_MODULE}" \
 
 if ! fetch_personal_notes_branch; then
   # Said, so a session never starts without its notes and no word why.
-  if [ -n "${NOTES_ACCESS}" ] || [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
+  SUMMARY_NOTES=""
+  if [ -n "${SILENT_NOTES_REMOTE}" ]; then
+    SUMMARY_NOTES="$(notes_line_no_answer "${NETWORK_LIMIT_SECONDS}")"
+    if grep -qx "<!-- BEGIN-PERSONAL-NOTES -->" "${CLAUDE_LOCAL_MD}" 2>/dev/null; then
+      SUMMARY_NOTES="$(notes_line_no_answer_earlier_notes "${NETWORK_LIMIT_SECONDS}")"
+    fi
+  elif [ -n "${NOTES_ACCESS}" ]; then
+    SUMMARY_NOTES="$(notes_line_not_reached)"
+  fi
+  if [ -n "${SUMMARY_NOTES}" ] || [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
     printf 'session-start.sh summary:\n'
+    if [ -n "${SUMMARY_NOTES}" ]; then
+      printf '  personal notes:  %s\n' "${SUMMARY_NOTES}"
+    fi
     if [ -n "${NOTES_ACCESS}" ]; then
-      printf '  personal notes:  %s\n    %s\n' "$(notes_line_not_reached)" "${NOTES_ACCESS}"
+      printf '    %s\n' "${NOTES_ACCESS}"
     fi
     if [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
       printf '  notes repository: %s\n' \

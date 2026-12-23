@@ -245,6 +245,16 @@ class SummaryMessage(StrEnum):
     The notes branch could not be fetched from a repository this session cannot reach.
     """
 
+    NOTES_NO_ANSWER = "notes_line_no_answer"
+    """
+    The notes' remote stayed silent, and no session start had read the notes before.
+    """
+
+    NOTES_NO_ANSWER_EARLIER_NOTES = "notes_line_no_answer_earlier_notes"
+    """
+    The notes' remote stayed silent, and the notes an earlier session start read stay.
+    """
+
     LOCAL_INSTRUCTIONS_COPIED = "unsaved_edits_line_copied"
     """
     The old CLAUDE.local.md may have held unsaved edits, and a copy of it was kept.

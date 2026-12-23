@@ -21,6 +21,20 @@ notes_line_not_reached() {
   printf 'not loaded - this session cannot reach the notes repository yet'
 }
 
+# notes_line_no_answer: a remote sent nothing for that many seconds, and CLAUDE.local.md
+# holds no notes.
+notes_line_no_answer() {
+  local seconds="$1"
+  printf 'not checked - no answer within %s s; this session starts without them' "${seconds}"
+}
+
+# notes_line_no_answer_earlier_notes: the same, where CLAUDE.local.md holds the notes an
+# earlier session start read.
+notes_line_no_answer_earlier_notes() {
+  local seconds="$1"
+  printf 'not checked - no answer within %s s; CLAUDE.local.md holds the notes of an earlier session start, which may have changed since' "${seconds}"
+}
+
 # %% the notes repository line, printed only when origin's notes branch holds a pointer
 
 # notes_repository_line_followed: the notes are read from the repository the pointer
