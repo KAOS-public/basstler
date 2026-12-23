@@ -68,8 +68,8 @@ def cleans_up() -> None:
         print(2)
 
 
-def reads(owner: object) -> object:
+def reads(owner: object, name: str) -> object:
     """
     Breaks the rule on getattr.
     """
-    return getattr(owner, "size")
+    return getattr(owner, name)

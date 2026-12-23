@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import ast
 import hashlib
+from collections import Counter
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from functools import cached_property
@@ -82,6 +83,23 @@ class CodeMeaning:
         A text equal for two pieces of code exactly when their words are.
         """
         return hashlib.sha256("\0".join(self.words).encode()).hexdigest()
+
+    @cached_property
+    def word_runs(self) -> Counter[tuple[str, ...]]:
+        """
+        How often each three words follow one another.
+        """
+        return Counter(zip(self.words, self.words[1:], self.words[2:], strict=False))
+
+    def similarity_to(self, other: CodeMeaning) -> float:
+        """
+        :return: The share of both pieces' :attr:`word_runs` the two have in common, from
+            0 to 1.
+        """
+        total = self.word_runs.total() + other.word_runs.total()
+        if not total:
+            return 0.0
+        return 2 * (self.word_runs & other.word_runs).total() / total
 
 
 # %% definitions

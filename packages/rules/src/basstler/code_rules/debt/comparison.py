@@ -8,7 +8,6 @@ import os
 from collections import defaultdict
 from collections.abc import Callable, Hashable, Mapping, Sequence
 from dataclasses import dataclass
-from difflib import SequenceMatcher
 from functools import cached_property
 from pathlib import Path, PurePosixPath
 
@@ -305,7 +304,7 @@ class ChangedSources:
     How many processes share the work.
     """
 
-    least_similarity: float = 0.6
+    least_similarity: float = 0.5
     """
     How alike two definitions must be to count as one that was renamed and edited.
     """
@@ -429,14 +428,9 @@ class ChangedSources:
         """
         :return: How alike the definitions holding the two violations are, from 0 to 1.
         """
-        matcher = SequenceMatcher(
-            a=self.base.meaning_around(violation=base).words,
-            b=self.head.meaning_around(violation=head).words,
-            autojunk=False,
+        return self.base.meaning_around(violation=base).similarity_to(
+            self.head.meaning_around(violation=head)
         )
-        if matcher.quick_ratio() < self.least_similarity:
-            return 0.0
-        return matcher.ratio()
 
     @cached_property
     def base_definition_digests(self) -> frozenset[str]:

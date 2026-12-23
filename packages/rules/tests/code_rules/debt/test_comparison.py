@@ -46,6 +46,8 @@ def checks(tmp_path_factory: pytest.TempPathFactory) -> RuleChecks:
 
 def commit_example(*, git: GitCommandRunner, example: Path) -> tuple[str, str]:
     """
+    A ``.txt`` file, which linters of this repository leave alone, becomes a module.
+
     :return: The commits holding the example before and after its change.
     """
     commits = []
@@ -53,6 +55,8 @@ def commit_example(*, git: GitCommandRunner, example: Path) -> tuple[str, str]:
         for old in git.working_directory.glob("*.py"):
             old.unlink()
         shutil.copytree(example / side, git.working_directory, dirs_exist_ok=True)
+        for text in git.working_directory.glob("*.txt"):
+            text.rename(text.with_suffix(".py"))
         git.run("add", "--all")
         git.run("commit", "--quiet", "-m", side)
         commits.append(git.commit_at(reference="HEAD"))

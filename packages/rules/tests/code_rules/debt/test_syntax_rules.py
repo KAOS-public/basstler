@@ -23,7 +23,7 @@ from basstler_testing.constants.paths import SyntaxRuleSnippet
     ("checker", "found_lines"),
     [
         (TryExceptChecker(), ["    try:"]),
-        (GetattrChecker(), ['    return getattr(owner, "size")']),
+        (GetattrChecker(), ["    return getattr(owner, name)"]),
         (UnfrozenDataclassChecker(), ["class NeverChanges(ABC):"]),
         (MissingSectionsChecker(), ['"""']),
     ],
