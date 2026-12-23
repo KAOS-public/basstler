@@ -115,8 +115,7 @@ merge_saved_notes "${PROGRESS_PATH}" "${CONTENT_FILE}" show_merged_progress
 
 "${BASSTLER_PYTHON}" -m "${PLAN_SIZE_LIMITS_MODULE}" check-progress "${CONTENT_FILE}" || exit 1
 
-# PERSONAL_NOTES_REFERENCE: see the note in save-personal-notes.sh.
-add_notes_worktree --detach "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}"
+add_notes_worktree --detach "${SCRATCH_DIR}" "${NOTES_COMMIT}"
 
 mkdir -p "${SCRATCH_DIR}/$(dirname "${PROGRESS_PATH}")"
 cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${PROGRESS_PATH}"

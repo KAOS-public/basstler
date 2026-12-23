@@ -178,7 +178,7 @@ ROADMAP_PATH="$(plan_roadmap_path "${PLAN_ID}")"
 cp "${MANIFEST_FILE}" "${SESSION_PLAN_DIR}/${PLAN_MANIFEST_FILENAME}"
 cp "${ROADMAP_FILE}" "${SESSION_PLAN_DIR}/${PLAN_ROADMAP_FILENAME}"
 
-[ -n "${READ_AT}" ] || READ_AT="$(git rev-parse "${PERSONAL_NOTES_REFERENCE}")"
+[ -n "${READ_AT}" ] || READ_AT="${NOTES_COMMIT}"
 if ! git cat-file -e "${READ_AT}^{commit}" 2>/dev/null; then
   echo "--read-at '${READ_AT}' is not a commit of '${NOTES_BRANCH}' this clone has fetched." >&2
   exit 1
@@ -195,7 +195,7 @@ ORIGIN_URL="$(git config --get remote.origin.url || true)"
 ATTEMPT=1
 while :; do
   remove_scratch_worktree
-  add_notes_worktree -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}"
+  add_notes_worktree -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${NOTES_COMMIT}"
 
   # Exits CHANGED_SINCE_READ when another writer changed a part this save changes; a
   # plan whose every item landed is removed from the checkout.

@@ -21,10 +21,11 @@ from basstler.locations import (
 from basstler.personal_notes import access
 from basstler.plan.locations import PlanPluginLocation
 from basstler.setup.locations import SetupPluginLocation
-from basstler.shell_configuration import PersonalNotesSetting
+from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.environment import (
+    AnotherSessionStubVariable,
     FailingFetchStubVariable,
     SearchPathVariable,
 )
@@ -41,6 +42,8 @@ from basstler_testing.hooks.session_start_summary import (
     summary_value,
 )
 from basstler_testing.scratch_repository import SCRATCH_IDENTITY, ScratchRepository
+
+from .test_save_plan import DatasetPlan
 
 # %% the project, its older notes and the repository its notes are kept in
 
@@ -93,7 +96,11 @@ SAVE_COMMANDS = [
     ),
     SaveCommand(
         script_name=PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
-        arguments=("a-plan", "--manifest", "README.md", "--roadmap", "README.md"),
+        arguments=(
+            DatasetPlan.IDENTIFIER,
+            *("--manifest", str(DatasetLocation.PLAN.value)),
+            *("--roadmap", str(DatasetLocation.ROADMAP.value)),
+        ),
     ),
     SaveCommand(script_name=PluginLocation.PERSONAL_SETTINGS_SAVING_SCRIPT.name),
     SaveCommand(
@@ -165,6 +172,15 @@ class ProjectWithNotesElsewhere:
             for remote in self.repository.run_git("remote").stdout.split()
         }
 
+    def fetched_from_origin(self) -> str:
+        """
+        :return: The commit of ``origin``'s notes branch, now among the clone's objects.
+        """
+        self.repository.run_git("fetch", "--quiet", "origin")
+        return self.repository.run_git(
+            "rev-parse", f"origin/{ScratchBranch.PERSONAL_NOTES}"
+        ).stdout.strip()
+
     def make_notes_repository_unreachable(self) -> Callable[[], Path]:
         """
         Move the notes repository to where nothing names it.
@@ -172,6 +188,15 @@ class ProjectWithNotesElsewhere:
         :return: What moves it back.
         """
         path = self.repository.notes_remote_path
+        return partial(path.rename(path.with_name("unreachable.git")).rename, path)
+
+    def make_origin_unreachable(self) -> Callable[[], Path]:
+        """
+        Move ``origin`` to where nothing names it.
+
+        :return: What moves it back.
+        """
+        path = self.repository.work_remote_path
         return partial(path.rename(path.with_name("unreachable.git")).rename, path)
 
     def track_a_fork_holding_notes(self) -> None:
@@ -447,7 +472,7 @@ def test_a_fetch_that_fails_during_a_save_does_not_hide_the_pointer(
     assert project.notes_commits()["origin"] == commit_before
 
 
-def test_a_pointer_that_cannot_be_recorded_stops_the_save(
+def test_a_pointer_that_cannot_be_recorded_is_followed_all_the_same(
     project: ProjectWithNotesElsewhere,
 ):
     """
@@ -457,12 +482,163 @@ def test_a_pointer_that_cannot_be_recorded_stops_the_save(
     project.repository.write(
         relative_path=Path(".git") / RepositoryStateLocation.DIRECTORY, content=""
     )
+    commit_before = project.notes_commits()["origin"]
+
+    result = project.save(command=FILE_SAVE)
+
+    assert result.returncode == 0, result.stderr
+    assert project.notes_commits()["origin"] == commit_before
+
+
+@NEEDS_STUB_AHEAD_OF_GIT_TOOLS
+def test_a_session_starting_during_a_save_does_not_hide_the_pointer(
+    project: ProjectWithNotesElsewhere, stub_bin: ExecutableStubDirectory
+):
+    """
+    A session of another worktree fetches the project's own notes branch after every
+    fetch of the save, into the reference both share.
+    """
+    name_by_a_pointer_not_followed(project)
+    commit_before = project.notes_commits()["origin"]
+    stub_bin.install(executable_name="git", stub_name="git_with_another_session")
+    project.variables |= {
+        SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+        AnotherSessionStubVariable.NOTES_BRANCH: ScratchBranch.PERSONAL_NOTES,
+        AnotherSessionStubVariable.FETCHED_NOTES_REFERENCE: (
+            FetchedBranchReference.PERSONAL_NOTES
+        ),
+    }
+
+    result = project.save(command=FILE_SAVE)
+
+    assert result.returncode == 0, result.stderr
+    assert project.notes_commits()["origin"] == commit_before
+    assert (
+        project.repository.published_file(path=ProjectLocation.GIT_IDENTITY)
+        == SCRATCH_IDENTITY.to_git_config_file()
+    )
+
+
+@pytest.mark.parametrize("origin_is_named", [True, False])
+def test_an_origin_that_does_not_answer_stops_the_save(
+    project: ProjectWithNotesElsewhere, origin_is_named: bool
+):
+    """
+    The branch follows a fork that has a notes branch, and only ``origin`` could say
+    whether the notes are kept elsewhere.
+    """
+    if origin_is_named:
+        project.repository.resolve_notes_remote_to(remote=Path("origin"))
+    project.track_a_fork_holding_notes()
+    commits_before = project.notes_commits()
+
+    reachable = project.make_origin_unreachable()
+    result = project.save(command=FILE_SAVE)
+    reachable()
+
+    assert result.returncode == 1
+    assert project.notes_commits() == commits_before
+
+
+def test_an_origin_without_a_notes_branch_leaves_the_fallback(
+    project: ProjectWithNotesElsewhere,
+):
+    """
+    Nothing is named, so the notes are saved to the fork the branch follows.
+    """
+    project.track_a_fork_holding_notes()
+    project.repository.run_git(
+        *("push", "--quiet", "origin"), f":refs/heads/{ScratchBranch.PERSONAL_NOTES}"
+    )
+    commits_before = project.notes_commits()
+
+    result = project.save(command=FILE_SAVE)
+
+    assert result.returncode == 0, result.stderr
+    assert project.notes_commits()["fork"] != commits_before["fork"]
+
+
+def test_the_pointer_of_another_remote_is_not_recorded_as_origins(
+    project: ProjectWithNotesElsewhere,
+):
+    """
+    The save it stops leaves the clone as it was, so other branches are saved as before.
+    """
+    project.point_origin_at_the_notes_repository()
+    project.track_a_fork_holding_notes()
+    project.repository.run_git(
+        *("push", "--quiet", "--force", "fork"),
+        f"{project.fetched_from_origin()}:refs/heads/{ScratchBranch.PERSONAL_NOTES}",
+    )
+    project.repository.run_git(
+        *("push", "--quiet", "origin"), f":refs/heads/{ScratchBranch.PERSONAL_NOTES}"
+    )
+    project.make_notes_repository_unreachable()
+    commits_before = project.notes_commits()
+
+    result = project.save(command=FILE_SAVE)
+
+    record = project.repository.project_root / ".git"
+    assert result.returncode == 1
+    assert project.notes_commits() == commits_before
+    assert not (record / RepositoryStateLocation.NOTES_REPOSITORY_RECORD).exists()
+
+
+def name_no_repository(project: ProjectWithNotesElsewhere) -> str:
+    """
+    :return: A pointer whose key is mistyped.
+    """
+    return project.repository.notes_repository_pointer(
+        repository=str(project.repository.notes_remote_path)
+    ).replace("repository =", "repositry =")
+
+
+def name_the_project_on_another_host(project: ProjectWithNotesElsewhere) -> str:
+    """
+    :return: A pointer to a repository named like the project's own.
+    """
+    own = project.repository.work_remote_path
+    return project.repository.notes_repository_pointer(
+        repository=f"https://another.example/{own.parent.name}/{own.name}"
+    )
+
+
+@pytest.mark.parametrize(
+    "pointer", [name_no_repository, name_the_project_on_another_host]
+)
+def test_a_pointer_that_cannot_be_followed_stops_the_save(
+    project: ProjectWithNotesElsewhere,
+    pointer: Callable[[ProjectWithNotesElsewhere], str],
+):
+    """
+    The refusal names the pointer's file.
+    """
+    project.repository.publish_origin_notes_branch(
+        files={ProjectLocation.NOTES_REPOSITORY_POINTER: pointer(project)}
+    )
     commits_before = project.notes_commits()
 
     result = project.save(command=FILE_SAVE)
 
     assert result.returncode == 1
     assert project.notes_commits() == commits_before
+    assert ProjectLocation.NOTES_REPOSITORY_POINTER.as_posix() in result.stderr
+
+
+def test_notes_are_saved_on_an_origin_that_is_named_beside_its_pointer(
+    project: ProjectWithNotesElsewhere,
+):
+    """
+    What names ``origin`` wins over the pointer.
+    """
+    project.point_origin_at_the_notes_repository()
+    project.variables[PersonalNotesSetting.REMOTE.environment_variable] = "origin"
+    commit_before = project.notes_commits()["origin"]
+
+    result = project.save(command=FILE_SAVE)
+
+    assert result.returncode == 0, result.stderr
+    assert project.notes_commits()["origin"] != commit_before
 
 
 @pytest.mark.parametrize("command", SAVE_COMMANDS, ids=str)
@@ -573,13 +749,16 @@ def test_a_missing_origin_does_not_hide_the_pointer(
     assert project.notes_commits() == commits_before
 
 
+@pytest.mark.parametrize("the_branch_follows_a_fork", [True, False])
 def test_a_setting_naming_a_missing_remote_does_not_hide_the_pointer(
-    project: ProjectWithNotesElsewhere,
+    project: ProjectWithNotesElsewhere, the_branch_follows_a_fork: bool
 ):
     """
-    Nothing is saved beside the pointer.
+    Nothing is saved beside the pointer, nor on a fork whose notes branch holds none.
     """
     project.point_origin_at_the_notes_repository()
+    if the_branch_follows_a_fork:
+        project.track_a_fork_holding_notes()
     project.repository.resolve_notes_remote_to(remote=Path("a-missing-remote"))
     commits_before = project.notes_commits()
 

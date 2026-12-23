@@ -11,7 +11,8 @@ from pathlib import PurePosixPath
 from krrood.exceptions import DataclassException
 
 from basstler.credential_redaction import CredentialRedaction
-from basstler.locations import PluginLocation
+from basstler.locations import PluginLocation, ProjectLocation
+from basstler.shell_configuration import PersonalNotesSetting
 
 # %% the personal-notes branch
 
@@ -97,13 +98,36 @@ class PointerNotFollowedError(NotesRepositoryNotSavedToError):
 
     def suggest_correction(self) -> str:
         """
-        Add to :meth:`NotesRepositoryNotSavedToError.suggest_correction` what keeps the
-        session start from following the pointer.
+        Unlike :meth:`NotesRepositoryNotSavedToError.suggest_correction`, for a clone
+        that does not follow the pointer yet.
         """
         return (
-            f"{super().suggest_correction()}; remove a setting that names another "
-            f"remote first"
+            f"run 'git config {PersonalNotesSetting.REMOTE.git_config_key} "
+            f"{self.shown_remote}', then save again"
         )
+
+
+@dataclass(kw_only=True)
+class PointerToNoOtherRepositoryError(NotesRepositoryNotSavedToError):
+    """
+    Raised when the notes branch of :attr:`remote` holds a pointer that names no other
+    repository, so where the notes are kept is not known.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"nothing was saved: the pointer "
+            f"'{ProjectLocation.NOTES_REPOSITORY_POINTER.as_posix()}' on "
+            f"'{self.shown_remote}' has no key this package reads, or names that same "
+            f"repository at another address"
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        Unlike :meth:`NotesRepositoryNotSavedToError.suggest_correction`, for a pointer
+        no session start can follow.
+        """
+        return "correct the pointer or remove it, then save again"
 
 
 @dataclass(kw_only=True)
