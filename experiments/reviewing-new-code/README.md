@@ -11,6 +11,11 @@ comments. Nobody was timed here.
 - `data/`: links to the 232 comments, every judgement, all numbers (`results.json`). No comment texts and no names.
 - `scripts/`: the draw, the count, and the questions put to the archive.
 
+**Corrected after an independent judge (another model run).** All counts were recomputed and hold. Agreement on 60 comments (kappa):
+subject 0.79, what happened 0.56, who could have raised it 0.46, one sentence 0.70. So "who" is a rough figure, and "could be seen"
+does not mean "would be found". Fixed rules checked by a program could raise 29 of the 192 comments, 26 of which changed the code;
+the first version did not say this. The trial at Meta showed fixes *after* a reviewer's comment, so it is no evidence for a look before review.
+
 ## 1. What reviewers say about new code
 
 192 comments from eight public Python projects (October 2024 to May 2025), drawn at random, each on a function or class that is new in a merged
@@ -41,7 +46,7 @@ eight projects weighs the same. In brackets: the 95% interval.
 | A language model that can read the whole project | 24.6% (18.7 to 30.7) | 18 |
 | Only somebody who knows the aim | 9.0% (5.1 to 13.5) | 6 |
 
-**Would one sentence by the author have answered it?** 15.2% (10.6 to 20.1); this repository 8 of 40. Nearly all are questions, and few of them changed anything.
+**Would one sentence by the author have answered it?** 15.2% (10.6 to 20.1); this repository 8 of 40. 19 of the 28 are questions, and 5 of the 28 changed the code.
 
 **Can the judgement be repeated?** 60 comments were judged twice by the same model. Equal answers (and kappa, the agreement beyond chance, where 1 is
 perfect): subject 93% (0.92), who 85% (0.78), what happened 87% (0.77), one sentence 93% (0.74). This is likely too good: part of
@@ -132,5 +137,5 @@ All are played by hand in [EXAMPLES.md](EXAMPLES.md) on two pull requests: **A**
 - Comments show what reviewers wrote. They do not show what cost them time, what they thought, or what they missed.
 - Only line comments on Python files. Talk in the general conversation is not counted.
 - Well known open projects, mostly before code by agents was common. This repository, where agents write all code, looks different: more about the right place and what exists
-  already (30% against 12% in the eight projects), and more that needs the whole project. But 40 comments, nearly all by one person, are few.
+  already (30% against 12% in the eight projects), and more that needs the whole project. But 40 comments, all by one person, are few; an independent judge did not find the second difference again.
 - GitHub's interface was refused for the other projects, so comments come from GH Archive. Poetry had only 17 that fit.

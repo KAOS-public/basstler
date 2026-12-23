@@ -33,10 +33,17 @@ summary{cursor:pointer;color:var(--soft);font-size:.9rem;margin-top:.6rem} li{ma
 <div class="answer"><p><strong>Let the author look a second time before the reviewer is asked. Build no tool for the reviewer yet.</strong>
 About two thirds of what reviewers say about new code could be seen in the change alone, and 72% of all comments led to a change. So part of that work could be done
 earlier, by the author (here often a program that writes code). This is an idea worth a test of about 40 dollars, not a proven gain. We did not time any reviewer.</p></div>
+<div class="card"><p style="margin-top:0"><strong>Checked by an independent judge (another model run), who corrected this page.</strong> All counts hold. What changed:</p>
+<ul>
+<li>"Could be seen in the change" does not mean "the author would find it". Played by hand, the second look met 2 of 12 comments; in one study a model matched about 10% of what people wrote.</li>
+<li>Two readers often disagree on who could have raised a comment (same answer for 40 of 60). Take the 51% below as a rough figure.</li>
+<li>The page had left out the surest help: <strong>fixed rules checked by a program</strong>. They could raise 15% of the comments, and 26 of those 29 changed the code.</li>
+<li>The study at Meta says nothing about a look <em>before</em> review: there the fix came after a reviewer's comment.</li>
+</ul></div>
 
 <h2>What reviewers say about new code</h2>
 <div class="card">
-<p style="margin-top:0">Share of 192 review comments on new functions and classes, from eight public Python projects</p>
+<p style="margin-top:0">Share of 192 review comments on new functions and classes, from eight public Python projects. Each project weighs the same, so a share can differ a little from the plain count beside it.</p>
 <div class="key"><span><i class="yes"></i>the code was changed because of it</span><span><i class="no"></i>not changed, or not clear</span></div>
 <div class="row" tabindex="0" data-tip="Names, comments, documentation, messages: 24.5% of comments (95% interval 18.5 to 30.8). 42 of 48 led to a change."><span class="name">Names, comments, documentation, messages</span><span class="track"><i class="yes" style="width:79.6%"></i><i class="no" style="width:11.1%"></i><b>24.5%</b></span></div>
 <div class="row" tabindex="0" data-tip="Tests: 16.2% of comments (95% interval 11.5 to 21.3). 20 of 31 led to a change."><span class="name">Tests</span><span class="track"><i class="yes" style="width:39.6%"></i><i class="no" style="width:20.4%"></i><b>16.2%</b></span></div>
@@ -66,17 +73,17 @@ earlier, by the author (here often a program that writes code). This is an idea 
 <li><strong>Who could have raised it?</strong> A fixed rule in a program: 15%. A language model that sees only the change: 51%. One that can read the whole project: 25%. Only a person who knows the aim: 9%.
 These are upper limits: the facts were there, but a model may still miss them.</li>
 <li><strong>Few ask whether this was the right thing to build:</strong> 4 of 192. Such talk may happen elsewhere, or a wrong aim is not noticed. These comments cannot tell.</li>
-<li><strong>One sentence from the author</strong> would have answered 15%. Nearly all of those are questions, and few led to a change.</li>
-<li><strong>This repository</strong> (40 more comments, counted apart) differs: 30% say "this exists already" or "this belongs elsewhere", against 12% in the eight projects.</li>
+<li><strong>One sentence from the author</strong> would have answered 15%. 19 of these 28 are questions, and only 5 led to a change.</li>
+<li><strong>This repository</strong> (40 more comments, counted apart) differs: 30% say "this exists already" or "this belongs elsewhere", against 12% in the eight projects. All 40 come from one reviewer, so this may be that person's taste. If it holds, a second look here needs the whole project and its design rules at hand.</li>
 </ul>
 
 <h2>What studies say</h2>
 <p>Help placed in front of the reviewer rarely saves time. With a model's review in hand, 29 professionals found as many planted problems as without it, were not faster, and looked mostly where the model
 pointed (<a href="https://arxiv.org/abs/2411.11401">Tufano and others</a>). At Meta, fixes written by a model made reviews over 5% longer when reviewers saw them, and no longer when only the author saw them
-(<a href="https://arxiv.org/abs/2507.13499">randomized trial</a>; I read the summary only). The README lists 14 studies and how far each was read.</p>
+(<a href="https://arxiv.org/abs/2507.13499">randomized trial</a>; the fix came after a reviewer's comment). The README lists 14 studies and how far each was read.</p>
 
 <h2>Three ideas, best first</h2>
-<p class="soft">Each was played by hand on two real pull requests: A is <a href="https://github.com/pytest-dev/pytest/pull/13253">pytest 13253</a>, B is <a href="https://github.com/KAOS-public/basstler/pull/136">136 in this repository</a>. The second look was written down before the review comments were opened.</p>
+<p class="soft">The chances and costs are the model's guesses, not measurements. Each idea was played by hand on two real pull requests: A is <a href="https://github.com/pytest-dev/pytest/pull/13253">pytest 13253</a>, B is <a href="https://github.com/KAOS-public/basstler/pull/136">136 in this repository</a>. The second look was written down before the review comments were opened.</p>
 <div class="ideas">
 <div class="card"><h3>1. A second look by the author</h3>
 <p>One sentence to the author: "Before you ask for review, read every new function as a stranger would, try every example, look for code we already have, and fix what you find."</p>
@@ -105,7 +112,7 @@ Stop after 30 if it meets fewer than 1 in 10, or if most of its other changes ar
 <ul>
 <li>One language model chose the subjects, judged every comment, played the author and wrote this page. No person checked it. It judged 60 comments twice and gave the same subject 93% of the time, which is likely too good: some were still fresh.</li>
 <li>Comments show what reviewers wrote, not what took them time or what they missed. Whether an idea makes a reviewer faster can only be measured with people: several hundred pull requests, or a trial with prepared mistakes.</li>
-<li>Only line comments on Python files, October 2024 to May 2025, mostly before agents wrote much code.</li>
+<li>Only line comments on Python files, October 2024 to May 2025, mostly before agents wrote much code. Only merged work: work turned down as the wrong thing is missing. In 67 of the 192 comments the reviewer had already written the fix, which makes a change likelier.</li>
 </ul>
 <p class="soft">Rules, data, sources and examples: README.md, PROTOCOL.md and EXAMPLES.md beside this page.</p>
 </main>
