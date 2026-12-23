@@ -42,8 +42,11 @@
 </nav>
 
 {% if inbox.unknown_count %}
-<details id="unknown" class="warned"><summary>{{ counted(inbox.unknown_count, "row or board", "rows or boards") }} could not be read, and may need you too</summary>
-  <ul>{% for problem in inbox.problems if problem.may_hide_a_matter %}<li>{{ problem }}</li>{% endfor %}</ul>
+<details id="unknown" class="warned"><summary>Not understood, open the board: {{ inbox.unknown_count }} more may need you</summary>
+  <ul>
+    {% for matter in inbox.not_understood %}<li><b>{{ titled(matter.title, matter.url) }}{{ number_of(matter) }}</b>, on {{ named(matter.rows) }}{% if matter.note %}<p>{{ matter.note }}</p>{% endif %}{% if matter.held %}{{ behind(matter.held, "behind it") }}{% endif %}</li>{% endfor %}
+    {% for group in inbox.hiding_problem_groups %}<li>{{ group }}</li>{% endfor %}
+  </ul>
 </details>
 {% endif %}
 <section id="needs-you">
@@ -149,7 +152,9 @@
   {% if inbox.problems or inbox.unread_files %}
   <details id="unused"><summary>{{ counted(inbox.problems|length + inbox.unread_files|length, "row or file", "rows and files") }} not read, or not in full</summary>
     <ul>
-      {% for problem in inbox.problems %}<li>{{ problem }}</li>{% endfor %}
+      {% for group in inbox.problem_groups %}
+      <li>{% if group.problems|length == 1 %}{{ group }}{% else %}<details><summary>{{ group }}</summary><ul>{% for problem in group.problems %}<li>{{ problem }}</li>{% endfor %}</ul></details>{% endif %}</li>
+      {% endfor %}
       {% for path in inbox.unread_files %}<li>{{ path.as_posix() }}: not read, it names none of the collections</li>{% endfor %}
     </ul>
   </details>
@@ -167,7 +172,7 @@
   </details>
   {% if inbox.answered %}
   <details><summary>{{ inbox.answered|length }} answered, still listed on {{ "its board" if inbox.answered|length == 1 else "their boards" }}</summary>
-    <ul>{% for matter in inbox.answered %}<li>{{ titled(matter.title, matter.url) }}{{ number_of(matter) }}{% if matter.held %}{{ behind(matter.held, "behind it") }}{% endif %}</li>{% endfor %}</ul>
+    <ul>{% for matter in inbox.answered %}<li>{{ titled(matter.title, matter.url) }}{{ number_of(matter) }}: {{ matter.rows|map(attribute="answer")|unique|join(", ") }}{% if matter.held %}{{ behind(matter.held, "behind it") }}{% endif %}</li>{% endfor %}</ul>
   </details>
   {% endif %}
 </footer>

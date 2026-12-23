@@ -5,12 +5,14 @@ One stored row read field by field, and what was wrong with it.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from collections import defaultdict
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
 from datetime import datetime
 from enum import StrEnum
 from functools import cache
 from textwrap import shorten
-from typing import Any
+from typing import Any, Self
 
 from pydantic import TypeAdapter
 
@@ -50,32 +52,32 @@ class RowFault(StrEnum):
     Why a row was not used, or not used in full.
     """
 
-    NOT_AN_OBJECT = "not used: it is no JSON object"
+    NOT_AN_OBJECT = "not used: no JSON object"
     """
     The line or entry is not readable as a row at all.
     """
 
-    NO_DATA = "not used: the export left its content out"
+    NO_DATA = "not used: the export left the content out"
     """
     The storage exports a row that is too large without its content.
     """
 
-    FIELDS_MISSING = "not used: it lacks"
+    FIELDS_MISSING = "not used, without"
     """
     The row lacks a field it cannot be used without.
     """
 
-    FIELDS_NOT_UNDERSTOOD = "not used: it has an unknown"
+    FIELDS_NOT_UNDERSTOOD = "not used, with an unknown"
     """
     A field the row cannot be used without holds something the inbox does not know.
     """
 
-    READ_WITHOUT_FIELDS = "used without its"
+    READ_WITHOUT_FIELDS = "used without"
     """
     A field the row can be used without holds something the inbox does not know.
     """
 
-    UNKNOWN_PREDECESSOR = "used, but no step has the name it comes after:"
+    UNKNOWN_PREDECESSOR = "used, but the board has no step to come after named"
     """
     The step waits for one its board does not have.
     """
@@ -90,9 +92,9 @@ class RowFault(StrEnum):
     The board has no file of items, or an empty one.
     """
 
-    EMPTY_ANSWER = "not used: the answer is empty"
+    EMPTY_ANSWER = "not used: neither an option nor a note"
     """
-    The answer holds neither a chosen answer nor a text.
+    The answer is empty.
     """
 
     @property
@@ -170,6 +172,50 @@ class RowProblem:
     def __str__(self) -> str:
         """:return: The problem in one line."""
         return " ".join((f"{self.address}:", self.fault, ", ".join(self.names))).strip()
+
+
+@dataclass(frozen=True, kw_only=True)
+class RowProblemGroup:
+    """
+    The problems of one cause in one collection of a board.
+    """
+
+    problems: tuple[RowProblem, ...]
+    """
+    The problems, at least one.
+    """
+
+    @classmethod
+    def grouped(cls, *, problems: Iterable[RowProblem]) -> tuple[Self, ...]:
+        """
+        :param problems: Any problems.
+        :return: Their groups, in the order each first occurs.
+        """
+        by_cause = defaultdict(list)
+        for problem in problems:
+            address = problem.address
+            cause = (address.board_name, address.collection, problem.fault)
+            by_cause[cause].append(problem)
+        return tuple(cls(problems=tuple(group)) for group in by_cause.values())
+
+    @property
+    def fault(self) -> RowFault:
+        """
+        What is wrong with every row of the group.
+        """
+        return self.problems[0].fault
+
+    def __str__(self) -> str:
+        """:return: The group in one line, a row's name only where it is the only one."""
+        first, *others = self.problems
+        if not others:
+            return str(first)
+        place = replace(first.address, identifier="")
+        names = dict.fromkeys(
+            name for problem in self.problems for name in problem.names
+        )
+        shown = shorten(", ".join(names), width=80, placeholder=" ...")
+        return f"{place}: {len(self.problems)} rows {self.fault} {shown}".strip()
 
 
 # %% one row

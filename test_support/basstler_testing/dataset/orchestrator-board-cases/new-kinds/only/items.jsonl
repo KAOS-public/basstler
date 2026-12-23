@@ -1,0 +1,4 @@
+{"id": "open-link", "data": {"kind": "link", "title": "Open the prepared page", "note": "Press the button there, then the work behind it goes on."}, "version": 1, "updatedAt": "2026-12-20T10:00:00Z"}
+{"id": "finished", "data": {"kind": "ready", "title": "A finished change whose page comes next", "note": "Nothing to do before the page above is open."}, "version": 1, "updatedAt": "2026-12-20T10:00:00Z"}
+{"id": "pressed", "data": {"kind": "link", "title": "Open the other page"}, "version": 1, "updatedAt": "2026-12-20T10:00:00Z"}
+{"id": "question", "data": {"kind": "decision", "title": "Keep the name?", "options": [{"key": "y", "text": "Yes", "recommended": true}, {"key": "n", "text": "No"}]}, "version": 1, "updatedAt": "2026-12-20T10:00:00Z"}

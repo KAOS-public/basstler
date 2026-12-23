@@ -97,11 +97,11 @@ class BoardUnion:
 
     def asked_items(self) -> tuple[Matter, ...]:
         """
-        :return: What the boards' items ask of the person, each matter once.
+        :return: What the boards' items ask, or may ask, of the person, each matter once.
         """
         rows_by_names: dict[frozenset[tuple[str, ...]], list[BoardRow[BoardItem]]] = {}
         for row in self.items:
-            if not row.content.kind.needs_the_person:
+            if not row.content.kind.may_need_the_person:
                 continue
             names = self.shared_names(row=row)
             rows: list[BoardRow[BoardItem]] = []
@@ -142,8 +142,12 @@ class BoardUnion:
         :return: The steps standing for what else the person is asked: a question's own,
             and every step about the page of a review.
         """
-        others = [row for row in self.items if row not in rows]
-        questions = (row for row in others if row.content.kind is ItemKind.DECISION)
+        others = [
+            row
+            for row in self.items
+            if row not in rows and row.content.kind.may_need_the_person
+        ]
+        questions = (row for row in others if row.content.kind is not ItemKind.REVIEW)
         reviews = (row for row in others if row.content.kind is ItemKind.REVIEW)
         return self.steps_of(rows=questions) | self.work_order.same_work(
             steps=self.steps_of(rows=reviews)

@@ -110,6 +110,30 @@ def test_what_another_board_says_of_the_same_question_is_kept():
     ]
 
 
+def test_a_row_of_a_new_kind_is_kept_apart_until_it_is_answered():
+    """
+    What the inbox does not understand may need the person, so it is never left out.
+    """
+    inbox = BoardCase.NEW_KINDS.inbox()
+
+    assert [matter.title for matter in inbox.matters] == ["Keep the name?"]
+    assert [matter.title for matter in inbox.not_understood] == [
+        "Open the prepared page",
+        "A finished change whose page comes next",
+    ]
+    assert [matter.title for matter in inbox.answered] == ["Open the other page"]
+    assert inbox.unknown_count == 2
+
+
+def test_what_waits_for_a_row_of_a_new_kind_is_counted_behind_it():
+    """
+    The board's map says what the row holds up, whatever its kind.
+    """
+    first, _ = BoardCase.NEW_KINDS.inbox().not_understood
+
+    assert titles(pieces=first.held) == {"The finished change"}
+
+
 # %% what was answered
 
 
@@ -133,6 +157,24 @@ def test_an_answer_without_content_answers_nothing():
     assert [(str(problem.address), problem.fault) for problem in inbox.problems] == [
         ("one/answers/emptied", RowFault.EMPTY_ANSWER)
     ]
+
+
+def test_an_answer_is_the_text_of_its_option_with_the_note():
+    """
+    An option the question does not offer is shown by its key.
+    """
+    inbox = BoardCase.ANSWER_SHAPES.inbox()
+
+    assert {
+        matter.title: row.answer for matter in inbox.answered for row in matter.rows
+    } == {
+        "A chosen answer": "Yes",
+        "A chosen answer with a remark": "No: Only after Friday.",
+        "An answer written instead": "Ask again next week.",
+        "An answer the question no longer offers": "later",
+        "A reviewed pull request": "ok",
+    }
+    assert [matter.title for matter in inbox.matters] == ["Neither chosen nor written"]
 
 
 def test_a_question_answered_on_one_board_stays_open_for_the_other():

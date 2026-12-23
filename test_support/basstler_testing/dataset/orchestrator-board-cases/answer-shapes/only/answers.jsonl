@@ -1,0 +1,6 @@
+{"id": "chosen", "data": {"at": "2026-12-21T10:00:00Z", "note": "", "option": "y"}, "version": 1, "updatedAt": "2026-12-21T10:00:00Z"}
+{"id": "remarked", "data": {"at": "2026-12-21T10:00:00Z", "note": "Only after Friday.", "option": "n"}, "version": 1, "updatedAt": "2026-12-21T10:00:00Z"}
+{"id": "written", "data": {"at": "2026-12-21T10:00:00Z", "note": "Ask again next week.", "option": ""}, "version": 1, "updatedAt": "2026-12-21T10:00:00Z"}
+{"id": "not-offered", "data": {"at": "2026-12-21T10:00:00Z", "note": "", "option": "later"}, "version": 1, "updatedAt": "2026-12-21T10:00:00Z"}
+{"id": "approved", "data": {"at": "2026-12-21T10:00:00Z", "note": "", "option": "ok"}, "version": 1, "updatedAt": "2026-12-21T10:00:00Z"}
+{"id": "blank", "data": {"at": "2026-12-21T10:00:00Z", "note": "", "option": ""}, "version": 1, "updatedAt": "2026-12-21T10:00:00Z"}

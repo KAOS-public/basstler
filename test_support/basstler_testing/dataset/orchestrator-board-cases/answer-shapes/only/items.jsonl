@@ -1,0 +1,6 @@
+{"id": "chosen", "data": {"kind": "decision", "title": "A chosen answer", "options": [{"key": "y", "text": "Yes", "recommended": true}, {"key": "n", "text": "No"}]}, "version": 1, "updatedAt": "2026-12-20T10:00:00Z"}
+{"id": "remarked", "data": {"kind": "decision", "title": "A chosen answer with a remark", "options": [{"key": "y", "text": "Yes", "recommended": true}, {"key": "n", "text": "No"}]}, "version": 1, "updatedAt": "2026-12-20T10:00:00Z"}
+{"id": "written", "data": {"kind": "decision", "title": "An answer written instead", "options": [{"key": "y", "text": "Yes", "recommended": true}, {"key": "n", "text": "No"}]}, "version": 1, "updatedAt": "2026-12-20T10:00:00Z"}
+{"id": "not-offered", "data": {"kind": "decision", "title": "An answer the question no longer offers", "options": [{"key": "y", "text": "Yes", "recommended": true}, {"key": "n", "text": "No"}]}, "version": 1, "updatedAt": "2026-12-20T10:00:00Z"}
+{"id": "approved", "data": {"kind": "review", "title": "A reviewed pull request", "url": "https://github.com/octocat/hello/pull/3"}, "version": 1, "updatedAt": "2026-12-20T10:00:00Z"}
+{"id": "blank", "data": {"kind": "decision", "title": "Neither chosen nor written", "options": [{"key": "y", "text": "Yes", "recommended": true}, {"key": "n", "text": "No"}]}, "version": 1, "updatedAt": "2026-12-20T10:00:00Z"}

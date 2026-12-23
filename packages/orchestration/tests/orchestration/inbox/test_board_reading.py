@@ -18,7 +18,7 @@ from basstler.orchestration.inbox.board_reading import (
     BoardExport,
 )
 from basstler.orchestration.inbox.board_rows import ItemKind
-from basstler.orchestration.inbox.row_reading import RowFault
+from basstler.orchestration.inbox.row_reading import RowFault, RowProblemGroup
 from basstler_testing.constants.paths import DatasetLocation
 
 from .conftest import BoardCase
@@ -110,7 +110,6 @@ def test_every_row_that_cannot_be_used_is_named_with_its_fault(
     assert {
         (problem.address.identifier, problem.fault) for problem in first.problems
     } == {
-        ("unknown-kind", RowFault.FIELDS_NOT_UNDERSTOOD),
         ("no-title", RowFault.FIELDS_MISSING),
         ("text-options", RowFault.READ_WITHOUT_FIELDS),
         ("standing", RowFault.READ_WITHOUT_FIELDS),
@@ -207,6 +206,40 @@ def test_work_not_started_is_read_under_both_names_of_its_kind():
     [board] = BoardCase.QUEUED.boards()
 
     assert [row.content.kind for row in board.items] == [ItemKind.QUEUE]
+
+
+def test_a_row_of_a_new_kind_is_read_like_any_other():
+    """
+    A kind no board had before costs neither the row nor anything on it.
+    """
+    [board] = BoardCase.NEW_KINDS.boards()
+    [row] = [row for row in board.items if row.identifier == "open-link"]
+
+    assert row.content.kind is ItemKind.NOT_KNOWN
+    assert (
+        row.content.note == "Press the button there, then the work behind it goes on."
+    )
+    assert board.problems == ()
+
+
+def test_problems_with_one_cause_on_one_board_are_taken_together():
+    """
+    Each cause is told once with its count, and a problem alone names its row.
+    """
+    [board] = BoardCase.REPEATED_FAULTS.boards()
+
+    groups = RowProblemGroup.grouped(problems=board.problems)
+
+    assert [(group.fault, len(group.problems)) for group in groups] == [
+        (RowFault.FIELDS_MISSING, 2),
+        (RowFault.READ_WITHOUT_FIELDS, 1),
+        (RowFault.EMPTY_ANSWER, 4),
+    ]
+    assert [str(group) for group in groups] == [
+        f"only/items: 2 rows {RowFault.FIELDS_MISSING} title",
+        str(groups[1].problems[0]),
+        f"only/answers: 4 rows {RowFault.EMPTY_ANSWER}",
+    ]
 
 
 def test_boards_whose_folders_have_one_name_are_told_apart():

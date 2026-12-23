@@ -1,0 +1,1 @@
+{"id": "way", "data": {"steps": [{"id": "open-link", "title": "Open the page", "status": "you", "after": []}, {"id": "finished", "title": "The finished change", "status": "waiting", "after": ["open-link"]}]}, "updatedAt": "2026-12-20T10:00:00Z"}

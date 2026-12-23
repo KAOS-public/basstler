@@ -12,9 +12,10 @@ from pathlib import Path
 from typing import Self
 
 from basstler.orchestration.inbox.board_reading import Board
+from basstler.orchestration.inbox.board_rows import ItemKind
 from basstler.orchestration.inbox.board_union import BoardUnion
 from basstler.orchestration.inbox.matter import Matter, ShownWork, StandingWork
-from basstler.orchestration.inbox.row_reading import RowProblem
+from basstler.orchestration.inbox.row_reading import RowProblem, RowProblemGroup
 from basstler.orchestration.inbox.unasked_work import UnaskedWork
 from basstler.orchestration.inbox.urgency import UrgencyRule
 from basstler.orchestration.inbox.work import WorkPiece
@@ -29,6 +30,11 @@ class Inbox:
     matters: tuple[Matter, ...]
     """
     What needs the person, the most urgent first.
+    """
+
+    not_understood: tuple[Matter, ...]
+    """
+    What may need the person, in rows of a kind the inbox does not know.
     """
 
     answered: tuple[Matter, ...]
@@ -79,9 +85,27 @@ class Inbox:
     @property
     def unknown_count(self) -> int:
         """
-        How many rows, or boards without any, may ask something the inbox does not show.
+        How many rows, or boards without any, may ask something the inbox cannot name.
         """
-        return sum(problem.may_hide_a_matter for problem in self.problems)
+        return len(self.not_understood) + sum(
+            problem.may_hide_a_matter for problem in self.problems
+        )
+
+    @property
+    def problem_groups(self) -> tuple[RowProblemGroup, ...]:
+        """
+        The :attr:`problems` by their cause.
+        """
+        return RowProblemGroup.grouped(problems=self.problems)
+
+    @property
+    def hiding_problem_groups(self) -> tuple[RowProblemGroup, ...]:
+        """
+        The problems that may hide something the person is asked, by their cause.
+        """
+        return RowProblemGroup.grouped(
+            problems=(problem for problem in self.problems if problem.may_hide_a_matter)
+        )
 
     @classmethod
     def from_boards(
@@ -97,7 +121,17 @@ class Inbox:
         open_matters = tuple(matter for matter in asked if not matter.is_answered)
         unasked = UnaskedWork(union=union, matters=asked)
         return cls(
-            matters=rule.ordered(matters=open_matters, today=today),
+            matters=rule.ordered(
+                matters=(
+                    matter
+                    for matter in open_matters
+                    if matter.kind is not ItemKind.NOT_KNOWN
+                ),
+                today=today,
+            ),
+            not_understood=tuple(
+                matter for matter in open_matters if matter.kind is ItemKind.NOT_KNOWN
+            ),
             answered=tuple(matter for matter in asked if matter.is_answered),
             standing=unasked.standing,
             moving=unasked.moving,

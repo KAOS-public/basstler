@@ -87,6 +87,21 @@ class BoardCase(StrEnum):
     Steps about a page whose own item is finished.
     """
 
+    ANSWER_SHAPES = "answer-shapes"
+    """
+    Answers holding an option, a note, both, or neither.
+    """
+
+    NEW_KINDS = "new-kinds"
+    """
+    Items of kinds the inbox does not know, one of them answered.
+    """
+
+    REPEATED_FAULTS = "repeated-faults"
+    """
+    A board on which one fault occurs in several rows.
+    """
+
     def boards(self) -> tuple[Board, ...]:
         """
         :return: The boards of the case.

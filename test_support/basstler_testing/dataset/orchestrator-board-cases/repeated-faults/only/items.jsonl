@@ -1,0 +1,7 @@
+{"id": "old-1", "data": {"kind": "done", "title": "Finished work 1"}, "version": 1, "updatedAt": "2026-12-20T10:00:00Z"}
+{"id": "old-2", "data": {"kind": "done", "title": "Finished work 2"}, "version": 1, "updatedAt": "2026-12-20T10:00:00Z"}
+{"id": "old-3", "data": {"kind": "done", "title": "Finished work 3"}, "version": 1, "updatedAt": "2026-12-20T10:00:00Z"}
+{"id": "old-4", "data": {"kind": "done", "title": "Finished work 4"}, "version": 1, "updatedAt": "2026-12-20T10:00:00Z"}
+{"id": "nameless-1", "data": {"kind": "decision"}}
+{"id": "nameless-2", "data": {"kind": "review"}}
+{"id": "wordy", "data": {"kind": "decision", "title": "One odd field", "options": "none"}, "version": 1, "updatedAt": "2026-12-20T10:00:00Z"}

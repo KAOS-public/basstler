@@ -1,2 +1,2 @@
-{"id":"answered","data":{"key":"a","text":"Yes, please"},"version":1,"updatedAt":"2026-12-21T10:00:00Z"}
-{"id":"gone","data":{"key":"b"},"version":1,"updatedAt":"2026-12-21T10:00:00Z"}
+{"id": "answered", "data": {"at": "2026-12-21T10:00:00Z", "note": "", "option": "a"}, "version": 1, "updatedAt": "2026-12-21T10:00:00Z"}
+{"id": "gone", "data": {"at": "2026-12-21T10:00:00Z", "note": "", "option": "b"}, "version": 1, "updatedAt": "2026-12-21T10:00:00Z"}

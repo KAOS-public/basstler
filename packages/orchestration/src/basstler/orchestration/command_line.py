@@ -90,10 +90,11 @@ def print_inbox(
     lines_per_minute: Annotated[
         float, Parameter(validator=validators.Number(gt=0))
     ] = UrgencyRule.changed_lines_per_minute,
+    details: bool = False,
 ) -> OrchestrationExitCode:
     """
     Write one page with everything several orchestrators' boards ask of you, the most
-    urgent first, and print which of their rows could not be used.
+    urgent first, and print why some of their rows could not be used.
 
     :param folder: A folder of exported boards, one folder a board, holding its
         collections as board, items, map and answers with .jsonl or .json.
@@ -101,6 +102,7 @@ def print_inbox(
     :param output: The page to write.
     :param today: The day waiting times are counted to, today by default.
     :param lines_per_minute: How many changed lines you review in a minute.
+    :param details: Print each row that could not be used, not one line for each cause.
     :return: :attr:`OrchestrationExitCode.SUCCESS`; a failure raises instead.
     """
     inbox = Inbox.from_boards(
@@ -109,7 +111,7 @@ def print_inbox(
         today=today or date.today(),
     )
     TextFile(path=output).write(text=InboxPage(inbox=inbox).html)
-    for problem in inbox.problems:
+    for problem in inbox.problems if details else inbox.problem_groups:
         logger.info(str(problem))
     for path in inbox.unread_files:
         logger.info(f"{path.as_posix()}: not read, it names none of the collections")

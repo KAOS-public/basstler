@@ -161,6 +161,19 @@ def test_the_page_does_not_say_that_nothing_is_asked_when_it_cannot_know():
     assert "Nothing that could be read needs you." in page.html
 
 
+def test_rows_of_a_new_kind_are_named_on_the_page():
+    """
+    The person is sent to the board for what the page does not understand.
+    """
+    inbox = BoardCase.NEW_KINDS.inbox()
+    page = InboxPage(inbox=inbox).html
+
+    assert "Not understood, open the board" in page
+    for matter in inbox.not_understood:
+        assert matter.title in page
+        assert matter.note in page
+
+
 def test_a_page_whose_every_item_was_read_makes_no_reservation(sample_inbox: Inbox):
     """
     The line about what could not be read is there only when something could not.
@@ -208,8 +221,29 @@ def test_the_command_writes_the_page_and_names_what_it_left_out(
     printed = capsys.readouterr().out
     assert status is OrchestrationExitCode.SUCCESS
     assert TextFile(path=output).read() == InboxPage(inbox=inbox).html
-    for problem in inbox.problems:
-        assert str(problem) in printed
+    for group in inbox.problem_groups:
+        assert str(group) in printed
+
+
+def test_the_command_prints_one_line_for_each_cause(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    """
+    Single rows are printed only when asked for.
+    """
+    folder = DatasetLocation.ORCHESTRATOR_BOARD_CASES / BoardCase.REPEATED_FAULTS
+    output = tmp_path / "inbox.html"
+    [board] = BoardCase.REPEATED_FAULTS.boards()
+
+    print_inbox(folder, output=output, today=SAMPLE_DAY)
+    brief = capsys.readouterr().out.splitlines()
+    print_inbox(folder, output=output, today=SAMPLE_DAY, details=True)
+    detailed = capsys.readouterr().out.splitlines()
+
+    assert len(brief) == 3 + 2
+    assert [line for line in detailed if line in map(str, board.problems)] == [
+        str(problem) for problem in board.problems
+    ]
 
 
 def test_the_command_does_not_count_nothing_when_it_cannot_know(

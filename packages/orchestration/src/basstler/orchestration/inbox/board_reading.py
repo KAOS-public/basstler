@@ -399,7 +399,7 @@ class BoardBuilder:
 
     def answers(self, *, heading: BoardHeading) -> tuple[BoardRow[BoardAnswer], ...]:
         """
-        Name the answers without content.
+        Name the empty answers.
 
         :param heading: The board's heading.
         :return: The other answers.
@@ -417,9 +417,9 @@ class BoardBuilder:
                 fault=RowFault.EMPTY_ANSWER,
             )
             for answer in answers
-            if not answer.content.content
+            if answer.content.is_empty
         )
-        return tuple(answer for answer in answers if answer.content.content)
+        return tuple(answer for answer in answers if not answer.content.is_empty)
 
     def name_missing_items(self) -> None:
         """

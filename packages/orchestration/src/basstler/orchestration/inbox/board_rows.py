@@ -113,13 +113,20 @@ class ItemKind(StrEnum):
     Finished work.
     """
 
+    NOT_KNOWN = "not known"
+    """
+    Any other kind: only the board itself tells what the item is.
+    """
+
     @classmethod
     def _missing_(cls, value: object) -> ItemKind | None:
         """
         :param value: A kind no member has.
-        :return: The kind it is another name of, ``None`` for any other text.
+        :return: The kind it is another name of, ``None`` for what is no text.
         """
-        return cls.QUEUE if value == "queued" else None
+        if not isinstance(value, str):
+            return None
+        return cls.QUEUE if value == "queued" else cls.NOT_KNOWN
 
     @property
     def needs_the_person(self) -> bool:
@@ -127,6 +134,13 @@ class ItemKind(StrEnum):
         Whether the item waits for the person's answer.
         """
         return self in (ItemKind.REVIEW, ItemKind.DECISION)
+
+    @property
+    def may_need_the_person(self) -> bool:
+        """
+        Whether the item waits for the person's answer, or cannot be said not to.
+        """
+        return self.needs_the_person or self is ItemKind.NOT_KNOWN
 
 
 class AnswerOption(ValidatedJSONModel):
@@ -224,43 +238,34 @@ class BoardItem(ValidatedJSONModel):
 
 class BoardAnswer(ValidatedJSONModel):
     """
-    The person's answer to an item, under whichever field the board keeps it.
+    The person's answer to an item: an option it offers, a note, or both.
     """
 
-    text: str = ""
+    option: str = ""
     """
-    The answer in words.
-    """
-
-    answer: str = ""
-    """
-    The answer in words, or its key.
-    """
-
-    key: str = ""
-    """
-    What an orchestrator reads the answer by.
+    The key of the chosen option, empty when none was chosen.
     """
 
     note: str = ""
     """
-    What the person wrote beside or instead of an offered answer.
+    What the person wrote beside or instead of an option.
     """
 
     @property
-    def content(self) -> str:
+    def is_empty(self) -> bool:
         """
-        What the person answered, empty when the row does not say.
+        Whether the row holds no answer at all.
         """
-        return self.text or self.answer or self.key or self.note
+        return not (self.option or self.note)
 
     def in_words(self, *, options: tuple[AnswerOption, ...]) -> str:
         """
         :param options: The answers the item offers.
-        :return: What the person answered, an offered answer by its text.
+        :return: What the person answered, an option by its text where the item has it.
         """
-        texts = (option.text for option in options if option.key == self.content)
-        return next(texts, self.content)
+        texts = (option.text for option in options if option.key == self.option)
+        chosen = next(texts, self.option)
+        return ": ".join(part for part in (chosen, self.note) if part)
 
 
 # %% the map
