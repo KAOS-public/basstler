@@ -175,6 +175,22 @@ class ModuleNameKeptSample(SampleTrees):
         return "module-name-kept"
 
 
+# %% the module move
+
+
+class ModuleMoveSample(SampleTrees):
+    """
+    A pull request moving a module into a subpackage and importing it from there.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "module-move"
+
+
 # %% the base branch merged after a review
 
 

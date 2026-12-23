@@ -28,6 +28,7 @@ from basstler.review_triage.comparison import (
 )
 from basstler.review_triage.declaration import DescriptionDeclaration
 from basstler.review_triage.detection import RenameDetection
+from basstler.review_triage.module_moves import ModuleMoveDetection
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.renames import RenameMap
 from basstler.review_triage.rules import TriageRule
@@ -87,6 +88,7 @@ class PullRequestTriager:
 
     rename_sources: tuple[RenameSource, ...] = (
         RenameDetection(),
+        ModuleMoveDetection(),
         DescriptionDeclaration(),
     )
     """

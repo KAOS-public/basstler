@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 from http import HTTPStatus
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 import pytest
@@ -22,6 +22,8 @@ from basstler.github.client import (
     GitHubWriter,
     HttpMethod,
 )
+from basstler.git.commit import GitCommit
+from basstler.git.commit_range import CommitRange
 from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.graphql import GraphQLRequest, GraphQLResponse
 from basstler.github.repository_access import GitHubPath
@@ -29,6 +31,9 @@ from basstler.github.pull_request_changes import (
     MergeBaseStart,
     PullRequestChanges,
     PullRequestChangesReader,
+    RestPullRequest,
+    StartCommit,
+    StartReason,
 )
 from basstler.github.repository import Repository
 from basstler.github.rest_models import RestReview
@@ -275,6 +280,72 @@ def old_name_renamed() -> RenameMap:
     )
 
 
+def commit_trees(
+    scratch_repository: ScratchRepository,
+    base_files: dict[Path, str],
+    head_files: dict[Path, str],
+    head_message: str = "head",
+) -> CommitRange:
+    """
+    Commit a base tree, then a head tree replacing it.
+
+    :param scratch_repository: The repository to commit in.
+    :param base_files: The base tree's files, by path.
+    :param head_files: The head tree's files, by path.
+    :param head_message: The head commit's message.
+    :return: The two commits.
+    """
+    for path, text in base_files.items():
+        scratch_repository.write(relative_path=path, content=text)
+    scratch_repository.commit_everything(message="base")
+    base_commit = scratch_repository.git.commit_at(reference="HEAD")
+    scratch_repository.run_git("rm", "-r", "--quiet", ".")
+    for path, text in head_files.items():
+        scratch_repository.write(relative_path=path, content=text)
+    scratch_repository.commit_everything(message=head_message)
+    return CommitRange(
+        git=scratch_repository.git,
+        base_commit=GitCommit(object_hash=base_commit),
+        head_commit=GitCommit(
+            object_hash=scratch_repository.git.commit_at(reference="HEAD")
+        ),
+    )
+
+
+def committed_pull_request(
+    scratch_repository: ScratchRepository,
+    base: SampleTrees,
+    head: SampleTrees,
+    head_message: str = "head",
+) -> PullRequestChanges:
+    """
+    :param scratch_repository: The repository to commit in.
+    :param base: The sample's base tree.
+    :param head: The sample's head tree.
+    :param head_message: The head commit's message.
+    :return: The sample pull request between the two trees, once committed.
+    """
+    return pull_request_between(
+        commit_trees(scratch_repository, base.files(), head.files(), head_message)
+    )
+
+
+def pull_request_between(commits: CommitRange) -> PullRequestChanges:
+    """
+    :param commits: A base and a head commit.
+    :return: The sample pull request between them.
+    """
+    payload = PullRequestSample.PAYLOAD.payload()
+    payload["base"]["sha"] = commits.base_commit.object_hash
+    payload["head"]["sha"] = commits.head_commit.object_hash
+    return PullRequestChanges(
+        pull_request=RestPullRequest.from_json(data=payload),
+        commits=commits,
+        files=commits.file_versions(),
+        start=StartCommit(commit=commits.base_commit, reason=StartReason.MERGE_BASE),
+    )
+
+
 def committed_payload(
     scratch_repository: ScratchRepository, sample: type[SampleTrees]
 ) -> dict[str, Any]:
@@ -285,17 +356,12 @@ def committed_payload(
     :param sample: The sample whose trees are committed.
     :return: The sample pull request's payload, naming the two commits.
     """
-    for path, text in sample.base_tree.files().items():
-        scratch_repository.write(relative_path=path, content=text)
-    scratch_repository.commit_everything(message="base")
-    base_commit = scratch_repository.git.commit_at(reference="HEAD")
-    scratch_repository.run_git("rm", "-r", "--quiet", ".")
-    for path, text in sample.head_tree.files().items():
-        scratch_repository.write(relative_path=path, content=text)
-    scratch_repository.commit_everything(message="head")
+    commits = commit_trees(
+        scratch_repository, sample.base_tree.files(), sample.head_tree.files()
+    )
     payload = PullRequestSample.PAYLOAD.payload()
-    payload["base"]["sha"] = base_commit
-    payload["head"]["sha"] = scratch_repository.git.commit_at(reference="HEAD")
+    payload["base"]["sha"] = commits.base_commit.object_hash
+    payload["head"]["sha"] = commits.head_commit.object_hash
     return payload
 
 
