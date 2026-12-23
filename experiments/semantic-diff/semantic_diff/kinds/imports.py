@@ -16,6 +16,7 @@ from basstler.json_model import ValidatedJSONModel
 
 from semantic_diff.action import (
     Action,
+    ActionInPlaces,
     Effect,
     Family,
     Judgement,
@@ -361,7 +362,7 @@ class ImportAction(Action):
         return {name.split(" as ")[-1].split(".")[0] for name in names}
 
 
-class ChangeImportSource(ImportAction):
+class ChangeImportSource(ActionInPlaces, ImportAction):
     """
     Names imported from another module than before.
     """
@@ -431,7 +432,7 @@ class ChangeImportSource(ImportAction):
         )
 
 
-class AddImport(ImportAction):
+class AddImport(ActionInPlaces, ImportAction):
     """
     Names newly imported.
     """
@@ -496,7 +497,7 @@ class AddImport(ImportAction):
         )
 
 
-class RemoveImport(ImportAction):
+class RemoveImport(ActionInPlaces, ImportAction):
     """
     Names no longer imported.
     """

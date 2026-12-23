@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Iterable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from functools import cached_property
 from pathlib import PurePosixPath
@@ -231,6 +231,14 @@ class Action(ValidatedJSONModel, ABC):
         :return: What it does to behaviour.
         """
 
+    @property
+    def parts(self) -> tuple[Action, ...]:
+        """
+        The same action for each of its places alone, for when it cannot be made in all
+        of them; empty when it has one place.
+        """
+        return ()
+
     @classmethod
     def kinds(cls) -> tuple[type[Action], ...]:
         """
@@ -261,6 +269,25 @@ class Action(ValidatedJSONModel, ABC):
         return kinds[record["kind"]].from_json(record["parameters"])
 
 
+class ActionInPlaces(Action):
+    """
+    An action doing the same in several places, listed by its field ``places``.
+    """
+
+    @classproperty
+    def fewest_places(cls) -> int:
+        """
+        In how many places it must be done to be worth a sentence.
+        """
+        return 1
+
+    @property
+    def parts(self) -> tuple[Action, ...]:
+        if len(self.places) == 1 or self.fewest_places > 1:
+            return ()
+        return tuple(replace(self, places=(place,)) for place in self.places)
+
+
 # %% wording
 
 
@@ -281,17 +308,20 @@ def counted(count: int, noun: str) -> str:
     return f"{count} {noun}" if count == 1 else f"{count} {noun}s"
 
 
-def listed(labels: Iterable[str], longest: int = 3) -> str:
+def listed(labels: Iterable[str], most_names: int = 3, longest: int = 60) -> str:
     """
     :param labels: What to list.
-    :param longest: The most to name.
+    :param most_names: The most to name.
+    :param longest: The most characters to use when there is more than one.
     :return: The names, each once, or the first ones and how many more there are.
     """
     names = list(dict.fromkeys(labels))
-    if len(names) <= longest:
+    shown = names[:most_names]
+    while len(shown) > 1 and len(", ".join(shown)) > longest:
+        shown.pop()
+    if len(shown) == len(names):
         return ", ".join(names)
-    shown = ", ".join(names[: longest - 1])
-    return f"{shown} and {len(names) - longest + 1} more"
+    return f"{', '.join(shown)} and {len(names) - len(shown)} more"
 
 
 def files_text(files: Iterable[PurePosixPath]) -> str:

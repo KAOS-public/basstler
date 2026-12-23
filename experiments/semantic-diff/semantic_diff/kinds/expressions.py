@@ -16,6 +16,7 @@ from basstler.json_model import ValidatedJSONModel
 
 from semantic_diff.action import (
     Action,
+    ActionInPlaces,
     Effect,
     Judgement,
     Recognition,
@@ -34,6 +35,17 @@ HOLE = "…"
 """
 What stands for the wrapped expression in a sentence.
 """
+
+
+def is_dotted_name(node: ast.expr) -> bool:
+    """
+    :param node: An expression.
+    :return: Whether it is a name, or a name followed by attributes.
+    """
+    while isinstance(node, ast.Attribute):
+        node = node.value
+    return isinstance(node, ast.Name)
+
 
 # %% two expressions as written
 
@@ -65,13 +77,9 @@ class WrittenDifference:
         :param recognition: The state beside the head.
         :return: Every smallest pair of expressions that differ.
         """
-        head_files = {
-            block.before_place.holder: recognition.head.files[block.after_place.file]
-            for block in recognition.aligned.blocks
-        }
         for comparison in recognition.aligned.comparisons:
             for difference in comparison.nodes:
-                yield cls(recognition, difference, head_files[comparison.holder])
+                yield cls(recognition, difference, recognition.head.files[comparison.head_file])
 
     @property
     def file(self) -> SourceFile:
@@ -142,7 +150,7 @@ class WrittenDifference:
 # %% replacing
 
 
-class Replacement(Action):
+class Replacement(ActionInPlaces):
     """
     One expression replaced by another wherever it is the only difference.
     """
@@ -161,13 +169,6 @@ class Replacement(Action):
     """
     Where it is replaced.
     """
-
-    @classproperty
-    def fewest_places(cls) -> int:
-        """
-        In how many places it must be replaced to be worth a sentence.
-        """
-        return 1
 
     @classmethod
     def recognise(cls, recognition: Recognition) -> Iterator[Action]:
@@ -234,9 +235,7 @@ class UseOtherName(Replacement):
 
     @classmethod
     def is_one(cls, before: ast.expr, after: ast.expr) -> bool:
-        return all(
-            ParsedSource.referenced_name(one) is not None for one in (before, after)
-        )
+        return is_dotted_name(before) and is_dotted_name(after)
 
     @property
     def sentence(self) -> str:
@@ -248,14 +247,14 @@ class UseOtherName(Replacement):
         return Judgement(Effect.UNKNOWN, "whether both mean the same is not checked")
 
 
-class ChangeOperator(Replacement):
+class ChangeCalculation(Replacement):
     """
-    Another comparison or calculation of the same operands.
+    Another comparison, condition or calculation with an operand in common.
     """
 
     @classproperty
     def order(cls) -> int:
-        return 62
+        return 65
 
     @classmethod
     def is_one(cls, before: ast.expr, after: ast.expr) -> bool:
@@ -271,14 +270,14 @@ class ChangeOperator(Replacement):
             case _:
                 return False
         operands, others = (
-            [
+            {
                 code_of(child)
                 for child in ast.iter_child_nodes(node)
                 if isinstance(child, ast.expr)
-            ]
+            }
             for node in (before, after)
         )
-        return operands == others
+        return bool(operands & others)
 
     @property
     def sentence(self) -> str:
@@ -292,7 +291,7 @@ class ReplaceExpression(Replacement):
 
     @classproperty
     def order(cls) -> int:
-        return 65
+        return 62
 
     @classproperty
     def fewest_places(cls) -> int:
@@ -322,7 +321,7 @@ class WrappedPlace(ValidatedJSONModel):
     """
 
 
-class WrappingAction(Action):
+class WrappingAction(ActionInPlaces):
     """
     Something put around expressions or taken away from around them.
     """
@@ -506,16 +505,12 @@ class WrittenElements:
         :param recognition: The state beside the head.
         :return: Every pair of them.
         """
-        head_files = {
-            block.before_place.holder: recognition.head.files[block.after_place.file]
-            for block in recognition.aligned.blocks
-        }
         for comparison in recognition.aligned.comparisons:
             for one in comparison.elements:
                 yield cls(
                     one,
                     recognition.state.files[one.holder.file],
-                    head_files[comparison.holder],
+                    recognition.head.files[comparison.head_file],
                 )
 
     @cached_property
@@ -599,7 +594,7 @@ class WrittenElements:
         return removed, added
 
 
-class ElementAction(Action):
+class ElementAction(ActionInPlaces):
     """
     A piece added to calls or literals, or taken out of them.
     """
@@ -741,7 +736,7 @@ class RemoveElement(ElementAction):
         return f"Remove {quoted(self.text)} from {self.holder_name} in {self.where}"
 
 
-class NameArgument(Action):
+class NameArgument(ActionInPlaces):
     """
     An argument passed by name that was passed by place.
     """

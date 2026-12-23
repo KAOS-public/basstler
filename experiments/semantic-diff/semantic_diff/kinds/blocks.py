@@ -5,23 +5,28 @@ Statements put into a ``with``, ``if``, loop or ``try``, or taken out of one.
 from __future__ import annotations
 
 import ast
+from abc import abstractmethod
 from collections.abc import Iterator
 from copy import copy
 
 from basstler.class_property import classproperty
+from basstler.json_model import ValidatedJSONModel
 
 from semantic_diff.action import (
     Action,
+    ActionInPlaces,
     Effect,
     Judgement,
     Recognition,
     Transition,
     counted,
+    grouped,
+    listed,
     quoted,
 )
 from semantic_diff.alignment import AlignedBlock
 from semantic_diff.code_base import BlockPlace, CodeBase
-from semantic_diff.source_file import CharacterEdit, SourceFile, code_of
+from semantic_diff.source_file import CharacterEdit, CharacterSpan, SourceFile, code_of
 
 BLOCK_NODES = (
     ast.With,
@@ -63,7 +68,7 @@ def block_around(statement: ast.stmt) -> tuple[str, str]:
     return opening.rstrip("\n"), closing.strip("\n")
 
 
-class BlockAction(Action):
+class StatementsInBlock(ValidatedJSONModel):
     """
     Consecutive statements that get a block around them, or lose it.
     """
@@ -78,6 +83,12 @@ class BlockAction(Action):
     How many they are.
     """
 
+
+class BlockAction(ActionInPlaces):
+    """
+    The same block put around statements in some places, or taken away there.
+    """
+
     opening: str
     """
     The lines before them, not indented.
@@ -86,6 +97,11 @@ class BlockAction(Action):
     closing: str
     """
     The lines after them, not indented; empty for none.
+    """
+
+    places: tuple[StatementsInBlock, ...]
+    """
+    The statements, from the last place to the first.
     """
 
     @staticmethod
@@ -109,7 +125,7 @@ class BlockAction(Action):
         )
 
     @staticmethod
-    def runs(
+    def starts(
         statements: list[tuple[int, ast.stmt]], wanted: list[ast.stmt]
     ) -> Iterator[int]:
         """
@@ -141,7 +157,28 @@ class BlockAction(Action):
         """
         The statements as a sentence names them.
         """
-        return f"{counted(self.count, 'statement')} of {self.place.holder.label}"
+        count = sum(one.count for one in self.places)
+        holders = listed(one.place.holder.label for one in self.places)
+        if len(self.places) == 1:
+            return f"{counted(count, 'statement')} of {holders}"
+        return (
+            f"{counted(count, 'statement')} in {counted(len(self.places), 'place')} of "
+            f"{holders}"
+        )
+
+    def apply(self, code: CodeBase) -> CodeBase | None:
+        changed: CodeBase | None = code
+        for one in self.places:
+            changed = self.apply_at(changed, one) if changed else None
+        return changed
+
+    @abstractmethod
+    def apply_at(self, code: CodeBase, run: StatementsInBlock) -> CodeBase | None:
+        """
+        :param code: Some code.
+        :param run: The statements of one place.
+        :return: The code changed there, ``None`` when that cannot be done.
+        """
 
     def judge(self, transition: Transition) -> Judgement:
         statement = ast.parse(
@@ -163,30 +200,43 @@ class WrapStatements(BlockAction):
 
     @classmethod
     def recognise(cls, recognition: Recognition) -> Iterator[Action]:
+        for (opening, closing), places in grouped(cls.found(recognition)):
+            yield cls(opening, closing, places)
+
+    @classmethod
+    def found(
+        cls, recognition: Recognition
+    ) -> Iterator[tuple[tuple[str, str], StatementsInBlock]]:
+        """
+        :param recognition: The state beside the head.
+        :return: The statements of each place, behind the lines before and after them.
+        """
         for block in recognition.aligned.blocks:
             before, after = cls.changed_statements(block)
             for _, statement in reversed(after):
                 if not isinstance(statement, BLOCK_NODES):
                     continue
-                for index in cls.runs(before, statement.body):
+                for index in cls.starts(before, statement.body):
                     place = block.before_place
-                    yield cls(
-                        BlockPlace(place.file, place.address, place.steps, index),
-                        len(statement.body),
-                        *block_around(statement),
+                    yield (
+                        block_around(statement),
+                        StatementsInBlock(
+                            BlockPlace(place.file, place.address, place.steps, index),
+                            len(statement.body),
+                        ),
                     )
 
-    def apply(self, code: CodeBase) -> CodeBase | None:
-        block = code.block(self.place)
-        if block is None or self.place.index + self.count > len(block):
+    def apply_at(self, code: CodeBase, run: StatementsInBlock) -> CodeBase | None:
+        block = code.block(run.place)
+        if block is None or run.place.index + run.count > len(block):
             return None
-        moved = block[self.place.index : self.place.index + self.count]
-        source = code.files[self.place.file]
+        moved = block[run.place.index : run.place.index + run.count]
+        source = code.files[run.place.file]
         margin = " " * block[0].col_offset
-        spans = code.removal_edits(self.place.file, block, moved)
+        spans = code.removal_edits(run.place.file, block, moved)
         if spans is None:
             return None
-        text = code.lines_of(self.place.file, moved, INDENTATION)
+        text = code.lines_of(run.place.file, moved, INDENTATION)
         opening = "".join(f"{margin}{line}\n" for line in self.opening.split("\n"))
         closing = (
             "".join(f"{margin}{line}\n" for line in self.closing.split("\n"))
@@ -195,9 +245,9 @@ class WrapStatements(BlockAction):
         )
         start = source.line_starts[source.first_line_with_comments(moved[0]) - 1]
         end = source.line_starts[moved[-1].end_lineno]
-        span = type(spans[0].span)(start, end)
+        span = CharacterSpan(start, end)
         return code.edited(
-            {self.place.file: [CharacterEdit(span, f"{opening}{text}{closing}")]}
+            {run.place.file: [CharacterEdit(span, f"{opening}{text}{closing}")]}
         )
 
     @property
@@ -216,39 +266,52 @@ class UnwrapStatements(BlockAction):
 
     @classmethod
     def recognise(cls, recognition: Recognition) -> Iterator[Action]:
+        for (opening, closing), places in grouped(cls.found(recognition)):
+            yield cls(opening, closing, places)
+
+    @classmethod
+    def found(
+        cls, recognition: Recognition
+    ) -> Iterator[tuple[tuple[str, str], StatementsInBlock]]:
+        """
+        :param recognition: The state beside the head.
+        :return: The statements of each place, behind the lines before and after them.
+        """
         for block in recognition.aligned.blocks:
             before, after = cls.changed_statements(block)
             for index, statement in reversed(before):
                 if not isinstance(statement, BLOCK_NODES):
                     continue
-                if any(True for _ in cls.runs(after, statement.body)):
+                if any(True for _ in cls.starts(after, statement.body)):
                     place = block.before_place
-                    yield cls(
-                        BlockPlace(place.file, place.address, place.steps, index),
-                        len(statement.body),
-                        *block_around(statement),
+                    yield (
+                        block_around(statement),
+                        StatementsInBlock(
+                            BlockPlace(place.file, place.address, place.steps, index),
+                            len(statement.body),
+                        ),
                     )
 
-    def apply(self, code: CodeBase) -> CodeBase | None:
-        block = code.block(self.place)
-        if block is None or self.place.index >= len(block):
+    def apply_at(self, code: CodeBase, run: StatementsInBlock) -> CodeBase | None:
+        block = code.block(run.place)
+        if block is None or run.place.index >= len(block):
             return None
-        statement = block[self.place.index]
+        statement = block[run.place.index]
         if (
             not isinstance(statement, BLOCK_NODES)
             or block_around(statement) != (self.opening, self.closing)
-            or len(statement.body) != self.count
+            or len(statement.body) != run.count
         ):
             return None
-        source: SourceFile = code.files[self.place.file]
+        source: SourceFile = code.files[run.place.file]
         shift = statement.col_offset - statement.body[0].col_offset
-        text = code.lines_of(self.place.file, statement.body, shift)
-        edits = code.removal_edits(self.place.file, block, [statement])
+        text = code.lines_of(run.place.file, statement.body, shift)
+        edits = code.removal_edits(run.place.file, block, [statement])
         if edits is None or statement.body[0].lineno == statement.lineno:
             return None
         start = source.line_starts[statement.lineno - 1]
-        span = type(edits[0].span)(start, source.line_starts[statement.end_lineno])
-        return code.edited({self.place.file: [CharacterEdit(span, text)]})
+        span = CharacterSpan(start, source.line_starts[statement.end_lineno])
+        return code.edited({run.place.file: [CharacterEdit(span, text)]})
 
     @property
     def sentence(self) -> str:

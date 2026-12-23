@@ -19,7 +19,7 @@ from semantic_diff.action import (
     Transition,
     quoted,
 )
-from semantic_diff.alignment import AlignedBlock, StatementPairing
+from semantic_diff.alignment import AlignedBlock, assigned_name
 from semantic_diff.code_base import BlockPlace, CodeBase
 from semantic_diff.source_file import CharacterEdit, SourceFile
 
@@ -39,16 +39,6 @@ class ValueAction(Action):
             holder = recognition.state.definition(block.before_place.holder)
             if holder is None or not holder.is_function:
                 yield block
-
-    @staticmethod
-    def name_of(statement: ast.stmt) -> str | None:
-        """
-        :param statement: A statement.
-        :return: The one name it gives a value or type, ``None`` when it does something
-            else.
-        """
-        is_value = isinstance(statement, ast.Assign | ast.AnnAssign)
-        return StatementPairing.bound_name(statement) if is_value else None
 
     @staticmethod
     def text_of(source: SourceFile, statement: ast.stmt) -> str:
@@ -115,15 +105,15 @@ class ChangeValue(ValueAction):
 
     @classproperty
     def order(cls) -> int:
-        return 57
+        return 68
 
     @classmethod
     def recognise(cls, recognition: Recognition) -> Iterator[Action]:
         for block in cls.blocks(recognition):
             for first, second in block.pairs:
                 old, new = block.before[first], block.after[second]
-                name = cls.name_of(old)
-                if name is None or name != cls.name_of(new):
+                name = assigned_name(old)
+                if name is None or name != assigned_name(new):
                     continue
                 if ast.dump(old) != ast.dump(new):
                     yield cls(
@@ -181,7 +171,7 @@ class AddValue(ValueAction):
         for block in cls.blocks(recognition):
             for index in reversed(block.only_after):
                 statement = block.after[index]
-                if cls.name_of(statement) is not None:
+                if assigned_name(statement) is not None:
                     source = recognition.head.files[block.after_place.file]
                     yield cls(
                         block.insertion_place(index), cls.text_of(source, statement)
@@ -205,7 +195,7 @@ class AddValue(ValueAction):
 
     def judge(self, transition: Transition) -> Judgement:
         statement = ast.parse(self.text).body[0]
-        name = self.name_of(statement)
+        name = assigned_name(statement)
         if self.place.address:
             return Judgement(Effect.UNKNOWN, "something may go through the fields")
         table = transition.before.definitions(self.place.file)
@@ -247,7 +237,7 @@ class RemoveValue(ValueAction):
         for block in cls.blocks(recognition):
             for index in reversed(block.only_before):
                 statement = block.before[index]
-                if cls.name_of(statement) is not None:
+                if assigned_name(statement) is not None:
                     source = recognition.state.files[block.before_place.file]
                     yield cls(
                         cls.place_at(block, index), cls.text_of(source, statement)
@@ -268,7 +258,7 @@ class RemoveValue(ValueAction):
         )
 
     def judge(self, transition: Transition) -> Judgement:
-        name = self.name_of(ast.parse(self.text).body[0])
+        name = assigned_name(ast.parse(self.text).body[0])
         if transition.repository.mentions_after(name):
             return Judgement(Effect.CHANGES, f"{quoted(name)} is still mentioned")
         return Judgement(Effect.UNKNOWN, "nothing left mentions it by name")

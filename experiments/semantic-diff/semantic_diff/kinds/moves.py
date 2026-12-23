@@ -18,6 +18,7 @@ from basstler.review_triage.name_scopes import NameScope
 
 from semantic_diff.action import (
     Action,
+    ActionInPlaces,
     Effect,
     Family,
     Judgement,
@@ -539,6 +540,70 @@ class MoveStatements(Action):
 
     def judge(self, transition: Transition) -> Judgement:
         return Judgement(Effect.UNKNOWN, "the statements run at another moment")
+
+
+class RemoveStatement(ActionInPlaces):
+    """
+    The same statement taken out in several places.
+    """
+
+    text: str
+    """
+    The statement on one line.
+    """
+
+    places: tuple[BlockPlace, ...]
+    """
+    The place before each, from the last in a file to the first.
+    """
+
+    @classproperty
+    def order(cls) -> int:
+        return 77
+
+    @classproperty
+    def fewest_places(cls) -> int:
+        return 2
+
+    @classmethod
+    def recognise(cls, recognition: Recognition) -> Iterator[Action]:
+        gone = (
+            (
+                ast.unparse(block.before[index]),
+                BlockPlace(place.file, place.address, place.steps, index),
+            )
+            for block in recognition.aligned.blocks
+            for place in (block.before_place,)
+            for index in reversed(block.only_before)
+            if not isinstance(block.before[index], (*DEFINITION_NODES, *IMPORT_NODES))
+        )
+        for text, places in grouped(gone):
+            if len(places) >= cls.fewest_places and "\n" not in text:
+                yield cls(text, places)
+
+    def apply(self, code: CodeBase) -> CodeBase | None:
+        changed: CodeBase | None = code
+        for place in self.places:
+            block = changed.block(place)
+            if not block or place.index >= len(block):
+                return None
+            statement = block[place.index]
+            if ast.unparse(statement) != self.text:
+                return None
+            edits = changed.removal_edits(place.file, block, [statement])
+            changed = changed.edited({place.file: edits}) if edits else None
+            if changed is None:
+                return None
+        return changed
+
+    @property
+    def sentence(self) -> str:
+        holders = listed(place.holder.label for place in self.places)
+        places = counted(len(self.places), "place")
+        return f"Remove {quoted(self.text)} in {places} of {holders}"
+
+    def judge(self, transition: Transition) -> Judgement:
+        return Judgement(Effect.CHANGES, "the statement no longer runs")
 
 
 # %% functions made of statements

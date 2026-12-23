@@ -25,6 +25,7 @@ from semantic_diff.action import (
     listed,
     quoted,
 )
+from semantic_diff.alignment import assigned_name
 from semantic_diff.code_base import CodeBase, DefinitionPlace
 from semantic_diff.definitions import MODULE_ADDRESS
 from semantic_diff.identifiers import NameOccurrence, NameRole
@@ -721,12 +722,12 @@ class RenameMember(Rename):
             gone = [
                 (name, block.before[index])
                 for index in block.only_before
-                for name in RenameMember.assigned(block.before[index])
+                if (name := assigned_name(block.before[index]))
             ]
             new_ones = [
                 (name, block.after[index])
                 for index in block.only_after
-                for name in RenameMember.assigned(block.after[index])
+                if (name := assigned_name(block.after[index]))
             ]
             yield from (
                 (old, new, "field" if holder else "value", block.before_place.holder)
@@ -738,28 +739,15 @@ class RenameMember(Rename):
             holder = recognition.state.definition(comparison.holder)
             if holder is not None and holder.is_function:
                 continue
-            before = RenameMember.assigned(comparison.statement)
-            after = RenameMember.assigned(comparison.head_statement)
+            before = assigned_name(comparison.statement)
+            after = assigned_name(comparison.head_statement)
             if before and after and before != after:
                 yield (
-                    before[0],
-                    after[0],
+                    before,
+                    after,
                     "field" if holder else "value",
                     comparison.holder,
                 )
-
-    @staticmethod
-    def assigned(statement: ast.stmt) -> tuple[str, ...]:
-        """
-        :param statement: A statement.
-        :return: The one name it assigns or annotates, if it does only that.
-        """
-        match statement:
-            case ast.Assign(targets=[ast.Name(id=name)]):
-                return (name,)
-            case ast.AnnAssign(target=ast.Name(id=name)):
-                return (name,)
-        return ()
 
     @staticmethod
     def has_same_value(before: ast.stmt, after: ast.stmt) -> bool:

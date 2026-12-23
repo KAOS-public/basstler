@@ -10,6 +10,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from functools import cached_property
+from pathlib import PurePosixPath
 
 from basstler.code_catalogue.python_source import ParsedSource
 
@@ -27,6 +28,21 @@ IMPORT_NODES = (ast.Import, ast.ImportFrom)
 """
 The import statements.
 """
+
+
+def assigned_name(statement: ast.stmt) -> str | None:
+    """
+    :param statement: A statement.
+    :return: The one name it gives a value or type, ``None`` when it does something else.
+    """
+    match statement:
+        case (
+            ast.Assign(targets=[ast.Name(id=name)])
+            | ast.AnnAssign(target=ast.Name(id=name))
+        ):
+            return name
+    return None
+
 
 # %% differences
 
@@ -201,7 +217,7 @@ class StatementPairing:
 
     lowest_similarity: float = 0.5
     """
-    The share of words and signs two different statements must have in common to be taken
+    The share of words two different statements must have in common to be taken
     for each other.
     """
 
@@ -260,7 +276,7 @@ class StatementPairing:
         :param first: The index of a statement of the state.
         :param second: The index of a statement of the head.
         :return: One for two definitions or assignments of the same name, zero for two that
-            cannot be the same, otherwise the share of words and signs in common.
+            cannot be the same, otherwise the share of words in common.
         """
         before, after = self.before[first], self.after[second]
         before_name, after_name = self.bound_name(before), self.bound_name(after)
@@ -275,19 +291,20 @@ class StatementPairing:
         ):
             return 0.0
         matcher = SequenceMatcher(
-            None, self.header_tokens(before), self.header_tokens(after), autojunk=False
+            None, self.header_words(before), self.header_words(after), autojunk=False
         )
         return matcher.ratio()
 
     @staticmethod
-    def header_tokens(statement: ast.stmt) -> list[str]:
+    def header_words(statement: ast.stmt) -> list[str]:
         """
         :param statement: A statement.
-        :return: The words and signs of it, only of its first line when it holds others.
+        :return: The words of it, only of its first line when it holds others.
         """
         text = ast.unparse(statement)
         holds_others = "body" in statement._fields
-        return code_tokens(text.split("\n")[0] if holds_others else text)
+        tokens = code_tokens(text.split("\n")[0] if holds_others else text)
+        return [token for token in tokens if token[0].isalnum() or token[0] == "_"]
 
     @staticmethod
     def bound_name(statement: ast.stmt) -> str | None:
@@ -326,6 +343,11 @@ class ExpressionComparison:
     head_statement: ast.stmt
     """
     The statement of the head.
+    """
+
+    head_file: PurePosixPath
+    """
+    The file of the head holding it.
     """
 
     nodes: list[NodeDifference] = field(default_factory=list)
@@ -559,7 +581,7 @@ class AlignedCode:
         """
         What the matched statements hold differently, headers of definitions left out.
         """
-        found: list[ExpressionComparison] = []
+        found: list[ExpressionComparison] = [*self.decorator_comparisons()]
         for block in self.blocks:
             for first, second in block.pairs:
                 before, after = block.before[first], block.after[second]
@@ -571,7 +593,7 @@ class AlignedCode:
                 ):
                     continue
                 comparison = ExpressionComparison(
-                    block.before_place.holder, before, after
+                    block.before_place.holder, before, after, block.after_place.file
                 )
                 if comparison.has_same_shape(before, after):
                     for one, other in zip(
@@ -584,6 +606,36 @@ class AlignedCode:
                     self.compare_changed_shape(comparison, before, after)
                 found.append(comparison)
         return tuple(found)
+
+    def decorator_comparisons(self) -> Iterator[ExpressionComparison]:
+        """
+        :return: What the decorators of the same function hold differently on matched
+            definitions, when they come in the same order.
+        """
+        for pair in self.matcher.pairs:
+            before = self.node(self.state, pair.before)
+            after = self.node(self.head, pair.after)
+            if list(map(code_of, before.decorator_list)) == list(
+                map(code_of, after.decorator_list)
+            ):
+                continue
+            names, head_names = (
+                [
+                    ast.unparse(one.func if isinstance(one, ast.Call) else one)
+                    for one in node.decorator_list
+                ]
+                for node in (before, after)
+            )
+            if names != head_names:
+                continue
+            comparison = ExpressionComparison(
+                pair.before, before, after, pair.after.file
+            )
+            for one, other in zip(
+                before.decorator_list, after.decorator_list, strict=True
+            ):
+                comparison.compare(one, other)
+            yield comparison
 
     @staticmethod
     def compare_changed_shape(

@@ -158,6 +158,10 @@ class LayoutFinder:
         ]
         while pending:
             statement, depth = pending.pop()
+            if not isinstance(statement, ast.match_case) and changed.isdisjoint(
+                range(source.first_line_of(statement), statement.end_lineno + 1)
+            ):
+                continue
             inner = [
                 child
                 for child in ast.iter_child_nodes(statement)
@@ -198,7 +202,7 @@ class LayoutFinder:
         comments = tuple(
             re.sub(r"\s+", " ", source.comment_lines[number])
             for number in range(first, last + 1)
-            if number in source.comment_lines
+            if COMMENT_SIGN in source.line(number) and number in source.comment_lines
         )
         code = self.header_code(statement) if inner else code_of(statement)
         if not text.endswith("\n"):

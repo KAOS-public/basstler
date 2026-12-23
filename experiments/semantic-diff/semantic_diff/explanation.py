@@ -173,15 +173,30 @@ class Reached:
     A state of the code with the steps that led to it.
     """
 
-    code: CodeBase
+    recognition: Recognition
     """
-    The state.
+    The state beside the head.
     """
 
     steps: tuple[Step, ...] = ()
     """
     The steps from the base.
     """
+
+    @property
+    def code(self) -> CodeBase:
+        """
+        The state.
+        """
+        return self.recognition.state
+
+    def with_step(self, step: Step) -> Reached:
+        """
+        :param step: One more step.
+        :return: The state after it.
+        """
+        changed = Recognition(step.apply(self.code), self.recognition.head)
+        return Reached(changed, (*self.steps, step))
 
 
 @dataclass(frozen=True)
@@ -211,23 +226,49 @@ class ExplanationSearch:
     How often every kind is tried at most.
     """
 
+    most_searches: int = 3
+    """
+    How often the search starts again without what did not help in the end.
+    """
+
+    rejected: frozenset[str] = frozenset()
+    """
+    The sentences of the actions not to try.
+    """
+
     def explanation(self) -> Explanation:
         """
         :return: The actions found once no kind brings the code closer to the head.
         """
-        reached = Reached(self.base)
-        for _ in range(self.most_rounds):
-            before = reached
-            for kind in Action.kinds():
-                reached = self.with_kind(reached, kind)
-            if reached == before:
-                break
-        reached = self.without_idle_steps(reached)
-        possible = Recognition(reached.code, self.head).matcher.possible_pairs
+        reached = self.reached()
+        possible = reached.recognition.matcher.possible_pairs
         return Explanation(
             self.judged(reached.steps),
             tuple(PossibleMatch.from_pair(pair) for pair in possible),
         )
+
+    def reached(self) -> Reached:
+        """
+        :return: The state closest to the head that was found, without steps that leave
+            as many lines to read as before.
+        """
+        reached = Reached(Recognition(self.base, self.head))
+        for _ in range(self.most_rounds):
+            before = reached
+            for kind in Action.kinds():
+                reached = self.with_kind(reached, kind)
+            if len(reached.steps) == len(before.steps):
+                break
+        reached = self.without_idle_steps(reached)
+        idle = frozenset(step.action.sentence for step in self.idle_steps(reached))
+        if not idle or self.most_searches <= 1:
+            return reached
+        again = replace(
+            self,
+            rejected=self.rejected | idle,
+            most_searches=self.most_searches - 1,
+        ).reached()
+        return min(again, reached, key=self.reading_cost)
 
     def with_kind(self, reached: Reached, kind: type[Action]) -> Reached:
         """
@@ -236,15 +277,24 @@ class ExplanationSearch:
         :return: The state after every action of that kind that helps.
         """
         while True:
-            recognition = Recognition(reached.code, self.head)
             touched: frozenset[PurePosixPath] = frozenset()
-            for action in kind.recognise(recognition):
-                step = self.helpful_step(action, reached.code, touched)
-                if step is None:
+            pending = list(kind.recognise(reached.recognition))
+            while pending:
+                action = pending.pop(0)
+                changed = self.changed_by(action, reached.code)
+                files = (
+                    self.changed_files(reached.code, changed)
+                    if changed
+                    else frozenset()
+                )
+                if files & touched:
                     continue
-                changed = step.apply(reached.code)
-                touched |= self.changed_files(reached.code, changed)
-                reached = Reached(changed, (*reached.steps, step))
+                step = self.helpful_step(action, reached.code, changed, files)
+                if step is None:
+                    pending = [*action.parts, *pending]
+                    continue
+                touched |= files
+                reached = reached.with_step(step)
             if not touched:
                 return reached
 
@@ -261,31 +311,51 @@ class ExplanationSearch:
             if before.files.get(path) is not after.files.get(path)
         )
 
+    def changed_by(self, action: Action, code: CodeBase) -> CodeBase | None:
+        """
+        :param action: An action a kind recognised.
+        :param code: The state reached so far.
+        :return: The code after the action, ``None`` when it cannot be made or is not to
+            be tried.
+        """
+        if len(action.sentence) > LONGEST_SENTENCE or action.sentence in self.rejected:
+            return None
+        return action.apply(code)
+
     def helpful_step(
-        self, action: Action, code: CodeBase, outdated: frozenset[PurePosixPath]
+        self,
+        action: Action,
+        code: CodeBase,
+        changed: CodeBase | None,
+        files: frozenset[PurePosixPath],
     ) -> Step | None:
         """
         :param action: An action a kind recognised.
         :param code: The state reached so far.
-        :param outdated: The files changed since the action was recognised.
+        :param changed: The code after the action.
+        :param files: The files it changes.
         :return: The action with the layout it completes, ``None`` when the code is not
             closer to the head with it.
         """
-        if len(action.sentence) > LONGEST_SENTENCE:
-            return None
-        changed = action.apply(code)
         if changed is None:
             return None
-        files = self.changed_files(code, changed)
-        if files & outdated:
-            return None
-        layout = layout_towards(changed, self.head, files)
-        laid_out = layout.apply(changed)
-        if laid_out is None:
-            layout, laid_out = Layout(), changed
+        step = self.laid_out_step(action, changed, files)
+        laid_out = step.layout.apply(changed)
         if self.distance(laid_out, files) >= self.distance(code, files):
             return None
-        return Step(action, layout)
+        return step
+
+    def laid_out_step(
+        self, action: Action, changed: CodeBase, files: frozenset[PurePosixPath]
+    ) -> Step:
+        """
+        :param action: An action.
+        :param changed: The code after it.
+        :param files: The files it changes.
+        :return: The action with the layout of the statements it completes.
+        """
+        layout = layout_towards(changed, self.head, files)
+        return Step(action, Layout() if layout.apply(changed) is None else layout)
 
     @cached_property
     def distances(self) -> dict[tuple[str, str], Distance]:
@@ -317,38 +387,46 @@ class ExplanationSearch:
 
     # %%% leaving out what does not help in the end
 
-    def without_idle_steps(self, reached: Reached) -> Reached:
+    def reading_cost(self, reached: Reached) -> int:
+        """
+        :param reached: A state with its steps.
+        :return: How much there is to read: the lines left, and each step as one more.
+        """
+        return self.distance(reached.code).lines + len(reached.steps)
+
+    def idle_steps(self, reached: Reached) -> list[Step]:
         """
         :param reached: The state reached.
-        :return: The state without the steps that leave as many lines to read as before.
+        :return: The steps after which there are as many lines to read as before.
         """
         codes = [self.base]
         for step in reached.steps:
             codes.append(step.apply(codes[-1]))
         lines = [self.distance(code).lines for code in codes]
-        idle = [
+        return [
             step
             for step, before, after in zip(
                 reached.steps, lines, lines[1:], strict=False
             )
             if after >= before
         ]
-        for dropped in (idle, *([step] for step in reversed(idle))):
-            shorter = self.replayed(
-                [
-                    step.action
-                    for step in reached.steps
-                    if not any(step is one for one in dropped)
-                ]
-            )
-            if (
-                shorter is not None
-                and len(shorter.steps) < len(reached.steps)
-                and self.distance(shorter.code).lines
-                <= self.distance(reached.code).lines
-            ):
-                reached = shorter
-        return reached
+
+    def without_idle_steps(self, reached: Reached) -> Reached:
+        """
+        :param reached: The state reached.
+        :return: The state without the steps that leave as many lines to read as before.
+        """
+        idle = self.idle_steps(reached)
+        shorter = self.replayed(
+            [
+                step.action
+                for step in reached.steps
+                if not any(step is one for one in idle)
+            ]
+        )
+        if shorter is None:
+            return reached
+        return min(shorter, reached, key=self.reading_cost)
 
     def replayed(self, actions: list[Action]) -> Reached | None:
         """
@@ -356,18 +434,13 @@ class ExplanationSearch:
         :return: The state after them, laid out as the head, ``None`` when one cannot be
             made any more.
         """
-        reached = Reached(self.base)
+        reached = Reached(Recognition(self.base, self.head))
         for action in actions:
             changed = action.apply(reached.code)
             if changed is None:
                 return None
-            layout = layout_towards(
-                changed, self.head, self.changed_files(reached.code, changed)
-            )
-            laid_out = layout.apply(changed)
-            if laid_out is None:
-                layout, laid_out = Layout(), changed
-            reached = Reached(laid_out, (*reached.steps, Step(action, layout)))
+            files = self.changed_files(reached.code, changed)
+            reached = reached.with_step(self.laid_out_step(action, changed, files))
         return reached
 
     def judged(self, steps: tuple[Step, ...]) -> tuple[Step, ...]:

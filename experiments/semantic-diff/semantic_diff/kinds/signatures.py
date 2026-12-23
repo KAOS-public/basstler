@@ -15,6 +15,7 @@ from basstler.json_model import ValidatedJSONModel
 
 from semantic_diff.action import (
     Action,
+    ActionInPlaces,
     Effect,
     Judgement,
     Recognition,
@@ -273,7 +274,7 @@ class ParameterPlace(ValidatedJSONModel):
     """
 
 
-class AddParameter(Action):
+class AddParameter(ActionInPlaces):
     """
     A new parameter of some functions.
     """
@@ -408,7 +409,7 @@ class AddParameter(Action):
         )
 
 
-class RemoveParameter(Action):
+class RemoveParameter(ActionInPlaces):
     """
     A parameter some functions no longer have.
     """
@@ -418,7 +419,7 @@ class RemoveParameter(Action):
     Its name.
     """
 
-    functions: tuple[DefinitionPlace, ...]
+    places: tuple[DefinitionPlace, ...]
     """
     The functions.
     """
@@ -443,7 +444,7 @@ class RemoveParameter(Action):
 
     def apply(self, code: CodeBase) -> CodeBase | None:
         edits = {}
-        for place in self.functions:
+        for place in self.places:
             signature = signature_at(code, place)
             if signature is None or self.name not in signature.by_name:
                 return None
@@ -475,7 +476,7 @@ class RemoveParameter(Action):
 
     @property
     def sentence(self) -> str:
-        functions = listed(quoted(one.label) for one in self.functions)
+        functions = listed(quoted(one.label) for one in self.places)
         return f"Remove parameter {quoted(self.name)} from {functions}"
 
     def judge(self, transition: Transition) -> Judgement:
@@ -485,7 +486,7 @@ class RemoveParameter(Action):
 # %% defaults and annotations
 
 
-class SignatureEdit(Action):
+class SignatureEdit(ActionInPlaces):
     """
     One written part of some signatures replaced by another.
     """
@@ -505,7 +506,7 @@ class SignatureEdit(Action):
     The part as it is, empty when there is none.
     """
 
-    functions: tuple[DefinitionPlace, ...]
+    places: tuple[DefinitionPlace, ...]
     """
     The functions.
     """
@@ -515,7 +516,7 @@ class SignatureEdit(Action):
         """
         What the sentence calls the parameter or result, with its functions.
         """
-        functions = listed(quoted(one.label) for one in self.functions)
+        functions = listed(quoted(one.label) for one in self.places)
         return f"{quoted(self.name)} of {functions}" if self.name else functions
 
 
@@ -552,7 +553,7 @@ class ChangeDefault(SignatureEdit):
 
     def apply(self, code: CodeBase) -> CodeBase | None:
         edits = {}
-        for place in self.functions:
+        for place in self.places:
             signature = signature_at(code, place)
             parameter = signature.by_name.get(self.name) if signature else None
             if parameter is None or bool(parameter.default) != bool(self.before):
@@ -619,7 +620,7 @@ class ChangeAnnotation(SignatureEdit):
 
     def apply(self, code: CodeBase) -> CodeBase | None:
         edits = {}
-        for place in self.functions:
+        for place in self.places:
             signature = signature_at(code, place)
             edit = self.edit(signature) if signature else None
             if edit is None:
@@ -666,7 +667,7 @@ class ChangeAnnotation(SignatureEdit):
         )
 
     def judge(self, transition: Transition) -> Judgement:
-        for place in self.functions:
+        for place in self.places:
             node = transition.before.definition(place).node
             if node.decorator_list:
                 return Judgement(Effect.UNKNOWN, "a decorator may read the types")
@@ -712,7 +713,7 @@ class DecoratorPlace(ValidatedJSONModel):
     """
 
 
-class DecoratorAction(Action):
+class DecoratorAction(ActionInPlaces):
     """
     A decorator put on or taken off some definitions.
     """
@@ -733,13 +734,20 @@ class DecoratorAction(Action):
     ) -> Iterator[tuple[DefinitionPlace, list[str], list[str]]]:
         """
         :param recognition: The state beside the head.
-        :return: Each matched definition whose decorators differ, with both versions of
-            them.
+        :return: Each matched definition decorated by other functions, with both
+            versions of its decorators.
         """
         for pair in recognition.matcher.pairs:
             before = recognition.state.definition(pair.before).node.decorator_list
             after = recognition.head.definition(pair.after).node.decorator_list
-            if list(map(code_of, before)) != list(map(code_of, after)):
+            names, head_names = (
+                [
+                    ast.unparse(one.func if isinstance(one, ast.Call) else one)
+                    for one in decorators
+                ]
+                for decorators in (before, after)
+            )
+            if names != head_names:
                 yield (
                     pair.before,
                     [ast.unparse(one) for one in before],
@@ -841,7 +849,7 @@ class RemoveDecorator(DecoratorAction):
         return f"Remove decorator {quoted(f'@{self.text}')} from {self.owners}"
 
 
-class ChangeBases(Action):
+class ChangeBases(ActionInPlaces):
     """
     Other base classes, or class arguments, of some classes.
     """
@@ -856,7 +864,7 @@ class ChangeBases(Action):
     What stands there now.
     """
 
-    classes: tuple[DefinitionPlace, ...]
+    places: tuple[DefinitionPlace, ...]
     """
     The classes.
     """
@@ -893,7 +901,7 @@ class ChangeBases(Action):
 
     def apply(self, code: CodeBase) -> CodeBase | None:
         edits = {}
-        for place in self.classes:
+        for place in self.places:
             definition = code.definition(place)
             if definition is None or self.bases_text(definition.node) != self.before:
                 return None
@@ -912,7 +920,7 @@ class ChangeBases(Action):
 
     @property
     def sentence(self) -> str:
-        classes = listed(quoted(one.label) for one in self.classes)
+        classes = listed(quoted(one.label) for one in self.places)
         if not self.before:
             return f"Give {classes} the bases {quoted(self.after)}"
         if not self.after:
