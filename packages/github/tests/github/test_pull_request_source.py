@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 
 from basstler.github.account import GitHubAccount
+from basstler.github.client import GitHubRestClient
 from basstler.github.comparison import ComparisonStatus
 from basstler.github.constants import MergeableState
 from basstler.github.exceptions import GitHubRequestFailed
@@ -24,6 +25,7 @@ from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.pull_request_state import (
     ForkLineage,
     PullRequestRecord,
+    LiveState,
 )
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.repository_access import (
@@ -53,6 +55,8 @@ from basstler_testing.github.pull_request_samples import (
     UPSTREAM_REPOSITORY,
 )
 from basstler_testing.github.recorded_client import RecordedGitHubClient
+
+from .api_stand_in import CannedResponse, RecordingApiServer, RequestLine
 
 # %% reading pull requests
 
@@ -614,6 +618,33 @@ def test_github_source_reports_a_repository_it_cannot_read(
     source = GitHubPullRequestSource(client=RecordedGitHubClient())
     failure = source.read_failure_of(repository=UPSTREAM_REPOSITORY)
     assert failure.error_message() in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("status", [HTTPStatus.FORBIDDEN, HTTPStatus.TOO_MANY_REQUESTS])
+def test_a_repository_met_by_the_rate_limit_is_not_checked_rather_than_unreadable(
+    status: HTTPStatus,
+):
+    """
+    The limit says nothing about whether the repository can be read.
+    """
+    details = RequestLine.get(target=f"/{ELSEWHERE_PULL_REQUEST.repository.api_path}")
+    server = RecordingApiServer(
+        responses={str(details): CannedResponse.rate_limited(status=status, headers={})}
+    )
+
+    with server.serving():
+        live_pull_requests = GitHubPullRequestSource(
+            client=GitHubRestClient(token="token", api_root=server.root)
+        ).live_pull_requests_of(references=[ELSEWHERE_PULL_REQUEST])
+
+    assert (
+        LiveState.classify(
+            pull_request_number=ELSEWHERE_PULL_REQUEST.number,
+            repository=str(ELSEWHERE_PULL_REQUEST.repository),
+            live_pull_requests=live_pull_requests,
+        )
+        is LiveState.NOT_CHECKED
+    )
 
 
 def test_github_source_answers_no_issue_url_on_a_repository_it_cannot_read():
