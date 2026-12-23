@@ -20,7 +20,7 @@ from basstler.plan.exceptions import (
     PlanRemovedSinceReadError,
 )
 from basstler.plan.item_bootstrap.manifest_text import ManifestText
-from basstler.plan.model import ManifestKey, PlanDocument
+from basstler.plan.model import ManifestKey, PlanDocument, PlanManifest
 from basstler.text_file import TextFile
 
 # %% one plan's documents at one point in time
@@ -112,8 +112,8 @@ class PlanVersion:
         The manifest's items keyed by their id, in manifest order.
         """
         return {
-            item[ManifestKey.IDENTIFIER.key]: item
-            for item in self.manifest_content.get(ManifestKey.ITEMS.key) or []
+            item.identifier: item.content
+            for item in PlanManifest(content=self.manifest_content).items
         }
 
 
