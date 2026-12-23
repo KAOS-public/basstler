@@ -11,7 +11,7 @@ from basstler.github.repository import NewTokenPage, Repository
 from basstler.github.token_form import RepositoryPermission, TokenFormParameter
 from basstler.plan_site.site_repository import SiteRepository
 
-SITE = SiteRepository(repository=Repository(owner="an-owner", name="plans"))
+SITE = SiteRepository(publisher=Repository(owner="an-owner", name="plans"))
 """
 The site repository the token starts the build in.
 """
@@ -28,6 +28,6 @@ def test_the_token_form_asks_for_actions_write_under_the_site_owner_only():
     fields = parse_qs(address.query)
 
     assert address._replace(query="").geturl() == NewTokenPage.FINE_GRAINED.url
-    assert fields[TokenFormParameter.RESOURCE_OWNER] == [SITE.repository.owner]
+    assert fields[TokenFormParameter.RESOURCE_OWNER] == [SITE.publisher.owner]
     assert fields[RepositoryPermission.ACTIONS] == [PermissionLevel.WRITE]
     assert set(fields) == {*TokenFormParameter, RepositoryPermission.ACTIONS}

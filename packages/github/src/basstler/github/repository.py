@@ -543,7 +543,9 @@ class Repository(GitRepository):
 @dataclass(frozen=True, kw_only=True)
 class HasRepository:
     """
-    Something that belongs to one GitHub repository.
+    Something that cannot exist without its GitHub repository and is identified within
+    it, such as a pull request, a branch or a secret. A repository in a role - a fork,
+    an upstream, a hosting site - is a field named for that role instead.
     """
 
     repository: Annotated[Repository, Field(exclude=True)]

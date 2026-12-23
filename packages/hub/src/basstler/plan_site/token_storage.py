@@ -157,13 +157,13 @@ class StorageReport:
         if not self.build_start.started:
             return [
                 f"{PlanSiteSecret.TOKEN} was stored nowhere: it could not start the plan "
-                f"site build in {site.repository.full_name} "
+                f"site build in {site.publisher.full_name} "
                 f"({self.build_start.response.failure.error_message()}). Create it again "
                 f"at {site.token_form_url()} with access to "
-                f"{site.repository.full_name} alone."
+                f"{site.publisher.full_name} alone."
             ]
         return [
-            f"The token started the plan site build in {site.repository.full_name}.",
+            f"The token started the plan site build in {site.publisher.full_name}.",
             *(result.describe() for result in self.results),
         ]
 

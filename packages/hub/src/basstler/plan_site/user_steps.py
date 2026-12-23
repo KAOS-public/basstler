@@ -213,7 +213,7 @@ class UserSteps:
             necessary, ``None`` when it has not run.
         :return: The step with its line and its browser steps.
         """
-        site = self.site.repository
+        site = self.site.publisher
         steps = {
             UserStep.CREATE_SITE_REPOSITORY: PendingStep(
                 step=step,
@@ -301,7 +301,7 @@ class UserSteps:
         if not self.in_cloud_session:
             return f"{sys.executable} -m {token_storage.__name__}"
         return StoreTokenCommandValues(
-            site_repository_name=self.site.repository.full_name,
+            site_repository_name=self.site.publisher.full_name,
             registered_repository_names=" ".join(self.registered),
         ).render()
 
@@ -394,7 +394,7 @@ class PrivateRepositoryAccess:
     @property
     def pending(self) -> PendingStep:
         """:return: The step storing the token, or making the repositories public."""
-        site = self.site.repository
+        site = self.site.publisher
         repositories = [*self.private_repositories, *self.unreadable_repositories]
         names = ", ".join(repository.full_name for repository in repositories)
         owners = list(dict.fromkeys(repository.owner for repository in repositories))

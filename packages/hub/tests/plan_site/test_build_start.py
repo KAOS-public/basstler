@@ -33,7 +33,7 @@ from basstler.plan_site.site_repository import SiteRepository
 
 from .site_answering_client import SITE_DETAILS, SiteAnsweringClient
 
-SITE = SiteRepository(repository=Repository.parse(text="an-owner/plans"))
+SITE = SiteRepository(publisher=Repository.parse(text="an-owner/plans"))
 """
 The site repository whose build is started.
 """
@@ -57,9 +57,9 @@ def test_the_build_is_dispatched_on_the_site_s_default_branch():
     assert attempt.started
     assert client.writes == [
         WorkflowDispatch(
-            repository=SITE.repository,
+            repository=SITE.publisher,
             workflow_path=WorkflowLocation.PLAN_SITE,
-            ref=RepositoryDetailsRead(repository=SITE.repository)
+            ref=RepositoryDetailsRead(repository=SITE.publisher)
             .parse(body=SITE_DETAILS)
             .default_branch.name,
         )
@@ -91,7 +91,7 @@ def test_a_cloud_session_is_told_to_attach_the_site_repository_and_ask_if_refuse
 
     assert CloudSessionTool.ATTACH_REPOSITORY in description
     assert BuiltInTool.ASK_USER in description
-    assert SITE.repository.name in description
+    assert SITE.publisher.name in description
 
 
 def test_a_local_session_is_not_told_to_attach_a_repository():

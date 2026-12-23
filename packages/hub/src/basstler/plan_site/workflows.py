@@ -576,7 +576,7 @@ class DispatchWorkflow(PlanSiteWorkflow):
         return DispatchWorkflowValues(
             notes_repository_name=self.notes_repository.full_name,
             notes_branch=self.notes_branch,
-            site_repository_name=self.site.repository.full_name,
+            site_repository_name=self.site.publisher.full_name,
             token_form_url=self.site.token_form_url(),
             new_actions_secret_url=self.notes_repository.new_actions_secret_url,
         )

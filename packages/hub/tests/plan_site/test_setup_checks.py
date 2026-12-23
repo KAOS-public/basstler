@@ -60,7 +60,7 @@ OTHER_REPOSITORY = Repository.parse(text="an-owner/another-repository")
 Another repository the plan site publishes.
 """
 
-SITE = SiteRepository(repository=Repository.parse(text="an-owner/plans"))
+SITE = SiteRepository(publisher=Repository.parse(text="an-owner/plans"))
 """
 The repository the plan site is built in.
 """
@@ -220,7 +220,7 @@ def test_the_workflow_is_reported_as_its_runs_say(notes_repository: ScratchRepos
             record=FetchedSiteRecord(notes=clone.fetched_notes()), client=client
         ).result()
     )
-    assert SITE.repository.full_name in result.detail
+    assert SITE.publisher.full_name in result.detail
 
 
 def test_every_other_repository_is_reported_beside_the_clone_s_own(
@@ -466,7 +466,7 @@ def test_the_access_is_read_once_for_every_row_about_it(
         clone=clone_of(notes_repository, has_fetched_notes=True)
     )
 
-    assert client.reads == [SITE.repository.api_path]
+    assert client.reads == [SITE.publisher.api_path]
 
 
 def test_the_checks_are_in_the_default_playbook():

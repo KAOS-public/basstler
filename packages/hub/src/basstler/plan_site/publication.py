@@ -337,14 +337,14 @@ class PlanSitePublication(HasRemoteRoot):
             return None
         if read.failure is not None:
             raise SiteRepositoryUnreachableError(
-                site_repository=site.repository,
+                site_repository=site.publisher,
                 refusal=read.failure,
                 fix=SiteReadFix.from_failed_read(
                     read=read, access=access, in_cloud_session=self.in_cloud_session
                 ),
             )
         return self.default_branch_of(
-            remote=site.repository.clone_url_under(root=self.remote_root)
+            remote=site.publisher.clone_url_under(root=self.remote_root)
         )
 
     def publish(self) -> PublicationReport:
@@ -387,7 +387,9 @@ class PlanSitePublication(HasRemoteRoot):
             report.pending.extend(self.site_repository_creation(access=access))
             return report
         site_runs = RunListing.read(
-            client=self.github, repository=site.repository, branch=site_branch.name
+            client=self.github,
+            repository=site.publisher,
+            branch=site_branch.name,
         )
         notes_runs = RunListing.read(
             client=self.github,
@@ -407,7 +409,7 @@ class PlanSitePublication(HasRemoteRoot):
         self.write(
             branch=self.notes_branch_of(repository=notes_repository),
             workflow=self.dispatch_workflow,
-            message=f"Start the plan site build in {site.repository.full_name} on every push",
+            message=f"Start the plan site build in {site.publisher.full_name} on every push",
             report=report,
         )
         removal = self.remove_merge_workflow(notes_details=notes_details)
@@ -683,7 +685,7 @@ class PlanSitePublication(HasRemoteRoot):
             return None
         site = self.dispatch_workflow.site
         secret = self.github.attempt_get(
-            path=PlanSiteSecret.READ_TOKEN.path_on(repository=site.repository)
+            path=PlanSiteSecret.READ_TOKEN.path_on(repository=site.publisher)
         )
         if secret.failure is None:
             return None
@@ -925,7 +927,7 @@ def clone_publication(
     site = (
         SiteRepository.recorded_on(notes_branch=notes_branch)
         if site_repository is None
-        else SiteRepository(repository=Repository.parse(text=site_repository))
+        else SiteRepository(publisher=Repository.parse(text=site_repository))
     ) or SiteRepository.default_for(notes_repository=notes_repository)
     return PlanSitePublication(
         git=git,

@@ -651,7 +651,7 @@ class DispatchCheck:
             return command
         return (
             f"{command} {publication.PublicationOption.SITE_REPOSITORY} "
-            f"{self.site.repository.full_name}"
+            f"{self.site.publisher.full_name}"
         )
 
     def result(self) -> CheckResult:

@@ -112,7 +112,7 @@ class SiteAccess:
         :param client: Reads the site repository.
         :return: GitHub's answer, which never raises for a refusal.
         """
-        return client.attempt_get(path=self.site.repository.api_path)
+        return client.attempt_get(path=self.site.publisher.api_path)
 
     def missing_access(
         self, *, client: GitHubAttemptClient, in_cloud_session: bool
@@ -127,7 +127,7 @@ class SiteAccess:
         if read.failure is None:
             return None
         return (
-            f"A plan save cannot start the build in {self.site.repository.full_name} "
+            f"A plan save cannot start the build in {self.site.publisher.full_name} "
             f"yet ({read.failure.error_message()}). {self.remedy(in_cloud_session=in_cloud_session)}"
         )
 
@@ -137,7 +137,7 @@ class SiteAccess:
         :return: How this session gets the access, and :attr:`retry_command` to run
             then.
         """
-        repository = self.site.repository
+        repository = self.site.publisher
         if not in_cloud_session:
             return "\n".join(
                 [
@@ -220,9 +220,9 @@ class BuildStart:
             return cls(site=site, response=read)
         dispatch = client.attempt_send(
             write=WorkflowDispatch(
-                repository=site.repository,
+                repository=site.publisher,
                 workflow_path=WorkflowLocation.PLAN_SITE,
-                ref=RepositoryDetailsRead(repository=site.repository)
+                ref=RepositoryDetailsRead(repository=site.publisher)
                 .parse(body=read.body)
                 .default_branch.name,
             )
@@ -240,7 +240,7 @@ class BuildStart:
         :return: What happened, and when the build did not start, how this session
             gets it to start.
         """
-        repository = self.site.repository
+        repository = self.site.publisher
         if self.started:
             return f"Started the plan site build in {repository.full_name}."
         return (

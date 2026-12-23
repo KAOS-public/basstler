@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 from basstler.git.remote_branch import RemoteBranch
 from basstler.github import token_form
 from basstler.github.permission_level import PermissionLevel
-from basstler.github.repository import HasRepository, Repository
+from basstler.github.repository import Repository
 from basstler.plan_site.locations import SiteWorkflowLocation, SiteProjectLocation
 from basstler.plan_site.hub import PlanHub
 from basstler.plan_site.workflows import (
@@ -32,9 +32,14 @@ What the host of every address GitHub Pages serves a user's site from ends with.
 
 
 @dataclass(frozen=True, kw_only=True)
-class SiteRepository(HasRepository):
+class SiteRepository:
     """
     The repository the user owns that builds and serves the plan site.
+    """
+
+    publisher: Repository
+    """
+    The repository building the site, whose GitHub Pages serve it.
     """
 
     @classmethod
@@ -46,7 +51,7 @@ class SiteRepository(HasRepository):
         :param name: The site repository's name.
         :return: The repository of that name under the same owner.
         """
-        return cls(repository=Repository(owner=notes_repository.owner, name=name))
+        return cls(publisher=Repository(owner=notes_repository.owner, name=name))
 
     @classmethod
     def from_site_url(cls, *, site_url: str) -> SiteRepository | None:
@@ -61,7 +66,7 @@ class SiteRepository(HasRepository):
             return None
         owner = address.hostname.removesuffix(PAGES_HOST_SUFFIX)
         name = address.path.strip("/") or address.hostname
-        return cls(repository=Repository(owner=owner, name=name))
+        return cls(publisher=Repository(owner=owner, name=name))
 
     @classmethod
     def from_dispatch_workflow(cls, *, workflow_text: str) -> SiteRepository:
@@ -76,7 +81,7 @@ class SiteRepository(HasRepository):
         )
         words = shlex.split(step.command)
         site = words[words.index(GitHubCommandLineOption.REPOSITORY) + 1]
-        return cls(repository=Repository.parse(text=site))
+        return cls(publisher=Repository.parse(text=site))
 
     @classmethod
     def recorded_on(cls, *, notes_branch: RemoteBranch) -> SiteRepository | None:
@@ -115,8 +120,8 @@ class SiteRepository(HasRepository):
         """
         return token_form.FineGrainedTokenForm(
             name=token_name,
-            description=f"Starts the plan site build in {self.repository.full_name}",
-            resource_owner=self.repository.owner,
+            description=f"Starts the plan site build in {self.publisher.full_name}",
+            resource_owner=self.publisher.owner,
             permissions={
                 token_form.RepositoryPermission.ACTIONS: PermissionLevel.WRITE
             },
@@ -128,8 +133,8 @@ class SiteRepository(HasRepository):
         :return: What the token starting the build reaches, and where it is stored.
         """
         return token_form.TokenUse(
-            purpose=f"starts the plan site build in {self.repository.full_name}",
-            repositories=(self.repository,),
+            purpose=f"starts the plan site build in {self.publisher.full_name}",
+            repositories=(self.publisher,),
             permissions={
                 token_form.RepositoryPermission.ACTIONS: PermissionLevel.WRITE
             },
@@ -142,7 +147,7 @@ class SiteRepository(HasRepository):
         """
         :return: The address GitHub Pages serves the repository's site from.
         """
-        host = f"{self.repository.owner.lower()}{PAGES_HOST_SUFFIX}"
-        if self.repository.name.lower() == host:
+        host = f"{self.publisher.owner.lower()}{PAGES_HOST_SUFFIX}"
+        if self.publisher.name.lower() == host:
             return f"https://{host}/"
-        return f"https://{host}/{self.repository.name}/"
+        return f"https://{host}/{self.publisher.name}/"
