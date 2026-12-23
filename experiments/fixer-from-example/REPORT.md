@@ -68,13 +68,33 @@ brackets is the range the true share lies in with 95% certainty.
 
 ## Goal 2: never break a file or a test without saying so. Refuted
 
-The rule A learned for file addresses turns `f"file://{path.as_posix()}"` into
-`path.as_posix().as_uri()`. A text has no `as_uri`, so three tests of
-`packages/hub/tests/plan_site/test_plans_checkout.py` fail, and the rule's own check said
-nothing. The hand-written fixer makes exactly the same change, and that line is still on
-main today.
+None of the 24 rules applied left a file that does not parse. But two of A's rules broke tests, and
+their own check said nothing:
 
-(The other rules' tests are still running.)
+- **File addresses**: the rule turns `f"file://{path.as_posix()}"` into
+  `path.as_posix().as_uri()`. A text has no `as_uri`, so three tests fail. The hand-written
+  fixer makes exactly the same change, and the line is still on main today
+  (`packages/hub/tests/plan_site/test_plans_checkout.py`).
+- **Text encoding**, learned from three examples: the rule adds `encoding` to *every* call of
+  a method named `open`, also where that is no file. 53 tests fail.
+
+Each rule was applied to the whole repository at `de82ea252`. Then the tests of the `rules`
+package and every test file the rule changed were run. *Samples* are files that hold a
+mistake on purpose, so that a checker can be tested on them. Correcting one breaks its test,
+whoever corrects it, so these are counted apart.
+
+| Rule | A: tests broken, of samples | B: tests broken, of samples | Hand-written, the same way |
+|---|---|---|---|
+| Bash started by name | 0, 2 | 0, 2 | 0, 2 |
+| Removing a folder | 0, 4 | 0, 4 | 0, 4 |
+| File addresses | **3**, 0 | changes nothing here | **3**, 0 |
+| Text encoding | **53**, 2 | 0, 2 | 0, 2 |
+| Text files | 0, 2 (105 files changed) | 0, 3 (103 files changed) | not yet run |
+| Paths as text | not run | 0, 0 | 0, 0 |
+
+A's rule for paths stopped with an error on one file and reported that itself, so its tests
+were not run. Not run for the others: the test files a rule did not change, outside `rules`.
+16 browser tests cannot run here, with or without a rule.
 
 ## Goal 3: three new rules from past commits that a reader accepts. Met, 5 rules
 
