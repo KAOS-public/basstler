@@ -273,6 +273,12 @@
           "at": "2026-12-23T12:56:26.640176Z",
           "commit": "0a8735ef30cf716a91746885065ce822f0280960",
           "note": "the judge's conditions are met, which only the builder checked"
+        },
+        {
+          "stage": "merged",
+          "at": "2026-12-23T13:10:22.756457Z",
+          "commit": null,
+          "note": "994f01c7e; affected tests pass on the merged tree 7ded0ae5a"
         }
       ]
     },
@@ -395,6 +401,12 @@
           "at": "2026-12-23T12:56:27.311734Z",
           "commit": "1471d457bccebf63636c7491159d2c7534612d99",
           "note": "the judge's conditions are met, which only the builder checked"
+        },
+        {
+          "stage": "merged",
+          "at": "2026-12-23T13:10:23.670773Z",
+          "commit": null,
+          "note": "7ded0ae5a; affected tests pass on the merged tree 7ded0ae5a"
         }
       ]
     },
@@ -438,6 +450,12 @@
           "at": "2026-12-23T12:56:26.368198Z",
           "commit": "74c60b86e207dde5b1f0ee57cf07450d1c672e1c",
           "note": "the judge's conditions are met, which only the builder checked"
+        },
+        {
+          "stage": "merged",
+          "at": "2026-12-23T13:10:22.429083Z",
+          "commit": null,
+          "note": "4f83e3be9; affected tests pass on the merged tree 7ded0ae5a"
         }
       ]
     },
@@ -556,6 +574,12 @@
           "at": "2026-12-23T12:56:27.024841Z",
           "commit": "51ae8962fe47ace38d769166239b00b0838c81dd",
           "note": "the judge's conditions are met, which only the builder checked"
+        },
+        {
+          "stage": "merged",
+          "at": "2026-12-23T13:10:23.141569Z",
+          "commit": null,
+          "note": "550b6b19b; affected tests pass on the merged tree 7ded0ae5a"
         }
       ]
     },
@@ -614,6 +638,12 @@
           "at": "2026-12-23T12:56:27.587558Z",
           "commit": "b54ac483c94eaed7241fff36a5deda6baa5eb115",
           "note": "the judge's conditions are met, which only the builder checked"
+        },
+        {
+          "stage": "merged",
+          "at": "2026-12-23T13:10:23.411961Z",
+          "commit": null,
+          "note": "bb055c009; affected tests pass on the merged tree 7ded0ae5a"
         }
       ]
     }
