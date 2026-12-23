@@ -5,8 +5,6 @@ URL, and fixes them to :meth:`pathlib.PurePath.as_uri`.
 
 from __future__ import annotations
 
-import os
-import sys
 from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
@@ -76,64 +74,6 @@ class AbsolutePathCall(CodePattern):
                     matchers.Name(Path.absolute.__name__),
                 )
             )
-        )
-
-
-class PathTextAttribute(StrEnum):
-    """
-    The attributes that hold text, of a path or of a module.
-    """
-
-    NAME = "name"
-    """
-    The last component of a path.
-    """
-
-    STEM = "stem"
-    """
-    The last component of a path without its suffix.
-    """
-
-    SUFFIX = "suffix"
-    """
-    The end of a path's last component, from its last dot.
-    """
-
-    FILE = "__file__"
-    """
-    Where a module was loaded from, also a name of its own within the module.
-    """
-
-
-class PlainPath(CodePattern):
-    """
-    An expression that is taken for an absolute path where an f-string puts it after
-    :attr:`FileSchemeText.SCHEME`: a name, an attribute, or one of these with paths
-    joined to it by ``/``; unless it is known to hold text.
-
-        >>> PlainPath.sources_in(source="root / name / 'page.html'; quote(name); __file__")
-        ["root / name / 'page.html'", 'root / name', 'root', 'name', 'quote', 'name']
-        >>> [PlainPath.matches(node=libcst.parse_expression(source)) for source in
-        ...     ("page.stem", "sys.executable", "Path('pages') / name", "pages[0]")]
-        [False, False, False, False]
-    """
-
-    @classproperty
-    def matcher(cls) -> matchers.OneOf:
-        text = matchers.OneOf(*map(matchers.Name, PathTextAttribute))
-        system_module = matchers.OneOf(
-            matchers.Name(os.__name__), matchers.Name(sys.__name__)
-        )
-        return matchers.OneOf(
-            matchers.Name(value=matchers.DoesNotMatch(PathTextAttribute.FILE)),
-            matchers.Attribute(
-                value=matchers.DoesNotMatch(system_module),
-                attr=matchers.DoesNotMatch(text),
-            ),
-            matchers.BinaryOperation(
-                left=matchers.MatchIfTrue(lambda start: cls.matches(node=start)),
-                operator=matchers.Divide(),
-            ),
         )
 
 
@@ -214,24 +154,6 @@ class PathAfterScheme(CodePattern):
                 operator=matchers.Add(),
                 right=path,
             ),
-        )
-
-
-class InterpolatedPath(CodePattern):
-    """
-    An f-string of :attr:`FileSchemeText.SCHEME` and one :class:`PlainPath`.
-
-        >>> InterpolatedPath.sources_in(source="f'file://{path}'; f'file:///{path}'")
-        ["f'file://{path}'"]
-    """
-
-    @classproperty
-    def matcher(cls) -> matchers.FormattedString:
-        return matchers.FormattedString(
-            parts=[
-                matchers.FormattedStringText(value=FileSchemeText.SCHEME),
-                matchers.FormattedStringExpression(expression=PlainPath.matcher),
-            ]
         )
 
 
@@ -320,9 +242,8 @@ class AsUriFix(CodeFix[PathAfterFileScheme]):
     def behaviour(cls) -> BehaviourDeclaration:
         return BehaviourDeclaration(
             effect=BehaviourEffect.CHANGED,
-            explanation="The URL percent-encodes characters such as spaces, writes a Windows path "
-            "as file:///C:/..., and raises ValueError for a relative path; the "
-            "interpolated value must be a path, not a string.",
+            explanation="The URL percent-encodes characters such as spaces, and writes a Windows "
+            "path as file:///C:/....",
         )
 
     def replacement(self, *, specification: PathAfterFileScheme) -> libcst.CSTNode:
@@ -396,9 +317,7 @@ class FileUriChecker(FixableChecker[PathAfterFileScheme]):
             as_text = PathAsText.captures(node=following)
             path = as_text[PathAsText.saved_path_name] if as_text else following
             is_text = as_text or isinstance(occurrence.node, libcst.FormattedString)
-            is_absolute = InterpolatedPath.matches(node=occurrence.node) or (
-                is_text and absolute_paths.include(expression=path)
-            )
+            is_absolute = is_text and absolute_paths.include(expression=path)
             yield PathAfterFileScheme(
                 location=occurrence.location,
                 node=occurrence.node,

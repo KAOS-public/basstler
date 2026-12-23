@@ -1865,6 +1865,12 @@ class FileUriSnippet(PathEnumeration):
     relative, marked as violations.
     """
 
+    UNPROVED_PATHS = DIRECTORY / "unproved-paths.py"
+    """
+    File URLs built from paths that nothing in the file shows to be absolute: an
+    argument, a joined path and an attribute.
+    """
+
     OTHER_URLS = DIRECTORY / "other-urls.py"
     """
     A URL from :meth:`pathlib.PurePath.as_uri`, a web URL, a file URL with more text
