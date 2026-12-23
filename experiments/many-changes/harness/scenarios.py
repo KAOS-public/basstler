@@ -2,6 +2,7 @@
 
 usage: scenarios.py <project folder> <program folder> <step>   prints one JSON object per scenario
        scenarios.py <project folder> --show <step> <name>      prints commands and expected answers
+       scenarios.py <project folder> --form                    only reads the scenarios
 """
 
 import importlib.util
@@ -159,7 +160,9 @@ def check(project, program, step):
 
 if __name__ == "__main__":
     project = Project(Path(sys.argv[1]))
-    if sys.argv[2] == "--show":
+    if sys.argv[2] == "--form":
+        print(len(project.scenarios()), "scenarios can be read")
+    elif sys.argv[2] == "--show":
         step = int(sys.argv[3])
         for scenario in project.scenarios():
             if scenario.since <= step and (len(sys.argv) < 5 or sys.argv[4] in scenario.key):
