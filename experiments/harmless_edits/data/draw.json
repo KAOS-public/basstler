@@ -1,0 +1,225 @@
+[
+ {
+  "project": "KAOS-public/basstler",
+  "candidate_count": 275,
+  "drawn": [
+   13,
+   71,
+   3,
+   345,
+   43,
+   128,
+   124,
+   243,
+   118,
+   185
+  ],
+  "excluded": {
+   "105": "changes too many Python lines",
+   "225": "changes no Python line",
+   "407": "changes too many Python lines",
+   "418": "changes too many Python lines"
+  }
+ },
+ {
+  "project": "cram2/cognitive_robot_abstract_machine",
+  "candidate_count": 1018,
+  "drawn": [
+   309,
+   154,
+   814,
+   117,
+   719,
+   212,
+   706,
+   823,
+   497,
+   569
+  ],
+  "excluded": {
+   "1066": "changes too many Python lines",
+   "940": "changes too many Python lines",
+   "603": "changes too many Python lines",
+   "1043": "changes no Python line",
+   "42": "changes too many Python lines",
+   "249": "changes too many Python lines",
+   "458": "changes too many Python lines",
+   "327": "changes no Python line",
+   "1139": "changes too many Python lines"
+  }
+ },
+ {
+  "project": "psf/black",
+  "candidate_count": 635,
+  "drawn": [
+   5242,
+   5161
+  ],
+  "excluded": {}
+ },
+ {
+  "project": "pallets/flask",
+  "candidate_count": 15,
+  "drawn": [
+   5818,
+   5812
+  ],
+  "excluded": {}
+ },
+ {
+  "project": "encode/httpx",
+  "candidate_count": 30,
+  "drawn": [
+   3832,
+   3773
+  ],
+  "excluded": {
+   "3448": "changes no Python line",
+   "3665": "changes no Python line",
+   "3872": "changes no Python line",
+   "3677": "opened by a bot",
+   "3649": "changes no Python line",
+   "3512": "changes no Python line",
+   "3831": "changes no Python line",
+   "3327": "changes no Python line",
+   "3703": "changes no Python line",
+   "3589": "changes no Python line"
+  }
+ },
+ {
+  "project": "pytest-dev/pytest",
+  "candidate_count": 351,
+  "drawn": [
+   14246,
+   14568
+  ],
+  "excluded": {}
+ },
+ {
+  "project": "python/mypy",
+  "candidate_count": 1891,
+  "drawn": [
+   21357,
+   19396
+  ],
+  "excluded": {
+   "20413": "changes no Python line"
+  }
+ },
+ {
+  "project": "pydantic/pydantic",
+  "candidate_count": 1149,
+  "drawn": [
+   11111,
+   12640
+  ],
+  "excluded": {
+   "12403": "changes no Python line",
+   "12202": "changes no Python line",
+   "13343": "changes no Python line"
+  }
+ },
+ {
+  "project": "aio-libs/aiohttp",
+  "candidate_count": 1563,
+  "drawn": [
+   11776,
+   11876
+  ],
+  "excluded": {
+   "12695": "opened by a bot",
+   "13338": "opened by a bot",
+   "11384": "opened by a bot",
+   "14312": "opened by a bot",
+   "14198": "opened by a bot",
+   "13309": "opened by a bot",
+   "13310": "opened by a bot"
+  }
+ },
+ {
+  "project": "scrapy/scrapy",
+  "candidate_count": 987,
+  "drawn": [
+   7821,
+   7608
+  ],
+  "excluded": {
+   "7137": "changes no Python line"
+  }
+ },
+ {
+  "project": "celery/celery",
+  "candidate_count": 786,
+  "drawn": [
+   10567,
+   9799
+  ],
+  "excluded": {}
+ },
+ {
+  "project": "python-poetry/poetry",
+  "candidate_count": 404,
+  "drawn": [
+   10694,
+   11301
+  ],
+  "excluded": {
+   "10783": "changes no Python line",
+   "11026": "changes no Python line",
+   "10861": "opened by a bot",
+   "11244": "changes no Python line",
+   "10913": "changes no Python line"
+  }
+ },
+ {
+  "project": "Textualize/rich",
+  "candidate_count": 67,
+  "drawn": [
+   3861,
+   3807
+  ],
+  "excluded": {
+   "3923": "changes no Python line",
+   "4175": "changes no Python line"
+  }
+ },
+ {
+  "project": "sqlfluff/sqlfluff",
+  "candidate_count": 1611,
+  "drawn": [
+   8138,
+   7508
+  ],
+  "excluded": {
+   "7219": "changes no Python line",
+   "9167": "changes no Python line"
+  }
+ },
+ {
+  "project": "scikit-learn/scikit-learn",
+  "candidate_count": 2275,
+  "drawn": [
+   32809,
+   32826
+  ],
+  "excluded": {}
+ },
+ {
+  "project": "pandas-dev/pandas",
+  "candidate_count": 4308,
+  "drawn": [
+   65372,
+   63548
+  ],
+  "excluded": {}
+ },
+ {
+  "project": "ansible/ansible",
+  "candidate_count": 902,
+  "drawn": [
+   86546,
+   85338
+  ],
+  "excluded": {}
+ }
+]
