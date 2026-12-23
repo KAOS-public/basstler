@@ -34,7 +34,9 @@ set -euo pipefail
 # header) already matches what's on the branch. Does its work in a scratch
 # worktree, so it never touches your current branch or working tree. Fails
 # with a clear message if the target branch doesn't exist yet on any resolved
-# remote - run ./create-personal-notes-branch.sh first in that case.
+# remote - run ./create-personal-notes-branch.sh first in that case. Refuses to
+# replace notes on the branch that CLAUDE.local.md shows no section of, since the
+# session never read them.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/resolve-personal-notes-config.sh"
@@ -50,6 +52,24 @@ if ! fetch_personal_notes_branch; then
   exit 1
 fi
 
+# The commit this checkout last saved notes from without a notes section, so they can
+# be saved again before a session start writes the section. One per worktree.
+SAVED_NOTES_REFERENCE="refs/worktree/basstler/saved-personal-notes"
+
+HAS_NOTES_SECTION=0
+if grep -q '^<!-- BEGIN-PERSONAL-NOTES -->$' "${CLAUDE_LOCAL_MD}"; then
+  HAS_NOTES_SECTION=1
+fi
+if [ "${HAS_NOTES_SECTION}" = "0" ] \
+    && [ -n "$(git show "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" 2>/dev/null)" ] \
+    && [ "$(git rev-parse "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}")" \
+      != "$(git rev-parse --verify --quiet "${SAVED_NOTES_REFERENCE}:${NOTES_PATH}")" ]; then
+  echo "Nothing was saved: '${NOTES_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') holds notes" >&2
+  echo "that CLAUDE.local.md has no section of, so saving would replace notes this session never read." >&2
+  echo "Keep a copy of what you wrote, run session-start.sh to read them, edit the section it writes and save again." >&2
+  exit 1
+fi
+
 CONTENT_FILE="$(mktemp)"
 SCRATCH_DIR="$(mktemp -d)"
 cleanup() {
@@ -59,7 +79,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-if grep -q '^<!-- BEGIN-PERSONAL-NOTES -->$' "${CLAUDE_LOCAL_MD}"; then
+if [ "${HAS_NOTES_SECTION}" = "1" ]; then
   awk '/^<!-- BEGIN-PERSONAL-NOTES -->$/{flag=1; next} /^<!-- END-PERSONAL-NOTES -->$/{flag=0} flag' \
     "${CLAUDE_LOCAL_MD}" > "${CONTENT_FILE}"
 else
@@ -93,5 +113,7 @@ commit_personal_notes "${SCRATCH_DIR}" "Update personal notes"
 # from above), not unconditionally to NOTES_REMOTE, so a save always lands on
 # the same remote the notes came from - see fetch_personal_notes_branch.
 push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
+[ "${HAS_NOTES_SECTION}" = "1" ] \
+  || git update-ref "${SAVED_NOTES_REFERENCE}" "$(git -C "${SCRATCH_DIR}" rev-parse HEAD)"
 
 echo "Saved '${NOTES_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
