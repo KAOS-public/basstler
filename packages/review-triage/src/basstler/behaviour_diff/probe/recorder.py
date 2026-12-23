@@ -634,9 +634,9 @@ class CallRecorder:
             key=lambda item: named[item.nodeid],
         )
 
-    def pytest_runtest_protocol(self, item: Any) -> bool | None:
+    def pytest_runtest_protocol(self, item: Any) -> None:
         """
-        Leave out a test whose file has used up its time.
+        Skip a test whose file has used up its time.
         """
         file = item.nodeid.partition("::")[0]
         limit = self.settings.limits.seconds_for_each_file
@@ -645,8 +645,7 @@ class CallRecorder:
             self.seconds_of_files[self.running_file] += now - self.started_at
         self.running_file, self.started_at = file, now
         if limit is not None and self.seconds_of_files[file] > limit:
-            return True
-        return None
+            item.add_marker("skip")
 
     def pytest_runtest_setup(self, item: Any) -> None:
         """

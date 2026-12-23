@@ -5,7 +5,7 @@ What is recorded of a call made with arguments given as data.
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import pytest
@@ -232,6 +232,17 @@ class NamedTest:
     Its name.
     """
 
+    markers: list[str] = field(default_factory=list)
+    """
+    The markers it was given.
+    """
+
+    def add_marker(self, marker: str) -> None:
+        """
+        Keep a marker, as a test of pytest does.
+        """
+        self.markers.append(marker)
+
 
 def test_a_file_that_used_up_its_time_is_left():
     """
@@ -243,9 +254,8 @@ def test_a_file_that_used_up_its_time_is_left():
         seconds_of_files=Counter({"slow.py": 20}),
     )
 
-    left_out = {
-        test: plugin.pytest_runtest_protocol(NamedTest(test))
-        for test in ("slow.py::first", "quick.py::first")
-    }
+    tests = [NamedTest("slow.py::first"), NamedTest("quick.py::first")]
+    for test in tests:
+        plugin.pytest_runtest_protocol(test)
 
-    assert left_out == {"slow.py::first": True, "quick.py::first": None}
+    assert [test.markers for test in tests] == [["skip"], []]
