@@ -1,12 +1,11 @@
-**Plan** (#224, piece 8: #600, #639 on #559, then the hook's fetch limit on #639)
+**Plan** (#224, piece 8: #600, #639, #673 on #559; then #601, #603, #604, #605 rebuilt on what landed)
 - each notes read and fetch once in a session start, in one process
 
 **Done**
-- judge: #600 and #639 fit once #559 is
-- #602 reworked on #639 (local branch): git's own low-speed limit instead of a shell watcher
-- suites of the stack without #640 green before #559's repair (6572 passed)
+- #600 (7b3b480f), #639 (845b7f64): #559 and main d8c9334c merged up; suites green at #639 (6566 passed)
+- #673 replaces #602: git's own low-speed limit; hook tests green (101)
+- #602, #640, #641 closed
 
 **Next**
-- push #600 and #639 with #559 merged up; open the reworked limit as a new pull request, close #602 and #640
-- #641: drop it (nothing proves whose unfinished pack it is), if agreed
-- #601's test change waits for the owner's answer; #603, #604, #605 are then rebuilt on what landed
+- judge reads #673; #601's test change waits for the owner's answer
+- after the reset: rebuild #603, #604, #605 without #602, #640 and #641, then piece 9
