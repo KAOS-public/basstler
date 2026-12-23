@@ -30,6 +30,12 @@ from basstler.setup.checks import (
     WrittenLocalInstructionsCheck,
 )
 from basstler.setup.inspection import setup_app
+from basstler.setup.notes_location_checks import (
+    NotesBranchNameCheck,
+    NotesPathCheck,
+    NotesRemoteCheck,
+    NotesRemoteUrlCheck,
+)
 from basstler.setup.session_start_steps import PluginUpdatesReport, SetupVerdict
 from basstler.setup.steps import ForkSetupSteps
 
@@ -98,6 +104,10 @@ class NotesContribution(PackageContribution):
             ),
             PluginUpdatesReport(),
             SetupVerdict(),
+            NotesRemoteCheck(),
+            NotesRemoteUrlCheck(),
+            NotesBranchNameCheck(),
+            NotesPathCheck(),
             ToolingFilesCheck(),
             SessionStartHookCheck(),
             IgnoredLocalInstructionsCheck(),
