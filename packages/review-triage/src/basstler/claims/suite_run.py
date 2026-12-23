@@ -530,6 +530,9 @@ class SuiteCheckout:
         timed = replace(settings, ends_at=time.time() + seconds_to_start)
 
         def result_of(files: TestFiles) -> SuiteResult:
+            """
+            :return: What one process wrote, or that it was not started in time.
+            """
             if time.monotonic() - started > seconds_to_start:
                 return SuiteResult(endings={}, files_left_out=files.paths)
             result = self.run_group(files=files, settings=timed, timeout=timeout)

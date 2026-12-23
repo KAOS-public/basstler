@@ -81,15 +81,14 @@ class FailureSource(StrEnum):
 
 MONITORING_TOOL = 4
 """
-The identifier :mod:`sys.monitoring` knows the probe by; coverage and debuggers use lower
-ones.
+The identifier :mod:`sys.monitoring` knows the probe by; coverage and debuggers use
+lower ones.
 """
 
 SHOWN_CHARACTERS = 4000
 """
 How much of a failure's message is kept.
 """
-
 
 # %% names the code under test lacks
 
@@ -219,7 +218,8 @@ class Probe:
 
     recorded_files: dict[str, str] = field(default_factory=dict)
     """
-    The path within the checkout of each file whose lines are recorded, by its full path.
+    The path within the checkout of each file whose lines are recorded, by its full
+    path.
     """
 
     selected_tests: frozenset[str] | None = None
@@ -323,6 +323,10 @@ class Probe:
         monitoring.use_tool_id(MONITORING_TOOL, "basstler claims")
 
         def record_line(code: CodeType, line: int) -> object:
+            """
+            Note that the current context runs *line*, or stop watching a file nobody
+            asked for.
+            """
             path = self.recorded_files.get(code.co_filename)
             if path is None:
                 return monitoring.DISABLE
@@ -371,6 +375,9 @@ class Probe:
         original = builtins.__import__
 
         def lenient_import(name: str, *arguments: Any, **named: Any) -> object:
+            """
+            Import as Python does, putting stand-ins where the base lacks a name.
+            """
             is_statement = len(arguments) == 4
             namespace, _, fromlist, level = (
                 arguments if is_statement else (None, None, None, 0)

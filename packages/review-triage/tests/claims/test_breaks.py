@@ -49,6 +49,9 @@ def breaks_of(
 
 
 def test_a_changed_condition_is_forced_both_ways(code: ChangedCode) -> None:
+    """
+    A condition may be wrong in either direction, so both are tried.
+    """
     found = breaks_of(code=code, way=BreakChoice.CHOSEN, function="first")
     assert {
         (BreakKind.CONDITION_TRUE, "not prices", "True"),
@@ -57,6 +60,9 @@ def test_a_changed_condition_is_forced_both_ways(code: ChangedCode) -> None:
 
 
 def test_a_changed_line_is_put_back_as_the_base_had_it(code: ChangedCode) -> None:
+    """
+    Undoing an edit is the only chosen break of a plain result.
+    """
     assert breaks_of(code=code, way=BreakChoice.CHOSEN, function="total") == {
         (
             BreakKind.UNDONE,
@@ -67,6 +73,9 @@ def test_a_changed_line_is_put_back_as_the_base_had_it(code: ChangedCode) -> Non
 
 
 def test_the_usual_breaks_swap_operators_and_results(code: ChangedCode) -> None:
+    """
+    The usual way has no undoing but replaces operators and results.
+    """
     assert breaks_of(code=code, way=BreakChoice.USUAL, function="total") == {
         (
             BreakKind.OPERATOR_SWAPPED,
@@ -81,7 +90,14 @@ def test_the_usual_breaks_swap_operators_and_results(code: ChangedCode) -> None:
 def test_every_break_leaves_a_valid_file_that_means_something_else(
     code: ChangedCode, way: BreakChoice
 ) -> None:
+    """
+    A break that does not compile or changes only layout would prove nothing.
+    """
+
     def means_something_else(one: CodeBreak) -> bool:
+        """
+        :return: Whether the file with the break is valid and not the same code.
+        """
         broken = CodeText(text=one.broken_text(text=code.head.text))
         return broken.is_valid and broken.meaning != code.head.meaning
 
@@ -89,12 +105,18 @@ def test_every_break_leaves_a_valid_file_that_means_something_else(
 
 
 def test_an_unchanged_file_has_no_break(code: ChangedCode) -> None:
+    """
+    Only changed lines are broken.
+    """
     unchanged = ChangedCode(path=code.path, base=code.head, head=code.head)
     assert BreakChoice.USUAL.breaks_of(code=unchanged) == ()
 
 
 @pytest.mark.parametrize("way", BreakChoice)
 def test_the_check_that_lengths_agree_is_never_broken(way: BreakChoice) -> None:
+    """
+    ``strict`` shows nowhere as long as the lengths agree.
+    """
     text = TextFile(path=DatasetLocation.CLAIMS / "strict_zip.py").read()
     code = ChangedCode(
         path=PurePosixPath("src/pairs.py"), base=None, head=CodeText(text=text)

@@ -132,7 +132,8 @@ class TestFunctionChange:
     @property
     def lost_checks(self) -> tuple[str, ...]:
         """
-        The checks the base's version makes and the head's does not, when it makes fewer.
+        The checks the base's version makes and the head's does not, when it makes
+        fewer.
         """
         if self.base is None or self.head is None:
             return ()

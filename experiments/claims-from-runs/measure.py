@@ -2,7 +2,8 @@
 Makes the claims about every pull request of a group, one at a time, trying the chosen
 breaks first and then those only the usual tools make.
 
-Usage: python experiments/claims-from-runs/measure.py <tuning|held-out|bug> [<number>...]
+Usage: python experiments/claims-from-runs/measure.py <tuning|held-out|bug>
+[<number>...]
 """
 
 from __future__ import annotations

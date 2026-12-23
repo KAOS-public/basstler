@@ -38,6 +38,9 @@ class CheckoutInThisEnvironment(SuiteCheckout):
 
     @cached_property
     def interpreter(self) -> Path:
+        """
+        The interpreter running this suite.
+        """
         return Path(sys.executable)
 
     def install(self) -> None:
@@ -117,16 +120,25 @@ def claim_about(*, document: ClaimsDocument, test: str) -> TestClaim:
 def test_each_test_shows_what_its_runs_say(
     document: ClaimsDocument, test: str, kind: TestClaimKind
 ) -> None:
+    """
+    Each test of the sample is written to end as one kind of claim.
+    """
     assert claim_about(document=document, test=test).kind is kind
 
 
 def test_a_fix_shows_the_value_the_base_gave(document: ClaimsDocument) -> None:
+    """
+    The claim carries the failing line and what it said on the base.
+    """
     claim = claim_about(document=document, test="test_discount")
     assert claim.assertion == "assert total([1, 2], 1) == 2"
     assert "assert 4 == 2" in claim.failing_value
 
 
 def test_a_weakened_test_shows_the_check_it_lost(document: ClaimsDocument) -> None:
+    """
+    The sample drops one of the two assertions of this test.
+    """
     claim = claim_about(document=document, test="test_first")
     assert claim.details == ("first([6]) == 6",)
 
@@ -147,6 +159,9 @@ def verdicts(*, document: ClaimsDocument, function: str) -> dict[str, BreakVerdi
 
 
 def test_a_boundary_no_test_checks_is_not_held(document: ClaimsDocument) -> None:
+    """
+    The sample never calls the function near its boundary.
+    """
     found = verdicts(document=document, function="is_large")
     assert found == {
         BreakKind.BOUNDARY_MOVED: BreakVerdict.UNNOTICED,
@@ -155,6 +170,9 @@ def test_a_boundary_no_test_checks_is_not_held(document: ClaimsDocument) -> None
 
 
 def test_a_tested_condition_is_held(document: ClaimsDocument) -> None:
+    """
+    Both branches of the condition have a test in the sample.
+    """
     found = verdicts(document=document, function="first")
     assert found == {
         BreakKind.UNDONE: BreakVerdict.NOTICED,
@@ -165,5 +183,8 @@ def test_a_tested_condition_is_held(document: ClaimsDocument) -> None:
 
 
 def test_undoing_a_tested_fix_is_noticed(document: ClaimsDocument) -> None:
+    """
+    The test that shows the fix fails again once the fix is undone.
+    """
     found = verdicts(document=document, function="total")
     assert found == {BreakKind.UNDONE: BreakVerdict.NOTICED}

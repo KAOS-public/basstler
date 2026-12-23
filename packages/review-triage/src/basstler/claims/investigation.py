@@ -44,7 +44,8 @@ The part of the time in which test files may start to run at the head.
 
 COMPARING_SHARE = 0.15
 """
-The part of the time in which tests the change leaves alone may start to run on the base.
+The part of the time in which tests the change leaves alone may start to run on the
+base.
 """
 
 FURTHER_SHARE = 1 / 3
