@@ -413,7 +413,9 @@ class ProjectNames:
             for name, module in reader.imported_from.items()
             if (module, name) in self.classes_by_module
         } | {each.name: each for each in reader.classes}
-        modules = {f"{package}.{name}": name for name, package in reader.imported_from.items()}
+        modules = {
+            f"{package}.{name}": name for name, package in reader.imported_from.items()
+        }
         meant |= {
             f"{modules[module]}.{name}": each
             for (module, name), each in self.classes_by_module.items()

@@ -57,3 +57,25 @@ number	driver	version	crossed	stopped_at	left_paths	undecided_places	reached
 461	mergiraf	repaired	yes	51f7974c262b	packages/plan/src/basstler/plan/exceptions.py	5	72f5597fa9e2
 462	mergiraf	repaired	no	11038acdf86b	packages/basstler/tests/hooks/test_session_start.py	0	6014cf9a5d95
 496	mergiraf	repaired	yes			0	2fd206143718
+347	lines	repaired	no	ddc3c9f39ad9	packages/github/src/basstler/github/exceptions.py	0	ec9a447c5356
+464	lines	repaired	yes	47fd3dade492	packages/core/src/basstler/playbook/tool_call.py packages/hub/src/basstler/plan_site/attach_approval.py packages/hub/src/basstler/plan_site/entry_point_approval.py	0	f4368ef7ee4c
+465	lines	repaired	yes	47fd3dade492	packages/core/src/basstler/playbook/tool_call.py packages/hub/src/basstler/plan_site/attach_approval.py packages/hub/src/basstler/plan_site/entry_point_approval.py	1	e61abb040a7e
+466	lines	repaired	yes	47fd3dade492	packages/core/src/basstler/playbook/tool_call.py packages/hub/src/basstler/plan_site/attach_approval.py packages/hub/src/basstler/plan_site/entry_point_approval.py	2	18cc69b59bd3
+467	lines	repaired	no	ddc3c9f39ad9	packages/github/src/basstler/github/repository_resources.py test_support/basstler_testing/plugin_hooks.py	2	1035dd94ce18
+468	lines	repaired	no	ddc3c9f39ad9	packages/github/src/basstler/github/repository_resources.py test_support/basstler_testing/plugin_hooks.py	2	409ffa30bf9e
+469	lines	repaired	no	ddc3c9f39ad9	packages/github/src/basstler/github/repository_resources.py test_support/basstler_testing/plugin_hooks.py	3	bfc650645077
+470	lines	repaired	no	ddc3c9f39ad9	packages/github/src/basstler/github/repository_resources.py test_support/basstler_testing/plugin_hooks.py	3	aafae7a4a078
+471	lines	repaired	no	ddc3c9f39ad9	packages/core/src/basstler/playbook/turn_end.py packages/github/src/basstler/github/repository_resources.py test_support/basstler_testing/plugin_hooks.py	16	a7b9f873072b
+472	lines	repaired	no	ddc3c9f39ad9	packages/core/src/basstler/playbook/turn_end.py packages/github/src/basstler/github/repository_resources.py test_support/basstler_testing/plugin_hooks.py	17	ec168b6e87f0
+473	lines	repaired	no	ddc3c9f39ad9	packages/core/src/basstler/playbook/turn_end.py packages/github/src/basstler/github/repository_resources.py test_support/basstler_testing/plugin_hooks.py	17	8d609f51177e
+347	mergiraf	repaired	no	ddc3c9f39ad9	packages/github/src/basstler/github/exceptions.py	0	528b87ab0eaf
+464	mergiraf	repaired	yes	47fd3dade492	packages/core/src/basstler/playbook/tool_call.py packages/hub/src/basstler/plan_site/attach_approval.py packages/hub/src/basstler/plan_site/entry_point_approval.py	0	c1c4112ee051
+465	mergiraf	repaired	yes	47fd3dade492	packages/core/src/basstler/playbook/tool_call.py packages/hub/src/basstler/plan_site/attach_approval.py packages/hub/src/basstler/plan_site/entry_point_approval.py	1	5949c6de17a6
+466	mergiraf	repaired	yes	47fd3dade492	packages/core/src/basstler/playbook/tool_call.py packages/hub/src/basstler/plan_site/attach_approval.py packages/hub/src/basstler/plan_site/entry_point_approval.py	2	fc06c0547f92
+467	mergiraf	repaired	no	ddc3c9f39ad9	packages/github/src/basstler/github/repository_resources.py	2	afb9f831ed15
+468	mergiraf	repaired	no	ddc3c9f39ad9	packages/github/src/basstler/github/repository_resources.py	2	c3cca4610f39
+469	mergiraf	repaired	no	ddc3c9f39ad9	packages/github/src/basstler/github/repository_resources.py	3	accd1b5808aa
+470	mergiraf	repaired	no	ddc3c9f39ad9	packages/github/src/basstler/github/repository_resources.py	3	7a44076218d8
+471	mergiraf	repaired	no	ddc3c9f39ad9	packages/github/src/basstler/github/repository_resources.py	16	30409775bca0
+472	mergiraf	repaired	no	ddc3c9f39ad9	packages/github/src/basstler/github/repository_resources.py	17	7aa3824ac48c
+473	mergiraf	repaired	no	ddc3c9f39ad9	packages/github/src/basstler/github/repository_resources.py	17	c1b17e76fe8b

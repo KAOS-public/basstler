@@ -232,6 +232,20 @@ class RewriteCost:
         )
 
     @cached_property
+    def worsened_with_mergiraf(self) -> tuple[int, int]:
+        """
+        How many of :attr:`spared` conflict in more files after the rewrite when
+        mergiraf merges, and how many more files that is.
+        """
+        numbers = {each.number for each in self.spared}
+        added = [
+            int(row["merged"]) - int(row["before"])
+            for row in table(name="mergiraf_files_left.tsv")
+            if int(row["number"]) in numbers
+        ]
+        return sum(count > 0 for count in added), sum(added)
+
+    @cached_property
     def finished(self) -> dict[str, frozenset[int]]:
         """
         The pull requests that end without a conflict, by the way of merging.
@@ -247,7 +261,9 @@ class RewriteCost:
                 found[f"{row['rival']}, {row['way']}"].add(int(row["number"]))
         for row in table(name="replays.tsv"):
             if not row["stopped_at"]:
-                found[f"{row['version']} replay, {row['driver']}"].add(int(row["number"]))
+                found[f"{row['version']} replay, {row['driver']}"].add(
+                    int(row["number"])
+                )
         return {
             way: frozenset(numbers - HANDLED_ELSEWHERE)
             for way, numbers in found.items()
@@ -294,6 +310,8 @@ def report() -> None:
         f"{sum(each.repeated - each.before for each in spared)} with it repeated, "
         f"{sum(each.left == 0 for each in spared)} pull requests with none left"
     )
+    worse, files = cost.worsened_with_mergiraf
+    print(f"with mergiraf instead: {files} more files in {worse} pull requests")
     for way, numbers in cost.finished.items():
         print(f"{way}: {len(numbers)} {sorted(numbers)}")
     for name, tests in cost.failing.items():
