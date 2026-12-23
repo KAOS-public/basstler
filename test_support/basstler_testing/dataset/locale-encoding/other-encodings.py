@@ -19,6 +19,9 @@ subprocess.Popen(["git", "log"], universal_newlines=True)  # violation
 
 page.read_text(encoding="UTF8")
 page.read_text(encoding="utf-8-sig")
+page.read_text(encoding="U8")
+page.read_text(encoding="utf")
+page.read_text(encoding="cp65001")
 page.read_text(encoding=chosen_encoding)
 subprocess.run(["git", "log"], encoding="utf-8", errors="replace")
 subprocess.run(["git", "log"], encoding=None, errors=None)
