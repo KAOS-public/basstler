@@ -1,0 +1,272 @@
+[
+ {
+  "number": 47,
+  "merged": false,
+  "weeks_before": 1,
+  "asked_at": "2026-10-25T23:58:46+00:00",
+  "group": "overtaken",
+  "evidence": [
+   "Conflicts with main in 2 of the 4 files it changes, and in 100% of its lines.",
+   "Landed there since: #66, #659.",
+   "Dropping it loses 434 lines that main has nowhere, of the 563 it brought."
+  ],
+  "simple_rule_is_right": false,
+  "rules_are_right": true
+ },
+ {
+  "number": 55,
+  "merged": false,
+  "weeks_before": 1,
+  "asked_at": "2026-10-26T00:45:12+00:00",
+  "group": "waits",
+  "evidence": [
+   "Holds the commits of #10, though it is opened on main."
+  ],
+  "simple_rule_is_right": false,
+  "rules_are_right": false
+ },
+ {
+  "number": 219,
+  "merged": true,
+  "weeks_before": 1,
+  "asked_at": "2026-11-14T12:49:05+00:00",
+  "group": "too large",
+  "evidence": [
+   "5,658 lines in 86 files; one sitting is about 1,500.",
+   "Its folders cut it into 5 parts: .github, docs, plugin and 6 more (1,053 lines), src/basstler/review_triage: __init__.py, command_line.py, command_names.py and 7 more (1,305 lines), src/basstler/review_triage: python_source.py, rename_sources.py, renames.py and 3 more (1,435 lines), src/basstler/templates, src/basstler/upstream_reviews, tests/constants and 3 more (440 lines), tests: review_triage, test_package_contract.py (1,425 lines). Which part needs which is not known.",
+   "Conflicts with main in 47 of its 5,658 lines: tests.yml, user_steps.py, test_site_repository.py."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 223,
+  "merged": true,
+  "weeks_before": 1,
+  "asked_at": "2026-11-15T10:19:08+00:00",
+  "group": "waits",
+  "evidence": [
+   "Holds the commits of #222, though it is opened on main.",
+   "2 have to land before it, #220 first."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 227,
+  "merged": false,
+  "weeks_before": 1,
+  "asked_at": "2026-12-12T13:39:26+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #270."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 227,
+  "merged": false,
+  "weeks_before": 2,
+  "asked_at": "2026-12-05T13:39:26+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #270."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 227,
+  "merged": false,
+  "weeks_before": 4,
+  "asked_at": "2026-11-21T13:39:26+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #270."
+  ],
+  "simple_rule_is_right": false,
+  "rules_are_right": true
+ },
+ {
+  "number": 241,
+  "merged": false,
+  "weeks_before": 1,
+  "asked_at": "2026-12-12T13:39:29+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #299."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 241,
+  "merged": false,
+  "weeks_before": 2,
+  "asked_at": "2026-12-05T13:39:29+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #299."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 241,
+  "merged": false,
+  "weeks_before": 4,
+  "asked_at": "2026-11-21T13:39:29+00:00",
+  "group": "waits",
+  "evidence": [
+   "Opened on the branch of #226."
+  ],
+  "simple_rule_is_right": false,
+  "rules_are_right": false
+ },
+ {
+  "number": 253,
+  "merged": false,
+  "weeks_before": 1,
+  "asked_at": "2026-12-12T13:39:30+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #270."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 253,
+  "merged": false,
+  "weeks_before": 2,
+  "asked_at": "2026-12-05T13:39:30+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #270."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 253,
+  "merged": false,
+  "weeks_before": 4,
+  "asked_at": "2026-11-21T13:39:30+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #270."
+  ],
+  "simple_rule_is_right": false,
+  "rules_are_right": true
+ },
+ {
+  "number": 263,
+  "merged": false,
+  "weeks_before": 1,
+  "asked_at": "2026-12-12T13:39:32+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #300."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 263,
+  "merged": false,
+  "weeks_before": 2,
+  "asked_at": "2026-12-05T13:39:32+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #300."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 263,
+  "merged": false,
+  "weeks_before": 4,
+  "asked_at": "2026-11-21T13:39:32+00:00",
+  "group": "waits",
+  "evidence": [
+   "Opened on the branch of #253.",
+   "3 have to land before it, #226 first."
+  ],
+  "simple_rule_is_right": false,
+  "rules_are_right": false
+ },
+ {
+  "number": 265,
+  "merged": false,
+  "weeks_before": 1,
+  "asked_at": "2026-12-12T13:39:33+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #270."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 265,
+  "merged": false,
+  "weeks_before": 2,
+  "asked_at": "2026-12-05T13:39:33+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #270."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 265,
+  "merged": false,
+  "weeks_before": 4,
+  "asked_at": "2026-11-21T13:39:33+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #270."
+  ],
+  "simple_rule_is_right": false,
+  "rules_are_right": true
+ },
+ {
+  "number": 271,
+  "merged": false,
+  "weeks_before": 1,
+  "asked_at": "2026-12-12T13:39:36+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #300."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 271,
+  "merged": false,
+  "weeks_before": 2,
+  "asked_at": "2026-12-05T13:39:36+00:00",
+  "group": "already there",
+  "evidence": [
+   "Every one of its commits is in #300."
+  ],
+  "simple_rule_is_right": true,
+  "rules_are_right": true
+ },
+ {
+  "number": 271,
+  "merged": false,
+  "weeks_before": 4,
+  "asked_at": "2026-11-21T13:39:36+00:00",
+  "group": "waits",
+  "evidence": [
+   "Opened on the branch of #270."
+  ],
+  "simple_rule_is_right": false,
+  "rules_are_right": false
+ }
+]

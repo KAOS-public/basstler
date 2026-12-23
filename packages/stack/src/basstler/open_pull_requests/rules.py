@@ -371,7 +371,7 @@ class ReadyRule(SortingRule):
             group=PileGroup.READY,
             evidence=(
                 f"Merges cleanly into {branch_name}, and its checks passed.",
-                f"{len(landings)} landings on {branch_name} came after the state they "
-                "ran on.",
+                f"Landed on {branch_name} after the state they ran on: "
+                f"{len(landings)}.",
             ),
         )

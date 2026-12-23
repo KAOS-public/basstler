@@ -63,7 +63,7 @@ class PileGroup(StrEnum):
 
     TOO_LARGE = "too large"
     """
-    It merges, but is too long to be read in one sitting.
+    It is too long to be read in one sitting.
     """
 
     OVERTAKEN = "overtaken"
@@ -133,7 +133,7 @@ class PileGroup(StrEnum):
             case PileGroup.WAITS:
                 return "Each builds on another one here and moves when that one does."
             case PileGroup.TOO_LARGE:
-                return "They merge, but are too long to be read in one sitting."
+                return "Each is too long to read in one sitting. Its entry shows where to cut."
             case PileGroup.OVERTAKEN:
                 return (
                     "What landed since changed much of the same code. Is each still "

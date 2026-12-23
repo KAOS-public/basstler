@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What to do about the open pull requests of KAOS-public/basstler</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --quiet: #666666; --line: #e7e7e7;
+  --YOU: #f47230; --SESSIONS: #257de0; --NOBODY: #8f8f8f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --quiet: #9c9c9c; --line: #303030;
+    --YOU: #e76624; --SESSIONS: #338ced; --NOBODY: #777777;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.45 system-ui, sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 28px 16px 60px; }
+h1 { font-size: 27px; line-height: 1.25; margin: 0 0 14px; text-wrap: balance; }
+h2 { font-size: 19px; line-height: 1.3; margin: 0; }
+p { margin: 0 0 10px; max-width: 72ch; }
+a { color: inherit; }
+.quiet { color: var(--quiet); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 14px; padding: 0; list-style: none; font-size: 13px; color: var(--quiet); }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.swatch { flex: none; width: 11px; height: 11px; border-radius: 3px; background: var(--mover); }
+.groups { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+details { border-top: 1px solid var(--line); }
+details:first-child { border-top: 0; }
+summary { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 2px 14px; padding: 14px 16px; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary:hover { background: color-mix(in srgb, var(--mover) 9%, transparent); }
+.count { grid-row: span 3; font-size: 32px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--mover); text-align: right; }
+.why { font-size: 14px; }
+.measure { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--quiet); }
+.bar { flex: none; height: 9px; min-width: 3px; border-radius: 0 4px 4px 0; background: var(--mover); }
+ul.members { margin: 0; padding: 0 16px 14px 92px; list-style: none; font-size: 14px; }
+ul.members > li { padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+ul.members ul { margin: 3px 0 0; padding-left: 16px; font-size: 13px; color: var(--quiet); }
+.behind { font-size: 13px; color: var(--quiet); margin: 3px 0 0; }
+@media (max-width: 640px) { h1 { font-size: 22px; } ul.members { padding-left: 16px; } summary { grid-template-columns: 44px minmax(0, 1fr); } .count { font-size: 25px; } }
+</style>
+</head>
+<body>
+<main>
+<h1>116 open pull requests need 19 answers from you now</h1>
+<ul class="legend" aria-label="Who acts">
+<li style="--mover: var(--YOU)"><span class="swatch"></span><span>You</span></li>
+<li style="--mover: var(--SESSIONS)"><span class="swatch"></span><span>Sessions, without you</span></li>
+<li style="--mover: var(--NOBODY)"><span class="swatch"></span><span>Nobody yet</span></li>
+<li>Bar: changed lines it frees, with what waits behind it</li>
+</ul>
+<div class="groups">
+<details style="--mover: var(--YOU)">
+<summary>
+<span class="count">6</span>
+<h2>Split each</h2>
+<span class="why">Each is too long to read in one sitting. Its entry shows where to cut.</span>
+<span class="measure"><span class="bar" style="width: 30.0%"></span><span>81,822 lines. Settles 6 and lets 3 more go on; 33 wait behind those.</span></span>
+</summary>
+<ul class="members">
+<li><a href="https://github.com/KAOS-public/basstler/pull/299">#299</a> Review triage: one branch with every open triage pull request, on main <span class="quiet">24,321 lines, opened 23 Nov</span>
+<ul>
+<li>24,321 lines in 542 files; one sitting is about 1,500.</li>
+<li>Its folders cut it into 21 parts: AGENTS.md, docs (82 lines), packages: core, git, github and 2 more (1,498 lines), packages: plan, review-triage/pyproject.toml, review-triage/src/basstler/review_triage/base_branch_merges.py and 3 more (1,437 lines), packages/review-triage/src/basstler/review_triage: commit_tree.py, comparison.py, definition_moves.py (1,076 lines), packages/review-triage/src/basstler/review_triage: definitions.py, detection.py, exceptions.py and 1 more (1,289 lines), packages/review-triage/src/basstler/review_triage: keyword_arguments.py, locations.py, mark_file_as_viewed.graphql and 3 more (1,310 lines) and 15 more. Which part needs which is not known.</li>
+<li>Conflicts with main in 2807 of its 24,321 lines: directory_tree.py, package_map.py, commands.py and 34 more.</li>
+</ul>
+<p class="behind">Behind it: <a href="https://github.com/KAOS-public/basstler/pull/301">#301</a>, <a href="https://github.com/KAOS-public/basstler/pull/302">#302</a>, <a href="https://github.com/KAOS-public/basstler/pull/303">#303</a>, <a href="https://github.com/KAOS-public/basstler/pull/304">#304</a>, <a href="https://github.com/KAOS-public/basstler/pull/305">#305</a>, <a href="https://github.com/KAOS-public/basstler/pull/306">#306</a>, <a href="https://github.com/KAOS-public/basstler/pull/307">#307</a>, <a href="https://github.com/KAOS-public/basstler/pull/308">#308</a>, <a href="https://github.com/KAOS-public/basstler/pull/309">#309</a>, <a href="https://github.com/KAOS-public/basstler/pull/311">#311</a>, <a href="https://github.com/KAOS-public/basstler/pull/312">#312</a>, <a href="https://github.com/KAOS-public/basstler/pull/317">#317</a>, <a href="https://github.com/KAOS-public/basstler/pull/318">#318</a>, <a href="https://github.com/KAOS-public/basstler/pull/319">#319</a>, <a href="https://github.com/KAOS-public/basstler/pull/320">#320</a>, <a href="https://github.com/KAOS-public/basstler/pull/322">#322</a>, <a href="https://github.com/KAOS-public/basstler/pull/323">#323</a>, <a href="https://github.com/KAOS-public/basstler/pull/324">#324</a></p>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/486">#486</a> Review triage: prove module, definition and file moves mechanical <span class="quiet">8,565 lines, opened 19 Dec</span>
+<ul>
+<li>8,565 lines in 171 files; one sitting is about 1,500.</li>
+<li>Its folders cut it into 8 parts: packages: core, git, github and 1 more (802 lines), packages/review-triage: pyproject.toml, src/basstler/review_triage/base_branch_merges.py, src/basstler/review_triage/command_line.py and 4 more (1,249 lines), packages/review-triage/src/basstler/review_triage: definitions.py, detection.py, exceptions.py and 4 more (1,071 lines), packages/review-triage/src/basstler/review_triage: python_source.py, recorded_plans.py, rename_sources.py and 3 more (1,296 lines), packages/review-triage/src/basstler: review_triage/subclass_substitutions.py, review_triage/triage.py, review_triage/workspace_packages.py and 1 more (904 lines), packages/review-triage/tests/review_triage: conftest.py, samples.py, test_base_branch_merges.py and 6 more (1,490 lines) and 2 more. Which part needs which is not known.</li>
+</ul>
+<p class="behind">Behind it: <a href="https://github.com/KAOS-public/basstler/pull/238">#238</a>, <a href="https://github.com/KAOS-public/basstler/pull/300">#300</a>, <a href="https://github.com/KAOS-public/basstler/pull/326">#326</a>, <a href="https://github.com/KAOS-public/basstler/pull/487">#487</a>, <a href="https://github.com/KAOS-public/basstler/pull/488">#488</a>, <a href="https://github.com/KAOS-public/basstler/pull/489">#489</a>, <a href="https://github.com/KAOS-public/basstler/pull/490">#490</a>, <a href="https://github.com/KAOS-public/basstler/pull/491">#491</a>, <a href="https://github.com/KAOS-public/basstler/pull/492">#492</a>, <a href="https://github.com/KAOS-public/basstler/pull/493">#493</a>, <a href="https://github.com/KAOS-public/basstler/pull/494">#494</a>, <a href="https://github.com/KAOS-public/basstler/pull/495">#495</a></p>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/559">#559</a> Make check-setup.sh a call of basstler setup check <span class="quiet">2,912 lines, opened 22 Dec</span>
+<ul>
+<li>2,912 lines in 41 files; one sitting is about 1,500.</li>
+<li>Its folders cut it into 3 parts: packages: basstler, core (1,169 lines), packages/notes, plugin (1,369 lines), test_support (374 lines). Which part needs which is not known.</li>
+</ul>
+<p class="behind">Behind it: <a href="https://github.com/KAOS-public/basstler/pull/600">#600</a>, <a href="https://github.com/KAOS-public/basstler/pull/601">#601</a>, <a href="https://github.com/KAOS-public/basstler/pull/602">#602</a>, <a href="https://github.com/KAOS-public/basstler/pull/603">#603</a>, <a href="https://github.com/KAOS-public/basstler/pull/604">#604</a>, <a href="https://github.com/KAOS-public/basstler/pull/605">#605</a></p>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/212">#212</a> Theme and colour options for the plan site, chosen on the page and set as site defaults <span class="quiet">4,111 lines, opened 13 Nov</span>
+<ul>
+<li>4,111 lines in 60 files; one sitting is about 1,500.</li>
+<li>Its folders cut it into 5 parts: docs, plugin (192 lines), src/basstler: locations.py, plan_site (1,371 lines), src/basstler/templates: artwork, fonts, hub.html (1,020 lines), src/basstler/templates: site.css, site_appearance.js, site_click_burst.js and 3 more (849 lines), tests (679 lines). Which part needs which is not known.</li>
+<li>Conflicts with main in 191 of its 4,111 lines: hub.py, hub_page.py, plan_page.py and 7 more.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/349">#349</a> Keep a private repository&#39;s plans in a comment on each plan&#39;s tracking issue <span class="quiet">2,425 lines, opened 30 Nov</span>
+<ul>
+<li>2,425 lines in 29 files; one sitting is about 1,500.</li>
+<li>Its folders cut it into 2 parts: .github, packages/basstler, packages/core and 2 more (1,372 lines), packages/hub/tests, plugin, test_support (1,053 lines). Which part needs which is not known.</li>
+<li>Conflicts with main in 317 of its 2,425 lines: test_plan_updates_since.py, plugin.py, issue.py and 9 more.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/370">#370</a> Refuse an issue whose body follows none of the repository&#39;s forms <span class="quiet">2,209 lines, opened 3 Dec</span>
+<ul>
+<li>2,209 lines in 39 files; one sitting is about 1,500.</li>
+<li>Its folders cut it into 2 parts: packages: core, github/pyproject.toml, github/src (1,194 lines), packages/github/tests, packages/hub, plugin and 1 more (1,015 lines). Which part needs which is not known.</li>
+<li>Conflicts with main in 46 of its 2,209 lines: post.py, attach_approval.py, entry_point_approval.py and 2 more.</li>
+</ul>
+</li>
+</ul>
+</details>
+<details style="--mover: var(--YOU)">
+<summary>
+<span class="count">3</span>
+<h2>Decide each experiment</h2>
+<span class="why">Their own description says they never merge. Carry the result over, or close them?</span>
+<span class="measure"><span class="bar" style="width: 11.6%"></span><span>31,738 lines. Settles 3 and lets 1 more go on.</span></span>
+</summary>
+<ul class="members">
+<li><a href="https://github.com/KAOS-public/basstler/pull/235">#235</a> Experiment: goal paths, an ordered path of plan items to an outcome <span class="quiet">9,202 lines, opened 16 Nov</span>
+<ul>
+<li>Its description says: “**Experiment sandbox, never merged.** Plan `goal-paths`, item `experiment`, tracking issue #231. Once the design is accepted this branch is split into one reviewable pull request per part.”</li>
+</ul>
+<p class="behind">Behind it: <a href="https://github.com/KAOS-public/basstler/pull/381">#381</a></p>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/396">#396</a> Experiment: flows as code on the mandate flow <span class="quiet">10,315 lines, opened 4 Dec</span>
+<ul>
+<li>Its description says: “**Experiment sandbox, never merged.** Plan `flows-as-code`, item `experiment`, tracking issue #360. If the verdict accepts the design, this branch is split into one reviewable pull request per part, as #235 is for goal paths.”</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/382">#382</a> Port the goal-paths experiment onto main <span class="quiet">9,601 lines, opened 4 Dec</span>
+<ul>
+<li>Its description says: “**Draft, not meant to merge itself.** The plan&#39;s later parts carve this tree into stacked pull requests; #235 stays open.”</li>
+</ul>
+</li>
+</ul>
+</details>
+<details style="--mover: var(--YOU)">
+<summary>
+<span class="count">8</span>
+<h2>Rebuild or drop each</h2>
+<span class="why">What landed since changed much of the same code. Is each still wanted?</span>
+<span class="measure"><span class="bar" style="width: 5.7%"></span><span>15,463 lines. Settles 8 and lets 2 more go on; 7 wait behind those.</span></span>
+</summary>
+<ul class="members">
+<li><a href="https://github.com/KAOS-public/basstler/pull/371">#371</a> Split kickoff into pull-request-kickoff and plan-item-kickoff; check a worktree&#39;s imports <span class="quiet">472 lines, opened 3 Dec</span>
+<ul>
+<li>Conflicts with main in 3 of the 14 files it changes, and in 29% of its lines.</li>
+<li>Landed there since: #523, #485, #450 and 4 more.</li>
+<li>Dropping it loses 148 lines that main has nowhere, of the 149 it brought.</li>
+</ul>
+<p class="behind">Behind it: <a href="https://github.com/KAOS-public/basstler/pull/372">#372</a>, <a href="https://github.com/KAOS-public/basstler/pull/374">#374</a></p>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/455">#455</a> Plan items: a claim field, read and validated with the manifest <span class="quiet">382 lines, opened 18 Dec</span>
+<ul>
+<li>Conflicts with main in 3 of the 10 files it changes, and in 51% of its lines.</li>
+<li>Landed there since: #597, #545, #544 and 2 more.</li>
+<li>Dropping it loses 147 lines that main has nowhere, of the 147 it brought.</li>
+</ul>
+<p class="behind">Behind it: <a href="https://github.com/KAOS-public/basstler/pull/456">#456</a>, <a href="https://github.com/KAOS-public/basstler/pull/457">#457</a>, <a href="https://github.com/KAOS-public/basstler/pull/458">#458</a>, <a href="https://github.com/KAOS-public/basstler/pull/459">#459</a>, <a href="https://github.com/KAOS-public/basstler/pull/460">#460</a>, <a href="https://github.com/KAOS-public/basstler/pull/461">#461</a>, <a href="https://github.com/KAOS-public/basstler/pull/462">#462</a></p>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/315">#315</a> Add agentic loops, and mark every pull request a session pushed viewed <span class="quiet">2,477 lines, opened 25 Nov</span>
+<ul>
+<li>Conflicts with main in 10 of the 34 files it changes, and in 50% of its lines.</li>
+<li>Landed there since: #597, #553, #552 and 31 more.</li>
+<li>Dropping it loses 792 lines that main has nowhere, of the 808 it brought.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/328">#328</a> Split a pull request after every push, adding commits rather than rewriting <span class="quiet">2,049 lines, opened 27 Nov</span>
+<ul>
+<li>Opened on claude/practical-hawking-nf0g3o, which has 218 commits main lacks and no open pull request.</li>
+<li>Its own part is 2,049 lines in 54 files.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/409">#409</a> Add basstler info: what one plan item is about and how it fits its plan <span class="quiet">1,338 lines, opened 5 Dec</span>
+<ul>
+<li>Conflicts with main in 14 of the 32 files it changes, and in 31% of its lines.</li>
+<li>Landed there since: #597, #523, #450 and 12 more.</li>
+<li>Dropping it loses 520 lines that main has nowhere, of the 524 it brought.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/313">#313</a> Answer the receivers basstler cannot infer with the classes Pyrefly reveals <span class="quiet">1,283 lines, opened 24 Nov</span>
+<ul>
+<li>Opened on review-triage-pyrefly-receivers-base, which has 169 commits main lacks and no open pull request.</li>
+<li>Its own part is 1,283 lines in 30 files.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/383">#383</a> Read a commit&#39;s CI from its workflow runs when check runs are refused <span class="quiet">440 lines, opened 4 Dec</span>
+<ul>
+<li>Conflicts with main in 5 of the 15 files it changes, and in 22% of its lines.</li>
+<li>Landed there since: #597, #553, #551 and 8 more.</li>
+<li>Dropping it loses 151 lines that main has nowhere, of the 152 it brought.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/496">#496</a> A distinct error when a repository&#39;s visibility cannot be read <span class="quiet">112 lines, opened 20 Dec</span>
+<ul>
+<li>Conflicts with main in 3 of the 3 files it changes, and in 95% of its lines.</li>
+<li>Landed there since: #523, #505, #484.</li>
+<li>Dropping it loses 46 lines that main has nowhere, of the 46 it brought.</li>
+</ul>
+</li>
+</ul>
+</details>
+<details style="--mover: var(--SESSIONS)">
+<summary>
+<span class="count">28</span>
+<h2>Let sessions finish them</h2>
+<span class="why">Their checks have to run or be repaired, or a small conflict resolved. Nothing has to be decided.</span>
+<span class="measure"><span class="bar" style="width: 5.4%"></span><span>14,743 lines. Settles 28 and lets 5 more go on; 10 wait behind those.</span></span>
+</summary>
+<ul class="members">
+<li><a href="https://github.com/KAOS-public/basstler/pull/464">#464</a> Give the hooks deciding a tool call one answer to print <span class="quiet">328 lines, opened 18 Dec</span>
+<ul>
+<li>Conflicts with main in 37 of its 328 lines: plugin.py, attach_approval.py, entry_point_approval.py and 2 more.</li>
+</ul>
+<p class="behind">Behind it: <a href="https://github.com/KAOS-public/basstler/pull/465">#465</a>, <a href="https://github.com/KAOS-public/basstler/pull/466">#466</a>, <a href="https://github.com/KAOS-public/basstler/pull/467">#467</a>, <a href="https://github.com/KAOS-public/basstler/pull/468">#468</a>, <a href="https://github.com/KAOS-public/basstler/pull/469">#469</a>, <a href="https://github.com/KAOS-public/basstler/pull/470">#470</a>, <a href="https://github.com/KAOS-public/basstler/pull/471">#471</a>, <a href="https://github.com/KAOS-public/basstler/pull/472">#472</a>, <a href="https://github.com/KAOS-public/basstler/pull/473">#473</a></p>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/477">#477</a> Rename experiment mode to autonomous and keep the mode per repository <span class="quiet">1,430 lines, opened 19 Dec</span>
+<ul>
+<li>Conflicts with main in 4 of its 1,430 lines: personal_notes.py.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/582">#582</a> Compare the plugin&#39;s release with the package&#39;s in a session-start step <span class="quiet">443 lines, opened 23 Dec</span>
+<ul>
+<li>Conflicts with main in 2 of its 443 lines: test_session_start.py.</li>
+<li>Failed checks: Tests passed.</li>
+<li>Checks stopped before they finished: ruff, Actions usage, pytest on Windows (shard 3) and 3 more.</li>
+</ul>
+<p class="behind">Behind it: <a href="https://github.com/KAOS-public/basstler/pull/583">#583</a>, <a href="https://github.com/KAOS-public/basstler/pull/584">#584</a></p>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/350">#350</a> Show the links of a session&#39;s plans and pull requests at every turn&#39;s end <span class="quiet">1,037 lines, opened 30 Nov</span>
+<ul>
+<li>Conflicts with main in 59 of its 1,037 lines: turn_end.py, contribution.py, locations.py.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/245">#245</a> Rename a symbol and relocate an import with reversible code modification actions <span class="quiet">890 lines, opened 17 Nov</span>
+<ul>
+<li>Conflicts with main in 59 of its 890 lines: pyproject.toml, __main__.py, exceptions.py and 1 more.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/578">#578</a> Import only what the hook before a shell command needs <span class="quiet">326 lines, opened 23 Dec</span>
+<ul>
+<li>Failed checks: Tests passed.</li>
+<li>Checks stopped before they finished: pytest on Python 3.12 (lowest-direct versions) / pytest (shard 3), pytest on Python 3.12 (lowest-direct versions) / pytest (shard 1), pytest on Python 3.12 (lowest-direct versions) / pytest (shard 2) and 8 more.</li>
+</ul>
+<p class="behind">Behind it: <a href="https://github.com/KAOS-public/basstler/pull/579">#579</a>, <a href="https://github.com/KAOS-public/basstler/pull/580">#580</a></p>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/581">#581</a> Move the default branch&#39;s files with it in another worktree <span class="quiet">239 lines, opened 23 Dec</span>
+<ul>
+<li>Failed checks: Tests passed.</li>
+<li>Checks stopped before they finished: Actions usage.</li>
+</ul>
+<p class="behind">Behind it: <a href="https://github.com/KAOS-public/basstler/pull/573">#573</a></p>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/596">#596</a> Keep generated sections out of notes whose last line does not end <span class="quiet">47 lines, opened 23 Dec</span>
+<ul>
+<li>Failed checks: Tests passed.</li>
+<li>Checks stopped before they finished: pytest on Python 3.13 (locked versions) / pytest (shard 2), pytest on Python 3.12 (lowest-direct versions) / pytest (shard 1), pytest on Python 3.12 (lowest-direct versions) / pytest (shard 3) and 6 more.</li>
+</ul>
+<p class="behind">Behind it: <a href="https://github.com/KAOS-public/basstler/pull/598">#598</a></p>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/347">#347</a> Propose a structural plan change as a template naming each edit <span class="quiet">552 lines, opened 29 Nov</span>
+<ul>
+<li>Conflicts with main only where both sides add lines, a folder was moved or a script writes the file: exceptions.py.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/599">#599</a> Edit a plan&#39;s items however they are written, and refuse a new plan without any <span class="quiet">537 lines, opened 23 Dec</span>
+<ul>
+<li>Conflicts with main in 6 of its 537 lines: size_limits.py, test_size_limits.py.</li>
+<li>Failed checks: Tests passed.</li>
+<li>Checks stopped before they finished: ruff, Actions usage.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/561">#561</a> Show more forms of an address redacted <span class="quiet">488 lines, opened 23 Dec</span>
+<ul>
+<li>Failed checks: Tests passed.</li>
+<li>Checks stopped before they finished: ruff, Actions usage.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/585">#585</a> Read and write files through git unchanged <span class="quiet">296 lines, opened 23 Dec</span>
+<ul>
+<li>Failed checks: Tests passed.</li>
+<li>Checks stopped before they finished: ruff, Actions usage.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/569">#569</a> Hand a stacked pull request back to its owner only once <span class="quiet">217 lines, opened 23 Dec</span>
+<ul>
+<li>Failed checks: Tests passed.</li>
+<li>Checks stopped before they finished: pytest on Python 3.12 (lowest-direct versions) / pytest (shard 3), pytest on Python 3.13 (locked versions) / pytest (shard 2), pytest on Python 3.12 (lowest-direct versions) / pytest (shard 2) and 5 more.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/592">#592</a> Source the hooks&#39; configuration with 7 programs instead of 17 <span class="quiet">187 lines, opened 23 Dec</span>
+<ul>
+<li>Failed checks: Tests passed.</li>
+<li>Checks stopped before they finished: pytest on Python 3.13 (locked versions) / pytest (shard 1), pytest on Python 3.12 (lowest-direct versions) / pytest (shard 2), pytest on Python 3.13 (locked versions) / pytest (shard 3) and 3 more.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/593">#593</a> Parse each module once when looking for new package crossings <span class="quiet">185 lines, opened 23 Dec</span>
+<ul>
+<li>Failed checks: Tests passed.</li>
+<li>Checks stopped before they finished: ruff, Actions usage.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/607">#607</a> Copy the fork checkout tests start from instead of building it <span class="quiet">180 lines, opened 23 Dec</span>
+<ul>
+<li>Conflicts with main only where both sides add lines, a folder was moved or a script writes the file: conftest.py.</li>
+<li>Failed checks: Tests passed.</li>
+<li>Checks stopped before they finished: Actions usage, ruff.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/610">#610</a> Say when the notes branch could not be read instead of that it doesn&#39;t exist <span class="quiet">160 lines, opened 23 Dec</span>
+<ul>
+<li>Failed checks: Tests passed.</li>
+<li>Checks stopped before they finished: Actions usage, ruff.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/594">#594</a> Notice in a checkout that a registered entry point is not installed yet <span class="quiet">159 lines, opened 23 Dec</span>
+<ul>
+<li>Failed checks: Tests passed.</li>
+<li>Checks stopped before they finished: ruff, Actions usage.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/606">#606</a> Prepare a scratch repository for tests with fewer processes <span class="quiet">145 lines, opened 23 Dec</span>
+<ul>
+<li>Failed checks: Tests passed.</li>
+<li>Checks stopped before they finished: Actions usage, ruff.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/591">#591</a> Accept an encoding passed by position <span class="quiet">114 lines, opened 23 Dec</span>
+<ul>
+<li>Failed checks: Tests passed.</li>
+<li>Checks stopped before they finished: ruff, Actions usage.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/609">#609</a> Keep the tests of the built release in one shard <span class="quiet">95 lines, opened 23 Dec</span>
+<ul>
+<li>Failed checks: Tests passed.</li>
+<li>Checks stopped before they finished: pytest on Python 3.12 (lowest-direct versions) / pytest (shard 3), pytest on Python 3.12 (lowest-direct versions) / pytest (shard 0), pytest on Python 3.13 (locked versions) / pytest (shard 0) and 5 more.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/588">#588</a> Keep a plan page as wide as the phone it is read on <span class="quiet">94 lines, opened 23 Dec</span>
+<ul>
+<li>Failed checks: Tests passed.</li>
+<li>Checks stopped before they finished: Actions usage, ruff.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/590">#590</a> Open a link to an item whose name is not plain ASCII <span class="quiet">65 lines, opened 23 Dec</span>
+<ul>
+<li>Failed checks: Tests passed.</li>
+<li>Checks stopped before they finished: Actions usage, ruff.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/586">#586</a> Restore a copy button&#39;s label after a second click <span class="quiet">33 lines, opened 23 Dec</span>
+<ul>
+<li>Failed checks: Tests passed.</li>
+<li>Checks stopped before they finished: Actions usage, ruff.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/587">#587</a> Pick a model with the keyboard on a plan page <span class="quiet">29 lines, opened 23 Dec</span>
+<ul>
+<li>Failed checks: Tests passed.</li>
+<li>Checks stopped before they finished: ruff, Actions usage.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/589">#589</a> Say on its card why a repository was left out <span class="quiet">28 lines, opened 23 Dec</span>
+<ul>
+<li>Failed checks: Tests passed.</li>
+<li>Checks stopped before they finished: Actions usage, ruff.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/608">#608</a> Run the Windows tests as eight shards <span class="quiet">14 lines, opened 23 Dec</span>
+<ul>
+<li>Failed checks: Tests passed.</li>
+<li>Checks stopped before they finished: pytest on Python 3.13 (locked versions) / pytest (shard 3), pytest on Python 3.13 (locked versions) / pytest (shard 1), pytest on Python 3.12 (lowest-direct versions) / pytest (shard 2) and 5 more.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/570">#570</a> Fix a session start test that joined a thread before it had started <span class="quiet">4 lines, opened 23 Dec</span>
+<ul>
+<li>Failed checks: Tests passed.</li>
+<li>Checks stopped before they finished: pytest on Python 3.12 (lowest-direct versions) / pytest (shard 2), pytest on Python 3.13 (locked versions) / pytest (shard 1), pytest on Python 3.13 (locked versions) / pytest (shard 3) and 5 more.</li>
+</ul>
+</li>
+</ul>
+</details>
+<details style="--mover: var(--YOU)">
+<summary>
+<span class="count">5</span>
+<h2>Close them</h2>
+<span class="why">Everything they change is on the default branch or in the pull request named.</span>
+<span class="measure"><span class="bar" style="width: 1.0%"></span><span>2,679 lines. Settles 5.</span></span>
+</summary>
+<ul class="members">
+<li><a href="https://github.com/KAOS-public/basstler/pull/376">#376</a> Group a goal&#39;s path into milestones <span class="quiet">1,461 lines, opened 3 Dec</span>
+<ul>
+<li>Every one of its commits is in #381.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/378">#378</a> Share a goal&#39;s milestones out into lanes, each with its owner <span class="quiet">454 lines, opened 3 Dec</span>
+<ul>
+<li>Every one of its commits is in #381.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/377">#377</a> Let a goal make a milestone wait for another beyond its plans <span class="quiet">303 lines, opened 3 Dec</span>
+<ul>
+<li>Every one of its commits is in #381.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/379">#379</a> Let a goal carry a description, links and a note on each milestone <span class="quiet">233 lines, opened 3 Dec</span>
+<ul>
+<li>Every one of its commits is in #381.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/380">#380</a> Filter a goal page&#39;s milestones and count them by state <span class="quiet">228 lines, opened 3 Dec</span>
+<ul>
+<li>Every one of its commits is in #381.</li>
+</ul>
+</li>
+</ul>
+</details>
+<details style="--mover: var(--YOU)">
+<summary>
+<span class="count">5</span>
+<h2>Land them as one tested batch</h2>
+<span class="why">Each merges cleanly, its checks passed, and it can be read in one sitting.</span>
+<span class="measure"><span class="bar" style="width: 0.8%"></span><span>2,097 lines. Settles 5.</span></span>
+</summary>
+<ul class="members">
+<li><a href="https://github.com/KAOS-public/basstler/pull/480">#480</a> Let a person&#39;s model scale be their own table of model and effort <span class="quiet">675 lines, opened 19 Dec</span>
+<ul>
+<li>Merges cleanly into main, and its checks passed.</li>
+<li>Landed on main after the state they ran on: 16.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/500">#500</a> Add the decision kind and its catalogue <span class="quiet">449 lines, opened 20 Dec</span>
+<ul>
+<li>Merges cleanly into main, and its checks passed.</li>
+<li>Landed on main after the state they ran on: 16.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/543">#543</a> Leave paths given to PATH or PYTHONPATH as native text <span class="quiet">428 lines, opened 22 Dec</span>
+<ul>
+<li>Merges cleanly into main, and its checks passed.</li>
+<li>Landed on main after the state they ran on: 16.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/454">#454</a> Print the create-session call that starts an item under an orchestrator <span class="quiet">276 lines, opened 18 Dec</span>
+<ul>
+<li>Merges cleanly into main, and its checks passed.</li>
+<li>Landed on main after the state they ran on: 60.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/595">#595</a> Install the test environments while the first suite runs <span class="quiet">269 lines, opened 23 Dec</span>
+<ul>
+<li>Merges cleanly into main, and its checks passed.</li>
+<li>Landed on main after the state they ran on: 1.</li>
+</ul>
+</li>
+</ul>
+</details>
+<details style="--mover: var(--NOBODY)">
+<summary>
+<span class="count">61</span>
+<h2>Leave them</h2>
+<span class="why">Each builds on another one here and moves when that one does.</span>
+</summary>
+<ul class="members">
+<li><a href="https://github.com/KAOS-public/basstler/pull/495">#495</a> Split proven mechanical changes out of a pull request, and leave one sample per rename <span class="quiet">5,638 lines, opened 19 Dec</span>
+<ul>
+<li>Opened on the branch of #492.</li>
+<li>5 have to land before it, #486 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/487">#487</a> Review triage: prove keyword-argument changes mechanical <span class="quiet">4,588 lines, opened 19 Dec</span>
+<ul>
+<li>Opened on the branch of #486.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/238">#238</a> Experiments package: compare receiver inference with mypy, pyright and Pyrefly <span class="quiet">3,849 lines, opened 16 Nov</span>
+<ul>
+<li>Opened on the branch of #495.</li>
+<li>6 have to land before it, #486 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/488">#488</a> Review triage: prove a rename of a module-level binding or class attribute mechanical <span class="quiet">3,757 lines, opened 19 Dec</span>
+<ul>
+<li>Opened on the branch of #487.</li>
+<li>2 have to land before it, #486 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/491">#491</a> Review triage: prove a rule fix mechanical by recomputing it on the base <span class="quiet">3,074 lines, opened 19 Dec</span>
+<ul>
+<li>Opened on the branch of #490.</li>
+<li>4 have to land before it, #486 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/381">#381</a> Goal features integration: milestones, waits, lanes, description and page filters <span class="quiet">2,620 lines, opened 3 Dec</span>
+<ul>
+<li>Opened on the branch of #235.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/374">#374</a> Work on GitHub issues through /work-on <span class="quiet">2,314 lines, opened 3 Dec</span>
+<ul>
+<li>Opened on the branch of #372.</li>
+<li>2 have to land before it, #371 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/490">#490</a> Make review triage faster, show its progress and keep mark-viewed quiet <span class="quiet">2,213 lines, opened 19 Dec</span>
+<ul>
+<li>Opened on the branch of #488.</li>
+<li>3 have to land before it, #486 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/372">#372</a> Add /work-on, routed to the kickoff or resolve skill by recorded state <span class="quiet">1,795 lines, opened 3 Dec</span>
+<ul>
+<li>Opened on the branch of #371.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/306">#306</a> Review triage: prove a property read turned into a method call mechanical <span class="quiet">1,740 lines, opened 23 Nov</span>
+<ul>
+<li>Opened on the branch of #305.</li>
+<li>5 have to land before it, #299 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/302">#302</a> Review triage: prove a class attribute moved into a like class mechanical where it is read <span class="quiet">1,591 lines, opened 23 Nov</span>
+<ul>
+<li>Opened on the branch of #301.</li>
+<li>2 have to land before it, #299 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/492">#492</a> Review triage: prove a file mechanical by replaying the code modification plan its commit recorded <span class="quiet">1,392 lines, opened 19 Dec</span>
+<ul>
+<li>Opened on the branch of #490.</li>
+<li>4 have to land before it, #486 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/303">#303</a> Review triage: triage each file from where the viewer last viewed it <span class="quiet">1,352 lines, opened 23 Nov</span>
+<ul>
+<li>Opened on the branch of #302.</li>
+<li>3 have to land before it, #299 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/304">#304</a> Review triage: prove a definition moved under a new name mechanical by which head definition reproduces it <span class="quiet">1,037 lines, opened 23 Nov</span>
+<ul>
+<li>Opened on the branch of #302.</li>
+<li>3 have to land before it, #299 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/309">#309</a> Mark viewed for every reviewer, on their own schedule <span class="quiet">622 lines, opened 23 Nov</span>
+<ul>
+<li>Opened on the branch of #303.</li>
+<li>4 have to land before it, #299 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/467">#467</a> Share what a hook step kind needs before adding a second one <span class="quiet">611 lines, opened 18 Dec</span>
+<ul>
+<li>Opened on the branch of #466.</li>
+<li>3 have to land before it, #464 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/457">#457</a> Plan items: save-plan refuses changes to another holder&#39;s claim <span class="quiet">602 lines, opened 18 Dec</span>
+<ul>
+<li>Opened on the branch of #456.</li>
+<li>2 have to land before it, #455 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/604">#604</a> Find and fetch a session&#39;s notes in one process, asking no remote twice <span class="quiet">595 lines, opened 23 Dec</span>
+<ul>
+<li>Opened on the branch of #603.</li>
+<li>5 have to land before it, #559 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/583">#583</a> Remove abandoned environments in a session-start step <span class="quiet">584 lines, opened 23 Dec</span>
+<ul>
+<li>Opened on the branch of #582.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/598">#598</a> Merge what another session saved into notes and progress <span class="quiet">572 lines, opened 23 Dec</span>
+<ul>
+<li>Holds the commits of #596, though it is opened on main.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/603">#603</a> Follow the pointer to the notes&#39; repository in Python <span class="quiet">566 lines, opened 23 Dec</span>
+<ul>
+<li>Opened on the branch of #602.</li>
+<li>4 have to land before it, #559 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/318">#318</a> Name the reason for every file that needs review <span class="quiet">559 lines, opened 25 Nov</span>
+<ul>
+<li>Opened on the branch of #317.</li>
+<li>9 have to land before it, #299 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/458">#458</a> Plan items: tell whether a claim&#39;s holder still shows signs of life <span class="quiet">533 lines, opened 18 Dec</span>
+<ul>
+<li>Opened on the branch of #457.</li>
+<li>3 have to land before it, #455 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/473">#473</a> Add basstler hooks check, failing where the hooks are not live <span class="quiet">522 lines, opened 18 Dec</span>
+<ul>
+<li>Opened on the branch of #472.</li>
+<li>9 have to land before it, #464 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/461">#461</a> Plan items: sort a plan&#39;s claims into yours, others&#39;, stale and not checked <span class="quiet">496 lines, opened 18 Dec</span>
+<ul>
+<li>Opened on the branch of #460.</li>
+<li>6 have to land before it, #455 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/465">#465</a> Let playbook steps refuse a tool call <span class="quiet">478 lines, opened 18 Dec</span>
+<ul>
+<li>Opened on the branch of #464.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/301">#301</a> Review triage: resolve a namespace package&#39;s modules by their project&#39;s src directory <span class="quiet">468 lines, opened 23 Nov</span>
+<ul>
+<li>Opened on the branch of #299.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/456">#456</a> Plan items: release a claim when its item is not started or done <span class="quiet">467 lines, opened 18 Dec</span>
+<ul>
+<li>Opened on the branch of #455.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/459">#459</a> Plan items: a save may take a stale claim, recording the claim it took <span class="quiet">465 lines, opened 18 Dec</span>
+<ul>
+<li>Opened on the branch of #458.</li>
+<li>4 have to land before it, #455 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/466">#466</a> Run the playbook&#39;s tool-call steps before a tool call <span class="quiet">461 lines, opened 18 Dec</span>
+<ul>
+<li>Opened on the branch of #465.</li>
+<li>2 have to land before it, #464 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/471">#471</a> Let a turn-end step keep the turn going once when it breaks <span class="quiet">456 lines, opened 18 Dec</span>
+<ul>
+<li>Opened on the branch of #470.</li>
+<li>7 have to land before it, #464 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/311">#311</a> Prove an import respelled to the module a re-export reads from <span class="quiet">438 lines, opened 24 Nov</span>
+<ul>
+<li>Opened on the branch of #307.</li>
+<li>7 have to land before it, #299 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/324">#324</a> Read a signature through a decorator returning a forwarding wrapper <span class="quiet">438 lines, opened 27 Nov</span>
+<ul>
+<li>Opened on the branch of #322.</li>
+<li>10 have to land before it, #299 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/323">#323</a> Count docstrings gained or lost as mechanical where a rule says so <span class="quiet">423 lines, opened 25 Nov</span>
+<ul>
+<li>Opened on the branch of #318.</li>
+<li>10 have to land before it, #299 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/472">#472</a> Stamp at each session&#39;s start which hooks are live in it <span class="quiet">420 lines, opened 18 Dec</span>
+<ul>
+<li>Opened on the branch of #471.</li>
+<li>8 have to land before it, #464 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/573">#573</a> Leave a stack&#39;s branch alone while another worktree has it checked out <span class="quiet">420 lines, opened 23 Dec</span>
+<ul>
+<li>Holds the commits of #581, though it is opened on main.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/584">#584</a> Look for missing dependencies in a session-start step <span class="quiet">394 lines, opened 23 Dec</span>
+<ul>
+<li>Opened on the branch of #583.</li>
+<li>2 have to land before it, #582 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/579">#579</a> Register each turn-end step on its own <span class="quiet">350 lines, opened 23 Dec</span>
+<ul>
+<li>Opened on the branch of #578.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/320">#320</a> Judge python examples in docstrings as code <span class="quiet">346 lines, opened 25 Nov</span>
+<ul>
+<li>Opened on the branch of #318.</li>
+<li>10 have to land before it, #299 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/468">#468</a> Add record steps that write down what a tool call did <span class="quiet">344 lines, opened 18 Dec</span>
+<ul>
+<li>Opened on the branch of #467.</li>
+<li>4 have to land before it, #464 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/469">#469</a> Run the playbook&#39;s record steps after a tool call <span class="quiet">317 lines, opened 18 Dec</span>
+<ul>
+<li>Opened on the branch of #468.</li>
+<li>5 have to land before it, #464 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/600">#600</a> Fetch and read the notes in Python in setup and the plan commands <span class="quiet">304 lines, opened 23 Dec</span>
+<ul>
+<li>Opened on the branch of #559.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/470">#470</a> Record each prompt the user submits through playbook steps <span class="quiet">303 lines, opened 18 Dec</span>
+<ul>
+<li>Opened on the branch of #469.</li>
+<li>6 have to land before it, #464 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/312">#312</a> Keep the files seen viewed on the personal-notes branch <span class="quiet">297 lines, opened 24 Nov</span>
+<ul>
+<li>Opened on the branch of #303.</li>
+<li>4 have to land before it, #299 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/601">#601</a> Read the stack settings from the notes the session start fetched <span class="quiet">289 lines, opened 23 Dec</span>
+<ul>
+<li>Opened on the branch of #600.</li>
+<li>2 have to land before it, #559 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/300">#300</a> Install basstler from a clone of its workspace in review-triage.sh <span class="quiet">277 lines, opened 23 Nov</span>
+<ul>
+<li>Opened on the branch of #489.</li>
+<li>4 have to land before it, #486 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/489">#489</a> Test review-triage.sh taking a pull request URL and marking files viewed from a fresh clone <span class="quiet">250 lines, opened 19 Dec</span>
+<ul>
+<li>Opened on the branch of #488.</li>
+<li>3 have to land before it, #486 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/580">#580</a> Import only the steps a turn&#39;s end runs <span class="quiet">189 lines, opened 23 Dec</span>
+<ul>
+<li>Opened on the branch of #579.</li>
+<li>2 have to land before it, #578 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/602">#602</a> Stop session start&#39;s own notes fetches after 10 seconds <span class="quiet">164 lines, opened 23 Dec</span>
+<ul>
+<li>Opened on the branch of #601.</li>
+<li>3 have to land before it, #559 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/462">#462</a> Plan items: session start lists every plan&#39;s claims <span class="quiet">150 lines, opened 18 Dec</span>
+<ul>
+<li>Opened on the branch of #461.</li>
+<li>7 have to land before it, #455 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/319">#319</a> Prove keyword arguments pytest.raises passes on to its callable <span class="quiet">147 lines, opened 25 Nov</span>
+<ul>
+<li>Opened on the branch of #317.</li>
+<li>9 have to land before it, #299 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/308">#308</a> Review triage: give a reassigned parameter its annotated class before the reassignment <span class="quiet">122 lines, opened 23 Nov</span>
+<ul>
+<li>Opened on the branch of #305.</li>
+<li>5 have to land before it, #299 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/322">#322</a> Read a signature through a decorator the commit defines as an identity <span class="quiet">121 lines, opened 25 Nov</span>
+<ul>
+<li>Opened on the branch of #317.</li>
+<li>9 have to land before it, #299 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/605">#605</a> Record merged plan items from the notes the session start fetched <span class="quiet">110 lines, opened 23 Dec</span>
+<ul>
+<li>Opened on the branch of #604.</li>
+<li>6 have to land before it, #559 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/326">#326</a> Push the triage&#39;s viewed checkpoints with the GitHub credential or over SSH <span class="quiet">103 lines, opened 27 Nov</span>
+<ul>
+<li>Opened on the branch of #488.</li>
+<li>3 have to land before it, #486 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/317">#317</a> Prove an import added only for an identity decorator <span class="quiet">102 lines, opened 25 Nov</span>
+<ul>
+<li>Opened on the branch of #311.</li>
+<li>8 have to land before it, #299 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/494">#494</a> Review triage: a Python module that does not parse needs review <span class="quiet">92 lines, opened 19 Dec</span>
+<ul>
+<li>Opened on the branch of #491.</li>
+<li>5 have to land before it, #486 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/460">#460</a> Plan items: the plan page shows who holds each item <span class="quiet">88 lines, opened 18 Dec</span>
+<ul>
+<li>Opened on the branch of #459.</li>
+<li>5 have to land before it, #455 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/307">#307</a> Review triage: report the reasons of the judgment that renamed a file&#39;s members <span class="quiet">75 lines, opened 23 Nov</span>
+<ul>
+<li>Opened on the branch of #306.</li>
+<li>6 have to land before it, #299 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/493">#493</a> Review triage: prove binding renames in Markdown code blocks <span class="quiet">74 lines, opened 19 Dec</span>
+<ul>
+<li>Opened on the branch of #488.</li>
+<li>3 have to land before it, #486 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/305">#305</a> Review triage: keep reason line numbers right in files whose module documentation is left out <span class="quiet">66 lines, opened 23 Nov</span>
+<ul>
+<li>Opened on the branch of #304.</li>
+<li>4 have to land before it, #299 first.</li>
+</ul>
+</li>
+</ul>
+</details>
+</div>
+<p class="quiet" style="margin-top: 14px">Open a row for its pull requests and what a script found for each. Read 2026-12-23 09:08 UTC. The page only proposes; nothing was changed.</p>
+</main>
+</body>
+</html>

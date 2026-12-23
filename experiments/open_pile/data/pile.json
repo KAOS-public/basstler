@@ -1,0 +1,1956 @@
+{
+ "repository": "KAOS-public/basstler",
+ "read_at": "2026-12-23T09:08:09+00:00",
+ "answers": 19,
+ "pull_requests": [
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/212",
+   "number": 212,
+   "title": "Theme and colour options for the plan site, chosen on the page and set as site defaults",
+   "created_at": "2026-11-13T13:55:31Z",
+   "head_commit": "dbaae91c241dac65cb10330093cba089e53d963c",
+   "line_count": 4111,
+   "group": "too large",
+   "evidence": [
+    "4,111 lines in 60 files; one sitting is about 1,500.",
+    "Its folders cut it into 5 parts: docs, plugin (192 lines), src/basstler: locations.py, plan_site (1,371 lines), src/basstler/templates: artwork, fonts, hub.html (1,020 lines), src/basstler/templates: site.css, site_appearance.js, site_click_burst.js and 3 more (849 lines), tests (679 lines). Which part needs which is not known.",
+    "Conflicts with main in 191 of its 4,111 lines: hub.py, hub_page.py, plan_page.py and 7 more."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/235",
+   "number": 235,
+   "title": "Experiment: goal paths, an ordered path of plan items to an outcome",
+   "created_at": "2026-11-16T00:20:04Z",
+   "head_commit": "8a5765da1bc04779657b4af56ff708871e42ccdb",
+   "line_count": 9202,
+   "group": "never merges",
+   "evidence": [
+    "Its description says: \u201c**Experiment sandbox, never merged.** Plan `goal-paths`, item `experiment`, tracking issue #231. Once the design is accepted this branch is split into one reviewable pull request per part.\u201d"
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/238",
+   "number": 238,
+   "title": "Experiments package: compare receiver inference with mypy, pyright and Pyrefly",
+   "created_at": "2026-11-16T12:56:17Z",
+   "head_commit": "da970d1df0a46b101ad7151e4aa6f0e612d97c86",
+   "line_count": 3849,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #495.",
+    "6 have to land before it, #486 first."
+   ],
+   "waits_for": [
+    495,
+    492,
+    490,
+    488,
+    487,
+    486
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/245",
+   "number": 245,
+   "title": "Rename a symbol and relocate an import with reversible code modification actions",
+   "created_at": "2026-11-17T09:20:00Z",
+   "head_commit": "932c111c52c7f435b346a7ef472e48d4586738aa",
+   "line_count": 890,
+   "group": "session can finish",
+   "evidence": [
+    "Conflicts with main in 59 of its 890 lines: pyproject.toml, __main__.py, exceptions.py and 1 more."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/299",
+   "number": 299,
+   "title": "Review triage: one branch with every open triage pull request, on main",
+   "created_at": "2026-11-23T12:10:31Z",
+   "head_commit": "4208bfc06efee5f31201c6408c6bd3103a487339",
+   "line_count": 24321,
+   "group": "too large",
+   "evidence": [
+    "24,321 lines in 542 files; one sitting is about 1,500.",
+    "Its folders cut it into 21 parts: AGENTS.md, docs (82 lines), packages: core, git, github and 2 more (1,498 lines), packages: plan, review-triage/pyproject.toml, review-triage/src/basstler/review_triage/base_branch_merges.py and 3 more (1,437 lines), packages/review-triage/src/basstler/review_triage: commit_tree.py, comparison.py, definition_moves.py (1,076 lines), packages/review-triage/src/basstler/review_triage: definitions.py, detection.py, exceptions.py and 1 more (1,289 lines), packages/review-triage/src/basstler/review_triage: keyword_arguments.py, locations.py, mark_file_as_viewed.graphql and 3 more (1,310 lines) and 15 more. Which part needs which is not known.",
+    "Conflicts with main in 2807 of its 24,321 lines: directory_tree.py, package_map.py, commands.py and 34 more."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/300",
+   "number": 300,
+   "title": "Install basstler from a clone of its workspace in review-triage.sh",
+   "created_at": "2026-11-23T12:11:42Z",
+   "head_commit": "01d872e52c524105b60e059bff2c089d969a1a4e",
+   "line_count": 277,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #489.",
+    "4 have to land before it, #486 first."
+   ],
+   "waits_for": [
+    489,
+    488,
+    487,
+    486
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/301",
+   "number": 301,
+   "title": "Review triage: resolve a namespace package's modules by their project's src directory",
+   "created_at": "2026-11-23T12:11:55Z",
+   "head_commit": "eee5dc9998e7e9ca8437e401ef41b009a91da986",
+   "line_count": 468,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #299."
+   ],
+   "waits_for": [
+    299
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/302",
+   "number": 302,
+   "title": "Review triage: prove a class attribute moved into a like class mechanical where it is read",
+   "created_at": "2026-11-23T12:26:21Z",
+   "head_commit": "1ad759e8eec4730a07c041029a6fa345114be2bc",
+   "line_count": 1591,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #301.",
+    "2 have to land before it, #299 first."
+   ],
+   "waits_for": [
+    301,
+    299
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/303",
+   "number": 303,
+   "title": "Review triage: triage each file from where the viewer last viewed it",
+   "created_at": "2026-11-23T12:36:39Z",
+   "head_commit": "68105e9901e1511fad15bfea98dbbc2e04f807c0",
+   "line_count": 1352,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #302.",
+    "3 have to land before it, #299 first."
+   ],
+   "waits_for": [
+    302,
+    301,
+    299
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/304",
+   "number": 304,
+   "title": "Review triage: prove a definition moved under a new name mechanical by which head definition reproduces it",
+   "created_at": "2026-11-23T17:09:46Z",
+   "head_commit": "a330b31c5728fa542fb6d2d756f436c46e63332d",
+   "line_count": 1037,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #302.",
+    "3 have to land before it, #299 first."
+   ],
+   "waits_for": [
+    302,
+    301,
+    299
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/305",
+   "number": 305,
+   "title": "Review triage: keep reason line numbers right in files whose module documentation is left out",
+   "created_at": "2026-11-23T21:43:28Z",
+   "head_commit": "d29f74865e7dc98e15e398be9b1f40614218683f",
+   "line_count": 66,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #304.",
+    "4 have to land before it, #299 first."
+   ],
+   "waits_for": [
+    304,
+    302,
+    301,
+    299
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/306",
+   "number": 306,
+   "title": "Review triage: prove a property read turned into a method call mechanical",
+   "created_at": "2026-11-23T21:43:39Z",
+   "head_commit": "140e2345bfc9434b7b1efb8535d574e604e816d9",
+   "line_count": 1740,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #305.",
+    "5 have to land before it, #299 first."
+   ],
+   "waits_for": [
+    305,
+    304,
+    302,
+    301,
+    299
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/307",
+   "number": 307,
+   "title": "Review triage: report the reasons of the judgment that renamed a file's members",
+   "created_at": "2026-11-23T21:43:48Z",
+   "head_commit": "49b5e83bebbe52a8465844f9c3373c113e19a49a",
+   "line_count": 75,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #306.",
+    "6 have to land before it, #299 first."
+   ],
+   "waits_for": [
+    306,
+    305,
+    304,
+    302,
+    301,
+    299
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/308",
+   "number": 308,
+   "title": "Review triage: give a reassigned parameter its annotated class before the reassignment",
+   "created_at": "2026-11-23T21:43:54Z",
+   "head_commit": "0db6996c8b552acbf3eb6810d473a9662bcea115",
+   "line_count": 122,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #305.",
+    "5 have to land before it, #299 first."
+   ],
+   "waits_for": [
+    305,
+    304,
+    302,
+    301,
+    299
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/309",
+   "number": 309,
+   "title": "Mark viewed for every reviewer, on their own schedule",
+   "created_at": "2026-11-23T22:10:45Z",
+   "head_commit": "aa77c9aee48cc93741ce57d41c69266f3ef6bbf7",
+   "line_count": 622,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #303.",
+    "4 have to land before it, #299 first."
+   ],
+   "waits_for": [
+    303,
+    302,
+    301,
+    299
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/311",
+   "number": 311,
+   "title": "Prove an import respelled to the module a re-export reads from",
+   "created_at": "2026-11-24T02:36:34Z",
+   "head_commit": "a12ff21f1d7c768f7a63e55a5b4ec4cca12e6a33",
+   "line_count": 438,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #307.",
+    "7 have to land before it, #299 first."
+   ],
+   "waits_for": [
+    307,
+    306,
+    305,
+    304,
+    302,
+    301,
+    299
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/312",
+   "number": 312,
+   "title": "Keep the files seen viewed on the personal-notes branch",
+   "created_at": "2026-11-24T02:36:38Z",
+   "head_commit": "9abb1c671e3a7d02548743509d2fd3ad1ee01f26",
+   "line_count": 297,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #303.",
+    "4 have to land before it, #299 first."
+   ],
+   "waits_for": [
+    303,
+    302,
+    301,
+    299
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/313",
+   "number": 313,
+   "title": "Answer the receivers basstler cannot infer with the classes Pyrefly reveals",
+   "created_at": "2026-11-24T02:43:16Z",
+   "head_commit": "40e101778ca5c0da4fe18810b0200c3c4e275b2b",
+   "line_count": 1283,
+   "group": "overtaken",
+   "evidence": [
+    "Opened on review-triage-pyrefly-receivers-base, which has 169 commits main lacks and no open pull request.",
+    "Its own part is 1,283 lines in 30 files."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/315",
+   "number": 315,
+   "title": "Add agentic loops, and mark every pull request a session pushed viewed",
+   "created_at": "2026-11-25T10:31:51Z",
+   "head_commit": "c720755af57982f1eb66704f359f0e44dc433e47",
+   "line_count": 2477,
+   "group": "overtaken",
+   "evidence": [
+    "Conflicts with main in 10 of the 34 files it changes, and in 50% of its lines.",
+    "Landed there since: #597, #553, #552 and 31 more.",
+    "Dropping it loses 792 lines that main has nowhere, of the 808 it brought."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/317",
+   "number": 317,
+   "title": "Prove an import added only for an identity decorator",
+   "created_at": "2026-11-25T16:32:34Z",
+   "head_commit": "cf05bf3e366648e3a531a95edd4b80c0b28fd455",
+   "line_count": 102,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #311.",
+    "8 have to land before it, #299 first."
+   ],
+   "waits_for": [
+    311,
+    307,
+    306,
+    305,
+    304,
+    302,
+    301,
+    299
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/318",
+   "number": 318,
+   "title": "Name the reason for every file that needs review",
+   "created_at": "2026-11-25T16:32:49Z",
+   "head_commit": "f65350a5450fbd40b53492df570a5d61355ec49e",
+   "line_count": 559,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #317.",
+    "9 have to land before it, #299 first."
+   ],
+   "waits_for": [
+    317,
+    311,
+    307,
+    306,
+    305,
+    304,
+    302,
+    301,
+    299
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/319",
+   "number": 319,
+   "title": "Prove keyword arguments pytest.raises passes on to its callable",
+   "created_at": "2026-11-25T17:53:01Z",
+   "head_commit": "2841a9c33349af213f0bce1ff52562850cd7ff59",
+   "line_count": 147,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #317.",
+    "9 have to land before it, #299 first."
+   ],
+   "waits_for": [
+    317,
+    311,
+    307,
+    306,
+    305,
+    304,
+    302,
+    301,
+    299
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/320",
+   "number": 320,
+   "title": "Judge python examples in docstrings as code",
+   "created_at": "2026-11-25T17:58:53Z",
+   "head_commit": "37d83a71316f125568312dcad4a6705214f8d734",
+   "line_count": 346,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #318.",
+    "10 have to land before it, #299 first."
+   ],
+   "waits_for": [
+    318,
+    317,
+    311,
+    307,
+    306,
+    305,
+    304,
+    302,
+    301,
+    299
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/322",
+   "number": 322,
+   "title": "Read a signature through a decorator the commit defines as an identity",
+   "created_at": "2026-11-25T19:30:07Z",
+   "head_commit": "09a7c45c27773dc8c543a9444e10dc45c9c1f2b0",
+   "line_count": 121,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #317.",
+    "9 have to land before it, #299 first."
+   ],
+   "waits_for": [
+    317,
+    311,
+    307,
+    306,
+    305,
+    304,
+    302,
+    301,
+    299
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/323",
+   "number": 323,
+   "title": "Count docstrings gained or lost as mechanical where a rule says so",
+   "created_at": "2026-11-25T19:30:18Z",
+   "head_commit": "1b0712eeeba7e618a14de4d2b439900432fbede3",
+   "line_count": 423,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #318.",
+    "10 have to land before it, #299 first."
+   ],
+   "waits_for": [
+    318,
+    317,
+    311,
+    307,
+    306,
+    305,
+    304,
+    302,
+    301,
+    299
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/324",
+   "number": 324,
+   "title": "Read a signature through a decorator returning a forwarding wrapper",
+   "created_at": "2026-11-27T09:05:01Z",
+   "head_commit": "3accf180a26485589cc95d1448012b7e1e12189f",
+   "line_count": 438,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #322.",
+    "10 have to land before it, #299 first."
+   ],
+   "waits_for": [
+    322,
+    317,
+    311,
+    307,
+    306,
+    305,
+    304,
+    302,
+    301,
+    299
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/326",
+   "number": 326,
+   "title": "Push the triage's viewed checkpoints with the GitHub credential or over SSH",
+   "created_at": "2026-11-27T10:16:11Z",
+   "head_commit": "62b338dfd29f01ef262a5b14e1d68edcb9243c5c",
+   "line_count": 103,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #488.",
+    "3 have to land before it, #486 first."
+   ],
+   "waits_for": [
+    488,
+    487,
+    486
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/328",
+   "number": 328,
+   "title": "Split a pull request after every push, adding commits rather than rewriting",
+   "created_at": "2026-11-27T19:21:47Z",
+   "head_commit": "10d47e44b6a531c21312befe72f3396795f7bf26",
+   "line_count": 2049,
+   "group": "overtaken",
+   "evidence": [
+    "Opened on claude/practical-hawking-nf0g3o, which has 218 commits main lacks and no open pull request.",
+    "Its own part is 2,049 lines in 54 files."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/347",
+   "number": 347,
+   "title": "Propose a structural plan change as a template naming each edit",
+   "created_at": "2026-11-29T21:17:00Z",
+   "head_commit": "06c5d3493911e1f4adca9d7c82dde30d796e8163",
+   "line_count": 552,
+   "group": "session can finish",
+   "evidence": [
+    "Conflicts with main only where both sides add lines, a folder was moved or a script writes the file: exceptions.py."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/349",
+   "number": 349,
+   "title": "Keep a private repository's plans in a comment on each plan's tracking issue",
+   "created_at": "2026-11-30T09:38:54Z",
+   "head_commit": "f23284fffce894bf9b5990bec6ba486e8456bf1a",
+   "line_count": 2425,
+   "group": "too large",
+   "evidence": [
+    "2,425 lines in 29 files; one sitting is about 1,500.",
+    "Its folders cut it into 2 parts: .github, packages/basstler, packages/core and 2 more (1,372 lines), packages/hub/tests, plugin, test_support (1,053 lines). Which part needs which is not known.",
+    "Conflicts with main in 317 of its 2,425 lines: test_plan_updates_since.py, plugin.py, issue.py and 9 more."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/350",
+   "number": 350,
+   "title": "Show the links of a session's plans and pull requests at every turn's end",
+   "created_at": "2026-11-30T10:15:59Z",
+   "head_commit": "250913ce6ad8819cae2979abde4d3d6674130fb5",
+   "line_count": 1037,
+   "group": "session can finish",
+   "evidence": [
+    "Conflicts with main in 59 of its 1,037 lines: turn_end.py, contribution.py, locations.py."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/370",
+   "number": 370,
+   "title": "Refuse an issue whose body follows none of the repository's forms",
+   "created_at": "2026-12-03T20:43:21Z",
+   "head_commit": "8dc2a4d8e6e8c9673be016719666eaa0b5bb929d",
+   "line_count": 2209,
+   "group": "too large",
+   "evidence": [
+    "2,209 lines in 39 files; one sitting is about 1,500.",
+    "Its folders cut it into 2 parts: packages: core, github/pyproject.toml, github/src (1,194 lines), packages/github/tests, packages/hub, plugin and 1 more (1,015 lines). Which part needs which is not known.",
+    "Conflicts with main in 46 of its 2,209 lines: post.py, attach_approval.py, entry_point_approval.py and 2 more."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/371",
+   "number": 371,
+   "title": "Split kickoff into pull-request-kickoff and plan-item-kickoff; check a worktree's imports",
+   "created_at": "2026-12-03T20:55:36Z",
+   "head_commit": "46fb4735e55becf6735da5c9570d532e971aa986",
+   "line_count": 472,
+   "group": "overtaken",
+   "evidence": [
+    "Conflicts with main in 3 of the 14 files it changes, and in 29% of its lines.",
+    "Landed there since: #523, #485, #450 and 4 more.",
+    "Dropping it loses 148 lines that main has nowhere, of the 149 it brought."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/372",
+   "number": 372,
+   "title": "Add /work-on, routed to the kickoff or resolve skill by recorded state",
+   "created_at": "2026-12-03T21:19:03Z",
+   "head_commit": "9cbeb8edf812c233aa6b29610b0128dbb4dcfca7",
+   "line_count": 1795,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #371."
+   ],
+   "waits_for": [
+    371
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/374",
+   "number": 374,
+   "title": "Work on GitHub issues through /work-on",
+   "created_at": "2026-12-03T21:58:17Z",
+   "head_commit": "009d3aea60e8d18a559a3d7e3ffa46dd4d13bc74",
+   "line_count": 2314,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #372.",
+    "2 have to land before it, #371 first."
+   ],
+   "waits_for": [
+    372,
+    371
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/376",
+   "number": 376,
+   "title": "Group a goal's path into milestones",
+   "created_at": "2026-12-03T23:11:04Z",
+   "head_commit": "3a477fef2358ac58f012aa5bc6a8a8b19ae6d818",
+   "line_count": 1461,
+   "group": "already there",
+   "evidence": [
+    "Every one of its commits is in #381."
+   ],
+   "waits_for": [
+    235
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/377",
+   "number": 377,
+   "title": "Let a goal make a milestone wait for another beyond its plans",
+   "created_at": "2026-12-03T23:11:05Z",
+   "head_commit": "d04b4729ed312d7dae19b8474ee8564629975804",
+   "line_count": 303,
+   "group": "already there",
+   "evidence": [
+    "Every one of its commits is in #381."
+   ],
+   "waits_for": [
+    376,
+    235
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/378",
+   "number": 378,
+   "title": "Share a goal's milestones out into lanes, each with its owner",
+   "created_at": "2026-12-03T23:11:07Z",
+   "head_commit": "8cae69d00ec48fb081ebaeabed316db7fc7b482b",
+   "line_count": 454,
+   "group": "already there",
+   "evidence": [
+    "Every one of its commits is in #381."
+   ],
+   "waits_for": [
+    376,
+    235
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/379",
+   "number": 379,
+   "title": "Let a goal carry a description, links and a note on each milestone",
+   "created_at": "2026-12-03T23:11:09Z",
+   "head_commit": "8ff049b785f8dbe22cd1b0a137cbb6bfb504da55",
+   "line_count": 233,
+   "group": "already there",
+   "evidence": [
+    "Every one of its commits is in #381."
+   ],
+   "waits_for": [
+    376,
+    235
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/380",
+   "number": 380,
+   "title": "Filter a goal page's milestones and count them by state",
+   "created_at": "2026-12-03T23:11:10Z",
+   "head_commit": "dd76b8143e894bc585a682cb05f140aa18ad3799",
+   "line_count": 228,
+   "group": "already there",
+   "evidence": [
+    "Every one of its commits is in #381."
+   ],
+   "waits_for": [
+    378,
+    376,
+    235
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/381",
+   "number": 381,
+   "title": "Goal features integration: milestones, waits, lanes, description and page filters",
+   "created_at": "2026-12-03T23:11:12Z",
+   "head_commit": "f0a5551b8eee7a0b63e9835104c38f3c8b71e07d",
+   "line_count": 2620,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #235."
+   ],
+   "waits_for": [
+    235
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/382",
+   "number": 382,
+   "title": "Port the goal-paths experiment onto main",
+   "created_at": "2026-12-04T07:28:45Z",
+   "head_commit": "74c7da04b3f67e1090b87befa5dff0db2a6a799f",
+   "line_count": 9601,
+   "group": "never merges",
+   "evidence": [
+    "Its description says: \u201c**Draft, not meant to merge itself.** The plan's later parts carve this tree into stacked pull requests; #235 stays open.\u201d"
+   ],
+   "waits_for": [
+    235
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/383",
+   "number": 383,
+   "title": "Read a commit's CI from its workflow runs when check runs are refused",
+   "created_at": "2026-12-04T07:30:39Z",
+   "head_commit": "4ce362aafa5f52108a9ec69eb3b09825e1084801",
+   "line_count": 440,
+   "group": "overtaken",
+   "evidence": [
+    "Conflicts with main in 5 of the 15 files it changes, and in 22% of its lines.",
+    "Landed there since: #597, #553, #551 and 8 more.",
+    "Dropping it loses 151 lines that main has nowhere, of the 152 it brought."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/396",
+   "number": 396,
+   "title": "Experiment: flows as code on the mandate flow",
+   "created_at": "2026-12-04T21:59:15Z",
+   "head_commit": "832a67629a031e3b0c0ba1f3680f660c64192fe8",
+   "line_count": 10315,
+   "group": "never merges",
+   "evidence": [
+    "Its description says: \u201c**Experiment sandbox, never merged.** Plan `flows-as-code`, item `experiment`, tracking issue #360. If the verdict accepts the design, this branch is split into one reviewable pull request per part, as #235 is for goal paths.\u201d"
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/409",
+   "number": 409,
+   "title": "Add basstler info: what one plan item is about and how it fits its plan",
+   "created_at": "2026-12-05T12:38:51Z",
+   "head_commit": "fcf57a00fed89d601e0baac3e7101a233bcda354",
+   "line_count": 1338,
+   "group": "overtaken",
+   "evidence": [
+    "Conflicts with main in 14 of the 32 files it changes, and in 31% of its lines.",
+    "Landed there since: #597, #523, #450 and 12 more.",
+    "Dropping it loses 520 lines that main has nowhere, of the 524 it brought."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/454",
+   "number": 454,
+   "title": "Print the create-session call that starts an item under an orchestrator",
+   "created_at": "2026-12-18T14:30:15Z",
+   "head_commit": "b34d898a8e86f40359e491bab0ce37772cb79db4",
+   "line_count": 276,
+   "group": "ready",
+   "evidence": [
+    "Merges cleanly into main, and its checks passed.",
+    "Landed on main after the state they ran on: 60."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/455",
+   "number": 455,
+   "title": "Plan items: a claim field, read and validated with the manifest",
+   "created_at": "2026-12-18T15:35:35Z",
+   "head_commit": "258372c213f1cc459e42233f58b489fd6f530a87",
+   "line_count": 382,
+   "group": "overtaken",
+   "evidence": [
+    "Conflicts with main in 3 of the 10 files it changes, and in 51% of its lines.",
+    "Landed there since: #597, #545, #544 and 2 more.",
+    "Dropping it loses 147 lines that main has nowhere, of the 147 it brought."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/456",
+   "number": 456,
+   "title": "Plan items: release a claim when its item is not started or done",
+   "created_at": "2026-12-18T15:42:52Z",
+   "head_commit": "50d238bb2000bc651162874301a8a69b12249ac8",
+   "line_count": 467,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #455."
+   ],
+   "waits_for": [
+    455
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/457",
+   "number": 457,
+   "title": "Plan items: save-plan refuses changes to another holder's claim",
+   "created_at": "2026-12-18T15:42:53Z",
+   "head_commit": "46bac7d0a106cb82ad5bc99be8c2ccfe90e4d0aa",
+   "line_count": 602,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #456.",
+    "2 have to land before it, #455 first."
+   ],
+   "waits_for": [
+    456,
+    455
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/458",
+   "number": 458,
+   "title": "Plan items: tell whether a claim's holder still shows signs of life",
+   "created_at": "2026-12-18T15:49:55Z",
+   "head_commit": "285f52e397270285645d89f1be3e1fc2c44a30f5",
+   "line_count": 533,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #457.",
+    "3 have to land before it, #455 first."
+   ],
+   "waits_for": [
+    457,
+    456,
+    455
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/459",
+   "number": 459,
+   "title": "Plan items: a save may take a stale claim, recording the claim it took",
+   "created_at": "2026-12-18T15:49:57Z",
+   "head_commit": "729096b4859b0af8c39017f041bc324b4e608e4b",
+   "line_count": 465,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #458.",
+    "4 have to land before it, #455 first."
+   ],
+   "waits_for": [
+    458,
+    457,
+    456,
+    455
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/460",
+   "number": 460,
+   "title": "Plan items: the plan page shows who holds each item",
+   "created_at": "2026-12-18T16:08:24Z",
+   "head_commit": "6f37e939805460d082b8aa85f9d17ae512241ed2",
+   "line_count": 88,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #459.",
+    "5 have to land before it, #455 first."
+   ],
+   "waits_for": [
+    459,
+    458,
+    457,
+    456,
+    455
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/461",
+   "number": 461,
+   "title": "Plan items: sort a plan's claims into yours, others', stale and not checked",
+   "created_at": "2026-12-18T16:08:26Z",
+   "head_commit": "95f2034dc9053f982be3e3e2952feef875da94a6",
+   "line_count": 496,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #460.",
+    "6 have to land before it, #455 first."
+   ],
+   "waits_for": [
+    460,
+    459,
+    458,
+    457,
+    456,
+    455
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/462",
+   "number": 462,
+   "title": "Plan items: session start lists every plan's claims",
+   "created_at": "2026-12-18T16:08:27Z",
+   "head_commit": "a537fdc36f16b0242ab66b556f4af325b4fc5be4",
+   "line_count": 150,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #461.",
+    "7 have to land before it, #455 first."
+   ],
+   "waits_for": [
+    461,
+    460,
+    459,
+    458,
+    457,
+    456,
+    455
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/464",
+   "number": 464,
+   "title": "Give the hooks deciding a tool call one answer to print",
+   "created_at": "2026-12-18T18:01:03Z",
+   "head_commit": "5c826fa9947050b57103e82e234537cfd2cbbb06",
+   "line_count": 328,
+   "group": "session can finish",
+   "evidence": [
+    "Conflicts with main in 37 of its 328 lines: plugin.py, attach_approval.py, entry_point_approval.py and 2 more."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/465",
+   "number": 465,
+   "title": "Let playbook steps refuse a tool call",
+   "created_at": "2026-12-18T18:02:22Z",
+   "head_commit": "ce6c91aac7596929f99774d92196ae2dd459d256",
+   "line_count": 478,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #464."
+   ],
+   "waits_for": [
+    464
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/466",
+   "number": 466,
+   "title": "Run the playbook's tool-call steps before a tool call",
+   "created_at": "2026-12-18T18:03:55Z",
+   "head_commit": "583279cbaafaa21a05a7ce482f42b8fa0dcb79e0",
+   "line_count": 461,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #465.",
+    "2 have to land before it, #464 first."
+   ],
+   "waits_for": [
+    465,
+    464
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/467",
+   "number": 467,
+   "title": "Share what a hook step kind needs before adding a second one",
+   "created_at": "2026-12-18T18:08:54Z",
+   "head_commit": "6882812fc0141b8b2cc4b5f7b0c44711529c5e9c",
+   "line_count": 611,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #466.",
+    "3 have to land before it, #464 first."
+   ],
+   "waits_for": [
+    466,
+    465,
+    464
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/468",
+   "number": 468,
+   "title": "Add record steps that write down what a tool call did",
+   "created_at": "2026-12-18T18:09:42Z",
+   "head_commit": "e025d9377ef170c82a0a29d33efa247da29aa0a3",
+   "line_count": 344,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #467.",
+    "4 have to land before it, #464 first."
+   ],
+   "waits_for": [
+    467,
+    466,
+    465,
+    464
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/469",
+   "number": 469,
+   "title": "Run the playbook's record steps after a tool call",
+   "created_at": "2026-12-18T18:10:22Z",
+   "head_commit": "8860254b29b17d650af3e5dc91114298e1719500",
+   "line_count": 317,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #468.",
+    "5 have to land before it, #464 first."
+   ],
+   "waits_for": [
+    468,
+    467,
+    466,
+    465,
+    464
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/470",
+   "number": 470,
+   "title": "Record each prompt the user submits through playbook steps",
+   "created_at": "2026-12-18T18:12:18Z",
+   "head_commit": "2075e18c4dd72b47ec0af6b76442fd8fb67ac40f",
+   "line_count": 303,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #469.",
+    "6 have to land before it, #464 first."
+   ],
+   "waits_for": [
+    469,
+    468,
+    467,
+    466,
+    465,
+    464
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/471",
+   "number": 471,
+   "title": "Let a turn-end step keep the turn going once when it breaks",
+   "created_at": "2026-12-18T18:16:01Z",
+   "head_commit": "b41a224cfbbc90d475a37dbcd9cc4560f730ce2f",
+   "line_count": 456,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #470.",
+    "7 have to land before it, #464 first."
+   ],
+   "waits_for": [
+    470,
+    469,
+    468,
+    467,
+    466,
+    465,
+    464
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/472",
+   "number": 472,
+   "title": "Stamp at each session's start which hooks are live in it",
+   "created_at": "2026-12-18T18:32:20Z",
+   "head_commit": "398ddeabadfef910ea61dfca6d221cbcfba7f94d",
+   "line_count": 420,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #471.",
+    "8 have to land before it, #464 first."
+   ],
+   "waits_for": [
+    471,
+    470,
+    469,
+    468,
+    467,
+    466,
+    465,
+    464
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/473",
+   "number": 473,
+   "title": "Add basstler hooks check, failing where the hooks are not live",
+   "created_at": "2026-12-18T18:34:53Z",
+   "head_commit": "b4dba5c9711d505f318ef7b850f6ac3de1ae54a6",
+   "line_count": 522,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #472.",
+    "9 have to land before it, #464 first."
+   ],
+   "waits_for": [
+    472,
+    471,
+    470,
+    469,
+    468,
+    467,
+    466,
+    465,
+    464
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/477",
+   "number": 477,
+   "title": "Rename experiment mode to autonomous and keep the mode per repository",
+   "created_at": "2026-12-19T01:02:17Z",
+   "head_commit": "5158d972778ca72a1f542dfe981cdbb212648320",
+   "line_count": 1430,
+   "group": "session can finish",
+   "evidence": [
+    "Conflicts with main in 4 of its 1,430 lines: personal_notes.py."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/480",
+   "number": 480,
+   "title": "Let a person's model scale be their own table of model and effort",
+   "created_at": "2026-12-19T10:11:31Z",
+   "head_commit": "2bd758019ec96fa9b7b0c322a165702583e7f020",
+   "line_count": 675,
+   "group": "ready",
+   "evidence": [
+    "Merges cleanly into main, and its checks passed.",
+    "Landed on main after the state they ran on: 16."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/486",
+   "number": 486,
+   "title": "Review triage: prove module, definition and file moves mechanical",
+   "created_at": "2026-12-19T13:10:39Z",
+   "head_commit": "7871c9fcf4dadabad100d958997e1614778e5978",
+   "line_count": 8565,
+   "group": "too large",
+   "evidence": [
+    "8,565 lines in 171 files; one sitting is about 1,500.",
+    "Its folders cut it into 8 parts: packages: core, git, github and 1 more (802 lines), packages/review-triage: pyproject.toml, src/basstler/review_triage/base_branch_merges.py, src/basstler/review_triage/command_line.py and 4 more (1,249 lines), packages/review-triage/src/basstler/review_triage: definitions.py, detection.py, exceptions.py and 4 more (1,071 lines), packages/review-triage/src/basstler/review_triage: python_source.py, recorded_plans.py, rename_sources.py and 3 more (1,296 lines), packages/review-triage/src/basstler: review_triage/subclass_substitutions.py, review_triage/triage.py, review_triage/workspace_packages.py and 1 more (904 lines), packages/review-triage/tests/review_triage: conftest.py, samples.py, test_base_branch_merges.py and 6 more (1,490 lines) and 2 more. Which part needs which is not known."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/487",
+   "number": 487,
+   "title": "Review triage: prove keyword-argument changes mechanical",
+   "created_at": "2026-12-19T13:10:41Z",
+   "head_commit": "54068ff71166b3dd8dc2b95c23dfb412dc038929",
+   "line_count": 4588,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #486."
+   ],
+   "waits_for": [
+    486
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/488",
+   "number": 488,
+   "title": "Review triage: prove a rename of a module-level binding or class attribute mechanical",
+   "created_at": "2026-12-19T13:10:43Z",
+   "head_commit": "83ac9c9c65b6cbd9660230641a2d1b01728fb1a6",
+   "line_count": 3757,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #487.",
+    "2 have to land before it, #486 first."
+   ],
+   "waits_for": [
+    487,
+    486
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/489",
+   "number": 489,
+   "title": "Test review-triage.sh taking a pull request URL and marking files viewed from a fresh clone",
+   "created_at": "2026-12-19T13:10:45Z",
+   "head_commit": "513a93c0b94735cd805016535deb295c7933e2db",
+   "line_count": 250,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #488.",
+    "3 have to land before it, #486 first."
+   ],
+   "waits_for": [
+    488,
+    487,
+    486
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/490",
+   "number": 490,
+   "title": "Make review triage faster, show its progress and keep mark-viewed quiet",
+   "created_at": "2026-12-19T13:10:46Z",
+   "head_commit": "86529254b316ba846d15fbe3b02b83250d95f4ed",
+   "line_count": 2213,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #488.",
+    "3 have to land before it, #486 first."
+   ],
+   "waits_for": [
+    488,
+    487,
+    486
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/491",
+   "number": 491,
+   "title": "Review triage: prove a rule fix mechanical by recomputing it on the base",
+   "created_at": "2026-12-19T13:10:49Z",
+   "head_commit": "d35ec94f56f7d1a347eef33fabc89c9836fcacbf",
+   "line_count": 3074,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #490.",
+    "4 have to land before it, #486 first."
+   ],
+   "waits_for": [
+    490,
+    488,
+    487,
+    486
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/492",
+   "number": 492,
+   "title": "Review triage: prove a file mechanical by replaying the code modification plan its commit recorded",
+   "created_at": "2026-12-19T13:10:51Z",
+   "head_commit": "6e3ac6fc38e0acaa9ae3996aa54ffce4ad1ed02f",
+   "line_count": 1392,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #490.",
+    "4 have to land before it, #486 first."
+   ],
+   "waits_for": [
+    490,
+    488,
+    487,
+    486
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/493",
+   "number": 493,
+   "title": "Review triage: prove binding renames in Markdown code blocks",
+   "created_at": "2026-12-19T13:10:53Z",
+   "head_commit": "cf26c72c64862c6b07f9730de931c2b645302aa5",
+   "line_count": 74,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #488.",
+    "3 have to land before it, #486 first."
+   ],
+   "waits_for": [
+    488,
+    487,
+    486
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/494",
+   "number": 494,
+   "title": "Review triage: a Python module that does not parse needs review",
+   "created_at": "2026-12-19T13:10:55Z",
+   "head_commit": "c3c2a0fb8a1320ec674738268933750f046e3b01",
+   "line_count": 92,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #491.",
+    "5 have to land before it, #486 first."
+   ],
+   "waits_for": [
+    491,
+    490,
+    488,
+    487,
+    486
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/495",
+   "number": 495,
+   "title": "Split proven mechanical changes out of a pull request, and leave one sample per rename",
+   "created_at": "2026-12-19T13:10:56Z",
+   "head_commit": "7ef895b57622a54f0ab04c3875fe4f47c7b4ac26",
+   "line_count": 5638,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #492.",
+    "5 have to land before it, #486 first."
+   ],
+   "waits_for": [
+    492,
+    490,
+    488,
+    487,
+    486
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/496",
+   "number": 496,
+   "title": "A distinct error when a repository's visibility cannot be read",
+   "created_at": "2026-12-20T11:05:22Z",
+   "head_commit": "0ad26719a4392c46cccd16b6f2ef51eb487caef4",
+   "line_count": 112,
+   "group": "overtaken",
+   "evidence": [
+    "Conflicts with main in 3 of the 3 files it changes, and in 95% of its lines.",
+    "Landed there since: #523, #505, #484.",
+    "Dropping it loses 46 lines that main has nowhere, of the 46 it brought."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/500",
+   "number": 500,
+   "title": "Add the decision kind and its catalogue",
+   "created_at": "2026-12-20T13:58:00Z",
+   "head_commit": "627a78005d73ba29948c61484d6e17e7f812ea9e",
+   "line_count": 449,
+   "group": "ready",
+   "evidence": [
+    "Merges cleanly into main, and its checks passed.",
+    "Landed on main after the state they ran on: 16."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/543",
+   "number": 543,
+   "title": "Leave paths given to PATH or PYTHONPATH as native text",
+   "created_at": "2026-12-22T12:03:33Z",
+   "head_commit": "17c87f9739d96e2a44e3b6fce2e8a0ae3618b426",
+   "line_count": 428,
+   "group": "ready",
+   "evidence": [
+    "Merges cleanly into main, and its checks passed.",
+    "Landed on main after the state they ran on: 16."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/559",
+   "number": 559,
+   "title": "Make check-setup.sh a call of basstler setup check",
+   "created_at": "2026-12-22T23:29:09Z",
+   "head_commit": "0104349f62993622b18f6181e9eec5c4bde0dd19",
+   "line_count": 2912,
+   "group": "too large",
+   "evidence": [
+    "2,912 lines in 41 files; one sitting is about 1,500.",
+    "Its folders cut it into 3 parts: packages: basstler, core (1,169 lines), packages/notes, plugin (1,369 lines), test_support (374 lines). Which part needs which is not known."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/561",
+   "number": 561,
+   "title": "Show more forms of an address redacted",
+   "created_at": "2026-12-23T07:51:56Z",
+   "head_commit": "f92fe58d938bc6b04a60e048b7d59713750f0d49",
+   "line_count": 488,
+   "group": "session can finish",
+   "evidence": [
+    "Failed checks: Tests passed.",
+    "Checks stopped before they finished: ruff, Actions usage."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/569",
+   "number": 569,
+   "title": "Hand a stacked pull request back to its owner only once",
+   "created_at": "2026-12-23T08:00:06Z",
+   "head_commit": "3a5b3e1b9b1b67187127632dc544cac850405b77",
+   "line_count": 217,
+   "group": "session can finish",
+   "evidence": [
+    "Failed checks: Tests passed.",
+    "Checks stopped before they finished: pytest on Python 3.12 (lowest-direct versions) / pytest (shard 3), pytest on Python 3.13 (locked versions) / pytest (shard 2), pytest on Python 3.12 (lowest-direct versions) / pytest (shard 2) and 5 more."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/570",
+   "number": 570,
+   "title": "Fix a session start test that joined a thread before it had started",
+   "created_at": "2026-12-23T08:00:36Z",
+   "head_commit": "7567c79150caa5783ff9e9734d444e9d81b4e550",
+   "line_count": 4,
+   "group": "session can finish",
+   "evidence": [
+    "Failed checks: Tests passed.",
+    "Checks stopped before they finished: pytest on Python 3.12 (lowest-direct versions) / pytest (shard 2), pytest on Python 3.13 (locked versions) / pytest (shard 1), pytest on Python 3.13 (locked versions) / pytest (shard 3) and 5 more."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/573",
+   "number": 573,
+   "title": "Leave a stack's branch alone while another worktree has it checked out",
+   "created_at": "2026-12-23T08:02:05Z",
+   "head_commit": "b2598a60144bd3fd4bdcc197607797bb916e7273",
+   "line_count": 420,
+   "group": "waits",
+   "evidence": [
+    "Holds the commits of #581, though it is opened on main."
+   ],
+   "waits_for": [
+    581
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/578",
+   "number": 578,
+   "title": "Import only what the hook before a shell command needs",
+   "created_at": "2026-12-23T08:08:15Z",
+   "head_commit": "e6cc216fed3bec1d0ad53e3b4f0074617c48cf92",
+   "line_count": 326,
+   "group": "session can finish",
+   "evidence": [
+    "Failed checks: Tests passed.",
+    "Checks stopped before they finished: pytest on Python 3.12 (lowest-direct versions) / pytest (shard 3), pytest on Python 3.12 (lowest-direct versions) / pytest (shard 1), pytest on Python 3.12 (lowest-direct versions) / pytest (shard 2) and 8 more."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/579",
+   "number": 579,
+   "title": "Register each turn-end step on its own",
+   "created_at": "2026-12-23T08:08:16Z",
+   "head_commit": "16904638443adf9fb0577c1c6cb0da8c234956bb",
+   "line_count": 350,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #578."
+   ],
+   "waits_for": [
+    578
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/580",
+   "number": 580,
+   "title": "Import only the steps a turn's end runs",
+   "created_at": "2026-12-23T08:08:17Z",
+   "head_commit": "8a93661d786cd71590ddf328b1f82f8b4ec8fa38",
+   "line_count": 189,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #579.",
+    "2 have to land before it, #578 first."
+   ],
+   "waits_for": [
+    579,
+    578
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/581",
+   "number": 581,
+   "title": "Move the default branch's files with it in another worktree",
+   "created_at": "2026-12-23T08:11:28Z",
+   "head_commit": "dc3f3ada22dbd87a25d815c5a4d85f4033573247",
+   "line_count": 239,
+   "group": "session can finish",
+   "evidence": [
+    "Failed checks: Tests passed.",
+    "Checks stopped before they finished: Actions usage."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/582",
+   "number": 582,
+   "title": "Compare the plugin's release with the package's in a session-start step",
+   "created_at": "2026-12-23T08:16:05Z",
+   "head_commit": "4ecc1ab6458ce797f99c86f7cd7c05297c73a0b5",
+   "line_count": 443,
+   "group": "session can finish",
+   "evidence": [
+    "Conflicts with main in 2 of its 443 lines: test_session_start.py.",
+    "Failed checks: Tests passed.",
+    "Checks stopped before they finished: ruff, Actions usage, pytest on Windows (shard 3) and 3 more."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/583",
+   "number": 583,
+   "title": "Remove abandoned environments in a session-start step",
+   "created_at": "2026-12-23T08:16:06Z",
+   "head_commit": "fa68775649699250b2232e4b5edf2bd23f718218",
+   "line_count": 584,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #582."
+   ],
+   "waits_for": [
+    582
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/584",
+   "number": 584,
+   "title": "Look for missing dependencies in a session-start step",
+   "created_at": "2026-12-23T08:16:07Z",
+   "head_commit": "9de3e2feaa44d9182ae7b014173d4c5ffe47b94c",
+   "line_count": 394,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #583.",
+    "2 have to land before it, #582 first."
+   ],
+   "waits_for": [
+    583,
+    582
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/585",
+   "number": 585,
+   "title": "Read and write files through git unchanged",
+   "created_at": "2026-12-23T08:18:13Z",
+   "head_commit": "1efcadf1b14730fb30c6759069da34119fc25307",
+   "line_count": 296,
+   "group": "session can finish",
+   "evidence": [
+    "Failed checks: Tests passed.",
+    "Checks stopped before they finished: ruff, Actions usage."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/586",
+   "number": 586,
+   "title": "Restore a copy button's label after a second click",
+   "created_at": "2026-12-23T08:19:23Z",
+   "head_commit": "5ddd56eb13ec13bcc9c931eab57e135cfe68a59d",
+   "line_count": 33,
+   "group": "session can finish",
+   "evidence": [
+    "Failed checks: Tests passed.",
+    "Checks stopped before they finished: Actions usage, ruff."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/587",
+   "number": 587,
+   "title": "Pick a model with the keyboard on a plan page",
+   "created_at": "2026-12-23T08:19:25Z",
+   "head_commit": "515cad5ea37ea73aec29d3ac9cf31be7a01feba7",
+   "line_count": 29,
+   "group": "session can finish",
+   "evidence": [
+    "Failed checks: Tests passed.",
+    "Checks stopped before they finished: ruff, Actions usage."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/588",
+   "number": 588,
+   "title": "Keep a plan page as wide as the phone it is read on",
+   "created_at": "2026-12-23T08:19:26Z",
+   "head_commit": "4baab5d697cd198c6dbe0e89afe2b7e49b12f2ea",
+   "line_count": 94,
+   "group": "session can finish",
+   "evidence": [
+    "Failed checks: Tests passed.",
+    "Checks stopped before they finished: Actions usage, ruff."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/589",
+   "number": 589,
+   "title": "Say on its card why a repository was left out",
+   "created_at": "2026-12-23T08:19:28Z",
+   "head_commit": "539d13e27eb80c7edd2c1b5b899354f75a93add2",
+   "line_count": 28,
+   "group": "session can finish",
+   "evidence": [
+    "Failed checks: Tests passed.",
+    "Checks stopped before they finished: Actions usage, ruff."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/590",
+   "number": 590,
+   "title": "Open a link to an item whose name is not plain ASCII",
+   "created_at": "2026-12-23T08:19:29Z",
+   "head_commit": "f99d53846e568063ee1b6671eb20065af7dd5953",
+   "line_count": 65,
+   "group": "session can finish",
+   "evidence": [
+    "Failed checks: Tests passed.",
+    "Checks stopped before they finished: Actions usage, ruff."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/591",
+   "number": 591,
+   "title": "Accept an encoding passed by position",
+   "created_at": "2026-12-23T08:19:30Z",
+   "head_commit": "0d6bd5bf5644aaa6155d8e03be7ea7c346a2df74",
+   "line_count": 114,
+   "group": "session can finish",
+   "evidence": [
+    "Failed checks: Tests passed.",
+    "Checks stopped before they finished: ruff, Actions usage."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/592",
+   "number": 592,
+   "title": "Source the hooks' configuration with 7 programs instead of 17",
+   "created_at": "2026-12-23T08:24:40Z",
+   "head_commit": "e14aec7d9becd15559bdaa03d59121f5fe0e24c3",
+   "line_count": 187,
+   "group": "session can finish",
+   "evidence": [
+    "Failed checks: Tests passed.",
+    "Checks stopped before they finished: pytest on Python 3.13 (locked versions) / pytest (shard 1), pytest on Python 3.12 (lowest-direct versions) / pytest (shard 2), pytest on Python 3.13 (locked versions) / pytest (shard 3) and 3 more."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/593",
+   "number": 593,
+   "title": "Parse each module once when looking for new package crossings",
+   "created_at": "2026-12-23T08:24:42Z",
+   "head_commit": "1ca08f874ac549603d119e416c55dcaea919e98a",
+   "line_count": 185,
+   "group": "session can finish",
+   "evidence": [
+    "Failed checks: Tests passed.",
+    "Checks stopped before they finished: ruff, Actions usage."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/594",
+   "number": 594,
+   "title": "Notice in a checkout that a registered entry point is not installed yet",
+   "created_at": "2026-12-23T08:28:53Z",
+   "head_commit": "a63edbc7faa6a29419bfd2a82b04c7f6f6e1a972",
+   "line_count": 159,
+   "group": "session can finish",
+   "evidence": [
+    "Failed checks: Tests passed.",
+    "Checks stopped before they finished: ruff, Actions usage."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/595",
+   "number": 595,
+   "title": "Install the test environments while the first suite runs",
+   "created_at": "2026-12-23T08:30:08Z",
+   "head_commit": "a853066999d235f8b3d5f4af47a590fdb1c4ccb3",
+   "line_count": 269,
+   "group": "ready",
+   "evidence": [
+    "Merges cleanly into main, and its checks passed.",
+    "Landed on main after the state they ran on: 1."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/596",
+   "number": 596,
+   "title": "Keep generated sections out of notes whose last line does not end",
+   "created_at": "2026-12-23T08:34:24Z",
+   "head_commit": "80c02c1e058f394e5ea035577051cb06cbc994f7",
+   "line_count": 47,
+   "group": "session can finish",
+   "evidence": [
+    "Failed checks: Tests passed.",
+    "Checks stopped before they finished: pytest on Python 3.13 (locked versions) / pytest (shard 2), pytest on Python 3.12 (lowest-direct versions) / pytest (shard 1), pytest on Python 3.12 (lowest-direct versions) / pytest (shard 3) and 6 more."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/598",
+   "number": 598,
+   "title": "Merge what another session saved into notes and progress",
+   "created_at": "2026-12-23T08:37:18Z",
+   "head_commit": "b4e7e409ad8bf49e78b3a470d4d4606bfdeb8ec0",
+   "line_count": 572,
+   "group": "waits",
+   "evidence": [
+    "Holds the commits of #596, though it is opened on main."
+   ],
+   "waits_for": [
+    596
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/599",
+   "number": 599,
+   "title": "Edit a plan's items however they are written, and refuse a new plan without any",
+   "created_at": "2026-12-23T08:41:29Z",
+   "head_commit": "62c8e6eacf73186824d749e5ce2405bcd8303372",
+   "line_count": 537,
+   "group": "session can finish",
+   "evidence": [
+    "Conflicts with main in 6 of its 537 lines: size_limits.py, test_size_limits.py.",
+    "Failed checks: Tests passed.",
+    "Checks stopped before they finished: ruff, Actions usage."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/600",
+   "number": 600,
+   "title": "Fetch and read the notes in Python in setup and the plan commands",
+   "created_at": "2026-12-23T08:43:17Z",
+   "head_commit": "3d9516e3059f079674f707d4eacae4a43c13a4b2",
+   "line_count": 304,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #559."
+   ],
+   "waits_for": [
+    559
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/601",
+   "number": 601,
+   "title": "Read the stack settings from the notes the session start fetched",
+   "created_at": "2026-12-23T08:43:18Z",
+   "head_commit": "eed1eb366e06602c3dafb47cb58f140e022deeff",
+   "line_count": 289,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #600.",
+    "2 have to land before it, #559 first."
+   ],
+   "waits_for": [
+    600,
+    559
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/602",
+   "number": 602,
+   "title": "Stop session start's own notes fetches after 10 seconds",
+   "created_at": "2026-12-23T08:43:20Z",
+   "head_commit": "33da4ce0525ed42a066c5b77bd1e144120509d90",
+   "line_count": 164,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #601.",
+    "3 have to land before it, #559 first."
+   ],
+   "waits_for": [
+    601,
+    600,
+    559
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/603",
+   "number": 603,
+   "title": "Follow the pointer to the notes' repository in Python",
+   "created_at": "2026-12-23T08:43:21Z",
+   "head_commit": "d99588ed453a5313594b572420d2a45e6c326f0a",
+   "line_count": 566,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #602.",
+    "4 have to land before it, #559 first."
+   ],
+   "waits_for": [
+    602,
+    601,
+    600,
+    559
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/604",
+   "number": 604,
+   "title": "Find and fetch a session's notes in one process, asking no remote twice",
+   "created_at": "2026-12-23T08:43:22Z",
+   "head_commit": "17ee911fe6ad50ebb604536553048c4111c978f7",
+   "line_count": 595,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #603.",
+    "5 have to land before it, #559 first."
+   ],
+   "waits_for": [
+    603,
+    602,
+    601,
+    600,
+    559
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/605",
+   "number": 605,
+   "title": "Record merged plan items from the notes the session start fetched",
+   "created_at": "2026-12-23T08:43:24Z",
+   "head_commit": "592a31363fa066e32e3b59aa38961afff1b5c134",
+   "line_count": 110,
+   "group": "waits",
+   "evidence": [
+    "Opened on the branch of #604.",
+    "6 have to land before it, #559 first."
+   ],
+   "waits_for": [
+    604,
+    603,
+    602,
+    601,
+    600,
+    559
+   ]
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/606",
+   "number": 606,
+   "title": "Prepare a scratch repository for tests with fewer processes",
+   "created_at": "2026-12-23T08:51:28Z",
+   "head_commit": "a0b80ce02b9d9c532413522f51cf4ee2c1a0c8eb",
+   "line_count": 145,
+   "group": "session can finish",
+   "evidence": [
+    "Failed checks: Tests passed.",
+    "Checks stopped before they finished: Actions usage, ruff."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/607",
+   "number": 607,
+   "title": "Copy the fork checkout tests start from instead of building it",
+   "created_at": "2026-12-23T08:51:30Z",
+   "head_commit": "c650655094f163f2706c29b293f9db036877fe9c",
+   "line_count": 180,
+   "group": "session can finish",
+   "evidence": [
+    "Conflicts with main only where both sides add lines, a folder was moved or a script writes the file: conftest.py.",
+    "Failed checks: Tests passed.",
+    "Checks stopped before they finished: Actions usage, ruff."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/608",
+   "number": 608,
+   "title": "Run the Windows tests as eight shards",
+   "created_at": "2026-12-23T08:55:58Z",
+   "head_commit": "76a43e7af2a20d99833fb14a26f229645512a4f6",
+   "line_count": 14,
+   "group": "session can finish",
+   "evidence": [
+    "Failed checks: Tests passed.",
+    "Checks stopped before they finished: pytest on Python 3.13 (locked versions) / pytest (shard 3), pytest on Python 3.13 (locked versions) / pytest (shard 1), pytest on Python 3.12 (lowest-direct versions) / pytest (shard 2) and 5 more."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/609",
+   "number": 609,
+   "title": "Keep the tests of the built release in one shard",
+   "created_at": "2026-12-23T08:55:59Z",
+   "head_commit": "a61cbf3fde8139b900c27200d10dc2938558f2d2",
+   "line_count": 95,
+   "group": "session can finish",
+   "evidence": [
+    "Failed checks: Tests passed.",
+    "Checks stopped before they finished: pytest on Python 3.12 (lowest-direct versions) / pytest (shard 3), pytest on Python 3.12 (lowest-direct versions) / pytest (shard 0), pytest on Python 3.13 (locked versions) / pytest (shard 0) and 5 more."
+   ],
+   "waits_for": []
+  },
+  {
+   "html_url": "https://github.com/KAOS-public/basstler/pull/610",
+   "number": 610,
+   "title": "Say when the notes branch could not be read instead of that it doesn't exist",
+   "created_at": "2026-12-23T08:58:03Z",
+   "head_commit": "e0981540ce1dbfa9dcb028d4a097a0eae7d5d34b",
+   "line_count": 160,
+   "group": "session can finish",
+   "evidence": [
+    "Failed checks: Tests passed.",
+    "Checks stopped before they finished: Actions usage, ruff."
+   ],
+   "waits_for": []
+  }
+ ]
+}

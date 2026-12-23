@@ -82,7 +82,7 @@ class PileReport(JSONSerializable, HasRepository, TemplatePage):
         """
         return (
             f"{len(self.pile.pull_requests)} open pull requests need "
-            f"{self.pile.answer_count} answers from you"
+            f"{self.pile.answer_count} answers from you now"
         )
 
     @staticmethod
@@ -99,9 +99,9 @@ class PileReport(JSONSerializable, HasRepository, TemplatePage):
         :return: What settling it lets go, in words.
         """
         release = self.pile.release(group=group)
-        sentence = f"Done, it takes {release.member_count} off the pile"
+        sentence = f"Settles {release.member_count}"
         if release.next_count:
-            sentence += f" and frees {release.next_count} more to go on"
+            sentence += f" and lets {release.next_count} more go on"
         if release.later_count:
             sentence += f"; {release.later_count} wait behind those"
         return f"{sentence}."
