@@ -7,7 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import mean
 
-ARMS, STEPS = "ABC", 21
+ARMS, STEPS = "ANBC", 21
 
 
 def chains(folder):
@@ -27,6 +27,21 @@ def chains(folder):
 
 def failing(record):
     return 100 * mean(not r["passed"] for r in record["rows"])
+
+
+def fault(row):
+    """What the first wrong answer of a scenario is about: the command, and the two results or the fields that differ."""
+    wrong = row["first_wrong"]
+    expected, found = wrong["expected"], wrong["found"]
+    if not isinstance(found, dict) or "ok" not in found:
+        return wrong["command"]["do"], "no answer"
+    if not (expected["ok"] and found["ok"]):
+        return wrong["command"]["do"], expected.get("error", "accepted"), found.get("error", "accepted")
+    return wrong["command"]["do"], *sorted(k for k in {*expected, *found} if expected.get(k, "missing") != found.get(k, "missing"))
+
+
+def faults(record):
+    return len({fault(r) for r in record["rows"] if not r["passed"]})
 
 
 def broken_cells(record):
@@ -58,7 +73,7 @@ def growth(records, field):
 def numbers(records):
     last = records[-1]
     return {
-        "broken_cells": broken_cells(last), "failing_at_the_end": failing(last), "failing_mean": mean(map(failing, records)),
+        "faults": faults(last), "faults_mean": mean(map(faults, records)), "broken_cells": broken_cells(last), "failing_at_the_end": failing(last), "failing_mean": mean(map(failing, records)),
         "failing_new": share(records, "new"), "failing_carried": share(records, "carried"), "failing_old": share(records, "old"),
         "broken_later": broken_later(records), "steps_without_failure": sum(all(r["passed"] for r in s["rows"]) for s in records),
         "dollars": sum(r["dollars"] + r.get("dollars_of_lost_attempts", 0) for r in records), "minutes": sum(r["seconds"] for r in records) / 60,
@@ -99,8 +114,8 @@ def main():
             cells.append(f"{arm} {mean(values):9.2f} ({min(values):.2f} to {max(values):.2f})")
         print(f"{measure:24}", " | ".join(cells))
     comparisons = {}
-    for measure in ("broken_cells", "failing_at_the_end", "failing_mean", "dollars", "output_tokens", "code_lines_touched", "lines"):
-        for first, second in (("C", "B"), ("B", "A"), ("C", "A")):
+    for measure in ("faults", "faults_mean", "broken_cells", "failing_at_the_end", "failing_mean", "dollars", "output_tokens", "code_lines_touched", "lines"):
+        for first, second in (("C", "B"), ("B", "A"), ("C", "A"), ("N", "A"), ("B", "N")):
             values = {k: t[measure] for k, t in table.items()}
             per_project = {p: round(mean(v for (q, a, _), v in values.items() if (q, a) == (p, first))
                                     - mean(v for (q, a, _), v in values.items() if (q, a) == (p, second)), 3)

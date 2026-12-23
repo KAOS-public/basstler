@@ -10,7 +10,7 @@ The field `do` names the command. An accepted command answers `{"ok": true}` plu
 
 An `amount` must be a whole number of at least 1 (JSON `true` is not a number), otherwise `bad_amount`. An account that does not exist is `unknown_account`. Any other `do` is `unknown_command`. You may assume that every command has the fields it needs and that names are text.
 
-Wherever a command gives a name to something or someone, also in commands added later, blanks around the name are dropped, and a name that is then empty or longer than 12 characters is refused with `bad_name`.
+Wherever a command gives a name to something or someone, also in commands added later, blanks around the name are dropped, and a name that is then empty or longer than 12 characters is refused with `bad_name`. A command that only looks up an account gives no name: an account that does not exist is `unknown_account`, whatever its name looks like.
 
 When several errors apply to one command, answer with the one that comes first in this order: `unknown_command`, `bad_name`, `bad_amount`, `unknown_account`, `exists`, `insufficient`. This holds for every command, also for those added later; later requirements say where a new error stands in the order.
 

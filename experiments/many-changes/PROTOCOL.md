@@ -21,7 +21,7 @@ Every step is a fresh session that sees only the project folder and the new requ
 ## Arms
 All three have the same instruction file with the same rules about code and tests. B and C also say that whoever makes the next change has not seen the earlier requirements.
 - **A**: only the common part, an ordinary instruction file.
-- **N** (N for note; only in the pilot): A and the sentence that whoever makes the next change has not seen the earlier requirements. No word about writing anything down.
+- **N** (N for note): A and the sentence that whoever makes the next change has not seen the earlier requirements. No word about writing anything down.
 - **B**: also a file `statements.md` in which the agent keeps every rule and design decision as a named statement, with a note for each command where a rule holds for all commands. At the end of each session it is asked once to compare the program with every statement. Nothing gives a verdict.
 - **C**: the same statements as Python files with cases that run the program (`arms/C/CLAUDE.md`, `checker/`). At the end of each session a program refuses the change when a case fails, when a rule for all commands says nothing about a command, when a case is named for a command it does not give, when an accepted statement or case was changed or removed without a written reason, or when the code breaks one of two code rules (complexity at most 10, no copied run of 5 lines). A and B have these two code rules as text.
 
@@ -31,13 +31,13 @@ Arm A runs once through each chain; these runs are not counted later. There is n
 Public tasks (SlopCodeBench) could not be used, because this session was not allowed to read them. If access is allowed later, a pilot on them is the next step, also after such a stop: they are another set of tasks, not a third try at these chains.
 
 ## Step 3: runs and stop rule
-3 projects x 3 arms x 3 repeats = 27 chains. All arms of one repeat are started together, repeat after repeat, so that a stop leaves complete groups. The number of runs is fixed: nobody looks at the comparison to decide about more or fewer runs. Early stop only at 25 December 00:00 UTC or when the usage limit is reached; then only complete groups (all arms of a project and repeat) count. A step whose session fails for technical reasons is repeated from the same state.
+3 projects x 4 arms x 3 repeats = 36 chains. All arms of one repeat are started together, repeat after repeat, so that a stop leaves complete groups. The number of runs is fixed: nobody looks at the comparison to decide about more or fewer runs. Early stop only at 25 December 00:00 UTC or when the usage limit is reached; then only complete groups (all arms of a project and repeat) count. A step whose session fails for technical reasons is repeated from the same state.
 
 ## How the difference is judged
-- **Main measure**: the number of broken cells after step 21, per chain. A cell is a pair of a rule and the step from which the rule can be tried on something (`rule` and `since` of the scenarios); it is broken when at least one of its scenarios fails. So one mistake that many scenarios see counts about once.
-- **Main comparison**: C against B (is it the checking?). Then B against A (is it the text?) and C against A.
+- **Main measure**: the number of different faults after step 21, per chain. For every failing scenario the program notes its first wrong answer: the command, and the expected and the given error, or the fields that differ. Equal notes are one fault. So one mistake that many scenarios see counts about once (`fault` in `harness/analyse.py`).
+- **Main comparison**: C against B (is it the checking?). Then B against A (is it the text?) and C against A. N against A and B against N are reported in the same way.
 - A difference counts as shown when an exact permutation test that exchanges the arms only within a project gives p below 0.05 (two-sided). Otherwise the result is "not shown", and the ranges are given. The sign in each project is reported. (The first version also asked for the same sign in all three projects; one project without failures would have made that impossible.) A simulation in the design review says: with 3 repeats, a halving of about 4 mistakes per chain would be found only about 3 times in 10, a drop from 4 to 1 about 8 times in 10. So "not shown" does not mean "no difference".
-- **Further measures**, described without a claim: share of failing scenarios at the end; failing scenarios over the steps, split into new, carried and old; scenarios that passed once and failed later; dollars at list price, output tokens and time per step, and their growth (mean of steps 17 to 21 divided by mean of steps 1 to 5); lines touched per step; size; copied lines; largest complexity. In C, writing and keeping the statements is part of the cost.
+- **Further measures**, described without a claim: share of failing scenarios at the end; broken cells (pairs of `rule` and `since` with a failing scenario); failing scenarios over the steps, split into new, carried and old; scenarios that passed once and failed later; dollars at list price, output tokens and time per step, and their growth (mean of steps 17 to 21 divided by mean of steps 1 to 5); lines touched per step; size; copied lines; largest complexity. In C, writing and keeping the statements is part of the cost.
 
 ## Known weak points, stated before
 - The chains were written by the same assistant that built the checker. Rules for "every command" are where the checker should help most, so the chains favour B and C over A more than an average project might.
@@ -53,3 +53,15 @@ Public tasks (SlopCodeBench) could not be used, because this session was not all
 - **Harness.** A repeated attempt starts from the saved state, its cost is added, a session that reaches the time limit counts as it is, runs cannot see each other's processes, and nobody edits files that a run reads.
 - **Judging.** Main measure, room rule and sign rule as noted above.
 - **The sentence about who has seen what.** In the first pilot on the harder chains arm A also had this sentence. There (`*2-A-pilot2`) two of three agents then wrote a file `REQUIREMENTS.md` with all rules on their own, and kept it up to date; that is arm B in all but name. In the first pilot, without the sentence, none did. So the sentence was taken out of A again, these pilots go on under the name N, and A is tried anew on the same chains (`pilot3`). This is no new choice of chains.
+- **Main measure.** The second version counted broken cells. In the pilot one mistake (a missing field in the answer of `interest`) broke 12 cells, so different faults are counted instead.
+- **A text.** `ledger2`, requirement 1: four of four programs refused a name that is too long also when a command only looks up an account. The requirement now says that this is `unknown_account`.
+
+## Result of step 2 on the harder chains, and the decision
+Scenarios passed after step 21, one chain per project; without the one of the unclear text above, and for N in `rooms2` without the six that need the order of the numbers of a series, which its text left open:
+
+| arm | ledger2 | rooms2 | tracker2 |
+|---|---|---|---|
+| A | 175 of 194 | 211 of 211 | 193 of 197 |
+| N | 194 of 194 | 205 of 205 | 197 of 197 |
+
+By the rule there is room: in `ledger2` arm A is at 90% on old scenarios. But the room is small. It is about four faults in `ledger2`, one in `tracker2` and none in `rooms2`. And N, which only gets one more sentence, is without a fault. **So before the comparison starts we expect:** B and C will both be near zero faults, and then C against B cannot show a gain in correctness, only a difference in cost. What the comparison can still show is whether written knowledge helps at all (B, C and N against A) and what each way costs. It is run for that. N is added as a fourth arm because it was the surprise of the pilot. No further change of chains, arms or measures.
