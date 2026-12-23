@@ -140,3 +140,7 @@ for task 3); or a reader who gives different counts for what waits behind #486.
   the same. Refuted when one of them changes.
 - *The order survives today's rows.* Today's rows say neither when something was asked nor how long a review is. Made
   from them alone, the first three still hold at least two of the same matters. Refuted when fewer do.
+
+**Note of 2026-12-23, after it was built.** The first page that worked read 210 words for task 1 and 445 for all in one
+sitting, so it broke the limit of 207 and missed 444 by one. One line under the card repeated the chosen minutes; it was
+shortened, and the page now reads 206 and 441. Nothing else was changed after measuring. The results are in REPORT.md.
