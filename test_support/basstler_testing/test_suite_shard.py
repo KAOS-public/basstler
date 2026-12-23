@@ -203,16 +203,20 @@ def test_a_suite_with_no_tests_still_exits_as_nothing_collected(workers):
 # %% tests that share something costly to prepare
 
 
+@pytest.mark.parametrize(
+    "suite",
+    [ShardSuite.ONE_GROUP, ShardSuite.ONE_GROUP_BY_KEYWORD],
+    ids=["positional", "keyword"],
+)
 @pytest.mark.parametrize("workers", [ONE_PROCESS, TWO_WORKERS], ids=str)
-def test_one_shard_runs_every_test_of_a_group(workers):
+def test_one_shard_runs_every_test_of_a_group(workers, suite):
     """
     What the group's tests share is then prepared on one runner only.
     """
-    (whole_suite,) = runs_of_shards(ShardSuite.ONE_GROUP, workers, shard_count=1)
+    (whole_suite,) = runs_of_shards(suite, workers, shard_count=1)
 
     shares = [
-        passed_tests_in(run)
-        for run in runs_of_shards(ShardSuite.ONE_GROUP, workers, shard_count=4)
+        passed_tests_in(run) for run in runs_of_shards(suite, workers, shard_count=4)
     ]
 
     assert len(passed_tests_in(whole_suite)) == 8

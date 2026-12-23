@@ -23,6 +23,7 @@ from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandRunner
 from basstler.git.personal_notes import PersonalNotesBranch
 from basstler.locations import ProjectLocation
+from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.personal_notes.access import NotesRepositoryAccess
 from basstler.personal_notes.pointer import (
     NotesRepositoryPointer,
@@ -238,7 +239,10 @@ def fetch_session_notes(*, retry: str) -> StackExitCode:
         are the answer.
     """
     notes = SessionNotes.fetch(
-        git=GitCommandRunner.build_with_network_timeout(working_directory=Path.cwd()),
+        # No limit on the whole fetch, however long the session waits for its notes.
+        git=GitCommandRunner(
+            working_directory=Path.cwd(), network_timeout=NETWORK_TIMEOUT
+        ),
         environment=os.environ,
         retry_command=retry,
     )
