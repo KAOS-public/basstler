@@ -292,13 +292,14 @@ class ProbedCheckout:
     # %% running
 
     def started_run(
-        self, name: str, *, tests: list[str] | None = None
+        self, name: str, *, tests: list[str] | None = None, records_values: bool = True
     ) -> tuple[Path, Path]:
         """
         Begin a run: from here on every process of the environment writes to it.
 
         :param name: The run's name.
         :param tests: The tests that run, ``None`` for all.
+        :param records_values: Whether arguments, results and effects are recorded.
         :return: The run's directory, and the one for its temporary files.
         """
         directory = self.work / name
@@ -310,6 +311,7 @@ class ProbedCheckout:
                 version.recorded_name: key for key, version in self.functions.items()
             },
             tests=tests,
+            records_values=records_values,
         ).write(directory)
         TextFile(path=self.environment / ENVIRONMENT_FILE).write(
             text=directory.as_posix()
@@ -353,6 +355,7 @@ class ProbedCheckout:
         tests: list[str] | None = None,
         processes: int,
         seconds: float,
+        records_values: bool = True,
     ) -> Recording:
         """
         Run test files, each distribution's in a run of its own as they expect.
@@ -362,9 +365,12 @@ class ProbedCheckout:
         :param tests: The tests of them that run, ``None`` for all.
         :param processes: How many tests run at once.
         :param seconds: How long they may take; what was recorded until then is kept.
+        :param records_values: Whether arguments, results and effects are recorded.
         :return: What the run recorded.
         """
-        directory, temporary = self.started_run(name, tests=tests)
+        directory, temporary = self.started_run(
+            name, tests=tests, records_values=records_values
+        )
         suites: dict[str, list[str]] = defaultdict(list)
         for file in files:
             if (self.directory / file).is_file():

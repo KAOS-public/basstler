@@ -404,6 +404,7 @@ class TestSearch:
                     files=fresh,
                     processes=self.processes,
                     seconds=left,
+                    records_values=False,
                 )
                 joined = Recording(
                     directories=(*joined.directories, *run.directories), places=()

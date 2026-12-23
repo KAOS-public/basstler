@@ -374,7 +374,8 @@ class CallRecorder:
         frame = sys._getframe(1)
         thread = threading.get_ident()
         self.at_work.add(thread)
-        values = dict(self.argument_values(frame))
+        records_values = self.settings.records_values
+        values = dict(self.argument_values(frame)) if records_values else {}
         call = ActiveCall(
             name,
             test,
@@ -382,7 +383,8 @@ class CallRecorder:
             values,
             {key: Snapshotter().snapshot(value) for key, value in values.items()},
         )
-        self.capture_output()
+        if records_values:
+            self.capture_output()
         self.at_work.discard(thread)
         self.calls[frame] = call
         self.stack.append(call)
@@ -424,7 +426,8 @@ class CallRecorder:
         """
         call = self.calls.get(sys._getframe(1))
         if call is not None:
-            call.yielded.append(Snapshotter().snapshot(value))
+            if self.settings.records_values:
+                call.yielded.append(Snapshotter().snapshot(value))
             self.leave(call)
 
     def on_resume(self, code: CodeType, offset: int) -> None:
@@ -466,7 +469,8 @@ class CallRecorder:
         self.leave(call)
         thread = threading.get_ident()
         self.at_work.add(thread)
-        json.dump(call.record(kind, value), self.output)
+        written = value if self.settings.records_values else None
+        json.dump(call.record(kind, written), self.output)
         self.output.write("\n")
         self.output.flush()
         self.at_work.discard(thread)
@@ -512,7 +516,11 @@ class CallRecorder:
         """
         Whether a recorded call runs now that is not interrupted by the recorder.
         """
-        return threading.get_ident() not in self.at_work and any(self.stacks.values())
+        return (
+            self.settings.records_values
+            and threading.get_ident() not in self.at_work
+            and any(self.stacks.values())
+        )
 
     def record_opening(self, path: Any, mode: str | None, flags: int) -> None:
         """

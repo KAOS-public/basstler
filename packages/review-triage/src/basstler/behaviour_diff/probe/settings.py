@@ -57,6 +57,12 @@ class ProbeSettings:
     How many calls of one function one process records.
     """
 
+    records_values: bool = True
+    """
+    Whether arguments, results and effects are recorded, rather than only that a call was
+    made and which lines it ran.
+    """
+
     tests: list[str] | None = None
     """
     The tests that run, ``None`` for every one collected.
