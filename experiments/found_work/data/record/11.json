@@ -8,7 +8,7 @@
     "packages/stack/tests/stack/test_merge_probe.py::test_the_stack_check_names_each_branch_with_its_verdict"
   ],
   "expected_failure": "MergeVerdict.UNKNOWN",
-  "seen": "",
-  "state": "accepted",
-  "note": "fails on 14d07201b"
+  "seen": "0 of 122 open pull requests lack their branch on GitHub; in a checkout that has not fetched the branches, every one of them would be reported wrongly",
+  "state": "kept",
+  "note": "c06510771. Judge: real, separates the two cases where the status is read, small, reuses the existing lookup"
 }

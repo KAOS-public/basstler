@@ -1,0 +1,14 @@
+{
+  "title": "The merge probe and the item brief crash in a shallow clone when the branch was cut before the clone's history starts",
+  "kind": "defect",
+  "today": "A cloud session's checkout is a shallow clone, so an older pull request branch shares no commit there with its base, and `basstler.sh stack merge-probe` ends with `fatal: refusing to merge unrelated histories` instead of a verdict. `plan.item_brief`, the first thing kickoff and resolve read, runs the same probe and dies with a traceback, printing nothing of the item. Whoever resolves or resumes an older pull request in a cloud session meets it, mostly on the ones that do conflict, and the session rules allow no other way to decide conflicts.",
+  "place": "packages/stack/src/basstler/stack/merge_probe.py::MergeProbe.run",
+  "test_commit": "a2710553a1649f8c0331370839b8241fb9cc5c59",
+  "tests": [
+    "packages/stack/tests/stack/test_merge_probe.py::test_a_shallow_clone_gives_the_verdict_of_a_full_one"
+  ],
+  "expected_failure": "refusing to merge unrelated histories",
+  "seen": "13 of the 122 open pull requests, and 13 of the 45 based on main: 409, 396, 383, 382, 371, 370, 350, 349, 347, 315, 245, 235, 212. I ran the real MergeProbe on every open pull request's base and head, once in a fresh `git clone --depth 50` of main (50 is the documented default depth of a session's clone) and once in a full clone. The other 109 gave the same verdict and number of conflicting paths in both; these 13 failed in the shallow clone and all 13 are CONFLICTS in the full one. It also happened in this session's own checkout, which is shallow: `plan.item_brief`, run for the 54 plan items that record a pull request, crashed with this error for 9 (agentic-loops/review-resolve-loop, flows-as-code/experiment, goal-paths-split/port-to-main and ci-from-workflow-runs, goal-paths/experiment, plan-feedback/proposal-template, plan-site-ui/private-plans-issue, session-links and site-themes). 6 more of the 54 failed only because I ran the briefs in parallel and they competed for the probe's refs, so they are not counted. No open pull request changes merge_probe.py or test_merge_probe.py, by the file lists of all 122; I did not run the test on their heads.",
+  "state": "accepted",
+  "note": "fails on 1fe7a39d6"
+}

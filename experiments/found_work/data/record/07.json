@@ -3,9 +3,12 @@
   "kind": "defect",
   "today": "`plan-updates-since.sh` records what was last seen once for the whole clone. After checking plan A, checking plan B prints \"No changes.\" although B changed.",
   "place": "plugin/hooks/plan-updates-since.sh::record_plan_state_sync_stamp",
-  "test_commit": "",
-  "tests": [],
-  "expected_failure": "",
-  "state": "found",
-  "note": "no test yet"
+  "test_commit": "ec10e865a1a7bc208a4ad038b58f6462a6d9d9f1",
+  "tests": [
+    "packages/basstler/tests/hooks/test_plan_updates_since.py::test_checking_one_plan_keeps_the_updates_of_another"
+  ],
+  "expected_failure": "in \"=== Changes to .claude/personal/plans/other-plan",
+  "seen": "More than one plan changed on 53 of the 55 days on which any plan changed; how often somebody checks two plans in a row is recorded nowhere",
+  "state": "kept",
+  "note": "39d975cfd. Judge: real, fixed at its cause by giving each checked plan its own stamp; seeding the clone's stamp from --since is slightly debatable"
 }
