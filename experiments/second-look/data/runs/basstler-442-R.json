@@ -1,0 +1,194 @@
+{
+ "answer": null,
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && ls && cat CLAUDE.md AGENTS.md CONTRIBUTING.md 2>/dev/null; git log --oneline | head"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat AGENTS.md; cat CONTRIBUTING.md"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --format= "
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/root/.claude/projects/-work-repository/336d2f50-9841-4f80-9aa4-cf4520e08283/tool-results/buwn2kxxf.txt",
+    "limit": 330
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/root/.claude/projects/-work-repository/336d2f50-9841-4f80-9aa4-cf4520e08283/tool-results/buwn2kxxf.txt",
+    "offset": 330
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/packages/hub/src/basstler && cat templates/site_plan_pull_request_recheck.js; cat plan_site/local_server.py | sed -n 90,470p"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/packages && grep -rn \"def contents_path\\|def is_full_name\" -A18 */src/basstler/github/repository*.py; grep -rn \"notes_branch_name\\|PersonalNotesSetting.BRANCH\\|LocalSiteServer(\\|SiteAddress(\" */src | grep -v \"^hub/src/basstler/plan_site/item_rec\"; grep -n \"branch\" hub/src/basstler/templates/site_plan.html hub/src/basstler/templates/site_item*.html hub/src/basstler/plan_site/cards.py; ls hub/src/basstler/templates"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/packages/hub/src/basstler && sed -n 160,200p plan_site/local_commands.py; sed -n 310,350p plan_site/local_commands.py; sed -n 285,305p plan_site/local_repositories.py; sed -n 185,230p plan_site/hub.py; sed -n 125,150p plan_site/local_build.py; sed -n 470,480p plan_site/local_server.py; grep -rn \"branch\" templates/site_plan.html templates/site_parts.html plan_site/cards.py | head -30; sed -n 150,240p templates/site_plan.html; grep -rn \"class EncodedContent\" -A40 ../../../github/src/basstler/github/git_objects.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 1,200p templates/site_plan.html; grep -n \"def from_mapping\" -B3 -A30 plan/structure.py | head -90; grep -n \"branch\\|class Item\\b\\|def anchor\" -A2 plan/structure.py | head -60"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/packages; f=$(grep -rln \"^class Item\\b\\|^class Item(\" */src); echo $f; grep -n \"branch\\|def from_mapping\\|def anchor\" $f | head -30; grep -rn \"item\\.branch\\|\\.branch\\b\" hub/src/basstler/plan_site/{cards,item_classifier}.py; sed -n 250,345p hub/src/basstler/plan_site/local_commands.py; grep -n \"class RepositorySelection\" -A45 hub/src/basstler/plan_site/local_repositories.py; grep -n \"def attempt_get\" -B3 -A25 github/src/basstler/github/client.py; grep -n \"def from_mapping\" -B3 -A20 $f"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/packages/hub/src/basstler; sed -n 140,185p plan_site/item_classifier.py; grep -n \"class PlanSource\" -A90 plan_site/__main__.py; grep -n \"class PlanValidator\" -A20 ../../../plan/src/basstler/plan/*.py; grep -n \"def validate\\b\\|def validate(\" -B3 -A15 ../../../plan/src/basstler/plan/valid*.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/packages/hub/src/basstler; grep -n \"def from_registry\" -B3 -A30 plan_site/hub.py; grep -n \"class RegistryUnreadableError\" -A15 plan_site/hub.py; sed -n 296,310p plan_site/local_repositories.py; grep -n \"except\\|exception\" ../../../../AGENTS.md | head -20 2>/dev/null; grep -in \"except\\|exception\" /work/repository/AGENTS.md | head -20"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/packages/hub/src/basstler; grep -n \"macro promotion_button\" -A25 templates/site_parts.html"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/fix.py <<'EOF'\nfrom pathlib import Path\ndef sub(f, old, new, n=1):\n    p = Path(f); s = p.read_text()\n    assert s.count(old) == n, (f, old, s.count(old))\n    p.write_text(s.replace(old, new))\nf = \"plan_site/local_repositories.py\"\nsub(f, '''    def hub(self, github: GitHubWriter, site_url: str) -> PlanHub:''', '''    def notes_branch(self) -> str:\n        \"\"\"\n        :raises RegistryUnreadableError: If the registry's notes branch cannot be\n            fetched.\n        :return: The branch the selected repositories keep their plans on, as the\n            registry's hub file names it.\n        \"\"\"\n        registry_hub = (\n            PlanHub.from_registry(self.registry, self.remote_root)\n            if self.registry is not None\n            else None\n        )\n        return (\n            registry_hub.notes_branch\n            if registry_hub is not None\n            else PersonalNotesSetting.BRANCH.default\n        )\n\n    def hub(self, github: GitHubWriter, site_url: str) -> PlanHub:''')\nsub(f, '''        notes_branch = (\n            registry_hub.notes_branch\n            if registry_hub is not None\n            else PersonalNotesSetting.BRANCH.default\n        )\n        listed''', '''        notes_branch = self.notes_branch()\n        listed''')\nf = \"plan_site/local_server.py\"\nsub(f, '''    notes_branch_name: str = PersonalNotesSetting.BRANCH.default\n    \"\"\"\n    The branch the served repositories keep their plans on, which a page's item records\n    are read from.\n    \"\"\"\n''', '''    selection: RepositorySelection = field(default_factory=RepositorySelection)\n    \"\"\"\n    The repositories the site publishes, which names the branch a page's item records\n    are read from.\n    \"\"\"\n''')\nsub(f, '''    def __post_init__(self) -> None:\n        super().__init__((self.loopback_address''', '''    @cached_property\n    def notes_branch_name(self) -> str:\n        \"\"\"\n        The branch the served repositories keep their plans on, read on first use so\n        the server starts without reaching GitHub.\n        \"\"\"\n        return self.selection.notes_branch()\n\n    def __post_init__(self) -> None:\n        super().__init__((self.loopback_address''')\nsub(f, '''    def manifest_path(self, notes_branch_name''', '''    @property\n    def records_file(self) -> Path:\n        \"\"\"\n        Where a build writes these records, relative to its root.\n        \"\"\"\n        return (\n            Path(str(self.repository))\n            / self.plan_directory_name\n            / SiteFile.ITEM_RECORDS\n        )\n\n    def manifest_path(self, notes_branch_name''')\nsub(f, '''            anything else.\n        :return: The records the notes branch states now, ``None`` when GitHub does not\n            answer, so the page is answered with the build's.\n        \"\"\"\n        if read is None:\n            return None''', '''            anything else.\n        :return: The records the notes branch states now, ``None`` when the current\n            build published no such plan or GitHub does not answer, so the request is\n            answered from the build.\n        \"\"\"\n        build = self.server.site.current\n        # Only a published plan is read, so no page reads another repository's files.\n        if read is None or build is None or not (build / read.records_file).is_file():\n            return None''')\nimport re\ns = Path(f).read_text()\nif \"cached_property\" not in s.split(\"class \")[0]:\n    s = re.sub(r\"from functools import partial\", \"from functools import cached_property, partial\", s, count=1)\ns = s.replace(\"from basstler.plan_site.local_site import LocalBuildAttribute, LocalSite\\n\",\n \"from basstler.plan_site.local_repositories import RepositorySelection\\nfrom basstler.plan_site.local_site import LocalBuildAttribute, LocalSite\\n\")\ns = s.replace(\"from basstler.shell_configuration import PersonalNotesSetting\\n\", \"\")\nPath(f).write_text(s)\nf = \"plan_site/local_commands.py\"\nsub(f, '''        site, settings.port, release_notice=notice, release_update=update\n    ) as server:''', '''        site,\n        settings.port,\n        release_notice=notice,\n        release_update=update,\n        selection=RepositorySelection(registry=settings.registry),\n    ) as server:''')\ns = Path(f).read_text()\nif not re.search(r\"import[^\\n]*RepositorySelection|^    RepositorySelection,\", s, re.M):\n    print(\"NEEDS IMPORT\")\nf = \"plan_site/cards.py\"\ns = Path(f).read_text()\nprint(s[s.index(\"class LiveStateAttribute\"):][:1400])\nEOF\npython /tmp/fix.py; grep -n \"RepositorySelection\\|local_repositories\" -A3 plan_site/local_commands.py | head; grep -n \"functools\\|local_repositories\\|PersonalNotesSetting\" plan_site/local_server.py; grep -rn \"local_server\" plan_site/local_repositories.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/fix2.py <<'EOF'\nfrom pathlib import Path\ndef sub(f, old, new, n=1):\n    p = Path(f); s = p.read_text()\n    assert s.count(old) == n, (f, old, s.count(old))\n    p.write_text(s.replace(old, new))\nf=\"plan_site/local_commands.py\"\ns=Path(f).read_text()\nimport re\nm=re.search(r\"^from basstler\\.plan_site\\.local_site import\", s, re.M)\nassert m\nPath(f).write_text(s[:m.start()]+\"from basstler.plan_site.local_repositories import RepositorySelection\\n\"+s[m.start():])\nsub(\"plan_site/cards.py\", '''    STATUS_COUNT = \"data-status-count\"''', '''    CHECK_STATE = \"data-check-state\"\n    \"\"\"\n    On an item's chip for its pull request's checks.\n    \"\"\"\n\n    STATUS_COUNT = \"data-status-count\"''')\nsub(\"templates/site_plan.html\", '''          <span class=\"chip {{ vocabulary.chip_tone.of_check_state(record.check_state) }}\">CI''', '''          <span class=\"chip {{ vocabulary.chip_tone.of_check_state(record.check_state) }}\" {{ vocabulary.live_state_attribute.CHECK_STATE }}>CI''')\nf=\"templates/site_plan_item_records.js\"\nsub(f, '''function planPageShowPullRequest(card, record) {''', '''// The build's check state and promotion belong to the pull request it read.\nfunction planPageDropPullRequestDetails(card) {\n  card.querySelectorAll(\"[{{ vocabulary.live_state_attribute.CHECK_STATE }}], [{{ vocabulary.promotion_attribute.FORM_URL }}], .promote-reason, .promote-override\")\n    .forEach(function (element) {\n      element.remove();\n    });\n}\n\nfunction planPageShowPullRequest(card, record) {''')\nsub(f, '''      planPageShowPullRequest(card, record);''', '''      planPageDropPullRequestDetails(card);\n      planPageShowPullRequest(card, record);''')\nEOF\npython /tmp/fix2.py\ngrep -n \"planPageShowPromotion\\|planPageApplyPromotion\" -r templates\ncd /work/repository/packages/hub/tests/plan_site\npython - <<'EOF'\nfrom pathlib import Path\np=Path(\"test_live_item_records.py\"); s=p.read_text()\ns=s.replace('''# %% what the open page shows\n''', '''@pytest.mark.parametrize(\n    \"path\",\n    [\n        f\"/another/repository/{SitePlan.FIRST}/{SiteFile.ITEM_RECORDS.as_posix()}\",\n        f\"/{NOTES_REPOSITORY}/unpublished/{SiteFile.ITEM_RECORDS.as_posix()}\",\n    ],\n    ids=[\"other-repository\", \"unpublished-plan\"],\n)\ndef test_the_server_reads_no_manifest_the_build_did_not_publish(\n    records_server: LocalSiteServer, notes_github: RecordedGitHub, path: str\n):\n    \"\"\"\n    A page cannot have the server read a plan the site does not show.\n    \"\"\"\n    status, _, _ = request(records_server, path=path)\n\n    assert (status, notes_github.paths) == (HTTPStatus.NOT_FOUND, [])\n\n\ndef test_the_server_reads_the_branch_the_registry_s_hub_names(\n    hub_registry: tuple[Repository, str], tmp_path: Path\n):\n    \"\"\"\n    A hub keeping its notes on its own branch has its records read from that branch.\n    \"\"\"\n    pass\n\n\n# %% what the open page shows\n''')\np.write_text(s)\nEOF\ngrep -rn \"notes_branch\" test_local_repositories.py | head; grep -n \"def test.*hub\\|remote_root\\|def .*registry\\|fixture\" -A3 test_local_repositories.py | head -60"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/packages/hub/tests/plan_site; sed -n 146,200p test_local_repositories.py; sed -n 1,45p test_local_repositories.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/packages/hub/tests/plan_site; cat > /tmp/fix3.py <<'EOF'\nfrom pathlib import Path\np=Path(\"test_local_repositories.py\"); s=p.read_text()\ns=s.replace('''def test_without_a_registry_the_selection_is_what_is_discovered(''','''def test_the_notes_branch_is_the_one_the_registry_s_hub_names(tmp_path: Path):\n    \"\"\"\n    A hub keeping its notes on its own branch has its plans read from that branch.\n    \"\"\"\n    hub = PlanHub(\n        registry=str(SiteRepository.NOTES.value),\n        repositories=[str(SiteRepository.NOTES.value)],\n        notes_branch=\"team-plans\",\n    )\n    publish_notes(\n        tmp_path,\n        SiteRepository.NOTES.value,\n        {\n            SiteProjectLocation.PLAN_HUB.relative_to(\n                ProjectLocation.PLANS\n            ): hub.to_text()\n        },\n    )\n    selection = RepositorySelection(\n        registry=SiteRepository.NOTES.value, remote_root=str(tmp_path)\n    )\n\n    assert selection.notes_branch() == hub.notes_branch\n\n\ndef test_without_a_registry_the_selection_is_what_is_discovered(''')\np.write_text(s)\np=Path(\"test_live_item_records.py\"); s=p.read_text()\na=s.index(\"def test_the_server_reads_the_branch_the_registry_s_hub_names(\")\nb=s.index(\"# %% what the open page shows\", a)\ns=s[:a].rstrip()+\"\\n\\n\\n\"+s[b:]\ns+='''\n\ndef test_a_changed_pull_request_drops_what_the_build_read_of_the_old_one(\n    started_page: Page,\n):\n    \"\"\"\n    The check state and promote button of the replaced pull request do not stay.\n    \"\"\"\n    (item,) = Plan.from_mapping(SECOND_PLAN_SOURCE.manifest).items\n    selector = (\n        f\"[{LiveStateAttribute.CHECK_STATE}], [{PromotionAttribute.FORM_URL}]\"\n    )\n    started_page.evaluate(\n        \"\"\"([anchor, attributes]) => {\n            attributes.forEach((attribute) => {\n                const element = document.createElement(\"span\");\n                element.setAttribute(attribute, \"\");\n                document.getElementById(anchor).append(element);\n            });\n            planPageApplyItemRecords(\n                planPageShownItemRecords.map(\n                    (record) => ({ ...record, pull_request_api_url: null })\n                )\n            );\n        }\"\"\",\n        [item.anchor, [LiveStateAttribute.CHECK_STATE, PromotionAttribute.FORM_URL]],\n    )\n\n    expect(started_page.locator(f\"#{item.anchor}\").locator(selector)).to_have_count(0)\n'''\ns=s.replace(\"DraftRecheckAttribute, LiveStateAttribute\\n\",\"(\\n    DraftRecheckAttribute,\\n    LiveStateAttribute,\\n    PromotionAttribute,\\n)\\n\")\np.write_text(s)\nEOF\npython /tmp/fix3.py; grep -n \"class PromotionAttribute\" ../../src/basstler/plan_site/cards.py; cd /work/repository; timeout 500 python -m pytest packages/hub/tests/plan_site -q -n 4 2>&1 | tail -30; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; T=packages/hub/tests/plan_site; timeout 500 python -m pytest $T -q -n 4 -p no:cacheprovider 2>&1 | grep -E \"^(FAILED|ERROR)\" | sed 's/ - .*//' | sort > /tmp/after; git stash -q; timeout 500 python -m pytest $T -q -n 4 -p no:cacheprovider 2>&1 | tee /tmp/base.log | grep -E \"^(FAILED|ERROR)\" | sed 's/ - .*//' | sort > /tmp/base; git stash pop -q; tail -1 /tmp/base.log; diff /tmp/base /tmp/after; wc -l /tmp/base /tmp/after; grep -m3 \"^E \" /tmp/base.log; python -m pytest $T/test_live_item_records.py $T/test_local_repositories.py -q 2>&1 | tail -30; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "which chromium chromium-browser google-chrome node; ls /work/home/.cache/ms-playwright 2>/dev/null; cd /work/repository; command -v node >/dev/null && node --version; git diff --stat"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "mkdir -p /tmp/plug && cat > /tmp/plug/chrome_plug.py <<'EOF'\nfrom playwright.sync_api import BrowserType\n_launch = BrowserType.launch\ndef launch(self, *args, **kwargs):\n    kwargs[\"executable_path\"] = \"/usr/bin/google-chrome\"\n    return _launch(self, *args, **kwargs)\nBrowserType.launch = launch\nEOF\ncd /work/repository; PYTHONPATH=/tmp/plug:$PYTHONPATH timeout 550 python -m pytest packages/hub/tests/plan_site -q -n 4 -p chrome_plug -p no:cacheprovider 2>&1 | tail -30; git status --short | wc -l",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; T=packages/hub/tests/plan_site; run(){ PYTHONPATH=/tmp/plug:$PYTHONPATH timeout 250 python -m pytest $T -q -n 4 -p chrome_plug -p no:cacheprovider 2>&1; }; run > /tmp/a.log; git stash -q; run > /tmp/b.log; git stash pop -q; for f in a b; do tail -1 /tmp/$f.log; grep -E \"^(FAILED|ERROR)\" /tmp/$f.log | sed 's/ - .*//' | sort > /tmp/$f.ids; done; diff /tmp/b.ids /tmp/a.ids; grep -E \"^(FAILED|ERROR)\" /tmp/a.log | grep -v recommend | head; grep -E \"^E \" /tmp/a.log | sort | uniq -c | sort -rn | head -5; PYTHONPATH=/tmp/plug:$PYTHONPATH python -m pytest $T/test_live_item_records.py -q -p chrome_plug -p no:cacheprovider 2>&1 | tail -3; git status --short | wc -l",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/packages/hub; grep -rn \"FeatureHint(\" -B3 -A8 src | head -40"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; grep -rn \"FeatureHint\\b\\|feature_hints\" --include=*.py packages/*/src | head -12"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/packages; sed -n 275,330p plan/src/basstler/plan/contribution.py; ls hub/src/basstler/*/contribution.py hub/src/basstler/contribution.py 2>/dev/null; grep -rn \"plan-site\\|plan site\" plan/src/basstler/plan/contribution.py | head"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/work/repository/packages/hub/src/basstler/plan_site/contribution.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; python - <<'EOF'\nfrom pathlib import Path\np=Path(\"packages/hub/src/basstler/plan_site/contribution.py\"); s=p.read_text()\ns=s.replace('''from basstler.playbook.contribution import PackageContribution\n''','''from basstler.playbook.contribution import PackageContribution\nfrom basstler.playbook.feature_hint import FeatureHint\n''')\ns=s.replace('''            CommandGroup(recommender_app),\n''','''            CommandGroup(recommender_app),\n            FeatureHint(\n                \"live-item-records\",\n                \"An open plan page of `basstler plan-site serve` shows an item's new \"\n                \"status and pull request without a rebuild; come back to its tab to \"\n                \"re-check.\",\n            ),\n''')\np.write_text(s)\nEOF\ngrep -n \"def siteRecheckWhenShown\" -A20 packages/hub/src/basstler/templates/site_live*.js; timeout 250 python -m pytest packages/*/tests -q -n 4 -k \"hint or contribution or playbook or tips or local_server or local_commands or item_records or local_repositories or rules\" 2>&1 | tail -8; git status --short",
+    "timeout": 300000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; for d in packages/*/tests; do echo \"== $d\"; PYTHONPATH=/tmp/plug:$PYTHONPATH timeout 250 python -m pytest $d -q -n 4 -p chrome_plug -p no:cacheprovider 2>&1 | tee /tmp/$(basename $(dirname $d)).all | tail -1; done; grep -hE \"^(FAILED|ERROR)\" /tmp/{hub,core,basstler}.all | grep -iE \"hint|contrib|item_record|local_|tips|playbook\" | head; git status --short | wc -l",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; PYTHONPATH=/tmp/plug:$PYTHONPATH timeout 590 python -m pytest packages/basstler/tests -q -n 8 --timeout 60 -p chrome_plug -p no:cacheprovider > /tmp/bs.log 2>&1; echo $?; tail -15 /tmp/bs.log; git status --short | wc -l",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; PYTHONPATH=/tmp/plug:$PYTHONPATH timeout 590 python -m pytest packages/basstler/tests -n 8 -v -p chrome_plug -p no:cacheprovider > /tmp/bs.log 2>&1; echo $?; grep -E \"FAILED|ERROR| passed| failed\" /tmp/bs.log | tail -15; grep -c PASSED /tmp/bs.log; git status --short | wc -l",
+    "timeout": 600000
+   }
+  }
+ ],
+ "seconds": 1501.4,
+ "case": "basstler-442",
+ "arm": "R",
+ "edits": "diff --git a/packages/hub/src/basstler/plan_site/cards.py b/packages/hub/src/basstler/plan_site/cards.py\nindex c28c71c..29a425d 100644\n--- a/packages/hub/src/basstler/plan_site/cards.py\n+++ b/packages/hub/src/basstler/plan_site/cards.py\n@@ -124,6 +124,11 @@ class LiveStateAttribute(StrEnum):\n     On an item's status chip.\n     \"\"\"\n \n+    CHECK_STATE = \"data-check-state\"\n+    \"\"\"\n+    On an item's chip for its pull request's checks.\n+    \"\"\"\n+\n     STATUS_COUNT = \"data-status-count\"\n     \"\"\"\n     On the page's count of one status: the status counted.\ndiff --git a/packages/hub/src/basstler/plan_site/contribution.py b/packages/hub/src/basstler/plan_site/contribution.py\nindex 87055ff..88e0b30 100644\n--- a/packages/hub/src/basstler/plan_site/contribution.py\n+++ b/packages/hub/src/basstler/plan_site/contribution.py\n@@ -13,6 +13,7 @@ from basstler.plan_site.recommender_command import recommender_app\n from basstler.playbook.command_group import CommandGroup\n from basstler.playbook.component import PlaybookComponent\n from basstler.playbook.contribution import PackageContribution\n+from basstler.playbook.feature_hint import FeatureHint\n from basstler.playbook.plugin import PackageModuleCommand, PreToolUseHook\n from basstler.session_tool import BuiltInTool, CloudSessionTool\n \n@@ -28,6 +29,12 @@ class HubContribution(PackageContribution):\n         return (\n             CommandGroup(plan_site_app),\n             CommandGroup(recommender_app),\n+            FeatureHint(\n+                \"live-item-records\",\n+                \"An open plan page of `basstler plan-site serve` shows an item's new \"\n+                \"status and pull request without a rebuild; come back to its tab to \"\n+                \"re-check.\",\n+            ),\n             PreToolUseHook(\n                 PackageModuleCommand(basstler.plan_site.attach_approval),\n                 matcher=CloudSessionTool.ATTACH_REPOSITORY,\ndiff --git a/packages/hub/src/basstler/plan_site/local_commands.py b/packages/hub/src/basstler/plan_site/local_commands.py\nindex 92cc292..7c400e5 100644\n--- a/packages/hub/src/basstler/plan_site/local_commands.py\n+++ b/packages/hub/src/basstler/plan_site/local_commands.py\n@@ -37,6 +37,7 @@ from basstler.plan_site.exceptions import LocalSitePortTaken\n from basstler.plan_site.hub import PlanHub\n from basstler.plan_site.local_build import LocalBuildOption\n from basstler.plan_site.local_server import LocalSiteServer\n+from basstler.plan_site.local_repositories import RepositorySelection\n from basstler.plan_site.local_site import LocalSite\n from basstler.plan_site.locations import LocalBuildLocation, SiteProjectLocation\n from basstler.plan_site.release_notice import ReleaseNotice\n@@ -330,7 +331,11 @@ def serve(*, settings: Annotated[ServeSettings | None, Parameter()] = None) -> N\n         else ReleaseUpdate(installer)\n     )\n     with LocalSiteServer(\n-        site, settings.port, release_notice=notice, release_update=update\n+        site,\n+        settings.port,\n+        release_notice=notice,\n+        release_update=update,\n+        selection=RepositorySelection(registry=settings.registry),\n     ) as server:\n         site.start()\n         logger.info(f\"The plan site is served at {server.url}\")\ndiff --git a/packages/hub/src/basstler/plan_site/local_repositories.py b/packages/hub/src/basstler/plan_site/local_repositories.py\nindex f04999b..ce5af97 100644\n--- a/packages/hub/src/basstler/plan_site/local_repositories.py\n+++ b/packages/hub/src/basstler/plan_site/local_repositories.py\n@@ -279,22 +279,36 @@ class RepositorySelection:\n             return None\n         return HubSite.read_priority_policy(self.registry, self.remote_root)\n \n-    def hub(self, github: GitHubWriter, site_url: str) -> PlanHub:\n+    def notes_branch(self) -> str:\n         \"\"\"\n-        :param github: What lists the viewer's repositories.\n-        :param site_url: The address the site is served from.\n-        :return: A hub file publishing the selected repositories on that address.\n+        :raises RegistryUnreadableError: If the registry's notes branch cannot be\n+            fetched.\n+        :return: The branch the selected repositories keep their plans on, as the\n+            registry's hub file names it.\n         \"\"\"\n         registry_hub = (\n             PlanHub.from_registry(self.registry, self.remote_root)\n             if self.registry is not None\n             else None\n         )\n-        notes_branch = (\n+        return (\n             registry_hub.notes_branch\n             if registry_hub is not None\n             else PersonalNotesSetting.BRANCH.default\n         )\n+\n+    def hub(self, github: GitHubWriter, site_url: str) -> PlanHub:\n+        \"\"\"\n+        :param github: What lists the viewer's repositories.\n+        :param site_url: The address the site is served from.\n+        :return: A hub file publishing the selected repositories on that address.\n+        \"\"\"\n+        registry_hub = (\n+            PlanHub.from_registry(self.registry, self.remote_root)\n+            if self.registry is not None\n+            else None\n+        )\n+        notes_branch = self.notes_branch()\n         listed = [str(repository) for repository in self.narrowed_to]\n         if not listed:\n             discovery = PlanRepositoryDiscovery(github, notes_branch)\ndiff --git a/packages/hub/src/basstler/plan_site/local_server.py b/packages/hub/src/basstler/plan_site/local_server.py\nindex 07c0480..014d62c 100644\n--- a/packages/hub/src/basstler/plan_site/local_server.py\n+++ b/packages/hub/src/basstler/plan_site/local_server.py\n@@ -8,7 +8,7 @@ import json\n import secrets\n import socket\n from dataclasses import dataclass, field\n-from functools import partial\n+from functools import cached_property, partial\n from enum import StrEnum\n from http import HTTPStatus\n from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer\n@@ -30,6 +30,7 @@ from basstler.locations import ProjectLocation\n from basstler.plan.model import PlanDocument\n from basstler.plan_site.__main__ import SiteFile\n from basstler.plan_site.item_records import PlanItemRecords\n+from basstler.plan_site.local_repositories import RepositorySelection\n from basstler.plan_site.local_site import LocalBuildAttribute, LocalSite\n from basstler.plan_site.locations import SiteTemplate\n from basstler.plan_site.release_notice import ReleaseNotice\n@@ -40,7 +41,6 @@ from basstler.plan_site.release_update import (\n     UpdateState,\n )\n from basstler.render_common import TemplatePage\n-from basstler.shell_configuration import PersonalNotesSetting\n from basstler.text_file import TextFile\n \n # %% the server\n@@ -128,9 +128,9 @@ class LocalSiteServer(ThreadingHTTPServer):\n     itself.\n     \"\"\"\n \n-    notes_branch_name: str = PersonalNotesSetting.BRANCH.default\n+    selection: RepositorySelection = field(default_factory=RepositorySelection)\n     \"\"\"\n-    The branch the served repositories keep their plans on, which a page's item records\n+    The repositories the site publishes, which names the branch a page's item records\n     are read from.\n     \"\"\"\n \n@@ -139,6 +139,14 @@ class LocalSiteServer(ThreadingHTTPServer):\n     The secret the pages this server sends post back, so no other site can post to it.\n     \"\"\"\n \n+    @cached_property\n+    def notes_branch_name(self) -> str:\n+        \"\"\"\n+        The branch the served repositories keep their plans on, read on first use so\n+        the server starts without reaching GitHub.\n+        \"\"\"\n+        return self.selection.notes_branch()\n+\n     def __post_init__(self) -> None:\n         super().__init__((self.loopback_address, self.port), LocalSiteRequestHandler)\n \n@@ -284,6 +292,17 @@ class PlanItemRecordsRead(HasRepository):\n             return None\n         return cls(Repository(owner, name), plan_directory_name)\n \n+    @property\n+    def records_file(self) -> Path:\n+        \"\"\"\n+        Where a build writes these records, relative to its root.\n+        \"\"\"\n+        return (\n+            Path(str(self.repository))\n+            / self.plan_directory_name\n+            / SiteFile.ITEM_RECORDS\n+        )\n+\n     def manifest_path(self, notes_branch_name: str) -> str:\n         \"\"\"\n         :param notes_branch_name: The branch the repository keeps its plans on.\n@@ -468,10 +487,13 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):\n         \"\"\"\n         :param read: The page's read of its item records, ``None`` when it asked for\n             anything else.\n-        :return: The records the notes branch states now, ``None`` when GitHub does not\n-            answer, so the page is answered with the build's.\n+        :return: The records the notes branch states now, ``None`` when the current\n+            build published no such plan or GitHub does not answer, so the request is\n+            answered from the build.\n         \"\"\"\n-        if read is None:\n+        build = self.server.site.current\n+        # Only a published plan is read, so no page reads another repository's files.\n+        if read is None or build is None or not (build / read.records_file).is_file():\n             return None\n         response = self.server.github.attempt_get(\n             read.manifest_path(self.server.notes_branch_name)\ndiff --git a/packages/hub/src/basstler/templates/site_plan.html b/packages/hub/src/basstler/templates/site_plan.html\nindex a7ec052..8282ffb 100644\n--- a/packages/hub/src/basstler/templates/site_plan.html\n+++ b/packages/hub/src/basstler/templates/site_plan.html\n@@ -15,7 +15,7 @@\n           <a class=\"chip {{ vocabulary.chip_tone.of_live_state(item.live_state) }}\" href=\"{{ item.pull_request_reference.url }}\" {{ vocabulary.live_state_attribute.PULL_REQUEST }}=\"{{ item.pull_request_reference.api_url }}\">#{{ item.pull_request_number }} \u00b7 {{ item.live_state.display_label }}</a>\n           {% endif %}\n           {% if record and record.check_state %}\n-          <span class=\"chip {{ vocabulary.chip_tone.of_check_state(record.check_state) }}\">CI {{ record.check_state.value }}</span>\n+          <span class=\"chip {{ vocabulary.chip_tone.of_check_state(record.check_state) }}\" {{ vocabulary.live_state_attribute.CHECK_STATE }}>CI {{ record.check_state.value }}</span>\n           {% endif %}\n           {% if item.is_experiment %}\n           <span class=\"chip {{ vocabulary.chip_tone.ACTIVE }}\" title=\"{{ item.experiment_questions | join('\\n') }}\">{{ vocabulary.experiment_label.EXPERIMENT }}</span>\ndiff --git a/packages/hub/src/basstler/templates/site_plan_item_records.js b/packages/hub/src/basstler/templates/site_plan_item_records.js\nindex baaf85a..48295fd 100644\n--- a/packages/hub/src/basstler/templates/site_plan_item_records.js\n+++ b/packages/hub/src/basstler/templates/site_plan_item_records.js\n@@ -1,6 +1,14 @@\n var planPageItemRecordsUrl = {{ item_records_url | tojson }};\n var planPageShownItemRecords = {{ item_records.to_json() | tojson }};\n \n+// The build's check state and promotion belong to the pull request it read.\n+function planPageDropPullRequestDetails(card) {\n+  card.querySelectorAll(\"[{{ vocabulary.live_state_attribute.CHECK_STATE }}], [{{ vocabulary.promotion_attribute.FORM_URL }}], .promote-reason, .promote-override\")\n+    .forEach(function (element) {\n+      element.remove();\n+    });\n+}\n+\n function planPageShowPullRequest(card, record) {\n   var chip = card.querySelector(\"[{{ vocabulary.live_state_attribute.PULL_REQUEST }}]\");\n   if (record[\"{{ vocabulary.item_record_field.PULL_REQUEST_API_URL }}\"] === null) {\n@@ -38,6 +46,7 @@ function planPageApplyItemRecords(records) {\n       planPageShowStatus(card, record[\"{{ vocabulary.item_record_field.STATUS }}\"]);\n     }\n     if (record[\"{{ vocabulary.item_record_field.PULL_REQUEST_API_URL }}\"] !== shown[\"{{ vocabulary.item_record_field.PULL_REQUEST_API_URL }}\"]) {\n+      planPageDropPullRequestDetails(card);\n       planPageShowPullRequest(card, record);\n     }\n   });\ndiff --git a/packages/hub/tests/plan_site/test_live_item_records.py b/packages/hub/tests/plan_site/test_live_item_records.py\nindex 41f451c..b7ce7e1 100644\n--- a/packages/hub/tests/plan_site/test_live_item_records.py\n+++ b/packages/hub/tests/plan_site/test_live_item_records.py\n@@ -29,7 +29,11 @@ from basstler.locations import ProjectLocation\n from basstler.plan.model import ItemStatus, PlanDocument\n from basstler.plan.structure import Plan\n from basstler.plan_site.__main__ import PlanSource, RepositorySite, SiteFile\n-from basstler.plan_site.cards import DraftRecheckAttribute, LiveStateAttribute\n+from basstler.plan_site.cards import (\n+    DraftRecheckAttribute,\n+    LiveStateAttribute,\n+    PromotionAttribute,\n+)\n from basstler.plan_site.hub import SiteAddress\n from basstler.plan_site.item_records import ItemRecord, PlanItemRecords\n from basstler.plan_site.live_state_display import LiveStateDisplay\n@@ -262,6 +266,25 @@ def test_no_other_path_is_a_read_of_item_records(path: str):\n     assert PlanItemRecordsRead.from_request(path) is None\n \n \n+@pytest.mark.parametrize(\n+    \"path\",\n+    [\n+        f\"/another/repository/{SitePlan.FIRST}/{SiteFile.ITEM_RECORDS.as_posix()}\",\n+        f\"/{NOTES_REPOSITORY}/unpublished/{SiteFile.ITEM_RECORDS.as_posix()}\",\n+    ],\n+    ids=[\"other-repository\", \"unpublished-plan\"],\n+)\n+def test_the_server_reads_no_manifest_the_build_did_not_publish(\n+    records_server: LocalSiteServer, notes_github: RecordedGitHub, path: str\n+):\n+    \"\"\"\n+    A page cannot have the server read a plan the site does not show.\n+    \"\"\"\n+    status, _, _ = request(records_server, path=path)\n+\n+    assert (status, notes_github.paths) == (HTTPStatus.NOT_FOUND, [])\n+\n+\n # %% what the open page shows\n \n \n@@ -370,3 +393,32 @@ def test_records_the_build_already_shows_change_nothing(\n         not_started.label\n     )\n     expect(card.locator(f\"[{LiveStateAttribute.PULL_REQUEST}]\")).to_have_count(0)\n+\n+\n+def test_a_changed_pull_request_drops_what_the_build_read_of_the_old_one(\n+    started_page: Page,\n+):\n+    \"\"\"\n+    The check state and promote button of the replaced pull request do not stay.\n+    \"\"\"\n+    (item,) = Plan.from_mapping(SECOND_PLAN_SOURCE.manifest).items\n+    selector = (\n+        f\"[{LiveStateAttribute.CHECK_STATE}], [{PromotionAttribute.FORM_URL}]\"\n+    )\n+    started_page.evaluate(\n+        \"\"\"([anchor, attributes]) => {\n+            attributes.forEach((attribute) => {\n+                const element = document.createElement(\"span\");\n+                element.setAttribute(attribute, \"\");\n+                document.getElementById(anchor).append(element);\n+            });\n+            planPageApplyItemRecords(\n+                planPageShownItemRecords.map(\n+                    (record) => ({ ...record, pull_request_api_url: null })\n+                )\n+            );\n+        }\"\"\",\n+        [item.anchor, [LiveStateAttribute.CHECK_STATE, PromotionAttribute.FORM_URL]],\n+    )\n+\n+    expect(started_page.locator(f\"#{item.anchor}\").locator(selector)).to_have_count(0)\ndiff --git a/packages/hub/tests/plan_site/test_local_repositories.py b/packages/hub/tests/plan_site/test_local_repositories.py\nindex c8d3773..d5b116e 100644\n--- a/packages/hub/tests/plan_site/test_local_repositories.py\n+++ b/packages/hub/tests/plan_site/test_local_repositories.py\n@@ -192,6 +192,31 @@ def test_the_selection_is_the_discovered_repositories_and_the_hubs(\n     assert hub.site_url == SiteSampleText.SITE_URL.value\n \n \n+def test_the_notes_branch_is_the_one_the_registry_s_hub_names(tmp_path: Path):\n+    \"\"\"\n+    A hub keeping its notes on its own branch has its plans read from that branch.\n+    \"\"\"\n+    hub = PlanHub(\n+        registry=str(SiteRepository.NOTES.value),\n+        repositories=[str(SiteRepository.NOTES.value)],\n+        notes_branch=\"team-plans\",\n+    )\n+    publish_notes(\n+        tmp_path,\n+        SiteRepository.NOTES.value,\n+        {\n+            SiteProjectLocation.PLAN_HUB.relative_to(\n+                ProjectLocation.PLANS\n+            ): hub.to_text()\n+        },\n+    )\n+    selection = RepositorySelection(\n+        registry=SiteRepository.NOTES.value, remote_root=str(tmp_path)\n+    )\n+\n+    assert selection.notes_branch() == hub.notes_branch\n+\n+\n def test_without_a_registry_the_selection_is_what_is_discovered(github: PagedAnswers):\n     \"\"\"\n     With no registry, the site shows the discovered repositories alone.\n"
+}
