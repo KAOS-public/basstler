@@ -86,6 +86,11 @@ class PythonVariable(EnvironmentVariable):
     The variables an interpreter reads when it starts.
     """
 
+    HASH_SEED = "PYTHONHASHSEED"
+    """
+    The number the hashes of texts start from, so sets keep their order between runs.
+    """
+
     IMPORT_PATH = "PYTHONPATH"
     """
     The directories an interpreter searches for imports ahead of its installed packages.
