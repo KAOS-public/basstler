@@ -40,6 +40,10 @@ fi
 RECOVER_PLUGIN_ROOT
 fi
 
+# A remote that never answers must not hold the session. As long as
+# basstler.network_timeout.NETWORK_TIMEOUT, which the package's own fetches take.
+limit_notes_fetches 10
+
 # Before anything reads the notes: origin's pointer may name where they live.
 follow_notes_repository_pointer
 case "${NOTES_REPOSITORY_POINTER_STATE}" in
