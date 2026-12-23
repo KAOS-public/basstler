@@ -6,7 +6,7 @@ need what is below: by the names they use, 8 of the 70 build on nothing below, a
 **Recommendation: drop the code and keep this finding. Decide for each stack whether it is still wanted; if so,
 restack it from the bottom up, if not, close it.**
 
-*Corrected on 23 December 2026, 14:20 UTC, after a reader who had not worked on it checked the report. The first version
+*Corrected on 23 December 2026, 14:16 UTC, after a reader who had not worked on it checked the report. The first version
 advised merging `main` into six pull requests to free the rest. That was never tried, and it is wrong: see below.*
 
 ## The problem
