@@ -17,10 +17,10 @@ from basstler.github.pull_request_record import PullRequestField
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.plan.item_bootstrap.exceptions import (
-    BootstrapError,
     BranchAlreadyPublishedError,
     PullRequestDetailsMissingError,
     PullRequestRefusedError,
+    PullRequestUnconfirmedError,
     UnknownItemError,
 )
 from basstler.plan.item_bootstrap.opening import (
@@ -273,14 +273,15 @@ def a_new_pull_request() -> NewPullRequest:
     )
 
 
-def test_a_lost_connection_while_creating_a_pull_request_ends_as_a_bootstrap_error():
+def test_a_lost_connection_while_creating_a_pull_request_leaves_it_unconfirmed():
     """
-    The command prints a :class:`BootstrapError`; anything else ends in a traceback.
+    The branch is published and the pull request may exist, so the failure is not
+    reported as a refusal.
     """
     with silent_server() as port_nothing_listens_on_afterwards:
         api_root = f"http://127.0.0.1:{port_nothing_listens_on_afterwards}"
 
-    with pytest.raises(BootstrapError):
+    with pytest.raises(PullRequestUnconfirmedError):
         GitHubPullRequestOpener(api_root=api_root).open_pull_request(
             pull_request=a_new_pull_request()
         )

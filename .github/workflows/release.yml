@@ -64,8 +64,9 @@ jobs:
       # Every pull request merged since the latest release, so a run a later merge
       # cancelled while it waited still counts its labels. One that landed inside another
       # is found by its own merge commit: asked which pull requests a commit belongs to,
-      # GitHub names only the outer one. Bash fails the step on any failed request,
-      # instead of releasing without that request's labels.
+      # GitHub names only the outer one. The repository's first commit has no parent to
+      # leave out. Bash fails the step on any failed request, instead of releasing without
+      # that request's labels.
       - name: Read the merged pull requests
         shell: bash
         working-directory: basstler
@@ -74,7 +75,8 @@ jobs:
         run: |
           python -m basstler.github.release_version unreleased --checkout . \
             | while read -r commit; do
-                git rev-list "${commit}^1..${commit}"
+                parent="$(git rev-list --first-parent --skip=1 --max-count=1 "${commit}")"
+                git rev-list "${commit}" ${parent:+"^${parent}"}
               done > "${RUNNER_TEMP}/unreleased-commits.txt"
           gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls?state=closed&per_page=100" \
             | jq --slurp --rawfile commits "${RUNNER_TEMP}/unreleased-commits.txt" \

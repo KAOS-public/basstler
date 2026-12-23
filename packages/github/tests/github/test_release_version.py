@@ -924,6 +924,62 @@ def merge_pull_request(
     )
 
 
+@dataclass(frozen=True, kw_only=True)
+class PullRequestReading:
+    """
+    The step reading the merged pull requests, run on a scratch checkout with a stubbed
+    ``gh``.
+    """
+
+    checkout: ScratchRepository
+    """
+    The checkout it reads the unreleased commits of.
+    """
+
+    answers: GitHubAnswers
+    """
+    What GitHub answers.
+    """
+
+    files: ReleaseStepFiles
+    """
+    The files the step hands to the next one.
+    """
+
+    stub_bin: ExecutableStubDirectory
+    """
+    The directory holding the stubbed ``gh``.
+    """
+
+    def planned_release(self) -> PlannedRelease | None:
+        """:return: The release planned from the pull requests the step read."""
+        self.stub_bin.install(executable_name="gh", stub_name="gh_answers_from_files")
+        result = BashCommandRunner(
+            project_root=self.checkout.project_root,
+            script=release_step_script(running=ReleaseStepCommand.READ_PULL_REQUESTS),
+        ).run(
+            **{
+                SearchPathVariable.EXECUTABLE_SEARCH_PATH: self.stub_bin.ahead_of(
+                    search_path=os.pathsep.join(
+                        [
+                            Path(sys.executable).parent.as_posix(),
+                            os.environ[SearchPathVariable.EXECUTABLE_SEARCH_PATH],
+                        ]
+                    )
+                ),
+                GitHubActionsVariable.RUNNER_TEMPORARY_DIRECTORY: str(
+                    self.files.directory
+                ),
+                ReadStepVariable.REPOSITORY: str(self.answers.repository),
+                ReadStepVariable.ANSWERS: str(self.answers.directory),
+            }
+        )
+        assert result.returncode == 0, result.stderr
+        return release_of(self.checkout).plan(
+            merged=MergedPullRequest.read_all(path=self.files.pull_requests)
+        )
+
+
 @NEEDS_SCRIPT_AS_EXECUTABLE
 def test_a_labelled_pull_request_landed_in_a_batch_releases_its_part(
     released_checkout: ScratchRepository,
@@ -934,54 +990,68 @@ def test_a_labelled_pull_request_landed_in_a_batch_releases_its_part(
     """
     A batch merges several pull requests' branches and lands them with one merge. GitHub
     marks each merged, and answers for every commit of the batch with the batch alone.
+
+    It also lists the pull requests of earlier releases, whose labels count no more.
     """
     git = released_checkout.git
+    released_tag = version(ReleaseSampleVersion.RELEASED).tag
+    released_commit = git.commit_at(reference=released_tag)
+    released = MergedBranch(
+        number=3,
+        name="released",
+        head=released_commit,
+        merge_commit=released_commit,
+        labels=(VersionPart.MAJOR.label,),
+    )
     git.run("checkout", "--quiet", "-b", "feature")
     change_and_commit(released_checkout, ReleaseSampleFile.PACKAGE_MODULE)
-    git.run(
-        "checkout", "--quiet", "-b", "batch", version(ReleaseSampleVersion.RELEASED).tag
-    )
+    git.run("checkout", "--quiet", "-b", "batch", released_tag)
     feature = merge_pull_request(
         released_checkout, number=1, name="feature", labels=(VersionPart.MINOR.label,)
     )
-    git.run(
-        "checkout", "--quiet", "--detach", version(ReleaseSampleVersion.RELEASED).tag
-    )
+    git.run("checkout", "--quiet", "--detach", released_tag)
     batch = merge_pull_request(released_checkout, number=2, name="batch", labels=())
     answers = GitHubAnswers(
         directory=tmp_path / "answers", repository=Repository.parse(text="owner/name")
     )
-    answers.keep_merged(feature, batch)
+    answers.keep_merged(feature, batch, released)
     answers.keep_pull_request_of_commits(
         commits=[feature.head, feature.merge_commit, batch.merge_commit], branch=batch
     )
-    stub_bin.install(executable_name="gh", stub_name="gh_answers_from_files")
 
-    result = BashCommandRunner(
-        project_root=released_checkout.project_root,
-        script=release_step_script(running=ReleaseStepCommand.READ_PULL_REQUESTS),
-    ).run(
-        **{
-            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of(
-                search_path=os.pathsep.join(
-                    [
-                        Path(sys.executable).parent.as_posix(),
-                        os.environ[SearchPathVariable.EXECUTABLE_SEARCH_PATH],
-                    ]
-                )
-            ),
-            GitHubActionsVariable.RUNNER_TEMPORARY_DIRECTORY: str(
-                release_step_files.directory
-            ),
-            ReadStepVariable.REPOSITORY: str(answers.repository),
-            ReadStepVariable.ANSWERS: str(answers.directory),
-        }
+    planned = PullRequestReading(
+        checkout=released_checkout,
+        answers=answers,
+        files=release_step_files,
+        stub_bin=stub_bin,
+    ).planned_release()
+
+    assert planned == PlannedRelease(version=version(ReleaseSampleVersion.NEXT_MINOR))
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_repository_without_a_release_yet_releases_its_first_version(
+    release_step_files: ReleaseStepFiles,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+):
+    """Its first commit is unreleased too, and has no parent."""
+    repository = ScratchRepository.create(parent_directory=tmp_path)
+    repository.write(relative_path=ReleaseSampleFile.PACKAGE_MODULE, content="")
+    repository.commit_everything(message="First")
+    answers = GitHubAnswers(
+        directory=tmp_path / "answers", repository=Repository.parse(text="owner/name")
     )
+    answers.keep_merged()
 
-    assert result.returncode == 0, result.stderr
-    assert release_of(released_checkout).plan(
-        merged=MergedPullRequest.read_all(path=release_step_files.pull_requests)
-    ) == PlannedRelease(version=version(ReleaseSampleVersion.NEXT_MINOR))
+    planned = PullRequestReading(
+        checkout=repository,
+        answers=answers,
+        files=release_step_files,
+        stub_bin=stub_bin,
+    ).planned_release()
+
+    assert planned == PlannedRelease(version=version(ReleaseSampleVersion.FIRST))
 
 
 # %% versions
