@@ -1,0 +1,233 @@
+index,subject,who,result,sentence,in_short
+1,place,repository,asked,no,a test fixture used by two files belongs in the nearer conftest
+2,too_much,aim,asked,no,"shorter condition, as decided in another pull request"
+3,name_text,repository,asked,no,the test keeps the old name of a renamed function
+4,too_much,aim,none,yes,inline a helper that will be removed after the next release
+5,name_text,diff,asked,no,"docstring says RuntimeError, the point is that collection fails"
+6,place,repository,asked,no,a general helper sits in the tracing module
+7,name_text,repository,asked,no,constructor should be called from_project_root
+8,style,program,differently,no,name the boolean argument in the call
+9,behaviour,diff,none,no,what if another exception comes between the two
+10,too_much,diff,asked,no,branch cannot be reached after the check above
+11,exists,repository,unclear,no,should this replace similar code in the logging plugin
+12,name_text,program,none,yes,"abbreviation, but it spells the argument of another tool"
+13,tests,program,none,no,the test adds over 70 seconds to each run
+14,other,diff,none,no,praise for a name
+15,name_text,diff,asked,no,class name does not say what the slots are for
+16,place,program,asked,no,free function belongs in a class
+17,question,aim,unclear,yes,why would somebody type a token into the prompt
+18,aim,aim,asked,no,the written specification also asks for printing in debug mode
+19,exists,repository,asked,no,"identical to an existing layer, should be inherited"
+20,question,diff,unclear,yes,why is the test called karate club
+21,behaviour,repository,asked,no,entering twice is not prevented
+22,place,aim,asked,no,"users should not need to know this inner object, offer a function"
+23,behaviour,diff,asked,no,looking for the package name in the path is a weak check
+24,style,diff,none,yes,why an arbitrary integer and not an object
+25,name_text,program,asked,no,test lacks a docstring
+26,too_much,repository,none,yes,are two loops needed
+27,style,program,asked,no,use the test framework's assert methods
+28,tests,diff,asked,no,the pattern in the test is not the invalid one meant
+29,place,repository,asked,no,address should be built by the repository class
+30,too_much,diff,asked,no,move the condition into the test parameters
+31,name_text,diff,none,no,add an equals sign to the printed form
+32,style,program,asked,no,wrap the docstring
+33,exists,repository,none,yes,why not use the existing Branch class
+34,name_text,aim,asked,no,project just decided on id instead of index
+35,name_text,diff,asked,no,shorter text in the documentation
+36,name_text,diff,asked,no,many lines without a comment
+37,aim,aim,asked,no,leave the slow tests out of this change
+38,name_text,diff,asked,no,underscore to show the method is internal
+39,name_text,diff,asked,no,docstring is only a link
+40,tests,diff,asked,no,the pattern in the test is not the invalid one meant
+41,name_text,diff,asked,no,drop half a sentence of the docstring
+42,exists,repository,asked,no,the test suite already has a pattern for this
+43,exists,program,asked,no,"this function is deprecated, use its successor"
+44,question,diff,asked,yes,is this commit empty on purpose
+45,style,program,asked,no,the number 100 should be a named constant
+46,behaviour,repository,asked,no,the new function is never registered in the table that selects it
+47,name_text,diff,differently,no,the message should say where the constraint comes from
+48,style,program,asked,no,type hint lacks what the list holds
+49,name_text,diff,asked,no,"docstring uses an old name and confuses, no parameters described"
+50,too_much,diff,asked,no,"the set can be computed at the end in one step, does order matter"
+51,place,repository,asked,no,string lists for payload keys should be classes with fields
+52,name_text,diff,asked,no,"the regular expression cannot be read, name its parts"
+53,other,aim,none,no,thinks aloud about an effect on scheduling and accepts it
+54,name_text,diff,asked,no,spelling of a private name
+55,too_much,diff,asked,no,turn the negated condition round
+56,tests,repository,none,no,examples that prove how behaviour differs
+57,tests,diff,asked,no,"test three tasks, not two"
+58,too_much,diff,asked,no,the whole class is more than needed
+59,tests,diff,none,no,also run the test without the option
+60,too_much,diff,asked,no,one loop instead of four
+61,place,repository,differently,no,model the event as classes instead of names
+62,too_much,diff,asked,no,build the graph in one call
+63,name_text,repository,asked,no,the key does not have the form of all other keys
+64,question,diff,none,yes,why was this made private
+65,style,program,asked,no,return type is missing
+66,question,repository,none,yes,why was the test split and how does that belong to the fix
+67,question,diff,unclear,yes,why two type hints here
+68,behaviour,repository,asked,no,personal data could be sent
+69,style,program,asked,no,comment form that the documentation tool reads
+70,behaviour,diff,asked,no,"comparing types misses subclasses, use isinstance"
+71,exists,program,asked,no,"this function is deprecated, use its successor"
+72,name_text,diff,asked,no,the tip is not clear without its history
+73,question,repository,asked,yes,why this call
+74,question,diff,none,yes,what does this abbreviation mean
+75,name_text,diff,asked,no,give the two positions names
+76,name_text,repository,none,no,"should the name be private, the others are not"
+77,place,diff,asked,no,a field of three types is the wrong shape
+78,place,repository,asked,yes,"is this the right event, and should events be subclasses"
+79,behaviour,diff,unclear,no,"adding lists is slow, append instead"
+80,tests,diff,asked,no,run each case as a sub test
+81,name_text,diff,asked,no,"message says saved, but is it saved or only collected"
+82,behaviour,aim,asked,no,"will break function calling, fixed in another pull request"
+83,too_much,diff,unclear,no,same thing in clearer steps
+84,aim,aim,none,no,"this case is a downgrade, not a change, for the user"
+85,too_much,diff,asked,no,the check is always true when the timer fires
+86,name_text,diff,asked,no,comment stands in the wrong place
+87,style,program,asked,no,a plain text key where a named one is the rule
+88,tests,diff,asked,no,old syntax in the test distracts
+89,tests,diff,asked,no,the test compares two identical things
+90,place,repository,asked,no,should be a role that holds the pull request
+91,name_text,program,asked,no,public function has no documentation
+92,style,repository,asked,no,hide the helper from the traceback
+93,style,program,asked,no,return type can be more exact
+94,name_text,program,asked,no,spelling mistake
+95,name_text,diff,asked,no,field name does not say that it is a limit for a day
+96,behaviour,diff,asked,no,two texts are joined without a line break
+97,name_text,diff,asked,no,spelling mistake in a test name
+98,exists,repository,asked,no,a shared function now does this
+99,style,repository,none,no,dataclass instead of named tuple
+100,name_text,diff,asked,no,"hard to understand, fewer branches and a comment"
+101,tests,diff,none,yes,should the test be marked as heavy
+102,name_text,diff,asked,no,underscore if users should not call it
+103,name_text,repository,asked,no,follow the naming of the other classes
+104,question,diff,asked,yes,what has this part of the test to do with the topic
+105,place,aim,none,no,perhaps one class is enough here instead of two
+106,tests,repository,asked,no,assert exactly what was refused
+107,exists,repository,differently,no,take the name from the function itself
+108,tests,repository,differently,no,run it so that coverage sees it
+109,too_much,diff,asked,no,"helper not needed, pass the function itself"
+110,name_text,diff,asked,no,underscore to show the method is internal
+111,name_text,diff,asked,no,"name of the result in the docs is about the algorithm, not the user"
+112,tests,aim,none,yes,should this test run only on Windows
+113,place,diff,asked,no,"other shape for the interface, one object for each instant"
+114,name_text,diff,asked,no,message names the wrong function
+115,name_text,diff,asked,no,more exact word in a message
+116,style,program,asked,no,stray space
+117,name_text,program,asked,no,spelling mistake
+118,place,repository,asked,no,the manual step belongs to the class of the write
+119,tests,diff,none,no,an assert with a better failure message
+120,tests,program,asked,no,the failing paths are not tested
+121,tests,repository,asked,no,compare the whole output instead of two strings
+122,name_text,diff,asked,no,abbreviated names of parts of the model
+123,style,program,asked,no,type hints of a test
+124,question,aim,none,yes,was it confirmed that this works on the real case
+125,place,diff,asked,no,"two name fields in one object, make them one"
+126,tests,repository,none,yes,a test for the case without a value
+127,too_much,diff,asked,no,return value is not needed
+128,name_text,repository,asked,no,class name needs the model's name in front
+129,behaviour,diff,asked,no,check earlier and save half the work
+130,question,aim,none,yes,why did one test fail with the new fixture
+131,name_text,program,asked,no,grammar mistake
+132,too_much,program,asked,no,return the comparison itself
+133,question,diff,asked,yes,is it right that the function is no longer called
+134,place,repository,asked,no,"the shared project object can answer this, no second reading of the file"
+135,behaviour,repository,asked,no,fails when a folder has the same name as the command
+136,aim,aim,asked,no,own issues may be listed too
+137,name_text,repository,asked,no,should have the name used for this elsewhere
+138,question,repository,none,yes,was this only moved or also changed
+139,too_much,repository,none,yes,field could be read from another field
+140,behaviour,repository,asked,no,compare paths with the project's path comparison
+141,name_text,diff,asked,no,say in the docs that the answer is not unique
+142,too_much,diff,asked,no,put the check before the lookup
+143,too_much,repository,asked,no,the list of names repeats what the subclasses say
+144,tests,diff,asked,no,"test checks something else too, and a case is missing"
+145,behaviour,diff,asked,no,comparison of lists is switched off
+146,name_text,aim,none,no,"name is too vague, users may think they need it"
+147,style,diff,asked,no,empty line between two lists
+148,style,program,asked,no,no arithmetic inside call arguments
+149,exists,repository,asked,no,there is already a helper for this
+150,question,diff,none,yes,what are the parameters
+151,style,program,asked,no,shorter form of joining tuples
+152,style,repository,asked,no,write the rate as a decimal number
+153,style,program,asked,no,call fits on one line
+154,question,repository,none,yes,why remove the integration here
+155,too_much,diff,none,yes,two loops look identical
+156,behaviour,diff,asked,no,state is not restored after a failure
+157,place,repository,asked,no,keep the option with the other options
+158,other,diff,none,no,thanks
+159,behaviour,aim,asked,no,keep the old name for users who call it
+160,other,aim,asked,no,note for later work
+161,name_text,diff,asked,no,spell out an abbreviation in the documentation
+162,name_text,program,asked,no,missing hyphen in a comment
+163,tests,repository,unclear,no,the optimizer could guess the value and the test would lose its point
+164,too_much,diff,none,no,shorter form for a list of fractions (does not work)
+165,style,program,asked,no,type hint must allow None
+166,aim,aim,asked,no,"why only tell the user, why not do it for them"
+167,exists,repository,asked,no,use the project's new form of task
+168,name_text,diff,asked,no,comment says successor where ancestor is meant
+169,name_text,diff,asked,no,message should name the test and the fixture
+170,exists,repository,unclear,no,a base class for this already exists
+171,tests,diff,asked,no,run each case as a sub test
+172,name_text,diff,asked,no,part of the name is not needed
+173,tests,repository,asked,no,run such tests in a session of their own
+174,tests,program,asked,no,the new test itself fails
+175,tests,diff,asked,no,"compare everything, so nothing unwanted slips in"
+176,behaviour,diff,asked,no,also accept the open type
+177,behaviour,diff,asked,no,the timer is not stopped when there is no transaction
+178,name_text,aim,differently,yes,say in a comment why this differs from the paper
+179,behaviour,diff,unclear,no,fails when given something that is not a class
+180,too_much,repository,asked,no,harder to read than the form before
+181,tests,diff,asked,no,the path in the test is not right on every installation
+182,behaviour,diff,asked,no,can a failure to switch back stay hidden
+183,name_text,repository,asked,no,class name needs the model's name in front
+184,name_text,repository,asked,no,"function should say what it does, not name a person"
+185,too_much,repository,asked,no,pass the list directly instead of a loop
+186,exists,repository,asked,no,use the existing decorator
+187,too_much,diff,asked,no,the same needless call in more places
+188,aim,aim,none,yes,is refusing the intended behaviour when nothing can be read
+189,style,program,asked,no,text repeated instead of defined once
+190,question,diff,none,yes,why two base classes
+191,behaviour,diff,asked,no,keep the result instead of computing it again
+192,name_text,program,asked,no,spelling mistake
+193,tests,diff,asked,no,the expected message should hold the test's name
+194,question,diff,none,yes,may this function be renamed without a warning first
+195,style,program,unclear,no,newer form of type hint
+196,tests,diff,unclear,no,the numbers in the test do not fit together
+197,tests,repository,differently,no,the setup in the test can never work
+198,name_text,diff,unclear,no,shorter comment
+199,aim,aim,none,no,this case cannot happen for users
+200,style,program,asked,no,line too long
+201,behaviour,diff,none,yes,unused argument is dropped silently; warn or leave a note
+202,style,diff,asked,no,give the bare number a name
+203,name_text,program,unclear,no,return value missing in the documentation
+204,tests,diff,asked,no,the announced integration tests are missing
+205,exists,repository,unclear,no,use the pattern the other test modules use
+206,exists,repository,asked,no,let the shared test run do this instead of a new test in each model
+207,tests,diff,asked,no,one more combination of inputs is not tested
+208,name_text,program,asked,no,abbreviated name
+209,question,aim,none,yes,why this number
+210,behaviour,diff,asked,no,the import runs before the check that it can work
+211,name_text,repository,unclear,no,helper has the same name as the function it wraps
+212,tests,program,unclear,no,a branch no test reaches
+213,name_text,program,unclear,no,documentation missing on a field
+214,question,diff,none,yes,why is the expected number 2 and not 1
+215,exists,repository,asked,no,use the project's marker for internal constructors
+216,style,repository,asked,no,use the project's type instead of plain text
+217,name_text,diff,asked,no,a plain function should not call its argument self
+218,exists,repository,asked,no,use the project's new form of task
+219,too_much,diff,none,no,a default value instead of an explicit method
+220,name_text,diff,asked,no,"they are functions, not methods"
+221,place,repository,none,no,let the layer above run the transaction
+222,question,repository,differently,yes,"why this library here, and is mixing it sound"
+223,name_text,program,unclear,no,abbreviated names
+224,style,program,asked,no,use the existing constants instead of bare text
+225,tests,repository,asked,no,add the same test for the sibling command
+226,name_text,diff,none,no,documentation renders wrongly and lacks the version
+227,tests,diff,unclear,no,two of three tests check the same thing
+228,exists,repository,asked,no,fields repeat those of another class
+229,tests,diff,none,no,a skipped case should show in the test log
+230,question,diff,none,yes,why not return the compiled function directly
+231,behaviour,diff,asked,no,a slower way to square a number
+232,question,diff,none,yes,why is this assertion needed

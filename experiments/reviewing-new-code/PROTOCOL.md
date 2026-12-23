@@ -105,4 +105,20 @@ No test of a hypothesis is made: this part describes.
 
 ## Changes after the push
 
-None so far.
+Written after the count; none of these was planned.
+
+- **Fewer comments from one project.** Poetry gave 17, not 25: it had no more. So the eight projects give 192 comments, and
+  this repository 40.
+- **Commits that are gone.** The commit a comment was made on could not be fetched for all 17 comments of Poetry and 5 of
+  Transformers. There, "new" and the code shown come from the piece of the diff that is stored with the comment.
+- **Renamed code counts as new.** "New" means that the name did not exist before. At least four of the 232 comments are on
+  code that was only renamed or moved.
+- **One reply slipped in.** The archive does not say which comment answers which; threads were put together by place. One drawn
+  comment is really a thank-you in a longer talk.
+- **This repository has two reviewing accounts**, not one. One of them wrote 1,168 of the 1,184 first comments.
+- **Long texts were cut** for reading: comments after 700 characters, replies after 260, code around the line only.
+- **The second judgement was not fully blind.** It came directly after the last part of the first one, so comments 161 to 232
+  were still fresh. The agreement is therefore too high rather than too low.
+- **A slip, put right before counting.** The verdicts for comments 161 to 200 were first saved wrongly (17 of 40 differed from the
+  ones made while reading). They were replaced by the ones made while reading, before the second judgement and any count.
+- **Two shares were added** to the count: comments in test code, and what changed the code split by who could have raised it.

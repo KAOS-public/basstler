@@ -1,0 +1,451 @@
+{
+ "eight projects": {
+  "subject: aim": {
+   "percent": 2.2,
+   "from": 0.5,
+   "to": 4.8,
+   "count": 4,
+   "of": 192
+  },
+  "subject: behaviour": {
+   "percent": 11.2,
+   "from": 7.2,
+   "to": 15.7,
+   "count": 22,
+   "of": 192
+  },
+  "subject: exists": {
+   "percent": 6.7,
+   "from": 3.1,
+   "to": 11.0,
+   "count": 13,
+   "of": 192
+  },
+  "subject: place": {
+   "percent": 5.0,
+   "from": 2.1,
+   "to": 7.9,
+   "count": 9,
+   "of": 192
+  },
+  "subject: too_much": {
+   "percent": 11.5,
+   "from": 7.3,
+   "to": 15.8,
+   "count": 22,
+   "of": 192
+  },
+  "subject: tests": {
+   "percent": 16.2,
+   "from": 11.5,
+   "to": 21.3,
+   "count": 31,
+   "of": 192
+  },
+  "subject: name_text": {
+   "percent": 24.5,
+   "from": 18.5,
+   "to": 30.8,
+   "count": 48,
+   "of": 192
+  },
+  "subject: style": {
+   "percent": 10.7,
+   "from": 6.6,
+   "to": 15.3,
+   "count": 21,
+   "of": 192
+  },
+  "subject: question": {
+   "percent": 10.4,
+   "from": 6.5,
+   "to": 14.7,
+   "count": 19,
+   "of": 192
+  },
+  "subject: other": {
+   "percent": 1.5,
+   "from": 0.0,
+   "to": 3.3,
+   "count": 3,
+   "of": 192
+  },
+  "who: program": {
+   "percent": 15.0,
+   "from": 10.2,
+   "to": 20.4,
+   "count": 29,
+   "of": 192
+  },
+  "who: diff": {
+   "percent": 51.4,
+   "from": 44.2,
+   "to": 58.2,
+   "count": 100,
+   "of": 192
+  },
+  "who: repository": {
+   "percent": 24.6,
+   "from": 18.7,
+   "to": 30.7,
+   "count": 46,
+   "of": 192
+  },
+  "who: aim": {
+   "percent": 9.0,
+   "from": 5.1,
+   "to": 13.5,
+   "count": 17,
+   "of": 192
+  },
+  "result: asked": {
+   "percent": 69.1,
+   "from": 62.6,
+   "to": 75.3,
+   "count": 133,
+   "of": 192
+  },
+  "result: differently": {
+   "percent": 2.7,
+   "from": 0.5,
+   "to": 5.2,
+   "count": 5,
+   "of": 192
+  },
+  "result: none": {
+   "percent": 21.2,
+   "from": 15.9,
+   "to": 27.0,
+   "count": 40,
+   "of": 192
+  },
+  "result: unclear": {
+   "percent": 7.0,
+   "from": 3.6,
+   "to": 10.9,
+   "count": 14,
+   "of": 192
+  },
+  "sentence: yes": {
+   "percent": 15.2,
+   "from": 10.6,
+   "to": 20.1,
+   "count": 28,
+   "of": 192
+  },
+  "sentence: no": {
+   "percent": 84.8,
+   "from": 79.9,
+   "to": 89.4,
+   "count": 164,
+   "of": 192
+  },
+  "changed the code": {
+   "percent": 71.8,
+   "from": 65.3,
+   "to": 77.8,
+   "count": 138,
+   "of": 192
+  },
+  "in test code": {
+   "percent": 45.9,
+   "from": 39.2,
+   "to": 53.4,
+   "count": 89,
+   "of": 192
+  },
+  "changed the code, among who: program": {
+   "percent": 91.1,
+   "from": 78.6,
+   "to": 100.0,
+   "count": 26,
+   "of": 29
+  },
+  "who: program, among those that changed the code": {
+   "percent": 18.9,
+   "from": 12.7,
+   "to": 26.0,
+   "count": 26,
+   "of": 138
+  },
+  "changed the code, among who: diff": {
+   "percent": 69.7,
+   "from": 58.7,
+   "to": 78.9,
+   "count": 70,
+   "of": 100
+  },
+  "who: diff, among those that changed the code": {
+   "percent": 50.7,
+   "from": 41.7,
+   "to": 59.0,
+   "count": 70,
+   "of": 138
+  },
+  "changed the code, among who: repository": {
+   "percent": 75.7,
+   "from": 57.0,
+   "to": 86.5,
+   "count": 34,
+   "of": 46
+  },
+  "who: repository, among those that changed the code": {
+   "percent": 25.3,
+   "from": 18.0,
+   "to": 33.0,
+   "count": 34,
+   "of": 138
+  },
+  "changed the code, among who: aim": {
+   "percent": 38.3,
+   "from": 25.0,
+   "to": 60.0,
+   "count": 8,
+   "of": 17
+  },
+  "who: aim, among those that changed the code": {
+   "percent": 5.2,
+   "from": 2.2,
+   "to": 8.8,
+   "count": 8,
+   "of": 138
+  }
+ },
+ "this repository": {
+  "subject: aim": {
+   "count": 3,
+   "of": 40
+  },
+  "subject: behaviour": {
+   "count": 1,
+   "of": 40
+  },
+  "subject: exists": {
+   "count": 4,
+   "of": 40
+  },
+  "subject: place": {
+   "count": 8,
+   "of": 40
+  },
+  "subject: too_much": {
+   "count": 2,
+   "of": 40
+  },
+  "subject: tests": {
+   "count": 2,
+   "of": 40
+  },
+  "subject: name_text": {
+   "count": 11,
+   "of": 40
+  },
+  "subject: style": {
+   "count": 5,
+   "of": 40
+  },
+  "subject: question": {
+   "count": 3,
+   "of": 40
+  },
+  "subject: other": {
+   "count": 1,
+   "of": 40
+  },
+  "who: program": {
+   "count": 10,
+   "of": 40
+  },
+  "who: diff": {
+   "count": 6,
+   "of": 40
+  },
+  "who: repository": {
+   "count": 18,
+   "of": 40
+  },
+  "who: aim": {
+   "count": 6,
+   "of": 40
+  },
+  "result: asked": {
+   "count": 26,
+   "of": 40
+  },
+  "result: differently": {
+   "count": 3,
+   "of": 40
+  },
+  "result: none": {
+   "count": 6,
+   "of": 40
+  },
+  "result: unclear": {
+   "count": 5,
+   "of": 40
+  },
+  "sentence: yes": {
+   "count": 8,
+   "of": 40
+  },
+  "sentence: no": {
+   "count": 32,
+   "of": 40
+  },
+  "changed the code": {
+   "count": 29,
+   "of": 40
+  },
+  "in test code": {
+   "count": 7,
+   "of": 40
+  },
+  "changed the code, among who: program": {
+   "count": 6,
+   "of": 10
+  },
+  "who: program, among those that changed the code": {
+   "count": 6,
+   "of": 29
+  },
+  "changed the code, among who: diff": {
+   "count": 6,
+   "of": 6
+  },
+  "who: diff, among those that changed the code": {
+   "count": 6,
+   "of": 29
+  },
+  "changed the code, among who: repository": {
+   "count": 14,
+   "of": 18
+  },
+  "who: repository, among those that changed the code": {
+   "count": 14,
+   "of": 29
+  },
+  "changed the code, among who: aim": {
+   "count": 3,
+   "of": 6
+  },
+  "who: aim, among those that changed the code": {
+   "count": 3,
+   "of": 29
+  }
+ },
+ "agreement": {
+  "subject": {
+   "comments": 60,
+   "equal": 0.933,
+   "kappa": 0.92
+  },
+  "who": {
+   "comments": 60,
+   "equal": 0.85,
+   "kappa": 0.78
+  },
+  "result": {
+   "comments": 60,
+   "equal": 0.867,
+   "kappa": 0.77
+  },
+  "sentence": {
+   "comments": 60,
+   "equal": 0.933,
+   "kappa": 0.74
+  }
+ },
+ "subject by who, eight projects": {
+  "aim": {
+   "aim": 4
+  },
+  "behaviour": {
+   "diff": 15,
+   "repository": 5,
+   "aim": 2
+  },
+  "exists": {
+   "repository": 11,
+   "program": 2
+  },
+  "place": {
+   "diff": 2,
+   "repository": 5,
+   "aim": 2
+  },
+  "too_much": {
+   "diff": 16,
+   "aim": 2,
+   "repository": 3,
+   "program": 1
+  },
+  "tests": {
+   "aim": 1,
+   "program": 4,
+   "diff": 19,
+   "repository": 7
+  },
+  "name_text": {
+   "repository": 8,
+   "diff": 30,
+   "program": 7,
+   "aim": 3
+  },
+  "style": {
+   "program": 15,
+   "repository": 3,
+   "diff": 3
+  },
+  "question": {
+   "diff": 13,
+   "aim": 2,
+   "repository": 4
+  },
+  "other": {
+   "diff": 2,
+   "aim": 1
+  }
+ },
+ "changed by subject, eight projects": {
+  "aim": [
+   2,
+   4
+  ],
+  "behaviour": [
+   18,
+   22
+  ],
+  "exists": [
+   11,
+   13
+  ],
+  "place": [
+   7,
+   9
+  ],
+  "too_much": [
+   16,
+   22
+  ],
+  "tests": [
+   20,
+   31
+  ],
+  "name_text": [
+   42,
+   48
+  ],
+  "style": [
+   18,
+   21
+  ],
+  "question": [
+   4,
+   19
+  ],
+  "other": [
+   0,
+   3
+  ]
+ }
+}
