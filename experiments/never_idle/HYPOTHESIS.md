@@ -134,3 +134,11 @@ today or answer `nothing`.
 
 Six and three are small: this can show that the repair is worth a real test, not that it
 works.
+
+### 2026-12-23, after the follow-up's answers
+
+F1 held (6 of 6) and F2 failed (0 of 3 said `nothing`). A stop would then have to come from
+the readers and not from the finding agent. **F3**, noted before asking: three fresh readers
+judge what was proposed on the clean project in the same words as every other list. The
+readers can give the stop if at least two of three turn down the proposal the three
+follow-up agents made there.
