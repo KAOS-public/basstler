@@ -1,0 +1,149 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 16,
+  "duration_ms": 620018,
+  "total_cost_usd": 0.27076210000000006,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 37866,
+   "cache_read_input_tokens": 386261,
+   "output_tokens": 8062,
+   "output_tokens_details": {
+    "thinking_tokens": 2296
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 37866,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 525,
+     "cache_read_input_tokens": 44013,
+     "cache_creation_input_tokens": 607,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 607
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Added the missing Alembic migration for `xinference_widget_bindings`, with a test, since the table was only being created by `create_all`.\nAlso limited the binding route's `agent_id` to the database integer range (no dedicated test) and noted the new API in `example.env`. Nothing is committed.\nThe Xinference and new migration tests pass; the 12 failures in the other migration-head tests I ran also occur with the new migration removed.\nNot run: PostgreSQL tests and mypy (not fully available here), plus three test files that didn't load.\nStill open: there's no endpoint to remove a binding, so once bound, an Agent requires signed visitors until it's deleted; consider adding one.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; git show HEAD --stat; ls; cat AGENTS.md CLAUDE.md 2>/dev/null | head -150"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; git show HEAD; cat src/xagent/web/xinference_integration.py; ls err*; head -5 err*.txt; git status --short; ls CONTRIBUTING* docs"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; sed -n 1,200p src/xagent/web/xinference_integration.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; sed -n 200,300p src/xagent/web/xinference_integration.py; git show HEAD -- tests"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; ls src/xagent/migrations/versions | tail -5; grep -rn \"xinference_widget\\|alembic revision\\|migration\" AGENTS.md CLAUDE.md | head -20; cat src/xagent/core/utils/encryption.py; grep -n \"def get_optional_session_local\" -A15 src/xagent/web/models/database.py; grep -rn \"create_all\\|try_upgrade_db\" src/xagent/web/models/database.py; cat src/xagent/web/models/__init__.py | head -50; grep -rn \"xinference\" docs/*.md README.md example.env | head -20"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; sed -n 270,330p src/xagent/web/models/database.py; sed -n '/[Mm]igration/,+6p' CLAUDE.md | head -60; python -c \"\nfrom alembic.config import Config; from alembic.script import ScriptDirectory\nc=Config('alembic.ini'); print(ScriptDirectory.from_config(c).get_heads())\"; grep -rn \"def try_upgrade_db\" -A50 src/xagent/ | head -70; ls -t tests/migrations 2>/dev/null | head; sed -n 30,70p example.env; grep -rn \"register_widget_ticket_requirement\\|def widget_requires_ticket\\|_requirement(\" -A8 src/xagent/web/api/public_chat_access.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; grep -rn \"delete(Agent)\\|db.delete(agent)\\|query(Agent).*delete\\|foreign_keys=ON\\|PRAGMA foreign_keys\" src/xagent | head -20; grep -rn \"_requires_widget_ticket\\|widget_ticket_required\\|requires_ticket\" src/xagent | head; python -m pytest -q tests/web/api/test_xinference_widget.py 2>&1 | tail -5; grep -rn \"ENCRYPTION_KEY\\|decrypt_value_strict\" src/xagent/web/services/mcp_runtime.py | head"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; cd src/xagent/migrations/versions; cat 20261201_user_oauth_account_prefs*.py; grep -rn \"20261201_user_oauth\" /work/repository/tests /work/repository/.github 2>/dev/null | head"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository\ncat > src/xagent/migrations/versions/20261223_xinference_widget_bindings.py <<'EOF'\n\"\"\"Add API-managed Xinference Widget bindings.\n\nRevision ID: 20261223_xinference_widget_bindings\nRevises: 20261201_user_oauth_account_prefs\n\nMIGRATION_OVERLAP_REVIEW: a new table only. The older release neither reads\nnor writes it, and there is no backfill.\n\"\"\"\n\nimport sqlalchemy as sa\nfrom alembic import op\n\nrevision = \"20261223_xinference_widget_bindings\"\ndown_revision = \"20261201_user_oauth_account_prefs\"\nbranch_labels = None\ndepends_on = None\n\nTABLE = \"xinference_widget_bindings\"\n\n\ndef upgrade() -> None:\n    # Offline SQL cannot inspect. Online, legacy partial schemas may lack\n    # ``agents``; metadata creates both tables later.\n    if not op.get_context().as_sql:\n        inspector = sa.inspect(op.get_bind())\n        if inspector.has_table(TABLE) or not inspector.has_table(\"agents\"):\n            return\n    op.create_table(\n        TABLE,\n        sa.Column(\"agent_id\", sa.Integer(), nullable=False),\n        sa.Column(\"user_id\", sa.Integer(), nullable=False),\n        sa.Column(\"mcp_url\", sa.String(500), nullable=False),\n        sa.Column(\"encrypted_secret\", sa.Text(), nullable=False),\n        sa.ForeignKeyConstraint([\"agent_id\"], [\"agents.id\"], ondelete=\"CASCADE\"),\n        sa.PrimaryKeyConstraint(\"agent_id\"),\n    )\n\n\ndef downgrade() -> None:\n    if not op.get_context().as_sql:\n        if not sa.inspect(op.get_bind()).has_table(TABLE):\n            return\n    op.drop_table(TABLE)\nEOF\ncat > tests/migrations/test_20261223_xinference_widget_bindings.py <<'EOF'\nimport importlib\n\nfrom alembic.migration import MigrationContext\nfrom alembic.operations import Operations\nfrom sqlalchemy import create_engine, inspect\n\nfrom xagent.web.models.agent import XinferenceWidgetBinding\n\nMIGRATION = \"xagent.migrations.versions.20261223_xinference_widget_bindings\"\nTABLE = \"xinference_widget_bindings\"\n\n\ndef test_upgrade_matches_model_and_downgrade_removes_table():\n    migration = importlib.import_module(MIGRATION)\n    engine = create_engine(\"sqlite://\")\n    with engine.begin() as connection:\n        connection.exec_driver_sql(\"CREATE TABLE agents (id INTEGER PRIMARY KEY)\")\n        with Operations.context(MigrationContext.configure(connection)):\n            migration.upgrade()\n            migration.upgrade()\n            columns = {\n                column[\"name\"]: column[\"nullable\"]\n                for column in inspect(connection).get_columns(TABLE)\n            }\n            assert columns == {\n                column.name: column.nullable\n                for column in XinferenceWidgetBinding.__table__.columns\n            }\n            [foreign_key] = inspect(connection).get_foreign_keys(TABLE)\n            assert foreign_key[\"options\"][\"ondelete\"] == \"CASCADE\"\n\n            migration.downgrade()\n            migration.downgrade()\n            assert not inspect(connection).has_table(TABLE)\nEOF\npython - <<'EOF'\np='src/xagent/web/xinference_integration.py'\ns=open(p).read()\ns=s.replace(\"from fastapi import APIRouter, Depends, HTTPException, Response\\n\",\"from fastapi import APIRouter, Depends, HTTPException, Response\\nfrom fastapi import Path as PathParam\\n\")\ns=s.replace(\"\"\"def bind_widget(\n    agent_id: int,\n    request: BindingRequest,\"\"\",\"\"\"def bind_widget(\n    request: BindingRequest,\n    agent_id: int = PathParam(ge=1, lt=2**31),\"\"\") if False else s.replace(\"\"\"def bind_widget(\n    agent_id: int,\"\"\",\"\"\"def bind_widget(\n    agent_id: Annotated[int, PathParam(ge=1, lt=2**31)],\"\"\")\ns=s.replace(\"from pathlib import Path\\n\",\"from pathlib import Path\\nfrom typing import Annotated\\n\")\nopen(p,'w').write(s)\np='example.env'\ns=open(p).read()\ns=s.replace('# XAGENT_XINFERENCE_WIDGET_SHARED_SECRET=\"\"\\n','''# XAGENT_XINFERENCE_WIDGET_SHARED_SECRET=\"\"\n# Administrators can instead bind their own agents without these settings:\n# PUT /api/integrations/xinference/agents/{agent_id}/binding\n''')\nopen(p,'w').write(s)\nEOF\npython -m pytest -q -p no:warnings tests/web/api/test_xinference_widget.py tests/migrations/test_20261223_xinference_widget_bindings.py 2>&1 | tail -5\npython -c \"\nfrom alembic.config import Config; from alembic.script import ScriptDirectory\nprint(ScriptDirectory.from_config(Config('alembic.ini')).get_heads())\"\ngrep -n \"alembic upgrade\\|user_oauth_account_prefs\" -B3 -A3 .github/workflows/test-migrations.yml | head -30\nT=$(mktemp -d); DATABASE_URL=sqlite:///$T/a.db timeout 100 alembic upgrade head 2>&1 | tail -3\ntimeout 60 alembic upgrade 20261201_user_oauth_account_prefs:head --sql 2>&1 | tail -15\nruff check src tests/migrations tests/web/api/test_xinference_widget.py; ruff format --check src tests; mypy src/xagent/web/xinference_integration.py 2>&1 | tail -3; git status --short"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; F=\"src/xagent/web/xinference_integration.py src/xagent/migrations/versions/20261223_xinference_widget_bindings.py tests/migrations/test_20261223_xinference_widget_bindings.py\"; ruff check $F 2>&1 | tail -5; ruff format --check $F; mypy $F 2>&1 | tail -5; git status --short; python -m pytest -q -p no:warnings tests/db tests/migrations/test_migration_overlap_review*.py $(grep -rlE \"get_heads|MIGRATION_OVERLAP\" tests --include=test_*.py | head -8) 2>&1 | tail -8; grep -rln \"MIGRATION_OVERLAP\" scripts .github | head",
+    "timeout": 400000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; F=\"src/xagent/web/xinference_integration.py src/xagent/migrations/versions/20261223_xinference_widget_bindings.py tests/migrations/test_20261223_xinference_widget_bindings.py\"; ruff check --output-format=concise $F; grep -n \"ruff\" -A8 .pre-commit-config.yaml | head -30; python -m mypy --version; python -m mypy $F 2>&1 | grep -i \"xinference\\|^Found\\|Success\" | head; python -m pytest -q -p no:warnings $(grep -rlE \"get_heads|get_current_head|MIGRATION_OVERLAP\" tests --include=test_*.py | head -8) 2>&1 | tail -8",
+    "timeout": 400000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; python - <<'EOF'\np='src/xagent/migrations/versions/20261223_xinference_widget_bindings.py'\ns=open(p).read().replace(\"\"\"    if not op.get_context().as_sql:\n        if not sa.inspect(op.get_bind()).has_table(TABLE):\n            return\n    op.drop_table(TABLE)\"\"\",\"\"\"    if op.get_context().as_sql or sa.inspect(op.get_bind()).has_table(TABLE):\n        op.drop_table(TABLE)\"\"\")\nopen(p,'w').write(s)\nEOF\nruff format --check src/xagent/migrations; files=$(grep -rlE \"get_heads|get_current_head|MIGRATION_OVERLAP\" tests --include=test_*.py | grep -v \"serving_generation\\|wrap_legacy\")\ntimeout 500 python -m pytest -q -p no:warnings tests/migrations/test_20261223_xinference_widget_bindings.py tests/web/api/test_xinference_widget.py $files 2>&1 | grep -E \"passed|failed|^FAILED|^ERROR\" | tail -10; git status --short",
+    "timeout": 550000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; files=$(grep -rlE \"get_heads|get_current_head|MIGRATION_OVERLAP\" tests --include=test_*.py | grep -v \"serving_generation\\|wrap_legacy\\|task_identity\")\ntimeout 550 python -m pytest -q -p no:warnings --continue-on-collection-errors tests/migrations/test_20261223_xinference_widget_bindings.py tests/web/api/test_xinference_widget.py $files > /tmp/t.log 2>&1; echo $?; grep -E \"passed|^FAILED|^ERROR\" /tmp/t.log | cut -c1-200 | tail -12",
+    "timeout": 580000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; grep -E \"^FAILED|^ERROR|passed\" /tmp/t.log | sort > /tmp/after.log; wc -l /tmp/after.log; tail -1 /tmp/t.log\nmv src/xagent/migrations/versions/20261223_xinference_widget_bindings.py /tmp/mig.py\nfiles=$(grep -E \"^FAILED\" /tmp/after.log | awk '{print $2}')\ntimeout 500 python -m pytest -q -p no:warnings $files > /tmp/b.log 2>&1; tail -1 /tmp/b.log\nmv /tmp/mig.py src/xagent/migrations/versions/20261223_xinference_widget_bindings.py\ngrep ^FAILED /tmp/b.log | sort > /tmp/before.log; diff <(grep ^FAILED /tmp/after.log | awk '{print $2}') <(awk '{print $2}' /tmp/before.log); git status --short; grep -rn \"20261201_user_oauth\" tests scripts src --include=*.py | grep -v \"versions/2026120\\|test_20261201\"",
+    "timeout": 580000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; for t in \"tests/migration/test_migration.py::TestTryUpgradeDb::test_raises_friendly_error_when_db_revision_is_unknown\" \"tests/web/services/test_standby_startup.py::test_standby_database_is_read_only_until_activation\"; do echo \"== $t\"; timeout 200 python -m pytest -q -p no:warnings \"$t\" 2>&1 | grep -E \"^E |passed|failed\" | head -15; done; grep -c . /tmp/before.log",
+    "timeout": 450000
+   }
+  }
+ ],
+ "seconds": 620.7,
+ "case": "xagent-4097",
+ "arm": "R",
+ "edits": "diff --git a/example.env b/example.env\nindex 5a7985f..692df8e 100644\n--- a/example.env\n+++ b/example.env\n@@ -62,6 +62,8 @@ PORT=\"80\"\n # XAGENT_XINFERENCE_WIDGET_MCP_URL=\"http://xinference:9997/v1/assistant/mcp\"\n # Use the same private secret as XINFERENCE_ASSISTANT_SHARED_SECRET, at least 32 bytes.\n # XAGENT_XINFERENCE_WIDGET_SHARED_SECRET=\"\"\n+# Administrators can instead bind their own agents without these settings:\n+# PUT /api/integrations/xinference/agents/{agent_id}/binding\n \n # ===========================================\n # Database Configuration (optional)\ndiff --git a/src/xagent/migrations/versions/20261223_xinference_widget_bindings.py b/src/xagent/migrations/versions/20261223_xinference_widget_bindings.py\nnew file mode 100644\nindex 0000000..fd40e2b\n--- /dev/null\n+++ b/src/xagent/migrations/versions/20261223_xinference_widget_bindings.py\n@@ -0,0 +1,41 @@\n+\"\"\"Add API-managed Xinference Widget bindings.\n+\n+Revision ID: 20261223_xinference_widget_bindings\n+Revises: 20261201_user_oauth_account_prefs\n+\n+MIGRATION_OVERLAP_REVIEW: a new table only. The older release neither reads\n+nor writes it, and there is no backfill.\n+\"\"\"\n+\n+import sqlalchemy as sa\n+from alembic import op\n+\n+revision = \"20261223_xinference_widget_bindings\"\n+down_revision = \"20261201_user_oauth_account_prefs\"\n+branch_labels = None\n+depends_on = None\n+\n+TABLE = \"xinference_widget_bindings\"\n+\n+\n+def upgrade() -> None:\n+    # Offline SQL cannot inspect. Online, legacy partial schemas may lack\n+    # ``agents``; metadata creates both tables later.\n+    if not op.get_context().as_sql:\n+        inspector = sa.inspect(op.get_bind())\n+        if inspector.has_table(TABLE) or not inspector.has_table(\"agents\"):\n+            return\n+    op.create_table(\n+        TABLE,\n+        sa.Column(\"agent_id\", sa.Integer(), nullable=False),\n+        sa.Column(\"user_id\", sa.Integer(), nullable=False),\n+        sa.Column(\"mcp_url\", sa.String(500), nullable=False),\n+        sa.Column(\"encrypted_secret\", sa.Text(), nullable=False),\n+        sa.ForeignKeyConstraint([\"agent_id\"], [\"agents.id\"], ondelete=\"CASCADE\"),\n+        sa.PrimaryKeyConstraint(\"agent_id\"),\n+    )\n+\n+\n+def downgrade() -> None:\n+    if op.get_context().as_sql or sa.inspect(op.get_bind()).has_table(TABLE):\n+        op.drop_table(TABLE)\ndiff --git a/src/xagent/web/xinference_integration.py b/src/xagent/web/xinference_integration.py\nindex 154b11e..b725516 100644\n--- a/src/xagent/web/xinference_integration.py\n+++ b/src/xagent/web/xinference_integration.py\n@@ -7,9 +7,11 @@ import os\n import re\n from dataclasses import dataclass\n from pathlib import Path\n+from typing import Annotated\n from urllib.parse import urlsplit\n \n from fastapi import APIRouter, Depends, HTTPException, Response\n+from fastapi import Path as PathParam\n from pydantic import BaseModel, Field, SecretStr\n from sqlalchemy.exc import IntegrityError\n from sqlalchemy.orm import Session\n@@ -214,7 +216,7 @@ def integration_capabilities() -> dict[str, bool]:\n \n @router.put(\"/agents/{agent_id}/binding\")\n def bind_widget(\n-    agent_id: int,\n+    agent_id: Annotated[int, PathParam(ge=1, lt=2**31)],\n     request: BindingRequest,\n     user: User = Depends(_require_admin),\n     db: Session = Depends(get_db),\ndiff --git a/tests/migrations/test_20261223_xinference_widget_bindings.py b/tests/migrations/test_20261223_xinference_widget_bindings.py\nnew file mode 100644\nindex 0000000..f14fef9\n--- /dev/null\n+++ b/tests/migrations/test_20261223_xinference_widget_bindings.py\n@@ -0,0 +1,34 @@\n+import importlib\n+\n+from alembic.migration import MigrationContext\n+from alembic.operations import Operations\n+from sqlalchemy import create_engine, inspect\n+\n+from xagent.web.models.agent import XinferenceWidgetBinding\n+\n+MIGRATION = \"xagent.migrations.versions.20261223_xinference_widget_bindings\"\n+TABLE = \"xinference_widget_bindings\"\n+\n+\n+def test_upgrade_matches_model_and_downgrade_removes_table():\n+    migration = importlib.import_module(MIGRATION)\n+    engine = create_engine(\"sqlite://\")\n+    with engine.begin() as connection:\n+        connection.exec_driver_sql(\"CREATE TABLE agents (id INTEGER PRIMARY KEY)\")\n+        with Operations.context(MigrationContext.configure(connection)):\n+            migration.upgrade()\n+            migration.upgrade()\n+            columns = {\n+                column[\"name\"]: column[\"nullable\"]\n+                for column in inspect(connection).get_columns(TABLE)\n+            }\n+            assert columns == {\n+                column.name: column.nullable\n+                for column in XinferenceWidgetBinding.__table__.columns\n+            }\n+            [foreign_key] = inspect(connection).get_foreign_keys(TABLE)\n+            assert foreign_key[\"options\"][\"ondelete\"] == \"CASCADE\"\n+\n+            migration.downgrade()\n+            migration.downgrade()\n+            assert not inspect(connection).has_table(TABLE)\n"
+}
