@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 import random
-import re
 import sys
 from dataclasses import asdict, dataclass
 from enum import StrEnum
@@ -107,7 +106,9 @@ class ListedChange:
         :return: Whether it changes a test and something that is none.
         """
         paths = git.run("diff", "--name-only", self.base, self.head).splitlines()
-        are_tests = {bool(re.search(r"/tests/|^test_support/", path)) for path in paths}
+        are_tests = {
+            "/tests/" in path or path.startswith("test_support/") for path in paths
+        }
         return are_tests == {True, False}
 
 
@@ -146,7 +147,7 @@ def merged_pull_requests(*, git: GitCommandRunner, listing: Path) -> list[Listed
             text=f"{record['title']}\n\n{record['body']}",
         )
         for record in merged
-        if not re.search(r"#\d", record["body"] or "")
+        if not any(part[:1].isdigit() for part in (record["body"] or "").split("#")[1:])
     ]
     return [change for change in changes if change.changes_sources_and_tests(git=git)]
 

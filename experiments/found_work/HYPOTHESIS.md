@@ -118,3 +118,8 @@ brought, four were already repaired in open pull requests, because nobody looked
   says it here, the report says so.
 - The real pull requests in the readers' list are drawn from those whose text names no other
   pull request, since such a number would give them away.
+
+### 2026-12-23, the instruction is frozen
+
+From round 1 on, `LOOP.md` and the prompts in `data/prompts/` stay as they are in the commit
+that adds this note.
