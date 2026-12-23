@@ -163,6 +163,11 @@ class DatasetLocation(PathEnumeration):
     Two boards holding rows the inbox can use only in part or not at all.
     """
 
+    STACKED_ORCHESTRATOR_BOARDS = DIRECTORY / "orchestrator-boards-stacked"
+    """
+    One board whose held work waits for other work, over several steps and maps.
+    """
+
     NON_ASCII_TEXT = DIRECTORY / "git-commands" / "non-ascii-text.txt"
     """
     Text whose UTF-8 encoding the Windows locale encoding cannot decode.

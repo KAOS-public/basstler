@@ -58,19 +58,30 @@ class InboxCard:
     @property
     def is_time_known(self) -> bool:
         """
-        Whether the time comes from the matter itself rather than from an assumption.
+        Whether a board says enough to tell how long its answer takes.
         """
-        is_question = self.matter.kind is ItemKind.DECISION
-        return is_question or self.matter.changed_lines is not None
+        is_length_known = not self.is_review or self.matter.changed_lines is not None
+        return self.matter.is_ranked and is_length_known
+
+    @property
+    def time_shown(self) -> str:
+        """
+        What the page says of the time an answer takes.
+        """
+        if not self.matter.is_ranked:
+            return "not ranked"
+        return self.time_to_answer if self.is_time_known else "length not known"
 
     @property
     def time_to_answer(self) -> str:
         """
-        How long its answer takes, in words, never less than it does.
+        How long its answer takes, in words, over an hour rounded up to five minutes.
         """
         if self.minutes <= MINUTES_IN_AN_HOUR:
             return f"{math.ceil(self.minutes)} min"
-        return f"{math.ceil(self.minutes / MINUTES_IN_AN_HOUR)} hours"
+        minutes = 5 * math.ceil(self.minutes / 5)
+        hours, minutes = divmod(minutes, MINUTES_IN_AN_HOUR)
+        return f"{hours} h {minutes} min" if minutes else f"{hours} h"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -116,6 +127,13 @@ class InboxPage(TemplatePage):
             )
             for matter in self.inbox.matters
         )
+
+    @property
+    def ranked_count(self) -> int:
+        """
+        How many matters have a place in the order that means something.
+        """
+        return sum(matter.is_ranked for matter in self.inbox.matters)
 
     @property
     def standing_groups(self) -> dict[NextToAct, tuple[StandingWork, ...]]:

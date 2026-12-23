@@ -10,9 +10,70 @@ from datetime import date
 from enum import StrEnum
 from typing import Self
 
-from basstler.orchestration.inbox.board_rows import AnswerOption, BoardItem, ItemKind
+from basstler.orchestration.inbox.board_reading import PlacedStep
+from basstler.orchestration.inbox.board_rows import (
+    AnswerOption,
+    BoardItem,
+    BoardLink,
+    ItemKind,
+)
 from basstler.orchestration.inbox.row_reading import BoardRow
 from basstler.orchestration.inbox.work import WorkPiece
+
+# %% what every shown thing has
+
+
+@dataclass(frozen=True, kw_only=True)
+class ShownWork:
+    """
+    A question or a piece of work as the inbox shows it, with what waits behind it.
+    """
+
+    title: str
+    """
+    The work in one line.
+    """
+
+    note: str = ""
+    """
+    What there is to know of it.
+    """
+
+    url: str | None = None
+    """
+    The page it is about.
+    """
+
+    links: tuple[BoardLink, ...] = ()
+    """
+    Further pages to read about it.
+    """
+
+    held: frozenset[WorkPiece] | None = None
+    """
+    The work that cannot go on before it, a reviewed pull request itself included;
+    ``None`` when no map says.
+    """
+
+    steps: frozenset[PlacedStep] = frozenset()
+    """
+    The map steps standing for it.
+    """
+
+    @property
+    def piece(self) -> WorkPiece:
+        """
+        The work it is, told apart by its page, else by its title.
+        """
+        return WorkPiece.from_page(url=self.url, place=self.title, title=self.title)
+
+    @property
+    def page_number(self) -> str:
+        """
+        The number of the pull request or issue it is about, empty for another page.
+        """
+        return self.piece.number
+
 
 # %% since when a matter waits
 
@@ -85,29 +146,14 @@ class MatterRow:
 
 
 @dataclass(frozen=True, kw_only=True)
-class Matter:
+class Matter(ShownWork):
     """
     One question or review that needs the person.
-    """
-
-    title: str
-    """
-    The matter in one line.
     """
 
     kind: ItemKind | None = None
     """
     What is asked, ``None`` when only a map says that the person's turn has come.
-    """
-
-    note: str = ""
-    """
-    What the person has to know to answer.
-    """
-
-    url: str | None = None
-    """
-    The page the matter is about.
     """
 
     options: tuple[AnswerOption, ...] = ()
@@ -135,18 +181,21 @@ class Matter:
     How many minutes trying something out takes before answering.
     """
 
-    held: frozenset[WorkPiece] | None = None
-    """
-    The work that cannot go on before the answer, a reviewed pull request itself
-    included; ``None`` when no map says.
-    """
-
     @property
     def is_answered(self) -> bool:
         """
         Whether the person answered the matter on any board.
         """
         return any(row.is_answered for row in self.rows)
+
+    @property
+    def is_ranked(self) -> bool:
+        """
+        Whether a board says how long the answer takes or what waits for it, so that the
+        matter's place in the order means something.
+        """
+        is_length_known = self.changed_lines is not None or self.trial_minutes > 0
+        return is_length_known or self.held is not None
 
     @property
     def held_count(self) -> int:
@@ -174,6 +223,11 @@ class NextToAct(StrEnum):
     A session has the work and waits, for a machine, a limit or another board.
     """
 
+    NOT_BEGUN = "Nobody has begun these, and held work waits for them"
+    """
+    A map has the work as a step, and nothing before it is left to do.
+    """
+
     NOT_KNOWN = "The boards do not say who works on these"
     """
     No row says whether a session has the work.
@@ -194,14 +248,9 @@ class NextToAct(StrEnum):
 
 
 @dataclass(frozen=True, kw_only=True)
-class StandingWork:
+class StandingWork(ShownWork):
     """
     Work that stands still for another reason than an answer of the person.
-    """
-
-    title: str
-    """
-    The work in one line.
     """
 
     next_to_act: NextToAct
@@ -212,19 +261,4 @@ class StandingWork:
     board_titles: tuple[str, ...]
     """
     The boards that hold it.
-    """
-
-    note: str = ""
-    """
-    Why it stands still.
-    """
-
-    url: str | None = None
-    """
-    The page the work is about.
-    """
-
-    held: frozenset[WorkPiece] | None = None
-    """
-    The work that waits for it, ``None`` when no map says.
     """

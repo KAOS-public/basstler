@@ -1,0 +1,14 @@
+{"id":"parser","data":{"kind":"review","title":"Review the parser","url":"https://github.com/octocat/hello/pull/10","links":[{"title":"The design","url":"https://github.com/octocat/hello/issues/9"},{"title":"The same review","url":"https://github.com/octocat/hello/pull/10"}]},"version":1,"updatedAt":"2026-12-20T10:00:00Z"}
+{"id":"errors","data":{"kind":"hold","title":"Name the line in each error","url":"https://github.com/octocat/hello/pull/11","note":"Waits for the parser."},"version":1,"updatedAt":"2026-12-20T10:00:00Z"}
+{"id":"messages","data":{"kind":"hold","title":"Shorten the messages","url":"https://github.com/octocat/hello/pull/12"},"version":1,"updatedAt":"2026-12-20T10:00:00Z"}
+{"id":"colours","data":{"kind":"hold","title":"Colour the messages","url":"https://github.com/octocat/hello/pull/13"},"version":1,"updatedAt":"2026-12-20T10:00:00Z"}
+{"id":"checks","data":{"kind":"running","title":"Speed up the checks","url":"https://github.com/octocat/hello/pull/20"},"version":1,"updatedAt":"2026-12-20T10:00:00Z"}
+{"id":"cache","data":{"kind":"hold","title":"Cache the checks","url":"https://github.com/octocat/hello/pull/21"},"version":1,"updatedAt":"2026-12-20T10:00:00Z"}
+{"id":"scanner","data":{"kind":"hold","title":"Choose a licence scanner","url":"https://github.com/octocat/hello/pull/30","note":"No scanner reads every licence.","links":[{"title":"What was tried","url":"https://github.com/octocat/hello/issues/29"}]},"version":1,"updatedAt":"2026-12-20T10:00:00Z"}
+{"id":"licences","data":{"kind":"hold","title":"List the licences","url":"https://github.com/octocat/hello/pull/31"},"version":1,"updatedAt":"2026-12-20T10:00:00Z"}
+{"id":"package","data":{"kind":"hold","title":"Publish the package","url":"https://github.com/octocat/hello/pull/40"},"version":1,"updatedAt":"2026-12-20T10:00:00Z"}
+{"id":"old-flag","data":{"kind":"decision","title":"Keep the old flag?","options":[{"key":"y","text":"Yes"},{"key":"n","text":"No"}]},"version":1,"updatedAt":"2026-12-20T10:00:00Z"}
+{"id":"colour","data":{"kind":"decision","title":"Which colour comes first?"},"version":1,"updatedAt":"2026-12-20T10:00:00Z"}
+{"id":"font","data":{"kind":"decision","title":"Which font?"},"version":1,"updatedAt":"2026-12-20T10:00:00Z"}
+{"id":"draft","data":{"kind":"done","title":"Draft the announcement"},"version":1,"updatedAt":"2026-12-20T10:00:00Z"}
+{"id":"announcement","data":{"kind":"hold","title":"Send the announcement"},"version":1,"updatedAt":"2026-12-20T10:00:00Z"}

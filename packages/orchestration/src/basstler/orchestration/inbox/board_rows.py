@@ -33,17 +33,17 @@ class SplitWebAddress(RawValueReader):
 
 class BoardLink(ValidatedJSONModel):
     """
-    A board, as another board links to it.
+    A page a board links to, such as another board.
     """
 
     title: str
     """
-    The board's title.
+    What the link says.
     """
 
     url: Annotated[str, SplitWebAddress()]
     """
-    The address of the board's page.
+    The page's address.
     """
 
 
@@ -167,6 +167,11 @@ class BoardItem(ValidatedJSONModel):
     The answers a question offers.
     """
 
+    links: tuple[BoardLink, ...] = ()
+    """
+    Further pages to read about the item.
+    """
+
     asked: datetime | None = None
     """
     When the item first waited for the person.
@@ -230,6 +235,13 @@ class StepStatus(StrEnum):
     """
     It will not be done.
     """
+
+    @property
+    def is_finished(self) -> bool:
+        """
+        Whether nothing is left to do for the step.
+        """
+        return self in (StepStatus.DONE, StepStatus.DROPPED)
 
     @property
     def is_held_by_what_comes_before(self) -> bool:

@@ -1,14 +1,9 @@
 12 need you
-5 otherwise stuck
-I have
-5
-10
-30
-60 min
+4 otherwise stuck
 
 Goals, asked 19 days ago, about 1 min
 
-Move the six goal pull requests onto the port to main?
+Move the six goal pull requests onto the port to main? #235
 
 Six pull requests still build on an old experiment branch. Its content was carried over to today’s main in #382.
 
@@ -17,8 +12,13 @@ Move them: conflicts are solved once
 recommended
 Leave them: conflicts are solved six times, later
 Not now
+I have
+5
+10
+30
+60 min
 
-4 answers fit, and 8 things go on.
+4 answers fit, and 10 things go on.
 
 All 12 that need you
 5 moving
@@ -26,35 +26,35 @@ How this order is made
 
 [after pressing "All 12 that need you"]
 All 12 that need you
-Move the six goal pull requests onto the port to main?
+Move the six goal pull requests onto the port to main? #235
 1 min
-Must every new plan item say which problem it solves?
+Must every new plan item say which problem it solves? #409
 1 min
-What should a session started by another session be told first?
+What should a session started by another session be told first? #454
 1 min
-May low-risk pull requests in this repository merge without you?
+May low-risk pull requests in this repository merge without you? #477
 1 min
-One shared answer for every hook that decides a tool call
+One shared answer for every hook that decides a tool call #464
 14 min
-A plan item can say who is working on it
+A plan item can say who is working on it #455
 16 min
-Flows as code: accept the design or drop it?
+Flows as code: accept the design or drop it? #396
 16 min
-Prove that moved code was only moved
-6 hours
-Read the notes once at session start, not once per check
+Prove that moved code was only moved #486
+5 h 45 min
+Read the notes once at session start, not once per check #555
 48 min
-Hooks on Windows need the PATH fix
+Hooks on Windows need the PATH fix #543
 18 min
-Choose your own model and effort for each difficulty
+Choose your own model and effort for each difficulty #480
 27 min
-Refuse an issue that follows none of the repository’s forms
-2 hours
+Refuse an issue that follows none of the repository’s forms #370
+1 h 30 min
 
 [card 1]
 Goals, asked 19 days ago, about 1 min
 
-Move the six goal pull requests onto the port to main?
+Move the six goal pull requests onto the port to main? #235
 
 Six pull requests still build on an old experiment branch. Its content was carried over to today’s main in #382.
 
@@ -64,21 +64,21 @@ recommended
 Leave them: conflicts are solved six times, later
 Not now
 [after pressing "things wait for this"]
-Group a goal's path into milestones
-Let a goal make a milestone wait for another beyond its plans
-Share a goal's milestones out into lanes, each with its owner
-Let a goal carry a description, links and a note on each milestone
-Filter a goal page's milestones and count them by state
-Goal features integration: milestones, waits, lanes, description and page filters
+Group a goal's path into milestones #376
+Let a goal make a milestone wait for another beyond its plans #377
+Share a goal's milestones out into lanes, each with its owner #378
+Let a goal carry a description, links and a note on each milestone #379
+Filter a goal page's milestones and count them by state #380
+Goal features integration: milestones, waits, lanes, description and page filters #381
 
 [card 2]
 Shared plans, asked 18 days ago, about 1 min
 
-Must every new plan item say which problem it solves?
+Must every new plan item say which problem it solves? #409
 
 A new command explains any plan item, but only from what was written down. Existing plans stay as they are.
 
-Nothing else waits for this.
+1 thing waits for this: the question itself
 
 Yes, required: saving a new item without one is refused
 recommended
@@ -88,7 +88,7 @@ Not now
 [card 3]
 Issues and site and Orchestration, asked 4 days ago, about 1 min
 
-What should a session started by another session be told first?
+What should a session started by another session be told first? #454
 
 It is told the name of a skill, but it does not have the plugin that holds the skill, so nothing happens.
 
@@ -98,17 +98,17 @@ recommended
 Wait for the plugin: both pull requests stay on hold
 Not now
 [after pressing "things wait for this"]
-Add agentic loops, and mark every pull request a session pushed viewed
-Print the create-session call that starts an item under an orchestrator
+Add agentic loops, and mark every pull request a session pushed viewed #315
+Print the create-session call that starts an item under an orchestrator #454
 
 [card 4]
 Orchestration, asked 4 days ago, about 1 min
 
-May low-risk pull requests in this repository merge without you?
+May low-risk pull requests in this repository merge without you? #477
 
 Low risk means routine, judged fit, all tests green on today’s main, and no change to hooks, stored files, defaults or permissions.
 
-Nothing else waits for this.
+1 thing waits for this: the question itself
 
 Yes, low-risk only: you see them afterwards and can undo them
 recommended
@@ -118,7 +118,7 @@ Not now
 [card 5]
 Hooks, asked 5 days ago, about 14 min
 
-One shared answer for every hook that decides a tool call
+One shared answer for every hook that decides a tool call #464
 
 Two hooks each built their own answer. Now both use one. Nothing a user sees changes.
 
@@ -127,21 +127,21 @@ Open the review
 328 changed lines
 Not now
 [after pressing "things wait for this"]
-One shared answer for every hook that decides a tool call
-Let playbook steps refuse a tool call
-Run the playbook's tool-call steps before a tool call
-Share what a hook step kind needs before adding a second one
-Add record steps that write down what a tool call did
-Run the playbook's record steps after a tool call
-Record each prompt the user submits through playbook steps
-Let a turn-end step keep the turn going once when it breaks
-Stamp at each session's start which hooks are live in it
-Add basstler hooks check, failing where the hooks are not live
+One shared answer for every hook that decides a tool call #464
+Let playbook steps refuse a tool call #465
+Run the playbook's tool-call steps before a tool call #466
+Share what a hook step kind needs before adding a second one #467
+Add record steps that write down what a tool call did #468
+Run the playbook's record steps after a tool call #469
+Record each prompt the user submits through playbook steps #470
+Let a turn-end step keep the turn going once when it breaks #471
+Stamp at each session's start which hooks are live in it #472
+Add basstler hooks check, failing where the hooks are not live #473
 
 [card 6]
 Shared plans, asked 5 days ago, about 16 min
 
-A plan item can say who is working on it
+A plan item can say who is working on it #455
 
 Several orchestrators can then share a plan without starting the same item twice.
 
@@ -150,23 +150,23 @@ Open the review
 382 changed lines
 Not now
 [after pressing "things wait for this"]
-A plan item can say who is working on it
-Plan items: release a claim when its item is not started or done
-Plan items: save-plan refuses changes to another holder's claim
-Plan items: tell whether a claim's holder still shows signs of life
-Plan items: a save may take a stale claim, recording the claim it took
-Plan items: the plan page shows who holds each item
-Plan items: sort a plan's claims into yours, others', stale and not checked
-Plan items: session start lists every plan's claims
+A plan item can say who is working on it #455
+Plan items: release a claim when its item is not started or done #456
+Plan items: save-plan refuses changes to another holder's claim #457
+Plan items: tell whether a claim's holder still shows signs of life #458
+Plan items: a save may take a stale claim, recording the claim it took #459
+Plan items: the plan page shows who holds each item #460
+Plan items: sort a plan's claims into yours, others', stale and not checked #461
+Plan items: session start lists every plan's claims #462
 
 [card 7]
 Goals, asked 19 days ago, about 16 min
 
-Flows as code: accept the design or drop it?
+Flows as code: accept the design or drop it? #396
 
 The trial wrote one real process as plain Python and drew its picture from that code. Try it before you answer, about 15 minutes.
 
-Nothing else waits for this.
+1 thing waits for this: the question itself
 
 Accept: it is cut into small pull requests
 recommended
@@ -174,9 +174,9 @@ Drop: #396 is closed
 Not now
 
 [card 8]
-Review triage, asked 4 days ago, about 6 hours
+Review triage, asked 4 days ago, about 5 h 45 min
 
-Prove that moved code was only moved
+Prove that moved code was only moved #486
 
 Files that were only moved no longer need reading. Nine more pieces build on it.
 
@@ -187,42 +187,42 @@ Open the review
 8565 changed lines
 Not now
 [after pressing "things wait for this"]
-Review triage: one branch with every open triage pull request, on main
-Install basstler from a clone of its workspace in review-triage.sh
-Review triage: resolve a namespace package's modules by their project's src directory
-Review triage: prove a class attribute moved into a like class mechanical where it is read
-Review triage: triage each file from where the viewer last viewed it
-Review triage: prove a definition moved under a new name mechanical by which head definition reproduces it
-Review triage: keep reason line numbers right in files whose module documentation is left out
-Review triage: prove a property read turned into a method call mechanical
-Review triage: report the reasons of the judgment that renamed a file's members
-Review triage: give a reassigned parameter its annotated class before the reassignment
-Mark viewed for every reviewer, on their own schedule
-Prove an import respelled to the module a re-export reads from
-Keep the files seen viewed on the personal-notes branch
-Prove an import added only for an identity decorator
-Name the reason for every file that needs review
-Prove keyword arguments pytest.raises passes on to its callable
-Judge python examples in docstrings as code
-Read a signature through a decorator the commit defines as an identity
-Count docstrings gained or lost as mechanical where a rule says so
-Read a signature through a decorator returning a forwarding wrapper
-Push the triage's viewed checkpoints with the GitHub credential or over SSH
-Prove that moved code was only moved
-Review triage: prove keyword-argument changes mechanical
-Review triage: prove a rename of a module-level binding or class attribute mechanical
-Test review-triage.sh taking a pull request URL and marking files viewed from a fresh clone
-Make review triage faster, show its progress and keep mark-viewed quiet
-Review triage: prove a rule fix mechanical by recomputing it on the base
-Review triage: prove a file mechanical by replaying the code modification plan its commit recorded
-Review triage: prove binding renames in Markdown code blocks
-Review triage: a Python module that does not parse needs review
-Split proven mechanical changes out of a pull request, and leave one sample per rename
+Review triage: one branch with every open triage pull request, on main #299
+Install basstler from a clone of its workspace in review-triage.sh #300
+Review triage: resolve a namespace package's modules by their project's src directory #301
+Review triage: prove a class attribute moved into a like class mechanical where it is read #302
+Review triage: triage each file from where the viewer last viewed it #303
+Review triage: prove a definition moved under a new name mechanical by which head definition reproduces it #304
+Review triage: keep reason line numbers right in files whose module documentation is left out #305
+Review triage: prove a property read turned into a method call mechanical #306
+Review triage: report the reasons of the judgment that renamed a file's members #307
+Review triage: give a reassigned parameter its annotated class before the reassignment #308
+Mark viewed for every reviewer, on their own schedule #309
+Prove an import respelled to the module a re-export reads from #311
+Keep the files seen viewed on the personal-notes branch #312
+Prove an import added only for an identity decorator #317
+Name the reason for every file that needs review #318
+Prove keyword arguments pytest.raises passes on to its callable #319
+Judge python examples in docstrings as code #320
+Read a signature through a decorator the commit defines as an identity #322
+Count docstrings gained or lost as mechanical where a rule says so #323
+Read a signature through a decorator returning a forwarding wrapper #324
+Push the triage's viewed checkpoints with the GitHub credential or over SSH #326
+Prove that moved code was only moved #486
+Review triage: prove keyword-argument changes mechanical #487
+Review triage: prove a rename of a module-level binding or class attribute mechanical #488
+Test review-triage.sh taking a pull request URL and marking files viewed from a fresh clone #489
+Make review triage faster, show its progress and keep mark-viewed quiet #490
+Review triage: prove a rule fix mechanical by recomputing it on the base #491
+Review triage: prove a file mechanical by replaying the code modification plan its commit recorded #492
+Review triage: prove binding renames in Markdown code blocks #493
+Review triage: a Python module that does not parse needs review #494
+Split proven mechanical changes out of a pull request, and leave one sample per rename #495
 
 [card 9]
 Session start, asked 1 day ago, about 48 min
 
-Read the notes once at session start, not once per check
+Read the notes once at session start, not once per check #555
 
 A server that hangs is waited for once. A check that got no answer says so instead of passing.
 
@@ -231,20 +231,20 @@ Open the review
 1177 changed lines
 Not now
 [after pressing "things wait for this"]
-Read the notes once at session start, not once per check
-Answer the access and identity setup rows in Python
-Answer the release and reviews Action setup rows in Python, listing releases once
-Answer the plan site setup rows in Python, from the notes already fetched
-Make check-setup.sh a call of basstler setup check
+Read the notes once at session start, not once per check #555
+Answer the access and identity setup rows in Python #556
+Answer the release and reviews Action setup rows in Python, listing releases once #557
+Answer the plan site setup rows in Python, from the notes already fetched #558
+Make check-setup.sh a call of basstler setup check #559
 
 [card 10]
 Hooks and Session start, asked 1 day ago, about 18 min
 
-Hooks on Windows need the PATH fix
+Hooks on Windows need the PATH fix #543
 
 Hooks do not find their commands on Windows until #543 is in.
 
-Only this review waits for you.
+1 thing waits for this: the pull request itself
 
 Open the review
 428 changed lines
@@ -253,24 +253,24 @@ Not now
 [card 11]
 Orchestration, asked 4 days ago, about 27 min
 
-Choose your own model and effort for each difficulty
+Choose your own model and effort for each difficulty #480
 
 A table with a missing row is refused, never filled in with a dearer model.
 
-Only this review waits for you.
+1 thing waits for this: the pull request itself
 
 Open the review
 675 changed lines
 Not now
 
 [card 12]
-Issues and site, asked 20 days ago, about 2 hours
+Issues and site, asked 20 days ago, about 1 h 30 min
 
-Refuse an issue that follows none of the repository’s forms
+Refuse an issue that follows none of the repository’s forms #370
 
 Issues filed from the command line skip the forms today and come out in any shape.
 
-Only this review waits for you.
+1 thing waits for this: the pull request itself
 
 Ask for smaller pieces
 recommended, too long for one sitting
@@ -278,50 +278,49 @@ Open the review
 2209 changed lines
 Not now
 
-[after pressing "5 otherwise stuck"]
+[after pressing "4 otherwise stuck", its folds opened]
 Nobody is working on these
-Propose a plan change as a form that names each edit
+Split the start of work into two skills #371
+
+It conflicts with main, and no session is working on it.
+
+Issues and site
+
+2 things wait behind it
+Add /work-on, routed to the kickoff or resolve skill by recorded state #372
+Work on GitHub issues through /work-on #374
+Propose a plan change as a form that names each edit #347
 
 It conflicts with main. Its session ended without solving that.
 
 Issues and site
 
-Split the start of work into two skills
-
-It conflicts with main, and no session is working on it.
-
-Issues and site, 2 things wait behind it
-
+1 thing waits behind it
+Say on the plan’s issue what a save changed #342
 These wait for something else
-The port of the goals experiment to main
+The port of the goals experiment to main #382
 
 Its checks have waited for a free machine since Tuesday evening.
 
 Goals
 
-A first list of what reviews keep asking for
+A first list of what reviews keep asking for #481
 
 It stopped at the weekly usage limit and goes on by itself on Friday.
 
 Orchestration
 
-Say on the plan’s issue what a save changed
-
-It needs #347 first, which is on the board of Issues and site.
-
-Shared plans
-
 [at the foot of the page, opened]
 5 moving
-Let a project switch on its own hook steps
-A clear error for a repository that cannot be read
-The setup check misses a plan site that exists
-Faster tests
-Compare three type checkers
+Let a project switch on its own hook steps #475
+A clear error for a repository that cannot be read #496
+The setup check misses a plan site that exists #425
+Faster tests #497
+Compare three type checkers #238
 How this order is made
 
 First comes the answer that lets the most work go on for each minute it takes you, and one that has waited 7 days counts twice.
 
-A review is counted at 25 changed lines a minute, which is an assumption. One whose length the board does not say counts as 15 minutes. A day that is not known counts as today, and unknown waiting work as one thing.
+A review is counted at 25 changed lines a minute, which is an assumption. One whose length the board does not say counts as 15 minutes. A day that is not known counts as today, and what waits as 1 thing when it is not known. A question or review always counts itself when nothing else waits.
 
 Made on 2026-12-23 from Goals, Hooks, Issues and site, Orchestration, Shared plans, Session start, Review triage.

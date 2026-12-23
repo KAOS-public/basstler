@@ -9,11 +9,11 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from functools import cached_property
 from typing import Self
-from urllib.parse import urlsplit
 
 from basstler.orchestration.inbox.board_reading import Board, PlacedStep
-from basstler.orchestration.inbox.board_rows import BoardItem, StepStatus
+from basstler.orchestration.inbox.board_rows import BoardItem
 from basstler.orchestration.inbox.row_reading import BoardRow
+from basstler.orchestration.inbox.web_page import WebPage
 
 # %% one piece of work
 
@@ -34,17 +34,22 @@ class WorkPiece:
     The piece in one line.
     """
 
-    @staticmethod
-    def same_page(*, url: str) -> str:
-        """
-        >>> WorkPiece.same_page(url="https://github.com/octocat/hello/pull/1/#top")
-        'github.com/octocat/hello/pull/1'
+    number: str = field(default="", compare=False)
+    """
+    The number of its pull request or issue, empty without one.
+    """
 
-        :param url: A web address.
-        :return: What every spelling of the address of one page shares.
+    @classmethod
+    def from_page(cls, *, url: str | None, place: str, title: str) -> Self:
         """
-        parts = urlsplit(url)
-        return f"{parts.netloc}{parts.path}".rstrip("/")
+        :param url: The address of the piece's page.
+        :param place: Where a board names the piece, which tells it apart without a page.
+        :param title: The piece in one line.
+        """
+        if not url:
+            return cls(address=place, title=title)
+        page = WebPage(url=url)
+        return cls(address=page.address, title=title, number=page.number)
 
     @classmethod
     def from_step(cls, *, placed: PlacedStep) -> Self:
@@ -54,9 +59,7 @@ class WorkPiece:
         """
         step = placed.step
         place = f"{placed.place}/{step.identifier}"
-        return cls(
-            address=cls.same_page(url=step.url) if step.url else place, title=step.title
-        )
+        return cls.from_page(url=step.url, place=place, title=step.title)
 
     @classmethod
     def from_item(cls, *, row: BoardRow[BoardItem]) -> Self:
@@ -64,11 +67,8 @@ class WorkPiece:
         :param row: A board's item.
         :return: The work the item is about.
         """
-        url = row.content.url
         place = f"{row.board.name}/{row.identifier}"
-        return cls(
-            address=cls.same_page(url=url) if url else place, title=row.content.title
-        )
+        return cls.from_page(url=row.content.url, place=place, title=row.content.title)
 
 
 # %% what waits for what
@@ -103,7 +103,7 @@ class WorkOrder:
         return steps
 
     @cached_property
-    def steps_by_place(self) -> dict[tuple[str, str], list[PlacedStep]]:
+    def steps_by_name(self) -> dict[tuple[str, str], list[PlacedStep]]:
         """
         The steps by the board they are on and the name they have there.
         """
@@ -112,80 +112,123 @@ class WorkOrder:
             steps[placed.board.name, placed.step.identifier].append(placed)
         return steps
 
+    @cached_property
+    def predecessors(self) -> dict[PlacedStep, tuple[PlacedStep, ...]]:
+        """
+        The unfinished steps each step comes right after.
+        """
+        return {
+            placed: tuple(
+                before
+                for name in placed.step.after
+                for before in self.steps_named(name=name, near=placed)
+                if not before.step.status.is_finished
+            )
+            for placed in self.steps
+        }
+
+    @cached_property
+    def followers(self) -> dict[PlacedStep, list[PlacedStep]]:
+        """
+        The steps that come right after each unfinished step and wait for it.
+        """
+        followers = defaultdict(list)
+        for placed, predecessors in self.predecessors.items():
+            if placed.step.status.is_held_by_what_comes_before:
+                for before in predecessors:
+                    followers[before].append(placed)
+        return followers
+
+    def steps_named(self, *, name: str, near: PlacedStep) -> list[PlacedStep]:
+        """
+        :param name: A step's name.
+        :param near: A step of the same board.
+        :return: The steps of that name on the same map, else on the board's other maps.
+        """
+        named = self.steps_by_name.get((near.board.name, name), [])
+        return [step for step in named if step.place == near.place] or named
+
     def steps_of(self, *, row: BoardRow[BoardItem]) -> tuple[PlacedStep, ...]:
         """
         :param row: A board's item.
         :return: The steps standing for it: those named like it on its board, else every
             step about its page.
         """
-        named = self.steps_by_place.get((row.board.name, row.identifier))
+        named = self.steps_by_name.get((row.board.name, row.identifier))
         address = WorkPiece.from_item(row=row).address
         return tuple(named or self.steps_by_work.get(address, ()))
 
-    def followers(self, *, placed: PlacedStep) -> tuple[PlacedStep, ...]:
+    def same_work(self, *, steps: Iterable[PlacedStep]) -> frozenset[PlacedStep]:
         """
-        :param placed: A step.
-        :return: The steps of its map that come right after it and wait for it.
+        :param steps: Some steps.
+        :return: Them and the unfinished steps of any map standing for the same work.
         """
-        return tuple(
+        return frozenset(steps) | {
             other
-            for other in self.steps
-            if other.place == placed.place
-            and placed.step.identifier in other.step.after
-            and other.step.status.is_held_by_what_comes_before
-        )
-
-    def elsewhere(self, *, placed: PlacedStep) -> tuple[PlacedStep, ...]:
-        """
-        :param placed: A step.
-        :return: The unfinished steps of other maps standing for the same work.
-        """
-        return tuple(
-            other
+            for placed in steps
             for other in self.steps_by_work[WorkPiece.from_step(placed=placed).address]
-            if other.place != placed.place
-            and other.step.status.is_held_by_what_comes_before
-        )
+            if not other.step.status.is_finished
+        }
 
-    def held_behind(
-        self, *, steps: tuple[PlacedStep, ...]
-    ) -> frozenset[WorkPiece] | None:
+    def held_behind(self, *, steps: Iterable[PlacedStep]) -> frozenset[PlacedStep]:
         """
-        :param steps: The steps of one matter.
-        :return: Every piece of work that cannot go on before them, through any number of
-            others; ``None`` when no map of theirs says what comes after what.
+        :param steps: The steps of one matter or piece of work.
+        :return: Every other step that waits for them, through any number of others.
+        """
+        start = frozenset(steps)
+        reached = set(start)
+        open_steps = list(start)
+        while open_steps:
+            followers = self.followers.get(open_steps.pop(), ())
+            waiting = {
+                step
+                for step in self.same_work(steps=followers)
+                if step.step.status.is_held_by_what_comes_before
+            }
+            open_steps.extend(waiting - reached)
+            reached |= waiting
+        return frozenset(reached - start)
+
+    def is_ordered(self, *, steps: Iterable[PlacedStep]) -> bool:
+        """
+        :param steps: Some steps.
+        :return: Whether a map of theirs says what comes after what.
         """
         places = {placed.place for placed in steps}
-        if not any(
-            placed.step.after for placed in self.steps if placed.place in places
-        ):
-            return None
-        held: set[WorkPiece] = set()
-        reached: set[PlacedStep] = set(steps)
-        open_steps = list(steps)
-        while open_steps:
-            for follower in self.followers(placed=open_steps.pop()):
-                held.add(WorkPiece.from_step(placed=follower))
-                new_steps = {follower, *self.elsewhere(placed=follower)} - reached
-                reached |= new_steps
-                open_steps.extend(new_steps)
-        return frozenset(held)
+        return any(placed.step.after for placed in self.steps if placed.place in places)
 
-    def ready_steps(self, *, status: StepStatus) -> tuple[PlacedStep, ...]:
+    def before(self, *, steps: Iterable[PlacedStep]) -> frozenset[PlacedStep]:
         """
-        :param status: Where the steps stand.
-        :return: The steps standing there before which nothing is left to do.
+        :param steps: Some steps.
+        :return: The unfinished steps they come right after.
         """
-        unfinished = {
-            (placed.place, placed.step.identifier)
-            for placed in self.steps
-            if placed.step.status not in (StepStatus.DONE, StepStatus.DROPPED)
-        }
-        return tuple(
-            placed
-            for placed in self.steps
-            if placed.step.status is status
-            and not any(
-                (placed.place, name) in unfinished for name in placed.step.after
-            )
+        return frozenset(
+            before for placed in steps for before in self.predecessors[placed]
         )
+
+    def ends(
+        self, *, steps: Iterable[PlacedStep], known: frozenset[PlacedStep]
+    ) -> frozenset[PlacedStep]:
+        """
+        Follow what some steps wait for to where each wait ends.
+
+        :param steps: The steps that wait.
+        :param known: Steps no wait is followed beyond.
+        :return: The ends: a known step, or one that waits for no other; none when the
+            steps themselves wait for nothing.
+        """
+        start = self.same_work(steps=steps)
+        reached = set(start)
+        open_works = [start]
+        ends: set[PlacedStep] = set()
+        while open_works:
+            for before in self.before(steps=open_works.pop()) - reached:
+                work = self.same_work(steps=(before,))
+                reached |= work
+                if work & known:
+                    ends |= work & known
+                elif self.before(steps=work):
+                    open_works.append(work)
+                else:
+                    ends.add(before)
+        return frozenset(ends)

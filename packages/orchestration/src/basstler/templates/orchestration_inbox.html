@@ -1,5 +1,14 @@
 {% macro counted(number, one, many) %}{{ number }} {{ one if number == 1 else many }}{% endmacro %}
 {% macro titled(title, url) %}{% if web_address(url) %}<a href="{{ url }}" target="_blank" rel="noopener">{{ title }}</a>{% else %}{{ title }}{% endif %}{% endmacro %}
+{% macro number_of(work) %}{% if work.page_number %} <span class="number">{{ work.page_number }}</span>{% endif %}{% endmacro %}
+{% macro behind(held, words) %}
+<details class="behind"><summary>{{ counted(held|length, "thing waits", "things wait") }} {{ words }}{{ blocks(held|length) }}</summary>
+  <ul>{% for piece in held|sort(attribute="address") %}<li>{{ piece.title }}{% if piece.number %} <span class="number">{{ piece.number }}</span>{% endif %}</li>{% endfor %}</ul>
+</details>
+{% endmacro %}
+{% macro linked(links) %}
+{% if links %}<p class="links">{% for link in links %}{{ titled(link.title, link.url) }}{{ "" if loop.last else ", " }}{% endfor %}</p>{% endif %}
+{% endmacro %}
 {% macro waited(asked) -%}
   {% if asked is none %}when it was asked is not known
   {%- else %}
@@ -28,31 +37,25 @@
 </nav>
 
 <section id="needs-you">
-  <div id="time" class="scripted" role="group" aria-label="How much time you have"><span>I have</span>
-    {% for minutes in page.sitting_minutes %}
-    <button data-budget="{{ minutes }}" aria-pressed="{{ "true" if minutes == page.first_sitting_minutes else "false" }}">{{ minutes }}{{ " min" if loop.last }}</button>
-    {% endfor %}
-  </div>
+  {% if page.ranked_count < inbox.matters|length %}
+  <p id="ranked">Only {{ page.ranked_count }} of {{ inbox.matters|length }} could be ranked. For the others, no board says how long they take or what waits for them.</p>
+  {% endif %}
   <div class="columns">
   <div id="cards" aria-live="polite">
     {% for card in page.cards %}
     {% set matter = card.matter %}
-    {% set held = matter.held|sort(attribute="address") if matter.held is not none else none %}
-    <article class="card" data-card="{{ loop.index0 }}" data-minutes="{{ card.minutes }}" data-review="{{ "yes" if card.is_review else "" }}" data-held="{{ (held or [])|map(attribute="address")|list|tojson|forceescape }}">
-      <p class="soft">{% for row in matter.rows %}<span data-board="{{ row.board_title }}" data-row="{{ row.identifier }}">{{ titled(row.board_title, row.board_url) }}</span>{{ "" if loop.last else " and " if loop.revindex == 2 else ", " }}{% endfor %}, {{ waited(matter.asked) }}, {{ "about " ~ card.time_to_answer if card.is_time_known else "length not known" }}</p>
-      <h1{{ ' class="long"'|safe if matter.title|length > 90 }}>{{ titled(matter.title, matter.url) }}</h1>
+    <article class="card" data-card="{{ loop.index0 }}" data-minutes="{{ card.minutes }}" data-review="{{ "yes" if card.is_review else "" }}" data-held="{{ ((matter.held or [])|sort(attribute="address")|map(attribute="address")|list or [loop.index0])|tojson|forceescape }}">
+      <p class="soft">{% for row in matter.rows %}<span data-board="{{ row.board_title }}" data-row="{{ row.identifier }}">{{ titled(row.board_title, row.board_url) }}</span>{{ "" if loop.last else " and " if loop.revindex == 2 else ", " }}{% endfor %}, {{ waited(matter.asked) }}, {{ "about " if card.is_time_known }}{{ card.time_shown }}</p>
+      <h1{{ ' class="long"'|safe if matter.title|length > 90 }}>{{ titled(matter.title, matter.url) }}{{ number_of(matter) }}</h1>
       {% if matter.kind is none %}<p class="soft">Only the board’s map says that this waits for you.</p>{% endif %}
       {% if matter.note %}<p class="note">{{ matter.note }}</p>{% endif %}
-      {% if held is none %}
-      <p class="held soft">What waits for this is not known.</p>
-      {% elif not held %}
-      <p class="held">Nothing else waits for this.</p>
-      {% elif card.is_review and held|length == 1 %}
-      <p class="held">Only this review waits for you.</p>
+      {{ linked(matter.links) }}
+      {% if matter.held is none %}
+      <p class="held soft">What waits for this is not known, so it counts as 1 thing.</p>
+      {% elif matter.held_count == 1 and (card.is_review or not matter.held) %}
+      <p class="held">1 thing waits for this: the {{ "pull request" if card.is_review else "question" }} itself</p>
       {% else %}
-      <details class="held"><summary>{{ counted(held|length, "thing waits", "things wait") }} for this{{ blocks(held|length) }}</summary>
-        <ul>{% for piece in held %}<li>{{ piece.title }}</li>{% endfor %}</ul>
-      </details>
+      <div class="held">{{ behind(matter.held, "for this") }}</div>
       {% endif %}
       <div class="answers">
         {% for option in matter.options %}
@@ -77,7 +80,12 @@
     {% endfor %}
     <article class="card" id="nothing"{{ " hidden" if inbox.matters }}><h1>Nothing needs you.</h1></article>
     <p id="said" class="scripted" role="status"></p>
-    <p id="fits" class="scripted"></p>
+    <div id="time" class="scripted" role="group" aria-label="How much time you have"><span>I have</span>
+      {% for minutes in page.sitting_minutes %}
+      <button data-budget="{{ minutes }}" aria-pressed="{{ "true" if minutes == page.first_sitting_minutes else "false" }}">{{ minutes }}{{ " min" if loop.last }}</button>
+      {% endfor %}
+      <p id="fits"></p>
+    </div>
     <details id="yours" class="scripted" hidden><summary></summary>
       <p>Your answers are only on this page. Copy them, and paste them to the orchestrators or into their boards.</p>
       <button id="copy" class="plain">Copy</button>
@@ -87,7 +95,7 @@
   <details id="all"><summary>All <span class="left">{{ inbox.matters|length }}</span> that need you</summary>
     <ol>
       {% for card in page.cards %}
-      <li><button data-open="{{ loop.index0 }}">{{ card.matter.title }}<span>{{ card.time_to_answer if card.is_time_known else "?" }}</span></button></li>
+      <li><button data-open="{{ loop.index0 }}"><b>{{ card.matter.title }}{{ number_of(card.matter) }}</b><span>{{ card.time_shown }}</span></button></li>
       {% endfor %}
     </ol>
   </details>
@@ -99,9 +107,11 @@
   <h2>{{ next_to_act }}</h2>
   <ul class="works">
     {% for work in works %}
-    <li><h3>{{ titled(work.title, work.url) }}</h3>
+    <li><h3>{{ titled(work.title, work.url) }}{{ number_of(work) }}</h3>
       {% if work.note %}<p>{{ work.note }}</p>{% endif %}
-      <p class="soft">{{ work.board_titles|join(", ") }}{% if work.held %}, {{ counted(work.held|length, "thing waits", "things wait") }} behind it{{ blocks(work.held|length) }}{% endif %}</p>
+      {{ linked(work.links) }}
+      <p class="soft">{{ work.board_titles|join(", ") }}</p>
+      {% if work.held %}{{ behind(work.held, "behind it") }}{% endif %}
     </li>
     {% endfor %}
   </ul>
@@ -119,19 +129,22 @@
     </ul>
   </details>
   {% endif %}
-  {% if inbox.answered %}
-  <details><summary>{{ counted(inbox.answered|length, "answer", "answers") }} not taken up by the boards yet</summary>
-    <ul>{% for matter in inbox.answered %}<li>{{ matter.title }}</li>{% endfor %}</ul>
-  </details>
-  {% endif %}
-  <details><summary>{{ inbox.moving|length }} moving{% if inbox.queued %}, {{ inbox.queued|length }} not started{% endif %}</summary>
-    <ul>{% for piece in inbox.moving %}<li>{{ piece.title }}</li>{% endfor %}{% for piece in inbox.queued %}<li>{{ piece.title }} (not started)</li>{% endfor %}</ul>
+  <details><summary>{{ inbox.moving|length }} moving{% if inbox.later %}, {{ inbox.later|length }} not begun{% endif %}</summary>
+    <ul>
+      {% for work in inbox.moving %}<li>{{ titled(work.title, work.url) }}{{ number_of(work) }}{% if work.held %}{{ behind(work.held, "behind it") }}{% endif %}</li>{% endfor %}
+      {% for piece in inbox.later %}<li>{{ piece.title }}{% if piece.number %} <span class="number">{{ piece.number }}</span>{% endif %} (not begun)</li>{% endfor %}
+    </ul>
   </details>
   <details><summary>How this order is made</summary>
     <p>First comes the answer that lets the most work go on for each minute it takes you, and one that has waited {{ inbox.rule.days_doubling_urgency }} days counts twice.</p>
-    <p>A review is counted at {{ inbox.rule.changed_lines_per_minute|round(1) }} changed lines a minute, which is an assumption. One whose length the board does not say counts as {{ inbox.rule.assumed_review_minutes }} minutes. A day that is not known counts as today, and unknown waiting work as one thing.</p>
+    <p>A review is counted at {{ inbox.rule.changed_lines_per_minute|round(1) }} changed lines a minute, which is an assumption. One whose length the board does not say counts as {{ inbox.rule.assumed_review_minutes }} minutes. A day that is not known counts as today, and what waits as 1 thing when it is not known. A question or review always counts itself when nothing else waits.</p>
     <p>Made on {{ inbox.today.isoformat() }} from {{ inbox.board_titles|join(", ") }}.</p>
   </details>
+  {% if inbox.answered %}
+  <details><summary>{{ inbox.answered|length }} answered, still listed on {{ "its board" if inbox.answered|length == 1 else "their boards" }}</summary>
+    <ul>{% for matter in inbox.answered %}<li>{{ titled(matter.title, matter.url) }}{{ number_of(matter) }}{% if matter.held %}{{ behind(matter.held, "behind it") }}{% endif %}</li>{% endfor %}</ul>
+  </details>
+  {% endif %}
 </footer>
 </main>
 <script>

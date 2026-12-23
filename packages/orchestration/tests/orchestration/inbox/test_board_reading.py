@@ -158,3 +158,16 @@ def test_a_collection_the_inbox_does_not_read_is_named(
     [first] = [board for board in awkward_boards if board.heading.title == "First"]
 
     assert [path.name for path in first.unread_files] == ["log.jsonl"]
+
+
+def test_a_step_may_come_after_one_of_another_map_of_its_board():
+    """
+    Only a name no map of the board has is reported.
+    """
+    [board] = BoardExport(
+        folders=(DatasetLocation.STACKED_ORCHESTRATOR_BOARDS,)
+    ).boards()
+
+    assert [(str(problem.address), problem.names) for problem in board.problems] == [
+        ("interface/map/far/video", ("nowhere",))
+    ]

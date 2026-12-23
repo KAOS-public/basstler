@@ -7,7 +7,7 @@ A row that cannot be used is named with its fault, and never left out without a 
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from itertools import chain
 from pathlib import Path
@@ -23,7 +23,9 @@ from basstler.orchestration.inbox.board_rows import (
     BoardMap,
     ExportPage,
     ExportSummary,
+    ItemKind,
     MapStep,
+    StepStatus,
     StoredDocument,
 )
 from basstler.orchestration.inbox.row_reading import (
@@ -336,8 +338,6 @@ class BoardBuilder:
 
     def steps_of(self, *, map_row: BoardRow[BoardMap]) -> tuple[PlacedStep, ...]:
         """
-        Read a map's steps, naming those that come after a step the map does not have.
-
         :param map_row: A map of the board.
         :return: The map's usable steps.
         """
@@ -351,20 +351,47 @@ class BoardBuilder:
                 ),
             )
             steps.extend(self.usable(reading=reading))
-        names = {step.identifier for step in steps}
-        for step in steps:
-            unknown = tuple(name for name in step.after if name not in names)
-            address = self.step_address(
-                map_name=map_row.identifier, name=step.identifier
-            )
-            if unknown:
-                fault = RowFault.UNKNOWN_PREDECESSOR
-                self.problems.append(
-                    RowProblem(address=address, fault=fault, names=unknown)
-                )
         return tuple(
             PlacedStep(board=map_row.board, map_name=map_row.identifier, step=step)
             for step in steps
+        )
+
+    def name_unknown_predecessors(self, *, steps: tuple[PlacedStep, ...]) -> None:
+        """
+        Name the steps that come after one no map of the board has.
+
+        :param steps: The steps of every map of the board.
+        """
+        names = {placed.step.identifier for placed in steps}
+        for placed in steps:
+            unknown = tuple(name for name in placed.step.after if name not in names)
+            if not unknown:
+                continue
+            address = self.step_address(
+                map_name=placed.map_name, name=placed.step.identifier
+            )
+            fault = RowFault.UNKNOWN_PREDECESSOR
+            self.problems.append(
+                RowProblem(address=address, fault=fault, names=unknown)
+            )
+
+    @staticmethod
+    def finished_with_their_items(
+        *, steps: tuple[PlacedStep, ...], items: tuple[BoardRow[BoardItem], ...]
+    ) -> tuple[PlacedStep, ...]:
+        """
+        :param steps: The steps of the board's maps.
+        :param items: The board's items.
+        :return: The steps, those named like a finished item finished too.
+        """
+        finished = {
+            row.identifier for row in items if row.content.kind is ItemKind.DONE
+        }
+        return tuple(
+            replace(placed, step=replace(placed.step, status=StepStatus.DONE))
+            if placed.step.identifier in finished and not placed.step.status.is_finished
+            else placed
+            for placed in steps
         )
 
     def step_address(self, *, map_name: str, name: str) -> RowAddress:
@@ -395,6 +422,8 @@ class BoardBuilder:
         steps = tuple(
             chain.from_iterable(self.steps_of(map_row=map_row) for map_row in maps)
         )
+        self.name_unknown_predecessors(steps=steps)
+        steps = self.finished_with_their_items(steps=steps, items=items)
         answers = self.documents(collection=BoardCollection.ANSWERS)
         return Board(
             heading=heading,

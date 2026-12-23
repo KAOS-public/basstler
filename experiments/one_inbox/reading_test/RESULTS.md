@@ -17,3 +17,20 @@ counts: against the committed key 5 of 6 on each of the three pages; against the
 **What this changes.** Next question meets task 1 with the reading test included. The morning letter counted as meeting
 task 2 by its words alone; its reader chose a wrong third, so it meets **no** task. Standstill's texts are understood,
 and its missed numbers are words only.
+
+## The union, first version, 2026-12-23
+
+Two fresh readers (models) of `pages/inbox.txt` as it was at commit 7d734f542. Question 3 is counted against the
+corrected key: the five rows without #299.
+
+| Reader | 1. Needs me | 2. The three most urgent | 3. What stands still |
+|---|---|---|---|
+| 1 | all 12 | right | 5 of 5 |
+| 2 | all 12 | 2 of 3: the review #464 instead of #409 | 4 of 5; #481 left out on purpose, because it goes on by itself |
+
+**Both stumbled on the same words.** "Nothing else waits for this" reads as nothing held up, while the rule counts the
+matter itself as one. Reader 1 guessed right, reader 2 the other way. Both missed the numbers of pull requests and
+issues, which no row showed. Reader 2 found "2 hours" at odds with 2,209 lines at 25 a minute, which is 88 minutes.
+
+**What changed.** The page now says "1 thing waits for this: the question itself", shows the numbers, and rounds times
+over an hour up to five minutes. No fresh reader has read this version yet.

@@ -19,3 +19,6 @@ not say.
 **Note of 2026-12-23, after the readers answered.** The first row of 3, #299, should not be in this key: the question
 says to leave out what waits for a review of the reader's own. The key above is unchanged; RESULTS.md gives the count
 against both. From the union on, the right answer to 3 is the five other rows.
+
+**Note of 2026-12-23, second version of the union.** #342 waits for #347 and is now counted behind it, in a fold, instead
+of having a row of its own. The right answer to 3 is still the five rows; naming #342 only as waiting behind #347 is right.

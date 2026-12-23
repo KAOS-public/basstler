@@ -11,8 +11,10 @@ import pytest
 
 from basstler.orchestration.command_line import OrchestrationExitCode, print_inbox
 from basstler.orchestration.inbox.board_reading import BoardExport
+from basstler.orchestration.inbox.board_rows import ItemKind
 from basstler.orchestration.inbox.inbox import Inbox
-from basstler.orchestration.inbox.page import InboxPage
+from basstler.orchestration.inbox.matter import Matter
+from basstler.orchestration.inbox.page import InboxCard, InboxPage
 from basstler.orchestration.inbox.urgency import UrgencyRule
 from basstler.text_file import TextFile
 from basstler_testing.constants.paths import DatasetLocation
@@ -80,6 +82,66 @@ def test_only_a_review_too_long_for_one_sitting_can_be_sent_back_for_smaller_pie
         "Prove that moved code was only moved",
         "Refuse an issue that follows none of the repository’s forms",
     }
+
+
+@pytest.mark.parametrize(
+    ("changed_lines", "time_to_answer"),
+    [(250, "10 min"), (1490, "60 min"), (2209, "1 h 30 min"), (8565, "5 h 45 min")],
+)
+def test_a_long_review_s_time_stays_close_to_the_reading_speed(
+    changed_lines: int, time_to_answer: str
+):
+    """
+    A time over an hour is rounded up to five minutes, not to whole hours.
+    """
+    matter = Matter(title="A review", kind=ItemKind.REVIEW, changed_lines=changed_lines)
+
+    card = InboxCard(
+        matter=matter,
+        minutes=UrgencyRule().minutes_to_answer(matter=matter),
+        longest_sitting_minutes=60,
+    )
+
+    assert card.time_to_answer == time_to_answer
+
+
+@pytest.mark.parametrize(
+    ("url", "page_number"),
+    [
+        ("https://github.com/octocat/hello/pull/12/files", "#12"),
+        ("https://github.com/octocat/hello/issues/7#issuecomment-1", "#7"),
+        ("https://example.org/pages/12", ""),
+        (None, ""),
+    ],
+)
+def test_the_number_of_a_pull_request_or_issue_comes_from_its_address(
+    url: str | None, page_number: str
+):
+    """
+    Any other page has no number.
+    """
+    assert Matter(title="A question", url=url).page_number == page_number
+
+
+def test_the_page_says_how_many_matters_could_be_ranked(
+    stacked_inbox: Inbox, sample_inbox: Inbox
+):
+    """
+    An order most of which is not known is not presented as a ranking, and a full
+    ranking needs no such line.
+    """
+    assert "Only 1 of 3 could be ranked" in InboxPage(inbox=stacked_inbox).html
+    assert "could be ranked" not in InboxPage(inbox=sample_inbox).html
+
+
+def test_the_count_shown_is_the_count_the_rule_uses(sample_inbox: Inbox):
+    """
+    A question nothing else waits for counts as one, and the page says one.
+    """
+    page = InboxPage(inbox=sample_inbox).html
+    alone = [matter for matter in sample_inbox.matters if matter.held_count == 1]
+
+    assert page.count("1 thing waits for this") == len(alone)
 
 
 # %% the command

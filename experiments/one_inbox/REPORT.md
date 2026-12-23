@@ -8,7 +8,7 @@ opens seven pages. Reading and deciding is what they have least time for.
 
 - *Need you*: one question or review at a time, the most urgent first, with how long it waited, how long it takes and
   what waits behind it. The list of all of them is one press away.
-- *Otherwise stuck*: work that waits for something else than the person, and who has to act.
+- *Otherwise stuck*: work nobody moves, who has to act, and how much waits behind it.
 
 A question two boards ask appears once and names both. One already answered is not asked again. A row that cannot be used
 is named, on the page and in the terminal.
@@ -27,18 +27,27 @@ Then open `inbox.html`. For your own boards, export each to a folder: `<boards>/
 At phone width, on a sample of seven boards made from this repository's public pull requests. Seven boards today: 592,
 689, 378 and 888 words.
 
-| Task | Target | Pages opened | Presses | Words | |
-|---|---|---|---|---|---|
-| Know what needs me | 50 % | 1 | 1 | 206 (35 %) | met |
-| Answer the three most urgent | 30 % | 1 | 3 | 206 (30 %) | met, with nothing to spare |
-| What is stuck, and why | 40 % | 1 | 1 | 135 (36 %) | met |
-| All in one sitting | 50 % | 1 | 5 | 441 (50 %) | met, by 3 words |
+| Task | Limit | Pages opened | Presses | First version | Now | |
+|---|---|---|---|---|---|---|
+| Know what needs me | 296 words (50 %) | 1 | 1 | 206 | 223 (38 %) | met |
+| Answer the three most urgent | 206 (30 %) | 1 | 3 | 206 | 207 | **missed by one word** |
+| What is stuck, and why | 151 (40 %) | 1 | 1 | 135 | 117 (31 %) | met |
+| All in one sitting | 444 (50 %) | 1 | 5 | 441 | 445 | **missed by one word** |
 
-- The first version missed two of these limits, by 3 words and by 1. One line was then shortened.
-- The target for *stuck* was 30 % at first. It could not be reached, because the rows' own texts are longer.
-- What waits behind the review of #486 is now **31 everywhere**. The mock-up *Standstill* showed 12.
-- **Not done: the reading test of this page.** A fresh reader has to answer `reading_test/QUESTIONS.md` from
-  `reading_test/pages/inbox.txt`. The part of the hypothesis about missed or wrong answers is open until then.
+- A stricter limit for the first task, 207 words, is broken too. The numbers of the pull requests are read there now;
+  the readers had asked for them. The page was not shortened to pass.
+- What waits behind the review of #486 is **31 everywhere**. The mock-up *Standstill* showed 12.
+- **Reading test of the first version**, two fresh readers: both found all 12 matters. One named the right three most
+  urgent, the other two of them. What is stuck: 5 of 5 and 4 of 5. The wording that misled both is changed; the new
+  version has not been read by a fresh reader.
+
+## It passed on the sample and failed on real boards
+
+The first version met every number above, and its *stuck* list was of no use on real boards. It listed far more rows than
+need the person, for two reasons the sample hardly contains: steps that are merely later, and long stacks of pull
+requests in which each waits for the one before. Now each wait is followed to its end, and only the ends nobody moves are
+listed. The sample had tested the reading, not the variety of real boards, so a pass on it says little about them.
+`test_support/basstler_testing/dataset/orchestrator-boards-stacked` holds invented rows of that shape.
 
 ## How far the order can be trusted
 
@@ -51,6 +60,8 @@ The rule assumes that 25 changed lines are reviewed in a minute.
   (#235, and #315, which is #454 on another board). The hypothesis holds, at its limit. Two things go wrong: the review
   of #486, about 6 hours, comes second, because an unknown length counts as 15 minutes; and #454 and #315 are asked twice.
   The page says "length not known" and "at least 1 day ago", but the order is weaker.
+- **When a board says neither a length nor what waits**, a place in the order means little. The page then says at the top
+  how many matters could be ranked, and marks the others "not ranked".
 
 ## Fields the boards should gain
 
@@ -61,6 +72,7 @@ for a question two boards share), `worked_on` (whether a session works on a hold
 ## What it does not do
 
 - It cannot write answers back. They stay on the page until it is closed, and one press copies them, sorted by board.
+- It follows a wait only where a map says what comes after what. "Waits for #12" in a note is not understood.
 - It reads exported files, not live boards, so it is as old as the export.
 - Its script is checked by hand and by `measure.js`, not in the test suite: this package has no browser for tests, and
   adding one is a new dependency.
@@ -68,7 +80,7 @@ for a question two boards share), `worked_on` (whether a session works on a hold
 
 ## Recommendation: split and land, after a run on real boards
 
-First run it on the real boards, and give the page's text to a fresh reader. If it holds, these pull requests:
+First run this version on the real boards again, and give its text to a fresh reader. If it holds, these pull requests:
 
 1. Read exported board rows, naming each one that cannot be used.
 2. What waits for what across boards, and the same matter once.

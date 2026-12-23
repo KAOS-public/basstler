@@ -51,3 +51,17 @@ def awkward_inbox(awkward_boards: tuple[Board, ...]) -> Inbox:
     return Inbox.from_boards(
         boards=awkward_boards, rule=UrgencyRule(), today=SAMPLE_DAY
     )
+
+
+@pytest.fixture
+def stacked_inbox() -> Inbox:
+    """
+    :return: The inbox of the board whose held work waits for other work.
+    """
+    return Inbox.from_boards(
+        boards=BoardExport(
+            folders=(DatasetLocation.STACKED_ORCHESTRATOR_BOARDS,)
+        ).boards(),
+        rule=UrgencyRule(),
+        today=SAMPLE_DAY,
+    )

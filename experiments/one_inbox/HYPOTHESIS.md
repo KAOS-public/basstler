@@ -144,3 +144,17 @@ for task 3); or a reader who gives different counts for what waits behind #486.
 **Note of 2026-12-23, after it was built.** The first page that worked read 210 words for task 1 and 445 for all in one
 sitting, so it broke the limit of 207 and missed 444 by one. One line under the card repeated the chosen minutes; it was
 shortened, and the page now reads 206 and 441. Nothing else was changed after measuring. The results are in REPORT.md.
+
+**Note of 2026-12-23, after two readers and a run on real boards.** Five things were changed after the measures above:
+
+1. *Stuck* lists only where a wait ends and nobody moves it. What waits behind it is a count that unfolds. A wait that
+   ends at a question, a review or running work is counted there. A step that is only later is not stuck.
+2. A step may come after one of any map of its board.
+3. An answered row that its board still lists is called just that, folded, last.
+4. When the boards say neither a length nor what waits, the page says how many matters could be ranked.
+5. Further links of a row, and the numbers of pull requests and issues, are shown. The time picker moved below the card.
+
+Measured again: 223, 207, 117 and 445 words. By the numbers committed above this **misses two limits by one word each**
+(answer three: at most 206; all: at most 444) and breaks the limit of 207 words for task 1, because the twelve numbers
+the readers asked for are read there. One of two readers also missed one of the three most urgent. Taken strictly, the
+hypothesis is refuted on these points. The page was not shortened to pass.
