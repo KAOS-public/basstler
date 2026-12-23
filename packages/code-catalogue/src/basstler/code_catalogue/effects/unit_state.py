@@ -1,0 +1,589 @@
+"""
+The state of reading one unit: its variables, the objects it handles and what it was
+seen to do.
+"""
+
+from __future__ import annotations
+
+import ast
+from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass, field, replace
+
+from basstler.code_catalogue.effects.certainty import (
+    Assumption,
+    Certainty,
+    OpenReason,
+)
+from basstler.code_catalogue.effects.code_units import CodeUnit
+from basstler.code_catalogue.effects.knowledge import CommitKnowledge
+from basstler.code_catalogue.effects.observations import (
+    EVERY_ASPECT,
+    Aspect,
+    CallEdge,
+    DeferredUse,
+    Effect,
+    ExceptionRaised,
+    Gap,
+    Guard,
+    Observations,
+    Occurrence,
+    OutsideCall,
+    PassedValue,
+    Spot,
+    StoredValue,
+)
+from basstler.code_catalogue.effects.values import (
+    NOTHING,
+    UNDECIDED_OBJECT,
+    ArgumentShape,
+    ClassShape,
+    CreatedOrigin,
+    FunctionShape,
+    InstanceShape,
+    LibraryShape,
+    ModuleShape,
+    ObjectReference,
+    Origin,
+    Shape,
+    Shapes,
+    UnitKey,
+    UnknownShape,
+    Value,
+    ValueSource,
+)
+from basstler.code_catalogue.python_source import LineSpan
+from basstler.code_catalogue.references import DefinitionPlace
+
+ELEMENT = "[]"
+"""
+Stands for the attribute an object's elements are kept in.
+"""
+
+PROVED = Certainty.resting_on()
+"""
+The certainty of what the source shows outright.
+"""
+
+# %% one path through the code
+
+
+@dataclass
+class Path:
+    """
+    What holds at one point of a unit, on the paths leading there.
+    """
+
+    variables: dict[str, Value] = field(default_factory=dict)
+    """
+    What each variable bound so far holds.
+    """
+
+    is_reached: bool = True
+    """
+    Whether any path leads there.
+    """
+
+    is_conditional: bool = False
+    """
+    Whether some condition decides if the program gets there.
+    """
+
+    deciding: frozenset[ValueSource] = frozenset()
+    """
+    What decides those conditions.
+    """
+
+    has_lost_paths: bool = False
+    """
+    Whether an earlier branch left for good, so what follows is conditional.
+    """
+
+    def branch(self, deciding: Iterable[ValueSource]) -> Path:
+        """
+        :param deciding: What decides whether the branch is taken.
+        :return: The start of a branch taken on some condition.
+        """
+        return replace(
+            self,
+            variables=dict(self.variables),
+            is_conditional=True,
+            deciding=self.deciding.union(deciding),
+            has_lost_paths=False,
+        )
+
+    def joined(self, branches: list[Path]) -> Path:
+        """
+        :param branches: Every way on from this point.
+        :return: The point where they meet again.
+        """
+        reached = [path for path in branches if path.is_reached]
+        if not reached:
+            return replace(self, is_reached=False)
+        has_lost = len(reached) < len(branches) or any(
+            path.has_lost_paths for path in reached
+        )
+        deciding = frozenset().union(*(path.deciding for path in branches))
+        variables: dict[str, Value] = {}
+        for name in dict.fromkeys(name for path in reached for name in path.variables):
+            values = [
+                path.variables[name] for path in reached if name in path.variables
+            ]
+            if all(value == values[0] for value in values):
+                variables[name] = values[0]
+            else:
+                variables[name] = values[0].joined(*values[1:]).decided_by(deciding)
+        return Path(
+            variables,
+            True,
+            self.is_conditional or has_lost,
+            self.deciding | deciding if has_lost else self.deciding,
+            self.has_lost_paths or has_lost,
+        )
+
+
+# %% the unit
+
+
+@dataclass
+class UnitState:
+    """
+    Records what one unit does as its code is followed.
+    """
+
+    knowledge: CommitKnowledge
+    """
+    What is known of the rest of the commit.
+    """
+
+    unit: CodeUnit
+    """
+    The unit.
+    """
+
+    path: Path = field(default_factory=Path)
+    """
+    The point the reading is at.
+    """
+
+    contents: dict[Origin, dict[str | None, Value]] = field(default_factory=dict)
+    """
+    What the unit was seen to put into objects, by attribute; under no name where the
+    attribute is unknown.
+    """
+
+    content_changes: int = 0
+    """
+    How often what it puts into objects has grown.
+    """
+
+    reached: dict[frozenset[ObjectReference], frozenset[ObjectReference]] = field(
+        default_factory=dict
+    )
+    """
+    What each group of objects asked for reaches.
+    """
+
+    reached_at: int = 0
+    """
+    The value of :attr:`content_changes` those answers hold for.
+    """
+
+    observed: Observations = field(default_factory=Observations)
+    """
+    What it was seen to do.
+    """
+
+    guards: tuple[Guard, ...] = ()
+    """
+    What stands around the point, innermost first.
+    """
+
+    returned: Value = NOTHING
+    """
+    What it was seen to return.
+    """
+
+    yielded: Value = NOTHING
+    """
+    What it was seen to give as a generator.
+    """
+
+    deferred: set[DeferredUse] = field(default_factory=set)
+    """
+    Its uses of arguments of unknown class.
+    """
+
+    stored: set[StoredValue] = field(default_factory=set)
+    """
+    What it puts into objects that outlive it.
+    """
+
+    through: UnitKey | None = None
+    """
+    The called unit whose use of an argument is being followed.
+    """
+
+    sites: dict[tuple[int, str], int] = field(default_factory=dict)
+    """
+    The number of each expression that creates objects.
+    """
+
+    # %%% recording
+
+    def spot(self, node: ast.AST) -> Spot:
+        """
+        :param node: A step.
+        :return: Its place.
+        """
+        return Spot(
+            LineSpan(node.lineno, node.end_lineno), node.col_offset, node.end_col_offset
+        )
+
+    def occurrence(
+        self,
+        node: ast.AST,
+        certainty: Certainty = PROVED,
+        guards: tuple[Guard, ...] = (),
+    ) -> Occurrence:
+        """
+        :param node: The step doing something.
+        :param certainty: How certain it is once the program gets there.
+        :param guards: What stands around it that matters.
+        :return: How it comes to happen.
+        """
+        if self.path.is_conditional or self.through is not None:
+            certainty = certainty.combined_with(
+                Certainty.resting_on((Assumption.BRANCHES_ARE_TAKEN,))
+            )
+        return Occurrence(self.spot(node), certainty, guards)
+
+    def assume(self, *assumptions: Assumption) -> None:
+        """
+        :param assumptions: What must hold for the unit to do nothing else.
+        """
+        self.observed.assumptions.update(assumptions)
+
+    def note(
+        self, effect: Effect, node: ast.AST, certainty: Certainty = PROVED
+    ) -> None:
+        """
+        Record an effect, unless no path leads there.
+
+        :param effect: The effect.
+        :param node: The step having it.
+        :param certainty: How certain it is once the program gets there.
+        """
+        if not self.path.is_reached:
+            return
+        guards = self.guards if isinstance(effect, ExceptionRaised) else ()
+        self.observed.keep(
+            self.observed.effects,
+            (effect, guards),
+            self.occurrence(node, certainty, guards),
+        )
+
+    def note_call(
+        self, edge: CallEdge, node: ast.AST, certainty: Certainty = PROVED
+    ) -> None:
+        """
+        Record a call of the commit's code.
+
+        :param edge: The call.
+        :param node: The step making it.
+        :param certainty: How certain it is once the program gets there.
+        """
+        if self.path.is_reached:
+            self.observed.keep(
+                self.observed.calls,
+                (edge, self.guards),
+                self.occurrence(node, certainty, self.guards),
+            )
+
+    def note_outside_call(
+        self, path: str, node: ast.AST, certainty: Certainty = PROVED
+    ) -> None:
+        """
+        Record a call of something outside the commit.
+
+        :param path: Its dotted path.
+        :param node: The step making it.
+        :param certainty: How certain it is once the program gets there.
+        """
+        if self.path.is_reached:
+            self.observed.keep(
+                self.observed.outside_calls,
+                OutsideCall(self.knowledge.library.shown(path)),
+                self.occurrence(node, certainty),
+            )
+
+    def leave_open(
+        self,
+        reason: OpenReason,
+        node: ast.AST,
+        called_name: str | None = None,
+        aspects: frozenset[Aspect] = EVERY_ASPECT,
+        may_call_back: bool = True,
+        argument: str | None = None,
+    ) -> None:
+        """
+        Record something the source does not decide.
+
+        :param reason: Why it is open.
+        :param node: The step.
+        :param called_name: As :attr:`Gap.called_name`.
+        :param aspects: What it leaves open.
+        :param may_call_back: As :attr:`Gap.may_call_back`.
+        :param argument: As :attr:`Gap.argument`.
+        """
+        if not self.path.is_reached:
+            return
+        guards = self.guards if Aspect.RAISES in aspects else ()
+        self.observed.keep(
+            self.observed.gaps,
+            (Gap(reason, aspects, called_name, may_call_back, argument), guards),
+            self.occurrence(node, Certainty.resting_on((), (reason,)), guards),
+        )
+
+    def note_possible_raise(self, name: str, node: ast.AST) -> None:
+        """
+        Record an exception a step ends in for some values.
+
+        :param name: The exception's dotted path.
+        :param node: The step.
+        """
+        self.note(
+            ExceptionRaised(DefinitionPlace(name), is_exact=False),
+            node,
+            Certainty.resting_on((), (OpenReason.DEPENDS_ON_VALUE,)),
+        )
+
+    # %%% objects
+
+    def created(self, node: ast.AST, purpose: str = "") -> ObjectReference:
+        """
+        :param node: An expression creating an object.
+        :param purpose: What tells it from others the same expression creates.
+        :return: That object.
+        """
+        key = (id(node), purpose)
+        return ObjectReference(
+            CreatedOrigin(self.sites.setdefault(key, len(self.sites) + 1))
+        )
+
+    def put(
+        self,
+        references: Iterable[ObjectReference],
+        attribute: str | None,
+        value: Value,
+    ) -> None:
+        """
+        Record that something is put into an object.
+
+        :param references: The objects it may be put into.
+        :param attribute: The attribute, ``None`` when it is unknown.
+        :param value: What is put there.
+        """
+        if not self.path.is_reached:
+            return
+        value = value.decided_by(self.path.deciding)
+        for reference in references:
+            if reference == UNDECIDED_OBJECT:
+                continue
+            held = self.contents.setdefault(reference.origin, {})
+            key = None if reference.is_within else attribute
+            known = held.get(key, NOTHING)
+            joined = known.joined(value)
+            if joined != known:
+                held[key] = joined
+                self.content_changes += 1
+
+    def held_in(self, reference: ObjectReference, attribute: str | None) -> Value:
+        """
+        :param reference: An object.
+        :param attribute: One of its attributes, ``None`` for anything it holds.
+        :return: What was put there, and objects within it where it was not created
+            here.
+        """
+        held = self.contents.get(reference.origin, {})
+        if attribute is None or reference.is_within:
+            found = list(held.values())
+        else:
+            found = [held[key] for key in (attribute, None) if key in held]
+        within = Value(references=frozenset((ObjectReference(reference.origin, True),)))
+        if not found:
+            return within
+        joined = found[0].joined(*found[1:])
+        if not isinstance(reference.origin, CreatedOrigin):
+            joined = joined.joined(within)
+        if len(joined.references) > 1:
+            joined = replace(
+                joined,
+                reasons=joined.reasons | {OpenReason.SEVERAL_VALUES_STORED},
+            )
+        return joined
+
+    def reached_through(
+        self, references: Iterable[ObjectReference]
+    ) -> frozenset[ObjectReference]:
+        """
+        :param references: Objects.
+        :return: Every object held by one of them, at any depth.
+        """
+        asked = frozenset(references)
+        if self.reached_at != self.content_changes:
+            self.reached.clear()
+            self.reached_at = self.content_changes
+        if asked not in self.reached:
+            self.reached[asked] = frozenset(self.follow_references(asked))
+        return self.reached[asked]
+
+    def follow_references(
+        self, references: frozenset[ObjectReference]
+    ) -> set[ObjectReference]:
+        """
+        :param references: Objects.
+        :return: As :meth:`reached_through`.
+        """
+        found: set[ObjectReference] = set()
+        pending = {reference.origin for reference in references}
+        followed: set[Origin] = set()
+        while pending:
+            origin = pending.pop()
+            followed.add(origin)
+            held = {
+                reference
+                for value in self.contents.get(origin, {}).values()
+                for reference in value.references
+            }
+            if not (isinstance(origin, CreatedOrigin) and held):
+                held.add(ObjectReference(origin, True))
+            found |= held
+            pending |= {reference.origin for reference in held} - followed
+        return found
+
+    def sources_within(self, value: Value) -> frozenset[ValueSource]:
+        """
+        :param value: A value.
+        :return: What may decide it or anything it holds.
+        """
+        origins = {
+            reference.origin
+            for reference in (
+                *value.references,
+                *self.reached_through(value.references),
+            )
+        }
+        return value.sources.union(
+            *(
+                held.sources
+                for origin in origins
+                for held in self.contents.get(origin, {}).values()
+            )
+        )
+
+    def give_away(self, values: Iterable[Value]) -> None:
+        """
+        Record that unknown code got some objects, and may put anything into them.
+
+        :param values: The objects.
+        """
+        values = list(values)
+        sources = frozenset().union(*(self.sources_within(value) for value in values))
+        references = {
+            reference
+            for value in values
+            for reference in (
+                *value.references,
+                *self.reached_through(value.references),
+            )
+        }
+        anything = Value(
+            Value.unknown(OpenReason.OUTSIDE_COMMIT).shapes,
+            frozenset((UNDECIDED_OBJECT,)),
+            sources,
+        )
+        self.put(references, None, anything)
+
+    def passed(self, value: Value) -> PassedValue:
+        """
+        :param value: An argument.
+        :return: What a unit it is passed to can do with it, as its caller sees it.
+        """
+        return PassedValue(
+            value.references,
+            self.reached_through(value.references),
+            any(
+                isinstance(shape, UnknownShape) or self.is_open(shape)
+                for shape in value.shapes
+            ),
+            frozenset(
+                shape.name for shape in value.shapes if isinstance(shape, ArgumentShape)
+            ),
+            value.certainty,
+        )
+
+    def is_open(self, shape: Shape) -> bool:
+        """
+        :param shape: One thing a value may be.
+        :return: Whether what its methods do is unknown.
+        """
+        return isinstance(shape, InstanceShape) and not self.knowledge.classes.is_known(
+            shape.class_place
+        )
+
+    # %%% classes of values
+
+    def is_immutable(self, shape: Shape) -> bool:
+        """
+        :param shape: One thing a value may be.
+        :return: Whether nothing can change such an object.
+        """
+        if isinstance(shape, (FunctionShape, LibraryShape, ModuleShape)):
+            return True
+        if not isinstance(shape, InstanceShape):
+            return False
+        described = self.knowledge.library.classes.get(shape.class_place.qualified_name)
+        return described is not None and described.is_immutable
+
+    def settled(self, value: Value) -> Value:
+        """
+        :param value: A value.
+        :return: The same without references to objects nothing can change.
+        """
+        if (
+            value.references
+            and value.shapes
+            and all(self.is_immutable(shape) for shape in value.shapes)
+        ):
+            return replace(value, references=frozenset())
+        return value
+
+    def element_shapes(self, shape: Shape) -> Shapes | None:
+        """
+        :param shape: What a collection is.
+        :return: What it gives when iterated over, ``None`` when that is unknown.
+        """
+        if isinstance(shape, ClassShape):
+            return frozenset((InstanceShape(shape.class_place),))
+        if not isinstance(shape, InstanceShape):
+            return None
+        name = shape.class_place.qualified_name
+        if name in ("builtins.str", "builtins.bytes", "builtins.range"):
+            given = "builtins.str" if name == "builtins.str" else "builtins.int"
+            return frozenset((InstanceShape(DefinitionPlace(given)),))
+        if name == "builtins.tuple" and shape.arguments:
+            return frozenset().union(*shape.arguments)
+        return shape.arguments[0] if shape.arguments else None
+
+    @contextmanager
+    def within(self, *guards: Guard) -> Iterator[None]:
+        """
+        Read code with something around it.
+
+        :param guards: What stands around it, innermost first.
+        """
+        around = self.guards
+        self.guards = (*guards, *around)
+        yield
+        self.guards = around

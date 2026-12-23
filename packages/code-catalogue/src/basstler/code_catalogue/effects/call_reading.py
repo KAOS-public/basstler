@@ -1,0 +1,1926 @@
+"""
+Following calls: what runs, with what, and what that means for the caller.
+"""
+
+from __future__ import annotations
+
+import ast
+from abc import ABC, abstractmethod
+from collections.abc import Callable, Iterator, Mapping
+from dataclasses import dataclass, field, replace
+from types import MappingProxyType
+
+from basstler.code_catalogue.effects.certainty import (
+    Assumption,
+    Certainty,
+    OpenReason,
+)
+from basstler.code_catalogue.effects.class_table import (
+    AnnotatedField,
+    ClassEntry,
+    DescribedBase,
+    UndecidedBase,
+)
+from basstler.code_catalogue.effects.code_units import CodeUnit
+from basstler.code_catalogue.effects.library import (
+    BASE_EXCEPTION,
+    LibraryFunction,
+)
+from basstler.code_catalogue.effects.object_reading import ObjectReading
+from basstler.code_catalogue.effects.observations import (
+    ArgumentUse,
+    CallEdge,
+    DeferredUse,
+    ExceptionRaised,
+    Guard,
+    Handler,
+    PassedValue,
+    SourceRead,
+    StoredValue,
+    UnitSummary,
+    WorldChange,
+)
+from basstler.code_catalogue.effects.type_reading import NONE_TYPE
+from basstler.code_catalogue.effects.unit_state import ELEMENT
+from basstler.code_catalogue.effects.values import (
+    NOTHING,
+    UNDECIDED_OBJECT,
+    ArgumentOrigin,
+    ArgumentShape,
+    ArgumentSource,
+    ClassShape,
+    CreatedOrigin,
+    EnclosingVariableOrigin,
+    EnclosingVariableSource,
+    FunctionShape,
+    InstanceShape,
+    LibraryShape,
+    ObjectReference,
+    Shape,
+    Shapes,
+    SuspendedShape,
+    UnitKey,
+    UnknownShape,
+    Value,
+    ValueSource,
+    WorldPart,
+    WorldSource,
+)
+from basstler.code_catalogue.reader import DefinitionReader
+from basstler.code_catalogue.references import DefinitionPlace
+from basstler.code_catalogue.scopes import ReadingContext
+
+INITIALIZER = "__init__"
+"""
+The method running on a new instance.
+"""
+
+ITERATED_IN_THE_WORLD = frozenset(
+    ("builtins.read_file", "builtins.text_file", "os.environ")
+)
+"""
+The library's classes whose iteration reads the outside world.
+"""
+
+GENERATED_METHODS = frozenset(
+    (
+        "__eq__",
+        "__hash__",
+        "__repr__",
+        "__str__",
+        "__lt__",
+        "__le__",
+        "__gt__",
+        "__ge__",
+    )
+)
+"""
+The methods the dataclass decorator may write, which run those of the fields.
+"""
+
+READING_MODES = frozenset("rbtU")
+"""
+The letters of a mode that opens a file only to read it.
+"""
+
+# %% arguments
+
+
+@dataclass(frozen=True)
+class CallArguments:
+    """
+    What a call passes.
+    """
+
+    positional: tuple[Value, ...] = ()
+    """
+    The arguments passed by position.
+    """
+
+    keywords: Mapping[str, Value] = field(default_factory=dict)
+    """
+    The arguments passed by name.
+    """
+
+    unpacked: Value | None = None
+    """
+    What a ``*`` or ``**`` argument passes to any parameter, ``None`` without one.
+    """
+
+    @property
+    def values(self) -> tuple[Value, ...]:
+        """
+        Every value passed.
+        """
+        unpacked = () if self.unpacked is None else (self.unpacked,)
+        return (*self.positional, *self.keywords.values(), *unpacked)
+
+    def named(self, name: str) -> Iterator[Value]:
+        """
+        :param name: A position, a keyword or ``*``, as the library description names
+            an argument.
+        :return: The arguments so named.
+        """
+        if name == "*":
+            yield from self.values
+        elif name.isdigit():
+            yield from self.positional[int(name) : int(name) + 1]
+            if int(name) >= len(self.positional) and self.unpacked is not None:
+                yield self.unpacked
+        elif name in self.keywords:
+            yield self.keywords[name]
+        elif self.unpacked is not None:
+            yield self.unpacked
+
+
+UNKNOWN_ARGUMENTS = CallArguments(unpacked=Value.unknown(OpenReason.UNKNOWN_CLASS))
+"""
+What a call passes when nothing is known of it.
+"""
+
+
+def catching(class_path: str) -> Guard:
+    """
+    :param class_path: An exception that ends something Python does by itself.
+    :return: What stands around the code that may raise it.
+    """
+    return Guard((Handler((DefinitionPlace(class_path),)),))
+
+
+# %% calls
+
+
+@dataclass
+class CallReading(ObjectReading, ABC):
+    """
+    Follows calls.
+    """
+
+    suspended: dict[int, tuple[tuple[str, Value], ...]] = field(default_factory=dict)
+    """
+    The arguments of each call that only prepared code, by the number of its expression.
+    """
+
+    pending: set[tuple[UnitKey, str]] = field(default_factory=set)
+    """
+    The implicit calls being followed, so one that leads to itself ends.
+    """
+
+    @abstractmethod
+    def evaluated_elsewhere(
+        self, expression: ast.expr, reader: DefinitionReader, context: ReadingContext
+    ) -> Value:
+        """
+        :param expression: An expression outside the unit.
+        :param reader: What reads the names of its file.
+        :param context: The place it is.
+        :return: What it holds, read without recording anything.
+        """
+
+    # %%% calling a value
+
+    def call(
+        self,
+        called: Value,
+        arguments: CallArguments,
+        node: ast.AST,
+        called_name: str | None = None,
+    ) -> Value:
+        """
+        Follow a call.
+
+        :param called: What is called.
+        :param arguments: What it is passed.
+        :param node: The step calling it.
+        :param called_name: The name of the method called on something unknown.
+        :return: What the call gives.
+        """
+        self.assume(*called.assumptions)
+        before = self.path
+        ends = []
+        results = []
+        for shape in called.shapes:
+            self.path = replace(before, variables=before.variables)
+            results.append(self.call_shape(shape, called, arguments, node, called_name))
+            ends.append(self.path)
+        if not results:
+            return NOTHING
+        self.path = replace(
+            before, is_reached=before.is_reached and any(p.is_reached for p in ends)
+        )
+        return self.settled(results[0].joined(*results[1:]).decided_by(called.sources))
+
+    def call_shape(
+        self,
+        shape: Shape,
+        called: Value,
+        arguments: CallArguments,
+        node: ast.AST,
+        called_name: str | None,
+    ) -> Value:
+        """
+        :param shape: One thing the called value may be.
+        :param called: The called value.
+        :param arguments: What it is passed.
+        :param node: The step calling it.
+        :param called_name: The name of the method called on something unknown.
+        :return: What the call gives.
+        """
+        certainty = called.certainty
+        if isinstance(shape, FunctionShape):
+            unit = self.knowledge.units[shape.unit]
+            return self.call_unit(unit, shape.receiver, arguments, node, certainty)
+        if isinstance(shape, ClassShape):
+            return self.construct(shape, arguments, node, certainty)
+        if isinstance(shape, LibraryShape):
+            return self.call_library(shape, arguments, node, certainty)
+        if isinstance(shape, InstanceShape):
+            return self.call_instance(shape, called, arguments, node)
+        if isinstance(shape, ArgumentShape):
+            self.deferred.add(DeferredUse(shape.name, ArgumentUse.CALL))
+            return self.call_unknown(
+                OpenReason.CALLS_ARGUMENT, arguments, node, None, shape.name
+            )
+        if isinstance(shape, UnknownShape):
+            return self.call_unknown(shape.reason, arguments, node, called_name)
+        return NOTHING.joined(Value.unknown(OpenReason.UNREADABLE_SYNTAX))
+
+    def call_unknown(
+        self,
+        reason: OpenReason,
+        arguments: CallArguments,
+        node: ast.AST,
+        called_name: str | None = None,
+        argument: str | None = None,
+        receiver: Value | None = None,
+        may_call_back: bool = True,
+    ) -> Value:
+        """
+        Follow a call of something the source does not decide.
+
+        :param reason: Why it is unknown.
+        :param arguments: What it is passed.
+        :param node: The step calling it.
+        :param called_name: The name it is called by.
+        :param argument: The parameter it comes from.
+        :param receiver: The object whose method it is.
+        :param may_call_back: Whether it can reach code of the commit.
+        :return: What the call gives.
+        """
+        if self.through is None:
+            self.leave_open(
+                reason,
+                node,
+                called_name,
+                may_call_back=may_call_back,
+                argument=argument,
+            )
+        given = [*arguments.values, *([] if receiver is None else [receiver])]
+        self.give_away(given)
+        for value in given:
+            self.note_handed_over(value, node)
+        return Value.unknown(
+            OpenReason.UNKNOWN_CLASS,
+            frozenset().union(*(self.sources_within(value) for value in given)),
+        )
+
+    def note_handed_over(self, value: Value, node: ast.AST) -> None:
+        """
+        Record that something unknown may call a function it is given.
+
+        :param value: What it is given.
+        :param node: The step giving it.
+        """
+        for shape in value.shapes:
+            receiver = shape.receiver if isinstance(shape, FunctionShape) else None
+            if isinstance(shape, (FunctionShape, SuspendedShape)):
+                self.knowledge.used_as_values.add(shape.unit)
+                unit = self.knowledge.units[shape.unit]
+                self.note_call(
+                    CallEdge(shape.unit, self.bound_unknown(unit, receiver)),
+                    node,
+                    Certainty.resting_on((), (OpenReason.OUTSIDE_COMMIT,)),
+                )
+
+    def bound_unknown(
+        self, unit: CodeUnit, receiver: Value | None
+    ) -> tuple[tuple[str, PassedValue], ...]:
+        """
+        :param unit: A function called by something unknown.
+        :param receiver: What it is bound to.
+        :return: What its parameters receive.
+        """
+        return tuple(
+            (name, self.passed(value))
+            for name, value in self.bound(unit, receiver, UNKNOWN_ARGUMENTS).items()
+        )
+
+    def call_method(
+        self, value: Value, name: str, arguments: CallArguments, node: ast.AST
+    ) -> Value:
+        """
+        Follow the call of a method.
+
+        :param value: The object.
+        :param name: The method's name.
+        :param arguments: What it is passed.
+        :param node: The step calling it.
+        :return: What the call gives.
+        """
+        self.assume(*value.assumptions)
+        results: list[Value] = []
+        shapes = list(self.exact_shapes(value)) or list(value.shapes)
+        for shape in shapes:
+            method = self.attribute_of(shape, value, name, node)
+            if method is not None:
+                method = replace(
+                    method,
+                    assumptions=method.assumptions
+                    | value.assumptions
+                    | ({Assumption.BRANCHES_ARE_TAKEN} if len(shapes) > 1 else set()),
+                    reasons=method.reasons | value.reasons,
+                )
+                results.append(self.call(method, arguments, node, name))
+                continue
+            argument = shape.name if isinstance(shape, ArgumentShape) else None
+            if argument is not None:
+                self.deferred.add(DeferredUse(argument, ArgumentUse.METHOD, name))
+            results.append(
+                self.call_unknown(
+                    OpenReason.UNKNOWN_CLASS, arguments, node, name, argument, value
+                )
+            )
+        if not results:
+            return NOTHING
+        return self.settled(results[0].joined(*results[1:]).decided_by(value.sources))
+
+    def call_instance(
+        self,
+        shape: InstanceShape,
+        called: Value,
+        arguments: CallArguments,
+        node: ast.AST,
+    ) -> Value:
+        """
+        Follow the call of an instance.
+
+        :param shape: Its class.
+        :param called: The instance.
+        :param arguments: What it is passed.
+        :param node: The step calling it.
+        :return: What the call gives.
+        """
+        method = (
+            self.attribute_of(shape, self.instance(shape, called), "__call__", node)
+            if shape.class_place in self.knowledge.classes.entries
+            else None
+        )
+        if method is not None and method.shapes:
+            return self.call(method, arguments, node, "__call__")
+        return self.call_unknown(OpenReason.UNKNOWN_CLASS, arguments, node)
+
+    # %%% calling the commit's code
+
+    def call_function(
+        self,
+        unit: CodeUnit,
+        receiver: Value | None,
+        arguments: tuple[Value, ...] | None,
+        node: ast.AST,
+    ) -> Value:
+        return self.call_unit(unit, receiver, CallArguments(arguments or ()), node)
+
+    def call_unit(
+        self,
+        unit: CodeUnit,
+        receiver: Value | None,
+        arguments: CallArguments,
+        node: ast.AST,
+        certainty: Certainty | None = None,
+    ) -> Value:
+        """
+        Follow the call of a function of the commit.
+
+        :param unit: The function.
+        :param receiver: What it is bound to.
+        :param arguments: What it is passed.
+        :param node: The step calling it.
+        :param certainty: How certain it is that this function is called.
+        :return: What the call gives.
+        """
+        passed = self.bound(unit, receiver, arguments)
+        if unit.suspension is None:
+            return self.run(unit, passed, node, certainty)
+        if self.path.is_reached:
+            self.observed.keep(
+                self.observed.prepared,
+                unit.key,
+                self.occurrence(node, certainty or Certainty.resting_on()),
+            )
+        reference = self.created(node, str(unit.key.line))
+        site = reference.origin.site
+        known = dict(self.suspended.get(site, ()))
+        self.suspended[site] = tuple(
+            (name, value.joined(known[name]) if name in known else value)
+            for name, value in passed.items()
+        )
+        for value in passed.values():
+            self.put((reference,), ELEMENT, replace(value, shapes=frozenset()))
+        return Value(
+            frozenset((SuspendedShape(unit.key, unit.suspension, site),)),
+            frozenset((reference,)),
+            frozenset().union(*(value.sources for value in passed.values())),
+        )
+
+    def bound(
+        self, unit: CodeUnit, receiver: Value | None, arguments: CallArguments
+    ) -> dict[str, Value]:
+        """
+        :param unit: A function.
+        :param receiver: What it is bound to.
+        :param arguments: What it is passed.
+        :return: What each of its parameters receives.
+        """
+        declared = unit.node.args
+        positional = [*declared.posonlyargs, *declared.args]
+        given = [*([] if receiver is None else [receiver]), *arguments.positional]
+        keywords = dict(arguments.keywords)
+        found: dict[str, Value] = {}
+        defaults: list[ast.expr | None] = [
+            *[None] * (len(positional) - len(declared.defaults)),
+            *declared.defaults,
+        ]
+        for position, parameter in enumerate(positional):
+            if position < len(given):
+                found[parameter.arg] = given[position]
+            elif parameter.arg in keywords:
+                found[parameter.arg] = keywords.pop(parameter.arg)
+            else:
+                found[parameter.arg] = self.omitted(unit, arguments, defaults[position])
+        for parameter, default in zip(
+            declared.kwonlyargs, declared.kw_defaults, strict=True
+        ):
+            found[parameter.arg] = (
+                keywords.pop(parameter.arg)
+                if parameter.arg in keywords
+                else self.omitted(unit, arguments, default)
+            )
+        rest = given[len(positional) :]
+        if declared.vararg is not None:
+            found[declared.vararg.arg] = self.collected(
+                "builtins.tuple", rest, arguments
+            )
+        if declared.kwarg is not None:
+            found[declared.kwarg.arg] = self.collected(
+                "builtins.dict", list(keywords.values()), arguments
+            )
+        return found
+
+    def omitted(
+        self, unit: CodeUnit, arguments: CallArguments, default: ast.expr | None
+    ) -> Value:
+        """
+        :param unit: The function called.
+        :param arguments: What a call passes.
+        :param default: The default of a parameter it does not name.
+        :return: What the parameter receives.
+        """
+        found = NOTHING
+        if default is not None:
+            given = self.evaluated_elsewhere(
+                default, unit.reader, unit.signature_context
+            )
+            found = self.settled(
+                replace(given, references=frozenset((UNDECIDED_OBJECT,)))
+            )
+        if arguments.unpacked is not None or default is None:
+            found = found.joined(
+                arguments.unpacked or Value.unknown(OpenReason.UNKNOWN_CLASS)
+            )
+        return found
+
+    @staticmethod
+    def collected(
+        class_path: str, values: list[Value], arguments: CallArguments
+    ) -> Value:
+        """
+        :param class_path: What a ``*`` or ``**`` parameter collects into.
+        :param values: The arguments no other parameter takes.
+        :param arguments: Everything the call passes.
+        :return: The collection.
+        """
+        held = [*values, *([] if arguments.unpacked is None else [arguments.unpacked])]
+        inside = held[0].joined(*held[1:]) if held else NOTHING
+        arguments_of = (
+            (inside.shapes,)
+            if class_path == "builtins.tuple"
+            else (
+                frozenset((InstanceShape(DefinitionPlace("builtins.str")),)),
+                inside.shapes,
+            )
+        )
+        return Value(
+            frozenset((InstanceShape(DefinitionPlace(class_path), arguments_of),)),
+            frozenset(ObjectReference(one.origin, True) for one in inside.references),
+            inside.sources,
+            inside.assumptions,
+            inside.reasons,
+        )
+
+    def run(
+        self,
+        unit: CodeUnit,
+        passed: Mapping[str, Value],
+        node: ast.AST,
+        certainty: Certainty | None = None,
+        gives_elements: bool = False,
+    ) -> Value:
+        """
+        Follow the running of a unit's code.
+
+        :param unit: The unit.
+        :param passed: What its parameters receive.
+        :param node: The step running it.
+        :param certainty: How certain it is that this unit runs.
+        :param gives_elements: Whether what it yields is asked for, not what it returns.
+        :return: What it gives.
+        """
+        variables = self.seen_variables(unit)
+        self.note_call(
+            CallEdge(
+                unit.key,
+                tuple((name, self.passed(value)) for name, value in passed.items()),
+                tuple((name, self.passed(value)) for name, value in variables.items()),
+                self.through,
+            ),
+            node,
+            certainty or Certainty.resting_on(),
+        )
+        summary = self.summary_of(unit)
+        if summary is None:
+            self.path.is_reached = False
+            return NOTHING
+        translation = Translation(self, passed, variables, self.created(node, "result"))
+        for stored in summary.stored:
+            self.apply_stored(stored, translation)
+        self.apply_deferred(unit, summary, passed, node)
+        given = summary.elements if gives_elements else summary.result
+        if not given.is_reached:
+            self.path.is_reached = self.path.is_reached and gives_elements
+            return NOTHING
+        if any(isinstance(one.origin, CreatedOrigin) for one in given.references):
+            self.put((translation.created,), None, translation.value(summary.held))
+        return self.settled(translation.value(given))
+
+    @abstractmethod
+    def summary_of(self, unit: CodeUnit) -> UnitSummary | None:
+        """
+        :param unit: A unit called.
+        :return: What is known of it, ``None`` when nothing is yet.
+        """
+
+    def seen_variables(self, unit: CodeUnit) -> dict[str, Value]:
+        """
+        :param unit: A unit called.
+        :return: What the variables of this unit it sees as enclosing ones hold.
+        """
+        around = unit.enclosing
+        while around is not None and around != self.unit.key:
+            around = self.knowledge.units[around].enclosing
+        return dict(self.path.variables) if around is not None else {}
+
+    def apply_stored(self, stored: StoredValue, translation: Translation) -> None:
+        """
+        Put into an object what a called unit put there.
+
+        :param stored: What it put where.
+        :param translation: What turns its objects into this unit's.
+        """
+        targets = translation.references(frozenset((ObjectReference(stored.target),)))
+        self.put(targets, stored.attribute, translation.value(stored.value))
+
+    def apply_deferred(
+        self,
+        unit: CodeUnit,
+        summary: UnitSummary,
+        passed: Mapping[str, Value],
+        node: ast.AST,
+    ) -> None:
+        """
+        Follow what a called unit does with the arguments whose class only this one
+        knows.
+
+        :param unit: The called unit.
+        :param summary: What is known of it.
+        :param passed: What it was passed.
+        :param node: The step calling it.
+        """
+        around = self.through
+        self.through = unit.key
+        reached = self.path.is_reached
+        for deferred in sorted(
+            summary.deferred,
+            key=lambda one: (one.argument, one.use, one.name or ""),
+        ):
+            value = passed.get(deferred.argument, NOTHING)
+            step = (unit.key, repr((deferred, sorted(map(repr, value.shapes)))))
+            if not value.shapes or step in self.pending:
+                continue
+            self.pending.add(step)
+            USES[deferred.use](self, value, deferred.name, node)
+            self.pending.discard(step)
+            self.path.is_reached = reached
+        self.through = around
+
+    def use_by_calling(self, value: Value, name: str | None, node: ast.AST) -> None:
+        """
+        Follow a called unit calling its argument.
+
+        :param value: The argument.
+        :param name: Not used.
+        :param node: The step passing it.
+        """
+        self.call(value, UNKNOWN_ARGUMENTS, node)
+
+    def use_method(self, value: Value, name: str | None, node: ast.AST) -> None:
+        """
+        Follow a called unit calling a method of its argument.
+
+        :param value: The argument.
+        :param name: The method.
+        :param node: The step passing it.
+        """
+        self.call_method(value, name, UNKNOWN_ARGUMENTS, node)
+
+    def use_operator(self, value: Value, name: str | None, node: ast.AST) -> None:
+        """
+        Follow a called unit applying an operator to its argument.
+
+        :param value: The argument.
+        :param name: The operator's method.
+        :param node: The step passing it.
+        """
+        self.operate(value, (name,), UNKNOWN_ARGUMENTS, node)
+
+    def use_attribute(self, value: Value, name: str | None, node: ast.AST) -> None:
+        """
+        Follow a called unit reading an attribute of its argument.
+
+        :param value: The argument.
+        :param name: The attribute.
+        :param node: The step passing it.
+        """
+        self.attribute(value, name, node)
+
+    def use_by_iterating(self, value: Value, name: str | None, node: ast.AST) -> None:
+        """
+        Follow a called unit iterating over its argument.
+
+        :param value: The argument.
+        :param name: Not used.
+        :param node: The step passing it.
+        """
+        self.iterate(value, node)
+
+    def use_by_entering(self, value: Value, name: str | None, node: ast.AST) -> None:
+        """
+        Follow a called unit using its argument in a ``with`` statement.
+
+        :param value: The argument.
+        :param name: Not used.
+        :param node: The step passing it.
+        """
+        self.enter(value, node)
+
+    def use_by_awaiting(self, value: Value, name: str | None, node: ast.AST) -> None:
+        """
+        Follow a called unit awaiting its argument.
+
+        :param value: The argument.
+        :param name: Not used.
+        :param node: The step passing it.
+        """
+        self.wait_for(value, node)
+
+    def use_by_changing(self, value: Value, name: str | None, node: ast.AST) -> None:
+        """
+        Follow a called unit applying an augmented assignment to its argument.
+
+        :param value: The argument.
+        :param name: The operator's method.
+        :param node: The step passing it.
+        """
+        self.change_in_place(value, name, node)
+
+    # %%% creating instances
+
+    def construct(
+        self,
+        shape: ClassShape,
+        arguments: CallArguments,
+        node: ast.AST,
+        certainty: Certainty,
+    ) -> Value:
+        """
+        Follow the creation of an instance.
+
+        :param shape: The class.
+        :param arguments: What it is passed.
+        :param node: The step creating it.
+        :param certainty: How certain it is that this class is called.
+        :return: The instance.
+        """
+        place = shape.class_place
+        classes = self.knowledge.classes
+        order = classes.lookup_order(place)
+        instance_shape = InstanceShape(place, is_exact=shape.is_exact)
+        if self.is_enumeration(place):
+            self.note_possible_raise("builtins.ValueError", node)
+            return Value.of(instance_shape)
+        reference = self.created(node, place.qualified_name)
+        sources = frozenset().union(
+            *(self.sources_within(value) for value in arguments.values)
+        )
+        instance = Value(frozenset((instance_shape,)), frozenset((reference,)), sources)
+        if not shape.is_exact:
+            self.assume(Assumption.SUBCLASSES_ARE_KNOWN)
+            for entry in classes.overriding(place, INITIALIZER):
+                for unit in entry.functions.get(INITIALIZER, ()):
+                    self.call_unit(unit, instance, arguments, node, certainty)
+        entries = [one for one in order if isinstance(one, ClassEntry)]
+        if any(entry.is_rewritten for entry in entries) or any(
+            "__init_subclass__" in entry.functions for entry in entries[1:]
+        ):
+            self.leave_open(
+                OpenReason.GENERATED_CODE, node, f"{place.qualified_name}.__init__"
+            )
+            self.give_away((instance, *arguments.values))
+        for entry in order:
+            if isinstance(entry, UndecidedBase):
+                path = entry.path and f"{entry.path}.{INITIALIZER}"
+                self.call_unknown(
+                    OpenReason.OUTSIDE_COMMIT if path else OpenReason.UNKNOWN_BASE,
+                    arguments,
+                    node,
+                    path,
+                    receiver=instance,
+                )
+                return instance
+            if isinstance(entry, DescribedBase):
+                self.fill_described(entry, reference, arguments)
+                return instance
+            for unit in entry.functions.get("__new__", ()):
+                created = self.call_unit(
+                    unit,
+                    Value.of(shape),
+                    arguments,
+                    node,
+                    certainty,
+                )
+                if not created.is_reached:
+                    return NOTHING
+            initializers = entry.functions.get(INITIALIZER, ())
+            if initializers:
+                for unit in initializers:
+                    self.call_unit(unit, instance, arguments, node, certainty)
+                return instance
+            if entry.is_dataclass:
+                self.fill_dataclass(place, instance, arguments, node, certainty)
+                return instance
+        return instance
+
+    def fill_described(
+        self,
+        base: DescribedBase,
+        reference: ObjectReference,
+        arguments: CallArguments,
+    ) -> None:
+        """
+        Follow the initializer a class inherits from the library, which keeps what it is
+        given.
+
+        :param base: The library's class.
+        :param reference: The new instance.
+        :param arguments: What it is passed.
+        """
+        for value in arguments.values:
+            self.put((reference,), None, value)
+
+    def fill_dataclass(
+        self,
+        place: DefinitionPlace,
+        instance: Value,
+        arguments: CallArguments,
+        node: ast.AST,
+        certainty: Certainty,
+    ) -> None:
+        """
+        Follow the initializer the dataclass decorator writes.
+
+        :param place: The class.
+        :param instance: The new instance.
+        :param arguments: What it is passed.
+        :param node: The step creating it.
+        :param certainty: How certain it is that this class is called.
+        """
+        order = [
+            entry
+            for entry in self.knowledge.classes.lookup_order(place)
+            if isinstance(entry, ClassEntry)
+        ]
+        fields: dict[str, tuple[AnnotatedField, ClassEntry]] = {}
+        for entry in reversed(order):
+            if entry.is_dataclass:
+                fields |= {
+                    name: (one, entry)
+                    for name, one in entry.fields.items()
+                    if one.context is entry.code.body
+                }
+        remaining = list(arguments.positional)
+        for name, (declared, entry) in fields.items():
+            factory = self.default_factory(declared)
+            if name in arguments.keywords:
+                self.put(instance.references, name, arguments.keywords[name])
+            elif remaining:
+                self.put(instance.references, name, remaining.pop(0))
+            elif arguments.unpacked is not None:
+                self.put(instance.references, name, arguments.unpacked)
+            elif factory is not None:
+                made = self.call(
+                    self.evaluated_elsewhere(
+                        factory, entry.code.reader, entry.code.body
+                    ),
+                    CallArguments(),
+                    node,
+                )
+                self.put(instance.references, name, made)
+        for entry in order:
+            for unit in entry.functions.get("__post_init__", ()):
+                self.call_unit(unit, instance, CallArguments(), node, certainty)
+                return
+
+    @staticmethod
+    def default_factory(declared: AnnotatedField) -> ast.expr | None:
+        """
+        :param declared: A field of a dataclass.
+        :return: What its default is made by, ``None`` without such a function.
+        """
+        if not isinstance(declared.default, ast.Call):
+            return None
+        return next(
+            (
+                keyword.value
+                for keyword in declared.default.keywords
+                if keyword.arg == "default_factory"
+            ),
+            None,
+        )
+
+    # %%% the library
+
+    def call_library(
+        self,
+        shape: LibraryShape,
+        arguments: CallArguments,
+        node: ast.AST,
+        certainty: Certainty,
+    ) -> Value:
+        """
+        Follow the call of something outside the commit.
+
+        :param shape: What is called.
+        :param arguments: What it is passed.
+        :param node: The step calling it.
+        :param certainty: How certain it is that this is called.
+        :return: What the call gives.
+        """
+        library = self.knowledge.library
+        path = shape.path
+        self.note_outside_call(path, node, certainty)
+        described = library.functions.get(path)
+        special = SPECIAL_FUNCTIONS.get(path)
+        if special is not None:
+            return special(self, arguments, node)
+        if path in MODE_POSITIONS:
+            return self.open_file(shape, arguments, node)
+        if described is not None:
+            return self.call_described(described, shape, arguments, node)
+        if path in library.classes:
+            reference = self.created(node, path)
+            self.fill_described(DescribedBase(path), reference, arguments)
+            is_exception = library.is_subclass(path, BASE_EXCEPTION)
+            if not is_exception and path != "builtins.object":
+                self.leave_open(
+                    OpenReason.OUTSIDE_COMMIT, node, path, may_call_back=False
+                )
+            return Value(
+                frozenset((InstanceShape(DefinitionPlace(path)),)),
+                frozenset((reference,)),
+                frozenset().union(
+                    *(self.sources_within(value) for value in arguments.values)
+                ),
+            )
+        given = [
+            *arguments.values,
+            *([] if shape.receiver is None else [shape.receiver]),
+        ]
+        return self.call_unknown(
+            OpenReason.OUTSIDE_COMMIT,
+            arguments,
+            node,
+            path,
+            receiver=shape.receiver,
+            may_call_back=any(map(self.may_lead_back, given)),
+        )
+
+    def may_lead_back(self, value: Value) -> bool:
+        """
+        :param value: Something given to code outside the commit.
+        :return: Whether that code may reach the commit's through it.
+        """
+        return any(self.shape_leads_back(shape) for shape in value.shapes)
+
+    def shape_leads_back(self, shape: Shape) -> bool:
+        """
+        :param shape: One thing a value may be.
+        :return: Whether code outside the commit may reach the commit's through it.
+        """
+        if isinstance(shape, LibraryShape):
+            return False
+        if not isinstance(shape, InstanceShape):
+            return True
+        if shape.class_place.file is not None:
+            return not self.is_enumeration(shape.class_place)
+        name = shape.class_place.qualified_name
+        described = self.knowledge.library.classes.get(name)
+        if described is None:
+            return False
+        if described.held is None or described.is_immutable:
+            return False
+        return not shape.arguments or any(
+            self.shape_leads_back(held)
+            for argument in shape.arguments
+            for held in argument
+        )
+
+    def call_described(
+        self,
+        described: LibraryFunction,
+        shape: LibraryShape,
+        arguments: CallArguments,
+        node: ast.AST,
+    ) -> Value:
+        """
+        Follow the call of a function the library description covers.
+
+        :param described: Its description.
+        :param shape: The function.
+        :param arguments: What it is passed.
+        :param node: The step calling it.
+        :return: What the call gives.
+        """
+        self.assume(Assumption.LIBRARY_IS_DESCRIBED)
+        sure = Certainty.resting_on((Assumption.LIBRARY_IS_DESCRIBED,))
+
+        def selected(names: tuple[str, ...]) -> list[Value]:
+            """
+            :param names: Arguments as the description names them.
+            :return: What they are.
+            """
+            found: list[Value] = []
+            for name in names:
+                if name == "receiver":
+                    found += [] if shape.receiver is None else [shape.receiver]
+                else:
+                    found += arguments.named(name)
+            return found
+
+        sources = {
+            source
+            for value in (*arguments.values, *selected(("receiver",)))
+            for source in self.sources_within(value)
+        }
+        for part in described.reads_world:
+            source = WorldSource(part)
+            sources.add(source)
+            self.note(SourceRead(source), node, sure)
+        for part in described.changes_world:
+            self.note(WorldChange(part), node, sure)
+        needed = described.raises_only_with
+        may_raise = not needed or any(
+            True for name in needed for _given in arguments.named(name)
+        )
+        for name in described.raises if may_raise else ():
+            self.note_possible_raise(self.exception_path(name), node)
+        for value in selected(described.changes):
+            self.note_change(value, node, certainty=value.certainty.combined_with(sure))
+            for given in arguments.values:
+                self.put(
+                    value.references,
+                    None if "dict" in shape.path else ELEMENT,
+                    given
+                    if not described.iterates
+                    else self.element(given).joined(given),
+                )
+        for value in arguments.values[:1]:
+            if described.operators:
+                self.operate(value, described.operators, CallArguments(), node)
+        for name in described.element_operators:
+            for value in selected(("receiver", "*")):
+                self.compare_held(value, name, node)
+        for value in selected(described.keys):
+            self.use_as_key(value, node)
+        items = [self.iterate(value, node) for value in selected(described.iterates)]
+        given = CallArguments(
+            unpacked=items[0].joined(*items[1:]) if items else arguments.unpacked
+        )
+        for called in selected(described.calls):
+            if not self.is_none(called):
+                items.append(self.call(called, given, node))
+        for called in selected(described.calls_with_receiver):
+            if not self.is_none(called):
+                held = self.element(shape.receiver)
+                self.call(called, CallArguments((held,)), node)
+        if described.always_raises is not None:
+            self.note(
+                ExceptionRaised(
+                    DefinitionPlace(self.exception_path(described.always_raises))
+                ),
+                node,
+                sure,
+            )
+            self.path.is_reached = False
+            return NOTHING
+        return self.library_result(
+            described, shape, selected, arguments, node, items
+        ).decided_by(sources)
+
+    @staticmethod
+    def exception_path(name: str) -> str:
+        """
+        :param name: An exception as the description names it.
+        :return: Its dotted path.
+        """
+        return name if "." in name else f"builtins.{name}"
+
+    @staticmethod
+    def is_none(value: Value) -> bool:
+        """
+        :param value: A value.
+        :return: Whether it can only be ``None``.
+        """
+        return value.shapes == {NONE_TYPE}
+
+    def library_result(
+        self,
+        described: LibraryFunction,
+        shape: LibraryShape,
+        selected: Callable[[tuple[str, ...]], list[Value]],
+        arguments: CallArguments,
+        node: ast.AST,
+        items: list[Value],
+    ) -> Value:
+        """
+        :param described: The description of a function called.
+        :param shape: The function.
+        :param selected: What gives the arguments the description names.
+        :param arguments: What it is passed.
+        :param node: The step calling it.
+        :param items: What the arguments it iterates over gave, and its calls returned.
+        :return: What the call gives.
+        """
+        found = [
+            *selected(described.returns_argument),
+            *(self.element(one) for one in selected(described.returns_element_of)),
+            *(self.mapped(one, 1) for one in selected(described.returns_value_of)),
+        ]
+        if described.returns_value_of and not arguments.positional[1:]:
+            found.append(Value.of(NONE_TYPE))
+        held = [
+            *(self.element(one) for one in selected(described.keeps_elements_of)),
+            *(self.mapped(one, 1) for one in selected(described.keeps_values_of)),
+        ]
+        shapes: set[Shape] = set()
+        if described.returns is not None:
+            shapes |= self.knowledge.library.type_shapes(described.returns)
+        if described.returns_itself:
+            shapes.add(InstanceShape(DefinitionPlace(shape.path)))
+        if described.returns_receiver_copy and shape.receiver is not None:
+            shapes |= shape.receiver.shapes
+        for mapping in selected(described.keeps_items_of):
+            pair = InstanceShape(
+                DefinitionPlace("builtins.tuple"),
+                (self.mapped(mapping, 0).shapes, self.mapped(mapping, 1).shapes),
+            )
+            held.append(replace(self.mapped(mapping, 1), shapes=frozenset((pair,))))
+        if described.returns == "builtins.iterator" and not described.keeps_elements_of:
+            held += items
+        if not (shapes or found):
+            shapes.add(UnknownShape(OpenReason.UNKNOWN_CLASS))
+        if shapes:
+            found.append(
+                self.made_by_library(
+                    frozenset(shapes),
+                    held,
+                    [*arguments.values, *selected(("receiver",))],
+                    node,
+                    shape.path,
+                )
+            )
+        return replace(
+            found[0].joined(*found[1:]),
+            assumptions=frozenset().union(*(one.assumptions for one in found))
+            | {Assumption.LIBRARY_IS_DESCRIBED},
+        )
+
+    def made_by_library(
+        self,
+        shapes: Shapes,
+        held: list[Value],
+        given: list[Value],
+        node: ast.AST,
+        path: str,
+    ) -> Value:
+        """
+        :param shapes: What a function of the library makes.
+        :param held: What its description says the result holds.
+        :param given: Everything the function got.
+        :param node: The step calling it.
+        :param path: The function's dotted path.
+        :return: The result.
+        """
+        if all(self.is_immutable(shape) for shape in shapes):
+            return Value(shapes)
+        reference = self.created(node, path)
+        content = held[0].joined(*held[1:]) if held else NOTHING
+        if content.shapes:
+            shapes = frozenset(
+                replace(shape, arguments=(content.shapes,))
+                if isinstance(shape, InstanceShape) and not shape.arguments
+                else shape
+                for shape in shapes
+            )
+        for value in held:
+            self.put((reference,), ELEMENT, value)
+        for value in given if not held else ():
+            inside = self.reached_through(value.references)
+            self.put(
+                (reference,),
+                ELEMENT,
+                Value(references=value.references | inside, sources=value.sources),
+            )
+        return Value(shapes, frozenset((reference,)))
+
+    def mapped(self, value: Value, position: int) -> Value:
+        """
+        :param value: A mapping.
+        :param position: Zero for its keys, one for its values.
+        :return: What one of them is.
+        """
+        shapes: set[Shape] = set()
+        for shape in value.shapes:
+            known = isinstance(shape, InstanceShape) and len(shape.arguments) > position
+            shapes |= (
+                shape.arguments[position]
+                if known
+                else {UnknownShape(OpenReason.UNKNOWN_CLASS)}
+            )
+        return self.held_value(value, ELEMENT, frozenset(shapes))
+
+    # %%% functions with a meaning of their own
+
+    def open_file(
+        self, shape: LibraryShape, arguments: CallArguments, node: ast.AST
+    ) -> Value:
+        """
+        Follow the opening of a file, which changes it only in some modes.
+
+        :param shape: The function opening it.
+        :param arguments: What it is passed.
+        :param node: The step calling it.
+        :return: The file.
+        """
+        position = MODE_POSITIONS[shape.path]
+        described = self.knowledge.library.functions[shape.path]
+        is_given = (
+            len(arguments.positional) > position
+            or "mode" in arguments.keywords
+            or arguments.unpacked is not None
+        )
+        mode = self.constant_argument(node, position)
+        if mode is None and isinstance(node, ast.Call):
+            for keyword in node.keywords:
+                if keyword.arg == "mode" and isinstance(keyword.value, ast.Constant):
+                    mode = str(keyword.value.value)
+        opened = self.call_described(described, shape, arguments, node)
+        if not is_given or (mode is not None and READING_MODES.issuperset(mode)):
+            return opened
+        self.note(
+            WorldChange(WorldPart.FILES),
+            node,
+            Certainty.resting_on(
+                (Assumption.LIBRARY_IS_DESCRIBED,),
+                (OpenReason.DEPENDS_ON_VALUE,) if mode is None else (),
+            ),
+        )
+        return replace(
+            opened,
+            shapes=frozenset((InstanceShape(DefinitionPlace("builtins.text_file")),)),
+        )
+
+    def read_attribute_by_name(self, arguments: CallArguments, node: ast.AST) -> Value:
+        """
+        Follow a call of :func:`getattr`.
+
+        :param arguments: What it is passed.
+        :param node: The step calling it.
+        :return: What the attribute holds.
+        """
+        name = self.constant_argument(node, 1)
+        if not arguments.positional or name is None:
+            self.leave_open(OpenReason.COMPUTED, node)
+            return Value.unknown(
+                OpenReason.COMPUTED,
+                frozenset().union(*(value.sources for value in arguments.values)),
+            )
+        if len(arguments.positional) < 3:
+            return self.attribute(arguments.positional[0], name, node)
+        with self.within(catching("builtins.AttributeError")):
+            found = self.attribute(arguments.positional[0], name, node)
+        return found.joined(*arguments.positional[2:])
+
+    def look_for_attribute(self, arguments: CallArguments, node: ast.AST) -> Value:
+        """
+        Follow a call of :func:`hasattr`, which runs a property of that name.
+
+        :param arguments: What it is passed.
+        :param node: The step calling it.
+        :return: Whether the attribute is there.
+        """
+        name = self.constant_argument(node, 1)
+        if name is None:
+            self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+        elif arguments.positional:
+            with self.within(catching("builtins.AttributeError")):
+                self.attribute(arguments.positional[0], name, node)
+        return Value(
+            frozenset((InstanceShape(DefinitionPlace("builtins.bool")),)),
+            sources=frozenset().union(*(value.sources for value in arguments.values)),
+        )
+
+    @staticmethod
+    def constant_argument(node: ast.AST, position: int) -> str | None:
+        """
+        :param node: A call.
+        :param position: The position of an argument.
+        :return: The string written there, ``None`` when it is none.
+        """
+        if not isinstance(node, ast.Call) or len(node.args) <= position:
+            return None
+        written = node.args[position]
+        is_text = isinstance(written, ast.Constant) and isinstance(written.value, str)
+        return written.value if is_text else None
+
+    def assign_attribute_by_name(
+        self, arguments: CallArguments, node: ast.AST
+    ) -> Value:
+        """
+        Follow a call of :func:`setattr` or :func:`delattr`.
+
+        :param arguments: What it is passed.
+        :param node: The step calling it.
+        :return:``None``.
+        """
+        name = self.constant_argument(node, 1)
+        if not arguments.positional:
+            self.leave_open(OpenReason.COMPUTED, node)
+            return Value.of(NONE_TYPE)
+        holder = arguments.positional[0]
+        value = NOTHING.joined(*arguments.positional[2:])
+        if name is None:
+            self.leave_open(OpenReason.COMPUTED, node)
+            self.note_change(holder, node)
+            self.put(holder.references, None, value)
+        else:
+            self.assign_attribute(holder, name, value, node)
+        return Value.of(NONE_TYPE)
+
+    def class_of_argument(self, arguments: CallArguments, node: ast.AST) -> Value:
+        """
+        Follow a call of :class:`type`.
+
+        :param arguments: What it is passed.
+        :param node: The step calling it.
+        :return: The class.
+        """
+        if len(arguments.positional) != 1:
+            self.leave_open(OpenReason.GENERATED_CODE, node)
+            return Value.unknown(OpenReason.GENERATED_CODE)
+        value = arguments.positional[0]
+        return Value(
+            frozenset(
+                ClassShape(shape.class_place, shape.is_exact)
+                if isinstance(shape, InstanceShape)
+                else UnknownShape(OpenReason.UNKNOWN_CLASS)
+                for shape in value.shapes
+            ),
+            frozenset((UNDECIDED_OBJECT,)),
+            value.sources,
+            value.assumptions,
+        )
+
+    def run_computed_code(self, arguments: CallArguments, node: ast.AST) -> Value:
+        """
+        Follow a call running code no source shows.
+
+        :param arguments: What it is passed.
+        :param node: The step calling it.
+        :return: What it gives.
+        """
+        return self.call_unknown(OpenReason.COMPUTED, arguments, node)
+
+    def make_partial(self, arguments: CallArguments, node: ast.AST) -> Value:
+        """
+        Follow a call of :func:`functools.partial`.
+
+        :param arguments: What it is passed.
+        :param node: The step calling it.
+        :return: What it gives, which calls the function when called.
+        """
+        for value in arguments.values:
+            self.note_handed_over(value, node)
+        return Value.unknown(
+            OpenReason.COMPUTED,
+            frozenset().union(*(value.sources for value in arguments.values)),
+        )
+
+    # %%% code run without a call
+
+    def operate(
+        self,
+        value: Value,
+        names: tuple[str, ...],
+        arguments: CallArguments,
+        node: ast.AST,
+    ) -> Value | None:
+        """
+        Follow the special method an operator runs.
+
+        :param value: The operand whose class may define it.
+        :param names: The method, then those tried when the class does not have it.
+        :param arguments: What it is passed.
+        :param node: The step applying the operator.
+        :return: What the commit's or library's code for it gives, ``None`` when none is
+            seen to run.
+        """
+        self.assume(*value.assumptions)
+        found: list[Value] = []
+        for shape in value.shapes:
+            if isinstance(shape, ArgumentShape):
+                self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+                self.deferred |= {
+                    DeferredUse(shape.name, ArgumentUse.OPERATOR, name)
+                    for name in names
+                }
+            elif isinstance(shape, UnknownShape) or self.is_open(shape):
+                self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+            elif isinstance(shape, InstanceShape):
+                method = self.special_method(shape, value, names, node)
+                if method is not None and not self.is_effectless(method):
+                    found.append(self.call(method, arguments, node, names[0]))
+                elif method is not None:
+                    found.append(self.described_result(method))
+        return found[0].joined(*found[1:]) if found else None
+
+    def is_effectless(self, method: Value) -> bool:
+        """
+        :param method: A method an operator runs.
+        :return: Whether it is one of the library's that only computes its result.
+        """
+        shape = next(iter(method.shapes))
+        described = (
+            self.knowledge.library.functions.get(shape.path)
+            if isinstance(shape, LibraryShape)
+            else None
+        )
+        return described is not None and described.only_computes
+
+    def described_result(self, method: Value) -> Value:
+        """
+        :param method: A method of the library that only computes its result.
+        :return: That result.
+        """
+        shape = next(iter(method.shapes))
+        self.assume(Assumption.LIBRARY_IS_DESCRIBED)
+        described = self.knowledge.library.functions[shape.path]
+        if described.returns_receiver_copy:
+            return replace(shape.receiver, references=frozenset())
+        return Value(
+            self.knowledge.library.type_shapes(described.returns),
+            sources=self.sources_within(shape.receiver),
+        )
+
+    def use_as_key(self, value: Value, node: ast.AST) -> None:
+        """
+        Follow what a dictionary or set runs to find something.
+
+        :param value: What it looks for or adds.
+        :param node: The step.
+        """
+        self.operate(value, ("__hash__",), CallArguments(), node)
+        self.operate(value, ("__eq__",), UNKNOWN_ARGUMENTS, node)
+
+    def compare_held(self, value: Value, name: str, node: ast.AST) -> None:
+        """
+        Follow the comparison of what a collection holds.
+
+        :param value: The collection.
+        :param name: The comparison's method.
+        :param node: The step.
+        """
+        shapes = frozenset(
+            held
+            for shape in value.shapes
+            if isinstance(shape, InstanceShape)
+            for argument in shape.arguments
+            for held in argument
+            if isinstance(held, InstanceShape)
+        )
+        if shapes:
+            self.operate(
+                Value(shapes, self.reached_through(value.references)),
+                (name,),
+                UNKNOWN_ARGUMENTS,
+                node,
+            )
+
+    def special_method(
+        self,
+        shape: InstanceShape,
+        value: Value,
+        names: tuple[str, ...],
+        node: ast.AST,
+    ) -> Value | None:
+        """
+        :param shape: What an operand is.
+        :param value: The operand.
+        :param names: As :meth:`operate`.
+        :param node: The step applying the operator.
+        :return: The method the commit or the library description has for it.
+        """
+        for name in names:
+            for base in self.knowledge.classes.lookup_order(shape.class_place):
+                if isinstance(base, UndecidedBase):
+                    self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+                    return None
+                is_defined = (
+                    name in base.functions
+                    if isinstance(base, ClassEntry)
+                    else f"{base.path}.{name}" in self.knowledge.library.functions
+                    and base.path != "builtins.object"
+                )
+                if (
+                    isinstance(base, ClassEntry)
+                    and base.is_dataclass
+                    and name in GENERATED_METHODS
+                    and not is_defined
+                ):
+                    self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+                if is_defined:
+                    return self.member(
+                        replace(shape, is_exact=True)
+                        if shape.class_place.file is None
+                        else shape,
+                        self.instance(shape, value),
+                        name,
+                        node,
+                    )
+        return None
+
+    def iterate(self, value: Value, node: ast.AST) -> Value:
+        """
+        Follow an iteration.
+
+        :param value: What is iterated over.
+        :param node: The step iterating over it.
+        :return: What it gives.
+        """
+        self.assume(*value.assumptions)
+        plain: set[Shape] = set()
+        found: list[Value] = []
+        for shape in list(self.exact_shapes(value)) or value.shapes:
+            if isinstance(shape, SuspendedShape):
+                found.append(self.resume(shape, value, node, gives_elements=True))
+                continue
+            if isinstance(shape, ArgumentShape):
+                self.deferred.add(DeferredUse(shape.name, ArgumentUse.ITERATE))
+            if isinstance(shape, (ArgumentShape, UnknownShape)) or self.is_open(shape):
+                self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+            is_own = (
+                isinstance(shape, InstanceShape)
+                and shape.class_place in self.knowledge.classes.entries
+            )
+            is_library = isinstance(shape, InstanceShape) and (
+                shape.class_place.qualified_name in ITERATED_IN_THE_WORLD
+            )
+            if is_own or is_library:
+                given = self.iterate_instance(shape, value, node)
+                if given is not None:
+                    found.append(given)
+                    continue
+            if isinstance(
+                shape, InstanceShape
+            ) and shape.class_place.qualified_name in (
+                "collections.abc.Iterable",
+                "collections.abc.Iterator",
+                "collections.abc.Generator",
+            ):
+                self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+            plain.add(shape)
+        if plain:
+            found.append(self.element(replace(value, shapes=frozenset(plain))))
+        return found[0].joined(*found[1:]) if found else NOTHING
+
+    def iterate_instance(
+        self, shape: InstanceShape, value: Value, node: ast.AST
+    ) -> Value | None:
+        """
+        :param shape: What an object is.
+        :param value: The object.
+        :param node: The step iterating over it.
+        :return: What its own code gives, ``None`` when it has none.
+        """
+        step = (self.unit.key, f"iterate {shape.class_place.qualified_name}")
+        if step in self.pending:
+            return None
+        self.pending.add(step)
+        given = None
+        method = self.special_method(shape, value, ("__iter__", "__aiter__"), node)
+        if method is not None:
+            iterator = self.call(method, CallArguments(), node)
+            with self.within(catching("builtins.StopIteration")):
+                following = self.operate(
+                    iterator, ("__next__", "__anext__"), CallArguments(), node
+                )
+            given = following if following is not None else self.iterate(iterator, node)
+        else:
+            by_position = self.special_method(shape, value, ("__getitem__",), node)
+            if by_position is not None and shape.class_place.file is not None:
+                with self.within(catching("builtins.IndexError")):
+                    given = self.call(by_position, UNKNOWN_ARGUMENTS, node)
+        self.pending.discard(step)
+        return given
+
+    def resume(
+        self,
+        shape: SuspendedShape,
+        value: Value,
+        node: ast.AST,
+        gives_elements: bool,
+    ) -> Value:
+        """
+        Follow the running of code a call only prepared.
+
+        :param shape: The code.
+        :param value: What the call gave.
+        :param node: The step running it.
+        :param gives_elements: Whether what it yields is asked for.
+        :return: What it gives.
+        """
+        unit = self.knowledge.units[shape.unit]
+        arguments = self.suspended.get(shape.site)
+        passed = (
+            self.bound(unit, None, UNKNOWN_ARGUMENTS)
+            if arguments is None
+            else dict(arguments)
+        )
+        certainty = value.certainty
+        if arguments is None:
+            self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+        return self.run(unit, passed, node, certainty, gives_elements)
+
+    def enter(self, value: Value, node: ast.AST) -> tuple[Value, bool]:
+        """
+        Follow a ``with`` statement running code around its block.
+
+        :param value: The context manager.
+        :param node: The step using it.
+        :return: What it gives the block, and whether it may discard an exception.
+        """
+        self.assume(*value.assumptions)
+        found: list[Value] = []
+        may_discard = False
+        for shape in list(self.exact_shapes(value)) or value.shapes:
+            manager = self.instance(shape, value)
+            if isinstance(shape, SuspendedShape):
+                found.append(self.resume(shape, value, node, gives_elements=True))
+                may_discard |= self.catches_around_yield(shape.unit)
+                continue
+            if isinstance(shape, ArgumentShape):
+                self.deferred.add(DeferredUse(shape.name, ArgumentUse.ENTER))
+            entering = self.manager_method(shape, manager, "__enter__", node)
+            leaving = self.manager_method(shape, manager, "__exit__", node)
+            if entering is None or leaving is None:
+                found.append(
+                    self.call_unknown(
+                        OpenReason.UNKNOWN_CLASS,
+                        CallArguments(),
+                        node,
+                        "__enter__",
+                        shape.name if isinstance(shape, ArgumentShape) else None,
+                        manager,
+                    )
+                )
+                may_discard = True
+                continue
+            found.append(self.call(entering, CallArguments(), node, "__enter__"))
+            result = self.call(leaving, UNKNOWN_ARGUMENTS, node, "__exit__")
+            may_discard |= not self.is_none(result) and bool(result.shapes)
+        return (found[0].joined(*found[1:]) if found else NOTHING), may_discard
+
+    def manager_method(
+        self, shape: Shape, manager: Value, name: str, node: ast.AST
+    ) -> Value | None:
+        """
+        :param shape: What a context manager is.
+        :param manager: The context manager.
+        :param name: ``__enter__`` or ``__exit__``, whose asynchronous form is tried
+            too.
+        :param node: The step using it.
+        :return: That method, ``None`` when it is unknown.
+        """
+        if not isinstance(shape, InstanceShape):
+            return None
+        for tried in (name, name.replace("__", "__a", 1)):
+            method = self.attribute_of(shape, manager, tried, node)
+            if method is not None and method.shapes:
+                return method
+        return None
+
+    def catches_around_yield(self, key: UnitKey) -> bool:
+        """
+        :param key: A generator function used as a context manager.
+        :return: Whether it may discard an exception of the block it runs around.
+        """
+        return any(
+            isinstance(node, (ast.Yield, ast.YieldFrom))
+            for tried in ast.walk(self.knowledge.units[key].node)
+            if isinstance(tried, ast.Try) and tried.handlers
+            for statement in tried.body
+            for node in ast.walk(statement)
+        )
+
+    def wait_for(self, value: Value, node: ast.AST) -> Value:
+        """
+        Follow an ``await``.
+
+        :param value: What is awaited.
+        :param node: The step awaiting it.
+        :return: What it gives.
+        """
+        found: list[Value] = []
+        for shape in value.shapes:
+            if isinstance(shape, SuspendedShape):
+                found.append(self.resume(shape, value, node, gives_elements=False))
+                continue
+            argument = shape.name if isinstance(shape, ArgumentShape) else None
+            if argument is not None:
+                self.deferred.add(DeferredUse(argument, ArgumentUse.AWAIT))
+            found.append(
+                self.call_unknown(
+                    OpenReason.UNKNOWN_CLASS,
+                    CallArguments(),
+                    node,
+                    "__await__",
+                    argument,
+                    value,
+                )
+            )
+        return found[0].joined(*found[1:]) if found else NOTHING
+
+    def change_in_place(self, value: Value, name: str, node: ast.AST) -> None:
+        """
+        Follow what an augmented assignment does to the object a name held.
+
+        :param value: The object.
+        :param name: The operator's method.
+        :param node: The assignment.
+        """
+        self.assume(*value.assumptions)
+        for shape in value.shapes:
+            one = self.instance(shape, value)
+            if isinstance(shape, (ArgumentShape, UnknownShape)) or self.is_open(shape):
+                if isinstance(shape, ArgumentShape):
+                    self.deferred.add(
+                        DeferredUse(shape.name, ArgumentUse.CHANGE_IN_PLACE, name)
+                    )
+                self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+                if self.through is None:
+                    self.note_change(
+                        one,
+                        node,
+                        certainty=Certainty.resting_on((), (OpenReason.UNKNOWN_CLASS,)),
+                    )
+                continue
+            if not isinstance(shape, InstanceShape):
+                continue
+            if shape.class_place in self.knowledge.classes.entries:
+                self.operate(one, (name,), UNKNOWN_ARGUMENTS, node)
+            path = shape.class_place.qualified_name
+            is_mutable = any(
+                self.knowledge.classes.is_subclass(
+                    shape.class_place, DefinitionPlace(base)
+                )
+                for base in (
+                    "collections.abc.MutableSequence",
+                    "collections.abc.MutableMapping",
+                    "collections.abc.MutableSet",
+                )
+            )
+            if is_mutable or path == "collections.Counter":
+                self.note_change(one, node)
+
+
+USES = MappingProxyType(
+    {
+        ArgumentUse.CALL: CallReading.use_by_calling,
+        ArgumentUse.METHOD: CallReading.use_method,
+        ArgumentUse.OPERATOR: CallReading.use_operator,
+        ArgumentUse.ATTRIBUTE: CallReading.use_attribute,
+        ArgumentUse.ITERATE: CallReading.use_by_iterating,
+        ArgumentUse.ENTER: CallReading.use_by_entering,
+        ArgumentUse.AWAIT: CallReading.use_by_awaiting,
+        ArgumentUse.CHANGE_IN_PLACE: CallReading.use_by_changing,
+    }
+)
+"""
+How to follow each use a called unit makes of an argument.
+"""
+
+SPECIAL_FUNCTIONS = MappingProxyType(
+    {
+        "builtins.getattr": CallReading.read_attribute_by_name,
+        "builtins.hasattr": CallReading.look_for_attribute,
+        "builtins.setattr": CallReading.assign_attribute_by_name,
+        "builtins.delattr": CallReading.assign_attribute_by_name,
+        "builtins.type": CallReading.class_of_argument,
+        "builtins.eval": CallReading.run_computed_code,
+        "builtins.exec": CallReading.run_computed_code,
+        "builtins.compile": CallReading.run_computed_code,
+        "builtins.__import__": CallReading.run_computed_code,
+        "importlib.import_module": CallReading.run_computed_code,
+        "functools.partial": CallReading.make_partial,
+    }
+)
+"""
+How to follow each function whose effect depends on more than its description.
+"""
+
+MODE_POSITIONS = MappingProxyType(
+    {"builtins.open": 1, "io.open": 1, "pathlib.Path.open": 0}
+)
+"""
+The position of the mode among the arguments of each function opening a file.
+"""
+
+
+# %% a callee's objects as its caller's
+
+
+@dataclass(frozen=True)
+class Translation:
+    """
+    Turns what a called unit says of its own arguments and objects into what its caller
+    knows them as.
+    """
+
+    caller: CallReading
+    """
+    The caller.
+    """
+
+    passed: Mapping[str, Value]
+    """
+    What each parameter received.
+    """
+
+    variables: Mapping[str, Value]
+    """
+    What the variables of the caller the unit sees hold.
+    """
+
+    created: ObjectReference
+    """
+    What stands for every object the unit creates.
+    """
+
+    def references(
+        self, references: frozenset[ObjectReference]
+    ) -> frozenset[ObjectReference]:
+        """
+        :param references: Objects as the called unit knows them.
+        :return: The same as the caller knows them.
+        """
+        found: set[ObjectReference] = set()
+        for reference in references:
+            origin = reference.origin
+            if isinstance(origin, CreatedOrigin):
+                found.add(self.created)
+                continue
+            value = None
+            if isinstance(origin, ArgumentOrigin):
+                value = self.passed.get(origin.name)
+            elif (
+                isinstance(origin, EnclosingVariableOrigin)
+                and origin.unit == self.caller.unit.key
+            ):
+                value = self.variables.get(
+                    origin.name, Value(references=frozenset((UNDECIDED_OBJECT,)))
+                )
+            if value is None:
+                found.add(reference)
+            elif reference.is_within:
+                found |= self.caller.reached_through(value.references)
+            else:
+                found |= value.references
+        return frozenset(found)
+
+    def sources(self, sources: frozenset[ValueSource]) -> frozenset[ValueSource]:
+        """
+        :param sources: What decides a value of the called unit.
+        :return: What decides it for the caller.
+        """
+        found: set[ValueSource] = set()
+        for source in sources:
+            value = None
+            if isinstance(source, ArgumentSource):
+                value = self.passed.get(source.name)
+            elif (
+                isinstance(source, EnclosingVariableSource)
+                and source.unit == self.caller.unit.key
+            ):
+                value = self.variables.get(source.name)
+            if value is None:
+                found.add(source)
+            else:
+                found |= self.caller.sources_within(value)
+        return frozenset(found)
+
+    def shapes(self, shapes: Shapes) -> Shapes:
+        """
+        :param shapes: What a value of the called unit may be.
+        :return: What it may be for the caller.
+        """
+        found: set[Shape] = set()
+        for shape in shapes:
+            if isinstance(shape, ArgumentShape):
+                found |= self.passed.get(
+                    shape.name, Value.unknown(OpenReason.UNKNOWN_CLASS)
+                ).shapes
+            elif isinstance(shape, (FunctionShape, LibraryShape)) and shape.receiver:
+                found.add(replace(shape, receiver=self.value(shape.receiver)))
+            elif isinstance(shape, SuspendedShape):
+                found.add(replace(shape, site=None))
+            elif isinstance(shape, InstanceShape) and shape.arguments:
+                found.add(
+                    replace(
+                        shape,
+                        arguments=tuple(self.shapes(held) for held in shape.arguments),
+                    )
+                )
+            else:
+                found.add(shape)
+        return frozenset(found)
+
+    def value(self, value: Value) -> Value:
+        """
+        :param value: A value of the called unit.
+        :return: The same for the caller.
+        """
+        return Value(
+            self.shapes(value.shapes),
+            self.references(value.references),
+            self.sources(value.sources),
+            value.assumptions,
+            value.reasons,
+        )

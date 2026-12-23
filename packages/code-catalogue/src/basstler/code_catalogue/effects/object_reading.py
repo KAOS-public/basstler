@@ -1,0 +1,914 @@
+"""
+Following names and attributes to what they hold, and assignments to what they change.
+"""
+
+from __future__ import annotations
+
+import ast
+from abc import ABC, abstractmethod
+from collections.abc import Iterator
+from dataclasses import dataclass, replace
+from functools import cache
+
+from basstler.code_catalogue.effects.certainty import (
+    Assumption,
+    Certainty,
+    OpenReason,
+)
+from basstler.code_catalogue.effects.class_table import (
+    ClassEntry,
+    DescribedBase,
+    UndecidedBase,
+)
+from basstler.code_catalogue.effects.code_units import (
+    CodeUnit,
+    DecoratorMeaning,
+    PropertyPart,
+)
+from basstler.code_catalogue.effects.knowledge import (
+    AttributeTopic,
+    ModuleValueTopic,
+    VariableTopic,
+)
+from basstler.code_catalogue.effects.library import LibraryValue
+from basstler.code_catalogue.effects.observations import (
+    ArgumentUse,
+    DeferredUse,
+    ObjectChange,
+    SourceRead,
+)
+from basstler.code_catalogue.effects.type_reading import NONE_TYPE, TypeReading
+from basstler.code_catalogue.effects.unit_state import ELEMENT, UnitState
+from basstler.code_catalogue.effects.values import (
+    NOTHING,
+    UNDECIDED_OBJECT,
+    ArgumentShape,
+    ClassShape,
+    EnclosingVariableOrigin,
+    EnclosingVariableSource,
+    FieldSource,
+    FunctionShape,
+    InstanceShape,
+    LibraryShape,
+    ModuleShape,
+    ModuleValueOrigin,
+    ModuleValueSource,
+    ObjectReference,
+    Shape,
+    UnknownShape,
+    Value,
+    WorldSource,
+)
+from basstler.code_catalogue.references import DefinitionPlace, UnknownReason
+from basstler.code_catalogue.resolution import ModuleResolver, Resolution
+from basstler.code_catalogue.scopes import QualifiedNamePart, ReadingContext
+
+ENUMERATION = "enum.Enum"
+"""
+The class whose subclasses' body values are their only instances.
+"""
+
+FOLLOWED_REASONS = {
+    UnknownReason.STANDARD_MODULE_TOO: OpenReason.UNKNOWN_NAME,
+    UnknownReason.UNREADABLE_MODULE: OpenReason.OUTSIDE_COMMIT,
+}
+"""
+Why a name is open for the reasons the catalogue has a word of its own for; any other
+leaves the name unknown.
+"""
+
+
+@dataclass
+class ObjectReading(UnitState, ABC):
+    """
+    Follows names and attributes.
+    """
+
+    # %%% names outside the unit
+
+    def target_value(self, target: Resolution) -> Value:
+        """
+        :param target: What a name the unit does not bind refers to.
+        :return: What it holds.
+        """
+        if isinstance(target, UnknownReason):
+            return Value.unknown(FOLLOWED_REASONS.get(target, OpenReason.UNKNOWN_NAME))
+        place = DefinitionPlace(target.qualified_name, target.file)
+        if place in self.knowledge.replaced:
+            return Value.unknown(
+                OpenReason.COMPUTED, frozenset((ModuleValueSource(place),))
+            )
+        if target.file is None:
+            return self.outside_value(
+                self.knowledge.library.canonical(target.qualified_name)
+            )
+        if place in self.knowledge.classes.entries:
+            return self.class_value(place)
+        units = self.knowledge.units_by_place.get(place, ())
+        if units and isinstance(units[0].node, ast.Module):
+            return Value.of(ModuleShape(place))
+        if units:
+            functions = Value(frozenset(FunctionShape(unit.key) for unit in units))
+            is_replaced = any(unit.is_replaced for unit in units)
+            return self.decorated(functions) if is_replaced else functions
+        return self.module_value(place)
+
+    @staticmethod
+    def decorated(functions: Value) -> Value:
+        """
+        :param functions: Functions a decorator may have put something in the place of.
+        :return: What their name holds.
+        """
+        return replace(
+            functions,
+            shapes=functions.shapes | {UnknownShape(OpenReason.DECORATED)},
+            reasons=functions.reasons | {OpenReason.DECORATED},
+        )
+
+    @staticmethod
+    def class_value(place: DefinitionPlace) -> Value:
+        """
+        :param place: A class of the commit.
+        :return: The class itself.
+        """
+        return Value.of(
+            ClassShape(place),
+            references=frozenset((ObjectReference(ModuleValueOrigin(place)),)),
+        )
+
+    def module_value(self, place: DefinitionPlace) -> Value:
+        """
+        :param place: A value a module of the commit binds.
+        :return: What it holds.
+        """
+        known = self.one_of_several(
+            self.knowledge.value(ModuleValueTopic(place), self.unit.key)
+        )
+        shapes = known.shapes or frozenset((UnknownShape(OpenReason.UNKNOWN_NAME),))
+        return self.settled(
+            Value(
+                shapes,
+                frozenset((ObjectReference(ModuleValueOrigin(place)),)),
+                frozenset((ModuleValueSource(place),)),
+                known.assumptions,
+                known.reasons,
+            )
+        )
+
+    @staticmethod
+    def one_of_several(value: Value) -> Value:
+        """
+        :param value: Everything assigned to one name or attribute at different times.
+        :return: What it holds at one time, which the source does not decide where it is
+            assigned more than one thing besides ``None``.
+        """
+        if len(value.shapes - {NONE_TYPE}) < 2:
+            return value
+        return replace(
+            value, reasons=value.reasons | {OpenReason.SEVERAL_VALUES_STORED}
+        )
+
+    def outside_value(self, path: str) -> Value:
+        """
+        :param path: The dotted path of something outside the commit.
+        :return: What it is.
+        """
+        described = self.knowledge.library.values.get(path)
+        if described is None:
+            return Value.of(LibraryShape(path))
+        return self.described_value(described)
+
+    def described_value(self, described: LibraryValue) -> Value:
+        """
+        :param described: A value the library description covers.
+        :return: What it is.
+        """
+        return self.settled(
+            Value(
+                self.knowledge.library.type_shapes(described.returns),
+                frozenset((UNDECIDED_OBJECT,)),
+                frozenset(map(WorldSource, described.reads_world)),
+                frozenset((Assumption.LIBRARY_IS_DESCRIBED,)),
+            )
+        )
+
+    def note_source(
+        self, value: Value, node: ast.AST, holder: ObjectReference | None = None
+    ) -> Value:
+        """
+        Record the reading of what a value comes from outside the unit.
+
+        :param value: A value just read from a name or attribute.
+        :param node: The step reading it.
+        :param holder: The object holding the field read.
+        :return: The value.
+        """
+        for source in value.sources:
+            if isinstance(source, (ModuleValueSource, WorldSource)):
+                self.note(SourceRead(source, holder), node)
+        return value
+
+    def name_value(self, node: ast.Name, context: ReadingContext) -> Value:
+        """
+        :param node: A name read.
+        :param context: The place it is.
+        :return: What it holds.
+        """
+        name = node.id
+        if name in self.path.variables:
+            return self.with_later_values(name, self.path.variables[name])
+        if name in self.unit.local_names:
+            if isinstance(self.unit.node, ast.Module):
+                return self.module_level_value(node, context)
+            return Value.unknown(OpenReason.UNKNOWN_NAME)
+        around = self.unit.enclosing
+        while around is not None:
+            unit = self.knowledge.units[around]
+            if name in unit.local_names and not self.is_global_in(context, name):
+                return self.enclosing_value(unit, name, node)
+            around = unit.enclosing
+        return self.module_level_value(node, context)
+
+    def with_later_values(self, name: str, value: Value) -> Value:
+        """
+        :param name: A variable of the unit.
+        :param value: What the unit itself was seen to put in it.
+        :return: What it holds, with what functions in the unit or module put in it.
+        """
+        if name not in self.knowledge.names_bound_elsewhere(self.unit):
+            return value
+        topic = (
+            ModuleValueTopic(self.member_place(self.unit.key.place, name))
+            if isinstance(self.unit.node, ast.Module)
+            else VariableTopic(self.unit.key, name)
+        )
+        given = self.knowledge.value(topic, self.unit.key)
+        return value.joined(replace(given, references=frozenset((UNDECIDED_OBJECT,))))
+
+    @staticmethod
+    def is_global_in(context: ReadingContext, name: str) -> bool:
+        """
+        :param context: A place in a file.
+        :param name: A name.
+        :return: Whether the body around it declares the name ``global``.
+        """
+        return bool(context.scopes) and name in context.scopes[0].global_names
+
+    def module_level_value(self, node: ast.Name, context: ReadingContext) -> Value:
+        """
+        :param node: A name no function around binds.
+        :param context: The place it is.
+        :return: What its module, or Python, binds it to.
+        """
+        resolver = self.unit.reader.resolver
+        named = resolver.referred_to((node.id,), context.scopes)
+        if (
+            named is UnknownReason.SEVERAL_BINDINGS
+            and node.id in resolver.module.top_level.bindings
+        ):
+            place = DefinitionPlace(
+                f"{resolver.module.name}{QualifiedNamePart.SEPARATOR}{node.id}",
+                resolver.module.file,
+            )
+            if place not in self.knowledge.replaced:
+                value = self.module_value(place)
+                return self.note_source(value, node)
+        return self.note_source(self.target_value(named), node)
+
+    def enclosing_value(self, unit: CodeUnit, name: str, node: ast.Name) -> Value:
+        """
+        :param unit: A function around the unit.
+        :param name: One of its variables.
+        :param node: The step reading it.
+        :return: What it holds.
+        """
+        known = self.one_of_several(
+            self.knowledge.value(VariableTopic(unit.key, name), self.unit.key)
+        )
+        source = EnclosingVariableSource(unit.key, name)
+        self.note(SourceRead(source), node)
+        return self.settled(
+            Value(
+                known.shapes or frozenset((UnknownShape(OpenReason.UNKNOWN_CLASS),)),
+                frozenset((ObjectReference(EnclosingVariableOrigin(unit.key, name)),)),
+                frozenset((source,)),
+                known.assumptions,
+                known.reasons,
+            )
+        )
+
+    # %%% reading attributes
+
+    def attribute(self, value: Value, name: str, node: ast.AST) -> Value:
+        """
+        :param value: An object.
+        :param name: The name of an attribute read from it.
+        :param node: The step reading it.
+        :return: What it holds.
+        """
+        self.assume(*value.assumptions)
+        found = [
+            self.attribute_of(shape, value, name, node)
+            or self.unknown_attribute(shape, value, name, node)
+            for shape in list(self.exact_shapes(value)) or value.shapes
+        ]
+        if not found:
+            return NOTHING
+        joined = found[0].joined(*found[1:])
+        return self.settled(
+            replace(
+                joined,
+                assumptions=joined.assumptions | value.assumptions,
+                reasons=joined.reasons | value.reasons,
+            ).decided_by(value.sources)
+        )
+
+    def unknown_attribute(
+        self, shape: Shape, value: Value, name: str, node: ast.AST
+    ) -> Value:
+        """
+        :param shape: Something of unknown class.
+        :param value: The value it is one of.
+        :param name: The name of an attribute read from it.
+        :param node: The step reading it.
+        :return: What it holds.
+        """
+        self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+        if isinstance(shape, ArgumentShape):
+            self.deferred.add(DeferredUse(shape.name, ArgumentUse.ATTRIBUTE, name))
+        return self.field_value(
+            DefinitionPlace(name),
+            Value.unknown(OpenReason.UNKNOWN_CLASS),
+            value,
+            name,
+            node,
+            Certainty.resting_on((), (OpenReason.UNKNOWN_CLASS,)),
+        )
+
+    def field_value(
+        self,
+        place: DefinitionPlace,
+        known: Value,
+        holder: Value,
+        name: str,
+        node: ast.AST,
+        certainty: Certainty | None = None,
+    ) -> Value:
+        """
+        :param place: The field's place.
+        :param known: What it is known to hold.
+        :param holder: The object holding it.
+        :param name: Its name.
+        :param node: The step reading it.
+        :param certainty: How certain the field read is, that of the holder without.
+        :return: What it holds there.
+        """
+        held = [
+            self.held_in(reference, name)
+            for reference in holder.references or (UNDECIDED_OBJECT,)
+        ]
+        within = held[0].joined(*held[1:])
+        source = FieldSource(place)
+        for reference in holder.references or (UNDECIDED_OBJECT,):
+            self.note(
+                SourceRead(source, reference), node, certainty or holder.certainty
+            )
+        return Value(
+            known.shapes,
+            within.references,
+            within.sources | {source},
+            known.assumptions,
+            known.reasons | within.reasons,
+        )
+
+    def attribute_of(
+        self, shape: Shape, value: Value, name: str, node: ast.AST
+    ) -> Value | None:
+        """
+        :param shape: One thing an object may be.
+        :param value: The object.
+        :param name: The name of an attribute.
+        :param node: The step reading it.
+        :return: What the attribute holds, ``None`` when the source does not decide it.
+        """
+        if isinstance(shape, ModuleShape):
+            return self.module_member(shape, name, node)
+        if isinstance(shape, LibraryShape):
+            if shape.path in self.knowledge.library.functions and (
+                shape.path not in self.knowledge.library.classes
+            ):
+                return Value.unknown(OpenReason.UNKNOWN_CLASS)
+            return self.note_source(
+                self.outside_value(
+                    self.knowledge.library.canonical(f"{shape.path}.{name}")
+                ),
+                node,
+            )
+        if isinstance(shape, FunctionShape):
+            return Value.unknown(OpenReason.UNKNOWN_CLASS)
+        if isinstance(shape, ClassShape):
+            return self.member(shape, value, name, node)
+        if isinstance(shape, InstanceShape):
+            if self.knowledge.classes.is_structural(shape.class_place):
+                return None
+            return self.member(shape, value, name, node)
+        return None
+
+    def module_member(self, shape: ModuleShape, name: str, node: ast.AST) -> Value:
+        """
+        :param shape: A module of the commit.
+        :param name: A name read from it.
+        :param node: The step reading it.
+        :return: What it holds.
+        """
+        imports = self.unit.reader.imports
+        module = self.knowledge.units_by_place[shape.place][0].reader.module.scopes
+        return self.note_source(
+            self.target_value(ModuleResolver(module, imports).member((name,))), node
+        )
+
+    def member(
+        self, shape: InstanceShape | ClassShape, value: Value, name: str, node: ast.AST
+    ) -> Value | None:
+        """
+        :param shape: A class, or an instance of one.
+        :param value: The object it is what the source shows of.
+        :param name: The name of an attribute.
+        :param node: The step reading it.
+        :return: What the attribute holds, ``None`` when the source does not decide it.
+        """
+        classes = self.knowledge.classes
+        private = QualifiedNamePart.is_private(name)
+        if private and self.unit.class_place is None:
+            return None
+        hooked = self.hooked_attribute("__getattribute__", shape, value, node)
+        if hooked is not None:
+            return hooked
+        found: Value | None = None
+        for base in classes.lookup_order(shape.class_place):
+            if isinstance(base, UndecidedBase):
+                if base.path is None:
+                    return found
+                found = Value.of(LibraryShape(f"{base.path}.{name}", value))
+                break
+            found = (
+                self.member_of_described(base, value, name)
+                if isinstance(base, DescribedBase)
+                else self.member_of_entry(base, shape, value, name, node)
+            )
+            if found is not None:
+                break
+        if found is None:
+            known = classes.lookup_order(shape.class_place)
+            described = next(
+                (base for base in known if isinstance(base, DescribedBase)), None
+            )
+            has_code = any(isinstance(base, ClassEntry) for base in known)
+            if has_code or described is None:
+                return self.hooked_attribute("__getattr__", shape, value, node)
+            return Value.of(LibraryShape(f"{described.path}.{name}", value))
+        if shape.is_exact:
+            return found
+        overriding = [
+            self.member_of_entry(entry, shape, value, name, node)
+            for entry in classes.overriding(shape.class_place, name)
+        ]
+        joined = found.joined(*(one for one in overriding if one is not None))
+        return replace(
+            joined,
+            assumptions=joined.assumptions | {Assumption.SUBCLASSES_ARE_KNOWN},
+        )
+
+    def hooked_attribute(
+        self,
+        hook: str,
+        shape: InstanceShape | ClassShape,
+        value: Value,
+        node: ast.AST,
+    ) -> Value | None:
+        """
+        Follow the method of a class that answers the reading of any attribute.
+
+        :param hook: The method's name.
+        :param shape: A class, or an instance of one.
+        :param value: The object.
+        :param node: The step reading the attribute.
+        :return: What the method gives, ``None`` when the object has none.
+        """
+        if not isinstance(shape, InstanceShape):
+            return None
+        for base in self.knowledge.classes.lookup_order(shape.class_place):
+            units = base.functions.get(hook, ()) if isinstance(base, ClassEntry) else ()
+            if units:
+                receiver = self.instance(shape, value)
+                given = [
+                    self.call_function(
+                        unit,
+                        receiver,
+                        (Value.of(InstanceShape(DefinitionPlace("builtins.str"))),),
+                        node,
+                    )
+                    for unit in units
+                ]
+                return given[0].joined(*given[1:])
+        return None
+
+    def described_by(self, held: Value, value: Value, node: ast.AST) -> Value | None:
+        """
+        Follow the reading of an attribute through a descriptor of the commit.
+
+        :param held: What a class body assigns the attribute.
+        :param value: The object the attribute is read from.
+        :param node: The step reading it.
+        :return: What the descriptors give, ``None`` when it is none.
+        """
+        found: list[Value] = []
+        for shape in held.shapes:
+            if not isinstance(shape, InstanceShape) or self.is_open(shape):
+                self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+                continue
+            for base in self.knowledge.classes.lookup_order(shape.class_place):
+                units = (
+                    base.functions.get("__get__", ())
+                    if isinstance(base, ClassEntry)
+                    else ()
+                )
+                found += [
+                    self.call_function(
+                        unit,
+                        replace(
+                            self.instance(shape, held),
+                            references=frozenset((UNDECIDED_OBJECT,)),
+                        ),
+                        (value, Value.unknown(OpenReason.UNKNOWN_CLASS)),
+                        node,
+                    )
+                    for unit in units
+                ]
+                if units:
+                    break
+        return found[0].joined(*found[1:]) if found else None
+
+    def member_of_described(
+        self, base: DescribedBase, value: Value, name: str
+    ) -> Value | None:
+        """
+        :param base: A class the library description covers.
+        :param value: An instance of it.
+        :param name: The name of an attribute.
+        :return: What the attribute holds, ``None`` when that class does not have it.
+        """
+        path = f"{base.path}.{name}"
+        library = self.knowledge.library
+        if path in library.functions:
+            return Value.of(LibraryShape(path, value))
+        if path not in library.values:
+            return None
+        described = library.values[path]
+        if described.returns_receiver_copy:
+            return replace(value, references=frozenset())
+        return self.described_value(described)
+
+    def member_of_entry(
+        self,
+        entry: ClassEntry,
+        shape: InstanceShape | ClassShape,
+        value: Value,
+        name: str,
+        node: ast.AST,
+    ) -> Value | None:
+        """
+        :param entry: A class of the commit an object inherits from.
+        :param shape: What the object is.
+        :param value: The object.
+        :param name: The name of an attribute.
+        :param node: The step reading it.
+        :return: What the attribute holds, ``None`` when that class does not bind it.
+        """
+        place = self.member_place(entry.place, name)
+        is_instance = isinstance(shape, InstanceShape)
+        units = entry.functions.get(name, ())
+        is_bound = (
+            bool(units)
+            or name in entry.body_names
+            or name in entry.fields
+            or name in entry.receiver_names
+        )
+        if not is_bound:
+            return None
+        if place in self.knowledge.replaced:
+            return Value.unknown(OpenReason.COMPUTED)
+        if units and name in entry.receiver_names:
+            return Value.unknown(OpenReason.UNKNOWN_CLASS)
+        if units:
+            return self.function_member(entry, shape, value, units, node)
+        nested = self.knowledge.classes.entries.get(place)
+        if nested is not None:
+            return self.class_value(place)
+        if name in entry.fields:
+            field = entry.fields[name]
+            return self.field_value(
+                place,
+                Value(
+                    TypeReading(
+                        entry.code.reader,
+                        field.context,
+                        self.knowledge.classes,
+                        shape.class_place,
+                    ).shapes(field.annotation),
+                    assumptions=frozenset((Assumption.ANNOTATIONS_HOLD,)),
+                ),
+                value,
+                name,
+                node,
+            )
+        if not is_instance and self.is_enumeration(entry.place):
+            return Value.of(InstanceShape(entry.place))
+        assigned = self.one_of_several(
+            self.knowledge.value(
+                AttributeTopic(name, entry.place), self.unit.key
+            ).joined(self.knowledge.value(AttributeTopic(name), self.unit.key))
+        )
+        if name in entry.body_names:
+            described = self.described_by(assigned, value, node)
+            if described is not None:
+                return described
+        return self.field_value(
+            place,
+            Value(
+                assigned.shapes or frozenset((UnknownShape(OpenReason.UNKNOWN_CLASS),)),
+                assumptions=assigned.assumptions | {Assumption.ASSIGNMENTS_ARE_KNOWN},
+                reasons=assigned.reasons,
+            ),
+            value,
+            name,
+            node,
+        )
+
+    def is_enumeration(self, place: DefinitionPlace) -> bool:
+        """
+        :param place: A class.
+        :return: Whether its body's values are its only instances.
+        """
+        return (
+            self.knowledge.classes.is_subclass(place, DefinitionPlace(ENUMERATION))
+            is True
+        )
+
+    def function_member(
+        self,
+        entry: ClassEntry,
+        shape: InstanceShape | ClassShape,
+        value: Value,
+        units: tuple[CodeUnit, ...],
+        node: ast.AST,
+    ) -> Value:
+        """
+        :param entry: A class.
+        :param shape: What the object the function is read from is.
+        :param value: That object.
+        :param units: The functions the class defines by one name.
+        :param node: The step reading it.
+        :return: The function bound to the object, or what a property gives.
+        """
+        found: list[Value] = []
+        is_instance = isinstance(shape, InstanceShape)
+        for unit in units:
+            is_abstract = DecoratorMeaning.ABSTRACT in unit.decorated_as
+            if is_abstract and not shape.is_exact:
+                overriding = self.knowledge.classes.overriding(
+                    shape.class_place, unit.node.name
+                )
+                if not overriding:
+                    found.append(Value.unknown(OpenReason.UNKNOWN_CLASS))
+                continue
+            receiver = Value.of(
+                shape if is_instance else ClassShape(shape.class_place, shape.is_exact),
+                references=value.references,
+                sources=value.sources,
+            )
+            if unit.is_property and is_instance:
+                found.append(self.call_function(unit, receiver, None, node))
+                continue
+            if unit.is_class_method:
+                receiver = Value.of(
+                    ClassShape(shape.class_place, shape.is_exact),
+                    references=frozenset(
+                        (ObjectReference(ModuleValueOrigin(shape.class_place)),)
+                    ),
+                    sources=value.sources,
+                )
+            is_bound = unit.is_class_method or (unit.is_method and is_instance)
+            function = Value.of(FunctionShape(unit.key, receiver if is_bound else None))
+            found.append(self.decorated(function) if unit.is_replaced else function)
+        return found[0].joined(*found[1:]) if found else NOTHING
+
+    # %%% changing objects
+
+    def note_change(
+        self,
+        value: Value,
+        node: ast.AST,
+        field: DefinitionPlace | None = None,
+        certainty: Certainty | None = None,
+    ) -> None:
+        """
+        Record that an object is changed.
+
+        :param value: The object.
+        :param node: The step changing it.
+        :param field: The field changed, ``None`` for its own content.
+        :param certainty: How certain it is, that of the object without.
+        """
+        for reference in value.references:
+            self.note(
+                ObjectChange(reference, field), node, certainty or value.certainty
+            )
+
+    def assign_attribute(
+        self, holder: Value, name: str, value: Value, node: ast.AST
+    ) -> None:
+        """
+        Follow the assignment of an attribute.
+
+        :param holder: The object.
+        :param name: The attribute's name.
+        :param value: What it is assigned, nothing when it is deleted.
+        :param node: The step assigning it.
+        """
+        self.assume(*holder.assumptions)
+        part = PropertyPart.SETTER if value.is_reached else PropertyPart.DELETER
+        place = DefinitionPlace(name)
+        for shape in holder.shapes:
+            place = DefinitionPlace(name)
+            if isinstance(shape, ModuleShape):
+                self.knowledge.replace_name(self.member_place(shape.place, name))
+                self.note_change(
+                    Value(
+                        references=frozenset(
+                            (ObjectReference(ModuleValueOrigin(shape.place)),)
+                        )
+                    ),
+                    node,
+                    self.member_place(shape.place, name),
+                )
+                continue
+            if isinstance(shape, (InstanceShape, ClassShape)):
+                handled, place = self.assign_member(
+                    shape, holder, name, value, node, part
+                )
+                if handled:
+                    continue
+            else:
+                self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+                self.knowledge.add(AttributeTopic(name), value)
+            self.note_change(holder, node, place)
+        self.put(holder.references, name, value)
+
+    @staticmethod
+    @cache
+    def member_place(place: DefinitionPlace, name: str) -> DefinitionPlace:
+        """
+        :param place: A module or class.
+        :param name: The name of a member.
+        :return: The member's place.
+        """
+        return DefinitionPlace(
+            f"{place.qualified_name}{QualifiedNamePart.SEPARATOR}{name}", place.file
+        )
+
+    def assign_member(
+        self,
+        shape: InstanceShape | ClassShape,
+        holder: Value,
+        name: str,
+        value: Value,
+        node: ast.AST,
+        part: PropertyPart,
+    ) -> tuple[bool, DefinitionPlace]:
+        """
+        Follow the assignment of an attribute of an instance or a class.
+
+        :param shape: What the object is.
+        :param holder: The object.
+        :param name: The attribute's name.
+        :param value: What it is assigned.
+        :param node: The step assigning it.
+        :param part: Which function of a property the step runs.
+        :return: Whether a property's function does the rest, and the field's place.
+        """
+        place = self.member_place(shape.class_place, name)
+        is_found = False
+        for base in self.knowledge.classes.lookup_order(shape.class_place):
+            if isinstance(base, UndecidedBase):
+                self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+                continue
+            if isinstance(base, DescribedBase):
+                continue
+            hook = "__setattr__" if part is PropertyPart.SETTER else "__delattr__"
+            hooks = (
+                base.functions.get(hook, ()) if isinstance(shape, InstanceShape) else ()
+            )
+            for unit in hooks:
+                written = Value.of(InstanceShape(DefinitionPlace("builtins.str")))
+                given = (written, value) if value.is_reached else (written,)
+                self.call_function(unit, self.instance(shape, holder), given, node)
+            if hooks:
+                self.knowledge.add(AttributeTopic(name), value)
+                return True, place
+            setter = base.property_function(name, part)
+            if setter is not None and isinstance(shape, InstanceShape):
+                self.call_function(setter, self.instance(shape, holder), (value,), node)
+                return True, place
+            binds = (
+                name in base.receiver_names
+                or name in base.body_names
+                or name in base.fields
+                or name in base.functions
+            )
+            if not binds:
+                continue
+            if not is_found:
+                place = self.member_place(base.place, name)
+                is_found = True
+            if isinstance(shape, ClassShape):
+                self.knowledge.replace_name(self.member_place(base.place, name))
+            self.knowledge.add(AttributeTopic(name, base.place), value)
+        if not is_found:
+            self.knowledge.add(AttributeTopic(name), value)
+        return False, place
+
+    @staticmethod
+    def instance(shape: Shape, value: Value) -> Value:
+        """
+        :param shape: One thing an object may be.
+        :param value: The object.
+        :return: The object as that alone.
+        """
+        return replace(value, shapes=frozenset((shape,)))
+
+    def element(self, value: Value) -> Value:
+        """
+        :param value: A collection.
+        :return: What one of its elements is.
+        """
+        shapes: set[Shape] = set()
+        for shape in value.shapes:
+            given = self.element_shapes(shape)
+            shapes |= (
+                {UnknownShape(OpenReason.UNKNOWN_CLASS)} if given is None else given
+            )
+        return self.held_value(value, ELEMENT, frozenset(shapes))
+
+    def held_value(
+        self, value: Value, attribute: str, shapes: frozenset[Shape]
+    ) -> Value:
+        """
+        :param value: A collection.
+        :param attribute: The name its content is kept under.
+        :param shapes: What its class says of the content.
+        :return: What one item of it is.
+        """
+        held = [
+            self.held_in(reference, attribute)
+            for reference in value.references or (UNDECIDED_OBJECT,)
+        ]
+        within = held[0].joined(*held[1:])
+        known = shapes | within.shapes
+        return self.settled(
+            Value(
+                known or frozenset((UnknownShape(OpenReason.UNKNOWN_CLASS),)),
+                within.references,
+                within.sources | value.sources,
+                value.assumptions | within.assumptions,
+                within.reasons,
+            )
+        )
+
+    @abstractmethod
+    def call_function(
+        self,
+        unit: CodeUnit,
+        receiver: Value | None,
+        arguments: tuple[Value, ...] | None,
+        node: ast.AST,
+    ) -> Value:
+        """
+        :param unit: A function of the commit.
+        :param receiver: What it is bound to as a method.
+        :param arguments: What it is passed besides, ``None`` for nothing.
+        :param node: The step calling it.
+        :return: What the call gives.
+        """
+
+    def exact_shapes(self, value: Value) -> Iterator[Shape]:
+        """
+        :param value: A value.
+        :return: Each thing it may be but ``None``.
+        """
+        for shape in value.shapes:
+            if not (
+                isinstance(shape, InstanceShape)
+                and shape.class_place.qualified_name == "builtins.NoneType"
+            ):
+                yield shape

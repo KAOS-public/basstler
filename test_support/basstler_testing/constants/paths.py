@@ -1319,6 +1319,11 @@ class CodeCatalogueSample(PathEnumeration):
     runs the file, may refer to another.
     """
 
+    EFFECTS = DIRECTORY / "effects"
+    """
+    Functions whose docstrings state every fact the source shows of what they do.
+    """
+
     ROOT_PACKAGE = DIRECTORY / "root-package"
     """
     A package whose directory is the root of the commit.

@@ -1,0 +1,468 @@
+"""
+Carrying what each unit does to the units that call it.
+"""
+
+from __future__ import annotations
+
+import heapq
+from collections.abc import Iterator, Mapping
+from dataclasses import dataclass, field, replace
+
+from basstler.code_catalogue.effects.analysis import CommitReading
+from basstler.code_catalogue.effects.certainty import (
+    Assumption,
+    Certainty,
+    OpenReason,
+)
+from basstler.code_catalogue.effects.knowledge import CREATED_OBJECT
+from basstler.code_catalogue.effects.library import BASE_EXCEPTION
+from basstler.code_catalogue.effects.observations import (
+    Aspect,
+    CallEdge,
+    Effect,
+    ExceptionRaised,
+    Gap,
+    Guard,
+    ObjectChange,
+    Observations,
+    Occurrence,
+    PassedValue,
+    SourceRead,
+    Spot,
+    VariableChange,
+)
+from basstler.code_catalogue.effects.unit_state import PROVED
+from basstler.code_catalogue.effects.values import (
+    UNDECIDED_OBJECT,
+    ArgumentOrigin,
+    CreatedOrigin,
+    EnclosingVariableOrigin,
+    EnclosingVariableSource,
+    ObjectReference,
+    UnitKey,
+)
+from basstler.code_catalogue.references import DefinitionPlace
+
+# %% where a fact comes from
+
+
+@dataclass(frozen=True, slots=True)
+class Evidence:
+    """
+    Why something is said of a unit.
+    """
+
+    spot: Spot
+    """
+    The step of the unit that does it or calls what does it.
+    """
+
+    certainty: Certainty
+    """
+    How certain it is.
+    """
+
+    through: UnitKey | None = None
+    """
+    The unit that step calls, ``None`` when the step does it itself.
+    """
+
+    @property
+    def rank(self) -> tuple[object, ...]:
+        """
+        Its place among the evidence for one fact, the most telling first.
+        """
+        through = self.through
+        return (
+            self.certainty.rank,
+            through is not None,
+            self.certainty.assumptions,
+            self.certainty.reasons,
+            self.spot.lines.first,
+            self.spot.column,
+            (
+                ("", 0, 0)
+                if through is None
+                else (through.place.qualified_name, through.line, through.column)
+            ),
+        )
+
+
+Fact = Effect | Gap
+"""
+Something a unit does or leaves open.
+"""
+
+
+@dataclass
+class UnitFacts:
+    """
+    Everything a unit does itself and through what it calls.
+    """
+
+    found: dict[Fact, Evidence] = field(default_factory=dict)
+    """
+    The best evidence for each effect and gap.
+    """
+
+    assumptions: set[Assumption] = field(default_factory=set)
+    """
+    What must hold for there to be nothing else.
+    """
+
+    def improved(self, fact: Fact, evidence: Evidence) -> bool:
+        """
+        Keep better evidence for a fact.
+
+        :param fact: The fact.
+        :param evidence: Evidence for it.
+        :return: Whether it is better than what was known.
+        """
+        known = self.found.get(fact)
+        if known is not None and known.rank <= evidence.rank:
+            return False
+        self.found[fact] = evidence
+        return True
+
+
+# %% exceptions on their way out
+
+
+@dataclass(frozen=True)
+class GuardedExit:
+    """
+    Decides which exceptions get past what stands around a step.
+    """
+
+    reading: CommitReading
+    """
+    What knows the classes.
+    """
+
+    def exception_leaving(
+        self, raised: ExceptionRaised, certainty: Certainty, guards: tuple[Guard, ...]
+    ) -> Certainty | None:
+        """
+        :param raised: An exception.
+        :param certainty: How certain it is to be raised.
+        :param guards: What stands around the step.
+        :return: How certain it is to leave, ``None`` when it does not.
+        """
+        for guard in guards:
+            passing = self.past_handlers(raised, guard)
+            if passing is None:
+                return None
+            certainty = certainty.combined_with(passing)
+        return certainty
+
+    def past_handlers(self, raised: ExceptionRaised, guard: Guard) -> Certainty | None:
+        """
+        :param raised: An exception.
+        :param guard: One thing around the step.
+        :return: How certain it is to get past, ``None`` when it does not.
+        """
+        reasons = {OpenReason.MAY_BE_DISCARDED} if guard.may_discard else set()
+        classes = self.reading.classes
+        for handler in guard.handlers:
+            if handler.caught is None:
+                reasons.add(OpenReason.UNDECIDED_HANDLER)
+                continue
+            matches = [
+                classes.is_subclass(raised.class_place, caught)
+                for caught in handler.caught
+            ]
+            if True in matches:
+                if not handler.raises_again:
+                    return None
+                return Certainty.resting_on((Assumption.BRANCHES_ARE_TAKEN,), reasons)
+            is_partly = not raised.is_exact and any(
+                classes.is_subclass(caught, raised.class_place) is not False
+                for caught in handler.caught
+            )
+            if None in matches or is_partly:
+                reasons.add(OpenReason.UNDECIDED_HANDLER)
+        return Certainty.resting_on((), reasons)
+
+    @staticmethod
+    def gap_leaving(gap: Gap, guards: tuple[Guard, ...]) -> Gap | None:
+        """
+        :param gap: Something left open.
+        :param guards: What stands around the step.
+        :return: What it leaves open outside them, ``None`` when nothing.
+        """
+        catches_all = any(
+            DefinitionPlace(BASE_EXCEPTION) in (handler.caught or ())
+            and not handler.raises_again
+            for guard in guards
+            for handler in guard.handlers
+        )
+        if not catches_all or Aspect.RAISES not in gap.aspects:
+            return gap
+        aspects = gap.aspects - {Aspect.RAISES}
+        return replace(gap, aspects=aspects) if aspects else None
+
+
+# %% from a callee to its caller
+
+
+@dataclass(frozen=True)
+class CalledFrom:
+    """
+    One call, which turns what the called unit does into what its caller does.
+    """
+
+    caller: UnitKey
+    """
+    The caller.
+    """
+
+    edge: CallEdge
+    """
+    The call.
+    """
+
+    occurrence: Occurrence
+    """
+    How it comes to happen.
+    """
+
+    leaving: GuardedExit
+    """
+    What decides which exceptions get out.
+    """
+
+    arguments: Mapping[str, PassedValue]
+    """
+    What each parameter receives.
+    """
+
+    variables: Mapping[str, PassedValue]
+    """
+    What each variable of the caller holds.
+    """
+
+    def references(
+        self, reference: ObjectReference
+    ) -> Iterator[tuple[ObjectReference, Certainty]]:
+        """
+        :param reference: An object as the called unit knows it.
+        :return: Each object it may be for the caller, and how certain it is that one.
+        """
+        origin = reference.origin
+        passed = None
+        if isinstance(origin, ArgumentOrigin):
+            passed = self.arguments.get(origin.name)
+        elif isinstance(origin, EnclosingVariableOrigin) and origin.unit == self.caller:
+            passed = self.variables.get(origin.name)
+        else:
+            yield reference, PROVED
+            return
+        if passed is None:
+            yield UNDECIDED_OBJECT, PROVED
+            return
+        certainty = passed.certainty_within if reference.is_within else passed.certainty
+        for one in passed.held if reference.is_within else passed.references:
+            yield one, certainty
+
+    def translated(self, fact: Fact) -> Iterator[tuple[Fact, Certainty]]:
+        """
+        :param fact: Something the called unit does.
+        :return: What the caller does by calling it, and how certain that makes it.
+        """
+        if isinstance(fact, Gap):
+            for gap in self.translated_gap(fact):
+                yield gap, PROVED
+        elif isinstance(fact, ObjectChange):
+            for reference, certainty in self.references(fact.changed):
+                if not isinstance(reference.origin, CreatedOrigin):
+                    yield replace(fact, changed=reference), certainty
+        elif isinstance(fact, SourceRead):
+            yield from self.translated_read(fact)
+        elif not (
+            isinstance(fact, VariableChange)
+            and isinstance(fact.variable, EnclosingVariableOrigin)
+            and fact.variable.unit == self.caller
+        ):
+            yield fact, PROVED
+
+    def translated_read(
+        self, fact: SourceRead
+    ) -> Iterator[tuple[SourceRead, Certainty]]:
+        """
+        :param fact: Something the called unit reads.
+        :return: As :meth:`translated`.
+        """
+        source = fact.source
+        if isinstance(source, EnclosingVariableSource) and source.unit == self.caller:
+            return
+        if fact.holder is None:
+            yield fact, PROVED
+            return
+        for reference, certainty in self.references(fact.holder):
+            holder = (
+                CREATED_OBJECT
+                if isinstance(reference.origin, CreatedOrigin)
+                else reference
+            )
+            yield replace(fact, holder=holder), certainty
+
+    def translated_gap(self, gap: Gap) -> Iterator[Gap]:
+        """
+        :param gap: Something the called unit leaves open.
+        :return: What of it stays open for the caller.
+        """
+        if gap.argument is None:
+            yield gap
+            return
+        passed = self.arguments.get(gap.argument, PassedValue())
+        for name in passed.parameters:
+            yield replace(gap, argument=name)
+        if passed.is_open:
+            yield replace(gap, argument=None)
+
+    def facts(self, fact: Fact, evidence: Evidence) -> Iterator[tuple[Fact, Evidence]]:
+        """
+        :param fact: Something the called unit does.
+        :param evidence: The evidence for it.
+        :return: What the caller does by calling it, with the evidence.
+        """
+        certainty = evidence.certainty.combined_with(self.occurrence.certainty)
+        guards = self.occurrence.guards
+        if isinstance(fact, ExceptionRaised) and guards:
+            certainty = self.leaving.exception_leaving(fact, certainty, guards)
+            if certainty is None:
+                return
+        if isinstance(fact, Gap) and guards:
+            fact = self.leaving.gap_leaving(fact, guards)
+            if fact is None:
+                return
+        for one, added in self.translated(fact):
+            yield (
+                one,
+                Evidence(
+                    self.occurrence.spot,
+                    certainty if added is PROVED else certainty.combined_with(added),
+                    self.edge.callee,
+                ),
+            )
+
+
+# %% the whole commit
+
+
+@dataclass
+class CommitFacts:
+    """
+    What every unit of a commit does, itself and through what it calls.
+    """
+
+    reading: CommitReading
+    """
+    What each unit does alone.
+    """
+
+    facts: dict[UnitKey, UnitFacts] = field(default_factory=dict)
+    """
+    What each unit does.
+    """
+
+    @classmethod
+    def from_reading(cls, reading: CommitReading) -> CommitFacts:
+        """
+        :param reading: The finished reading of a commit.
+        :return: Its facts.
+        """
+        found = cls(reading)
+        found.carry()
+        return found
+
+    def carry(self) -> None:
+        """
+        Carry every fact to every caller.
+        """
+        leaving = GuardedExit(self.reading)
+        callers: dict[UnitKey, list[CalledFrom]] = {}
+        for key, observed in self.reading.observed.items():
+            self.facts[key] = self.own_facts(observed, leaving)
+            for (edge, _guards), occurrence in observed.calls.items():
+                callers.setdefault(edge.callee, []).append(
+                    CalledFrom(
+                        key,
+                        edge,
+                        occurrence,
+                        leaving,
+                        dict(edge.arguments),
+                        dict(edge.variables),
+                    )
+                )
+        order = {key: number for number, key in enumerate(self.callees_first())}
+        keys = list(order)
+        changed = {key: dict.fromkeys(self.facts[key].found) for key in keys}
+        pending = list(range(len(keys)))
+        while pending:
+            key = keys[heapq.heappop(pending)]
+            news = changed.pop(key, None)
+            if news is None:
+                continue
+            facts = self.facts[key]
+            for call in callers.get(key, ()):
+                known = self.facts[call.caller]
+                missing = facts.assumptions - known.assumptions
+                known.assumptions |= missing
+                better = [
+                    fact
+                    for one in list(news)
+                    for fact, evidence in call.facts(one, facts.found[one])
+                    if known.improved(fact, evidence)
+                ]
+                if not (better or missing):
+                    continue
+                if call.caller not in changed:
+                    changed[call.caller] = {}
+                    heapq.heappush(pending, order[call.caller])
+                changed[call.caller] |= dict.fromkeys(better)
+
+    def callees_first(self) -> Iterator[UnitKey]:
+        """
+        :return: Every unit, after the units it calls where they do not call it too.
+        """
+        done: set[UnitKey] = set()
+        for start in self.reading.observed:
+            pending = [(start, False)]
+            while pending:
+                key, is_finished = pending.pop()
+                if is_finished:
+                    yield key
+                    continue
+                if key in done:
+                    continue
+                done.add(key)
+                pending.append((key, True))
+                pending.extend(
+                    (edge.callee, False)
+                    for edge, _guards in self.reading.observed[key].calls
+                    if edge.callee not in done
+                )
+
+    @staticmethod
+    def own_facts(observed: Observations, leaving: GuardedExit) -> UnitFacts:
+        """
+        :param observed: What reading a unit alone found.
+        :param leaving: What decides which exceptions get out.
+        :return: What it does itself.
+        """
+        facts = UnitFacts(assumptions=set(observed.assumptions))
+        for (effect, guards), occurrence in observed.effects.items():
+            certainty: Certainty | None = occurrence.certainty
+            if isinstance(effect, ExceptionRaised):
+                certainty = leaving.exception_leaving(effect, certainty, guards)
+            is_own = isinstance(effect, ObjectChange) and isinstance(
+                effect.changed.origin, CreatedOrigin
+            )
+            if certainty is not None and not is_own:
+                facts.improved(effect, Evidence(occurrence.spot, certainty))
+        for (gap, guards), occurrence in observed.gaps.items():
+            left = leaving.gap_leaving(gap, guards)
+            if left is not None:
+                facts.improved(left, Evidence(occurrence.spot, occurrence.certainty))
+        return facts

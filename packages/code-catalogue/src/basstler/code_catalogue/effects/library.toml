@@ -1,0 +1,1766 @@
+# What the functions and classes of the standard library do, as far as basstler knows.
+# Anything not listed here is unknown, never harmless. Each table is one record of
+# `basstler.code_catalogue.effects.library`, where every key is explained.
+
+# --- classes ---------------------------------------------------------------------------
+
+[[classes]]
+names = ["builtins.int", "builtins.float", "builtins.complex", "builtins.str", "builtins.bytes", "builtins.NoneType", "builtins.range", "builtins.slice", "builtins.ellipsis", "types.EllipsisType", "types.NotImplementedType", "decimal.Decimal", "fractions.Fraction", "uuid.UUID", "datetime.date", "datetime.time", "datetime.timedelta", "datetime.tzinfo", "zoneinfo.ZoneInfo", "re.Pattern", "ipaddress.IPv4Address", "ipaddress.IPv6Address"]
+is_immutable = true
+
+[[classes]]
+names = ["builtins.bool"]
+bases = ["builtins.int"]
+is_immutable = true
+
+[[classes]]
+names = ["datetime.datetime"]
+bases = ["datetime.date"]
+is_immutable = true
+
+[[classes]]
+names = ["datetime.timezone"]
+bases = ["datetime.tzinfo"]
+is_immutable = true
+
+[[classes]]
+names = ["pathlib.PurePath"]
+is_immutable = true
+
+[[classes]]
+names = ["pathlib.PurePosixPath", "pathlib.PureWindowsPath", "pathlib.Path"]
+bases = ["pathlib.PurePath"]
+is_immutable = true
+
+[[classes]]
+names = ["pathlib.PosixPath", "pathlib.WindowsPath"]
+bases = ["pathlib.Path"]
+is_immutable = true
+
+[[classes]]
+names = ["builtins.object", "abc.ABC", "typing.Generic", "typing.Protocol", "typing.Hashable", "typing.Sized", "collections.abc.Hashable", "collections.abc.Sized", "collections.abc.Callable", "typing.Callable", "contextlib.ContextDecorator"]
+
+[[classes]]
+names = ["builtins.list", "builtins.bytearray", "collections.deque"]
+bases = ["collections.abc.MutableSequence"]
+held = "element"
+
+[[classes]]
+names = ["builtins.tuple"]
+bases = ["collections.abc.Sequence"]
+held = "element"
+
+[[classes]]
+names = ["builtins.dict"]
+bases = ["collections.abc.MutableMapping"]
+held = "key"
+
+[[classes]]
+names = ["collections.defaultdict", "collections.OrderedDict", "collections.Counter"]
+bases = ["builtins.dict"]
+held = "key"
+
+[[classes]]
+names = ["collections.UserDict", "collections.ChainMap"]
+bases = ["collections.abc.MutableMapping"]
+held = "key"
+
+[[classes]]
+names = ["builtins.set"]
+bases = ["collections.abc.MutableSet"]
+held = "element"
+
+[[classes]]
+names = ["builtins.frozenset"]
+bases = ["collections.abc.Set"]
+held = "element"
+
+[[classes]]
+names = ["builtins.dict_keys", "collections.abc.KeysView", "collections.abc.ValuesView"]
+bases = ["collections.abc.Collection"]
+held = "element"
+
+[[classes]]
+names = ["builtins.dict_items", "collections.abc.ItemsView"]
+bases = ["collections.abc.Collection"]
+
+[[classes]]
+names = ["collections.abc.Iterable", "collections.abc.Container", "collections.abc.AsyncIterable"]
+held = "element"
+
+[[classes]]
+names = ["collections.abc.Iterator", "collections.abc.Reversible", "collections.abc.Collection"]
+bases = ["collections.abc.Iterable"]
+held = "element"
+
+[[classes]]
+names = ["collections.abc.Generator"]
+bases = ["collections.abc.Iterator"]
+held = "element"
+
+[[classes]]
+names = ["collections.abc.Sequence", "collections.abc.Set"]
+bases = ["collections.abc.Collection"]
+held = "element"
+
+[[classes]]
+names = ["collections.abc.Mapping"]
+bases = ["collections.abc.Collection"]
+held = "key"
+
+[[classes]]
+names = ["collections.abc.MutableSequence"]
+bases = ["collections.abc.Sequence"]
+held = "element"
+
+[[classes]]
+names = ["collections.abc.MutableSet"]
+bases = ["collections.abc.Set"]
+held = "element"
+
+[[classes]]
+names = ["collections.abc.MutableMapping"]
+bases = ["collections.abc.Mapping"]
+held = "key"
+
+[[classes]]
+names = ["builtins.iterator"]
+bases = ["collections.abc.Iterator"]
+held = "element"
+
+[[classes]]
+names = ["enum.Enum"]
+
+[[classes]]
+names = ["enum.IntEnum", "enum.IntFlag"]
+bases = ["builtins.int", "enum.Enum"]
+
+[[classes]]
+names = ["enum.StrEnum"]
+bases = ["builtins.str", "enum.Enum"]
+
+[[classes]]
+names = ["enum.Flag"]
+bases = ["enum.Enum"]
+
+[[classes]]
+names = ["io.StringIO", "io.BytesIO", "threading.Lock", "threading.RLock", "threading.local", "re.Match", "types.SimpleNamespace", "argparse.Namespace", "subprocess.CompletedProcess", "string.Template", "itertools.count", "logging.Logger", "logging.LogRecord", "logging.Formatter", "weakref.WeakKeyDictionary", "weakref.WeakValueDictionary", "inspect.Signature", "inspect.Parameter", "types.TracebackType", "types.FrameType", "types.CodeType", "types.FunctionType", "types.MethodType", "types.MappingProxyType"]
+
+[[classes]]
+names = ["typing.NamedTuple"]
+bases = ["builtins.tuple"]
+
+[[classes]]
+names = ["typing.TypedDict"]
+bases = ["builtins.dict"]
+held = "key"
+
+[[classes]]
+names = ["contextlib.suppress", "contextlib.nullcontext"]
+
+[[classes]]
+names = ["ast.AST", "ast.NodeVisitor"]
+
+[[classes]]
+names = ["os.environ"]
+
+[[classes]]
+names = ["builtins.read_file", "sys.streams"]
+stands_for = "io.IOBase"
+
+[[classes]]
+names = ["builtins.text_file"]
+bases = ["builtins.read_file"]
+stands_for = "io.IOBase"
+
+[[classes]]
+names = ["json.JSONDecodeError", "json.decoder.JSONDecodeError", "tomllib.TOMLDecodeError", "io.UnsupportedOperation"]
+bases = ["builtins.ValueError"]
+
+[[classes]]
+names = ["re.error", "re.PatternError", "subprocess.SubprocessError", "queue.Empty", "queue.Full"]
+bases = ["builtins.Exception"]
+
+[[classes]]
+names = ["dataclasses.FrozenInstanceError"]
+bases = ["builtins.AttributeError"]
+
+[[classes]]
+names = ["subprocess.CalledProcessError", "subprocess.TimeoutExpired"]
+bases = ["subprocess.SubprocessError"]
+
+# --- values ----------------------------------------------------------------------------
+
+[[values]]
+names = ["os.environ"]
+returns = "os.environ"
+
+[[values]]
+names = ["sys.stdout", "sys.stderr", "sys.stdin"]
+returns = "sys.streams"
+
+[[values]]
+names = ["sys.argv", "sys.path"]
+returns = "builtins.list"
+reads_world = ["interpreter"]
+
+[[values]]
+names = ["sys.modules"]
+returns = "builtins.dict"
+reads_world = ["interpreter"]
+
+[[values]]
+names = ["sys.platform", "sys.version", "sys.executable", "sys.prefix", "sys.byteorder", "os.name", "os.sep", "os.linesep", "os.pathsep", "os.curdir", "os.pardir", "os.devnull", "string.ascii_letters", "string.ascii_lowercase", "string.ascii_uppercase", "string.digits", "string.hexdigits", "string.punctuation", "string.whitespace", "string.printable"]
+returns = "builtins.str"
+
+[[values]]
+names = ["sys.maxsize", "sys.hexversion", "os.O_RDONLY", "stat.S_IXUSR", "logging.DEBUG", "logging.INFO", "logging.WARNING", "logging.ERROR", "logging.CRITICAL"]
+returns = "builtins.int"
+
+[[values]]
+names = ["math.pi", "math.e", "math.inf", "math.nan", "math.tau"]
+returns = "builtins.float"
+
+[[values]]
+names = ["sys.version_info"]
+returns = "builtins.tuple"
+
+[[values]]
+names = ["datetime.UTC"]
+returns = "datetime.timezone"
+
+# --- builtin functions -----------------------------------------------------------------
+
+[[functions]]
+names = ["builtins.len"]
+returns = "builtins.int"
+operators = ["__len__"]
+
+[[functions]]
+names = ["builtins.hash"]
+returns = "builtins.int"
+operators = ["__hash__"]
+
+[[functions]]
+names = ["builtins.id", "builtins.ord"]
+returns = "builtins.int"
+
+[[functions]]
+names = ["builtins.isinstance", "builtins.issubclass", "builtins.callable", "builtins.hasattr"]
+returns = "builtins.bool"
+
+[[functions]]
+names = ["builtins.bool"]
+returns = "builtins.bool"
+operators = ["__bool__", "__len__"]
+
+[[functions]]
+names = ["builtins.repr", "builtins.ascii"]
+returns = "builtins.str"
+operators = ["__repr__"]
+
+[[functions]]
+names = ["builtins.format"]
+returns = "builtins.str"
+operators = ["__format__", "__str__"]
+
+[[functions]]
+names = ["builtins.bin", "builtins.hex", "builtins.oct"]
+returns = "builtins.str"
+operators = ["__index__"]
+
+[[functions]]
+names = ["builtins.str"]
+returns = "builtins.str"
+operators = ["__str__", "__repr__"]
+raises = ["UnicodeDecodeError", "LookupError"]
+raises_only_with = ["1", "encoding", "errors"]
+
+[[functions]]
+names = ["builtins.chr"]
+returns = "builtins.str"
+raises = ["ValueError", "OverflowError"]
+
+[[functions]]
+names = ["builtins.int"]
+returns = "builtins.int"
+operators = ["__int__", "__index__"]
+raises = ["ValueError", "OverflowError"]
+
+[[functions]]
+names = ["builtins.float", "builtins.complex"]
+returns = "builtins.float"
+operators = ["__float__"]
+raises = ["ValueError", "OverflowError"]
+
+[[functions]]
+names = ["builtins.bytes"]
+returns = "builtins.bytes"
+iterates = ["0"]
+raises = ["ValueError", "UnicodeEncodeError", "OverflowError"]
+
+[[functions]]
+names = ["builtins.bytearray"]
+returns = "builtins.bytearray"
+iterates = ["0"]
+raises = ["ValueError", "UnicodeEncodeError", "OverflowError"]
+
+[[functions]]
+names = ["builtins.abs", "builtins.divmod", "builtins.pow", "builtins.round"]
+operators = ["__abs__", "__divmod__", "__pow__", "__round__"]
+raises = ["ZeroDivisionError", "OverflowError", "ValueError"]
+
+[[functions]]
+names = ["builtins.object"]
+returns = "builtins.object"
+
+[[functions]]
+names = ["builtins.list", "builtins.tuple", "builtins.set", "builtins.frozenset"]
+returns_itself = true
+iterates = ["0"]
+keeps_elements_of = ["0"]
+element_operators = ["__hash__", "__eq__"]
+
+[[functions]]
+names = ["builtins.dict"]
+returns_itself = true
+iterates = ["0"]
+raises = ["ValueError"]
+
+[[functions]]
+names = ["builtins.sorted"]
+element_operators = ["__lt__"]
+returns = "builtins.list"
+iterates = ["0"]
+calls = ["key"]
+keeps_elements_of = ["0"]
+
+[[functions]]
+names = ["builtins.reversed", "builtins.iter"]
+returns = "builtins.iterator"
+iterates = ["0"]
+keeps_elements_of = ["0"]
+
+[[functions]]
+names = ["builtins.enumerate", "builtins.zip"]
+returns = "builtins.iterator"
+iterates = ["*"]
+raises = ["ValueError"]
+
+[[functions]]
+names = ["builtins.map"]
+returns = "builtins.iterator"
+iterates = ["*"]
+calls = ["0"]
+
+[[functions]]
+names = ["builtins.filter"]
+returns = "builtins.iterator"
+iterates = ["1"]
+calls = ["0"]
+keeps_elements_of = ["1"]
+
+[[functions]]
+names = ["builtins.any", "builtins.all"]
+returns = "builtins.bool"
+iterates = ["0"]
+
+[[functions]]
+names = ["builtins.sum"]
+iterates = ["0"]
+element_operators = ["__add__", "__radd__"]
+
+[[functions]]
+names = ["builtins.min", "builtins.max"]
+returns_element_of = ["*"]
+iterates = ["*"]
+calls = ["key"]
+raises = ["ValueError"]
+element_operators = ["__lt__", "__gt__"]
+
+[[functions]]
+names = ["builtins.next"]
+returns_element_of = ["0"]
+iterates = ["0"]
+changes = ["0"]
+raises = ["StopIteration"]
+
+[[functions]]
+names = ["builtins.range", "builtins.slice"]
+returns_itself = true
+raises = ["ValueError"]
+raises_only_with = ["2"]
+
+[[functions]]
+names = ["builtins.print"]
+operators = ["__str__", "__repr__"]
+returns = "builtins.NoneType"
+changes_world = ["streams"]
+raises = ["OSError", "UnicodeEncodeError", "ValueError"]
+
+[[functions]]
+names = ["builtins.input"]
+returns = "builtins.str"
+changes_world = ["streams"]
+reads_world = ["streams"]
+raises = ["EOFError", "OSError"]
+
+# These describe a file opened only to read; the reading tells the other modes apart.
+[[functions]]
+names = ["builtins.open", "io.open"]
+returns = "builtins.read_file"
+reads_world = ["files"]
+raises = ["OSError", "ValueError", "LookupError"]
+
+[[functions]]
+names = ["builtins.vars", "builtins.dir", "builtins.globals", "builtins.locals"]
+
+[[functions]]
+names = ["builtins.memoryview"]
+
+[[functions]]
+names = ["sys.exit", "builtins.exit", "builtins.quit"]
+always_raises = "SystemExit"
+
+[[functions]]
+names = ["os._exit", "os.abort"]
+changes_world = ["interpreter"]
+
+# --- operations on builtin classes -----------------------------------------------------
+
+[[functions]]
+owner = "builtins.object"
+names = ["__init__", "__init_subclass__"]
+returns = "builtins.NoneType"
+
+[[functions]]
+owner = "builtins.object"
+names = ["__repr__", "__str__", "__format__"]
+returns = "builtins.str"
+
+[[functions]]
+owner = "builtins.object"
+names = ["__eq__", "__ne__"]
+returns = "builtins.bool"
+
+[[functions]]
+owner = "builtins.object"
+names = ["__hash__", "__sizeof__"]
+returns = "builtins.int"
+
+[[functions]]
+owner = "builtins.object"
+names = ["__setattr__", "__delattr__"]
+returns = "builtins.NoneType"
+changes = ["receiver"]
+
+[[functions]]
+owner = "builtins.str"
+names = ["capitalize", "casefold", "center", "expandtabs", "join", "ljust", "lower", "lstrip", "removeprefix", "removesuffix", "replace", "rjust", "rstrip", "strip", "swapcase", "title", "translate", "upper", "zfill"]
+returns = "builtins.str"
+iterates = ["0"]
+
+[[functions]]
+owner = "builtins.str"
+names = ["__add__", "__mul__", "__str__"]
+returns = "builtins.str"
+
+[[functions]]
+owner = "builtins.str"
+names = ["format", "format_map"]
+returns = "builtins.str"
+raises = ["ValueError", "KeyError", "IndexError"]
+
+[[functions]]
+owner = "builtins.str"
+names = ["encode"]
+returns = "builtins.bytes"
+raises = ["UnicodeEncodeError", "LookupError"]
+
+[[functions]]
+owner = "builtins.str"
+names = ["split", "rsplit", "splitlines"]
+returns = "builtins.list[builtins.str]"
+raises = ["ValueError"]
+
+[[functions]]
+owner = "builtins.str"
+names = ["partition", "rpartition"]
+returns = "builtins.tuple[builtins.str, ...]"
+raises = ["ValueError"]
+
+[[functions]]
+owner = "builtins.str"
+names = ["count", "find", "rfind", "__len__", "__hash__"]
+returns = "builtins.int"
+
+[[functions]]
+owner = "builtins.str"
+names = ["index", "rindex"]
+returns = "builtins.int"
+raises = ["ValueError"]
+
+[[functions]]
+owner = "builtins.str"
+names = ["endswith", "startswith", "isalnum", "isalpha", "isascii", "isdecimal", "isdigit", "isidentifier", "islower", "isnumeric", "isprintable", "isspace", "istitle", "isupper", "__contains__", "__eq__", "__lt__"]
+returns = "builtins.bool"
+
+[[functions]]
+owner = "builtins.str"
+names = ["maketrans"]
+returns = "builtins.dict"
+
+[[functions]]
+owner = "builtins.bytes"
+names = ["strip", "lstrip", "rstrip", "replace", "join", "lower", "upper", "removeprefix", "removesuffix", "ljust", "rjust", "zfill", "translate"]
+returns = "builtins.bytes"
+iterates = ["0"]
+
+[[functions]]
+owner = "builtins.bytes"
+names = ["decode"]
+returns = "builtins.str"
+raises = ["UnicodeDecodeError", "LookupError"]
+
+[[functions]]
+owner = "builtins.bytes"
+names = ["hex"]
+returns = "builtins.str"
+
+[[functions]]
+owner = "builtins.bytes"
+names = ["split", "rsplit", "splitlines"]
+returns = "builtins.list[builtins.bytes]"
+raises = ["ValueError"]
+
+[[functions]]
+owner = "builtins.bytes"
+names = ["partition", "rpartition"]
+returns = "builtins.tuple[builtins.bytes, ...]"
+raises = ["ValueError"]
+
+[[functions]]
+owner = "builtins.bytes"
+names = ["count", "find", "rfind"]
+returns = "builtins.int"
+
+[[functions]]
+owner = "builtins.bytes"
+names = ["index", "rindex"]
+returns = "builtins.int"
+raises = ["ValueError"]
+
+[[functions]]
+owner = "builtins.bytes"
+names = ["endswith", "startswith", "isalnum", "isalpha", "isascii", "isdigit", "islower", "isspace", "isupper"]
+returns = "builtins.bool"
+
+[[functions]]
+owner = "builtins.int"
+names = ["bit_length", "bit_count", "conjugate"]
+returns = "builtins.int"
+
+[[functions]]
+owner = "builtins.int"
+names = ["to_bytes"]
+returns = "builtins.bytes"
+raises = ["OverflowError", "ValueError"]
+
+[[functions]]
+owner = "builtins.int"
+names = ["from_bytes"]
+returns = "builtins.int"
+iterates = ["0"]
+raises = ["ValueError"]
+
+[[functions]]
+owner = "builtins.float"
+names = ["is_integer"]
+returns = "builtins.bool"
+
+[[functions]]
+owner = "builtins.float"
+names = ["hex"]
+returns = "builtins.str"
+
+[[functions]]
+names = ["builtins.list.append", "collections.deque.append", "collections.deque.appendleft"]
+returns = "builtins.NoneType"
+changes = ["receiver"]
+
+[[functions]]
+names = ["builtins.list.extend", "collections.deque.extend", "collections.deque.extendleft"]
+returns = "builtins.NoneType"
+changes = ["receiver"]
+iterates = ["0"]
+
+[[functions]]
+owner = "builtins.list"
+names = ["clear", "reverse"]
+returns = "builtins.NoneType"
+changes = ["receiver"]
+
+[[functions]]
+owner = "builtins.list"
+names = ["insert"]
+returns = "builtins.NoneType"
+changes = ["receiver"]
+
+[[functions]]
+owner = "builtins.list"
+names = ["remove"]
+returns = "builtins.NoneType"
+changes = ["receiver"]
+raises = ["ValueError"]
+element_operators = ["__eq__"]
+
+[[functions]]
+owner = "builtins.list"
+names = ["sort"]
+returns = "builtins.NoneType"
+changes = ["receiver"]
+calls_with_receiver = ["key"]
+raises = ["ValueError"]
+element_operators = ["__lt__"]
+
+[[functions]]
+names = ["builtins.list.pop", "collections.deque.pop", "collections.deque.popleft"]
+returns_element_of = ["receiver"]
+changes = ["receiver"]
+raises = ["IndexError"]
+
+[[functions]]
+names = ["builtins.list.copy", "collections.deque.copy"]
+returns_receiver_copy = true
+
+[[functions]]
+names = ["builtins.list.index", "builtins.tuple.index", "collections.abc.Sequence.index"]
+returns = "builtins.int"
+raises = ["ValueError"]
+element_operators = ["__eq__"]
+
+[[functions]]
+names = ["builtins.list.count", "builtins.tuple.count", "collections.abc.Sequence.count"]
+returns = "builtins.int"
+element_operators = ["__eq__"]
+
+[[functions]]
+names = ["collections.deque.clear", "collections.deque.rotate", "collections.deque.reverse"]
+returns = "builtins.NoneType"
+changes = ["receiver"]
+
+[[functions]]
+names = ["builtins.dict.get", "collections.abc.Mapping.get"]
+returns_value_of = ["receiver"]
+returns_argument = ["1"]
+keys = ["0"]
+
+[[functions]]
+names = ["builtins.dict.keys", "collections.abc.Mapping.keys"]
+returns = "builtins.dict_keys"
+keeps_elements_of = ["receiver"]
+
+[[functions]]
+names = ["builtins.dict.values", "collections.abc.Mapping.values"]
+returns = "builtins.dict_keys"
+keeps_values_of = ["receiver"]
+
+[[functions]]
+names = ["builtins.dict.items", "collections.abc.Mapping.items"]
+returns = "builtins.dict_items"
+keeps_items_of = ["receiver"]
+
+[[functions]]
+names = ["builtins.dict.copy"]
+returns_receiver_copy = true
+
+[[functions]]
+names = ["builtins.dict.pop", "collections.abc.MutableMapping.pop"]
+returns_value_of = ["receiver"]
+returns_argument = ["1"]
+changes = ["receiver"]
+raises = ["KeyError"]
+keys = ["0"]
+
+[[functions]]
+names = ["builtins.dict.popitem", "collections.abc.MutableMapping.popitem"]
+returns = "builtins.tuple"
+changes = ["receiver"]
+raises = ["KeyError"]
+
+[[functions]]
+names = ["builtins.dict.setdefault", "collections.abc.MutableMapping.setdefault"]
+returns_value_of = ["receiver"]
+returns_argument = ["1"]
+changes = ["receiver"]
+keys = ["0"]
+
+[[functions]]
+names = ["builtins.dict.update", "collections.abc.MutableMapping.update", "collections.Counter.update", "collections.Counter.subtract"]
+returns = "builtins.NoneType"
+changes = ["receiver"]
+iterates = ["*"]
+raises = ["ValueError"]
+
+[[functions]]
+names = ["builtins.dict.clear", "collections.abc.MutableMapping.clear", "collections.OrderedDict.move_to_end"]
+returns = "builtins.NoneType"
+changes = ["receiver"]
+raises = ["KeyError"]
+
+[[functions]]
+names = ["builtins.dict.fromkeys"]
+returns = "builtins.dict"
+iterates = ["0"]
+keeps_elements_of = ["0"]
+element_operators = ["__hash__", "__eq__"]
+
+[[functions]]
+names = ["collections.Counter.most_common"]
+returns = "builtins.list"
+
+[[functions]]
+names = ["collections.Counter.elements"]
+returns = "builtins.iterator"
+keeps_elements_of = ["receiver"]
+
+[[functions]]
+names = ["builtins.set.add", "collections.abc.MutableSet.add"]
+returns = "builtins.NoneType"
+changes = ["receiver"]
+keys = ["0"]
+
+[[functions]]
+names = ["builtins.set.discard", "builtins.set.clear", "collections.abc.MutableSet.discard", "collections.abc.MutableSet.clear"]
+returns = "builtins.NoneType"
+changes = ["receiver"]
+keys = ["0"]
+
+[[functions]]
+names = ["builtins.set.remove", "collections.abc.MutableSet.remove"]
+returns = "builtins.NoneType"
+changes = ["receiver"]
+raises = ["KeyError"]
+keys = ["0"]
+
+[[functions]]
+names = ["builtins.set.update", "builtins.set.difference_update", "builtins.set.intersection_update", "builtins.set.symmetric_difference_update"]
+returns = "builtins.NoneType"
+changes = ["receiver"]
+iterates = ["*"]
+element_operators = ["__hash__", "__eq__"]
+
+[[functions]]
+names = ["builtins.set.pop"]
+returns_element_of = ["receiver"]
+changes = ["receiver"]
+raises = ["KeyError"]
+
+[[functions]]
+names = ["builtins.set.copy", "builtins.frozenset.copy", "builtins.set.union", "builtins.frozenset.union", "builtins.set.intersection", "builtins.frozenset.intersection", "builtins.set.difference", "builtins.frozenset.difference", "builtins.set.symmetric_difference", "builtins.frozenset.symmetric_difference"]
+returns_receiver_copy = true
+iterates = ["*"]
+keeps_elements_of = ["*"]
+element_operators = ["__hash__", "__eq__"]
+
+[[functions]]
+names = ["builtins.set.issubset", "builtins.set.issuperset", "builtins.set.isdisjoint", "builtins.frozenset.issubset", "builtins.frozenset.issuperset", "builtins.frozenset.isdisjoint", "collections.abc.Set.isdisjoint"]
+returns = "builtins.bool"
+iterates = ["*"]
+element_operators = ["__hash__", "__eq__"]
+
+[[functions]]
+names = ["builtins.bytearray.append", "builtins.bytearray.extend", "builtins.bytearray.clear"]
+returns = "builtins.NoneType"
+changes = ["receiver"]
+iterates = ["0"]
+raises = ["ValueError"]
+
+# --- files and streams -----------------------------------------------------------------
+# `builtins.read_file` stands for a file opened only to read, `builtins.text_file` for
+# one that may be written.
+
+[[functions]]
+owner = "builtins.read_file"
+names = ["read", "readline", "__next__"]
+changes = ["receiver"]
+reads_world = ["files"]
+raises = ["OSError", "ValueError"]
+
+[[functions]]
+owner = "builtins.read_file"
+names = ["readlines"]
+returns = "builtins.list"
+changes = ["receiver"]
+reads_world = ["files"]
+raises = ["OSError", "ValueError"]
+
+[[functions]]
+owner = "builtins.read_file"
+names = ["close", "seek"]
+returns = "builtins.int"
+changes = ["receiver"]
+raises = ["OSError", "ValueError"]
+
+[[functions]]
+owner = "builtins.read_file"
+names = ["tell", "fileno"]
+returns = "builtins.int"
+raises = ["OSError", "ValueError"]
+
+[[functions]]
+owner = "builtins.read_file"
+names = ["readable", "writable", "seekable", "isatty"]
+returns = "builtins.bool"
+raises = ["ValueError"]
+
+[[functions]]
+owner = "builtins.read_file"
+names = ["__enter__"]
+returns_argument = ["receiver"]
+raises = ["ValueError"]
+
+[[functions]]
+owner = "builtins.read_file"
+names = ["__exit__"]
+returns = "builtins.NoneType"
+changes = ["receiver"]
+raises = ["OSError"]
+
+[[functions]]
+owner = "builtins.read_file"
+names = ["__iter__"]
+returns_argument = ["receiver"]
+
+[[functions]]
+owner = "builtins.text_file"
+names = ["write", "writelines", "flush", "close", "truncate", "seek"]
+returns = "builtins.int"
+changes = ["receiver"]
+changes_world = ["files"]
+iterates = ["0"]
+raises = ["OSError", "ValueError"]
+
+[[functions]]
+owner = "builtins.text_file"
+names = ["__exit__"]
+returns = "builtins.NoneType"
+changes = ["receiver"]
+changes_world = ["files"]
+raises = ["OSError"]
+
+[[functions]]
+owner = "sys.streams"
+names = ["write", "flush", "writelines"]
+returns = "builtins.int"
+changes_world = ["streams"]
+iterates = ["0"]
+raises = ["OSError", "ValueError", "UnicodeEncodeError"]
+
+[[functions]]
+owner = "sys.streams"
+names = ["read", "readline"]
+returns = "builtins.str"
+changes_world = ["streams"]
+reads_world = ["streams"]
+raises = ["OSError", "ValueError", "UnicodeDecodeError"]
+
+[[functions]]
+owner = "sys.streams"
+names = ["isatty"]
+returns = "builtins.bool"
+raises = ["ValueError"]
+
+[[functions]]
+names = ["io.StringIO", "io.BytesIO"]
+returns_itself = true
+
+[[functions]]
+names = ["io.StringIO.getvalue"]
+returns = "builtins.str"
+raises = ["ValueError"]
+
+[[functions]]
+names = ["io.BytesIO.getvalue"]
+returns = "builtins.bytes"
+raises = ["ValueError"]
+
+[[functions]]
+names = ["io.StringIO.write", "io.BytesIO.write", "io.StringIO.seek", "io.BytesIO.seek", "io.StringIO.truncate", "io.BytesIO.truncate"]
+returns = "builtins.int"
+changes = ["receiver"]
+raises = ["ValueError"]
+
+[[functions]]
+names = ["io.StringIO.read", "io.StringIO.readline"]
+returns = "builtins.str"
+changes = ["receiver"]
+raises = ["ValueError"]
+
+[[functions]]
+names = ["io.BytesIO.read", "io.BytesIO.readline"]
+returns = "builtins.bytes"
+changes = ["receiver"]
+raises = ["ValueError"]
+
+# --- os, pathlib, shutil, tempfile -----------------------------------------------------
+
+[[functions]]
+owner = "os.path"
+names = ["join", "basename", "dirname", "normpath", "normcase", "commonprefix"]
+returns = "builtins.str"
+
+[[functions]]
+owner = "os.path"
+names = ["commonpath"]
+returns = "builtins.str"
+iterates = ["0"]
+raises = ["ValueError"]
+
+[[functions]]
+owner = "os.path"
+names = ["split", "splitext", "splitdrive"]
+returns = "builtins.tuple[builtins.str, ...]"
+
+[[functions]]
+owner = "os.path"
+names = ["isabs"]
+returns = "builtins.bool"
+
+[[functions]]
+owner = "os.path"
+names = ["abspath", "relpath"]
+returns = "builtins.str"
+reads_world = ["interpreter"]
+raises = ["ValueError", "OSError"]
+
+[[functions]]
+owner = "os.path"
+names = ["realpath"]
+returns = "builtins.str"
+reads_world = ["interpreter", "files"]
+raises = ["OSError"]
+
+[[functions]]
+owner = "os.path"
+names = ["expanduser", "expandvars"]
+returns = "builtins.str"
+reads_world = ["environment"]
+
+[[functions]]
+owner = "os.path"
+names = ["exists", "isfile", "isdir", "islink", "lexists", "ismount"]
+returns = "builtins.bool"
+reads_world = ["files"]
+
+[[functions]]
+owner = "os.path"
+names = ["getsize", "getmtime", "getctime", "getatime"]
+returns = "builtins.float"
+reads_world = ["files"]
+raises = ["OSError"]
+
+[[functions]]
+names = ["os.path.samefile"]
+returns = "builtins.bool"
+reads_world = ["files"]
+raises = ["OSError"]
+
+[[functions]]
+names = ["os.fspath", "os.fsdecode"]
+operators = ["__fspath__"]
+returns = "builtins.str"
+
+[[functions]]
+names = ["os.fsencode"]
+returns = "builtins.bytes"
+
+[[functions]]
+names = ["os.getcwd"]
+returns = "builtins.str"
+reads_world = ["interpreter"]
+raises = ["OSError"]
+
+[[functions]]
+names = ["os.getpid", "os.getppid", "os.getuid", "os.cpu_count"]
+returns = "builtins.int"
+reads_world = ["interpreter"]
+
+[[functions]]
+names = ["os.getenv"]
+returns = "builtins.str"
+returns_argument = ["1"]
+reads_world = ["environment"]
+
+[[functions]]
+names = ["os.putenv", "os.unsetenv"]
+returns = "builtins.NoneType"
+changes_world = ["environment"]
+
+[[functions]]
+owner = "os.environ"
+names = ["get"]
+returns = "builtins.str"
+returns_argument = ["1"]
+reads_world = ["environment"]
+
+[[functions]]
+owner = "os.environ"
+names = ["__getitem__"]
+returns = "builtins.str"
+reads_world = ["environment"]
+raises = ["KeyError"]
+
+[[functions]]
+owner = "os.environ"
+names = ["__contains__"]
+returns = "builtins.bool"
+reads_world = ["environment"]
+
+[[functions]]
+owner = "os.environ"
+names = ["copy"]
+returns = "builtins.dict[builtins.str, builtins.str]"
+reads_world = ["environment"]
+
+[[functions]]
+owner = "os.environ"
+names = ["items", "keys", "values", "__iter__"]
+returns = "builtins.dict_keys"
+reads_world = ["environment"]
+
+[[functions]]
+owner = "os.environ"
+names = ["__setitem__", "update", "clear"]
+returns = "builtins.NoneType"
+changes_world = ["environment"]
+iterates = ["*"]
+raises = ["ValueError"]
+
+[[functions]]
+owner = "os.environ"
+names = ["__delitem__"]
+returns = "builtins.NoneType"
+changes_world = ["environment"]
+raises = ["KeyError"]
+
+[[functions]]
+owner = "os.environ"
+names = ["setdefault", "pop"]
+returns = "builtins.str"
+returns_argument = ["1"]
+reads_world = ["environment"]
+changes_world = ["environment"]
+raises = ["KeyError", "ValueError"]
+
+[[functions]]
+owner = "os"
+names = ["listdir"]
+returns = "builtins.list[builtins.str]"
+reads_world = ["files"]
+raises = ["OSError"]
+
+[[functions]]
+owner = "os"
+names = ["stat", "lstat", "scandir", "access", "readlink"]
+reads_world = ["files"]
+raises = ["OSError"]
+
+[[functions]]
+owner = "os"
+names = ["remove", "unlink", "rmdir", "removedirs", "mkdir", "makedirs", "rename", "replace", "chmod", "chown", "link", "symlink", "utime", "truncate"]
+returns = "builtins.NoneType"
+changes_world = ["files"]
+raises = ["OSError"]
+
+[[functions]]
+owner = "os"
+names = ["chdir", "umask"]
+changes_world = ["interpreter"]
+raises = ["OSError"]
+
+[[functions]]
+owner = "os"
+names = ["system", "kill", "popen"]
+changes_world = ["processes"]
+raises = ["OSError"]
+
+[[functions]]
+owner = "os"
+names = ["urandom"]
+returns = "builtins.bytes"
+reads_world = ["randomness"]
+
+[[functions]]
+names = ["pathlib.Path", "pathlib.PurePath", "pathlib.PurePosixPath", "pathlib.PureWindowsPath"]
+returns_itself = true
+
+[[functions]]
+owner = "pathlib.PurePath"
+names = ["joinpath", "with_name", "with_suffix", "with_stem", "relative_to", "with_segments", "__truediv__", "__rtruediv__"]
+returns_receiver_copy = true
+raises = ["ValueError"]
+
+[[functions]]
+owner = "pathlib.PurePath"
+names = ["as_posix", "as_uri", "__str__", "__fspath__"]
+returns = "builtins.str"
+raises = ["ValueError"]
+
+[[functions]]
+owner = "pathlib.PurePath"
+names = ["is_absolute", "is_relative_to", "match", "full_match", "is_reserved"]
+returns = "builtins.bool"
+raises = ["ValueError"]
+
+[[values]]
+owner = "pathlib.PurePath"
+names = ["name", "stem", "suffix", "root", "anchor", "drive"]
+returns = "builtins.str"
+
+[[values]]
+owner = "pathlib.PurePath"
+names = ["parts", "suffixes"]
+returns = "builtins.tuple[builtins.str, ...]"
+
+[[values]]
+owner = "pathlib.PurePath"
+names = ["parent"]
+returns_receiver_copy = true
+
+[[values]]
+owner = "pathlib.PurePath"
+names = ["parents"]
+returns = "builtins.tuple[pathlib.PurePath, ...]"
+
+[[functions]]
+owner = "pathlib.Path"
+names = ["cwd"]
+returns = "pathlib.Path"
+reads_world = ["interpreter"]
+raises = ["OSError"]
+
+[[functions]]
+owner = "pathlib.Path"
+names = ["home"]
+returns = "pathlib.Path"
+reads_world = ["environment"]
+raises = ["RuntimeError"]
+
+[[functions]]
+owner = "pathlib.Path"
+names = ["expanduser"]
+returns = "pathlib.Path"
+reads_world = ["environment"]
+raises = ["RuntimeError"]
+
+[[functions]]
+owner = "pathlib.Path"
+names = ["absolute"]
+returns = "pathlib.Path"
+reads_world = ["interpreter"]
+raises = ["OSError"]
+
+[[functions]]
+owner = "pathlib.Path"
+names = ["resolve", "readlink"]
+returns = "pathlib.Path"
+reads_world = ["files", "interpreter"]
+raises = ["OSError", "RuntimeError"]
+
+[[functions]]
+owner = "pathlib.Path"
+names = ["exists", "is_dir", "is_file", "is_symlink", "is_mount", "samefile", "is_junction"]
+returns = "builtins.bool"
+reads_world = ["files"]
+raises = ["OSError"]
+
+[[functions]]
+owner = "pathlib.Path"
+names = ["iterdir", "glob", "rglob"]
+returns = "collections.abc.Iterator[pathlib.Path]"
+reads_world = ["files"]
+raises = ["OSError", "ValueError"]
+
+[[functions]]
+owner = "pathlib.Path"
+names = ["stat", "lstat", "owner", "group", "walk"]
+reads_world = ["files"]
+raises = ["OSError"]
+
+[[functions]]
+owner = "pathlib.Path"
+names = ["read_text"]
+returns = "builtins.str"
+reads_world = ["files"]
+raises = ["OSError", "UnicodeDecodeError", "LookupError"]
+
+[[functions]]
+owner = "pathlib.Path"
+names = ["read_bytes"]
+returns = "builtins.bytes"
+reads_world = ["files"]
+raises = ["OSError"]
+
+[[functions]]
+owner = "pathlib.Path"
+names = ["write_text", "write_bytes"]
+returns = "builtins.int"
+changes_world = ["files"]
+raises = ["OSError", "UnicodeEncodeError", "LookupError"]
+
+[[functions]]
+owner = "pathlib.Path"
+names = ["mkdir", "rmdir", "unlink", "touch", "chmod", "symlink_to", "hardlink_to"]
+returns = "builtins.NoneType"
+changes_world = ["files"]
+raises = ["OSError"]
+
+[[functions]]
+owner = "pathlib.Path"
+names = ["rename", "replace"]
+returns = "pathlib.Path"
+changes_world = ["files"]
+raises = ["OSError"]
+
+[[functions]]
+owner = "pathlib.Path"
+names = ["open"]
+returns = "builtins.read_file"
+reads_world = ["files"]
+raises = ["OSError", "ValueError", "LookupError"]
+
+[[functions]]
+owner = "shutil"
+names = ["copy", "copy2", "copyfile", "copytree", "move", "make_archive"]
+reads_world = ["files"]
+changes_world = ["files"]
+calls = ["ignore", "copy_function"]
+raises = ["OSError"]
+
+[[functions]]
+owner = "shutil"
+names = ["rmtree"]
+returns = "builtins.NoneType"
+changes_world = ["files"]
+calls = ["onerror", "onexc"]
+raises = ["OSError"]
+
+[[functions]]
+owner = "shutil"
+names = ["which"]
+reads_world = ["files", "environment"]
+
+[[functions]]
+owner = "tempfile"
+names = ["mkdtemp", "gettempdir"]
+returns = "builtins.str"
+changes_world = ["files"]
+reads_world = ["environment", "randomness"]
+raises = ["OSError"]
+
+# --- processes, clock, randomness, interpreter -----------------------------------------
+
+[[functions]]
+owner = "subprocess"
+names = ["run"]
+returns = "subprocess.CompletedProcess"
+changes_world = ["processes"]
+raises = ["OSError", "ValueError", "subprocess.SubprocessError"]
+
+[[functions]]
+owner = "subprocess"
+names = ["call", "check_call"]
+returns = "builtins.int"
+changes_world = ["processes"]
+raises = ["OSError", "ValueError", "subprocess.SubprocessError"]
+
+[[functions]]
+owner = "subprocess"
+names = ["check_output"]
+changes_world = ["processes"]
+raises = ["OSError", "ValueError", "subprocess.SubprocessError"]
+
+[[functions]]
+owner = "subprocess"
+names = ["CompletedProcess"]
+returns_itself = true
+
+[[functions]]
+owner = "time"
+names = ["time", "monotonic", "perf_counter", "process_time"]
+returns = "builtins.float"
+reads_world = ["clock"]
+
+[[functions]]
+owner = "time"
+names = ["time_ns", "monotonic_ns", "perf_counter_ns"]
+returns = "builtins.int"
+reads_world = ["clock"]
+
+[[functions]]
+owner = "time"
+names = ["sleep"]
+returns = "builtins.NoneType"
+reads_world = ["clock"]
+raises = ["ValueError", "OverflowError"]
+
+[[functions]]
+owner = "time"
+names = ["strftime", "ctime", "asctime"]
+returns = "builtins.str"
+reads_world = ["clock"]
+raises = ["ValueError", "OverflowError"]
+
+[[functions]]
+names = ["datetime.datetime", "datetime.date", "datetime.time"]
+returns_itself = true
+raises = ["ValueError"]
+
+[[functions]]
+names = ["datetime.timedelta", "datetime.timezone"]
+returns_itself = true
+raises = ["ValueError", "OverflowError"]
+
+[[functions]]
+names = ["datetime.datetime.now", "datetime.datetime.utcnow", "datetime.datetime.today"]
+returns = "datetime.datetime"
+reads_world = ["clock"]
+
+[[functions]]
+names = ["datetime.date.today"]
+returns = "datetime.date"
+reads_world = ["clock"]
+
+[[functions]]
+names = ["datetime.date.isoformat", "datetime.date.strftime", "datetime.datetime.isoformat", "datetime.time.isoformat"]
+returns = "builtins.str"
+raises = ["ValueError"]
+
+[[functions]]
+names = ["datetime.datetime.fromisoformat", "datetime.datetime.strptime", "datetime.datetime.fromtimestamp", "datetime.datetime.replace", "datetime.datetime.astimezone", "datetime.datetime.combine"]
+returns = "datetime.datetime"
+raises = ["ValueError", "OverflowError", "OSError"]
+
+[[functions]]
+names = ["datetime.date.fromisoformat", "datetime.datetime.date"]
+returns = "datetime.date"
+raises = ["ValueError"]
+
+[[functions]]
+names = ["datetime.datetime.timestamp", "datetime.timedelta.total_seconds"]
+returns = "builtins.float"
+raises = ["OverflowError"]
+
+[[functions]]
+owner = "random"
+names = ["random", "uniform", "gauss"]
+returns = "builtins.float"
+reads_world = ["randomness"]
+changes_world = ["randomness"]
+
+[[functions]]
+owner = "random"
+names = ["randint", "randrange", "getrandbits"]
+returns = "builtins.int"
+reads_world = ["randomness"]
+changes_world = ["randomness"]
+raises = ["ValueError"]
+
+[[functions]]
+owner = "random"
+names = ["choice"]
+returns_element_of = ["0"]
+reads_world = ["randomness"]
+changes_world = ["randomness"]
+raises = ["IndexError"]
+
+[[functions]]
+owner = "random"
+names = ["shuffle"]
+returns = "builtins.NoneType"
+changes = ["0"]
+reads_world = ["randomness"]
+changes_world = ["randomness"]
+
+[[functions]]
+owner = "random"
+names = ["seed"]
+returns = "builtins.NoneType"
+changes_world = ["randomness"]
+
+[[functions]]
+names = ["uuid.uuid4", "uuid.uuid1"]
+returns = "uuid.UUID"
+reads_world = ["randomness"]
+
+[[functions]]
+names = ["secrets.token_hex", "secrets.token_urlsafe"]
+returns = "builtins.str"
+reads_world = ["randomness"]
+
+[[functions]]
+names = ["secrets.token_bytes"]
+returns = "builtins.bytes"
+reads_world = ["randomness"]
+
+[[functions]]
+names = ["warnings.warn"]
+returns = "builtins.NoneType"
+changes_world = ["interpreter", "streams"]
+raises = ["Warning"]
+
+[[functions]]
+names = ["warnings.simplefilter", "warnings.filterwarnings", "warnings.resetwarnings"]
+returns = "builtins.NoneType"
+changes_world = ["interpreter"]
+raises = ["ValueError"]
+
+[[functions]]
+names = ["sys.getrecursionlimit", "sys.getrefcount", "sys.getsizeof", "sys.intern"]
+
+[[functions]]
+names = ["sys.setrecursionlimit"]
+returns = "builtins.NoneType"
+changes_world = ["interpreter"]
+raises = ["ValueError", "RecursionError"]
+
+[[functions]]
+names = ["sys.exc_info", "sys._getframe", "inspect.currentframe", "inspect.stack"]
+reads_world = ["interpreter"]
+raises = ["ValueError"]
+
+[[functions]]
+names = ["gc.collect", "gc.enable", "gc.disable"]
+changes_world = ["interpreter"]
+
+[[functions]]
+names = ["gc.isenabled"]
+returns = "builtins.bool"
+reads_world = ["interpreter"]
+
+[[functions]]
+names = ["platform.system", "platform.machine", "platform.python_version", "platform.platform", "platform.release"]
+returns = "builtins.str"
+reads_world = ["interpreter"]
+
+# --- logging ---------------------------------------------------------------------------
+
+[[functions]]
+names = ["logging.getLogger"]
+returns = "logging.Logger"
+changes_world = ["interpreter"]
+
+[[functions]]
+owner = "logging.Logger"
+names = ["debug", "info", "warning", "error", "critical", "exception", "log", "warn"]
+returns = "builtins.NoneType"
+changes_world = ["streams"]
+
+[[functions]]
+owner = "logging"
+names = ["debug", "info", "warning", "error", "critical", "exception", "log"]
+returns = "builtins.NoneType"
+changes_world = ["streams", "interpreter"]
+
+[[functions]]
+owner = "logging.Logger"
+names = ["isEnabledFor", "hasHandlers"]
+returns = "builtins.bool"
+
+[[functions]]
+owner = "logging.Logger"
+names = ["setLevel", "addHandler", "removeHandler", "addFilter"]
+returns = "builtins.NoneType"
+changes = ["receiver"]
+raises = ["ValueError"]
+
+# --- re, json, text --------------------------------------------------------------------
+
+[[functions]]
+names = ["re.compile"]
+returns = "re.Pattern"
+raises = ["re.error"]
+
+[[functions]]
+names = ["re.match", "re.search", "re.fullmatch"]
+returns = "re.Match | builtins.NoneType"
+raises = ["re.error"]
+
+[[functions]]
+names = ["re.Pattern.match", "re.Pattern.search", "re.Pattern.fullmatch"]
+returns = "re.Match | builtins.NoneType"
+
+[[functions]]
+names = ["re.sub"]
+returns = "builtins.str"
+calls = ["1"]
+raises = ["re.error", "IndexError"]
+
+[[functions]]
+names = ["re.Pattern.sub"]
+returns = "builtins.str"
+calls = ["0"]
+raises = ["re.error", "IndexError"]
+
+[[functions]]
+names = ["re.escape"]
+returns = "builtins.str"
+
+[[functions]]
+names = ["re.split", "re.findall"]
+returns = "builtins.list"
+raises = ["re.error"]
+
+[[functions]]
+names = ["re.Pattern.split", "re.Pattern.findall"]
+returns = "builtins.list"
+
+[[functions]]
+names = ["re.finditer"]
+returns = "collections.abc.Iterator[re.Match]"
+raises = ["re.error"]
+
+[[functions]]
+names = ["re.Pattern.finditer"]
+returns = "collections.abc.Iterator[re.Match]"
+
+[[functions]]
+names = ["re.Match.group", "re.Match.__getitem__", "re.Match.expand"]
+returns = "builtins.str | builtins.NoneType"
+raises = ["IndexError"]
+
+[[functions]]
+names = ["re.Match.groups", "re.Match.span", "re.Match.regs"]
+returns = "builtins.tuple"
+raises = ["IndexError"]
+
+[[functions]]
+names = ["re.Match.groupdict"]
+returns = "builtins.dict"
+
+[[functions]]
+names = ["re.Match.start", "re.Match.end"]
+returns = "builtins.int"
+raises = ["IndexError"]
+
+[[functions]]
+names = ["json.loads"]
+calls = ["object_hook", "object_pairs_hook", "parse_float", "parse_int"]
+raises = ["ValueError"]
+
+[[functions]]
+names = ["json.load"]
+operators = ["read"]
+calls = ["object_hook", "object_pairs_hook", "parse_float", "parse_int"]
+raises = ["ValueError"]
+
+[[functions]]
+names = ["json.dumps"]
+returns = "builtins.str"
+calls = ["default"]
+raises = ["ValueError"]
+
+[[functions]]
+names = ["tomllib.loads"]
+returns = "builtins.dict"
+calls = ["parse_float"]
+raises = ["ValueError"]
+
+[[functions]]
+owner = "textwrap"
+names = ["dedent", "indent", "fill", "shorten"]
+returns = "builtins.str"
+calls = ["predicate"]
+raises = ["ValueError"]
+
+[[functions]]
+owner = "textwrap"
+names = ["wrap"]
+returns = "builtins.list[builtins.str]"
+raises = ["ValueError"]
+
+[[functions]]
+owner = "shlex"
+names = ["split"]
+returns = "builtins.list[builtins.str]"
+raises = ["ValueError"]
+
+[[functions]]
+owner = "shlex"
+names = ["join", "quote"]
+returns = "builtins.str"
+iterates = ["0"]
+
+[[functions]]
+names = ["html.escape", "html.unescape", "urllib.parse.quote", "urllib.parse.unquote", "urllib.parse.quote_plus", "urllib.parse.urlencode", "urllib.parse.urljoin"]
+returns = "builtins.str"
+raises = ["ValueError"]
+
+[[functions]]
+names = ["fnmatch.fnmatch", "fnmatch.fnmatchcase", "keyword.iskeyword"]
+returns = "builtins.bool"
+
+[[functions]]
+names = ["hashlib.sha256", "hashlib.sha1", "hashlib.md5"]
+raises = ["ValueError"]
+
+[[functions]]
+names = ["base64.b64encode", "base64.b64decode", "base64.urlsafe_b64encode", "base64.urlsafe_b64decode"]
+returns = "builtins.bytes"
+raises = ["ValueError"]
+
+# --- collections, itertools, functools, operator, copy ---------------------------------
+
+[[functions]]
+names = ["collections.deque", "collections.OrderedDict", "collections.Counter"]
+returns_itself = true
+iterates = ["0"]
+keeps_elements_of = ["0"]
+raises = ["ValueError"]
+element_operators = ["__hash__", "__eq__"]
+
+[[functions]]
+names = ["collections.defaultdict"]
+returns_itself = true
+iterates = ["1"]
+raises = ["ValueError"]
+
+[[functions]]
+owner = "itertools"
+names = ["chain", "islice", "cycle", "zip_longest", "product", "permutations", "combinations", "pairwise", "repeat", "compress", "batched", "tee", "combinations_with_replacement"]
+returns = "builtins.iterator"
+iterates = ["*"]
+raises = ["ValueError"]
+
+[[functions]]
+names = ["itertools.chain.from_iterable"]
+returns = "builtins.iterator"
+iterates = ["0"]
+
+[[functions]]
+names = ["itertools.count"]
+returns = "collections.abc.Iterator[builtins.int]"
+
+[[functions]]
+names = ["itertools.groupby"]
+returns = "builtins.iterator"
+iterates = ["0"]
+calls = ["1", "key"]
+
+[[functions]]
+names = ["itertools.takewhile", "itertools.dropwhile", "itertools.filterfalse", "itertools.starmap"]
+returns = "builtins.iterator"
+iterates = ["1"]
+calls = ["0"]
+
+[[functions]]
+names = ["itertools.accumulate"]
+returns = "builtins.iterator"
+iterates = ["0"]
+calls = ["1", "func"]
+
+[[functions]]
+names = ["functools.reduce"]
+iterates = ["1"]
+calls = ["0"]
+
+[[functions]]
+names = ["bisect.bisect", "bisect.bisect_left", "bisect.bisect_right"]
+returns = "builtins.int"
+calls = ["key"]
+
+[[functions]]
+names = ["bisect.insort", "bisect.insort_left", "bisect.insort_right", "heapq.heappush", "heapq.heapify"]
+returns = "builtins.NoneType"
+changes = ["0"]
+calls = ["key"]
+element_operators = ["__lt__"]
+
+[[functions]]
+names = ["heapq.heappop"]
+returns_element_of = ["0"]
+changes = ["0"]
+raises = ["IndexError"]
+element_operators = ["__lt__"]
+
+[[functions]]
+names = ["dataclasses.field", "dataclasses.fields", "dataclasses.is_dataclass", "enum.auto", "typing.TypeVar", "typing.get_origin", "typing.get_args", "typing.NewType", "typing.ParamSpec"]
+
+[[functions]]
+names = ["dataclasses.dataclass", "functools.lru_cache", "functools.wraps", "functools.total_ordering", "typing.runtime_checkable", "typing.dataclass_transform", "enum.unique"]
+
+[[functions]]
+names = ["typing.cast"]
+returns_argument = ["1"]
+
+[[functions]]
+owner = "math"
+names = ["ceil", "floor", "gcd", "lcm", "factorial", "isqrt", "comb", "perm", "trunc"]
+returns = "builtins.int"
+raises = ["ValueError", "OverflowError"]
+
+[[functions]]
+owner = "math"
+names = ["sqrt", "log", "log2", "log10", "exp", "pow", "sin", "cos", "tan", "atan", "atan2", "asin", "acos", "hypot", "fabs", "copysign", "radians", "degrees", "fmod", "dist"]
+returns = "builtins.float"
+raises = ["ValueError", "OverflowError"]
+
+[[functions]]
+owner = "math"
+names = ["isclose", "isfinite", "isinf", "isnan"]
+returns = "builtins.bool"
+raises = ["ValueError"]
+
+[[functions]]
+owner = "ast"
+names = ["parse"]
+raises = ["SyntaxError", "ValueError"]
+
+[[functions]]
+owner = "ast"
+names = ["unparse", "dump"]
+returns = "builtins.str"
+raises = ["ValueError"]
+
+[[functions]]
+owner = "ast"
+names = ["walk", "iter_child_nodes", "iter_fields"]
+returns = "collections.abc.Iterator[ast.AST]"
+
+[[functions]]
+names = ["inspect.cleandoc"]
+returns = "builtins.str"
+
+[[functions]]
+names = ["threading.Lock", "threading.RLock"]
+
+[[functions]]
+names = ["threading.Lock.acquire", "threading.RLock.acquire", "threading.Lock.release", "threading.RLock.release"]
+returns = "builtins.bool"
+changes = ["receiver"]
+raises = ["RuntimeError", "ValueError"]
+
+[[functions]]
+names = ["threading.Lock.__enter__", "threading.RLock.__enter__", "threading.Lock.__exit__", "threading.RLock.__exit__"]
+returns = "builtins.NoneType"
+changes = ["receiver"]
+raises = ["RuntimeError"]
+
+[[functions]]
+names = ["contextlib.suppress", "contextlib.nullcontext"]
+returns_itself = true
+
+[[functions]]
+owner = "contextlib.nullcontext"
+names = ["__enter__"]
+
+[[functions]]
+owner = "contextlib.suppress"
+names = ["__enter__", "__exit__"]
+returns = "builtins.NoneType"
+
+[[functions]]
+owner = "contextlib.nullcontext"
+names = ["__exit__"]
+returns = "builtins.NoneType"

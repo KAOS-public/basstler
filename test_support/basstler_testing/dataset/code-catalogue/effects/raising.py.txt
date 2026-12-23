@@ -1,0 +1,263 @@
+"""
+What functions raise.
+"""
+
+import contextlib
+import json
+
+
+class Refused(Exception):
+    pass
+
+
+class RefusedAtNight(Refused):
+    pass
+
+
+def refuses():
+    """
+    raises: raising.Refused
+    """
+    raise Refused("no")
+
+
+def refuses_at_night():
+    """
+    raises: raising.RefusedAtNight
+    """
+    raise RefusedAtNight
+
+
+def accepts_a_refusal(is_late: bool):
+    """
+    calls: raising.refuses, raising.refuses_at_night
+    """
+    try:
+        if is_late:
+            refuses_at_night()
+        refuses()
+    except Refused:
+        pass
+
+
+def accepts_only_at_night():
+    """
+    calls: raising.refuses
+    raises: raising.Refused
+    """
+    try:
+        refuses()
+    except RefusedAtNight:
+        pass
+
+
+def raises_it_again():
+    """
+    calls: raising.refuses
+    raises: raising.Refused
+    """
+    try:
+        refuses()
+    except Refused:
+        raise
+
+
+def raises_it_again_by_name():
+    """
+    calls: raising.refuses
+    raises: raising.Refused
+    """
+    try:
+        refuses()
+    except Exception as error:
+        raise error
+
+
+def raises_another():
+    """
+    calls: builtins.ValueError, raising.refuses
+    raises: builtins.ValueError
+    """
+    try:
+        refuses()
+    except Refused as error:
+        raise ValueError("no") from error
+
+
+def raises_in_the_handler_of_another():
+    """
+    calls: raising.refuses
+    raises: raising.RefusedAtNight
+    """
+    try:
+        refuses()
+    except Refused:
+        raise RefusedAtNight
+    except RefusedAtNight:
+        pass
+
+
+def raises_in_the_other_branch():
+    """
+    calls: raising.refuses
+    raises: raising.Refused
+    """
+    try:
+        pass
+    except Refused:
+        pass
+    else:
+        refuses()
+
+
+def discards_in_a_final_block():
+    """
+    calls: raising.refuses
+    raises: raising.Refused?
+    """
+    try:
+        refuses()
+    finally:
+        return 1
+
+
+def cleans_up():
+    """
+    calls: builtins.print, raising.refuses
+    changes: streams
+    raises: builtins.OSError or a subclass?, builtins.UnicodeEncodeError or a subclass?, builtins.ValueError or a subclass?, raising.Refused
+    """
+    try:
+        refuses()
+    finally:
+        print("done")
+
+
+def suppresses():
+    """
+    calls: contextlib.suppress, contextlib.suppress.__enter__, contextlib.suppress.__exit__, raising.refuses
+    """
+    with contextlib.suppress(Refused):
+        refuses()
+
+
+def catches_what_it_is_told(kind):
+    """
+    calls: raising.refuses
+    raises: raising.Refused?
+    """
+    try:
+        refuses()
+    except kind:
+        pass
+
+
+def raises_what_it_is_told(error):
+    """
+    open: unknown class
+    """
+    raise error
+
+
+def raises_one_of_two(is_late: bool):
+    """
+    raises: raising.Refused, raising.RefusedAtNight
+    """
+    raise RefusedAtNight if is_late else Refused
+
+
+def asserts(number: int):
+    """
+    raises: builtins.AssertionError
+    """
+    assert number
+
+
+def reads_text(text: str):
+    """
+    calls: json.loads
+    raises: builtins.ValueError or a subclass?
+    """
+    return json.loads(text)
+
+
+def reads_text_or_nothing(text: str):
+    """
+    calls: json.loads
+    """
+    try:
+        return json.loads(text)
+    except ValueError:
+        return None
+
+
+def catches_only_some(text: str):
+    """
+    calls: json.loads
+    raises: builtins.ValueError or a subclass?
+    """
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        return None
+
+
+def divides(first: int, second: int):
+    """
+    raises: builtins.ZeroDivisionError or a subclass?
+    """
+    return first / second
+
+
+def divides_by_two(first: int):
+    """
+    """
+    return first / 2
+
+
+def takes_the_first(items: list):
+    """
+    raises: builtins.IndexError or a subclass?
+    """
+    return items[0]
+
+
+def ends_a_generator():
+    """
+    raises: builtins.StopIteration
+    """
+    raise StopIteration
+
+
+def never_gets_there():
+    """
+    calls: raising.refuses
+    raises: raising.Refused
+    """
+    refuses()
+    raise ValueError
+
+
+def raises_only_in_a_nested_function():
+    """
+    """
+
+    def nested():
+        """
+        raises: builtins.KeyError
+        """
+        raise KeyError
+
+    return nested
+
+
+def catches_everything(callback):
+    """
+    open: calls an argument callback
+    """
+    try:
+        callback()
+    except BaseException:
+        pass
+    raise_nothing = 1
+    return raise_nothing

@@ -1,0 +1,1525 @@
+"""
+Following expressions: what each gives, and what evaluating it does.
+"""
+
+from __future__ import annotations
+
+import ast
+from abc import ABC
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field, replace
+from functools import singledispatchmethod
+from types import MappingProxyType
+
+from basstler.code_catalogue.effects.call_reading import (
+    CallArguments,
+    CallReading,
+)
+from basstler.code_catalogue.effects.certainty import Assumption, OpenReason
+from basstler.code_catalogue.effects.class_table import (
+    ClassEntry,
+    DescribedBase,
+    LinearBase,
+    UndecidedBase,
+)
+from basstler.code_catalogue.effects.code_units import CodeUnit
+from basstler.code_catalogue.effects.knowledge import (
+    AttributeTopic,
+    ModuleValueTopic,
+    VariableTopic,
+)
+from basstler.code_catalogue.effects.observations import (
+    ArgumentUse,
+    DeferredUse,
+    VariableChange,
+)
+from basstler.code_catalogue.effects.type_reading import NONE_TYPE, TypeReading
+from basstler.code_catalogue.effects.unit_state import ELEMENT, Path
+from basstler.code_catalogue.effects.values import (
+    NOTHING,
+    UNDECIDED_OBJECT,
+    ArgumentShape,
+    ClassShape,
+    EnclosingVariableOrigin,
+    FunctionShape,
+    InstanceShape,
+    LibraryShape,
+    ModuleValueOrigin,
+    Shape,
+    Shapes,
+    UnitKey,
+    UnknownShape,
+    Value,
+    ValueSource,
+)
+from basstler.code_catalogue.reader import DefinitionReader
+from basstler.code_catalogue.references import DefinitionPlace
+from basstler.code_catalogue.resolution import NameTarget
+from basstler.code_catalogue.scopes import ReadingContext
+
+# %% operators
+
+BINARY_METHODS = MappingProxyType(
+    {
+        ast.Add: "add",
+        ast.BitAnd: "and",
+        ast.BitOr: "or",
+        ast.BitXor: "xor",
+        ast.Div: "truediv",
+        ast.FloorDiv: "floordiv",
+        ast.LShift: "lshift",
+        ast.MatMult: "matmul",
+        ast.Mod: "mod",
+        ast.Mult: "mul",
+        ast.Pow: "pow",
+        ast.RShift: "rshift",
+        ast.Sub: "sub",
+    }
+)
+"""
+The name of the method each binary operator runs, without its underscores.
+"""
+
+COMPARISON_METHODS = MappingProxyType(
+    {
+        ast.Eq: "__eq__",
+        ast.NotEq: "__ne__",
+        ast.Lt: "__lt__",
+        ast.LtE: "__le__",
+        ast.Gt: "__gt__",
+        ast.GtE: "__ge__",
+    }
+)
+"""
+The method each comparison runs on its left operand.
+"""
+
+REFLECTED_METHODS = MappingProxyType(
+    {
+        "__eq__": "__eq__",
+        "__ne__": "__ne__",
+        "__lt__": "__gt__",
+        "__le__": "__ge__",
+        "__gt__": "__lt__",
+        "__ge__": "__le__",
+    }
+)
+"""
+The method the right operand of each comparison may answer with instead.
+"""
+
+UNARY_METHODS = MappingProxyType(
+    {ast.USub: "__neg__", ast.UAdd: "__pos__", ast.Invert: "__invert__"}
+)
+"""
+The method each unary operator runs.
+"""
+
+DIVISIONS = (ast.Div, ast.FloorDiv, ast.Mod)
+"""
+The operators that refuse zero.
+"""
+
+TRUTH_METHODS = ("__bool__", "__len__")
+"""
+What decides whether an object counts as true.
+"""
+
+NUMBERS = frozenset(
+    InstanceShape(DefinitionPlace(name))
+    for name in ("builtins.int", "builtins.float", "builtins.bool")
+)
+"""
+The numbers a program writes.
+"""
+
+TEXT = InstanceShape(DefinitionPlace("builtins.str"))
+"""
+A string.
+"""
+
+TRUTH = InstanceShape(DefinitionPlace("builtins.bool"))
+"""
+Whether something holds.
+"""
+
+MAPPINGS = ("collections.abc.Mapping",)
+"""
+The classes whose subscripts are keys.
+"""
+
+
+# %% where assignments go
+
+
+@dataclass
+class ClassBody:
+    """
+    The class whose body is being read.
+    """
+
+    place: DefinitionPlace
+    """
+    The class.
+    """
+
+    variables: dict[str, Value]
+    """
+    The variables around it.
+    """
+
+
+@dataclass
+class TriedBlock:
+    """
+    What happened so far in a block that an exception may leave anywhere.
+    """
+
+    assigned: dict[str, Value] = field(default_factory=dict)
+    """
+    Everything it put into each variable.
+    """
+
+    sources: set[ValueSource] = field(default_factory=set)
+    """
+    What decides the values in it.
+    """
+
+
+# %% expressions
+
+
+@dataclass
+class ExpressionReading(CallReading, ABC):
+    """
+    Follows expressions.
+    """
+
+    context: ReadingContext = field(default_factory=ReadingContext)
+    """
+    The place being read.
+    """
+
+    class_bodies: list[ClassBody] = field(default_factory=list)
+    """
+    The class bodies around it within the unit, outermost first.
+    """
+
+    tried_blocks: list[TriedBlock] = field(default_factory=list)
+    """
+    The blocks around it that handlers stand behind.
+    """
+
+    def evaluate(self, node: ast.expr) -> Value:
+        """
+        Follow an expression.
+
+        :param node: The expression.
+        :return: What it gives.
+        """
+        value = self.visit(node)
+        self.note_used_as_value(value)
+        for block in self.tried_blocks:
+            block.sources |= value.sources
+        return value
+
+    def note_used_as_value(self, value: Value) -> None:
+        """
+        Record the functions a value may be, which can then be called anywhere.
+
+        :param value: The value.
+        """
+        for shape in value.shapes:
+            if isinstance(shape, FunctionShape):
+                self.knowledge.used_as_values.add(shape.unit)
+
+    def evaluated_elsewhere(
+        self, expression: ast.expr, reader: DefinitionReader, context: ReadingContext
+    ) -> Value:
+        place = DefinitionPlace(reader.module.path.name, reader.module.file)
+        module = self.knowledge.units[UnitKey(place)]
+        elsewhere = type(self)(
+            self.knowledge, replace(module, key=self.unit.key), context=context
+        )
+        return elsewhere.evaluate(expression)
+
+    @singledispatchmethod
+    def visit(self, node: ast.expr) -> Value:
+        """
+        Follow an expression by its syntax.
+
+        :param node: The expression.
+        :return: What it gives.
+        """
+        self.leave_open(OpenReason.UNREADABLE_SYNTAX, node)
+        return Value.unknown(OpenReason.UNREADABLE_SYNTAX)
+
+    # %%% written values
+
+    @visit.register
+    def visit_constant(self, node: ast.Constant) -> Value:
+        """
+        :param node: A written constant.
+        """
+        if node.value is None:
+            return Value.of(NONE_TYPE)
+        return Value.of(
+            InstanceShape(DefinitionPlace(f"builtins.{type(node.value).__name__}"))
+        )
+
+    @visit.register
+    def visit_formatted_text(self, node: ast.JoinedStr) -> Value:
+        """
+        :param node: A text with expressions in it.
+        """
+        given = [self.evaluate(part) for part in node.values]
+        return Value(
+            frozenset((TEXT,)),
+            sources=frozenset().union(*(value.sources for value in given)),
+        )
+
+    @visit.register
+    def visit_formatted_value(self, node: ast.FormattedValue) -> Value:
+        """
+        :param node: An expression inside a text.
+        """
+        value = self.evaluate(node.value)
+        if node.format_spec is not None:
+            self.evaluate(node.format_spec)
+        self.operate(
+            value, ("__format__", "__str__", "__repr__"), CallArguments(), node
+        )
+        return Value(frozenset((TEXT,)), sources=self.sources_within(value))
+
+    def collection(
+        self,
+        class_name: str,
+        node: ast.AST,
+        items: Iterable[Value],
+        shapes: tuple[Shapes, ...],
+    ) -> Value:
+        """
+        :param class_name: A builtin collection.
+        :param node: The expression making one.
+        :param items: What is put into it.
+        :param shapes: What its type arguments say it holds.
+        :return: The collection.
+        """
+        items = list(items)
+        reference = self.created(node, class_name)
+        for item in items:
+            self.put((reference,), ELEMENT, replace(item, shapes=frozenset()))
+        self.note_kept(items)
+        return Value(
+            frozenset(
+                (InstanceShape(DefinitionPlace(f"builtins.{class_name}"), shapes),)
+            ),
+            frozenset((reference,)),
+            frozenset().union(*(item.sources for item in items)),
+        )
+
+    def note_kept(self, items: list[Value]) -> None:
+        """
+        :param items: Values put into a collection.
+        """
+        for item in items:
+            self.note_used_as_value(item)
+
+    def written_items(self, nodes: list[ast.expr]) -> list[Value]:
+        """
+        :param nodes: The elements a collection is written with.
+        :return: What each is, or gives when it is unpacked.
+        """
+        return [
+            self.iterate(self.evaluate(node.value), node)
+            if isinstance(node, ast.Starred)
+            else self.evaluate(node)
+            for node in nodes
+        ]
+
+    @staticmethod
+    def shapes_of(items: Iterable[Value]) -> Shapes:
+        """
+        :param items: Values.
+        :return: Everything they may be.
+        """
+        return frozenset().union(*(item.shapes for item in items))
+
+    @visit.register
+    def visit_tuple(self, node: ast.Tuple) -> Value:
+        """
+        :param node: A written tuple.
+        """
+        items = self.written_items(node.elts)
+        return self.collection(
+            "tuple", node, items, tuple(item.shapes for item in items)
+        )
+
+    @visit.register
+    def visit_list(self, node: ast.List) -> Value:
+        """
+        :param node: A written list.
+        """
+        items = self.written_items(node.elts)
+        return self.collection("list", node, items, (self.shapes_of(items),))
+
+    @visit.register
+    def visit_set(self, node: ast.Set) -> Value:
+        """
+        :param node: A written set.
+        """
+        items = self.written_items(node.elts)
+        for item in items:
+            self.use_as_key(item, node)
+        return self.collection("set", node, items, (self.shapes_of(items),))
+
+    @visit.register
+    def visit_dictionary(self, node: ast.Dict) -> Value:
+        """
+        :param node: A written dictionary.
+        """
+        keys: list[Value] = []
+        values: list[Value] = []
+        for key, written in zip(node.keys, node.values, strict=True):
+            value = self.evaluate(written)
+            if key is None:
+                keys.append(self.mapped(value, 0))
+                values.append(self.mapped(value, 1))
+                continue
+            keys.append(self.evaluate(key))
+            self.use_as_key(keys[-1], node)
+            values.append(value)
+        return self.collection(
+            "dict",
+            node,
+            [*keys, *values],
+            (self.shapes_of(keys), self.shapes_of(values)),
+        )
+
+    # %%% comprehensions
+
+    def comprehend(
+        self,
+        node: ast.ListComp | ast.SetComp | ast.DictComp | ast.GeneratorExp,
+        *written: ast.expr,
+    ) -> list[Value]:
+        """
+        Follow a comprehension.
+
+        :param node: The comprehension.
+        :param written: The expressions giving its items.
+        :return: What each of them gives.
+        """
+        around = self.path
+        given: list[Value] = []
+        for _ in range(2):
+            self.path = around.branch(())
+            for generator in node.generators:
+                iterated = self.evaluate(generator.iter)
+                self.path = self.path.branch(iterated.sources)
+                item = self.iterate(iterated, generator.iter)
+                self.bind(generator.target, item)
+                for condition in generator.ifs:
+                    self.path, _ignored = self.split(condition)
+            given = [
+                self.evaluate(one).decided_by(self.path.deciding) for one in written
+            ]
+        bound = {
+            name.id
+            for generator in node.generators
+            for name in ast.walk(generator.target)
+            if isinstance(name, ast.Name)
+        }
+        kept = {
+            name: value
+            for name, value in self.path.variables.items()
+            if name not in bound and name not in around.variables
+        }
+        self.path = replace(around, variables={**around.variables, **kept})
+        return given
+
+    @visit.register
+    def visit_list_comprehension(self, node: ast.ListComp) -> Value:
+        """
+        :param node: A list built from what something gives.
+        """
+        items = self.comprehend(node, node.elt)
+        return self.collection("list", node, items, (items[0].shapes,))
+
+    @visit.register
+    def visit_set_comprehension(self, node: ast.SetComp) -> Value:
+        """
+        :param node: A set built from what something gives.
+        """
+        items = self.comprehend(node, node.elt)
+        self.use_as_key(items[0], node)
+        return self.collection("set", node, items, (items[0].shapes,))
+
+    @visit.register
+    def visit_dictionary_comprehension(self, node: ast.DictComp) -> Value:
+        """
+        :param node: A dictionary built from what something gives.
+        """
+        items = self.comprehend(node, node.key, node.value)
+        self.use_as_key(items[0], node)
+        return self.collection("dict", node, items, (items[0].shapes, items[1].shapes))
+
+    @visit.register
+    def visit_generator(self, node: ast.GeneratorExp) -> Value:
+        """
+        :param node: An expression giving items as they are asked for.
+        """
+        items = self.comprehend(node, node.elt)
+        return self.collection("iterator", node, items, (items[0].shapes,))
+
+    # %%% names and attributes
+
+    @visit.register
+    def visit_name(self, node: ast.Name) -> Value:
+        """
+        :param node: A name.
+        """
+        return self.name_value(node, self.context)
+
+    @visit.register
+    def visit_attribute(self, node: ast.Attribute) -> Value:
+        """
+        :param node: A dotted name.
+        """
+        inherited = self.inherited(node)
+        if inherited is not None:
+            return inherited
+        return self.attribute(self.evaluate(node.value), node.attr, node)
+
+    @visit.register
+    def visit_subscript(self, node: ast.Subscript) -> Value:
+        """
+        :param node: An object with an index, a key or a slice.
+        """
+        value = self.evaluate(node.value)
+        index = self.evaluate(node.slice)
+        found: list[Value] = []
+        for shape in list(self.exact_shapes(value)) or value.shapes:
+            one = self.instance(shape, value)
+            if isinstance(shape, (ClassShape, LibraryShape)):
+                found.append(one)
+                continue
+            is_plain = self.note_failed_lookup(shape, node)
+            if isinstance(shape, InstanceShape) and self.is_mapping(shape):
+                self.use_as_key(index, node)
+            given = None
+            if not is_plain:
+                given = self.operate(
+                    one, ("__getitem__",), CallArguments((index,)), node
+                )
+            found.append(
+                given if given is not None else self.item(one, shape, node.slice)
+            )
+        joined = found[0].joined(*found[1:]) if found else NOTHING
+        return joined.decided_by(index.sources)
+
+    def part(self, value: Value, shape: Shape, node: ast.AST) -> Value:
+        """
+        :param value: A collection.
+        :param shape: What it is.
+        :param node: The step taking a slice of it.
+        :return: The slice, a new collection where the library makes it.
+        """
+        if not isinstance(shape, InstanceShape) or self.is_open(shape):
+            return replace(
+                value,
+                references=value.references | {UNDECIDED_OBJECT},
+                reasons=value.reasons | {OpenReason.UNKNOWN_OBJECT},
+            )
+        reference = self.created(node, "slice")
+        held = self.element(value)
+        self.put((reference,), ELEMENT, replace(held, shapes=frozenset()))
+        return self.settled(replace(value, references=frozenset((reference,))))
+
+    def item(self, value: Value, shape: Shape, index: ast.expr) -> Value:
+        """
+        :param value: A collection.
+        :param shape: What it is.
+        :param index: What it is subscripted with.
+        :return: What the subscript gives.
+        """
+        if isinstance(index, ast.Slice):
+            return self.part(value, shape, index)
+        if not isinstance(shape, InstanceShape):
+            return self.element(value)
+        if self.is_mapping(shape):
+            return self.mapped(value, 1)
+        is_tuple = shape.class_place.qualified_name == "builtins.tuple"
+        position = index.value if isinstance(index, ast.Constant) else None
+        if (
+            is_tuple
+            and isinstance(position, int)
+            and 0 <= position < len(shape.arguments)
+            and len(shape.arguments) > 1
+        ):
+            return self.held_value(value, ELEMENT, shape.arguments[position])
+        return self.element(value)
+
+    def is_mapping(self, shape: InstanceShape) -> bool:
+        """
+        :param shape: What a collection is.
+        :return: Whether its subscripts are keys.
+        """
+        return any(
+            self.knowledge.classes.is_subclass(shape.class_place, DefinitionPlace(name))
+            for name in MAPPINGS
+        )
+
+    def note_failed_lookup(self, shape: Shape, node: ast.Subscript) -> bool:
+        """
+        Record what a subscript raises when nothing is there.
+
+        :param shape: What is subscripted.
+        :param node: The step.
+        :return: Whether it is a plain collection of the library.
+        """
+        if isinstance(node.slice, ast.Slice):
+            return isinstance(shape, InstanceShape) and shape.class_place.file is None
+        if not isinstance(shape, InstanceShape) or self.is_open(shape):
+            self.note_possible_raise("builtins.LookupError", node)
+            return False
+        if shape.class_place.file is not None:
+            return False
+        name = shape.class_place.qualified_name
+        if name == "os.environ" or name == "re.Match":
+            return False
+        if self.is_mapping(shape):
+            if name not in ("collections.defaultdict", "collections.Counter"):
+                self.note_possible_raise("builtins.KeyError", node)
+            if name == "collections.defaultdict":
+                self.call_unknown(OpenReason.UNKNOWN_CLASS, CallArguments(), node)
+            return True
+        self.note_possible_raise("builtins.IndexError", node)
+        return True
+
+    @visit.register
+    def visit_slice(self, node: ast.Slice) -> Value:
+        """
+        :param node: The bounds of a slice.
+        """
+        given = [
+            self.evaluate(part)
+            for part in (node.lower, node.upper, node.step)
+            if part is not None
+        ]
+        return Value(
+            frozenset((InstanceShape(DefinitionPlace("builtins.slice")),)),
+            sources=frozenset().union(*(value.sources for value in given)),
+        )
+
+    @visit.register
+    def visit_starred(self, node: ast.Starred) -> Value:
+        """
+        :param node: A collection spread into its items.
+        """
+        return self.iterate(self.evaluate(node.value), node)
+
+    # %%% calls
+
+    @visit.register
+    def visit_call(self, node: ast.Call) -> Value:
+        """
+        :param node: A call.
+        """
+        special = self.called_by_syntax(node)
+        if special is not None:
+            return special
+        if isinstance(node.func, ast.Attribute):
+            inherited = self.inherited(node.func)
+            if inherited is None:
+                holder = self.evaluate(node.func.value)
+                arguments = self.arguments(node)
+                return self.call_method(holder, node.func.attr, arguments, node)
+            return self.call(inherited, self.arguments(node), node, node.func.attr)
+        called = (
+            self.name_value(node.func, self.context)
+            if isinstance(node.func, ast.Name)
+            else self.evaluate(node.func)
+        )
+        return self.call(called, self.arguments(node), node)
+
+    def arguments(self, node: ast.Call) -> CallArguments:
+        """
+        :param node: A call.
+        :return: What it passes.
+        """
+        positional: list[Value] = []
+        unpacked: list[Value] = []
+        for written in node.args:
+            if isinstance(written, ast.Starred):
+                unpacked.append(self.evaluate(written))
+            elif unpacked:
+                unpacked.append(self.evaluate(written))
+            else:
+                positional.append(self.evaluate(written))
+        keywords: dict[str, Value] = {}
+        for keyword in node.keywords:
+            value = self.evaluate(keyword.value)
+            if keyword.arg is None:
+                unpacked.append(self.mapped(value, 1))
+            else:
+                keywords[keyword.arg] = value
+        return CallArguments(
+            tuple(positional),
+            keywords,
+            unpacked[0].joined(*unpacked[1:]) if unpacked else None,
+        )
+
+    def outside_path(self, node: ast.expr) -> str | None:
+        """
+        :param node: What is called.
+        :return: Its dotted path outside the commit, ``None`` when it is none.
+        """
+        if isinstance(node, ast.Name) and node.id in self.path.variables:
+            named = self.path.variables[node.id]
+            paths = [
+                shape.path for shape in named.shapes if isinstance(shape, LibraryShape)
+            ]
+            return paths[0] if len(paths) == len(named.shapes) == 1 else None
+        named = self.unit.reader.meaning(node, self.context)
+        if not isinstance(named, NameTarget) or named.file is not None:
+            return None
+        return self.knowledge.library.canonical(named.qualified_name)
+
+    def called_by_syntax(self, node: ast.Call) -> Value | None:
+        """
+        Follow a call that means more than its arguments' values show.
+
+        :param node: The call.
+        :return: What it gives, ``None`` for any other call.
+        """
+        if not isinstance(node.func, (ast.Name, ast.Attribute)):
+            return None
+        path = self.outside_path(node.func)
+        if path == "typing.cast" and len(node.args) == 2:
+            value = self.evaluate(node.args[1])
+            return replace(
+                value,
+                shapes=self.annotated_shapes(node.args[0], self.context),
+                assumptions=value.assumptions | {Assumption.ANNOTATIONS_HOLD},
+            )
+        if path == "dataclasses.replace" and node.args:
+            return self.replace_fields(node)
+        if path == "builtins.super" and not node.args:
+            return self.own_receiver() or Value.unknown(OpenReason.UNKNOWN_CLASS)
+        return None
+
+    def replace_fields(self, node: ast.Call) -> Value:
+        """
+        Follow a call of :func:`dataclasses.replace`, which creates an instance anew.
+
+        :param node: The call.
+        :return: The new instance.
+        """
+        arguments = self.arguments(node)
+        kept = arguments.positional[0]
+        given = CallArguments((), arguments.keywords, self.held_by(kept))
+        classes = [
+            replace(
+                kept, shapes=frozenset((ClassShape(shape.class_place, shape.is_exact),))
+            )
+            for shape in kept.shapes
+            if isinstance(shape, InstanceShape)
+        ]
+        results = [self.call(one, given, node) for one in classes]
+        if len(classes) < len(kept.shapes):
+            results.append(self.call_unknown(OpenReason.UNKNOWN_CLASS, arguments, node))
+        return results[0].joined(*results[1:]).decided_by(self.sources_within(kept))
+
+    def held_by(self, value: Value) -> Value:
+        """
+        :param value: An object.
+        :return: Anything it holds.
+        """
+        return Value(
+            frozenset((UnknownShape(OpenReason.UNKNOWN_CLASS),)),
+            self.reached_through(value.references),
+            self.sources_within(value),
+        )
+
+    # %%% inherited members
+
+    def own_receiver(self) -> Value | None:
+        """
+        What the method being read is bound to, ``None`` outside a method.
+        """
+        unit: CodeUnit | None = self.unit
+        while unit is not None and unit.class_place is None:
+            unit = (
+                None if unit.enclosing is None else self.knowledge.units[unit.enclosing]
+            )
+        if unit is None or isinstance(unit.node, (ast.Module, ast.Lambda)):
+            return None
+        declared = unit.node.args
+        parameters = [*declared.posonlyargs, *declared.args]
+        if not parameters:
+            return None
+        shape = (
+            ClassShape(unit.class_place, is_exact=False)
+            if unit.is_class_method or unit.node.name == "__new__"
+            else InstanceShape(unit.class_place, is_exact=False)
+        )
+        name = parameters[0].arg
+        known = (
+            self.path.variables.get(name)
+            if unit is self.unit
+            else Value(
+                references=frozenset(
+                    (
+                        replace(
+                            UNDECIDED_OBJECT,
+                            origin=EnclosingVariableOrigin(unit.key, name),
+                        ),
+                    )
+                )
+            )
+        )
+        if known is None:
+            return None
+        return replace(known, shapes=frozenset((shape,)))
+
+    def inherited(self, node: ast.Attribute) -> Value | None:
+        """
+        :param node: An attribute read.
+        :return: The member of a base class that ``super()`` gives, ``None`` for any
+            other attribute.
+        """
+        written = node.value
+        if not (
+            isinstance(written, ast.Call)
+            and isinstance(written.func, ast.Name)
+            and self.outside_path(written.func) == "builtins.super"
+        ):
+            return None
+        receiver = self.own_receiver() if not written.args else None
+        if receiver is None:
+            return Value.unknown(OpenReason.UNKNOWN_BASE)
+        shape = next(iter(receiver.shapes))
+        place = shape.class_place
+        classes = self.knowledge.classes
+        found: dict[object, Value] = {}
+        for start in (place, *(one.place for one in classes.subclasses.get(place, ()))):
+            order = list(classes.lookup_order(start))
+            after = next(
+                (
+                    position
+                    for position, one in enumerate(order)
+                    if isinstance(one, ClassEntry) and one.place == place
+                ),
+                None,
+            )
+            if after is None:
+                continue
+            identity, value = self.member_after(
+                order[after + 1 :], shape, receiver, node
+            )
+            found.setdefault(identity, value)
+        if len(found) > 1:
+            self.assume(Assumption.SUBCLASSES_ARE_KNOWN)
+        values = list(found.values())
+        if not values:
+            return Value.unknown(OpenReason.UNKNOWN_BASE)
+        return values[0].joined(*values[1:])
+
+    def member_after(
+        self,
+        order: list[LinearBase],
+        shape: InstanceShape | ClassShape,
+        receiver: Value,
+        node: ast.Attribute,
+    ) -> tuple[object, Value]:
+        """
+        :param order: The classes looked in.
+        :param shape: What the receiver is.
+        :param receiver: The receiver.
+        :param node: The attribute read.
+        :return: The class having the member, and the member.
+        """
+        name = node.attr
+        exact = replace(shape, is_exact=True)
+        for base in order:
+            if isinstance(base, UndecidedBase):
+                return base, (
+                    Value.unknown(OpenReason.UNKNOWN_BASE)
+                    if base.path is None
+                    else Value.of(LibraryShape(f"{base.path}.{name}", receiver))
+                )
+            if isinstance(base, ClassEntry):
+                if name in base.functions and isinstance(shape, ClassShape):
+                    receiver = replace(receiver, shapes=frozenset((shape,)))
+                value = self.member_of_entry(base, exact, receiver, name, node)
+                if value is None and name == "__init__" and base.is_dataclass:
+                    return base, Value.unknown(OpenReason.GENERATED_CODE)
+            else:
+                value = self.member_of_described(base, receiver, name)
+            if value is not None:
+                return (
+                    base.place if isinstance(base, ClassEntry) else base.path
+                ), value
+        described = next(
+            (base.path for base in order if isinstance(base, DescribedBase)), None
+        )
+        if name in ("__init__", "__init_subclass__"):
+            path = f"builtins.object.{name}"
+        elif name == "__new__":
+            path = "builtins.object.__new__"
+        else:
+            path = f"{described or 'builtins.object'}.{name}"
+        return path, Value.of(LibraryShape(path, receiver))
+
+    # %%% operators
+
+    @visit.register
+    def visit_binary(self, node: ast.BinOp) -> Value:
+        """
+        :param node: An operator between two operands.
+        """
+        left = self.evaluate(node.left)
+        right = self.evaluate(node.right)
+        name = BINARY_METHODS[type(node.op)]
+        return self.combine(left, right, name, node, node.op, node.right)
+
+    def combine(
+        self,
+        left: Value,
+        right: Value,
+        name: str,
+        node: ast.AST,
+        operator: ast.operator,
+        divisor: ast.expr,
+    ) -> Value:
+        """
+        Follow a binary operator.
+
+        :param left: Its left operand.
+        :param right: Its right operand.
+        :param name: The name of its method, without underscores.
+        :param node: The step.
+        :param operator: The operator.
+        :param divisor: Its right operand as written.
+        :return: What it gives.
+        """
+        self.note_division(left, operator, divisor, node)
+        given = [
+            self.operate(left, (f"__{name}__",), CallArguments((right,)), node),
+            self.operate(right, (f"__r{name}__",), CallArguments((left,)), node),
+        ]
+        sources = left.sources | right.sources
+        if isinstance(operator, ast.Mod) and TEXT in left.shapes:
+            sources |= self.sources_within(right)
+            self.operate(
+                self.element(right) if right.shapes else right,
+                ("__str__", "__repr__"),
+                CallArguments(),
+                node,
+            )
+        found = [value for value in given if value is not None]
+        shapes: set[Shape] = set()
+        operands = left.shapes | right.shapes
+        if operands and operands <= NUMBERS:
+            shapes |= NUMBERS
+        elif left.shapes and all(
+            isinstance(shape, InstanceShape) and shape.class_place.file is None
+            for shape in left.shapes
+        ):
+            shapes |= left.shapes | {
+                shape
+                for shape in right.shapes
+                if isinstance(shape, InstanceShape) and shape.class_place.file is None
+            }
+        elif not found:
+            shapes.add(UnknownShape(OpenReason.UNKNOWN_CLASS))
+        if shapes:
+            reference = self.created(node, "result")
+            for operand in (left, right):
+                self.put(
+                    (reference,),
+                    ELEMENT,
+                    Value(
+                        references=self.reached_through(operand.references),
+                        sources=operand.sources,
+                    ),
+                )
+            unknown = any(isinstance(shape, UnknownShape) for shape in shapes)
+            found.append(
+                self.settled(
+                    Value(
+                        frozenset(shapes),
+                        frozenset((reference, UNDECIDED_OBJECT))
+                        if unknown
+                        else frozenset((reference,)),
+                        sources,
+                    )
+                )
+            )
+        return found[0].joined(*found[1:]).decided_by(sources)
+
+    def note_division(
+        self,
+        left: Value,
+        operator: ast.operator,
+        divisor: ast.expr,
+        node: ast.AST,
+    ) -> None:
+        """
+        Record that a division may be by zero.
+
+        :param left: What is divided.
+        :param operator: The operator.
+        :param divisor: What it is divided by, as written.
+        :param node: The step.
+        """
+        if not isinstance(operator, DIVISIONS):
+            return
+        if isinstance(divisor, ast.Constant) and divisor.value:
+            return
+        is_number = any(
+            not isinstance(shape, InstanceShape)
+            or shape in NUMBERS
+            or replace(shape, is_exact=True) in NUMBERS
+            or self.is_open(shape)
+            for shape in left.shapes
+        )
+        if is_number:
+            self.note_possible_raise("builtins.ZeroDivisionError", node)
+
+    @visit.register
+    def visit_unary(self, node: ast.UnaryOp) -> Value:
+        """
+        :param node: An operator before one operand.
+        """
+        value = self.evaluate(node.operand)
+        if isinstance(node.op, ast.Not):
+            self.operate(value, TRUTH_METHODS, CallArguments(), node)
+            return Value(frozenset((TRUTH,)), sources=value.sources)
+        given = self.operate(
+            value, (UNARY_METHODS[type(node.op)],), CallArguments(), node
+        )
+        return value if given is None else given.decided_by(value.sources)
+
+    @visit.register
+    def visit_comparison(self, node: ast.Compare) -> Value:
+        """
+        :param node: One or more comparisons in a row.
+        """
+        left = self.evaluate(node.left)
+        sources = set(self.sources_within(left))
+        for operator, written in zip(node.ops, node.comparators, strict=True):
+            right = self.evaluate(written)
+            sources |= self.sources_within(right)
+            name = COMPARISON_METHODS.get(type(operator))
+            if name is not None:
+                self.operate(left, (name,), CallArguments((right,)), node)
+                self.operate(
+                    right, (REFLECTED_METHODS[name],), CallArguments((left,)), node
+                )
+                for held in (left, right):
+                    self.compare_held(held, name, node)
+            elif isinstance(operator, (ast.In, ast.NotIn)):
+                self.look_for(left, right, node)
+            left = right
+        return Value(frozenset((TRUTH,)), sources=frozenset(sources))
+
+    def look_for(self, item: Value, container: Value, node: ast.AST) -> None:
+        """
+        Follow an ``in``.
+
+        :param item: What is looked for.
+        :param container: Where.
+        :param node: The step.
+        """
+        for shape in container.shapes:
+            one = self.instance(shape, container)
+            is_own = isinstance(shape, InstanceShape) and (
+                shape.class_place in self.knowledge.classes.entries
+                or shape.class_place.qualified_name == "os.environ"
+            )
+            if is_own:
+                given = self.operate(
+                    one, ("__contains__",), CallArguments((item,)), node
+                )
+                if given is None:
+                    self.iterate(one, node)
+            elif not isinstance(shape, InstanceShape) or self.is_open(shape):
+                self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+                if isinstance(shape, ArgumentShape):
+                    self.deferred.add(
+                        DeferredUse(shape.name, ArgumentUse.OPERATOR, "__contains__")
+                    )
+            else:
+                self.compare_held(one, "__eq__", node)
+        self.use_as_key(item, node)
+
+    # %%% conditions
+
+    @visit.register
+    def visit_boolean(self, node: ast.BoolOp) -> Value:
+        """
+        :param node: Operands joined by ``and`` or ``or``.
+        """
+        around = self.path
+        is_and = isinstance(node.op, ast.And)
+        found: list[Value] = []
+        ends: list[Path] = []
+        for position, written in enumerate(node.values):
+            is_last = position == len(node.values) - 1
+            value = self.evaluate(written)
+            found.append(value)
+            if is_last:
+                ends.append(self.path)
+                break
+            self.operate(value, TRUTH_METHODS, CallArguments(), written)
+            when_true, when_false = self.narrowed(written, value)
+            ends.append(when_false if is_and else when_true)
+            self.path = when_true if is_and else when_false
+        self.path = around.joined(ends)
+        if not is_and:
+            found = [
+                replace(value, shapes=frozenset(self.exact_shapes(value)))
+                if value is not found[-1]
+                else value
+                for value in found
+            ]
+        joined = found[0].joined(*found[1:])
+        return joined if joined.shapes else found[-1]
+
+    @visit.register
+    def visit_conditional(self, node: ast.IfExp) -> Value:
+        """
+        :param node: A choice between two expressions.
+        """
+        around = self.path
+        when_true, when_false = self.split(node.test)
+        self.path = when_true
+        first = self.evaluate(node.body)
+        end = self.path
+        self.path = when_false
+        second = self.evaluate(node.orelse)
+        self.path = around.joined([end, self.path])
+        return first.joined(second).decided_by(when_true.deciding | when_false.deciding)
+
+    def split(self, test: ast.expr) -> tuple[Path, Path]:
+        """
+        Follow a condition.
+
+        :param test: The condition.
+        :return: The path where it holds, and the path where it does not.
+        """
+        around = self.path
+        if isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
+            when_true, when_false = self.split(test.operand)
+            return when_false, when_true
+        if isinstance(test, ast.BoolOp):
+            is_and = isinstance(test.op, ast.And)
+            left: list[Path] = []
+            for written in test.values:
+                when_true, when_false = self.split(written)
+                left.append(when_false if is_and else when_true)
+                self.path = when_true if is_and else when_false
+            last = self.path
+            together = around.joined(left)
+            return (last, together) if is_and else (together, last)
+        value = self.evaluate(test)
+        self.operate(value, TRUTH_METHODS, CallArguments(), test)
+        return self.narrowed(test, value)
+
+    def narrowed(self, test: ast.expr, value: Value) -> tuple[Path, Path]:
+        """
+        :param test: A condition just evaluated.
+        :param value: What it gave.
+        :return: As :meth:`split`.
+        """
+        sources = self.sources_within(value)
+        when_true = self.path.branch(sources)
+        when_false = self.path.branch(sources)
+        constant = self.constant_truth(test)
+        if constant is not None:
+            when_true.is_conditional = when_false.is_conditional = (
+                self.path.is_conditional
+            )
+            (when_false if constant else when_true).is_reached = False
+            return when_true, when_false
+        if isinstance(test, ast.NamedExpr):
+            test = test.target
+        if isinstance(test, ast.Name):
+            self.narrow(when_true, test, self.without_none)
+        elif isinstance(test, ast.Compare) and len(test.ops) == 1:
+            operator, compared = test.ops[0], test.comparators[0]
+            is_none = isinstance(compared, ast.Constant) and compared.value is None
+            left = (
+                test.left.target if isinstance(test.left, ast.NamedExpr) else test.left
+            )
+            if is_none and isinstance(operator, (ast.Is, ast.Eq)):
+                self.narrow(when_false, left, self.without_none)
+                self.narrow(when_true, left, lambda _shapes: frozenset((NONE_TYPE,)))
+            elif is_none and isinstance(operator, (ast.IsNot, ast.NotEq)):
+                self.narrow(when_true, left, self.without_none)
+                self.narrow(when_false, left, lambda _shapes: frozenset((NONE_TYPE,)))
+        elif isinstance(test, ast.Call) and len(test.args) == 2:
+            self.narrow_by_class(test, when_true, when_false)
+        return when_true, when_false
+
+    def constant_truth(self, test: ast.expr) -> bool | None:
+        """
+        :param test: A condition.
+        :return: What it always gives while a program runs, ``None`` when that may vary.
+        """
+        if isinstance(test, ast.Constant):
+            return bool(test.value)
+        if isinstance(test, (ast.Name, ast.Attribute)):
+            is_checking = self.outside_path(test) == "typing.TYPE_CHECKING"
+            return False if is_checking else None
+        return None
+
+    @staticmethod
+    def without_none(shapes: Shapes) -> Shapes:
+        """
+        :param shapes: What a value may be.
+        :return: The same without ``None``.
+        """
+        return shapes - {NONE_TYPE}
+
+    def narrow(
+        self, path: Path, written: ast.expr, change: Callable[[Shapes], Shapes]
+    ) -> None:
+        """
+        Keep of a variable what a condition leaves.
+
+        :param path: The path where the condition is decided.
+        :param written: What the condition is about.
+        :param change: What gives what is left.
+        """
+        if not isinstance(written, ast.Name) or written.id not in path.variables:
+            return
+        known = path.variables[written.id]
+        left = change(known.shapes)
+        is_settled = not isinstance(
+            self.unit.node, ast.Module
+        ) and written.id not in self.knowledge.names_bound_elsewhere(self.unit)
+        if known.shapes == {NONE_TYPE} and not left and is_settled:
+            self.assume(*known.assumptions)
+            path.is_reached = False
+            return
+        path.variables[written.id] = replace(
+            known,
+            shapes=left or frozenset((UnknownShape(OpenReason.UNKNOWN_CLASS),)),
+        )
+
+    def narrow_by_class(
+        self, test: ast.Call, when_true: Path, when_false: Path
+    ) -> None:
+        """
+        Keep of a variable what a call of :func:`isinstance` leaves.
+
+        :param test: The call.
+        :param when_true: The path where it holds.
+        :param when_false: The path where it does not.
+        """
+        if self.outside_path(test.func) != "builtins.isinstance":
+            return
+        places = self.classes_named(test.args[1])
+        if places is None:
+            return
+        classes = self.knowledge.classes
+
+        def matching(shapes: Shapes) -> Shapes:
+            """
+            :param shapes: What a value may be.
+            :return: What of it is an instance of one of the classes.
+            """
+            found: set[Shape] = set()
+            for shape in shapes:
+                for place in places:
+                    known = (
+                        classes.is_subclass(shape.class_place, place)
+                        if isinstance(shape, InstanceShape)
+                        else None
+                    )
+                    if known:
+                        found.add(shape)
+                    elif not isinstance(shape, InstanceShape) or not shape.is_exact:
+                        found.add(InstanceShape(place, is_exact=False))
+            return frozenset(found)
+
+        def differing(shapes: Shapes) -> Shapes:
+            """
+            :param shapes: What a value may be.
+            :return: What of it is an instance of none of the classes.
+            """
+            return frozenset(
+                shape
+                for shape in shapes
+                if not (
+                    isinstance(shape, InstanceShape)
+                    and any(
+                        classes.is_subclass(shape.class_place, place)
+                        for place in places
+                    )
+                )
+            )
+
+        self.narrow(when_true, test.args[0], matching)
+        self.narrow(when_false, test.args[0], differing)
+
+    def classes_named(self, written: ast.expr) -> tuple[DefinitionPlace, ...] | None:
+        """
+        :param written: One class or several, as :func:`isinstance` and ``except`` take
+            them.
+        :return: Their places, ``None`` when the source does not decide them.
+        """
+        if isinstance(written, ast.Tuple):
+            each = [self.classes_named(one) for one in written.elts]
+            if any(one is None for one in each):
+                return None
+            return tuple(place for one in each for place in one)
+        if isinstance(written, ast.BinOp) and isinstance(written.op, ast.BitOr):
+            left = self.classes_named(written.left)
+            right = self.classes_named(written.right)
+            return None if left is None or right is None else (*left, *right)
+        value = self.evaluate(written)
+        if len(value.shapes) != 1:
+            return None
+        return self.classes_meant(next(iter(value.shapes)))
+
+    def classes_meant(self, shape: Shape) -> tuple[DefinitionPlace, ...] | None:
+        """
+        :param shape: What one class or a tuple of several is.
+        :return: As :meth:`classes_named`.
+        """
+        if isinstance(shape, ClassShape):
+            return (shape.class_place,) if shape.is_exact else None
+        if isinstance(shape, LibraryShape):
+            is_class = shape.path in self.knowledge.library.classes
+            return (DefinitionPlace(shape.path),) if is_class else None
+        is_tuple = (
+            isinstance(shape, InstanceShape)
+            and shape.is_exact
+            and shape.class_place.qualified_name == "builtins.tuple"
+        )
+        if not is_tuple or not all(len(one) == 1 for one in shape.arguments):
+            return None
+        each = [self.classes_meant(next(iter(one))) for one in shape.arguments]
+        if any(one is None for one in each):
+            return None
+        return tuple(place for one in each for place in one)
+
+    # %%% other expressions
+
+    @visit.register
+    def visit_lambda(self, node: ast.Lambda) -> Value:
+        """
+        :param node: A function without a name.
+        """
+        for default in (*node.args.defaults, *node.args.kw_defaults):
+            if default is not None:
+                self.evaluate(default)
+        return self.defined(node, "<lambda>")
+
+    def defined(self, node: ast.AST, name: str) -> Value:
+        """
+        :param node: A function or lambda.
+        :param name: Its name.
+        :return: The function itself.
+        """
+        module = self.unit.reader.module
+        place = DefinitionPlace(
+            self.context.member_path(name).qualified_name(module.path.name),
+            module.file,
+        )
+        key = UnitKey(place, node.lineno, node.col_offset)
+        if key not in self.knowledge.units:
+            return Value.unknown(OpenReason.UNKNOWN_NAME)
+        return Value.of(FunctionShape(key))
+
+    @visit.register
+    def visit_assigning(self, node: ast.NamedExpr) -> Value:
+        """
+        :param node: An expression whose value also gets a name.
+        """
+        value = self.evaluate(node.value)
+        self.bind(node.target, value)
+        return value
+
+    @visit.register
+    def visit_await(self, node: ast.Await) -> Value:
+        """
+        :param node: An expression waiting for a result.
+        """
+        return self.wait_for(self.evaluate(node.value), node)
+
+    @visit.register
+    def visit_yield(self, node: ast.Yield) -> Value:
+        """
+        :param node: An expression giving an item to the caller.
+        """
+        given = Value.of(NONE_TYPE) if node.value is None else self.evaluate(node.value)
+        self.give(given)
+        return Value.unknown(OpenReason.UNKNOWN_CLASS)
+
+    @visit.register
+    def visit_yield_from(self, node: ast.YieldFrom) -> Value:
+        """
+        :param node: An expression giving all items of another to the caller.
+        """
+        self.give(self.iterate(self.evaluate(node.value), node))
+        return Value.unknown(OpenReason.UNKNOWN_CLASS)
+
+    def give(self, value: Value) -> None:
+        """
+        Record what the unit yields.
+
+        :param value: What it yields.
+        """
+        if self.path.is_reached:
+            self.yielded = self.yielded.joined(value.decided_by(self.path.deciding))
+
+    # %%% assigning
+
+    def bind(self, target: ast.expr, value: Value) -> None:
+        """
+        Follow an assignment.
+
+        :param target: What is assigned to.
+        :param value: What it is assigned.
+        """
+        if isinstance(target, ast.Name):
+            self.bind_name(target.id, value, target)
+        elif isinstance(target, ast.Attribute):
+            holder = self.evaluate(target.value)
+            self.assign_attribute(holder, target.attr, value, target)
+        elif isinstance(target, ast.Subscript):
+            self.assign_item(target, value)
+        elif isinstance(target, ast.Starred):
+            self.bind(
+                target.value,
+                self.collection("list", target, [value], (value.shapes,)),
+            )
+        elif isinstance(target, (ast.Tuple, ast.List)):
+            self.unpack(target, value)
+
+    def unpack(self, target: ast.Tuple | ast.List, value: Value) -> None:
+        """
+        Follow the assignment of a collection's elements to several targets.
+
+        :param target: The targets.
+        :param value: The collection.
+        """
+        shapes = [
+            shape
+            for shape in value.shapes
+            if isinstance(shape, InstanceShape)
+            and shape.class_place.qualified_name == "builtins.tuple"
+            and len(shape.arguments) == len(target.elts)
+        ]
+        is_plain = len(shapes) == len(value.shapes) and not any(
+            isinstance(one, ast.Starred) for one in target.elts
+        )
+        if is_plain and shapes:
+            for position, one in enumerate(target.elts):
+                held = frozenset().union(
+                    *(shape.arguments[position] for shape in shapes)
+                )
+                self.bind(one, self.held_value(value, ELEMENT, held))
+            return
+        self.note_possible_raise("builtins.ValueError", target)
+        item = self.iterate(value, target)
+        for one in target.elts:
+            self.bind(one, item)
+
+    def assign_item(self, target: ast.Subscript, value: Value) -> None:
+        """
+        Follow the assignment or deletion of an item.
+
+        :param target: The item.
+        :param value: What it is assigned, nothing when it is deleted.
+        """
+        holder = self.evaluate(target.value)
+        index = self.evaluate(target.slice)
+        name = "__setitem__" if value.is_reached else "__delitem__"
+        self.note_used_as_value(value)
+        given = (index, value) if value.is_reached else (index,)
+        for shape in list(self.exact_shapes(holder)) or holder.shapes:
+            one = self.instance(shape, holder)
+            has_code = isinstance(shape, InstanceShape) and (
+                shape.class_place in self.knowledge.classes.entries
+                or shape.class_place.qualified_name == "os.environ"
+            )
+            if has_code:
+                done = self.operate(one, (name,), CallArguments(given), target)
+                if done is not None:
+                    continue
+            elif isinstance(shape, ArgumentShape):
+                self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+                self.deferred.add(DeferredUse(shape.name, ArgumentUse.OPERATOR, name))
+            elif not isinstance(shape, InstanceShape) or self.is_open(shape):
+                self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+            if not value.is_reached or isinstance(target.slice, ast.Slice):
+                self.note_possible_raise(
+                    "builtins.ValueError"
+                    if isinstance(target.slice, ast.Slice)
+                    else "builtins.LookupError",
+                    target,
+                )
+            elif not (isinstance(shape, InstanceShape) and self.is_mapping(shape)):
+                self.note_possible_raise("builtins.IndexError", target)
+            self.note_change(one, target)
+        self.put(holder.references, ELEMENT, value)
+        self.put(holder.references, ELEMENT, index)
+
+    def bind_name(self, name: str, value: Value, node: ast.AST) -> None:
+        """
+        Follow the assignment of a name.
+
+        :param name: The name.
+        :param value: What it is assigned.
+        :param node: The step assigning it.
+        """
+        if not self.path.is_reached:
+            return
+        value = value.decided_by(self.path.deciding)
+        module = DefinitionPlace(
+            self.unit.reader.module.path.name, self.unit.reader.module.file
+        )
+        if self.class_bodies:
+            place = self.class_bodies[-1].place
+            self.knowledge.add(ModuleValueTopic(self.member_place(place, name)), value)
+            self.knowledge.add(AttributeTopic(name, place), value)
+        elif name in self.unit.global_names:
+            place = self.member_place(module, name)
+            self.note(VariableChange(ModuleValueOrigin(place)), node)
+            self.knowledge.add(ModuleValueTopic(place), value)
+            return
+        elif name in self.unit.nonlocal_names:
+            owner = self.knowledge.owner_of(self.unit, name)
+            if owner is not None:
+                self.note(VariableChange(EnclosingVariableOrigin(owner, name)), node)
+                self.knowledge.add(VariableTopic(owner, name), value)
+            return
+        elif isinstance(self.unit.node, ast.Module):
+            self.knowledge.add(ModuleValueTopic(self.member_place(module, name)), value)
+        elif name in self.unit.local_names and (
+            self.unit.key in self.knowledge.enclosing_units
+        ):
+            self.knowledge.add(VariableTopic(self.unit.key, name), value)
+        self.path.variables[name] = value
+        for block in self.tried_blocks:
+            known = block.assigned.get(name)
+            block.assigned[name] = value if known is None else known.joined(value)
+
+    def annotated_shapes(self, annotation: ast.expr, context: ReadingContext) -> Shapes:
+        """
+        :param annotation: An annotation.
+        :param context: The place it is.
+        :return: What a value so annotated may be.
+        """
+        return TypeReading(
+            self.unit.reader,
+            context,
+            self.knowledge.classes,
+            self.unit.class_place,
+        ).shapes(annotation)

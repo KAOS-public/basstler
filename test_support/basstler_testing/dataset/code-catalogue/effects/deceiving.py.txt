@@ -1,0 +1,272 @@
+"""
+Functions doing something else than a quick reading of them suggests.
+"""
+
+import builtins
+import os
+import sys
+
+COUNT = 0
+
+
+class Quiet:
+    def run(self):
+        """
+        """
+
+
+class Loud(Quiet):
+    def run(self):
+        """
+        calls: deceiving.counts
+        reads: deceiving.COUNT
+        changes: deceiving.COUNT
+        """
+        counts()
+
+
+def counts():
+    """
+    reads: deceiving.COUNT
+    changes: deceiving.COUNT
+    """
+    global COUNT
+    COUNT += 1
+
+
+def does_nothing():
+    """
+    """
+
+
+def replaces_a_method():
+    """
+    changes: field deceiving.Quiet.later of deceiving.Quiet
+    """
+    Quiet.later = counts
+
+
+def is_bound_again():
+    """
+    """
+
+
+is_bound_again = counts
+
+
+def calls_the_name_bound_again():
+    """
+    calls: deceiving.counts?, deceiving.is_bound_again?
+    reads: deceiving.COUNT?, deceiving.is_bound_again
+    changes: deceiving.COUNT?
+    """
+    is_bound_again()
+
+
+def assigns_by_name(thing: Quiet):
+    """
+    calls: builtins.setattr
+    changes: field deceiving.Quiet.volume of argument thing
+    """
+    setattr(thing, "volume", 3)
+
+
+def assigns_by_a_computed_name(thing: Quiet, name: str):
+    """
+    calls: builtins.setattr
+    changes: argument thing
+    open: computed
+    """
+    setattr(thing, name, 3)
+
+
+def calls_by_name(thing: Quiet):
+    """
+    calls: builtins.getattr, deceiving.Loud.run, deceiving.Quiet.run
+    reads: deceiving.COUNT
+    changes: deceiving.COUNT
+    """
+    getattr(thing, "run")()
+
+
+def runs_text(text: str):
+    """
+    calls: builtins.exec
+    open: computed
+    """
+    exec(text)
+
+
+def makes_a_class():
+    """
+    calls: builtins.type
+    open: generated code
+    """
+    return type("Made", (), {})()
+
+
+def fills_a_default(items=[]):
+    """
+    open: unknown class append
+    """
+    items.append(1)
+
+
+def changes_what_its_argument_shares(rows: list[list]):
+    """
+    calls: builtins.list, builtins.list.append
+    changes: something held by argument rows
+    raises: builtins.IndexError or a subclass?
+    """
+    copy = list(rows)
+    copy[0].append(1)
+
+
+def changes_a_slice(items: list[list]):
+    """
+    calls: builtins.list.append
+    """
+    part = items[:]
+    part.append([])
+
+
+def changes_through_a_tuple(items: list):
+    """
+    calls: builtins.list.append
+    changes: argument items
+    """
+    first, _second = items, 2
+    first.append(1)
+
+
+def changes_through_a_field(items: list):
+    """
+    reads: field held of an object it creates?
+    open: unknown class append
+    """
+    holder = Quiet()
+    holder.held = items
+    holder.held.append(1)
+
+
+def hides_a_change_in_a_comprehension(target: list):
+    """
+    calls: builtins.list.append, builtins.range
+    changes: argument target
+    """
+    return [target.append(number) for number in range(3)]
+
+
+def hides_a_change_in_a_default(target: list):
+    """
+    calls: builtins.list.append
+    changes: argument target
+    """
+
+    def inner(given=target.append(1)):
+        """
+        """
+        return given
+
+    return inner
+
+
+def shadows_a_builtin(print):
+    """
+    open: calls an argument print
+    """
+    print("hello")
+
+
+def writes_to_standard_output():
+    """
+    calls: io.IOBase.write
+    changes: streams
+    raises: builtins.OSError or a subclass?, builtins.UnicodeEncodeError or a subclass?, builtins.ValueError or a subclass?
+    """
+    sys.stdout.write("hello")
+
+
+def changes_directory(path: str):
+    """
+    calls: os.chdir
+    changes: interpreter
+    raises: builtins.OSError or a subclass?
+    """
+    os.chdir(path)
+
+
+def uses_a_module_of_builtins():
+    """
+    calls: builtins.print
+    changes: streams
+    raises: builtins.OSError or a subclass?, builtins.UnicodeEncodeError or a subclass?, builtins.ValueError or a subclass?
+    """
+    builtins.print("hello")
+
+
+class Proxy:
+    def __getattr__(self, name):
+        """
+        calls: deceiving.counts
+        reads: deceiving.COUNT
+        changes: deceiving.COUNT
+        """
+        counts()
+
+    def __setattr__(self, name, value):
+        """
+        calls: deceiving.counts
+        reads: deceiving.COUNT
+        changes: deceiving.COUNT
+        """
+        counts()
+
+    def __del__(self):
+        """
+        calls: deceiving.counts
+        reads: deceiving.COUNT
+        changes: deceiving.COUNT
+        """
+        counts()
+
+
+def assigns_to_a_proxy(proxy: Proxy):
+    """
+    calls: deceiving.Proxy.__setattr__
+    reads: deceiving.COUNT
+    changes: deceiving.COUNT
+    """
+    proxy.anything = 1
+
+
+def reads_from_a_proxy(proxy: Proxy):
+    """
+    calls: deceiving.Proxy.__getattr__
+    reads: deceiving.COUNT
+    changes: deceiving.COUNT
+    """
+    return proxy.anything
+
+
+class Descriptor:
+    def __get__(self, instance, owner):
+        """
+        calls: deceiving.counts
+        reads: deceiving.COUNT
+        changes: deceiving.COUNT
+        """
+        counts()
+
+
+class Described:
+    field = Descriptor()
+
+
+def reads_through_a_descriptor(thing: Described):
+    """
+    calls: deceiving.Descriptor.__get__
+    reads: deceiving.COUNT
+    changes: deceiving.COUNT
+    """
+    return thing.field

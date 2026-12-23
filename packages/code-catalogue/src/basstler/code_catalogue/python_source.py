@@ -231,6 +231,13 @@ class ParsedSource:
     """
 
     @cached_property
+    def lines(self) -> tuple[str, ...]:
+        """
+        The text of each line, as Python counts them.
+        """
+        return tuple(self.text.replace("\r\n", "\n").replace("\r", "\n").split("\n"))
+
+    @cached_property
     def tree(self) -> ast.Module:
         """
         The file's syntax tree.

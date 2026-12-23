@@ -1,0 +1,234 @@
+"""
+What functions change.
+"""
+
+import os
+from dataclasses import dataclass, field
+
+COUNT = 0
+REGISTRY = []
+
+
+def rebinds_a_module_value():
+    """
+    reads: changes.COUNT
+    changes: changes.COUNT
+    """
+    global COUNT
+    COUNT += 1
+
+
+def fills_a_module_list(item):
+    """
+    calls: builtins.list.append
+    reads: changes.REGISTRY
+    changes: changes.REGISTRY
+    """
+    REGISTRY.append(item)
+
+
+def adds(first: int, second: int):
+    return first + second
+
+
+def fills_its_own_list():
+    """
+    calls: builtins.list.append, builtins.range
+    """
+    found = []
+    for number in range(3):
+        found.append(number)
+    return found
+
+
+def fills(target: list, item):
+    """
+    calls: builtins.list.append
+    changes: argument target
+    """
+    target.append(item)
+
+
+def fills_its_argument_through_another(items: list):
+    """
+    calls: changes.fills
+    changes: argument items
+    """
+    fills(items, 1)
+
+
+def fills_its_own_list_through_another():
+    """
+    calls: changes.fills
+    """
+    mine = []
+    fills(mine, 1)
+    return mine
+
+
+def fills_what_is_kept_in_its_argument(rows: dict[str, list]):
+    """
+    calls: builtins.list.append
+    changes: something held by argument rows
+    raises: builtins.KeyError or a subclass?
+    """
+    rows["first"].append(1)
+
+
+def fills_an_alias(items: list):
+    """
+    calls: builtins.list.append
+    changes: argument items
+    """
+    other = items
+    other.append(1)
+
+
+def fills_a_list_holding_its_argument(items: list):
+    """
+    calls: builtins.list.append
+    changes: argument items
+    """
+    box = [items]
+    for held in box:
+        held.append(1)
+
+
+def extends_in_place(items: list, more: list):
+    """
+    changes: argument items
+    """
+    items += more
+
+
+def assigns_an_item(items: dict, key: str):
+    """
+    changes: argument items
+    """
+    items[key] = 1
+
+
+def calls_an_unknown_method(target):
+    """
+    open: unknown class append
+    """
+    target.append(1)
+
+
+def counter():
+    """
+    """
+    number = 0
+
+    def count():
+        """
+        reads: variable number of changes.counter
+        changes: variable number of changes.counter
+        """
+        nonlocal number
+        number += 1
+        return number
+
+    return count
+
+
+@dataclass
+class Basket:
+    owner: str
+    items: list[str] = field(default_factory=list)
+
+    def add(self, item: str):
+        """
+        calls: builtins.list.append
+        reads: field changes.Basket.items of argument self
+        changes: something held by argument self
+        """
+        self.items.append(item)
+        return self
+
+    @property
+    def size(self) -> int:
+        """
+        calls: builtins.len
+        reads: field changes.Basket.items of argument self
+        """
+        return len(self.items)
+
+    @size.setter
+    def size(self, value: int):
+        """
+        calls: builtins.str
+        changes: field changes.Basket.owner of argument self
+        """
+        self.owner = str(value)
+
+
+def renames(basket: Basket):
+    """
+    changes: field changes.Basket.owner of argument basket
+    """
+    basket.owner = "someone"
+
+
+def runs_a_setter(basket: Basket):
+    """
+    calls: changes.Basket.size
+    changes: field changes.Basket.owner of argument basket
+    """
+    basket.size = 3
+
+
+def reads_a_property(basket: Basket):
+    """
+    calls: changes.Basket.size
+    reads: field changes.Basket.items of argument basket
+    """
+    return basket.size
+
+
+def makes_a_basket():
+    """
+    calls: builtins.list, changes.Basket.add
+    reads: field changes.Basket.items of an object it creates
+    """
+    return Basket("someone").add("apple")
+
+
+def keeps_its_argument(items: list):
+    """
+    calls: changes.Basket.add
+    reads: field changes.Basket.items of an object it creates
+    changes: argument items?, something held by argument items?
+    """
+    basket = Basket("someone", items)
+    basket.add("pear")
+
+
+def sets_the_environment(name: str):
+    """
+    calls: os.environ.__setitem__
+    changes: environment
+    raises: builtins.ValueError or a subclass?
+    """
+    os.environ[name] = "1"
+
+
+def writes_a_file(path: str):
+    """
+    calls: builtins.open, io.IOBase.__enter__, io.IOBase.__exit__, io.IOBase.write
+    reads: files
+    changes: files
+    raises: builtins.LookupError or a subclass?, builtins.OSError or a subclass?, builtins.ValueError or a subclass?
+    """
+    with open(path, "w") as file:
+        file.write("text")
+
+
+def reads_a_file(path: str):
+    """
+    calls: builtins.open, io.IOBase.__enter__, io.IOBase.__exit__, io.IOBase.read
+    reads: files
+    raises: builtins.LookupError or a subclass?, builtins.OSError or a subclass?, builtins.ValueError or a subclass?
+    """
+    with open(path) as file:
+        return file.read()

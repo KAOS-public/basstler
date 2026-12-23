@@ -88,9 +88,18 @@ class SampleCommits:
         :param tree: A project's files, each named with a further ``.txt``.
         :return: The catalogue of a commit of them, made in a repository there.
         """
+        return cls.reader_of(directory, tree).catalogue()
+
+    @classmethod
+    def reader_of(cls, directory: Path, tree: Path) -> CommitCatalogueReader:
+        """
+        :param directory: An empty directory.
+        :param tree: A project's files, each named with a further ``.txt``.
+        :return: The reader of a commit of them, made in a repository there.
+        """
         git = cls.empty_repository(directory)
         commit = git.commit_files(None, cls.snippets_in(tree), "Files")
-        return CommitCatalogueReader.at_revision(git, commit).catalogue()
+        return CommitCatalogueReader.at_revision(git, commit)
 
     @classmethod
     def snippets_in(cls, tree: Path) -> dict[str, str]:

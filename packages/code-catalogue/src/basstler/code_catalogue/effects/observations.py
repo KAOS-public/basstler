@@ -1,0 +1,597 @@
+"""
+What reading one unit alone finds: its effects, its calls and what it leaves open.
+"""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
+from enum import StrEnum
+
+from basstler.code_catalogue.effects.certainty import (
+    Assumption,
+    Certainty,
+    OpenReason,
+)
+from basstler.code_catalogue.effects.values import (
+    ObjectReference,
+    Origin,
+    UnitKey,
+    Value,
+    ValueSource,
+    WorldPart,
+)
+from basstler.code_catalogue.python_source import LineSpan
+from basstler.code_catalogue.references import DefinitionPlace
+
+# %% handlers
+
+
+@dataclass(frozen=True, slots=True)
+class Handler:
+    """
+    An ``except`` clause.
+    """
+
+    caught: tuple[DefinitionPlace, ...] | None
+    """
+    The classes it names, ``None`` when the source does not decide them.
+    """
+
+    raises_again: bool = False
+    """
+    Whether some path through it raises what it caught.
+    """
+
+
+@dataclass(frozen=True, slots=True)
+class Guard:
+    """
+    What stands between a step and the code outside a ``try`` or ``with`` around it.
+    """
+
+    handlers: tuple[Handler, ...] = ()
+    """
+    Its handlers, in order.
+    """
+
+    may_discard: bool = False
+    """
+    Whether something else may keep an exception from leaving.
+    """
+
+
+# %% effects
+
+
+class Aspect(StrEnum):
+    """
+    One part of what a function does.
+    """
+
+    CALLS = "calls"
+    """
+    What it calls.
+    """
+
+    READS = "reads"
+    """
+    What it reads.
+    """
+
+    CHANGES = "changes"
+    """
+    What it changes.
+    """
+
+    RAISES = "raises"
+    """
+    What it raises.
+    """
+
+
+EVERY_ASPECT = frozenset(Aspect)
+"""
+All that an unknown call leaves open.
+"""
+
+
+@dataclass(frozen=True, slots=True)
+class Effect(ABC):
+    """
+    Something a step reads, changes or raises.
+    """
+
+    @property
+    @abstractmethod
+    def aspect(self) -> Aspect:
+        """
+        The part of what a function does it belongs to.
+        """
+
+    @property
+    @abstractmethod
+    def description(self) -> str:
+        """
+        What is read, changed or raised, in words.
+        """
+
+
+@dataclass(frozen=True, slots=True)
+class SourceRead(Effect):
+    """
+    A field, module value, enclosing variable or part of the outside world read.
+    """
+
+    source: ValueSource
+    """
+    What is read.
+    """
+
+    holder: ObjectReference | None = None
+    """
+    The object holding a field read, ``None`` for anything else.
+    """
+
+    @property
+    def aspect(self) -> Aspect:
+        return Aspect.READS
+
+    @property
+    def description(self) -> str:
+        read = self.source.description
+        return read if self.holder is None else f"{read} of {self.holder.description}"
+
+
+@dataclass(frozen=True, slots=True)
+class ObjectChange(Effect):
+    """
+    A change of an object.
+    """
+
+    changed: ObjectReference
+    """
+    The object.
+    """
+
+    field: DefinitionPlace | None = None
+    """
+    The field changed, ``None`` for the object's own content, as of a list.
+    """
+
+    @property
+    def aspect(self) -> Aspect:
+        return Aspect.CHANGES
+
+    @property
+    def description(self) -> str:
+        changed = self.changed.description
+        if self.field is None:
+            return changed
+        return f"field {self.field.qualified_name} of {changed}"
+
+
+@dataclass(frozen=True, slots=True)
+class VariableChange(Effect):
+    """
+    A new value for a variable outside the unit.
+    """
+
+    variable: Origin
+    """
+    The variable.
+    """
+
+    @property
+    def aspect(self) -> Aspect:
+        return Aspect.CHANGES
+
+    @property
+    def description(self) -> str:
+        return self.variable.description
+
+
+@dataclass(frozen=True, slots=True)
+class WorldChange(Effect):
+    """
+    A change of the outside world.
+    """
+
+    part: WorldPart
+    """
+    Which part.
+    """
+
+    @property
+    def aspect(self) -> Aspect:
+        return Aspect.CHANGES
+
+    @property
+    def description(self) -> str:
+        return self.part.value
+
+
+@dataclass(frozen=True, slots=True)
+class ExceptionRaised(Effect):
+    """
+    An exception raised.
+    """
+
+    class_place: DefinitionPlace
+    """
+    Its class.
+    """
+
+    is_exact: bool = True
+    """
+    Whether it is no instance of a subclass.
+    """
+
+    @property
+    def aspect(self) -> Aspect:
+        return Aspect.RAISES
+
+    @property
+    def description(self) -> str:
+        name = self.class_place.qualified_name
+        return name if self.is_exact else f"{name} or a subclass"
+
+
+# %% what is left open
+
+
+@dataclass(frozen=True, slots=True)
+class Gap:
+    """
+    Something a step may do that the source does not decide.
+    """
+
+    reason: OpenReason
+    """
+    Why it is open.
+    """
+
+    aspects: frozenset[Aspect] = EVERY_ASPECT
+    """
+    What it leaves open.
+    """
+
+    called_name: str | None = None
+    """
+    The method it calls on something of unknown class, or the dotted path of what it
+    calls outside the commit; ``None`` when even the name is open.
+    """
+
+    may_call_back: bool = True
+    """
+    Whether what it calls can reach code of the commit no name given here tells of.
+    """
+
+    argument: str | None = None
+    """
+    The parameter a caller's argument for which decides it, ``None`` when none does.
+    """
+
+
+# %% where and how certain
+
+
+@dataclass(frozen=True, slots=True)
+class Spot:
+    """
+    A place in the source.
+    """
+
+    lines: LineSpan
+    """
+    Its lines.
+    """
+
+    column: int
+    """
+    The column it starts at.
+    """
+
+    end_column: int
+    """
+    The column it ends before, on its last line.
+    """
+
+
+@dataclass(frozen=True, slots=True)
+class Occurrence:
+    """
+    How one step comes to happen.
+    """
+
+    spot: Spot
+    """
+    Where it is.
+    """
+
+    certainty: Certainty
+    """
+    How certain it is that the unit can come to do it.
+    """
+
+    guards: tuple[Guard, ...] = ()
+    """
+    What stands around it, innermost first.
+    """
+
+    @property
+    def rank(self) -> tuple[tuple[int, int, int], int, int, int]:
+        """
+        Its place among the occurrences of one thing, the most telling first.
+        """
+        return (
+            self.certainty.rank,
+            len(self.guards),
+            self.spot.lines.first,
+            self.spot.column,
+        )
+
+
+# %% calls
+
+
+@dataclass(frozen=True, slots=True)
+class PassedValue:
+    """
+    What a call hands to one parameter.
+    """
+
+    references: frozenset[ObjectReference] = frozenset()
+    """
+    The objects it may be.
+    """
+
+    held: frozenset[ObjectReference] = frozenset()
+    """
+    The objects reached through it.
+    """
+
+    is_open: bool = True
+    """
+    Whether it may be something of unknown class besides the caller's own parameters.
+    """
+
+    parameters: frozenset[str] = frozenset()
+    """
+    The caller's own parameters of unknown class it may be.
+    """
+
+    certainty: Certainty = field(default_factory=Certainty.resting_on)
+    """
+    How certain it is to be any one of the objects.
+    """
+
+    @property
+    def certainty_within(self) -> Certainty:
+        """
+        How certain any one object reached through it is the one a step handles.
+        """
+        reasons = (OpenReason.UNKNOWN_OBJECT,) if len(self.held) > 1 else ()
+        return self.certainty.combined_with(Certainty.resting_on((), reasons))
+
+
+@dataclass(frozen=True, slots=True)
+class CallEdge:
+    """
+    A call of a unit of the commit.
+    """
+
+    callee: UnitKey
+    """
+    The unit called.
+    """
+
+    arguments: tuple[tuple[str, PassedValue], ...] = ()
+    """
+    What each parameter receives.
+    """
+
+    variables: tuple[tuple[str, PassedValue], ...] = ()
+    """
+    What each variable of the caller the unit sees as an enclosing one holds.
+    """
+
+    through: UnitKey | None = None
+    """
+    The unit of the commit that makes the call with what the caller gave it, ``None``
+    when the caller makes it itself.
+    """
+
+
+@dataclass(frozen=True, slots=True)
+class OutsideCall:
+    """
+    A call of something outside the commit.
+    """
+
+    path: str
+    """
+    Its dotted path.
+    """
+
+
+# %% what a caller resolves
+
+
+class ArgumentUse(StrEnum):
+    """
+    What a function does with an argument of unknown class.
+    """
+
+    CALL = "call"
+    """
+    Calls it.
+    """
+
+    ITERATE = "iterate"
+    """
+    Iterates over it.
+    """
+
+    ENTER = "enter"
+    """
+    Uses it in a ``with`` statement.
+    """
+
+    AWAIT = "await"
+    """
+    Awaits it.
+    """
+
+    METHOD = "method"
+    """
+    Calls one of its methods.
+    """
+
+    OPERATOR = "operator"
+    """
+    Applies an operator, whose method may be missing.
+    """
+
+    ATTRIBUTE = "attribute"
+    """
+    Reads one of its attributes, which may be a property.
+    """
+
+    CHANGE_IN_PLACE = "change in place"
+    """
+    Applies an augmented assignment, which changes some objects and replaces others.
+    """
+
+
+@dataclass(frozen=True, slots=True)
+class DeferredUse:
+    """
+    A use of an argument, which its class at each caller decides.
+    """
+
+    argument: str
+    """
+    The parameter's name.
+    """
+
+    use: ArgumentUse
+    """
+    What is done with it.
+    """
+
+    name: str | None = None
+    """
+    The method or attribute used, ``None`` for the other uses.
+    """
+
+
+@dataclass(frozen=True, slots=True)
+class StoredValue:
+    """
+    Something put into an object that outlives the unit.
+    """
+
+    target: Origin
+    """
+    Where the object comes from.
+    """
+
+    attribute: str | None
+    """
+    The attribute it is put in, ``None`` for an element or an unknown attribute.
+    """
+
+    value: Value
+    """
+    What is put there.
+    """
+
+
+@dataclass(frozen=True)
+class UnitSummary:
+    """
+    What a caller needs to know of a unit to read on after calling it.
+    """
+
+    result: Value = field(default_factory=Value)
+    """
+    What it returns, the objects it creates all under one origin; nothing when it is not
+    seen to return.
+    """
+
+    held: Value = field(default_factory=Value)
+    """
+    What the objects it creates and returns hold.
+    """
+
+    elements: Value = field(default_factory=Value)
+    """
+    What a generator gives.
+    """
+
+    stored: frozenset[StoredValue] = frozenset()
+    """
+    What it puts into objects its caller gave it, or into module values.
+    """
+
+    deferred: frozenset[DeferredUse] = frozenset()
+    """
+    What it does with arguments of unknown class.
+    """
+
+
+@dataclass
+class Observations:
+    """
+    Everything the reading of one unit has found so far.
+    """
+
+    calls: dict[tuple[CallEdge, tuple[Guard, ...]], Occurrence] = field(
+        default_factory=dict
+    )
+    """
+    Each call of the commit's code, apart by what stands around it.
+    """
+
+    prepared: dict[UnitKey, Occurrence] = field(default_factory=dict)
+    """
+    Each generator or coroutine function called, which runs only later.
+    """
+
+    outside_calls: dict[OutsideCall, Occurrence] = field(default_factory=dict)
+    """
+    Each call of something outside the commit.
+    """
+
+    effects: dict[tuple[Effect, tuple[Guard, ...]], Occurrence] = field(
+        default_factory=dict
+    )
+    """
+    Each effect, exceptions apart by what stands around them.
+    """
+
+    gaps: dict[tuple[Gap, tuple[Guard, ...]], Occurrence] = field(default_factory=dict)
+    """
+    Everything left open, apart by what stands around it.
+    """
+
+    assumptions: set[Assumption] = field(default_factory=set)
+    """
+    What must hold for nothing else to happen.
+    """
+
+    @staticmethod
+    def keep[Key](
+        found: dict[Key, Occurrence], key: Key, occurrence: Occurrence
+    ) -> None:
+        """
+        Keep the most telling occurrence of something.
+
+        :param found: What is found so far.
+        :param key: The thing.
+        :param occurrence: Another occurrence of it.
+        """
+        known = found.get(key)
+        if known is None or occurrence.rank < known.rank:
+            found[key] = occurrence

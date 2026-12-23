@@ -27,6 +27,19 @@ class CatalogueProjectLocation(ProjectFile):
     """
 
 
+class CodeCatalogueFile(PackageFile):
+    """
+    The files the code catalogue ships beside its modules.
+    """
+
+    LIBRARY = INSTALLED_PACKAGE.shipped(
+        Path("code_catalogue") / "effects" / "library.toml"
+    )
+    """
+    What the functions of the standard library do.
+    """
+
+
 class RecordModule(PackageFile):
     """
     The modules declaring the records the documents hold, in the order the page

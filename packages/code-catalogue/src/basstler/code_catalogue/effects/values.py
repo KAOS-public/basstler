@@ -1,0 +1,588 @@
+"""
+What the source shows about a value: its class, where it comes from, and what decides
+it.
+"""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
+from enum import StrEnum
+
+from basstler.code_catalogue.effects.certainty import (
+    Assumption,
+    Certainty,
+    OpenReason,
+)
+from basstler.code_catalogue.references import DefinitionPlace
+
+# %% where an object comes from
+
+
+@dataclass(frozen=True, slots=True)
+class Origin(ABC):
+    """
+    Where an object a function handles comes from.
+    """
+
+    @property
+    @abstractmethod
+    def description(self) -> str:
+        """
+        The object in words.
+        """
+
+
+@dataclass(frozen=True, slots=True)
+class ArgumentOrigin(Origin):
+    """
+    An argument of the function read.
+    """
+
+    name: str
+    """
+    The parameter's name.
+    """
+
+    @property
+    def description(self) -> str:
+        return f"argument {self.name}"
+
+
+@dataclass(frozen=True, slots=True)
+class ModuleValueOrigin(Origin):
+    """
+    A value a module or class of the commit binds.
+    """
+
+    place: DefinitionPlace
+    """
+    Its qualified name and file.
+    """
+
+    @property
+    def description(self) -> str:
+        return self.place.qualified_name
+
+
+@dataclass(frozen=True, slots=True)
+class EnclosingVariableOrigin(Origin):
+    """
+    A variable of a function around the one read.
+    """
+
+    unit: UnitKey
+    """
+    The function binding it.
+    """
+
+    name: str
+    """
+    The variable's name.
+    """
+
+    @property
+    def description(self) -> str:
+        return f"variable {self.name} of {self.unit.place.qualified_name}"
+
+
+@dataclass(frozen=True, slots=True)
+class CreatedOrigin(Origin):
+    """
+    The function read, or what it calls, creates the object while it runs.
+    """
+
+    site: int
+    """
+    A number telling apart the expressions of the function that create objects.
+    """
+
+    @property
+    def description(self) -> str:
+        return "an object it creates"
+
+
+@dataclass(frozen=True, slots=True)
+class UndecidedOrigin(Origin):
+    """
+    The source does not decide it.
+    """
+
+    @property
+    def description(self) -> str:
+        return "an unknown object"
+
+
+@dataclass(frozen=True, slots=True)
+class ObjectReference:
+    """
+    An object by where it comes from.
+    """
+
+    origin: Origin
+    """
+    Where it comes from.
+    """
+
+    is_within: bool = False
+    """
+    Whether it is held by the object of that origin instead of being it.
+    """
+
+    @property
+    def description(self) -> str:
+        """
+        The object in words.
+        """
+        origin = self.origin.description
+        return f"something held by {origin}" if self.is_within else origin
+
+
+UNDECIDED_OBJECT = ObjectReference(UndecidedOrigin())
+"""
+An object of unknown origin.
+"""
+
+
+# %% what decides a value
+
+
+@dataclass(frozen=True, slots=True)
+class ValueSource(ABC):
+    """
+    Something outside a function that may decide a value in it.
+    """
+
+    @property
+    @abstractmethod
+    def description(self) -> str:
+        """
+        The thing in words.
+        """
+
+
+@dataclass(frozen=True, slots=True)
+class ArgumentSource(ValueSource):
+    """
+    An argument.
+    """
+
+    name: str
+    """
+    The parameter's name.
+    """
+
+    @property
+    def description(self) -> str:
+        return f"argument {self.name}"
+
+
+@dataclass(frozen=True, slots=True)
+class FieldSource(ValueSource):
+    """
+    A field of an object the function did not create.
+    """
+
+    field: DefinitionPlace
+    """
+    The qualified name and file of the field; a bare name where the class is unknown.
+    """
+
+    @property
+    def description(self) -> str:
+        return f"field {self.field.qualified_name}"
+
+
+@dataclass(frozen=True, slots=True)
+class ModuleValueSource(ValueSource):
+    """
+    A value a module or class binds.
+    """
+
+    place: DefinitionPlace
+    """
+    Its qualified name and file.
+    """
+
+    @property
+    def description(self) -> str:
+        return self.place.qualified_name
+
+
+@dataclass(frozen=True, slots=True)
+class EnclosingVariableSource(ValueSource):
+    """
+    A variable of a function around it.
+    """
+
+    unit: UnitKey
+    """
+    The function binding it.
+    """
+
+    name: str
+    """
+    The variable's name.
+    """
+
+    @property
+    def description(self) -> str:
+        return f"variable {self.name} of {self.unit.place.qualified_name}"
+
+
+class WorldPart(StrEnum):
+    """
+    A part of the world outside the program's own objects.
+    """
+
+    FILES = "files"
+    """
+    Files and directories.
+    """
+
+    ENVIRONMENT = "environment"
+    """
+    Environment variables.
+    """
+
+    PROCESSES = "processes"
+    """
+    Other programs, which may do anything themselves.
+    """
+
+    NETWORK = "network"
+    """
+    Other computers.
+    """
+
+    CLOCK = "clock"
+    """
+    The time.
+    """
+
+    RANDOMNESS = "randomness"
+    """
+    Random numbers and identifiers.
+    """
+
+    STREAMS = "streams"
+    """
+    The standard input, output and error, and the log.
+    """
+
+    INTERPRETER = "interpreter"
+    """
+    The state of Python itself: loaded modules, the working directory, warnings.
+    """
+
+
+@dataclass(frozen=True, slots=True)
+class WorldSource(ValueSource):
+    """
+    A part of the outside world.
+    """
+
+    part: WorldPart
+    """
+    Which part.
+    """
+
+    @property
+    def description(self) -> str:
+        return self.part.value
+
+
+# %% what is known of a value's class
+
+
+@dataclass(frozen=True, slots=True)
+class Shape:
+    """
+    One thing a value may be.
+    """
+
+
+Shapes = frozenset[Shape]
+"""
+Everything a value may be.
+"""
+
+
+@dataclass(frozen=True, slots=True)
+class UnitKey:
+    """
+    One piece of code that runs as a whole: a module, function, lambda or generator
+    expression.
+    """
+
+    place: DefinitionPlace
+    """
+    Its qualified name and file.
+    """
+
+    line: int = 0
+    """
+    The line it starts at, none for a module.
+    """
+
+    column: int = 0
+    """
+    The column it starts at.
+    """
+
+
+@dataclass(frozen=True, slots=True)
+class InstanceShape(Shape):
+    """
+    An instance of a class.
+    """
+
+    class_place: DefinitionPlace
+    """
+    The class.
+    """
+
+    arguments: tuple[Shapes, ...] = ()
+    """
+    What it is annotated to hold, one for each type argument.
+    """
+
+    is_exact: bool = True
+    """
+    Whether it is no instance of a subclass.
+    """
+
+
+@dataclass(frozen=True, slots=True)
+class ClassShape(Shape):
+    """
+    A class.
+    """
+
+    class_place: DefinitionPlace
+    """
+    The class.
+    """
+
+    is_exact: bool = True
+    """
+    Whether it is no subclass of it.
+    """
+
+
+@dataclass(frozen=True, slots=True)
+class FunctionShape(Shape):
+    """
+    A function of the commit.
+    """
+
+    unit: UnitKey
+    """
+    The function.
+    """
+
+    receiver: Value | None = None
+    """
+    The object or class it is bound to as a method.
+    """
+
+
+@dataclass(frozen=True, slots=True)
+class ModuleShape(Shape):
+    """
+    A module.
+    """
+
+    place: DefinitionPlace
+    """
+    The module.
+    """
+
+
+@dataclass(frozen=True, slots=True)
+class LibraryShape(Shape):
+    """
+    Something outside the commit named by its path.
+    """
+
+    path: str
+    """
+    Its dotted path.
+    """
+
+    receiver: Value | None = None
+    """
+    The object it is bound to as a method.
+    """
+
+
+class Suspension(StrEnum):
+    """
+    What starts code that a call only prepares.
+    """
+
+    ITERATION = "iteration"
+    """
+    A generator runs as its values are asked for.
+    """
+
+    AWAITING = "awaiting"
+    """
+    A coroutine runs when awaited.
+    """
+
+    ENTERING = "entering"
+    """
+    A generator made a context manager runs around the ``with`` block.
+    """
+
+
+@dataclass(frozen=True, slots=True)
+class SuspendedShape(Shape):
+    """
+    A call of the commit's code that has not run yet.
+    """
+
+    unit: UnitKey
+    """
+    The code.
+    """
+
+    suspension: Suspension
+    """
+    What runs it.
+    """
+
+    site: int | None
+    """
+    The expression of the function read that prepared it, whose arguments are known;
+    ``None`` when another function did.
+    """
+
+
+@dataclass(frozen=True, slots=True)
+class ArgumentShape(Shape):
+    """
+    Whatever the caller passes, for a parameter without an annotation.
+    """
+
+    name: str
+    """
+    The parameter's name.
+    """
+
+
+@dataclass(frozen=True, slots=True)
+class UnknownShape(Shape):
+    """
+    Something of unknown class.
+    """
+
+    reason: OpenReason
+    """
+    Why it is unknown.
+    """
+
+
+# %% values
+
+
+@dataclass(frozen=True, slots=True)
+class Value:
+    """
+    What the source shows about a value.
+    """
+
+    shapes: Shapes = frozenset()
+    """
+    Everything it may be; nothing for the value of code that never gets there.
+    """
+
+    references: frozenset[ObjectReference] = frozenset()
+    """
+    The objects it may be, those nothing can change left out.
+    """
+
+    sources: frozenset[ValueSource] = frozenset()
+    """
+    What may decide it.
+    """
+
+    assumptions: frozenset[Assumption] = frozenset()
+    """
+    What its other parts assume.
+    """
+
+    reasons: frozenset[OpenReason] = frozenset()
+    """
+    Why which of its shapes or references holds is not decided.
+    """
+
+    @classmethod
+    def of(cls, *shapes: Shape, **parts: frozenset) -> Value:
+        """
+        :param shapes: What a value may be.
+        :param parts: Its other fields.
+        :return: The value.
+        """
+        return cls(frozenset(shapes), **parts)
+
+    @classmethod
+    def unknown(
+        cls, reason: OpenReason, sources: frozenset[ValueSource] = frozenset()
+    ) -> Value:
+        """
+        :param reason: Why nothing is known of a value.
+        :param sources: What may decide it.
+        :return: The value.
+        """
+        return cls(
+            frozenset((UnknownShape(reason),)), frozenset((UNDECIDED_OBJECT,)), sources
+        )
+
+    def joined(self, *others: Value) -> Value:
+        """
+        :param others: Values that may take its place.
+        :return: The value that is one of them.
+        """
+        every = [self, *(other for other in others if other is not self)]
+        if len(every) == 1:
+            return self
+        return Value(
+            frozenset().union(*(value.shapes for value in every)),
+            frozenset().union(*(value.references for value in every)),
+            frozenset().union(*(value.sources for value in every)),
+            frozenset().union(*(value.assumptions for value in every)),
+            frozenset().union(*(value.reasons for value in every)),
+        )
+
+    def decided_by(self, sources: Iterable[ValueSource]) -> Value:
+        """
+        :param sources: What else may decide it.
+        :return: The value, decided by them too.
+        """
+        added = self.sources.union(sources)
+        return self if added == self.sources else replace(self, sources=added)
+
+    @property
+    def is_reached(self) -> bool:
+        """
+        Whether the code computing it ever finishes.
+        """
+        return bool(self.shapes)
+
+    @property
+    def certainty(self) -> Certainty:
+        """
+        The certainty of a fact about one of the things it may be.
+        """
+        is_choice = len(self.shapes) > 1 or len(self.references) > 1
+        choice = (Assumption.BRANCHES_ARE_TAKEN,) if is_choice else ()
+        return Certainty.resting_on((*self.assumptions, *choice), self.reasons)
+
+
+NOTHING = Value()
+"""
+The value of code that is never reached.
+"""

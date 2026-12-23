@@ -1,0 +1,129 @@
+"""
+What functions read.
+"""
+
+import datetime
+import os
+import random
+import time
+from pathlib import Path
+
+LIMIT = 3
+SETTINGS = {"limit": 3}
+
+
+class Account:
+    fee = 1
+
+    def __init__(self, owner: str, balance: int):
+        """
+        changes: field reading.Account.balance of argument self, field reading.Account.owner of argument self
+        """
+        self.owner = owner
+        self.balance = balance
+
+    def worth(self) -> int:
+        """
+        reads: field reading.Account.balance of argument self, field reading.Account.fee of argument self
+        """
+        return self.balance - self.fee
+
+
+def reads_a_module_value():
+    """
+    reads: reading.LIMIT
+    """
+    return LIMIT
+
+
+def reads_a_setting():
+    """
+    reads: reading.SETTINGS
+    raises: builtins.KeyError or a subclass?
+    """
+    return SETTINGS["limit"]
+
+
+def reads_a_field(account: Account):
+    """
+    reads: field reading.Account.balance of argument account
+    """
+    return account.balance
+
+
+def reads_through_a_method(account: Account):
+    """
+    calls: reading.Account.worth
+    reads: field reading.Account.balance of argument account, field reading.Account.fee of argument account
+    """
+    return account.worth()
+
+
+def reads_an_unknown_field(thing):
+    """
+    reads: field size of argument thing?
+    """
+    return thing.size
+
+
+def reads_its_own_account():
+    """
+    calls: reading.Account.__init__
+    reads: field reading.Account.balance of an object it creates
+    """
+    return Account("someone", 3).balance
+
+
+def reads_the_environment():
+    """
+    calls: os.environ.get, os.getenv
+    reads: environment
+    """
+    return os.environ.get("HOME") or os.getenv("HOME")
+
+
+def reads_a_path(path: Path):
+    """
+    calls: pathlib.Path.read_text
+    reads: files
+    raises: builtins.LookupError or a subclass?, builtins.OSError or a subclass?, builtins.UnicodeDecodeError or a subclass?
+    """
+    return path.read_text()
+
+
+def reads_the_clock():
+    """
+    calls: datetime.datetime.now, time.time
+    reads: clock
+    """
+    return time.time(), datetime.datetime.now()
+
+
+def draws():
+    """
+    calls: random.random
+    reads: randomness
+    changes: randomness
+    """
+    return random.random()
+
+
+def shadows_a_module_value():
+    """
+    """
+    LIMIT = 4
+    return LIMIT
+
+
+def reads_a_variable_around_it(number: int):
+    """
+    calls: reading.reads_a_variable_around_it.<locals>.inside
+    """
+
+    def inside():
+        """
+        reads: variable number of reading.reads_a_variable_around_it
+        """
+        return number
+
+    return inside()

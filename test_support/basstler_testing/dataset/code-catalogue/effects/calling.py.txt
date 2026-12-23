@@ -1,0 +1,405 @@
+"""
+What functions call.
+"""
+
+import asyncio
+import functools
+from collections.abc import Callable
+from contextlib import contextmanager
+
+SEEN = []
+
+
+class Animal:
+    def speak(self):
+        """
+        calls: builtins.list.append
+        reads: calling.SEEN
+        changes: calling.SEEN
+        """
+        SEEN.append("...")
+
+    def greet(self):
+        """
+        calls: calling.Animal.speak, calling.Dog.speak
+        reads: calling.SEEN
+        changes: calling.SEEN
+        raises: builtins.RuntimeError
+        """
+        self.speak()
+
+
+class Dog(Animal):
+    def speak(self):
+        """
+        raises: builtins.RuntimeError
+        """
+        raise RuntimeError
+
+
+class LoudDog(Dog):
+    def greet(self):
+        """
+        calls: calling.Animal.greet
+        reads: calling.SEEN
+        changes: calling.SEEN
+        raises: builtins.RuntimeError
+        """
+        super().greet()
+
+
+def lets_an_animal_speak(animal: Animal):
+    """
+    calls: calling.Animal.speak, calling.Dog.speak
+    reads: calling.SEEN
+    changes: calling.SEEN
+    raises: builtins.RuntimeError
+    """
+    animal.speak()
+
+
+def lets_its_own_dog_speak():
+    """
+    calls: calling.Dog.speak
+    raises: builtins.RuntimeError
+    """
+    Dog().speak()
+
+
+def shouts():
+    """
+    calls: builtins.list.append
+    reads: calling.SEEN
+    changes: calling.SEEN
+    """
+    SEEN.append("!")
+
+
+def runs(callback):
+    """
+    open: calls an argument callback
+    """
+    callback()
+
+
+def runs_shouts_through_another():
+    """
+    calls: calling.runs
+    reads: calling.SEEN
+    changes: calling.SEEN
+    """
+    runs(shouts)
+
+
+def runs_what_it_is_told(callback: Callable[[], None]):
+    """
+    open: unknown class
+    """
+    callback()
+
+
+def runs_one_of_two(is_loud: bool):
+    """
+    calls: calling.lets_its_own_dog_speak, calling.shouts
+    reads: calling.SEEN
+    changes: calling.SEEN
+    raises: builtins.RuntimeError
+    """
+    chosen = shouts if is_loud else lets_its_own_dog_speak
+    chosen()
+
+
+def runs_from_a_table(name: str):
+    """
+    calls: calling.lets_its_own_dog_speak, calling.shouts
+    reads: calling.SEEN
+    changes: calling.SEEN
+    raises: builtins.KeyError or a subclass?, builtins.RuntimeError
+    """
+    {"dog": lets_its_own_dog_speak, "shout": shouts}[name]()
+
+
+def gives_numbers():
+    """
+    calls: builtins.list.append
+    reads: calling.SEEN
+    changes: calling.SEEN
+    """
+    SEEN.append(1)
+    yield 1
+
+
+def prepares_numbers():
+    """
+    calls: calling.gives_numbers
+    """
+    return gives_numbers()
+
+
+def takes_numbers():
+    """
+    calls: calling.gives_numbers
+    reads: calling.SEEN
+    changes: calling.SEEN
+    """
+    for _number in gives_numbers():
+        pass
+
+
+def takes_numbers_prepared_elsewhere():
+    """
+    calls: calling.gives_numbers, calling.prepares_numbers
+    reads: calling.SEEN
+    changes: calling.SEEN
+    """
+    for _number in prepares_numbers():
+        pass
+
+
+@contextmanager
+def around():
+    """
+    calls: builtins.list.append, builtins.list.pop
+    reads: calling.SEEN
+    changes: calling.SEEN
+    raises: builtins.IndexError or a subclass?
+    """
+    SEEN.append("in")
+    yield
+    SEEN.pop()
+
+
+def runs_inside():
+    """
+    calls: calling.around
+    reads: calling.SEEN
+    changes: calling.SEEN
+    raises: builtins.IndexError or a subclass?
+    """
+    with around():
+        pass
+
+
+class Lock:
+    def __enter__(self):
+        """
+        calls: calling.shouts
+        reads: calling.SEEN
+        changes: calling.SEEN
+        """
+        shouts()
+
+    def __exit__(self, *exception):
+        """
+        raises: builtins.OSError
+        """
+        raise OSError
+
+
+def holds_a_lock():
+    """
+    calls: calling.Lock.__enter__, calling.Lock.__exit__
+    reads: calling.SEEN
+    changes: calling.SEEN
+    raises: builtins.OSError
+    """
+    with Lock():
+        pass
+
+
+async def works():
+    """
+    calls: calling.shouts
+    reads: calling.SEEN
+    changes: calling.SEEN
+    """
+    shouts()
+
+
+async def waits():
+    """
+    calls: calling.works
+    reads: calling.SEEN
+    changes: calling.SEEN
+    """
+    await works()
+
+
+def starts_a_loop():
+    """
+    calls: asyncio.run, calling.works, calling.works?
+    reads: calling.SEEN?
+    changes: calling.SEEN?
+    open: outside the commit asyncio.run
+    """
+    asyncio.run(works())
+
+
+def replaced(function):
+    """
+    """
+    return shouts
+
+
+@replaced
+def is_replaced():
+    """
+    raises: builtins.ZeroDivisionError or a subclass?
+    """
+    return 1 / 0
+
+
+def calls_what_replaced_it():
+    """
+    calls: calling.is_replaced?
+    raises: builtins.ZeroDivisionError or a subclass?
+    open: decorated
+    """
+    is_replaced()
+
+
+@functools.cache
+def remembered(number: int):
+    """
+    calls: calling.shouts
+    reads: calling.SEEN
+    changes: calling.SEEN
+    """
+    shouts()
+
+
+def asks_twice():
+    """
+    calls: calling.remembered
+    reads: calling.SEEN
+    changes: calling.SEEN
+    """
+    remembered(1)
+    remembered(1)
+
+
+class Number:
+    def __add__(self, other):
+        """
+        calls: calling.shouts
+        reads: calling.SEEN
+        changes: calling.SEEN
+        """
+        shouts()
+        return self
+
+    def __eq__(self, other):
+        """
+        raises: builtins.NotImplementedError
+        """
+        raise NotImplementedError
+
+    def __bool__(self):
+        """
+        calls: calling.shouts
+        reads: calling.SEEN
+        changes: calling.SEEN
+        """
+        shouts()
+        return True
+
+    def __iter__(self):
+        """
+        calls: builtins.iter, calling.shouts
+        reads: calling.SEEN
+        changes: calling.SEEN
+        """
+        shouts()
+        return iter([])
+
+    def __str__(self):
+        """
+        raises: builtins.OSError
+        """
+        raise OSError
+
+
+def adds_numbers():
+    """
+    calls: calling.Number.__add__
+    reads: calling.SEEN
+    changes: calling.SEEN
+    """
+    return Number() + 1
+
+
+def compares_numbers():
+    """
+    calls: calling.Number.__eq__
+    raises: builtins.NotImplementedError
+    """
+    return Number() == 1
+
+
+def tests_a_number():
+    """
+    calls: calling.Number.__bool__
+    reads: calling.SEEN
+    changes: calling.SEEN
+    """
+    if Number():
+        return 1
+    return 2
+
+
+def spreads_a_number():
+    """
+    calls: calling.Number.__iter__
+    reads: calling.SEEN
+    changes: calling.SEEN
+    """
+    return [*Number()]
+
+
+def writes_a_number():
+    """
+    calls: calling.Number.__str__
+    raises: builtins.OSError
+    """
+    return f"{Number()}"
+
+
+def looks_for_a_number(numbers: list[Number]):
+    """
+    calls: calling.Number.__eq__
+    raises: builtins.NotImplementedError
+    """
+    return 3 in numbers
+
+
+def sorts_by(items: list[int]):
+    """
+    calls: builtins.sorted, calling.sorts_by.<locals>.<lambda>
+    reads: calling.SEEN
+    changes: calling.SEEN
+    """
+    return sorted(items, key=lambda item: shouts())
+
+
+def calls_itself(number: int):
+    """
+    calls: calling.calls_itself, calling.shouts
+    reads: calling.SEEN
+    changes: calling.SEEN
+    """
+    shouts()
+    if number:
+        calls_itself(number - 1)
+
+
+def calls_through_a_variable_bound_later():
+    """
+    calls: calling.shouts
+    reads: calling.SEEN
+    changes: calling.SEEN
+    """
+    action = None
+    for _round in (1, 2):
+        if action is not None:
+            action()
+        action = shouts
