@@ -535,6 +535,12 @@ class GitOption(StrEnum):
     Fails unless the name resolves to exactly one object.
     """
 
+    WHOLE_HISTORY = "--depth=2147483647"
+    """
+    Fetches every commit a shallow clone lacks; git reads this depth as unlimited and,
+    unlike ``--unshallow``, takes it in a complete clone too.
+    """
+
     WHOLE_WORDS = "--word-regexp"
     """
     Matches the pattern only as a whole word.
