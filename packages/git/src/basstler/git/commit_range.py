@@ -10,7 +10,9 @@ from pathlib import PurePosixPath
 
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner, GitOutputMarker
+from basstler.git.commit import GitCommit
 from basstler.git.commit_tree import CommitTree
+from basstler.text_file import UTF_8
 
 # %% one file's change
 
@@ -62,12 +64,14 @@ class FileVersions(FileChange):
 
     base_text: str | None = None
     """
-    The file's content in the base commit, ``None`` when it is added or binary.
+    The file's content in the base commit, ``None`` when it is added, binary or not
+    UTF-8.
     """
 
     head_text: str | None = None
     """
-    The file's content in the head commit, ``None`` when it is deleted or binary.
+    The file's content in the head commit, ``None`` when it is deleted, binary or not
+    UTF-8.
     """
 
 
@@ -85,12 +89,12 @@ class CommitRange:
     The checkout holding both commits.
     """
 
-    base_commit: str
+    base_commit: GitCommit
     """
     The commit the change starts from.
     """
 
-    head_commit: str
+    head_commit: GitCommit
     """
     The commit the change ends at.
     """
@@ -100,14 +104,14 @@ class CommitRange:
         """
         The files of :attr:`base_commit`.
         """
-        return CommitTree(git=self.git, commit=self.base_commit)
+        return CommitTree(git=self.git, commit=self.base_commit.object_hash)
 
     @cached_property
     def head_tree(self) -> CommitTree:
         """
         The files of :attr:`head_commit`.
         """
-        return CommitTree(git=self.git, commit=self.head_commit)
+        return CommitTree(git=self.git, commit=self.head_commit.object_hash)
 
     def file_changes(self) -> tuple[FileChange, ...]:
         """
@@ -119,8 +123,8 @@ class CommitRange:
                 GitOption.NUMSTAT,
                 GitOption.NUL_TERMINATED,
                 GitOption.FIND_RENAMES,
-                self.base_commit,
-                self.head_commit,
+                self.base_commit.object_hash,
+                self.head_commit.object_hash,
             ).split(GitOutputMarker.PATH_TERMINATOR)
         )
         changes: list[FileChange] = []
@@ -157,8 +161,8 @@ class CommitRange:
             GitOption.NO_CONTEXT,
             GitOption.NO_COLOR,
             GitOption.NO_EXTERNAL_DIFF,
-            self.base_commit,
-            self.head_commit,
+            self.base_commit.object_hash,
+            self.head_commit.object_hash,
             GitOption.END_OF_OPTIONS,
             str(path),
         )
@@ -183,18 +187,31 @@ class CommitRange:
         """
         :param paths: The head paths of the files to read, every changed file when
             ``None``.
-        :return: Those files the range changes, with their texts read unless binary.
+        :return: Those files the range changes, with their texts read where they
+            are UTF-8.
         """
         return tuple(
             FileVersions(**asdict(change))
             if change.is_binary
             else FileVersions(
                 **asdict(change),
-                base_text=self.git.file_at(
+                base_text=self.utf_8_text(
                     commit=self.base_commit, path=change.previous_path or change.path
                 ),
-                head_text=self.git.file_at(commit=self.head_commit, path=change.path),
+                head_text=self.utf_8_text(commit=self.head_commit, path=change.path),
             )
             for change in self.file_changes()
             if paths is None or change.path in paths
         )
+
+    def utf_8_text(self, *, commit: GitCommit, path: PurePosixPath) -> str | None:
+        """
+        :param commit: The commit to read from.
+        :param path: The file's path from the commit's root.
+        :return: The file's text, ``None`` when the commit has no such file or the file
+            is not UTF-8.
+        """
+        text = self.git.file_at(commit=commit.object_hash, path=path)
+        if text is None or text.encode(UTF_8, errors="ignore").decode(UTF_8) != text:
+            return None
+        return text

@@ -11,6 +11,7 @@ from typing import Annotated
 from pydantic import Field
 
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange, FileVersions
 from basstler.github.client import GitHubReader
 from basstler.github.repository import Repository
@@ -138,7 +139,9 @@ class PullRequestChangesReader:
             first=pull_request.base.commit, second=pull_request.head.commit
         )
         commits = CommitRange(
-            git=self.git, base_commit=merge_base, head_commit=pull_request.head.commit
+            git=self.git,
+            base_commit=GitCommit(object_hash=merge_base),
+            head_commit=GitCommit(object_hash=pull_request.head.commit),
         )
         return PullRequestChanges(
             pull_request=pull_request, commits=commits, files=commits.file_versions()

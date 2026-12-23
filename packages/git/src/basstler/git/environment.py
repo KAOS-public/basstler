@@ -5,6 +5,7 @@ The environment variables the git commands set.
 from __future__ import annotations
 
 from basstler.environment import EnvironmentVariable
+from basstler.locations import BasstlerShellVariable
 
 
 class GitVariable(EnvironmentVariable):
@@ -15,6 +16,11 @@ class GitVariable(EnvironmentVariable):
     INDEX_FILE = "GIT_INDEX_FILE"
     """
     The index git stages into, in place of the clone's own.
+    """
+
+    GLOBAL_CONFIGURATION = "GIT_CONFIG_GLOBAL"
+    """
+    The file git reads in place of the user's own settings.
     """
 
     CONFIGURATION_COUNT = "GIT_CONFIG_COUNT"
@@ -49,10 +55,22 @@ class GitVariable(EnvironmentVariable):
 
     TRACE_PACKETS = "GIT_TRACE_PACKET"
     """
-    The file git notes each packet it exchanges with a remote in, a pack's own aside.
+    Where git notes each packet it exchanges with a remote in, a pack's own aside.
     """
 
     TRACE_PACKFILE = "GIT_TRACE_PACKFILE"
     """
-    The file git copies the pack it receives from a remote to.
+    Where git copies the pack it receives from a remote to.
+    """
+
+
+class GitBasstlerVariable(BasstlerShellVariable):
+    """
+    The shell configuration's variables the git commands read.
+    """
+
+    SESSION_WAITS = "BASSTLER_SESSION_WAITS"
+    """
+    Set to :attr:`basstler.environment.EnvironmentFlag.TRUE` for what a hook runs while
+    the session waits for the hook to end.
     """
