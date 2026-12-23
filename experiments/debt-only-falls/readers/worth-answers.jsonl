@@ -1,0 +1,14 @@
+{"case": 1, "breaks_rule": "yes", "worth_fixing": "yes", "reason": "The new 105-line test file has seven tests in natural groups (URLs, tokens, environment values) and no section header, though the rule covers every file."}
+{"case": 2, "breaks_rule": "yes", "worth_fixing": "no", "reason": "The rule says every file, but this is a 46-line module with two closely related functions, where a header would add nothing."}
+{"case": 3, "breaks_rule": "yes", "worth_fixing": "no", "reason": "It has no section header, but at 62 lines with one helper and three tests of one method there is nothing to divide."}
+{"case": 4, "breaks_rule": "no", "worth_fixing": "no", "reason": "This is GitCommandRunner.attempt catching subprocess.TimeoutExpired, the exact exception the rule allows."}
+{"case": 5, "breaks_rule": "no", "worth_fixing": "no", "reason": "The two parameters have distinct types and the boolean is clearly named and documented, so it is hard to mix them up."}
+{"case": 6, "breaks_rule": "no", "worth_fixing": "no", "reason": "The method already uses early returns and shallow nesting; being one over a linter's complexity threshold is not what the rule forbids."}
+{"case": 7, "breaks_rule": "no", "worth_fixing": "no", "reason": "This is a command-line entry point whose boolean is passed as the named flag --separate-checks, and no Python code calls it positionally."}
+{"case": 8, "breaks_rule": "yes", "worth_fixing": "yes", "reason": "The new 145-line test file mixes constants, error-message tests, a class-discovery helper and a setup test with no section header."}
+{"case": 9, "breaks_rule": "yes", "worth_fixing": "no", "reason": "It has no section header, but it is a 53-line helper with one function and one class, too small to gain from dividing."}
+{"case": 10, "breaks_rule": "no", "worth_fixing": "no", "reason": "Its subclass ScratchRepository, in the same file, assigns work_remote_path after construction, and a non-frozen dataclass cannot inherit from a frozen one, so freezing only this class would fail at import."}
+{"case": 11, "breaks_rule": "yes", "worth_fixing": "yes", "reason": "The new 133-line test file holds URL samples, a fixture, a helper and several groups of tests with no section header."}
+{"case": 12, "breaks_rule": "no", "worth_fixing": "no", "reason": "reading_end is an integer file descriptor from os.pipe(), not a path, so Path.open() does not apply."}
+{"case": 13, "breaks_rule": "yes", "worth_fixing": "no", "reason": "It has no section header, but it is a 57-line helper with one enum and one function on a single subject."}
+{"case": 14, "breaks_rule": "no", "worth_fixing": "no", "reason": "The 2 is explained by the two-name unpacking just below it and by the docstring, so a named constant would not make it clearer."}

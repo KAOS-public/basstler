@@ -1,0 +1,26 @@
+{"case": 1, "breaks_rule": "yes", "worth_fixing": "no", "reason": "str() on a Path is what the rule forbids, but this is /dev/fd passed to strace, which only runs on Linux, so as_posix() changes nothing."}
+{"case": 2, "breaks_rule": "yes", "worth_fixing": "no", "reason": "It is str() on a Path, but the text is a PYTHONPATH entry read by the operating system's own Python, where the native form is correct."}
+{"case": 3, "breaks_rule": "yes", "worth_fixing": "no", "reason": "The nested function has no docstring, but it is a one-line stand-in that the enclosing docstring and its error message already explain."}
+{"case": 4, "breaks_rule": "yes", "worth_fixing": "yes", "reason": "The new file calls read_text with a spelled-out encoding although TextFile already existed, and the fix is a mechanical one-liner."}
+{"case": 5, "breaks_rule": "yes", "worth_fixing": "yes", "reason": "The stand-in class has no docstring, and one line saying what it replaces and that it does nothing would help the reader."}
+{"case": 6, "breaks_rule": "yes", "worth_fixing": "no", "reason": "The test has no docstring, but its name already states the behaviour and a docstring would only repeat it."}
+{"case": 7, "breaks_rule": "yes", "worth_fixing": "no", "reason": "The docstring is missing, but this is a single assertion fully described by the test's name."}
+{"case": 8, "breaks_rule": "yes", "worth_fixing": "no", "reason": "The docstring is missing, but the test's name and two statements say everything a docstring would."}
+{"case": 9, "breaks_rule": "yes", "worth_fixing": "yes", "reason": "The docstring is missing, and one could say what the name does not: a fixed placeholder is printed instead of the URL."}
+{"case": 10, "breaks_rule": "yes", "worth_fixing": "no", "reason": "The nested helper has no docstring, but it is a self-evident local wrapper that runs git in the test's directory."}
+{"case": 11, "breaks_rule": "yes", "worth_fixing": "no", "reason": "It is str() on a Path, but the text is a PYTHONPATH entry for a local subprocess, where the native form is correct."}
+{"case": 12, "breaks_rule": "yes", "worth_fixing": "no", "reason": "The docstring is missing, but the name and the scheme parameter already state the behaviour completely."}
+{"case": 13, "breaks_rule": "yes", "worth_fixing": "yes", "reason": "The bullet list is prose far over the four-line limit, and the explanations would read better beside the inputs they describe."}
+{"case": 14, "breaks_rule": "yes", "worth_fixing": "yes", "reason": "The stand-in class has no docstring, and its hardcoded 'current' state deserves a line saying what it stands in for."}
+{"case": 15, "breaks_rule": "yes", "worth_fixing": "yes", "reason": "The docstring is missing, and the table mixes named and unnamed remotes in a way one sentence would clarify."}
+{"case": 16, "breaks_rule": "yes", "worth_fixing": "no", "reason": "It is only two lines over the limit, and the list usefully puts each input beside its expected result, as the testing rules ask."}
+{"case": 17, "breaks_rule": "yes", "worth_fixing": "no", "reason": "It is str() on a Path, but the text is a PYTHONPATH entry for a local subprocess, where the native form is correct."}
+{"case": 18, "breaks_rule": "yes", "worth_fixing": "no", "reason": "The docstring is missing, but the parameter table and the documented helper it calls already explain the test."}
+{"case": 19, "breaks_rule": "yes", "worth_fixing": "no", "reason": "The docstring is missing, but the long test name already states the situation and the expected result."}
+{"case": 20, "breaks_rule": "yes", "worth_fixing": "yes", "reason": "The new test calls read_text with a spelled-out encoding instead of the existing TextFile, and the fix is a mechanical one-liner."}
+{"case": 21, "breaks_rule": "yes", "worth_fixing": "no", "reason": "The docstring is missing, but the two-line test is fully described by its name."}
+{"case": 22, "breaks_rule": "yes", "worth_fixing": "no", "reason": "The docstring is missing, but the name and the empty-waits assertion already make the behaviour clear."}
+{"case": 23, "breaks_rule": "yes", "worth_fixing": "yes", "reason": "The docstring runs well past four lines, and its per-case reasons belong beside the parametrized cases as ids or short comments."}
+{"case": 24, "breaks_rule": "yes", "worth_fixing": "no", "reason": "The docstring is missing, but this is a single assertion that its name states completely."}
+{"case": 25, "breaks_rule": "yes", "worth_fixing": "yes", "reason": "The docstring is missing, and one could explain the unobvious trick that a zero timeout would end the command if it applied."}
+{"case": 26, "breaks_rule": "yes", "worth_fixing": "no", "reason": "The docstring is missing, but the test's name and its section header already say what it checks."}
