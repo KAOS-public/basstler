@@ -1536,22 +1536,36 @@ install_basstler_into_environment() {
 }
 
 # PLAN_STATE_SYNC_STAMP: file, kept in the git directory, recording the personal-notes commit
-# SHA that was PERSONAL_NOTES_REFERENCE the last time this clone read plan state (either
-# session-start.sh's own auto-discovery, or ./plan-updates-since.sh). This is
-# the "last-seen SHA" the recheck-deltas convention in the personal notes is built
-# around: a session that wants to know what changed since it last looked
-# diffs from this stamp instead of rereading whole files - see
-# ./plan-updates-since.sh, which is also what advances it.
+# SHA that was PERSONAL_NOTES_REFERENCE the last time session-start.sh read plan
+# state. This is the "last-seen SHA" the recheck-deltas convention in the personal
+# notes is built around: a session that wants to know what changed since it last
+# looked diffs from this stamp instead of rereading whole files - see
+# ./plan-updates-since.sh.
 PLAN_STATE_SYNC_STAMP="${REPOSITORY_STATE_DIRECTORY}/plan-state-sync-sha"
+# CHECKED_PLAN_STAMPS: directory beside it, holding one such stamp per plan that
+# ./plan-updates-since.sh checked since, named by its plan id
+# (basstler.locations.RepositoryStateLocation.CHECKED_PLAN_STAMPS).
+CHECKED_PLAN_STAMPS="${REPOSITORY_STATE_DIRECTORY}/checked-plan-shas"
 
 # record_plan_state_sync_stamp: stamps PERSONAL_NOTES_REFERENCE as the notes-branch commit
-# this clone has now read plan state at. Caller must have already fetched
+# this clone has now read every plan's state at. Caller must have already fetched
 # NOTES_BRANCH successfully (see fetch_personal_notes_branch) - reads
 # PERSONAL_NOTES_REFERENCE rather than fetching again itself, same reasoning as
 # plan_id_for_branch above.
 record_plan_state_sync_stamp() {
   mkdir -p "$(dirname "${PLAN_STATE_SYNC_STAMP}")"
   git rev-parse "${PERSONAL_NOTES_REFERENCE}" > "${PLAN_STATE_SYNC_STAMP}"
+  rm -rf "${CHECKED_PLAN_STAMPS}"
+}
+
+# record_checked_plan_stamp: stamps PERSONAL_NOTES_REFERENCE as the commit plan $1
+# was last read at, leaving every other plan's baseline alone. With no baseline
+# recorded for those yet, $2, the commit $1 was compared with, becomes theirs.
+record_checked_plan_stamp() {
+  local stamp="${CHECKED_PLAN_STAMPS}/$1"
+  mkdir -p "$(dirname "${stamp}")"
+  [ -f "${PLAN_STATE_SYNC_STAMP}" ] || git rev-parse "$2" > "${PLAN_STATE_SYNC_STAMP}"
+  git rev-parse "${PERSONAL_NOTES_REFERENCE}" > "${stamp}"
 }
 
 # last_recorded_plan_state_sha: prints the SHA record_plan_state_sync_stamp
@@ -1561,4 +1575,16 @@ record_plan_state_sync_stamp() {
 last_recorded_plan_state_sha() {
   [ -f "${PLAN_STATE_SYNC_STAMP}" ] || return 1
   cat "${PLAN_STATE_SYNC_STAMP}"
+}
+
+# last_recorded_sha_of_plan: prints the SHA plan $1 was last read at, by its own
+# check or else by session-start.sh. Returns 1 (prints nothing) if neither
+# recorded one.
+last_recorded_sha_of_plan() {
+  local stamp="${CHECKED_PLAN_STAMPS}/$1"
+  if [ -f "${stamp}" ]; then
+    cat "${stamp}"
+  else
+    last_recorded_plan_state_sha
+  fi
 }
