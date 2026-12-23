@@ -5,11 +5,12 @@ A clone with personal notes for the tests of what reads them.
 from __future__ import annotations
 
 from collections.abc import Mapping
+from pathlib import Path
 
 import pytest
 
 from basstler.git.commands import GitCommandResult, GitCommandRunner
-from basstler.locations import ProjectLocation
+from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.shared_read import SharedRead
 from basstler.shell_configuration import PersonalNotesSetting
 
@@ -35,6 +36,19 @@ def notes_repository(
     )
     scratch_repository.resolve_notes_remote_to()
     return scratch_repository
+
+
+@pytest.fixture
+def session_in_another_project(
+    notes_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """
+    Name a clone without notes as the session's project in the environment, while a
+    command works on the notes repository.
+    """
+    other_project = tmp_path / "another-project"
+    notes_repository.run_git("init", "--quiet", str(other_project))
+    monkeypatch.setenv(ClaudeCodeVariable.PROJECT_DIRECTORY, str(other_project))
 
 
 @pytest.fixture

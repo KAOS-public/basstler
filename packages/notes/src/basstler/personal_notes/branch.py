@@ -12,7 +12,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePath, PurePosixPath
 from types import TracebackType
 
 from basstler.directory_tree import DirectoryTree
@@ -99,6 +99,22 @@ class PersonalNotesBranch:
     """
     The clone that fetches the branch.
     """
+
+    @classmethod
+    def from_clone(
+        cls, *, git: GitCommandRunner, environment: Mapping[str, str]
+    ) -> PersonalNotesBranch:
+        """
+        :param git: The clone, whose git config names the branch.
+        :param environment: The environment to read the settings' variables from.
+        :return: The branch the hooks resolve for that clone.
+        """
+        return cls(
+            location=PersonalNotesLocation.resolve(
+                project_root=git.working_directory, environment=environment
+            ),
+            git=git,
+        )
 
     def candidate_remotes(self) -> list[str]:
         """
@@ -193,6 +209,14 @@ class PersonalNotesBranch:
                 attempted_remotes=tuple(self.candidate_remotes()),
             )
         return remote
+
+    def text_of(self, *, path: str | PurePath) -> str | None:
+        """
+        :param path: A file's path from the branch's root.
+        :return: Its text without the final newline on the branch as last fetched,
+            ``None`` where that holds no such file.
+        """
+        return self.git.file_at(commit=FetchedBranchReference.PERSONAL_NOTES, path=path)
 
     def source_reference(self, *, remote: str) -> str:
         """

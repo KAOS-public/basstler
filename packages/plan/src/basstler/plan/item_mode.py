@@ -30,17 +30,15 @@ from krrood.exceptions import DataclassException
 from basstler.bash import Bash
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, ExitCode
+from basstler.git.commands import GitCommandRunner
 from basstler.locations import (
     ClaudeCodeVariable,
     PluginLocation,
     ProjectLocation,
 )
+from basstler.personal_notes.branch import PersonalNotesBranch
 from basstler.plan.locations import PlanPackageLocation, PlanProjectLocation
 from basstler.plugin_root import PluginRoot
-from basstler.shell_configuration import (
-    FetchedBranchReference,
-    ShellConfigurationFunction,
-)
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
@@ -367,47 +365,20 @@ def personal_settings(project_root: Path) -> dict[str, Any]:
     :raises MalformedModeSettingsError: If the file exists but will not parse.
     :return: The parsed overrides, empty when there is no file or no notes branch.
     """
-    if not fetch_notes_branch(project_root):
-        return {}
-    shown = subprocess.run(
-        [
-            "git",
-            "show",
-            FetchedBranchReference.PERSONAL_NOTES.file_at(
-                path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES
-            ),
-        ],
-        cwd=project_root,
-        capture_output=True,
-        encoding="utf-8",
+    branch = PersonalNotesBranch.from_clone(
+        git=GitCommandRunner(working_directory=project_root), environment=os.environ
     )
-    if shown.returncode != 0:
+    if branch.fetch_if_present() is None:
+        return {}
+    settings = branch.text_of(path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES)
+    if settings is None:
         return {}
     with tempfile.TemporaryDirectory() as scratch_directory:
         scratch_file = Path(scratch_directory) / "personal-plan-item-modes.toml"
-        TextFile(path=scratch_file).write(text=shown.stdout)
+        TextFile(path=scratch_file).write(text=settings)
         return SettingsFile(
             path=scratch_file, origin=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES
         ).read()
-
-
-def fetch_notes_branch(project_root: Path) -> bool:
-    """
-    Fetch the personal-notes branch into :attr:`FetchedBranchReference.PERSONAL_NOTES`.
-
-    Sources the shell configuration and calls its own fetch function rather than
-    re-deriving the remote and branch precedence, so this and the hook scripts can never
-    disagree about which branch a setting is on.
-
-    :param project_root: The repository to fetch within.
-    :return: Whether the branch was reachable.
-    """
-    return (
-        ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH.run(
-            project_root=project_root
-        ).returncode
-        == 0
-    )
 
 
 # %% reports

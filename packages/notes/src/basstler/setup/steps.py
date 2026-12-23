@@ -32,6 +32,7 @@ from basstler.github.repository import HasRepository, Repository
 from basstler.github.stack_configuration import StackSetting
 from basstler.github.tooling_labels import GitHubLabel
 from basstler.locations import ClaudeCodeVariable, PluginLocation, ProjectLocation
+from basstler.personal_notes.branch import PersonalNotesBranch
 from basstler.playbook.playbook import PlaybookFile
 from basstler.playbook.setup_steps import (
     RepositoryCheckout,
@@ -41,12 +42,7 @@ from basstler.playbook.setup_steps import (
 )
 from basstler.plugin_root import PluginRoot
 from basstler.regular_expression import Anchor, RegularExpression, Separator, Wildcard
-from basstler.shell_configuration import (
-    FetchedBranchReference,
-    PersonalNotesSetting,
-    ShellConfigurationFunction,
-    git_value,
-)
+from basstler.shell_configuration import PersonalNotesSetting, git_value
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 from basstler.upstream_reviews.action.branch import ActionBranch, ActionInstallation
@@ -435,24 +431,13 @@ class PersonalUpstream(HasRepository):
         :param project_root: The clone to fetch the personal-notes branch from.
         :return: The personal ``stack.toml`` on that branch, empty when there is none.
         """
-        fetched = ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH.run(
-            project_root=project_root
+        branch = PersonalNotesBranch.from_clone(
+            git=GitCommandRunner(working_directory=project_root),
+            environment=os.environ,
         )
-        if fetched.returncode != 0:
+        if branch.fetch_if_present() is None:
             return ""
-        shown = subprocess.run(
-            [
-                "git",
-                "show",
-                FetchedBranchReference.PERSONAL_NOTES.file_at(
-                    path=ProjectLocation.PERSONAL_STACK_CONFIGURATION
-                ),
-            ],
-            cwd=project_root,
-            capture_output=True,
-            encoding="utf-8",
-        )
-        return shown.stdout if shown.returncode == 0 else ""
+        return branch.text_of(path=ProjectLocation.PERSONAL_STACK_CONFIGURATION) or ""
 
     def save(self, *, project_root: Path) -> None:
         """

@@ -26,6 +26,7 @@ from basstler.plan.item_mode import (
     ReportKey,
     Subcommand,
     UnknownModeError,
+    personal_settings,
 )
 
 from basstler_testing.scratch_repository import ScratchRepository
@@ -212,6 +213,24 @@ def test_the_invocation_argument_beats_the_personal_setting(
     )
     assert report[ReportKey.MODE] == ExecutionMode.ASK
     assert report[ReportKey.SOURCE] == ModeSource.INVOCATION_ARGUMENT
+
+
+@pytest.mark.usefixtures("session_in_another_project")
+def test_the_personal_settings_are_read_from_the_project_asked_about(
+    notes_repository: ScratchRepository,
+):
+    """
+    The settings are the ones on the notes branch of the project given, whichever
+    project the session runs in.
+    """
+    notes_repository.update_notes_branch_file(
+        relative_path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES,
+        content=f'{PlanItemSkill.KICKOFF.setting_key} = "{ExecutionMode.PLAN}"\n',
+    )
+
+    assert personal_settings(notes_repository.project_root) == {
+        PlanItemSkill.KICKOFF.setting_key: ExecutionMode.PLAN
+    }
 
 
 # %% refusals

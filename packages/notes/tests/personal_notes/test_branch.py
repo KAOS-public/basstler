@@ -65,11 +65,8 @@ def notes_branch(repository: ScratchRepository) -> PersonalNotesBranch:
     """
     :return: The notes branch as *repository*'s own configuration resolves it.
     """
-    return PersonalNotesBranch(
-        location=PersonalNotesLocation.resolve(
-            project_root=repository.project_root, environment={}
-        ),
-        git=GitCommandRunner(working_directory=repository.project_root),
+    return PersonalNotesBranch.from_clone(
+        git=GitCommandRunner(working_directory=repository.project_root), environment={}
     )
 
 
@@ -97,6 +94,32 @@ def test_the_location_reads_the_configured_remote(notes_repository):
         branch=PersonalNotesSetting.BRANCH.default,
         notes_path=PersonalNotesSetting.PATH.default,
     )
+
+
+# %% reading what was fetched
+
+
+def test_a_file_is_read_as_the_last_fetch_brought_it(notes_repository):
+    """
+    A change published after the fetch is not seen until the next one.
+    """
+    branch = notes_branch(notes_repository)
+    branch.fetch()
+    notes_repository.update_notes_branch_file(
+        relative_path=NOTES_FILE, content="- a later rule\n"
+    )
+
+    assert branch.text_of(path=NOTES_FILE) == "- a rule"
+
+
+def test_a_file_the_notes_do_not_hold_has_no_text(notes_repository):
+    """
+    A file missing from the branch is told apart from an empty one.
+    """
+    branch = notes_branch(notes_repository)
+    branch.fetch()
+
+    assert branch.text_of(path=NOTES_FILE.with_name("missing.md")) is None
 
 
 # %% fetching
