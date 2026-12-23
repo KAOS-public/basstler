@@ -1,0 +1,6645 @@
+[
+ {
+  "goal": "basstler-w2",
+  "kind": "whole",
+  "known": [
+   "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.commit_on"
+  ],
+  "checked": {
+   "seconds": 2.27,
+   "rank": 12,
+   "answers": [
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/__main__.py::derived_stack",
+      "packages/stack/src/basstler/stack/model.py::Stack.build"
+     ],
+     "score": 48.0
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/request.py::UpstreamReadRequest.save"
+     ],
+     "score": 46.7
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_bootstrap/report.py::BootstrapReport.to_json"
+     ],
+     "score": 43.5
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/action/branch.py::ActionInstallation.files"
+     ],
+     "score": 42.7
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/action/open_pull_requests.py::UpstreamPullRequests.to_json"
+     ],
+     "score": 42.0
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 2.27,
+   "rank": 12,
+   "answers": [
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/__main__.py::derived_stack",
+      "packages/stack/src/basstler/stack/model.py::Stack.build"
+     ],
+     "score": 48.0
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/request.py::UpstreamReadRequest.save"
+     ],
+     "score": 46.7
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_bootstrap/report.py::BootstrapReport.to_json"
+     ],
+     "score": 43.5
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/action/branch.py::ActionInstallation.files"
+     ],
+     "score": 42.7
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/action/open_pull_requests.py::UpstreamPullRequests.to_json"
+     ],
+     "score": 42.0
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 2.06,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/action/open_pull_requests.py::UpstreamPullRequests.to_json"
+     ],
+     "score": 43.8
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/rest_models.py::PullRequestAtHead.is_at"
+     ],
+     "score": 42.9
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/action/run.py::ActionRun.publish_answer"
+     ],
+     "score": 42.7
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/pull_request_record.py::PullRequestHead.from_record"
+     ],
+     "score": 41.5
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/file_proposal.py::FileProposal.propose"
+     ],
+     "score": 41.0
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w3",
+  "kind": "whole",
+  "known": [
+   "packages/github/src/basstler/github/actions_usage.py::UsageReport.measure",
+   "packages/github/src/basstler/github/actions_usage.py::WorkflowUsage.summary"
+  ],
+  "checked": {
+   "seconds": 1.94,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/actions_usage.py::WorkflowUsage.summary"
+     ],
+     "score": 110.0
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/actions_usage.py::UsageReport.measure"
+     ],
+     "score": 94.2
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/actions_usage.py::main"
+     ],
+     "score": 72.4
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/actions_usage.py::WorkflowUsage.level"
+     ],
+     "score": 71.7
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/actions_budget.py::ActionsBudget.limits_of",
+      "packages/github/src/basstler/github/actions_budget.py::WorkflowLimits.violations_of"
+     ],
+     "score": 68.9
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 2.19,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/actions_usage.py::WorkflowUsage.summary"
+     ],
+     "score": 110.0
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/actions_usage.py::UsageReport.measure"
+     ],
+     "score": 94.2
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/actions_usage.py::main"
+     ],
+     "score": 72.5
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/actions_usage.py::WorkflowUsage.level"
+     ],
+     "score": 71.7
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/actions_budget.py::ActionsBudget.limits_of",
+      "packages/github/src/basstler/github/actions_budget.py::WorkflowLimits.violations_of"
+     ],
+     "score": 68.9
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 2.16,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/actions_usage.py::WorkflowUsage.summary"
+     ],
+     "score": 104.1
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/actions_usage.py::UsageReport.measure"
+     ],
+     "score": 90.6
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/actions_usage.py::WorkflowUsage.level"
+     ],
+     "score": 76.1
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/actions_budget.py::ActionsBudget.has_daily_ceilings"
+     ],
+     "score": 70.7
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/actions_usage.py::main"
+     ],
+     "score": 69.6
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w4",
+  "kind": "whole",
+  "known": [
+   "packages/git/src/basstler/git/commands.py::GitCommandRunner.file_at",
+   "packages/hub/src/basstler/plan_site/build_start.py::recorded_site"
+  ],
+  "checked": {
+   "seconds": 1.65,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/build_start.py::recorded_site",
+      "packages/hub/src/basstler/plan_site/site_repository.py::SiteRepository.recorded_on"
+     ],
+     "score": 72.7
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/build_start.py::recorded_site"
+     ],
+     "score": 63.6
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_bootstrap/documents.py::ProjectCheckout.notes_branch_paths"
+     ],
+     "score": 63.5
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_mode.py::project_root"
+     ],
+     "score": 61.1
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/attach_approval.py::PlanRepositories.of_clone"
+     ],
+     "score": 58.6
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 1.57,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/build_start.py::recorded_site",
+      "packages/hub/src/basstler/plan_site/site_repository.py::SiteRepository.recorded_on"
+     ],
+     "score": 72.7
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/build_start.py::recorded_site"
+     ],
+     "score": 63.6
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_bootstrap/documents.py::ProjectCheckout.notes_branch_paths"
+     ],
+     "score": 63.5
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_mode.py::project_root"
+     ],
+     "score": 61.1
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/attach_approval.py::PlanRepositories.of_clone"
+     ],
+     "score": 58.6
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 1.66,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_bootstrap/documents.py::ProjectCheckout.notes_branch_paths"
+     ],
+     "score": 62.3
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/publication.py::clone_publication",
+      "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.notes_branch_of"
+     ],
+     "score": 62.1
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_mode.py::project_root"
+     ],
+     "score": 61.5
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/personal_notes/branch.py::PersonalNotesLocation.resolve"
+     ],
+     "score": 59.5
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/personal_notes/access.py::NotesRepositoryAccess.of_clone"
+     ],
+     "score": 56.6
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w7",
+  "kind": "whole",
+  "known": [
+   "packages/github/src/basstler/github/repository.py::Repository.from_configured_remote"
+  ],
+  "checked": {
+   "seconds": 1.39,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository.py::Repository.from_remote_url"
+     ],
+     "score": 58.1
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository.py::Repository.clone_url_under"
+     ],
+     "score": 55.5
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/publication.py::clone_publication",
+      "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.notes_branch_of"
+     ],
+     "score": 48.9
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/publication.py::clone_publication",
+      "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.publish"
+     ],
+     "score": 47.4
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/handover_continuation.py::UnderwayWork.repository"
+     ],
+     "score": 46.9
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 1.4,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository.py::Repository.from_remote_url"
+     ],
+     "score": 58.1
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository.py::Repository.clone_url_under"
+     ],
+     "score": 55.5
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/publication.py::clone_publication",
+      "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.notes_branch_of"
+     ],
+     "score": 48.9
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/publication.py::clone_publication",
+      "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.publish"
+     ],
+     "score": 47.4
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/handover_continuation.py::UnderwayWork.repository"
+     ],
+     "score": 46.9
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 1.53,
+   "rank": 12,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository.py::Repository.from_remote_url"
+     ],
+     "score": 60.4
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository.py::Repository.clone_url_under"
+     ],
+     "score": 54.6
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/handover_continuation.py::UnderwayWork.repository"
+     ],
+     "score": 49.7
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository.py::Repository.from_name_or_remote"
+     ],
+     "score": 48.2
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository.py::GitHubAddress.clone_root_for"
+     ],
+     "score": 44.0
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w9",
+  "kind": "whole",
+  "known": [
+   "packages/plan/src/basstler/plan/dependencies.py::PlanDirectory.items_naming",
+   "packages/plan/src/basstler/plan/dependencies.py::DependencyReference.from_text"
+  ],
+  "checked": {
+   "seconds": 2.16,
+   "rank": 2,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/dependencies.py::PlanDirectory.references_by_branch",
+      "packages/plan/src/basstler/plan/dependencies.py::DependencyReference.read_other_plans"
+     ],
+     "score": 82.7
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/dependencies.py::PlanDirectory.references_by_branch",
+      "packages/plan/src/basstler/plan/dependencies.py::DependencyReference.from_text"
+     ],
+     "score": 74.2
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/dependencies.py::PlanDirectory.references_by_branch",
+      "packages/plan/src/basstler/plan/validation.py::DependencyGraph.reachable_from"
+     ],
+     "score": 71.8
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/dependencies.py::PlanDirectory.references_by_branch",
+      "packages/plan/src/basstler/plan/dependencies.py::PlanDirectory.resolve"
+     ],
+     "score": 70.1
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/dependencies.py::PlanDirectory.plan",
+      "packages/hub/src/basstler/plan_site/plan_overview.py::NextSteps.of_plan"
+     ],
+     "score": 62.0
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 2.15,
+   "rank": 2,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/dependencies.py::PlanDirectory.references_by_branch",
+      "packages/plan/src/basstler/plan/dependencies.py::DependencyReference.read_other_plans"
+     ],
+     "score": 82.7
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/dependencies.py::PlanDirectory.references_by_branch",
+      "packages/plan/src/basstler/plan/dependencies.py::DependencyReference.from_text"
+     ],
+     "score": 74.2
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/dependencies.py::PlanDirectory.references_by_branch",
+      "packages/plan/src/basstler/plan/validation.py::DependencyGraph.reachable_from"
+     ],
+     "score": 71.8
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/dependencies.py::PlanDirectory.references_by_branch",
+      "packages/plan/src/basstler/plan/dependencies.py::PlanDirectory.resolve"
+     ],
+     "score": 70.1
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/dependencies.py::PlanDirectory.plan",
+      "packages/hub/src/basstler/plan_site/plan_overview.py::NextSteps.of_plan"
+     ],
+     "score": 62.0
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 1.9,
+   "rank": 2,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/dependencies.py::PlanDirectory.references_by_branch",
+      "packages/plan/src/basstler/plan/dependencies.py::DependencyReference.read_other_plans"
+     ],
+     "score": 67.3
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/dependencies.py::PlanDirectory.references_by_branch",
+      "packages/plan/src/basstler/plan/dependencies.py::DependencyReference.from_text"
+     ],
+     "score": 63.1
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/dependencies.py::PlanDirectory.references_by_branch",
+      "packages/plan/src/basstler/plan/validation.py::DependencyGraph.reachable_from"
+     ],
+     "score": 62.7
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/dependencies.py::PlanDirectory.plan",
+      "packages/plan/src/basstler/plan/size_limits.py::Plan.violations"
+     ],
+     "score": 54.2
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_bootstrap/vocabulary.py::ManifestLinePattern.matches"
+     ],
+     "score": 47.9
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w10",
+  "kind": "whole",
+  "known": [
+   "packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument"
+  ],
+  "checked": {
+   "seconds": 2.23,
+   "rank": 3,
+   "answers": [
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_modification/source_file.py::EditablePythonSourceFile.parse"
+     ],
+     "score": 44.1
+    },
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_rules/locale_encoding.py::ConstantPositionalArgument.matcher"
+     ],
+     "score": 41.1
+    },
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument"
+     ],
+     "score": 40.9
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/entry_point_approval.py::EntryPointInvocation.directory_change"
+     ],
+     "score": 35.0
+    },
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.with_argument_appended"
+     ],
+     "score": 34.4
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 2.23,
+   "rank": 3,
+   "answers": [
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_modification/source_file.py::EditablePythonSourceFile.parse"
+     ],
+     "score": 44.1
+    },
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_rules/locale_encoding.py::ConstantPositionalArgument.matcher"
+     ],
+     "score": 41.1
+    },
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument"
+     ],
+     "score": 40.9
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/entry_point_approval.py::EntryPointInvocation.directory_change"
+     ],
+     "score": 35.0
+    },
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.with_argument_appended"
+     ],
+     "score": 34.4
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 2.1,
+   "rank": 2,
+   "answers": [
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_modification/source_file.py::EditablePythonSourceFile.parse"
+     ],
+     "score": 40.3
+    },
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument"
+     ],
+     "score": 38.9
+    },
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_rules/locale_encoding.py::ConstantPositionalArgument.matcher"
+     ],
+     "score": 36.2
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/model.py::PlanManifest.summary_text"
+     ],
+     "score": 31.3
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/issue.py::PostedIssueComment.formatted"
+     ],
+     "score": 31.2
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w11",
+  "kind": "whole",
+  "known": [
+   "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.move_local_base",
+   "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.publish_to_fork",
+   "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.catch_up_checked_out_branch"
+  ],
+  "checked": {
+   "seconds": 1.85,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.publish_to_fork",
+      "packages/stack/src/basstler/maintenance/fast_forward.py::ForkBaseFastForward.report"
+     ],
+     "score": 121.2
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.run",
+      "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchReport.outcome_line"
+     ],
+     "score": 113.2
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.publish_to_fork"
+     ],
+     "score": 109.4
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.run",
+      "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchReport.follow_up_rows"
+     ],
+     "score": 100.6
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.run"
+     ],
+     "score": 85.5
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 1.87,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.publish_to_fork",
+      "packages/stack/src/basstler/maintenance/fast_forward.py::ForkBaseFastForward.report"
+     ],
+     "score": 121.3
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.run",
+      "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchReport.outcome_line"
+     ],
+     "score": 113.2
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.publish_to_fork"
+     ],
+     "score": 109.4
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.run",
+      "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchReport.follow_up_rows"
+     ],
+     "score": 100.6
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.run"
+     ],
+     "score": 85.5
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 1.83,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.publish_to_fork",
+      "packages/stack/src/basstler/maintenance/fast_forward.py::ForkBaseFastForward.report"
+     ],
+     "score": 105.2
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.run",
+      "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchReport.outcome_line"
+     ],
+     "score": 95.6
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.publish_to_fork"
+     ],
+     "score": 89.4
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.run",
+      "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchReport.follow_up_rows"
+     ],
+     "score": 87.4
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/report.py::MaintenanceReport.fast_forward_was_refused"
+     ],
+     "score": 76.6
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w13",
+  "kind": "whole",
+  "known": [
+   "packages/github/src/basstler/github/pull_request_source.py::GitHubPullRequestSource.read_failure_of",
+   "packages/github/src/basstler/github/client.py::GitHubAttemptReader.attempt_get",
+   "packages/github/src/basstler/github/client.py::GitHubReader.get_entries"
+  ],
+  "checked": {
+   "seconds": 1.88,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/pull_request_source.py::GitHubPullRequestSource.read_failure_of"
+     ],
+     "score": 58.3
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/report.py::UpstreamPullRequestReport.render"
+     ],
+     "score": 45.5
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository.py::Repository.job_log_path"
+     ],
+     "score": 41.4
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository_visibility.py::ReaderWithoutCredential.attempt_get"
+     ],
+     "score": 41.0
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/__main__.py::derived_stack",
+      "packages/stack/src/basstler/stack/model.py::Stack.skipped_pull_requests"
+     ],
+     "score": 40.2
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 1.92,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/pull_request_source.py::GitHubPullRequestSource.read_failure_of"
+     ],
+     "score": 58.3
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/report.py::UpstreamPullRequestReport.render"
+     ],
+     "score": 45.5
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository.py::Repository.job_log_path"
+     ],
+     "score": 41.4
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository_visibility.py::ReaderWithoutCredential.attempt_get"
+     ],
+     "score": 41.0
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/__main__.py::derived_stack",
+      "packages/stack/src/basstler/stack/model.py::Stack.skipped_pull_requests"
+     ],
+     "score": 40.2
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 1.58,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/pull_request_source.py::GitHubPullRequestSource.read_failure_of"
+     ],
+     "score": 58.7
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/report.py::UpstreamPullRequestReport.render"
+     ],
+     "score": 46.2
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/helper/recording.py::RecordedFields.names"
+     ],
+     "score": 43.3
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/actions_settings.py::WorkflowEnabling.path"
+     ],
+     "score": 41.7
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository.py::Repository.job_log_path"
+     ],
+     "score": 41.7
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w14",
+  "kind": "whole",
+  "known": [
+   "packages/plan/src/basstler/plan/model.py::PlanManifest.summary_text"
+  ],
+  "checked": {
+   "seconds": 1.96,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/model.py::ManifestKey.render_sequence_entry"
+     ],
+     "score": 59.0
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.indentation_width"
+     ],
+     "score": 58.8
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/size_limits.py::Roadmap.violations"
+     ],
+     "score": 55.3
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/model.py::ManifestKey.render"
+     ],
+     "score": 52.4
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/size_limits.py::Measure.violations"
+     ],
+     "score": 49.5
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 2.06,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/model.py::ManifestKey.render_sequence_entry"
+     ],
+     "score": 59.0
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.indentation_width"
+     ],
+     "score": 58.8
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/size_limits.py::Roadmap.violations"
+     ],
+     "score": 55.3
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/model.py::ManifestKey.render"
+     ],
+     "score": 52.4
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/size_limits.py::Measure.violations"
+     ],
+     "score": 49.5
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 2.07,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.indentation_width"
+     ],
+     "score": 59.8
+    },
+    {
+     "calls": [
+      "packages/core/src/basstler/regular_expression.py::RegularExpression.literal"
+     ],
+     "score": 52.6
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/finish_summary.py::FinishSummary.capped"
+     ],
+     "score": 52.2
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/model.py::ManifestKey.render_sequence_entry"
+     ],
+     "score": 50.3
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/size_limits.py::Roadmap.violations"
+     ],
+     "score": 48.1
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w17",
+  "kind": "whole",
+  "known": [
+   "packages/git/src/basstler/git/commands.py::GitCommandRunner.restore_branch"
+  ],
+  "checked": {
+   "seconds": 2.02,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.restore_branch"
+     ],
+     "score": 61.5
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/__main__.py::derived_stack",
+      "packages/stack/src/basstler/stack/model.py::Stack.integration_parent"
+     ],
+     "score": 56.1
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.commit_at"
+     ],
+     "score": 53.1
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/__main__.py::derived_stack",
+      "packages/stack/src/basstler/stack/model.py::Stack.tracks"
+     ],
+     "score": 50.5
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.local_commit"
+     ],
+     "score": 48.3
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 2.08,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.restore_branch"
+     ],
+     "score": 61.5
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/__main__.py::derived_stack",
+      "packages/stack/src/basstler/stack/model.py::Stack.integration_parent"
+     ],
+     "score": 56.1
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.commit_at"
+     ],
+     "score": 53.1
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/__main__.py::derived_stack",
+      "packages/stack/src/basstler/stack/model.py::Stack.tracks"
+     ],
+     "score": 50.4
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.local_commit"
+     ],
+     "score": 48.3
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 1.9,
+   "rank": 2,
+   "answers": [
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.commit_at"
+     ],
+     "score": 60.1
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.restore_branch"
+     ],
+     "score": 55.4
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/__main__.py::derived_stack",
+      "packages/stack/src/basstler/stack/model.py::Stack.integration_parent"
+     ],
+     "score": 53.8
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.local_commit"
+     ],
+     "score": 48.8
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/restack_steps.py::ConflictResponse.answer_gone_parent"
+     ],
+     "score": 47.4
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w20",
+  "kind": "whole",
+  "known": [
+   "packages/github/src/basstler/github/main_failure.py::MainFailureTracker.open_issue"
+  ],
+  "checked": {
+   "seconds": 1.82,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/main_failure.py::MainFailureTracker.open_issue"
+     ],
+     "score": 68.7
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/main_failure.py::MainFailureTracker.record"
+     ],
+     "score": 53.4
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/build_start.py::recorded_site",
+      "packages/hub/src/basstler/plan_site/site_repository.py::SiteRepository.site_url"
+     ],
+     "score": 51.4
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository.py::Repository.settings_url"
+     ],
+     "score": 49.4
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/main_failure.py::MainFailureTracker.open_issues_path"
+     ],
+     "score": 49.0
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 2.03,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/main_failure.py::MainFailureTracker.open_issue"
+     ],
+     "score": 68.7
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/main_failure.py::MainFailureTracker.record"
+     ],
+     "score": 53.4
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/build_start.py::recorded_site",
+      "packages/hub/src/basstler/plan_site/site_repository.py::SiteRepository.site_url"
+     ],
+     "score": 51.4
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository.py::Repository.settings_url"
+     ],
+     "score": 49.5
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/main_failure.py::MainFailureTracker.open_issues_path"
+     ],
+     "score": 49.0
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 1.72,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/main_failure.py::MainFailureTracker.open_issue"
+     ],
+     "score": 62.2
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/build_start.py::recorded_site",
+      "packages/hub/src/basstler/plan_site/site_repository.py::SiteRepository.site_url"
+     ],
+     "score": 53.5
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/main_failure.py::record"
+     ],
+     "score": 49.2
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository.py::Repository.settings_url"
+     ],
+     "score": 48.2
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/main_failure.py::MainFailureTracker.record"
+     ],
+     "score": 46.5
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w23",
+  "kind": "whole",
+  "known": [
+   "packages/reviews/src/basstler/upstream_reviews/readers.py::RestPullRequestReader.read_current_state"
+  ],
+  "checked": {
+   "seconds": 2.23,
+   "rank": 2,
+   "answers": [
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::ReadSource.reader"
+     ],
+     "score": 62.0
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::RestPullRequestReader.read_current_state"
+     ],
+     "score": 61.2
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/pull_request_models.py::UpstreamPullRequestSnapshot.assemble"
+     ],
+     "score": 57.9
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamPullRequestReader.read_current_state"
+     ],
+     "score": 54.4
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamRestRoute.reviews"
+     ],
+     "score": 47.0
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 2.26,
+   "rank": 2,
+   "answers": [
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::ReadSource.reader"
+     ],
+     "score": 62.0
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::RestPullRequestReader.read_current_state"
+     ],
+     "score": 61.2
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/pull_request_models.py::UpstreamPullRequestSnapshot.assemble"
+     ],
+     "score": 57.9
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamPullRequestReader.read_current_state"
+     ],
+     "score": 54.4
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamRestRoute.reviews"
+     ],
+     "score": 47.0
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 2.46,
+   "rank": 2,
+   "answers": [
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::ReadSource.reader"
+     ],
+     "score": 58.5
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::RestPullRequestReader.read_current_state"
+     ],
+     "score": 53.9
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamPullRequestReader.read_current_state"
+     ],
+     "score": 48.8
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamRestRoute.reviews"
+     ],
+     "score": 48.5
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamRestRoute.review_comments"
+     ],
+     "score": 47.0
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w24",
+  "kind": "whole",
+  "known": [
+   "packages/plan/src/basstler/plan/size_limits.py::Plan.item_is_changed",
+   "packages/plan/src/basstler/plan/model.py::PlanManifest.item_summary"
+  ],
+  "checked": {
+   "seconds": 2.14,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/size_check.py::PlanSizeCheckResult.is_full"
+     ],
+     "score": 63.0
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/structure.py::Plan.items_by_identifier",
+      "packages/plan/src/basstler/plan/structure.py::Item.reached_stages"
+     ],
+     "score": 50.0
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/merge.py::ManifestFieldPart.parts_of"
+     ],
+     "score": 48.9
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/size_limits.py::Measure.violations"
+     ],
+     "score": 48.5
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_brief.py::ItemBrief.render"
+     ],
+     "score": 48.4
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 2.23,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/size_check.py::PlanSizeCheckResult.is_full"
+     ],
+     "score": 63.0
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/structure.py::Plan.items_by_identifier",
+      "packages/plan/src/basstler/plan/structure.py::Item.reached_stages"
+     ],
+     "score": 50.0
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/merge.py::ManifestFieldPart.parts_of"
+     ],
+     "score": 48.9
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/size_limits.py::Measure.violations"
+     ],
+     "score": 48.5
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_brief.py::ItemBrief.render"
+     ],
+     "score": 48.4
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 2.27,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/size_check.py::PlanSizeCheckResult.is_full"
+     ],
+     "score": 53.4
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/size_check.py::PlanSizeCheckResult.to_json"
+     ],
+     "score": 52.8
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.with_item_fields"
+     ],
+     "score": 48.2
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_brief.py::ItemBrief.render"
+     ],
+     "score": 47.1
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_mode.py::project_root",
+      "packages/plan/src/basstler/plan/size_check.py::PlanSizeCheckResult.measure"
+     ],
+     "score": 46.3
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w30",
+  "kind": "whole",
+  "known": [
+   "packages/plan/src/basstler/plan/model.py::PlanDocument.path_within_notes_branch",
+   "packages/github/src/basstler/github/repository.py::Repository.file_url"
+  ],
+  "checked": {
+   "seconds": 1.81,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_mode.py::project_root",
+      "packages/plan/src/basstler/plan/check_scope_overlap.py::run_git"
+     ],
+     "score": 66.5
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_mode.py::project_root",
+      "packages/core/src/basstler/shell_configuration.py::git_value"
+     ],
+     "score": 56.2
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_mode.py::project_root",
+      "packages/notes/src/basstler/setup/steps.py::resolve_repository"
+     ],
+     "score": 52.6
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/build_start.py::recorded_site",
+      "packages/hub/src/basstler/plan_site/site_repository.py::SiteRepository.site_url"
+     ],
+     "score": 51.0
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/publication.py::clone_publication",
+      "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.run"
+     ],
+     "score": 45.3
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 1.73,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_mode.py::project_root",
+      "packages/plan/src/basstler/plan/check_scope_overlap.py::run_git"
+     ],
+     "score": 66.5
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_mode.py::project_root",
+      "packages/core/src/basstler/shell_configuration.py::git_value"
+     ],
+     "score": 56.2
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_mode.py::project_root",
+      "packages/notes/src/basstler/setup/steps.py::resolve_repository"
+     ],
+     "score": 52.6
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/build_start.py::recorded_site",
+      "packages/hub/src/basstler/plan_site/site_repository.py::SiteRepository.site_url"
+     ],
+     "score": 51.0
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/publication.py::clone_publication",
+      "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.run"
+     ],
+     "score": 45.2
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 1.51,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_mode.py::project_root",
+      "packages/plan/src/basstler/plan/check_scope_overlap.py::run_git"
+     ],
+     "score": 61.5
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_mode.py::project_root",
+      "packages/notes/src/basstler/setup/steps.py::resolve_repository"
+     ],
+     "score": 57.5
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_mode.py::project_root",
+      "packages/core/src/basstler/shell_configuration.py::git_value"
+     ],
+     "score": 56.2
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/build_start.py::recorded_site",
+      "packages/hub/src/basstler/plan_site/site_repository.py::SiteRepository.site_url"
+     ],
+     "score": 49.0
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/merge.py::RoadmapPart.value_in"
+     ],
+     "score": 41.1
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w31",
+  "kind": "whole",
+  "known": [
+   "packages/plan/src/basstler/plan/merge.py::PlanVersion.from_directory",
+   "packages/plan/src/basstler/plan/merge.py::PlanMerge.merged"
+  ],
+  "checked": {
+   "seconds": 2.25,
+   "rank": 15,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/merge.py::PlanPart.copied_from"
+     ],
+     "score": 50.7
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/merge.py::PartResolution.between"
+     ],
+     "score": 45.2
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/merge.py::PlanVersion.absent"
+     ],
+     "score": 42.9
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/__main__.py::PlanSource.from_directory"
+     ],
+     "score": 41.8
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/merge.py::PlanVersion.manifest_content"
+     ],
+     "score": 40.6
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 2.32,
+   "rank": 15,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/merge.py::PlanPart.copied_from"
+     ],
+     "score": 50.7
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/merge.py::PartResolution.between"
+     ],
+     "score": 45.2
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/merge.py::PlanVersion.absent"
+     ],
+     "score": 42.9
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/__main__.py::PlanSource.from_directory"
+     ],
+     "score": 41.8
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/merge.py::PlanVersion.manifest_content"
+     ],
+     "score": 40.6
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 2.07,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/merge.py::PlanVersion.absent"
+     ],
+     "score": 45.3
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/merge.py::PlanPart.copied_from"
+     ],
+     "score": 42.3
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/size_limits.py::PlanFiles.stage"
+     ],
+     "score": 39.1
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/merge.py::PlanVersion.manifest_content"
+     ],
+     "score": 38.0
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/__main__.py::PlanSource.from_directory"
+     ],
+     "score": 37.7
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w37",
+  "kind": "whole",
+  "known": [
+   "packages/hub/src/basstler/plan_site/local_commands.py::ServeSettings.from_service_command",
+   "packages/hub/src/basstler/plan_site/local_server.py::LocalSiteServer.port_is_taken",
+   "packages/hub/src/basstler/plan_site/local_commands.py::ServeSettings.served_by",
+   "packages/hub/src/basstler/plan_site/local_commands.py::ServeSettings.service_command",
+   "packages/hub/src/basstler/plan_site/user_service.py::SystemdUserService.install"
+  ],
+  "checked": {
+   "seconds": 1.38,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/user_service.py::SystemdUserService.install"
+     ],
+     "score": 101.4
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/user_service.py::SystemdUserService.unit_path",
+      "packages/hub/src/basstler/plan_site/local_build.py::SubprocessSiteBuild.build"
+     ],
+     "score": 100.7
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/user_service.py::SystemdUserService.unit_path",
+      "packages/rules/src/basstler/code_modification/source_tree.py::SourceTree.read"
+     ],
+     "score": 88.2
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/user_service.py::SystemdUserService.is_active"
+     ],
+     "score": 87.8
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/local_commands.py::update_service"
+     ],
+     "score": 73.1
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 1.25,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/user_service.py::SystemdUserService.install"
+     ],
+     "score": 101.4
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/user_service.py::SystemdUserService.unit_path",
+      "packages/hub/src/basstler/plan_site/local_build.py::SubprocessSiteBuild.build"
+     ],
+     "score": 100.7
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/user_service.py::SystemdUserService.unit_path",
+      "packages/rules/src/basstler/code_modification/source_tree.py::SourceTree.read"
+     ],
+     "score": 88.2
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/user_service.py::SystemdUserService.is_active"
+     ],
+     "score": 87.8
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/local_commands.py::update_service"
+     ],
+     "score": 73.1
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 1.46,
+   "rank": 3,
+   "answers": [
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/user_service.py::SystemdUserService.unit_path",
+      "packages/plan/src/basstler/plan/kickoff_review.py::KickoffReviewStep.run"
+     ],
+     "score": 96.7
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/user_service.py::SystemdUserService.unit_path",
+      "packages/rules/src/basstler/code_rules/checker.py::CodeRulesCheck.violations"
+     ],
+     "score": 91.9
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/user_service.py::SystemdUserService.install"
+     ],
+     "score": 81.0
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/user_service.py::SystemdUserService.is_active"
+     ],
+     "score": 79.2
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/local_commands.py::update_service"
+     ],
+     "score": 73.8
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w38",
+  "kind": "whole",
+  "known": [
+   "packages/github/src/basstler/github/rest_models.py::RestReviewThread.thread"
+  ],
+  "checked": {
+   "seconds": 1.83,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/rest_models.py::RestReviewThread.thread"
+     ],
+     "score": 83.2
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/rest_models.py::RestReviewComment.comment"
+     ],
+     "score": 71.4
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamRestRoute.review_threads"
+     ],
+     "score": 56.3
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/client.py::GitHubHttpClient.get_pages"
+     ],
+     "score": 56.1
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamRestRoute.review_comments"
+     ],
+     "score": 55.9
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 1.84,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/rest_models.py::RestReviewThread.thread"
+     ],
+     "score": 83.2
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/rest_models.py::RestReviewComment.comment"
+     ],
+     "score": 71.4
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamRestRoute.review_threads"
+     ],
+     "score": 56.3
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/client.py::GitHubHttpClient.get_pages"
+     ],
+     "score": 56.1
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamRestRoute.review_comments"
+     ],
+     "score": 55.9
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 1.94,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/rest_models.py::RestReviewThread.thread"
+     ],
+     "score": 62.5
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamRestRoute.review_comments"
+     ],
+     "score": 54.1
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/__main__.py::derived_stack",
+      "packages/stack/src/basstler/stack/model.py::Stack.skipped_pull_requests"
+     ],
+     "score": 52.1
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/rest_models.py::RestReviewComment.comment"
+     ],
+     "score": 51.3
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamRestRoute.page_size"
+     ],
+     "score": 50.3
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w41",
+  "kind": "whole",
+  "known": [
+   "packages/git/src/basstler/git/commands.py::GitCommandRunner.push"
+  ],
+  "checked": {
+   "seconds": 1.65,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.commit_or_none"
+     ],
+     "score": 59.5
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.local_commit"
+     ],
+     "score": 55.0
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/fast_forward.py::ForkBaseFastForward.onto"
+     ],
+     "score": 47.6
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.commit_at"
+     ],
+     "score": 46.5
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.restore_branch"
+     ],
+     "score": 45.6
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 1.59,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.commit_or_none"
+     ],
+     "score": 59.5
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.local_commit"
+     ],
+     "score": 55.0
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/fast_forward.py::ForkBaseFastForward.onto"
+     ],
+     "score": 47.6
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.commit_at"
+     ],
+     "score": 46.5
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.restore_branch"
+     ],
+     "score": 45.7
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 1.65,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.commit_or_none"
+     ],
+     "score": 57.4
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.commit_at"
+     ],
+     "score": 49.2
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/fast_forward.py::ForkBaseFastForward.onto"
+     ],
+     "score": 49.0
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/restack_steps.py::SupersededMerges.replacement_start_points"
+     ],
+     "score": 47.9
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository.py::PullRequestReference.head_reference"
+     ],
+     "score": 42.6
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w43",
+  "kind": "whole",
+  "known": [
+   "packages/stack/src/basstler/stack/model.py::Stack.reparents",
+   "packages/stack/src/basstler/stack/model.py::Stack.landed_branches",
+   "packages/stack/src/basstler/stack/model.py::Stack.promotion_order",
+   "packages/stack/src/basstler/stack/model.py::Stack.skipped_pull_requests"
+  ],
+  "checked": {
+   "seconds": 1.7,
+   "rank": 6,
+   "answers": [
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/model.py::Stack.withheld_by_failing_checks",
+      "packages/stack/src/basstler/stack/model.py::Stack.needs_resolution"
+     ],
+     "score": 103.5
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/model.py::Stack.branches_stacked_on",
+      "packages/stack/src/basstler/stack/model.py::Stack.effective_parent"
+     ],
+     "score": 97.0
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/model.py::Stack.branches_stacked_on",
+      "packages/stack/src/basstler/stack/model.py::Stack.parent_landed"
+     ],
+     "score": 93.7
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/model.py::Stack.withheld_by_failing_checks",
+      "packages/stack/src/basstler/stack/model.py::Stack.integration_parent"
+     ],
+     "score": 90.7
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/finish_summary.py::FinishSummary.counts"
+     ],
+     "score": 72.4
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 1.75,
+   "rank": 6,
+   "answers": [
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/model.py::Stack.withheld_by_failing_checks",
+      "packages/stack/src/basstler/stack/model.py::Stack.needs_resolution"
+     ],
+     "score": 103.5
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/model.py::Stack.branches_stacked_on",
+      "packages/stack/src/basstler/stack/model.py::Stack.effective_parent"
+     ],
+     "score": 97.0
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/model.py::Stack.branches_stacked_on",
+      "packages/stack/src/basstler/stack/model.py::Stack.parent_landed"
+     ],
+     "score": 93.7
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/model.py::Stack.withheld_by_failing_checks",
+      "packages/stack/src/basstler/stack/model.py::Stack.integration_parent"
+     ],
+     "score": 90.7
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/finish_summary.py::FinishSummary.counts"
+     ],
+     "score": 72.4
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 1.81,
+   "rank": 11,
+   "answers": [
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/model.py::Stack.withheld_by_failing_checks",
+      "packages/stack/src/basstler/stack/model.py::Stack.needs_resolution"
+     ],
+     "score": 104.9
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/model.py::Stack.branches_stacked_on",
+      "packages/stack/src/basstler/stack/model.py::Stack.effective_parent"
+     ],
+     "score": 88.0
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/model.py::Stack.withheld_by_failing_checks",
+      "packages/stack/src/basstler/stack/model.py::Stack.carrier_of"
+     ],
+     "score": 86.6
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/finish_summary.py::FinishSummary.counts"
+     ],
+     "score": 67.0
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.automatic_merge_tree"
+     ],
+     "score": 63.7
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w46",
+  "kind": "whole",
+  "known": [
+   "packages/github/src/basstler/github/pull_request_source.py::PullRequestSource.live_pull_requests_of"
+  ],
+  "checked": {
+   "seconds": 2.32,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/pull_request_source.py::PullRequestSource.live_pull_requests_of",
+      "packages/plan/src/basstler/plan/dependencies.py::DependencyResolver.classify_live_states"
+     ],
+     "score": 75.7
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/pull_request_source.py::PullRequestSource.live_pull_requests_of",
+      "packages/github/src/basstler/github/pull_request_state.py::LiveState.classify"
+     ],
+     "score": 70.7
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/pull_request_source.py::PullRequestSource.live_pull_requests_of",
+      "packages/plan/src/basstler/plan/dependencies.py::Dependency.classify_live_state"
+     ],
+     "score": 68.2
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/pull_request_source.py::PullRequestSource.live_pull_requests_of",
+      "packages/plan/src/basstler/plan/dependencies.py::ResolvedDependency.classify_live_state"
+     ],
+     "score": 67.7
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/pull_request_source.py::PullRequestSource.live_pull_requests_of",
+      "packages/plan/src/basstler/plan/check_dependency_readiness.py::DependencyReadiness.of_item"
+     ],
+     "score": 65.7
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 2.37,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/pull_request_source.py::PullRequestSource.live_pull_requests_of",
+      "packages/plan/src/basstler/plan/dependencies.py::DependencyResolver.classify_live_states"
+     ],
+     "score": 75.7
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/pull_request_source.py::PullRequestSource.live_pull_requests_of",
+      "packages/github/src/basstler/github/pull_request_state.py::LiveState.classify"
+     ],
+     "score": 70.7
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/pull_request_source.py::PullRequestSource.live_pull_requests_of",
+      "packages/plan/src/basstler/plan/dependencies.py::Dependency.classify_live_state"
+     ],
+     "score": 68.2
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/pull_request_source.py::PullRequestSource.live_pull_requests_of",
+      "packages/plan/src/basstler/plan/dependencies.py::ResolvedDependency.classify_live_state"
+     ],
+     "score": 67.7
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/pull_request_source.py::PullRequestSource.live_pull_requests_of",
+      "packages/plan/src/basstler/plan/check_dependency_readiness.py::DependencyReadiness.of_item"
+     ],
+     "score": 65.7
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 2.16,
+   "rank": 2,
+   "answers": [
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::PullRequestSource.read_current_state",
+      "packages/github/src/basstler/github/pull_request_models.py::UpstreamPullRequestSnapshot.unresolved_threads"
+     ],
+     "score": 65.4
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/pull_request_source.py::PullRequestSource.live_pull_requests_of",
+      "packages/plan/src/basstler/plan/dependencies.py::DependencyResolver.classify_live_states"
+     ],
+     "score": 64.1
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/pull_request_source.py::PullRequestSource.live_pull_requests_of",
+      "packages/github/src/basstler/github/pull_request_state.py::LiveState.classify"
+     ],
+     "score": 58.5
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/pull_request_source.py::PullRequestSource.live_pull_requests_of",
+      "packages/plan/src/basstler/plan/dependencies.py::ResolvedDependency.classify_live_state"
+     ],
+     "score": 57.1
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::PullRequestSource.read_current_state",
+      "packages/github/src/basstler/github/pull_request_models.py::UpstreamPullRequestSnapshot.assemble"
+     ],
+     "score": 56.7
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w49",
+  "kind": "whole",
+  "known": [
+   "packages/git/src/basstler/git/commands.py::GitCommandRunner.configured_remote_url",
+   "packages/github/src/basstler/github/repository.py::Repository.names_a_repository",
+   "packages/github/src/basstler/github/repository.py::Repository.from_remote_url",
+   "packages/github/src/basstler/github/client.py::GitHubAttemptReader.attempt_get"
+  ],
+  "checked": {
+   "seconds": 1.84,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/notes/src/basstler/setup/steps.py::resolve_repository",
+      "packages/github/src/basstler/github/repository.py::Repository.from_remote_url"
+     ],
+     "score": 95.6
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/setup/steps.py::resolve_repository",
+      "packages/github/src/basstler/github/repository.py::Repository.clone_url_under"
+     ],
+     "score": 86.2
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/setup/steps.py::resolve_repository",
+      "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from"
+     ],
+     "score": 85.6
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/personal_notes/git_identity.py::GitIdentityRecord.of_session"
+     ],
+     "score": 75.9
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/setup/steps.py::resolve_repository",
+      "packages/github/src/basstler/github/repository.py::Repository.clone_url"
+     ],
+     "score": 73.3
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 1.82,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/notes/src/basstler/setup/steps.py::resolve_repository",
+      "packages/github/src/basstler/github/repository.py::Repository.from_remote_url"
+     ],
+     "score": 95.6
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/setup/steps.py::resolve_repository",
+      "packages/github/src/basstler/github/repository.py::Repository.clone_url_under"
+     ],
+     "score": 86.2
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/setup/steps.py::resolve_repository",
+      "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from"
+     ],
+     "score": 85.6
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/personal_notes/git_identity.py::GitIdentityRecord.of_session"
+     ],
+     "score": 75.9
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/setup/steps.py::resolve_repository",
+      "packages/github/src/basstler/github/repository.py::Repository.clone_url"
+     ],
+     "score": 73.3
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 2.13,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/notes/src/basstler/setup/steps.py::resolve_repository",
+      "packages/github/src/basstler/github/repository.py::Repository.from_remote_url"
+     ],
+     "score": 100.6
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/setup/steps.py::resolve_repository",
+      "packages/github/src/basstler/github/repository.py::Repository.clone_url_under"
+     ],
+     "score": 81.2
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/setup/steps.py::resolve_repository",
+      "packages/github/src/basstler/github/repository.py::Repository.clone_url"
+     ],
+     "score": 72.7
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/personal_notes/git_identity.py::GitIdentityRecord.of_session"
+     ],
+     "score": 65.6
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/personal_notes/access.py::NotesRepositoryAccess.of_clone"
+     ],
+     "score": 59.6
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w51",
+  "kind": "whole",
+  "known": [
+   "packages/github/src/basstler/github/repository_resources.py::TypeBinding.bound_type_argument"
+  ],
+  "checked": {
+   "seconds": 2.32,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository_resources.py::TypeBinding.bound_type_argument"
+     ],
+     "score": 85.6
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.leaves"
+     ],
+     "score": 46.9
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository_resources.py::RepositoryRead.resource_type"
+     ],
+     "score": 41.6
+    },
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_rules/docstring_presence.py::ImportedModule.implements_abstract_method"
+     ],
+     "score": 40.8
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.every_skill"
+     ],
+     "score": 35.8
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 2.3,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository_resources.py::TypeBinding.bound_type_argument"
+     ],
+     "score": 85.6
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.leaves"
+     ],
+     "score": 46.9
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository_resources.py::RepositoryRead.resource_type"
+     ],
+     "score": 41.6
+    },
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_rules/docstring_presence.py::ImportedModule.implements_abstract_method"
+     ],
+     "score": 40.8
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.every_skill"
+     ],
+     "score": 35.8
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 2.09,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository_resources.py::TypeBinding.bound_type_argument"
+     ],
+     "score": 71.0
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.leaves"
+     ],
+     "score": 42.0
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository_resources.py::RepositoryRead.resource_type"
+     ],
+     "score": 37.9
+    },
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_rules/docstring_presence.py::ImportedModule.implements_abstract_method"
+     ],
+     "score": 37.7
+    },
+    {
+     "calls": [
+      "packages/core/src/basstler/json_model.py::JSONModel.from_json"
+     ],
+     "score": 35.2
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w55",
+  "kind": "whole",
+  "known": [
+   "packages/github/src/basstler/github/repository.py::Repository.contents_path"
+  ],
+  "checked": {
+   "seconds": 1.68,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/build_start.py::recorded_site",
+      "packages/hub/src/basstler/plan_site/site_repository.py::SiteRepository.from_site_url"
+     ],
+     "score": 51.5
+    },
+    {
+     "calls": [
+      "packages/core/src/basstler/shell_configuration.py::FetchedBranchReference.file_at"
+     ],
+     "score": 49.1
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/build_start.py::recorded_site",
+      "packages/hub/src/basstler/plan_site/site_repository.py::SiteRepository.site_url"
+     ],
+     "score": 47.8
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/run_listing.py::RunListing.path"
+     ],
+     "score": 46.3
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/publication.py::clone_publication",
+      "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.site_branch"
+     ],
+     "score": 45.9
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 1.72,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/build_start.py::recorded_site",
+      "packages/hub/src/basstler/plan_site/site_repository.py::SiteRepository.from_site_url"
+     ],
+     "score": 51.5
+    },
+    {
+     "calls": [
+      "packages/core/src/basstler/shell_configuration.py::FetchedBranchReference.file_at"
+     ],
+     "score": 49.1
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/build_start.py::recorded_site",
+      "packages/hub/src/basstler/plan_site/site_repository.py::SiteRepository.site_url"
+     ],
+     "score": 47.8
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/run_listing.py::RunListing.path"
+     ],
+     "score": 46.3
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/publication.py::clone_publication",
+      "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.site_branch"
+     ],
+     "score": 45.9
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 2.01,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/pull_request.py::NewPullRequest.path"
+     ],
+     "score": 44.9
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/fork_sync.py::ForkFastForward.path"
+     ],
+     "score": 44.5
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/run_listing.py::RunListing.path"
+     ],
+     "score": 44.0
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/publication.py::clone_publication",
+      "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.site_branch"
+     ],
+     "score": 43.9
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/web_form.py::PrefilledForm.page_url"
+     ],
+     "score": 43.8
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w59",
+  "kind": "whole",
+  "known": [
+   "packages/github/src/basstler/github/repository.py::Repository.issue_comments_path",
+   "packages/github/src/basstler/github/client.py::GitHubReader.get_entries"
+  ],
+  "checked": {
+   "seconds": 1.91,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/review_models.py::ReviewThread.location"
+     ],
+     "score": 48.2
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamRestRoute.review_comments"
+     ],
+     "score": 38.6
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/hub_page.py::ProgressCard.reviewed"
+     ],
+     "score": 34.7
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/review_models.py::Author.unknown_login"
+     ],
+     "score": 33.6
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository_access.py::GitHubRepository.replace_labels"
+     ],
+     "score": 32.8
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 1.95,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/review_models.py::ReviewThread.location"
+     ],
+     "score": 48.2
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamRestRoute.review_comments"
+     ],
+     "score": 38.6
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/hub_page.py::ProgressCard.reviewed"
+     ],
+     "score": 34.7
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/review_models.py::Author.unknown_login"
+     ],
+     "score": 33.6
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository_access.py::GitHubRepository.replace_labels"
+     ],
+     "score": 32.8
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 1.74,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/review_models.py::ReviewThread.location"
+     ],
+     "score": 52.3
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamRestRoute.review_comments"
+     ],
+     "score": 39.5
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/promotion.py::PromotionSummaries.read_from"
+     ],
+     "score": 35.4
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/pull_request_description.py::PullRequestDescription.prose"
+     ],
+     "score": 34.2
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/structure.py::Item.is_reviewed"
+     ],
+     "score": 33.8
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w62",
+  "kind": "whole",
+  "known": [
+   "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.attempt_write"
+  ],
+  "checked": {
+   "seconds": 1.87,
+   "rank": 6,
+   "answers": [
+    {
+     "calls": [
+      "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.attempt_create"
+     ],
+     "score": 62.9
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/publication.py::clone_publication",
+      "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.write_file"
+     ],
+     "score": 59.0
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/action/branch.py::ActionInstallation.state"
+     ],
+     "score": 53.4
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.write"
+     ],
+     "score": 52.6
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.create"
+     ],
+     "score": 51.7
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 1.91,
+   "rank": 6,
+   "answers": [
+    {
+     "calls": [
+      "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.attempt_create"
+     ],
+     "score": 62.8
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/publication.py::clone_publication",
+      "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.write_file"
+     ],
+     "score": 58.9
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/action/branch.py::ActionInstallation.state"
+     ],
+     "score": 53.4
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.write"
+     ],
+     "score": 52.6
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.create"
+     ],
+     "score": 51.7
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 1.94,
+   "rank": 3,
+   "answers": [
+    {
+     "calls": [
+      "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.attempt_create"
+     ],
+     "score": 56.9
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.write"
+     ],
+     "score": 55.2
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.attempt_write"
+     ],
+     "score": 53.0
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/__main__.py::derived_stack",
+      "packages/stack/src/basstler/stack/model.py::Stack.effective_parent"
+     ],
+     "score": 49.6
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.create"
+     ],
+     "score": 47.5
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w65",
+  "kind": "whole",
+  "known": [
+   "packages/plan/src/basstler/plan/model.py::PlanManifest.repository_of"
+  ],
+  "checked": {
+   "seconds": 1.74,
+   "rank": 5,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/model.py::PlanManifest.item_named",
+      "packages/plan/src/basstler/plan/model.py::PlanItem.session"
+     ],
+     "score": 60.4
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/model.py::PlanManifest.item_named",
+      "packages/plan/src/basstler/plan/model.py::PlanManifest.item_header"
+     ],
+     "score": 59.0
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/model.py::PlanManifest.item_named",
+      "packages/plan/src/basstler/plan/item_bootstrap/check.py::ItemCheckRequest.fields_a_published_branch_requires"
+     ],
+     "score": 58.9
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/model.py::PlanManifest.item_named",
+      "packages/plan/src/basstler/plan/model.py::PlanItem.external_dependencies"
+     ],
+     "score": 58.8
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/model.py::PlanManifest.item_named",
+      "packages/plan/src/basstler/plan/model.py::PlanManifest.repository_of"
+     ],
+     "score": 53.7
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 1.77,
+   "rank": 5,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/model.py::PlanManifest.item_named",
+      "packages/plan/src/basstler/plan/model.py::PlanItem.session"
+     ],
+     "score": 60.4
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/model.py::PlanManifest.item_named",
+      "packages/plan/src/basstler/plan/model.py::PlanManifest.item_header"
+     ],
+     "score": 59.0
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/model.py::PlanManifest.item_named",
+      "packages/plan/src/basstler/plan/item_bootstrap/check.py::ItemCheckRequest.fields_a_published_branch_requires"
+     ],
+     "score": 58.9
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/model.py::PlanManifest.item_named",
+      "packages/plan/src/basstler/plan/model.py::PlanItem.external_dependencies"
+     ],
+     "score": 58.8
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/model.py::PlanManifest.item_named",
+      "packages/plan/src/basstler/plan/model.py::PlanManifest.repository_of"
+     ],
+     "score": 53.7
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 1.73,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/model.py::PlanManifest.items",
+      "packages/plan/src/basstler/plan/item_bootstrap/check.py::ItemCheckRequest.fields_a_published_branch_requires"
+     ],
+     "score": 53.2
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/model.py::PlanManifest.item_named",
+      "packages/plan/src/basstler/plan/model.py::PlanManifest.item_header"
+     ],
+     "score": 48.2
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/merge.py::PlanVersion.items_by_identifier"
+     ],
+     "score": 45.6
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.item_block_bounds"
+     ],
+     "score": 41.0
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_mode.py::project_root",
+      "packages/plan/src/basstler/plan/item_bootstrap/check.py::ItemCheckRequest.check"
+     ],
+     "score": 39.7
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w67",
+  "kind": "whole",
+  "known": [
+   "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from"
+  ],
+  "checked": {
+   "seconds": 1.86,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from"
+     ],
+     "score": 72.4
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+     ],
+     "score": 72.3
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/client.py::GitHubAttemptReader.attempt_get",
+      "packages/github/src/basstler/github/client.py::GitHubResponse.is_not_found"
+     ],
+     "score": 51.0
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/setup/exceptions.py::ForeignNotesRemoteError.error_message"
+     ],
+     "score": 50.0
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.visibility_of"
+     ],
+     "score": 46.5
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 1.95,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from"
+     ],
+     "score": 72.4
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+     ],
+     "score": 72.3
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/client.py::GitHubAttemptReader.attempt_get",
+      "packages/github/src/basstler/github/client.py::GitHubResponse.is_not_found"
+     ],
+     "score": 51.0
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/setup/exceptions.py::ForeignNotesRemoteError.error_message"
+     ],
+     "score": 50.0
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.visibility_of"
+     ],
+     "score": 46.5
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 1.81,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from"
+     ],
+     "score": 57.3
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/client.py::GitHubAttemptReader.attempt_get",
+      "packages/github/src/basstler/github/client.py::GitHubResponse.is_not_found"
+     ],
+     "score": 52.2
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/setup/exceptions.py::ForeignNotesRemoteError.error_message"
+     ],
+     "score": 51.8
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+     ],
+     "score": 51.6
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/build_start.py::recorded_site",
+      "packages/hub/src/basstler/plan_site/site_repository.py::SiteRepository.token_use"
+     ],
+     "score": 44.6
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-w69",
+  "kind": "whole",
+  "known": [
+   "packages/plan/src/basstler/plan/model.py::ManifestKey.render_scalar",
+   "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.top_level_section",
+   "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.last_populated_line"
+  ],
+  "checked": {
+   "seconds": 1.13,
+   "rank": 3,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.item_indentation",
+      "packages/plan/src/basstler/plan/model.py::ManifestKey.render_sequence_entry"
+     ],
+     "score": 99.0
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.item_indentation",
+      "packages/plan/src/basstler/plan/model.py::ItemIndentation.nested"
+     ],
+     "score": 75.3
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/model.py::ManifestKey.render_scalar"
+     ],
+     "score": 74.6
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.block_scalar_style",
+      "packages/plan/src/basstler/plan/item_bootstrap/vocabulary.py::BlockScalarStyle.paragraph_separator"
+     ],
+     "score": 69.4
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.value_end"
+     ],
+     "score": 68.8
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 1.13,
+   "rank": 3,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.item_indentation",
+      "packages/plan/src/basstler/plan/model.py::ManifestKey.render_sequence_entry"
+     ],
+     "score": 99.0
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.item_indentation",
+      "packages/plan/src/basstler/plan/model.py::ItemIndentation.nested"
+     ],
+     "score": 75.3
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/model.py::ManifestKey.render_scalar"
+     ],
+     "score": 74.6
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.block_scalar_style",
+      "packages/plan/src/basstler/plan/item_bootstrap/vocabulary.py::BlockScalarStyle.paragraph_separator"
+     ],
+     "score": 69.4
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.value_end"
+     ],
+     "score": 68.8
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 1.07,
+   "rank": 7,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.item_indentation",
+      "packages/plan/src/basstler/plan/model.py::ManifestKey.render_sequence_entry"
+     ],
+     "score": 88.5
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/model.py::ManifestKey.block_styled"
+     ],
+     "score": 69.9
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.item_indentation",
+      "packages/plan/src/basstler/plan/model.py::ItemIndentation.nested"
+     ],
+     "score": 65.0
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.value_end"
+     ],
+     "score": 64.1
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.block_scalar_style",
+      "packages/plan/src/basstler/plan/item_bootstrap/vocabulary.py::BlockScalarStyle.paragraph_separator"
+     ],
+     "score": 62.1
+    }
+   ]
+  }
+ },
+ {
+  "goal": "pypdf-w0",
+  "kind": "whole",
+  "known": [
+   "pypdf/_crypt_providers/_cryptography.py::rc4_encrypt"
+  ],
+  "checked": {
+   "seconds": 0.33,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_encryption.py::AlgV4.compute_O_value"
+     ],
+     "score": 59.5
+    },
+    {
+     "calls": [
+      "pypdf/_encryption.py::AlgV4.compute_key"
+     ],
+     "score": 55.3
+    },
+    {
+     "calls": [
+      "pypdf/_encryption.py::Encryption.write_entry"
+     ],
+     "score": 54.2
+    },
+    {
+     "calls": [
+      "pypdf/_encryption.py::AlgV4.compute_U_value"
+     ],
+     "score": 53.0
+    },
+    {
+     "calls": [
+      "pypdf/_encryption.py::AlgV4.compute_O_value_key"
+     ],
+     "score": 50.5
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 0.33,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_encryption.py::AlgV4.compute_O_value"
+     ],
+     "score": 59.6
+    },
+    {
+     "calls": [
+      "pypdf/_encryption.py::AlgV4.compute_key"
+     ],
+     "score": 55.4
+    },
+    {
+     "calls": [
+      "pypdf/_encryption.py::Encryption.write_entry"
+     ],
+     "score": 54.3
+    },
+    {
+     "calls": [
+      "pypdf/_encryption.py::AlgV4.compute_U_value"
+     ],
+     "score": 53.1
+    },
+    {
+     "calls": [
+      "pypdf/_encryption.py::AlgV4.compute_O_value_key"
+     ],
+     "score": 50.5
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 0.36,
+   "rank": 9,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_encryption.py::AlgV4.compute_key"
+     ],
+     "score": 57.0
+    },
+    {
+     "calls": [
+      "pypdf/_encryption.py::AlgV4.compute_O_value_key"
+     ],
+     "score": 53.0
+    },
+    {
+     "calls": [
+      "pypdf/_encryption.py::Encryption.compute_values_v4"
+     ],
+     "score": 46.3
+    },
+    {
+     "calls": [
+      "pypdf/_encryption.py::AlgV4.compute_O_value"
+     ],
+     "score": 45.6
+    },
+    {
+     "calls": [
+      "pypdf/_encryption.py::Encryption.write_entry"
+     ],
+     "score": 44.4
+    }
+   ]
+  }
+ },
+ {
+  "goal": "pypdf-w4",
+  "kind": "whole",
+  "known": [
+   "pypdf/_page.py::PageObject.get_contents",
+   "pypdf/generic/_data_structures.py::StreamObject.initialize_from_dictionary"
+  ],
+  "checked": {
+   "seconds": 0.44,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_page.py::PageObject.get_contents",
+      "pypdf/generic/_data_structures.py::ContentStream.operations"
+     ],
+     "score": 69.3
+    },
+    {
+     "calls": [
+      "pypdf/_page.py::PageObject.images",
+      "pypdf/_page.py::VirtualListImages.items"
+     ],
+     "score": 61.4
+    },
+    {
+     "calls": [
+      "pypdf/_page.py::PageObject.images",
+      "pypdf/_page.py::VirtualListImages.keys"
+     ],
+     "score": 61.1
+    },
+    {
+     "calls": [
+      "pypdf/_page.py::PageObject.get_contents",
+      "pypdf/generic/_data_structures.py::ContentStream.clone"
+     ],
+     "score": 54.8
+    },
+    {
+     "calls": [
+      "pypdf/_writer.py::PdfWriter.remove_images"
+     ],
+     "score": 52.9
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 0.44,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_page.py::PageObject.get_contents",
+      "pypdf/generic/_data_structures.py::ContentStream.operations"
+     ],
+     "score": 69.3
+    },
+    {
+     "calls": [
+      "pypdf/_page.py::PageObject.images",
+      "pypdf/_page.py::VirtualListImages.items"
+     ],
+     "score": 61.5
+    },
+    {
+     "calls": [
+      "pypdf/_page.py::PageObject.images",
+      "pypdf/_page.py::VirtualListImages.keys"
+     ],
+     "score": 61.0
+    },
+    {
+     "calls": [
+      "pypdf/_page.py::PageObject.get_contents",
+      "pypdf/generic/_data_structures.py::ContentStream.clone"
+     ],
+     "score": 54.9
+    },
+    {
+     "calls": [
+      "pypdf/_writer.py::PdfWriter.remove_images"
+     ],
+     "score": 53.0
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 0.42,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_page.py::PageObject.get_contents",
+      "pypdf/generic/_data_structures.py::ContentStream.operations"
+     ],
+     "score": 63.8
+    },
+    {
+     "calls": [
+      "pypdf/_page.py::PageObject.images",
+      "pypdf/_page.py::VirtualListImages.keys"
+     ],
+     "score": 57.6
+    },
+    {
+     "calls": [
+      "pypdf/_page.py::PageObject.images",
+      "pypdf/_page.py::VirtualListImages.items"
+     ],
+     "score": 57.1
+    },
+    {
+     "calls": [
+      "pypdf/generic/_data_structures.py::StreamObject.initialize_from_dictionary"
+     ],
+     "score": 49.7
+    },
+    {
+     "calls": [
+      "pypdf/_page.py::PageObject.annotations",
+      "pypdf/_page_labels.py::nums_clear_range"
+     ],
+     "score": 47.9
+    }
+   ]
+  }
+ },
+ {
+  "goal": "pypdf-w7",
+  "kind": "whole",
+  "known": [
+   "pypdf/generic/_data_structures.py::ContentStream.get_data"
+  ],
+  "checked": {
+   "seconds": 0.53,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/generic/_data_structures.py::ContentStream.clone"
+     ],
+     "score": 57.3
+    },
+    {
+     "calls": [
+      "pypdf/_page.py::PageObject.get_contents"
+     ],
+     "score": 56.5
+    },
+    {
+     "calls": [
+      "pypdf/generic/_data_structures.py::ContentStream.operations"
+     ],
+     "score": 51.9
+    },
+    {
+     "calls": [
+      "pypdf/pagerange.py::PageRange.valid"
+     ],
+     "score": 49.3
+    },
+    {
+     "calls": [
+      "pypdf/generic/_image_inline.py::extract_inline_default"
+     ],
+     "score": 46.3
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 0.53,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/generic/_data_structures.py::ContentStream.clone"
+     ],
+     "score": 57.4
+    },
+    {
+     "calls": [
+      "pypdf/_page.py::PageObject.get_contents"
+     ],
+     "score": 56.6
+    },
+    {
+     "calls": [
+      "pypdf/generic/_data_structures.py::ContentStream.operations"
+     ],
+     "score": 52.0
+    },
+    {
+     "calls": [
+      "pypdf/pagerange.py::PageRange.valid"
+     ],
+     "score": 49.3
+    },
+    {
+     "calls": [
+      "pypdf/generic/_image_inline.py::extract_inline_default"
+     ],
+     "score": 46.3
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 0.52,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_utils.py::check_if_whitespace_only"
+     ],
+     "score": 52.2
+    },
+    {
+     "calls": [
+      "pypdf/generic/_base.py::is_null_or_none"
+     ],
+     "score": 48.8
+    },
+    {
+     "calls": [
+      "pypdf/generic/_data_structures.py::ContentStream.operations"
+     ],
+     "score": 47.6
+    },
+    {
+     "calls": [
+      "pypdf/generic/_data_structures.py::ContentStream.clone"
+     ],
+     "score": 45.8
+    },
+    {
+     "calls": [
+      "pypdf/_page.py::PageObject.get_contents"
+     ],
+     "score": 45.3
+    }
+   ]
+  }
+ },
+ {
+  "goal": "pypdf-w8",
+  "kind": "whole",
+  "known": [
+   "pypdf/_utils.py::read_previous_line"
+  ],
+  "checked": {
+   "seconds": 0.45,
+   "rank": 2,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_utils.py::skip_over_comment"
+     ],
+     "score": 59.1
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::read_previous_line"
+     ],
+     "score": 55.2
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::deprecation"
+     ],
+     "score": 47.2
+    },
+    {
+     "calls": [
+      "pypdf/filters.py::RunLengthDecode.decode"
+     ],
+     "score": 46.8
+    },
+    {
+     "calls": [
+      "pypdf/generic/_image_inline.py::extract_inline_default"
+     ],
+     "score": 46.5
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 0.45,
+   "rank": 2,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_utils.py::skip_over_comment"
+     ],
+     "score": 59.0
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::read_previous_line"
+     ],
+     "score": 55.3
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::deprecation"
+     ],
+     "score": 47.3
+    },
+    {
+     "calls": [
+      "pypdf/filters.py::RunLengthDecode.decode"
+     ],
+     "score": 46.8
+    },
+    {
+     "calls": [
+      "pypdf/generic/_image_inline.py::extract_inline_default"
+     ],
+     "score": 46.5
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 0.39,
+   "rank": 5,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_utils.py::read_non_whitespace"
+     ],
+     "score": 44.3
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::deprecation"
+     ],
+     "score": 43.0
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::skip_over_comment"
+     ],
+     "score": 42.8
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::read_until_whitespace"
+     ],
+     "score": 38.8
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::read_previous_line"
+     ],
+     "score": 37.1
+    }
+   ]
+  }
+ },
+ {
+  "goal": "pypdf-w9",
+  "kind": "whole",
+  "known": [
+   "pypdf/generic/_data_structures.py::read_object"
+  ],
+  "checked": {
+   "seconds": 0.27,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/generic/_data_structures.py::read_object",
+      "pypdf/generic/_data_structures.py::ContentStream.get_data"
+     ],
+     "score": 88.7
+    },
+    {
+     "calls": [
+      "pypdf/generic/_data_structures.py::read_object",
+      "pypdf/generic/_data_structures.py::ContentStream.write_to_stream"
+     ],
+     "score": 83.8
+    },
+    {
+     "calls": [
+      "pypdf/generic/_data_structures.py::read_object"
+     ],
+     "score": 69.0
+    },
+    {
+     "calls": [
+      "pypdf/_protocols.py::PdfReaderProtocol.xref"
+     ],
+     "score": 56.8
+    },
+    {
+     "calls": [
+      "pypdf/_reader.py::PdfReader.read_object_header"
+     ],
+     "score": 47.1
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 0.27,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/generic/_data_structures.py::read_object",
+      "pypdf/generic/_data_structures.py::ContentStream.get_data"
+     ],
+     "score": 88.9
+    },
+    {
+     "calls": [
+      "pypdf/generic/_data_structures.py::read_object",
+      "pypdf/generic/_data_structures.py::ContentStream.write_to_stream"
+     ],
+     "score": 84.0
+    },
+    {
+     "calls": [
+      "pypdf/generic/_data_structures.py::read_object"
+     ],
+     "score": 69.1
+    },
+    {
+     "calls": [
+      "pypdf/_protocols.py::PdfReaderProtocol.xref"
+     ],
+     "score": 56.9
+    },
+    {
+     "calls": [
+      "pypdf/_reader.py::PdfReader.read_object_header"
+     ],
+     "score": 47.2
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 0.28,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/generic/_data_structures.py::read_object",
+      "pypdf/generic/_data_structures.py::ContentStream.get_data"
+     ],
+     "score": 93.5
+    },
+    {
+     "calls": [
+      "pypdf/generic/_data_structures.py::read_object",
+      "pypdf/generic/_data_structures.py::ContentStream.write_to_stream"
+     ],
+     "score": 87.9
+    },
+    {
+     "calls": [
+      "pypdf/generic/_data_structures.py::read_object"
+     ],
+     "score": 75.3
+    },
+    {
+     "calls": [
+      "pypdf/generic/_data_structures.py::read_object",
+      "pypdf/_writer.py::PdfWriter.compress_identical_objects.<locals>.replace_in_obj"
+     ],
+     "score": 74.7
+    },
+    {
+     "calls": [
+      "pypdf/_protocols.py::PdfReaderProtocol.xref"
+     ],
+     "score": 52.5
+    }
+   ]
+  }
+ },
+ {
+  "goal": "pypdf-w11",
+  "kind": "whole",
+  "known": [
+   "pypdf/generic/_image_inline.py::extract_inline_default",
+   "pypdf/_utils.py::read_non_whitespace"
+  ],
+  "checked": {
+   "seconds": 0.4,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_xobj_image_helpers.py::bits2byte"
+     ],
+     "score": 76.7
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::check_if_whitespace_only"
+     ],
+     "score": 68.8
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::read_until_whitespace"
+     ],
+     "score": 62.4
+    },
+    {
+     "calls": [
+      "pypdf/generic/_image_inline.py::extract_inline__dct_decode"
+     ],
+     "score": 52.1
+    },
+    {
+     "calls": [
+      "pypdf/generic/_image_inline.py::extract_inline__run_length_decode"
+     ],
+     "score": 51.8
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 0.4,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_xobj_image_helpers.py::bits2byte"
+     ],
+     "score": 76.7
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::check_if_whitespace_only"
+     ],
+     "score": 69.0
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::read_until_whitespace"
+     ],
+     "score": 62.5
+    },
+    {
+     "calls": [
+      "pypdf/generic/_image_inline.py::extract_inline__dct_decode"
+     ],
+     "score": 52.1
+    },
+    {
+     "calls": [
+      "pypdf/generic/_image_inline.py::extract_inline__run_length_decode"
+     ],
+     "score": 51.8
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 0.37,
+   "rank": 8,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_xobj_image_helpers.py::bits2byte"
+     ],
+     "score": 77.6
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::read_until_whitespace"
+     ],
+     "score": 49.1
+    },
+    {
+     "calls": [
+      "pypdf/generic/_image_inline.py::extract_inline__dct_decode"
+     ],
+     "score": 45.9
+    },
+    {
+     "calls": [
+      "pypdf/generic/_image_inline.py::extract_inline__run_length_decode"
+     ],
+     "score": 44.7
+    },
+    {
+     "calls": [
+      "pypdf/_codecs/__init__.py::rev_encoding"
+     ],
+     "score": 44.0
+    }
+   ]
+  }
+ },
+ {
+  "goal": "pypdf-w13",
+  "kind": "whole",
+  "known": [
+   "pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.add_q",
+   "pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.remove_q",
+   "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::bt_group",
+   "pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.reset_tm",
+   "pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.add_cm",
+   "pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.text_state_params",
+   "pypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.displacement_matrix",
+   "pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.add_trm",
+   "pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.reset_trm",
+   "pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.add_tm",
+   "pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.set_state_param"
+  ],
+  "checked": {
+   "seconds": 0.29,
+   "rank": 2,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::recurs_to_target_op",
+      "pypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.word_tx"
+     ],
+     "score": 196.2
+    },
+    {
+     "calls": [
+      "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::recurs_to_target_op",
+      "pypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.displacement_matrix"
+     ],
+     "score": 160.8
+    },
+    {
+     "calls": [
+      "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::recurs_to_target_op",
+      "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::bt_group"
+     ],
+     "score": 160.2
+    },
+    {
+     "calls": [
+      "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::recurs_to_target_op",
+      "pypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.font_size_matrix"
+     ],
+     "score": 158.2
+    },
+    {
+     "calls": [
+      "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::recurs_to_target_op",
+      "pypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.displaced_transform"
+     ],
+     "score": 156.7
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 0.3,
+   "rank": 2,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::recurs_to_target_op",
+      "pypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.word_tx"
+     ],
+     "score": 196.7
+    },
+    {
+     "calls": [
+      "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::recurs_to_target_op",
+      "pypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.displacement_matrix"
+     ],
+     "score": 161.2
+    },
+    {
+     "calls": [
+      "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::recurs_to_target_op",
+      "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::bt_group"
+     ],
+     "score": 160.5
+    },
+    {
+     "calls": [
+      "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::recurs_to_target_op",
+      "pypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.font_size_matrix"
+     ],
+     "score": 158.6
+    },
+    {
+     "calls": [
+      "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::recurs_to_target_op",
+      "pypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.displaced_transform"
+     ],
+     "score": 156.9
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 0.28,
+   "rank": 2,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::recurs_to_target_op",
+      "pypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.word_tx"
+     ],
+     "score": 171.7
+    },
+    {
+     "calls": [
+      "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::recurs_to_target_op",
+      "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::bt_group"
+     ],
+     "score": 141.7
+    },
+    {
+     "calls": [
+      "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::recurs_to_target_op",
+      "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::y_coordinate_groups"
+     ],
+     "score": 140.4
+    },
+    {
+     "calls": [
+      "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::recurs_to_target_op",
+      "pypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.displacement_matrix"
+     ],
+     "score": 133.8
+    },
+    {
+     "calls": [
+      "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::recurs_to_target_op",
+      "pypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.render_transform"
+     ],
+     "score": 128.4
+    }
+   ]
+  }
+ },
+ {
+  "goal": "pypdf-w14",
+  "kind": "whole",
+  "known": [
+   "pypdf/_utils.py::read_non_whitespace",
+   "pypdf/_utils.py::read_until_regex"
+  ],
+  "checked": {
+   "seconds": 0.57,
+   "rank": 6,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/generic/_data_structures.py::DictionaryObject.read_from_stream"
+     ],
+     "score": 57.7
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::read_until_whitespace"
+     ],
+     "score": 50.8
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::read_previous_line"
+     ],
+     "score": 48.7
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::skip_over_comment"
+     ],
+     "score": 48.5
+    },
+    {
+     "calls": [
+      "pypdf/generic/_image_inline.py::extract_inline__ascii_hex_decode"
+     ],
+     "score": 46.9
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 0.51,
+   "rank": 6,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/generic/_data_structures.py::DictionaryObject.read_from_stream"
+     ],
+     "score": 57.8
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::read_until_whitespace"
+     ],
+     "score": 50.8
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::read_previous_line"
+     ],
+     "score": 48.7
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::skip_over_comment"
+     ],
+     "score": 48.4
+    },
+    {
+     "calls": [
+      "pypdf/generic/_image_inline.py::extract_inline__ascii_hex_decode"
+     ],
+     "score": 46.9
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 0.51,
+   "rank": 3,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_utils.py::read_until_whitespace"
+     ],
+     "score": 55.1
+    },
+    {
+     "calls": [
+      "pypdf/generic/_image_inline.py::extract_inline__dct_decode.<locals>.read"
+     ],
+     "score": 49.7
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::read_non_whitespace"
+     ],
+     "score": 47.2
+    },
+    {
+     "calls": [
+      "pypdf/generic/_image_inline.py::extract_inline__run_length_decode"
+     ],
+     "score": 42.1
+    },
+    {
+     "calls": [
+      "pypdf/_page.py::Transformation.apply_on"
+     ],
+     "score": 38.7
+    }
+   ]
+  }
+ },
+ {
+  "goal": "pypdf-w17",
+  "kind": "whole",
+  "known": [
+   "pypdf/_page.py::Transformation.transform"
+  ],
+  "checked": {
+   "seconds": 0.48,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_page.py::PageObject.add_transformation"
+     ],
+     "score": 55.0
+    },
+    {
+     "calls": [
+      "pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.raw_transform"
+     ],
+     "score": 52.4
+    },
+    {
+     "calls": [
+      "pypdf/constants.py::CheckboxRadioButtonAttributes.attributes_dict"
+     ],
+     "score": 42.9
+    },
+    {
+     "calls": [
+      "pypdf/constants.py::CheckboxRadioButtonAttributes.attributes"
+     ],
+     "score": 39.1
+    },
+    {
+     "calls": [
+      "pypdf/_writer.py::PdfWriter.update_page_form_field_values"
+     ],
+     "score": 35.5
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 0.47,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_page.py::PageObject.add_transformation"
+     ],
+     "score": 55.1
+    },
+    {
+     "calls": [
+      "pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.raw_transform"
+     ],
+     "score": 52.5
+    },
+    {
+     "calls": [
+      "pypdf/constants.py::CheckboxRadioButtonAttributes.attributes_dict"
+     ],
+     "score": 43.0
+    },
+    {
+     "calls": [
+      "pypdf/constants.py::CheckboxRadioButtonAttributes.attributes"
+     ],
+     "score": 39.2
+    },
+    {
+     "calls": [
+      "pypdf/_writer.py::PdfWriter.update_page_form_field_values"
+     ],
+     "score": 35.6
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 0.49,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_page.py::PageObject.add_transformation"
+     ],
+     "score": 56.5
+    },
+    {
+     "calls": [
+      "pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.raw_transform"
+     ],
+     "score": 45.0
+    },
+    {
+     "calls": [
+      "pypdf/generic/_data_structures.py::DictionaryObject.raw_get"
+     ],
+     "score": 40.2
+    },
+    {
+     "calls": [
+      "pypdf/constants.py::CheckboxRadioButtonAttributes.attributes_dict"
+     ],
+     "score": 39.7
+    },
+    {
+     "calls": [
+      "pypdf/constants.py::CheckboxRadioButtonAttributes.attributes"
+     ],
+     "score": 37.0
+    }
+   ]
+  }
+ },
+ {
+  "goal": "pypdf-w19",
+  "kind": "whole",
+  "known": [
+   "pypdf/_utils.py::check_if_whitespace_only"
+  ],
+  "checked": {
+   "seconds": 0.26,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_xobj_image_helpers.py::bits2byte"
+     ],
+     "score": 52.9
+    },
+    {
+     "calls": [
+      "pypdf/filters.py::JPXDecode.decode"
+     ],
+     "score": 41.7
+    },
+    {
+     "calls": [
+      "pypdf/generic/_data_structures.py::Destination.color"
+     ],
+     "score": 41.0
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::logger_warning"
+     ],
+     "score": 40.6
+    },
+    {
+     "calls": [
+      "pypdf/_doc_common.py::convert_to_int"
+     ],
+     "score": 38.9
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 0.26,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_xobj_image_helpers.py::bits2byte"
+     ],
+     "score": 52.9
+    },
+    {
+     "calls": [
+      "pypdf/filters.py::JPXDecode.decode"
+     ],
+     "score": 41.8
+    },
+    {
+     "calls": [
+      "pypdf/generic/_data_structures.py::Destination.color"
+     ],
+     "score": 41.0
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::logger_warning"
+     ],
+     "score": 40.7
+    },
+    {
+     "calls": [
+      "pypdf/_doc_common.py::convert_to_int"
+     ],
+     "score": 39.0
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 0.38,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_xobj_image_helpers.py::bits2byte"
+     ],
+     "score": 46.1
+    },
+    {
+     "calls": [
+      "pypdf/generic/_image_inline.py::extract_inline__dct_decode.<locals>.read"
+     ],
+     "score": 41.9
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::logger_warning"
+     ],
+     "score": 41.3
+    },
+    {
+     "calls": [
+      "pypdf/_codecs/__init__.py::rev_encoding"
+     ],
+     "score": 40.0
+    },
+    {
+     "calls": [
+      "pypdf/_doc_common.py::convert_to_int"
+     ],
+     "score": 38.6
+    }
+   ]
+  }
+ },
+ {
+  "goal": "pypdf-w22",
+  "kind": "whole",
+  "known": [
+   "pypdf/_font.py::Font.from_font_resource"
+  ],
+  "checked": {
+   "seconds": 0.36,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_font.py::Font.from_font_resource"
+     ],
+     "score": 76.9
+    },
+    {
+     "calls": [
+      "pypdf/_cmap.py::get_encoding"
+     ],
+     "score": 58.8
+    },
+    {
+     "calls": [
+      "pypdf/_font.py::Font.as_font_resource"
+     ],
+     "score": 54.1
+    },
+    {
+     "calls": [
+      "pypdf/_font.py::Font.text_width"
+     ],
+     "score": 42.3
+    },
+    {
+     "calls": [
+      "pypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.to_dict"
+     ],
+     "score": 37.9
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 0.34,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_font.py::Font.from_font_resource"
+     ],
+     "score": 77.1
+    },
+    {
+     "calls": [
+      "pypdf/_cmap.py::get_encoding"
+     ],
+     "score": 59.0
+    },
+    {
+     "calls": [
+      "pypdf/_font.py::Font.as_font_resource"
+     ],
+     "score": 54.2
+    },
+    {
+     "calls": [
+      "pypdf/_font.py::Font.text_width"
+     ],
+     "score": 42.3
+    },
+    {
+     "calls": [
+      "pypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.to_dict"
+     ],
+     "score": 37.9
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 0.31,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_font.py::Font.from_font_resource"
+     ],
+     "score": 82.0
+    },
+    {
+     "calls": [
+      "pypdf/_cmap.py::get_encoding"
+     ],
+     "score": 59.2
+    },
+    {
+     "calls": [
+      "pypdf/_font.py::Font.as_font_resource"
+     ],
+     "score": 51.7
+    },
+    {
+     "calls": [
+      "pypdf/generic/_data_structures.py::DictionaryObject.raw_get"
+     ],
+     "score": 42.6
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::ord_"
+     ],
+     "score": 39.9
+    }
+   ]
+  }
+ },
+ {
+  "goal": "pypdf-w25",
+  "kind": "whole",
+  "known": [
+   "pypdf/_crypt_providers/_cryptography.py::aes_ecb_encrypt"
+  ],
+  "checked": {
+   "seconds": 0.24,
+   "rank": 12,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_encryption.py::AlgV5.compute_Perms_value"
+     ],
+     "score": 75.6
+    },
+    {
+     "calls": [
+      "pypdf/_encryption.py::AlgV5.verify_perms"
+     ],
+     "score": 72.8
+    },
+    {
+     "calls": [
+      "pypdf/_encryption.py::AlgV5.generate_values"
+     ],
+     "score": 59.4
+    },
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::CryptAES.encrypt"
+     ],
+     "score": 55.1
+    },
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::aes_ecb_encrypt"
+     ],
+     "score": 52.3
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 0.24,
+   "rank": 12,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_encryption.py::AlgV5.compute_Perms_value"
+     ],
+     "score": 75.8
+    },
+    {
+     "calls": [
+      "pypdf/_encryption.py::AlgV5.verify_perms"
+     ],
+     "score": 72.9
+    },
+    {
+     "calls": [
+      "pypdf/_encryption.py::AlgV5.generate_values"
+     ],
+     "score": 58.6
+    },
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::CryptAES.encrypt"
+     ],
+     "score": 55.2
+    },
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::aes_ecb_encrypt"
+     ],
+     "score": 52.4
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 0.23,
+   "rank": 9,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_encryption.py::AlgV5.compute_Perms_value"
+     ],
+     "score": 53.2
+    },
+    {
+     "calls": [
+      "pypdf/_encryption.py::AlgV5.verify_perms"
+     ],
+     "score": 49.3
+    },
+    {
+     "calls": [
+      "pypdf/_encryption.py::AlgV5.generate_values"
+     ],
+     "score": 45.1
+    },
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::CryptAES.encrypt"
+     ],
+     "score": 44.7
+    },
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::aes_ecb_encrypt"
+     ],
+     "score": 42.4
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-m413-0",
+  "kind": "missed",
+  "known": [
+   "packages/stack/src/basstler/stack/checkout.py::CurrentCheckout.published_branches"
+  ],
+  "checked": {
+   "seconds": 1.57,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.commit_or_none"
+     ],
+     "score": 58.5
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.local_commit"
+     ],
+     "score": 54.7
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/fast_forward.py::ForkBaseFastForward.fork_reference"
+     ],
+     "score": 52.5
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.commit_at"
+     ],
+     "score": 52.2
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/commit_move.py::BranchAncestry.is_ancestor"
+     ],
+     "score": 48.4
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 1.55,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.commit_or_none"
+     ],
+     "score": 58.5
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.local_commit"
+     ],
+     "score": 54.7
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/fast_forward.py::ForkBaseFastForward.fork_reference"
+     ],
+     "score": 52.5
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.commit_at"
+     ],
+     "score": 52.2
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/commit_move.py::BranchAncestry.is_ancestor"
+     ],
+     "score": 48.4
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 1.64,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.commit_or_none"
+     ],
+     "score": 63.8
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/fast_forward.py::ForkBaseFastForward.fork_reference"
+     ],
+     "score": 57.1
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/commands.py::GitCommandRunner.commit_at"
+     ],
+     "score": 56.2
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.local_reference"
+     ],
+     "score": 50.4
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_mode.py::project_root",
+      "packages/notes/src/basstler/setup/steps.py::PersonalUpstream.existing"
+     ],
+     "score": 49.8
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-m387-0",
+  "kind": "missed",
+  "known": [
+   "packages/notes/src/basstler/personal_notes/branch.py::PersonalNotesBranch.fetch"
+  ],
+  "checked": {
+   "seconds": 1.82,
+   "rank": 2,
+   "answers": [
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/release_notice.py::ReleaseNotice.check"
+     ],
+     "score": 69.7
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/personal_notes/branch.py::PersonalNotesBranch.fetch"
+     ],
+     "score": 53.9
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.fetch"
+     ],
+     "score": 51.8
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/personal_notes/exceptions.py::NotesBranchMissingError.error_message"
+     ],
+     "score": 46.6
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/repository_rules_store.py::RepositoryRulesStore.read_fetched"
+     ],
+     "score": 43.7
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 1.82,
+   "rank": 2,
+   "answers": [
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/release_notice.py::ReleaseNotice.check"
+     ],
+     "score": 69.7
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/personal_notes/branch.py::PersonalNotesBranch.fetch"
+     ],
+     "score": 53.9
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.fetch"
+     ],
+     "score": 51.8
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/personal_notes/exceptions.py::NotesBranchMissingError.error_message"
+     ],
+     "score": 46.6
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/repository_rules_store.py::RepositoryRulesStore.read_fetched"
+     ],
+     "score": 43.7
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 2.02,
+   "rank": 2,
+   "answers": [
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/release_notice.py::ReleaseNotice.check"
+     ],
+     "score": 75.5
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/personal_notes/branch.py::PersonalNotesBranch.fetch"
+     ],
+     "score": 54.2
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/personal_notes/exceptions.py::NotesBranchMissingError.error_message"
+     ],
+     "score": 52.1
+    },
+    {
+     "calls": [
+      "packages/notes/src/basstler/personal_notes/branch.py::PersonalNotesBranch.candidate_remotes"
+     ],
+     "score": 45.4
+    },
+    {
+     "calls": [
+      "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.fetch"
+     ],
+     "score": 43.5
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-m440-0",
+  "kind": "missed",
+  "known": [
+   "packages/hub/src/basstler/plan_site/local_site.py::LocalSite.start_in_a_thread"
+  ],
+  "checked": {
+   "seconds": 1.71,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/local_site.py::LocalSite.start_in_a_thread"
+     ],
+     "score": 76.2
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/release_version.py::main"
+     ],
+     "score": 45.5
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/action/read.py::ActionRead.collect"
+     ],
+     "score": 45.1
+    },
+    {
+     "calls": [
+      "packages/core/src/basstler/playbook/turn_end.py::EndingTurn.awaits_subagent"
+     ],
+     "score": 42.9
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/exceptions.py::PromotionLinkTooLongError.exit_code"
+     ],
+     "score": 41.1
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 1.61,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/local_site.py::LocalSite.start_in_a_thread"
+     ],
+     "score": 76.2
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/release_version.py::main"
+     ],
+     "score": 45.5
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/action/read.py::ActionRead.collect"
+     ],
+     "score": 45.1
+    },
+    {
+     "calls": [
+      "packages/core/src/basstler/playbook/turn_end.py::EndingTurn.awaits_subagent"
+     ],
+     "score": 42.9
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/exceptions.py::PromotionLinkTooLongError.exit_code"
+     ],
+     "score": 41.1
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 1.74,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/local_site.py::LocalSite.start_in_a_thread"
+     ],
+     "score": 69.9
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/release_version.py::main"
+     ],
+     "score": 49.1
+    },
+    {
+     "calls": [
+      "packages/stack/src/basstler/stack/exceptions.py::PromotionLinkTooLongError.exit_code"
+     ],
+     "score": 43.9
+    },
+    {
+     "calls": [
+      "packages/reviews/src/basstler/upstream_reviews/action/read.py::ActionRead.collect"
+     ],
+     "score": 42.2
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/build_start.py::SiteAccess.read"
+     ],
+     "score": 41.9
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-m442-0",
+  "kind": "missed",
+  "known": [
+   "packages/plan/src/basstler/plan/model.py::PlanDocument.path_within_notes_branch"
+  ],
+  "checked": {
+   "seconds": 2.18,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/local_server.py::LocalSiteServer.api_root_under"
+     ],
+     "score": 52.3
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/publication.py::clone_publication",
+      "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.notes_branch_of"
+     ],
+     "score": 42.8
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/local_site.py::LocalSite.start"
+     ],
+     "score": 41.3
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_mode.py::project_root",
+      "packages/plan/src/basstler/plan/model.py::PlanManifest.from_file"
+     ],
+     "score": 40.5
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/local_server.py::LocalSiteServer.url_on_port"
+     ],
+     "score": 37.9
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 2.11,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/local_server.py::LocalSiteServer.api_root_under"
+     ],
+     "score": 52.3
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/publication.py::clone_publication",
+      "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.notes_branch_of"
+     ],
+     "score": 42.8
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/local_site.py::LocalSite.start"
+     ],
+     "score": 41.3
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_mode.py::project_root",
+      "packages/plan/src/basstler/plan/model.py::PlanManifest.from_file"
+     ],
+     "score": 40.5
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/local_server.py::LocalSiteServer.url_on_port"
+     ],
+     "score": 37.9
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 2.15,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/local_server.py::LocalSiteServer.api_root_under"
+     ],
+     "score": 50.2
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/item_mode.py::project_root",
+      "packages/plan/src/basstler/plan/item_bootstrap/commands.py::OpenCommand.run"
+     ],
+     "score": 40.5
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/local_site.py::LocalSite.start"
+     ],
+     "score": 40.3
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/repository_details.py::RepositoryDetailsRead.path"
+     ],
+     "score": 40.3
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.result"
+     ],
+     "score": 39.0
+    }
+   ]
+  }
+ },
+ {
+  "goal": "pypdf-m3905-0",
+  "kind": "missed",
+  "known": [
+   "pypdf/_font.py::Font.from_font_resource"
+  ],
+  "checked": {
+   "seconds": 0.4,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_font.py::Font.from_font_resource"
+     ],
+     "score": 75.8
+    },
+    {
+     "calls": [
+      "pypdf/_font.py::Font.as_font_resource"
+     ],
+     "score": 63.7
+    },
+    {
+     "calls": [
+      "pypdf/_font.py::Font.text_width"
+     ],
+     "score": 44.0
+    },
+    {
+     "calls": [
+      "pypdf/_cmap.py::get_encoding"
+     ],
+     "score": 40.8
+    },
+    {
+     "calls": [
+      "pypdf/generic/_base.py::NameObject.renumber"
+     ],
+     "score": 36.5
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 0.42,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_font.py::Font.from_font_resource"
+     ],
+     "score": 75.9
+    },
+    {
+     "calls": [
+      "pypdf/_font.py::Font.as_font_resource"
+     ],
+     "score": 63.7
+    },
+    {
+     "calls": [
+      "pypdf/_font.py::Font.text_width"
+     ],
+     "score": 44.0
+    },
+    {
+     "calls": [
+      "pypdf/_cmap.py::get_encoding"
+     ],
+     "score": 40.8
+    },
+    {
+     "calls": [
+      "pypdf/generic/_base.py::NameObject.renumber"
+     ],
+     "score": 36.4
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 0.41,
+   "rank": 1,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_font.py::Font.from_font_resource"
+     ],
+     "score": 78.1
+    },
+    {
+     "calls": [
+      "pypdf/_font.py::Font.as_font_resource"
+     ],
+     "score": 51.3
+    },
+    {
+     "calls": [
+      "pypdf/_cmap.py::get_encoding"
+     ],
+     "score": 47.7
+    },
+    {
+     "calls": [
+      "pypdf/constants.py::FieldDictionaryAttributes.attributes"
+     ],
+     "score": 35.9
+    },
+    {
+     "calls": [
+      "pypdf/_page.py::VirtualListImages.keys"
+     ],
+     "score": 33.4
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-51",
+  "kind": "new",
+  "known": [],
+  "checked": {
+   "seconds": 2.46,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_modification/syntax.py::ExpressionSyntax.final_name"
+     ],
+     "score": 60.4
+    },
+    {
+     "calls": [
+      "packages/core/src/basstler/python_module.py::PythonModule.from_dotted_name"
+     ],
+     "score": 41.0
+    },
+    {
+     "calls": [
+      "packages/core/src/basstler/email_address.py::EmailAddress.is_well_formed"
+     ],
+     "score": 34.7
+    },
+    {
+     "calls": [
+      "packages/review-triage/src/basstler/review_triage/renames.py::RenameMap.renamed_identifier"
+     ],
+     "score": 33.2
+    },
+    {
+     "calls": [
+      "packages/core/src/basstler/python_module.py::PythonModule.dotted_name"
+     ],
+     "score": 32.7
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 2.43,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_modification/syntax.py::ExpressionSyntax.final_name"
+     ],
+     "score": 60.4
+    },
+    {
+     "calls": [
+      "packages/core/src/basstler/python_module.py::PythonModule.from_dotted_name"
+     ],
+     "score": 41.0
+    },
+    {
+     "calls": [
+      "packages/core/src/basstler/email_address.py::EmailAddress.is_well_formed"
+     ],
+     "score": 34.7
+    },
+    {
+     "calls": [
+      "packages/review-triage/src/basstler/review_triage/renames.py::RenameMap.renamed_identifier"
+     ],
+     "score": 33.2
+    },
+    {
+     "calls": [
+      "packages/core/src/basstler/python_module.py::PythonModule.dotted_name"
+     ],
+     "score": 32.7
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 2.28,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_modification/syntax.py::ExpressionSyntax.final_name"
+     ],
+     "score": 55.9
+    },
+    {
+     "calls": [
+      "packages/core/src/basstler/python_module.py::PythonModule.dotted_name"
+     ],
+     "score": 36.0
+    },
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_modification/patterns.py::CodePattern.matches"
+     ],
+     "score": 32.2
+    },
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_modification/syntax.py::ExpressionSyntax.is_constant"
+     ],
+     "score": 31.8
+    },
+    {
+     "calls": [
+      "packages/review-triage/src/basstler/review_triage/renames.py::RenameMap.renamed_identifier"
+     ],
+     "score": 30.5
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-48",
+  "kind": "new",
+  "known": [],
+  "checked": {
+   "seconds": 2.08,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/repository_rules.py::RepositoryRules.refuse_repeated_identifier"
+     ],
+     "score": 57.6
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/exceptions.py::DuplicateItemId.error_message"
+     ],
+     "score": 46.1
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/merge.py::PlanMerge.confirm_reads_back"
+     ],
+     "score": 33.7
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/release_version.py::MergedPullRequest.read_all"
+     ],
+     "score": 29.2
+    },
+    {
+     "calls": [
+      "packages/core/src/basstler/regular_expression.py::PatternPart.one_or_more"
+     ],
+     "score": 29.0
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 1.99,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/repository_rules.py::RepositoryRules.refuse_repeated_identifier"
+     ],
+     "score": 57.6
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/exceptions.py::DuplicateItemId.error_message"
+     ],
+     "score": 46.1
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/merge.py::PlanMerge.confirm_reads_back"
+     ],
+     "score": 33.7
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/release_version.py::MergedPullRequest.read_all"
+     ],
+     "score": 29.2
+    },
+    {
+     "calls": [
+      "packages/core/src/basstler/regular_expression.py::PatternPart.one_or_more"
+     ],
+     "score": 29.0
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 2.05,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/repository_rules.py::RepositoryRules.refuse_repeated_identifier"
+     ],
+     "score": 57.2
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/exceptions.py::DuplicateItemId.error_message"
+     ],
+     "score": 50.5
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/merge.py::PlanMerge.confirm_reads_back"
+     ],
+     "score": 37.7
+    },
+    {
+     "calls": [
+      "packages/core/src/basstler/regular_expression.py::PatternPart.one_or_more"
+     ],
+     "score": 36.5
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/validation.py::PlanValidator.problems"
+     ],
+     "score": 32.8
+    }
+   ]
+  }
+ },
+ {
+  "goal": "basstler-50",
+  "kind": "new",
+  "known": [],
+  "checked": {
+   "seconds": 2.49,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_modification/syntax.py::ExpressionSyntax.literal_text"
+     ],
+     "score": 39.8
+    },
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_rules/address_building.py::HandBuiltAddressChecker.appends_to_an_address"
+     ],
+     "score": 38.1
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/repository_rules.py::RepositoryRules.from_yaml"
+     ],
+     "score": 30.8
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/release_version.py::ReleaseVersion.parse"
+     ],
+     "score": 30.6
+    },
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_rules/command_line.py::check"
+     ],
+     "score": 30.4
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 2.56,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_modification/syntax.py::ExpressionSyntax.literal_text"
+     ],
+     "score": 39.8
+    },
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_rules/address_building.py::HandBuiltAddressChecker.appends_to_an_address"
+     ],
+     "score": 38.1
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/repository_rules.py::RepositoryRules.from_yaml"
+     ],
+     "score": 30.8
+    },
+    {
+     "calls": [
+      "packages/github/src/basstler/github/release_version.py::ReleaseVersion.parse"
+     ],
+     "score": 30.6
+    },
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_rules/command_line.py::check"
+     ],
+     "score": 30.4
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 2.49,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "packages/github/src/basstler/github/release_version.py::ReleaseVersion.parse"
+     ],
+     "score": 35.1
+    },
+    {
+     "calls": [
+      "packages/core/src/basstler/regular_expression.py::RegularExpression.literal"
+     ],
+     "score": 33.8
+    },
+    {
+     "calls": [
+      "packages/hub/src/basstler/plan_site/hub.py::PlanHub.load"
+     ],
+     "score": 33.1
+    },
+    {
+     "calls": [
+      "packages/rules/src/basstler/code_modification/syntax.py::ExpressionSyntax.literal_text"
+     ],
+     "score": 32.7
+    },
+    {
+     "calls": [
+      "packages/plan/src/basstler/plan/repository_rules.py::RepositoryRules.from_yaml"
+     ],
+     "score": 30.9
+    }
+   ]
+  }
+ },
+ {
+  "goal": "pypdf-30",
+  "kind": "new",
+  "known": [],
+  "checked": {
+   "seconds": 0.35,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_cmap.py::get_encoding"
+     ],
+     "score": 38.3
+    },
+    {
+     "calls": [
+      "pypdf/_cmap.py::parse_bfchar"
+     ],
+     "score": 37.5
+    },
+    {
+     "calls": [
+      "pypdf/_codecs/__init__.py::fill_from_encoding"
+     ],
+     "score": 33.9
+    },
+    {
+     "calls": [
+      "pypdf/_font.py::Font.from_font_resource"
+     ],
+     "score": 30.7
+    },
+    {
+     "calls": [
+      "pypdf/generic/_utils.py::create_string_object",
+      "pypdf/_text_extraction/__init__.py::get_text_operands"
+     ],
+     "score": 30.3
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 0.35,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_cmap.py::get_encoding"
+     ],
+     "score": 38.4
+    },
+    {
+     "calls": [
+      "pypdf/_cmap.py::parse_bfchar"
+     ],
+     "score": 37.5
+    },
+    {
+     "calls": [
+      "pypdf/_codecs/__init__.py::fill_from_encoding"
+     ],
+     "score": 33.9
+    },
+    {
+     "calls": [
+      "pypdf/_font.py::Font.from_font_resource"
+     ],
+     "score": 30.8
+    },
+    {
+     "calls": [
+      "pypdf/generic/_utils.py::create_string_object",
+      "pypdf/_text_extraction/__init__.py::get_text_operands"
+     ],
+     "score": 30.4
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 0.34,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_cmap.py::get_encoding"
+     ],
+     "score": 43.2
+    },
+    {
+     "calls": [
+      "pypdf/_codecs/__init__.py::fill_from_encoding"
+     ],
+     "score": 35.0
+    },
+    {
+     "calls": [
+      "pypdf/_font.py::Font.from_font_resource"
+     ],
+     "score": 34.1
+    },
+    {
+     "calls": [
+      "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::fixed_width_page"
+     ],
+     "score": 32.5
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::ord_"
+     ],
+     "score": 30.8
+    }
+   ]
+  }
+ },
+ {
+  "goal": "pypdf-37",
+  "kind": "new",
+  "known": [],
+  "checked": {
+   "seconds": 0.34,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_utils.py::logger_error"
+     ],
+     "score": 40.0
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::deprecation"
+     ],
+     "score": 36.5
+    },
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::CryptAES.encrypt"
+     ],
+     "score": 31.4
+    },
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::CryptAES.decrypt"
+     ],
+     "score": 31.4
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::deprecation_with_replacement"
+     ],
+     "score": 30.3
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 0.33,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_utils.py::logger_error"
+     ],
+     "score": 40.0
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::deprecation"
+     ],
+     "score": 36.6
+    },
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::CryptAES.encrypt"
+     ],
+     "score": 31.3
+    },
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::CryptAES.decrypt"
+     ],
+     "score": 31.3
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::deprecation_with_replacement"
+     ],
+     "score": 30.3
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 0.31,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_utils.py::deprecation"
+     ],
+     "score": 37.1
+    },
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::CryptAES.encrypt"
+     ],
+     "score": 32.4
+    },
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::CryptAES.decrypt"
+     ],
+     "score": 32.4
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::logger_error"
+     ],
+     "score": 31.9
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::deprecation_with_replacement"
+     ],
+     "score": 31.4
+    }
+   ]
+  }
+ },
+ {
+  "goal": "pypdf-35",
+  "kind": "new",
+  "known": [],
+  "checked": {
+   "seconds": 0.34,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_cmap.py::parse_bfchar"
+     ],
+     "score": 38.5
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::ord_"
+     ],
+     "score": 35.4
+    },
+    {
+     "calls": [
+      "pypdf/_cmap.py::get_encoding"
+     ],
+     "score": 32.3
+    },
+    {
+     "calls": [
+      "pypdf/_doc_common.py::PdfDocCommon.attachments"
+     ],
+     "score": 26.4
+    },
+    {
+     "calls": [
+      "pypdf/_codecs/__init__.py::fill_from_encoding"
+     ],
+     "score": 25.6
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 0.34,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_cmap.py::parse_bfchar"
+     ],
+     "score": 38.6
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::ord_"
+     ],
+     "score": 35.4
+    },
+    {
+     "calls": [
+      "pypdf/_cmap.py::get_encoding"
+     ],
+     "score": 32.4
+    },
+    {
+     "calls": [
+      "pypdf/_doc_common.py::PdfDocCommon.attachments"
+     ],
+     "score": 26.5
+    },
+    {
+     "calls": [
+      "pypdf/_codecs/__init__.py::fill_from_encoding"
+     ],
+     "score": 25.6
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 0.34,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_utils.py::ord_"
+     ],
+     "score": 38.7
+    },
+    {
+     "calls": [
+      "pypdf/_cmap.py::parse_bfchar"
+     ],
+     "score": 37.4
+    },
+    {
+     "calls": [
+      "pypdf/_cmap.py::get_encoding"
+     ],
+     "score": 31.7
+    },
+    {
+     "calls": [
+      "pypdf/_cmap.py::parse_bfrange"
+     ],
+     "score": 29.3
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::check_if_whitespace_only"
+     ],
+     "score": 25.7
+    }
+   ]
+  }
+ },
+ {
+  "goal": "pypdf-32",
+  "kind": "new",
+  "known": [],
+  "checked": {
+   "seconds": 0.42,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_writer.py::PdfWriter.set_page_label"
+     ],
+     "score": 71.8
+    },
+    {
+     "calls": [
+      "pypdf/_page_labels.py::get_label_from_nums"
+     ],
+     "score": 60.8
+    },
+    {
+     "calls": [
+      "pypdf/_page_labels.py::index2label"
+     ],
+     "score": 53.4
+    },
+    {
+     "calls": [
+      "pypdf/_page.py::PageObject.page_number"
+     ],
+     "score": 40.7
+    },
+    {
+     "calls": [
+      "pypdf/generic/_base.py::FloatObject.myrepr"
+     ],
+     "score": 39.7
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 0.43,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_writer.py::PdfWriter.set_page_label"
+     ],
+     "score": 71.6
+    },
+    {
+     "calls": [
+      "pypdf/_page_labels.py::get_label_from_nums"
+     ],
+     "score": 60.9
+    },
+    {
+     "calls": [
+      "pypdf/_page_labels.py::index2label"
+     ],
+     "score": 53.5
+    },
+    {
+     "calls": [
+      "pypdf/_page.py::PageObject.page_number"
+     ],
+     "score": 40.7
+    },
+    {
+     "calls": [
+      "pypdf/generic/_base.py::FloatObject.myrepr"
+     ],
+     "score": 39.7
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 0.44,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_writer.py::PdfWriter.set_page_label"
+     ],
+     "score": 73.1
+    },
+    {
+     "calls": [
+      "pypdf/_page_labels.py::index2label"
+     ],
+     "score": 58.9
+    },
+    {
+     "calls": [
+      "pypdf/_page.py::PageObject.page_number"
+     ],
+     "score": 43.4
+    },
+    {
+     "calls": [
+      "pypdf/generic/_base.py::FloatObject.myrepr"
+     ],
+     "score": 42.2
+    },
+    {
+     "calls": [
+      "pypdf/_page_labels.py::number2lowercase_roman_numeral"
+     ],
+     "score": 38.3
+    }
+   ]
+  }
+ },
+ {
+  "goal": "pypdf-27",
+  "kind": "new",
+  "known": [],
+  "checked": {
+   "seconds": 0.35,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::rc4_decrypt"
+     ],
+     "score": 46.2
+    },
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::CryptRC4.decrypt"
+     ],
+     "score": 44.6
+    },
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::rc4_encrypt"
+     ],
+     "score": 42.3
+    },
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::CryptRC4.encrypt"
+     ],
+     "score": 39.6
+    },
+    {
+     "calls": [
+      "pypdf/_writer.py::PdfWriter.encrypt"
+     ],
+     "score": 38.3
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 0.33,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::rc4_decrypt"
+     ],
+     "score": 46.0
+    },
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::CryptRC4.decrypt"
+     ],
+     "score": 44.7
+    },
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::rc4_encrypt"
+     ],
+     "score": 42.2
+    },
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::CryptRC4.encrypt"
+     ],
+     "score": 39.5
+    },
+    {
+     "calls": [
+      "pypdf/_writer.py::PdfWriter.encrypt"
+     ],
+     "score": 38.2
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 0.38,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::rc4_decrypt"
+     ],
+     "score": 43.9
+    },
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::CryptRC4.decrypt"
+     ],
+     "score": 42.9
+    },
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::rc4_encrypt"
+     ],
+     "score": 40.7
+    },
+    {
+     "calls": [
+      "pypdf/_crypt_providers/_fallback.py::CryptRC4.encrypt"
+     ],
+     "score": 39.9
+    },
+    {
+     "calls": [
+      "pypdf/generic/_files.py::EmbeddedFile.size"
+     ],
+     "score": 31.3
+    }
+   ]
+  }
+ },
+ {
+  "goal": "pypdf-31",
+  "kind": "new",
+  "known": [],
+  "checked": {
+   "seconds": 0.36,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_cmap.py::get_encoding"
+     ],
+     "score": 59.4
+    },
+    {
+     "calls": [
+      "pypdf/generic/_base.py::NameObject.renumber"
+     ],
+     "score": 47.8
+    },
+    {
+     "calls": [
+      "pypdf/_cmap.py::parse_bfchar"
+     ],
+     "score": 46.7
+    },
+    {
+     "calls": [
+      "pypdf/_font.py::Font.from_font_resource"
+     ],
+     "score": 43.6
+    },
+    {
+     "calls": [
+      "pypdf/generic/_utils.py::create_string_object",
+      "pypdf/_text_extraction/__init__.py::get_text_operands"
+     ],
+     "score": 41.1
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 0.36,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_cmap.py::get_encoding"
+     ],
+     "score": 59.5
+    },
+    {
+     "calls": [
+      "pypdf/generic/_base.py::NameObject.renumber"
+     ],
+     "score": 47.7
+    },
+    {
+     "calls": [
+      "pypdf/_cmap.py::parse_bfchar"
+     ],
+     "score": 46.7
+    },
+    {
+     "calls": [
+      "pypdf/_font.py::Font.from_font_resource"
+     ],
+     "score": 43.6
+    },
+    {
+     "calls": [
+      "pypdf/generic/_utils.py::create_string_object",
+      "pypdf/_text_extraction/__init__.py::get_text_operands"
+     ],
+     "score": 41.2
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 0.38,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_cmap.py::get_encoding"
+     ],
+     "score": 58.3
+    },
+    {
+     "calls": [
+      "pypdf/generic/_base.py::NameObject.renumber"
+     ],
+     "score": 52.3
+    },
+    {
+     "calls": [
+      "pypdf/_utils.py::ord_"
+     ],
+     "score": 40.6
+    },
+    {
+     "calls": [
+      "pypdf/_font.py::Font.from_font_resource"
+     ],
+     "score": 39.6
+    },
+    {
+     "calls": [
+      "pypdf/_codecs/__init__.py::fill_from_encoding"
+     ],
+     "score": 38.2
+    }
+   ]
+  }
+ },
+ {
+  "goal": "pypdf-33",
+  "kind": "new",
+  "known": [],
+  "checked": {
+   "seconds": 0.41,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/generic/_base.py::FloatObject.as_numeric"
+     ],
+     "score": 31.8
+    },
+    {
+     "calls": [
+      "pypdf/_page.py::Transformation.matrix"
+     ],
+     "score": 28.8
+    },
+    {
+     "calls": [
+      "pypdf/generic/_utils.py::hex_to_rgb"
+     ],
+     "score": 27.0
+    },
+    {
+     "calls": [
+      "pypdf/pagerange.py::PageRange.valid"
+     ],
+     "score": 25.2
+    },
+    {
+     "calls": [
+      "pypdf/generic/_image_inline.py::extract_inline__dct_decode.<locals>.read"
+     ],
+     "score": 22.1
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 0.42,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/generic/_base.py::FloatObject.as_numeric"
+     ],
+     "score": 31.8
+    },
+    {
+     "calls": [
+      "pypdf/_page.py::Transformation.matrix"
+     ],
+     "score": 28.5
+    },
+    {
+     "calls": [
+      "pypdf/generic/_utils.py::hex_to_rgb"
+     ],
+     "score": 26.9
+    },
+    {
+     "calls": [
+      "pypdf/pagerange.py::PageRange.valid"
+     ],
+     "score": 25.3
+    },
+    {
+     "calls": [
+      "pypdf/generic/_image_inline.py::extract_inline__dct_decode.<locals>.read"
+     ],
+     "score": 22.2
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 0.4,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/generic/_base.py::FloatObject.as_numeric"
+     ],
+     "score": 35.0
+    },
+    {
+     "calls": [
+      "pypdf/generic/_utils.py::hex_to_rgb"
+     ],
+     "score": 30.3
+    },
+    {
+     "calls": [
+      "pypdf/generic/_image_inline.py::extract_inline__dct_decode.<locals>.read"
+     ],
+     "score": 28.2
+    },
+    {
+     "calls": [
+      "pypdf/_page.py::Transformation.matrix"
+     ],
+     "score": 25.0
+    },
+    {
+     "calls": [
+      "pypdf/generic/_base.py::NumberObject.as_numeric"
+     ],
+     "score": 21.8
+    }
+   ]
+  }
+ },
+ {
+  "goal": "pypdf-29",
+  "kind": "new",
+  "known": [],
+  "checked": {
+   "seconds": 0.27,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_xobj_image_helpers.py::bits2byte"
+     ],
+     "score": 36.4
+    },
+    {
+     "calls": [
+      "pypdf/generic/_utils.py::create_string_object",
+      "pypdf/generic/_base.py::ByteStringObject.original_bytes"
+     ],
+     "score": 29.6
+    },
+    {
+     "calls": [
+      "pypdf/pagerange.py::PageRange.valid"
+     ],
+     "score": 28.7
+    },
+    {
+     "calls": [
+      "pypdf/_doc_common.py::PdfDocCommon.get_num_pages"
+     ],
+     "score": 28.4
+    },
+    {
+     "calls": [
+      "pypdf/generic/_utils.py::create_string_object"
+     ],
+     "score": 26.2
+    }
+   ]
+  },
+  "checks ignored": {
+   "seconds": 0.27,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_xobj_image_helpers.py::bits2byte"
+     ],
+     "score": 36.5
+    },
+    {
+     "calls": [
+      "pypdf/generic/_utils.py::create_string_object",
+      "pypdf/generic/_base.py::ByteStringObject.original_bytes"
+     ],
+     "score": 29.6
+    },
+    {
+     "calls": [
+      "pypdf/pagerange.py::PageRange.valid"
+     ],
+     "score": 28.8
+    },
+    {
+     "calls": [
+      "pypdf/_doc_common.py::PdfDocCommon.get_num_pages"
+     ],
+     "score": 28.2
+    },
+    {
+     "calls": [
+      "pypdf/generic/_utils.py::create_string_object"
+     ],
+     "score": 26.2
+    }
+   ]
+  },
+  "purpose alone": {
+   "seconds": 0.3,
+   "rank": null,
+   "answers": [
+    {
+     "calls": [
+      "pypdf/_xobj_image_helpers.py::bits2byte"
+     ],
+     "score": 47.7
+    },
+    {
+     "calls": [
+      "pypdf/generic/_utils.py::create_string_object",
+      "pypdf/generic/_base.py::TextStringObject.clone"
+     ],
+     "score": 36.5
+    },
+    {
+     "calls": [
+      "pypdf/_doc_common.py::PdfDocCommon.get_num_pages"
+     ],
+     "score": 35.2
+    },
+    {
+     "calls": [
+      "pypdf/generic/_utils.py::create_string_object",
+      "pypdf/generic/_base.py::ByteStringObject.original_bytes"
+     ],
+     "score": 31.8
+    },
+    {
+     "calls": [
+      "pypdf/pagerange.py::PageRange.valid"
+     ],
+     "score": 29.4
+    }
+   ]
+  }
+ }
+]
