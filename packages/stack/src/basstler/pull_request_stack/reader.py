@@ -127,7 +127,7 @@ class PullRequestStackReader:
             landed_bases.append(landed)
             branch = landed.base
         return StackedPullRequest(
-            role_taker=pull_request, landed_bases=tuple(landed_bases)
+            associated_object=pull_request, landed_bases=tuple(landed_bases)
         )
 
     def _building_on(
