@@ -5,10 +5,12 @@ another.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
 
+from basstler.git.environment import GitVariable
 from basstler.text_file import TextFile
 from basstler_testing.constants.stack import RemoteName
 from basstler_testing.fork_checkout import (
@@ -16,6 +18,14 @@ from basstler_testing.fork_checkout import (
     ForkCheckout,
     GitFileNamingRemotes,
 )
+
+
+@pytest.fixture(autouse=True)
+def settings_of_git_itself(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Git compares files as it does by default, not as the user's settings loosen it.
+    """
+    monkeypatch.setenv(GitVariable.GLOBAL_CONFIGURATION, os.devnull)
 
 
 @pytest.fixture

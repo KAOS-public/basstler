@@ -714,6 +714,24 @@ def test_the_branch_name_and_upstream_are_sent_as_variables():
     }
 
 
+def test_a_branch_is_claimed_in_any_letter_case_of_the_fork_owner():
+    """
+    GitHub names an account regardless of letter case, so the fork's owner may be given
+    in another one than the account was created in.
+    """
+    reader = UpstreamPullRequestReader(
+        client=ReplayingClient(
+            responses=[RecordedResponse.BRANCH_PULL_REQUESTS.load()]
+        ),
+        upstream_repository=UPSTREAM,
+        fork_owner=Example.FORK_OWNER.upper(),
+    )
+
+    number = reader.resolve_pull_request_number(branch=Example.BRANCH)
+
+    assert number == RECORDED_PULL_REQUEST_NUMBER
+
+
 def test_a_branch_of_another_contributor_is_not_claimed():
     """A branch of another contributor is not claimed."""
     client = ReplayingClient(
