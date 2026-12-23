@@ -82,6 +82,11 @@ class FindWorkExitCode(ExitCode):
     The finding checked is still there.
     """
 
+    NOT_CHECKED = 2
+    """
+    No finder that ran is the one the finding names.
+    """
+
     NOTHING_LEFT = 3
     """
     No finder finds anything, so a loop ends.
@@ -120,12 +125,12 @@ def search_project(
         finders=(
             MissingCommandFinder(),
             UnreadSettingFinder(),
-            UndocumentedCommandFinder(),
             ErrorWithoutNextStepFinder(),
             BrokenReferenceFinder(),
-            *recorded,
-            RepeatedFunctionFinder(),
             UnusedDefinitionFinder(),
+            RepeatedFunctionFinder(),
+            *recorded,
+            UndocumentedCommandFinder(),
         ),
         set_aside=frozenset(
             [] if set_aside is None else TextFile(path=set_aside).read().splitlines()
@@ -192,7 +197,17 @@ def check_finding(identifier: str, *, runs: RunsDirectory = None) -> FindWorkExi
 
     :param identifier: What ``next`` prints after ``check:``.
     """
-    for finding in search_project(runs=runs).every_finding():
+    search = search_project(runs=runs)
+    finder_names = [finder.finder_name for finder in search.finders]
+    if identifier.partition(":")[0] not in finder_names:
+        logger.error(
+            "Not checked: %s names none of the finders that ran: %s. "
+            "An untested-function needs --runs.",
+            identifier,
+            ", ".join(finder_names),
+        )
+        return FindWorkExitCode.NOT_CHECKED
+    for finding in search.every_finding():
         if finding.identifier == identifier:
             logger.error("Still there: %s", finding.evidence)
             return FindWorkExitCode.STILL_FOUND
@@ -206,7 +221,7 @@ def record_tests(runs: Path, *test_arguments: str) -> int:
     Run the tests, adding which functions they run to a directory.
 
     :param runs: The directory to add to.
-    :param test_arguments: What pytest is given.
+    :param test_arguments: What pytest is given, after ``--`` when it holds an option.
     :return: pytest's exit status.
     """
     return FunctionRuns(directory=runs).record_tests(

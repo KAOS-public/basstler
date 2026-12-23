@@ -206,12 +206,12 @@ basstler find-work list docs packages/plan     # the names of all findings in th
 |---|---|
 | `missing-command` | A `basstler` command or flag a document or message names that does not exist. |
 | `unread-setting` | A setting the project parses and no code reads. |
-| `undocumented-command` | A command no document, script or workflow names. |
 | `error-without-next-step` | An error whose `suggest_correction` says nothing. |
 | `broken-reference` | A docstring's reference to something that does not exist. |
-| `untested-function` | A function no test runs; searched only when `--runs` names a record. |
+| `unused-definition` | A class or function no code, test or document uses. |
 | `repeated-function` | Functions with the same body but for the names they bind. |
-| `unused-definition` | A class or function no code but tests uses. |
+| `untested-function` | A function that decides something and no test runs; searched only when `--runs` names a record. |
+| `undocumented-command` | A command no document, script or workflow names. |
 
 `--set-aside <file>` leaves out the findings whose names the file lists, one per line, such
 as those a review turned down, so a loop does not propose them again.

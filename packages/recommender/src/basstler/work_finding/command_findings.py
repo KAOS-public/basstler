@@ -168,9 +168,9 @@ class CommandMention:
         """
         A ``basstler`` command line up to the end of its line, quote or code.
 
-        >>> text = "run `basstler stack show --all`, not my-basstler stack"
+        >>> text = "run `basstler find-work list docs`, not my-basstler list"
         >>> [match[MentionGroup.WORDS] for match in CommandMention.pattern.finditer(text)]
-        [' stack show --all']
+        [' find-work list docs']
         """
         word = CharacterSet.any_except(Separator.WHITESPACE, "`'\"()|\\").one_or_more()
         return RegularExpression.sequence(

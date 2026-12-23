@@ -187,7 +187,7 @@ class UnreadSettingFinder(WorkFinder):
 
 class UnusedDefinitionFinder(WorkFinder):
     """
-    Finds the classes and functions no code but tests uses.
+    Finds the classes and functions that no code, test or document uses.
     """
 
     @override
@@ -197,20 +197,18 @@ class UnusedDefinitionFinder(WorkFinder):
             if (
                 isinstance(definition.node, ast.AnnAssign)
                 or unused.documented[definition.defined_name]
+                or unused.tested[definition.defined_name]
             ):
                 continue
-            uses_in_tests = unused.tested[definition.defined_name]
             yield Finding(
                 finder_name=self.finder_name,
                 path=definition.path,
                 subject=definition.qualified_name,
                 line=definition.node.lineno,
-                task=f"Remove `{definition.qualified_name}`, which only tests use"
-                if uses_in_tests
-                else f"Remove `{definition.qualified_name}`, which nothing uses",
+                task=f"Remove `{definition.qualified_name}`, which nothing uses",
                 evidence=(
-                    f"no code outside tests names `{definition.defined_name}`; tests "
-                    f"name it {uses_in_tests} times"
+                    f"no code, test, script or document names "
+                    f"`{definition.defined_name}` but its definition"
                 ),
             )
 
@@ -377,8 +375,8 @@ class BrokenReferenceFinder(WorkFinder):
         """
         A role naming code, capturing the name.
 
-        >>> BrokenReferenceFinder.role.findall("see :meth:`~Plan.read` and `x`")
-        ['Plan.read']
+        >>> BrokenReferenceFinder.role.findall("see :meth:`~Finding.identifier` and `x`")
+        ['Finding.identifier']
         """
         return RegularExpression.sequence(
             ":",

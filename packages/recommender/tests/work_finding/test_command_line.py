@@ -178,6 +178,20 @@ def test_the_check_fails_until_the_defect_is_fixed(clean_project, monkeypatch):
     )
 
 
+@pytest.mark.parametrize("finder_name", ["untested-function", "misspelt-finder"])
+def test_a_finding_whose_finder_does_not_run_is_not_called_fixed(
+    finder_name, clean_project, monkeypatch
+):
+    """
+    Without a record no untested function is searched for, so none is called fixed.
+    """
+    monkeypatch.chdir(clean_project)
+
+    checked = check_finding(f"{finder_name}:shop/order.py:Order.total")
+
+    assert checked is FindWorkExitCode.NOT_CHECKED
+
+
 def test_a_finding_set_aside_is_not_proposed_again(clean_project, monkeypatch):
     """
     A finding whose name the set-aside file holds no longer keeps the loop going.

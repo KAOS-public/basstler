@@ -51,7 +51,7 @@ def record_function(code: types.CodeType, instruction_offset: int) -> object:
     return sys.monitoring.DISABLE
 
 
-if RECORD_DIRECTORY:
+if __name__ == "sitecustomize" and RECORD_DIRECTORY:
     monitoring = sys.monitoring
     monitoring.use_tool_id(monitoring.PROFILER_ID, "basstler function runs")
     monitoring.register_callback(

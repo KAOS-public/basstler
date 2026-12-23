@@ -120,21 +120,37 @@ class FunctionRuns:
 # %% the finder
 
 
+class WordingMethod(StrEnum):
+    """
+    The methods that only word something for a person, which tests do not repeat.
+    """
+
+    ERROR_MESSAGE = "error_message"
+    """
+    What an error says went wrong.
+    """
+
+    SUGGEST_CORRECTION = "suggest_correction"
+    """
+    What an error says to do about it.
+    """
+
+    AS_TEXT = "__str__"
+    """
+    How an object reads as text.
+    """
+
+
 @dataclass(frozen=True, kw_only=True)
 class UntestedFunctionFinder(WorkFinder):
     """
-    Finds the functions that did not run while the tests were recorded, so no test can
-    notice what they do.
+    Finds the functions that decide something and did not run while the tests were
+    recorded, so no test can notice what they decide.
     """
 
     runs: FunctionRuns
     """
     What ran while the tests were recorded.
-    """
-
-    minimum_statement_count: int = 2
-    """
-    The fewest statements a function's body holds to be worth a test of its own.
     """
 
     @override
@@ -143,9 +159,7 @@ class UntestedFunctionFinder(WorkFinder):
             if not isinstance(definition.node, ast.FunctionDef):
                 continue
             place = (definition.path.as_posix(), definition.qualified_name)
-            if place in self.runs.functions or not self.needs_a_test(
-                definition=definition
-            ):
+            if place in self.runs.functions or not self.decides(definition=definition):
                 continue
             yield Finding(
                 finder_name=self.finder_name,
@@ -159,14 +173,15 @@ class UntestedFunctionFinder(WorkFinder):
                 ),
             )
 
-    def needs_a_test(self, *, definition: Definition) -> bool:
+    @staticmethod
+    def decides(*, definition: Definition) -> bool:
         """
         :param definition: A function no test runs.
-        :return: Whether it does enough to be wrong.
+        :return: Whether what it does depends on its input, so a test can go wrong.
         """
-        statement_count = sum(
-            isinstance(node, ast.stmt)
+        return definition.defined_name not in set(WordingMethod) and any(
+            isinstance(node, (ast.If, ast.IfExp, ast.Match, ast.While, ast.BoolOp))
+            or (isinstance(node, ast.comprehension) and bool(node.ifs))
             for statement in definition.statements
             for node in ast.walk(statement)
         )
-        return statement_count >= self.minimum_statement_count
