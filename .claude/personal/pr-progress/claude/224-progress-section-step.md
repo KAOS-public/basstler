@@ -1,10 +1,11 @@
-**Plan** (#224, piece 9 on piece 8's #605, seven stacked drafts)
-- sections: a step writes a section of CLAUDE.local.md
-- cited names; saved notes kept whole; rules and notes; default branch; PR progress
+**Plan** (#224, piece 9: #615 to #620 on #605)
+- CLAUDE.local.md is written by steps of the package
 
 **Done**
-- Piece 8 (#600 to #605) reported for a judge
-- Piece 9 written and pushed in six branches; output compared byte for byte with the old hook
+- six branches written; merged up locally as far as cited names (not pushed)
 
 **Next**
-- Suites at the top, measurements, open the drafts, Windows tests, report
+- on hold until piece 8 is judged
+- #617 is not needed any more: main reads a file whole; use `show_file`
+- the notes step takes over main's copy of unsaved edits from session-start.sh
+- fix two stack tests that meet an untracked CLAUDE.local.md
