@@ -1,5 +1,5 @@
 """
-Builds file URLs by putting a path another path gives after ``file://``.
+Builds file URLs by putting a path after ``file://`` as it is made absolute.
 """
 
 from __future__ import annotations
@@ -7,9 +7,8 @@ from __future__ import annotations
 from pathlib import Path
 
 pages = Path("pages")
-root = Path("root").resolve()
-suffix = ".html"
+page = "page.html"
 resolved = f"file://{pages.resolve()}"
+with_root = f"file:///{pages.resolve()}"
 absolute = "file://" + str(Path("pages").absolute())
-renamed = "file://" + str(root.with_name("pages"))
-page = f"file://{(root / pages).with_suffix(suffix)}"
+joined = f"file://{pages.resolve() / page}"

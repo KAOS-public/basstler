@@ -21,12 +21,20 @@ from basstler.code_rules.checker import (
     CodeRuleViolation,
     StagedLines,
 )
+from basstler.code_rules.bash_by_name import BashByNameChecker
+from basstler.code_rules.file_uri import FileUriChecker
+from basstler.code_rules.github_command_line_post import GitHubCommandLinePostChecker
+from basstler.code_rules.home_variable import HomeVariableChecker
+from basstler.code_rules.locale_encoding import LocaleEncodingChecker
+from basstler.code_rules.pattern_examples import PatternExampleChecker
 from basstler.code_rules.prose_length import ProseLengthChecker
 from basstler.code_rules.rule_module import RuleModule
+from basstler.code_rules.tree_removal import DirectoryTreeRemovalChecker
 from basstler.git.commands import GitCommandRunner
 
 from basstler_testing.constants.paths import (
     DownstreamRequirementSnippet,
+    OneViolationSnippet,
     ProseSnippet,
     RuleSectionsFile,
 )
@@ -153,3 +161,31 @@ def test_a_file_without_a_text_every_violation_holds_is_not_parsed(checker):
     A document, which would not parse as Python, breaks no rule about a word it lacks.
     """
     assert list(checker.violations(path=RuleSectionsFile.EXPECTED_TEXT.value)) == []
+
+
+@pytest.mark.parametrize(
+    ("snippet", "checker"),
+    [
+        (OneViolationSnippet.HOME_VARIABLE, HomeVariableChecker()),
+        (OneViolationSnippet.ISSUE_COMMENT, GitHubCommandLinePostChecker()),
+        (OneViolationSnippet.ISSUE_CREATION, GitHubCommandLinePostChecker()),
+        (OneViolationSnippet.PULL_REQUEST_REVIEW, GitHubCommandLinePostChecker()),
+        (OneViolationSnippet.FILE_URI, FileUriChecker()),
+        (OneViolationSnippet.BASH_BY_NAME, BashByNameChecker()),
+        (OneViolationSnippet.TREE_REMOVAL, DirectoryTreeRemovalChecker()),
+        (OneViolationSnippet.PATTERN_WITHOUT_EXAMPLE, PatternExampleChecker()),
+        (OneViolationSnippet.TEXT_READ, LocaleEncodingChecker()),
+        (OneViolationSnippet.TEXT_WRITTEN, LocaleEncodingChecker()),
+        (OneViolationSnippet.TEXT_OPENED, LocaleEncodingChecker()),
+        (OneViolationSnippet.TEXT_OUTPUT, LocaleEncodingChecker()),
+    ],
+)
+def test_a_checker_that_skips_files_reads_each_that_breaks_its_rule(
+    snippet: OneViolationSnippet, checker: CodeRuleChecker
+):
+    """
+    The texts a checker requires hold for every way of breaking its rule, also where a
+    file has nothing else the checker looks for.
+    """
+    assert checker.required_texts
+    assert len(list(checker.violations(path=snippet))) == 1

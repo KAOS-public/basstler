@@ -101,8 +101,9 @@ class CodeRuleChecker(ABC):
     @classproperty
     def required_texts(cls) -> tuple[str, ...]:
         """
-        Texts one of which is written in every file that breaks the rule; empty where
-        no text tells.
+        Texts one of which is written in every file that breaks the rule, but for a file
+        that writes it only with an escape or split over two strings; empty where no
+        text tells.
         """
         return ()
 

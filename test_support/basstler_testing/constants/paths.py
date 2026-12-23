@@ -1185,6 +1185,78 @@ class DocstringSnippet(PathEnumeration):
     """
 
 
+class OneViolationSnippet(PathEnumeration):
+    """
+    Source files that each break one rule in one place, holding of the texts its checker
+    requires only the one that place is about.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "one-violation"
+    """
+    The directory holding them.
+    """
+
+    HOME_VARIABLE = DIRECTORY / "home-variable.py"
+    """
+    ``HOME`` set by the enumeration naming it.
+    """
+
+    ISSUE_COMMENT = DIRECTORY / "issue-comment.py"
+    """
+    A comment posted through GitHub's command line.
+    """
+
+    ISSUE_CREATION = DIRECTORY / "issue-creation.py"
+    """
+    An issue posted through GitHub's command line.
+    """
+
+    PULL_REQUEST_REVIEW = DIRECTORY / "pull-request-review.py"
+    """
+    A review posted through GitHub's command line.
+    """
+
+    FILE_URI = DIRECTORY / "file-uri.py"
+    """
+    A file URL built from a path.
+    """
+
+    BASH_BY_NAME = DIRECTORY / "bash-by-name.py"
+    """
+    A script started with bash by its name.
+    """
+
+    TREE_REMOVAL = DIRECTORY / "tree-removal.py"
+    """
+    A directory removed with :func:`shutil.rmtree`.
+    """
+
+    PATTERN_WITHOUT_EXAMPLE = DIRECTORY / "pattern-without-example.py"
+    """
+    A pattern whose docstring shows no code.
+    """
+
+    TEXT_READ = DIRECTORY / "text-read.py"
+    """
+    A file read in the locale encoding.
+    """
+
+    TEXT_WRITTEN = DIRECTORY / "text-written.py"
+    """
+    A file written in the locale encoding.
+    """
+
+    TEXT_OPENED = DIRECTORY / "text-opened.py"
+    """
+    A file whose text is read in the locale encoding once opened.
+    """
+
+    TEXT_OUTPUT = DIRECTORY / "text-output.py"
+    """
+    A command's output decoded in the locale encoding.
+    """
+
+
 class RuleSectionsFile(PathEnumeration):
     """
     The sections the ``AGENTS.md`` generation tests render, and what they render to.
@@ -1672,17 +1744,17 @@ class FileUriSnippet(PathEnumeration):
     slash of its own.
     """
 
-    CHANGED_AS_TEXT = DIRECTORY / "changed-as-text.py"
+    NO_CERTAIN_PATH = DIRECTORY / "no-certain-path.py"
     """
-    File URLs built from text, from paths changed as text and from relative paths, where
-    a call on the path cannot take the string's place.
+    File URLs built from text, from paths changed as text and from paths that may be
+    relative, marked as violations.
     """
 
     OTHER_URLS = DIRECTORY / "other-urls.py"
     """
     A URL from :meth:`pathlib.PurePath.as_uri`, a web URL, a file URL with more text
-    after the path, a converted path after ``file://``, the bare scheme, and a file URL
-    concatenated with another string literal.
+    after the path, a converted path after ``file://``, a host added to it, the bare
+    scheme, and a file URL concatenated with another string literal.
     """
 
 
