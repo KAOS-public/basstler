@@ -137,20 +137,22 @@ class OpenStacks(HasGitCommandRunner):
         :return: Its own change up to that commit, with those below it as that commit
             holds them, however their branches moved since.
         """
-        own_change = self.own_change_of(
-            pull_request=pull_request, head_commit=head_commit
-        )
         parent = self.parent_of(pull_request=pull_request)
         lower = (
             None
             if parent is None
             else self.held_change_of(
-                pull_request=parent, head_commit=own_change.base_commit.object_hash
+                pull_request=parent,
+                head_commit=self.git.merge_base(
+                    first=parent.head.commit, second=head_commit
+                ),
             )
         )
         return StackedChange(
             pull_request=pull_request,
-            own_change=own_change,
+            own_change=self.own_change_of(
+                pull_request=pull_request, head_commit=head_commit
+            ),
             below=() if lower is None else (*lower.below, lower),
         )
 
@@ -161,15 +163,30 @@ class OpenStacks(HasGitCommandRunner):
         :param pull_request: One of :attr:`pull_requests`.
         :param head_commit: A commit of its branch.
         :return: What the branch changes up to that commit since it left the branch it
-            is opened on.
+            is opened on, without what it merged from the default branch.
         """
         parent = self.parent_of(pull_request=pull_request)
-        start = self.default_branch if parent is None else parent.head
-        return OwnChange(
+        landed = self.git.merge_base(
+            first=self.default_branch.commit, second=head_commit
+        )
+        left_at = landed
+        if parent is not None:
+            left_at = self.git.merge_base(first=parent.head.commit, second=head_commit)
+        merged = OwnChange(
             git=self.git,
             base_commit=GitCommit(
-                object_hash=self.git.merge_base(first=start.commit, second=head_commit)
+                object_hash=self.git.merge_base(first=landed, second=left_at)
             ),
+            head_commit=GitCommit(object_hash=landed),
+        )
+        base_commit = GitCommit(object_hash=left_at)
+        if merged.base_commit != merged.head_commit:
+            base_commit = merged.apply_to(
+                target=base_commit, message=f"Merge {self.default_branch.name}"
+            ).commit
+        return OwnChange(
+            git=self.git,
+            base_commit=base_commit,
             head_commit=GitCommit(object_hash=head_commit),
         )
 

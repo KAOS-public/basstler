@@ -29,6 +29,20 @@ def test_a_change_using_only_the_default_branch_stands_alone(opened_stack: Opene
     assert needed.placement.kept == ()
 
 
+def test_what_a_branch_merged_from_the_default_one_is_not_its_own_change(
+    opened_stack: OpenedStack,
+):
+    """
+    The branch below it has not merged the default one yet.
+    """
+    opened_stack.open(SampleBranch.CATALOGUE, SampleBranch.NEEDING_NOTHING)
+
+    change = opened_stack.merge_default_branch(gaining=SampleBranch.DIMMED_LAMP)
+
+    assert change.own_change.paths == {PurePosixPath("src/library/door.py")}
+    assert opened_stack.needed_by(change=change).stands_alone
+
+
 # %% needing some
 
 

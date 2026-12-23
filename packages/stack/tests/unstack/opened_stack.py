@@ -5,7 +5,7 @@ Stacked pull requests of a scratch repository, whose branches hold sample files.
 from __future__ import annotations
 
 import shutil
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 
 from basstler.git.commit import GitCommit
@@ -128,6 +128,22 @@ class OpenedStack:
                 )
             )
             base = branch
+        return self.stacks.change_of(pull_request=self.pull_requests[-1])
+
+    def merge_default_branch(self, *, gaining: SampleBranch) -> StackedChange:
+        """
+        Commit files on the default branch, and merge it into the last branch opened.
+
+        :param gaining: The branch whose files the default one gains.
+        :return: The pull request of the last branch.
+        """
+        last = self.pull_requests.pop()
+        self.checkout.run_git("checkout", "--quiet", SampleBranch.MAIN)
+        self.write(branch=gaining)
+        self.checkout.run_git("checkout", "--quiet", last.head.name)
+        self.checkout.run_git("merge", "--quiet", "--no-edit", SampleBranch.MAIN)
+        merged = self.end_at(branch=SampleBranch(last.head.name))
+        self.pull_requests.append(replace(last, head=merged))
         return self.stacks.change_of(pull_request=self.pull_requests[-1])
 
     def end_at(self, *, branch: SampleBranch) -> PullRequestEnd:
