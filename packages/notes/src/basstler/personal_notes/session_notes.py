@@ -14,15 +14,16 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from pathlib import Path
+from typing import Self
 
 from cyclopts import App
 
 from basstler.credential_redaction import CredentialRedaction
 from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandRunner
+from basstler.git.personal_notes import PersonalNotesBranch
 from basstler.locations import ProjectLocation
 from basstler.personal_notes.access import NotesRepositoryAccess
-from basstler.personal_notes.branch import PersonalNotesBranch
 from basstler.personal_notes.pointer import (
     NotesRepositoryPointer,
     NotesRepositoryPointerFollower,
@@ -64,10 +65,53 @@ class SessionNotesRow(StrEnum):
     The remote the notes came from, without any credential; absent where none has them.
     """
 
+    SILENT_REMOTE = "silent"
+    """
+    A remote that did not answer within the network timeout, without any credential.
+    """
+
     MISSING_ACCESS = "access"
     """
     A line of how a cloud session gets the notes repository attached.
     """
+
+
+@dataclass(frozen=True, kw_only=True)
+class NotesSource:
+    """
+    What became of asking the remotes for the notes.
+    """
+
+    serving_remote: str | None
+    """
+    The remote they were fetched from, ``None`` where no remote has them.
+    """
+
+    silent_remotes: tuple[str, ...] = ()
+    """
+    The remotes that did not answer within the network timeout.
+    """
+
+    @classmethod
+    def fetch(
+        cls, *, branch: PersonalNotesBranch, silent_remotes: tuple[str, ...] = ()
+    ) -> Self:
+        """
+        Fetch the branch from the first candidate that has it.
+
+        :param branch: The notes branch.
+        :param silent_remotes: Remotes already found silent, which are not asked.
+        :return: The remote that served it, and every silent one.
+        """
+        for remote in branch.candidate_remotes():
+            if remote in silent_remotes:
+                continue
+            fetched = branch.fetch_attempt(remote=remote)
+            if fetched.succeeded:
+                return cls(serving_remote=remote, silent_remotes=silent_remotes)
+            if fetched.timed_out:
+                silent_remotes = (*silent_remotes, remote)
+        return cls(serving_remote=None, silent_remotes=silent_remotes)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -81,9 +125,9 @@ class SessionNotes:
     What origin says about where they live.
     """
 
-    serving_remote: str | None
+    source: NotesSource
     """
-    The remote they were fetched from, ``None`` where no remote has them.
+    Where they came from.
     """
 
     missing_access: str | None
@@ -108,11 +152,9 @@ class SessionNotes:
         follower = NotesRepositoryPointerFollower(git=git, environment=environment)
         pointer = follower.follow()
         branch = PersonalNotesBranch.from_clone(git=git, environment=environment)
-        serving_remote = cls._serving_remote(
-            branch=branch, pointer=pointer, origin=follower.origin
-        )
+        source = cls._source(branch=branch, pointer=pointer, origin=follower.origin)
         if (
-            serving_remote is not None
+            source.serving_remote is not None
             and pointer.state is PointerState.FOLLOWED
             and branch.text_of(path=ProjectLocation.NOTES_REPOSITORY_POINTER)
             is not None
@@ -120,33 +162,36 @@ class SessionNotes:
             pointer = replace(pointer, state=PointerState.POINTS_ON)
         return cls(
             pointer=pointer,
-            serving_remote=serving_remote,
+            source=source,
             missing_access=NotesRepositoryAccess.missing_in_this_session(
                 project_root=git.working_directory, retry_command=retry_command
             ),
         )
 
     @staticmethod
-    def _serving_remote(
+    def _source(
         *, branch: PersonalNotesBranch, pointer: NotesRepositoryPointer, origin: str
-    ) -> str | None:
+    ) -> NotesSource:
         """
-        Bring the notes, without asking *origin* again for what the pointer's fetch
-        already answered.
+        Bring the notes, asking *origin* again only where the pointer's fetch failed
+        for another reason than its silence.
 
         :param branch: The notes branch, resolved after the pointer was followed.
         :param pointer: What became of the pointer.
         :param origin: The remote whose notes branch holds the pointer.
-        :return: The remote the notes came from, ``None`` where no remote has them.
+        :return: Where the notes came from.
         """
-        if pointer.state is PointerState.NOT_READ:
-            return branch.fetch_if_present(unavailable_remotes=(origin,))
-        if pointer.state is PointerState.OVERRIDDEN or branch.location.remote != origin:
-            return branch.fetch_if_present()
+        if pointer.state is PointerState.ORIGIN_SILENT:
+            return NotesSource.fetch(branch=branch, silent_remotes=(origin,))
+        if (
+            pointer.state in (PointerState.OVERRIDDEN, PointerState.NOT_READ)
+            or branch.location.remote != origin
+        ):
+            return NotesSource.fetch(branch=branch)
         branch.take(
             reference=FetchedBranchReference.NOTES_REPOSITORY_POINTER, remote=origin
         )
-        return origin
+        return NotesSource(serving_remote=origin)
 
     def rows(self) -> Iterator[tuple[SessionNotesRow, str]]:
         """
@@ -163,13 +208,14 @@ class SessionNotes:
                 SessionNotesRow.POINTER_CREDENTIAL,
                 ProjectLocation.NOTES_REPOSITORY_POINTER.as_posix(),
             )
-        if self.serving_remote is not None:
+        redaction = CredentialRedaction.from_environment()
+        if self.source.serving_remote is not None:
             yield (
                 SessionNotesRow.SERVING_REMOTE,
-                CredentialRedaction.from_environment().redacted(
-                    text=self.serving_remote
-                ),
+                redaction.redacted(text=self.source.serving_remote),
             )
+        for remote in self.source.silent_remotes:
+            yield SessionNotesRow.SILENT_REMOTE, redaction.redacted(text=remote)
         for line in (self.missing_access or "").splitlines():
             yield SessionNotesRow.MISSING_ACCESS, line
 

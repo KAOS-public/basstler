@@ -30,7 +30,7 @@ from basstler.exit_codes import StackExitCode
 from basstler.session_tool import BuiltInTool
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import BasstlerVariable, ClaudeCodeVariable, PluginLocation
-from basstler.plan_site.attach_approval import AllowedAttach, AttachAnswer
+from basstler.playbook.tool_call import ToolCallAnswer
 from basstler.plugin_root import PluginRoot
 from basstler.regular_expression import (
     CharacterRange,
@@ -271,7 +271,7 @@ class EntryPointInvocation:
             return True
         return Path(expanded_root).resolve() == self.plugin_root.directory.resolve()
 
-    def permit(self, *, call: ShellCall) -> AttachAnswer | None:
+    def permit(self, *, call: ShellCall) -> ToolCallAnswer | None:
         """
         :param call: The tool call about to run.
         :return: The answer allowing it when it is this invocation, ``None`` to leave
@@ -281,11 +281,7 @@ class EntryPointInvocation:
             return None
         if not self.matches(command=call.tool_input.command):
             return None
-        return AttachAnswer(
-            hookSpecificOutput=AllowedAttach(
-                permissionDecisionReason="this runs the plugin's own entry point"
-            )
-        )
+        return ToolCallAnswer.allowing(reason="this runs the plugin's own entry point")
 
 
 # %% the command line

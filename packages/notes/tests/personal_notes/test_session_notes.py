@@ -5,23 +5,26 @@ session starts with.
 
 from __future__ import annotations
 
+from datetime import timedelta
 from pathlib import Path
 
 from basstler.git.commands import GitCommandRunner, RemoteSubcommand
+from basstler.git.personal_notes import PersonalNotesBranch
 from basstler.locations import ProjectLocation
-from basstler.personal_notes.branch import PersonalNotesBranch
 from basstler.personal_notes.pointer import NotesRepositoryPointer, PointerState
-from basstler.personal_notes.session_notes import SessionNotes, SessionNotesRow
+from basstler.personal_notes.session_notes import (
+    NotesSource,
+    SessionNotes,
+    SessionNotesRow,
+)
 from basstler.shell_configuration import (
     FetchedBranchReference,
     NotesSourceReference,
     PersonalNotesSetting,
 )
 
-from basstler_testing.scratch_repository import (
-    ScratchRepository,
-    initialize_bare_repository,
-)
+from basstler_testing.scratch_repository import ScratchRepository
+from basstler_testing.silent_server import silent_server
 
 ORIGIN = PersonalNotesSetting.REMOTE.default
 """
@@ -42,7 +45,10 @@ def fetch_notes(repository: ScratchRepository) -> SessionNotes:
     :return: The notes a session in it starts with.
     """
     return SessionNotes.fetch(
-        git=GitCommandRunner(working_directory=repository.project_root),
+        git=GitCommandRunner(
+            working_directory=repository.project_root,
+            network_timeout=timedelta(seconds=1),
+        ),
         environment={},
         retry_command="run-it-again",
     )
@@ -79,7 +85,7 @@ def test_notes_on_origin_are_fetched_once(
 
     assert notes == SessionNotes(
         pointer=NotesRepositoryPointer(state=PointerState.NONE),
-        serving_remote=ORIGIN,
+        source=NotesSource(serving_remote=ORIGIN),
         missing_access=None,
     )
     assert fetched_remotes(git_calls) == [ORIGIN]
@@ -100,26 +106,44 @@ def test_notes_on_origin_are_kept_as_served_by_it(
     )
 
 
-def test_an_origin_without_notes_is_not_asked_again(
+def test_an_origin_whose_first_fetch_failed_is_asked_again(
     unconfigured_clone: ScratchRepository, git_calls: list[tuple[str, ...]]
 ):
     """
-    Only the remote the current branch follows is still tried.
+    Such as where another session start holds the lock of the pointer's reference.
     """
-    unconfigured_clone.run_git("remote", "remove", ORIGIN)
-    unconfigured_clone.add_remote(
-        name=ORIGIN,
-        url=str(
-            initialize_bare_repository(unconfigured_clone.project_root.parent / "empty")
-        ),
+    unconfigured_clone.lock_reference(
+        reference=FetchedBranchReference.NOTES_REPOSITORY_POINTER
     )
-    unconfigured_clone.track_notes_on_fork()
 
     notes = fetch_notes(unconfigured_clone)
 
     assert notes == SessionNotes(
         pointer=NotesRepositoryPointer(state=PointerState.NOT_READ),
-        serving_remote="fork",
+        source=NotesSource(serving_remote=ORIGIN),
+        missing_access=None,
+    )
+    assert fetched_remotes(git_calls) == [ORIGIN, ORIGIN]
+    assert fetched_notes(unconfigured_clone) == "origin's own notes"
+
+
+def test_a_silent_origin_is_not_asked_again(
+    unconfigured_clone: ScratchRepository, git_calls: list[tuple[str, ...]]
+):
+    """
+    Only the remote the current branch follows is still tried.
+    """
+    unconfigured_clone.track_notes_on_fork()
+    with silent_server() as port:
+        unconfigured_clone.run_git(
+            "remote", "set-url", ORIGIN, f"git://127.0.0.1:{port}/notes"
+        )
+
+        notes = fetch_notes(unconfigured_clone)
+
+    assert notes == SessionNotes(
+        pointer=NotesRepositoryPointer(state=PointerState.ORIGIN_SILENT),
+        source=NotesSource(serving_remote="fork", silent_remotes=(ORIGIN,)),
         missing_access=None,
     )
     assert fetched_remotes(git_calls) == [ORIGIN, "fork"]
@@ -138,7 +162,7 @@ def test_a_configured_notes_remote_is_the_only_one_asked(
     notes_remote = str(unconfigured_clone.notes_remote_path)
     assert notes == SessionNotes(
         pointer=NotesRepositoryPointer(state=PointerState.OVERRIDDEN),
-        serving_remote=notes_remote,
+        source=NotesSource(serving_remote=notes_remote),
         missing_access=None,
     )
     assert fetched_remotes(git_calls) == [notes_remote]
@@ -160,7 +184,7 @@ def test_a_repository_followed_before_serves_while_origin_cannot_be_read(
     notes = fetch_notes(unconfigured_clone)
 
     assert notes.pointer.state is PointerState.NOT_READ
-    assert notes.serving_remote == notes_remote
+    assert notes.source.serving_remote == notes_remote
 
 
 # %% the repository a pointer names
@@ -181,7 +205,7 @@ def test_the_repository_a_pointer_names_serves_the_notes(
         pointer=NotesRepositoryPointer(
             state=PointerState.FOLLOWED, repository_url=notes_remote
         ),
-        serving_remote=notes_remote,
+        source=NotesSource(serving_remote=notes_remote),
         missing_access=None,
     )
     assert fetched_remotes(git_calls) == [ORIGIN, notes_remote]
@@ -201,7 +225,7 @@ def test_every_row_is_labelled_and_shows_no_credential():
             state=PointerState.FOLLOWED,
             repository_url=f"https://user:a-token@{address}",
         ),
-        serving_remote=f"https://user:a-token@{address}",
+        source=NotesSource(serving_remote=f"https://user:a-token@{address}"),
         missing_access="not attached\nattach it",
     )
 
@@ -220,14 +244,19 @@ def test_every_row_is_labelled_and_shows_no_credential():
 
 def test_notes_no_remote_has_leave_the_remote_out():
     """
-    The hook tells by the missing row that there is nothing to write.
+    The hook tells by the missing row that there is nothing to write, and by the silent
+    remote's why.
     """
+    address = "notes.example/owner/notes"
     notes = SessionNotes(
-        pointer=NotesRepositoryPointer(state=PointerState.NOT_READ),
-        serving_remote=None,
+        pointer=NotesRepositoryPointer(state=PointerState.OVERRIDDEN),
+        source=NotesSource(
+            serving_remote=None, silent_remotes=(f"https://user:a-token@{address}",)
+        ),
         missing_access=None,
     )
 
     assert list(notes.rows()) == [
-        (SessionNotesRow.POINTER_STATE, PointerState.NOT_READ)
+        (SessionNotesRow.POINTER_STATE, PointerState.OVERRIDDEN),
+        (SessionNotesRow.SILENT_REMOTE, f"https://***@{address}"),
     ]

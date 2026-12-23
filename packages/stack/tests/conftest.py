@@ -12,6 +12,7 @@ from basstler_testing.maintenance.forked_scratch_repository import forked
 from basstler_testing.notes_fixtures import git_calls
 from basstler_testing.repository_fixtures import (
     fork_checkout,
+    fork_checkout_original,
     scratch_repository,
 )
 
@@ -19,6 +20,7 @@ from basstler_testing.repository_fixtures import (
 
 __all__ = [
     "fork_checkout",
+    "fork_checkout_original",
     "forked",
     "git_calls",
     "package_environment_of_the_suite",

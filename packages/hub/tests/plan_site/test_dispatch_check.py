@@ -28,7 +28,7 @@ from basstler.github.states import CheckOutcome
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan_site.user_steps import LocalSiteRecommendation
-from basstler.personal_notes.branch import PersonalNotesLocation
+from basstler.git.personal_notes import PersonalNotesLocation
 from basstler.plan_site import dispatch_check, local_commands
 from basstler.plan_site.dispatch_check import (
     UNVERIFIED_PREFIX,
