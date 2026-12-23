@@ -227,3 +227,30 @@ def test_pull_request_without_shared_history_is_passed_over(
     refusal = OnePullRequestOpen(git=shop.git, main=shop.main, tests=shop.tests)
 
     assert refusal.reason(recorded=recorded) is None
+
+
+# %% tests of several distributions
+
+
+def test_each_distribution_is_run_on_its_own(shop: Shop):
+    """
+    Two directories of tests, each a package with a ``conftest.py``, cannot share a run.
+    """
+    directories = ("first/tests", "second/tests")
+    files = {
+        f"{directory}/{name}": text
+        for directory in directories
+        for name, text in (
+            ("__init__.py", ""),
+            ("conftest.py", ""),
+            ("test_price.py", dataset("price_tests.py")),
+        )
+    }
+    commit = shop.git.commit_files(parent=shop.main, files=files, message="Tests")
+    tests = replace(shop.tests, commit=commit)
+    fixed = shop.git.commit_files(
+        parent=shop.main, files={SOURCE: dataset("price_of_all.py")}, message="Fix"
+    )
+
+    assert tests.run_on(commit=fixed, tests=tests.test_modules).passed
+    assert not tests.run_on(commit=shop.main, tests=tests.test_modules).passed

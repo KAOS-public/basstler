@@ -9,5 +9,6 @@
   ],
   "expected_failure": "assert 2 == 1",
   "state": "accepted",
-  "note": "fails on 14d07201b"
+  "note": "fails on 14d07201b",
+  "seen": "0 found in 533 pull request descriptions of this repository: 11 have such line ends, none of them a section basstler writes (it writes them on forks, not checked)"
 }

@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from functools import cached_property, partial
+from itertools import groupby
 from pathlib import Path, PurePosixPath
 from typing import Self
 
@@ -254,15 +255,21 @@ class TransplantedTests(HasGitCommandRunner):
         """
         :param commit: The commit whose sources are tested.
         :param tests: The pytest ids to run.
-        :return: How they ended there.
+        :return: How they ended there, each distribution's tests run on their own.
         """
         with ScratchWorktree.added_to(git=self.git) as worktree:
             worktree.run("checkout", GitOption.QUIET, GitOption.DETACH, commit)
             worktree.run("checkout", self.commit, GitOption.END_OF_OPTIONS, *self.paths)
             words = ("env", "-C", worktree.working_directory.as_posix(), *self.pytest)
-            completed = ProgramCall.from_words(words=(*words, "-q", *tests)).run()
+            completed = [
+                ProgramCall.from_words(words=(*words, "-q", *suite)).run()
+                for _, suite in groupby(
+                    sorted(tests), key=lambda test: test.partition(TESTS_DIRECTORY)[0]
+                )
+            ]
         return PytestRun(
-            status=completed.returncode, output=completed.stdout + completed.stderr
+            status=max(run.returncode for run in completed),
+            output="\n".join(run.stdout + run.stderr for run in completed),
         )
 
 
@@ -437,6 +444,8 @@ def prove(commit: str, *, main: str = "origin/main") -> None:
     print(f"tests fail without it: {not without.passed}")
     within = tests.run_on(commit=alone, tests=tests.test_modules)
     print(f"tests pass with it: {within.passed}")
+    if not within.passed:
+        print(within.output[-2000:])
 
 
 @app.command

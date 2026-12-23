@@ -9,5 +9,5 @@
   ],
   "expected_failure": "expected <block end>, but found '<block sequence start>'",
   "state": "refused",
-  "note": "#642 makes the tests pass"
+  "note": "repaired in open pull request #599 (in #642)"
 }

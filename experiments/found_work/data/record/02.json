@@ -9,5 +9,5 @@
   ],
   "expected_failure": "('café.txt',)",
   "state": "refused",
-  "note": "#642 makes the tests pass"
+  "note": "repaired in open pull request #585 (in #642)"
 }

@@ -9,5 +9,5 @@
   ],
   "expected_failure": "no item 'a-second-item' in plan",
   "state": "refused",
-  "note": "#642 makes the tests pass"
+  "note": "repaired in open pull request #599 (in #642)"
 }
