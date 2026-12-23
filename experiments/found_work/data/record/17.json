@@ -9,6 +9,6 @@
   ],
   "expected_failure": "error: unrecognized arguments: --depends-on a-second-item",
   "seen": "I compared every plan.yaml before and after each non-merge, first-parent commit on origin/claude/personal-notes. Of 310 items added to an existing plan, 176 (57%) were saved with a dependency, which `record` cannot write. 17 more were added with none and given one in a later save, 15 of them within 2 minutes of being added (e.g. c8274e514 then a3a972f51 for goal-paths/goal-waits, 875005aea then d1fadb8bf for basstler-packages/isolated-test-helpers). The history does not show which saves used `record`, so 176 is how often the need occurs, not how often the command failed. Open pull requests: I read commands.py and record.py at the heads of 132 of the 134, and none has a dependency option. The other two, #212 and #245, do not have these files at that path, so they are not checked. #374 and #409 change commands.py but do not add it; #347 proposes structural changes as a template on the tracking issue and does not touch `record`.",
-  "state": "accepted",
-  "note": "fails on 1fe7a39d6"
+  "state": "kept",
+  "note": "290059289. The judge: real, 15 items needed a second save; one optional field that keeps what is there when left out; it cannot clear an item's dependencies."
 }
