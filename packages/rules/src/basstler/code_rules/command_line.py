@@ -13,6 +13,13 @@ from cyclopts.types import ExistingPath
 from basstler.code_modification.source_file import EditablePythonSourceFile
 from basstler.code_rules.checker import CheckerSuite, StagedLines
 from basstler.code_rules.commands import CodeRulesCommand
+from basstler.code_rules.debt.baseline import BaselineFile
+from basstler.code_rules.debt.comparison import CommitScan, DebtComparison
+from basstler.code_rules.debt.history import DebtHistory
+from basstler.code_rules.debt.page import DebtHistoryPage
+from basstler.code_rules.debt.record import DebtRecordFile
+from basstler.code_rules.debt.report import DebtReport, TouchedDefinitions
+from basstler.code_rules.debt.scan import RuleChecks
 from basstler.code_rules.fixes import SourceFixer
 from basstler.code_rules.instructions import AgentsInstructions
 from basstler.code_rules.package_boundaries import (
@@ -24,6 +31,7 @@ from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandRunner
 from basstler.code_rules.locations import CodeRulesProjectLocation
 from basstler.standard_streams import StandardStreamHandler
+from basstler.text_file import TextFile
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -156,6 +164,90 @@ def report_new_crossings(base_commit: str) -> CodeRulesExitCode:
         logger.error(crossing.new_import_message())
     if added:
         return CodeRulesExitCode.CHANGES_NEEDED
+    return CodeRulesExitCode.SUCCESS
+
+
+@code_rules_app.command(name=CodeRulesCommand.DEBT)
+def report_debt(
+    base: str,
+    head: str,
+    *,
+    touched: TouchedDefinitions = TouchedDefinitions.ADVICE,
+) -> CodeRulesExitCode:
+    """
+    Report per rule the violations the change from *base* to *head* adds, removes and
+    leaves in the functions and classes it modifies; fail on the ones it adds.
+
+    :param base: The commit the change starts from.
+    :param head: The commit the change ends at.
+    :param touched: Whether what is left in a modified definition only advises or
+        fails as well.
+    """
+    report = DebtReport(
+        comparison=DebtComparison.from_commits(
+            git=GitCommandRunner(working_directory=Path.cwd()),
+            base=base,
+            head=head,
+            checks=RuleChecks.from_project(project_root=Path.cwd()),
+        ),
+        touched=touched,
+    )
+    for line in report.lines():
+        logger.info(line)
+    return (
+        CodeRulesExitCode.SUCCESS if report.passes else CodeRulesExitCode.CHANGES_NEEDED
+    )
+
+
+@code_rules_app.command(name=CodeRulesCommand.DEBT_BASELINE)
+def print_debt_baseline(commit: str) -> CodeRulesExitCode:
+    """
+    Print the baseline file of *commit*: its violations per rule and package.
+
+    :param commit: The commit counted, every file of it.
+    """
+    violations = CommitScan(
+        git=GitCommandRunner(working_directory=Path.cwd()),
+        commit=commit,
+        checks=RuleChecks.from_project(project_root=Path.cwd()),
+    ).violations()
+    logger.info(BaselineFile.from_violations(violations=violations).text)
+    return CodeRulesExitCode.SUCCESS
+
+
+@code_rules_app.command(name=CodeRulesCommand.DEBT_HISTORY)
+def write_debt_history(
+    page: Path,
+    *,
+    records: Path,
+    branch: str = "HEAD",
+    introduction: ExistingPath | None = None,
+) -> CodeRulesExitCode:
+    """
+    Write one HTML page with the debt of each rule over a branch's history, and the pull
+    requests that raised it or cut it.
+
+    :param page: The page to write.
+    :param records: What each commit did, one a line; the commits it lacks are compared
+        and added to it, which takes seconds each.
+    :param branch: The branch or commit whose first-parent history is shown.
+    :param introduction: A text file shown above the curves, a paragraph a line.
+    """
+    history = DebtHistory(
+        git=GitCommandRunner(working_directory=Path.cwd()),
+        checks=RuleChecks.from_project(project_root=Path.cwd()),
+    )
+    TextFile(path=page).write(
+        text=DebtHistoryPage(
+            records=history.extend(
+                record_file=DebtRecordFile(path=records), branch=branch
+            ),
+            introduction=()
+            if introduction is None
+            else tuple(TextFile(path=introduction).read().splitlines()),
+        ).render()
+    )
+    logger.info("Wrote %s", page)
     return CodeRulesExitCode.SUCCESS
 
 

@@ -217,9 +217,9 @@ class UnfrozenDataclassChecker(ParsedFileChecker):
             deletes one, or calls one of :attr:`changing_methods` on one.
         """
         if isinstance(node, ast.Attribute | ast.Subscript):
-            return isinstance(
-                node.ctx, ast.Store | ast.Del
-            ) and self.starts_at_self(expression=node)
+            return isinstance(node.ctx, ast.Store | ast.Del) and self.starts_at_self(
+                expression=node
+            )
         return (
             isinstance(node, ast.Call)
             and isinstance(node.func, ast.Attribute)

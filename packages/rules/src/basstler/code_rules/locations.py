@@ -10,6 +10,7 @@ from basstler.locations import (
     INSTALLED_PACKAGE,
     InstructionsTemplateFile,
     PackageFile,
+    PathEnumeration,
     ProjectFile,
     ShippedPath,
 )
@@ -23,6 +24,17 @@ class CodeRulesInstructionsTemplate(InstructionsTemplateFile):
     AGENTS = INSTALLED_PACKAGE.shipped(path=ShippedPath.TEMPLATES / "agents.md.jinja")
     """
     The content of ``AGENTS.md``: rules under the headings of their sections.
+    """
+
+
+class DebtHistoryTemplate(PathEnumeration):
+    """
+    The template of the page :mod:`basstler.code_rules.debt.page` renders.
+    """
+
+    PAGE = INSTALLED_PACKAGE.shipped(path=ShippedPath.TEMPLATES / "debt_history.html")
+    """
+    The page.
     """
 
 

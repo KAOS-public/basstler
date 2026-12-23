@@ -464,3 +464,43 @@ class ChangedSources:
             around is not None
             and around.own_meaning.digest not in self.base_definition_digests
         )
+
+
+# %% every file of one commit
+
+
+@dataclass(frozen=True, kw_only=True)
+class CommitScan:
+    """
+    Finds every violation in one commit, not only in the files a change touches.
+    """
+
+    git: GitCommandRunner
+    """
+    The checkout holding the commit.
+    """
+
+    commit: str
+    """
+    The commit.
+    """
+
+    checks: RuleChecks
+    """
+    The rules to look for besides ruff's.
+    """
+
+    def violations(self) -> tuple[PlacedViolation, ...]:
+        """
+        :return: Every violation in every file debt is counted in.
+        """
+        with CommitSnapshot(git=self.git, commit=self.commit) as directory:
+            return DirectoryScan(
+                directory=directory,
+                paths=DebtComparison.scanned_paths(
+                    directory=directory,
+                    paths=self.git.paths_at(commit=self.commit),
+                    counted_files=CountedFiles(),
+                ),
+                checks=self.checks.in_directory(directory=directory),
+            ).violations()

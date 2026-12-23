@@ -10,7 +10,12 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
 from functools import cached_property
 from pathlib import Path, PurePosixPath
+from typing import override
 
+import libcst
+
+from basstler.code_modification.positions import PositionedModule
+from basstler.code_rules.address_building import HandBuiltAddressChecker
 from basstler.code_rules.checker import (
     CheckedFile,
     CodeRuleChecker,
@@ -25,6 +30,10 @@ from basstler.code_rules.debt.syntax_rules import (
     TryExceptChecker,
     UnfrozenDataclassChecker,
 )
+from basstler.code_rules.docstring_presence import (
+    ImportedModule,
+    MissingDocstringChecker,
+)
 from basstler.code_rules.downstream_requirements import DownstreamRequirementChecker
 from basstler.code_rules.package_boundaries import PackageBoundaryChecker
 from basstler.code_rules.rules.code_quality import (
@@ -35,6 +44,38 @@ from basstler.code_rules.rules.code_quality import (
 from basstler.code_rules.ruleset import ProjectCodeRules
 from basstler.package_map import Workspace
 from basstler.text_file import TextFile
+
+# %% documented without importing
+
+
+@dataclass(frozen=True, kw_only=True)
+class UnimportedDocstringChecker(MissingDocstringChecker):
+    """
+    :class:`~basstler.code_rules.docstring_presence.MissingDocstringChecker` for the
+    files of another commit, which must not be imported: no class is looked up, so no
+    method is reported.
+    """
+
+    @override
+    def undocumented_definitions(
+        self,
+        *,
+        path: Path,
+        module: PositionedModule,
+        parent: libcst.CSTNode,
+        scope: tuple[str, ...] | None,
+        imported: ImportedModule,
+        methods: frozenset[libcst.CSTNode] = frozenset(),
+    ) -> Iterator[CodeRuleViolation]:
+        return super().undocumented_definitions(
+            path=path,
+            module=module,
+            parent=parent,
+            scope=None,
+            imported=imported,
+            methods=methods,
+        )
+
 
 # %% a violation and where it sits
 
@@ -128,9 +169,9 @@ class RuleChecks:
     def from_project(cls, *, project_root: Path) -> RuleChecks:
         """
         :param project_root: The project whose playbook declares the enforced rules.
-        :return: The rules ``basstler code-rules check`` enforces, without the one on
-            package boundaries, which ``new-crossings`` compares already, and the rules
-            of ``AGENTS.md`` no checker enforces yet.
+        :return: The rules ``basstler code-rules check`` enforces, without the two that
+            read the installed package instead of the file, and the rules of
+            ``AGENTS.md`` no checker enforces yet.
         """
         enforced = [
             RuleCheck(
@@ -139,7 +180,9 @@ class RuleChecks:
                     checker=rule.checker,
                     enforcement=RuleEnforcement.CHECKER,
                 ),
-                checker=rule.checker,
+                checker=UnimportedDocstringChecker()
+                if isinstance(rule.checker, MissingDocstringChecker)
+                else rule.checker,
             )
             for top_section in ProjectCodeRules.from_project(
                 project_root=project_root
@@ -147,7 +190,9 @@ class RuleChecks:
             for section in top_section.descendants
             for rule in section
             if rule.checker is not None
-            and not isinstance(rule.checker, PackageBoundaryChecker)
+            and not isinstance(
+                rule.checker, PackageBoundaryChecker | HandBuiltAddressChecker
+            )
         ]
         read = [
             RuleCheck(
@@ -249,9 +294,9 @@ class DirectoryScan:
         """
         :return: Every violation in the files; one that is no valid Python has none.
         """
-        found_by_ruff: dict[
-            PurePosixPath, list[tuple[DebtRule, CodeRuleViolation]]
-        ] = defaultdict(list)
+        found_by_ruff: dict[PurePosixPath, list[tuple[DebtRule, CodeRuleViolation]]] = (
+            defaultdict(list)
+        )
         for rule, violation in self.ruff_report.violations():
             path = violation.path.relative_to(self.directory).as_posix()
             found_by_ruff[PurePosixPath(path)].append((rule, violation))
@@ -309,7 +354,10 @@ class DirectoryScan:
             )
 
     def placed(
-        self, *, path: PurePosixPath, found: Sequence[tuple[DebtRule, CodeRuleViolation]]
+        self,
+        *,
+        path: PurePosixPath,
+        found: Sequence[tuple[DebtRule, CodeRuleViolation]],
     ) -> Iterator[PlacedViolation]:
         """
         :param found: The violations of one file, with their rules.

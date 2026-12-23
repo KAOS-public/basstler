@@ -139,12 +139,20 @@ class RuffRule(RuffRuleChoice, Enum):
     A comparison with a bare number.
     """
 
-    UNUSED_FUNCTION_PARAMETER = "ARG001", "unused-parameter", DesignPrinciplesRules.NO_YAGNI
+    UNUSED_FUNCTION_PARAMETER = (
+        "ARG001",
+        "unused-parameter",
+        DesignPrinciplesRules.NO_YAGNI,
+    )
     """
     A function's parameter its body never reads.
     """
 
-    UNUSED_METHOD_PARAMETER = "ARG002", "unused-parameter", DesignPrinciplesRules.NO_YAGNI
+    UNUSED_METHOD_PARAMETER = (
+        "ARG002",
+        "unused-parameter",
+        DesignPrinciplesRules.NO_YAGNI,
+    )
     """
     A method's parameter its body never reads.
     """

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<meta name="claude:search" content="A page of small line charts, one per code rule, showing how many places in a repository break the rule after each merge. Each chart lists the pull requests that raised the count and the ones that cut it. Also known as a rule debt history or ratchet report.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8eff7);--soft:light-dark(#4a5a6e,#a9b8c9);--line:light-dark(#d5dde6,#26384d);--band:light-dark(#4fb3e8,#12446a);--bandink:light-dark(#10223a,#fff);--curve:light-dark(#1a6fa8,#4fb3e8);--up:light-dark(#b84a00,#ff9a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header,main{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+header{background:var(--band);color:var(--bandink)}
+header>*,main>*{max-width:1240px;margin-inline:auto}
+h1,h2,h3{font-family:Outfit,Inter,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:26px;margin-block:36px 6px}h3{font-size:19px;overflow-wrap:anywhere}
+header div{display:grid;gap:12px;margin-top:18px}
+header p{margin:0;max-width:75ch}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:32px 36px;margin-top:20px}
+article{border-top:2px solid var(--ink);padding-top:10px}
+article p{margin:4px 0;color:var(--soft);font-size:14px}
+article b{color:var(--ink)}
+.now{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.now strong{font:600 30px/1 Outfit,Inter,sans-serif}
+svg{display:block;width:100%;height:130px;touch-action:pan-y}
+svg:focus-visible{outline:2px solid var(--curve)}
+svg text{font-size:13px;fill:var(--soft)}
+output{display:block;min-height:42px;font-size:14px}
+details{font-size:14px}summary{cursor:pointer;padding-block:10px;min-height:44px}
+table{border-collapse:collapse;width:100%}td,th{text-align:end;padding:3px 0 3px 8px;border-top:1px solid var(--line)}td:first-child,th:first-child{text-align:start;padding-left:0}
+</style>
+</head>
+<body>
+<header>
+<h1>{{ title }}</h1>
+<div>
+{% for paragraph in introduction %}
+<p>{{ paragraph }}</p>
+{% endfor %}
+<p>{{ total }} places break one of the {{ curves | length }} rules after the newest of {{ commits | length }} commits. A curve shows the count after each commit of main, oldest left. Point at a curve, or focus it and use the arrow keys, to read a change.</p>
+</div>
+</header>
+<main id="main"></main>
+<script>
+{
+const curves={{ curves | tojson }},commits={{ commits | tojson }};
+const groups=[["reading","In AGENTS.md, no checker today"],["ruff rule off","In ruff, switched off today"],["checker","Checked today"]];
+const make=(tag,text,parent)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;parent?.append(e);return e};
+const draw=(tag,attributes,parent)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const k in attributes)e.setAttribute(k,attributes[k]);parent.append(e);return e};
+const name=i=>commits[i][0]?"#"+commits[i][0]:commits[i][2];
+const change=s=>[s.added?"+"+s.added:"",s.removed?"−"+s.removed:""].filter(Boolean).join(" ");
+const top=(steps,key)=>steps.filter(s=>s[key]).sort((a,b)=>b[key]-a[key]).slice(0,4).map(s=>`${name(s.commit_index)} (${s[key]})`).join(", ")||"none";
+const main=document.getElementById("main");
+for(const [enforcement,title] of groups){
+  const own=curves.filter(c=>c.enforcement===enforcement);
+  if(!own.length)continue;
+  make("h2",title,main);
+  const grid=make("section",null,main);grid.className="rules";
+  for(const c of own){
+    const a=make("article",null,grid),head=make("div",null,a);head.className="now";
+    make("h3",c.rule_name,head);make("strong",c.steps.at(-1).count,head);
+    const svg=draw("svg",{tabindex:0,role:"img","aria-label":`${c.rule_name}: ${c.steps.at(-1).count} now`},a);
+    const out=make("output",null,a);
+    for(const [label,key] of [["Raised most by ","added"],["Cut most by ","removed"]]){const p=make("p",label,a);make("b",top([...c.steps],key),p)}
+    const d=make("details",null,a);make("summary",`All ${c.steps.length} changes`,d);
+    const t=make("table",null,d),h=make("tr",null,t);["Merge","Day","Change","Count"].forEach(x=>make("th",x,h));
+    for(const s of [...c.steps].reverse()){const r=make("tr",null,t);[name(s.commit_index),commits[s.commit_index][1],change(s),s.count].forEach(x=>make("td",x,r))}
+    const high=Math.max(...c.steps.map(s=>s.count),1);let chosen=c.steps.length-1;
+    const paint=()=>{
+      const w=svg.clientWidth,x=i=>4+(w-10)*i/Math.max(commits.length-1,1),y=n=>108-(86*n/high);
+      svg.replaceChildren();
+      draw("line",{x1:0,x2:w,y1:108,y2:108,stroke:"var(--line)"},svg);
+      let path=`M${x(0)} ${y(0)}`;for(const s of c.steps)path+=`H${x(s.commit_index)}V${y(s.count)}`;path+=`H${x(commits.length-1)}`;
+      draw("path",{d:path,fill:"none",stroke:"var(--curve)","stroke-width":2},svg);
+      const s=c.steps[chosen];
+      draw("circle",{cx:x(s.commit_index),cy:y(s.count),r:5,fill:s.added>s.removed?"var(--up)":"var(--curve)",stroke:"var(--bg)","stroke-width":2},svg);
+      draw("text",{x:0,y:14},svg).textContent="most: "+high;
+      draw("text",{x:0,y:126},svg).textContent=commits[0][1];
+      draw("text",{x:w,y:126,"text-anchor":"end"},svg).textContent=commits.at(-1)[1];
+      out.textContent=`${name(s.commit_index)}, ${commits[s.commit_index][1]}: ${change(s)}, then ${s.count}`;
+    };
+    svg.onpointermove=e=>{const i=(e.offsetX-4)/(svg.clientWidth-10)*(commits.length-1);chosen=c.steps.reduce((b,s,k)=>Math.abs(s.commit_index-i)<Math.abs(c.steps[b].commit_index-i)?k:b,0);paint()};
+    svg.onkeydown=e=>{const m={ArrowLeft:-1,ArrowRight:1}[e.key];if(!m)return;e.preventDefault();chosen=Math.min(c.steps.length-1,Math.max(0,chosen+m));paint()};
+    const seen=new ResizeObserver(paint);seen.observe(svg);
+  }
+}
+}
+</script>
+</body>
+</html>

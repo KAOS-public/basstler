@@ -30,6 +30,18 @@ class CodeRulesCommand(BasstlerCommand):
     """
     Report the boundary crossings a base commit does not have.
     """
+    DEBT = "debt"
+    """
+    Report the violations a change adds, removes and leaves in what it touches.
+    """
+    DEBT_HISTORY = "debt-history"
+    """
+    Write a page with the debt of each rule over the history of a branch.
+    """
+    DEBT_BASELINE = "debt-baseline"
+    """
+    Count the debt of each rule and package, as a baseline file holds it.
+    """
     AGENTS_MD = "agents-md"
     """
     Generate the repository's ``AGENTS.md`` from its rules.
