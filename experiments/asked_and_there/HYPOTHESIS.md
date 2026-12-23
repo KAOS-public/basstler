@@ -113,3 +113,16 @@ called done are not there and how to try one that is (three questions, all right
   repositories behind a stand-in for GitHub that answers its addresses and serves git, so the
   real commands run and nothing leaves the machine.
 - A smaller fault met on the way, outside the promise, is a *finding*, not a failure.
+
+**23 December 2026, after the count half was counted.**
+
+- Of cases 31 to 60, 24 work, 4 hold in part (33, 37, 42, 52), 1 is not there (40) and 1 could
+  not be tried (56). That is 5 of 29, 17% (95% interval: 8% to 35%), so (a) is confirmed by the
+  letter, one failure above the line.
+- Two of the five are arguable. 37 called itself the first of several steps; 52 was changed on
+  purpose inside its own pull request. Without either, the share is 3 of 27, 11%, and (a) is open.
+- Cases 33 and 40 fail by one and the same fault.
+- One failure (42) has a cause not named before, *narrower than its words*. The four named
+  causes cover 4 of 5.
+- `measure.py` computes the numbers; `data/numbers.txt` holds what it printed.
+- The command (a) would allow is left as a proposal in the report.

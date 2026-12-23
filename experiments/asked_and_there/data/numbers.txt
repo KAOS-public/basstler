@@ -1,0 +1,27 @@
+
+method half
+{'works': 26, 'cannot be tried here': 1, 'taken back': 1, 'in part': 2}
+does not hold: 2 of 28 = 7% (95%: 2% to 23%)
+  cases [21, 28]
+causes: {'nothing keeps it': 1, 'left over': 1}
+  of the four named before: 2 of 2
+rival 2, no command line test: finds 1 of 2 failures, names 18 of 26 sound items wrongly
+rival 3, older than a month: finds 2 of 2 failures, names 23 of 26 sound items wrongly
+
+count half
+{'works': 24, 'in part': 4, 'not there': 1, 'cannot be tried here': 1}
+does not hold: 5 of 29 = 17% (95%: 8% to 35%)
+  cases [33, 37, 40, 42, 52]
+causes: {'nothing keeps it': 2, 'left over': 2, 'narrower than its words': 1}
+  of the four named before: 4 of 5
+rival 2, no command line test: finds 2 of 5 failures, names 17 of 24 sound items wrongly
+rival 3, older than a month: finds 3 of 5 failures, names 15 of 24 sound items wrongly
+
+both halves
+{'works': 50, 'cannot be tried here': 2, 'taken back': 1, 'in part': 6, 'not there': 1}
+does not hold: 7 of 57 = 12% (95%: 6% to 23%)
+  cases [21, 28, 33, 37, 40, 42, 52]
+causes: {'nothing keeps it': 3, 'left over': 3, 'narrower than its words': 1}
+  of the four named before: 6 of 7
+rival 2, no command line test: finds 3 of 7 failures, names 35 of 50 sound items wrongly
+rival 3, older than a month: finds 5 of 7 failures, names 38 of 50 sound items wrongly
