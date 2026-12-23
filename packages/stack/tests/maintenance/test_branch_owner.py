@@ -233,6 +233,43 @@ def test_a_branch_still_conflicting_is_withheld_without_being_relabelled(
     assert fork.comments == []
 
 
+def test_a_branch_whose_conflicts_github_has_not_worked_out_stays_withheld(
+    fork_checkout: ForkCheckout,
+):
+    """
+    GitHub answers ``unknown`` until it has compared a branch with its moved base, which
+    says nothing about whether the owner resolved the conflict.
+    """
+    a_parent_and_child(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT,
+        name=FixtureFile.CONTESTED,
+        content="the parent's version\n",
+    )
+    fork_checkout.commit_on(
+        branch=StackBranch.CHILD,
+        name=FixtureFile.CONTESTED,
+        content="the child's version\n",
+    )
+    fork = RecordingPullRequests(
+        states={StackPullRequestNumber.CHILD: MergeableState.UNKNOWN}
+    )
+
+    outcomes = restack(
+        a_stack(
+            fork_checkout,
+            the_board(labels=[make_configuration().needs_resolution_label]),
+        ),
+        fork_checkout.git,
+        fork,
+    )
+
+    child = next(outcome for outcome in outcomes if outcome.branch == StackBranch.CHILD)
+    assert child.outcome == RestackOutcome.WITHHELD
+    assert fork.label_writes == []
+    assert fork.comments == []
+
+
 def test_a_branch_that_no_longer_conflicts_has_its_label_cleared_and_is_restacked(
     fork_checkout: ForkCheckout,
 ):
