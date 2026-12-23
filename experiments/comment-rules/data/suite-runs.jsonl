@@ -1,3 +1,9 @@
 {"project_name": "nox", "before": "2 failed, 1157 passed, 51 skipped, 1 xpassed", "after": "2 failed, 1157 passed, 51 skipped, 1 xpassed", "newly_failing": []}
 {"project_name": "pip-audit", "before": "1 failed, 240 passed, 4 warnings", "after": "1 failed, 240 passed, 4 warnings", "newly_failing": []}
 {"project_name": "mkdocs", "before": "2 failed, 721 passed, 4 skipped, 1 error, 361 subtests passed", "after": "2 failed, 721 passed, 4 skipped, 1 error, 361 subtests passed", "newly_failing": []}
+{"project_name": "copier", "before": "1459 passed, 31 skipped, 5 xfailed, 11 warnings", "after": "1459 passed, 31 skipped, 5 xfailed, 12 warnings", "newly_failing": []}
+{"project_name": "hatch", "before": "2631 passed, 42 skipped, 22 errors", "after": "2631 passed, 42 skipped, 22 errors", "newly_failing": []}
+{"project_name": "briefcase", "before": "4572 passed, 72 skipped", "after": "4572 passed, 72 skipped", "newly_failing": []}
+{"project_name": "pdm", "before": "12 failed, 2096 passed, 22 skipped, 197 warnings", "after": "12 failed, 2096 passed, 22 skipped, 197 warnings", "newly_failing": []}
+{"project_name": "mitmproxy", "before": "1 failed, 2060 passed, 4 skipped, 26 warnings", "after": "1 failed, 2060 passed, 4 skipped, 26 warnings", "newly_failing": []}
+{"project_name": "tox", "before": "17 failed, 5930 passed, 141 skipped, 3 errors", "after": "17 failed, 5930 passed, 141 skipped, 3 errors", "newly_failing": []}

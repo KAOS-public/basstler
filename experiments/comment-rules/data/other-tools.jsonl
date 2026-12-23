@@ -299,6 +299,12 @@
 {"identifier": "abbreviated-name-2-10", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
 {"identifier": "abbreviated-name-2-10", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
 {"identifier": "nested-main-branch-2-25", "tool": "pylint", "code": "consider-using-assignment-expr", "text": "Use 'if (status := out.status()):' instead"}
+{"identifier": "mechanism-word-name-2-04", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "mechanism-word-name-2-04", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "mechanism-word-name-2-06", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "mechanism-word-name-2-06", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "mechanism-word-name-2-08", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "mechanism-word-name-2-08", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
 {"identifier": "abbreviated-name-2-14", "tool": "ruff", "code": "ANN001", "text": "Missing type annotation for function argument `repo_path`"}
 {"identifier": "abbreviated-name-2-19", "tool": "ruff", "code": "ANN401", "text": "Dynamically typed expressions (typing.Any) are disallowed in `state`"}
 {"identifier": "abbreviated-name-2-19", "tool": "ruff", "code": "ANN401", "text": "Dynamically typed expressions (typing.Any) are disallowed in `attr_type`"}
@@ -309,6 +315,8 @@
 {"identifier": "abbreviated-name-2-22", "tool": "ruff", "code": "ANN001", "text": "Missing type annotation for function argument `with_deps`"}
 {"identifier": "abbreviated-name-2-24", "tool": "ruff", "code": "D103", "text": "Missing docstring in public function"}
 {"identifier": "abbreviated-name-2-24", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "mechanism-word-name-2-15", "tool": "ruff", "code": "ARG001", "text": "Unused function argument: `cl`"}
+{"identifier": "mechanism-word-name-2-15", "tool": "pylint", "code": "unused-argument", "text": "Unused argument 'cl'"}
 {"identifier": "abbreviated-name-2-25", "tool": "ruff", "code": "PLR0913", "text": "Too many arguments in function definition (6 > 5)"}
 {"identifier": "abbreviated-name-2-25", "tool": "pylint", "code": "too-many-arguments", "text": "Too many arguments (6/5)"}
 {"identifier": "abbreviated-name-2-28", "tool": "ruff", "code": "E501", "text": "Line too long (104 > 88)"}
@@ -317,6 +325,11 @@
 {"identifier": "value-stored-twice-2-14", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}
 {"identifier": "value-stored-twice-2-22", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}
 {"identifier": "value-stored-twice-2-27", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}
+{"identifier": "mechanism-word-name-2-03", "tool": "pylint", "code": "too-many-instance-attributes", "text": "Too many instance attributes (12/7)"}
+{"identifier": "mechanism-word-name-2-17", "tool": "ruff", "code": "D103", "text": "Missing docstring in public function"}
+{"identifier": "mechanism-word-name-2-17", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "mechanism-word-name-2-23", "tool": "ruff", "code": "D103", "text": "Missing docstring in public function"}
+{"identifier": "mechanism-word-name-2-23", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
 {"identifier": "value-stored-twice-2-28", "tool": "ruff", "code": "A002", "text": "Function argument `id` is shadowing a Python builtin"}
 {"identifier": "value-stored-twice-2-28", "tool": "ruff", "code": "ARG001", "text": "Unused function argument: `path`"}
 {"identifier": "value-stored-twice-2-28", "tool": "ruff", "code": "E501", "text": "Line too long (94 > 88)"}
@@ -326,6 +339,18 @@
 {"identifier": "value-stored-twice-2-24", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
 {"identifier": "value-stored-twice-2-24", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
 {"identifier": "nested-main-branch-2-18", "tool": "pylint", "code": "consider-using-assignment-expr", "text": "Use 'if (tnode := base.names.get(lvalue_node.name)) is not None:' instead"}
+{"identifier": "mechanism-word-name-2-20", "tool": "ruff", "code": "C901", "text": "`find_isinstance_check_helper` is too complex (34 > 10)"}
+{"identifier": "mechanism-word-name-2-20", "tool": "ruff", "code": "PLR0911", "text": "Too many return statements (20 > 6)"}
+{"identifier": "mechanism-word-name-2-20", "tool": "ruff", "code": "PLR0912", "text": "Too many branches (36 > 12)"}
+{"identifier": "mechanism-word-name-2-20", "tool": "ruff", "code": "PLR0915", "text": "Too many statements (74 > 50)"}
+{"identifier": "mechanism-word-name-2-20", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "mechanism-word-name-2-20", "tool": "ruff", "code": "PLR0914", "text": "Too many local variables (24 > 15)"}
+{"identifier": "mechanism-word-name-2-20", "tool": "pylint", "code": "too-complex", "text": "'find_isinstance_check_helper' is too complex. The McCabe rating is 34"}
+{"identifier": "mechanism-word-name-2-20", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "mechanism-word-name-2-20", "tool": "pylint", "code": "too-many-locals", "text": "Too many local variables (27/15)"}
+{"identifier": "mechanism-word-name-2-20", "tool": "pylint", "code": "too-many-return-statements", "text": "Too many return statements (20/6)"}
+{"identifier": "mechanism-word-name-2-20", "tool": "pylint", "code": "too-many-branches", "text": "Too many branches (36/12)"}
+{"identifier": "mechanism-word-name-2-20", "tool": "pylint", "code": "too-many-statements", "text": "Too many statements (75/50)"}
 {"identifier": "value-stored-twice-2-16", "tool": "ruff", "code": "FBT001", "text": "Boolean-typed positional argument in function definition"}
 {"identifier": "value-stored-twice-2-16", "tool": "ruff", "code": "E501", "text": "Line too long (97 > 88)"}
 {"identifier": "value-stored-twice-2-16", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}
@@ -344,3 +369,49 @@
 {"identifier": "nested-main-branch-2-20", "tool": "pylint", "code": "line-too-long", "text": "Line too long (116/100)"}
 {"identifier": "nested-main-branch-2-26", "tool": "pylint", "code": "consider-using-assignment-expr", "text": "Use 'if (xbuild_files := state.options.xbuild_files.get(canonicalize_name(name), [])):' instead"}
 {"identifier": "nested-main-branch-2-29", "tool": "pylint", "code": "consider-using-assignment-expr", "text": "Use 'if (new_line := f'\\t  {can!r}') not in logged_lines:' instead"}
+{"identifier": "mechanism-word-name-2-01", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "mechanism-word-name-2-01", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "mechanism-word-name-2-02", "tool": "ruff", "code": "ANN202", "text": "Missing return type annotation for private function `_cached_clone`"}
+{"identifier": "mechanism-word-name-2-02", "tool": "ruff", "code": "ANN001", "text": "Missing type annotation for function argument `url`"}
+{"identifier": "mechanism-word-name-2-02", "tool": "ruff", "code": "ANN001", "text": "Missing type annotation for function argument `rev`"}
+{"identifier": "mechanism-word-name-2-05", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "mechanism-word-name-2-05", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "mechanism-word-name-2-05", "tool": "pylint", "code": "too-many-locals", "text": "Too many local variables (16/15)"}
+{"identifier": "mechanism-word-name-2-07", "tool": "ruff", "code": "PLR0913", "text": "Too many arguments in function definition (7 > 5)"}
+{"identifier": "mechanism-word-name-2-07", "tool": "ruff", "code": "PLR0917", "text": "Too many positional arguments (7 > 5)"}
+{"identifier": "mechanism-word-name-2-07", "tool": "ruff", "code": "D417", "text": "Missing argument descriptions in the docstring for `sequence_from_generator_preallocate_helper`: `builder`, `gen`"}
+{"identifier": "mechanism-word-name-2-07", "tool": "pylint", "code": "too-many-arguments", "text": "Too many arguments (7/5)"}
+{"identifier": "mechanism-word-name-2-07", "tool": "pylint", "code": "too-many-positional-arguments", "text": "Too many positional arguments (7/5)"}
+{"identifier": "mechanism-word-name-2-07", "tool": "pylint", "code": "too-many-locals", "text": "Too many local variables (23/15)"}
+{"identifier": "mechanism-word-name-2-07", "tool": "pylint", "code": "missing-param-doc", "text": "\"builder, gen\" missing in parameter documentation"}
+{"identifier": "mechanism-word-name-2-11", "tool": "ruff", "code": "PLR0913", "text": "Too many arguments in function definition (9 > 5)"}
+{"identifier": "mechanism-word-name-2-11", "tool": "ruff", "code": "PLR0917", "text": "Too many positional arguments (9 > 5)"}
+{"identifier": "mechanism-word-name-2-11", "tool": "ruff", "code": "D417", "text": "Missing argument descriptions in the docstring for `for_loop_helper`: `builder`, `is_async`, `line`"}
+{"identifier": "mechanism-word-name-2-11", "tool": "pylint", "code": "too-many-arguments", "text": "Too many arguments (9/5)"}
+{"identifier": "mechanism-word-name-2-11", "tool": "pylint", "code": "too-many-positional-arguments", "text": "Too many positional arguments (9/5)"}
+{"identifier": "mechanism-word-name-2-11", "tool": "pylint", "code": "too-many-locals", "text": "Too many local variables (16/15)"}
+{"identifier": "mechanism-word-name-2-11", "tool": "pylint", "code": "missing-param-doc", "text": "\"builder, is_async, line\" missing in parameter documentation"}
+{"identifier": "mechanism-word-name-2-18", "tool": "pylint", "code": "too-many-locals", "text": "Too many local variables (16/15)"}
+{"identifier": "mechanism-word-name-2-18", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in function docstring"}
+{"identifier": "mechanism-word-name-2-22", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "mechanism-word-name-2-22", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "hand-written-conversion-2-01", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "hand-written-conversion-2-01", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "hand-written-conversion-2-02", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "hand-written-conversion-2-06", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "hand-written-conversion-2-06", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "hand-written-conversion-2-07", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "hand-written-conversion-2-08", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "hand-written-conversion-2-13", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "hand-written-conversion-2-03", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "hand-written-conversion-2-03", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "hand-written-conversion-2-04", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "hand-written-conversion-2-11", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "hand-written-conversion-2-11", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "hand-written-conversion-2-12", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "hand-written-conversion-2-05", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "hand-written-conversion-2-05", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "hand-written-conversion-2-09", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "hand-written-conversion-2-09", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "hand-written-conversion-2-10", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "hand-written-conversion-2-10", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}

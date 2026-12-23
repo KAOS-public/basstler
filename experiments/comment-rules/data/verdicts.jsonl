@@ -226,3 +226,105 @@
 {"identifier": "abbreviated-name-2-22", "reader": "sonnet", "accept": false, "reason": "Shared keyword with sibling and `collect_granular`; renaming here alone risks breaking callers."}
 {"identifier": "abbreviated-name-2-23", "reader": "sonnet", "accept": true, "reason": "Private function's parameter; `extracted_directory` is a small, safe improvement."}
 {"identifier": "abbreviated-name-2-24", "reader": "sonnet", "accept": true, "reason": "`attr` breaks the rule; the shown call passes it positionally, so renaming is safe."}
+{"identifier": "abbreviated-name-2-25", "reader": "sonnet", "accept": true, "reason": "Private function name uses `env`; `_make_environment` is clearer and follows the rule."}
+{"identifier": "abbreviated-name-2-26", "reader": "sonnet", "accept": true, "reason": "Local `dest_parts` breaks the rule; `destination_parts` is a cheap, clear rename."}
+{"identifier": "abbreviated-name-2-27", "reader": "sonnet", "accept": true, "reason": "Local function `match_func` abbreviates `function`; renaming is safe and contained."}
+{"identifier": "abbreviated-name-2-28", "reader": "sonnet", "accept": true, "reason": "Local variable `msg` breaks the rule; `message` is an easy, readable rename."}
+{"identifier": "abbreviated-name-2-29", "reader": "sonnet", "accept": true, "reason": "Private function uses `dir`; `_get_cache_directory` follows the rule at little cost."}
+{"identifier": "abbreviated-name-2-30", "reader": "sonnet", "accept": true, "reason": "`src` breaks the naming rule; private method parameter, so renaming is cheap."}
+{"identifier": "mechanism-word-name-2-01", "reader": "sonnet", "accept": true, "reason": "The property returns the version; `version` says that, `cached` doesn't."}
+{"identifier": "mechanism-word-name-2-02", "reader": "sonnet", "accept": false, "reason": "`cached` warns callers the clone is reused per URL; dropping it hides that."}
+{"identifier": "mechanism-word-name-2-03", "reader": "sonnet", "accept": false, "reason": "Wrappers are what it generates, so the name states its purpose accurately."}
+{"identifier": "mechanism-word-name-2-04", "reader": "sonnet", "accept": false, "reason": "Cache state is the domain question asked; renaming would obscure it and siblings."}
+{"identifier": "mechanism-word-name-2-05", "reader": "sonnet", "accept": true, "reason": "\"helper\" adds nothing; a name like `shortcircuit_op` says what it does."}
+{"identifier": "mechanism-word-name-2-06", "reader": "sonnet", "accept": false, "reason": "\"Cached\" is DVC domain state being queried, matching `already_cached` and `outs_cached`."}
+{"identifier": "mechanism-word-name-2-07", "reader": "sonnet", "accept": true, "reason": "\"helper\" adds nothing; dropping it leaves a clearer, descriptive function name."}
+{"identifier": "mechanism-word-name-2-08", "reader": "sonnet", "accept": false, "reason": "\"cached\" is DVC domain state being checked, matching deps_cached and already_cached."}
+{"identifier": "mechanism-word-name-2-09", "reader": "sonnet", "accept": false, "reason": "\"Helper\" names the generated GENERATOR_HELPER_NAME method; renaming only this obscures that link."}
+{"identifier": "mechanism-word-name-2-10", "reader": "sonnet", "accept": false, "reason": "\"Cached\" says which files are loaded: those recorded in IR cache, not regenerated."}
+{"identifier": "mechanism-word-name-2-11", "reader": "sonnet", "accept": true, "reason": "\"helper\" adds nothing; a name like generate_for_loop_ir says what it does."}
+{"identifier": "mechanism-word-name-2-12", "reader": "sonnet", "accept": false, "reason": "Wrapper is the thing generated, so the name says exactly what it does."}
+{"identifier": "mechanism-word-name-2-13", "reader": "sonnet", "accept": false, "reason": "\"Wrapper\" names the generated C artifact; renaming would obscure what it emits."}
+{"identifier": "mechanism-word-name-2-14", "reader": "sonnet", "accept": false, "reason": "The function's product is a wrapper; the name accurately says what it generates."}
+{"identifier": "mechanism-word-name-2-15", "reader": "sonnet", "accept": false, "reason": "\"Wrapper\" names the generated function filling the slot, a real mypyc concept."}
+{"identifier": "mechanism-word-name-2-16", "reader": "sonnet", "accept": false, "reason": "\"Compat helpers\" names the six/future functions analyzed; renaming would lose clarity."}
+{"identifier": "mechanism-word-name-2-17", "reader": "sonnet", "accept": false, "reason": "\"Wrapper\" names the emitted CPython wrapper function itself; renaming would obscure it."}
+{"identifier": "mechanism-word-name-2-18", "reader": "sonnet", "accept": false, "reason": "The function generates a __setattr__ wrapper, so \"wrapper\" says what it produces."}
+{"identifier": "mechanism-word-name-2-19", "reader": "sonnet", "accept": false, "reason": "\"Wrapper\" names the generated C artifact, matching sibling functions; renaming would obscure it."}
+{"identifier": "mechanism-word-name-2-20", "reader": "sonnet", "accept": true, "reason": "\"helper\" hides that this computes raw type maps before parent-type propagation."}
+{"identifier": "mechanism-word-name-2-21", "reader": "sonnet", "accept": false, "reason": "The wrapper is the thing generated, so the name accurately says what it does."}
+{"identifier": "mechanism-word-name-2-22", "reader": "sonnet", "accept": false, "reason": "Clearly stores into self.cache and pairs with get_cached; renaming adds nothing."}
+{"identifier": "mechanism-word-name-2-23", "reader": "sonnet", "accept": false, "reason": "\"wrapper\" names the generated C function itself, matching WrapperGenerator; renaming loses meaning."}
+{"identifier": "value-stored-twice-2-01", "reader": "sonnet", "accept": true, "reason": "`node.target` already used here; a separate `target` is redundant and could diverge."}
+{"identifier": "value-stored-twice-2-02", "reader": "sonnet", "accept": true, "reason": "`gen` requires the same `Emitter`; use `gen.emitter` and drop the parameter."}
+{"identifier": "value-stored-twice-2-03", "reader": "sonnet", "accept": false, "reason": "Separate `lhs` and `rvalue` suggest per-target unpacking; `rvalue` may differ from `stmt.rvalue`."}
+{"identifier": "value-stored-twice-2-04", "reader": "sonnet", "accept": false, "reason": "Documented, deliberate convenience alias of a shared object; `self.chk.msg` everywhere adds noise."}
+{"identifier": "value-stored-twice-2-05", "reader": "sonnet", "accept": false, "reason": "`options` are per-module options for the loaded module, not the global `manager.options`."}
+{"identifier": "value-stored-twice-2-06", "reader": "sonnet", "accept": false, "reason": "`ctx` is the error location for the child field; base `source.ctx` may differ."}
+{"identifier": "value-stored-twice-2-07", "reader": "sonnet", "accept": false, "reason": "Plugin's options are likely global; the analyser's may be per-module, so substitution risks behaviour."}
+{"identifier": "value-stored-twice-2-08", "reader": "sonnet", "accept": true, "reason": "State always holds the build's manager, so the separate parameter is redundant."}
+{"identifier": "value-stored-twice-2-09", "reader": "sonnet", "accept": false, "reason": "These per-file options are installed into errors by set_file; errors.options may differ."}
+{"identifier": "value-stored-twice-2-10", "reader": "sonnet", "accept": false, "reason": "Build options are primary; routing them through the plugin adds odd, fragile coupling."}
+{"identifier": "value-stored-twice-2-11", "reader": "sonnet", "accept": false, "reason": "errors is a primary, widely useful attribute; reading through msg adds indirection for little gain."}
+{"identifier": "value-stored-twice-2-12", "reader": "sonnet", "accept": false, "reason": "options feeds file_context, which establishes per-module state; self.options may be stale or unset."}
+{"identifier": "value-stored-twice-2-13", "reader": "sonnet", "accept": false, "reason": "Checker options are likely per-module; the shared error reporter's options may differ."}
+{"identifier": "value-stored-twice-2-14", "reader": "sonnet", "accept": true, "reason": "gen requires the same emitter; reading gen.emitter removes a redundant, divergeable parameter."}
+{"identifier": "value-stored-twice-2-15", "reader": "sonnet", "accept": true, "reason": "The checker's `chk.options` duplicates the `options` parameter; reading it simplifies construction."}
+{"identifier": "value-stored-twice-2-16", "reader": "sonnet", "accept": false, "reason": "`fallback` is for the resulting type object, not the constructor signature's own fallback."}
+{"identifier": "value-stored-twice-2-17", "reader": "sonnet", "accept": false, "reason": "Parser options can be per-module; Errors' options are global, so substituting risks wrong behaviour."}
+{"identifier": "value-stored-twice-2-18", "reader": "sonnet", "accept": false, "reason": "State.options is specialized per file, distinct from the global manager.options."}
+{"identifier": "value-stored-twice-2-19", "reader": "sonnet", "accept": true, "reason": "Comment confirms msg is shared with the checker; the separate parameter is redundant."}
+{"identifier": "value-stored-twice-2-20", "reader": "sonnet", "accept": false, "reason": "TypeChecker owns plugin and its interface requires it; reading from helper inverts ownership."}
+{"identifier": "value-stored-twice-2-21", "reader": "sonnet", "accept": false, "reason": "`options` is likely per-module; `plugin.options` is global, so substituting could change behaviour."}
+{"identifier": "value-stored-twice-2-22", "reader": "sonnet", "accept": false, "reason": "`gen.cl` is likely Optional in WrapperGenerator; `cl` here is guaranteed non-None."}
+{"identifier": "value-stored-twice-2-23", "reader": "sonnet", "accept": true, "reason": "MethodAdder always stores ctx, so passing both is redundant; use adder.ctx."}
+{"identifier": "value-stored-twice-2-24", "reader": "sonnet", "accept": false, "reason": "defn is the subclass being checked; base.defn is the base's definition."}
+{"identifier": "value-stored-twice-2-25", "reader": "sonnet", "accept": false, "reason": "`options` can be per-module (e.g. `ignore_errors`); shared `Errors` likely holds global options."}
+{"identifier": "value-stored-twice-2-26", "reader": "sonnet", "accept": false, "reason": "Parsing likely needs per-module options; `errors.options` could silently change behavior."}
+{"identifier": "value-stored-twice-2-27", "reader": "sonnet", "accept": true, "reason": "gen already holds the emitter; a second parameter is redundant and could diverge."}
+{"identifier": "value-stored-twice-2-28", "reader": "sonnet", "accept": true, "reason": "State always has manager; dropping the parameter is simple and removes duplication."}
+{"identifier": "value-stored-twice-2-29", "reader": "sonnet", "accept": false, "reason": "Shown Errors excerpt lacks `options`; fetching configuration through an error collector is worse."}
+{"identifier": "value-stored-twice-2-30", "reader": "sonnet", "accept": false, "reason": "`callee` may be the unwrapped `analyzed.expr`, which differs from `expr.callee`."}
+{"identifier": "nested-main-branch-2-01", "reader": "sonnet", "accept": true, "reason": "Whole derivation is nested as the method's last statement; an early return flattens it."}
+{"identifier": "nested-main-branch-2-02", "reader": "sonnet", "accept": true, "reason": "Main printing work, with nesting, sits under the verbosity check; guard clause is clearer."}
+{"identifier": "nested-main-branch-2-03", "reader": "sonnet", "accept": true, "reason": "Loop body is wrapped in isinstance check; `continue` guard flattens the nested conditions."}
+{"identifier": "nested-main-branch-2-04", "reader": "sonnet", "accept": true, "reason": "Whole method sits under `not done()`; early return flattens the event dispatch."}
+{"identifier": "nested-main-branch-2-05", "reader": "sonnet", "accept": false, "reason": "Both branches report alternative errors in an except handler; neither is main work."}
+{"identifier": "nested-main-branch-2-06", "reader": "sonnet", "accept": true, "reason": "Loop's main work sits under the condition; `if not isdir: continue` flattens it."}
+{"identifier": "nested-main-branch-2-07", "reader": "sonnet", "accept": true, "reason": "Whole method is nested under the check; an early return flattens it cleanly."}
+{"identifier": "nested-main-branch-2-08", "reader": "sonnet", "accept": false, "reason": "The block is an error guard that raises, not the loop's main work."}
+{"identifier": "nested-main-branch-2-09", "reader": "sonnet", "accept": true, "reason": "Else only returns []; inverting into a guard unnests substantial work, behaviour unchanged."}
+{"identifier": "nested-main-branch-2-10", "reader": "sonnet", "accept": false, "reason": "Else belongs to the for; this is an idiomatic find-handle-break search, clear already."}
+{"identifier": "nested-main-branch-2-11", "reader": "sonnet", "accept": true, "reason": "Loop body is all nested; `continue` on None version flattens deep nesting."}
+{"identifier": "nested-main-branch-2-12", "reader": "sonnet", "accept": true, "reason": "Whole generator body is nested; returning early on None reads more clearly."}
+{"identifier": "nested-main-branch-2-13", "reader": "sonnet", "accept": true, "reason": "Else only returns; guarding `not response_head` unindents the parsing and status handling."}
+{"identifier": "nested-main-branch-2-14", "reader": "sonnet", "accept": true, "reason": "Whole body sits under `source is not None`; an early return flattens it."}
+{"identifier": "nested-main-branch-2-15", "reader": "sonnet", "accept": true, "reason": "Else only raises; guarding non-dicts first flattens the validation and keeps behaviour."}
+{"identifier": "nested-main-branch-2-16", "reader": "sonnet", "accept": false, "reason": "Short random-selection filter reads naturally; inverting it with continue adds nothing."}
+{"identifier": "nested-main-branch-2-17", "reader": "sonnet", "accept": false, "reason": "Body is the exceptional error path, not main work; inverting with continue reads worse."}
+{"identifier": "nested-main-branch-2-18", "reader": "sonnet", "accept": true, "reason": "Loop's real work sits under `is not None`; `continue` guard flattens it cleanly."}
+{"identifier": "nested-main-branch-2-19", "reader": "sonnet", "accept": false, "reason": "Type-specific setup step in __init__; an early return would obscure it and invite bugs."}
+{"identifier": "nested-main-branch-2-20", "reader": "sonnet", "accept": true, "reason": "Declined confirmation only leaves; a guard clause flattens the removal work cleanly."}
+{"identifier": "nested-main-branch-2-21", "reader": "sonnet", "accept": true, "reason": "Else only raises; a guard clause unnests the loop's package-handling work cleanly."}
+{"identifier": "nested-main-branch-2-22", "reader": "sonnet", "accept": true, "reason": "Tail condition wraps four nested statements; an early return on done() flattens them."}
+{"identifier": "nested-main-branch-2-23", "reader": "sonnet", "accept": true, "reason": "Four statements with nesting sit under the condition; an early return flattens them."}
+{"identifier": "nested-main-branch-2-24", "reader": "sonnet", "accept": true, "reason": "Loop body is wholly nested; `continue` guard flattens it and preserves for-else behaviour."}
+{"identifier": "nested-main-branch-2-25", "reader": "sonnet", "accept": true, "reason": "Loop body sits under `if status`; `if not status: continue` gives two flat guards."}
+{"identifier": "nested-main-branch-2-26", "reader": "sonnet", "accept": true, "reason": "All install and copy work is nested; `continue` when no xbuild_files flattens it."}
+{"identifier": "nested-main-branch-2-27", "reader": "sonnet", "accept": true, "reason": "Loop body is wholly conditional; `continue` guard unnests the multi-line class processing."}
+{"identifier": "nested-main-branch-2-28", "reader": "sonnet", "accept": true, "reason": "Inner loop body is wholly conditional; `continue` guard reduces deep nesting cleanly."}
+{"identifier": "nested-main-branch-2-29", "reader": "sonnet", "accept": true, "reason": "Loop body is wrapped in the check; `continue` on duplicates flattens it."}
+{"identifier": "nested-main-branch-2-30", "reader": "sonnet", "accept": true, "reason": "Whole method is nested under the check; an early return flattens it."}
+{"identifier": "hand-written-conversion-2-01", "reader": "sonnet", "accept": false, "reason": "Summary needs custom conversions; asdict plus overrides would be less clear than explicit keys."}
+{"identifier": "hand-written-conversion-2-02", "reader": "sonnet", "accept": false, "reason": "Not a dataclass; tagged format with nested serialization and split id needs explicit code."}
+{"identifier": "hand-written-conversion-2-03", "reader": "sonnet", "accept": true, "reason": "All fields copied; stringifying `dataclasses.asdict(self)` values gives identical output, stays complete."}
+{"identifier": "hand-written-conversion-2-04", "reader": "sonnet", "accept": false, "reason": "Not a dataclass; explicit wire format with tag, private attributes, nested serialization."}
+{"identifier": "hand-written-conversion-2-05", "reader": "sonnet", "accept": false, "reason": "Display summary with conditional shape and repr'd args; generic conversion wouldn't simplify it."}
+{"identifier": "hand-written-conversion-2-06", "reader": "sonnet", "accept": false, "reason": "Explicit wire format with per-field transforms on a plain class; generic conversion would worsen it."}
+{"identifier": "hand-written-conversion-2-07", "reader": "sonnet", "accept": false, "reason": "Not a dataclass; nested types and split id need explicit, stable serialization."}
+{"identifier": "hand-written-conversion-2-08", "reader": "sonnet", "accept": false, "reason": "Slotted non-dataclass; custom type and enum encoding makes generic conversion worse."}
+{"identifier": "hand-written-conversion-2-09", "reader": "sonnet", "accept": false, "reason": "Explicit serialization format with nested sig; plain class, no converter; generic dumping risks breakage."}
+{"identifier": "hand-written-conversion-2-10", "reader": "sonnet", "accept": false, "reason": "Stats report selects some attributes and adds computed build_time; conversion would be worse."}
+{"identifier": "hand-written-conversion-2-11", "reader": "sonnet", "accept": false, "reason": "This is the class's own converter; slotted class, no shared base or asdict support."}
+{"identifier": "hand-written-conversion-2-12", "reader": "sonnet", "accept": false, "reason": "Class's own serializer with tag and nested objects; generic conversion would be worse."}
+{"identifier": "hand-written-conversion-2-13", "reader": "sonnet", "accept": false, "reason": "Nested types, enum decoding and speed need explicit code; generic conversion would be worse."}

@@ -28,11 +28,86 @@ experiment are gone, with their tests. *Which two were to be kept was not writte
 - **Accepted**: the reader says the finding is right *and* the change is worth making.
 - **Author**: who wrote the checkers and read every finding drawn, with the rest of the project at hand.
 - **Sonnet**: a model that reads the same findings and sees only the rule and the code.
-- **Ready**: both readers accept at least 8 of 10.
+- **Ready**: each reader accepts at least 8 of 10 of the last sample.
 
 ## Results
 
-@RESULTS@
+Findings are counted in 993,098 lines of thirteen projects. For a rule changed after its first draw, the accepted
+columns show the fresh sample, with the first one in brackets.
+
+| Rule | Findings (per 1,000 lines) | In this repository | Author accepts | Sonnet accepts | Same answer | Ready |
+|---|---|---|---|---|---|---|
+| `abbreviated-name` | 10,182 (10.25) | 3 | 27 of 30 (24) | 25 of 30 (23) | 26 of 30 (29) | yes |
+| `nested-main-branch` | 372 (0.37) | 0 | 24 of 30 (22) | 24 of 30 (27) | 24 of 30 (23) | yes, just |
+| `value-stored-twice` | 69 (0.07) | 6 | 13 of 30 (21) | 9 of 30 (11) | 26 of 30 (20) | no |
+| `primitive-for-concept` | 550 (0.55) | 123 | 8 of 30 | 9 of 30 | 27 of 30 | no |
+| `mechanism-word-name` | 71 (0.07) | 3 | 9 of 30 | 9 of 30 | 30 of 30 | no |
+| `method-ignores-self` | 70 (0.07) | 5 | 6 of 30 | 2 of 30 | 26 of 30 | no |
+| `forwarding-method` | 217 (0.22) | 5 | 6 of 30 | 2 of 30 | 24 of 30 | no |
+| `hand-written-conversion` | 63 (0.06) | 3 | 6 of 30 | 1 of 30 | 23 of 30 | no |
+
+### Why six rules are not ready
+
+- `value-stored-twice`: the object beside it often holds *another* value under the same name, such as the options of
+  the whole run beside the options of one module.
+- `primitive-for-concept`: a class with the same name often means something else, such as a setting called `URL`.
+- `mechanism-word-name`: sometimes the wrapper, or the cache, is the very thing the name is about.
+- `method-ignores-self`: most of these methods are called by name by a framework, or belong where they are.
+- `forwarding-method`: most hide a private object on purpose, or give a method that a framework calls.
+- `hand-written-conversion`: most write a format of their own, with changed values, which no general tool writes.
+
+### The fix of `nested-main-branch`
+
+It turns the condition round and leaves first. It keeps behaviour: the same code runs in the same cases.
+
+171 places were fixed in nine projects. No test fails with the fixes that passed without them.
+
+| Project | Fixed | Tests, the same before and after |
+|---|---|---|
+| nox | 1 | 2 failed, 1157 passed, 51 skipped, 1 xpassed |
+| pip-audit | 1 | 1 failed, 240 passed |
+| mkdocs | 11 | 2 failed, 721 passed, 4 skipped, 1 error, 361 subtests passed |
+| copier | 2 | 1459 passed, 31 skipped, 5 xfailed |
+| hatch | 13 | 2631 passed, 42 skipped, 22 errors |
+| briefcase | 13 | 4572 passed, 72 skipped |
+| pdm | 16 | 12 failed, 2096 passed, 22 skipped |
+| mitmproxy | 86 | 1 failed, 2060 passed, 4 skipped |
+| tox | 28 | 17 failed, 5930 passed, 141 skipped, 3 errors |
+
+The failing tests fail without the fixes too; many need a service or a tool this machine lacks. cibuildwheel, dvc and
+mypy joined later and were not fixed.
+
+`forwarding-method` has no fix: a caller outside the repository may use the method, so removing it cannot be proven
+safe.
+
+### Past pull requests
+
+Of 20 pull requests, `primitive-for-concept` spoke in 7, with 34 findings. In 5 of them the reviewer then asked for
+the same thing on the very same line, 7 lines in all. 20 of the 34 findings were gone when the pull request was
+merged. In all five, `AGENTS.md` already asked for the most specific type; its sentence against
+primitives was there in only one, #439. `mechanism-word-name` spoke once, and the reviewer did not ask for it. The six other rules found nothing.
+
+### One sentence instead of a checker
+
+Answers of ten that break the rule, as the checker counts them:
+
+| Rule | No instructions | This project's instructions | With the sentence added |
+|---|---|---|---|
+| `abbreviated-name` | 7 (14 violations) | 0 | 0 |
+| `nested-main-branch` | 0 | 0 | 0 |
+| `primitive-for-concept`, class shown | 0 | 0 | 0 |
+| `primitive-for-concept`, class not shown | 8 (15 violations) | 0 | 0 |
+
+For small tasks the instructions are enough: a checker is a safety net for long work, and for people. The model never
+nested its main work, even without instructions, so that task says nothing for or against the sentence. The checker
+does not know every abbreviation, so the 0 means "none it knows".
+
+### What other tools already do
+
+pylint's `no-self-use` and ruff's `PLR6301` each reported all 30 findings of `method-ignores-self`. Apart from
+chance hits, neither tool says at the findings of the seven other rules what the rule says. A type checker does not either: none
+of these is a type error. (That last sentence is a judgement; no type checker was run.)
+
 
 ## How it was measured
 
