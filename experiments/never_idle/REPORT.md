@@ -2,8 +2,11 @@
 
 **Short answer.** Yes, but not the way we planned. The search programs we built run by
 themselves and know when to stop, but only 6 of their 33 pieces of work were worth a pull
-request. A simpler loop did better: ask a fresh agent for one improvement, tell it what was
-already found, and accept only an answer with **a test that fails today**.
+request. A simpler loop looks better: ask a fresh agent for one improvement, tell it what was
+already found, and accept only an answer with **a test that fails today**. It must also look at
+the open pull requests first: four of its six answers were already repaired in one.
+
+*Corrected on 23 December after a fresh judge checked the claims.*
 
 Open [`loop.html`](loop.html) to see every round: the proof, the change, the judge's words.
 
@@ -39,12 +42,18 @@ range that holds the true share with 95% certainty.
 
 **The simple rivals.** Ten agents asked only "find something worth improving" were right and
 wanted 10 of 10 times, but named only 4 different problems. Told what was already found and
-made to bring a failing test, 6 of 6 brought a new, wanted problem (61-100%). The existing
-rules check gave 0 of 10 violations worth a pull request.
+made to bring a failing test, 6 of 6 brought a real, wanted problem (61-100%). But only 2 of 6
+were new to the project: open pull requests already repaired the other four, which nobody had
+checked. The existing rules check gave 0 of 10 violations worth a pull request.
+
+The plan items' 7 of 20 says little: readers saw only their titles, 13 of the 20 still wait on
+other items, and the agents' lines were longer and named the harm.
 
 **Stopping.** On the small project, these agents kept naming a real problem while one was
-left, and answered "nothing" 3 of 3 times once all were repaired. One small project is a good
-sign, not a proof.
+left, and answered "nothing" 3 of 3 times once all were repaired. This was the third try, after
+two failed ones (F2 and F3 in the notes of the hypothesis), on 103 lines of code. On basstler no
+agent ever said "nothing". The command also says "Nothing worth doing is left" for a folder that
+does not exist.
 
 **Cost.** Finders use no tokens; such an agent used 113,000 to 188,000 for each finding.
 
@@ -73,12 +82,14 @@ Do not land this branch. Build three small pull requests instead:
 3. **The skill that runs the loop**: ask, accept, build, let a fresh agent judge, and end when
    two agents in a row answer "nothing". It never merges.
 
-Before the third, run 10 full rounds of it on basstler, with the user judging some results.
+Before any of them, run the loop whole on basstler, with the user judging some results.
 
-**Useful whatever is decided:** 11 likely bugs found on the way, each its own pull request:
+**Useful whatever is decided:** 11 likely bugs found on the way. The judge ran all of them: 10 are
+real on `main` today, and 7 of those are repaired nowhere yet. The 11 are
 six [with a failing test](data/follow_up_tests.patch) ([described
 here](data/follow_up_agents.jsonl)), four [named by the plain agents](data/plain_agents.jsonl),
-and one [already fixed](data/rounds/13.patch): `basstler stack check` reports a conflict for a
-branch that does not exist.
+and one [with a first repair](data/rounds/13.patch), which should not land unchanged:
+`python -m basstler.stack check` reports a conflict for a branch that does not exist. Four are
+repaired in pull requests 585, 599 and 626.
 
 No command was refused during the experiment.

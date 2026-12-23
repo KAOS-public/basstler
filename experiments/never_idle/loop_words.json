@@ -1,7 +1,7 @@
 {
  "answer": "The loop runs by itself, but most of what it finds is not worth doing",
- "explanation": "When nothing is left to start, one command looks for the next work by proof instead of asking a model. In $rounds rounds without a person, the judge kept $kept changes, and readers would want only $both of those as pull requests. A simpler loop did better: an agent that is told what was already found, and must bring a test that fails today.",
- "follow_up": "Agents asked the same, but told what was already found and made to bring a test that fails today (6 agents)",
+ "explanation": "When nothing is left to start, one command looks for the next work by proof instead of asking a model. In $rounds rounds without a person, the judge kept $kept changes, and readers would want only $both of those as pull requests. A simpler loop looks better: an agent that is told what was already found, and must bring a test that fails today.",
+ "follow_up": "Agents asked the same, but told what was already found and made to bring a test that fails today (6 agents; open pull requests already repaired 4 of the 6)",
  "origins": {
   "plain-agent": "Agents asked “find something worth improving” (10 agents, 4 different problems)",
   "plan-item": "Plan items not started yet, drawn at random",
