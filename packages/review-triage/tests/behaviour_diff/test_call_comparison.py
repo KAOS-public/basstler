@@ -165,6 +165,38 @@ def test_only_the_parts_that_differ_are_named(before, after, expected):
     assert [(each.path, each.before, each.after) for each in differences] == expected
 
 
+@pytest.mark.parametrize(
+    ("difference", "noise", "expected"),
+    [
+        (("result", "moment"), ("result", "moment"), True),
+        (("result", "moment", "[0]"), ("result", "moment"), True),
+        (("result",), ("result", "moment"), False),
+        (("result", "name"), ("result", "moment"), False),
+    ],
+)
+def test_a_difference_is_noise_only_within_a_noisy_part(difference, noise, expected):
+    """
+    A value replaced as a whole is a difference, though a part of it is never the same.
+    """
+    shown, hidden = (
+        ValueDifference(path=path, before=1, after=2) for path in (difference, noise)
+    )
+
+    assert shown.is_covered_by(hidden) == expected
+
+
+def test_items_that_come_and_go_in_one_container_are_noise():
+    """
+    What is kept by the number of a process has another key in every run.
+    """
+    first, second = (
+        ValueDifference(path=("result", key), before=ABSENT, after=1)
+        for key in ("201", "202")
+    )
+
+    assert first.is_covered_by(second)
+
+
 def test_what_belongs_to_a_run_is_replaced_in_text():
     """
     The folders and addresses of one run are replaced by a word.

@@ -146,6 +146,26 @@ class ValueDifference:
     Whether the part is a field only one side's class has.
     """
 
+    @property
+    def is_item_of_one_side(self) -> bool:
+        """
+        Whether the part is an item only one side's container has.
+        """
+        return not self.is_field_of_one_side and ABSENT in (self.before, self.after)
+
+    def is_covered_by(self, other: ValueDifference) -> bool:
+        """
+        :return: Whether the part lies within that of *other*, or both are items that come
+            and go in one container, such as those kept by a process's number.
+        """
+        if self.path[: len(other.path)] == other.path:
+            return True
+        return (
+            self.path[:-1] == other.path[:-1]
+            and self.is_item_of_one_side
+            and other.is_item_of_one_side
+        )
+
     def overlaps(self, path: ValuePath) -> bool:
         """
         :return: Whether *path* leads to the part, into it, or to a value holding it.

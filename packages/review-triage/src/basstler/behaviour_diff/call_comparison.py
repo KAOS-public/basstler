@@ -20,7 +20,6 @@ from basstler.behaviour_diff.value_difference import (
     RunTextRemover,
     ValueComparison,
     ValueDifference,
-    ValuePath,
 )
 
 # %% a call without what belongs to its run
@@ -203,13 +202,11 @@ class CallPair:
         )
 
     @property
-    def noise(self) -> tuple[ValuePath, ...]:
+    def noise(self) -> tuple[ValueDifference, ...]:
         """
         Where two runs of the same code differ, in what is given and in what is done.
         """
-        return tuple(
-            each.path for each in (*self.input_differences, *self.outcome_differences)
-        )
+        return (*self.input_differences, *self.outcome_differences)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -451,7 +448,7 @@ class SideComparison:
             ),
         )
         repeated = [each for each in (base_repeated, head_repeated) if each is not None]
-        noise = [path for each in repeated for path in each.noise]
+        noise = [difference for each in repeated for difference in each.noise]
         if not all(
             self.is_noise(each, noise)
             for each in pair.input_differences
@@ -483,11 +480,11 @@ class SideComparison:
         )
 
     @staticmethod
-    def is_noise(difference: ValueDifference, noise: Iterable[ValuePath]) -> bool:
+    def is_noise(difference: ValueDifference, noise: Iterable[ValueDifference]) -> bool:
         """
         :return: Whether the same code already differs there from run to run.
         """
-        return any(difference.overlaps(path) for path in noise)
+        return any(difference.is_covered_by(each) for each in noise)
 
 
 # %% what one way of getting calls shows
