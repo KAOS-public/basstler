@@ -51,6 +51,16 @@ class CommentedPlan(StrEnum):
     A plan whose second item repeats the first one's list by the name it was given.
     """
 
+    EMPTY_STATUS = "empty-status.yaml"
+    """
+    A plan whose only item has no status yet and waits for the other plan.
+    """
+
+    EMPTY_STATUS_RELEASED = "empty-status-released.yaml"
+    """
+    :attr:`EMPTY_STATUS` once the item it waits for landed.
+    """
+
     OTHER_PLAN = "other-plan.yaml"
     """
     The plan the others wait for, whose items ``first`` and ``second`` have landed.
@@ -199,16 +209,25 @@ def land_items_of_the_other_plan(*, plans_directory: Path) -> None:
     )
 
 
-def test_releasing_dependencies_keeps_every_other_character(plans_directory: Path):
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        (CommentedPlan.BEFORE, CommentedPlan.DEPENDENCIES_RELEASED),
+        (CommentedPlan.EMPTY_STATUS, CommentedPlan.EMPTY_STATUS_RELEASED),
+    ],
+)
+def test_releasing_dependencies_keeps_every_other_character(
+    before: CommentedPlan, after: CommentedPlan, plans_directory: Path
+):
     """
     Another plan loses the entries naming what landed, each with the comments directly
     above it, and nothing else.
     """
-    manifest = saved(plan=CommentedPlan.BEFORE, plans_directory=plans_directory)
+    manifest = saved(plan=before, plans_directory=plans_directory)
 
     land_items_of_the_other_plan(plans_directory=plans_directory)
 
-    assert TextFile(path=manifest).read() == CommentedPlan.DEPENDENCIES_RELEASED.text
+    assert TextFile(path=manifest).read() == after.text
 
 
 # %% a plan that cannot be edited in place
