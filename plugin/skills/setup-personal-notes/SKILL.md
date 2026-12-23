@@ -171,11 +171,10 @@ installs the package with what it requires and writes `CLAUDE.local.md`. Then it
 reports the labels this tooling uses that the repository lacks, and ends with
 `check-setup.sh`'s report, whose status it exits with: 0 when nothing is left,
 1 when something is or could not be verified.
-Exit 4 means a hook script failed, exit 6 that the notes could not be read;
-the output above says why. Exit 5
-means `check-setup.sh` itself failed, or printed a report missing a check or
-holding a row the package cannot read; the error names its status, the rows
-and its standard error.
+On exit 4 a hook script failed, on 6 the notes could not be read and nothing was
+written; the output above says why. On 5 `check-setup.sh` failed, or its report
+misses a check or holds a row the package cannot read; the error names its
+status, the rows and its standard error.
 
 The owner check and the label check need a GitHub token (`GH_TOKEN` or
 `GITHUB_TOKEN`) and a notes remote on GitHub; without them the command says
