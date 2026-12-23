@@ -1,0 +1,4105 @@
+{
+ "pull_requests": [
+  {
+   "pull_request_number": 478,
+   "merge_commit": "aaf0562c10b45a696f249d905a7bdac54c71d6d9",
+   "merged_at": "2026-12-20T01:32:42+01:00",
+   "ready_marked_at": "2026-12-20T00:11:59Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "203f7c50019d67c824f2466ea99cb03ad9e9cf80",
+     "outcome": "skipped",
+     "started_at": "2026-12-19T01:19:10Z",
+     "ended_at": "2026-12-19T01:19:11Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "203f7c50019d67c824f2466ea99cb03ad9e9cf80",
+     "outcome": "success",
+     "started_at": "2026-12-19T01:19:10Z",
+     "ended_at": "2026-12-19T01:34:27Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "8c263c46e4b280a7a32b37eb3b3dfc7fa864863d",
+     "outcome": "skipped",
+     "started_at": "2026-12-19T23:17:41Z",
+     "ended_at": "2026-12-19T23:17:42Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "8c263c46e4b280a7a32b37eb3b3dfc7fa864863d",
+     "outcome": "success",
+     "started_at": "2026-12-19T23:17:41Z",
+     "ended_at": "2026-12-19T23:30:58Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "8c263c46e4b280a7a32b37eb3b3dfc7fa864863d",
+     "outcome": "success",
+     "started_at": "2026-12-20T00:12:02Z",
+     "ended_at": "2026-12-20T00:22:16Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "aaf0562c10b45a696f249d905a7bdac54c71d6d9",
+     "outcome": "success",
+     "started_at": "2026-12-20T00:32:46Z",
+     "ended_at": "2026-12-20T00:50:12Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 310,
+   "merge_commit": "3243ea79e144cf2156a36bad887bf57b9c157833",
+   "merged_at": "2026-12-20T13:03:46+01:00",
+   "ready_marked_at": "2026-12-20T11:39:44Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "079b3e3dc63496a0e4d5ba55a28039b35acb2227",
+     "outcome": "skipped",
+     "started_at": "2026-12-18T21:22:03Z",
+     "ended_at": "2026-12-18T21:22:04Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "079b3e3dc63496a0e4d5ba55a28039b35acb2227",
+     "outcome": "success",
+     "started_at": "2026-12-18T21:22:03Z",
+     "ended_at": "2026-12-18T21:53:55Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "c3fee629d7260cd613b3ae6c923f8da041f557a9",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T11:26:15Z",
+     "ended_at": "2026-12-20T11:26:16Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "c3fee629d7260cd613b3ae6c923f8da041f557a9",
+     "outcome": "success",
+     "started_at": "2026-12-20T11:26:15Z",
+     "ended_at": "2026-12-20T11:44:29Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "c3fee629d7260cd613b3ae6c923f8da041f557a9",
+     "outcome": "success",
+     "started_at": "2026-12-20T11:39:47Z",
+     "ended_at": "2026-12-20T11:58:40Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "3243ea79e144cf2156a36bad887bf57b9c157833",
+     "outcome": "success",
+     "started_at": "2026-12-20T12:03:49Z",
+     "ended_at": "2026-12-20T12:22:38Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 314,
+   "merge_commit": "135602a6c6a5e36ac556961ef5423e3405396f8a",
+   "merged_at": "2026-12-20T14:27:11+01:00",
+   "ready_marked_at": "2026-12-20T12:06:28Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "4e76d5091c96da5169d3c398c01c02e529cd84a9",
+     "outcome": "skipped",
+     "started_at": "2026-12-18T21:22:02Z",
+     "ended_at": "2026-12-18T21:22:04Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "4e76d5091c96da5169d3c398c01c02e529cd84a9",
+     "outcome": "success",
+     "started_at": "2026-12-18T21:22:02Z",
+     "ended_at": "2026-12-18T21:55:34Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "4e76d5091c96da5169d3c398c01c02e529cd84a9",
+     "outcome": "success",
+     "started_at": "2026-12-20T12:06:30Z",
+     "ended_at": "2026-12-20T12:23:28Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "135602a6c6a5e36ac556961ef5423e3405396f8a",
+     "outcome": "cancelled",
+     "started_at": "2026-12-20T13:27:14Z",
+     "ended_at": "2026-12-20T13:46:26Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 484,
+   "merge_commit": "8e762b27d94ca3071e8d66e787b3257977225380",
+   "merged_at": "2026-12-20T14:46:17+01:00",
+   "ready_marked_at": "2026-12-20T12:42:13Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "c7d9d7f3544c39264d7e43799db9d6728e630c6e",
+     "outcome": "skipped",
+     "started_at": "2026-12-19T10:56:22Z",
+     "ended_at": "2026-12-19T10:56:23Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "c7d9d7f3544c39264d7e43799db9d6728e630c6e",
+     "outcome": "cancelled",
+     "started_at": "2026-12-19T10:56:22Z",
+     "ended_at": "2026-12-19T10:58:37Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "c3425526e2405d46a96bc3b7940539a9978e22b2",
+     "outcome": "skipped",
+     "started_at": "2026-12-19T10:58:20Z",
+     "ended_at": "2026-12-19T10:58:30Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "c3425526e2405d46a96bc3b7940539a9978e22b2",
+     "outcome": "cancelled",
+     "started_at": "2026-12-19T10:58:20Z",
+     "ended_at": "2026-12-19T11:18:09Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "8c79bc0c4f466ac0ba36d62a166a7ecc574a0324",
+     "outcome": "success",
+     "started_at": "2026-12-19T11:17:53Z",
+     "ended_at": "2026-12-19T11:35:46Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "8c79bc0c4f466ac0ba36d62a166a7ecc574a0324",
+     "outcome": "skipped",
+     "started_at": "2026-12-19T11:17:53Z",
+     "ended_at": "2026-12-19T11:17:54Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "1eeab69d661215d3d9a548b8da08e2b86e848054",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T01:49:55Z",
+     "ended_at": "2026-12-20T01:50:03Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "1eeab69d661215d3d9a548b8da08e2b86e848054",
+     "outcome": "cancelled",
+     "started_at": "2026-12-20T01:49:55Z",
+     "ended_at": "2026-12-20T01:56:23Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "e7305185792288ee8580f61234b6caf9cf01ff4c",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T01:56:07Z",
+     "ended_at": "2026-12-20T01:56:08Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "e7305185792288ee8580f61234b6caf9cf01ff4c",
+     "outcome": "success",
+     "started_at": "2026-12-20T01:56:07Z",
+     "ended_at": "2026-12-20T02:12:28Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "0feb33ca3a062a3ae4b8258b7c41862e21909fd7",
+     "outcome": "success",
+     "started_at": "2026-12-20T11:58:02Z",
+     "ended_at": "2026-12-20T12:14:49Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "0feb33ca3a062a3ae4b8258b7c41862e21909fd7",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T11:58:02Z",
+     "ended_at": "2026-12-20T11:58:03Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "0feb33ca3a062a3ae4b8258b7c41862e21909fd7",
+     "outcome": "success",
+     "started_at": "2026-12-20T12:42:16Z",
+     "ended_at": "2026-12-20T12:57:42Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "8e762b27d94ca3071e8d66e787b3257977225380",
+     "outcome": "success",
+     "started_at": "2026-12-20T13:46:21Z",
+     "ended_at": "2026-12-20T14:06:27Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 499,
+   "merge_commit": "f3b4e95c06d17d18f497271ba0d41382bce6529e",
+   "merged_at": "2026-12-20T15:58:58+01:00",
+   "ready_marked_at": "2026-12-20T14:58:53Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "1c37d64dfd5f1c29526d730ae1a7a45f8e56c763",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T13:25:05Z",
+     "ended_at": "2026-12-20T13:25:07Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "1c37d64dfd5f1c29526d730ae1a7a45f8e56c763",
+     "outcome": "success",
+     "started_at": "2026-12-20T13:25:05Z",
+     "ended_at": "2026-12-20T13:32:06Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "2a47ecd1d72f893854f55f813fcc7a4301764a1f",
+     "outcome": "success",
+     "started_at": "2026-12-20T13:33:09Z",
+     "ended_at": "2026-12-20T13:39:27Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "2a47ecd1d72f893854f55f813fcc7a4301764a1f",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T13:33:09Z",
+     "ended_at": "2026-12-20T13:33:10Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "aa39e38bd49ac5e8d66807c901e61a6cf87fb868",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T14:51:12Z",
+     "ended_at": "2026-12-20T14:51:13Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "aa39e38bd49ac5e8d66807c901e61a6cf87fb868",
+     "outcome": "success",
+     "started_at": "2026-12-20T14:51:12Z",
+     "ended_at": "2026-12-20T14:58:01Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "aa39e38bd49ac5e8d66807c901e61a6cf87fb868",
+     "outcome": "success",
+     "started_at": "2026-12-20T14:58:56Z",
+     "ended_at": "2026-12-20T15:16:18Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "f3b4e95c06d17d18f497271ba0d41382bce6529e",
+     "outcome": "cancelled",
+     "started_at": "2026-12-20T14:59:01Z",
+     "ended_at": "2026-12-20T15:16:10Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 498,
+   "merge_commit": "c26bbc362712d0ca4509377332001958869ee731",
+   "merged_at": "2026-12-20T16:16:01+01:00",
+   "ready_marked_at": "2026-12-20T15:15:56Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "05e3835fdcc9f3d618708f9fb1654861a139ec8e",
+     "outcome": "success",
+     "started_at": "2026-12-20T13:23:46Z",
+     "ended_at": "2026-12-20T13:40:29Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "05e3835fdcc9f3d618708f9fb1654861a139ec8e",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T13:23:46Z",
+     "ended_at": "2026-12-20T13:23:56Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "5d106be1fff4ca80660f05fa09872f8d23e0405e",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T15:00:14Z",
+     "ended_at": "2026-12-20T15:00:21Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "5d106be1fff4ca80660f05fa09872f8d23e0405e",
+     "outcome": "success",
+     "started_at": "2026-12-20T15:00:14Z",
+     "ended_at": "2026-12-20T15:15:31Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "5d106be1fff4ca80660f05fa09872f8d23e0405e",
+     "outcome": "success",
+     "started_at": "2026-12-20T15:15:59Z",
+     "ended_at": "2026-12-20T15:31:08Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "c26bbc362712d0ca4509377332001958869ee731",
+     "outcome": "success",
+     "started_at": "2026-12-20T15:16:04Z",
+     "ended_at": "2026-12-20T15:30:07Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 504,
+   "merge_commit": "f96815e372035534bca66053fd98be8a9279e86f",
+   "merged_at": "2026-12-20T17:53:21+01:00",
+   "ready_marked_at": "2026-12-20T16:11:26Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "accc04cb3e72dbbb3d00e49d28ab11b564396121",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T15:22:37Z",
+     "ended_at": "2026-12-20T15:22:47Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "accc04cb3e72dbbb3d00e49d28ab11b564396121",
+     "outcome": "success",
+     "started_at": "2026-12-20T15:22:37Z",
+     "ended_at": "2026-12-20T15:31:14Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "accc04cb3e72dbbb3d00e49d28ab11b564396121",
+     "outcome": "cancelled",
+     "started_at": "2026-12-20T16:11:28Z",
+     "ended_at": "2026-12-20T16:21:12Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "0ecaedf65e7a627174c51169099b6d31d9141eba",
+     "outcome": "success",
+     "started_at": "2026-12-20T16:20:51Z",
+     "ended_at": "2026-12-20T16:37:47Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "0ecaedf65e7a627174c51169099b6d31d9141eba",
+     "outcome": "success",
+     "started_at": "2026-12-20T16:20:51Z",
+     "ended_at": "2026-12-20T16:27:25Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "f96815e372035534bca66053fd98be8a9279e86f",
+     "outcome": "success",
+     "started_at": "2026-12-20T16:53:25Z",
+     "ended_at": "2026-12-20T17:11:23Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 501,
+   "merge_commit": "b0490d2433f80185f1177123dddf737bd22ce3c7",
+   "merged_at": "2026-12-20T20:47:51+01:00",
+   "ready_marked_at": "2026-12-20T19:47:46Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "66b638c5a983743e8fe53eb86490f28dfd61336a",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T15:00:59Z",
+     "ended_at": "2026-12-20T15:01:06Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "66b638c5a983743e8fe53eb86490f28dfd61336a",
+     "outcome": "success",
+     "started_at": "2026-12-20T15:00:59Z",
+     "ended_at": "2026-12-20T15:15:48Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "66b638c5a983743e8fe53eb86490f28dfd61336a",
+     "outcome": "success",
+     "started_at": "2026-12-20T15:16:37Z",
+     "ended_at": "2026-12-20T15:29:34Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "72f9e8527739bdb33b9645abea500919c0aade56",
+     "outcome": "success",
+     "started_at": "2026-12-20T19:38:00Z",
+     "ended_at": "2026-12-20T19:47:28Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "72f9e8527739bdb33b9645abea500919c0aade56",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T19:38:00Z",
+     "ended_at": "2026-12-20T19:38:11Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "72f9e8527739bdb33b9645abea500919c0aade56",
+     "outcome": "success",
+     "started_at": "2026-12-20T19:47:48Z",
+     "ended_at": "2026-12-20T20:04:11Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "b0490d2433f80185f1177123dddf737bd22ce3c7",
+     "outcome": "cancelled",
+     "started_at": "2026-12-20T19:47:54Z",
+     "ended_at": "2026-12-20T20:03:21Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 503,
+   "merge_commit": "98d9f1ad5afbb5d26e301caecd1c0f71703d42d1",
+   "merged_at": "2026-12-20T21:03:03+01:00",
+   "ready_marked_at": "2026-12-20T20:02:59Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "b0fcdd703fb550a9deac4f5dc0a10757cd7d53b6",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T15:07:32Z",
+     "ended_at": "2026-12-20T15:07:34Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "b0fcdd703fb550a9deac4f5dc0a10757cd7d53b6",
+     "outcome": "failure",
+     "started_at": "2026-12-20T15:07:32Z",
+     "ended_at": "2026-12-20T15:22:56Z",
+     "failed_jobs": [
+      "Tests passed",
+      "pytest on Python 3.12 (uv sync --resolution lowest-direct, shard 0)",
+      "pytest on Python 3.12 (uv sync --resolution lowest-direct, shard 1)",
+      "pytest on Python 3.12 (uv sync --resolution lowest-direct, shard 2)",
+      "pytest on Python 3.12 (uv sync --resolution lowest-direct, shard 3)",
+      "pytest on Python 3.13 (uv sync --frozen, shard 0)",
+      "pytest on Python 3.13 (uv sync --frozen, shard 1)",
+      "pytest on Python 3.13 (uv sync --frozen, shard 2)",
+      "pytest on Python 3.13 (uv sync --frozen, shard 3)"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "719e8eb7c22847369544cd5e76eee82a0a8afe4d",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T19:37:49Z",
+     "ended_at": "2026-12-20T19:37:50Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "719e8eb7c22847369544cd5e76eee82a0a8afe4d",
+     "outcome": "success",
+     "started_at": "2026-12-20T19:37:49Z",
+     "ended_at": "2026-12-20T19:43:59Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "3b0dda5a828cd8862fcfb7539fe044de9b52a140",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T19:48:37Z",
+     "ended_at": "2026-12-20T19:48:38Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "3b0dda5a828cd8862fcfb7539fe044de9b52a140",
+     "outcome": "success",
+     "started_at": "2026-12-20T19:48:37Z",
+     "ended_at": "2026-12-20T20:02:44Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "3b0dda5a828cd8862fcfb7539fe044de9b52a140",
+     "outcome": "success",
+     "started_at": "2026-12-20T20:03:01Z",
+     "ended_at": "2026-12-20T20:25:18Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "98d9f1ad5afbb5d26e301caecd1c0f71703d42d1",
+     "outcome": "cancelled",
+     "started_at": "2026-12-20T20:03:07Z",
+     "ended_at": "2026-12-20T20:18:06Z",
+     "failed_jobs": [
+      "Tests passed",
+      "pytest on Python 3.12 (uv sync --resolution lowest-direct, shard 1)"
+     ]
+    }
+   ]
+  },
+  {
+   "pull_request_number": 502,
+   "merge_commit": "5cf660d1322c41a38051ea8c46ae72b987c7e153",
+   "merged_at": "2026-12-20T21:17:49+01:00",
+   "ready_marked_at": "2026-12-20T20:17:44Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "5767d69593117b3ce06a7848f026a85f0b3cde27",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T15:00:59Z",
+     "ended_at": "2026-12-20T15:01:01Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "5767d69593117b3ce06a7848f026a85f0b3cde27",
+     "outcome": "failure",
+     "started_at": "2026-12-20T15:00:59Z",
+     "ended_at": "2026-12-20T15:14:48Z",
+     "failed_jobs": [
+      "Tests passed",
+      "pytest on Python 3.12 (uv sync --resolution lowest-direct, shard 0)",
+      "pytest on Python 3.13 (uv sync --frozen, shard 0)"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "698248726534bd8d435934d6c6f276c29bef9da9",
+     "outcome": "success",
+     "started_at": "2026-12-20T19:36:42Z",
+     "ended_at": "2026-12-20T19:44:11Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "698248726534bd8d435934d6c6f276c29bef9da9",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T19:36:42Z",
+     "ended_at": "2026-12-20T19:36:48Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "179ddc85eda403c94ac752a0f059bd73cb6682bf",
+     "outcome": "success",
+     "started_at": "2026-12-20T19:53:17Z",
+     "ended_at": "2026-12-20T20:08:00Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "179ddc85eda403c94ac752a0f059bd73cb6682bf",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T19:53:17Z",
+     "ended_at": "2026-12-20T19:53:18Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "7acb6edb68fcd9fe143171b0e9bad090cd4ce7f3",
+     "outcome": "success",
+     "started_at": "2026-12-20T20:08:47Z",
+     "ended_at": "2026-12-20T20:17:06Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "7acb6edb68fcd9fe143171b0e9bad090cd4ce7f3",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T20:08:47Z",
+     "ended_at": "2026-12-20T20:08:57Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "7acb6edb68fcd9fe143171b0e9bad090cd4ce7f3",
+     "outcome": "success",
+     "started_at": "2026-12-20T20:17:47Z",
+     "ended_at": "2026-12-20T20:33:32Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "5cf660d1322c41a38051ea8c46ae72b987c7e153",
+     "outcome": "success",
+     "started_at": "2026-12-20T20:17:52Z",
+     "ended_at": "2026-12-20T20:37:43Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 507,
+   "merge_commit": "509742a08478ca9e37f94bccac5d3eee6f6d346e",
+   "merged_at": "2026-12-20T22:15:25+01:00",
+   "ready_marked_at": "2026-12-20T21:15:20Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "7d7136fa650d3186b54ac24fe3eae122bfca65c5",
+     "outcome": "success",
+     "started_at": "2026-12-20T20:31:57Z",
+     "ended_at": "2026-12-20T20:42:40Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "7d7136fa650d3186b54ac24fe3eae122bfca65c5",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T20:31:57Z",
+     "ended_at": "2026-12-20T20:32:08Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "df3f8c5675d80b0a49d2189c05f93901701d326a",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T21:01:57Z",
+     "ended_at": "2026-12-20T21:01:58Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "df3f8c5675d80b0a49d2189c05f93901701d326a",
+     "outcome": "success",
+     "started_at": "2026-12-20T21:01:57Z",
+     "ended_at": "2026-12-20T21:08:45Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "df3f8c5675d80b0a49d2189c05f93901701d326a",
+     "outcome": "success",
+     "started_at": "2026-12-20T21:15:23Z",
+     "ended_at": "2026-12-20T21:29:54Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "509742a08478ca9e37f94bccac5d3eee6f6d346e",
+     "outcome": "success",
+     "started_at": "2026-12-20T21:15:28Z",
+     "ended_at": "2026-12-20T21:31:03Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 509,
+   "merge_commit": "eb242a7efac2b43416315e40d30adc99fc4c4102",
+   "merged_at": "2026-12-20T22:38:01+01:00",
+   "ready_marked_at": "2026-12-20T21:37:56Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "c616f63663c4cfc1b28d29079cffa5305b3b50e5",
+     "outcome": "success",
+     "started_at": "2026-12-20T21:18:46Z",
+     "ended_at": "2026-12-20T21:34:25Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "c616f63663c4cfc1b28d29079cffa5305b3b50e5",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T21:18:46Z",
+     "ended_at": "2026-12-20T21:18:47Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "c616f63663c4cfc1b28d29079cffa5305b3b50e5",
+     "outcome": "success",
+     "started_at": "2026-12-20T21:37:58Z",
+     "ended_at": "2026-12-20T21:56:53Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "eb242a7efac2b43416315e40d30adc99fc4c4102",
+     "outcome": "cancelled",
+     "started_at": "2026-12-20T21:38:04Z",
+     "ended_at": "2026-12-20T21:50:09Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 510,
+   "merge_commit": "d0183a4a7cac6d672c3f1292b6f55b8ada2b3e73",
+   "merged_at": "2026-12-20T22:49:51+01:00",
+   "ready_marked_at": "2026-12-20T21:49:46Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "c9f356f3c86d87c45c6f3606d100e817bf723e99",
+     "outcome": "success",
+     "started_at": "2026-12-20T21:19:08Z",
+     "ended_at": "2026-12-20T21:37:41Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "c9f356f3c86d87c45c6f3606d100e817bf723e99",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T21:19:08Z",
+     "ended_at": "2026-12-20T21:19:19Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "a7d8884e41f57eec12384c2728197ee6b8d1b78c",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T21:41:46Z",
+     "ended_at": "2026-12-20T21:41:47Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "a7d8884e41f57eec12384c2728197ee6b8d1b78c",
+     "outcome": "success",
+     "started_at": "2026-12-20T21:41:46Z",
+     "ended_at": "2026-12-20T21:49:16Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "a7d8884e41f57eec12384c2728197ee6b8d1b78c",
+     "outcome": "success",
+     "started_at": "2026-12-20T21:49:48Z",
+     "ended_at": "2026-12-20T22:09:09Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "d0183a4a7cac6d672c3f1292b6f55b8ada2b3e73",
+     "outcome": "success",
+     "started_at": "2026-12-20T21:49:54Z",
+     "ended_at": "2026-12-20T22:08:08Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 513,
+   "merge_commit": "54fd7fddaa6f36e1cf4de01ed1ef4c58d88e190f",
+   "merged_at": "2026-12-21T01:31:18+01:00",
+   "ready_marked_at": "2026-12-21T00:31:13Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "6d4fd0c2337ded7fb1e0b5c0d8863fb9e0ee19f6",
+     "outcome": "cancelled",
+     "started_at": "2026-12-20T22:04:08Z",
+     "ended_at": "2026-12-20T22:08:02Z",
+     "failed_jobs": [
+      "Tests passed"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "6d4fd0c2337ded7fb1e0b5c0d8863fb9e0ee19f6",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T22:04:08Z",
+     "ended_at": "2026-12-20T22:04:16Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "fbd4d8e16f2ea849e9b453dbb0d350c8486a5018",
+     "outcome": "success",
+     "started_at": "2026-12-20T22:07:36Z",
+     "ended_at": "2026-12-20T22:14:47Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "fbd4d8e16f2ea849e9b453dbb0d350c8486a5018",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T22:07:37Z",
+     "ended_at": "2026-12-20T22:07:48Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "89294eb40ca21d768a5d58b9c8b8ed5580cb10b1",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T22:34:23Z",
+     "ended_at": "2026-12-20T22:34:34Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "89294eb40ca21d768a5d58b9c8b8ed5580cb10b1",
+     "outcome": "success",
+     "started_at": "2026-12-20T22:34:23Z",
+     "ended_at": "2026-12-20T22:41:43Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "e6fe2c8ce39a86455f070c5ed4c89261f7355898",
+     "outcome": "cancelled",
+     "started_at": "2026-12-20T23:18:54Z",
+     "ended_at": "2026-12-20T23:21:02Z",
+     "failed_jobs": [
+      "Tests passed"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "e6fe2c8ce39a86455f070c5ed4c89261f7355898",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T23:18:54Z",
+     "ended_at": "2026-12-20T23:18:56Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "3a755b1ec1e44b33c42c9d970d9d102e474532d7",
+     "outcome": "success",
+     "started_at": "2026-12-20T23:20:18Z",
+     "ended_at": "2026-12-20T23:27:37Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "3a755b1ec1e44b33c42c9d970d9d102e474532d7",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T23:20:18Z",
+     "ended_at": "2026-12-20T23:20:19Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "3a755b1ec1e44b33c42c9d970d9d102e474532d7",
+     "outcome": "failure",
+     "started_at": "2026-12-21T00:31:16Z",
+     "ended_at": "2026-12-21T00:48:59Z",
+     "failed_jobs": [
+      "Windows / pytest on Windows (shard 1)",
+      "Windows / pytest on Windows (shard 2)",
+      "Windows / pytest on Windows (shard 3)",
+      "Windows / pytest on Windows (shard 4)"
+     ]
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "54fd7fddaa6f36e1cf4de01ed1ef4c58d88e190f",
+     "outcome": "failure",
+     "started_at": "2026-12-21T00:31:21Z",
+     "ended_at": "2026-12-21T00:47:36Z",
+     "failed_jobs": [
+      "Windows / pytest on Windows (shard 1)",
+      "Windows / pytest on Windows (shard 2)",
+      "Windows / pytest on Windows (shard 3)",
+      "Windows / pytest on Windows (shard 4)"
+     ]
+    }
+   ]
+  },
+  {
+   "pull_request_number": 483,
+   "merge_commit": "71eb25d456effca55f54ff88a2626632ade1cb84",
+   "merged_at": "2026-12-21T09:17:24+01:00",
+   "ready_marked_at": "2026-12-20T23:14:45Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "c0111b4f4f623b528069f8836927ea998468f389",
+     "outcome": "skipped",
+     "started_at": "2026-12-19T10:54:33Z",
+     "ended_at": "2026-12-19T10:54:35Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "c0111b4f4f623b528069f8836927ea998468f389",
+     "outcome": "cancelled",
+     "started_at": "2026-12-19T10:54:33Z",
+     "ended_at": "2026-12-19T10:56:59Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "4121c7ade15f8fc817dd5234c42add00187ed993",
+     "outcome": "skipped",
+     "started_at": "2026-12-19T10:56:42Z",
+     "ended_at": "2026-12-19T10:56:43Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "4121c7ade15f8fc817dd5234c42add00187ed993",
+     "outcome": "cancelled",
+     "started_at": "2026-12-19T10:56:42Z",
+     "ended_at": "2026-12-19T11:01:27Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "a6d05bd3ee4d3d838a0e42d7138eed7095575220",
+     "outcome": "skipped",
+     "started_at": "2026-12-19T11:01:11Z",
+     "ended_at": "2026-12-19T11:01:12Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "a6d05bd3ee4d3d838a0e42d7138eed7095575220",
+     "outcome": "success",
+     "started_at": "2026-12-19T11:01:11Z",
+     "ended_at": "2026-12-19T11:20:53Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "d461103405eda69cda0f204a795e0caa1b1ddc9e",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T22:35:20Z",
+     "ended_at": "2026-12-20T22:35:21Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "d461103405eda69cda0f204a795e0caa1b1ddc9e",
+     "outcome": "success",
+     "started_at": "2026-12-20T22:35:20Z",
+     "ended_at": "2026-12-20T22:42:37Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "743d9a5d6a89961ce0012a2fbe9205a039667b36",
+     "outcome": "success",
+     "started_at": "2026-12-20T23:03:08Z",
+     "ended_at": "2026-12-20T23:09:37Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "743d9a5d6a89961ce0012a2fbe9205a039667b36",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T23:03:08Z",
+     "ended_at": "2026-12-20T23:03:09Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "743d9a5d6a89961ce0012a2fbe9205a039667b36",
+     "outcome": "success",
+     "started_at": "2026-12-20T23:14:47Z",
+     "ended_at": "2026-12-20T23:32:05Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "71eb25d456effca55f54ff88a2626632ade1cb84",
+     "outcome": "failure",
+     "started_at": "2026-12-21T08:17:28Z",
+     "ended_at": "2026-12-21T08:33:07Z",
+     "failed_jobs": [
+      "Windows / pytest on Windows (shard 1)",
+      "Windows / pytest on Windows (shard 2)",
+      "Windows / pytest on Windows (shard 3)",
+      "Windows / pytest on Windows (shard 4)"
+     ]
+    }
+   ]
+  },
+  {
+   "pull_request_number": 516,
+   "merge_commit": "7002ce5acfe9700862c33eeb29f772155fd7669f",
+   "merged_at": "2026-12-21T15:55:36+01:00",
+   "ready_marked_at": "2026-12-21T14:55:34Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "2d10c935474a07cf902f345666df92ee869e7c8d",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T14:23:11Z",
+     "ended_at": "2026-12-21T14:23:12Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "2d10c935474a07cf902f345666df92ee869e7c8d",
+     "outcome": "success",
+     "started_at": "2026-12-21T14:23:11Z",
+     "ended_at": "2026-12-21T14:28:58Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "7d1346c1d38ce41a058f6bc810c0f0b584a2e535",
+     "outcome": "success",
+     "started_at": "2026-12-21T14:36:14Z",
+     "ended_at": "2026-12-21T14:42:56Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "7d1346c1d38ce41a058f6bc810c0f0b584a2e535",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T14:36:15Z",
+     "ended_at": "2026-12-21T14:36:16Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "7d1346c1d38ce41a058f6bc810c0f0b584a2e535",
+     "outcome": "success",
+     "started_at": "2026-12-21T14:55:38Z",
+     "ended_at": "2026-12-21T15:12:00Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "7002ce5acfe9700862c33eeb29f772155fd7669f",
+     "outcome": "success",
+     "started_at": "2026-12-21T14:55:40Z",
+     "ended_at": "2026-12-21T15:12:38Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 514,
+   "merge_commit": "535de74a4a2a3b71fb3df75241410c3d3ae10333",
+   "merged_at": "2026-12-21T16:22:48+01:00",
+   "ready_marked_at": "2026-12-21T15:22:46Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "d592fcc42633ec33c3b5dfc736a9081cc69e7127",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T00:38:53Z",
+     "ended_at": "2026-12-21T00:39:02Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "d592fcc42633ec33c3b5dfc736a9081cc69e7127",
+     "outcome": "success",
+     "started_at": "2026-12-21T00:38:53Z",
+     "ended_at": "2026-12-21T00:45:51Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "25a0f2b8bd264e76b1c6fbc0db783a031cad58ed",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T01:04:23Z",
+     "ended_at": "2026-12-21T01:04:24Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "25a0f2b8bd264e76b1c6fbc0db783a031cad58ed",
+     "outcome": "success",
+     "started_at": "2026-12-21T01:04:23Z",
+     "ended_at": "2026-12-21T01:10:47Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "935317319f4047944c607ddf1367bce6b59f2c92",
+     "outcome": "success",
+     "started_at": "2026-12-21T14:56:11Z",
+     "ended_at": "2026-12-21T15:20:55Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "935317319f4047944c607ddf1367bce6b59f2c92",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T14:56:11Z",
+     "ended_at": "2026-12-21T14:56:13Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "935317319f4047944c607ddf1367bce6b59f2c92",
+     "outcome": "success",
+     "started_at": "2026-12-21T15:22:49Z",
+     "ended_at": "2026-12-21T15:40:00Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "535de74a4a2a3b71fb3df75241410c3d3ae10333",
+     "outcome": "success",
+     "started_at": "2026-12-21T15:22:51Z",
+     "ended_at": "2026-12-21T15:40:40Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 517,
+   "merge_commit": "048b74c4bfcb4d0fa165cc1becedac1f9d5a5cc2",
+   "merged_at": "2026-12-21T18:13:11+01:00",
+   "ready_marked_at": "2026-12-21T17:13:09Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "0530e73dea1adc0ec6625dd2fd243cb8a97e9cd1",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T15:33:03Z",
+     "ended_at": "2026-12-21T15:33:04Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "0530e73dea1adc0ec6625dd2fd243cb8a97e9cd1",
+     "outcome": "success",
+     "started_at": "2026-12-21T15:33:03Z",
+     "ended_at": "2026-12-21T15:44:36Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "705657469fc66219aa9c05abdae2ad96226a54f2",
+     "outcome": "success",
+     "started_at": "2026-12-21T15:53:33Z",
+     "ended_at": "2026-12-21T16:01:36Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "705657469fc66219aa9c05abdae2ad96226a54f2",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T15:53:33Z",
+     "ended_at": "2026-12-21T15:53:34Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "1567e46aefc5f69a4bd0ce96c8baab8b24a89da2",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T16:09:55Z",
+     "ended_at": "2026-12-21T16:10:04Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "1567e46aefc5f69a4bd0ce96c8baab8b24a89da2",
+     "outcome": "success",
+     "started_at": "2026-12-21T16:09:55Z",
+     "ended_at": "2026-12-21T16:17:16Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "ee9010c28fb43256fda9bba1b7b8399eadc305bd",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T16:28:44Z",
+     "ended_at": "2026-12-21T16:28:45Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "ee9010c28fb43256fda9bba1b7b8399eadc305bd",
+     "outcome": "success",
+     "started_at": "2026-12-21T16:28:44Z",
+     "ended_at": "2026-12-21T16:34:44Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "141ac783c51c0726542dad571045f9631aafb82a",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T16:51:08Z",
+     "ended_at": "2026-12-21T16:51:15Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "141ac783c51c0726542dad571045f9631aafb82a",
+     "outcome": "success",
+     "started_at": "2026-12-21T16:51:08Z",
+     "ended_at": "2026-12-21T16:58:38Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "141ac783c51c0726542dad571045f9631aafb82a",
+     "outcome": "success",
+     "started_at": "2026-12-21T17:13:12Z",
+     "ended_at": "2026-12-21T17:28:53Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "048b74c4bfcb4d0fa165cc1becedac1f9d5a5cc2",
+     "outcome": "success",
+     "started_at": "2026-12-21T17:13:14Z",
+     "ended_at": "2026-12-21T17:29:06Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 518,
+   "merge_commit": "02b561d96fa414972bb4d612088663fd438cb203",
+   "merged_at": "2026-12-21T18:52:58+01:00",
+   "ready_marked_at": "2026-12-21T17:52:56Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "32b4bcec1bf76a3f88f9292750f231a58544dc5e",
+     "outcome": "cancelled",
+     "started_at": "2026-12-21T17:17:42Z",
+     "ended_at": "2026-12-21T17:19:18Z",
+     "failed_jobs": [
+      "Tests passed"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "32b4bcec1bf76a3f88f9292750f231a58544dc5e",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T17:17:42Z",
+     "ended_at": "2026-12-21T17:17:43Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "22b0e90adeb2dc2a7cf25da1d619dc2180fd2a47",
+     "outcome": "cancelled",
+     "started_at": "2026-12-21T17:18:58Z",
+     "ended_at": "2026-12-21T17:24:18Z",
+     "failed_jobs": [
+      "Tests passed"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "22b0e90adeb2dc2a7cf25da1d619dc2180fd2a47",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T17:18:58Z",
+     "ended_at": "2026-12-21T17:18:59Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "ff9946bd4c8bfbe9d30b33998a180431a41b5196",
+     "outcome": "success",
+     "started_at": "2026-12-21T17:23:51Z",
+     "ended_at": "2026-12-21T17:32:50Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "ff9946bd4c8bfbe9d30b33998a180431a41b5196",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T17:23:51Z",
+     "ended_at": "2026-12-21T17:23:52Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "ff9946bd4c8bfbe9d30b33998a180431a41b5196",
+     "outcome": "success",
+     "started_at": "2026-12-21T17:52:59Z",
+     "ended_at": "2026-12-21T18:11:41Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "02b561d96fa414972bb4d612088663fd438cb203",
+     "outcome": "success",
+     "started_at": "2026-12-21T17:53:02Z",
+     "ended_at": "2026-12-21T18:07:48Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 519,
+   "merge_commit": "fd237cf144cd0dde18911b784c91ca91b3b33b53",
+   "merged_at": "2026-12-21T19:15:01+01:00",
+   "ready_marked_at": "2026-12-21T18:14:59Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "ba089778702b2f762810e2d520634fbd08e6f9ec",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T17:53:52Z",
+     "ended_at": "2026-12-21T17:53:53Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "ba089778702b2f762810e2d520634fbd08e6f9ec",
+     "outcome": "success",
+     "started_at": "2026-12-21T17:53:52Z",
+     "ended_at": "2026-12-21T18:11:49Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "ba089778702b2f762810e2d520634fbd08e6f9ec",
+     "outcome": "success",
+     "started_at": "2026-12-21T18:15:02Z",
+     "ended_at": "2026-12-21T18:30:46Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "fd237cf144cd0dde18911b784c91ca91b3b33b53",
+     "outcome": "success",
+     "started_at": "2026-12-21T18:15:04Z",
+     "ended_at": "2026-12-21T18:32:21Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 520,
+   "merge_commit": "4d8a7b91fb518b7cf983afbd9a859653c8ca772f",
+   "merged_at": "2026-12-21T20:09:45+01:00",
+   "ready_marked_at": "2026-12-21T19:09:44Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "6405ddae947d62a707415d546caf04b99b6691ad",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T18:20:06Z",
+     "ended_at": "2026-12-21T18:20:14Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "6405ddae947d62a707415d546caf04b99b6691ad",
+     "outcome": "success",
+     "started_at": "2026-12-21T18:20:06Z",
+     "ended_at": "2026-12-21T18:40:03Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "7d364d3f548495265e1260634f071e87fae081b2",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T18:47:04Z",
+     "ended_at": "2026-12-21T18:47:05Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "7d364d3f548495265e1260634f071e87fae081b2",
+     "outcome": "success",
+     "started_at": "2026-12-21T18:47:04Z",
+     "ended_at": "2026-12-21T18:52:46Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "7d364d3f548495265e1260634f071e87fae081b2",
+     "outcome": "success",
+     "started_at": "2026-12-21T19:09:47Z",
+     "ended_at": "2026-12-21T19:27:02Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "4d8a7b91fb518b7cf983afbd9a859653c8ca772f",
+     "outcome": "success",
+     "started_at": "2026-12-21T19:09:49Z",
+     "ended_at": "2026-12-21T19:27:11Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 521,
+   "merge_commit": "e59fc87a6ddad98be296d782f044fcce54637df2",
+   "merged_at": "2026-12-21T21:27:41+01:00",
+   "ready_marked_at": "2026-12-21T20:27:39Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "822fbca59614da5b70dcc4e7e4258d3dbd55e590",
+     "outcome": "success",
+     "started_at": "2026-12-21T19:13:21Z",
+     "ended_at": "2026-12-21T19:26:48Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "822fbca59614da5b70dcc4e7e4258d3dbd55e590",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T19:13:21Z",
+     "ended_at": "2026-12-21T19:13:22Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "66a6710eb2f3e51a35ef304548bfea1785029e39",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T19:39:12Z",
+     "ended_at": "2026-12-21T19:39:13Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "66a6710eb2f3e51a35ef304548bfea1785029e39",
+     "outcome": "success",
+     "started_at": "2026-12-21T19:39:12Z",
+     "ended_at": "2026-12-21T19:46:25Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "fc11a1792638b852588e54eb4f141786914d8e61",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T20:07:05Z",
+     "ended_at": "2026-12-21T20:07:06Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "fc11a1792638b852588e54eb4f141786914d8e61",
+     "outcome": "success",
+     "started_at": "2026-12-21T20:07:05Z",
+     "ended_at": "2026-12-21T20:14:01Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "fc11a1792638b852588e54eb4f141786914d8e61",
+     "outcome": "success",
+     "started_at": "2026-12-21T20:27:42Z",
+     "ended_at": "2026-12-21T20:45:23Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "e59fc87a6ddad98be296d782f044fcce54637df2",
+     "outcome": "success",
+     "started_at": "2026-12-21T20:27:44Z",
+     "ended_at": "2026-12-21T20:45:05Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 524,
+   "merge_commit": "395ba59d846bbbf04af783b747614a509694fb1b",
+   "merged_at": "2026-12-21T23:00:53+01:00",
+   "ready_marked_at": "2026-12-21T21:41:59Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "1942f94186e393463d23e651b3a0fbb01669ec20",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T21:18:18Z",
+     "ended_at": "2026-12-21T21:18:19Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "1942f94186e393463d23e651b3a0fbb01669ec20",
+     "outcome": "success",
+     "started_at": "2026-12-21T21:18:18Z",
+     "ended_at": "2026-12-21T21:29:58Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "1942f94186e393463d23e651b3a0fbb01669ec20",
+     "outcome": "success",
+     "started_at": "2026-12-21T21:42:03Z",
+     "ended_at": "2026-12-21T21:59:44Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "395ba59d846bbbf04af783b747614a509694fb1b",
+     "outcome": "success",
+     "started_at": "2026-12-21T22:00:57Z",
+     "ended_at": "2026-12-21T22:15:53Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 522,
+   "merge_commit": "7200a4fdf4269b8cbdcd43966151e59da913e8d6",
+   "merged_at": "2026-12-21T23:43:13+01:00",
+   "ready_marked_at": "2026-12-21T22:43:11Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "8835dd691ed51597979ba8796117190c274be361",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T20:36:33Z",
+     "ended_at": "2026-12-21T20:36:44Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "8835dd691ed51597979ba8796117190c274be361",
+     "outcome": "cancelled",
+     "started_at": "2026-12-21T20:36:33Z",
+     "ended_at": "2026-12-21T20:45:32Z",
+     "failed_jobs": [
+      "Tests passed",
+      "pytest on Python 3.12 (lowest-direct versions) / pytest (shard 0)",
+      "pytest on Python 3.12 (lowest-direct versions) / pytest (shard 3)",
+      "pytest on Python 3.13 (locked versions) / pytest (shard 0)",
+      "pytest on Python 3.13 (locked versions) / pytest (shard 1)",
+      "pytest on Python 3.13 (locked versions) / pytest (shard 2)",
+      "pytest on Python 3.13 (locked versions) / pytest (shard 3)"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "0e0eb4178833ccb6caa5ce9de9c897b52de335e4",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T20:45:03Z",
+     "ended_at": "2026-12-21T20:45:04Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "0e0eb4178833ccb6caa5ce9de9c897b52de335e4",
+     "outcome": "success",
+     "started_at": "2026-12-21T20:45:03Z",
+     "ended_at": "2026-12-21T20:52:50Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "4d70cdc059dd43ec4e99270084b29d04d22fac78",
+     "outcome": "success",
+     "started_at": "2026-12-21T20:54:19Z",
+     "ended_at": "2026-12-21T21:03:57Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "4d70cdc059dd43ec4e99270084b29d04d22fac78",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T20:54:19Z",
+     "ended_at": "2026-12-21T20:54:27Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "605e7d78fa4dfcbf89f4aaab33f0243512e1f318",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T21:24:34Z",
+     "ended_at": "2026-12-21T21:24:41Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "605e7d78fa4dfcbf89f4aaab33f0243512e1f318",
+     "outcome": "success",
+     "started_at": "2026-12-21T21:24:34Z",
+     "ended_at": "2026-12-21T21:32:53Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "c03a138f8becbce0af12d35c61c66c1a74e30cbe",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T21:53:46Z",
+     "ended_at": "2026-12-21T21:53:48Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "c03a138f8becbce0af12d35c61c66c1a74e30cbe",
+     "outcome": "success",
+     "started_at": "2026-12-21T21:53:46Z",
+     "ended_at": "2026-12-21T22:00:19Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "99c8a40564af2f261320112a280c8d31506f4aa8",
+     "outcome": "success",
+     "started_at": "2026-12-21T22:01:58Z",
+     "ended_at": "2026-12-21T22:16:53Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "99c8a40564af2f261320112a280c8d31506f4aa8",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T22:01:58Z",
+     "ended_at": "2026-12-21T22:01:59Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "99c8a40564af2f261320112a280c8d31506f4aa8",
+     "outcome": "cancelled",
+     "started_at": "2026-12-21T22:43:13Z",
+     "ended_at": "2026-12-21T22:53:28Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "7200a4fdf4269b8cbdcd43966151e59da913e8d6",
+     "outcome": "success",
+     "started_at": "2026-12-21T22:43:17Z",
+     "ended_at": "2026-12-21T23:01:49Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 505,
+   "merge_commit": "6ae50ce962ffc4f605939874f17ee0e29570aa9c",
+   "merged_at": "2026-12-22T00:08:50+01:00",
+   "ready_marked_at": "2026-12-21T23:08:48Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "28126ca6503d5d06378e512ee9a71c6788ccd792",
+     "outcome": "success",
+     "started_at": "2026-12-20T19:56:09Z",
+     "ended_at": "2026-12-20T20:07:58Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "28126ca6503d5d06378e512ee9a71c6788ccd792",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T19:56:09Z",
+     "ended_at": "2026-12-20T19:56:10Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "5a2d00f7633aaaca6880ad7b6eb1ac6f3f5dbbdc",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T20:17:29Z",
+     "ended_at": "2026-12-20T20:17:38Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "5a2d00f7633aaaca6880ad7b6eb1ac6f3f5dbbdc",
+     "outcome": "success",
+     "started_at": "2026-12-20T20:17:29Z",
+     "ended_at": "2026-12-20T20:24:25Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "8fe4e306de86ea536d1c2a551c4702b4ed5e94da",
+     "outcome": "failure",
+     "started_at": "2026-12-20T20:31:06Z",
+     "ended_at": "2026-12-20T20:37:30Z",
+     "failed_jobs": [
+      "Tests passed",
+      "pytest on Python 3.12 (uv sync --resolution lowest-direct, shard 0)"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "8fe4e306de86ea536d1c2a551c4702b4ed5e94da",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T20:31:06Z",
+     "ended_at": "2026-12-20T20:31:08Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "8c2f9a0e5f2075566e76061d8df9226926a3be1c",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T20:44:40Z",
+     "ended_at": "2026-12-20T20:44:48Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "8c2f9a0e5f2075566e76061d8df9226926a3be1c",
+     "outcome": "success",
+     "started_at": "2026-12-20T20:44:40Z",
+     "ended_at": "2026-12-20T20:51:46Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "c74441b846ce88cc205582bec82aec28b11668d4",
+     "outcome": "success",
+     "started_at": "2026-12-20T21:16:10Z",
+     "ended_at": "2026-12-20T21:33:01Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "c74441b846ce88cc205582bec82aec28b11668d4",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T21:16:10Z",
+     "ended_at": "2026-12-20T21:16:11Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "25da1aa1b6f5928e8cfd78f8de7fa0aee7dc0317",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T22:46:15Z",
+     "ended_at": "2026-12-21T22:46:16Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "25da1aa1b6f5928e8cfd78f8de7fa0aee7dc0317",
+     "outcome": "success",
+     "started_at": "2026-12-21T22:46:15Z",
+     "ended_at": "2026-12-21T23:06:26Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "25da1aa1b6f5928e8cfd78f8de7fa0aee7dc0317",
+     "outcome": "cancelled",
+     "started_at": "2026-12-21T23:08:50Z",
+     "ended_at": "2026-12-21T23:09:08Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "6ae50ce962ffc4f605939874f17ee0e29570aa9c",
+     "outcome": "cancelled",
+     "started_at": "2026-12-21T23:08:53Z",
+     "ended_at": "2026-12-21T23:17:21Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 508,
+   "merge_commit": "11038acdf86bc0c9e15e17a84b339ab8658d32de",
+   "merged_at": "2026-12-22T00:16:57+01:00",
+   "ready_marked_at": "2026-12-21T23:16:56Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "716ae36a33f92afeeaba1855a11429503335a3e6",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T20:48:55Z",
+     "ended_at": "2026-12-20T20:48:56Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "716ae36a33f92afeeaba1855a11429503335a3e6",
+     "outcome": "success",
+     "started_at": "2026-12-20T20:48:55Z",
+     "ended_at": "2026-12-20T20:55:10Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "c9ed367631ca641285b61491f3c4aa45a2d80cf3",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T21:19:42Z",
+     "ended_at": "2026-12-20T21:19:53Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "c9ed367631ca641285b61491f3c4aa45a2d80cf3",
+     "outcome": "cancelled",
+     "started_at": "2026-12-20T21:19:42Z",
+     "ended_at": "2026-12-20T21:31:24Z",
+     "failed_jobs": [
+      "Tests passed",
+      "pytest on Python 3.13 (locked versions) / pytest (shard 0)",
+      "pytest on Python 3.13 (locked versions) / pytest (shard 2)"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "38fec534e6666c8e30a1be38a299397a16f64d73",
+     "outcome": "success",
+     "started_at": "2026-12-20T21:30:38Z",
+     "ended_at": "2026-12-20T21:39:00Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "38fec534e6666c8e30a1be38a299397a16f64d73",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T21:30:38Z",
+     "ended_at": "2026-12-20T21:30:49Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "599765aef12aa07d1e6ceced5f05d04a5419e2f6",
+     "outcome": "success",
+     "started_at": "2026-12-20T23:01:46Z",
+     "ended_at": "2026-12-20T23:08:33Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "599765aef12aa07d1e6ceced5f05d04a5419e2f6",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T23:01:46Z",
+     "ended_at": "2026-12-20T23:01:57Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "7da942f537e8c5a1f53d5c1d12671be674229ecf",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T22:46:23Z",
+     "ended_at": "2026-12-21T22:46:24Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "7da942f537e8c5a1f53d5c1d12671be674229ecf",
+     "outcome": "success",
+     "started_at": "2026-12-21T22:46:23Z",
+     "ended_at": "2026-12-21T23:12:16Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "7da942f537e8c5a1f53d5c1d12671be674229ecf",
+     "outcome": "cancelled",
+     "started_at": "2026-12-21T23:16:58Z",
+     "ended_at": "2026-12-21T23:17:12Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "11038acdf86bc0c9e15e17a84b339ab8658d32de",
+     "outcome": "success",
+     "started_at": "2026-12-21T23:17:01Z",
+     "ended_at": "2026-12-21T23:36:16Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 506,
+   "merge_commit": "1ebde3173e1f1809f84e8a4a242852323e3a657d",
+   "merged_at": "2026-12-22T00:36:14+01:00",
+   "ready_marked_at": "2026-12-21T23:36:12Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "82edc805ff8d6e504b271de450e533f11d8c07a3",
+     "outcome": "success",
+     "started_at": "2026-12-20T19:59:00Z",
+     "ended_at": "2026-12-20T20:11:38Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "82edc805ff8d6e504b271de450e533f11d8c07a3",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T19:59:00Z",
+     "ended_at": "2026-12-20T19:59:01Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "5c35168ab679c8fc52070864b65e33fdbbf60624",
+     "outcome": "success",
+     "started_at": "2026-12-20T20:13:37Z",
+     "ended_at": "2026-12-20T20:21:58Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "5c35168ab679c8fc52070864b65e33fdbbf60624",
+     "outcome": "skipped",
+     "started_at": "2026-12-20T20:13:37Z",
+     "ended_at": "2026-12-20T20:13:38Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "61e04efb94ac5417fb8ba40cd4de126e4f71034b",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T22:46:19Z",
+     "ended_at": "2026-12-21T22:46:20Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "61e04efb94ac5417fb8ba40cd4de126e4f71034b",
+     "outcome": "success",
+     "started_at": "2026-12-21T22:46:19Z",
+     "ended_at": "2026-12-21T23:14:04Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "384b64526d7657990f16a2c9a4a195247dc79ef9",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T23:14:34Z",
+     "ended_at": "2026-12-21T23:14:43Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "384b64526d7657990f16a2c9a4a195247dc79ef9",
+     "outcome": "cancelled",
+     "started_at": "2026-12-21T23:14:34Z",
+     "ended_at": "2026-12-21T23:16:41Z",
+     "failed_jobs": [
+      "Tests passed"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "003dd1a3a74bdbce8ba29341644560de12b9e32e",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T23:16:12Z",
+     "ended_at": "2026-12-21T23:16:13Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "003dd1a3a74bdbce8ba29341644560de12b9e32e",
+     "outcome": "success",
+     "started_at": "2026-12-21T23:16:12Z",
+     "ended_at": "2026-12-21T23:25:09Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "003dd1a3a74bdbce8ba29341644560de12b9e32e",
+     "outcome": "cancelled",
+     "started_at": "2026-12-21T23:36:15Z",
+     "ended_at": "2026-12-21T23:36:30Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "1ebde3173e1f1809f84e8a4a242852323e3a657d",
+     "outcome": "success",
+     "started_at": "2026-12-21T23:36:18Z",
+     "ended_at": "2026-12-21T23:55:55Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 525,
+   "merge_commit": "3bd828f66d1bb9abaaa635cd3ba794660efd18c6",
+   "merged_at": "2026-12-22T01:21:58+01:00",
+   "ready_marked_at": "2026-12-22T00:21:56Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "2e05c7c06df4e0c4a0cfb77b99e189a45b3f9e7f",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T23:25:35Z",
+     "ended_at": "2026-12-21T23:25:36Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "2e05c7c06df4e0c4a0cfb77b99e189a45b3f9e7f",
+     "outcome": "cancelled",
+     "started_at": "2026-12-21T23:25:35Z",
+     "ended_at": "2026-12-21T23:44:09Z",
+     "failed_jobs": [
+      "Tests passed"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "0a15dc5d0ec5afc1253827813b654a37e2c159c6",
+     "outcome": "success",
+     "started_at": "2026-12-21T23:37:31Z",
+     "ended_at": "2026-12-21T23:58:57Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "0a15dc5d0ec5afc1253827813b654a37e2c159c6",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T23:37:31Z",
+     "ended_at": "2026-12-21T23:37:33Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "0a15dc5d0ec5afc1253827813b654a37e2c159c6",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T00:21:58Z",
+     "ended_at": "2026-12-22T00:22:17Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "3bd828f66d1bb9abaaa635cd3ba794660efd18c6",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T00:22:01Z",
+     "ended_at": "2026-12-22T00:22:30Z",
+     "failed_jobs": [
+      "Tests passed"
+     ]
+    }
+   ]
+  },
+  {
+   "pull_request_number": 526,
+   "merge_commit": "b8c2c1e29d95589e8de4ca7ec283c778a509af84",
+   "merged_at": "2026-12-22T01:22:02+01:00",
+   "ready_marked_at": "2026-12-22T00:22:00Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "d6aee556d6c52637160e07e2f2dddc08ea418536",
+     "outcome": "success",
+     "started_at": "2026-12-21T23:29:04Z",
+     "ended_at": "2026-12-21T23:45:38Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "d6aee556d6c52637160e07e2f2dddc08ea418536",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T23:29:04Z",
+     "ended_at": "2026-12-21T23:29:05Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "d6aee556d6c52637160e07e2f2dddc08ea418536",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T00:22:03Z",
+     "ended_at": "2026-12-22T00:22:13Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "b8c2c1e29d95589e8de4ca7ec283c778a509af84",
+     "outcome": "success",
+     "started_at": "2026-12-22T00:22:05Z",
+     "ended_at": "2026-12-22T00:38:39Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 528,
+   "merge_commit": "c6cea071e34bbdb6db6409305b3358ab0edc8930",
+   "merged_at": "2026-12-22T01:53:11+01:00",
+   "ready_marked_at": "2026-12-22T00:53:09Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "187a99fa61dfc5e9cc9554244258971ad46e40ae",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T00:27:41Z",
+     "ended_at": "2026-12-22T00:27:51Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "187a99fa61dfc5e9cc9554244258971ad46e40ae",
+     "outcome": "success",
+     "started_at": "2026-12-22T00:27:41Z",
+     "ended_at": "2026-12-22T00:51:53Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "187a99fa61dfc5e9cc9554244258971ad46e40ae",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T00:53:13Z",
+     "ended_at": "2026-12-22T00:53:24Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "c6cea071e34bbdb6db6409305b3358ab0edc8930",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T00:53:14Z",
+     "ended_at": "2026-12-22T01:13:06Z",
+     "failed_jobs": [
+      "Tests passed"
+     ]
+    }
+   ]
+  },
+  {
+   "pull_request_number": 529,
+   "merge_commit": "9e66eaac42cd89a4793d36b8b7f202285a11c3e0",
+   "merged_at": "2026-12-22T02:07:32+01:00",
+   "ready_marked_at": "2026-12-22T01:07:31Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "a10a5910c27f831d96e2eb3b0b02b44e47763346",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T00:30:00Z",
+     "ended_at": "2026-12-22T00:48:26Z",
+     "failed_jobs": [
+      "Tests passed"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "a10a5910c27f831d96e2eb3b0b02b44e47763346",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T00:30:01Z",
+     "ended_at": "2026-12-22T00:30:02Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "06b599fcc2df4fa2a9822730c30812ee24cd345a",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T00:48:00Z",
+     "ended_at": "2026-12-22T00:48:01Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "06b599fcc2df4fa2a9822730c30812ee24cd345a",
+     "outcome": "success",
+     "started_at": "2026-12-22T00:48:00Z",
+     "ended_at": "2026-12-22T00:56:48Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "06b599fcc2df4fa2a9822730c30812ee24cd345a",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T01:07:33Z",
+     "ended_at": "2026-12-22T01:08:05Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "9e66eaac42cd89a4793d36b8b7f202285a11c3e0",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T01:07:35Z",
+     "ended_at": "2026-12-22T01:26:51Z",
+     "failed_jobs": [
+      "Tests passed"
+     ]
+    }
+   ]
+  },
+  {
+   "pull_request_number": 527,
+   "merge_commit": "f9e9fa1b29ca643f95d7e3ce93cffa42b1624bba",
+   "merged_at": "2026-12-22T02:26:21+01:00",
+   "ready_marked_at": "2026-12-22T01:26:19Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "563234fce96dd1fe61b8544df2737a3b7497674d",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T00:26:06Z",
+     "ended_at": "2026-12-22T00:26:14Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "563234fce96dd1fe61b8544df2737a3b7497674d",
+     "outcome": "success",
+     "started_at": "2026-12-22T00:26:06Z",
+     "ended_at": "2026-12-22T00:47:15Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "78579ad6ebe73337f9804a475c7e39b0c4366ede",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T00:54:42Z",
+     "ended_at": "2026-12-22T00:54:52Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "78579ad6ebe73337f9804a475c7e39b0c4366ede",
+     "outcome": "success",
+     "started_at": "2026-12-22T00:54:42Z",
+     "ended_at": "2026-12-22T01:21:44Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "78579ad6ebe73337f9804a475c7e39b0c4366ede",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T01:26:22Z",
+     "ended_at": "2026-12-22T01:27:32Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "f9e9fa1b29ca643f95d7e3ce93cffa42b1624bba",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T01:26:25Z",
+     "ended_at": "2026-12-22T01:26:46Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 530,
+   "merge_commit": "b43c1e8df2c37ed014e4b9ccff3ffc8c24be31f9",
+   "merged_at": "2026-12-22T02:26:41+01:00",
+   "ready_marked_at": "2026-12-22T01:26:40Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "a7659d62169e2d22d8357d502f6c0017c615542b",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T00:57:36Z",
+     "ended_at": "2026-12-22T00:57:46Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "a7659d62169e2d22d8357d502f6c0017c615542b",
+     "outcome": "success",
+     "started_at": "2026-12-22T00:57:36Z",
+     "ended_at": "2026-12-22T01:19:00Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "a7659d62169e2d22d8357d502f6c0017c615542b",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T01:26:42Z",
+     "ended_at": "2026-12-22T01:27:31Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "b43c1e8df2c37ed014e4b9ccff3ffc8c24be31f9",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T01:26:44Z",
+     "ended_at": "2026-12-22T01:27:04Z",
+     "failed_jobs": [
+      "Tests passed"
+     ]
+    }
+   ]
+  },
+  {
+   "pull_request_number": 531,
+   "merge_commit": "e4e9f2eae68be5c420b0d5c655334d074f84c7ff",
+   "merged_at": "2026-12-22T02:26:50+01:00",
+   "ready_marked_at": "2026-12-22T01:26:49Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "26d8dd67be3c9dc5d8eee7da2ad51cd99638624d",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T00:57:38Z",
+     "ended_at": "2026-12-22T00:57:39Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "26d8dd67be3c9dc5d8eee7da2ad51cd99638624d",
+     "outcome": "success",
+     "started_at": "2026-12-22T00:57:38Z",
+     "ended_at": "2026-12-22T01:25:38Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "26d8dd67be3c9dc5d8eee7da2ad51cd99638624d",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T01:26:51Z",
+     "ended_at": "2026-12-22T01:27:24Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "e4e9f2eae68be5c420b0d5c655334d074f84c7ff",
+     "outcome": "success",
+     "started_at": "2026-12-22T01:26:53Z",
+     "ended_at": "2026-12-22T01:43:57Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 532,
+   "merge_commit": "c1e4bd20a7d6e922971340e0423a4695700d4427",
+   "merged_at": "2026-12-22T04:03:50+01:00",
+   "ready_marked_at": "2026-12-22T03:03:48Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "d4ea23649df551adee87f1677c9ee7876172ea7d",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T01:47:40Z",
+     "ended_at": "2026-12-22T01:47:47Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "d4ea23649df551adee87f1677c9ee7876172ea7d",
+     "outcome": "success",
+     "started_at": "2026-12-22T01:47:40Z",
+     "ended_at": "2026-12-22T01:54:55Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "d4ea23649df551adee87f1677c9ee7876172ea7d",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T03:03:51Z",
+     "ended_at": "2026-12-22T03:04:14Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "c1e4bd20a7d6e922971340e0423a4695700d4427",
+     "outcome": "success",
+     "started_at": "2026-12-22T03:03:53Z",
+     "ended_at": "2026-12-22T03:23:12Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 533,
+   "merge_commit": "8a4c2d236816af49430dafe83fdb81207c05ae01",
+   "merged_at": "2026-12-22T04:28:22+01:00",
+   "ready_marked_at": "2026-12-22T03:28:21Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "63dbea2e5223a0afe1cb4afc1b2e6b333c80608b",
+     "outcome": "failure",
+     "started_at": "2026-12-22T01:56:45Z",
+     "ended_at": "2026-12-22T02:03:05Z",
+     "failed_jobs": [
+      "Tests passed",
+      "pytest on Python 3.12 (lowest-direct versions) / pytest (shard 0)",
+      "pytest on Python 3.13 (locked versions) / pytest (shard 0)"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "63dbea2e5223a0afe1cb4afc1b2e6b333c80608b",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T01:56:45Z",
+     "ended_at": "2026-12-22T01:56:46Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "62a848a51c52171a39e9e341348a9c68899f0da9",
+     "outcome": "success",
+     "started_at": "2026-12-22T02:11:45Z",
+     "ended_at": "2026-12-22T02:18:07Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "62a848a51c52171a39e9e341348a9c68899f0da9",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T02:11:45Z",
+     "ended_at": "2026-12-22T02:11:46Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "e96e662e80db38150fd0d07c4092df4b69c7e8ad",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T03:08:20Z",
+     "ended_at": "2026-12-22T03:08:31Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "e96e662e80db38150fd0d07c4092df4b69c7e8ad",
+     "outcome": "success",
+     "started_at": "2026-12-22T03:08:20Z",
+     "ended_at": "2026-12-22T03:15:59Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "e96e662e80db38150fd0d07c4092df4b69c7e8ad",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T03:28:26Z",
+     "ended_at": "2026-12-22T03:28:46Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "8a4c2d236816af49430dafe83fdb81207c05ae01",
+     "outcome": "success",
+     "started_at": "2026-12-22T03:28:25Z",
+     "ended_at": "2026-12-22T03:46:25Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 534,
+   "merge_commit": "737f7362a2b00855fc20077497bbb01327ef66a5",
+   "merged_at": "2026-12-22T05:34:05+01:00",
+   "ready_marked_at": "2026-12-22T04:34:03Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "c1ed4078ce7655e399f416406366d2c5c7214061",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T03:30:23Z",
+     "ended_at": "2026-12-22T03:30:25Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "c1ed4078ce7655e399f416406366d2c5c7214061",
+     "outcome": "success",
+     "started_at": "2026-12-22T03:30:23Z",
+     "ended_at": "2026-12-22T03:40:23Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "a8106b9ed6956ea6597b6e92832f7be932c7b1aa",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T04:01:49Z",
+     "ended_at": "2026-12-22T04:02:00Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "a8106b9ed6956ea6597b6e92832f7be932c7b1aa",
+     "outcome": "success",
+     "started_at": "2026-12-22T04:01:49Z",
+     "ended_at": "2026-12-22T04:22:42Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "a8106b9ed6956ea6597b6e92832f7be932c7b1aa",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T04:34:05Z",
+     "ended_at": "2026-12-22T04:34:29Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "737f7362a2b00855fc20077497bbb01327ef66a5",
+     "outcome": "failure",
+     "started_at": "2026-12-22T04:34:08Z",
+     "ended_at": "2026-12-22T04:55:39Z",
+     "failed_jobs": [
+      "Windows / pytest on Windows (shard 4)"
+     ]
+    }
+   ]
+  },
+  {
+   "pull_request_number": 537,
+   "merge_commit": "8c282eb96c6d285bac9696f0e696b270381a4756",
+   "merged_at": "2026-12-22T10:21:37+01:00",
+   "ready_marked_at": "2026-12-22T09:21:30Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "9e2ee197f2b6cc63c00e5ae4e055e8418bc800eb",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T07:57:26Z",
+     "ended_at": "2026-12-22T07:57:27Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "9e2ee197f2b6cc63c00e5ae4e055e8418bc800eb",
+     "outcome": "success",
+     "started_at": "2026-12-22T07:57:26Z",
+     "ended_at": "2026-12-22T08:03:33Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "9e2ee197f2b6cc63c00e5ae4e055e8418bc800eb",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T09:21:33Z",
+     "ended_at": "2026-12-22T09:22:03Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "8c282eb96c6d285bac9696f0e696b270381a4756",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T09:21:41Z",
+     "ended_at": "2026-12-22T09:22:28Z",
+     "failed_jobs": [
+      "Tests passed"
+     ]
+    }
+   ]
+  },
+  {
+   "pull_request_number": 538,
+   "merge_commit": "467ce613716772a0dcd5f677a9c65fe313f01818",
+   "merged_at": "2026-12-22T10:22:08+01:00",
+   "ready_marked_at": "2026-12-22T09:22:01Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "4d11746b9d8067576c9aa4510be90f060bff6eae",
+     "outcome": "success",
+     "started_at": "2026-12-22T08:45:26Z",
+     "ended_at": "2026-12-22T08:51:54Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "4d11746b9d8067576c9aa4510be90f060bff6eae",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T08:45:26Z",
+     "ended_at": "2026-12-22T08:45:27Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "4d11746b9d8067576c9aa4510be90f060bff6eae",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T09:22:04Z",
+     "ended_at": "2026-12-22T09:22:34Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "467ce613716772a0dcd5f677a9c65fe313f01818",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T09:22:12Z",
+     "ended_at": "2026-12-22T09:22:57Z",
+     "failed_jobs": [
+      "Tests passed"
+     ]
+    }
+   ]
+  },
+  {
+   "pull_request_number": 539,
+   "merge_commit": "732881a2a4505a261a5069a02031f6e59db8302d",
+   "merged_at": "2026-12-22T10:22:39+01:00",
+   "ready_marked_at": "2026-12-22T09:22:32Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "947c4bfd0b3ed2debecb7c5bb29c9bd43e88bc7c",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T09:01:36Z",
+     "ended_at": "2026-12-22T09:01:38Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "947c4bfd0b3ed2debecb7c5bb29c9bd43e88bc7c",
+     "outcome": "success",
+     "started_at": "2026-12-22T09:01:36Z",
+     "ended_at": "2026-12-22T09:08:21Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "947c4bfd0b3ed2debecb7c5bb29c9bd43e88bc7c",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T09:22:35Z",
+     "ended_at": "2026-12-22T09:23:07Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "732881a2a4505a261a5069a02031f6e59db8302d",
+     "outcome": "success",
+     "started_at": "2026-12-22T09:22:42Z",
+     "ended_at": "2026-12-22T09:40:24Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 536,
+   "merge_commit": "de82ea2520fa565358caae6a2cad2eac87efc9c7",
+   "merged_at": "2026-12-22T10:51:30+01:00",
+   "ready_marked_at": "2026-12-22T09:51:23Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "d3a044fffd4ed525ffe13a3b4a7db5f1735f6c27",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T05:08:42Z",
+     "ended_at": "2026-12-22T05:08:44Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "d3a044fffd4ed525ffe13a3b4a7db5f1735f6c27",
+     "outcome": "success",
+     "started_at": "2026-12-22T05:08:42Z",
+     "ended_at": "2026-12-22T05:14:47Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "bc9e4a83122c7fd4ee6a353f5a7c6d64f7ea37f0",
+     "outcome": "success",
+     "started_at": "2026-12-22T05:37:41Z",
+     "ended_at": "2026-12-22T05:45:36Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "bc9e4a83122c7fd4ee6a353f5a7c6d64f7ea37f0",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T05:37:41Z",
+     "ended_at": "2026-12-22T05:37:50Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "1bacf89a1280c21f27f6be84e4762d4a5c120bf4",
+     "outcome": "success",
+     "started_at": "2026-12-22T09:35:01Z",
+     "ended_at": "2026-12-22T09:41:12Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "1bacf89a1280c21f27f6be84e4762d4a5c120bf4",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T09:35:01Z",
+     "ended_at": "2026-12-22T09:35:02Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "1bacf89a1280c21f27f6be84e4762d4a5c120bf4",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T09:51:26Z",
+     "ended_at": "2026-12-22T09:51:54Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "de82ea2520fa565358caae6a2cad2eac87efc9c7",
+     "outcome": "success",
+     "started_at": "2026-12-22T09:51:34Z",
+     "ended_at": "2026-12-22T10:10:23Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 485,
+   "merge_commit": "041e7226b1a2b7914eaf7f0439e1f7d91026a588",
+   "merged_at": "2026-12-22T11:41:06+01:00",
+   "ready_marked_at": "2026-12-22T00:34:59Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "516a40398ef4c28a1c73f15d1e8f249126c255ca",
+     "outcome": "success",
+     "started_at": "2026-12-19T13:10:40Z",
+     "ended_at": "2026-12-19T13:30:09Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "516a40398ef4c28a1c73f15d1e8f249126c255ca",
+     "outcome": "skipped",
+     "started_at": "2026-12-19T13:10:40Z",
+     "ended_at": "2026-12-19T13:10:41Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "3f2e903d18cf2594c24964c6808120f56b926023",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T22:29:24Z",
+     "ended_at": "2026-12-21T22:29:25Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "3f2e903d18cf2594c24964c6808120f56b926023",
+     "outcome": "success",
+     "started_at": "2026-12-21T22:29:24Z",
+     "ended_at": "2026-12-21T22:36:21Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "6a8990c6b183d993a1154ba6d8e345f48819e86f",
+     "outcome": "success",
+     "started_at": "2026-12-21T23:39:55Z",
+     "ended_at": "2026-12-22T00:00:42Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "6a8990c6b183d993a1154ba6d8e345f48819e86f",
+     "outcome": "skipped",
+     "started_at": "2026-12-21T23:39:55Z",
+     "ended_at": "2026-12-21T23:39:56Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "428395d69a8a2ef64fba6da9216cd04c6a06682e",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T00:18:43Z",
+     "ended_at": "2026-12-22T00:18:52Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "428395d69a8a2ef64fba6da9216cd04c6a06682e",
+     "outcome": "success",
+     "started_at": "2026-12-22T00:18:43Z",
+     "ended_at": "2026-12-22T00:25:09Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "428395d69a8a2ef64fba6da9216cd04c6a06682e",
+     "outcome": "failure",
+     "started_at": "2026-12-22T00:35:01Z",
+     "ended_at": "2026-12-22T00:56:40Z",
+     "failed_jobs": [
+      "Windows / pytest on Windows (shard 2)",
+      "Windows / pytest on Windows (shard 3)"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "ff3eaada15e349b15710c21695fe8fa95bdec9ad",
+     "outcome": "success",
+     "started_at": "2026-12-22T09:43:27Z",
+     "ended_at": "2026-12-22T09:58:15Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "ff3eaada15e349b15710c21695fe8fa95bdec9ad",
+     "outcome": "failure",
+     "started_at": "2026-12-22T09:43:28Z",
+     "ended_at": "2026-12-22T10:06:14Z",
+     "failed_jobs": [
+      "Windows / pytest on Windows (shard 2)",
+      "Windows / pytest on Windows (shard 3)",
+      "Windows / pytest on Windows (shard 4)"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "2b115fc9bf2e24f9e9e811a1824062e3c34899df",
+     "outcome": "success",
+     "started_at": "2026-12-22T10:20:36Z",
+     "ended_at": "2026-12-22T10:33:13Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "2b115fc9bf2e24f9e9e811a1824062e3c34899df",
+     "outcome": "success",
+     "started_at": "2026-12-22T10:20:36Z",
+     "ended_at": "2026-12-22T10:39:48Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "041e7226b1a2b7914eaf7f0439e1f7d91026a588",
+     "outcome": "success",
+     "started_at": "2026-12-22T10:41:09Z",
+     "ended_at": "2026-12-22T10:56:06Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 523,
+   "merge_commit": "ddc3c9f39ad92299445848587565d4ec6e7e63fe",
+   "merged_at": "2026-12-22T12:56:05+01:00",
+   "ready_marked_at": null,
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "e8437a3e9f9a036973a90f3668215a855b8235cf",
+     "outcome": "failure",
+     "started_at": "2026-12-21T21:12:27Z",
+     "ended_at": "2026-12-21T21:19:39Z",
+     "failed_jobs": [
+      "Tests passed",
+      "pytest on Python 3.12 (lowest-direct versions) / pytest (shard 0)",
+      "pytest on Python 3.12 (lowest-direct versions) / pytest (shard 1)",
+      "pytest on Python 3.12 (lowest-direct versions) / pytest (shard 2)",
+      "pytest on Python 3.12 (lowest-direct versions) / pytest (shard 3)",
+      "pytest on Python 3.13 (locked versions) / pytest (shard 0)",
+      "pytest on Python 3.13 (locked versions) / pytest (shard 1)",
+      "pytest on Python 3.13 (locked versions) / pytest (shard 2)",
+      "pytest on Python 3.13 (locked versions) / pytest (shard 3)"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "e8437a3e9f9a036973a90f3668215a855b8235cf",
+     "outcome": "failure",
+     "started_at": "2026-12-21T21:12:27Z",
+     "ended_at": "2026-12-21T21:27:17Z",
+     "failed_jobs": [
+      "Windows / pytest on Windows (shard 1)",
+      "Windows / pytest on Windows (shard 2)",
+      "Windows / pytest on Windows (shard 3)",
+      "Windows / pytest on Windows (shard 4)"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "e5225a75fa8e0d8ef2960c9995d7b07ab0992360",
+     "outcome": "failure",
+     "started_at": "2026-12-22T09:15:01Z",
+     "ended_at": "2026-12-22T09:34:50Z",
+     "failed_jobs": [
+      "Windows / pytest on Windows (shard 2)",
+      "Windows / pytest on Windows (shard 4)"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "e5225a75fa8e0d8ef2960c9995d7b07ab0992360",
+     "outcome": "success",
+     "started_at": "2026-12-22T09:15:01Z",
+     "ended_at": "2026-12-22T09:21:13Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "e5225a75fa8e0d8ef2960c9995d7b07ab0992360",
+     "outcome": "failure",
+     "started_at": "2026-12-22T09:36:27Z",
+     "ended_at": "2026-12-22T09:51:34Z",
+     "failed_jobs": [
+      "Windows / pytest on Windows (shard 4)"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "a411d24e981dc8a269fa30832778f1b565d0f9d4",
+     "outcome": "success",
+     "started_at": "2026-12-22T11:36:43Z",
+     "ended_at": "2026-12-22T11:54:30Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "a411d24e981dc8a269fa30832778f1b565d0f9d4",
+     "outcome": "success",
+     "started_at": "2026-12-22T11:36:43Z",
+     "ended_at": "2026-12-22T11:47:58Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "ddc3c9f39ad92299445848587565d4ec6e7e63fe",
+     "outcome": "success",
+     "started_at": "2026-12-22T11:56:08Z",
+     "ended_at": "2026-12-22T12:14:37Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 540,
+   "merge_commit": "6acb183c08aeaabe926395aca750c382c588fe21",
+   "merged_at": "2026-12-22T13:38:09+01:00",
+   "ready_marked_at": "2026-12-22T12:38:08Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "e93f1af11124b347da9d11a8b2723f1bd6d1e365",
+     "outcome": "success",
+     "started_at": "2026-12-22T10:25:28Z",
+     "ended_at": "2026-12-22T10:39:26Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "e93f1af11124b347da9d11a8b2723f1bd6d1e365",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T10:25:28Z",
+     "ended_at": "2026-12-22T10:25:36Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "d6cebec7d3810c759dd68d2ea4bd26d5847ce96b",
+     "outcome": "success",
+     "started_at": "2026-12-22T11:36:53Z",
+     "ended_at": "2026-12-22T11:47:49Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "d6cebec7d3810c759dd68d2ea4bd26d5847ce96b",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T11:36:53Z",
+     "ended_at": "2026-12-22T11:37:00Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "0027d0da2f3e3b249c3b7559137e39e008e2c76a",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T12:19:20Z",
+     "ended_at": "2026-12-22T12:19:22Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "0027d0da2f3e3b249c3b7559137e39e008e2c76a",
+     "outcome": "success",
+     "started_at": "2026-12-22T12:19:20Z",
+     "ended_at": "2026-12-22T12:25:33Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "0027d0da2f3e3b249c3b7559137e39e008e2c76a",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T12:38:12Z",
+     "ended_at": "2026-12-22T12:38:38Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "6acb183c08aeaabe926395aca750c382c588fe21",
+     "outcome": "success",
+     "started_at": "2026-12-22T12:38:13Z",
+     "ended_at": "2026-12-22T12:56:16Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 541,
+   "merge_commit": "f61aeaf785dd597cd2e1a1a5ae4032fa65edd428",
+   "merged_at": "2026-12-22T15:01:17+01:00",
+   "ready_marked_at": "2026-12-22T14:01:11Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "7b7796d22174cebdc9cfc25cf116e78f9021f8b8",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T10:37:32Z",
+     "ended_at": "2026-12-22T10:37:34Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "7b7796d22174cebdc9cfc25cf116e78f9021f8b8",
+     "outcome": "failure",
+     "started_at": "2026-12-22T10:37:32Z",
+     "ended_at": "2026-12-22T10:47:06Z",
+     "failed_jobs": [
+      "Tests passed",
+      "pytest on Python 3.12 (lowest-direct versions) / pytest (shard 0)",
+      "pytest on Python 3.12 (lowest-direct versions) / pytest (shard 3)",
+      "pytest on Python 3.13 (locked versions) / pytest (shard 0)",
+      "pytest on Python 3.13 (locked versions) / pytest (shard 3)"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "9eaac3715fb49aa53c2da2037e4bca9a07ed697c",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T12:31:39Z",
+     "ended_at": "2026-12-22T12:31:48Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "9eaac3715fb49aa53c2da2037e4bca9a07ed697c",
+     "outcome": "success",
+     "started_at": "2026-12-22T12:31:39Z",
+     "ended_at": "2026-12-22T12:38:13Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "c046cab959ba013c9338eabc1ae5014b7494bbad",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T13:41:47Z",
+     "ended_at": "2026-12-22T13:41:57Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "c046cab959ba013c9338eabc1ae5014b7494bbad",
+     "outcome": "success",
+     "started_at": "2026-12-22T13:41:47Z",
+     "ended_at": "2026-12-22T13:53:57Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "c046cab959ba013c9338eabc1ae5014b7494bbad",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T14:01:16Z",
+     "ended_at": "2026-12-22T14:01:45Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "f61aeaf785dd597cd2e1a1a5ae4032fa65edd428",
+     "outcome": "success",
+     "started_at": "2026-12-22T14:01:24Z",
+     "ended_at": "2026-12-22T14:18:05Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 542,
+   "merge_commit": "02261e2b8f40cd409d52d82a3f9d602523d75c6a",
+   "merged_at": "2026-12-22T15:24:35+01:00",
+   "ready_marked_at": "2026-12-22T14:24:30Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "4eb7e2d10b7a3270e981b74f9b6be83405bf482b",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T10:58:03Z",
+     "ended_at": "2026-12-22T11:03:33Z",
+     "failed_jobs": [
+      "Tests passed",
+      "pytest on Python 3.13 (locked versions) / pytest (shard 0)"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "4eb7e2d10b7a3270e981b74f9b6be83405bf482b",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T10:58:03Z",
+     "ended_at": "2026-12-22T10:58:04Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "9c3a1f6b457b9348b1d9b7f2bb127cf482e3c160",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T11:03:05Z",
+     "ended_at": "2026-12-22T11:03:07Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "9c3a1f6b457b9348b1d9b7f2bb127cf482e3c160",
+     "outcome": "success",
+     "started_at": "2026-12-22T11:03:05Z",
+     "ended_at": "2026-12-22T11:16:11Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "47dbb2ea555f3831376f13c11c8c8bcce682c56a",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T11:42:29Z",
+     "ended_at": "2026-12-22T11:42:30Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "47dbb2ea555f3831376f13c11c8c8bcce682c56a",
+     "outcome": "success",
+     "started_at": "2026-12-22T11:42:29Z",
+     "ended_at": "2026-12-22T11:51:31Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "8c49149985cc9d1ebe69a396ca8afc7b22fc39d9",
+     "outcome": "success",
+     "started_at": "2026-12-22T12:42:28Z",
+     "ended_at": "2026-12-22T12:54:55Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "8c49149985cc9d1ebe69a396ca8afc7b22fc39d9",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T12:42:28Z",
+     "ended_at": "2026-12-22T12:42:30Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "415afb57f15f1344eac23c93f57afdd8cd896d5e",
+     "outcome": "success",
+     "started_at": "2026-12-22T14:02:23Z",
+     "ended_at": "2026-12-22T14:24:09Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "415afb57f15f1344eac23c93f57afdd8cd896d5e",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T14:02:23Z",
+     "ended_at": "2026-12-22T14:02:33Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "415afb57f15f1344eac23c93f57afdd8cd896d5e",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T14:24:34Z",
+     "ended_at": "2026-12-22T14:25:03Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "02261e2b8f40cd409d52d82a3f9d602523d75c6a",
+     "outcome": "success",
+     "started_at": "2026-12-22T14:24:38Z",
+     "ended_at": "2026-12-22T14:43:14Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 546,
+   "merge_commit": "f21948c51da24e08cfa3afae3e2ecd08bbb18687",
+   "merged_at": "2026-12-22T15:44:04+01:00",
+   "ready_marked_at": "2026-12-22T14:44:00Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "dc8ffa901f21b2cd55cba2fd38fa78715285d917",
+     "outcome": "success",
+     "started_at": "2026-12-22T14:02:28Z",
+     "ended_at": "2026-12-22T14:26:34Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "dc8ffa901f21b2cd55cba2fd38fa78715285d917",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T14:02:28Z",
+     "ended_at": "2026-12-22T14:02:29Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "dc8ffa901f21b2cd55cba2fd38fa78715285d917",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T14:44:03Z",
+     "ended_at": "2026-12-22T14:44:30Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "f21948c51da24e08cfa3afae3e2ecd08bbb18687",
+     "outcome": "success",
+     "started_at": "2026-12-22T14:44:09Z",
+     "ended_at": "2026-12-22T15:02:12Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 547,
+   "merge_commit": "59ae2a51244962d67a8a0051b442075e879c96bb",
+   "merged_at": "2026-12-22T16:26:28+01:00",
+   "ready_marked_at": "2026-12-22T15:26:23Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "9f16f242da20de6ac48d89f9eb2e548b608e7e39",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T14:31:18Z",
+     "ended_at": "2026-12-22T14:31:29Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "9f16f242da20de6ac48d89f9eb2e548b608e7e39",
+     "outcome": "success",
+     "started_at": "2026-12-22T14:31:18Z",
+     "ended_at": "2026-12-22T14:39:18Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "605fc62e89391439b98db8556dd3d7ff93efd69f",
+     "outcome": "success",
+     "started_at": "2026-12-22T15:07:43Z",
+     "ended_at": "2026-12-22T15:21:17Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "605fc62e89391439b98db8556dd3d7ff93efd69f",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T15:07:43Z",
+     "ended_at": "2026-12-22T15:07:46Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "605fc62e89391439b98db8556dd3d7ff93efd69f",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T15:26:27Z",
+     "ended_at": "2026-12-22T15:26:51Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "59ae2a51244962d67a8a0051b442075e879c96bb",
+     "outcome": "success",
+     "started_at": "2026-12-22T15:26:32Z",
+     "ended_at": "2026-12-22T15:44:20Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 548,
+   "merge_commit": "f4977c98f333560f25605c117bbe0212b7e64123",
+   "merged_at": "2026-12-22T16:45:35+01:00",
+   "ready_marked_at": "2026-12-22T15:45:30Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "7545513fc7b53986cadb09ecec2db08f3b4765e9",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T14:44:19Z",
+     "ended_at": "2026-12-22T14:44:21Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "7545513fc7b53986cadb09ecec2db08f3b4765e9",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T14:44:19Z",
+     "ended_at": "2026-12-22T14:49:26Z",
+     "failed_jobs": [
+      "Tests passed"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "165ad7094d9353ce5cadc0a36bb85e746cb5a9b1",
+     "outcome": "success",
+     "started_at": "2026-12-22T14:47:59Z",
+     "ended_at": "2026-12-22T15:00:25Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "165ad7094d9353ce5cadc0a36bb85e746cb5a9b1",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T14:47:59Z",
+     "ended_at": "2026-12-22T14:48:09Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "2bfe763ff8cd076cb7722cd3a9a5991a18aea8eb",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T15:21:27Z",
+     "ended_at": "2026-12-22T15:21:28Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "2bfe763ff8cd076cb7722cd3a9a5991a18aea8eb",
+     "outcome": "success",
+     "started_at": "2026-12-22T15:21:27Z",
+     "ended_at": "2026-12-22T15:34:42Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "2bfe763ff8cd076cb7722cd3a9a5991a18aea8eb",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T15:45:34Z",
+     "ended_at": "2026-12-22T15:45:59Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "f4977c98f333560f25605c117bbe0212b7e64123",
+     "outcome": "success",
+     "started_at": "2026-12-22T15:45:39Z",
+     "ended_at": "2026-12-22T16:21:18Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 549,
+   "merge_commit": "d243c9b7595552da21db810eac115882984b6d20",
+   "merged_at": "2026-12-22T17:22:40+01:00",
+   "ready_marked_at": "2026-12-22T16:22:34Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "e33d982cc81bbe5d2a038bae96dc0bde7bcc36ef",
+     "outcome": "success",
+     "started_at": "2026-12-22T15:14:09Z",
+     "ended_at": "2026-12-22T15:19:31Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "e33d982cc81bbe5d2a038bae96dc0bde7bcc36ef",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T15:14:09Z",
+     "ended_at": "2026-12-22T15:14:16Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "a78179dbac379e011442ab75ed1672d7c72799bf",
+     "outcome": "success",
+     "started_at": "2026-12-22T15:35:20Z",
+     "ended_at": "2026-12-22T15:41:41Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "a78179dbac379e011442ab75ed1672d7c72799bf",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T15:35:20Z",
+     "ended_at": "2026-12-22T15:35:21Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "a78179dbac379e011442ab75ed1672d7c72799bf",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T16:22:37Z",
+     "ended_at": "2026-12-22T16:23:13Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "d243c9b7595552da21db810eac115882984b6d20",
+     "outcome": "success",
+     "started_at": "2026-12-22T16:22:44Z",
+     "ended_at": "2026-12-22T16:41:18Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 544,
+   "merge_commit": "51f7974c262bc1186f051b8ac265ec699b3ac81a",
+   "merged_at": "2026-12-22T17:42:26+01:00",
+   "ready_marked_at": "2026-12-22T16:42:20Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "561c7296c820946edb792bd950e03f64caf8876d",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T13:00:42Z",
+     "ended_at": "2026-12-22T13:00:43Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "561c7296c820946edb792bd950e03f64caf8876d",
+     "outcome": "success",
+     "started_at": "2026-12-22T13:00:42Z",
+     "ended_at": "2026-12-22T13:07:42Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "e16c8f06dea8583a8cd34da818ad896ede9365c3",
+     "outcome": "success",
+     "started_at": "2026-12-22T14:11:32Z",
+     "ended_at": "2026-12-22T14:30:13Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "e16c8f06dea8583a8cd34da818ad896ede9365c3",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T14:11:32Z",
+     "ended_at": "2026-12-22T14:11:34Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "c9c2a7450e0b834c03f76b19cb23792bd62b1a04",
+     "outcome": "success",
+     "started_at": "2026-12-22T14:48:47Z",
+     "ended_at": "2026-12-22T15:06:46Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "c9c2a7450e0b834c03f76b19cb23792bd62b1a04",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T14:48:47Z",
+     "ended_at": "2026-12-22T14:48:49Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "2e0d43d7620aeecb8cacb7bc68b966e18c1686ef",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T15:41:33Z",
+     "ended_at": "2026-12-22T15:41:37Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "2e0d43d7620aeecb8cacb7bc68b966e18c1686ef",
+     "outcome": "success",
+     "started_at": "2026-12-22T15:41:33Z",
+     "ended_at": "2026-12-22T15:52:31Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "248b3144b70981c3243a64b3cd1e20ddd33a7b9a",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T16:14:25Z",
+     "ended_at": "2026-12-22T16:14:35Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "248b3144b70981c3243a64b3cd1e20ddd33a7b9a",
+     "outcome": "success",
+     "started_at": "2026-12-22T16:14:25Z",
+     "ended_at": "2026-12-22T16:24:11Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "248b3144b70981c3243a64b3cd1e20ddd33a7b9a",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T16:42:23Z",
+     "ended_at": "2026-12-22T16:42:50Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "51f7974c262bc1186f051b8ac265ec699b3ac81a",
+     "outcome": "success",
+     "started_at": "2026-12-22T16:42:31Z",
+     "ended_at": "2026-12-22T16:59:13Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 550,
+   "merge_commit": "65de75417f08f566df2a24e22403b1db67cb446d",
+   "merged_at": "2026-12-22T18:00:36+01:00",
+   "ready_marked_at": "2026-12-22T17:00:29Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "ebd131add4b3256fb3da0330d7c903b808de3fb8",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T16:20:27Z",
+     "ended_at": "2026-12-22T16:20:32Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "ebd131add4b3256fb3da0330d7c903b808de3fb8",
+     "outcome": "success",
+     "started_at": "2026-12-22T16:20:27Z",
+     "ended_at": "2026-12-22T16:29:23Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "ebd131add4b3256fb3da0330d7c903b808de3fb8",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T17:00:34Z",
+     "ended_at": "2026-12-22T17:01:03Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "65de75417f08f566df2a24e22403b1db67cb446d",
+     "outcome": "success",
+     "started_at": "2026-12-22T17:00:40Z",
+     "ended_at": "2026-12-22T17:20:33Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 545,
+   "merge_commit": "23de9b6ba627fb347c388377b5b830d1433b369d",
+   "merged_at": "2026-12-22T18:29:53+01:00",
+   "ready_marked_at": "2026-12-22T17:29:46Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "dc51f4915b8291650b683e863db1961c886e262b",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T13:00:43Z",
+     "ended_at": "2026-12-22T13:00:55Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "dc51f4915b8291650b683e863db1961c886e262b",
+     "outcome": "success",
+     "started_at": "2026-12-22T13:00:43Z",
+     "ended_at": "2026-12-22T13:10:37Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "cbe26d56c11ef6133be43088d5660bf46267f023",
+     "outcome": "success",
+     "started_at": "2026-12-22T14:11:31Z",
+     "ended_at": "2026-12-22T14:30:06Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "cbe26d56c11ef6133be43088d5660bf46267f023",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T14:11:31Z",
+     "ended_at": "2026-12-22T14:11:33Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "4ff439a5fc6e2f6a423c89fae7097c6a2959dadd",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T14:59:30Z",
+     "ended_at": "2026-12-22T14:59:37Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "4ff439a5fc6e2f6a423c89fae7097c6a2959dadd",
+     "outcome": "success",
+     "started_at": "2026-12-22T14:59:30Z",
+     "ended_at": "2026-12-22T15:06:05Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "b4b4c6b3ebdb942927a3b95965a15a863896d318",
+     "outcome": "success",
+     "started_at": "2026-12-22T16:34:17Z",
+     "ended_at": "2026-12-22T16:41:17Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "b4b4c6b3ebdb942927a3b95965a15a863896d318",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T16:34:17Z",
+     "ended_at": "2026-12-22T16:34:18Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "b5bcbae61cd5af30e73dd339868a4d9225d219d1",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T17:13:47Z",
+     "ended_at": "2026-12-22T17:13:54Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "b5bcbae61cd5af30e73dd339868a4d9225d219d1",
+     "outcome": "success",
+     "started_at": "2026-12-22T17:13:47Z",
+     "ended_at": "2026-12-22T17:22:47Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "b5bcbae61cd5af30e73dd339868a4d9225d219d1",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T17:29:49Z",
+     "ended_at": "2026-12-22T17:30:22Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "23de9b6ba627fb347c388377b5b830d1433b369d",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T17:29:57Z",
+     "ended_at": "2026-12-22T18:00:42Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "23de9b6ba627fb347c388377b5b830d1433b369d",
+     "outcome": "success",
+     "started_at": "2026-12-22T18:01:33Z",
+     "ended_at": "2026-12-22T18:19:40Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 551,
+   "merge_commit": "115745a898c9b294724b542403634949186251e3",
+   "merged_at": "2026-12-22T20:47:46+01:00",
+   "ready_marked_at": "2026-12-22T19:47:37Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "0929974d488a36949809d092f698ede557add315",
+     "outcome": "failure",
+     "started_at": "2026-12-22T18:22:36Z",
+     "ended_at": "2026-12-22T18:40:36Z",
+     "failed_jobs": [
+      "Tests passed",
+      "pytest on Python 3.12 (lowest-direct versions) / pytest (shard 3)",
+      "pytest on Python 3.13 (locked versions) / pytest (shard 3)"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "0929974d488a36949809d092f698ede557add315",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T18:22:36Z",
+     "ended_at": "2026-12-22T18:22:47Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "fe79a7f1be29e0c1306cf23e86afb8eb8255f9e3",
+     "outcome": "success",
+     "started_at": "2026-12-22T19:28:26Z",
+     "ended_at": "2026-12-22T19:43:05Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "fe79a7f1be29e0c1306cf23e86afb8eb8255f9e3",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T19:28:26Z",
+     "ended_at": "2026-12-22T19:28:27Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "fe79a7f1be29e0c1306cf23e86afb8eb8255f9e3",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T19:47:42Z",
+     "ended_at": "2026-12-22T19:48:18Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "115745a898c9b294724b542403634949186251e3",
+     "outcome": "success",
+     "started_at": "2026-12-22T19:47:50Z",
+     "ended_at": "2026-12-22T20:05:33Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 552,
+   "merge_commit": "d0c1ed7d8a9882220600dc5ffe9c7e581bf15068",
+   "merged_at": "2026-12-22T21:06:42+01:00",
+   "ready_marked_at": "2026-12-22T20:06:36Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "ef4c72804a207681f20efbb46707e414c3ad5790",
+     "outcome": "failure",
+     "started_at": "2026-12-22T18:22:37Z",
+     "ended_at": "2026-12-22T18:42:20Z",
+     "failed_jobs": [
+      "Tests passed",
+      "pytest on Python 3.12 (lowest-direct versions) / pytest (shard 3)",
+      "pytest on Python 3.13 (locked versions) / pytest (shard 3)"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "ef4c72804a207681f20efbb46707e414c3ad5790",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T18:22:37Z",
+     "ended_at": "2026-12-22T18:22:38Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "4b5f117899863bf1b4262aa89b782118699f31ee",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T19:28:29Z",
+     "ended_at": "2026-12-22T19:28:34Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "4b5f117899863bf1b4262aa89b782118699f31ee",
+     "outcome": "success",
+     "started_at": "2026-12-22T19:28:29Z",
+     "ended_at": "2026-12-22T19:46:20Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "4b5f117899863bf1b4262aa89b782118699f31ee",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T20:06:39Z",
+     "ended_at": "2026-12-22T20:07:06Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "d0c1ed7d8a9882220600dc5ffe9c7e581bf15068",
+     "outcome": "success",
+     "started_at": "2026-12-22T20:06:46Z",
+     "ended_at": "2026-12-22T20:25:56Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 553,
+   "merge_commit": "c4d7e108ccca5a8969d886e34754d2a3deca0e6c",
+   "merged_at": "2026-12-22T21:27:25+01:00",
+   "ready_marked_at": "2026-12-22T20:27:18Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "8e6c852bec598f34270ceeb4a7afe818fdc5f959",
+     "outcome": "failure",
+     "started_at": "2026-12-22T18:22:39Z",
+     "ended_at": "2026-12-22T18:44:18Z",
+     "failed_jobs": [
+      "Tests passed",
+      "pytest on Python 3.12 (lowest-direct versions) / pytest (shard 3)",
+      "pytest on Python 3.13 (locked versions) / pytest (shard 3)"
+     ]
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "8e6c852bec598f34270ceeb4a7afe818fdc5f959",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T18:22:39Z",
+     "ended_at": "2026-12-22T18:22:41Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "3fbae2b4a73ac1c8e3d93bcffc3cc51e53e72eb3",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T19:28:32Z",
+     "ended_at": "2026-12-22T19:28:37Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "3fbae2b4a73ac1c8e3d93bcffc3cc51e53e72eb3",
+     "outcome": "success",
+     "started_at": "2026-12-22T19:28:32Z",
+     "ended_at": "2026-12-22T19:45:29Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "3fbae2b4a73ac1c8e3d93bcffc3cc51e53e72eb3",
+     "outcome": "cancelled",
+     "started_at": "2026-12-22T20:27:22Z",
+     "ended_at": "2026-12-22T20:27:53Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "c4d7e108ccca5a8969d886e34754d2a3deca0e6c",
+     "outcome": "success",
+     "started_at": "2026-12-22T20:27:28Z",
+     "ended_at": "2026-12-22T20:45:16Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 554,
+   "merge_commit": "e586fcf49c4d2cd0b73c9add36da50b861d3b2f2",
+   "merged_at": "2026-12-23T01:25:23+01:00",
+   "ready_marked_at": "2026-12-23T00:25:16Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "b1c79249a0f8c8b5ab8e9db0cac99fd7c6d1c27d",
+     "outcome": "skipped",
+     "started_at": "2026-12-22T23:29:06Z",
+     "ended_at": "2026-12-22T23:29:16Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "b1c79249a0f8c8b5ab8e9db0cac99fd7c6d1c27d",
+     "outcome": "success",
+     "started_at": "2026-12-22T23:29:06Z",
+     "ended_at": "2026-12-22T23:57:17Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "b1c79249a0f8c8b5ab8e9db0cac99fd7c6d1c27d",
+     "outcome": "cancelled",
+     "started_at": "2026-12-23T00:25:19Z",
+     "ended_at": "2026-12-23T00:25:51Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "e586fcf49c4d2cd0b73c9add36da50b861d3b2f2",
+     "outcome": "success",
+     "started_at": "2026-12-23T00:25:26Z",
+     "ended_at": "2026-12-23T00:43:14Z",
+     "failed_jobs": []
+    }
+   ]
+  },
+  {
+   "pull_request_number": 560,
+   "merge_commit": "f5622eafe2d728d18bdaadb458cf2bca61564c58",
+   "merged_at": "2026-12-23T08:09:36+01:00",
+   "ready_marked_at": "2026-12-23T07:09:29Z",
+   "head_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "9bbcd39746d1a2e3a4a1d97a512c7bb6754e7890",
+     "outcome": "skipped",
+     "started_at": "2026-12-23T06:49:38Z",
+     "ended_at": "2026-12-23T06:49:39Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "9bbcd39746d1a2e3a4a1d97a512c7bb6754e7890",
+     "outcome": "success",
+     "started_at": "2026-12-23T06:49:38Z",
+     "ended_at": "2026-12-23T07:05:02Z",
+     "failed_jobs": []
+    },
+    {
+     "workflow_file_path": ".github/workflows/windows-pull-request-tests.yml",
+     "commit": "9bbcd39746d1a2e3a4a1d97a512c7bb6754e7890",
+     "outcome": "cancelled",
+     "started_at": "2026-12-23T07:09:32Z",
+     "ended_at": "2026-12-23T07:10:00Z",
+     "failed_jobs": []
+    }
+   ],
+   "main_attempts": [
+    {
+     "workflow_file_path": ".github/workflows/tests.yml",
+     "commit": "f5622eafe2d728d18bdaadb458cf2bca61564c58",
+     "outcome": "success",
+     "started_at": "2026-12-23T07:09:39Z",
+     "ended_at": "2026-12-23T07:28:22Z",
+     "failed_jobs": []
+    }
+   ]
+  }
+ ]
+}

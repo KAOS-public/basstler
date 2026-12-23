@@ -94,3 +94,9 @@ passed, whenever the ready mark was given. That second one is chosen after seein
 
 The three test runs of `main` that failed in the window were also seen: every failed job ran on Windows,
 and every Linux job passed.
+
+**23 December 2026, after the first replay.** The first replay gave a ratio of 0.95 by the definition above
+and 0.93 when readiness is dated by the tests alone. Point 1 is refuted. Holding landing back so that pull
+requests gather was not part of the hypothesis; the replay's rows with a hold were added after seeing this.
+The replay dates readiness by the `Tests` workflow alone, as the Windows one of a pull request is skipped
+until the ready mark. Correction to the note above: the four marks were set 2 to 9 seconds before the merge.

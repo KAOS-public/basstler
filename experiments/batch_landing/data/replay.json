@@ -1,0 +1,8143 @@
+{
+ "pull_request_count": 58,
+ "recorded_main_runs": {
+  "cancelled": 14,
+  "failure": 3,
+  "success": 42
+ },
+ "recorded_waiting_hours": 16.11638888888889,
+ "one_by_one_hours": 17.72111111111111,
+ "typical_run_minutes": 17.816666666666666,
+ "marks_within_two_minutes_of_the_merge": 49,
+ "rules": [
+  {
+   "rule": "own head tested and marked ready (judged)",
+   "largest_batch": 1,
+   "hold_hours": 0.0,
+   "waiting_hours": 17.72111111111111,
+   "share_of_one_by_one": 1.0,
+   "share_of_recorded": 1.0995708302452645,
+   "share_of_recorded_with_main_awaited": 2.1823368206966687,
+   "mean_hours_until_landed": 0.3650718390804598,
+   "batches": [
+    {
+     "started_at": "2026-12-20 00:11:59+00:00",
+     "run_hours": 0.29055555555555557,
+     "landed": [
+      478
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29055555555555557
+    },
+    {
+     "started_at": "2026-12-20 11:44:29+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      310
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-20 12:06:28+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      314
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 12:42:13+00:00",
+     "run_hours": 0.335,
+     "landed": [
+      484
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.335
+    },
+    {
+     "started_at": "2026-12-20 14:58:53+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      499
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 15:16:42+00:00",
+     "run_hours": 0.23416666666666666,
+     "landed": [
+      498
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.23416666666666666
+    },
+    {
+     "started_at": "2026-12-20 16:27:25+00:00",
+     "run_hours": 0.29944444444444446,
+     "landed": [
+      504
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29944444444444446
+    },
+    {
+     "started_at": "2026-12-20 19:47:46+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      501
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 20:05:35+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      503
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 20:23:24+00:00",
+     "run_hours": 0.3308333333333333,
+     "landed": [
+      502
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3308333333333333
+    },
+    {
+     "started_at": "2026-12-20 21:15:20+00:00",
+     "run_hours": 0.25972222222222224,
+     "landed": [
+      507
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.25972222222222224
+    },
+    {
+     "started_at": "2026-12-20 21:37:56+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      509
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 21:55:45+00:00",
+     "run_hours": 0.3038888888888889,
+     "landed": [
+      510
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3038888888888889
+    },
+    {
+     "started_at": "2026-12-20 23:14:45+00:00",
+     "run_hours": 0.2608333333333333,
+     "landed": [
+      483
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2608333333333333
+    },
+    {
+     "started_at": "2026-12-21 00:31:13+00:00",
+     "run_hours": 0.2708333333333333,
+     "landed": [
+      513
+     ],
+     "conflicting": [],
+     "evidence": "failed on main",
+     "waiting_hours": 0.5416666666666666
+    },
+    {
+     "started_at": "2026-12-21 14:55:34+00:00",
+     "run_hours": 0.2827777777777778,
+     "landed": [
+      516
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2827777777777778
+    },
+    {
+     "started_at": "2026-12-21 15:22:46+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      514
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 17:13:09+00:00",
+     "run_hours": 0.2644444444444444,
+     "landed": [
+      517
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2644444444444444
+    },
+    {
+     "started_at": "2026-12-21 17:52:56+00:00",
+     "run_hours": 0.2461111111111111,
+     "landed": [
+      518
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2461111111111111
+    },
+    {
+     "started_at": "2026-12-21 18:14:59+00:00",
+     "run_hours": 0.28805555555555556,
+     "landed": [
+      519
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.28805555555555556
+    },
+    {
+     "started_at": "2026-12-21 19:09:44+00:00",
+     "run_hours": 0.28944444444444445,
+     "landed": [
+      520
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.28944444444444445
+    },
+    {
+     "started_at": "2026-12-21 20:27:39+00:00",
+     "run_hours": 0.2891666666666667,
+     "landed": [
+      521
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2891666666666667
+    },
+    {
+     "started_at": "2026-12-21 21:41:59+00:00",
+     "run_hours": 0.24888888888888888,
+     "landed": [
+      524
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.24888888888888888
+    },
+    {
+     "started_at": "2026-12-21 22:43:11+00:00",
+     "run_hours": 0.3088888888888889,
+     "landed": [
+      522
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3088888888888889
+    },
+    {
+     "started_at": "2026-12-21 23:08:48+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      505
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 23:26:37+00:00",
+     "run_hours": 0.32083333333333336,
+     "landed": [
+      508
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.32083333333333336
+    },
+    {
+     "started_at": "2026-12-21 23:45:52+00:00",
+     "run_hours": 0.3269444444444444,
+     "landed": [
+      506
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3269444444444444
+    },
+    {
+     "started_at": "2026-12-22 00:21:56+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      525
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 00:39:45+00:00",
+     "run_hours": 0.2761111111111111,
+     "landed": [
+      526
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2761111111111111
+    },
+    {
+     "started_at": "2026-12-22 00:56:19+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      528
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:14:08+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      529
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:31:57+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      527
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:49:46+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      530
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 02:07:35+00:00",
+     "run_hours": 0.28444444444444444,
+     "landed": [
+      531
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.28444444444444444
+    },
+    {
+     "started_at": "2026-12-22 03:03:48+00:00",
+     "run_hours": 0.3219444444444444,
+     "landed": [
+      532
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3219444444444444
+    },
+    {
+     "started_at": "2026-12-22 03:28:21+00:00",
+     "run_hours": 0.3,
+     "landed": [
+      533
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3
+    },
+    {
+     "started_at": "2026-12-22 04:34:03+00:00",
+     "run_hours": 0.3586111111111111,
+     "landed": [
+      534
+     ],
+     "conflicting": [],
+     "evidence": "failed on main",
+     "waiting_hours": 0.3586111111111111
+    },
+    {
+     "started_at": "2026-12-22 09:21:30+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      537
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 09:39:19+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      538
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 09:57:08+00:00",
+     "run_hours": 0.295,
+     "landed": [
+      539
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.295
+    },
+    {
+     "started_at": "2026-12-22 10:14:50+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      536
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-22 10:33:39+00:00",
+     "run_hours": 0.24916666666666668,
+     "landed": [
+      485
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.24916666666666668
+    },
+    {
+     "started_at": "2026-12-22 11:47:58+00:00",
+     "run_hours": 0.3080555555555556,
+     "landed": [
+      523
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3080555555555556
+    },
+    {
+     "started_at": "2026-12-22 12:38:08+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      540
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 14:01:11+00:00",
+     "run_hours": 0.27805555555555556,
+     "landed": [
+      541
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.27805555555555556
+    },
+    {
+     "started_at": "2026-12-22 14:24:30+00:00",
+     "run_hours": 0.31,
+     "landed": [
+      542
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31
+    },
+    {
+     "started_at": "2026-12-22 14:44:00+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      546
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 15:26:23+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      547
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-22 15:45:30+00:00",
+     "run_hours": 0.5941666666666666,
+     "landed": [
+      548
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.5941666666666666
+    },
+    {
+     "started_at": "2026-12-22 16:22:34+00:00",
+     "run_hours": 0.30944444444444447,
+     "landed": [
+      549
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30944444444444447
+    },
+    {
+     "started_at": "2026-12-22 16:42:20+00:00",
+     "run_hours": 0.2783333333333333,
+     "landed": [
+      544
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2783333333333333
+    },
+    {
+     "started_at": "2026-12-22 17:00:29+00:00",
+     "run_hours": 0.3313888888888889,
+     "landed": [
+      550
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3313888888888889
+    },
+    {
+     "started_at": "2026-12-22 17:29:46+00:00",
+     "run_hours": 0.30194444444444446,
+     "landed": [
+      545
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30194444444444446
+    },
+    {
+     "started_at": "2026-12-22 19:47:37+00:00",
+     "run_hours": 0.29527777777777775,
+     "landed": [
+      551
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29527777777777775
+    },
+    {
+     "started_at": "2026-12-22 20:06:36+00:00",
+     "run_hours": 0.3194444444444444,
+     "landed": [
+      552
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3194444444444444
+    },
+    {
+     "started_at": "2026-12-22 20:27:18+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      553
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-23 00:25:16+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      554
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-23 07:09:29+00:00",
+     "run_hours": 0.31194444444444447,
+     "landed": [
+      560
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31194444444444447
+    }
+   ]
+  },
+  {
+   "rule": "own head tested and marked ready (judged)",
+   "largest_batch": 2,
+   "hold_hours": 0.0,
+   "waiting_hours": 17.129166666666666,
+   "share_of_one_by_one": 0.9665966518277008,
+   "share_of_recorded": 1.062841482962478,
+   "share_of_recorded_with_main_awaited": 1.855237077509092,
+   "mean_hours_until_landed": 0.3445354406130268,
+   "batches": [
+    {
+     "started_at": "2026-12-20 00:11:59+00:00",
+     "run_hours": 0.29055555555555557,
+     "landed": [
+      478
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29055555555555557
+    },
+    {
+     "started_at": "2026-12-20 11:44:29+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      310
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-20 12:06:28+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      314
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 12:42:13+00:00",
+     "run_hours": 0.335,
+     "landed": [
+      484
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.335
+    },
+    {
+     "started_at": "2026-12-20 14:58:53+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      499
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 15:16:42+00:00",
+     "run_hours": 0.23416666666666666,
+     "landed": [
+      498
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.23416666666666666
+    },
+    {
+     "started_at": "2026-12-20 16:27:25+00:00",
+     "run_hours": 0.29944444444444446,
+     "landed": [
+      504
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29944444444444446
+    },
+    {
+     "started_at": "2026-12-20 19:47:46+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      501
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 20:05:35+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      503
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 20:23:24+00:00",
+     "run_hours": 0.3308333333333333,
+     "landed": [
+      502
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3308333333333333
+    },
+    {
+     "started_at": "2026-12-20 21:15:20+00:00",
+     "run_hours": 0.25972222222222224,
+     "landed": [
+      507
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.25972222222222224
+    },
+    {
+     "started_at": "2026-12-20 21:37:56+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      509
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 21:55:45+00:00",
+     "run_hours": 0.3038888888888889,
+     "landed": [
+      510
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3038888888888889
+    },
+    {
+     "started_at": "2026-12-20 23:14:45+00:00",
+     "run_hours": 0.2608333333333333,
+     "landed": [
+      483
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2608333333333333
+    },
+    {
+     "started_at": "2026-12-21 00:31:13+00:00",
+     "run_hours": 0.2708333333333333,
+     "landed": [
+      513
+     ],
+     "conflicting": [],
+     "evidence": "failed on main",
+     "waiting_hours": 0.5416666666666666
+    },
+    {
+     "started_at": "2026-12-21 14:55:34+00:00",
+     "run_hours": 0.2827777777777778,
+     "landed": [
+      516
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2827777777777778
+    },
+    {
+     "started_at": "2026-12-21 15:22:46+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      514
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 17:13:09+00:00",
+     "run_hours": 0.2644444444444444,
+     "landed": [
+      517
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2644444444444444
+    },
+    {
+     "started_at": "2026-12-21 17:52:56+00:00",
+     "run_hours": 0.2461111111111111,
+     "landed": [
+      518
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2461111111111111
+    },
+    {
+     "started_at": "2026-12-21 18:14:59+00:00",
+     "run_hours": 0.28805555555555556,
+     "landed": [
+      519
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.28805555555555556
+    },
+    {
+     "started_at": "2026-12-21 19:09:44+00:00",
+     "run_hours": 0.28944444444444445,
+     "landed": [
+      520
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.28944444444444445
+    },
+    {
+     "started_at": "2026-12-21 20:27:39+00:00",
+     "run_hours": 0.2891666666666667,
+     "landed": [
+      521
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2891666666666667
+    },
+    {
+     "started_at": "2026-12-21 21:41:59+00:00",
+     "run_hours": 0.24888888888888888,
+     "landed": [
+      524
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.24888888888888888
+    },
+    {
+     "started_at": "2026-12-21 22:43:11+00:00",
+     "run_hours": 0.3088888888888889,
+     "landed": [
+      522
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3088888888888889
+    },
+    {
+     "started_at": "2026-12-21 23:08:48+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      505
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 23:26:37+00:00",
+     "run_hours": 0.32083333333333336,
+     "landed": [
+      508
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.32083333333333336
+    },
+    {
+     "started_at": "2026-12-21 23:45:52+00:00",
+     "run_hours": 0.3269444444444444,
+     "landed": [
+      506
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3269444444444444
+    },
+    {
+     "started_at": "2026-12-22 00:21:56+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      525
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 00:39:45+00:00",
+     "run_hours": 0.2761111111111111,
+     "landed": [
+      526
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2761111111111111
+    },
+    {
+     "started_at": "2026-12-22 00:56:19+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      528
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:14:08+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      529
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:31:57+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      527,
+      530
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:49:46+00:00",
+     "run_hours": 0.28444444444444444,
+     "landed": [
+      531
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.28444444444444444
+    },
+    {
+     "started_at": "2026-12-22 03:03:48+00:00",
+     "run_hours": 0.3219444444444444,
+     "landed": [
+      532
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3219444444444444
+    },
+    {
+     "started_at": "2026-12-22 03:28:21+00:00",
+     "run_hours": 0.3,
+     "landed": [
+      533
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3
+    },
+    {
+     "started_at": "2026-12-22 04:34:03+00:00",
+     "run_hours": 0.3586111111111111,
+     "landed": [
+      534
+     ],
+     "conflicting": [],
+     "evidence": "failed on main",
+     "waiting_hours": 0.3586111111111111
+    },
+    {
+     "started_at": "2026-12-22 09:21:30+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      537
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 09:39:19+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      538,
+      539
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 09:57:08+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      536
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-22 10:33:13+00:00",
+     "run_hours": 0.24916666666666668,
+     "landed": [
+      485
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.24916666666666668
+    },
+    {
+     "started_at": "2026-12-22 11:47:58+00:00",
+     "run_hours": 0.3080555555555556,
+     "landed": [
+      523
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3080555555555556
+    },
+    {
+     "started_at": "2026-12-22 12:38:08+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      540
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 14:01:11+00:00",
+     "run_hours": 0.27805555555555556,
+     "landed": [
+      541
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.27805555555555556
+    },
+    {
+     "started_at": "2026-12-22 14:24:30+00:00",
+     "run_hours": 0.31,
+     "landed": [
+      542
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31
+    },
+    {
+     "started_at": "2026-12-22 14:44:00+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      546
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 15:26:23+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      547
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-22 15:45:30+00:00",
+     "run_hours": 0.5941666666666666,
+     "landed": [
+      548
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.5941666666666666
+    },
+    {
+     "started_at": "2026-12-22 16:22:34+00:00",
+     "run_hours": 0.30944444444444447,
+     "landed": [
+      549
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30944444444444447
+    },
+    {
+     "started_at": "2026-12-22 16:42:20+00:00",
+     "run_hours": 0.2783333333333333,
+     "landed": [
+      544
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2783333333333333
+    },
+    {
+     "started_at": "2026-12-22 17:00:29+00:00",
+     "run_hours": 0.3313888888888889,
+     "landed": [
+      550
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3313888888888889
+    },
+    {
+     "started_at": "2026-12-22 17:29:46+00:00",
+     "run_hours": 0.30194444444444446,
+     "landed": [
+      545
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30194444444444446
+    },
+    {
+     "started_at": "2026-12-22 19:47:37+00:00",
+     "run_hours": 0.29527777777777775,
+     "landed": [
+      551
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29527777777777775
+    },
+    {
+     "started_at": "2026-12-22 20:06:36+00:00",
+     "run_hours": 0.3194444444444444,
+     "landed": [
+      552
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3194444444444444
+    },
+    {
+     "started_at": "2026-12-22 20:27:18+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      553
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-23 00:25:16+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      554
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-23 07:09:29+00:00",
+     "run_hours": 0.31194444444444447,
+     "landed": [
+      560
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31194444444444447
+    }
+   ]
+  },
+  {
+   "rule": "own head tested and marked ready (judged)",
+   "largest_batch": 3,
+   "hold_hours": 0.0,
+   "waiting_hours": 16.844722222222224,
+   "share_of_one_by_one": 0.950545488745376,
+   "share_of_recorded": 1.0451920922456437,
+   "share_of_recorded_with_main_awaited": 1.7830882986607834,
+   "mean_hours_until_landed": 0.3396312260536399,
+   "batches": [
+    {
+     "started_at": "2026-12-20 00:11:59+00:00",
+     "run_hours": 0.29055555555555557,
+     "landed": [
+      478
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29055555555555557
+    },
+    {
+     "started_at": "2026-12-20 11:44:29+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      310
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-20 12:06:28+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      314
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 12:42:13+00:00",
+     "run_hours": 0.335,
+     "landed": [
+      484
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.335
+    },
+    {
+     "started_at": "2026-12-20 14:58:53+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      499
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 15:16:42+00:00",
+     "run_hours": 0.23416666666666666,
+     "landed": [
+      498
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.23416666666666666
+    },
+    {
+     "started_at": "2026-12-20 16:27:25+00:00",
+     "run_hours": 0.29944444444444446,
+     "landed": [
+      504
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29944444444444446
+    },
+    {
+     "started_at": "2026-12-20 19:47:46+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      501
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 20:05:35+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      503
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 20:23:24+00:00",
+     "run_hours": 0.3308333333333333,
+     "landed": [
+      502
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3308333333333333
+    },
+    {
+     "started_at": "2026-12-20 21:15:20+00:00",
+     "run_hours": 0.25972222222222224,
+     "landed": [
+      507
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.25972222222222224
+    },
+    {
+     "started_at": "2026-12-20 21:37:56+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      509
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 21:55:45+00:00",
+     "run_hours": 0.3038888888888889,
+     "landed": [
+      510
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3038888888888889
+    },
+    {
+     "started_at": "2026-12-20 23:14:45+00:00",
+     "run_hours": 0.2608333333333333,
+     "landed": [
+      483
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2608333333333333
+    },
+    {
+     "started_at": "2026-12-21 00:31:13+00:00",
+     "run_hours": 0.2708333333333333,
+     "landed": [
+      513
+     ],
+     "conflicting": [],
+     "evidence": "failed on main",
+     "waiting_hours": 0.5416666666666666
+    },
+    {
+     "started_at": "2026-12-21 14:55:34+00:00",
+     "run_hours": 0.2827777777777778,
+     "landed": [
+      516
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2827777777777778
+    },
+    {
+     "started_at": "2026-12-21 15:22:46+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      514
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 17:13:09+00:00",
+     "run_hours": 0.2644444444444444,
+     "landed": [
+      517
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2644444444444444
+    },
+    {
+     "started_at": "2026-12-21 17:52:56+00:00",
+     "run_hours": 0.2461111111111111,
+     "landed": [
+      518
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2461111111111111
+    },
+    {
+     "started_at": "2026-12-21 18:14:59+00:00",
+     "run_hours": 0.28805555555555556,
+     "landed": [
+      519
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.28805555555555556
+    },
+    {
+     "started_at": "2026-12-21 19:09:44+00:00",
+     "run_hours": 0.28944444444444445,
+     "landed": [
+      520
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.28944444444444445
+    },
+    {
+     "started_at": "2026-12-21 20:27:39+00:00",
+     "run_hours": 0.2891666666666667,
+     "landed": [
+      521
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2891666666666667
+    },
+    {
+     "started_at": "2026-12-21 21:41:59+00:00",
+     "run_hours": 0.24888888888888888,
+     "landed": [
+      524
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.24888888888888888
+    },
+    {
+     "started_at": "2026-12-21 22:43:11+00:00",
+     "run_hours": 0.3088888888888889,
+     "landed": [
+      522
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3088888888888889
+    },
+    {
+     "started_at": "2026-12-21 23:08:48+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      505
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 23:26:37+00:00",
+     "run_hours": 0.32083333333333336,
+     "landed": [
+      508
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.32083333333333336
+    },
+    {
+     "started_at": "2026-12-21 23:45:52+00:00",
+     "run_hours": 0.3269444444444444,
+     "landed": [
+      506
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3269444444444444
+    },
+    {
+     "started_at": "2026-12-22 00:21:56+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      525
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 00:39:45+00:00",
+     "run_hours": 0.2761111111111111,
+     "landed": [
+      526
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2761111111111111
+    },
+    {
+     "started_at": "2026-12-22 00:56:19+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      528
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:14:08+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      529
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:31:57+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      527,
+      530,
+      531
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 03:03:48+00:00",
+     "run_hours": 0.3219444444444444,
+     "landed": [
+      532
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3219444444444444
+    },
+    {
+     "started_at": "2026-12-22 03:28:21+00:00",
+     "run_hours": 0.3,
+     "landed": [
+      533
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3
+    },
+    {
+     "started_at": "2026-12-22 04:34:03+00:00",
+     "run_hours": 0.3586111111111111,
+     "landed": [
+      534
+     ],
+     "conflicting": [],
+     "evidence": "failed on main",
+     "waiting_hours": 0.3586111111111111
+    },
+    {
+     "started_at": "2026-12-22 09:21:30+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      537
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 09:39:19+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      538,
+      539
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 09:57:08+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      536
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-22 10:33:13+00:00",
+     "run_hours": 0.24916666666666668,
+     "landed": [
+      485
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.24916666666666668
+    },
+    {
+     "started_at": "2026-12-22 11:47:58+00:00",
+     "run_hours": 0.3080555555555556,
+     "landed": [
+      523
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3080555555555556
+    },
+    {
+     "started_at": "2026-12-22 12:38:08+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      540
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 14:01:11+00:00",
+     "run_hours": 0.27805555555555556,
+     "landed": [
+      541
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.27805555555555556
+    },
+    {
+     "started_at": "2026-12-22 14:24:30+00:00",
+     "run_hours": 0.31,
+     "landed": [
+      542
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31
+    },
+    {
+     "started_at": "2026-12-22 14:44:00+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      546
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 15:26:23+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      547
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-22 15:45:30+00:00",
+     "run_hours": 0.5941666666666666,
+     "landed": [
+      548
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.5941666666666666
+    },
+    {
+     "started_at": "2026-12-22 16:22:34+00:00",
+     "run_hours": 0.30944444444444447,
+     "landed": [
+      549
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30944444444444447
+    },
+    {
+     "started_at": "2026-12-22 16:42:20+00:00",
+     "run_hours": 0.2783333333333333,
+     "landed": [
+      544
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2783333333333333
+    },
+    {
+     "started_at": "2026-12-22 17:00:29+00:00",
+     "run_hours": 0.3313888888888889,
+     "landed": [
+      550
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3313888888888889
+    },
+    {
+     "started_at": "2026-12-22 17:29:46+00:00",
+     "run_hours": 0.30194444444444446,
+     "landed": [
+      545
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30194444444444446
+    },
+    {
+     "started_at": "2026-12-22 19:47:37+00:00",
+     "run_hours": 0.29527777777777775,
+     "landed": [
+      551
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29527777777777775
+    },
+    {
+     "started_at": "2026-12-22 20:06:36+00:00",
+     "run_hours": 0.3194444444444444,
+     "landed": [
+      552
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3194444444444444
+    },
+    {
+     "started_at": "2026-12-22 20:27:18+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      553
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-23 00:25:16+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      554
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-23 07:09:29+00:00",
+     "run_hours": 0.31194444444444447,
+     "landed": [
+      560
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31194444444444447
+    }
+   ]
+  },
+  {
+   "rule": "own head tested and marked ready (judged)",
+   "largest_batch": 100,
+   "hold_hours": 0.0,
+   "waiting_hours": 16.844722222222224,
+   "share_of_one_by_one": 0.950545488745376,
+   "share_of_recorded": 1.0451920922456437,
+   "share_of_recorded_with_main_awaited": 1.7830882986607834,
+   "mean_hours_until_landed": 0.3396312260536399,
+   "batches": [
+    {
+     "started_at": "2026-12-20 00:11:59+00:00",
+     "run_hours": 0.29055555555555557,
+     "landed": [
+      478
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29055555555555557
+    },
+    {
+     "started_at": "2026-12-20 11:44:29+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      310
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-20 12:06:28+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      314
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 12:42:13+00:00",
+     "run_hours": 0.335,
+     "landed": [
+      484
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.335
+    },
+    {
+     "started_at": "2026-12-20 14:58:53+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      499
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 15:16:42+00:00",
+     "run_hours": 0.23416666666666666,
+     "landed": [
+      498
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.23416666666666666
+    },
+    {
+     "started_at": "2026-12-20 16:27:25+00:00",
+     "run_hours": 0.29944444444444446,
+     "landed": [
+      504
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29944444444444446
+    },
+    {
+     "started_at": "2026-12-20 19:47:46+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      501
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 20:05:35+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      503
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 20:23:24+00:00",
+     "run_hours": 0.3308333333333333,
+     "landed": [
+      502
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3308333333333333
+    },
+    {
+     "started_at": "2026-12-20 21:15:20+00:00",
+     "run_hours": 0.25972222222222224,
+     "landed": [
+      507
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.25972222222222224
+    },
+    {
+     "started_at": "2026-12-20 21:37:56+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      509
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 21:55:45+00:00",
+     "run_hours": 0.3038888888888889,
+     "landed": [
+      510
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3038888888888889
+    },
+    {
+     "started_at": "2026-12-20 23:14:45+00:00",
+     "run_hours": 0.2608333333333333,
+     "landed": [
+      483
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2608333333333333
+    },
+    {
+     "started_at": "2026-12-21 00:31:13+00:00",
+     "run_hours": 0.2708333333333333,
+     "landed": [
+      513
+     ],
+     "conflicting": [],
+     "evidence": "failed on main",
+     "waiting_hours": 0.5416666666666666
+    },
+    {
+     "started_at": "2026-12-21 14:55:34+00:00",
+     "run_hours": 0.2827777777777778,
+     "landed": [
+      516
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2827777777777778
+    },
+    {
+     "started_at": "2026-12-21 15:22:46+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      514
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 17:13:09+00:00",
+     "run_hours": 0.2644444444444444,
+     "landed": [
+      517
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2644444444444444
+    },
+    {
+     "started_at": "2026-12-21 17:52:56+00:00",
+     "run_hours": 0.2461111111111111,
+     "landed": [
+      518
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2461111111111111
+    },
+    {
+     "started_at": "2026-12-21 18:14:59+00:00",
+     "run_hours": 0.28805555555555556,
+     "landed": [
+      519
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.28805555555555556
+    },
+    {
+     "started_at": "2026-12-21 19:09:44+00:00",
+     "run_hours": 0.28944444444444445,
+     "landed": [
+      520
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.28944444444444445
+    },
+    {
+     "started_at": "2026-12-21 20:27:39+00:00",
+     "run_hours": 0.2891666666666667,
+     "landed": [
+      521
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2891666666666667
+    },
+    {
+     "started_at": "2026-12-21 21:41:59+00:00",
+     "run_hours": 0.24888888888888888,
+     "landed": [
+      524
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.24888888888888888
+    },
+    {
+     "started_at": "2026-12-21 22:43:11+00:00",
+     "run_hours": 0.3088888888888889,
+     "landed": [
+      522
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3088888888888889
+    },
+    {
+     "started_at": "2026-12-21 23:08:48+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      505
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 23:26:37+00:00",
+     "run_hours": 0.32083333333333336,
+     "landed": [
+      508
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.32083333333333336
+    },
+    {
+     "started_at": "2026-12-21 23:45:52+00:00",
+     "run_hours": 0.3269444444444444,
+     "landed": [
+      506
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3269444444444444
+    },
+    {
+     "started_at": "2026-12-22 00:21:56+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      525
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 00:39:45+00:00",
+     "run_hours": 0.2761111111111111,
+     "landed": [
+      526
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2761111111111111
+    },
+    {
+     "started_at": "2026-12-22 00:56:19+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      528
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:14:08+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      529
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:31:57+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      527,
+      530,
+      531
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 03:03:48+00:00",
+     "run_hours": 0.3219444444444444,
+     "landed": [
+      532
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3219444444444444
+    },
+    {
+     "started_at": "2026-12-22 03:28:21+00:00",
+     "run_hours": 0.3,
+     "landed": [
+      533
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3
+    },
+    {
+     "started_at": "2026-12-22 04:34:03+00:00",
+     "run_hours": 0.3586111111111111,
+     "landed": [
+      534
+     ],
+     "conflicting": [],
+     "evidence": "failed on main",
+     "waiting_hours": 0.3586111111111111
+    },
+    {
+     "started_at": "2026-12-22 09:21:30+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      537
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 09:39:19+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      538,
+      539
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 09:57:08+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      536
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-22 10:33:13+00:00",
+     "run_hours": 0.24916666666666668,
+     "landed": [
+      485
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.24916666666666668
+    },
+    {
+     "started_at": "2026-12-22 11:47:58+00:00",
+     "run_hours": 0.3080555555555556,
+     "landed": [
+      523
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3080555555555556
+    },
+    {
+     "started_at": "2026-12-22 12:38:08+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      540
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 14:01:11+00:00",
+     "run_hours": 0.27805555555555556,
+     "landed": [
+      541
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.27805555555555556
+    },
+    {
+     "started_at": "2026-12-22 14:24:30+00:00",
+     "run_hours": 0.31,
+     "landed": [
+      542
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31
+    },
+    {
+     "started_at": "2026-12-22 14:44:00+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      546
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 15:26:23+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      547
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-22 15:45:30+00:00",
+     "run_hours": 0.5941666666666666,
+     "landed": [
+      548
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.5941666666666666
+    },
+    {
+     "started_at": "2026-12-22 16:22:34+00:00",
+     "run_hours": 0.30944444444444447,
+     "landed": [
+      549
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30944444444444447
+    },
+    {
+     "started_at": "2026-12-22 16:42:20+00:00",
+     "run_hours": 0.2783333333333333,
+     "landed": [
+      544
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2783333333333333
+    },
+    {
+     "started_at": "2026-12-22 17:00:29+00:00",
+     "run_hours": 0.3313888888888889,
+     "landed": [
+      550
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3313888888888889
+    },
+    {
+     "started_at": "2026-12-22 17:29:46+00:00",
+     "run_hours": 0.30194444444444446,
+     "landed": [
+      545
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30194444444444446
+    },
+    {
+     "started_at": "2026-12-22 19:47:37+00:00",
+     "run_hours": 0.29527777777777775,
+     "landed": [
+      551
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29527777777777775
+    },
+    {
+     "started_at": "2026-12-22 20:06:36+00:00",
+     "run_hours": 0.3194444444444444,
+     "landed": [
+      552
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3194444444444444
+    },
+    {
+     "started_at": "2026-12-22 20:27:18+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      553
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-23 00:25:16+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      554
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-23 07:09:29+00:00",
+     "run_hours": 0.31194444444444447,
+     "landed": [
+      560
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31194444444444447
+    }
+   ]
+  },
+  {
+   "rule": "own head tested (chosen after seeing data)",
+   "largest_batch": 1,
+   "hold_hours": 0.0,
+   "waiting_hours": 17.72111111111111,
+   "share_of_one_by_one": 1.0,
+   "share_of_recorded": 1.0995708302452645,
+   "share_of_recorded_with_main_awaited": 2.1823368206966687,
+   "mean_hours_until_landed": 0.4019683908045977,
+   "batches": [
+    {
+     "started_at": "2026-12-18 21:55:34+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      314
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-19 23:30:58+00:00",
+     "run_hours": 0.29055555555555557,
+     "landed": [
+      478
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29055555555555557
+    },
+    {
+     "started_at": "2026-12-20 11:44:29+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      310
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-20 12:14:49+00:00",
+     "run_hours": 0.335,
+     "landed": [
+      484
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.335
+    },
+    {
+     "started_at": "2026-12-20 13:32:06+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      499
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 13:49:55+00:00",
+     "run_hours": 0.23416666666666666,
+     "landed": [
+      498
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.23416666666666666
+    },
+    {
+     "started_at": "2026-12-20 15:15:48+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      501
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 16:27:25+00:00",
+     "run_hours": 0.29944444444444446,
+     "landed": [
+      504
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29944444444444446
+    },
+    {
+     "started_at": "2026-12-20 19:43:59+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      503
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 20:08:00+00:00",
+     "run_hours": 0.3308333333333333,
+     "landed": [
+      502
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3308333333333333
+    },
+    {
+     "started_at": "2026-12-20 21:08:45+00:00",
+     "run_hours": 0.25972222222222224,
+     "landed": [
+      507
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.25972222222222224
+    },
+    {
+     "started_at": "2026-12-20 21:33:01+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      505
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 21:50:50+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      509
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 22:08:39+00:00",
+     "run_hours": 0.3038888888888889,
+     "landed": [
+      510
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3038888888888889
+    },
+    {
+     "started_at": "2026-12-20 23:08:33+00:00",
+     "run_hours": 0.32083333333333336,
+     "landed": [
+      508
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.32083333333333336
+    },
+    {
+     "started_at": "2026-12-20 23:27:48+00:00",
+     "run_hours": 0.2608333333333333,
+     "landed": [
+      483
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2608333333333333
+    },
+    {
+     "started_at": "2026-12-20 23:43:27+00:00",
+     "run_hours": 0.2708333333333333,
+     "landed": [
+      513
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.5416666666666666
+    },
+    {
+     "started_at": "2026-12-21 01:10:47+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      514
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 14:42:56+00:00",
+     "run_hours": 0.2827777777777778,
+     "landed": [
+      516
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2827777777777778
+    },
+    {
+     "started_at": "2026-12-21 16:58:38+00:00",
+     "run_hours": 0.2644444444444444,
+     "landed": [
+      517
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2644444444444444
+    },
+    {
+     "started_at": "2026-12-21 17:32:50+00:00",
+     "run_hours": 0.2461111111111111,
+     "landed": [
+      518
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2461111111111111
+    },
+    {
+     "started_at": "2026-12-21 18:11:49+00:00",
+     "run_hours": 0.28805555555555556,
+     "landed": [
+      519
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.28805555555555556
+    },
+    {
+     "started_at": "2026-12-21 18:52:46+00:00",
+     "run_hours": 0.28944444444444445,
+     "landed": [
+      520
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.28944444444444445
+    },
+    {
+     "started_at": "2026-12-21 20:14:01+00:00",
+     "run_hours": 0.2891666666666667,
+     "landed": [
+      521
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2891666666666667
+    },
+    {
+     "started_at": "2026-12-21 21:29:58+00:00",
+     "run_hours": 0.24888888888888888,
+     "landed": [
+      524
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.24888888888888888
+    },
+    {
+     "started_at": "2026-12-21 22:00:19+00:00",
+     "run_hours": 0.3088888888888889,
+     "landed": [
+      522
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3088888888888889
+    },
+    {
+     "started_at": "2026-12-21 23:25:09+00:00",
+     "run_hours": 0.3269444444444444,
+     "landed": [
+      506
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3269444444444444
+    },
+    {
+     "started_at": "2026-12-21 23:45:38+00:00",
+     "run_hours": 0.2761111111111111,
+     "landed": [
+      526
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2761111111111111
+    },
+    {
+     "started_at": "2026-12-22 00:02:12+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      525
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 00:51:53+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      528
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:09:42+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      529
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:27:31+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      527
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:45:20+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      530
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 02:03:09+00:00",
+     "run_hours": 0.28444444444444444,
+     "landed": [
+      531
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.28444444444444444
+    },
+    {
+     "started_at": "2026-12-22 02:20:13+00:00",
+     "run_hours": 0.3219444444444444,
+     "landed": [
+      532
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3219444444444444
+    },
+    {
+     "started_at": "2026-12-22 03:15:59+00:00",
+     "run_hours": 0.3,
+     "landed": [
+      533
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3
+    },
+    {
+     "started_at": "2026-12-22 04:22:42+00:00",
+     "run_hours": 0.3586111111111111,
+     "landed": [
+      534
+     ],
+     "conflicting": [],
+     "evidence": "failed on main",
+     "waiting_hours": 0.3586111111111111
+    },
+    {
+     "started_at": "2026-12-22 05:45:36+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      536
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-22 08:03:33+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      537
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 08:51:54+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      538
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 09:09:43+00:00",
+     "run_hours": 0.295,
+     "landed": [
+      539
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.295
+    },
+    {
+     "started_at": "2026-12-22 10:33:13+00:00",
+     "run_hours": 0.24916666666666668,
+     "landed": [
+      485
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.24916666666666668
+    },
+    {
+     "started_at": "2026-12-22 11:47:58+00:00",
+     "run_hours": 0.3080555555555556,
+     "landed": [
+      523
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3080555555555556
+    },
+    {
+     "started_at": "2026-12-22 12:25:33+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      540
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 13:53:57+00:00",
+     "run_hours": 0.27805555555555556,
+     "landed": [
+      541
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.27805555555555556
+    },
+    {
+     "started_at": "2026-12-22 14:24:09+00:00",
+     "run_hours": 0.31,
+     "landed": [
+      542
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31
+    },
+    {
+     "started_at": "2026-12-22 14:42:45+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      546
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 15:21:17+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      547
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-22 15:39:05+00:00",
+     "run_hours": 0.5941666666666666,
+     "landed": [
+      548
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.5941666666666666
+    },
+    {
+     "started_at": "2026-12-22 16:14:44+00:00",
+     "run_hours": 0.30944444444444447,
+     "landed": [
+      549
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30944444444444447
+    },
+    {
+     "started_at": "2026-12-22 16:33:18+00:00",
+     "run_hours": 0.2783333333333333,
+     "landed": [
+      544
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2783333333333333
+    },
+    {
+     "started_at": "2026-12-22 16:50:00+00:00",
+     "run_hours": 0.3313888888888889,
+     "landed": [
+      550
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3313888888888889
+    },
+    {
+     "started_at": "2026-12-22 17:22:47+00:00",
+     "run_hours": 0.30194444444444446,
+     "landed": [
+      545
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30194444444444446
+    },
+    {
+     "started_at": "2026-12-22 19:43:05+00:00",
+     "run_hours": 0.29527777777777775,
+     "landed": [
+      551
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29527777777777775
+    },
+    {
+     "started_at": "2026-12-22 20:00:48+00:00",
+     "run_hours": 0.3194444444444444,
+     "landed": [
+      552
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3194444444444444
+    },
+    {
+     "started_at": "2026-12-22 20:19:58+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      553
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-22 23:57:17+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      554
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-23 07:05:02+00:00",
+     "run_hours": 0.31194444444444447,
+     "landed": [
+      560
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31194444444444447
+    }
+   ]
+  },
+  {
+   "rule": "own head tested (chosen after seeing data)",
+   "largest_batch": 2,
+   "hold_hours": 0.0,
+   "waiting_hours": 16.833055555555557,
+   "share_of_one_by_one": 0.9498871402595775,
+   "share_of_recorded": 1.0444681914545237,
+   "share_of_recorded_with_main_awaited": 1.893224633309778,
+   "mean_hours_until_landed": 0.39163314176245206,
+   "batches": [
+    {
+     "started_at": "2026-12-18 21:55:34+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      314
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-19 23:30:58+00:00",
+     "run_hours": 0.29055555555555557,
+     "landed": [
+      478
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29055555555555557
+    },
+    {
+     "started_at": "2026-12-20 11:44:29+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      310
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-20 12:14:49+00:00",
+     "run_hours": 0.335,
+     "landed": [
+      484
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.335
+    },
+    {
+     "started_at": "2026-12-20 13:32:06+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      499
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 13:49:55+00:00",
+     "run_hours": 0.23416666666666666,
+     "landed": [
+      498
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.23416666666666666
+    },
+    {
+     "started_at": "2026-12-20 15:15:48+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      501
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 16:27:25+00:00",
+     "run_hours": 0.29944444444444446,
+     "landed": [
+      504
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29944444444444446
+    },
+    {
+     "started_at": "2026-12-20 19:43:59+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      503
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 20:08:00+00:00",
+     "run_hours": 0.3308333333333333,
+     "landed": [
+      502
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3308333333333333
+    },
+    {
+     "started_at": "2026-12-20 21:08:45+00:00",
+     "run_hours": 0.25972222222222224,
+     "landed": [
+      507
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.25972222222222224
+    },
+    {
+     "started_at": "2026-12-20 21:33:01+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      505
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 21:50:50+00:00",
+     "run_hours": 0.3038888888888889,
+     "landed": [
+      509,
+      510
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3038888888888889
+    },
+    {
+     "started_at": "2026-12-20 23:08:33+00:00",
+     "run_hours": 0.32083333333333336,
+     "landed": [
+      508
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.32083333333333336
+    },
+    {
+     "started_at": "2026-12-20 23:27:48+00:00",
+     "run_hours": 0.2708333333333333,
+     "landed": [
+      483,
+      513
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 1.0833333333333333
+    },
+    {
+     "started_at": "2026-12-21 01:10:47+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      514
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 14:42:56+00:00",
+     "run_hours": 0.2827777777777778,
+     "landed": [
+      516
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2827777777777778
+    },
+    {
+     "started_at": "2026-12-21 16:58:38+00:00",
+     "run_hours": 0.2644444444444444,
+     "landed": [
+      517
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2644444444444444
+    },
+    {
+     "started_at": "2026-12-21 17:32:50+00:00",
+     "run_hours": 0.2461111111111111,
+     "landed": [
+      518
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2461111111111111
+    },
+    {
+     "started_at": "2026-12-21 18:11:49+00:00",
+     "run_hours": 0.28805555555555556,
+     "landed": [
+      519
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.28805555555555556
+    },
+    {
+     "started_at": "2026-12-21 18:52:46+00:00",
+     "run_hours": 0.28944444444444445,
+     "landed": [
+      520
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.28944444444444445
+    },
+    {
+     "started_at": "2026-12-21 20:14:01+00:00",
+     "run_hours": 0.2891666666666667,
+     "landed": [
+      521
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2891666666666667
+    },
+    {
+     "started_at": "2026-12-21 21:29:58+00:00",
+     "run_hours": 0.24888888888888888,
+     "landed": [
+      524
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.24888888888888888
+    },
+    {
+     "started_at": "2026-12-21 22:00:19+00:00",
+     "run_hours": 0.3088888888888889,
+     "landed": [
+      522
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3088888888888889
+    },
+    {
+     "started_at": "2026-12-21 23:25:09+00:00",
+     "run_hours": 0.3269444444444444,
+     "landed": [
+      506
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3269444444444444
+    },
+    {
+     "started_at": "2026-12-21 23:45:38+00:00",
+     "run_hours": 0.2761111111111111,
+     "landed": [
+      526
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2761111111111111
+    },
+    {
+     "started_at": "2026-12-22 00:02:12+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      525
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 00:51:53+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      528
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:09:42+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      529
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:27:31+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      527,
+      530
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:45:20+00:00",
+     "run_hours": 0.28444444444444444,
+     "landed": [
+      531
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.28444444444444444
+    },
+    {
+     "started_at": "2026-12-22 02:02:24+00:00",
+     "run_hours": 0.3219444444444444,
+     "landed": [
+      532
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3219444444444444
+    },
+    {
+     "started_at": "2026-12-22 03:15:59+00:00",
+     "run_hours": 0.3,
+     "landed": [
+      533
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3
+    },
+    {
+     "started_at": "2026-12-22 04:22:42+00:00",
+     "run_hours": 0.3586111111111111,
+     "landed": [
+      534
+     ],
+     "conflicting": [],
+     "evidence": "failed on main",
+     "waiting_hours": 0.3586111111111111
+    },
+    {
+     "started_at": "2026-12-22 05:45:36+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      536
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-22 08:03:33+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      537
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 08:51:54+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      538
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 09:09:43+00:00",
+     "run_hours": 0.295,
+     "landed": [
+      539
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.295
+    },
+    {
+     "started_at": "2026-12-22 10:33:13+00:00",
+     "run_hours": 0.24916666666666668,
+     "landed": [
+      485
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.24916666666666668
+    },
+    {
+     "started_at": "2026-12-22 11:47:58+00:00",
+     "run_hours": 0.3080555555555556,
+     "landed": [
+      523
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3080555555555556
+    },
+    {
+     "started_at": "2026-12-22 12:25:33+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      540
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 13:53:57+00:00",
+     "run_hours": 0.27805555555555556,
+     "landed": [
+      541
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.27805555555555556
+    },
+    {
+     "started_at": "2026-12-22 14:24:09+00:00",
+     "run_hours": 0.31,
+     "landed": [
+      542
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31
+    },
+    {
+     "started_at": "2026-12-22 14:42:45+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      546
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 15:21:17+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      547
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-22 15:39:05+00:00",
+     "run_hours": 0.5941666666666666,
+     "landed": [
+      548
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.5941666666666666
+    },
+    {
+     "started_at": "2026-12-22 16:14:44+00:00",
+     "run_hours": 0.30944444444444447,
+     "landed": [
+      549
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30944444444444447
+    },
+    {
+     "started_at": "2026-12-22 16:33:18+00:00",
+     "run_hours": 0.3313888888888889,
+     "landed": [
+      544,
+      550
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3313888888888889
+    },
+    {
+     "started_at": "2026-12-22 17:22:47+00:00",
+     "run_hours": 0.30194444444444446,
+     "landed": [
+      545
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30194444444444446
+    },
+    {
+     "started_at": "2026-12-22 19:43:05+00:00",
+     "run_hours": 0.29527777777777775,
+     "landed": [
+      551
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29527777777777775
+    },
+    {
+     "started_at": "2026-12-22 20:00:48+00:00",
+     "run_hours": 0.3194444444444444,
+     "landed": [
+      552,
+      553
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3194444444444444
+    },
+    {
+     "started_at": "2026-12-22 23:57:17+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      554
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-23 07:05:02+00:00",
+     "run_hours": 0.31194444444444447,
+     "landed": [
+      560
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31194444444444447
+    }
+   ]
+  },
+  {
+   "rule": "own head tested (chosen after seeing data)",
+   "largest_batch": 3,
+   "hold_hours": 0.0,
+   "waiting_hours": 16.54861111111111,
+   "share_of_one_by_one": 0.9338359771772525,
+   "share_of_recorded": 1.0268188007376893,
+   "share_of_recorded_with_main_awaited": 1.8195246384804977,
+   "mean_hours_until_landed": 0.3845785440613027,
+   "batches": [
+    {
+     "started_at": "2026-12-18 21:55:34+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      314
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-19 23:30:58+00:00",
+     "run_hours": 0.29055555555555557,
+     "landed": [
+      478
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29055555555555557
+    },
+    {
+     "started_at": "2026-12-20 11:44:29+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      310
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-20 12:14:49+00:00",
+     "run_hours": 0.335,
+     "landed": [
+      484
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.335
+    },
+    {
+     "started_at": "2026-12-20 13:32:06+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      499
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 13:49:55+00:00",
+     "run_hours": 0.23416666666666666,
+     "landed": [
+      498
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.23416666666666666
+    },
+    {
+     "started_at": "2026-12-20 15:15:48+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      501
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 16:27:25+00:00",
+     "run_hours": 0.29944444444444446,
+     "landed": [
+      504
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29944444444444446
+    },
+    {
+     "started_at": "2026-12-20 19:43:59+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      503
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 20:08:00+00:00",
+     "run_hours": 0.3308333333333333,
+     "landed": [
+      502
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3308333333333333
+    },
+    {
+     "started_at": "2026-12-20 21:08:45+00:00",
+     "run_hours": 0.25972222222222224,
+     "landed": [
+      507
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.25972222222222224
+    },
+    {
+     "started_at": "2026-12-20 21:33:01+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      505
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 21:50:50+00:00",
+     "run_hours": 0.3038888888888889,
+     "landed": [
+      509,
+      510
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3038888888888889
+    },
+    {
+     "started_at": "2026-12-20 23:08:33+00:00",
+     "run_hours": 0.32083333333333336,
+     "landed": [
+      508
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.32083333333333336
+    },
+    {
+     "started_at": "2026-12-20 23:27:48+00:00",
+     "run_hours": 0.2708333333333333,
+     "landed": [
+      483,
+      513
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 1.0833333333333333
+    },
+    {
+     "started_at": "2026-12-21 01:10:47+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      514
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 14:42:56+00:00",
+     "run_hours": 0.2827777777777778,
+     "landed": [
+      516
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2827777777777778
+    },
+    {
+     "started_at": "2026-12-21 16:58:38+00:00",
+     "run_hours": 0.2644444444444444,
+     "landed": [
+      517
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2644444444444444
+    },
+    {
+     "started_at": "2026-12-21 17:32:50+00:00",
+     "run_hours": 0.2461111111111111,
+     "landed": [
+      518
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2461111111111111
+    },
+    {
+     "started_at": "2026-12-21 18:11:49+00:00",
+     "run_hours": 0.28805555555555556,
+     "landed": [
+      519
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.28805555555555556
+    },
+    {
+     "started_at": "2026-12-21 18:52:46+00:00",
+     "run_hours": 0.28944444444444445,
+     "landed": [
+      520
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.28944444444444445
+    },
+    {
+     "started_at": "2026-12-21 20:14:01+00:00",
+     "run_hours": 0.2891666666666667,
+     "landed": [
+      521
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2891666666666667
+    },
+    {
+     "started_at": "2026-12-21 21:29:58+00:00",
+     "run_hours": 0.24888888888888888,
+     "landed": [
+      524
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.24888888888888888
+    },
+    {
+     "started_at": "2026-12-21 22:00:19+00:00",
+     "run_hours": 0.3088888888888889,
+     "landed": [
+      522
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3088888888888889
+    },
+    {
+     "started_at": "2026-12-21 23:25:09+00:00",
+     "run_hours": 0.3269444444444444,
+     "landed": [
+      506
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3269444444444444
+    },
+    {
+     "started_at": "2026-12-21 23:45:38+00:00",
+     "run_hours": 0.2761111111111111,
+     "landed": [
+      526
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2761111111111111
+    },
+    {
+     "started_at": "2026-12-22 00:02:12+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      525
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 00:51:53+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      528
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:09:42+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      529
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:27:31+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      527,
+      530,
+      531
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:54:55+00:00",
+     "run_hours": 0.3219444444444444,
+     "landed": [
+      532
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3219444444444444
+    },
+    {
+     "started_at": "2026-12-22 03:15:59+00:00",
+     "run_hours": 0.3,
+     "landed": [
+      533
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3
+    },
+    {
+     "started_at": "2026-12-22 04:22:42+00:00",
+     "run_hours": 0.3586111111111111,
+     "landed": [
+      534
+     ],
+     "conflicting": [],
+     "evidence": "failed on main",
+     "waiting_hours": 0.3586111111111111
+    },
+    {
+     "started_at": "2026-12-22 05:45:36+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      536
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-22 08:03:33+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      537
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 08:51:54+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      538
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 09:09:43+00:00",
+     "run_hours": 0.295,
+     "landed": [
+      539
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.295
+    },
+    {
+     "started_at": "2026-12-22 10:33:13+00:00",
+     "run_hours": 0.24916666666666668,
+     "landed": [
+      485
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.24916666666666668
+    },
+    {
+     "started_at": "2026-12-22 11:47:58+00:00",
+     "run_hours": 0.3080555555555556,
+     "landed": [
+      523
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3080555555555556
+    },
+    {
+     "started_at": "2026-12-22 12:25:33+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      540
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 13:53:57+00:00",
+     "run_hours": 0.27805555555555556,
+     "landed": [
+      541
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.27805555555555556
+    },
+    {
+     "started_at": "2026-12-22 14:24:09+00:00",
+     "run_hours": 0.31,
+     "landed": [
+      542
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31
+    },
+    {
+     "started_at": "2026-12-22 14:42:45+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      546
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 15:21:17+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      547
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-22 15:39:05+00:00",
+     "run_hours": 0.5941666666666666,
+     "landed": [
+      548
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.5941666666666666
+    },
+    {
+     "started_at": "2026-12-22 16:14:44+00:00",
+     "run_hours": 0.30944444444444447,
+     "landed": [
+      549
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30944444444444447
+    },
+    {
+     "started_at": "2026-12-22 16:33:18+00:00",
+     "run_hours": 0.3313888888888889,
+     "landed": [
+      544,
+      550
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3313888888888889
+    },
+    {
+     "started_at": "2026-12-22 17:22:47+00:00",
+     "run_hours": 0.30194444444444446,
+     "landed": [
+      545
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30194444444444446
+    },
+    {
+     "started_at": "2026-12-22 19:43:05+00:00",
+     "run_hours": 0.29527777777777775,
+     "landed": [
+      551
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29527777777777775
+    },
+    {
+     "started_at": "2026-12-22 20:00:48+00:00",
+     "run_hours": 0.3194444444444444,
+     "landed": [
+      552,
+      553
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3194444444444444
+    },
+    {
+     "started_at": "2026-12-22 23:57:17+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      554
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-23 07:05:02+00:00",
+     "run_hours": 0.31194444444444447,
+     "landed": [
+      560
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31194444444444447
+    }
+   ]
+  },
+  {
+   "rule": "own head tested (chosen after seeing data)",
+   "largest_batch": 100,
+   "hold_hours": 0.0,
+   "waiting_hours": 16.54861111111111,
+   "share_of_one_by_one": 0.9338359771772525,
+   "share_of_recorded": 1.0268188007376893,
+   "share_of_recorded_with_main_awaited": 1.8195246384804977,
+   "mean_hours_until_landed": 0.3845785440613027,
+   "batches": [
+    {
+     "started_at": "2026-12-18 21:55:34+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      314
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-19 23:30:58+00:00",
+     "run_hours": 0.29055555555555557,
+     "landed": [
+      478
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29055555555555557
+    },
+    {
+     "started_at": "2026-12-20 11:44:29+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      310
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-20 12:14:49+00:00",
+     "run_hours": 0.335,
+     "landed": [
+      484
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.335
+    },
+    {
+     "started_at": "2026-12-20 13:32:06+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      499
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 13:49:55+00:00",
+     "run_hours": 0.23416666666666666,
+     "landed": [
+      498
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.23416666666666666
+    },
+    {
+     "started_at": "2026-12-20 15:15:48+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      501
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 16:27:25+00:00",
+     "run_hours": 0.29944444444444446,
+     "landed": [
+      504
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29944444444444446
+    },
+    {
+     "started_at": "2026-12-20 19:43:59+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      503
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 20:08:00+00:00",
+     "run_hours": 0.3308333333333333,
+     "landed": [
+      502
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3308333333333333
+    },
+    {
+     "started_at": "2026-12-20 21:08:45+00:00",
+     "run_hours": 0.25972222222222224,
+     "landed": [
+      507
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.25972222222222224
+    },
+    {
+     "started_at": "2026-12-20 21:33:01+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      505
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 21:50:50+00:00",
+     "run_hours": 0.3038888888888889,
+     "landed": [
+      509,
+      510
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3038888888888889
+    },
+    {
+     "started_at": "2026-12-20 23:08:33+00:00",
+     "run_hours": 0.32083333333333336,
+     "landed": [
+      508
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.32083333333333336
+    },
+    {
+     "started_at": "2026-12-20 23:27:48+00:00",
+     "run_hours": 0.2708333333333333,
+     "landed": [
+      483,
+      513
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 1.0833333333333333
+    },
+    {
+     "started_at": "2026-12-21 01:10:47+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      514
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 14:42:56+00:00",
+     "run_hours": 0.2827777777777778,
+     "landed": [
+      516
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2827777777777778
+    },
+    {
+     "started_at": "2026-12-21 16:58:38+00:00",
+     "run_hours": 0.2644444444444444,
+     "landed": [
+      517
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2644444444444444
+    },
+    {
+     "started_at": "2026-12-21 17:32:50+00:00",
+     "run_hours": 0.2461111111111111,
+     "landed": [
+      518
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2461111111111111
+    },
+    {
+     "started_at": "2026-12-21 18:11:49+00:00",
+     "run_hours": 0.28805555555555556,
+     "landed": [
+      519
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.28805555555555556
+    },
+    {
+     "started_at": "2026-12-21 18:52:46+00:00",
+     "run_hours": 0.28944444444444445,
+     "landed": [
+      520
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.28944444444444445
+    },
+    {
+     "started_at": "2026-12-21 20:14:01+00:00",
+     "run_hours": 0.2891666666666667,
+     "landed": [
+      521
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2891666666666667
+    },
+    {
+     "started_at": "2026-12-21 21:29:58+00:00",
+     "run_hours": 0.24888888888888888,
+     "landed": [
+      524
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.24888888888888888
+    },
+    {
+     "started_at": "2026-12-21 22:00:19+00:00",
+     "run_hours": 0.3088888888888889,
+     "landed": [
+      522
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3088888888888889
+    },
+    {
+     "started_at": "2026-12-21 23:25:09+00:00",
+     "run_hours": 0.3269444444444444,
+     "landed": [
+      506
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3269444444444444
+    },
+    {
+     "started_at": "2026-12-21 23:45:38+00:00",
+     "run_hours": 0.2761111111111111,
+     "landed": [
+      526
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2761111111111111
+    },
+    {
+     "started_at": "2026-12-22 00:02:12+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      525
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 00:51:53+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      528
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:09:42+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      529
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:27:31+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      527,
+      530,
+      531
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:54:55+00:00",
+     "run_hours": 0.3219444444444444,
+     "landed": [
+      532
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3219444444444444
+    },
+    {
+     "started_at": "2026-12-22 03:15:59+00:00",
+     "run_hours": 0.3,
+     "landed": [
+      533
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3
+    },
+    {
+     "started_at": "2026-12-22 04:22:42+00:00",
+     "run_hours": 0.3586111111111111,
+     "landed": [
+      534
+     ],
+     "conflicting": [],
+     "evidence": "failed on main",
+     "waiting_hours": 0.3586111111111111
+    },
+    {
+     "started_at": "2026-12-22 05:45:36+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      536
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-22 08:03:33+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      537
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 08:51:54+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      538
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 09:09:43+00:00",
+     "run_hours": 0.295,
+     "landed": [
+      539
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.295
+    },
+    {
+     "started_at": "2026-12-22 10:33:13+00:00",
+     "run_hours": 0.24916666666666668,
+     "landed": [
+      485
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.24916666666666668
+    },
+    {
+     "started_at": "2026-12-22 11:47:58+00:00",
+     "run_hours": 0.3080555555555556,
+     "landed": [
+      523
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3080555555555556
+    },
+    {
+     "started_at": "2026-12-22 12:25:33+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      540
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 13:53:57+00:00",
+     "run_hours": 0.27805555555555556,
+     "landed": [
+      541
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.27805555555555556
+    },
+    {
+     "started_at": "2026-12-22 14:24:09+00:00",
+     "run_hours": 0.31,
+     "landed": [
+      542
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31
+    },
+    {
+     "started_at": "2026-12-22 14:42:45+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      546
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 15:21:17+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      547
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-22 15:39:05+00:00",
+     "run_hours": 0.5941666666666666,
+     "landed": [
+      548
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.5941666666666666
+    },
+    {
+     "started_at": "2026-12-22 16:14:44+00:00",
+     "run_hours": 0.30944444444444447,
+     "landed": [
+      549
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30944444444444447
+    },
+    {
+     "started_at": "2026-12-22 16:33:18+00:00",
+     "run_hours": 0.3313888888888889,
+     "landed": [
+      544,
+      550
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3313888888888889
+    },
+    {
+     "started_at": "2026-12-22 17:22:47+00:00",
+     "run_hours": 0.30194444444444446,
+     "landed": [
+      545
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30194444444444446
+    },
+    {
+     "started_at": "2026-12-22 19:43:05+00:00",
+     "run_hours": 0.29527777777777775,
+     "landed": [
+      551
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29527777777777775
+    },
+    {
+     "started_at": "2026-12-22 20:00:48+00:00",
+     "run_hours": 0.3194444444444444,
+     "landed": [
+      552,
+      553
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3194444444444444
+    },
+    {
+     "started_at": "2026-12-22 23:57:17+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      554
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-23 07:05:02+00:00",
+     "run_hours": 0.31194444444444447,
+     "landed": [
+      560
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31194444444444447
+    }
+   ]
+  },
+  {
+   "rule": "final head tested (strictest without the mark)",
+   "largest_batch": 1,
+   "hold_hours": 0.0,
+   "waiting_hours": 17.72111111111111,
+   "share_of_one_by_one": 1.0,
+   "share_of_recorded": 1.0995708302452645,
+   "share_of_recorded_with_main_awaited": 2.1823368206966687,
+   "mean_hours_until_landed": 0.3980316091954023,
+   "batches": [
+    {
+     "started_at": "2026-12-18 21:55:34+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      314
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-19 23:30:58+00:00",
+     "run_hours": 0.29055555555555557,
+     "landed": [
+      478
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29055555555555557
+    },
+    {
+     "started_at": "2026-12-20 11:44:29+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      310
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-20 12:14:49+00:00",
+     "run_hours": 0.335,
+     "landed": [
+      484
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.335
+    },
+    {
+     "started_at": "2026-12-20 14:58:01+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      499
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 15:15:50+00:00",
+     "run_hours": 0.23416666666666666,
+     "landed": [
+      498
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.23416666666666666
+    },
+    {
+     "started_at": "2026-12-20 16:27:25+00:00",
+     "run_hours": 0.29944444444444446,
+     "landed": [
+      504
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29944444444444446
+    },
+    {
+     "started_at": "2026-12-20 19:47:28+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      501
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 20:05:17+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      503
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 20:23:06+00:00",
+     "run_hours": 0.3308333333333333,
+     "landed": [
+      502
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3308333333333333
+    },
+    {
+     "started_at": "2026-12-20 21:08:45+00:00",
+     "run_hours": 0.25972222222222224,
+     "landed": [
+      507
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.25972222222222224
+    },
+    {
+     "started_at": "2026-12-20 21:34:25+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      509
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 21:52:14+00:00",
+     "run_hours": 0.3038888888888889,
+     "landed": [
+      510
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3038888888888889
+    },
+    {
+     "started_at": "2026-12-20 23:09:37+00:00",
+     "run_hours": 0.2608333333333333,
+     "landed": [
+      483
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2608333333333333
+    },
+    {
+     "started_at": "2026-12-20 23:27:37+00:00",
+     "run_hours": 0.2708333333333333,
+     "landed": [
+      513
+     ],
+     "conflicting": [],
+     "evidence": "failed on main",
+     "waiting_hours": 0.5416666666666666
+    },
+    {
+     "started_at": "2026-12-21 14:42:56+00:00",
+     "run_hours": 0.2827777777777778,
+     "landed": [
+      516
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2827777777777778
+    },
+    {
+     "started_at": "2026-12-21 15:20:55+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      514
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 16:58:38+00:00",
+     "run_hours": 0.2644444444444444,
+     "landed": [
+      517
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2644444444444444
+    },
+    {
+     "started_at": "2026-12-21 17:32:50+00:00",
+     "run_hours": 0.2461111111111111,
+     "landed": [
+      518
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2461111111111111
+    },
+    {
+     "started_at": "2026-12-21 18:11:49+00:00",
+     "run_hours": 0.28805555555555556,
+     "landed": [
+      519
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.28805555555555556
+    },
+    {
+     "started_at": "2026-12-21 18:52:46+00:00",
+     "run_hours": 0.28944444444444445,
+     "landed": [
+      520
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.28944444444444445
+    },
+    {
+     "started_at": "2026-12-21 20:14:01+00:00",
+     "run_hours": 0.2891666666666667,
+     "landed": [
+      521
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2891666666666667
+    },
+    {
+     "started_at": "2026-12-21 21:29:58+00:00",
+     "run_hours": 0.24888888888888888,
+     "landed": [
+      524
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.24888888888888888
+    },
+    {
+     "started_at": "2026-12-21 22:16:53+00:00",
+     "run_hours": 0.3088888888888889,
+     "landed": [
+      522
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3088888888888889
+    },
+    {
+     "started_at": "2026-12-21 23:06:26+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      505
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 23:24:15+00:00",
+     "run_hours": 0.32083333333333336,
+     "landed": [
+      508
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.32083333333333336
+    },
+    {
+     "started_at": "2026-12-21 23:43:30+00:00",
+     "run_hours": 0.3269444444444444,
+     "landed": [
+      506
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3269444444444444
+    },
+    {
+     "started_at": "2026-12-22 00:03:07+00:00",
+     "run_hours": 0.2761111111111111,
+     "landed": [
+      526
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2761111111111111
+    },
+    {
+     "started_at": "2026-12-22 00:19:41+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      525
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 00:51:53+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      528
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:09:42+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      529
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:27:31+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      527
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:45:20+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      530
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 02:03:09+00:00",
+     "run_hours": 0.28444444444444444,
+     "landed": [
+      531
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.28444444444444444
+    },
+    {
+     "started_at": "2026-12-22 02:20:13+00:00",
+     "run_hours": 0.3219444444444444,
+     "landed": [
+      532
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3219444444444444
+    },
+    {
+     "started_at": "2026-12-22 03:15:59+00:00",
+     "run_hours": 0.3,
+     "landed": [
+      533
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3
+    },
+    {
+     "started_at": "2026-12-22 04:22:42+00:00",
+     "run_hours": 0.3586111111111111,
+     "landed": [
+      534
+     ],
+     "conflicting": [],
+     "evidence": "failed on main",
+     "waiting_hours": 0.3586111111111111
+    },
+    {
+     "started_at": "2026-12-22 08:03:33+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      537
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 08:51:54+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      538
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 09:09:43+00:00",
+     "run_hours": 0.295,
+     "landed": [
+      539
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.295
+    },
+    {
+     "started_at": "2026-12-22 09:41:12+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      536
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-22 10:33:13+00:00",
+     "run_hours": 0.24916666666666668,
+     "landed": [
+      485
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.24916666666666668
+    },
+    {
+     "started_at": "2026-12-22 11:47:58+00:00",
+     "run_hours": 0.3080555555555556,
+     "landed": [
+      523
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3080555555555556
+    },
+    {
+     "started_at": "2026-12-22 12:25:33+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      540
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 13:53:57+00:00",
+     "run_hours": 0.27805555555555556,
+     "landed": [
+      541
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.27805555555555556
+    },
+    {
+     "started_at": "2026-12-22 14:24:09+00:00",
+     "run_hours": 0.31,
+     "landed": [
+      542
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31
+    },
+    {
+     "started_at": "2026-12-22 14:42:45+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      546
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 15:21:17+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      547
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-22 15:39:05+00:00",
+     "run_hours": 0.5941666666666666,
+     "landed": [
+      548
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.5941666666666666
+    },
+    {
+     "started_at": "2026-12-22 16:14:44+00:00",
+     "run_hours": 0.30944444444444447,
+     "landed": [
+      549
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30944444444444447
+    },
+    {
+     "started_at": "2026-12-22 16:33:18+00:00",
+     "run_hours": 0.2783333333333333,
+     "landed": [
+      544
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2783333333333333
+    },
+    {
+     "started_at": "2026-12-22 16:50:00+00:00",
+     "run_hours": 0.3313888888888889,
+     "landed": [
+      550
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3313888888888889
+    },
+    {
+     "started_at": "2026-12-22 17:22:47+00:00",
+     "run_hours": 0.30194444444444446,
+     "landed": [
+      545
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30194444444444446
+    },
+    {
+     "started_at": "2026-12-22 19:43:05+00:00",
+     "run_hours": 0.29527777777777775,
+     "landed": [
+      551
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29527777777777775
+    },
+    {
+     "started_at": "2026-12-22 20:00:48+00:00",
+     "run_hours": 0.3194444444444444,
+     "landed": [
+      552
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3194444444444444
+    },
+    {
+     "started_at": "2026-12-22 20:19:58+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      553
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-22 23:57:17+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      554
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-23 07:05:02+00:00",
+     "run_hours": 0.31194444444444447,
+     "landed": [
+      560
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31194444444444447
+    }
+   ]
+  },
+  {
+   "rule": "final head tested (strictest without the mark)",
+   "largest_batch": 2,
+   "hold_hours": 0.0,
+   "waiting_hours": 16.573055555555555,
+   "share_of_one_by_one": 0.9352153740046398,
+   "share_of_recorded": 1.0283355452524174,
+   "share_of_recorded_with_main_awaited": 1.8153191195987521,
+   "mean_hours_until_landed": 0.369272030651341,
+   "batches": [
+    {
+     "started_at": "2026-12-18 21:55:34+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      314
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-19 23:30:58+00:00",
+     "run_hours": 0.29055555555555557,
+     "landed": [
+      478
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29055555555555557
+    },
+    {
+     "started_at": "2026-12-20 11:44:29+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      310
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-20 12:14:49+00:00",
+     "run_hours": 0.335,
+     "landed": [
+      484
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.335
+    },
+    {
+     "started_at": "2026-12-20 14:58:01+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      499
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 15:15:50+00:00",
+     "run_hours": 0.23416666666666666,
+     "landed": [
+      498
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.23416666666666666
+    },
+    {
+     "started_at": "2026-12-20 16:27:25+00:00",
+     "run_hours": 0.29944444444444446,
+     "landed": [
+      504
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29944444444444446
+    },
+    {
+     "started_at": "2026-12-20 19:47:28+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      501
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 20:05:17+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      503
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 20:23:06+00:00",
+     "run_hours": 0.3308333333333333,
+     "landed": [
+      502
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3308333333333333
+    },
+    {
+     "started_at": "2026-12-20 21:08:45+00:00",
+     "run_hours": 0.25972222222222224,
+     "landed": [
+      507
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.25972222222222224
+    },
+    {
+     "started_at": "2026-12-20 21:34:25+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      509
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 21:52:14+00:00",
+     "run_hours": 0.3038888888888889,
+     "landed": [
+      510
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3038888888888889
+    },
+    {
+     "started_at": "2026-12-20 23:09:37+00:00",
+     "run_hours": 0.2608333333333333,
+     "landed": [
+      483
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2608333333333333
+    },
+    {
+     "started_at": "2026-12-20 23:27:37+00:00",
+     "run_hours": 0.2708333333333333,
+     "landed": [
+      513
+     ],
+     "conflicting": [],
+     "evidence": "failed on main",
+     "waiting_hours": 0.5416666666666666
+    },
+    {
+     "started_at": "2026-12-21 14:42:56+00:00",
+     "run_hours": 0.2827777777777778,
+     "landed": [
+      516
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2827777777777778
+    },
+    {
+     "started_at": "2026-12-21 15:20:55+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      514
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 16:58:38+00:00",
+     "run_hours": 0.2644444444444444,
+     "landed": [
+      517
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2644444444444444
+    },
+    {
+     "started_at": "2026-12-21 17:32:50+00:00",
+     "run_hours": 0.2461111111111111,
+     "landed": [
+      518
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2461111111111111
+    },
+    {
+     "started_at": "2026-12-21 18:11:49+00:00",
+     "run_hours": 0.28805555555555556,
+     "landed": [
+      519
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.28805555555555556
+    },
+    {
+     "started_at": "2026-12-21 18:52:46+00:00",
+     "run_hours": 0.28944444444444445,
+     "landed": [
+      520
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.28944444444444445
+    },
+    {
+     "started_at": "2026-12-21 20:14:01+00:00",
+     "run_hours": 0.2891666666666667,
+     "landed": [
+      521
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2891666666666667
+    },
+    {
+     "started_at": "2026-12-21 21:29:58+00:00",
+     "run_hours": 0.24888888888888888,
+     "landed": [
+      524
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.24888888888888888
+    },
+    {
+     "started_at": "2026-12-21 22:16:53+00:00",
+     "run_hours": 0.3088888888888889,
+     "landed": [
+      522
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3088888888888889
+    },
+    {
+     "started_at": "2026-12-21 23:06:26+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      505
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 23:24:15+00:00",
+     "run_hours": 0.32083333333333336,
+     "landed": [
+      508
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.32083333333333336
+    },
+    {
+     "started_at": "2026-12-21 23:43:30+00:00",
+     "run_hours": 0.3269444444444444,
+     "landed": [
+      506
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3269444444444444
+    },
+    {
+     "started_at": "2026-12-22 00:03:07+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      526,
+      525
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 00:51:53+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      528
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:09:42+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      529
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:27:31+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      527,
+      530
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:45:20+00:00",
+     "run_hours": 0.28444444444444444,
+     "landed": [
+      531
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.28444444444444444
+    },
+    {
+     "started_at": "2026-12-22 02:02:24+00:00",
+     "run_hours": 0.3219444444444444,
+     "landed": [
+      532
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3219444444444444
+    },
+    {
+     "started_at": "2026-12-22 03:15:59+00:00",
+     "run_hours": 0.3,
+     "landed": [
+      533
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3
+    },
+    {
+     "started_at": "2026-12-22 04:22:42+00:00",
+     "run_hours": 0.3586111111111111,
+     "landed": [
+      534
+     ],
+     "conflicting": [],
+     "evidence": "failed on main",
+     "waiting_hours": 0.3586111111111111
+    },
+    {
+     "started_at": "2026-12-22 08:03:33+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      537
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 08:51:54+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      538
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 09:09:43+00:00",
+     "run_hours": 0.295,
+     "landed": [
+      539
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.295
+    },
+    {
+     "started_at": "2026-12-22 09:41:12+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      536
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-22 10:33:13+00:00",
+     "run_hours": 0.24916666666666668,
+     "landed": [
+      485
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.24916666666666668
+    },
+    {
+     "started_at": "2026-12-22 11:47:58+00:00",
+     "run_hours": 0.3080555555555556,
+     "landed": [
+      523
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3080555555555556
+    },
+    {
+     "started_at": "2026-12-22 12:25:33+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      540
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 13:53:57+00:00",
+     "run_hours": 0.27805555555555556,
+     "landed": [
+      541
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.27805555555555556
+    },
+    {
+     "started_at": "2026-12-22 14:24:09+00:00",
+     "run_hours": 0.31,
+     "landed": [
+      542
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31
+    },
+    {
+     "started_at": "2026-12-22 14:42:45+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      546
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 15:21:17+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      547
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-22 15:39:05+00:00",
+     "run_hours": 0.5941666666666666,
+     "landed": [
+      548
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.5941666666666666
+    },
+    {
+     "started_at": "2026-12-22 16:14:44+00:00",
+     "run_hours": 0.30944444444444447,
+     "landed": [
+      549
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30944444444444447
+    },
+    {
+     "started_at": "2026-12-22 16:33:18+00:00",
+     "run_hours": 0.3313888888888889,
+     "landed": [
+      544,
+      550
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3313888888888889
+    },
+    {
+     "started_at": "2026-12-22 17:22:47+00:00",
+     "run_hours": 0.30194444444444446,
+     "landed": [
+      545
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30194444444444446
+    },
+    {
+     "started_at": "2026-12-22 19:43:05+00:00",
+     "run_hours": 0.29527777777777775,
+     "landed": [
+      551
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29527777777777775
+    },
+    {
+     "started_at": "2026-12-22 20:00:48+00:00",
+     "run_hours": 0.3194444444444444,
+     "landed": [
+      552,
+      553
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3194444444444444
+    },
+    {
+     "started_at": "2026-12-22 23:57:17+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      554
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-23 07:05:02+00:00",
+     "run_hours": 0.31194444444444447,
+     "landed": [
+      560
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31194444444444447
+    }
+   ]
+  },
+  {
+   "rule": "final head tested (strictest without the mark)",
+   "largest_batch": 3,
+   "hold_hours": 0.0,
+   "waiting_hours": 16.288611111111113,
+   "share_of_one_by_one": 0.919164210922315,
+   "share_of_recorded": 1.0106861545355832,
+   "share_of_recorded_with_main_awaited": 1.8153191195987521,
+   "mean_hours_until_landed": 0.3622174329501916,
+   "batches": [
+    {
+     "started_at": "2026-12-18 21:55:34+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      314
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-19 23:30:58+00:00",
+     "run_hours": 0.29055555555555557,
+     "landed": [
+      478
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29055555555555557
+    },
+    {
+     "started_at": "2026-12-20 11:44:29+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      310
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-20 12:14:49+00:00",
+     "run_hours": 0.335,
+     "landed": [
+      484
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.335
+    },
+    {
+     "started_at": "2026-12-20 14:58:01+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      499
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 15:15:50+00:00",
+     "run_hours": 0.23416666666666666,
+     "landed": [
+      498
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.23416666666666666
+    },
+    {
+     "started_at": "2026-12-20 16:27:25+00:00",
+     "run_hours": 0.29944444444444446,
+     "landed": [
+      504
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29944444444444446
+    },
+    {
+     "started_at": "2026-12-20 19:47:28+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      501
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 20:05:17+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      503
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 20:23:06+00:00",
+     "run_hours": 0.3308333333333333,
+     "landed": [
+      502
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3308333333333333
+    },
+    {
+     "started_at": "2026-12-20 21:08:45+00:00",
+     "run_hours": 0.25972222222222224,
+     "landed": [
+      507
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.25972222222222224
+    },
+    {
+     "started_at": "2026-12-20 21:34:25+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      509
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 21:52:14+00:00",
+     "run_hours": 0.3038888888888889,
+     "landed": [
+      510
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3038888888888889
+    },
+    {
+     "started_at": "2026-12-20 23:09:37+00:00",
+     "run_hours": 0.2608333333333333,
+     "landed": [
+      483
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2608333333333333
+    },
+    {
+     "started_at": "2026-12-20 23:27:37+00:00",
+     "run_hours": 0.2708333333333333,
+     "landed": [
+      513
+     ],
+     "conflicting": [],
+     "evidence": "failed on main",
+     "waiting_hours": 0.5416666666666666
+    },
+    {
+     "started_at": "2026-12-21 14:42:56+00:00",
+     "run_hours": 0.2827777777777778,
+     "landed": [
+      516
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2827777777777778
+    },
+    {
+     "started_at": "2026-12-21 15:20:55+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      514
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 16:58:38+00:00",
+     "run_hours": 0.2644444444444444,
+     "landed": [
+      517
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2644444444444444
+    },
+    {
+     "started_at": "2026-12-21 17:32:50+00:00",
+     "run_hours": 0.2461111111111111,
+     "landed": [
+      518
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2461111111111111
+    },
+    {
+     "started_at": "2026-12-21 18:11:49+00:00",
+     "run_hours": 0.28805555555555556,
+     "landed": [
+      519
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.28805555555555556
+    },
+    {
+     "started_at": "2026-12-21 18:52:46+00:00",
+     "run_hours": 0.28944444444444445,
+     "landed": [
+      520
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.28944444444444445
+    },
+    {
+     "started_at": "2026-12-21 20:14:01+00:00",
+     "run_hours": 0.2891666666666667,
+     "landed": [
+      521
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2891666666666667
+    },
+    {
+     "started_at": "2026-12-21 21:29:58+00:00",
+     "run_hours": 0.24888888888888888,
+     "landed": [
+      524
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.24888888888888888
+    },
+    {
+     "started_at": "2026-12-21 22:16:53+00:00",
+     "run_hours": 0.3088888888888889,
+     "landed": [
+      522
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3088888888888889
+    },
+    {
+     "started_at": "2026-12-21 23:06:26+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      505
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 23:24:15+00:00",
+     "run_hours": 0.32083333333333336,
+     "landed": [
+      508
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.32083333333333336
+    },
+    {
+     "started_at": "2026-12-21 23:43:30+00:00",
+     "run_hours": 0.3269444444444444,
+     "landed": [
+      506
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3269444444444444
+    },
+    {
+     "started_at": "2026-12-22 00:03:07+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      526,
+      525
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 00:51:53+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      528
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:09:42+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      529
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:27:31+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      527,
+      530,
+      531
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:54:55+00:00",
+     "run_hours": 0.3219444444444444,
+     "landed": [
+      532
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3219444444444444
+    },
+    {
+     "started_at": "2026-12-22 03:15:59+00:00",
+     "run_hours": 0.3,
+     "landed": [
+      533
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3
+    },
+    {
+     "started_at": "2026-12-22 04:22:42+00:00",
+     "run_hours": 0.3586111111111111,
+     "landed": [
+      534
+     ],
+     "conflicting": [],
+     "evidence": "failed on main",
+     "waiting_hours": 0.3586111111111111
+    },
+    {
+     "started_at": "2026-12-22 08:03:33+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      537
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 08:51:54+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      538
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 09:09:43+00:00",
+     "run_hours": 0.295,
+     "landed": [
+      539
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.295
+    },
+    {
+     "started_at": "2026-12-22 09:41:12+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      536
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-22 10:33:13+00:00",
+     "run_hours": 0.24916666666666668,
+     "landed": [
+      485
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.24916666666666668
+    },
+    {
+     "started_at": "2026-12-22 11:47:58+00:00",
+     "run_hours": 0.3080555555555556,
+     "landed": [
+      523
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3080555555555556
+    },
+    {
+     "started_at": "2026-12-22 12:25:33+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      540
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 13:53:57+00:00",
+     "run_hours": 0.27805555555555556,
+     "landed": [
+      541
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.27805555555555556
+    },
+    {
+     "started_at": "2026-12-22 14:24:09+00:00",
+     "run_hours": 0.31,
+     "landed": [
+      542
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31
+    },
+    {
+     "started_at": "2026-12-22 14:42:45+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      546
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 15:21:17+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      547
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-22 15:39:05+00:00",
+     "run_hours": 0.5941666666666666,
+     "landed": [
+      548
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.5941666666666666
+    },
+    {
+     "started_at": "2026-12-22 16:14:44+00:00",
+     "run_hours": 0.30944444444444447,
+     "landed": [
+      549
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30944444444444447
+    },
+    {
+     "started_at": "2026-12-22 16:33:18+00:00",
+     "run_hours": 0.3313888888888889,
+     "landed": [
+      544,
+      550
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3313888888888889
+    },
+    {
+     "started_at": "2026-12-22 17:22:47+00:00",
+     "run_hours": 0.30194444444444446,
+     "landed": [
+      545
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30194444444444446
+    },
+    {
+     "started_at": "2026-12-22 19:43:05+00:00",
+     "run_hours": 0.29527777777777775,
+     "landed": [
+      551
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29527777777777775
+    },
+    {
+     "started_at": "2026-12-22 20:00:48+00:00",
+     "run_hours": 0.3194444444444444,
+     "landed": [
+      552,
+      553
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3194444444444444
+    },
+    {
+     "started_at": "2026-12-22 23:57:17+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      554
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-23 07:05:02+00:00",
+     "run_hours": 0.31194444444444447,
+     "landed": [
+      560
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31194444444444447
+    }
+   ]
+  },
+  {
+   "rule": "final head tested (strictest without the mark)",
+   "largest_batch": 100,
+   "hold_hours": 0.0,
+   "waiting_hours": 16.288611111111113,
+   "share_of_one_by_one": 0.919164210922315,
+   "share_of_recorded": 1.0106861545355832,
+   "share_of_recorded_with_main_awaited": 1.8153191195987521,
+   "mean_hours_until_landed": 0.3622174329501916,
+   "batches": [
+    {
+     "started_at": "2026-12-18 21:55:34+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      314
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-19 23:30:58+00:00",
+     "run_hours": 0.29055555555555557,
+     "landed": [
+      478
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29055555555555557
+    },
+    {
+     "started_at": "2026-12-20 11:44:29+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      310
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-20 12:14:49+00:00",
+     "run_hours": 0.335,
+     "landed": [
+      484
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.335
+    },
+    {
+     "started_at": "2026-12-20 14:58:01+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      499
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 15:15:50+00:00",
+     "run_hours": 0.23416666666666666,
+     "landed": [
+      498
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.23416666666666666
+    },
+    {
+     "started_at": "2026-12-20 16:27:25+00:00",
+     "run_hours": 0.29944444444444446,
+     "landed": [
+      504
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29944444444444446
+    },
+    {
+     "started_at": "2026-12-20 19:47:28+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      501
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 20:05:17+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      503
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 20:23:06+00:00",
+     "run_hours": 0.3308333333333333,
+     "landed": [
+      502
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3308333333333333
+    },
+    {
+     "started_at": "2026-12-20 21:08:45+00:00",
+     "run_hours": 0.25972222222222224,
+     "landed": [
+      507
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.25972222222222224
+    },
+    {
+     "started_at": "2026-12-20 21:34:25+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      509
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 21:52:14+00:00",
+     "run_hours": 0.3038888888888889,
+     "landed": [
+      510
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3038888888888889
+    },
+    {
+     "started_at": "2026-12-20 23:09:37+00:00",
+     "run_hours": 0.2608333333333333,
+     "landed": [
+      483
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2608333333333333
+    },
+    {
+     "started_at": "2026-12-20 23:27:37+00:00",
+     "run_hours": 0.2708333333333333,
+     "landed": [
+      513
+     ],
+     "conflicting": [],
+     "evidence": "failed on main",
+     "waiting_hours": 0.5416666666666666
+    },
+    {
+     "started_at": "2026-12-21 14:42:56+00:00",
+     "run_hours": 0.2827777777777778,
+     "landed": [
+      516
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2827777777777778
+    },
+    {
+     "started_at": "2026-12-21 15:20:55+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      514
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 16:58:38+00:00",
+     "run_hours": 0.2644444444444444,
+     "landed": [
+      517
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2644444444444444
+    },
+    {
+     "started_at": "2026-12-21 17:32:50+00:00",
+     "run_hours": 0.2461111111111111,
+     "landed": [
+      518
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2461111111111111
+    },
+    {
+     "started_at": "2026-12-21 18:11:49+00:00",
+     "run_hours": 0.28805555555555556,
+     "landed": [
+      519
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.28805555555555556
+    },
+    {
+     "started_at": "2026-12-21 18:52:46+00:00",
+     "run_hours": 0.28944444444444445,
+     "landed": [
+      520
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.28944444444444445
+    },
+    {
+     "started_at": "2026-12-21 20:14:01+00:00",
+     "run_hours": 0.2891666666666667,
+     "landed": [
+      521
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2891666666666667
+    },
+    {
+     "started_at": "2026-12-21 21:29:58+00:00",
+     "run_hours": 0.24888888888888888,
+     "landed": [
+      524
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.24888888888888888
+    },
+    {
+     "started_at": "2026-12-21 22:16:53+00:00",
+     "run_hours": 0.3088888888888889,
+     "landed": [
+      522
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3088888888888889
+    },
+    {
+     "started_at": "2026-12-21 23:06:26+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      505
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 23:24:15+00:00",
+     "run_hours": 0.32083333333333336,
+     "landed": [
+      508
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.32083333333333336
+    },
+    {
+     "started_at": "2026-12-21 23:43:30+00:00",
+     "run_hours": 0.3269444444444444,
+     "landed": [
+      506
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3269444444444444
+    },
+    {
+     "started_at": "2026-12-22 00:03:07+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      526,
+      525
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 00:51:53+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      528
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:09:42+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      529
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:27:31+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      527,
+      530,
+      531
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:54:55+00:00",
+     "run_hours": 0.3219444444444444,
+     "landed": [
+      532
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3219444444444444
+    },
+    {
+     "started_at": "2026-12-22 03:15:59+00:00",
+     "run_hours": 0.3,
+     "landed": [
+      533
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3
+    },
+    {
+     "started_at": "2026-12-22 04:22:42+00:00",
+     "run_hours": 0.3586111111111111,
+     "landed": [
+      534
+     ],
+     "conflicting": [],
+     "evidence": "failed on main",
+     "waiting_hours": 0.3586111111111111
+    },
+    {
+     "started_at": "2026-12-22 08:03:33+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      537
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 08:51:54+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      538
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 09:09:43+00:00",
+     "run_hours": 0.295,
+     "landed": [
+      539
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.295
+    },
+    {
+     "started_at": "2026-12-22 09:41:12+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      536
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-22 10:33:13+00:00",
+     "run_hours": 0.24916666666666668,
+     "landed": [
+      485
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.24916666666666668
+    },
+    {
+     "started_at": "2026-12-22 11:47:58+00:00",
+     "run_hours": 0.3080555555555556,
+     "landed": [
+      523
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3080555555555556
+    },
+    {
+     "started_at": "2026-12-22 12:25:33+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      540
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 13:53:57+00:00",
+     "run_hours": 0.27805555555555556,
+     "landed": [
+      541
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.27805555555555556
+    },
+    {
+     "started_at": "2026-12-22 14:24:09+00:00",
+     "run_hours": 0.31,
+     "landed": [
+      542
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31
+    },
+    {
+     "started_at": "2026-12-22 14:42:45+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      546
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 15:21:17+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      547
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-22 15:39:05+00:00",
+     "run_hours": 0.5941666666666666,
+     "landed": [
+      548
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.5941666666666666
+    },
+    {
+     "started_at": "2026-12-22 16:14:44+00:00",
+     "run_hours": 0.30944444444444447,
+     "landed": [
+      549
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30944444444444447
+    },
+    {
+     "started_at": "2026-12-22 16:33:18+00:00",
+     "run_hours": 0.3313888888888889,
+     "landed": [
+      544,
+      550
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3313888888888889
+    },
+    {
+     "started_at": "2026-12-22 17:22:47+00:00",
+     "run_hours": 0.30194444444444446,
+     "landed": [
+      545
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30194444444444446
+    },
+    {
+     "started_at": "2026-12-22 19:43:05+00:00",
+     "run_hours": 0.29527777777777775,
+     "landed": [
+      551
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29527777777777775
+    },
+    {
+     "started_at": "2026-12-22 20:00:48+00:00",
+     "run_hours": 0.3194444444444444,
+     "landed": [
+      552,
+      553
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3194444444444444
+    },
+    {
+     "started_at": "2026-12-22 23:57:17+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      554
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-23 07:05:02+00:00",
+     "run_hours": 0.31194444444444447,
+     "landed": [
+      560
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31194444444444447
+    }
+   ]
+  },
+  {
+   "rule": "own head tested (chosen after seeing data)",
+   "largest_batch": 58,
+   "hold_hours": 0.5,
+   "waiting_hours": 13.293611111111112,
+   "share_of_one_by_one": 0.7501567496394759,
+   "share_of_recorded": 0.8248504800151675,
+   "share_of_recorded_with_main_awaited": 1.5700718730071184,
+   "mean_hours_until_landed": 0.7971886973180077,
+   "batches": [
+    {
+     "started_at": "2026-12-18 22:25:34+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      314
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 00:00:58+00:00",
+     "run_hours": 0.29055555555555557,
+     "landed": [
+      478
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29055555555555557
+    },
+    {
+     "started_at": "2026-12-20 12:14:29+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      310
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-20 12:44:49+00:00",
+     "run_hours": 0.335,
+     "landed": [
+      484
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.335
+    },
+    {
+     "started_at": "2026-12-20 14:02:06+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      499,
+      498
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 15:45:48+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      501
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 16:57:25+00:00",
+     "run_hours": 0.29944444444444446,
+     "landed": [
+      504
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29944444444444446
+    },
+    {
+     "started_at": "2026-12-20 20:13:59+00:00",
+     "run_hours": 0.3308333333333333,
+     "landed": [
+      503,
+      502
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3308333333333333
+    },
+    {
+     "started_at": "2026-12-20 21:38:45+00:00",
+     "run_hours": 0.3038888888888889,
+     "landed": [
+      507,
+      505,
+      509,
+      510
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3038888888888889
+    },
+    {
+     "started_at": "2026-12-20 23:38:33+00:00",
+     "run_hours": 0.32083333333333336,
+     "landed": [
+      508,
+      483,
+      513
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 1.6041666666666667
+    },
+    {
+     "started_at": "2026-12-21 01:40:47+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      514
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 15:12:56+00:00",
+     "run_hours": 0.2827777777777778,
+     "landed": [
+      516
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2827777777777778
+    },
+    {
+     "started_at": "2026-12-21 17:28:38+00:00",
+     "run_hours": 0.2644444444444444,
+     "landed": [
+      517
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2644444444444444
+    },
+    {
+     "started_at": "2026-12-21 18:02:50+00:00",
+     "run_hours": 0.2461111111111111,
+     "landed": [
+      518
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2461111111111111
+    },
+    {
+     "started_at": "2026-12-21 18:41:49+00:00",
+     "run_hours": 0.28805555555555556,
+     "landed": [
+      519
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.28805555555555556
+    },
+    {
+     "started_at": "2026-12-21 19:22:46+00:00",
+     "run_hours": 0.28944444444444445,
+     "landed": [
+      520
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.28944444444444445
+    },
+    {
+     "started_at": "2026-12-21 20:44:01+00:00",
+     "run_hours": 0.2891666666666667,
+     "landed": [
+      521
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2891666666666667
+    },
+    {
+     "started_at": "2026-12-21 21:59:58+00:00",
+     "run_hours": 0.24888888888888888,
+     "landed": [
+      524
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.24888888888888888
+    },
+    {
+     "started_at": "2026-12-21 22:30:19+00:00",
+     "run_hours": 0.3088888888888889,
+     "landed": [
+      522
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3088888888888889
+    },
+    {
+     "started_at": "2026-12-21 23:55:09+00:00",
+     "run_hours": 0.3269444444444444,
+     "landed": [
+      506,
+      526
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3269444444444444
+    },
+    {
+     "started_at": "2026-12-22 00:28:57+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      525
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:21:53+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      528,
+      529,
+      527,
+      530
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 01:55:38+00:00",
+     "run_hours": 0.3219444444444444,
+     "landed": [
+      531,
+      532
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3219444444444444
+    },
+    {
+     "started_at": "2026-12-22 03:45:59+00:00",
+     "run_hours": 0.3,
+     "landed": [
+      533
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3
+    },
+    {
+     "started_at": "2026-12-22 04:52:42+00:00",
+     "run_hours": 0.3586111111111111,
+     "landed": [
+      534
+     ],
+     "conflicting": [],
+     "evidence": "failed on main",
+     "waiting_hours": 0.3586111111111111
+    },
+    {
+     "started_at": "2026-12-22 06:15:36+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      536
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-22 08:33:33+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      537
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 09:21:54+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      538,
+      539
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 11:03:13+00:00",
+     "run_hours": 0.24916666666666668,
+     "landed": [
+      485
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.24916666666666668
+    },
+    {
+     "started_at": "2026-12-22 12:17:58+00:00",
+     "run_hours": 0.3080555555555556,
+     "landed": [
+      523
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3080555555555556
+    },
+    {
+     "started_at": "2026-12-22 12:55:33+00:00",
+     "run_hours": 0.30083333333333334,
+     "landed": [
+      540
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30083333333333334
+    },
+    {
+     "started_at": "2026-12-22 14:23:57+00:00",
+     "run_hours": 0.27805555555555556,
+     "landed": [
+      541
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.27805555555555556
+    },
+    {
+     "started_at": "2026-12-22 14:54:09+00:00",
+     "run_hours": 0.31,
+     "landed": [
+      542,
+      546
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31
+    },
+    {
+     "started_at": "2026-12-22 15:51:17+00:00",
+     "run_hours": 0.5941666666666666,
+     "landed": [
+      547,
+      548,
+      549
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.5941666666666666
+    },
+    {
+     "started_at": "2026-12-22 16:54:11+00:00",
+     "run_hours": 0.3313888888888889,
+     "landed": [
+      544,
+      550
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3313888888888889
+    },
+    {
+     "started_at": "2026-12-22 17:52:47+00:00",
+     "run_hours": 0.30194444444444446,
+     "landed": [
+      545
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.30194444444444446
+    },
+    {
+     "started_at": "2026-12-22 20:13:05+00:00",
+     "run_hours": 0.3194444444444444,
+     "landed": [
+      551,
+      552,
+      553
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3194444444444444
+    },
+    {
+     "started_at": "2026-12-23 00:27:17+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      554
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-23 07:35:02+00:00",
+     "run_hours": 0.31194444444444447,
+     "landed": [
+      560
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31194444444444447
+    }
+   ]
+  },
+  {
+   "rule": "own head tested (chosen after seeing data)",
+   "largest_batch": 58,
+   "hold_hours": 1.0,
+   "waiting_hours": 11.017222222222223,
+   "share_of_one_by_one": 0.6217004200890339,
+   "share_of_recorded": 0.6836036470811286,
+   "share_of_recorded_with_main_awaited": 1.2875782071390407,
+   "mean_hours_until_landed": 1.1959770114942527,
+   "batches": [
+    {
+     "started_at": "2026-12-18 22:55:34+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      314
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 00:30:58+00:00",
+     "run_hours": 0.29055555555555557,
+     "landed": [
+      478
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29055555555555557
+    },
+    {
+     "started_at": "2026-12-20 12:44:29+00:00",
+     "run_hours": 0.335,
+     "landed": [
+      310,
+      484
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.335
+    },
+    {
+     "started_at": "2026-12-20 14:32:06+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      499,
+      498
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 16:15:48+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      501
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 17:27:25+00:00",
+     "run_hours": 0.29944444444444446,
+     "landed": [
+      504
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29944444444444446
+    },
+    {
+     "started_at": "2026-12-20 20:43:59+00:00",
+     "run_hours": 0.3308333333333333,
+     "landed": [
+      503,
+      502
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3308333333333333
+    },
+    {
+     "started_at": "2026-12-20 22:08:45+00:00",
+     "run_hours": 0.3038888888888889,
+     "landed": [
+      507,
+      505,
+      509,
+      510
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3038888888888889
+    },
+    {
+     "started_at": "2026-12-21 00:08:33+00:00",
+     "run_hours": 0.32083333333333336,
+     "landed": [
+      508,
+      483,
+      513
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 1.6041666666666667
+    },
+    {
+     "started_at": "2026-12-21 02:10:47+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      514
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 15:42:56+00:00",
+     "run_hours": 0.2827777777777778,
+     "landed": [
+      516
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2827777777777778
+    },
+    {
+     "started_at": "2026-12-21 17:58:38+00:00",
+     "run_hours": 0.2644444444444444,
+     "landed": [
+      517,
+      518
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2644444444444444
+    },
+    {
+     "started_at": "2026-12-21 19:11:49+00:00",
+     "run_hours": 0.28944444444444445,
+     "landed": [
+      519,
+      520
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.28944444444444445
+    },
+    {
+     "started_at": "2026-12-21 21:14:01+00:00",
+     "run_hours": 0.2891666666666667,
+     "landed": [
+      521
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2891666666666667
+    },
+    {
+     "started_at": "2026-12-21 22:29:58+00:00",
+     "run_hours": 0.3088888888888889,
+     "landed": [
+      524,
+      522
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3088888888888889
+    },
+    {
+     "started_at": "2026-12-22 00:25:09+00:00",
+     "run_hours": 0.3269444444444444,
+     "landed": [
+      506,
+      526,
+      525
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3269444444444444
+    },
+    {
+     "started_at": "2026-12-22 01:51:53+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      528,
+      529,
+      527,
+      530,
+      531
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 02:54:55+00:00",
+     "run_hours": 0.3219444444444444,
+     "landed": [
+      532
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3219444444444444
+    },
+    {
+     "started_at": "2026-12-22 04:15:59+00:00",
+     "run_hours": 0.3,
+     "landed": [
+      533
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3
+    },
+    {
+     "started_at": "2026-12-22 05:22:42+00:00",
+     "run_hours": 0.3586111111111111,
+     "landed": [
+      534
+     ],
+     "conflicting": [],
+     "evidence": "failed on main",
+     "waiting_hours": 0.3586111111111111
+    },
+    {
+     "started_at": "2026-12-22 06:45:36+00:00",
+     "run_hours": 0.3136111111111111,
+     "landed": [
+      536
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3136111111111111
+    },
+    {
+     "started_at": "2026-12-22 09:03:33+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      537,
+      538
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 10:08:21+00:00",
+     "run_hours": 0.295,
+     "landed": [
+      539
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.295
+    },
+    {
+     "started_at": "2026-12-22 11:33:13+00:00",
+     "run_hours": 0.24916666666666668,
+     "landed": [
+      485
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.24916666666666668
+    },
+    {
+     "started_at": "2026-12-22 12:47:58+00:00",
+     "run_hours": 0.3080555555555556,
+     "landed": [
+      523,
+      540
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3080555555555556
+    },
+    {
+     "started_at": "2026-12-22 14:53:57+00:00",
+     "run_hours": 0.31,
+     "landed": [
+      541,
+      542,
+      546
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31
+    },
+    {
+     "started_at": "2026-12-22 16:21:17+00:00",
+     "run_hours": 0.5941666666666666,
+     "landed": [
+      547,
+      548,
+      549
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.5941666666666666
+    },
+    {
+     "started_at": "2026-12-22 17:24:11+00:00",
+     "run_hours": 0.3313888888888889,
+     "landed": [
+      544,
+      550,
+      545
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3313888888888889
+    },
+    {
+     "started_at": "2026-12-22 20:43:05+00:00",
+     "run_hours": 0.3194444444444444,
+     "landed": [
+      551,
+      552,
+      553
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3194444444444444
+    },
+    {
+     "started_at": "2026-12-23 00:57:17+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      554
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-23 08:05:02+00:00",
+     "run_hours": 0.31194444444444447,
+     "landed": [
+      560
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31194444444444447
+    }
+   ]
+  },
+  {
+   "rule": "own head tested (chosen after seeing data)",
+   "largest_batch": 58,
+   "hold_hours": 2.0,
+   "waiting_hours": 7.801111111111111,
+   "share_of_one_by_one": 0.44021568750391876,
+   "share_of_recorded": 0.48404832899567385,
+   "share_of_recorded_with_main_awaited": 0.8884675709681311,
+   "mean_hours_until_landed": 1.6634147509578545,
+   "batches": [
+    {
+     "started_at": "2026-12-18 23:55:34+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      314
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 01:30:58+00:00",
+     "run_hours": 0.29055555555555557,
+     "landed": [
+      478
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29055555555555557
+    },
+    {
+     "started_at": "2026-12-20 13:44:29+00:00",
+     "run_hours": 0.335,
+     "landed": [
+      310,
+      484,
+      499,
+      498
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.335
+    },
+    {
+     "started_at": "2026-12-20 17:15:48+00:00",
+     "run_hours": 0.29944444444444446,
+     "landed": [
+      501,
+      504
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29944444444444446
+    },
+    {
+     "started_at": "2026-12-20 21:43:59+00:00",
+     "run_hours": 0.3308333333333333,
+     "landed": [
+      503,
+      502,
+      507,
+      505,
+      509,
+      510
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3308333333333333
+    },
+    {
+     "started_at": "2026-12-21 01:08:33+00:00",
+     "run_hours": 0.32083333333333336,
+     "landed": [
+      508,
+      483,
+      513
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 1.6041666666666667
+    },
+    {
+     "started_at": "2026-12-21 03:10:47+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      514
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 16:42:56+00:00",
+     "run_hours": 0.2827777777777778,
+     "landed": [
+      516
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.2827777777777778
+    },
+    {
+     "started_at": "2026-12-21 18:58:38+00:00",
+     "run_hours": 0.28944444444444445,
+     "landed": [
+      517,
+      518,
+      519,
+      520
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.28944444444444445
+    },
+    {
+     "started_at": "2026-12-21 22:14:01+00:00",
+     "run_hours": 0.3088888888888889,
+     "landed": [
+      521,
+      524,
+      522
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3088888888888889
+    },
+    {
+     "started_at": "2026-12-22 01:25:09+00:00",
+     "run_hours": 0.3269444444444444,
+     "landed": [
+      506,
+      526,
+      525,
+      528,
+      529,
+      527,
+      530
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3269444444444444
+    },
+    {
+     "started_at": "2026-12-22 03:25:38+00:00",
+     "run_hours": 0.3219444444444444,
+     "landed": [
+      531,
+      532,
+      533
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3219444444444444
+    },
+    {
+     "started_at": "2026-12-22 06:22:42+00:00",
+     "run_hours": 0.3586111111111111,
+     "landed": [
+      534,
+      536
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3586111111111111
+    },
+    {
+     "started_at": "2026-12-22 10:03:33+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      537,
+      538,
+      539
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-22 12:33:13+00:00",
+     "run_hours": 0.3080555555555556,
+     "landed": [
+      485,
+      523,
+      540
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3080555555555556
+    },
+    {
+     "started_at": "2026-12-22 15:53:57+00:00",
+     "run_hours": 0.5941666666666666,
+     "landed": [
+      541,
+      542,
+      546,
+      547,
+      548,
+      549
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.5941666666666666
+    },
+    {
+     "started_at": "2026-12-22 18:24:11+00:00",
+     "run_hours": 0.3313888888888889,
+     "landed": [
+      544,
+      550,
+      545
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3313888888888889
+    },
+    {
+     "started_at": "2026-12-22 21:43:05+00:00",
+     "run_hours": 0.3194444444444444,
+     "landed": [
+      551,
+      552,
+      553
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3194444444444444
+    },
+    {
+     "started_at": "2026-12-23 01:57:17+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      554
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-23 09:05:02+00:00",
+     "run_hours": 0.31194444444444447,
+     "landed": [
+      560
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31194444444444447
+    }
+   ]
+  },
+  {
+   "rule": "own head tested (chosen after seeing data)",
+   "largest_batch": 58,
+   "hold_hours": 4.0,
+   "waiting_hours": 6.588055555555556,
+   "share_of_one_by_one": 0.3717631199448242,
+   "share_of_recorded": 0.4087798824523001,
+   "share_of_recorded_with_main_awaited": 0.7180234061255796,
+   "mean_hours_until_landed": 3.1371791187739464,
+   "batches": [
+    {
+     "started_at": "2026-12-19 01:55:34+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      314
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 03:30:58+00:00",
+     "run_hours": 0.29055555555555557,
+     "landed": [
+      478
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29055555555555557
+    },
+    {
+     "started_at": "2026-12-20 15:44:29+00:00",
+     "run_hours": 0.335,
+     "landed": [
+      310,
+      484,
+      499,
+      498,
+      501
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.335
+    },
+    {
+     "started_at": "2026-12-20 20:27:25+00:00",
+     "run_hours": 0.3308333333333333,
+     "landed": [
+      504,
+      503,
+      502
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3308333333333333
+    },
+    {
+     "started_at": "2026-12-21 01:08:45+00:00",
+     "run_hours": 0.32083333333333336,
+     "landed": [
+      507,
+      505,
+      509,
+      510,
+      508,
+      483,
+      513
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 1.9250000000000003
+    },
+    {
+     "started_at": "2026-12-21 05:10:47+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      514
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-21 18:42:56+00:00",
+     "run_hours": 0.28805555555555556,
+     "landed": [
+      516,
+      517,
+      518,
+      519
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.28805555555555556
+    },
+    {
+     "started_at": "2026-12-21 22:52:46+00:00",
+     "run_hours": 0.3088888888888889,
+     "landed": [
+      520,
+      521,
+      524,
+      522
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3088888888888889
+    },
+    {
+     "started_at": "2026-12-22 03:25:09+00:00",
+     "run_hours": 0.3269444444444444,
+     "landed": [
+      506,
+      526,
+      525,
+      528,
+      529,
+      527,
+      530,
+      531,
+      532,
+      533
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3269444444444444
+    },
+    {
+     "started_at": "2026-12-22 08:22:42+00:00",
+     "run_hours": 0.3586111111111111,
+     "landed": [
+      534,
+      536,
+      537
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3586111111111111
+    },
+    {
+     "started_at": "2026-12-22 12:51:54+00:00",
+     "run_hours": 0.3080555555555556,
+     "landed": [
+      538,
+      539,
+      485,
+      523,
+      540
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3080555555555556
+    },
+    {
+     "started_at": "2026-12-22 17:53:57+00:00",
+     "run_hours": 0.5941666666666666,
+     "landed": [
+      541,
+      542,
+      546,
+      547,
+      548,
+      549,
+      544,
+      550,
+      545
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.5941666666666666
+    },
+    {
+     "started_at": "2026-12-22 23:43:05+00:00",
+     "run_hours": 0.3194444444444444,
+     "landed": [
+      551,
+      552,
+      553
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3194444444444444
+    },
+    {
+     "started_at": "2026-12-23 03:57:17+00:00",
+     "run_hours": 0.2966666666666667,
+     "landed": [
+      554
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.2966666666666667
+    },
+    {
+     "started_at": "2026-12-23 11:05:02+00:00",
+     "run_hours": 0.31194444444444447,
+     "landed": [
+      560
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31194444444444447
+    }
+   ]
+  },
+  {
+   "rule": "own head tested (chosen after seeing data)",
+   "largest_batch": 58,
+   "hold_hours": 8.0,
+   "waiting_hours": 5.143333333333333,
+   "share_of_one_by_one": 0.29023763245344536,
+   "share_of_recorded": 0.3191368344852548,
+   "share_of_recorded_with_main_awaited": 0.5151071200813526,
+   "mean_hours_until_landed": 5.727878352490421,
+   "batches": [
+    {
+     "started_at": "2026-12-19 05:55:34+00:00",
+     "run_hours": 0.29694444444444446,
+     "landed": [
+      314
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29694444444444446
+    },
+    {
+     "started_at": "2026-12-20 07:30:58+00:00",
+     "run_hours": 0.29055555555555557,
+     "landed": [
+      478
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.29055555555555557
+    },
+    {
+     "started_at": "2026-12-20 19:44:29+00:00",
+     "run_hours": 0.335,
+     "landed": [
+      310,
+      484,
+      499,
+      498,
+      501,
+      504,
+      503
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.335
+    },
+    {
+     "started_at": "2026-12-21 04:08:00+00:00",
+     "run_hours": 0.3308333333333333,
+     "landed": [
+      502,
+      507,
+      505,
+      509,
+      510,
+      508,
+      483,
+      513,
+      514
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 2.315833333333333
+    },
+    {
+     "started_at": "2026-12-21 22:42:56+00:00",
+     "run_hours": 0.3088888888888889,
+     "landed": [
+      516,
+      517,
+      518,
+      519,
+      520,
+      521,
+      524,
+      522
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3088888888888889
+    },
+    {
+     "started_at": "2026-12-22 07:25:09+00:00",
+     "run_hours": 0.3586111111111111,
+     "landed": [
+      506,
+      526,
+      525,
+      528,
+      529,
+      527,
+      530,
+      531,
+      532,
+      533,
+      534,
+      536
+     ],
+     "conflicting": [],
+     "evidence": "never tested as a whole",
+     "waiting_hours": 0.3586111111111111
+    },
+    {
+     "started_at": "2026-12-22 16:03:33+00:00",
+     "run_hours": 0.5941666666666666,
+     "landed": [
+      537,
+      538,
+      539,
+      485,
+      523,
+      540,
+      541,
+      542,
+      546,
+      547,
+      548,
+      549
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.5941666666666666
+    },
+    {
+     "started_at": "2026-12-23 00:24:11+00:00",
+     "run_hours": 0.3313888888888889,
+     "landed": [
+      544,
+      550,
+      545,
+      551,
+      552,
+      553,
+      554
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.3313888888888889
+    },
+    {
+     "started_at": "2026-12-23 15:05:02+00:00",
+     "run_hours": 0.31194444444444447,
+     "landed": [
+      560
+     ],
+     "conflicting": [],
+     "evidence": "passed on main",
+     "waiting_hours": 0.31194444444444447
+    }
+   ]
+  }
+ ]
+}
