@@ -119,6 +119,7 @@ class RecordedJobLog(StrEnum):
 
     FAILED_JOB = "failed_job"
     FAILED_JOB_WITHOUT_SUMMARY = "failed_job_without_summary"
+    FAILED_FORMATTING_CHECK = "failed_formatting_check"
 
     def load(self) -> str:
         """:return: The recorded log, exactly as recorded."""
