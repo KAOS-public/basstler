@@ -1,0 +1,15 @@
+{
+  "title": "A plan item's brief names tracking-issue comments about the item but shows only their opening line, or a post's hidden marker, never what they say about the item",
+  "kind": "defect",
+  "today": "Under `tracking_issue_mentions`, `plan.item_brief` cuts each comment naming the item to its first line and 80 characters, so a comment that names the item further down shows only `Structural change, confirmed by the owner on 2026-11-0…`, and a plan-change post shows only `<!-- basstler:plan-change -->`, with no link to the comment. Every session that kicks off or resolves a plan item meets this, because plan-item-gathering.md gives the brief as the way to see these comments and has it rerun before each push. The session sees that something was announced about its item but not that the item was deferred, split or given a new dependency, unless it opens the issue itself.",
+  "place": "packages/plan/src/basstler/plan/item_live_state.py::TrackingIssueMentionsSection",
+  "test_commit": "0992bd2512cc56e2e57ac025560efe7cabc141c6",
+  "tests": [
+    "packages/plan/tests/plan/test_item_live_state.py::test_the_brief_shows_what_a_comment_says_about_the_item[written-by-hand]",
+    "packages/plan/tests/plan/test_item_live_state.py::test_the_brief_shows_what_a_comment_says_about_the_item[plan-change-post]"
+  ],
+  "expected_failure": "AssertionError: assert '`briefed-item` is deferred.' in '2026-11-03 a-maintainer: ",
+  "seen": "134 of the 463 items on origin/claude/personal-notes are named in a comment on their plan's tracking issue; for 126 of those 134, none of the up to three findings the brief shows contains the item's id. By finding, 207 of 215 do not name the item, and 12 of those 215 show only the hidden post marker. Counted with a script that read every plan.yaml, fetched all comments of the 49 tracking issues with `gh api` GET (136 comments, no read failed) and reimplemented the brief's id match, newest-three limit and 80-character cut. Confirmed on one real item. Of the 139 open pull requests whose changed files I listed, none changes item_live_state.py; I did not check separately for changes to its test file.",
+  "state": "accepted",
+  "note": "fails on 1fe7a39d6"
+}

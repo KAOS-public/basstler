@@ -1,0 +1,15 @@
+{
+  "title": "`review_comments save` prints and keeps only a pull request's review threads: a review's own text and comments on the pull request itself are in neither the output nor the notes",
+  "kind": "capability",
+  "today": "A session resolving a pull request runs `basstler.sh review_comments save --pull-request <number>` to read and keep what reviewers said, and gets the inline threads only. A review submitted with a text (a change request, for example) and every plain comment are missing without a word. The pull-request-resolve skill makes each run page through all reviews and comments by hand to find them, and the session-start collection saves the same threads-only record, so they never reach the notes.",
+  "place": "packages/notes/src/basstler/review_comments/__main__.py::save",
+  "test_commit": "01a67238495a8188889a42be18b912b083ff3280",
+  "tests": [
+    "packages/notes/tests/review_comments/test_save_command.py::test_saving_prints_what_a_reviewer_said_in_the_review_itself",
+    "packages/notes/tests/review_comments/test_save_command.py::test_saving_prints_what_a_reviewer_commented_on_the_pull_request"
+  ],
+  "expected_failure": "assert 'A few naming things.' in",
+  "seen": "Counted with `gh api` REST GET on KAOS-public/basstler and on origin/claude/personal-notes. Plain comments since 2026-11-20: 235 on 84 pull requests. For 225 of the 235 the notes hold a record of that pull request without the comment; the other 10 have no record. The same text search does find a known thread comment in the record of #486. Reviews on pull requests 1 to 664: 1823, of which 20 on 19 pull requests carry a text, so a hand read pages past about 99% empty ones (up to 126 reviews on one pull request, #215). Of those 20 texts, 7 are missing from an existing record, 12 have no record and 1 is kept.  The notes branch has 201 commits saving a single pull request's comments, which is roughly how often `save` ran; a session-start collection of one pull request writes the same message, so this is an upper estimate. Open pull requests: from their changed files, #636, #639 and #496 touch review_comments files. None changes __main__.py, records.py or collection.py, and #636's description covers only a review's commit and path. I did not run the test on their heads. A third test in the file, that thread comments are printed, passes today and shows the setup works.",
+  "state": "accepted",
+  "note": "fails on 1fe7a39d6"
+}
