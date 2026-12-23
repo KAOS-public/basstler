@@ -559,6 +559,27 @@ def test_github_source_reads_an_issue_url():
     )
 
 
+@pytest.mark.parametrize(
+    "status",
+    [HTTPStatus.NOT_FOUND, HTTPStatus.GONE, HTTPStatus.MOVED_PERMANENTLY],
+    ids=["never opened", "deleted", "transferred"],
+)
+def test_github_source_answers_no_url_for_an_issue_its_repository_does_not_have(
+    status: HTTPStatus,
+):
+    """
+    A repository that can be read answers each of these for a number it has no issue at.
+    """
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses=details_of(UPSTREAM_REPOSITORY), refusal=status
+        )
+    )
+    assert (
+        source.issue_url(repository=UPSTREAM_REPOSITORY, number=TRACKING_ISSUE) is None
+    )
+
+
 def test_github_source_reraises_a_refusal_other_than_not_found():
     """
     A refused issue read is raised with the status GitHub refused it with.

@@ -55,6 +55,14 @@ READ_ACCESS_STATUSES = frozenset({HTTPStatus.NOT_FOUND, HTTPStatus.FORBIDDEN})
 What GitHub answers a token that is not granted a repository.
 """
 
+ABSENT_NUMBER_STATUSES = frozenset(
+    {HTTPStatus.NOT_FOUND, HTTPStatus.GONE, HTTPStatus.MOVED_PERMANENTLY}
+)
+"""
+What GitHub answers for a number a repository it lets the token read does not have: one
+never opened, one deleted, and one transferred to another repository.
+"""
+
 # %% live pull request state
 
 
@@ -611,14 +619,15 @@ class GitHubPullRequestSource(PullRequestSource):
         """
         Make one read, treating an absent resource as an answer rather than a failure.
 
-        :param path: The resource's REST path.
-        :return: The response, or ``None`` if the API answered that it does not exist.
+        :param path: The REST path of an issue or pull request of a repository that can
+            be read.
+        :return: The response, or ``None`` if the repository does not have it.
         :raises GitHubRequestFailed: If the API refused the read for any other reason.
         """
         answer = self.client.attempt_get(path=path)
         if (
             isinstance(answer.failure, GitHubRequestFailed)
-            and answer.failure.status == HTTPStatus.NOT_FOUND
+            and answer.failure.status in ABSENT_NUMBER_STATUSES
         ):
             return None
         return answer.raise_if_failed()
