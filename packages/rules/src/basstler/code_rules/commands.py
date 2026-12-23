@@ -26,6 +26,14 @@ class CodeRulesCommand(BasstlerCommand):
     """
     Apply the fix of every rule that has one.
     """
+    LEARN = "learn"
+    """
+    Print the rule that makes the corrections shown to it.
+    """
+    PLACES = "places"
+    """
+    Show every place a learned rule would change, or change them.
+    """
     NEW_CROSSINGS = "new-crossings"
     """
     Report the boundary crossings a base commit does not have.

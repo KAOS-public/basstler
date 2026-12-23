@@ -17,6 +17,7 @@ from basstler.code_learning.module_names import ModuleNames
 from basstler.code_learning.shapes import NodeField, SyntaxShape
 from basstler.code_learning.templates import ArgumentList
 from basstler.code_modification.syntax import ExpressionSyntax
+from basstler.git.commands import GitCommandRunner
 from basstler.text_file import TextFile
 
 # %% a correction
@@ -67,6 +68,33 @@ class CodeVersions:
             after=TextFile(path=after).read(),
             path=before,
         )
+
+    @classmethod
+    def all_from_commit(
+        cls, *, commit: str, git: GitCommandRunner
+    ) -> list[CodeVersions]:
+        """
+        :param commit: A commit with one parent.
+        :param git: Runs git in the repository.
+        :return: The versions of each Python file the commit modified.
+        """
+        changed = git.run(
+            "diff-tree",
+            "-r",
+            "--no-commit-id",
+            "--name-only",
+            "--diff-filter=M",
+            commit,
+        )
+        return [
+            cls.from_sources(
+                before=git.run("show", f"{commit}^:{path}"),
+                after=git.run("show", f"{commit}:{path}"),
+                path=Path(path),
+            )
+            for path in changed.splitlines()
+            if path.endswith(".py")
+        ]
 
     def edits(self) -> list[Edit]:
         """

@@ -5,11 +5,21 @@ generating ``AGENTS.md`` from them.
 
 from __future__ import annotations
 
+from itertools import batched
 from pathlib import Path
 
 from cyclopts import App
-from cyclopts.types import ExistingPath
+from cyclopts.types import ExistingFile, ExistingPath
 
+from basstler.code_learning.checks import RepositoryRun
+from basstler.code_learning.edits import CodeVersions
+from basstler.code_learning.exceptions import (
+    NothingLearnedError,
+    UnpairedExampleError,
+)
+from basstler.code_learning.generalisation import LearnedRewrites
+from basstler.code_learning.page import RulePlacesPage
+from basstler.code_learning.rule_file import RuleFile, RuleSource
 from basstler.code_modification.source_file import EditablePythonSourceFile
 from basstler.code_rules.checker import CheckerSuite, StagedLines
 from basstler.code_rules.commands import CodeRulesCommand
@@ -24,6 +34,7 @@ from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandRunner
 from basstler.code_rules.locations import CodeRulesProjectLocation
 from basstler.standard_streams import StandardStreamHandler
+from basstler.text_file import TextFile
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -122,6 +133,84 @@ def fix(paths: list[Path] | None = None) -> CodeRulesExitCode:
         logger.info("Fixed %s", source_file.path)
     if changed:
         return CodeRulesExitCode.CHANGES_NEEDED
+    return CodeRulesExitCode.SUCCESS
+
+
+@code_rules_app.command(name=CodeRulesCommand.LEARN)
+def learn(*files: ExistingFile, commit: str | None = None) -> CodeRulesExitCode:
+    """
+    Print the rule that makes the corrections shown, as Python code to read, change and
+    give to ``places``.
+
+    :param files: A file before a correction, the same file after it, and so on for each
+        further example.
+    :param commit: A commit whose changes are examples as well.
+    :raises UnpairedExampleError: If a file before has no file after.
+    :raises NothingLearnedError: If the examples hold no correction to learn from.
+    """
+    if len(files) % 2:
+        raise UnpairedExampleError(file_count=len(files))
+    examples = [
+        CodeVersions.from_paths(before=before, after=after)
+        for before, after in batched(files, 2, strict=True)
+    ]
+    if commit is not None:
+        git = GitCommandRunner(working_directory=Path.cwd())
+        examples.extend(CodeVersions.all_from_commit(commit=commit, git=git))
+    learned = LearnedRewrites.from_examples(examples=examples)
+    if not learned.forms:
+        raise NothingLearnedError(unexplained_count=len(learned.unexplained))
+    source = RuleSource(
+        rule=learned.rule,
+        correction_count=sum(len(form.edits) for form in learned.forms),
+    )
+    logger.info(source.text)
+    return CodeRulesExitCode.SUCCESS
+
+
+@code_rules_app.command(name=CodeRulesCommand.PLACES)
+def show_rule_places(
+    rule: ExistingFile,
+    paths: list[ExistingPath] | None = None,
+    *,
+    page: Path = Path("rule-places.html"),
+    apply: bool = False,
+) -> CodeRulesExitCode:
+    """
+    Write a page with every place a learned rule would change, before and after, those
+    alike together.
+
+    :param rule: A file ``learn`` printed. It is run, so give only one you have read.
+    :param paths: The Python files to look in, every one git tracks when none are given.
+    :param page: The page to write.
+    :param apply: Also change the places, unless a changed file would not parse or use a
+        name nothing defines.
+    """
+    tracked = GitCommandRunner(working_directory=Path.cwd()).run("ls-files", "*.py")
+    run = RepositoryRun.from_paths(
+        rule=RuleFile(path=rule).load(),
+        paths=paths or [Path(path) for path in tracked.splitlines()],
+    )
+    places_page = RulePlacesPage(
+        title=f"The places {rule.name} changes",
+        rule_source=TextFile(path=rule).read(),
+        run=run,
+    )
+    TextFile(path=page).write(text=places_page.render())
+    logger.info(
+        "%d place(s) to change, %d left to a person: %s",
+        len(run.places),
+        len(run.refused),
+        page,
+    )
+    problems = run.problems()
+    for problem in problems:
+        logger.error(problem)
+    if problems:
+        return CodeRulesExitCode.CHANGES_NEEDED
+    if apply:
+        for change in run.changes:
+            TextFile(path=change.path).write(text=change.after)
     return CodeRulesExitCode.SUCCESS
 
 

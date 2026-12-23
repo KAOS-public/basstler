@@ -19,6 +19,7 @@ import libcst
 from pydantic import TypeAdapter
 
 from basstler.code_learning.edits import CodeVersions
+from basstler.code_learning.shapes import SyntaxShape
 from basstler.code_learning.rules import LearnedRule, RuleTarget
 from basstler.code_modification.source_file import EditablePythonSourceFile
 from basstler.code_rules.fixes import UnfixablePlace
@@ -220,9 +221,10 @@ class PlaceChange:
     The code that takes its place.
     """
 
-    kind: str
+    outline: str
     """
-    What the place is like, as the rule says it.
+    The code replaced with ``_`` for its names and texts, the same for places that look
+    alike.
     """
 
     context: str
@@ -322,7 +324,7 @@ class FileChange:
                     line=place.location.start.line,
                     before=module.code_for_node(place.node),
                     after=module.code_for_node(place.replacement),
-                    kind=place.kind,
+                    outline=SyntaxShape.from_node(node=place.node).outline,
                     context="\n".join(
                         lines[place.location.start.line - 1 : place.location.end.line]
                     ),

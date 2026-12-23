@@ -1,9 +1,9 @@
 """
-Every place a rule changes in a tree of files, each applied alone, in a form that two rules
-can be compared by.
+Every place some rules change in a tree of files, each applied alone, in a form that two
+rules can be compared by.
 
-``python places.py hand <checker name> <tree name> <directory of the tree>``
-``python places.py <rule.py> <tree name> <directory of the tree>``
+``python places.py <tree name> <tree> <output directory> <learned rules> <rule>...``, a
+rule being ``hand/<checker name>`` or a directory such as ``A/FileUriChecker/3-examples``.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from collections.abc import Iterator
 from contextlib import suppress
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, TracebackType
 
 import libcst
 
@@ -38,6 +38,7 @@ from basstler.code_rules.fixes import FixableChecker, UnfixablePlace
 from basstler.code_rules.posix_path_text import PosixPathTextChecker
 from basstler.code_rules.rule_module import RuleModule
 from basstler.locations import PathEnumeration
+from basstler.text_file import TextFile
 
 SKIPPED_PARTS = frozenset({"rule-fixes", "code-learning", "experiments", ".venv"})
 """
@@ -288,47 +289,43 @@ def tree_hash(node: libcst.CSTNode) -> str:
     return f"{UNPARSABLE}{digest}" if meaning.startswith(UNPARSABLE) else digest
 
 
-def places_in(
-    *, places: PlaceSource, files: TreeFiles
-) -> Iterator[ComparablePlace | dict[str, object]]:
+def file_places(
+    *, places: PlaceSource, target: RuleTarget, relative: str
+) -> list[ComparablePlace | dict[str, object]]:
     """
-    :return: Every place changed, comparable, and every place left, as a record.
+    :param target: A file.
+    :param relative: Its path in the tree.
+    :return: Every place changed in it, comparable, and every place left, as a record.
     """
-    for path in files.paths:
-        if not places.may_apply(source=EditablePythonSourceFile(path=path).read()):
-            continue
-        target = RuleTarget.from_path(path=path)
-        found = list(places.places(target=target))
-        changed = [place for place in found if isinstance(place, RulePlace)]
-        relative = path.relative_to(files.root).as_posix()
-        for place in found:
-            if isinstance(place, UnfixablePlace):
-                yield {
-                    "path": relative,
-                    "line": place.location.start.line,
-                    "reason": place.reason,
-                }
-        if not changed:
-            continue
-        finder = StatementFinder(wanted={id(place.node) for place in changed})
-        target.module.module.visit(finder)
-        hashes: dict[int, str] = {}
-        seen: Counter[str] = Counter()
-        ordinals: dict[int, int] = {}
-        for statement in finder.order:
-            hashes[id(statement)] = tree_hash(statement)
-            ordinals[id(statement)] = seen[hashes[id(statement)]]
-            seen[hashes[id(statement)]] += 1
-        for place in changed:
-            statement = finder.found[id(place.node)]
-            rewritten = statement.visit(PlaceRewriter(places=(place,)))
-            yield ComparablePlace(
+    found = list(places.places(target=target))
+    changed = [place for place in found if isinstance(place, RulePlace)]
+    results: list[ComparablePlace | dict[str, object]] = [
+        {"path": relative, "line": place.location.start.line, "reason": place.reason}
+        for place in found
+        if isinstance(place, UnfixablePlace)
+    ]
+    if not changed:
+        return results
+    finder = StatementFinder(wanted={id(place.node) for place in changed})
+    target.module.module.visit(finder)
+    hashes: dict[int, str] = {}
+    seen: Counter[str] = Counter()
+    ordinals: dict[int, int] = {}
+    for statement in finder.order:
+        hashes[id(statement)] = tree_hash(statement)
+        ordinals[id(statement)] = seen[hashes[id(statement)]]
+        seen[hashes[id(statement)]] += 1
+    for place in changed:
+        statement = finder.found[id(place.node)]
+        rewritten = statement.visit(PlaceRewriter(places=(place,)))
+        results.append(
+            ComparablePlace(
                 path=relative,
                 line=place.location.start.line,
                 before=target.module.module.code_for_node(place.node),
                 after=target.module.module.code_for_node(place.replacement),
                 key=(
-                    path.name,
+                    target.path.name,
                     hashes[id(statement)],
                     tree_hash(rewritten),
                     "; ".join(
@@ -340,28 +337,122 @@ def places_in(
                     ordinals[id(statement)],
                 ),
             )
+        )
+    return results
+
+
+@dataclass(kw_only=True)
+class Crashes:
+    """
+    Notes the errors a rule raises instead of ending the run.
+    """
+
+    noted: list[str] = field(default_factory=list)
+    """
+    What was raised, one line each.
+    """
+
+    def __enter__(self) -> None:
+        """
+        Nothing to do before.
+        """
+
+    def __exit__(
+        self,
+        kind: type[BaseException] | None,
+        error: BaseException | None,
+        trace: TracebackType | None,
+    ) -> bool:
+        """
+        :return: Whether the error is noted and the run goes on.
+        """
+        if not isinstance(error, Exception):
+            return False
+        self.noted.append(repr(error)[:300])
+        return True
+
+
+@dataclass(kw_only=True)
+class SourceRun:
+    """
+    One rule being run on a tree.
+    """
+
+    source: PlaceSource
+    """
+    The rule.
+    """
+
+    output: Path
+    """
+    The file its places are written to.
+    """
+
+    results: list[ComparablePlace | dict[str, object]] = field(default_factory=list)
+    """
+    The places so far.
+    """
+
+    crashes: Crashes = field(default_factory=Crashes)
+    """
+    The files it raised an error in.
+    """
+
+    def write(self, *, tree_name: str) -> None:
+        """
+        Write the places as JSON.
+        """
+        self.output.parent.mkdir(parents=True, exist_ok=True)
+        TextFile(path=self.output).write(
+            text=json.dumps(
+                {
+                    "tree": tree_name,
+                    "changed": [
+                        asdict(place)
+                        for place in self.results
+                        if isinstance(place, ComparablePlace)
+                    ],
+                    "left": [
+                        place for place in self.results if isinstance(place, dict)
+                    ],
+                    "crashes": self.crashes.noted,
+                },
+                indent=0,
+            )
+        )
 
 
 if __name__ == "__main__":
-    *source, tree_name, root = sys.argv[1:]
+    tree_name, root, output, learned, *names = sys.argv[1:]
     tree_files = TreeFiles(root=Path(root).resolve())
-    place_source = (
-        HandWrittenPlaces.from_name(name=source[1], files=tree_files.paths)
-        if source[0] == "hand"
-        else LearnedPlaces(rule=RuleFile(path=Path(source[0])).load())
-    )
-    results = list(places_in(places=place_source, files=tree_files))
-    print(
-        json.dumps(
-            {
-                "tree": tree_name,
-                "changed": [
-                    asdict(place)
-                    for place in results
-                    if isinstance(place, ComparablePlace)
-                ],
-                "left": [place for place in results if isinstance(place, dict)],
-            },
-            indent=0,
+    paths = tree_files.paths
+    runs = [
+        SourceRun(
+            source=HandWrittenPlaces.from_name(
+                name=name.removeprefix("hand/"), files=paths
+            )
+            if name.startswith("hand/")
+            else LearnedPlaces(
+                rule=RuleFile(path=Path(learned) / name / "rule.py").load()
+            ),
+            output=Path(output) / name / f"{tree_name}.json",
         )
-    )
+        for name in names
+    ]
+    for path in paths:
+        text = EditablePythonSourceFile(path=path).read()
+        wanted = [run for run in runs if run.source.may_apply(source=text)]
+        if not wanted:
+            continue
+        file_target = RuleTarget.from_path(path=path)
+        for run in wanted:
+            with run.crashes:
+                run.results.extend(
+                    file_places(
+                        places=run.source,
+                        target=file_target,
+                        relative=path.relative_to(tree_files.root).as_posix(),
+                    )
+                )
+    for run in runs:
+        run.write(tree_name=tree_name)

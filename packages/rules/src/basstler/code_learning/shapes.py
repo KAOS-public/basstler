@@ -5,6 +5,7 @@ means the same, and the code built from them again.
 
 from __future__ import annotations
 
+import builtins
 import dataclasses
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
@@ -15,6 +16,11 @@ from operator import attrgetter
 import libcst
 
 from basstler.code_modification.syntax import CallSyntax, ExpressionSyntax
+
+BUILTIN_NAMES = frozenset(vars(builtins))
+"""
+The names every module can use without binding them.
+"""
 
 LAYOUT_NODES = (
     libcst.BaseParenthesizableWhitespace,
@@ -470,6 +476,24 @@ class SyntaxShape:
             element = libcst.StarredElement if item.star else libcst.Element
             return element(value=item.value)
         return item.with_changes(comma=libcst.MaybeSentinel.DEFAULT)
+
+    @property
+    def outline(self) -> str:
+        """
+        The code of the shape on one line, with ``_`` for every name that is not
+        built in and every text.
+        """
+        blank = SyntaxShape.from_node(node=libcst.Name("_"))
+        text = SyntaxShape.from_node(node=libcst.SimpleString('"_"'))
+        kept = self.with_replaced(
+            replacements={
+                id(shape): blank if shape.name is not None else text
+                for shape in self.values_and_statements()
+                if shape.kind in (libcst.SimpleString, libcst.ConcatenatedString)
+                or (shape.name is not None and shape.name not in BUILTIN_NAMES)
+            }
+        )
+        return " ".join(kept.source.split())
 
     @property
     def source(self) -> str:

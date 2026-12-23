@@ -5,7 +5,6 @@ itself.
 
 from __future__ import annotations
 
-import builtins
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from functools import cached_property
@@ -18,11 +17,6 @@ from libcst.helpers import get_full_name_for_node
 
 from basstler.code_learning.shapes import SyntaxShape
 from basstler.code_modification.actions import ModuleTransformation
-
-BUILTIN_NAMES = frozenset(vars(builtins))
-"""
-The names every module can use without binding them.
-"""
 
 # %% imports
 

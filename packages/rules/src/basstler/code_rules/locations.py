@@ -39,6 +39,13 @@ class CodeRulesPackageLocation(PackageFile):
     address within a repository.
     """
 
+    RULE_PLACES_TEMPLATE = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "rule_places.html"
+    )
+    """
+    The page showing every place a learned rule would change.
+    """
+
 
 class CodeRulesProjectLocation(ProjectFile):
     """

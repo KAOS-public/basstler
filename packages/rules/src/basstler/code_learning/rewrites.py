@@ -13,9 +13,14 @@ from pathlib import Path
 
 import libcst
 
-from basstler.code_learning.module_names import BUILTIN_NAMES, ImportedName
+from basstler.code_learning.module_names import ImportedName
 from basstler.code_learning.rules import LearnedRule, RulePlace, RuleTarget
-from basstler.code_learning.shapes import NodeField, Substitution, SyntaxShape
+from basstler.code_learning.shapes import (
+    BUILTIN_NAMES,
+    NodeField,
+    Substitution,
+    SyntaxShape,
+)
 from basstler.code_learning.templates import (
     OTHER_KEYWORDS_HOLE,
     ArgumentList,

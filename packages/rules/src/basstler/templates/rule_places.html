@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<style>
+:root { color-scheme: light dark; --line: #8884; --old: #d73a4920; --new: #2da44e24; --soft: #8882; --warn: #bf8700; }
+body { font: 16px/1.5 system-ui, sans-serif; max-width: 68rem; margin: 0 auto; padding: 1rem; }
+h1 { font-size: 1.5rem; line-height: 1.25; }
+h2 { font-size: 1.2rem; margin-top: 2.5rem; }
+h3 { font-size: 1rem; margin: 2rem 0 .5rem; overflow-wrap: anywhere; }
+pre, code { font: 13px/1.5 ui-monospace, monospace; }
+pre { margin: 0; padding: .5rem .75rem; overflow-x: auto; }
+.place { border: 1px solid var(--line); border-radius: 8px; margin: .75rem 0; overflow: hidden; }
+.place p { margin: 0; padding: .35rem .75rem; font-size: .85rem; overflow-wrap: anywhere; border-bottom: 1px solid var(--line); }
+.old { background: var(--old); }
+.new { background: var(--new); }
+.rare { color: var(--warn); font-weight: 600; }
+.rule { background: var(--soft); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; }
+td, th { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+td:first-child, th:first-child { text-align: right; width: 4rem; }
+</style>
+</head>
+<body>
+<h1>{{ title }}</h1>
+<p>{{ run.places | length }} place(s) would change in {{ changed_file_count }} file(s);
+{{ run.refused | length }} place(s) are left to a person, listed at the end.</p>
+{% if problems %}
+<h2>What is wrong with the changed files</h2>
+<ul>{% for problem in problems %}<li>{{ problem }}</li>{% endfor %}</ul>
+{% endif %}
+<h2>The rule</h2>
+<pre class="rule">{{ rule_source }}</pre>
+<h2>What the places look like</h2>
+<p>Places alike stand together, the rarest first: those are the ones to look at.
+<code>_</code> stands for any name or text.</p>
+<table>
+<tr><th>places</th><th>code like</th></tr>
+{% for group in groups %}
+<tr><td>{{ group.places | length }}</td><td><a href="#group-{{ loop.index }}"><code>{{ group.outline }}</code></a>
+{% if group.is_rare %}<span class="rare">rare</span>{% endif %}</td></tr>
+{% endfor %}
+</table>
+{% for group in groups %}
+<h3 id="group-{{ loop.index }}"><code>{{ group.outline }}</code> &middot; {{ group.places | length }}
+{% if group.is_rare %}<span class="rare">rare</span>{% endif %}</h3>
+{% for place in group.places %}
+<div class="place">
+<p>{{ place.path.as_posix() }}:{{ place.line }}</p>
+<pre class="old">{{ place.before }}</pre>
+<pre class="new">{{ place.after }}</pre>
+</div>
+{% endfor %}
+{% endfor %}
+{% if run.refused %}
+<h2>Left to a person</h2>
+{% for place in run.refused %}
+<div class="place">
+<p>{{ place.path.as_posix() }}:{{ place.line }} &middot; {{ place.reason }}</p>
+<pre>{{ place.code }}</pre>
+</div>
+{% endfor %}
+{% endif %}
+</body>
+</html>
