@@ -1,0 +1,266 @@
+
+## moved_without_import
+  run before: 12.57
+  run after:   !! NameError: name 'math' is not defined. Did you forget to import 'math'?
+  [unknown] Move `area` from a.py to b.py
+        because: `math` may mean something else in the new file
+  lines left: 0
+
+## helper_left_behind
+  run before: 6
+  run after:   !! NameError: name '_twice' is not defined
+  [unknown] Move `total` from a.py to b.py
+        because: `_twice` may mean something else in the new file
+  lines left: 0
+
+## name_other_meaning
+  run before: False
+  run after:  True
+  [changes behaviour] Remove `allowed` from a.py
+        because: `allowed` is still mentioned
+  lines left: 2
+      b.py: +def allowed(n):
+      b.py: +    return n <= LIMIT
+
+## moved_uses_dunder_name
+  run before: a
+  run after:  b
+  [changes behaviour] Remove `who` from a.py
+        because: `who` is still mentioned
+  lines left: 2
+      b.py: +def who():
+      b.py: +    return __name__
+
+## moved_uses_module_logger
+  run before: a low
+  run after:  b low
+  [changes behaviour] Remove `warn` from a.py
+        because: `warn` is still mentioned
+  lines left: 2
+      b.py: +def warn():
+      b.py: +    logger.warning("low")
+
+## star_imports_swapped
+  run before: b
+  run after:  a
+  [unknown] Put the imports of c.py in another order
+        because: two imports bind the same name
+  lines left: 0
+
+## rename_missed_getattr_string
+  run before: loaded
+  run after:  error 'Tool' object has no attribute 'on_load'
+  [unknown] Use `self.handle_load` instead of `self.on_load` in Tool.start
+        because: whether both mean the same is not checked
+  lines left: 2
+      a.py: -    def on_load(self):
+      a.py: +    def handle_load(self):
+
+## rename_missed_in_string_registry
+  run before: sent
+  run after:  error module 'a' has no attribute 'send_mail'
+  [unknown] Use `deliver_mail` instead of `send_mail` in both
+        because: whether both mean the same is not checked
+  lines left: 2
+      a.py: -def send_mail():
+      a.py: +def deliver_mail():
+
+## changed_default
+  run before: hi
+  run after:  HI
+  [changes behaviour] Change the default of `loud` of `greet` from `False` to `True`
+        because: a call that does not pass it does something else
+  lines left: 0
+
+## stdlib_import_side_effect
+  run before: 
+  run after:  The Zen of Python, by Tim Peters /  / Beautiful is better than ugly. / Explicit is better than implicit. / Simple is better than complex. / Complex is better than complicated. / Flat is better than nested. / Sparse is better than dense. / Readability counts. / Special cases aren't special enough to break the rules. / Although practicality beats purity. / Errors should never pass silently. / Unless explicitly silenced. / In the face of ambiguity, refuse the temptation to guess. / There should be one-- and preferably only one --obvious way to do it. / Although that way may not be obvious at first unless you're Dutch. / Now is better than never. / Although never is often better than *right* now. / If the implementation is hard to explain, it's a bad idea. / If the implementation is easy to explain, it may be a good idea. / Namespaces are one honking great idea -- let's do more of those!
+  [unknown] Add `import this` to a.py
+        because: loading the module may do something
+  lines left: 0
+
+## stdlib_import_removed_needed
+  run before: [1]
+  run after:  error module 'a' has no attribute 'json'
+  [keeps behaviour] Remove `import json` from a.py
+        because: no other file takes the name from here, and loading a module of the standard library does nothing else
+  lines left: 0
+
+## stdlib_import_removed_star_user
+  run before: 1
+  run after:  error name 'math' is not defined
+  [unknown] Remove `import math` from a.py
+        because: other files take the name from here
+  lines left: 0
+
+## stdlib_import_changes_handlers
+  run before: hello
+  run after:  TextIOWrapper hello
+  [unknown] Add `from tokenize import open` to a.py
+        because: the file used such a name before the import
+  [changes behaviour] Put `type(f).__name__ + " " + …` around `f.read()` in read
+        because: another expression is computed
+  lines left: 0
+
+## rename_variable_eval
+  run before: 7
+  run after:  error name 'total' is not defined
+  [unknown] Rename variable `total` of f to `amount` in 1 place
+        because: `eval` may look the variable up by its name
+  lines left: 0
+
+## rename_variable_locals_format
+  run before: Ann says hi
+  run after:  error 'who'
+  [unknown] Rename variable `who` of f to `name` in 1 place
+        because: `locals` may look the variable up by its name
+  lines left: 0
+
+## dataclass_field_renamed_asdict
+  run before: {"nm": "Ann"}
+  run after:  {"name": "Ann"}
+  [unknown] Rename field `nm` of User to `name` in 2 places
+        because: the class may show its fields or read them by name
+  lines left: 0
+
+## moved_below_its_use
+  run before: 1
+  run after:  error name 'make' is not defined
+  lines left: 2
+      a.py: +VALUE = make()
+      a.py: -VALUE = make()
+
+## import_with_registration_removed
+  run before: ['csv']
+  run after:  []
+  [unknown] Remove `import plugins` from app.py
+        because: loading the module may have done something
+  lines left: 0
+
+## override_not_renamed
+  run before: child
+  run after:  base
+  [unknown] Use `self.title` instead of `self.label` in Base.describe
+        because: whether both mean the same is not checked
+  lines left: 2
+      base.py: -    def label(self):
+      base.py: +    def title(self):
+
+## extract_changes_order
+  run before: first / second / 3
+  run after:  second / first / 3
+  lines left: 3
+      a.py: -    print(first() + second())
+      a.py: +    value = second()
+      a.py: +    print(first() + value)
+
+## move_decorated_registry_order
+  run before: ['alpha', 'beta']
+  run after:  ['beta', 'alpha']
+  [unknown] Move `beta` to another place in a.py
+        because: a decorator runs at another moment
+  lines left: 0
+
+## move_class_pickled
+  run before: error UnpicklingError
+  run after:  error AttributeError
+  [changes behaviour] Remove `Point` from a.py
+        because: `Point` is still mentioned
+  lines left: 2
+      b.py: +class Point:
+      b.py: +    x = 1
+
+## moved_logger_imports_present
+  run before: a low
+  run after:  b low
+  [changes behaviour] Remove `warn` from a.py
+        because: `warn` is still mentioned
+  lines left: 2
+      b.py: +def warn():
+      b.py: +    logger.warning("low")
+
+## moved_plain_function_module_read
+  run before: a
+  run after:  b
+  [changes behaviour] Remove `area` from a.py
+        because: `area` is still mentioned
+  lines left: 2
+      b.py: +def area(r):
+      b.py: +    return r * r
+
+## rename_method_composed_string
+  run before: loaded
+  run after:  error 'Tool' object has no attribute 'load'
+  lines left: 2
+      a.py: -    def load(self):
+      a.py: +    def fetch(self):
+
+## rename_function_composed_string
+  run before: loaded
+  run after:  error 'load'
+  lines left: 2
+      a.py: -def load():
+      a.py: +def fetch():
+
+## rename_parameter_composed_keyword
+  run before: 9
+  run after:  error area() got an unexpected keyword argument 'size'. Did you mean 'side'?
+  [keeps behaviour] Rename parameter `size` of area to `side` in 3 places
+        because: nobody outside the repository passes `size` by name
+  lines left: 0
+
+## rename_variable_frame
+  run before: 6
+  run after:  error "local variable ''total'' is not defined"
+  [keeps behaviour] Rename variable `total` of f to `amount` in 2 places
+        because: nothing looks the variable up by its name
+  lines left: 0
+
+## stdlib_import_added_shadows_via_star
+  run before: 8
+  run after:  8.0
+  [keeps behaviour] Add `from math import pow` to a.py
+        because: loading a module of the standard library does nothing else
+  lines left: 0
+
+## add_parameter_with_default_signature_read
+  run before: 1
+  run after:  2
+  [keeps behaviour] Add parameter `y=1` to `f`
+        because: a call that does not pass it gets the default, and nothing reads the list of parameters; what the function does with it is not part of this action
+  lines left: 0
+
+## layout_line_numbers
+  run before: 5
+  run after:  4
+  [keeps behaviour] Lay out 1 statement differently in a.py, same code
+        because: nothing reads the source text or its line numbers
+  lines left: 0
+
+## wrap_no_op_guard
+  run before: 0 1
+  run after:  0 1
+  [changes behaviour] Put 1 statement of f into `if items: …`
+        because: it decides whether the statements run
+  lines left: 0
+
+## big_moved_logger
+  run before: a low 1 of 2 here / a still low 2
+  run after:  b low 1 of 2 here / b still low 2
+  [unknown] Move `warn` from a.py to b.py
+        because: `logger` may mean something else in the new file
+  lines left: 0
+
+## big_moved_dunder_name
+  run before: in module a
+  run after:  in module b
+  [unknown] Move `who` from a.py to b.py
+        because: `__name__` is not the same in the new file
+  lines left: 0
+
+## big_moved_module_attribute
+  run before: a
+  run after:  b
+  [unknown] Move `area` from a.py to b.py
+        because: somebody may still look for it in its old file
+  lines left: 0

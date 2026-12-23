@@ -1,0 +1,202 @@
+{
+ "4": [
+  "misleading",
+  "expanded_extras.keys is not a drop-in for set(); the computation was rewritten"
+ ],
+ "5": [
+  "right",
+  ""
+ ],
+ "6": [
+  "wrong change",
+  "only 2 of the 4 places become result1; the other 2 become result2"
+ ],
+ "7": [
+  "right",
+  ""
+ ],
+ "8": [
+  "right",
+  ""
+ ],
+ "9": [
+  "right",
+  ""
+ ],
+ "11": [
+  "reason false",
+  "effect 'unknown' with a reason that is false (module already loaded / name not used before)"
+ ],
+ "12": [
+  "reason false",
+  "effect 'unknown' with a reason that is false (module already loaded / name not used before)"
+ ],
+ "15": [
+  "right",
+  ""
+ ],
+ "17": [
+  "right",
+  ""
+ ],
+ "18": [
+  "right in sequence",
+  "the class exists only after earlier copy and rename actions"
+ ],
+ "19": [
+  "right",
+  ""
+ ],
+ "23": [
+  "right",
+  ""
+ ],
+ "27": [
+  "right",
+  ""
+ ],
+ "28": [
+  "right",
+  ""
+ ],
+ "30": [
+  "right",
+  ""
+ ],
+ "35": [
+  "right",
+  ""
+ ],
+ "36": [
+  "right",
+  ""
+ ],
+ "37": [
+  "right",
+  ""
+ ],
+ "39": [
+  "right",
+  ""
+ ],
+ "40": [
+  "right",
+  ""
+ ],
+ "41": [
+  "right",
+  ""
+ ],
+ "43": [
+  "reason false",
+  "effect 'unknown' with a reason that is false (module already loaded / name not used before)"
+ ],
+ "45": [
+  "reason false",
+  "effect 'unknown' with a reason that is false (module already loaded / name not used before)"
+ ],
+ "46": [
+  "right",
+  ""
+ ],
+ "50": [
+  "right",
+  ""
+ ],
+ "52": [
+  "right",
+  ""
+ ],
+ "53": [
+  "reason false",
+  "effect 'unknown' with a reason that is false (module already loaded / name not used before)"
+ ],
+ "54": [
+  "reason false",
+  "effect 'unknown' with a reason that is false (module already loaded / name not used before)"
+ ],
+ "55": [
+  "reason false",
+  "effect 'unknown' with a reason that is false (module already loaded / name not used before)"
+ ],
+ "58": [
+  "right",
+  ""
+ ],
+ "62": [
+  "reason false",
+  "effect 'unknown' with a reason that is false (module already loaded / name not used before)"
+ ],
+ "64": [
+  "right",
+  ""
+ ],
+ "67": [
+  "right",
+  ""
+ ],
+ "68": [
+  "wrong behaviour",
+  "the wrapped call returns the schema unchanged when there are no serializers"
+ ],
+ "70": [
+  "misleading",
+  "says size instead of self; it is size.width instead of self.width"
+ ],
+ "71": [
+  "right",
+  ""
+ ],
+ "72": [
+  "right",
+  ""
+ ],
+ "74": [
+  "right",
+  ""
+ ],
+ "75": [
+  "right",
+  ""
+ ],
+ "77": [
+  "right",
+  ""
+ ],
+ "80": [
+  "right",
+  ""
+ ],
+ "83": [
+  "right",
+  ""
+ ],
+ "85": [
+  "right",
+  ""
+ ],
+ "89": [
+  "right",
+  ""
+ ],
+ "90": [
+  "reason false",
+  "effect 'unknown' with a reason that is false (module already loaded / name not used before)"
+ ],
+ "92": [
+  "reason false",
+  "effect 'unknown' with a reason that is false (module already loaded / name not used before)"
+ ],
+ "95": [
+  "right",
+  ""
+ ],
+ "96": [
+  "right",
+  ""
+ ],
+ "97": [
+  "right",
+  ""
+ ]
+}
