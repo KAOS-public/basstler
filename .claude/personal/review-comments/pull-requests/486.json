@@ -1,6 +1,6 @@
 {
   "number": 486,
-  "read_at": "2026-12-23T09:15:16.659195Z",
+  "read_at": "2026-12-23T09:26:13.141806Z",
   "threads": {
     "4993586875": {
       "id": "4993586875",
@@ -324,10 +324,10 @@
     },
     "4994310080": {
       "id": "4994310080",
-      "isResolved": false,
-      "isOutdated": false,
+      "isResolved": true,
+      "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/python_source.py",
-      "line": 332,
+      "line": null,
       "comments": [
         {
           "databaseId": 4994310080,
@@ -358,6 +358,16 @@
           "diffHunk": "@@ -166,6 +289,26 @@ def agrees_with(self, other: ImportBindings) -> bool:\n         )\n \n \n+# %% a run of lines\n+\n+\n+@dataclass(frozen=True)\n+class LineSpan:",
           "createdAt": "2026-12-23T09:14:27Z",
           "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5030269207"
+        },
+        {
+          "databaseId": 5030387294,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "Done in 259561f1. `LineSpan` is now a mutable `Bounds[int]`: `lower` is the first line, `upper` the last. A mutable span has no hash, so `DefinitionMoveComparison.spans` now collects section headers in a dict keyed by line number instead of a set.\n",
+          "diffHunk": "@@ -166,6 +289,26 @@ def agrees_with(self, other: ImportBindings) -> bool:\n         )\n \n \n+# %% a run of lines\n+\n+\n+@dataclass(frozen=True)\n+class LineSpan:",
+          "createdAt": "2026-12-23T09:24:28Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r5030387294"
         }
       ]
     },
