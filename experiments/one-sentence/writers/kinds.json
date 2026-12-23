@@ -1,0 +1,8 @@
+{
+ "notes": ["command line", "a reader for a simple text format in which people keep recipes, that checks a text and prints it in other forms (a list of what to buy, a scaled version, JSON and so on)."],
+ "shifts": ["command line", "a scheduler that reads a text with jobs, their lengths and what they depend on, and prints a plan for one or more workers."],
+ "query": ["command line", "a small query language over tables: the input text holds some small tables and then queries, and the program prints the result tables."],
+ "spans": ["python", "a library for calendars of time spans (free and busy times), for use by other Python programs."],
+ "stock": ["json lines", "the stock of a small shop with several storage places, with orders and with undo."],
+ "layout": ["command line", "a layout engine that turns a small markup text into plain text of a fixed width (paragraphs, lists, boxes, columns and so on)."]
+}
