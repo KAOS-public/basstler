@@ -58,8 +58,8 @@ class BranchRestackOutcome(StrEnum):
 
     CHECKED_OUT_ELSEWHERE = "checked-out-elsewhere"
     """
-    It has to move, but git does not move a branch another worktree has checked out; it
-    is left as published.
+    It has to move, but git does not move a branch another worktree has checked out, or
+    is rebasing or bisecting; it is left as published.
     """
 
     PUSH_REFUSED = "push-refused"
@@ -241,7 +241,8 @@ class StackRestack:
 
     checked_out_elsewhere: set[Branch[Repository]] = field(default_factory=set)
     """
-    The branches another worktree has checked out, which git does not move.
+    The branches another worktree has checked out, or is rebasing or bisecting, which git
+    does not move.
     """
 
     outcomes: dict[Branch[Repository], BranchRestack] = field(default_factory=dict)
@@ -345,10 +346,8 @@ class StackRestack:
                     outcome=BranchRestackOutcome.LOCAL_COMMITS_UNPUBLISHED,
                 )
                 self._block_above(branch=head, blocking_branch=head)
-            elif git.worktrees_listed_with(branch=head.name):
+            elif not git.move_branch(branch=head.name, commit=published.object_hash):
                 self.checked_out_elsewhere.add(head)
-            else:
-                git.restore_branch(branch=head.name, commit=published.object_hash)
 
     # %% rebasing
 

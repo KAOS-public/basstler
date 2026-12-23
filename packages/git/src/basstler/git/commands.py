@@ -566,6 +566,24 @@ class GitCommandRunner:
             return
         self.run("update-ref", reference, commit)
 
+    def move_branch(self, *, branch: str, commit: str) -> bool:
+        """
+        Point a branch at a commit where git allows it.
+
+        :param branch: The branch to move, created when there is none.
+        :param commit: Where to point it.
+        :return: Whether it is there now: git refuses while a worktree, this checkout
+            included, has it checked out or is rebasing or bisecting it.
+        """
+        return self.attempt(
+            "branch",
+            GitOption.QUIET,
+            GitOption.NO_TRACKING,
+            GitOption.FORCE,
+            branch,
+            commit,
+        ).succeeded
+
     def file_at(self, *, commit: str, path: str | PurePath) -> str | None:
         """
         :param commit: The commit to read from.

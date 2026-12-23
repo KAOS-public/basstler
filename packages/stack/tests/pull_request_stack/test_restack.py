@@ -12,6 +12,7 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 from basstler.git.branch import Branch
+from basstler.git.commands import GitCommandRunner
 from basstler.git.remote import Remote
 from basstler.github.pull_request import PullRequestBase
 from basstler.pull_request_stack.reader import PullRequestStackReader
@@ -415,6 +416,51 @@ def test_a_branch_another_worktree_has_checked_out_holds_those_above_it_back(
         },
         published,
     )
+
+
+@pytest.mark.parametrize(
+    "stopped",
+    [
+        pytest.param(("rebase", "--exec", "false", "HEAD~1"), id="rebase"),
+        pytest.param(("bisect", "start", "HEAD", "HEAD~2"), id="bisect"),
+    ],
+)
+def test_a_branch_another_worktree_stopped_in_the_middle_of_holds_those_above_it_back(
+    fork_checkout: ForkCheckout, tmp_path: Path, stopped: tuple[str, ...]
+):
+    """
+    Git detaches the worktree meanwhile, and still moves its branch for no other.
+    """
+    listed = a_chain(fork_checkout)
+    for branch in (StackBranch.ENGINE, StackBranch.BASE):
+        fork_checkout.commit_on(
+            branch=branch, name=f"a-later-{branch}-file", content="moved\n"
+        )
+    other = GitCommandRunner(working_directory=tmp_path / "engine")
+    fork_checkout.run_git(
+        "worktree",
+        "add",
+        "--quiet",
+        other.working_directory.as_posix(),
+        StackBranch.ENGINE,
+    )
+    other.attempt(*stopped)
+    published = {
+        branch: fork_checkout.commit_on_the_fork(branch=branch)
+        for branch in (StackBranch.ENGINE, StackBranch.ENGINE_UI)
+    }
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert other.checked_out_branch() == ""
+    assert run.outcomes == {
+        StackBranch.ENGINE: BranchRestackOutcome.CHECKED_OUT_ELSEWHERE,
+        StackBranch.ENGINE_UI: BranchRestackOutcome.BLOCKED_BY_BRANCH_BELOW,
+        StackBranch.ENGINE_DOCS: BranchRestackOutcome.BLOCKED_BY_BRANCH_BELOW,
+    }
+    assert {
+        branch: fork_checkout.commit_on_the_fork(branch=branch) for branch in published
+    } == published
 
 
 @pytest.mark.parametrize(

@@ -282,6 +282,11 @@ class GitOption(StrEnum):
     Fetches no tags beside the references named.
     """
 
+    NO_TRACKING = "--no-track"
+    """
+    Sets no branch for the new or moved one to track.
+    """
+
     NO_WRITE_FETCH_HEAD = "--no-write-fetch-head"
     """
     Leaves ``FETCH_HEAD`` to whoever else fetches.
