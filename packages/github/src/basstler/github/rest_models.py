@@ -12,7 +12,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, Any
 
-from pydantic import ConfigDict, Field
+from pydantic import AliasPath, ConfigDict, Field
 
 from basstler.github.pull_request_models import (
     CheckResult,
@@ -26,6 +26,8 @@ from basstler.github.review_models import (
     ThreadComment,
 )
 from basstler.github.states import (
+    CheckOutcome,
+    CombinedCheckState,
     ConclusionOutcome,
     PullRequestState,
     RestPullRequestState,
@@ -338,6 +340,12 @@ class RestReviewThread(RestResponse, ValidatedJSONModel):
         )
 
 
+ACTIONS_EXPRESSION_OPENING = "${{"
+"""
+What opens an expression in a GitHub Actions workflow.
+"""
+
+
 class RestCheckRun(CheckResult):
     """
     A check run, as the REST check-runs listing returns it.
@@ -352,6 +360,22 @@ class RestCheckRun(CheckResult):
     """
     The run's page, empty when it has none.
     """
+
+    check_suite_identifier: Annotated[
+        int | None, Field(validation_alias=AliasPath("check_suite", "id"))
+    ] = None
+    """
+    The number of the check suite holding the run, which holds the checks of one
+    workflow run; a later suite has a higher one. ``None`` when GitHub names none.
+    """
+
+    @property
+    def names_unexpanded_matrix(self) -> bool:
+        """
+        Whether its name still holds the expression of a matrix that was cancelled or
+        skipped before GitHub expanded it.
+        """
+        return ACTIONS_EXPRESSION_OPENING in self.name
 
 
 class AnnotationLevel(StrEnum):
@@ -428,6 +452,68 @@ class RestCheckRunPage(RestResponse, ValidatedJSONModel):
     """
     The check runs on this page.
     """
+
+
+@dataclass(frozen=True, kw_only=True)
+class CommitCheckRuns:
+    """
+    Every check run reported against one commit.
+    """
+
+    runs: tuple[RestCheckRun, ...]
+    """
+    The check runs, in the order GitHub lists them.
+    """
+
+    @classmethod
+    def from_pages(cls, *, pages: list[Any]) -> CommitCheckRuns:
+        """
+        :param pages: Every page of the commit's check-runs listing.
+        :return: The check runs on them.
+        """
+        return cls(
+            runs=tuple(
+                run
+                for page in pages
+                for run in RestCheckRunPage.from_json(data=page).check_runs
+            )
+        )
+
+    @property
+    def current(self) -> list[RestCheckRun]:
+        """
+        The check runs without those of a check suite cancelled for a later one.
+        """
+        suites = {run.check_suite_identifier for run in self.runs} - {None}
+        replaced = {
+            suite for suite in suites if self._is_replaced(check_suite_identifier=suite)
+        }
+        return [run for run in self.runs if run.check_suite_identifier not in replaced]
+
+    def _is_replaced(self, *, check_suite_identifier: int) -> bool:
+        """
+        :param check_suite_identifier: One of the commit's check suites.
+        :return: Whether checks of it were cancelled and one later suite runs again
+            every check of it that did not pass.
+        """
+        failed = [
+            run
+            for run in self.runs
+            if run.check_suite_identifier == check_suite_identifier
+            and run.outcome.combined_state is CombinedCheckState.FAILURE
+            and not run.names_unexpanded_matrix
+        ]
+        if all(run.outcome is not CheckOutcome.CANCELLED for run in failed):
+            return False
+        failed_names = {run.name for run in failed}
+        later_names: dict[int, set[str]] = {}
+        for run in self.runs:
+            if (
+                run.check_suite_identifier is not None
+                and run.check_suite_identifier > check_suite_identifier
+            ):
+                later_names.setdefault(run.check_suite_identifier, set()).add(run.name)
+        return any(failed_names <= names for names in later_names.values())
 
 
 class RestCombinedStatusPage(RestResponse, ValidatedJSONModel):

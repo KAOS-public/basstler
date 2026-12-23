@@ -5,6 +5,8 @@ held to the same report as the GraphQL reader for the same recorded pull request
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from basstler.github.pull_request_models import UpstreamPullRequestSnapshot
@@ -25,7 +27,10 @@ from basstler.upstream_reviews.readers import (
 from basstler.upstream_reviews.report import (
     UpstreamPullRequestReport,
 )
+from basstler.text_file import TextFile
+from basstler_testing.constants.paths import RecordedCommitChecks
 from basstler_testing.upstream_reviews.recorded_rest_pull_request import (
+    HEAD_SHA,
     NUMBER,
     ROUTE,
     UPSTREAM,
@@ -201,6 +206,29 @@ def test_check_runs_and_commit_statuses_are_read_together_in_order():
         ("test (coraplex)", CheckOutcome.PENDING),
         ("continuous-integration/legacy", CheckOutcome.ERROR),
     ]
+
+
+def test_checks_of_a_cancelled_run_a_later_run_replaced_hold_nothing_back():
+    """
+    A workflow run cancelled for a later run on the same commit leaves nothing to act on
+    once every check of the later run passed.
+    """
+    responses = {
+        **pull_request_responses(status=RecordedRestResponse.STATUS_NONE),
+        ROUTE.check_runs(sha=HEAD_SHA): [
+            json.loads(
+                TextFile(
+                    path=RecordedCommitChecks.CHECK_RUNS_CANCELLED_THEN_PASSED.value
+                ).read()
+            )
+        ],
+    }
+
+    checks = (
+        make_reader(responses).read_current_state(pull_request_number=NUMBER).checks
+    )
+
+    assert [(result.name, result.outcome) for result in checks.holding_back] == []
 
 
 def test_a_head_commit_nothing_reported_against_has_no_checks():
