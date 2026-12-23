@@ -139,6 +139,13 @@ recommended_models_line_unset() {
 
 # %% the git identity line
 
+# git_identity_line_not_checked: the module that tells whose identity applies did not
+# run, so none was written.
+git_identity_line_not_checked() {
+  local module="$1"
+  printf 'not checked - %s did not run, so none was written' "${module}"
+}
+
 # git_identity_line_not_recorded: the notes branch carries no identity at all,
 # so there is nothing to write into this clone.
 git_identity_line_not_recorded() {

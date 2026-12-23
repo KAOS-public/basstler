@@ -333,26 +333,33 @@ else
 fi
 
 # Git identity from the notes branch, only where the clone has no local one: the
-# identity of the account this session works as (git_identity_path).
-GIT_IDENTITY_PATH="$(git_identity_path)"
-if ! recorded_git_identity_exists "${GIT_IDENTITY_PATH}"; then
-  SUMMARY_GIT_IDENTITY="$(git_identity_line_not_recorded \
-    "${NOTES_BRANCH}" "${GIT_IDENTITY_PATH}")"
-elif ! RECORDED_GIT_IDENTITY="$(recorded_git_identity "${GIT_IDENTITY_PATH}")"; then
-  SUMMARY_GIT_IDENTITY="$(git_identity_line_incomplete \
-    "${GIT_IDENTITY_PATH}" "${NOTES_BRANCH}")"
-elif LOCAL_GIT_IDENTITY="$(repository_local_git_identity)"; then
-  IFS=$'\t' read -r LOCAL_NAME LOCAL_EMAIL <<< "${LOCAL_GIT_IDENTITY}"
-  SUMMARY_GIT_IDENTITY="$(git_identity_line_already_set \
-    "$(format_git_identity "${LOCAL_NAME}" "${LOCAL_EMAIL}")")"
-else
-  IFS=$'\t' read -r RECORDED_NAME RECORDED_EMAIL <<< "${RECORDED_GIT_IDENTITY}"
-  git config --local user.name "${RECORDED_NAME}"
-  git config --local user.email "${RECORDED_EMAIL}"
-  SUMMARY_GIT_IDENTITY="$(git_identity_line_written "${NOTES_BRANCH}" \
-    "${GIT_IDENTITY_PATH}" \
-    "$(format_git_identity "${RECORDED_NAME}" "${RECORDED_EMAIL}")")"
-fi
+# identity of the account this session works as. None is written while the package cannot
+# tell whose that is, which leaves GIT_IDENTITY_PATH empty: one of the wrong person would
+# stay in the clone.
+fill_in_git_identity() {
+  local recorded_identity local_identity name email
+  if ! GIT_IDENTITY_PATH="$(git_identity_path_from_package)"; then
+    SUMMARY_GIT_IDENTITY="$(git_identity_line_not_checked "${GIT_IDENTITY_MODULE}")"
+  elif ! recorded_git_identity_exists "${GIT_IDENTITY_PATH}"; then
+    SUMMARY_GIT_IDENTITY="$(git_identity_line_not_recorded \
+      "${NOTES_BRANCH}" "${GIT_IDENTITY_PATH}")"
+  elif ! recorded_identity="$(recorded_git_identity "${GIT_IDENTITY_PATH}")"; then
+    SUMMARY_GIT_IDENTITY="$(git_identity_line_incomplete \
+      "${GIT_IDENTITY_PATH}" "${NOTES_BRANCH}")"
+  elif local_identity="$(repository_local_git_identity)"; then
+    IFS=$'\t' read -r name email <<< "${local_identity}"
+    SUMMARY_GIT_IDENTITY="$(git_identity_line_already_set \
+      "$(format_git_identity "${name}" "${email}")")"
+  else
+    IFS=$'\t' read -r name email <<< "${recorded_identity}"
+    git config --local user.name "${name}"
+    git config --local user.email "${email}"
+    SUMMARY_GIT_IDENTITY="$(git_identity_line_written "${NOTES_BRANCH}" \
+      "${GIT_IDENTITY_PATH}" "$(format_git_identity "${name}" "${email}")")"
+  fi
+}
+
+fill_in_git_identity
 
 # Personal settings, copied to .claude/settings.local.json unless edited locally.
 SUMMARY_SETTINGS="none on '${NOTES_BRANCH}' (${PERSONAL_SETTINGS_PATH})"
@@ -369,8 +376,9 @@ fi
 
 # The playbook's session-start steps, each printing its own row, given the arguments. The
 # rows printed so far are read by a run that continues theirs. Never fatal: a runner that
-# cannot run leaves those rows, and one saying so.
+# cannot run leaves those rows, and one saying so, and STEPS_RUN_FAILED set.
 SESSION_START_ROWS=""
+STEPS_RUN_FAILED=""
 run_session_start_steps() {
   local errors rows
   errors="$(mktemp)"
@@ -378,7 +386,9 @@ run_session_start_steps() {
       | BASSTLER_ENVIRONMENT_DIRECTORY="${BASSTLER_ENVIRONMENT_DIRECTORY}" \
         "${BASSTLER_PYTHON}" -m "${SESSION_START_MODULE}" "$@" 2> "${errors}")"; then
     SESSION_START_ROWS="${rows}"
+    STEPS_RUN_FAILED=""
   else
+    STEPS_RUN_FAILED=1
     rows="$(session_start_rows_not_labelled "steps" "${SESSION_START_ROWS}")"
     SESSION_START_ROWS="${rows}${rows:+
 }  steps:           $(session_start_steps_line_not_run \
@@ -390,12 +400,16 @@ run_session_start_steps() {
 
 run_session_start_steps
 DEPENDENCIES_ROW="$(session_start_rows_labelled "dependencies" "${SESSION_START_ROWS}")"
-# The record was wrong, or no step looked: ready the package as if there were none, and
-# continue the run of the steps where that installed something.
+# The record was wrong, or no step looked: ready the package as if there were none, then
+# do what could not be done without it. The run of the steps is continued where something
+# was installed, and where it failed: another session may have installed what it lacked.
 if [ -z "${SUMMARY_DEPENDENCIES}${DEPENDENCIES_ROW}" ]; then
   ensure_basstler_environment
-  [ "${BASSTLER_PACKAGE_STATE}" != installed ] \
-    || run_session_start_steps --continues-earlier-run
+  [ -n "${GIT_IDENTITY_PATH}" ] || fill_in_git_identity
+  case "${BASSTLER_PACKAGE_STATE}${STEPS_RUN_FAILED:+ after a failed run}" in
+    installed* | created* | "current after a failed run")
+      run_session_start_steps --continues-earlier-run ;;
+  esac
 fi
 if [ -n "${SUMMARY_DEPENDENCIES}" ]; then
   DEPENDENCIES_ROW="  dependencies:    ${SUMMARY_DEPENDENCIES}"
