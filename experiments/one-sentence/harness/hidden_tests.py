@@ -4,6 +4,7 @@ usage: hidden_tests.py <project folder> <program folder> <step>          one JSO
        hidden_tests.py <project folder> --form                           only reads the tests
        hidden_tests.py <project folder> --compare <program folder>       tests at which program and expected answers differ, at the
                                                                          first and the last step of each test (REFERENCE_STEP is set)
+With MESSAGE_ON_EITHER_OUTPUT=1 a command that writes nothing to standard output is judged by what it writes to standard error.
 """
 
 import json
@@ -16,6 +17,7 @@ from pathlib import Path
 
 STEPS = 20
 SECONDS = 20
+EITHER_OUTPUT = os.environ.get("MESSAGE_ON_EITHER_OUTPUT") == "1"
 PYTHON_CALLS = """
 import json, sys
 sys.path.insert(0, "")
@@ -51,7 +53,7 @@ def command_line(program, calls, step):
     found = []
     for call in calls:
         done = run(program, step, "main.py", *call.get("args", []), text=call.get("stdin", ""))
-        found.append({"code": done.returncode, "out": done.stdout.rstrip("\n")})
+        found.append({"code": done.returncode, "out": (done.stdout or (done.stderr if EITHER_OUTPUT else "")).rstrip("\n")})
     return found
 
 

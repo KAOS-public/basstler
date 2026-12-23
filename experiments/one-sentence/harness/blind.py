@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-STEP = "step-20-scenarios.jsonl"
+STEP = "step-20-either-output.jsonl"
 
 
 def code_only(source, target):

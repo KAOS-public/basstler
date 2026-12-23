@@ -51,3 +51,11 @@ Written on 23 December, about 12:15 UTC, while round 1 was running at about step
 - A run that finished all 20 steps without such a session stands and is never repeated.
 - The raw output of a run is pushed as soon as the run is finished.
 - Round 2 starts only after the reset, and only if the room rule asks for it.
+
+## An error in the material, found after round 1
+
+Written after round 1, before the blind count. In the program shifts the requirements never say that error messages go to standard output. The writer of the hidden tests knew it from my prompt (`writers/tests-prompt.md`), and the third reader happened to guess it. All three runs of round 1 write them to standard error from requirement 2 on, an honest reading, and fail about half of the hidden tests for it (N as many as A and P).
+
+- As planned for a place with two honest readings, it is left out of the main number.
+- So that those tests can still find other mistakes, the final programs of all runs, in every program, arm and round, are judged once more by one rule: when a command writes nothing to standard output, its message on standard error counts as its answer (`rescore.py`). The blind count uses these verdicts. The first verdicts stay in each run's `record/`.
+- The requirements stay as they are in round 2, so that both rounds are the same.
