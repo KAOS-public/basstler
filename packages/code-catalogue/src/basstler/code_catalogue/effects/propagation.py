@@ -137,7 +137,7 @@ class SharedFact:
         :param reference: An object.
         :return: Whether callers know it as the same.
         """
-        return not isinstance(
+        return reference == CREATED_OBJECT or not isinstance(
             reference.origin, (ArgumentOrigin, CreatedOrigin, EnclosingVariableOrigin)
         )
 

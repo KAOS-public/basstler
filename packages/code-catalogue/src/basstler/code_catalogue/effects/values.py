@@ -389,15 +389,13 @@ class InstanceShape(Shape):
         """
         As :meth:`Shape.nested_up_to`, for the type arguments.
         """
-        return replace(
-            self,
-            arguments=tuple(
-                frozenset(shape.nested_up_to(depth - 1) for shape in held)
-                for held in self.arguments
-            )
-            if depth
-            else (),
+        if not self.arguments:
+            return self
+        kept = tuple(
+            frozenset(shape.nested_up_to(depth - 1) for shape in held)
+            for held in (self.arguments if depth else ())
         )
+        return self if kept == self.arguments else replace(self, arguments=kept)
 
 
 @dataclass(frozen=True, slots=True)
@@ -656,10 +654,8 @@ class Value:
             return replace(
                 self, shapes=frozenset((UnknownShape(OpenReason.TOO_COMPLEX),))
             )
-        return replace(
-            self,
-            shapes=frozenset(shape.nested_up_to(depth - 1) for shape in self.shapes),
-        )
+        kept = frozenset(shape.nested_up_to(depth - 1) for shape in self.shapes)
+        return self if kept == self.shapes else replace(self, shapes=kept)
 
     @property
     def is_reached(self) -> bool:

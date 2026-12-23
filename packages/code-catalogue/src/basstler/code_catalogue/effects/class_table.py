@@ -289,7 +289,7 @@ class ClassEntry:
         """
         return self.decorator_named("functools.total_ordering") is not None
 
-    @property
+    @cached_property
     def metaclass(self) -> ast.expr | None:
         """
         The metaclass its header names, ``None`` for none or one adding no code.

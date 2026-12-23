@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import ast
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Iterable, Iterator, Mapping
+from collections.abc import Callable, Hashable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from types import MappingProxyType
 
@@ -255,7 +255,7 @@ class CallReading(ObjectReading, ABC):
     The arguments of each call that only prepared code, by the number of its expression.
     """
 
-    pending: set[tuple[UnitKey, str]] = field(default_factory=set)
+    pending: set[Hashable] = field(default_factory=set)
     """
     The implicit calls being followed, so one that leads to itself ends.
     """
@@ -766,7 +766,7 @@ class CallReading(ObjectReading, ABC):
             key=lambda one: (one.argument, one.use, one.names),
         ):
             value = passed.get(deferred.argument, NOTHING)
-            step = (unit.key, repr((deferred, sorted(map(repr, value.shapes)))))
+            step = (unit.key, deferred, value.shapes)
             if not value.shapes or step in self.pending:
                 continue
             self.pending.add(step)
@@ -2199,7 +2199,11 @@ class CallReading(ObjectReading, ABC):
             if isinstance(shape, LibraryShape)
             else None
         )
-        return described is not None and described.only_computes
+        return (
+            described is not None
+            and described.only_computes
+            and shape.receiver is not None
+        )
 
     def described_result(self, method: Value) -> Value:
         """

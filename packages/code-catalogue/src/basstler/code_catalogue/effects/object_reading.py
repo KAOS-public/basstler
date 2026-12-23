@@ -523,7 +523,7 @@ class ObjectReading(UnitState, ABC):
             self.evaluated_elsewhere(
                 base.metaclass, base.code.reader, base.code.generic
             )
-            for _, base in sorted(headers.items(), key=str)
+            for _, base in sorted(headers.items(), key=lambda one: str(one[0]))
         ]
         return replace(
             value,
@@ -857,18 +857,27 @@ class ObjectReading(UnitState, ABC):
         """
         if not isinstance(shape, InstanceShape):
             return assigned
-        units = self.knowledge.units
         return replace(
             assigned,
             shapes=frozenset(
                 replace(one, receiver=self.instance(shape, value))
-                if isinstance(one, FunctionShape)
-                and one.receiver is None
-                and DecoratorMeaning.STATIC_METHOD not in units[one.unit].decorated_as
+                if self.takes_receiver(one)
                 else one
                 for one in assigned.shapes
             ),
         )
+
+    def takes_receiver(self, shape: Shape) -> bool:
+        """
+        :param shape: Something a class body assigns.
+        :return: Whether it is a function that reading it from an instance binds.
+        """
+        if isinstance(shape, FunctionShape):
+            unit = self.knowledge.units[shape.unit]
+            is_static = DecoratorMeaning.STATIC_METHOD in unit.decorated_as
+            return shape.receiver is None and not is_static
+        owner = shape.path.rpartition(".")[0] if isinstance(shape, LibraryShape) else ""
+        return owner in self.knowledge.library.classes and shape.receiver is None
 
     def told_besides(self, written: Shapes, assigned: Shapes) -> Shapes:
         """
