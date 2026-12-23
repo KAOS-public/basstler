@@ -120,6 +120,23 @@ def test_the_environment_of_this_interpreter_is_named_where_none_is_given(
     )
 
 
+@UNPRINTABLE_SPACES
+def test_a_complete_environment_whose_path_holds_an_unprintable_space_is_named(
+    declaration: Path, monkeypatch: pytest.MonkeyPatch, unprintable_space: str
+):
+    """
+    The space is shown as a plain one, which keeps the row.
+    """
+    declare(declaration)
+    monkeypatch.setenv(
+        BasstlerVariable.ENVIRONMENT_DIRECTORY, f"/a{unprintable_space}home/project-1"
+    )
+
+    assert InstalledDependencies().run(project_root=declaration.parent) == StepReport(
+        line="already installed in /a home/project-1"
+    )
+
+
 def test_a_missing_requirement_is_left_to_the_hook_to_install(
     declaration: Path, tmp_path: Path
 ):

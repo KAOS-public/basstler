@@ -63,7 +63,8 @@ class InstalledDependencies(SessionStartStep):
         if RequirementSource.from_this_package().missing():
             return None
         environment = Path(BasstlerVariable.ENVIRONMENT_DIRECTORY.read() or sys.prefix)
-        return StepReport(line=f"already installed in {environment.as_posix()}")
+        shown_environment = StepReport.printable(text=environment.as_posix())
+        return StepReport(line=f"already installed in {shown_environment}")
 
 
 # %% the release

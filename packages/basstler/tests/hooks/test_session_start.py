@@ -36,7 +36,7 @@ from basstler.plan_site.locations import SiteWorkflowLocation, SiteProjectLocati
 from basstler.setup.locations import SetupPluginLocation
 from basstler.plan.locations import PlanPluginLocation
 from basstler.plan_site.environment import SiteBasstlerVariable
-from basstler.personal_notes import access
+from basstler.personal_notes import access, git_identity
 import basstler.github
 import basstler.playbook.session_start
 import basstler_testing
@@ -112,6 +112,7 @@ from basstler_testing.script_runner import configuration_value
 from basstler_testing.session_start_steps import Check, FileCheck
 
 from ..bash_path import BashPath
+from .test_git_identity_sync import COLLEAGUE_IDENTITY, COLLEAGUE_IDENTITY_PATH
 
 
 class StubVariable(StrEnum):
@@ -1506,6 +1507,25 @@ def environment_interpreter(repository: ScratchRepository) -> str:
     )
 
 
+def log_interpreter_runs(
+    repository: ScratchRepository, run_log: Path
+) -> dict[str, str]:
+    """
+    Make the package environment's interpreter log each of its runs.
+
+    :param repository: The fixture-built scratch repository.
+    :param run_log: The file each run's arguments are appended to, one line a run.
+    :return: The variables the hook's run needs for it.
+    """
+    interpreter = Path(environment_interpreter(repository))
+    shutil.copy(DatasetLocation.INTERPRETER_LOGGING_ITS_RUNS_STUB, interpreter)
+    interpreter.chmod(FileMode.EXECUTABLE)
+    return {
+        InterpreterStubVariable.RUN_LOG: str(run_log),
+        InterpreterStubVariable.INTERPRETER: sys.executable,
+    }
+
+
 def uv_installer_call(repository: ScratchRepository, **overrides: str) -> str:
     """
     :param repository: The fixture-built scratch repository.
@@ -1697,6 +1717,59 @@ def test_a_change_is_reported_though_the_run_after_an_install_fails(
         summary_value(result.stdout, SummaryLine.ENVIRONMENTS)
         == AbandonedEnvironmentRemoval.row_of(removed=(abandoned,)).line
     )
+
+
+def test_the_steps_run_again_once_another_session_completed_the_package(
+    session_start_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    This session then finds nothing to install, though its first run of the steps failed
+    for what was missing.
+    """
+    result = run_with_playbook(
+        session_start_repository,
+        PlaybookSnippet.PACKAGE_COMPLETED_MEANWHILE,
+        environment={SessionStartStepVariable.CHECKED_FILE: str(tmp_path / "module")},
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert f"  {SummaryLine.SESSION_START_STEPS}:" not in result.stdout
+    assert (
+        summary_value(result.stdout, SummaryLine.ENVIRONMENTS)
+        == AbandonedEnvironmentRemoval.row_of(removed=()).line
+    )
+    assert not summary_value(result.stdout, SummaryLine.RELEASE).startswith(
+        NOT_CHECKED_PREFIX
+    )
+
+
+def test_steps_that_ran_do_not_run_again_where_nothing_was_installed(
+    session_start_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    The playbook leaves out the look for what is missing, so the hook looks itself.
+    """
+    run_log = tmp_path / "interpreter-runs"
+    result = run_with_playbook(
+        session_start_repository,
+        PlaybookSnippet.PACKAGE_INSTALL_SEEN,
+        environment={
+            **log_interpreter_runs(session_start_repository, run_log),
+            SessionStartStepVariable.CHECKED_FILE: str(tmp_path / "never-made"),
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert summary_value(result.stdout, SummaryLine.DEPENDENCIES) == summary_message(
+        SummaryMessage.DEPENDENCIES_ALREADY_INSTALLED,
+        environment_directory(session_start_repository),
+    )
+    runs_of_the_steps = [
+        run
+        for run in TextFile(path=run_log).read().splitlines()
+        if basstler.playbook.session_start.__name__ in run
+    ]
+    assert runs_of_the_steps == [f"-m {basstler.playbook.session_start.__name__}"]
 
 
 @pytest.mark.parametrize("is_missing", [False, True])
@@ -2038,6 +2111,88 @@ def tagged_release_repository(session_start_repository: ScratchRepository) -> st
     for tag in SampleReleaseTag:
         session_start_repository.run_git("tag", tag)
     return str(session_start_repository.project_root)
+
+
+# %% whose git identity the clone takes where the package lacks something
+
+
+def run_as_a_colleague(
+    repository: ScratchRepository, checked_file: Path, stub_bin: ExecutableStubDirectory
+) -> subprocess.CompletedProcess[str]:
+    """
+    Run the hook in a clone without an identity, whose notes record the owner's and a
+    colleague's, as that colleague.
+
+    :param repository: The fixture-built scratch repository.
+    :param checked_file: What the package needs to tell whose session it is.
+    :param stub_bin: Holds the ``uv`` that installs *checked_file*.
+    :return: The finished session-start.sh process.
+    """
+    repository.replace_package_module(
+        module=git_identity,
+        stand_in=DatasetLocation.GIT_IDENTITY_AFTER_AN_INSTALL_STUB,
+    )
+    repository.configuration_output(
+        command=ShellConfigurationFunction.RECORD_COMPLETE_PACKAGE
+    )
+    repository.clear_local_git_identity()
+    stub_bin.install(executable_name=PackageManager.UV)
+    return run_with_playbook(
+        repository,
+        PlaybookSnippet.PACKAGE_STEPS,
+        environment={
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+            StubVariable.UV_CALL_LOG: str(checked_file),
+            SessionStartStepVariable.CHECKED_FILE: str(checked_file),
+        },
+        notes_branch_files={
+            COLLEAGUE_IDENTITY_PATH: COLLEAGUE_IDENTITY.to_git_config_file()
+        },
+    )
+
+
+def test_a_colleague_s_identity_is_written_once_the_package_is_complete(
+    session_start_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+):
+    """
+    The record wrongly says nothing is missing, so the package cannot tell whose session
+    it is until the install at the end of the session start.
+    """
+    require_the_uninstallable(session_start_repository)
+
+    result = run_as_a_colleague(
+        session_start_repository, tmp_path / "uv-calls", stub_bin
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert session_start_repository.local_git_identity() == COLLEAGUE_IDENTITY
+    assert summary_value(result.stdout, SummaryLine.GIT_IDENTITY) == summary_message(
+        SummaryMessage.GIT_IDENTITY_WRITTEN,
+        ScratchBranch.PERSONAL_NOTES,
+        COLLEAGUE_IDENTITY_PATH.as_posix(),
+        f"{COLLEAGUE_IDENTITY.name} <{COLLEAGUE_IDENTITY.email}>",
+    )
+
+
+def test_no_identity_is_written_while_the_package_cannot_tell_whose_session_it_is(
+    session_start_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+):
+    """
+    One written for the wrong person would stay.
+    """
+    result = run_as_a_colleague(
+        session_start_repository, tmp_path / "never-made", stub_bin
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert session_start_repository.local_git_identity() is None
+    assert summary_value(result.stdout, SummaryLine.GIT_IDENTITY) == summary_message(
+        SummaryMessage.GIT_IDENTITY_NOT_CHECKED, git_identity.__name__
+    )
 
 
 # %% the release the package is installed at
@@ -2882,17 +3037,11 @@ def test_a_session_start_starts_python_exactly_as_often_as_budgeted(
     Each start-up costs every session and every test of a hook a few tenths of a second,
     so a new one fails here rather than slowing them unnoticed.
     """
-    interpreter = Path(environment_interpreter(session_start_repository))
-    shutil.copy(DatasetLocation.INTERPRETER_LOGGING_ITS_RUNS_STUB, interpreter)
-    interpreter.chmod(FileMode.EXECUTABLE)
     run_log = tmp_path / "interpreter-runs"
 
     result = publish_and_run(
         session_start_repository,
-        environment={
-            InterpreterStubVariable.RUN_LOG: str(run_log),
-            InterpreterStubVariable.INTERPRETER: sys.executable,
-        },
+        environment=log_interpreter_runs(session_start_repository, run_log),
     )
 
     assert result.returncode == 0, result.stderr

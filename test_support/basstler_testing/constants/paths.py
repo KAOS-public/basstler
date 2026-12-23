@@ -580,6 +580,13 @@ class DatasetLocation(PathEnumeration):
     identity path of a colleague who does not own the notes repository.
     """
 
+    GIT_IDENTITY_AFTER_AN_INSTALL_STUB = (
+        STUBS / "git_identity_of_a_colleague_after_an_install.py"
+    )
+    """
+    :attr:`GIT_IDENTITY_OF_A_COLLEAGUE_STUB`, failing until a file is there.
+    """
+
     BUILD_START_NEEDS_ACCESS_STUB = STUBS / "build_start_needs_access.py"
     """
     A module standing in for :mod:`basstler.plan_site.build_start`, saying this session
@@ -1508,6 +1515,12 @@ class PlaybookSnippet(PathEnumeration):
     """
     A project whose playbook module declares the removal of abandoned environments and a
     check of whether the package was installed, but no look for what is missing.
+    """
+
+    PACKAGE_COMPLETED_MEANWHILE = DIRECTORY / "package-completed-meanwhile"
+    """
+    A project whose playbook module declares the steps about the installed package, and
+    lacks a module the first time it is read.
     """
 
     SESSION_START_SLOW_UPDATE = DIRECTORY / "session-start-slow-update"
