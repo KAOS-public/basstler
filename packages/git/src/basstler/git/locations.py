@@ -24,3 +24,15 @@ class CommitScratchFile(PathEnumeration):
     """
     One file's content, written out to be stored as a blob.
     """
+
+
+class RemoteTrafficFile(PathEnumeration):
+    """
+    The files a running git command's traffic is watched through, relative to a scratch
+    directory of its own.
+    """
+
+    TRACE = Path("trace")
+    """
+    What git notes of the traffic.
+    """
