@@ -150,7 +150,6 @@ fi
 
 # SUMMARY_* lines are printed at the end; the rest are set on every path below.
 SUMMARY_NOTES="not found"
-SUMMARY_CITED_NAMES="$(cited_names_line_no_notes)"
 SUMMARY_PROGRESS="not applicable (no current PR on this branch)"
 
 # Installs the package environment only where something is missing; never
@@ -249,21 +248,6 @@ HEADER
   if [ -n "${NOTES_ACCESS}" ]; then
     SUMMARY_NOTES="$(printf '%s\n    %s' "${SUMMARY_NOTES}" "${NOTES_ACCESS}")"
   fi
-  # Notes outlive the release they were written against: name what moved or went.
-  SUMMARY_CITED_NAMES="$(cited_names_line_not_checked "${DOCUMENT_REFERENCES_MODULE}")"
-  NOTES_COPY="$(mktemp)"
-  git show "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" > "${NOTES_COPY}"
-  if STALE_NAMES="$("${BASSTLER_PYTHON}" -m "${DOCUMENT_REFERENCES_MODULE}" \
-      "${NOTES_COPY}" 2>/dev/null)"; then
-    if [ -z "${STALE_NAMES}" ]; then
-      SUMMARY_CITED_NAMES="$(cited_names_line_current)"
-    else
-      SUMMARY_CITED_NAMES="$(printf '%s\n%s' \
-        "$(cited_names_line_stale "$(printf '%s\n' "${STALE_NAMES}" | wc -l | tr -d ' ')")" \
-        "$(printf '%s\n' "${STALE_NAMES}" | sed 's/^/    /')")"
-    fi
-  fi
-  rm -f "${NOTES_COPY}"
 fi
 
 PROGRESS_PATH="$(pr_progress_path || true)"
@@ -433,11 +417,12 @@ if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PERSONAL_SETTINGS_PATH}" 2>/de
 fi
 
 # The playbook's session-start steps, each printing its own row. Never fatal: a runner
-# that cannot run leaves one row saying so.
+# that cannot run leaves one row saying so, and one on the names the notes cite.
 SESSION_START_ERRORS="$(mktemp)"
 if ! SESSION_START_ROWS="$("${BASSTLER_PYTHON}" -m "${SESSION_START_MODULE}" \
     < /dev/null 2> "${SESSION_START_ERRORS}")"; then
-  SESSION_START_ROWS="  steps:           $(session_start_steps_line_not_run \
+  SESSION_START_ROWS="  cited names:     $(cited_names_line_not_checked "${DOCUMENT_REFERENCES_MODULE}")
+  steps:           $(session_start_steps_line_not_run \
     "$(tail -n 1 "${SESSION_START_ERRORS}")" \
     "\"\${BASSTLER_PYTHON}\" -m ${SESSION_START_MODULE}")"
 fi
@@ -454,6 +439,8 @@ ${LISTED_LINES}}"
     SESSION_START_ROWS="$(session_start_rows_not_labelled "${LISTED_LABEL}" "${SESSION_START_ROWS}")"
   done
 fi
+CITED_NAMES_ROW="$(session_start_rows_labelled "cited names" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "cited names" "${SESSION_START_ROWS}")"
 DEFAULT_BRANCH_ROW="$(session_start_rows_labelled "default branch" "${SESSION_START_ROWS}")"
 PLUGIN_UPDATES_ROW="$(session_start_rows_labelled "plugin updates" "${SESSION_START_ROWS}")"
 SETUP_ROW="$(session_start_rows_labelled "setup" "${SESSION_START_ROWS}")"
@@ -468,8 +455,8 @@ fi
 cat <<SUMMARY
 session-start.sh summary:
   personal notes:  ${SUMMARY_NOTES}${SUMMARY_NOTES_REPOSITORY:+
-  notes repository: ${SUMMARY_NOTES_REPOSITORY}${POINTER_CREDENTIAL_WARNING}}
-  cited names:     ${SUMMARY_CITED_NAMES}
+  notes repository: ${SUMMARY_NOTES_REPOSITORY}${POINTER_CREDENTIAL_WARNING}}${CITED_NAMES_ROW:+
+${CITED_NAMES_ROW}}
   local settings:  ${SUMMARY_SETTINGS}
   PR progress:     ${SUMMARY_PROGRESS}
   plan:            ${SUMMARY_PLAN}

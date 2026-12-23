@@ -21,6 +21,7 @@ from basstler.playbook.plugin import (
 )
 from basstler.playbook.skill import Skill
 from basstler.session_tool import BuiltInTool, GitHubTool, SessionTool
+from basstler.personal_notes.session_start_steps import CitedNamesCheck
 from basstler.setup.checks import (
     FeatureTipsCheck,
     IgnoredLocalInstructionsCheck,
@@ -110,6 +111,7 @@ class NotesContribution(PackageContribution):
             SessionStartHook(
                 command=PackageModuleCommand(module=basstler.review_comments)
             ),
+            CitedNamesCheck(),
             PluginUpdatesReport(),
             SetupVerdict(),
             NotesRemoteCheck(),

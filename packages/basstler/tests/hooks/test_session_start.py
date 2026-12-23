@@ -21,7 +21,6 @@ import pytest
 from basstler.bash import Bash
 from basstler.directory_tree import DirectoryTree
 from basstler.environment import PythonVariable, UserDirectoryVariable
-from basstler.document_references import CitedNames, ShippedModules
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.github.release_version import ReleaseVersion
 from basstler.github.repository import Repository
@@ -37,6 +36,8 @@ from basstler.setup.locations import SetupPluginLocation
 from basstler.plan.locations import PlanPluginLocation
 from basstler.plan_site.environment import SiteBasstlerVariable
 from basstler.personal_notes import access, session_notes
+from basstler.personal_notes.session_start_steps import CitedNamesCheck
+import basstler.document_references
 import basstler.github
 import basstler.playbook.session_start
 import basstler_testing
@@ -383,43 +384,6 @@ def test_a_session_with_no_personal_notes_still_loads_the_session_rules(
             path=RepositoryLocation.HOOKS / PluginLocation.SESSION_RULES.name
         ).read()
     )
-
-
-# %% the names the personal notes cite
-
-
-def test_notes_naming_only_shipped_modules_and_skills_are_reported_current(
-    session_start_repository: ScratchRepository,
-):
-    """Notes naming only shipped modules and skills are reported current."""
-    result = publish_and_run(session_start_repository)
-
-    assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.CITED_NAMES) == summary_message(
-        SummaryMessage.CITED_NAMES_CURRENT
-    )
-
-
-def test_every_name_the_notes_cite_that_is_no_longer_shipped_is_listed(
-    session_start_repository: ScratchRepository,
-):
-    """
-    Notes outlive the release they were written against, so a session is told up front
-    which of their commands would fail, and what replaced each.
-    """
-    notes = TextFile(path=DatasetLocation.NOTES_CITING_RETIRED_NAMES).read()
-    stale = CitedNames.in_text(text=notes).stale(shipped=ShippedModules.installed())
-
-    result = publish_and_run(
-        session_start_repository, {ProjectLocation.PERSONAL_NOTES_DOCUMENT: notes}
-    )
-
-    assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.CITED_NAMES) == summary_message(
-        SummaryMessage.CITED_NAMES_STALE, str(len(stale))
-    )
-    for reference in stale:
-        assert f"    {reference.to_line()}" in result.stdout.splitlines()
 
 
 # %% someone who uses neither plans nor personal notes
@@ -2620,7 +2584,7 @@ def test_runs_the_package_with_the_interpreter_of_a_windows_environment(
 
 # %% how often a session start starts Python
 
-SESSION_START_PYTHON_STARTS = 8
+SESSION_START_PYTHON_STARTS = 7
 """
 How many times a session start of a set up clone runs the package's interpreter.
 """
@@ -3010,12 +2974,32 @@ def test_a_runner_that_fails_leaves_one_row_saying_so(
             f'"${{BASSTLER_PYTHON}}" -m {basstler.playbook.session_start.__name__}',
         )
     )
+    assert summary_value(result.stdout, SummaryLine.CITED_NAMES) == summary_message(
+        SummaryMessage.CITED_NAMES_NOT_CHECKED, basstler.document_references.__name__
+    )
     assert summary_value(result.stdout, SummaryLine.ENVIRONMENTS) == summary_message(
         SummaryMessage.ENVIRONMENTS_NONE_REMOVED
     )
     assert summary_value(result.stdout, SummaryLine.SETUP) == summary_message(
         SummaryMessage.SETUP_NOT_CHECKED, SetupVerdict.retry_command
     )
+
+
+def test_the_cited_names_stand_below_the_notes_in_the_summary(
+    session_start_repository: ScratchRepository,
+):
+    """
+    The hook prints the step's row among the ones it writes itself.
+    """
+    result = publish_and_run(session_start_repository)
+
+    assert result.returncode == 0, result.stderr
+    labels = [line.strip().partition(":")[0] for line in result.stdout.splitlines()]
+    assert labels[1:4] == [
+        SummaryLine.PERSONAL_NOTES,
+        CitedNamesCheck.summary_label,
+        SummaryLine.LOCAL_SETTINGS,
+    ]
 
 
 # %% one environment per project
