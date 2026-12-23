@@ -6,12 +6,13 @@ from __future__ import annotations
 
 import ast
 from abc import ABC, abstractmethod
+from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from functools import cache, cached_property
 from pathlib import PurePosixPath
 
-from basstler.code_catalogue.effects.certainty import OpenReason
+from basstler.code_catalogue.effects.certainty import Assumption, OpenReason
 from basstler.code_catalogue.effects.class_table import ClassTable
 from basstler.code_catalogue.effects.code_units import CodeUnit
 from basstler.code_catalogue.effects.library import Library
@@ -122,9 +123,15 @@ CREATED_OBJECT = ObjectReference(CreatedOrigin(0))
 Stands for every object a unit creates, for its callers.
 """
 
-HELD_DEPTH = 3
+HELD_DEPTH = 2
 """
 How many levels of elements within elements are followed.
+"""
+
+SETTLING_READINGS = 6
+"""
+How often a unit is read before elements of what it gives back are left open, since
+functions calling each other may nest them without end.
 """
 
 
@@ -134,12 +141,25 @@ class SharedValue:
     """
 
     @classmethod
-    def of(cls, value: Value) -> Value:
+    def of(cls, value: Value, depth: int = HELD_DEPTH) -> Value:
         """
         :param value: A value read in one unit.
+        :param depth: How many levels of elements to keep.
         :return: What is known of it anywhere.
         """
-        return Value(cls.shapes(value.shapes), assumptions=value.assumptions)
+        return Value(
+            cls.shapes(value.shapes, depth), assumptions=cls.assumptions(value)
+        )
+
+    @classmethod
+    def assumptions(cls, value: Value) -> frozenset[Assumption]:
+        """
+        :param value: A value read in one unit.
+        :return: What it rests on, also once collections it may be are told as one.
+        """
+        if len(cls.shapes(value.shapes)) == len(value.shapes):
+            return value.assumptions
+        return value.assumptions | {Assumption.BRANCHES_ARE_TAKEN}
 
     @classmethod
     @cache
@@ -149,7 +169,30 @@ class SharedValue:
         :param depth: How many levels of elements to keep.
         :return: The same without what only one unit knows.
         """
-        return frozenset(cls.shape(shape, depth) for shape in shapes)
+        return cls.collections_as_one(cls.shape(shape, depth) for shape in shapes)
+
+    @classmethod
+    def collections_as_one(cls, shapes: Iterable[Shape]) -> Shapes:
+        """
+        :param shapes: What a value may be.
+        :return: The same, collections of one class as one that holds what any of them
+            holds.
+        """
+        found: set[Shape] = set()
+        alike: dict[InstanceShape, tuple[Shapes, ...]] = {}
+        for shape in shapes:
+            if not isinstance(shape, InstanceShape) or not shape.arguments:
+                found.add(shape)
+                continue
+            blank = replace(shape, arguments=(frozenset(),) * len(shape.arguments))
+            known = alike.get(blank, blank.arguments)
+            alike[blank] = tuple(
+                one | other for one, other in zip(known, shape.arguments, strict=True)
+            )
+        return frozenset(found).union(
+            replace(blank, arguments=tuple(cls.collections_as_one(one) for one in held))
+            for blank, held in alike.items()
+        )
 
     @classmethod
     def shape(cls, shape: Shape, depth: int) -> Shape:
@@ -258,14 +301,15 @@ class ReturnedValue(SharedValue):
         )
 
     @classmethod
-    def of(cls, value: Value) -> Value:
+    def of(cls, value: Value, depth: int = HELD_DEPTH) -> Value:
         """
         As :meth:`SharedValue.of`, but the objects and what decides them stay known.
         """
         return replace(
             value,
-            shapes=cls.shapes(value.shapes),
+            shapes=cls.shapes(value.shapes, depth),
             references=cls.references(value.references),
+            assumptions=cls.assumptions(value),
         )
 
 
@@ -306,6 +350,11 @@ class CommitKnowledge(ABC):
     outdated: dict[UnitKey, None] = field(default_factory=dict)
     """
     The units to read again, since something they asked for changed.
+    """
+
+    readings: Counter[UnitKey] = field(default_factory=Counter)
+    """
+    How often each unit was read.
     """
 
     replaced: set[DefinitionPlace] = field(default_factory=set)
@@ -427,6 +476,13 @@ class CommitKnowledge(ABC):
         """
         known = self.answers.get(topic, NOTHING)
         self.tell(topic, known.joined(SharedValue.of(value)))
+
+    def depth_told(self, key: UnitKey) -> int:
+        """
+        :param key: A unit.
+        :return: How many levels of elements to tell its callers of.
+        """
+        return HELD_DEPTH if self.readings[key] <= SETTLING_READINGS else 0
 
     def replace_name(self, place: DefinitionPlace) -> None:
         """

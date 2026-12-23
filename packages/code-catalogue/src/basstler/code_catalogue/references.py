@@ -142,6 +142,12 @@ class DefinitionPlace:
     The file of the commit defining it, ``None`` when the commit does not hold it.
     """
 
+    def __hash__(self) -> int:
+        """
+        :return: The hash of the name alone, which few definitions share.
+        """
+        return hash(self.qualified_name)
+
 
 class Reference(ValidatedJSONModel, ABC):
     """

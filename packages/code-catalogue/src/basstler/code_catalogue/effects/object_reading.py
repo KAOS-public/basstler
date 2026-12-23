@@ -68,6 +68,12 @@ ENUMERATION = "enum.Enum"
 The class whose subclasses' body values are their only instances.
 """
 
+PATH_DEPTH = 8
+"""
+How many dots the path of something outside the commit has at most, so that code storing
+an object's attribute back into the object ends.
+"""
+
 FOLLOWED_REASONS = {
     UnknownReason.STANDARD_MODULE_TOO: OpenReason.UNKNOWN_NAME,
     UnknownReason.UNREADABLE_MODULE: OpenReason.OUTSIDE_COMMIT,
@@ -408,6 +414,8 @@ class ObjectReading(UnitState, ABC):
                 shape.path not in self.knowledge.library.classes
             ):
                 return Value.unknown(OpenReason.UNKNOWN_CLASS)
+            if shape.receiver is not None or shape.path.count(".") >= PATH_DEPTH:
+                return Value.unknown(OpenReason.OUTSIDE_COMMIT)
             return self.note_source(
                 self.outside_value(
                     self.knowledge.library.canonical(f"{shape.path}.{name}")
@@ -806,7 +814,7 @@ class ObjectReading(UnitState, ABC):
                 )
                 if handled:
                     continue
-            elif isinstance(shape, LibraryShape):
+            elif isinstance(shape, LibraryShape) and shape.receiver is None:
                 path = self.knowledge.library.canonical(f"{shape.path}.{name}")
                 place = DefinitionPlace(path)
                 self.knowledge.add(ModuleValueTopic(place), value)

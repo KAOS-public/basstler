@@ -146,6 +146,15 @@ An object of unknown origin.
 """
 
 
+@cache
+def origins_of(references: frozenset[ObjectReference]) -> frozenset[Origin]:
+    """
+    :param references: Objects.
+    :return: Where they come from.
+    """
+    return frozenset(reference.origin for reference in references)
+
+
 # %% what decides a value
 
 
@@ -562,7 +571,7 @@ class Value:
         :param others: Values that may take its place.
         :return: The value that is one of them.
         """
-        every = [self, *(other for other in others if other is not self)]
+        every = [self, *(other for other in others if not other.is_part_of(self))]
         if len(every) == 1:
             return self
         return Value(
@@ -571,6 +580,19 @@ class Value:
             frozenset().union(*(value.sources for value in every)),
             frozenset().union(*(value.assumptions for value in every)),
             frozenset().union(*(value.reasons for value in every)),
+        )
+
+    def is_part_of(self, other: Value) -> bool:
+        """
+        :param other: Another value.
+        :return: Whether joining this value to the other adds nothing.
+        """
+        return self is other or (
+            self.sources <= other.sources
+            and self.references <= other.references
+            and self.shapes <= other.shapes
+            and self.assumptions <= other.assumptions
+            and self.reasons <= other.reasons
         )
 
     def decided_by(self, sources: Iterable[ValueSource]) -> Value:

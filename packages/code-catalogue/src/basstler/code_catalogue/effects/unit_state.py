@@ -34,6 +34,7 @@ from basstler.code_catalogue.effects.observations import (
     StoredValue,
 )
 from basstler.code_catalogue.effects.values import (
+    origins_of,
     NOTHING,
     UNDECIDED_OBJECT,
     ArgumentShape,
@@ -455,20 +456,19 @@ class UnitState:
         :return: As :meth:`reached_through`.
         """
         found: set[ObjectReference] = set()
-        pending = {reference.origin for reference in references}
+        pending = set(origins_of(references))
         followed: set[Origin] = set()
         while pending:
             origin = pending.pop()
             followed.add(origin)
-            held = {
-                reference
-                for value in self.contents.get(origin, {}).values()
-                for reference in value.references
-            }
-            if not (isinstance(origin, CreatedOrigin) and held):
-                held.add(ObjectReference(origin, True))
-            found |= held
-            pending |= {reference.origin for reference in held} - followed
+            held = [
+                value.references for value in self.contents.get(origin, {}).values()
+            ]
+            if not (isinstance(origin, CreatedOrigin) and any(held)):
+                found.add(ObjectReference(origin, True))
+            found.update(*held)
+            pending.update(*map(origins_of, held))
+            pending -= followed
         return found
 
     def sources_within(self, value: Value) -> frozenset[ValueSource]:
@@ -478,7 +478,7 @@ class UnitState:
         """
         reached = self.reached_through(value.references)
         if value.references not in self.sources_reached:
-            origins = {reference.origin for reference in (*value.references, *reached)}
+            origins = origins_of(value.references) | origins_of(reached)
             self.sources_reached[value.references] = frozenset().union(
                 *(
                     held.sources

@@ -251,16 +251,17 @@ class StatementReading(ExpressionReading):
         for reference in created:
             for value in self.contents.get(reference.origin, {}).values():
                 held = held.joined(value)
+        depth = self.knowledge.depth_told(self.unit.key)
         stored = frozenset(
-            StoredValue(origin, attribute, ReturnedValue.of(value))
+            StoredValue(origin, attribute, ReturnedValue.of(value, depth))
             for origin, attributes in self.contents.items()
             if not isinstance(origin, (CreatedOrigin, UndecidedOrigin))
             for attribute, value in attributes.items()
         )
         return UnitSummary(
-            ReturnedValue.of(result),
-            ReturnedValue.of(replace(held, shapes=frozenset())),
-            ReturnedValue.of(self.yielded),
+            ReturnedValue.of(result, depth),
+            ReturnedValue.of(replace(held, shapes=frozenset()), depth),
+            ReturnedValue.of(self.yielded, depth),
             stored,
             frozenset(self.deferred),
         )

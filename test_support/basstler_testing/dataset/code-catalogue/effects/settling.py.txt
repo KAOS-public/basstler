@@ -1,0 +1,40 @@
+"""
+Functions whose values grow without end when they are followed step by step.
+"""
+
+import types
+
+
+def relinks(first: types.TracebackType):
+    """
+    reads: field tb_next of an unknown object?, field tb_next of argument first?, field tb_next of something held by an unknown object?, field tb_next of something held by argument first?
+    changes: field tb_next of an unknown object, field tb_next of argument first, field tb_next of something held by an unknown object?, field tb_next of something held by argument first?, field types.TracebackType.tb_next of an unknown object, field types.TracebackType.tb_next of argument first, field types.TracebackType.tb_next of something held by an unknown object?, field types.TracebackType.tb_next of something held by argument first?
+    """
+    last = None
+    while first is not None:
+        following = first.tb_next
+        first.tb_next = last
+        last = first
+        first = following
+    return last
+
+
+def nests_a_list(deep: int):
+    """
+    calls: settling.nests_a_tuple
+    """
+    return [nests_a_tuple(deep - 1), deep] if deep else []
+
+
+def nests_a_tuple(deep: int):
+    """
+    calls: settling.nests_a_dictionary, settling.nests_a_list
+    """
+    return (nests_a_list(deep - 1), nests_a_dictionary(deep - 1)) if deep else ()
+
+
+def nests_a_dictionary(deep: int):
+    """
+    calls: settling.nests_a_list, settling.nests_a_tuple
+    """
+    return {deep: nests_a_list(deep), "": nests_a_tuple(deep)} if deep else {}

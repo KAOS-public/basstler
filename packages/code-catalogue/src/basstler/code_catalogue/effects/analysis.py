@@ -5,7 +5,6 @@ Reading every unit of a commit until what they show of each other stands still.
 from __future__ import annotations
 
 import ast
-from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
@@ -55,11 +54,6 @@ class CommitReading(CommitKnowledge):
     What the last reading of each unit found.
     """
 
-    readings: Counter[UnitKey] = field(default_factory=Counter)
-    """
-    How often each unit was read.
-    """
-
     finished: dict[UnitKey, int] = field(default_factory=dict)
     """
     The place of each unit in the order their first readings ended, which puts most
@@ -102,10 +96,15 @@ class CommitReading(CommitKnowledge):
 
     def settle(self) -> None:
         """
-        Read outdated units until there are none, those others call first.
+        Read outdated units until there are none, in rounds that go from those others
+        call to those calling them.
         """
+        place = 0
         while self.outdated:
-            key = min(self.outdated, key=lambda one: self.finished.get(one, 0))
+            waiting = {key: self.finished.get(key, 0) for key in self.outdated}
+            ahead = [one for one in waiting.values() if one > place]
+            place = min(ahead or waiting.values())
+            key = next(key for key, one in waiting.items() if one == place)
             del self.outdated[key]
             self.read(key)
 
