@@ -108,3 +108,24 @@ step 2 are settled on the replayed past pull requests with an even number instea
 the replayed ones with an odd number and on today's 5. While step 2 was being programmed, its answer for
 these 5 was printed once (one of them, #619, is said to use a removed name); no proof has been run on
 any of them, and the rules are not changed because of them.
+
+**23 December 2026, 11:00 UTC: "needs what lies below" and "`main` moved on" have to be told apart.** The
+smallest sets on `main` were computed for all 70 with the unsettled rules. For 65 of them something
+conflicts even with the declared chain kept, mostly because the bottom pull request itself no longer applies
+to `main`. So on `main` C can be judged on two pull requests only, and "it conflicts" does not say
+that a change needs what lies below it.
+
+Added, before computing it: every question is asked a second time on the **start of the stack**, the
+latest commit of `main` that the pull request's branch holds. There every pull request below applies, so a conflict
+can only come from leaving one out.
+
+| | Claim | Success |
+|---|---|---|
+| A2 | Many need nothing below, `main`'s own moves aside | at least 30 % of the 70 are proven alone at the start of their stack |
+| B | as before, now with cases to settle on | as before; settled on the even half (and the even past ones), tested on the odd half (and the odd past ones) |
+| C at the start | The others need less than they declare | in at least half of the rest, the smallest set is shorter than the declared chain; those with one below left out |
+
+A2 is no substitute for A: such a pull request still has to be redone on today's `main`, and the number of files
+it conflicts in there is given beside it. In the replay of the past, "below" are all landings on `main` from
+the parent's to just before the pull request's own. Left out there, because the parent did not land on `main` on its own
+before it: #201, #386, #397, #482, #555 to #558 and #597. That leaves 28.
