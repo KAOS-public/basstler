@@ -1,0 +1,11 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked",
+  "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked"
+ ],
+ "failing_anyway": [],
+ "tests_known": 9,
+ "tests_run": 4
+}

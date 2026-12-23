@@ -1,0 +1,23 @@
+{
+ "caught": true,
+ "breaks_loading": false,
+ "caught_by": [
+  "packages/basstler/tests/test_messages_without_credentials.py::test_an_error_names_the_remote_without_its_credential[MirrorNotInstalled]",
+  "packages/basstler/tests/test_messages_without_credentials.py::test_every_error_naming_a_remote_leaves_its_credential_out"
+ ],
+ "files": [
+  "packages/reviews/tests/upstream_reviews/test_command_line.py",
+  "packages/basstler/tests/test_messages_without_credentials.py",
+  "packages/reviews/tests/upstream_reviews/test_action.py",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py",
+  "packages/reviews/tests/upstream_reviews/test_rest.py",
+  "packages/stack/tests/maintenance/test_upstream_read_route.py",
+  "packages/hub/tests/plan_site/test_dispatch_check.py",
+  "packages/notes/tests/review_comments/test_owner_words.py",
+  "packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py",
+  "packages/reviews/tests/upstream_reviews/test_validated_models.py",
+  "packages/hub/tests/plan_site/test_entry_point_approval.py",
+  "packages/hub/tests/plan_site/test_publication.py"
+ ],
+ "tests_run": 427
+}

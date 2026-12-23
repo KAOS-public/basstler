@@ -1,0 +1,11 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_whose_runs_cannot_be_read_gives_one_reason",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_repository_that_cannot_be_read_is_not_a_fault"
+ ],
+ "failing_anyway": [],
+ "tests_known": 7,
+ "tests_run": 2
+}

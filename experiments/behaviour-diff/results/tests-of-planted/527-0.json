@@ -1,0 +1,10 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/git/tests/git/test_command_failure.py::test_the_message_names_the_command_its_status_and_what_git_said_then_the_suggestion"
+ ],
+ "failing_anyway": [],
+ "tests_known": 10,
+ "tests_run": 9
+}

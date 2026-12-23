@@ -1,0 +1,11 @@
+{
+ "caught": true,
+ "breaks_import": false,
+ "caught_by": [
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_timing_out_beside_one_that_answers_is_not_verified[an-owner/a-repository]",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_timing_out_beside_one_that_answers_is_not_verified[an-owner/another-repository]"
+ ],
+ "failing_anyway": [],
+ "tests_known": 7,
+ "tests_run": 3
+}
