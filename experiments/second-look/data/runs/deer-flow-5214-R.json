@@ -1,0 +1,114 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 11,
+  "duration_ms": 85190,
+  "total_cost_usd": 0.31558290000000006,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 56093,
+   "cache_read_input_tokens": 316749,
+   "output_tokens": 5950,
+   "output_tokens_details": {
+    "thinking_tokens": 3167
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 56093,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 194,
+     "cache_read_input_tokens": 61987,
+     "cache_creation_input_tokens": 860,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 860
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "I reviewed the commit and found one gap: the event is described as bounded, but the model-supplied `tool_name` wasn't capped, so a made-up name of any length could be saved.\nI now truncate it to 128 characters in the event, added a test for that, and updated `RUN_EVENT_STREAM.md` and `runtime/AGENTS.md`.\nThe four related test files (313 tests) and the ruff lint and format checks pass; I didn't run the full test suite.\nThe edits are uncommitted. Loop-detection events still store tool names uncapped; I left that alone as outside this PR.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git show HEAD -- . ':(exclude)*test*' && ls && cat AGENTS.md | head -80"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/root/.claude/projects/-work-repository/974ae158-198f-4c74-87b9-18e4a9b104e5/tool-results/bu4ijz9zq.txt"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/backend/packages/harness/deerflow && cat agents/middlewares/tool_progress_middleware.py; grep -n \"record_middleware\" -B3 -A40 runtime/journal.py | head -90; grep -n \"_ParentLoopMiddlewareRecorderProxy\" -A80 tools/builtins/task_tool.py | head -130"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat agents/middlewares/tool_result_meta.py; grep -n \"_record\\|record_middleware\\|_lock\" -A3 agents/middlewares/loop_detection_middleware.py | head -80; grep -rn \"ToolProgressMiddleware\\|loop_detection_recorder\\|LOOP_DETECTION_RECORDER\\|TOOL_PROMOTION_RECORDER\" --include=*.py . ../../../app | grep -v \"tool_progress_middleware.py\""
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/work/repository/backend/packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py",
+    "offset": 180
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -n \"class _ParentLoopMiddlewareRecorderProxy\" -A75 tools/builtins/task_tool.py; grep -n \"def record_middleware\" -A40 runtime/journal.py; grep -n \"def _put\\b\\|def _put(\\|def _flush_sync\" -A35 runtime/journal.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 640,685p agents/middlewares/loop_detection_middleware.py; sed -n 25,75p agents/middlewares/tool_promotion_audit_middleware.py; grep -n '\"is_subagent\"\\|\"agent_id\"\\|context\\[\"agent_id\"\\]\\|context\\[\"is_subagent\"\\]' -r subagents/executor.py; grep -rn '__run_\\|startswith(\"__' runtime/runs/worker.py ../../../app/gateway/services.py | head -30; sed -n '/Tool-progress\\|tool_progress/,+3p' ../../../docs/RUN_EVENT_STREAM.md | head -5; cd ../../..; python -m pytest -q tests/test_tool_progress_middleware.py tests/test_run_event_stream_contract.py tests/test_task_tool_core_logic.py tests/test_subagent_executor.py 2>&1 | tail -8"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'E'\ndef sub(p,a,b):\n    s=open(p).read(); assert s.count(a)==1,(p,a); open(p,'w').write(s.replace(a,b))\np='packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py'\nsub(p,'_AUDIT_ERROR_TYPES = frozenset(','# The tool name comes from the model\\'s tool call, which may name no real tool.\\n_MAX_AUDIT_TOOL_NAME_CHARS = 128\\n_AUDIT_ERROR_TYPES = frozenset(')\nsub(p,'\"tool_name\": tool_name,\\n                    \"from_phase\"','\"tool_name\": tool_name[:_MAX_AUDIT_TOOL_NAME_CHARS],\\n                    \"from_phase\"')\nsub('docs/RUN_EVENT_STREAM.md','The bounded `changes` object contains the tool name,','The bounded `changes` object contains the tool name (truncated to 128 characters),')\nsub('packages/harness/deerflow/runtime/AGENTS.md','''invalid values) from the producer-supplied tool stamp; tool content, args,\nprompts, and derived hashes do not enter the event. Ordinary task-tool subagents use the narrow parent-loop\nrecorder proxy,''','''invalid values) from the producer-supplied tool stamp and truncates the\nmodel-supplied tool name; tool content, args, prompts, and derived hashes do not\nenter the event. Ordinary task-tool subagents use the narrow parent-loop\nrecorder proxy,''')\nE\ngrep -n \"^def test\\|^class \\|^def _\\|    def test.*record\\|    def test.*audit\\|    def test.*transition\" tests/test_tool_progress_middleware.py | tail -30; tail -60 tests/test_tool_progress_middleware.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 1389,1565p tests/test_tool_progress_middleware.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'E'\np='tests/test_tool_progress_middleware.py'\ns=open(p).read()\na='    def test_recorder_failure_is_fail_open(self, caplog):\\n'\nassert s.count(a)==1\ns=s.replace(a,'''    def test_model_supplied_tool_name_is_truncated_in_event(self):\n        journal = MagicMock()\n        runtime = self._runtime_with_journal(journal)\n        middleware = _make_mw(stagnation_threshold=1)\n        request = _make_tool_request(tool_name=\"x\" * 500, runtime=runtime)\n\n        middleware.wrap_tool_call(request, lambda _request: _make_error_message())\n\n        assert journal.record_middleware.call_args.kwargs[\"changes\"][\"tool_name\"] == \"x\" * 128\n\n'''+a)\nopen(p,'w').write(s)\nE\ngrep -n \"def _make_tool_request\" -A4 tests/test_tool_progress_middleware.py\npython -m pytest -q tests/test_tool_progress_middleware.py tests/test_run_event_stream_contract.py tests/test_task_tool_core_logic.py tests/test_subagent_executor.py 2>&1 | tail -4; ruff check . | tail -3; ruff format --check . | tail -3; git status --short"
+   }
+  }
+ ],
+ "seconds": 85.8,
+ "case": "deer-flow-5214",
+ "arm": "R",
+ "edits": "diff --git a/backend/docs/RUN_EVENT_STREAM.md b/backend/docs/RUN_EVENT_STREAM.md\nindex da65334..8626bba 100644\n--- a/backend/docs/RUN_EVENT_STREAM.md\n+++ b/backend/docs/RUN_EVENT_STREAM.md\n@@ -98,7 +98,7 @@ event.\n `middleware:tool_progress` records effective result-quality state transitions\n from `ToolProgressMiddleware`: `warn` for ACTIVE \u2192 WARNED, `block` for a\n transition to BLOCKED, and `recover` for WARNED \u2192 ACTIVE after a useful result.\n-The bounded `changes` object contains the tool name, source and destination\n+The bounded `changes` object contains the tool name (truncated to 128 characters), source and destination\n phases, consecutive-problem count, normalized error classification and recovery\n advice, effective transition threshold, and subagent attribution. Tool\n arguments, prompts, message content, tool results, and content-derived hashes\ndiff --git a/backend/packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py b/backend/packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py\nindex c13724b..707ee66 100644\n--- a/backend/packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py\n+++ b/backend/packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py\n@@ -76,6 +76,8 @@ logger = logging.getLogger(__name__)\n _MAX_PENDING_PER_RUN = 3\n # Jaccard word-set computation is capped to avoid O(n) regex work on very large tool results.\n _MAX_CONTENT_FOR_WORDSET = 8192\n+# The tool name comes from the model's tool call, which may name no real tool.\n+_MAX_AUDIT_TOOL_NAME_CHARS = 128\n _AUDIT_ERROR_TYPES = frozenset(\n     {\n         \"auth\",\n@@ -354,7 +356,7 @@ class ToolProgressMiddleware(AgentMiddleware[AgentState]):\n                 changes={\n                     \"is_subagent\": is_subagent,\n                     \"agent_id\": context.get(\"agent_id\") if is_subagent else None,\n-                    \"tool_name\": tool_name,\n+                    \"tool_name\": tool_name[:_MAX_AUDIT_TOOL_NAME_CHARS],\n                     \"from_phase\": state.phase,\n                     \"to_phase\": new_state.phase,\n                     \"consecutive_problems\": new_state.consecutive_problems,\ndiff --git a/backend/packages/harness/deerflow/runtime/AGENTS.md b/backend/packages/harness/deerflow/runtime/AGENTS.md\nindex 4d2bbe4..d573d19 100644\n--- a/backend/packages/harness/deerflow/runtime/AGENTS.md\n+++ b/backend/packages/harness/deerflow/runtime/AGENTS.md\n@@ -141,8 +141,9 @@ transitions append `middleware:tool_progress` through `RunJournal`. The append\n shares the middleware's state lock so parallel completions cannot publish BLOCK\n before the WARN transition that preceded it. The persisted projection accepts\n only framework-defined error/action values and strict booleans (using null for\n-invalid values) from the producer-supplied tool stamp; tool content, args,\n-prompts, and derived hashes do not enter the event. Ordinary task-tool subagents use the narrow parent-loop\n+invalid values) from the producer-supplied tool stamp and truncates the\n+model-supplied tool name; tool content, args, prompts, and derived hashes do not\n+enter the event. Ordinary task-tool subagents use the narrow parent-loop\n recorder proxy, never the journal itself; durable batch runs have no parent\n journal and emit no such event. Recorder failures are fail-open.\n \ndiff --git a/backend/tests/test_tool_progress_middleware.py b/backend/tests/test_tool_progress_middleware.py\nindex 06e1498..179bf05 100644\n--- a/backend/tests/test_tool_progress_middleware.py\n+++ b/backend/tests/test_tool_progress_middleware.py\n@@ -1531,6 +1531,16 @@ class TestToolProgressRunEvents:\n         assert recorded.kwargs[\"changes\"][\"recommended_next_action\"] == \"unknown\"\n         assert secret not in repr(recorded)\n \n+    def test_model_supplied_tool_name_is_truncated_in_event(self):\n+        journal = MagicMock()\n+        runtime = self._runtime_with_journal(journal)\n+        middleware = _make_mw(stagnation_threshold=1)\n+        request = _make_tool_request(tool_name=\"x\" * 500, runtime=runtime)\n+\n+        middleware.wrap_tool_call(request, lambda _request: _make_error_message())\n+\n+        assert journal.record_middleware.call_args.kwargs[\"changes\"][\"tool_name\"] == \"x\" * 128\n+\n     def test_recorder_failure_is_fail_open(self, caplog):\n         journal = MagicMock()\n         journal.record_middleware.side_effect = RuntimeError(\"event store unavailable\")\n"
+}
