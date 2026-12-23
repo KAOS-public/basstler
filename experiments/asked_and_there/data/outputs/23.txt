@@ -1,0 +1,23 @@
+$ git diff -U0 | tail -3; .venv/bin/basstler code-rules check --all-lines packages/plan/pyproject.toml; echo exit $?; grep -n 'copied from\|copy of\|krrood.development_tools' packages/rules/src/basstler/code_rules/*.py packages/rules/src/basstler/code_rules/rules/*.py NOTICE | head
++++ b/packages/plan/pyproject.toml
+@@ -31,0 +32 @@ dependencies = [
++    "krrood-development-tools",
+packages/plan/pyproject.toml:32: basstler-plan requires krrood-development-tools, which requires basstler; drop the requirement and keep what it provides in basstler or krrood-core
+exit 1
+packages/rules/src/basstler/code_rules/rules/code_quality.py:186:        "Assert against the definition, not a retyped copy of it: the enum member, "
+packages/rules/src/basstler/code_rules/rules/code_quality.py:523:        "free-standing copy of a concept another class already models"
+[exit 0]
+$ .venv/bin/basstler code-rules check --help | head -40
+Usage: basstler code-rules check [OPTIONS] [ARGS]
+
+Report the code in paths that breaks a rule a checker enforces.
+
+╭─ Parameters ─────────────────────────────────────────────────────────────────╮
+│ PATHS --paths --empty-paths  The Python files and pyproject.toml files to    │
+│                              check, the files the staged change touches when │
+│                              none are given.                                 │
+│ --all-lines --no-all-lines   Check every line of each file, not only those   │
+│                              the staged change touches; paths still decides  │
+│                              which files are checked. [default: False]       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[exit 0]

@@ -1,0 +1,4 @@
+$ export BASSTLER_HOME=scratch/winhome; source $BASSTLER_PLUGIN_ROOT/hooks/resolve-personal-notes-config.sh; d=$BASSTLER_ENVIRONMENT_DIRECTORY; echo environment $d; mkdir -p $d/Scripts; ln -sf $(command -v python3) $d/Scripts/python.exe; unset BASSTLER_PYTHON BASSTLER_ENVIRONMENT_INTERPRETER; source
+environment scratch/winhome/environments/project-3392978767
+interpreter scratch/winhome/environments/project-3392978767/Scripts/python.exe
+[exit 0]

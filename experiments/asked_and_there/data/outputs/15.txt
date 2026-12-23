@@ -1,0 +1,18 @@
+$ py -m basstler.plan_site --registry scratch-owner/project --output ../w/s1 | tail -1; sleep 61; py -m basstler.plan_site --registry scratch-owner/project --output ../w/s2 | tail -1; cat ../w/s1/site-digest.txt; echo; cat ../w/s2/site-digest.txt; echo; cmp ../w/s1/site-digest.txt ../w/s2/site-diges
+scratch-owner/closed is not published: its visibility is private, and the site publishes only public repositories
+cannot list the review threads of scratch-owner/project's open pull requests, so they stay unknown: POST graphql failed with 404 using the token in GH_TOKEN: {"message": "Not Found (gateway)"}
+scratch-owner/secret cannot be read: GET /repos/scratch-owner/secret failed with 404 using the token in GH_TOKEN: {"message": "Not Found"} - its pull requests are left out
+scratch-owner/project/demo: the build cannot read scratch-owner/secret, so this item shows no live state: GET /repos/scratch-owner/secret failed with 404 using the token in GH_TOKEN: {"message": "Not Found"}; for a private repository, store a read-only token as PLAN_SITE_READ_TOKEN on the site repos
+published 3 repositories · 1 plans · 0 / 4 items done to ../w/s1
+scratch-owner/closed is not published: its visibility is private, and the site publishes only public repositories
+cannot list the review threads of scratch-owner/project's open pull requests, so they stay unknown: POST graphql failed with 404 using the token in GH_TOKEN: {"message": "Not Found (gateway)"}
+scratch-owner/secret cannot be read: GET /repos/scratch-owner/secret failed with 404 using the token in GH_TOKEN: {"message": "Not Found"} - its pull requests are left out
+scratch-owner/project/demo: the build cannot read scratch-owner/secret, so this item shows no live state: GET /repos/scratch-owner/secret failed with 404 using the token in GH_TOKEN: {"message": "Not Found"}; for a private repository, store a read-only token as PLAN_SITE_READ_TOKEN on the site repos
+published 3 repositories · 1 plans · 0 / 4 items done to ../w/s2
+c5481a683696b235c2885ddf0f3ab3ccca201f96f81e87cec5c1fc0c123ec982
+
+c5481a683696b235c2885ddf0f3ab3ccca201f96f81e87cec5c1fc0c123ec982
+
+unchanged
+-rw-r--r-- 1 root root 65 Dec 23 11:55 ../w/s1/site-digest.txt
+[exit 0]

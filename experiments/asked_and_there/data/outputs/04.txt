@@ -1,0 +1,63 @@
+$ py -m basstler.plan_site.token_storage --help | head -30; py -m basstler.plan_site.token_storage
+Usage: python -m basstler.plan_site.token_storage
+
+Prove the plan site's token by starting the site's build with it, then store it
+in every repository the site publishes.
+
+Usage: "${BASSTLER_PYTHON}" -m basstler.plan_site.token_storage
+
+It asks for the token at a hidden terminal prompt and stores it with the user's
+gh.
+
+╭─ Commands ───────────────────────────────────────────────────────────────────╮
+│ --help (-h)  Display this message and exit.                                  │
+│ --version    Display application version.                                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "basstler/packages/hub/src/basstler/plan_site/token_storage.py", line 272, in <module>
+    app()
+    ~~~^^
+  File "~/environments/project-3392978767/lib/python3.13/site-packages/cyclopts/core.py", line 2281, in __call__
+    result = _run_maybe_async_command(command, bound, resolved_backend)
+  File "~/environments/project-3392978767/lib/python3.13/site-packages/cyclopts/_run.py", line 44, in _run_maybe_async_command
+    return command(*bound.args, **bound.kwargs)
+  File "basstler/packages/hub/src/basstler/plan_site/token_storage.py", line 262, in store_token
+    token = PlanSiteSecret.TOKEN.read_value()
+  File "basstler/packages/hub/src/basstler/plan_site/workflows.py", line 71, in read_value
+    raise PlanSiteTokenNotEnteredError(secret=self, terminal=False)
+basstler.plan_site.exceptions.PlanSiteTokenNotEnteredError: PLAN_SITE_TOKEN is asked for only at a hidden terminal prompt, and no terminal is attached
+Suggestion: run the command in your own terminal and paste the token at its hidden prompt; never paste it into a chat, a command line or a file
+[exit 1]
+$ py -m basstler.plan_site.publication | sed -n '/store the token/,$p' | cut -c1-2500
+- store the token as a secret in every notes repository:
+    ```bash
+    bash -c '
+    read -rsp "PLAN_SITE_TOKEN: " token && echo &&
+    GH_TOKEN="$token" gh workflow run plan-site.yml --repo scratch-owner/stack-board &&
+    for repository in scratch-owner/project scratch-owner/closed scratch-owner/solo; do
+      printf %s "$token" | gh secret set PLAN_SITE_TOKEN --repo "$repository"
+    done'
+    ```
+  Or in the browser:
+    1. Open https://github.com/scratch-owner/project/settings/secrets/actions/new, set the name to PLAN_SITE_TOKEN, paste the token as the secret, then click Add secret.
+    2. Open https://github.com/scratch-owner/closed/settings/secrets/actions/new, set the name to PLAN_SITE_TOKEN, paste the token as the secret, then click Add secret.
+    3. Open https://github.com/scratch-owner/solo/settings/secrets/actions/new, set the name to PLAN_SITE_TOKEN, paste the token as the secret, then click Add secret.
+[exit 0]
+$ python3 ../w/terminal.py 'bash ../w/loop.sh'
+PLAN_SITE_TOKEN:
+unable to determine default branch for scratch-owner/stack-board: HTTP 404: Not Found (gateway) (https://api.github.com/graphql)
+
+[exit 0]
+POST /graphql 404 {"query":"\n\tfragment repo on Repository {\n\t\tid\n\t\tname\n\t\towner { login }\n\t\thasIssuesEnabled\n\t\tde
+$ python3 ../w/terminal.py 'bash ../w/loop.sh'
+PLAN_SITE_TOKEN:
+✓ Created workflow_dispatch event for plan-site.yml at main
+
+To see runs for this workflow, try: gh run list --workflow="plan-site.yml"
+✓ Set Actions secret PLAN_SITE_TOKEN for scratch-owner/project
+✓ Set Actions secret PLAN_SITE_TOKEN for scratch-owner/closed
+✓ Set Actions secret PLAN_SITE_TOKEN for scratch-owner/solo
+
+[exit 0]

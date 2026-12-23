@@ -1,0 +1,66 @@
+$ grep -rnE "\[\"[a-z_]+\"\]|\.get\(\"" packages/{github,hub,stack,reviews,plan}/src --include=*.py
+packages/github/src/basstler/github/rest_models.py:80:        if value["repo"] is None:
+packages/github/src/basstler/github/rest_models.py:81:            raise RepositoryUnknown(owned_text=value["ref"])
+packages/github/src/basstler/github/rest_models.py:83:            repository=Repository.parse(text=value["repo"]["full_name"]),
+packages/github/src/basstler/github/rest_models.py:84:            name=value["ref"],
+packages/github/src/basstler/github/rest_models.py:85:            commit=value["sha"],
+packages/github/src/basstler/github/wire_form.py:141:            repository=Repository.parse(text=value["full_name"]),
+packages/github/src/basstler/github/wire_form.py:142:            name=value["default_branch"],
+packages/github/src/basstler/github/workflow_run.py:75:            name=data["name"],
+packages/github/src/basstler/github/workflow_run.py:76:            outcome=CheckOutcome.from_conclusion(conclusion=data["conclusion"]),
+packages/github/src/basstler/github/workflow_run.py:77:            identifier=data["id"],
+packages/github/src/basstler/github/workflow_run.py:113:        return cls(jobs=[RunJob.from_json(data=job) for job in data["jobs"]])
+packages/github/src/basstler/github/repository_resources.py:36:            for base in klass.__dict__.get("__orig_bases__", ()):
+packages/github/src/basstler/github/issue.py:243:            body=data["body"],
+packages/github/src/basstler/github/issue.py:244:            author_login=data["user"]["login"],
+packages/github/src/basstler/github/issue.py:245:            created_at=data["created_at"],
+packages/github/src/basstler/github/graphql.py:27:        return value["nodes"]
+packages/github/src/basstler/github/actions_usage.py:205:            for run in page["workflow_runs"]:
+packages/github/src/basstler/github/actions_usage.py:206:                workflow = PurePosixPath(run["path"].split("@")[0]).name
+packages/github/src/basstler/github/actions_usage.py:209:                )["total_count"]
+packages/github/src/basstler/github/pull_request_record.py:232:                    label if isinstance(label, str) else str(label["name"])
+packages/github/src/basstler/github/release_version.py:550:        manifest["version"] = str(self.version)
+packages/github/src/basstler/github/repository_details.py:53:            is_private=value.get("private"),
+packages/github/src/basstler/github/repository_details.py:73:        if value.get("push"):
+packages/github/src/basstler/github/repository_details.py:75:        if value.get("pull"):
+packages/hub/src/basstler/plan_site/local_commands.py:258:        return bound.kwargs.get("settings", cls())
+packages/hub/src/basstler/plan_site/dispatch_check.py:141:            updated_at=datetime.fromisoformat(data["updated_at"]),
+packages/hub/src/basstler/plan_site/local_server.py:377:        if self.headers.get("Host") not in self.server.hosts:
+packages/hub/src/basstler/plan_site/local_server.py:446:        origin = self.headers.get("Origin")
+packages/hub/src/basstler/plan_site/local_server.py:469:        length = int(self.headers.get("Content-Length") or 0)
+packages/plan/src/basstler/plan/manifest_tools.py:103:        return self.string_field(value=self.content.get("id", ""), field_name="id")
+packages/plan/src/basstler/plan/manifest_tools.py:111:            item.get("id") or item.get("branch")
+packages/plan/src/basstler/plan/manifest_tools.py:112:            for item in self.content.get("items") or []
+packages/plan/src/basstler/plan/manifest_tools.py:124:        for item in self.content.get("items", []):
+packages/plan/src/basstler/plan/manifest_tools.py:125:            raw_branch = item.get("branch")
+packages/plan/src/basstler/plan/manifest_tools.py:261:                value=manifest.content["id"], field_name="id"
+$ grep -rnE "class \w*(Key|Field|Payload)\w*\(StrEnum" packages/*/src
+packages/github/src/basstler/github/workflows.py:122:class WorkflowKey(StrEnum):
+packages/github/src/basstler/github/actions_usage.py:52:class UsageOutputKey(StrEnum):
+packages/github/src/basstler/github/pull_request_record.py:31:class PullRequestHeadKey(StrEnum):
+packages/github/src/basstler/github/pull_request_record.py:62:class AccountField(StrEnum):
+packages/github/src/basstler/github/pull_request_record.py:73:class PullRequestFieldShape(StrEnum):
+packages/github/src/basstler/github/release_version.py:120:class ReleaseOutputKey(StrEnum):
+packages/hub/src/basstler/plan_site/item_records.py:22:class ItemRecordField(StrEnum):
+packages/hub/src/basstler/plan_site/workflows.py:163:class WorkflowKey(StrEnum):
+[... 7 lines left out]
+packages/packaging/src/basstler/packaging/publish_workflow.py:239:class TriggersKey(StrEnum):
+packages/plan/src/basstler/plan/model.py:1118:class ItemSummaryKey(StrEnum):
+packages/plan/src/basstler/plan/check_scope_overlap.py:38:class ReportKey(StrEnum):
+packages/plan/src/basstler/plan/size_check.py:25:class PlanSizeCheckField(StrEnum):
+packages/plan/src/basstler/plan/item_live_state.py:441:class LiveStateKey(StrEnum):
+packages/plan/src/basstler/plan/item_bootstrap/vocabulary.py:195:class ReportKey(StrEnum):
+packages/plan/src/basstler/plan/item_brief.py:94:class ItemBriefKey(StrEnum):
+packages/plan/src/basstler/plan/check_dependency_readiness.py:18:class ReadinessField(StrEnum):
+packages/plan/src/basstler/plan/item_mode.py:432:class ReportKey(StrEnum):
+packages/review-triage/src/basstler/review_triage/python_source.py:23:class IdentifierField(StrEnum):
+packages/reviews/src/basstler/upstream_reviews/action/open_pull_requests.py:36:class OpenPullRequestsKey(StrEnum):
+packages/reviews/src/basstler/upstream_reviews/action/open_pull_requests.py:158:class UpstreamPullRequestsKey(StrEnum):
+packages/reviews/src/basstler/upstream_reviews/action/exchange.py:29:class ActionRequestKey(StrEnum):
+packages/rules/src/basstler/code_rules/tree_removal.py:38:class RemovalKeyword(StrEnum):
+packages/rules/src/basstler/code_rules/tree_removal.py:49:class DirectoryTreeKeyword(StrEnum):
+packages/rules/src/basstler/code_rules/locale_encoding.py:58:class TextKeyword(StrEnum):
+packages/stack/src/basstler/stack/model.py:43:class BoardKey(StrEnum):
+packages/stack/src/basstler/maintenance/report.py:44:class MaintenanceReportKey(StrEnum):
+packages/stack/src/basstler/maintenance/promotion.py:32:class PromotionSummaryField(StrEnum):
+packages/stack/src/basstler/maintenance/commands.py:230:class PreparationKey(StrEnum):

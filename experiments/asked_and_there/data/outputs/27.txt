@@ -1,0 +1,19 @@
+$ grep -rln 'schedule:\|cron' .github plugin docs packages/*/src --include=*.yml --include=*.yaml --include=*.md --include=*.sh --include=*.py --include=*.json; grep -n 'stacked-pr-maintenance' plugin/skills/*.md plugin/skills/plan-item-kickoff/SKILL.md plugin/skills/plan-item-resolve/SKILL.md | cut
+docs/stack/README.md
+packages/core/src/basstler/class_name.py
+packages/core/src/basstler/playbook/skill.py
+packages/github/src/basstler/github/workflows.py
+packages/rules/src/basstler/code_rules/rule.py
+packages/rules/src/basstler/code_rules/rules/code_quality.py
+plugin/skills/pull-request-gathering.md:10:Run `/stacked-pr-maintenance stacked-on=<branch>` before reading anything else,
+plugin/skills/plan-create/plan-schema.md:93:    difficulty: mechanical | routine | intricate | design | open-ended  # required on new items: how
+plugin/skills/plan-create/example/plan.yaml:30:    difficulty: routine
+plugin/skills/plan-create/example/plan.yaml:39:    difficulty: routine
+plugin/skills/plan-create/example/plan.yaml:49:    difficulty: routine
+plugin/skills/plan-create/example/plan.yaml:59:    difficulty: routine
+plugin/skills/plan-create/example/plan.yaml:67:    difficulty: routine
+plugin/skills/plan-create/example/plan.yaml:76:    difficulty: routine
+plugin/skills/plan-recommend-models/difficulty.md:6:- `routine` - an ordinary feature or fix whose design the item's `notes` already settle.
+plugin/skills/plan-recommend-models/difficulty.md:18:| `routine` | Sonnet, medium effort | Opus, medium effort |
+plugin/skills/plan-recommend-models/difficulty.md:43:`routine`, `opus` as `design`. Judging it again on the five levels and setting its
+[exit 0]

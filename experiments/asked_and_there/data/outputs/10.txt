@@ -1,0 +1,17 @@
+$ (packages/core imports basstler.plan_site.hub) basstler code-rules check --all-lines packages/core/src/basstler/class_name.py
+packages/core/src/basstler/class_name.py:6: basstler-core imports basstler.plan_site.hub from basstler-hub, which its pyproject.toml does not list; move the code or the import
+[exit 1]
+$ (main) basstler code-rules check --all-lines packages
+No line was checked: stage the change, or give --all-lines with the Python or pyproject.toml files to check.
+[exit 0]
+$ basstler code-rules check --all-lines $(git ls-files 'packages/*/src/*.py' 'packages/*/pyproject.toml')
+packages/plan/src/basstler/plan/item_bootstrap/commands.py:187: reads or writes text in the locale encoding, which on Windows cannot encode most of Unicode; pass encoding="utf-8"; `basstler code-rules fix` fixes it
+packages/review-triage/src/basstler/review_triage/command_names.py:19: function has no docstring; add one
+packages/review-triage/src/basstler/review_triage/stop_hook.py:89: reads or writes text through the path; use TextFile for encoding="utf-8"; `basstler code-rules fix` fixes it
+packages/review-triage/src/basstler/review_triage/stop_hook.py:98: reads or writes text through the path; use TextFile for encoding="utf-8"; `basstler code-rules fix` fixes it
+packages/rules/src/basstler/code_rules/commands.py:17: function has no docstring; add one
+
+real	5m11.690s
+user	4m32.491s
+sys	0m1.372s
+[exit 1]

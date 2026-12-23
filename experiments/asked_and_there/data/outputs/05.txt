@@ -1,0 +1,48 @@
+$ py -m basstler.maintenance run-report --help
+usage: basstler.maintenance run-report [-h] [--stacked-on STACKED_ON]
+                                       [--summaries SUMMARIES] [--json]
+
+options:
+  -h, --help            show this help message and exit
+  --stacked-on STACKED_ON
+                        pass only over this branch's stack: the branch, the
+                        branches it is stacked on and the branches stacked on
+                        it
+  --summaries SUMMARIES
+                        a JSON document keyed by fork pull request number,
+                        each entry giving the 'points' and optionally the
+                        'title' its upstream pull request opens with
+  --json                emit the machine-readable document rather than the
+                        finish summary
+[exit 0]
+$ py -m basstler.maintenance run-report
+**Maintenance pass:** success
+5 pushed, 1 upstream links recorded, 1 failing checks
+
+### Upstream pull requests waiting to be created - the link is under ## Promote in each description
+
+- [#1](https://github.com/scratch-owner/project/pull/1) Add the a feature - `feat-a`
+
+### The fork's base
+
+`origin/main`: pushed at `61858f9a51129e80c818127e62f523932b9b8dcc`
+
+### Landed but still open
+
+- [#5](https://github.com/scratch-owner/project/pull/5) A pull request that landed - `landed-one`
+
+### Restacked
+
+5 pushed, 0 already up to date
+
+### Withheld for failing checks
+
+- [#6](https://github.com/scratch-owner/project/pull/6) A pull request with failing checks - `red-checks`: failure
+
+### In-review labels and upstream links updated
+
+- [#4](https://github.com/scratch-owner/project/pull/4) Add a feature already offered upstream - `feat-up`: in-review label added
+- [#4](https://github.com/scratch-owner/project/pull/4) Add a feature already offered upstream - `feat-up`: upstream link written
+
+Full report: `scratch/project/.git/basstler/maintenance-report.json`
+[exit 0]

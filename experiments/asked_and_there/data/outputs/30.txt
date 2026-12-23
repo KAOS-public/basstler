@@ -1,0 +1,59 @@
+# GitHub (stand-in) answers the first two reads of a commit's checks with 502
+$ time py -m basstler.plan_site --registry scratch-owner/project --output ../w/s3 2>&1 | grep -v secret
+scratch-owner/closed is not published: its visibility is private, and the site publishes only public repositories
+cannot list the review threads of scratch-owner/project's open pull requests, so they stay unknown: POST graphql failed with 404 using the token in GH_TOKEN: {"message": "Not Found (gateway)"}
+published 3 repositories · 1 plans · 0 / 4 items done to ../w/s3
+
+real	0m6.036s
+user	0m2.030s
+sys	0m0.119s
+[exit 0]
+# ... and now answers every one of them with 502
+$ time py -m basstler.plan_site --registry scratch-owner/project --output ../w/s3 2>&1 | grep -v secret
+scratch-owner/closed is not published: its visibility is private, and the site publishes only public repositories
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "basstler/packages/hub/src/basstler/plan_site/__main__.py", line 904, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "basstler/packages/hub/src/basstler/plan_site/__main__.py", line 892, in main
+    summary = site.build(output=arguments.output)
+  File "basstler/packages/hub/src/basstler/plan_site/__main__.py", line 666, in build
+    self.build_repository(site=site, output=output)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "basstler/packages/hub/src/basstler/plan_site/__main__.py", line 754, in build_repository
+    summary = site.build(output=output)
+  File "basstler/packages/hub/src/basstler/plan_site/__main__.py", line 440, in build
+    source.directory_name: self.publish(source=source)
+                           ~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "basstler/packages/hub/src/basstler/plan_site/__main__.py", line 507, in publish
+    live_pull_requests = self.pull_request_source.live_pull_requests_of(
+        references=dependencies.pull_request_references
+    )
+  File "basstler/packages/github/src/basstler/github/pull_request_source.py", line 151, in live_pull_requests_of
+    record = self.pull_request(reference=reference)
+  File "basstler/packages/github/src/basstler/github/pull_request_source.py", line 350, in pull_request
+    ).check_state(commit=record.head_commit)
+      ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "basstler/packages/github/src/basstler/github/repository_access.py", line 387, in check_state
+    for page in self.client.get_pages(
+                ~~~~~~~~~~~~~~~~~~~~~^
+        path=self._listing(
+        ^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        )
+        ^
+    )
+    ^
+  File "basstler/packages/github/src/basstler/github/client.py", line 592, in get_pages
+    pages.append(response.raise_if_failed())
+                 ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "basstler/packages/github/src/basstler/github/client.py", line 434, in raise_if_failed
+    raise self.failure
+basstler.github.exceptions.GitHubRequestFailed: GET /repos/scratch-owner/project/commits/6494f48805641f2109d34e455892a995f06ac820/check-runs?per_page=100&page=1 failed with 502 using the token in GH_TOKEN: {"message": "scratch failure"}
+
+real	0m9.869s
+user	0m1.986s
+sys	0m0.145s
+[exit 0]

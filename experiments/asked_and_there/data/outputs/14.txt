@@ -1,0 +1,49 @@
+$ ruff check packages/core/src | tail -2; ruff check --config pyproject.toml scratch/w/rules/sample.py | tail -30
+All checks passed!
+3 | def f(x):
+  |     ^
+4 |     try:
+5 |         return x
+  |
+help: Add return type annotation
+
+ANN001 Missing type annotation for function argument `x`
+ --> scratch/w/rules/sample.py:3:7
+  |
+1 | import os
+2 |
+3 | def f(x):
+  |       ^
+4 |     try:
+5 |         return x
+  |
+
+E722 Do not use bare `except`
+ --> scratch/w/rules/sample.py:6:5
+  |
+4 |     try:
+5 |         return x
+6 |     except:
+  |     ^^^^^^
+7 |         return None
+  |
+
+Found 5 errors.
+[*] 2 fixable with the `--fix` option.
+[exit 0]
+$ .venv/bin/python -c 'from basstler.github.pull_request import *' ; .venv/bin/python - <<'P'
+from basstler.json_model import ValidatedJSONModel
+class Reply(ValidatedJSONModel):
+    number: int
+print(Reply(number="seven"))
+P
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "basstler/.venv/lib/python3.13/site-packages/pydantic/_internal/_dataclasses.py", line 121, in __init__
+    s.__pydantic_validator__.validate_python(ArgsKwargs(args, kwargs), self_instance=s)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+pydantic_core._pydantic_core.ValidationError: 1 validation error for Reply
+number
+  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='seven', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing
+[exit 1]

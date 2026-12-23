@@ -1,0 +1,128 @@
+# What happened when each drawn item was tried on main at 1fe7a39d6.
+# "try" is the call a user would make, "saw" what came of it, "missing" and "cause" are given
+# for what does not hold. The full call and its output are in outputs/<case>.txt where the
+# output is more than a sentence.
+1:
+  verdict: works
+  try: "source plugin/hooks/resolve-personal-notes-config.sh; echo $BASSTLER_PYTHON"
+  saw: "With only Scripts/python.exe in basstler's environment, that file is chosen. The Windows folder layout was imitated on Linux."
+2:
+  verdict: works
+  try: "python -m basstler.plan_site --registry <notes repository> --output site"
+  saw: "The site is built; the item of the unreadable repository carries a note naming that repository and PLAN_SITE_READ_TOKEN."
+3:
+  verdict: works
+  try: "python -m basstler.plan_site --registry <notes repository> --output site"
+  saw: "An item without a branch gets its card on the plan's page."
+4:
+  verdict: works
+  try: "python -m basstler.plan_site.token_storage"
+  saw: "Without a terminal it prints a loop `for repository in a b c`, which stored the token in all three scratch repositories as printed."
+5:
+  verdict: works
+  try: "plugin/hooks/basstler.sh maintenance run-report"
+  saw: "It prints a list in markdown: links to open upstream, reported, stuck and landed branches, each with its pull request's title."
+6:
+  verdict: cannot be tried here
+  try: "plugin/hooks/basstler.sh maintenance checks"
+  saw: "It needs Windows. On Linux the addresses have forward slashes and the checks are read."
+7:
+  verdict: works
+  try: "GIT_TRACE=trace plugin/hooks/basstler.sh maintenance run-report"
+  saw: "Git is asked once for the branches already in the base, for the whole pass."
+8:
+  verdict: works
+  try: "python -m basstler.plan_site --registry <notes repository> --output site"
+  saw: "A hub page, a page per repository and a page per plan, each card with its counts."
+9:
+  verdict: works
+  try: "python -m basstler.upstream_reviews --pull-request 641 --upstream KAOS-public/basstler --failure-logs"
+  saw: "Every check that did not pass is named, with what it left behind and the unresolved threads."
+10:
+  verdict: works
+  try: "basstler code-rules check --all-lines packages/core/src/basstler/class_name.py"
+  saw: "With an import from core to hub added, the check fails and names it; over all sources of main it names no such import."
+11:
+  verdict: works
+  try: "python -m basstler.plan_site.publication --site-repository <owner>/<site repository>"
+  saw: "The public repository was added; the private one without a read token only caused a warning."
+12:
+  verdict: works
+  try: "plugin/hooks/basstler.sh review_comments save --pull-request <number>"
+  saw: "One record per comment, with link, author, path, quoted code, text and date, was saved to the notes; session start does it too."
+13:
+  verdict: works
+  try: "basstler recommender show-policy"
+  saw: "It prints the policy file; an unknown key is refused, and the site's ranking follows the file."
+14:
+  verdict: works
+  try: "ruff check ."
+  saw: "It names a missing annotation and a bare except in a bad file, and passes the sources; a model given a wrong type refuses it."
+15:
+  verdict: works
+  try: "python -m basstler.plan_site --registry <notes repository> --output site; cat site/site-digest.txt"
+  saw: "Built twice a minute apart, the site has the same 65-byte digest, which the site's workflow compares to skip publishing. The dashboard the item named became this site."
+16:
+  verdict: works
+  try: "python -m basstler.plan_site.token_storage"
+  saw: "The build start without a token ends with an error naming PLAN_SITE_TOKEN; the command asked for the token, proved it and stored it in all three repositories, with a link to a filled-in form."
+17:
+  verdict: works
+  try: "plugin/hooks/save-plan.sh <plan> --manifest plan.yaml --roadmap roadmap.md"
+  saw: "Notes over the limit are refused with the limit named; a done item, and a plan with only done items, were removed; a session on an item's branch loaded that item alone."
+18:
+  verdict: works
+  try: "plugin/hooks/basstler.sh maintenance run-report"
+  saw: "The branch open upstream is shown in review without a label set by hand; the one with failing checks is held back."
+19:
+  verdict: works
+  try: "plugin/hooks/session-start.sh"
+  saw: "Each project got an environment of its own; that of a deleted project was removed at the next session start."
+20:
+  verdict: taken back
+  try: "python -m basstler.plan_site.publication --help"
+  saw: "Removed on 12 December 2026 (#436): it had never started once. A plan's page reads the live state in the browser instead. The help still promises the old behaviour."
+21:
+  verdict: in part
+  try: "grep -rn '\"workflow_runs\"\\|\"total_count\"' packages/*/src --include=*.py"
+  saw: "actions_usage.py takes GitHub's answer apart by hand, though run_listing.py has the model of the same answer."
+  missing: "The Actions usage report still reads GitHub's answer by hand, beside the model that exists for it."
+  cause: nothing keeps it
+22:
+  verdict: works
+  try: "plugin/hooks/basstler.sh setup.gate --skill plan-item-kickoff"
+  saw: "Only the rows this skill needs are printed; a repository without an upstream passes, and its stack pass runs."
+23:
+  verdict: works
+  try: "basstler code-rules check --all-lines packages/plan/pyproject.toml"
+  saw: "With krrood-development-tools added to that file, the check fails and says why. No module is called a copy any more."
+24:
+  verdict: works
+  try: "python -m basstler.plan_site.publication --site-repository <owner>/<site repository>"
+  saw: "With notes reached over SSH the push went over SSH (a stand-in answered); a refused push named `gh auth login` and `gh auth refresh -s workflow`."
+25:
+  verdict: works
+  try: "uv sync --frozen --package basstler-notes && pytest packages/notes/tests"
+  saw: "In an environment of its own, the tests of all 13 distributions load; those of the four that were run pass."
+26:
+  verdict: works
+  try: "plugin/hooks/basstler.sh plan.item_brief --plan <plan> --item <item>"
+  saw: "One short brief with the item, its dependencies' state and the rules."
+27:
+  verdict: works
+  try: "/plan-item-kickoff <plan> <item>"
+  saw: "No workflow runs on a schedule; both skills start with the stack pass. Read in the skills' text, since a skill needs a session."
+28:
+  verdict: in part
+  try: "basstler --help"
+  saw: "The command exists with 12 groups, but not for the stack pass, saving a plan, publishing the site or the upstream reviews."
+  missing: "Most of what I use by hand is not in `basstler`: the stack pass, saving a plan, publishing the site and the upstream reviews are still `python -m` modules or shell scripts."
+  cause: left over
+29:
+  verdict: works
+  try: "/plan-item-resolve <pull request number>"
+  saw: "The skill hands a pull request no plan tracks to /pull-request-resolve, which offers /add-plan-item. Read in the skills' text."
+30:
+  verdict: works
+  try: "python -m basstler.plan_site --registry <notes repository> --output site"
+  saw: "GitHub (a stand-in) answered twice with 502; the build waited, asked again and finished."

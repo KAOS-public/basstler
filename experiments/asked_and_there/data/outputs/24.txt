@@ -1,0 +1,58 @@
+$ $BASSTLER_PLUGIN_ROOT/hooks/session-start.sh </dev/null >/dev/null 2>&1; py -m basstler.plan_site.publication --site-repository scratch-owner/stack-board; cat ../w/ssh.log | grep receive
+Plan site: https://scratch-owner.github.io/stack-board/
+- nothing to write
+Recommended: the published site leaves private repositories' plans out; to see them, serve the site on your own computer and keep it running with `~/environments/project-3392978767/bin/python -m basstler.plan_site.local_commands install-service`, then open it from your apps as 'Basstler plans'.
+Left to you - run this command again once they are done:
+- let the build read the private repositories, or make them public:
+    Warning: the plan site at https://scratch-owner.github.io/stack-board/ is public, so with the token it shows what the build reads from scratch-owner/closed, scratch-owner/secret: plan and item titles, notes, and their pull requests' titles and state. Store it only if that may be public.
+    Could not be done automatically: whether scratch-owner/secret is private could not be read: GET repos/scratch-owner/secret failed with 404 using the token in GH_TOKEN: {"message": "Not Found"}
+    ```bash
+    read -rsp "Token: " token; printf %s "$token" | gh secret set PLAN_SITE_READ_TOKEN --repo scratch-owner/stack-board
+    ```
+  Or in the browser:
+    1. Open https://github.com/settings/personal-access-tokens/new.
+    2. Name the token and set Resource owner to scratch-owner.
+    3. Under Repository access, choose Only select repositories and select scratch-owner/closed, scratch-owner/secret.
+    4. Under Permissions, open Repository permissions and set Contents, Issues, Pull requests, Commit statuses and Checks to Read-only.
+    5. Click Generate token and copy the token now; GitHub shows it once.
+    6. Open https://github.com/scratch-owner/stack-board/settings/secrets/actions/new, set the name to PLAN_SITE_READ_TOKEN, paste the token as the secret, then click Add secret.
+    7. Or, instead of the token, make each of them public: open https://github.com/scratch-owner/closed/settings, https://github.com/scratch-owner/secret/settings, and under Danger Zone click Change visibility.
+- turn on GitHub Pages for the site repository:
+    ```bash
+    gh api -X POST repos/scratch-owner/stack-board/pages -f build_type=workflow
+    ```
+  Or in the browser:
+    1. Open https://github.com/scratch-owner/stack-board/settings/pages.
+    2. Under Build and deployment, set Source to GitHub Actions.
+- create, or regenerate, the token that starts the build:
+  GitHub offers no command for this; in the browser:
+    1. Open https://github.com/settings/personal-access-tokens/new?name=basstler%20plan%20site&description=Starts%20the%20plan%20site%20build%20in%20scratch-owner%2Fstack-board&target_name=scratch-owner&actions=write - its name, owner and Actions write access are filled in. To reuse the token you al
+    2. Under Repository access, choose Only select repositories and select scratch-owner/stack-board alone.
+    3. Click Generate token and copy the token now; GitHub shows it once.
+- store the token as a secret in every notes repository:
+    ```bash
+    ~/environments/project-3392978767/bin/python -m basstler.plan_site.token_storage
+    ```
+  Or in the browser:
+    1. Open https://github.com/scratch-owner/project/settings/secrets/actions/new, set the name to PLAN_SITE_TOKEN, paste the token as the secret, then click Add secret.
+    2. Open https://github.com/scratch-owner/closed/settings/secrets/actions/new, set the name to PLAN_SITE_TOKEN, paste the token as the secret, then click Add secret.
+    3. Open https://github.com/scratch-owner/solo/settings/secrets/actions/new, set the name to PLAN_SITE_TOKEN, paste the token as the secret, then click Add secret.
+[exit 1]
+# the site repository's files were removed first, so there is something to push; ssh.sh stands in for ssh
+$ py -m basstler.plan_site.publication --site-repository scratch-owner/stack-board 2>&1 | head -40
+git push --quiet ssh://git@github.com/scratch-owner/stack-board.git 2d8be526c4975a1d0796437438edffcacc788c7a:refs/heads/main failed with 128: ERROR: Permission to repository denied to scratch-owner.
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+Suggestion: run `gh auth login` or `gh auth refresh -s workflow`, or reach GitHub over SSH: point the notes remote 'origin' at ssh://git@github.com/scratch-owner/project.git, and publication pushes every repository over SSH
+[exit 0]
+$ py -m basstler.plan_site.publication --site-repository scratch-owner/stack-board 2>&1 | head -8; grep receive ../w/ssh.log
+Plan site: https://scratch-owner.github.io/stack-board/
+- .github/workflows/plan-site.yml on scratch-owner/stack-board
+Recommended: the published site leaves private repositories' plans out; to see them, serve the site on your own computer and keep it running with `~/environments/project-3392978767/bin/python -m basstler.plan_site.local_commands install-service`, then open it from your apps as 'Basstler plans'.
+Left to you - run this command again once they are done:
+- let the build read the private repositories, or make them public:
+    Warning: the plan site at https://scratch-owner.github.io/stack-board/ is public, so with the token it shows what the build reads from scratch-owner/closed, scratch-owner/secret: plan and item titles, notes, and their pull requests' titles and state. Store it only if that may be public.
+    Could not be done automatically: whether scratch-owner/secret is private could not be read: GET repos/scratch-owner/secret failed with 404 using the token in GH_TOKEN: {"message": "Not Found"}
+    ```bash

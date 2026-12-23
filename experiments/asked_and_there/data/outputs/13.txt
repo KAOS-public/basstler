@@ -1,0 +1,66 @@
+$ basstler recommender show-policy --help; basstler recommender show-policy; basstler recommender check-focus
+Usage: basstler recommender show-policy [ARGS]
+
+Print the priority policy the registry's notes hold, once it reads as valid.
+
+╭─ Parameters ─────────────────────────────────────────────────────────────────╮
+│ REGISTRY --registry        The repository whose notes hold the policy and    │
+│                            the hub file, by default the registry the         │
+│                            checkout's notes name.                            │
+│ REMOTE-ROOT --remote-root  Where repositories are fetched from: GitHub, or a │
+│                            directory standing in for it. [default:           │
+│                            https://github.com]                               │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "basstler/packages/basstler/src/basstler/__main__.py", line 49, in <module>
+    main()
+    ~~~~^^
+  File "basstler/packages/basstler/src/basstler/__main__.py", line 45, in main
+    app(arguments)
+    ~~~^^^^^^^^^^^
+  File "~/environments/project-3392978767/lib/python3.13/site-packages/cyclopts/core.py", line 2281, in __call__
+    result = _run_maybe_async_command(command, bound, resolved_backend)
+  File "~/environments/project-3392978767/lib/python3.13/site-packages/cyclopts/_run.py", line 44, in _run_maybe_async_command
+    return command(*bound.args, **bound.kwargs)
+  File "basstler/packages/hub/src/basstler/plan_site/recommender_command.py", line 218, in show_policy
+    hub_policy = HubPriorityPolicy.from_registry(
+        registry=registry, remote_root=remote_root
+    )
+  File "basstler/packages/hub/src/basstler/plan_site/recommender_command.py", line 100, in from_registry
+    raise RegistryFileMissing(
+        registry=registry, path=RecommenderProjectLocation.PRIORITY_POLICY
+    )
+basstler.plan_site.exceptions.RegistryFileMissing: the notes of scratch-owner/project hold no .claude/personal/plans/_priorities.yaml
+Suggestion: save _priorities.yaml to the notes branch of scratch-owner/project
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "basstler/packages/basstler/src/basstler/__main__.py", line 49, in <module>
+    main()
+    ~~~~^^
+  File "basstler/packages/basstler/src/basstler/__main__.py", line 45, in main
+    app(arguments)
+    ~~~^^^^^^^^^^^
+[... 89 lines left out]
+      "label": "research",
+      "tasks": []
+    },
+    {
+      "basis": "focus area",
+      "label": "tooling",
+      "tasks": []
+    },
+    {
+      "basis": "kind",
+      "label": "bug",
+      "tasks": []
+    },
+    {[exit 0]
+$ basstler recommender show-policy 2>&1 | tail -4
+pydantic_core._pydantic_core.ValidationError: 1 validation error for PriorityPolicy
+surprise
+  Unexpected keyword argument [type=unexpected_keyword_argument, input_value=1, input_type=int]
+    For further information visit https://errors.pydantic.dev/2.14/v/unexpected_keyword_argument
+[exit 0]

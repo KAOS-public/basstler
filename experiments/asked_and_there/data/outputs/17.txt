@@ -1,0 +1,68 @@
+$ $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh big --manifest ../w/over.yaml --roadmap ../w/roadmap.md
+scratch-owner/secret cannot be read: GET /repos/scratch-owner/secret failed with 404 using the token in GH_TOKEN: {"message": "Not Found"} - its pull requests are left out
+branch 'feat-a' is named by several items: ['feat-a', 'demo/feat-a']; branch 'feat-b' is named by several items: ['feat-b', 'demo/feat-b']; branch 'hidden' is named by several items: ['elsewhere', 'demo/elsewhere']
+Suggestion: Keep the branch on the one item that owns it; fold each other item into it, or leave the branch off that item and say in its notes that it lands there.; Keep the branch on the one item that owns it; fold each other item into it, or leave the branch off that item and say in its notes that
+Nothing was saved - fix what is named above and save again.
+[exit 1]
+$ $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh big --manifest ../w/big.yaml --roadmap ../w/roadmap.md; git fetch -q; git show origin/claude/personal-notes:.claude/personal/plans/big/plan.yaml | grep 'id:'
+scratch-owner/secret cannot be read: GET /repos/scratch-owner/secret failed with 404 using the token in GH_TOKEN: {"message": "Not Found"} - its pull requests are left out
+To https://github.com/scratch-owner/project
+   4a93cc6..c05701e  HEAD -> claude/personal-notes
+Saved plan 'big' (plan.yaml, roadmap.md, and the branch index) back to 'claude/personal-notes' on 'origin'.
+Started the plan site build in scratch-owner/stack-board.
+The plan's page on the plan site: https://scratch-owner.github.io/stack-board/scratch-owner/project/big/
+id: big
+- id: w1
+- id: t1
+- id: feat-a
+- id: no-branch-yet
+- id: elsewhere
+[exit 0]
+$ $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh big --manifest ../w/alldone.yaml --roadmap ../w/roadmap.md; git fetch -q; git ls-tree -r --name-only origin/claude/personal-notes | grep plans/
+line 11 of plan.yaml writes items in brackets or braces, or not as a list, which cannot be edited in place
+Suggestion: Write each item as '- id: <the id>' with every other field on a line of its own, save the plan and run the command again.
+Nothing was saved - fix what is named above and save again.
+.claude/personal/plans/_generated/branch-index.tsv
+.claude/personal/plans/_hub.yaml
+.claude/personal/plans/_priorities.yaml
+.claude/personal/plans/big/plan.yaml
+.claude/personal/plans/big/roadmap.md
+.claude/personal/plans/demo/plan.yaml
+.claude/personal/plans/demo/roadmap.md
+[exit 0]
+$ git branch --show-current; $BASSTLER_PLUGIN_ROOT/hooks/session-start.sh > ../w/start.txt 2>&1 < /dev/null; grep -n -A12 -i 'plan' ../w/start.txt | cut -c1-300 | head -60
+feat-b
+7:  plan:            'demo' (tracking issue: none)
+8:  merged items:    none - every plan records each merged pull request done; not read, so left as they are: scratch-owner/secret
+9-  recommended models: every item of 'demo' has one
+10:  plan site:       https://scratch-owner.github.io/stack-board/ - this session: https://scratch-owner.github.io/stack-board/scratch-owner/project/demo/#item-feat-b
+11-  default branch:  'main' fast-forwarded 4 commit(s) to scratch-upstream/project
+12-  git identity:    already set in this clone: Scratch Person <scratch@example.com> - left unchanged
+13-  dependencies:    already installed in ~/environments/project-3392978767
+14-  release:         plugin and package both run from the checkout basstler
+15-  plugin updates:  a cloud session runs the plugin the claude.ai account or its organization installed, which updates with that marketplace
+16-  environments:    none removed
+17-  reviews Action:  not installed on the fork - /setup-personal-notes installs it once an upstream is named
+18-  Actions usage:   no workflow is near a daily ceiling
+19-  main tests:      no open issue reports them failing
+20-  setup:           1 check(s) need setup or could not be verified - run /setup-personal-notes:
+21:    plan_site: scratch-owner/project stores no PLAN_SITE_TOKEN secret, so its dispatch runs gh with an empty GH_TOKEN; it has no dispatch run on 'claude/personal-notes' - store the token with: gh secret set PLAN_SITE_TOKEN --repo scratch-owner/project - for what is left, run: /tmp/claude-0/s/5080
+22:  plan state SHA:  c05701eacba9b8ee600238c6c49133b5be039d3c (run plan-updates-since.sh <plan-id> to recheck from here later)
+[exit 0]
+$ $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh big --manifest ../w/over.yaml --roadmap ../w/roadmap.md
+scratch-owner/secret cannot be read: GET /repos/scratch-owner/secret failed with 404 using the token in GH_TOKEN: {"message": "Not Found"} - its pull requests are left out
+Refusing to save the plan:
+  item 'feat-a': 4499 characters in an item's notes, over the limit of 600
+Keep only the next step, what blocks it and the plan's standing rules; history belongs in git and on the pull requests.
+Nothing was saved - fix what is named above and save again.
+[exit 1]
+$ $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh big --manifest ../w/alldone.yaml --roadmap ../w/roadmap.md; git fetch -q; git ls-tree -r --name-only origin/claude/personal-notes | grep plans/
+To https://github.com/scratch-owner/project
+   c05701e..40da57a  HEAD -> claude/personal-notes
+Plan 'big' has no item left, so it was removed from 'claude/personal-notes' on 'origin'.
+.claude/personal/plans/_generated/branch-index.tsv
+.claude/personal/plans/_hub.yaml
+.claude/personal/plans/_priorities.yaml
+.claude/personal/plans/demo/plan.yaml
+.claude/personal/plans/demo/roadmap.md
+[exit 0]

@@ -1,0 +1,39 @@
+$ py -m basstler.plan_site.local_commands --help; echo; py -m basstler.plan_site.local_commands install-service --help | head -20
+Usage: plan-site COMMAND
+
+Serve the plan site on this computer, private repositories included.
+
+╭─ Commands ───────────────────────────────────────────────────────────────────╮
+│ install-service  Keep serve running as a service of the user's own, from now │
+│                  and at every login, and add a launcher that opens it to the │
+│                  desktop's apps.                                             │
+│ open             Open the plan site served on this computer in the browser.  │
+│ serve            Serve the plan site on 127.0.0.1 until stopped, from the    │
+│                  last build kept on disk while a new one is built.           │
+│ update-service   Serve the installed service from this interpreter when it   │
+│                  serves an older release or its interpreter is gone, with    │
+│                  the settings and PATH it had.                               │
+│ --help (-h)      Display this message and exit.                              │
+│ --version        Display application version.                                │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+Usage: plan-site install-service [OPTIONS]
+
+Keep serve running as a service of the user's own, from now and at every login,
+and add a launcher that opens it to the desktop's apps.
+
+The service is a systemd user unit, and on Windows a Task Scheduler task.
+
+╭─ Parameters ─────────────────────────────────────────────────────────────────╮
+│ --port INT                                                                   │
+│                               The port on 127.0.0.1 the site is served       │
+│                               from.                                          │
+│                              [default: 8765]                                 │
+│ --stale-after-minutes FLOAT                                                  │
+│                               How old a build may be before viewing a page   │
+│                               builds again.                                  │
+│                              [default: 5]                                    │
+│ --registry REPOSITORY                                                        │
+│                               The repository whose notes hold the hub file,  │
+│                               by default the one this checkout's             │
+│                               notes name.                                    │

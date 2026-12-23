@@ -1,0 +1,36 @@
+$ b plan.item_brief --plan demo --item no-branch-yet | tee ../brief.json; wc -c < ../brief.json
+scratch-owner/secret cannot be read: GET /repos/scratch-owner/secret failed with 404 using the token in GH_TOKEN: {"message": "Not Found"} - its pull requests are left out
+id: demo
+title: Demo plan
+tracking_issue: null
+item:
+  id: no-branch-yet
+  title: An item without a branch
+  track: t1
+  status: not started
+  difficulty: design
+  kind: maintenance
+  depends_on:
+  - feat-a
+verdict: not fully checked
+pull_request: No pull request yet
+checks:
+  not_checked: 'pull request: No pull request yet'
+unresolved_threads:
+  not_checked: 'pull request: No pull request yet'
+conflicts:
+  not_checked: 'pull request: No pull request yet'
+tracking_issue_mentions:
+  not_checked: the plan has no tracking issue
+upstream:
+  not_checked: the fork's pull request carries no mirror of its upstream's state yet
+dependencies:
+- identifier: feat-a
+  title: Add the a feature
+  live_state: open_ready
+  is_ready: true
+repository_rules: []
+standing_rules:
+- Keep every change small.
+794
+[exit 0]

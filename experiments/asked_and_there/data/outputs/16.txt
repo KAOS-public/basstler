@@ -1,0 +1,37 @@
+$ GH_TOKEN= bash ../w/step.sh
+::error title=PLAN_SITE_TOKEN is not stored::scratch-owner/project stores no PLAN_SITE_TOKEN secret, so this run started no build in scratch-owner/stack-board. Run /setup-personal-notes, or create the token at https://github.com/settings/personal-access-tokens/new?name=basstler%20plan%20site&descrip
+[exit 1]
+$ python3 ../w/pty.py 'py -m basstler.plan_site.token_storage'
+Traceback (most recent call last):
+  File "scratch/project/../w/pty.py", line 1, in <module>
+    import pty,os,sys,time,select
+  File "scratch/w/pty.py", line 2, in <module>
+    pid,fd=pty.fork()
+           ^^^^^^^^
+AttributeError: module 'pty' has no attribute 'fork' (consider renaming 'scratch/w/pty.py' since it has the same name as the standard library module named 'pty' and prevents importing that standard library module)
+[exit 1]
+$ python3 ../w/terminal.py 'py -m basstler.plan_site.token_storage'
+$ python3 ../w/terminal.py 'py -m basstler.plan_site.token_storage'
+PLAN_SITE_TOKEN:
+The token started the plan site build in scratch-owner/stack-board.
+scratch-owner/project: not stored - failed to set secret "PLAN_SITE_TOKEN": unexpected end of JSON input
+scratch-owner/closed: not stored - failed to set secret "PLAN_SITE_TOKEN": unexpected end of JSON input
+scratch-owner/solo: not stored - failed to set secret "PLAN_SITE_TOKEN": unexpected end of JSON input
+
+[exit 0]
+GET /repos/scratch-owner/stack-board 200
+POST /repos/scratch-owner/stack-board/actions/workflows/plan-site.yml/dispatches 204 {"ref": "main"}
+GET /repos/scratch-owner/project/actions/secrets/public-key 200
+PUT /repos/scratch-owner/project/actions/secrets/PLAN_SITE_TOKEN 201 {"encrypted_value":"6VLoymjJ10IdfyPZGzwbmz+SZph6JEPMl+z3LnjBn
+GET /repos/scratch-owner/closed/actions/secrets/public-key 200
+PUT /repos/scratch-owner/closed/actions/secrets/PLAN_SITE_TOKEN 201 {"encrypted_value":"Fr4J0PLfNp/4SFcd5l3TuF9KEptXiEKsw74SQVc1F1
+GET /repos/scratch-owner/solo/actions/secrets/public-key 200
+PUT /repos/scratch-owner/solo/actions/secrets/PLAN_SITE_TOKEN 201 {"encrypted_value":"+q9RPeZ7p23TLAEE3kr7VdmNdyZ5uoEhjdF8V0hhbmqy
+$ python3 ../w/terminal.py 'py -m basstler.plan_site.token_storage'
+PLAN_SITE_TOKEN:
+The token started the plan site build in scratch-owner/stack-board.
+scratch-owner/project: stored
+scratch-owner/closed: stored
+scratch-owner/solo: stored
+
+[exit 0]

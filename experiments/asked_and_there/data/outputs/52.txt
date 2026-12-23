@@ -1,0 +1,2 @@
+button now reads: ▸ Resume
+clipboard: /plan-item-kickoff demo no-branch-yet

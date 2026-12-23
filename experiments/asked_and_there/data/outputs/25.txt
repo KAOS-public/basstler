@@ -1,0 +1,66 @@
+$ uv sync --frozen --package basstler-core && pytest packages/core/tests --collect-only -q
+packages/core/tests/test_text_file.py::test_writing_keeps_every_line_ending_as_given
+packages/core/tests/test_user_directories_in_tests.py::test_every_user_directory_is_inside_the_tests_own_directory
+
+568 tests collected in 1.51s
+$ uv sync --frozen --package basstler-git && pytest packages/git/tests --collect-only -q
+packages/git/tests/git/test_worktree.py::test_a_scratch_worktree_is_removed_afterwards
+packages/git/tests/git/test_worktree.py::test_a_scratch_worktree_keeps_the_network_timeout_of_its_checkout
+
+77 tests collected in 0.13s
+$ uv sync --frozen --package basstler-github && pytest packages/github/tests --collect-only -q
+packages/github/tests/test_docstring_examples.py::test_a_docstring_example_gives_the_output_it_shows[basstler.github.constants.DescriptionPattern.HEADING:87]
+packages/github/tests/test_docstring_examples.py::test_a_docstring_example_gives_the_output_it_shows[basstler.github.constants.DescriptionPattern.LINK_TARGET:99]
+
+556 tests collected in 1.77s
+$ uv sync --frozen --package basstler-hub && pytest packages/hub/tests --collect-only -q
+packages/hub/tests/test_docstring_examples.py::test_a_docstring_example_gives_the_output_it_shows[basstler.plan_site.entry_point_approval.EntryPointInvocation.command_line:239]
+packages/hub/tests/test_docstring_examples.py::test_a_docstring_example_gives_the_output_it_shows[basstler.plan_site.publication.SymbolicReferenceListing.default_branch_line:115]
+
+958 tests collected in 3.34s
+$ uv sync --frozen --package basstler-notes && pytest packages/notes/tests --collect-only -q
+packages/notes/tests/test_document_references.py::test_a_retired_skill_is_not_shipped[NOTSET]
+packages/notes/tests/test_document_references.py::test_a_retired_skill_is_removed_once_its_major_release_is_superseded[NOTSET]
+
+389 tests collected in 1.37s
+$ uv sync --frozen --package basstler-orchestration && pytest packages/orchestration/tests --collect-only -q
+packages/orchestration/tests/orchestration/test_delegation.py::test_the_command_prints_the_delegation_of_the_mode_given
+packages/orchestration/tests/test_docstring_examples.py::test_a_docstring_example_gives_the_output_it_shows[basstler.orchestration.delegation.SESSION_IDENTIFIER:26]
+
+42 tests collected in 0.41s
+$ uv sync --frozen --package basstler-packaging && pytest packages/packaging/tests --collect-only -q
+packages/packaging/tests/test_release.py::test_a_source_distribution_carries_a_file_only_at_its_root
+packages/packaging/tests/test_release.py::test_a_built_release_lists_both_kinds_by_distribution
+
+4 tests collected in 0.07s
+$ uv sync --frozen --package basstler-plan && pytest packages/plan/tests --collect-only -q
+packages/plan/tests/test_docstring_examples.py::test_a_docstring_example_gives_the_output_it_shows[basstler.plan.size_limits.RoadmapLine.ENTRY:453]
+packages/plan/tests/test_docstring_examples.py::test_a_docstring_example_gives_the_output_it_shows[basstler.plan.size_limits.RoadmapLine.CONTINUATION:463]
+
+698 tests collected in 1.49s
+$ uv sync --frozen --package basstler-recommender && pytest packages/recommender/tests --collect-only -q
+packages/recommender/tests/recommender/test_work_ranker.py::test_a_day_of_one_kind_holds_only_the_tasks_of_that_kind
+packages/recommender/tests/test_docstring_examples.py::test_a_docstring_example_gives_the_output_it_shows[NOTSET]
+
+129 tests collected in 1.72s
+[... 11 lines left out]
+packages/rules/tests/test_docstring_examples.py::test_a_docstring_example_gives_the_output_it_shows[basstler.code_rules.tree_removal.TreeRemovalCall:66]
+packages/rules/tests/test_docstring_examples.py::test_a_docstring_example_gives_the_output_it_shows[basstler.code_rules.tree_removal.ReplaceableTreeRemovalCall:85]
+
+305 tests collected in 1.33s
+$ uv sync --frozen --package basstler-stack && pytest packages/stack/tests --collect-only -q
+packages/stack/tests/stack/test_writes.py::test_an_oversized_body_is_truncated_rather_than_silently_dropped
+packages/stack/tests/stack/test_writes.py::test_a_link_that_cannot_fit_even_without_a_description_is_refused
+
+466 tests collected in 1.71s
+$ uv sync --frozen --package basstler-orchestration && pytest packages/orchestration/tests -q
+..........................................                               [100%]
+42 passed in 0.25s
+$ uv sync --frozen --package basstler-recommender && pytest packages/recommender/tests -q
+........................................................................ [ 55%]
+........................................................s                [100%]
+128 passed, 1 skipped in 0.82s
+$ uv sync --frozen --package basstler-packaging && pytest packages/packaging/tests -q
+....                                                                     [100%]
+4 passed in 0.06s
+$ uv sync --frozen --package basstler-notes && pytest packages/notes/tests -q

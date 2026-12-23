@@ -1,0 +1,5 @@
+$ py -m basstler.maintenance checks; grep -m0 x /dev/null; py -c 'from basstler.github.client import GitHubPath; from basstler.github.repository import *; import basstler.github.repository as r, pathlib; print([ (type(m).__mro__[1].__name__, str(m)) for m in list(GitHubPath)[:3]])'
+checks on 5 open branches: 4 success, 1 failure
+failure: #6 `red-checks`
+[('StrEnum', '/user')]
+[exit 0]

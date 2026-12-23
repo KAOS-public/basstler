@@ -1,0 +1,9 @@
+$ rm -f scratch/trace; GIT_TRACE=scratch/trace py -m basstler.maintenance run-report >/dev/null; grep -c 'trace: built-in' scratch/trace; grep -E 'merged|is-ancestor' scratch/trace | grep built-in | sed 's/.*built-in: //' | sort | uniq -c
+123
+      1 git for-each-ref --merged=upstream/main '--format=%(refname)' refs/remotes/origin/
+      1 git merge-base --is-ancestor origin/feat-a origin/feat-b
+      1 git merge-base --is-ancestor origin/feat-b origin/feat-c
+      1 git merge-base --is-ancestor origin/main origin/feat-a
+      1 git merge-base --is-ancestor origin/main origin/feat-up
+      1 git merge-base --is-ancestor origin/main origin/red-checks
+[exit 0]

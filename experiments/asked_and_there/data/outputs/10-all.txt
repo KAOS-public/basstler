@@ -1,0 +1,15 @@
+packages/core/src/basstler/package_map.py:241: reads or writes text through the path; use TextFile for encoding="utf-8"; `basstler code-rules fix` fixes it
+packages/core/src/basstler/playbook/commands.py:17: function has no docstring; add one
+packages/hub/src/basstler/plan_site/__main__.py:329: turns a path into text that separates its parts with \ on Windows; call as_posix() on the path; `basstler code-rules fix` fixes it
+packages/hub/src/basstler/plan_site/__main__.py:785: turns a path into text that separates its parts with \ on Windows; call as_posix() on the path; `basstler code-rules fix` fixes it
+packages/hub/src/basstler/plan_site/local_server.py:410: turns a path into text that separates its parts with \ on Windows; call as_posix() on the path; `basstler code-rules fix` fixes it
+packages/hub/src/basstler/plan_site/logon_task.py:233: turns a path into text that separates its parts with \ on Windows; call as_posix() on the path; `basstler code-rules fix` fixes it
+packages/hub/src/basstler/plan_site/logon_task.py:306: turns a path into text that separates its parts with \ on Windows; call as_posix() on the path; `basstler code-rules fix` fixes it
+packages/notes/src/basstler/setup/dependencies.py:483: turns a path into text that separates its parts with \ on Windows; call as_posix() on the path; `basstler code-rules fix` fixes it
+packages/orchestration/src/basstler/orchestration/command_names.py:18: function has no docstring; add one
+packages/plan/src/basstler/plan/handover_options.py:21: function has no docstring; add one
+packages/plan/src/basstler/plan/item_bootstrap/commands.py:187: reads or writes text in the locale encoding, which on Windows cannot encode most of Unicode; pass encoding="utf-8"; `basstler code-rules fix` fixes it
+packages/review-triage/src/basstler/review_triage/command_names.py:19: function has no docstring; add one
+packages/review-triage/src/basstler/review_triage/stop_hook.py:89: reads or writes text through the path; use TextFile for encoding="utf-8"; `basstler code-rules fix` fixes it
+packages/review-triage/src/basstler/review_triage/stop_hook.py:98: reads or writes text through the path; use TextFile for encoding="utf-8"; `basstler code-rules fix` fixes it
+packages/rules/src/basstler/code_rules/commands.py:17: function has no docstring; add one

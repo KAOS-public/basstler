@@ -1,0 +1,48 @@
+$ python -m basstler.upstream_reviews --pull-request 641 --upstream KAOS-public/basstler --failure-logs
+# Upstream pull request: #641 Delete the pack a stopped fetch leaves unfinished
+
+https://github.com/KAOS-public/basstler/pull/641
+
+## Checks: failure (0/7 passed)
+
+- **pytest on Python ${{ matrix.python-version }} (${{ matrix.resolution }} versions)** — skipped <https://github.com/KAOS-public/basstler/actions/runs/51318179063/job/158535195484>
+- **Tests passed** — failure <https://github.com/KAOS-public/basstler/actions/runs/51318179063/job/158535192204>
+- **Windows** — skipped <https://github.com/KAOS-public/basstler/actions/runs/51318179313/job/158534284257>
+- **Choose whether Windows runs** — skipped <https://github.com/KAOS-public/basstler/actions/runs/51318179313/job/158534282156>
+- **Windows** — skipped <https://github.com/KAOS-public/basstler/actions/runs/51318179063/job/158534279861>
+- **Actions usage** — cancelled <https://github.com/KAOS-public/basstler/actions/runs/51318179063/job/158534277258>
+- **ruff** — cancelled <https://github.com/KAOS-public/basstler/actions/runs/51318179063/job/158534276592>
+
+## What each failed check left behind
+
+### Tests passed
+
+```
+##[error]Process completed with exit code 1.
+```
+
+### Actions usage
+
+_Read from its check run's annotations; its log is not readable here._
+
+```
+failure: .github:1: The run was canceled by @someone.
+```
+
+### ruff
+
+_Read from its check run's annotations; its log is not readable here._
+
+```
+failure: .github:1: The run was canceled by @someone.
+```
+
+## Reviews
+
+No reviews submitted.
+
+## No unresolved review threads
+
+Nothing to act on.
+
+[exit 0]

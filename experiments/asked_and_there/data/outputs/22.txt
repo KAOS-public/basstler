@@ -1,0 +1,53 @@
+$ b setup.gate --skill plan-item-kickoff; echo gate $?
+tooling_files	ok	the plugin's manifest and the schema reference are both present
+session_start_hook	ok	registered in the plugin's hooks/hooks.json
+claude_local_md_ignored	ok	CLAUDE.local.md is gitignored, so notes can never be committed
+notes_repository_access	ok	the notes repository is the checkout's own, or this session reaches it
+notes_branch	ok	'claude/personal-notes' found on 'origin'
+notes_file	ok	'.claude/personal/notes.md' exists on 'claude/personal-notes'
+plan_site_access	ok	this session can start the plan site's build
+git_identity	ok	commits here are authored as Scratch Person <scratch@example.com>, matching '.claude/personal/git-identity' on 'claude/personal-notes'
+package_dependencies	ok	the basstler package and every requirement it declares are installed for ~/environments/project-3392978767/bin/python
+basstler_version	info	basstler 7.0.20.dev25+g1fe7a39d6 (run from the checkout basstler); the latest release is v7.0.19
+claude_local_md	ok	populated at scratch/project/CLAUDE.local.md
+gate 0
+[exit 0]
+$ b setup.gate --skill upstream-reviews; echo gate $?
+tooling_files	ok	the plugin's manifest and the schema reference are both present
+session_start_hook	ok	registered in the plugin's hooks/hooks.json
+claude_local_md_ignored	ok	CLAUDE.local.md is gitignored, so notes can never be committed
+notes_repository_access	ok	the notes repository is the checkout's own, or this session reaches it
+notes_branch	ok	'claude/personal-notes' found on 'origin'
+stack_upstream	ok	named in .claude/personal/stack.toml on 'claude/personal-notes'
+upstream_reviews_action	info	not installed on 'origin' - /upstream-reviews reads the upstream from the session instead; to read it in the fork's Actions, run: ~/environments/project-3392978767/bin/python -m basstler.setup.steps install-upstream-reviews-action --branch-or-tag main
+package_dependencies	ok	the basstler package and every requirement it declares are installed for ~/environments/project-3392978767/bin/python
+basstler_version	info	basstler 7.0.20.dev25+g1fe7a39d6 (run from the checkout basstler); the latest release is v7.0.19
+claude_local_md	ok	populated at scratch/project/CLAUDE.local.md
+gate 0
+[exit 0]
+$ b setup.gate --skill plan-item-kickoff | grep -v '	ok	'; echo gate ${PIPESTATUS[0]}; b stack configuration; echo $?; b maintenance prepare; b maintenance run-report | head -8; b maintenance fast-forward
+plan_site_access	info	no plan site lists this repository, so no build is started
+basstler_version	info	basstler 7.0.20.dev25+g1fe7a39d6 (run from the checkout basstler); the latest release is v7.0.19
+gate 0
+in_review_label	in-review
+rebase_label	rebase
+needs_resolution_label	needs-resolution
+fork_repository	scratch-owner/solo
+fork_remote	origin
+upstream_remote	origin
+upstream_base	main
+upstream_location	origin
+0
+no upstream is named, so the clone's own remote is the base: no upstream pull request is read and no branch is promoted
+{"reparents": [], "to_summarize": []}
+no upstream is named, so the clone's own remote is the base: no upstream pull request is read and no branch is promoted
+**Maintenance pass:** success
+nothing to do
+
+### The fork's base
+
+`origin/main`: already-current at `fddea07b7e1b951e403f4777914b1fd49738fb7d`
+
+Full report: `scratch/solo/.git/basstler/maintenance-report.json`
+origin/main	already-current	fddea07b7e1b951e403f4777914b1fd49738fb7d
+[exit 0]

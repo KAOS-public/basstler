@@ -93,3 +93,23 @@ called done are not there and how to try one that is (three questions, all right
 - One person writes the promises and the verdicts; (b) is the check on that.
 - A promise tried in a scratch repository can still fail against the real GitHub.
 - Items a plan never named are not in the 143.
+
+## Notes added later
+
+**23 December 2026, after the method half, before the count half is counted.**
+
+- Of cases 1 to 30, 26 work, 2 hold in part (21, 28), 1 was taken back (20) and 1 needs Windows (6).
+- The causes for (c), named with only those two failures and three smaller leftovers to go by:
+  1. *left over*: cut from the item while it was being built, and never taken up again;
+  2. *nothing keeps it*: no check fails when later code breaks it;
+  3. *outdated words*: a help text, message or document still describes what was before;
+  4. *no way in*: it is there, but the place a user looks does not lead there. This one was
+     not met yet; it is a guess.
+- Rival 2's pattern: the pull request adds, in a test file, a line matching
+  `\bmain\(|sys\.executable|"sh", "-c"|"-m",`. An item without a pull request is suspect.
+- Cases 44, 49 and 52 of the count half were tried by chance with the method half, on pages
+  and passes they share. The method did not change after that.
+- How a try is carried out: basstler from `main` in an empty home folder, with scratch
+  repositories behind a stand-in for GitHub that answers its addresses and serves git, so the
+  real commands run and nothing leaves the machine.
+- A smaller fault met on the way, outside the promise, is a *finding*, not a failure.

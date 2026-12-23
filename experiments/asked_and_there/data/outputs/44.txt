@@ -1,0 +1,55 @@
+$ py -m basstler.maintenance run-report | head -12
+**Maintenance pass:** success
+5 pushed, 1 upstream links recorded, 1 failing checks
+
+### Upstream pull requests waiting to be created - the link is under ## Promote in each description
+
+- [#1](https://github.com/scratch-owner/project/pull/1) Add the a feature - `feat-a`
+
+### The fork's base
+
+`origin/main`: pushed at `a746087bd09174965659bd095e508e8352cd3244`
+
+### Landed but still open
+[exit 0]
+$ py -m basstler.maintenance run-report | head -12
+**Maintenance pass:** success
+5 pushed, 1 upstream links recorded, 1 failing checks
+
+### Upstream pull requests waiting to be created - the link is under ## Promote in each description
+
+- [#1](https://github.com/scratch-owner/project/pull/1) Add the a feature - `feat-a`
+
+### The fork's base
+
+`origin/main`: pushed at `3fbc3907027466f06ed35637e32a4177398b9d8d`
+
+### Landed but still open
+[exit 0]
+$ py -m basstler.maintenance run-report | head -12
+**Maintenance pass:** success
+5 pushed, 1 upstream links recorded, 1 failing checks
+
+### Upstream pull requests waiting to be created - the link is under ## Promote in each description
+
+- [#1](https://github.com/scratch-owner/project/pull/1) Add the a feature - `feat-a`
+
+### The fork's base
+
+`origin/main`: pushed at `fddea07b7e1b951e403f4777914b1fd49738fb7d`
+
+### Landed but still open
+[exit 0]
+$ git log --oneline --merges origin/main..origin/feat-a; git log --oneline --graph origin/feat-b | head
+6494f48 Merge origin/main into feat-a
+*   50223c2 Merge origin/feat-a into feat-b
+|\
+| *   6494f48 Merge origin/main into feat-a
+| |\
+| | * fddea07 Upstream 3
+| | * 3fbc390 Upstream 2
+| | * a746087 Upstream 1
+| | * 61858f9 Add landed-one
+* | | 9053ebb Add feat-b
+|/ /
+[exit 0]

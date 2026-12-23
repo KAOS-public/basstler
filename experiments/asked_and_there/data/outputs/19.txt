@@ -1,0 +1,18 @@
+$ $BASSTLER_PLUGIN_ROOT/hooks/session-start.sh < /dev/null 2>&1 | grep -a 'dependencies\|environments'; ls -d ~/.local/share/basstler/environments/*/
+  dependencies:    created ~/environments/gone-276827209 and installed basstler into it
+  environments:    none removed
+    plan_site: scratch-owner/solo stores no PLAN_SITE_TOKEN secret, so its dispatch runs gh with an empty GH_TOKEN; it has no dispatch run on 'claude/personal-notes' - store the token with: gh secret set PLAN_SITE_TOKEN --repo scratch-owner/solo - for what is left, run: ~/environments/gone-276827209
+~/environments/closed-3290749527/
+~/environments/gone-276827209/
+~/environments/project-3392978767/
+~/environments/solo-2595030421/
+[exit 0]
+$ echo 'the project directory gone is deleted'; $BASSTLER_PLUGIN_ROOT/hooks/session-start.sh < /dev/null 2>&1 | grep -a 'dependencies\|environments'; ls -d ~/.local/share/basstler/environments/*/
+the project directory gone is deleted
+  dependencies:    already installed in ~/environments/project-3392978767
+  environments:    removed ~/environments/gone-276827209 - their projects are gone
+    plan_site: scratch-owner/project stores no PLAN_SITE_TOKEN secret, so its dispatch runs gh with an empty GH_TOKEN; it has no dispatch run on 'claude/personal-notes' - store the token with: gh secret set PLAN_SITE_TOKEN --repo scratch-owner/project - for what is left, run: ~/environments/project-
+~/environments/closed-3290749527/
+~/environments/project-3392978767/
+~/environments/solo-2595030421/
+[exit 0]
