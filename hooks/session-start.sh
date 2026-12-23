@@ -171,7 +171,7 @@ ever saved.
 -->
 <!-- BEGIN-PERSONAL-NOTES -->
 HEADER
-  git show "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" >> "${OUTPUT_FILE}"
+  saved_notes_text "${NOTES_PATH}" >> "${OUTPUT_FILE}"
   echo "<!-- END-PERSONAL-NOTES -->" >> "${OUTPUT_FILE}"
   WROTE_ANYTHING=1
   SUMMARY_NOTES="loaded from '${NOTES_BRANCH}' (${NOTES_PATH}) on '${SHOWN_NOTES_REMOTE}'"
@@ -211,7 +211,7 @@ ${PLAN_SIZE_LIMITS_MODULE}. Edit between the markers, then run
 <!-- BEGIN-PR-PROGRESS -->
 PROGRESS_HEADER
   if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PROGRESS_PATH}" 2>/dev/null; then
-    git show "${PERSONAL_NOTES_REFERENCE}:${PROGRESS_PATH}" >> "${OUTPUT_FILE}"
+    saved_notes_text "${PROGRESS_PATH}" >> "${OUTPUT_FILE}"
     SUMMARY_PROGRESS="loaded for branch '${CURRENT_BRANCH}' (${PROGRESS_PATH})"
   else
     cat <<'SCAFFOLD' >> "${OUTPUT_FILE}"
