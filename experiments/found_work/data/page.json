@@ -1,0 +1,77 @@
+{
+ "introduction": "Each card is one commit that applies to today's main alone; its test fails without the change and passes with it. Read the line \"Today\", open the change if you want to, and press one button. The first cards are the ones two readers called the most useful. Your answers stay in this browser until you copy them at the end.",
+ "cards": {
+  "03": {
+   "goes_wrong": "A plan with an item that leaves its id out, which is allowed, can be saved once; every later save ends in a traceback.",
+   "see_it": "Save a plan with an item that has a branch and no id, then change its roadmap and save again.",
+   "how_often": "Never seen: 0 of 463 plan items leave their id out today.",
+   "remark": ""
+  },
+  "05": {
+   "goes_wrong": "A pull request description that was edited on GitHub's website gets a second promotion section instead of an updated one.",
+   "see_it": "Edit the description of a pull request that has a promotion section on github.com, then run the maintenance pass.",
+   "how_often": "Never seen: 0 of 533 pull requests hold two such sections.",
+   "remark": ""
+  },
+  "07": {
+   "goes_wrong": "After plan A is checked for updates, checking plan B says \"No changes.\" although B changed.",
+   "see_it": "Run plan-updates-since.sh for one plan and then for a second plan that changed.",
+   "how_often": "On 53 of the 55 days on which any plan changed, more than one did; how often somebody checks two plans in a row is recorded nowhere.",
+   "remark": ""
+  },
+  "08": {
+   "goes_wrong": "Opening a plan item can wait for ever when GitHub does not answer, or end in a traceback after the branch was already pushed.",
+   "see_it": "Lose the connection between the push and the creation of the pull request; the new test does that.",
+   "how_often": "Not known: a hang or a traceback is recorded nowhere, and no branch left behind by one was found.",
+   "remark": ""
+  },
+  "09": {
+   "goes_wrong": "A pull request with more than 100 review threads can be called ready to merge although some open threads were never read.",
+   "see_it": "Any pull request with over 100 threads whose open ones come after the first 100.",
+   "how_often": "Once: 1 of 533 pull requests (#215) has more than 100 threads.",
+   "remark": ""
+  },
+  "10": {
+   "goes_wrong": "The report on an upstream pull request leaves out failed checks beyond the first 100.",
+   "see_it": "Run the upstream review report on a pull request with more than 100 checks.",
+   "how_often": "Never here: 0 of 533 pull requests have that many checks. A larger upstream project may.",
+   "remark": "Waits for the owner: it changes the recorded GitHub answers that existing tests read."
+  },
+  "11": {
+   "goes_wrong": "The stack check reports a conflict for a branch that is simply not there, so you look for a conflict that does not exist.",
+   "see_it": "Run `basstler stack check` in a checkout that has not fetched the branches.",
+   "how_often": "0 of 122 open pull requests lack their branch on GitHub; in a checkout that has not fetched them, every one is reported wrongly.",
+   "remark": ""
+  },
+  "12": {
+   "goes_wrong": "A new feature or a breaking change that lands in a batch is released as a mere patch, because the release never looks at the labels inside the batch.",
+   "see_it": "Land a pull request labelled release:minor inside a landing batch and look at the next version.",
+   "how_often": "About to happen: 4 batches brought in 45 pull requests on the day it was found, and 56 of 118 open pull requests carry a release label.",
+   "remark": ""
+  },
+  "13": {
+   "goes_wrong": "In a cloud session, asking whether an older pull request conflicts ends in an error instead of an answer, and the item brief crashes with it.",
+   "see_it": "In a clone of the latest 50 commits, run `basstler.sh stack merge-probe` for an old pull request.",
+   "how_often": "13 of 122 open pull requests, and all 13 do conflict.",
+   "remark": ""
+  },
+  "14": {
+   "goes_wrong": "A plan item that already has a branch cannot be moved to another plan: both orders of saving the two plans are refused.",
+   "see_it": "Try to move an item that has a branch, and on which another plan's item depends, as the plan schema describes.",
+   "how_often": "63 items were moved by hand between plans in 21 saves; 8 of them had a branch. None with a branch since both refusals exist.",
+   "remark": "The largest change here: a new command, `release:minor`."
+  },
+  "15": {
+   "goes_wrong": "The brief of a plan item says \"clean\" for a pull request that nothing has tested.",
+   "see_it": "Run plan.item_brief for an item whose pull request has no checks on its latest commit.",
+   "how_often": "Happening now: 6 of 128 open pull requests have no check on their latest commit; three of them are plan items that were called clean.",
+   "remark": ""
+  },
+  "16": {
+   "goes_wrong": "When a formatting, lint, documentation or install step fails, the upstream review report quotes only \"Process completed with exit code 1.\", not what went wrong.",
+   "see_it": "Read the report on a pull request whose formatting check failed.",
+   "how_often": "109 of 525 logs of failed jobs in this repository.",
+   "remark": ""
+  }
+ }
+}
