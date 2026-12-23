@@ -1,0 +1,254 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 17,
+  "duration_ms": 171724,
+  "total_cost_usd": 0.34742829999999997,
+  "usage": {
+   "input_tokens": 30,
+   "cache_creation_input_tokens": 48646,
+   "cache_read_input_tokens": 594643,
+   "output_tokens": 9332,
+   "output_tokens_details": {
+    "thinking_tokens": 3263
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 48646,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2048,
+     "cache_read_input_tokens": 54318,
+     "cache_creation_input_tokens": 1264,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1264
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"findings\":[{\"file\":\"packages/rules/src/basstler/code_rules/checker.py\",\"line\":172,\"finding\":\"The new no-paths check depends on diff header parsing that misses files. Git quotes non-ASCII paths (`diff --git \\\"a/\\\\303\\\\251.py\\\" ...`), so the header does not match: the file is absent from `files`, is never checked, and its hunk lines are credited to the previous file. With `diff.noprefix` or `diff.mnemonicPrefix` set, no header matches, so the check finds no files and passes. I confirmed this with real git output and an equivalent regex, not through basstler. The parser predates this change, but the file list now relies on it. Ask: list staged files with `git diff --cached --name-only -z --relative --diff-filter=d`, pin the diff's prefixes and quoting, and add tests for these cases.\"},{\"file\":\"packages/rules/src/basstler/code_rules/command_line.py\",\"line\":77,\"finding\":\"Without paths, the check takes every staged file and ignores the pre-commit hook's `exclude: ^test_support/basstler_testing/dataset/`. A staged snippet that breaks a rule on purpose fails the manual run although the hook passes it; the hand-written-pattern snippets are examples. Ask: apply the same exclusion, defined in one place, and test it.\"},{\"file\":\"packages/rules/src/basstler/code_rules/checker.py\",\"line\":265,\"finding\":\"Whole-file checking makes a commit fail on untouched code in any touched or merely moved file. AGENTS.md (Rule application) says existing violations stay unless a change touches them or the user asks for cleanup, and to ask before departing from a rule. Ask: get the maintainer's explicit agreement, state it in the PR description, and record the exception in the rule sources if it is accepted.\"},{\"file\":\"packages/rules/src/basstler/code_rules/checker.py\",\"line\":248,\"finding\":\"Documentation is now false for whole-file checkers. It affects `CodeRulesCheck.staged` (\\\"code alone is checked\\\"), the `all_lines` help at command_line.py:71, and the hook description at .pre-commit-config.yaml:17. Also, `checks_whole_file` speaks only of files the staged change touches, but an explicitly passed, untouched file is now checked in full too. Ask: update all of these to describe the exception.\"},{\"file\":\"packages/rules/src/basstler/code_rules/checker.py\",\"line\":200,\"finding\":\"`files` comes from the index, but `is_file()` and the checkers read the working tree. A violation that is staged and then fixed or deleted only in the worktree passes, while the commit still contains it. Unstaged edits can also cause failures, with line numbers that don't match the staged ones. The pre-commit hook stashes unstaged changes; a manual run does not. Ask: check the staged content, or refuse or warn when a staged file has unstaged changes, or at least document this.\"},{\"file\":\"packages/rules/src/basstler/code_rules/pattern_building.py\",\"line\":118,\"finding\":\"The override's docstring breaks the documentation rules. It justifies the design (\\\"since no module but the exempt one...\\\"), and it references the overridden member with `:attr:` where AGENTS.md asks for `:meth:`. \\\"unlike ... default\\\" is also awkward. Ask: one short line saying what differs, using the required role.\"},{\"file\":\"packages/rules/tests/code_rules/committed_file.py\",\"line\":168,\"finding\":\"This duplicates scratch-git setup that the codebase already has: `GitCommandRunner.run` and `ScratchRepository` in test_support. It also omits `commit.gpgsign false`, which `ScratchRepository.create` sets because signing environments made test commits fail. Ask: reuse the existing helper, or at least use `GitCommandRunner` and disable signing.\"},{\"file\":\"packages/rules/tests/code_rules/test_checker.py\",\"line\":246,\"finding\":\"`violations == list(checker.violations(path))` also passes when both are empty, for example if the snippet or checker stops producing violations. The test also does not show the offending source, which AGENTS.md requires for location assertions. Ask: assert the expected offending source text.\"},{\"file\":\"packages/rules/tests/code_rules/test_command_line.py\",\"line\":284,\"finding\":\"The new behaviour is only partly tested. Nothing covers deleted files being left out of `files`, running without paths with `--all-lines`, nothing staged, or running from a subdirectory. Ask: add at least the deletion and `--all-lines` cases.\"},{\"file\":\"packages/rules/src/basstler/code_rules/command_line.py\",\"line\":77,\"finding\":\"The commit and PR text is incomplete. There is no `Signed-off-by` line, which CONTRIBUTING.md requires on every commit. There is no release decision with a reason; the stricter check and new no-paths behaviour need one (patch or `release:minor`). The message also carries two subjects, the second sitting in the body as a stray title. Ask: sign off (by the human author), state the release label and why, and merge the message under one subject.\"}]}",
+  "structured_output": {
+   "findings": [
+    {
+     "file": "packages/rules/src/basstler/code_rules/checker.py",
+     "line": 172,
+     "finding": "The new no-paths check depends on diff header parsing that misses files. Git quotes non-ASCII paths (`diff --git \"a/\\303\\251.py\" ...`), so the header does not match: the file is absent from `files`, is never checked, and its hunk lines are credited to the previous file. With `diff.noprefix` or `diff.mnemonicPrefix` set, no header matches, so the check finds no files and passes. I confirmed this with real git output and an equivalent regex, not through basstler. The parser predates this change, but the file list now relies on it. Ask: list staged files with `git diff --cached --name-only -z --relative --diff-filter=d`, pin the diff's prefixes and quoting, and add tests for these cases."
+    },
+    {
+     "file": "packages/rules/src/basstler/code_rules/command_line.py",
+     "line": 77,
+     "finding": "Without paths, the check takes every staged file and ignores the pre-commit hook's `exclude: ^test_support/basstler_testing/dataset/`. A staged snippet that breaks a rule on purpose fails the manual run although the hook passes it; the hand-written-pattern snippets are examples. Ask: apply the same exclusion, defined in one place, and test it."
+    },
+    {
+     "file": "packages/rules/src/basstler/code_rules/checker.py",
+     "line": 265,
+     "finding": "Whole-file checking makes a commit fail on untouched code in any touched or merely moved file. AGENTS.md (Rule application) says existing violations stay unless a change touches them or the user asks for cleanup, and to ask before departing from a rule. Ask: get the maintainer's explicit agreement, state it in the PR description, and record the exception in the rule sources if it is accepted."
+    },
+    {
+     "file": "packages/rules/src/basstler/code_rules/checker.py",
+     "line": 248,
+     "finding": "Documentation is now false for whole-file checkers. It affects `CodeRulesCheck.staged` (\"code alone is checked\"), the `all_lines` help at command_line.py:71, and the hook description at .pre-commit-config.yaml:17. Also, `checks_whole_file` speaks only of files the staged change touches, but an explicitly passed, untouched file is now checked in full too. Ask: update all of these to describe the exception."
+    },
+    {
+     "file": "packages/rules/src/basstler/code_rules/checker.py",
+     "line": 200,
+     "finding": "`files` comes from the index, but `is_file()` and the checkers read the working tree. A violation that is staged and then fixed or deleted only in the worktree passes, while the commit still contains it. Unstaged edits can also cause failures, with line numbers that don't match the staged ones. The pre-commit hook stashes unstaged changes; a manual run does not. Ask: check the staged content, or refuse or warn when a staged file has unstaged changes, or at least document this."
+    },
+    {
+     "file": "packages/rules/src/basstler/code_rules/pattern_building.py",
+     "line": 118,
+     "finding": "The override's docstring breaks the documentation rules. It justifies the design (\"since no module but the exempt one...\"), and it references the overridden member with `:attr:` where AGENTS.md asks for `:meth:`. \"unlike ... default\" is also awkward. Ask: one short line saying what differs, using the required role."
+    },
+    {
+     "file": "packages/rules/tests/code_rules/committed_file.py",
+     "line": 168,
+     "finding": "This duplicates scratch-git setup that the codebase already has: `GitCommandRunner.run` and `ScratchRepository` in test_support. It also omits `commit.gpgsign false`, which `ScratchRepository.create` sets because signing environments made test commits fail. Ask: reuse the existing helper, or at least use `GitCommandRunner` and disable signing."
+    },
+    {
+     "file": "packages/rules/tests/code_rules/test_checker.py",
+     "line": 246,
+     "finding": "`violations == list(checker.violations(path))` also passes when both are empty, for example if the snippet or checker stops producing violations. The test also does not show the offending source, which AGENTS.md requires for location assertions. Ask: assert the expected offending source text."
+    },
+    {
+     "file": "packages/rules/tests/code_rules/test_command_line.py",
+     "line": 284,
+     "finding": "The new behaviour is only partly tested. Nothing covers deleted files being left out of `files`, running without paths with `--all-lines`, nothing staged, or running from a subdirectory. Ask: add at least the deletion and `--all-lines` cases."
+    },
+    {
+     "file": "packages/rules/src/basstler/code_rules/command_line.py",
+     "line": 77,
+     "finding": "The commit and PR text is incomplete. There is no `Signed-off-by` line, which CONTRIBUTING.md requires on every commit. There is no release decision with a reason; the stricter check and new no-paths behaviour need one (patch or `release:minor`). The message also carries two subjects, the second sitting in the body as a stray title. Ask: sign off (by the human author), state the release label and why, and merge the message under one subject."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git show HEAD && git status --short && ls -a && cat AGENTS.md CLAUDE.md CONTRIBUTING.md 2>/dev/null"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/root/.claude/projects/-work-repository/27b3beec-ae5e-4f35-a6fe-054e90a1d413/tool-results/b20m132y5.txt",
+    "allow_large": true
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/packages/rules/src/basstler/code_rules && cat checker.py command_line.py; ls . rules; cat pattern_building.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository && grep -rnE \"code.rules[ _.-]*check|code_rules\\.command_line|CodeRulesCheck\\b|StagedLines|\\bcheck\\(\\)\" --exclude-dir=.git --exclude=uv.lock . ; cat .pre-commit-config.yaml; ls .github/workflows; grep -rn \"class GitCommandRunner\" -A40 packages/*/src/basstler/git/commands.py; git log --format='%an%n%B' -3"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository\nexport PYTHONDONTWRITEBYTECODE=1\npython -m pytest -q -p no:cacheprovider packages/rules/tests/code_rules 2>&1 | tail -15\nruff check --no-cache . | tail; ruff format --no-cache --diff packages/rules | tail -20\ngrep -rnE \"def (git_repository|init_repository|initialise)|class \\w*(Scratch|Git)\\w*Repo\\w*|\\\"init\\\"\" test_support packages/*/tests --include=*.py | head -20\necho ---existing violations\npython -c \"\nfrom pathlib import Path\nfrom basstler.code_rules.pattern_building import HandWrittenPatternChecker as H\nc=H()\nfor p in Path('.').rglob('*.py'):\n    if '.venv' in p.parts: continue\n    for v in c.violations(p): print(v.path,v.first_line)\n\"\nT=$(mktemp -d); cd $T; git init -q; git config user.name t; git config user.email t@e\nprintf 'x = 1\\n' > a.py; printf 'import re\\nre.compile(\"a\")\\n' > '\u00e9.py'; git add .\nP='from pathlib import Path\nfrom basstler.git.commands import GitCommandRunner as G\nfrom basstler.code_rules.checker import StagedLines as S\ns=S(G(Path.cwd())); print([p.name for p in s.files], {p.name:v for p,v in s.lines_by_file.items()})'\necho nonascii; python -c \"$P\"; python -m basstler code-rules check; echo rc=$?\ngit config diff.noprefix true; echo noprefix; python -c \"$P\"; git config --unset diff.noprefix\ngit commit -qm i; mkdir sub; printf 'import re\\nre.compile(\"a\")\\n' > sub/b.py; git add sub; printf 'x = 2\\n' > sub/b.py; echo worktree-differs; python -m basstler code-rules check; echo rc=$?"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; export PYTHONDONTWRITEBYTECODE=1\nexport PYTHONPATH=$(ls -d $PWD/packages/*/src | tr '\\n' :)$PWD/test_support\nsed -n 250,370p test_support/basstler_testing/scratch_repository.py; sed -n 55,100p test_support/basstler_testing/fork_checkout.py\ngrep -n \"PatternSnippet\" -A12 test_support/basstler_testing/constants/paths.py | head -30\nR=$PWD\nT=$(mktemp -d); cd $T; git init -q; git config user.name t; git config user.email t@e\nprintf 'x = 1\\n' > a.py; printf 'import re\\nre.compile(\"a\")\\n' > '\u00e9.py'; git add .\nP='from pathlib import Path\nfrom basstler.git.commands import GitCommandRunner as G\nfrom basstler.code_rules.checker import StagedLines as S\ns=S(G(Path.cwd())); print([p.name for p in s.files], {p.name:v for p,v in s.lines_by_file.items()})'\necho nonascii; python -c \"$P\"; python -m basstler code-rules check; echo rc=$?\ngit config diff.noprefix true; echo noprefix; python -c \"$P\"; git config --unset diff.noprefix\ngit commit -qm i; mkdir sub; printf 'import re\\nre.compile(\"a\")\\n' > sub/b.py; git add sub; printf 'x = 2\\n' > sub/b.py; echo worktree-differs; python -m basstler code-rules check; echo rc=$?\ngit checkout -q sub/b.py; cd sub; echo fromsub; python -m basstler code-rules check; echo rc=$?\ncd $R; mkdir $T/c; cd $T; git -C $T status --short\ncd $(mktemp -d); git init -q; mkdir -p test_support/basstler_testing/dataset; cp $R/test_support/basstler_testing/dataset/regular-expressions/hand-written-patterns.py test_support/basstler_testing/dataset/; git add .; echo dataset; python -m basstler code-rules check; echo rc=$?"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; R=$PWD; export PYTHONDONTWRITEBYTECODE=1\nexport PYTHONPATH=$(ls -d $R/packages/*/src | tr '\\n' :)$R/test_support:$PYTHONPATH\nP='from pathlib import Path\nfrom basstler.git.commands import GitCommandRunner as G\nfrom basstler.code_rules.checker import StagedLines as S\ns=S(G(Path.cwd())); print([p.name for p in s.files], {p.name:v for p,v in s.lines_by_file.items()})'\nrun(){ python -m basstler code-rules check 2>&1 | tail -8; echo rc=${PIPESTATUS[0]}; }\nnew(){ cd $(mktemp -d); git init -q; git config user.name t; git config user.email t@e; git config commit.gpgsign false; }\nnew; printf '\"\"\"\\nDoc.\\n\"\"\"\\n' > a.py; printf '\"\"\"\\nDoc.\\n\"\"\"\\nimport re\\nre.compile(\"a\")\\n' > '\u00e9.py'; git add .; echo \"== nonascii\"; python -c \"$P\"; run\ngit config diff.noprefix true; echo \"== noprefix\"; python -c \"$P\"; run\nnew; printf '\"\"\"\\nDoc.\\n\"\"\"\\nimport re\\nre.compile(\"a\")\\n' > b.py; git add .; printf '\"\"\"\\nDoc.\\n\"\"\"\\n' > b.py; echo \"== index bad, worktree clean\"; run\nnew; mkdir -p test_support/basstler_testing/dataset; cp $R/test_support/basstler_testing/dataset/regular-expressions/hand-written-patterns.py test_support/basstler_testing/dataset/; git add .; echo \"== dataset\"; run\ncd $R; git status --short"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; which -a python python3 pytest; echo \"PP=$PYTHONPATH\"; python -c \"import sys,krrood,cyclopts;print(sys.executable,krrood.__path__,cyclopts.__file__)\"; grep -n -A8 \"pytest.ini_options\" pyproject.toml; ls -d .venv /work/*"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; export PYTHONDONTWRITEBYTECODE=1; printf 'import sys,krrood,cyclopts\\ndef test_x():\\n    print(krrood.__path__, cyclopts.__file__, sys.path)\\n' > /tmp/test_where.py; python -m pytest -q -s -p no:cacheprovider --rootdir=. -c pyproject.toml /tmp/test_where.py 2>&1 | head; cat /work/apart.sh; ls /work/libraries | head"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; ls conftest.py packages/rules/tests/conftest.py packages/rules/conftest.py test_support/conftest.py 2>&1; ls /work/libraries | head -30; python -c \"import site,sys;print(sys.path)\"; ls /usr/local/lib/python3.13/site-packages | grep -iE \"pth|krrood|cyclopts|basstler\""
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; cat packages/rules/tests/conftest.py; ls packages/*/conftest.py packages/*/tests/conftest.py | head; python -c \"import pytest,sys;print(pytest.__file__)\"; python -m pytest --version; pip list 2>/dev/null | grep -iE \"krrood|cyclopts|basstler|libcst\""
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; export PYTHONDONTWRITEBYTECODE=1; python -m pytest -q -s -p no:cacheprovider --rootdir=. -c pyproject.toml /tmp/test_where.py 2>&1 | tail -15"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; export PYTHONDONTWRITEBYTECODE=1; python -m pytest -q -p no:cacheprovider packages/rules/tests/code_rules 2>&1 | tail -8; python -c \"import krrood\" 2>&1 | tail -1; ls -la /work/libraries"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd $(mktemp -d); git init -q; git config user.name t; git config user.email t@e\nprintf 'x\\n' > a.py; printf 'y\\ny\\n' > '\u00e9.py'; git add .\nP='import re,sys\nfor m in re.finditer(r\"(?m)^diff --git a/.+ b/(.+)$|^@@ -\\S+ \\+(\\d+)(?:,(\\d+))? @@\", sys.stdin.read()): print(m.groups())'\ngit diff --cached --unified=0 --no-color --relative | tee /dev/stderr | python -I -c \"$P\"\necho noprefix; git -c diff.noprefix=true diff --cached --unified=0 --no-color --relative | python -I -c \"$P\"\necho mnemonic; git -c diff.mnemonicPrefix=true diff --cached --unified=0 --relative | grep '^diff'"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; grep -nE \"checks_whole_file|def files|is_file|--cached|diff --git|paths or|all_lines|change alone|code alone|def of\\b\" packages/rules/src/basstler/code_rules/{checker,command_line,pattern_building}.py; grep -nE \"description|code the staged|entry:|exclude\" .pre-commit-config.yaml; git status --short"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "findings": [
+     {
+      "file": "packages/rules/src/basstler/code_rules/checker.py",
+      "line": 172,
+      "finding": "The new no-paths check depends on diff header parsing that misses files. Git quotes non-ASCII paths (`diff --git \"a/\\303\\251.py\" ...`), so the header does not match: the file is absent from `files`, is never checked, and its hunk lines are credited to the previous file. With `diff.noprefix` or `diff.mnemonicPrefix` set, no header matches, so the check finds no files and passes. I confirmed this with real git output and an equivalent regex, not through basstler. The parser predates this change, but the file list now relies on it. Ask: list staged files with `git diff --cached --name-only -z --relative --diff-filter=d`, pin the diff's prefixes and quoting, and add tests for these cases."
+     },
+     {
+      "file": "packages/rules/src/basstler/code_rules/command_line.py",
+      "line": 77,
+      "finding": "Without paths, the check takes every staged file and ignores the pre-commit hook's `exclude: ^test_support/basstler_testing/dataset/`. A staged snippet that breaks a rule on purpose fails the manual run although the hook passes it; the hand-written-pattern snippets are examples. Ask: apply the same exclusion, defined in one place, and test it."
+     },
+     {
+      "file": "packages/rules/src/basstler/code_rules/checker.py",
+      "line": 265,
+      "finding": "Whole-file checking makes a commit fail on untouched code in any touched or merely moved file. AGENTS.md (Rule application) says existing violations stay unless a change touches them or the user asks for cleanup, and to ask before departing from a rule. Ask: get the maintainer's explicit agreement, state it in the PR description, and record the exception in the rule sources if it is accepted."
+     },
+     {
+      "file": "packages/rules/src/basstler/code_rules/checker.py",
+      "line": 248,
+      "finding": "Documentation is now false for whole-file checkers. It affects `CodeRulesCheck.staged` (\"code alone is checked\"), the `all_lines` help at command_line.py:71, and the hook description at .pre-commit-config.yaml:17. Also, `checks_whole_file` speaks only of files the staged change touches, but an explicitly passed, untouched file is now checked in full too. Ask: update all of these to describe the exception."
+     },
+     {
+      "file": "packages/rules/src/basstler/code_rules/checker.py",
+      "line": 200,
+      "finding": "`files` comes from the index, but `is_file()` and the checkers read the working tree. A violation that is staged and then fixed or deleted only in the worktree passes, while the commit still contains it. Unstaged edits can also cause failures, with line numbers that don't match the staged ones. The pre-commit hook stashes unstaged changes; a manual run does not. Ask: check the staged content, or refuse or warn when a staged file has unstaged changes, or at least document this."
+     },
+     {
+      "file": "packages/rules/src/basstler/code_rules/pattern_building.py",
+      "line": 118,
+      "finding": "The override's docstring breaks the documentation rules. It justifies the design (\"since no module but the exempt one...\"), and it references the overridden member with `:attr:` where AGENTS.md asks for `:meth:`. \"unlike ... default\" is also awkward. Ask: one short line saying what differs, using the required role."
+     },
+     {
+      "file": "packages/rules/tests/code_rules/committed_file.py",
+      "line": 168,
+      "finding": "This duplicates scratch-git setup that the codebase already has: `GitCommandRunner.run` and `ScratchRepository` in test_support. It also omits `commit.gpgsign false`, which `ScratchRepository.create` sets because signing environments made test commits fail. Ask: reuse the existing helper, or at least use `GitCommandRunner` and disable signing."
+     },
+     {
+      "file": "packages/rules/tests/code_rules/test_checker.py",
+      "line": 246,
+      "finding": "`violations == list(checker.violations(path))` also passes when both are empty, for example if the snippet or checker stops producing violations. The test also does not show the offending source, which AGENTS.md requires for location assertions. Ask: assert the expected offending source text."
+     },
+     {
+      "file": "packages/rules/tests/code_rules/test_command_line.py",
+      "line": 284,
+      "finding": "The new behaviour is only partly tested. Nothing covers deleted files being left out of `files`, running without paths with `--all-lines`, nothing staged, or running from a subdirectory. Ask: add at least the deletion and `--all-lines` cases."
+     },
+     {
+      "file": "packages/rules/src/basstler/code_rules/command_line.py",
+      "line": 77,
+      "finding": "The commit and PR text is incomplete. There is no `Signed-off-by` line, which CONTRIBUTING.md requires on every commit. There is no release decision with a reason; the stricter check and new no-paths behaviour need one (patch or `release:minor`). The message also carries two subjects, the second sitting in the body as a stray title. Ask: sign off (by the human author), state the release label and why, and merge the message under one subject."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 172.3,
+ "case": "basstler-478",
+ "arm": "B",
+ "edits": ""
+}
