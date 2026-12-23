@@ -1,0 +1,444 @@
+##### plain-imports-sorted
+=== base app.py
+import sys
+import os
+
+print(os.sep, sys.argv)
+=== head app.py
+import os
+import sys
+
+print(os.sep, sys.argv)
+##### from-imports-sorted
+=== base app.py
+from pathlib import Path
+from dataclasses import dataclass
+
+print(Path, dataclass)
+=== head app.py
+from dataclasses import dataclass
+from pathlib import Path
+
+print(Path, dataclass)
+##### names-in-one-line-sorted
+=== base app.py
+from dataclasses import replace, dataclass, field
+
+print(replace, dataclass, field)
+=== head app.py
+from dataclasses import dataclass, field, replace
+
+print(replace, dataclass, field)
+##### two-lines-merged
+=== base app.py
+from dataclasses import dataclass
+from dataclasses import field
+
+print(dataclass, field)
+=== head app.py
+from dataclasses import dataclass, field
+
+print(dataclass, field)
+##### one-line-split
+=== base app.py
+from dataclasses import dataclass, field
+
+print(dataclass, field)
+=== head app.py
+from dataclasses import dataclass
+from dataclasses import field
+
+print(dataclass, field)
+##### plain-imports-split
+=== base app.py
+import os, sys
+
+print(os.sep, sys.argv)
+=== head app.py
+import os
+import sys
+
+print(os.sep, sys.argv)
+##### names-spread-over-lines
+=== base app.py
+from dataclasses import dataclass, field, replace
+
+print(replace, dataclass, field)
+=== head app.py
+from dataclasses import (
+    dataclass,
+    field,
+    replace,
+)
+
+print(replace, dataclass, field)
+##### unused-import-removed
+=== base app.py
+import json
+import os
+
+print(os.sep)
+=== head app.py
+import os
+
+print(os.sep)
+##### unused-name-removed-from-a-line
+=== base app.py
+from dataclasses import dataclass, field
+
+print(dataclass)
+=== head app.py
+from dataclasses import dataclass
+
+print(dataclass)
+##### import-added
+=== base app.py
+import os
+
+print(os.sep)
+=== head app.py
+import json
+import os
+
+print(os.sep)
+##### repeated-line-removed
+=== base app.py
+import os
+import sys
+import os
+
+print(os.sep, sys.argv)
+=== head app.py
+import os
+import sys
+
+print(os.sep, sys.argv)
+##### modules-of-one-package-sorted
+=== base app.py
+import os
+import concurrent.futures
+import concurrent
+
+print(os.sep, concurrent.futures.Future)
+=== head app.py
+import concurrent
+import concurrent.futures
+import os
+
+print(os.sep, concurrent.futures.Future)
+##### imports-under-another-name-sorted
+=== base app.py
+import sys as system
+from os import sep as separator
+
+print(system, separator)
+=== head app.py
+from os import sep as separator
+import sys as system
+
+print(system, separator)
+##### relative-imports-sorted
+=== base app.py
+from .words import word
+from .numbers import number
+
+print(word, number)
+=== head app.py
+from .numbers import number
+from .words import word
+
+print(word, number)
+##### imports-grouped-under-comments
+=== base app.py
+from basstler.text_file import TextFile
+import os
+
+print(os.sep, TextFile)
+=== head app.py
+import os
+
+from basstler.text_file import TextFile
+
+print(os.sep, TextFile)
+##### sorted-below-the-future-import
+=== base app.py
+from __future__ import annotations
+
+import sys
+from os import sep
+
+print(sep, sys.argv)
+=== head app.py
+from __future__ import annotations
+
+from os import sep
+import sys
+
+print(sep, sys.argv)
+##### moved-above-a-constant
+=== base app.py
+import os
+
+LIMIT = 3
+
+import json
+
+print(os.sep, json, LIMIT)
+=== head app.py
+import json
+import os
+
+LIMIT = 3
+
+print(os.sep, json, LIMIT)
+##### moved-above-a-function-that-does-not-use-it
+=== base app.py
+def double(number):
+    return number * 2
+
+
+import os
+
+print(os.sep, double(2))
+=== head app.py
+import os
+
+
+def double(number):
+    return number * 2
+
+
+print(os.sep, double(2))
+##### moved-above-a-function-that-uses-it
+=== base app.py
+def separator():
+    return os.sep
+
+
+import os
+
+print(separator())
+=== head app.py
+import os
+
+
+def separator():
+    return os.sep
+
+
+print(separator())
+##### moved-from-its-only-function-to-the-top
+=== base app.py
+import os
+
+
+def text(value):
+    import json
+
+    return json.dumps(value) + os.sep
+=== head app.py
+import json
+import os
+
+
+def text(value):
+    return json.dumps(value) + os.sep
+##### repeated-import-in-a-function-removed
+=== base app.py
+import json
+
+
+def text(value):
+    import json
+
+    return json.dumps(value)
+=== head app.py
+import json
+
+
+def text(value):
+    return json.dumps(value)
+##### imports-in-a-function-sorted
+=== base app.py
+def text(value):
+    import os
+    import json
+
+    return json.dumps(value) + os.sep
+=== head app.py
+def text(value):
+    import json
+    import os
+
+    return json.dumps(value) + os.sep
+##### imports-for-type-checkers-sorted
+=== base app.py
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from pathlib import Path
+    from decimal import Decimal
+
+
+def size(path: Path, scale: Decimal) -> int:
+    return 1
+=== head app.py
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from decimal import Decimal
+    from pathlib import Path
+
+
+def size(path: Path, scale: Decimal) -> int:
+    return 1
+##### moved-into-the-block-for-type-checkers
+=== base app.py
+from __future__ import annotations
+
+from decimal import Decimal
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+
+def size(path: Path, scale: Decimal) -> int:
+    return 1
+=== head app.py
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from decimal import Decimal
+    from pathlib import Path
+
+
+def size(path: Path, scale: Decimal) -> int:
+    return 1
+##### moved-out-of-the-block-for-type-checkers
+=== base app.py
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from decimal import Decimal
+    from pathlib import Path
+
+
+def size(path: Path, scale: Decimal) -> int:
+    return 1
+=== head app.py
+from __future__ import annotations
+
+from decimal import Decimal
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+
+def size(path: Path, scale: Decimal) -> int:
+    return 1
+##### sorted-around-a-fallback-import
+=== base app.py
+import sys
+import os
+
+try:
+    import tomllib
+except ImportError:
+    tomllib = None
+
+print(os.sep, sys.argv, tomllib)
+=== head app.py
+import os
+import sys
+
+try:
+    import tomllib
+except ImportError:
+    tomllib = None
+
+print(os.sep, sys.argv, tomllib)
+##### sorted-below-a-star-import
+=== base app.py
+from math import *
+import sys
+import os
+
+print(os.sep, sys.argv, pi)
+=== head app.py
+from math import *
+import os
+import sys
+
+print(os.sep, sys.argv, pi)
+##### unused-import-named-like-a-word-in-a-text
+=== base app.py
+import json
+import os
+
+print(os.sep, "written as json")
+=== head app.py
+import os
+
+print(os.sep, "written as json")
+##### unused-import-named-like-a-key
+=== base app.py
+import json
+import os
+
+print(os.sep, {"json": 1})
+=== head app.py
+import os
+
+print(os.sep, {"json": 1})
+##### unused-import-named-in-a-docstring
+=== base app.py
+"""Writes json."""
+
+import json
+import os
+
+print(os.sep)
+=== head app.py
+"""Writes json."""
+
+import os
+
+print(os.sep)
+##### unused-import-named-like-an-attribute
+=== base app.py
+import json
+import os
+
+
+def body(answer):
+    return answer.json() + os.sep
+=== head app.py
+import os
+
+
+def body(answer):
+    return answer.json() + os.sep
+##### unused-import-named-like-a-parameter
+=== base app.py
+import json
+import os
+
+
+def body(json):
+    return json + os.sep
+=== head app.py
+import os
+
+
+def body(json):
+    return json + os.sep

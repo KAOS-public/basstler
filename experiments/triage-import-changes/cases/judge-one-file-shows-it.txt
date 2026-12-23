@@ -1,0 +1,139 @@
+##### decorator-same-name-other-import
+=== base one.py
+def mark(f):
+    return f
+=== base two.py
+def mark(f):
+    return lambda: 9
+=== base app.py
+from one import mark
+
+
+@mark
+def f():
+    return 1
+=== head one.py
+def mark(f):
+    return f
+=== head two.py
+def mark(f):
+    return lambda: 9
+=== head app.py
+from two import mark
+
+
+@mark
+def f():
+    return 1
+=== probe
+import app;print(app.f())
+##### star-imports-swapped
+=== base one.py
+v = 1
+=== base two.py
+v = 2
+=== base app.py
+from one import *
+from two import *
+=== head one.py
+v = 1
+=== head two.py
+v = 2
+=== head app.py
+from two import *
+from one import *
+=== probe
+import app;print(app.v)
+##### star-replaces-explicit
+=== base one.py
+v = 1
+=== base two.py
+v = 2
+=== base app.py
+from one import *
+from two import v
+=== head one.py
+v = 1
+=== head two.py
+v = 2
+=== head app.py
+from two import v
+from one import *
+=== probe
+import app;print(app.v)
+##### star-import-hides-builtin
+=== base one.py
+a = 1
+
+
+def sum(x):
+    return 99
+=== base app.py
+from one import a
+
+
+def f():
+    return sum([a, 1])
+=== head one.py
+a = 1
+
+
+def sum(x):
+    return 99
+=== head app.py
+from one import *
+
+
+def f():
+    return sum([a, 1])
+=== probe
+import app;print(app.f())
+##### submodule-import-narrowed
+=== base app.py
+import concurrent.futures
+import concurrent
+
+
+def f():
+    return concurrent.futures.Future.__name__
+=== head app.py
+import concurrent
+
+
+def f():
+    return concurrent.futures.Future.__name__
+=== probe
+import app;print(app.f())
+##### conditional-import-swapped
+=== base one.py
+v = 1
+=== base two.py
+v = 2
+=== base app.py
+try:
+    from one import v
+except ImportError:
+    from two import v
+=== head one.py
+v = 1
+=== head two.py
+v = 2
+=== head app.py
+try:
+    from two import v
+except ImportError:
+    from one import v
+=== probe
+import app;print(app.v)
+##### string-annotation-import-removed
+=== base app.py
+from decimal import Decimal
+
+
+def f(a: 'Decimal'):
+    return a
+=== head app.py
+def f(a: 'Decimal'):
+    return a
+=== probe
+import app,typing;print(typing.get_type_hints(app.f)['a'].__name__)

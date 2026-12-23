@@ -1,0 +1,274 @@
+##### removed-while-used
+=== base app.py
+import os
+import sys
+
+print(os.sep, sys.argv)
+=== head app.py
+import sys
+
+print(os.sep, sys.argv)
+##### one-name-from-two-modules-swapped
+=== base app.py
+from json import loads
+from marshal import loads
+
+print(loads)
+=== head app.py
+from marshal import loads
+from json import loads
+
+print(loads)
+##### star-import-swapped-with-a-name
+=== base app.py
+from json import *
+from marshal import loads
+
+print(loads)
+=== head app.py
+from marshal import loads
+from json import *
+
+print(loads)
+##### moved-below-the-line-that-uses-it
+=== base app.py
+import os
+
+print(os.sep)
+=== head app.py
+print(os.sep)
+
+import os
+##### removed-while-a-function-uses-it
+=== base app.py
+import os
+
+
+def separator():
+    return os.sep
+=== head app.py
+def separator():
+    return os.sep
+##### removed-while-an-annotation-uses-it
+=== base app.py
+from decimal import Decimal
+
+
+def size(scale: Decimal) -> int:
+    return 1
+=== head app.py
+def size(scale: Decimal) -> int:
+    return 1
+##### removed-while-a-quoted-annotation-uses-it
+=== base app.py
+from decimal import Decimal
+
+
+def size(scale: "list[Decimal]") -> int:
+    return 1
+=== head app.py
+def size(scale: "list[Decimal]") -> int:
+    return 1
+##### removed-while-exported-by-the-list-above
+=== base app.py
+__all__ = ["loads"]
+
+from json import loads
+=== head app.py
+__all__ = ["loads"]
+##### removed-while-counted-up
+=== base app.py
+from sys import maxsize
+
+maxsize += 1
+=== head app.py
+maxsize += 1
+##### removed-reexport-spelled-as-itself
+=== base app.py
+from json import loads as loads
+
+LIMIT = 1
+=== head app.py
+LIMIT = 1
+##### removed-from-a-package-initializer
+=== base tools/__init__.py
+from json import loads
+
+LIMIT = 1
+=== head tools/__init__.py
+LIMIT = 1
+##### added-hiding-a-builtin
+=== base app.py
+def largest(values):
+    return max(values)
+=== head app.py
+from odd import max
+
+
+def largest(values):
+    return max(values)
+##### added-star-may-hide-a-builtin
+=== base app.py
+def largest(values):
+    return max(values)
+=== head app.py
+from odd import *
+
+
+def largest(values):
+    return max(values)
+##### named-import-replaced-by-star
+=== base app.py
+from json import loads
+
+print(loads)
+=== head app.py
+from json import *
+
+print(loads)
+##### submodule-moved-below-its-use
+=== base app.py
+import concurrent
+import concurrent.futures
+
+FUTURE = concurrent.futures.Future
+=== head app.py
+import concurrent
+
+FUTURE = concurrent.futures.Future
+
+import concurrent.futures
+##### top-import-removed-while-a-function-keeps-its-own
+=== base app.py
+import json
+
+
+def text(value):
+    import json
+
+    return json.dumps(value)
+
+
+def value(text):
+    return json.loads(text)
+=== head app.py
+def text(value):
+    import json
+
+    return json.dumps(value)
+
+
+def value(text):
+    return json.loads(text)
+##### moved-into-one-of-two-functions-using-it
+=== base app.py
+import json
+
+
+def text(value):
+    return json.dumps(value)
+
+
+def value(text):
+    return json.loads(text)
+=== head app.py
+def text(value):
+    import json
+
+    return json.dumps(value)
+
+
+def value(text):
+    return json.loads(text)
+##### moved-below-its-use-in-a-function
+=== base app.py
+def text(value):
+    import json
+
+    result = json.dumps(value)
+    return result
+=== head app.py
+def text(value):
+    result = json.dumps(value)
+    import json
+
+    return result
+##### moved-into-the-block-for-type-checkers-while-called
+=== base app.py
+from decimal import Decimal
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+
+def size(path: "Path"):
+    return Decimal(1)
+=== head app.py
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from decimal import Decimal
+    from pathlib import Path
+
+
+def size(path: "Path"):
+    return Decimal(1)
+##### moved-to-the-other-branch
+=== base app.py
+import sys
+
+if sys.flags.optimize:
+    import json
+
+    LIMIT = 1
+else:
+    LIMIT = 2
+
+print(json, LIMIT)
+=== head app.py
+import sys
+
+if sys.flags.optimize:
+    LIMIT = 1
+else:
+    import json
+
+    LIMIT = 2
+
+print(json, LIMIT)
+##### moved-below-a-call-of-the-function-using-it
+=== base app.py
+import os
+
+
+def separator():
+    return os.sep
+
+
+print(separator())
+=== head app.py
+def separator():
+    return os.sep
+
+
+print(separator())
+
+import os
+##### moved-below-a-call-with-the-function-above-both
+=== base app.py
+def separator():
+    return os.sep
+
+
+import os
+
+print(separator())
+=== head app.py
+def separator():
+    return os.sep
+
+
+print(separator())
+
+import os

@@ -1,0 +1,1110 @@
+##### unused-import-read-by-other-file
+=== base user.py
+import app
+
+
+def f():
+    return app.json.dumps(1)
+=== base app.py
+import json
+
+X = 1
+=== head user.py
+import app
+
+
+def f():
+    return app.json.dumps(1)
+=== head app.py
+X = 1
+=== probe
+import user;print(user.f())
+##### unused-import-read-through-alias
+=== base user.py
+import app
+
+
+def f(module):
+    return module.json.dumps(1)
+=== base app.py
+import json
+
+X = 1
+=== head user.py
+import app
+
+
+def f(module):
+    return module.json.dumps(1)
+=== head app.py
+X = 1
+=== probe
+import user;print(user.f(user.app))
+##### unused-import-star-reexport
+=== base user.py
+from app import *
+
+
+def f():
+    return json.dumps(1)
+=== base app.py
+import json
+
+X = 1
+=== head user.py
+from app import *
+
+
+def f():
+    return json.dumps(1)
+=== head app.py
+X = 1
+=== probe
+import user;print(user.f())
+##### submodule-import-used-elsewhere
+=== base user.py
+import xml
+
+
+def f():
+    return xml.dom.minidom.parseString('<a/>').documentElement.tagName
+=== base app.py
+import xml.dom.minidom
+
+X = 1
+=== head user.py
+import xml
+
+
+def f():
+    return xml.dom.minidom.parseString('<a/>').documentElement.tagName
+=== head app.py
+X = 1
+=== probe
+import app,user;print(user.f())
+##### printing-stdlib-import-added
+=== base app.py
+X = 1
+=== head app.py
+import this
+
+X = 1
+=== probe
+import app;print(app.X)
+##### import-with-monkeypatch-removed
+=== base patch.py
+import json
+
+json.dumps = lambda x: 'patched'
+=== base app.py
+import patch
+import json
+
+
+def f():
+    return json.dumps(1)
+=== head patch.py
+import json
+
+json.dumps = lambda x: 'patched'
+=== head app.py
+import json
+
+
+def f():
+    return json.dumps(1)
+=== probe
+import app;print(app.f())
+##### imports-subclasses-order
+=== base one.py
+from reg import Base
+
+
+class P(Base):
+    pass
+=== base two.py
+from reg import Base
+
+
+class Q(Base):
+    pass
+=== base reg.py
+class Reg:
+    seen = []
+    last = None
+    def __getitem__(self, k):
+        self.seen.append(k)
+        return k
+    def __or__(self, k):
+        self.seen.append(k)
+        return k
+    def __iter__(self):
+        self.seen.append(len(self.seen) + 1)
+        return iter((len(self.seen), 0))
+    @property
+    def tick(self):
+        self.seen.append(1)
+        return len(self.seen)
+
+
+r = Reg()
+items = []
+
+
+class Base:
+    pass
+=== base look.py
+from reg import Base
+
+
+def names():
+    return [k.__name__ for k in Base.__subclasses__()]
+=== base app.py
+import one
+import two
+
+U = (one, two)
+=== head one.py
+from reg import Base
+
+
+class P(Base):
+    pass
+=== head two.py
+from reg import Base
+
+
+class Q(Base):
+    pass
+=== head reg.py
+class Reg:
+    seen = []
+    last = None
+    def __getitem__(self, k):
+        self.seen.append(k)
+        return k
+    def __or__(self, k):
+        self.seen.append(k)
+        return k
+    def __iter__(self):
+        self.seen.append(len(self.seen) + 1)
+        return iter((len(self.seen), 0))
+    @property
+    def tick(self):
+        self.seen.append(1)
+        return len(self.seen)
+
+
+r = Reg()
+items = []
+
+
+class Base:
+    pass
+=== head look.py
+from reg import Base
+
+
+def names():
+    return [k.__name__ for k in Base.__subclasses__()]
+=== head app.py
+import two
+import one
+
+U = (one, two)
+=== probe
+import app,look;print(look.names())
+##### imports-subscript-effect
+=== base one.py
+from reg import r
+
+V = r['a']
+=== base two.py
+from reg import r
+
+V = r['b']
+=== base reg.py
+class Reg:
+    seen = []
+    last = None
+    def __getitem__(self, k):
+        self.seen.append(k)
+        return k
+    def __or__(self, k):
+        self.seen.append(k)
+        return k
+    def __iter__(self):
+        self.seen.append(len(self.seen) + 1)
+        return iter((len(self.seen), 0))
+    @property
+    def tick(self):
+        self.seen.append(1)
+        return len(self.seen)
+
+
+r = Reg()
+items = []
+
+
+class Base:
+    pass
+=== base app.py
+import one
+import two
+
+U = (one, two)
+=== head one.py
+from reg import r
+
+V = r['a']
+=== head two.py
+from reg import r
+
+V = r['b']
+=== head reg.py
+class Reg:
+    seen = []
+    last = None
+    def __getitem__(self, k):
+        self.seen.append(k)
+        return k
+    def __or__(self, k):
+        self.seen.append(k)
+        return k
+    def __iter__(self):
+        self.seen.append(len(self.seen) + 1)
+        return iter((len(self.seen), 0))
+    @property
+    def tick(self):
+        self.seen.append(1)
+        return len(self.seen)
+
+
+r = Reg()
+items = []
+
+
+class Base:
+    pass
+=== head app.py
+import two
+import one
+
+U = (one, two)
+=== probe
+import app,reg;print(reg.r.seen)
+##### imports-or-effect
+=== base one.py
+from reg import r
+
+V = r | 'a'
+=== base two.py
+from reg import r
+
+V = r | 'b'
+=== base reg.py
+class Reg:
+    seen = []
+    last = None
+    def __getitem__(self, k):
+        self.seen.append(k)
+        return k
+    def __or__(self, k):
+        self.seen.append(k)
+        return k
+    def __iter__(self):
+        self.seen.append(len(self.seen) + 1)
+        return iter((len(self.seen), 0))
+    @property
+    def tick(self):
+        self.seen.append(1)
+        return len(self.seen)
+
+
+r = Reg()
+items = []
+
+
+class Base:
+    pass
+=== base app.py
+import one
+import two
+
+U = (one, two)
+=== head one.py
+from reg import r
+
+V = r | 'a'
+=== head two.py
+from reg import r
+
+V = r | 'b'
+=== head reg.py
+class Reg:
+    seen = []
+    last = None
+    def __getitem__(self, k):
+        self.seen.append(k)
+        return k
+    def __or__(self, k):
+        self.seen.append(k)
+        return k
+    def __iter__(self):
+        self.seen.append(len(self.seen) + 1)
+        return iter((len(self.seen), 0))
+    @property
+    def tick(self):
+        self.seen.append(1)
+        return len(self.seen)
+
+
+r = Reg()
+items = []
+
+
+class Base:
+    pass
+=== head app.py
+import two
+import one
+
+U = (one, two)
+=== probe
+import app,reg;print(reg.r.seen)
+##### imports-unpack-effect
+=== base one.py
+from reg import r
+
+V, W = r
+=== base two.py
+from reg import r
+
+V, W = r
+=== base reg.py
+class Reg:
+    seen = []
+    last = None
+    def __getitem__(self, k):
+        self.seen.append(k)
+        return k
+    def __or__(self, k):
+        self.seen.append(k)
+        return k
+    def __iter__(self):
+        self.seen.append(len(self.seen) + 1)
+        return iter((len(self.seen), 0))
+    @property
+    def tick(self):
+        self.seen.append(1)
+        return len(self.seen)
+
+
+r = Reg()
+items = []
+
+
+class Base:
+    pass
+=== base app.py
+import one
+import two
+
+U = (one, two)
+=== head one.py
+from reg import r
+
+V, W = r
+=== head two.py
+from reg import r
+
+V, W = r
+=== head reg.py
+class Reg:
+    seen = []
+    last = None
+    def __getitem__(self, k):
+        self.seen.append(k)
+        return k
+    def __or__(self, k):
+        self.seen.append(k)
+        return k
+    def __iter__(self):
+        self.seen.append(len(self.seen) + 1)
+        return iter((len(self.seen), 0))
+    @property
+    def tick(self):
+        self.seen.append(1)
+        return len(self.seen)
+
+
+r = Reg()
+items = []
+
+
+class Base:
+    pass
+=== head app.py
+import two
+import one
+
+U = (one, two)
+=== probe
+import app;print(app.one.V)
+##### imports-property-effect
+=== base one.py
+from reg import r
+
+V = r.tick
+=== base two.py
+from reg import r
+
+V = r.tick
+=== base reg.py
+class Reg:
+    seen = []
+    last = None
+    def __getitem__(self, k):
+        self.seen.append(k)
+        return k
+    def __or__(self, k):
+        self.seen.append(k)
+        return k
+    def __iter__(self):
+        self.seen.append(len(self.seen) + 1)
+        return iter((len(self.seen), 0))
+    @property
+    def tick(self):
+        self.seen.append(1)
+        return len(self.seen)
+
+
+r = Reg()
+items = []
+
+
+class Base:
+    pass
+=== base app.py
+import one
+import two
+
+U = (one, two)
+=== head one.py
+from reg import r
+
+V = r.tick
+=== head two.py
+from reg import r
+
+V = r.tick
+=== head reg.py
+class Reg:
+    seen = []
+    last = None
+    def __getitem__(self, k):
+        self.seen.append(k)
+        return k
+    def __or__(self, k):
+        self.seen.append(k)
+        return k
+    def __iter__(self):
+        self.seen.append(len(self.seen) + 1)
+        return iter((len(self.seen), 0))
+    @property
+    def tick(self):
+        self.seen.append(1)
+        return len(self.seen)
+
+
+r = Reg()
+items = []
+
+
+class Base:
+    pass
+=== head app.py
+import two
+import one
+
+U = (one, two)
+=== probe
+import app;print(app.one.V)
+##### imports-augmented-list
+=== base one.py
+from reg import items
+
+items += ['a']
+=== base two.py
+from reg import items
+
+items += ['b']
+=== base reg.py
+class Reg:
+    seen = []
+    last = None
+    def __getitem__(self, k):
+        self.seen.append(k)
+        return k
+    def __or__(self, k):
+        self.seen.append(k)
+        return k
+    def __iter__(self):
+        self.seen.append(len(self.seen) + 1)
+        return iter((len(self.seen), 0))
+    @property
+    def tick(self):
+        self.seen.append(1)
+        return len(self.seen)
+
+
+r = Reg()
+items = []
+
+
+class Base:
+    pass
+=== base app.py
+import one
+import two
+
+U = (one, two)
+=== head one.py
+from reg import items
+
+items += ['a']
+=== head two.py
+from reg import items
+
+items += ['b']
+=== head reg.py
+class Reg:
+    seen = []
+    last = None
+    def __getitem__(self, k):
+        self.seen.append(k)
+        return k
+    def __or__(self, k):
+        self.seen.append(k)
+        return k
+    def __iter__(self):
+        self.seen.append(len(self.seen) + 1)
+        return iter((len(self.seen), 0))
+    @property
+    def tick(self):
+        self.seen.append(1)
+        return len(self.seen)
+
+
+r = Reg()
+items = []
+
+
+class Base:
+    pass
+=== head app.py
+import two
+import one
+
+U = (one, two)
+=== probe
+import app,reg;print(reg.items)
+##### imports-attribute-set
+=== base one.py
+import reg
+
+reg.last = 'a'
+=== base two.py
+import reg
+
+reg.last = 'b'
+=== base reg.py
+class Reg:
+    seen = []
+    last = None
+    def __getitem__(self, k):
+        self.seen.append(k)
+        return k
+    def __or__(self, k):
+        self.seen.append(k)
+        return k
+    def __iter__(self):
+        self.seen.append(len(self.seen) + 1)
+        return iter((len(self.seen), 0))
+    @property
+    def tick(self):
+        self.seen.append(1)
+        return len(self.seen)
+
+
+r = Reg()
+items = []
+
+
+class Base:
+    pass
+=== base app.py
+import one
+import two
+
+U = (one, two)
+=== head one.py
+import reg
+
+reg.last = 'a'
+=== head two.py
+import reg
+
+reg.last = 'b'
+=== head reg.py
+class Reg:
+    seen = []
+    last = None
+    def __getitem__(self, k):
+        self.seen.append(k)
+        return k
+    def __or__(self, k):
+        self.seen.append(k)
+        return k
+    def __iter__(self):
+        self.seen.append(len(self.seen) + 1)
+        return iter((len(self.seen), 0))
+    @property
+    def tick(self):
+        self.seen.append(1)
+        return len(self.seen)
+
+
+r = Reg()
+items = []
+
+
+class Base:
+    pass
+=== head app.py
+import two
+import one
+
+U = (one, two)
+=== probe
+import app,reg;print(reg.last)
+##### imports-builtins-set
+=== base one.py
+import builtins
+
+builtins.zz = 1
+=== base two.py
+import builtins
+
+builtins.zz = 2
+=== base app.py
+import one
+import two
+
+U = (one, two)
+=== head one.py
+import builtins
+
+builtins.zz = 1
+=== head two.py
+import builtins
+
+builtins.zz = 2
+=== head app.py
+import two
+import one
+
+U = (one, two)
+=== probe
+import app;print(zz)
+##### imports-warnings-filter
+=== base one.py
+import warnings
+
+warnings.simplefilter('error')
+=== base two.py
+import warnings
+
+warnings.simplefilter('ignore')
+=== base app.py
+import one
+import two
+
+U = (one, two)
+=== head one.py
+import warnings
+
+warnings.simplefilter('error')
+=== head two.py
+import warnings
+
+warnings.simplefilter('ignore')
+=== head app.py
+import two
+import one
+
+U = (one, two)
+=== probe
+import app,warnings;print(warnings.filters[0][0])
+##### imports-default-effect
+=== base one.py
+from reg import r
+
+
+def f(a=r['a']):
+    return a
+=== base two.py
+from reg import r
+
+
+def f(a=r['b']):
+    return a
+=== base reg.py
+class Reg:
+    seen = []
+    last = None
+    def __getitem__(self, k):
+        self.seen.append(k)
+        return k
+    def __or__(self, k):
+        self.seen.append(k)
+        return k
+    def __iter__(self):
+        self.seen.append(len(self.seen) + 1)
+        return iter((len(self.seen), 0))
+    @property
+    def tick(self):
+        self.seen.append(1)
+        return len(self.seen)
+
+
+r = Reg()
+items = []
+
+
+class Base:
+    pass
+=== base app.py
+import one
+import two
+
+U = (one, two)
+=== head one.py
+from reg import r
+
+
+def f(a=r['a']):
+    return a
+=== head two.py
+from reg import r
+
+
+def f(a=r['b']):
+    return a
+=== head reg.py
+class Reg:
+    seen = []
+    last = None
+    def __getitem__(self, k):
+        self.seen.append(k)
+        return k
+    def __or__(self, k):
+        self.seen.append(k)
+        return k
+    def __iter__(self):
+        self.seen.append(len(self.seen) + 1)
+        return iter((len(self.seen), 0))
+    @property
+    def tick(self):
+        self.seen.append(1)
+        return len(self.seen)
+
+
+r = Reg()
+items = []
+
+
+class Base:
+    pass
+=== head app.py
+import two
+import one
+
+U = (one, two)
+=== probe
+import app,reg;print(reg.r.seen)
+##### imports-class-keyword-effect
+=== base one.py
+from reg import items
+
+
+class K:
+    items[:] = ['a']
+=== base two.py
+from reg import items
+
+
+class K:
+    items[:] = ['b']
+=== base reg.py
+class Reg:
+    seen = []
+    last = None
+    def __getitem__(self, k):
+        self.seen.append(k)
+        return k
+    def __or__(self, k):
+        self.seen.append(k)
+        return k
+    def __iter__(self):
+        self.seen.append(len(self.seen) + 1)
+        return iter((len(self.seen), 0))
+    @property
+    def tick(self):
+        self.seen.append(1)
+        return len(self.seen)
+
+
+r = Reg()
+items = []
+
+
+class Base:
+    pass
+=== base app.py
+import one
+import two
+
+U = (one, two)
+=== head one.py
+from reg import items
+
+
+class K:
+    items[:] = ['a']
+=== head two.py
+from reg import items
+
+
+class K:
+    items[:] = ['b']
+=== head reg.py
+class Reg:
+    seen = []
+    last = None
+    def __getitem__(self, k):
+        self.seen.append(k)
+        return k
+    def __or__(self, k):
+        self.seen.append(k)
+        return k
+    def __iter__(self):
+        self.seen.append(len(self.seen) + 1)
+        return iter((len(self.seen), 0))
+    @property
+    def tick(self):
+        self.seen.append(1)
+        return len(self.seen)
+
+
+r = Reg()
+items = []
+
+
+class Base:
+    pass
+=== head app.py
+import two
+import one
+
+U = (one, two)
+=== probe
+import app,reg;print(reg.items)
+##### imports-circular
+=== base one.py
+import two
+
+A = 1
+B = getattr(two, 'C', None)
+=== base two.py
+import one
+
+C = 1
+=== base app.py
+import one
+import two
+
+U = (one, two)
+=== head one.py
+import two
+
+A = 1
+B = getattr(two, 'C', None)
+=== head two.py
+import one
+
+C = 1
+=== head app.py
+import two
+import one
+
+U = (one, two)
+=== probe
+import app;print(app.one.B)
+##### imports-annotation-effect
+=== base one.py
+from reg import r
+
+V: r['a'] = 1
+=== base two.py
+from reg import r
+
+V: r['b'] = 1
+=== base reg.py
+class Reg:
+    seen = []
+    last = None
+    def __getitem__(self, k):
+        self.seen.append(k)
+        return k
+    def __or__(self, k):
+        self.seen.append(k)
+        return k
+    def __iter__(self):
+        self.seen.append(len(self.seen) + 1)
+        return iter((len(self.seen), 0))
+    @property
+    def tick(self):
+        self.seen.append(1)
+        return len(self.seen)
+
+
+r = Reg()
+items = []
+
+
+class Base:
+    pass
+=== base app.py
+import one
+import two
+
+U = (one, two)
+=== head one.py
+from reg import r
+
+V: r['a'] = 1
+=== head two.py
+from reg import r
+
+V: r['b'] = 1
+=== head reg.py
+class Reg:
+    seen = []
+    last = None
+    def __getitem__(self, k):
+        self.seen.append(k)
+        return k
+    def __or__(self, k):
+        self.seen.append(k)
+        return k
+    def __iter__(self):
+        self.seen.append(len(self.seen) + 1)
+        return iter((len(self.seen), 0))
+    @property
+    def tick(self):
+        self.seen.append(1)
+        return len(self.seen)
+
+
+r = Reg()
+items = []
+
+
+class Base:
+    pass
+=== head app.py
+import two
+import one
+
+U = (one, two)
+=== probe
+import app,reg;print(reg.r.seen)
+##### imports-init-subclass-in-stdlib-codec
+=== base one.py
+import json.encoder
+
+json.encoder.FLOAT_REPR = 1
+=== base two.py
+import json.encoder
+
+json.encoder.FLOAT_REPR = 2
+=== base app.py
+import one
+import two
+
+U = (one, two)
+=== head one.py
+import json.encoder
+
+json.encoder.FLOAT_REPR = 1
+=== head two.py
+import json.encoder
+
+json.encoder.FLOAT_REPR = 2
+=== head app.py
+import two
+import one
+
+U = (one, two)
+=== probe
+import app,json.encoder as e;print(e.FLOAT_REPR)
+##### imports-sees-sys-modules
+=== base one.py
+import sys
+
+V = 'two' in sys.modules
+=== base two.py
+X = 1
+=== base app.py
+import one
+import two
+
+U = (one, two)
+=== head one.py
+import sys
+
+V = 'two' in sys.modules
+=== head two.py
+X = 1
+=== head app.py
+import two
+import one
+
+U = (one, two)
+=== probe
+import app;print(app.one.V)
+##### import-moved-into-function-too-late
+=== base one.py
+print('loading')
+v = 1
+=== base app.py
+import one
+
+X = 1
+
+
+def f():
+    return one.v
+=== head one.py
+print('loading')
+v = 1
+=== head app.py
+X = 1
+
+
+def f():
+    import one
+    return one.v
+=== probe
+import app,sys;print('one' in sys.modules)
