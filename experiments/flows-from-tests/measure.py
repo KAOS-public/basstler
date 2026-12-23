@@ -1,7 +1,7 @@
 """
 Compute the reach, the size, the time and the random steps from the kept records.
 
-Usage: python experiments/flows-from-tests/measure.py <records> [<steps file>]
+Usage: python experiments/flows-from-tests/measure.py <records> [<steps file> <choice>]
 """
 
 from __future__ import annotations
@@ -94,16 +94,17 @@ if __name__ == "__main__":
             row[f"{choice} {type(folding).__name__} lines"] = document.shown_count()
         rows.append(row)
         print(json.dumps(row))
-    counted = [row for row in rows if row["run_by_any_test"]]
+    counted = [row for row in rows if row["changed"]]
+    tested = [row for row in counted if row["run_by_any_test"]]
     changed = sum(row["changed"] for row in rows)
     unrun = changed - sum(row["run_by_any_test"] for row in rows)
-    print(f"{len(rows)} records, {len(counted)} counted")
+    print(f"{len(rows)} records, {len(counted)} counted, {len(tested)} tested")
     print(f"changed functions no test runs: {unrun}/{changed}")
-    print("median seconds", statistics.median(row["seconds"] for row in rows))
+    print("median seconds", statistics.median(row["seconds"] for row in counted))
     print("slowest", max(row["seconds"] for row in rows))
     for choice in records[0].flows:
-        met = [row for row in counted if row[choice] >= 0.8 * row["run_by_any_test"]]
-        print(f"{choice}: {len(met)}/{len(counted)} reach 80%", end="; ")
+        met = [row for row in tested if row[choice] >= 0.8 * row["run_by_any_test"]]
+        print(f"{choice}: {len(met)}/{len(tested)} reach 80%", end="; ")
         for folding in FOLDINGS:
             key = f"{choice} {type(folding).__name__} lines"
             lines = [row[key] for row in counted]

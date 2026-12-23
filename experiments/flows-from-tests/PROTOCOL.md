@@ -96,4 +96,15 @@ that cannot be built counts as a failure, not as a missing value.
 
 ## Deviations
 
-None yet.
+- **Which pull requests the readers could get (measure 3).** The 12 were drawn from the 23
+  whose changed functions the tool's own survey reached, because the whole suites had not run
+  yet. They later showed that #530 also counts, so the pool should have been 24.
+- **Steps not settled by reading (measure 2).** Of the 36 steps, 30 were settled by reading the
+  code. The other 6 hang on what a library or a handed-over function calls, so they were
+  settled by running the test under a second, separately written tracer (`second_tracer.py`).
+- **Whole suites on #498 to #520.** They were not run, so the choice made there compares with
+  what the survey found (`TUNING.md` says why this cannot change the choice).
+- **What the readers with the page saw.** They got the page as text, with the small diffs of
+  its changed steps opened and every fold left folded.
+- **Order of the whole suites.** On the held-out pull requests they ran first for #530, #547,
+  #551 and #552, the ones whose result could still change, then for the rest.
