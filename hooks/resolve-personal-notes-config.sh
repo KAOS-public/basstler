@@ -265,6 +265,12 @@ fetch_personal_notes_branch() {
   return 1
 }
 
+# saved_notes_text <path>: prints the file at <path> on the fetched notes branch with its
+# last line ended, so a marker written after it stands on a line of its own.
+saved_notes_text() {
+  git cat-file blob "${PERSONAL_NOTES_REFERENCE}:$1" | awk 1
+}
+
 # commit_personal_notes <worktree> <message>: commits what is staged in a notes
 # branch worktree. The project's commit hooks do not run: the notes branch carries
 # none of the files they check.
