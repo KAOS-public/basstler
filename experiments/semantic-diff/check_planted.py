@@ -48,7 +48,7 @@ class SourceRoot(StrEnum):
     The directories the edited projects keep their packages in.
     """
 
-    REPOSITORY = "."
+    REPOSITORY = ""
     """
     The packages lie at the top.
     """

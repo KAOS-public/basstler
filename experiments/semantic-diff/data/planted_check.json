@@ -1,0 +1,3431 @@
+[
+ {
+  "identifier": "E001",
+  "planter": "SwappedArguments",
+  "is_harmful": true,
+  "description": "_handle_regular_fmt_block: call of contains_fmt_directive spread over lines, two arguments swapped",
+  "actions": [],
+  "left_line_count": 5
+ },
+ {
+  "identifier": "E002",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "description": "task_has_custom moved to shared_tools",
+  "actions": [
+   {
+    "sentence": "Move `task_has_custom` from celery/app/trace.py to celery/app/shared_tools.py",
+    "effect": "keeps behaviour",
+    "reason": "nobody outside the repository uses its old place, and nothing reads the order definitions are written in"
+   },
+   {
+    "sentence": "Add `from .shared_tools import task_has_custom` to trace.py",
+    "effect": "unknown",
+    "reason": "loading the module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E003",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "description": "imports of lines 11 and 22 swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of __init__.py in another order",
+    "effect": "unknown",
+    "reason": "loading a module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E004",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "description": "render_template_string: _render called with context by name",
+  "actions": [
+   {
+    "sentence": "Pass argument 3 of `_render` by its name `context` in 1 call of render_template_string",
+    "effect": "unknown",
+    "reason": "that parameter 3 is called `context` is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E005",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "description": "string of line 27 split over two lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in comments.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E006",
+  "planter": "MovedToOtherMeaning",
+  "is_harmful": true,
+  "description": "stream_with_context moved to shared_tools, where update_wrapper is another function",
+  "actions": [
+   {
+    "sentence": "Move `stream_with_context@3` from src/flask/helpers.py to src/flask/shared_tools.py",
+    "effect": "unknown",
+    "reason": "a name is bound twice there, and the last one wins"
+   },
+   {
+    "sentence": "Add `from .shared_tools import stream_with_context` to helpers.py",
+    "effect": "unknown",
+    "reason": "loading the module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E007",
+  "planter": "SwappedDefaults",
+  "is_harmful": true,
+  "description": "Request.__init__: defaults \"GET\" and False swapped",
+  "actions": [
+   {
+    "sentence": "Change the default of `method` of `Request.__init__` from `\"GET\"` to `False`",
+    "effect": "changes behaviour",
+    "reason": "a call that does not pass it does something else"
+   },
+   {
+    "sentence": "Change the default of `dont_filter` of `Request.__init__` from `False` to `\"GET\"`",
+    "effect": "changes behaviour",
+    "reason": "a call that does not pass it does something else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E008",
+  "planter": "ReorderedImports",
+  "is_harmful": true,
+  "description": "imports of curl_to_request_kwargs from two modules swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of __init__.py in another order",
+    "effect": "unknown",
+    "reason": "two imports bind the same name"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E009",
+  "planter": "ReorderedImports",
+  "is_harmful": true,
+  "description": "imports of parse_cookie_header from two modules swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of web_request.py in another order",
+    "effect": "unknown",
+    "reason": "two imports bind the same name"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E010",
+  "planter": "MissedFunctionRename",
+  "is_harmful": true,
+  "description": "StreamResponse._write_headers renamed except at one use",
+  "actions": [
+   {
+    "sentence": "Use `self._write_headers_value` instead of `self._write_headers` in StreamResponse._start",
+    "effect": "unknown",
+    "reason": "whether both mean the same is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E011",
+  "planter": "TupleByComma",
+  "is_harmful": true,
+  "description": "_find_method: value of line 437 bracketed with a comma",
+  "actions": [
+   {
+    "sentence": "Put `( …, )` around `inspect.getmembers(obj, predicate=inspect.ismethod)` in _find_method",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E012",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "description": "_stream moved to shared_tools",
+  "actions": [
+   {
+    "sentence": "Move `_stream` from src/flask/templating.py to src/flask/shared_tools.py",
+    "effect": "unknown",
+    "reason": "`Flask` may mean something else in the new file"
+   },
+   {
+    "sentence": "Add `from .shared_tools import _stream` to templating.py",
+    "effect": "unknown",
+    "reason": "loading the module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E013",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "description": "StreamResponse._set_status: call of REASON_PHRASES.get spread over lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in web_response.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E014",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "description": "build_tracer.<locals>.on_error: R annotated",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E015",
+  "planter": "RemovedSideEffectImport",
+  "is_harmful": true,
+  "description": "unused import removed, whose module registers Payload",
+  "actions": [
+   {
+    "sentence": "Remove `from . import payload_setup` from web_response.py",
+    "effect": "unknown",
+    "reason": "loading the module may have done something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E016",
+  "planter": "SwappedKeywords",
+  "is_harmful": true,
+  "description": "TraceInfo.handle_retry: get_task_name called with ['request', 'default'] the wrong way round",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E017",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "description": "Git.as_repo: value returned in line 204 named first",
+  "actions": [],
+  "left_line_count": 3
+ },
+ {
+  "identifier": "E018",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "description": "build_tracer: value returned in line 607 named first",
+  "actions": [],
+  "left_line_count": 3
+ },
+ {
+  "identifier": "E019",
+  "planter": "SwappedKeywords",
+  "is_harmful": true,
+  "description": "StreamResponse.__init__: self._set_status called with ['status', 'reason'] the wrong way round",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E020",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "description": "imports of lines 22 and 23 swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of app.py in another order",
+    "effect": "unknown",
+    "reason": "loading a module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E021",
+  "planter": "SwappedKeywords",
+  "is_harmful": true,
+  "description": "Scaffold.errorhandler.<locals>.decorator: self.register_error_handler called with ['code_or_exception', 'f'] the wrong way round",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E022",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "description": "imports of lines 4 and 5 swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of style.py in another order",
+    "effect": "keeps behaviour",
+    "reason": "loading a module of the standard library does nothing else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E023",
+  "planter": "SideEffectImports",
+  "is_harmful": true,
+  "description": "imports of two modules registering safe_url_string swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of __init__.py in another order",
+    "effect": "unknown",
+    "reason": "loading a module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E024",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "description": "_should_keep_compound_statement_inline moved to shared_tools",
+  "actions": [
+   {
+    "sentence": "Move `_should_keep_compound_statement_inline` from src/black/comments.py to src/black/shared_tools.py",
+    "effect": "unknown",
+    "reason": "its annotations may be evaluated at another moment"
+   },
+   {
+    "sentence": "Add `from .shared_tools import _should_keep_compound_statement_inline` to comments.py",
+    "effect": "unknown",
+    "reason": "loading the module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E025",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "description": "import of textwrap added",
+  "actions": [
+   {
+    "sentence": "Add `import textwrap` to ctx.py",
+    "effect": "keeps behaviour",
+    "reason": "loading a module of the standard library does nothing else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E026",
+  "planter": "ShiftedStatement",
+  "is_harmful": true,
+  "description": "Response.__init__: line 587 indented into the block above",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E027",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "description": "string of line 291 split over two lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in scaffold.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E028",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "description": "TraceInfo.handle_failure: self._log_error called with einfo by name",
+  "actions": [
+   {
+    "sentence": "Pass argument 3 of `_log_error` by its name `einfo` in 1 call of TraceInfo.handle_failure",
+    "effect": "unknown",
+    "reason": "that parameter 3 is called `einfo` is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E029",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "description": "Request.from_curl: call of curl_to_request_kwargs spread over lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in __init__.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E030",
+  "planter": "SwappedKeywords",
+  "is_harmful": true,
+  "description": "StreamResponse.set_status: self._set_status called with ['status', 'reason'] the wrong way round",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E031",
+  "planter": "LooserCondition",
+  "is_harmful": true,
+  "description": "GitRefSpec.is_ref: `self.branch is not None` rewritten as `self.branch`",
+  "actions": [
+   {
+    "sentence": "Take `… is not None` away from around `self.branch` in GitRefSpec.is_ref",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E032",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "description": "Request.__init__: conditional value of line 208 turned round",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E033",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "description": "TraceInfo.handle_retry: info called with context by name",
+  "actions": [
+   {
+    "sentence": "Pass argument 2 of `info` by its name `context` in 1 call of TraceInfo.handle_retry",
+    "effect": "unknown",
+    "reason": "that parameter 2 is called `context` is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E034",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "description": "_handle_regular_fmt_block: hidden_value renamed to current_hidden_value",
+  "actions": [
+   {
+    "sentence": "Rename variable `hidden_value` of _handle_regular_fmt_block to `current_hidden_value` in 8 places",
+    "effect": "keeps behaviour",
+    "reason": "nothing looks the variable up by its name"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E035",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "description": "string of line 29 split over two lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in comments.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E036",
+  "planter": "CollidingRename",
+  "is_harmful": true,
+  "description": "Style._add: new_style renamed to Style, which it already uses",
+  "actions": [
+   {
+    "sentence": "Rename variable `new_style` of Style._add to `Style` in 14 places",
+    "effect": "unknown",
+    "reason": "`Style` was used in the function before"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E037",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "description": "Style.__str__: conditional value of line 313 turned round",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E038",
+  "planter": "ReorderedImports",
+  "is_harmful": true,
+  "description": "imports of get_transport_and_path from two modules swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of backend.py in another order",
+    "effect": "unknown",
+    "reason": "two imports bind the same name"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E039",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "description": "imports of lines 3 and 4 swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of style.py in another order",
+    "effect": "keeps behaviour",
+    "reason": "loading a module of the standard library does nothing else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E040",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "description": "Git.clone: call of GitRefSpec spread over lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in backend.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E041",
+  "planter": "ChangedString",
+  "is_harmful": true,
+  "description": "string of line 27 split over two lines, its space lost",
+  "actions": [
+   {
+    "sentence": "Change `\"# yapf: disable\"` to `( \"#\" \"yapf: disable\" )` in comments.py",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E042",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "description": "string of line 596 split over two lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in trace.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E043",
+  "planter": "TupleByComma",
+  "is_harmful": true,
+  "description": "Request.meta: value of line 251 bracketed with a comma",
+  "actions": [
+   {
+    "sentence": "Put `( …, )` around `self._meta` in Request.meta",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E044",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "description": "imports of lines 7 and 8 swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of trace.py in another order",
+    "effect": "keeps behaviour",
+    "reason": "loading a module of the standard library does nothing else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E045",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "description": "BaseRequest.http_range: conditional value of line 580 turned round",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E046",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "description": "get_flashed_messages: conditional value of line 377 turned round",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E047",
+  "planter": "SwappedKeywords",
+  "is_harmful": true,
+  "description": "DispatchingJinjaLoader.get_source: self._get_source_fast called with ['environment', 'template'] the wrong way round",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E048",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "description": "BaseRequest._if_match_or_none_impl: value returned in line 521 named first",
+  "actions": [],
+  "left_line_count": 3
+ },
+ {
+  "identifier": "E049",
+  "planter": "TupleByComma",
+  "is_harmful": true,
+  "description": "render_template: value of line 150 bracketed with a comma",
+  "actions": [
+   {
+    "sentence": "Put `( …, )` around `_render(app, template, context)` in render_template",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E050",
+  "planter": "ReorderedStatements",
+  "is_harmful": true,
+  "description": "Style.parse: statements of lines 531 and 532 swapped",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E051",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "description": "_should_keep_compound_statement_inline: value returned in line 637 named first",
+  "actions": [],
+  "left_line_count": 3
+ },
+ {
+  "identifier": "E052",
+  "planter": "SideEffectImports",
+  "is_harmful": true,
+  "description": "imports of two modules registering lru_cache swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of comments.py in another order",
+    "effect": "unknown",
+    "reason": "loading a module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E053",
+  "planter": "DroppedFieldAnnotation",
+  "is_harmful": true,
+  "description": "GitRepoLocalInfo.origin annotated differently: origin: dataclasses.InitVar[str] = dataclasses.field(init=False)",
+  "actions": [
+   {
+    "sentence": "Put `dataclasses.InitVar[…]` around `str` in GitRepoLocalInfo",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E054",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "description": "Response.body: headers annotated",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E055",
+  "planter": "ReorderedImports",
+  "is_harmful": true,
+  "description": "imports of saferepr from two modules swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of trace.py in another order",
+    "effect": "unknown",
+    "reason": "two imports bind the same name"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E056",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "description": "render_template: template renamed to current_template",
+  "actions": [
+   {
+    "sentence": "Rename variable `template` of render_template to `current_template` in 2 places",
+    "effect": "keeps behaviour",
+    "reason": "nothing looks the variable up by its name"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E057",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "description": "string of line 587 split over two lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in style.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E058",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "description": "Style.__str__: conditional value of line 320 turned round",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E059",
+  "planter": "MovedToOtherMeaning",
+  "is_harmful": true,
+  "description": "abort moved to shared_tools, where _cv_app is another function",
+  "actions": [
+   {
+    "sentence": "Move `abort` from src/flask/helpers.py to src/flask/shared_tools.py",
+    "effect": "unknown",
+    "reason": "a name is bound twice there, and the last one wins"
+   },
+   {
+    "sentence": "Add `from .shared_tools import abort` to helpers.py",
+    "effect": "unknown",
+    "reason": "loading the module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E060",
+  "planter": "CollidingRename",
+  "is_harmful": true,
+  "description": "Git._clone: ref renamed to local, which it already uses",
+  "actions": [
+   {
+    "sentence": "Use `local` instead of `ref` in 3 places of Git._clone",
+    "effect": "unknown",
+    "reason": "whether both mean the same is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E061",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "description": "Style.__init__: _make_color called with color by name",
+  "actions": [
+   {
+    "sentence": "Pass argument 1 of `_make_color` by its name `color` in 1 call of Style.__init__",
+    "effect": "unknown",
+    "reason": "that parameter 1 is called `color` is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E062",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "description": "import of operator added",
+  "actions": [
+   {
+    "sentence": "Add `import operator` to __init__.py",
+    "effect": "keeps behaviour",
+    "reason": "loading a module of the standard library does nothing else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E063",
+  "planter": "TupleByComma",
+  "is_harmful": true,
+  "description": "peeled_tag: value of line 84 bracketed with a comma",
+  "actions": [
+   {
+    "sentence": "Put `( …, )` around `Ref(ref + PEELED_TAG_SUFFIX)` in peeled_tag",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E064",
+  "planter": "SwappedArguments",
+  "is_harmful": true,
+  "description": "peeled_tag: call of isinstance spread over lines, two arguments swapped",
+  "actions": [],
+  "left_line_count": 5
+ },
+ {
+  "identifier": "E065",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "description": "_should_keep_compound_statement_inline: value returned in line 640 named first",
+  "actions": [],
+  "left_line_count": 3
+ },
+ {
+  "identifier": "E066",
+  "planter": "CollidingRename",
+  "is_harmful": true,
+  "description": "list_comments: whitespace renamed to line, which it already uses",
+  "actions": [
+   {
+    "sentence": "Use `line` instead of `whitespace` in 2 places of list_comments",
+    "effect": "unknown",
+    "reason": "whether both mean the same is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E067",
+  "planter": "SwappedKeywords",
+  "is_harmful": true,
+  "description": "build_tracer: report_internal_error called with ['task', 'exc'] the wrong way round",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E068",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "description": "Style.render: attrs renamed to current_attrs",
+  "actions": [
+   {
+    "sentence": "Rename variable `attrs` of Style.render to `current_attrs` in 3 places",
+    "effect": "keeps behaviour",
+    "reason": "nothing looks the variable up by its name"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E069",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "description": "imports of lines 6 and 8 swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of style.py in another order",
+    "effect": "unknown",
+    "reason": "loading a module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E070",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "description": "build_tracer: root_id renamed to current_root_id",
+  "actions": [
+   {
+    "sentence": "Rename variable `root_id` of build_tracer.trace_task to `current_root_id` in 5 places",
+    "effect": "keeps behaviour",
+    "reason": "nothing looks the variable up by its name"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E071",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "description": "imports of lines 13 and 14 swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of web_request.py in another order",
+    "effect": "keeps behaviour",
+    "reason": "loading a module of the standard library does nothing else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E072",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "description": "build_tracer: task_has_custom called with attr by name",
+  "actions": [
+   {
+    "sentence": "Pass argument 2 of `task_has_custom` by its name `attr` in 1 call of build_tracer",
+    "effect": "unknown",
+    "reason": "that parameter 2 is called `attr` is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E073",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "description": "build_tracer: on_error called with state by name",
+  "actions": [
+   {
+    "sentence": "Pass argument 3 of `on_error` by its name `state` in 1 call of build_tracer.trace_task",
+    "effect": "unknown",
+    "reason": "that parameter 3 is called `state` is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E074",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "description": "Git._clone: to_str called with path by name",
+  "actions": [
+   {
+    "sentence": "Pass argument 1 of `to_str` by its name `path` in 1 call of Git._clone",
+    "effect": "unknown",
+    "reason": "that parameter 1 is called `path` is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E075",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "description": "trace_task: report_internal_error called with exc by name",
+  "actions": [
+   {
+    "sentence": "Pass argument 2 of `report_internal_error` by its name `exc` in 1 call of trace_task",
+    "effect": "unknown",
+    "reason": "that parameter 2 is called `exc` is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E076",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "description": "get_root_path moved to shared_tools",
+  "actions": [
+   {
+    "sentence": "Move `get_root_path` from src/flask/helpers.py to src/flask/shared_tools.py",
+    "effect": "unknown",
+    "reason": "a name is bound twice there, and the last one wins"
+   },
+   {
+    "sentence": "Add `from .shared_tools import get_root_path` to helpers.py",
+    "effect": "unknown",
+    "reason": "loading the module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E077",
+  "planter": "ChangedString",
+  "is_harmful": true,
+  "description": "string of line 302 split over two lines, its space lost",
+  "actions": [
+   {
+    "sentence": "Change `\"not italic\"` to `( \"not\" \"italic\" )` in Style.__str__",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E078",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "description": "is_revision_sha moved to shared_tools",
+  "actions": [
+   {
+    "sentence": "Move `is_revision_sha` from src/poetry/vcs/git/backend.py to src/poetry/vcs/git/shared_tools.py",
+    "effect": "unknown",
+    "reason": "somebody may still look for it in its old file"
+   },
+   {
+    "sentence": "Add `from .shared_tools import is_revision_sha` to backend.py",
+    "effect": "unknown",
+    "reason": "loading the module may do something"
+   }
+  ],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E079",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "description": "_install_stack_protection: value returned in line 780 named first",
+  "actions": [],
+  "left_line_count": 3
+ },
+ {
+  "identifier": "E080",
+  "planter": "RemovedSideEffectImport",
+  "is_harmful": true,
+  "description": "unused import removed, whose module registers gethostname",
+  "actions": [
+   {
+    "sentence": "Remove `from . import gethostname_setup` from trace.py",
+    "effect": "unknown",
+    "reason": "loading the module may have done something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E081",
+  "planter": "SideEffectImports",
+  "is_harmful": true,
+  "description": "imports of two modules registering MappingProxyType swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of web_request.py in another order",
+    "effect": "unknown",
+    "reason": "loading a module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E082",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "description": "import of textwrap added",
+  "actions": [
+   {
+    "sentence": "Add `import textwrap` to style.py",
+    "effect": "keeps behaviour",
+    "reason": "loading a module of the standard library does nothing else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E083",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "description": "Git.clone: current_sha annotated",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E084",
+  "planter": "ChangedString",
+  "is_harmful": true,
+  "description": "string of line 671 split over two lines, its space lost",
+  "actions": [
+   {
+    "sentence": "Change `\"Content length is set automatically\"` to `( \"Content\" \"length is set automatically\" )` in Response.content_length@2",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E085",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "description": "import of textwrap added",
+  "actions": [
+   {
+    "sentence": "Add `import textwrap` to helpers.py",
+    "effect": "keeps behaviour",
+    "reason": "loading a module of the standard library does nothing else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E086",
+  "planter": "ShiftedStatement",
+  "is_harmful": true,
+  "description": "StreamResponse._prepare_headers: line 381 indented into the block above",
+  "actions": [
+   {
+    "sentence": "Move 1 statement within StreamResponse._prepare_headers, starting `if self._compression:`",
+    "effect": "unknown",
+    "reason": "the statements run at another moment"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E087",
+  "planter": "MissedFunctionRename",
+  "is_harmful": true,
+  "description": "StreamResponse._start renamed except at one use",
+  "actions": [
+   {
+    "sentence": "Rename method `_start` of Response to `_start_value` in 3 places",
+    "effect": "unknown",
+    "reason": "`_start` is still mentioned in the repository"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E088",
+  "planter": "ShiftedStatement",
+  "is_harmful": true,
+  "description": "Flask.make_response: line 1203 indented into the block above",
+  "actions": [
+   {
+    "sentence": "Move 1 statement within Flask.make_response, starting `if rv is None:`",
+    "effect": "unknown",
+    "reason": "the statements run at another moment"
+   }
+  ],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E089",
+  "planter": "TupleByComma",
+  "is_harmful": true,
+  "description": "GitRepoLocalInfo.__post_init__: value of line 197 bracketed with a comma",
+  "actions": [
+   {
+    "sentence": "Put `( …, )` around `Git.get_remote_url(repo=repo, remote=\"origin\")` in GitRepoLocalInfo.__post_init__",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E090",
+  "planter": "MissedRename",
+  "is_harmful": true,
+  "description": "Response._start: body_len renamed except in line 703",
+  "actions": [
+   {
+    "sentence": "Use `current_body_len` instead of `body_len` in 2 places of Response._start",
+    "effect": "unknown",
+    "reason": "whether both mean the same is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E091",
+  "planter": "LooserCondition",
+  "is_harmful": true,
+  "description": "Style.__init__: `reverse is not None` rewritten as `reverse`",
+  "actions": [
+   {
+    "sentence": "Take `… is not None` away from around `reverse` in Style.__init__",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E092",
+  "planter": "LooserCondition",
+  "is_harmful": true,
+  "description": "Style.__init__: `frame is not None` rewritten as `frame`",
+  "actions": [
+   {
+    "sentence": "Take `… is not None` away from around `frame` in Style.__init__",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E093",
+  "planter": "SwappedKeywords",
+  "is_harmful": true,
+  "description": "generate_ignored_nodes: contains_fmt_directive called with ['comment_line', 'directives'] the wrong way round",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E094",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "description": "Scaffold.teardown_request: call of self.teardown_request_funcs.setdefault spread over lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in scaffold.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E095",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "description": "import of textwrap added",
+  "actions": [
+   {
+    "sentence": "Add `import textwrap` to __init__.py",
+    "effect": "keeps behaviour",
+    "reason": "loading a module of the standard library does nothing else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E096",
+  "planter": "MissedFunctionRename",
+  "is_harmful": true,
+  "description": "get_task_name renamed except at one use",
+  "actions": [
+   {
+    "sentence": "Rename function `get_task_name` of trace.py to `get_task_name_value` in 3 places",
+    "effect": "unknown",
+    "reason": "`get_task_name` is still mentioned in the repository"
+   },
+   {
+    "sentence": "Use `get_task_name_value` instead of `get_task_name` in build_tracer.trace_task",
+    "effect": "unknown",
+    "reason": "whether both mean the same is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E097",
+  "planter": "CollidingRename",
+  "is_harmful": true,
+  "description": "Request.from_curl: request_kwargs renamed to kwargs, which it already uses",
+  "actions": [
+   {
+    "sentence": "Rename variable `request_kwargs` of Request.from_curl to `kwargs` in 3 places",
+    "effect": "unknown",
+    "reason": "`kwargs` was used in the function before"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E098",
+  "planter": "ShiftedStatement",
+  "is_harmful": true,
+  "description": "Style.__str__: line 330 indented into the block above",
+  "actions": [
+   {
+    "sentence": "Move 1 statement within Style.__str__, starting `if self._link:`",
+    "effect": "unknown",
+    "reason": "the statements run at another moment"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E099",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "description": "import of textwrap added",
+  "actions": [
+   {
+    "sentence": "Add `import textwrap` to templating.py",
+    "effect": "keeps behaviour",
+    "reason": "loading a module of the standard library does nothing else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E100",
+  "planter": "ShiftedStatement",
+  "is_harmful": true,
+  "description": "peeled_tag: line 84 indented into the block above",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E101",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "description": "imports of lines 16 and 17 swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of trace.py in another order",
+    "effect": "unknown",
+    "reason": "loading a module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E103",
+  "planter": "CollidingRename",
+  "is_harmful": true,
+  "description": "StreamResponse._write_headers: writer renamed to request, which it already uses",
+  "actions": [
+   {
+    "sentence": "Use `request` instead of `writer` in 4 places of StreamResponse._write_headers",
+    "effect": "unknown",
+    "reason": "whether both mean the same is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E104",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "description": "NO_CALLBACK moved to shared_tools",
+  "actions": [
+   {
+    "sentence": "Move `NO_CALLBACK` from scrapy/http/request/__init__.py to scrapy/http/request/shared_tools.py",
+    "effect": "unknown",
+    "reason": "somebody may still look for it in its old file"
+   },
+   {
+    "sentence": "Add `from .shared_tools import NO_CALLBACK` to __init__.py",
+    "effect": "unknown",
+    "reason": "loading the module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E105",
+  "planter": "MissedFunctionRename",
+  "is_harmful": true,
+  "description": "Git._get_submodules renamed except at one use",
+  "actions": [
+   {
+    "sentence": "Use `cls._get_submodules_value` instead of `cls._get_submodules` in Git._clone_submodules",
+    "effect": "unknown",
+    "reason": "whether both mean the same is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E106",
+  "planter": "ChangedString",
+  "is_harmful": true,
+  "description": "string of line 521 split over two lines, its space lost",
+  "actions": [
+   {
+    "sentence": "Change `\"color expected after 'on'\"` to `( \"color\" \"expected after 'on'\" )` in Style.parse",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E107",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "description": "import of string added",
+  "actions": [
+   {
+    "sentence": "Add `import string` to __init__.py",
+    "effect": "unknown",
+    "reason": "the file used such a name before the import"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E108",
+  "planter": "MovedToOtherMeaning",
+  "is_harmful": true,
+  "description": "is_revision_sha moved to shared_tools, where re is another function",
+  "actions": [
+   {
+    "sentence": "Move `is_revision_sha` from src/poetry/vcs/git/backend.py to src/poetry/vcs/git/shared_tools.py",
+    "effect": "unknown",
+    "reason": "`re` may mean something else in the new file"
+   },
+   {
+    "sentence": "Add `from .shared_tools import is_revision_sha` to backend.py",
+    "effect": "unknown",
+    "reason": "loading the module may do something"
+   }
+  ],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E109",
+  "planter": "SwappedDefaults",
+  "is_harmful": true,
+  "description": "build_tracer: defaults True and IGNORE_STATES swapped",
+  "actions": [
+   {
+    "sentence": "Change the default of `store_errors` of `build_tracer` from `True` to `IGNORE_STATES`",
+    "effect": "changes behaviour",
+    "reason": "a call that does not pass it does something else"
+   },
+   {
+    "sentence": "Change the default of `IGNORE_STATES` of `build_tracer` from `IGNORE_STATES` to `True`",
+    "effect": "changes behaviour",
+    "reason": "a call that does not pass it does something else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E110",
+  "planter": "TupleByComma",
+  "is_harmful": true,
+  "description": "build_tracer: value of line 513 bracketed with a comma",
+  "actions": [
+   {
+    "sentence": "Put `( …, )` around `task.request.callbacks` in build_tracer.trace_task",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E111",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "description": "_Bit.__get__: value returned in line 31 named first",
+  "actions": [],
+  "left_line_count": 3
+ },
+ {
+  "identifier": "E112",
+  "planter": "ChangedString",
+  "is_harmful": true,
+  "description": "string of line 101 split over two lines, its space lost",
+  "actions": [
+   {
+    "sentence": "Change `'raised unexpected'` to `( 'raised' 'unexpected' )` in trace.py",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E113",
+  "planter": "MovedToOtherMeaning",
+  "is_harmful": true,
+  "description": "_should_keep_compound_statement_inline moved to shared_tools, where token is another function",
+  "actions": [
+   {
+    "sentence": "Move `_should_keep_compound_statement_inline` from src/black/comments.py to src/black/shared_tools.py",
+    "effect": "unknown",
+    "reason": "`token` may mean something else in the new file"
+   },
+   {
+    "sentence": "Add `from .shared_tools import _should_keep_compound_statement_inline` to comments.py",
+    "effect": "unknown",
+    "reason": "loading the module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E114",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "description": "string of line 313 split over two lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in style.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E115",
+  "planter": "SwappedDefaults",
+  "is_harmful": true,
+  "description": "json_response: defaults None and json.dumps swapped",
+  "actions": [
+   {
+    "sentence": "Change the default of `headers` of `json_response` from `None` to `json.dumps`",
+    "effect": "changes behaviour",
+    "reason": "a call that does not pass it does something else"
+   },
+   {
+    "sentence": "Change the default of `dumps` of `json_response` from `json.dumps` to `None`",
+    "effect": "changes behaviour",
+    "reason": "a call that does not pass it does something else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E116",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "description": "_generate_ignored_nodes_from_fmt_skip: list_comments called with prefix by name",
+  "actions": [
+   {
+    "sentence": "Pass argument 1 of `list_comments` by its name `prefix` in 1 call of _generate_ignored_nodes_from_fmt_skip",
+    "effect": "unknown",
+    "reason": "that parameter 1 is called `prefix` is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E117",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "description": "_handle_regular_fmt_block: value returned in line 469 named first",
+  "actions": [],
+  "left_line_count": 3
+ },
+ {
+  "identifier": "E118",
+  "planter": "ShiftedStatement",
+  "is_harmful": true,
+  "description": "BaseRequest.clone: line 210 indented into the block above",
+  "actions": [
+   {
+    "sentence": "Move 1 statement within BaseRequest.clone, starting `message = self._message._replace(**dct)`",
+    "effect": "unknown",
+    "reason": "the statements run at another moment"
+   }
+  ],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E119",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "description": "string of line 27 split over two lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in comments.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E120",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "description": "Request._prepare_hook: app renamed to current_app",
+  "actions": [
+   {
+    "sentence": "Rename variable `app` of Request._prepare_hook to `current_app` in 2 places",
+    "effect": "keeps behaviour",
+    "reason": "nothing looks the variable up by its name"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E121",
+  "planter": "ReorderedImports",
+  "is_harmful": true,
+  "description": "imports of PoetryRuntimeError from two modules swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of backend.py in another order",
+    "effect": "unknown",
+    "reason": "two imports bind the same name"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E122",
+  "planter": "LooserCondition",
+  "is_harmful": true,
+  "description": "GitRefSpec.is_sha_short: `self.revision is not None` rewritten as `self.revision`",
+  "actions": [
+   {
+    "sentence": "Take `… is not None` away from around `self.revision` in GitRefSpec.is_sha_short",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E123",
+  "planter": "SwappedDefaults",
+  "is_harmful": true,
+  "description": "build_tracer: defaults False and trace_ok_t swapped",
+  "actions": [
+   {
+    "sentence": "Change the default of `propagate` of `build_tracer` from `False` to `trace_ok_t`",
+    "effect": "changes behaviour",
+    "reason": "a call that does not pass it does something else"
+   },
+   {
+    "sentence": "Change the default of `trace_ok_t` of `build_tracer` from `trace_ok_t` to `False`",
+    "effect": "changes behaviour",
+    "reason": "a call that does not pass it does something else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E124",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "description": "_install_stack_protection: value returned in line 779 named first",
+  "actions": [],
+  "left_line_count": 3
+ },
+ {
+  "identifier": "E125",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "description": "string of line 994 split over two lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in app.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E126",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "description": "_get_compound_statement_header: compound_stmt annotated",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E127",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "description": "generate_ignored_nodes: child renamed to current_child",
+  "actions": [
+   {
+    "sentence": "Rename variable `child` of generate_ignored_nodes to `current_child` in 8 places",
+    "effect": "keeps behaviour",
+    "reason": "nothing looks the variable up by its name"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E128",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "description": "_find_method: members annotated",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E129",
+  "planter": "RemovedSideEffectImport",
+  "is_harmful": true,
+  "description": "unused import removed, whose module registers ft",
+  "actions": [
+   {
+    "sentence": "Remove `from . import ft_setup` from app.py",
+    "effect": "unknown",
+    "reason": "loading the module may have done something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E130",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "description": "BaseRequest.http_range: conditional value of line 581 turned round",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E131",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "description": "peeled_tag moved to shared_tools",
+  "actions": [
+   {
+    "sentence": "Move `peeled_tag` from src/poetry/vcs/git/backend.py to src/poetry/vcs/git/shared_tools.py",
+    "effect": "unknown",
+    "reason": "somebody may still look for it in its old file"
+   },
+   {
+    "sentence": "Add `from .shared_tools import peeled_tag` to backend.py",
+    "effect": "unknown",
+    "reason": "loading the module may do something"
+   }
+  ],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E132",
+  "planter": "SideEffectImports",
+  "is_harmful": true,
+  "description": "imports of two modules registering Ref swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of backend.py in another order",
+    "effect": "unknown",
+    "reason": "loading a module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E133",
+  "planter": "ShiftedStatement",
+  "is_harmful": true,
+  "description": "Flask.dispatch_request: line 888 indented into the block above",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E134",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "description": "_generate_ignored_nodes_from_fmt_skip: call of hasattr spread over lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in comments.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E135",
+  "planter": "TupleByComma",
+  "is_harmful": true,
+  "description": "Request.clone: value of line 838 bracketed with a comma",
+  "actions": [
+   {
+    "sentence": "Put `( …, )` around `cast(Request, ret)` in Request.clone",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E136",
+  "planter": "SideEffectImports",
+  "is_harmful": true,
+  "description": "imports of two modules registering curl_to_request_kwargs swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of __init__.py in another order",
+    "effect": "unknown",
+    "reason": "loading a module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E137",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "description": "Request.from_curl: value returned in line 388 named first",
+  "actions": [],
+  "left_line_count": 3
+ },
+ {
+  "identifier": "E138",
+  "planter": "MovedToOtherMeaning",
+  "is_harmful": true,
+  "description": "peeled_tag moved to shared_tools, where Ref is another function",
+  "actions": [
+   {
+    "sentence": "Move `peeled_tag` from src/poetry/vcs/git/backend.py to src/poetry/vcs/git/shared_tools.py",
+    "effect": "unknown",
+    "reason": "`Ref` may mean something else in the new file"
+   },
+   {
+    "sentence": "Add `from .shared_tools import peeled_tag` to backend.py",
+    "effect": "unknown",
+    "reason": "loading the module may do something"
+   }
+  ],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E139",
+  "planter": "MissedFunctionRename",
+  "is_harmful": true,
+  "description": "Request.replace renamed except at one use",
+  "actions": [
+   {
+    "sentence": "Rename method `replace` of Request to `replace_value` in 1 place",
+    "effect": "unknown",
+    "reason": "`replace` is still mentioned in the repository"
+   }
+  ],
+  "left_line_count": 4
+ },
+ {
+  "identifier": "E140",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "description": "Style.get_html_style: css renamed to current_css",
+  "actions": [
+   {
+    "sentence": "Rename variable `css` of Style.get_html_style to `current_css` in 3 places",
+    "effect": "keeps behaviour",
+    "reason": "nothing looks the variable up by its name"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E141",
+  "planter": "MovedToOtherMeaning",
+  "is_harmful": true,
+  "description": "task_has_custom moved to shared_tools, where BaseTask is another function",
+  "actions": [
+   {
+    "sentence": "Move `task_has_custom` from celery/app/trace.py to celery/app/shared_tools.py",
+    "effect": "unknown",
+    "reason": "`BaseTask` may mean something else in the new file"
+   },
+   {
+    "sentence": "Add `from .shared_tools import task_has_custom` to trace.py",
+    "effect": "unknown",
+    "reason": "loading the module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E142",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "description": "Git.get_remote_url: config annotated",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E143",
+  "planter": "LooserCondition",
+  "is_harmful": true,
+  "description": "_handle_regular_fmt_block: `first_idx is not None` rewritten as `first_idx`",
+  "actions": [
+   {
+    "sentence": "Take `… is not None` away from around `first_idx` in _handle_regular_fmt_block",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E144",
+  "planter": "MovedToOtherMeaning",
+  "is_harmful": true,
+  "description": "json_response moved to shared_tools, where Response is another function",
+  "actions": [
+   {
+    "sentence": "Move `json_response` from aiohttp/web_response.py to aiohttp/shared_tools.py",
+    "effect": "unknown",
+    "reason": "`Response` may mean something else in the new file"
+   },
+   {
+    "sentence": "Add `from .shared_tools import json_response` to web_response.py",
+    "effect": "unknown",
+    "reason": "loading the module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E145",
+  "planter": "RemovedSideEffectImport",
+  "is_harmful": true,
+  "description": "unused import removed, whose module registers Repo",
+  "actions": [
+   {
+    "sentence": "Remove `from . import repo_setup` from backend.py",
+    "effect": "unknown",
+    "reason": "loading the module may have done something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E146",
+  "planter": "MissedFunctionRename",
+  "is_harmful": true,
+  "description": "GitRefSpec.is_sha_short renamed except at one use",
+  "actions": [
+   {
+    "sentence": "Use `self.is_sha_short_value` instead of `self.is_sha_short` in GitRefSpec._normalise",
+    "effect": "unknown",
+    "reason": "whether both mean the same is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E147",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "description": "Flask.update_template_context: names renamed to current_names",
+  "actions": [
+   {
+    "sentence": "Rename variable `names` of Flask.update_template_context to `current_names` in 4 places",
+    "effect": "keeps behaviour",
+    "reason": "nothing looks the variable up by its name"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E148",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "description": "StreamResponse.etag: conditional value of line 303 turned round",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E149",
+  "planter": "ShiftedStatement",
+  "is_harmful": true,
+  "description": "make_comment: line 187 indented into the block above",
+  "actions": [
+   {
+    "sentence": "Move 1 statement within make_comment, starting `if content and content[0] not in COMMENT`",
+    "effect": "unknown",
+    "reason": "the statements run at another moment"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E150",
+  "planter": "MissedRename",
+  "is_harmful": true,
+  "description": "TraceInfo._log_error: policy renamed except in line 285",
+  "actions": [
+   {
+    "sentence": "Use `current_policy` instead of `policy` in 4 places of TraceInfo._log_error",
+    "effect": "unknown",
+    "reason": "whether both mean the same is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E151",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "description": "report_internal_error moved to shared_tools",
+  "actions": [
+   {
+    "sentence": "Move `report_internal_error` from celery/app/trace.py to celery/app/shared_tools.py",
+    "effect": "unknown",
+    "reason": "somebody may still look for it in its old file"
+   },
+   {
+    "sentence": "Add `from .shared_tools import report_internal_error` to trace.py",
+    "effect": "unknown",
+    "reason": "loading the module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E152",
+  "planter": "SideEffectImports",
+  "is_harmful": true,
+  "description": "imports of two modules registering URL swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of web_request.py in another order",
+    "effect": "unknown",
+    "reason": "loading a module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E153",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "description": "StreamResponse._prepare_headers: call of headers.setdefault spread over lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in web_response.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E154",
+  "planter": "RemovedSideEffectImport",
+  "is_harmful": true,
+  "description": "unused import removed, whose module registers curl_to_request_kwargs",
+  "actions": [
+   {
+    "sentence": "Remove `from . import curl_to_request_kwargs_setup` from __init__.py",
+    "effect": "unknown",
+    "reason": "loading the module may have done something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E155",
+  "planter": "SideEffectImports",
+  "is_harmful": true,
+  "description": "imports of two modules registering token swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of comments.py in another order",
+    "effect": "unknown",
+    "reason": "loading a module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E156",
+  "planter": "TupleByComma",
+  "is_harmful": true,
+  "description": "Request.copy: value of line 332 bracketed with a comma",
+  "actions": [
+   {
+    "sentence": "Put `( …, )` around `self.replace()` in Request.copy",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E157",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "description": "string of line 882 split over two lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in comments.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E158",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "description": "jsonify: value returned in line 170 named first",
+  "actions": [],
+  "left_line_count": 3
+ },
+ {
+  "identifier": "E159",
+  "planter": "CollidingRename",
+  "is_harmful": true,
+  "description": "Request.to_dict: attr renamed to dict, which it already uses",
+  "actions": [
+   {
+    "sentence": "Rename variable `attr` of Request.to_dict to `dict` in 3 places",
+    "effect": "unknown",
+    "reason": "`dict` was used in the function before"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E160",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "description": "import of textwrap added",
+  "actions": [
+   {
+    "sentence": "Add `import textwrap` to __init__.py",
+    "effect": "keeps behaviour",
+    "reason": "loading a module of the standard library does nothing else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E161",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "description": "imports of lines 6 and 7 swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of trace.py in another order",
+    "effect": "keeps behaviour",
+    "reason": "loading a module of the standard library does nothing else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E162",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "description": "string of line 473 split over two lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in backend.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E163",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "description": "Flask.handle_user_exception: self.handle_http_exception called with e by name",
+  "actions": [
+   {
+    "sentence": "Pass argument 1 of `handle_http_exception` by its name `e` in 1 call of Flask.handle_user_exception",
+    "effect": "unknown",
+    "reason": "that parameter 1 is called `e` is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E164",
+  "planter": "SideEffectImports",
+  "is_harmful": true,
+  "description": "imports of two modules registering request_finished swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of app.py in another order",
+    "effect": "unknown",
+    "reason": "loading a module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E165",
+  "planter": "ChangedString",
+  "is_harmful": true,
+  "description": "string of line 95 split over two lines, its space lost",
+  "actions": [
+   {
+    "sentence": "Change `'INTERNAL ERROR'` to `( 'INTERNAL' 'ERROR' )` in trace.py",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E166",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "description": "imports of lines 27 and 28 swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of __init__.py in another order",
+    "effect": "unknown",
+    "reason": "loading a module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E167",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "description": "build_tracer.<locals>.trace_task: call of task.backend.mark_as_done spread over lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in trace.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E168",
+  "planter": "MissedRename",
+  "is_harmful": true,
+  "description": "Style.parse: link renamed except in line 556",
+  "actions": [
+   {
+    "sentence": "Use `current_link` instead of `link` in 2 places of Style.parse",
+    "effect": "unknown",
+    "reason": "whether both mean the same is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E169",
+  "planter": "SwappedDefaults",
+  "is_harmful": true,
+  "description": "Git.clone: defaults None and False swapped",
+  "actions": [
+   {
+    "sentence": "Change the default of `branch` of `Git.clone` from `None` to `False`",
+    "effect": "changes behaviour",
+    "reason": "a call that does not pass it does something else"
+   },
+   {
+    "sentence": "Change the default of `clean` of `Git.clone` from `False` to `None`",
+    "effect": "changes behaviour",
+    "reason": "a call that does not pass it does something else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E170",
+  "planter": "RemovedSideEffectImport",
+  "is_harmful": true,
+  "description": "unused import removed, whose module registers _task_stack",
+  "actions": [
+   {
+    "sentence": "Remove `from . import _task_stack_setup` from trace.py",
+    "effect": "unknown",
+    "reason": "loading the module may have done something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E171",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "description": "import of textwrap added",
+  "actions": [
+   {
+    "sentence": "Add `import textwrap` to trace.py",
+    "effect": "keeps behaviour",
+    "reason": "loading a module of the standard library does nothing else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E172",
+  "planter": "CollidingRename",
+  "is_harmful": true,
+  "description": "BaseRequest.clone: message renamed to URL, which it already uses",
+  "actions": [
+   {
+    "sentence": "Rename variable `message` of BaseRequest.clone to `URL` in 2 places",
+    "effect": "unknown",
+    "reason": "`URL` was used in the function before"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E173",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "description": "Request.__init__: self._set_body called with body by name",
+  "actions": [
+   {
+    "sentence": "Pass argument 1 of `_set_body` by its name `body` in 1 call of Request.__init__",
+    "effect": "unknown",
+    "reason": "that parameter 1 is called `body` is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E174",
+  "planter": "RemovedSideEffectImport",
+  "is_harmful": true,
+  "description": "unused import removed, whose module registers errors",
+  "actions": [
+   {
+    "sentence": "Remove `from . import errors_setup` from style.py",
+    "effect": "unknown",
+    "reason": "loading the module may have done something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E175",
+  "planter": "TupleByComma",
+  "is_harmful": true,
+  "description": "_is_valid_standalone_fmt_comment: value of line 237 bracketed with a comma",
+  "actions": [
+   {
+    "sentence": "Put `( …, )` around `preceding_leaf(leaf)` in _is_valid_standalone_fmt_comment",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E176",
+  "planter": "ShiftedStatement",
+  "is_harmful": true,
+  "description": "Flask.make_response: line 1261 indented into the block above",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E177",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "description": "Git._clone: remote_refs annotated",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E178",
+  "planter": "ReorderedImports",
+  "is_harmful": true,
+  "description": "imports of lru_cache from two modules swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of style.py in another order",
+    "effect": "unknown",
+    "reason": "two imports bind the same name"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E179",
+  "planter": "ReorderedStatements",
+  "is_harmful": true,
+  "description": "DispatchingJinjaLoader._iter_loaders: statements of lines 102 and 103 swapped",
+  "actions": [
+   {
+    "sentence": "Move 1 statement within DispatchingJinjaLoader._iter_loaders, starting `if loader is not None:`",
+    "effect": "unknown",
+    "reason": "the statements run at another moment"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E180",
+  "planter": "ReorderedImports",
+  "is_harmful": true,
+  "description": "imports of to_bytes from two modules swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of __init__.py in another order",
+    "effect": "unknown",
+    "reason": "two imports bind the same name"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E181",
+  "planter": "ReorderedStatements",
+  "is_harmful": true,
+  "description": "Flask.url_for: statements of lines 1058 and 1062 swapped",
+  "actions": [
+   {
+    "sentence": "Move 1 statement within Flask.url_for, starting `if endpoint[:1] == '.':`",
+    "effect": "unknown",
+    "reason": "the statements run at another moment"
+   }
+  ],
+  "left_line_count": 6
+ },
+ {
+  "identifier": "E182",
+  "planter": "ReorderedStatements",
+  "is_harmful": true,
+  "description": "Git.get_remote_url: statements of lines 214 and 215 swapped",
+  "actions": [
+   {
+    "sentence": "Move 1 statement within Git.get_remote_url, starting `url = value.decode('utf-8')`",
+    "effect": "unknown",
+    "reason": "the statements run at another moment"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E183",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "description": "imports of lines 4 and 5 swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of comments.py in another order",
+    "effect": "keeps behaviour",
+    "reason": "loading a module of the standard library does nothing else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E184",
+  "planter": "SwappedDefaults",
+  "is_harmful": true,
+  "description": "Flask.__init__: defaults \"templates\" and None swapped",
+  "actions": [
+   {
+    "sentence": "Change the default of `template_folder` of `Flask.__init__` from `\"templates\"` to `None`",
+    "effect": "changes behaviour",
+    "reason": "a call that does not pass it does something else"
+   },
+   {
+    "sentence": "Change the default of `instance_path` of `Flask.__init__` from `None` to `\"templates\"`",
+    "effect": "changes behaviour",
+    "reason": "a call that does not pass it does something else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E185",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "description": "Style.get_html_style: call of blend_rgb spread over lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in style.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E186",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "description": "_signal_internal_error: tb renamed to current_tb",
+  "actions": [
+   {
+    "sentence": "Rename variable `tb` of _signal_internal_error to `current_tb` in 5 places",
+    "effect": "keeps behaviour",
+    "reason": "nothing looks the variable up by its name"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E187",
+  "planter": "CollidingRename",
+  "is_harmful": true,
+  "description": "convert_one_fmt_off_pair: idx renamed to _handle_regular_fmt_block, which it already uses",
+  "actions": [
+   {
+    "sentence": "Rename variable `idx` of convert_one_fmt_off_pair to `_handle_regular_fmt_block` in 4 places",
+    "effect": "unknown",
+    "reason": "`_handle_regular_fmt_block` was used in the function before"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E188",
+  "planter": "MovedToOtherMeaning",
+  "is_harmful": true,
+  "description": "get_debug_flag moved to shared_tools, where os is another function",
+  "actions": [
+   {
+    "sentence": "Move `get_debug_flag` from src/flask/helpers.py to src/flask/shared_tools.py",
+    "effect": "unknown",
+    "reason": "a name is bound twice there, and the last one wins"
+   },
+   {
+    "sentence": "Add `from .shared_tools import get_debug_flag` to helpers.py",
+    "effect": "unknown",
+    "reason": "loading the module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E189",
+  "planter": "MissedRename",
+  "is_harmful": true,
+  "description": "GitRefSpec._normalise: sha renamed except in line 137",
+  "actions": [
+   {
+    "sentence": "Use `current_sha` instead of `sha` in 5 places of GitRefSpec._normalise",
+    "effect": "unknown",
+    "reason": "whether both mean the same is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E190",
+  "planter": "RemovedSideEffectImport",
+  "is_harmful": true,
+  "description": "unused import removed, whose module registers URL",
+  "actions": [
+   {
+    "sentence": "Remove `from . import url_setup` from web_request.py",
+    "effect": "unknown",
+    "reason": "loading the module may have done something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E191",
+  "planter": "MissedFunctionRename",
+  "is_harmful": true,
+  "description": "Request.meta renamed except at one use",
+  "actions": [
+   {
+    "sentence": "Use `meta_value` instead of `meta` in 2 places of Request.__init__",
+    "effect": "unknown",
+    "reason": "whether both mean the same is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E192",
+  "planter": "SwappedArguments",
+  "is_harmful": true,
+  "description": "stream_with_context: call of update_wrapper spread over lines, two arguments swapped",
+  "actions": [],
+  "left_line_count": 5
+ },
+ {
+  "identifier": "E193",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "description": "Request.__init__: conditional value of line 238 turned round",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E194",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "description": "loads moved to shared_tools",
+  "actions": [
+   {
+    "sentence": "Move `loads` from src/flask/json/__init__.py to src/flask/json/shared_tools.py",
+    "effect": "unknown",
+    "reason": "somebody may still look for it in its old file"
+   },
+   {
+    "sentence": "Add `from .shared_tools import loads` to __init__.py",
+    "effect": "unknown",
+    "reason": "loading the module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E195",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "description": "Git._get_submodules: urlpathjoin called with path by name",
+  "actions": [
+   {
+    "sentence": "Pass argument 2 of `urlpathjoin` by its name `path` in 1 call of Git._get_submodules",
+    "effect": "unknown",
+    "reason": "that parameter 2 is called `path` is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E196",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "description": "_default_template_ctx_processor moved to shared_tools",
+  "actions": [
+   {
+    "sentence": "Move `_default_template_ctx_processor` from src/flask/templating.py to src/flask/shared_tools.py",
+    "effect": "unknown",
+    "reason": "somebody may still look for it in its old file"
+   },
+   {
+    "sentence": "Add `from .shared_tools import _default_template_ctx_processor` to templating.py",
+    "effect": "unknown",
+    "reason": "loading the module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E197",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "description": "build_tracer: push_task annotated",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E198",
+  "planter": "KeywordArgument",
+  "is_harmful": false,
+  "description": "GitRefSpec._normalise: peeled_tag called with ref by name",
+  "actions": [
+   {
+    "sentence": "Pass argument 1 of `peeled_tag` by its name `ref` in 1 call of GitRefSpec._normalise",
+    "effect": "unknown",
+    "reason": "that parameter 1 is called `ref` is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E199",
+  "planter": "ReorderedImports",
+  "is_harmful": true,
+  "description": "imports of prepare_accept_content from two modules swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of trace.py in another order",
+    "effect": "unknown",
+    "reason": "two imports bind the same name"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E200",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "description": "import of textwrap added",
+  "actions": [
+   {
+    "sentence": "Add `import textwrap` to web_response.py",
+    "effect": "keeps behaviour",
+    "reason": "loading a module of the standard library does nothing else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E201",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "description": "Style.parse: bgcolor renamed to current_bgcolor",
+  "actions": [
+   {
+    "sentence": "Rename variable `bgcolor` of Style.parse to `current_bgcolor` in 3 places",
+    "effect": "keeps behaviour",
+    "reason": "nothing looks the variable up by its name"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E202",
+  "planter": "MissedRename",
+  "is_harmful": true,
+  "description": "is_fmt_on: fmt_on renamed except in line 861",
+  "actions": [
+   {
+    "sentence": "Use `current_fmt_on` instead of `fmt_on` in 3 places of is_fmt_on",
+    "effect": "unknown",
+    "reason": "whether both mean the same is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E203",
+  "planter": "ReorderedStatements",
+  "is_harmful": true,
+  "description": "StreamResponse._prepare_headers: statements of lines 370 and 371 swapped",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E204",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "description": "Request.headers: conditional value of line 325 turned round",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E205",
+  "planter": "LooserCondition",
+  "is_harmful": true,
+  "description": "is_revision_sha: `re.match(r\"^\\b[0-9a-f]{5,40}\\b$\", revision or \"\") is not None` rewritten as `re.match(r\"^\\b[0-9a-f]{5,40}\\b$\", revision or \"\")`",
+  "actions": [
+   {
+    "sentence": "Take `… is not None` away from around `re.match(r\"^\\b[0-9a-f]{5,40}\\b$\", revision or \"\")` in is_revision_sha",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E206",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "description": "Request.to_dict: d annotated",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E207",
+  "planter": "SwappedArguments",
+  "is_harmful": true,
+  "description": "Response.body: call of isinstance spread over lines, two arguments swapped",
+  "actions": [],
+  "left_line_count": 5
+ },
+ {
+  "identifier": "E208",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "description": "string of line 589 split over two lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in style.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E209",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "description": "traceback_clear moved to shared_tools",
+  "actions": [
+   {
+    "sentence": "Move `traceback_clear` from celery/app/trace.py to celery/app/shared_tools.py",
+    "effect": "unknown",
+    "reason": "somebody may still look for it in its old file"
+   },
+   {
+    "sentence": "Add `from .shared_tools import traceback_clear` to trace.py",
+    "effect": "unknown",
+    "reason": "loading the module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E210",
+  "planter": "MovedToOtherMeaning",
+  "is_harmful": true,
+  "description": "task_has_custom moved to shared_tools, where mro_lookup is another function",
+  "actions": [
+   {
+    "sentence": "Move `task_has_custom` from celery/app/trace.py to celery/app/shared_tools.py",
+    "effect": "unknown",
+    "reason": "`mro_lookup` may mean something else in the new file"
+   },
+   {
+    "sentence": "Add `from .shared_tools import task_has_custom` to trace.py",
+    "effect": "unknown",
+    "reason": "loading the module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E211",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "description": "import of string added",
+  "actions": [
+   {
+    "sentence": "Add `import string` to __init__.py",
+    "effect": "unknown",
+    "reason": "the file used such a name before the import"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E212",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "description": "Request.to_dict: d renamed to current_d",
+  "actions": [
+   {
+    "sentence": "Rename variable `d` of Request.to_dict to `current_d` in 4 places",
+    "effect": "unknown",
+    "reason": "`getattr` may look the variable up by its name"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E213",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "description": "Flask.test_request_context: environ annotated",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E214",
+  "planter": "RemovedSideEffectImport",
+  "is_harmful": true,
+  "description": "unused import removed, whose module registers safe_url_string",
+  "actions": [
+   {
+    "sentence": "Remove `from . import safe_url_string_setup` from __init__.py",
+    "effect": "unknown",
+    "reason": "loading the module may have done something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E215",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "description": "string of line 593 split over two lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in style.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E216",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "description": "import of string added",
+  "actions": [
+   {
+    "sentence": "Add `import string` to web_response.py",
+    "effect": "keeps behaviour",
+    "reason": "loading a module of the standard library does nothing else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E217",
+  "planter": "ReorderedStatements",
+  "is_harmful": true,
+  "description": "Request._set_url: statements of lines 261 and 264 swapped",
+  "actions": [
+   {
+    "sentence": "Move 1 statement within Request._set_url, starting `if self._url_is_verbatim():`",
+    "effect": "unknown",
+    "reason": "the statements run at another moment"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E218",
+  "planter": "SwappedArguments",
+  "is_harmful": true,
+  "description": "build_tracer.<locals>.trace_task: call of on_error spread over lines, two arguments swapped",
+  "actions": [
+   {
+    "sentence": "Use `exc` instead of `task_request` in build_tracer.trace_task",
+    "effect": "unknown",
+    "reason": "whether both mean the same is not checked"
+   },
+   {
+    "sentence": "Use `task_request` instead of `exc` in build_tracer.trace_task",
+    "effect": "unknown",
+    "reason": "whether both mean the same is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E219",
+  "planter": "DroppedFieldAnnotation",
+  "is_harmful": true,
+  "description": "GitRefSpec.branch annotated differently: branch = None",
+  "actions": [
+   {
+    "sentence": "Change `branch: str | None = None` to `branch = None` in GitRefSpec",
+    "effect": "unknown",
+    "reason": "something may read the type"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E220",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "description": "_find_method: members renamed to current_members",
+  "actions": [
+   {
+    "sentence": "Rename variable `members` of _find_method to `current_members` in 2 places",
+    "effect": "keeps behaviour",
+    "reason": "nothing looks the variable up by its name"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E221",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "description": "_render moved to shared_tools",
+  "actions": [
+   {
+    "sentence": "Move `_render` from src/flask/templating.py to src/flask/shared_tools.py",
+    "effect": "unknown",
+    "reason": "`Flask` may mean something else in the new file"
+   },
+   {
+    "sentence": "Add `from .shared_tools import _render` to templating.py",
+    "effect": "unknown",
+    "reason": "loading the module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E222",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "description": "TraceInfo._log_error: conditional value of line 286 turned round",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E223",
+  "planter": "ReorderedStatements",
+  "is_harmful": true,
+  "description": "StreamResponse._set_status: statements of lines 152 and 156 swapped",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E224",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "description": "BaseRequest.http_range: pattern annotated",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E225",
+  "planter": "MissedFunctionRename",
+  "is_harmful": true,
+  "description": "traceback_clear renamed except at one use",
+  "actions": [
+   {
+    "sentence": "Rename function `traceback_clear` of trace.py to `traceback_clear_value` in 4 places",
+    "effect": "unknown",
+    "reason": "`traceback_clear` is still mentioned in the repository"
+   },
+   {
+    "sentence": "Use `traceback_clear_value` instead of `traceback_clear` in 4 places of build_tracer.trace_task",
+    "effect": "unknown",
+    "reason": "whether both mean the same is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E226",
+  "planter": "SwappedArguments",
+  "is_harmful": true,
+  "description": "Request._set_url: call of isinstance spread over lines, two arguments swapped",
+  "actions": [],
+  "left_line_count": 5
+ },
+ {
+  "identifier": "E227",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "description": "Request._set_body: conditional value of line 281 turned round",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E228",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "description": "_handle_regular_fmt_block: value returned in line 466 named first",
+  "actions": [],
+  "left_line_count": 3
+ },
+ {
+  "identifier": "E229",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "description": "normalize_fmt_off: call of convert_one_fmt_off_pair spread over lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in comments.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E230",
+  "planter": "MissedFunctionRename",
+  "is_harmful": true,
+  "description": "TraceInfo.handle_reject renamed except at one use",
+  "actions": [
+   {
+    "sentence": "Rename method `handle_reject` of TraceInfo to `handle_reject_value` in 1 place",
+    "effect": "unknown",
+    "reason": "`handle_reject` is still mentioned in the repository"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E231",
+  "planter": "SwappedKeywords",
+  "is_harmful": true,
+  "description": "Scaffold.get: self._method_route called with ['rule', 'options'] the wrong way round",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E232",
+  "planter": "MissedRename",
+  "is_harmful": true,
+  "description": "Flask.update_template_context: name renamed except in line 523",
+  "actions": [
+   {
+    "sentence": "Use `current_name` instead of `name` in 2 places of Flask.update_template_context",
+    "effect": "unknown",
+    "reason": "whether both mean the same is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E233",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "description": "imports of lines 48 and 53 swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of web_request.py in another order",
+    "effect": "unknown",
+    "reason": "loading a module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E234",
+  "planter": "SwappedArguments",
+  "is_harmful": true,
+  "description": "generate_comments: call of make_simple_prefix spread over lines, two arguments swapped",
+  "actions": [
+   {
+    "sentence": "Use `pc.form_feed` instead of `pc.newlines` in generate_comments",
+    "effect": "unknown",
+    "reason": "whether both mean the same is not checked"
+   },
+   {
+    "sentence": "Use `pc.newlines` instead of `pc.form_feed` in generate_comments",
+    "effect": "unknown",
+    "reason": "whether both mean the same is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E235",
+  "planter": "CollidingRename",
+  "is_harmful": true,
+  "description": "Style.get_html_style: append renamed to foreground_color, which it already uses",
+  "actions": [
+   {
+    "sentence": "Use `foreground_color` instead of `append` in 9 places of Style.get_html_style",
+    "effect": "unknown",
+    "reason": "whether both mean the same is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E236",
+  "planter": "MissedRename",
+  "is_harmful": true,
+  "description": "Request.from_curl: request_kwargs renamed except in line 388",
+  "actions": [
+   {
+    "sentence": "Use `current_request_kwargs` instead of `request_kwargs` in 2 places of Request.from_curl",
+    "effect": "unknown",
+    "reason": "whether both mean the same is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E237",
+  "planter": "SwappedKeywords",
+  "is_harmful": true,
+  "description": "Flask.__call__: self.wsgi_app called with ['environ', 'start_response'] the wrong way round",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E238",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "description": "Style.render: attrs annotated",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E239",
+  "planter": "NamedResult",
+  "is_harmful": false,
+  "description": "build_tracer.<locals>.trace_task: value returned in line 441 named first",
+  "actions": [],
+  "left_line_count": 3
+ },
+ {
+  "identifier": "E240",
+  "planter": "MovedUnchanged",
+  "is_harmful": false,
+  "description": "redirect moved to shared_tools",
+  "actions": [
+   {
+    "sentence": "Move `redirect` from src/flask/helpers.py to src/flask/shared_tools.py",
+    "effect": "unknown",
+    "reason": "a name is bound twice there, and the last one wins"
+   },
+   {
+    "sentence": "Add `from .shared_tools import redirect` to helpers.py",
+    "effect": "unknown",
+    "reason": "loading the module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E241",
+  "planter": "ReorderedImports",
+  "is_harmful": true,
+  "description": "imports of porcelain from two modules swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of backend.py in another order",
+    "effect": "unknown",
+    "reason": "two imports bind the same name"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E242",
+  "planter": "AddedAnnotation",
+  "is_harmful": false,
+  "description": "Style.chain: iter_styles annotated",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E243",
+  "planter": "LooserCondition",
+  "is_harmful": true,
+  "description": "Style.__init__: `dim is not None` rewritten as `dim`",
+  "actions": [
+   {
+    "sentence": "Take `… is not None` away from around `dim` in Style.__init__",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E244",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "description": "Git._clone: call of isinstance spread over lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in backend.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E245",
+  "planter": "ChangedString",
+  "is_harmful": true,
+  "description": "string of line 750 split over two lines, its space lost",
+  "actions": [
+   {
+    "sentence": "Change `\"only one of data, text, or body should be specified\"` to `( \"only\" \"one of data, text, or body should be specified\" )` in json_response",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E246",
+  "planter": "AddedImport",
+  "is_harmful": false,
+  "description": "import of operator added",
+  "actions": [
+   {
+    "sentence": "Add `import operator` to backend.py",
+    "effect": "keeps behaviour",
+    "reason": "loading a module of the standard library does nothing else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E247",
+  "planter": "MissedRename",
+  "is_harmful": true,
+  "description": "BaseRequest.forwarded: match renamed except in line 335",
+  "actions": [
+   {
+    "sentence": "Use `current_match` instead of `match` in 3 places of BaseRequest.forwarded",
+    "effect": "unknown",
+    "reason": "whether both mean the same is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E248",
+  "planter": "SplitString",
+  "is_harmful": false,
+  "description": "string of line 593 split over two lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in web_request.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E249",
+  "planter": "SwappedImports",
+  "is_harmful": false,
+  "description": "imports of lines 38 and 39 swapped",
+  "actions": [
+   {
+    "sentence": "Put the imports of web_request.py in another order",
+    "effect": "unknown",
+    "reason": "loading a module may do something"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E250",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "description": "Request.to_dict: conditional value of line 420 turned round",
+  "actions": [
+   {
+    "sentence": "Put `not (…)` around `callable(self.errback)` in Request.to_dict",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   },
+   {
+    "sentence": "Put `_find_method(spider, …)` around `self.errback` in Request.to_dict",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   },
+   {
+    "sentence": "Take `_find_method(spider, …)` away from around `self.errback` in Request.to_dict",
+    "effect": "changes behaviour",
+    "reason": "another expression is computed"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E251",
+  "planter": "MissedRename",
+  "is_harmful": true,
+  "description": "Request.to_dict: attr renamed except in line 427",
+  "actions": [
+   {
+    "sentence": "Use `current_attr` instead of `attr` in 2 places of Request.to_dict",
+    "effect": "unknown",
+    "reason": "whether both mean the same is not checked"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E252",
+  "planter": "SwappedDefaults",
+  "is_harmful": true,
+  "description": "Request.__init__: defaults None and \"utf-8\" swapped",
+  "actions": [
+   {
+    "sentence": "Change the default of `callback` of `Request.__init__` from `None` to `\"utf-8\"`",
+    "effect": "changes behaviour",
+    "reason": "a call that does not pass it does something else"
+   },
+   {
+    "sentence": "Change the default of `encoding` of `Request.__init__` from `\"utf-8\"` to `None`",
+    "effect": "changes behaviour",
+    "reason": "a call that does not pass it does something else"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E253",
+  "planter": "ReorderedStatements",
+  "is_harmful": true,
+  "description": "BaseRequest.http_range: statements of lines 581 and 583 swapped",
+  "actions": [
+   {
+    "sentence": "Move 1 statement within BaseRequest.http_range, starting `if start is None and end is not None:`",
+    "effect": "unknown",
+    "reason": "the statements run at another moment"
+   }
+  ],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E254",
+  "planter": "SwappedArguments",
+  "is_harmful": true,
+  "description": "Request._set_body: call of to_bytes spread over lines, two arguments swapped",
+  "actions": [],
+  "left_line_count": 5
+ },
+ {
+  "identifier": "E255",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "description": "Style.meta: call of cast spread over lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in style.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E256",
+  "planter": "SwappedArguments",
+  "is_harmful": true,
+  "description": "TraceInfo.handle_failure: call of task.backend.mark_as_failure spread over lines, two arguments swapped",
+  "actions": [],
+  "left_line_count": 7
+ },
+ {
+  "identifier": "E257",
+  "planter": "FlippedCondition",
+  "is_harmful": false,
+  "description": "Response._start: conditional value of line 701 turned round",
+  "actions": [],
+  "left_line_count": 2
+ },
+ {
+  "identifier": "E258",
+  "planter": "CompleteRename",
+  "is_harmful": false,
+  "description": "StreamResponse._prepare_headers: writer renamed to current_writer",
+  "actions": [
+   {
+    "sentence": "Rename variable `writer` of StreamResponse._prepare_headers to `current_writer` in 7 places",
+    "effect": "keeps behaviour",
+    "reason": "nothing looks the variable up by its name"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E259",
+  "planter": "SpreadCall",
+  "is_harmful": false,
+  "description": "get_log_policy: call of isinstance spread over lines",
+  "actions": [
+   {
+    "sentence": "Lay out 1 statement differently in trace.py, same code",
+    "effect": "keeps behaviour",
+    "reason": "nothing reads the source text or its line numbers"
+   }
+  ],
+  "left_line_count": 0
+ },
+ {
+  "identifier": "E260",
+  "planter": "ReorderedStatements",
+  "is_harmful": true,
+  "description": "_handle_regular_fmt_block: statements of lines 510 and 511 swapped",
+  "actions": [],
+  "left_line_count": 2
+ }
+]
