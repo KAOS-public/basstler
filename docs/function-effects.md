@@ -143,7 +143,9 @@ those, 17 were missed and 701 broke the assumption.
 
 The misses in click come from tests replacing `sys.stdin` and from Python closing
 forgotten files. Those in jinja2 come from an annotation that is not true and from
-`weakref`. In basstler a test gives a function an object its annotation does not allow.
+`weakref`. In two of the three misses in basstler, a test gives a function an object its
+annotation does not allow. In the third, a test replaces a method with a function of its
+own.
 
 One quarter of the tests of basstler's own `basstler` package did not finish under the
 tracer. Its tests that need a browser did not run, and 15 tests of the owner's words
