@@ -7,20 +7,17 @@ from __future__ import annotations
 
 import os
 import subprocess
+from enum import StrEnum
 from pathlib import Path
 
 import pytest
 
 from basstler.bash import Bash
+from basstler.git.environment import GitVariable
 from basstler.locations import BasstlerVariable, ClaudeCodeVariable, PluginLocation
 from basstler.text_file import TextFile
 from basstler_testing.constants.environment import ConfigurationVariable
 from basstler_testing.scratch_repository import ScratchRepository
-
-GIT_TRACE = "GIT_TRACE"
-"""
-The variable naming the file git logs each of its own runs to.
-"""
 
 GIT_RUN_TRACE = "trace: built-in: git "
 """
@@ -58,7 +55,9 @@ def test_sourcing_the_configuration_runs_git_exactly_as_often_as_budgeted(
     """
     trace = tmp_path / "git-runs"
 
-    configured_repository.configuration_output(command=":", **{GIT_TRACE: str(trace)})
+    configured_repository.configuration_output(
+        command=":", **{GitVariable.TRACE: str(trace)}
+    )
 
     runs = [
         line
@@ -103,34 +102,128 @@ def test_the_configuration_finds_the_plugin_when_sourced_by_its_bare_name(
     )
 
 
-def test_an_environment_named_with_a_trailing_slash_keeps_a_lock_of_its_own(
+class PathSpelling(StrEnum):
+    """
+    The ways a caller may write a directory's path.
+    """
+
+    NATIVE = "native"
+    """
+    With the platform's own separator, ``\\`` on Windows.
+    """
+
+    FORWARD_SLASHES = "forward_slashes"
+    """
+    With ``/`` on every platform, after the drive on Windows.
+    """
+
+    SHELL = "shell"
+    """
+    As the shell prints its own working directory, the drive a directory on Windows.
+    """
+
+    def of_directory(self, *, directory: Path) -> str:
+        """
+        :param directory: An existing directory.
+        :return: Its path, spelled this way.
+        """
+        if self is PathSpelling.NATIVE:
+            return os.fspath(directory)
+        if self is PathSpelling.FORWARD_SLASHES:
+            return directory.as_posix()
+        return subprocess.run(
+            Bash.locate(environment=os.environ).command("-c", "pwd"),
+            cwd=directory,
+            capture_output=True,
+            encoding="utf-8",
+            check=True,
+        ).stdout.removesuffix("\n")
+
+
+@pytest.mark.parametrize("spelling", PathSpelling)
+def test_the_configuration_finds_the_plugin_however_its_path_is_written(
+    configured_repository: ScratchRepository, spelling: PathSpelling
+):
+    """
+    The plugin's two directories are always written as the shell writes them.
+    """
+    hooks = configured_repository.plugin_root / PluginLocation.HOOKS.value.name
+    script = os.sep.join(
+        (
+            spelling.of_directory(directory=hooks),
+            PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name,
+        )
+    )
+
+    directories = subprocess.run(
+        Bash.locate(environment=os.environ).command(
+            "-c",
+            'source "$1" && printf "%s\\n" "${HOOKS_DIR}" "${PLUGIN_ROOT}"',
+            "-",
+            script,
+        ),
+        cwd=configured_repository.project_root,
+        capture_output=True,
+        encoding="utf-8",
+        check=True,
+        env=configured_repository.runner_environment(),
+    ).stdout.splitlines()
+
+    assert directories == [
+        PathSpelling.SHELL.of_directory(directory=directory)
+        for directory in (hooks, configured_repository.plugin_root)
+    ]
+
+
+@pytest.mark.parametrize("spelling", PathSpelling)
+@pytest.mark.parametrize("trailing_separators", [0, 1, 2])
+def test_an_environments_lock_is_named_after_it_however_its_path_is_written(
     configured_repository: ScratchRepository,
+    spelling: PathSpelling,
+    trailing_separators: int,
 ):
     """
     Without its name the lock would be the directory holding every environment's.
     """
     environment = configured_repository.basstler_home / "environments" / "project"
+    environment.mkdir(parents=True)
+    path = spelling.of_directory(directory=environment)
+    separator = os.sep if spelling is PathSpelling.NATIVE else "/"
 
     lock = configured_repository.configuration_output(
         command=f'printf "%s" "${{{ConfigurationVariable.INSTALL_LOCK}##*/}}"',
-        **{BasstlerVariable.ENVIRONMENT_DIRECTORY: f"{environment.as_posix()}/"},
+        **{
+            BasstlerVariable.ENVIRONMENT_DIRECTORY: path
+            + separator * trailing_separators
+        },
     )
 
     assert lock == environment.name
 
 
-def test_every_worktree_of_a_project_names_the_same_environment(
-    configured_repository: ScratchRepository,
+# %% the name of a project's environment
+
+
+@pytest.mark.parametrize(
+    ("git_directory", "environment_name"),
+    [
+        ("/srv/project/.git", "project-1498986909"),
+        ("/srv/project.git", "project.git-742784620"),
+        ("/.git", "/-1713039686"),
+        ("D:/project/.git", "project-3433605765"),
+        ("D:/.git", "D:-2642159397"),
+    ],
+)
+def test_a_projects_environment_keeps_its_name(
+    configured_repository: ScratchRepository, git_directory: str, environment_name: str
 ):
     """
-    A worktree's session runs the environment the project's main clone installed.
+    Another name would leave every installed environment behind.
     """
-    configured_repository.write(relative_path="file", content="content\n")
-    configured_repository.commit_everything(message="initial commit")
-    worktree = configured_repository.project_root.parent / "worktree"
-    configured_repository.run_git("worktree", "add", "--quiet", str(worktree))
-    command = f'printf "%s" "${{{BasstlerVariable.ENVIRONMENT_DIRECTORY}}}"'
-
-    assert configured_repository.configuration_output(
-        command=command, **{ClaudeCodeVariable.PROJECT_DIRECTORY: str(worktree)}
-    ) == configured_repository.configuration_output(command=command)
+    assert (
+        configured_repository.configuration_output(
+            command=f'REPOSITORY_COMMON_DIRECTORY="{git_directory}"'
+            ' && basstler_environment_name "$(basstler_project_directory)"',
+        )
+        == f"{environment_name}\n"
+    )
