@@ -2197,6 +2197,8 @@ names = ["itertools.accumulate"]
 returns = "builtins.iterator"
 iterates = ["0"]
 calls = ["1", "func"]
+starts_from = ["initial"]
+repeats_with_answer = true
 gives_answers = true
 keeps_elements_of = ["0"]
 element_operators = [["__add__"]]
@@ -2205,6 +2207,8 @@ element_operators = [["__add__"]]
 names = ["functools.reduce"]
 iterates = ["1"]
 calls = ["0"]
+starts_from = ["2", "initial"]
+repeats_with_answer = true
 
 [[functions]]
 names = ["bisect.bisect", "bisect.bisect_left", "bisect.bisect_right"]

@@ -151,6 +151,11 @@ class OpenReason(StrEnum):
     A context manager or a ``finally`` around it may discard the exception.
     """
 
+    RUN_WHEN_DISCARDED = "run when discarded"
+    """
+    Python runs the method once nothing holds the object any more, which may be anywhere.
+    """
+
     THROWN_IN = "thrown in"
     """
     A ``with`` block around which the function runs may end in any exception, which is

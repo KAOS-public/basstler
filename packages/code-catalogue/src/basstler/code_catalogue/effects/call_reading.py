@@ -42,6 +42,7 @@ from basstler.code_catalogue.effects.observations import (
     WorldChange,
 )
 from basstler.code_catalogue.effects.type_reading import NONE_TYPE
+from basstler.code_catalogue.effects.knowledge import HELD_DEPTH
 from basstler.code_catalogue.effects.unit_state import ELEMENT
 from basstler.code_catalogue.effects.values import (
     NOTHING,
@@ -906,7 +907,27 @@ class CallReading(ObjectReading, ABC):
         instance = self.allocate(shape, instance, arguments, node, certainty)
         if instance.is_reached:
             self.initialize(shape, instance, arguments, node, certainty)
+            self.note_finalizer(shape, instance, node)
         return instance
+
+    def note_finalizer(self, shape: ClassShape, instance: Value, node: ast.AST) -> None:
+        """
+        Record that the ``__del__`` of a new instance runs at some time.
+
+        :param shape: The class.
+        :param instance: The instance.
+        :param node: The step creating it.
+        """
+        entry = self.first_defining(shape, "__del__")
+        units = entry.functions["__del__"] if isinstance(entry, ClassEntry) else ()
+        for unit in units:
+            self.knowledge.used_as_values.add(unit.key)
+            with self.perhaps(), self.within(catching(BASE_EXCEPTION)):
+                self.note_call(
+                    CallEdge(unit.key, self.bound_unknown(unit, instance, node)),
+                    node,
+                    Certainty.resting_on((), (OpenReason.RUN_WHEN_DISCARDED,)),
+                )
 
     def allocate(
         self,
@@ -1338,6 +1359,7 @@ class CallReading(ObjectReading, ABC):
             for value in arguments.values
             for part in (value, self.element(value), self.mapped(value, 1))
         ]
+        reached += selected(described.starts_from)
         given = CallArguments(
             unpacked=reached[0].joined(*reached[1:]) if reached else None
         )
@@ -1346,6 +1368,9 @@ class CallReading(ObjectReading, ABC):
             if not self.is_none(called):
                 with self.perhaps():
                     answers.append(self.call(called, given, node))
+                if described.repeats_with_answer:
+                    answers += self.repeated_answers(called, given, answers[-1], node)
+                    answers += selected(described.starts_from)
         for called in selected(described.calls_with_receiver):
             if not self.is_none(called):
                 held = self.element(shape.receiver)
@@ -1369,6 +1394,29 @@ class CallReading(ObjectReading, ABC):
             node,
             answers if described.gives_answers else items,
         ).decided_by(sources)
+
+    def repeated_answers(
+        self, called: Value, given: CallArguments, answer: Value, node: ast.AST
+    ) -> list[Value]:
+        """
+        Follow a function of the library passing a function what it gave before.
+
+        :param called: The function called again and again.
+        :param given: What it is passed first.
+        :param answer: What it gave then.
+        :param node: The step calling the library.
+        :return: What it gives after that.
+        """
+        answers: list[Value] = []
+        known = given.unpacked or NOTHING
+        while (
+            passed := known.joined(answer).nested_up_to(HELD_DEPTH)
+        ).shapes != known.shapes or passed.references != known.references:
+            known = passed
+            with self.perhaps():
+                answer = self.call(called, CallArguments(unpacked=known), node)
+                answers.append(answer)
+        return answers
 
     def write_to(
         self,

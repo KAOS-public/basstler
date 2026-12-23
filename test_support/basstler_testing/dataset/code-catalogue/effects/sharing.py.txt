@@ -3,9 +3,11 @@ Functions changing an object that others hold too, though nothing here names it.
 """
 
 import logging
-from functools import cache, cached_property
+from functools import cache, cached_property, reduce
 
 SETTINGS = {}
+FIRST = []
+LATER = []
 
 
 def assigns_through_globals():
@@ -114,3 +116,22 @@ def silences_a_logger():
     changes: field logging.Logger.disabled of an unknown object, interpreter
     """
     logging.getLogger("one").disabled = True
+
+
+def adds(numbers: list, number: int):
+    """
+    calls: builtins.list.append
+    changes: argument numbers
+    reads: sharing.LATER
+    """
+    numbers.append(number)
+    return LATER
+
+
+def changes_the_start_and_each_answer(numbers: list[int]):
+    """
+    calls: functools.reduce, sharing.adds
+    reads: sharing.FIRST, sharing.LATER
+    changes: sharing.FIRST, sharing.LATER
+    """
+    reduce(adds, numbers, FIRST)

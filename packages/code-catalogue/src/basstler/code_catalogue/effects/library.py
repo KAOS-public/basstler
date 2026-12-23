@@ -268,6 +268,16 @@ class LibraryFunction(LibraryResult):
     The arguments it calls, with elements of the others.
     """
 
+    starts_from: tuple[str, ...] = ()
+    """
+    The arguments it passes on to what it calls, as they are.
+    """
+
+    repeats_with_answer: bool = False
+    """
+    Whether it passes a function it calls what that function gave before.
+    """
+
     calls_with_receiver: tuple[str, ...] = ()
     """
     The arguments it calls with elements of its receiver.

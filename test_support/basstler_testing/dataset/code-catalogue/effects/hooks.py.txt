@@ -173,3 +173,26 @@ def deletes_a_name():
     """
     global COUNT
     del COUNT
+
+
+class Discarded:
+    """
+    A class noting when nothing holds an instance any more.
+    """
+
+    def __del__(self):
+        """
+        calls: builtins.list.append
+        reads: hooks.SEEN
+        changes: hooks.SEEN
+        """
+        SEEN.append(1)
+
+
+def makes_what_is_discarded():
+    """
+    calls: hooks.Discarded.__del__?
+    reads: hooks.SEEN?
+    changes: hooks.SEEN?
+    """
+    Discarded()
