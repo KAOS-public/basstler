@@ -49,6 +49,13 @@ if [ "${REPOSITORY_ANSWER%%$'\n'*}" != true ]; then
   exit 78
 fi
 REPOSITORY_COMMON_DIRECTORY="${REPOSITORY_ANSWER#*$'\n'}"
+# Git before 2.31, as on Debian 11, does not know --path-format: it repeats the option,
+# then names the directory as seen from PROJECT_ROOT, which is .git in every project.
+case "${REPOSITORY_COMMON_DIRECTORY}" in
+  --path-format=*)
+    REPOSITORY_COMMON_DIRECTORY="$(git -C "${PROJECT_ROOT}" \
+      -C "${REPOSITORY_COMMON_DIRECTORY#*$'\n'}" rev-parse --absolute-git-dir)" ;;
+esac
 CLAUDE_LOCAL_MD="${PROJECT_ROOT}/CLAUDE.local.md"
 # Whether Claude Code runs this in a cloud session (basstler.locations.ClaudeCodeVariable.REMOTE),
 # which setup-review-triage's skill reads; unset elsewhere, so it is "false" there.
