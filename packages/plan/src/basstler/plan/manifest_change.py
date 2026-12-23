@@ -7,11 +7,14 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import cached_property
+from enum import StrEnum
 from pathlib import Path
+from typing import Any
 
 import yaml
 
 from basstler.plan.item_bootstrap.manifest_text import ManifestText
+from basstler.plan.item_bootstrap.vocabulary import BlockScalarStyle
 from basstler.plan.model import ManifestKey, PlanItem, PlanManifest
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
@@ -46,6 +49,35 @@ class TextReplacement:
     """
 
 
+# %% the line breaks an edit does not count
+
+
+class OtherLineBreak(StrEnum):
+    """
+    The characters YAML ends a line at beside a line feed.
+    """
+
+    CARRIAGE_RETURN = "\r"
+    """
+    Ends a line in a file of an old Mac, or together with a line feed on Windows.
+    """
+
+    NEXT_LINE = "\x85"
+    """
+    Ends a line in a text from a mainframe.
+    """
+
+    LINE_SEPARATOR = "\u2028"
+    """
+    Ends a line within a paragraph of Unicode text.
+    """
+
+    PARAGRAPH_SEPARATOR = "\u2029"
+    """
+    Ends a paragraph of Unicode text.
+    """
+
+
 # %% a changed plan
 
 
@@ -73,24 +105,78 @@ class ManifestChange:
 
         :param path: Where to write it.
         """
-        if not self.shares_values and self.reads_back:
+        if self.has_single_places and self.reads_back:
             TextFile(path=path).write(text=self.edited_text)
             return
         logger.warning(
-            f"{path.as_posix()} was written anew without its comments, as the way it "
-            "is written leaves no single place to change"
+            f"The plan {self.changed_manifest.identifier} was written anew without its "
+            "comments, as the way it is written leaves no single place to change"
         )
         self.changed_manifest.write(path=path)
 
     @property
+    def has_single_places(self) -> bool:
+        """
+        Whether each value the change may concern is written once, on lines of its own
+        or after its key. Only then does :attr:`edited_text` parse.
+        """
+        return (
+            not any(line_break in self.written_text for line_break in OtherLineBreak)
+            and not self.shares_values
+            and self.sets_every_key_once
+            and not self.has_block_scalar_status
+        )
+
+    @property
     def shares_values(self) -> bool:
         """
-        Whether the text names, repeats or tags a value, so that a change in one place
-        may concern others.
+        Whether the text names, repeats or tags a value, or sets a key apart from its
+        value, so that a change in one place may concern others.
         """
         return any(
             isinstance(token, (yaml.AnchorToken, yaml.AliasToken, yaml.TagToken))
+            or (
+                isinstance(token, yaml.KeyToken)
+                and token.start_mark.index < token.end_mark.index
+            )
             for token in yaml.scan(self.written_text, Loader=yaml.SafeLoader)
+        )
+
+    @property
+    def sets_every_key_once(self) -> bool:
+        """
+        Whether the plan and each of its items has every key it is written with, none of
+        them set again further down or taken in from another mapping.
+        """
+        plan = yaml.compose(self.written_text, Loader=yaml.SafeLoader)
+        return self.has_keys_as_written(
+            node=plan, content=self.manifest_before.content
+        ) and all(
+            self.has_keys_as_written(node=node, content=item.content)
+            for node, item in self.written_items
+        )
+
+    @staticmethod
+    def has_keys_as_written(*, node: yaml.Node, content: dict[str, Any]) -> bool:
+        """
+        :param node: A mapping as written.
+        :param content: What it reads as.
+        :return: Whether each key it is written with is one of its own.
+        """
+        return [key.value for key, _ in node.value] == [str(key) for key in content]
+
+    @property
+    def has_block_scalar_status(self) -> bool:
+        """
+        Whether an item's status is written as a text on the lines below its key.
+        """
+        statuses = (
+            self.written.value_node(mapping=node, manifest_key=ManifestKey.STATUS)
+            for node, _ in self.written_items
+        )
+        return any(
+            status is not None and status.style in BlockScalarStyle
+            for status in statuses
         )
 
     @property
@@ -122,19 +208,33 @@ class ManifestChange:
         """
         return ManifestText.from_text(manifest_text=self.written_text)
 
+    @cached_property
+    def manifest_before(self) -> PlanManifest:
+        """
+        The plan before the change.
+        """
+        return PlanManifest.from_yaml(text=self.written_text)
+
+    @property
+    def written_items(self) -> list[tuple[yaml.Node, PlanItem]]:
+        """
+        Every item as written, with what it reads as.
+        """
+        items = self.written.items_node
+        if self.written.lists_no_items(items=items):
+            return []
+        return list(zip(items.value, self.manifest_before.items, strict=True))
+
     @property
     def replacements(self) -> Iterator[TextReplacement]:
         """
         Every stretch of the written text the change concerns.
         """
-        items = self.written.items_node
-        if self.written.lists_no_items(items=items):
-            return
-        before_change = PlanManifest.from_yaml(text=self.written_text)
         remaining = {item.identifier: item for item in self.changed_manifest.items}
-        if items.flow_style and len(remaining) < len(before_change.items):
+        loses_items = len(remaining) < len(self.written_items)
+        if loses_items and self.written.items_node.flow_style:
             return
-        for node, before in zip(items.value, before_change.items, strict=True):
+        for node, before in self.written_items:
             after = remaining.get(before.identifier)
             if after is None:
                 yield self.removal_of_item(node=node)
@@ -143,8 +243,11 @@ class ManifestChange:
                 yield from self.dependency_replacements(
                     node=node, before=before, after=after
                 )
-        if before_change.landed_item_count != self.changed_manifest.landed_item_count:
-            yield self.landed_item_count_replacement()
+        if (
+            self.manifest_before.landed_item_count
+            != self.changed_manifest.landed_item_count
+        ):
+            yield from self.landed_item_count_replacements()
 
     def removal_of_item(self, *, node: yaml.Node) -> TextReplacement:
         """
@@ -157,25 +260,35 @@ class ManifestChange:
             end += 1
         return self.removal_of_lines(first=first, end=end)
 
-    def landed_item_count_replacement(self) -> TextReplacement:
+    def landed_item_count_replacements(self) -> Iterator[TextReplacement]:
         """
         :return: What gives the manifest its count of landed items: in place where it
-            has one, otherwise on a line above the items.
+            has one, otherwise on a line above the items, and nothing where their key
+            does not open a line.
         """
         manifest_key = ManifestKey.LANDED_ITEM_COUNT
         count = self.changed_manifest.landed_item_count
         written = self.written.top_level_node(manifest_key=manifest_key)
         if written is not None:
-            return TextReplacement(
+            yield TextReplacement(
                 start=written.start_mark.index,
                 end=written.end_mark.index,
                 new_text=str(count),
             )
-        items_line, _ = self.written.top_level_section(key=ManifestKey.ITEMS.key)
+            return
+        items_key = self.written.key_node(
+            mapping=yaml.compose(self.written_text, Loader=yaml.SafeLoader),
+            manifest_key=ManifestKey.ITEMS,
+        )
+        items_line = self.written.line_at(index=items_key.start_mark.index)
+        if items_key.start_mark.index != self.written.line_start(
+            line_number=items_line
+        ):
+            return
         above_items = self.written.line_start(
             line_number=self.written.first_comment_above(line_number=items_line)
         )
-        return TextReplacement(
+        yield TextReplacement(
             start=above_items,
             end=above_items,
             new_text=f"{manifest_key.render_scalar(value=count)}\n",
@@ -209,10 +322,9 @@ class ManifestChange:
         """
         if before.dependencies == after.dependencies:
             return
-        key, written = next(
-            (key, value)
-            for key, value in node.value
-            if key.value == ManifestKey.DEPENDS_ON.key
+        key = self.written.key_node(mapping=node, manifest_key=ManifestKey.DEPENDS_ON)
+        written = self.written.value_node(
+            mapping=node, manifest_key=ManifestKey.DEPENDS_ON
         )
         kept = [
             entry
@@ -234,7 +346,11 @@ class ManifestChange:
             return
         if not kept:
             colon = self.written_text.index(":", key.end_mark.index)
-            yield TextReplacement(start=colon, end=colon + 1, new_text=": []")
+            end_of_line = self.written_text.index("\n", colon)
+            comment = self.written_text[colon + 1 : end_of_line].rstrip()
+            yield TextReplacement(
+                start=colon, end=end_of_line, new_text=f": []{comment}"
+            )
         for entry in written.value:
             if entry not in kept:
                 first, end = self.written.entry_bounds(entry=entry)

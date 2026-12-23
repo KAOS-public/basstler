@@ -46,4 +46,11 @@ items:
     status: not_started
     depends_on: ['groundwork', other-plan/first, "other-plan/third"] # see the roadmap
   - {id: in-braces, pull_request_number: 5, status: not_started, depends_on: [other-plan/first]} # short
+  - id: list-beside-its-key
+    pull_request_number: 6
+    status: not_started
+    depends_on : 
+    - other-plan/first
+    - other-plan/second
+    notes: Its list stands no deeper than the key.
 # The end.

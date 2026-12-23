@@ -97,6 +97,15 @@ class ManifestText:
             None,
         )
 
+    @staticmethod
+    def key_node(*, mapping: yaml.Node, manifest_key: ManifestKey) -> yaml.Node:
+        """
+        :param mapping: The mapping to look in.
+        :param manifest_key: A key the mapping sets.
+        :return: The key as written.
+        """
+        return next(key for key, _ in mapping.value if key.value == manifest_key.key)
+
     def item_block_bounds(self) -> list[tuple[int, int]]:
         """
         :return: The half-open line range of every item block, in manifest order; none
@@ -153,12 +162,10 @@ class ManifestText:
     def line_start(self, *, line_number: int) -> int:
         """
         :param line_number: A line, counted from zero.
-        :return: The position in :attr:`text` it starts at, the text's end for the line
-            after the last.
+        :return: The position in :attr:`text` it starts at, one past the text's end for
+            the line after the last.
         """
-        return min(
-            sum(len(line) + 1 for line in self.lines[:line_number]), len(self.text)
-        )
+        return sum(len(line) + 1 for line in self.lines[:line_number])
 
     def entry_bounds(self, *, entry: yaml.Node) -> tuple[int, int]:
         """
@@ -523,15 +530,20 @@ class ManifestText:
         """
         :param end: A line of the manifest.
         :return: The last line above it that holds more than a comment, where a line of
-            a text that opens as a comment does is no comment.
+            a text that opens as a comment does is no comment; -1 where there is none.
         """
         end_index = len("\n".join(self.lines[:end]))
         last_index = max(
-            token.end_mark.index
-            for token in yaml.scan(self.text, Loader=yaml.SafeLoader)
-            if token.start_mark.index < token.end_mark.index
-            and token.start_mark.index < end_index
+            (
+                token.end_mark.index
+                for token in yaml.scan(self.text, Loader=yaml.SafeLoader)
+                if token.start_mark.index < token.end_mark.index
+                and token.start_mark.index < end_index
+            ),
+            default=None,
         )
+        if last_index is None:
+            return -1
         return self.line_at(index=len(self.text[:last_index].rstrip()))
 
     @staticmethod

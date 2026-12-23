@@ -3,7 +3,7 @@ schema_version: 1
 id: shrinking-plan
 title: "Shrinking Plan"
 description: >
-  Three of its items have landed.
+  Four of its items have landed.
 default_repository: owner/repo   # a fork
 waves:
   - {id: wave-1, name: "Wave 1"}
@@ -29,7 +29,6 @@ items:
       - groundwork
     status: in_progress   # waits for review
     # Split it when it grows.
-
   - {id: short, title: "Short one", track: track-1, depends_on: [], status: done} # small
   # Not agreed on yet.
 
@@ -38,6 +37,15 @@ items:
     track: track-1
     depends_on: ['groundwork', "parser"] # see the roadmap
     status: not_started
+    notes: "Two formats, of which the first
+    # is the one everybody reads."
+  - id: notices
+    title: Notices
+    track: track-1
+    status: done
+    depends_on: [
+      parser, # writes them
+    ]
 
   # Reports what the others do.
   - id: report

@@ -1,7 +1,7 @@
 schema_version: 1
 id: other-plan
 title: Other Plan
-description: Two landed items and one still open.
+description: Two landed items and two still open.
 default_repository: owner/repo
 waves:
   - id: wave-1
@@ -26,3 +26,9 @@ items:
     track: track-1
     depends_on: []
     status: not_started
+  - id: fourth
+    title: Fourth item
+    track: track-1
+    pull_request_number: 1
+    depends_on: []
+    status: in_progress

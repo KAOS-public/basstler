@@ -224,7 +224,7 @@ class MergedItemsInEveryPlan(NotesEdit):
     def apply(self, *, root: Path) -> None:
         summary = MergedItemsSummary()
         plans_root = root / ProjectLocation.PLANS
-        recorded_manifests = {}
+        landed_identifiers = {}
         manifests = {
             manifest_path: PlanManifest.from_file(path=manifest_path)
             for manifest_path in sorted(plans_root.glob(f"*/{PlanDocument.MANIFEST}"))
@@ -242,18 +242,22 @@ class MergedItemsInEveryPlan(NotesEdit):
                 manifest=manifest, pull_request_source=pull_requests
             )
             if merged_items.items:
-                recorded_manifests[manifest_path] = merged_items.recorded_manifest
+                recorded = merged_items.recorded_manifest
+                landed_identifiers[manifest_path] = recorded.landed_identifiers
         self.summary = summary
-        if not recorded_manifests:
+        if not landed_identifiers:
             return
-        for manifest_path, recorded in recorded_manifests.items():
+        for manifest_path, identifiers in landed_identifiers.items():
+            # Saving an earlier plan may have released dependencies of this one.
+            written_text = TextFile(path=manifest_path).read()
+            written = PlanManifest.from_yaml(text=written_text, path=manifest_path)
             ManifestChange(
-                written_text=TextFile(path=manifest_path).read(),
-                changed_manifest=recorded,
+                written_text=written_text,
+                changed_manifest=written.mark_items_done(identifiers=identifiers),
             ).write(path=manifest_path)
             summary.dropped_items.extend(
-                f"{recorded.identifier}/{identifier}"
-                for identifier in sorted(recorded.landed_identifiers)
+                f"{written.identifier}/{identifier}"
+                for identifier in sorted(identifiers)
             )
             self.save_without_landed_items(plan_directory=manifest_path.parent)
         index = root / ProjectLocation.PLAN_BRANCH_INDEX
