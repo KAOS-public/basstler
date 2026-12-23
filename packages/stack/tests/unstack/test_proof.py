@@ -39,18 +39,19 @@ def test_suites_sharing_module_names_all_run(proving_checkout: ProvingCheckout):
     """
     Every distribution names its test package alike, so one run cannot hold two.
     """
-    report = proving_checkout.test(
-        paths=[
-            PurePosixPath("packages/first/tests"),
-            PurePosixPath("packages/second/tests"),
-        ]
-    )
+    suites = [
+        PurePosixPath("packages/first/tests"),
+        PurePosixPath("packages/second/tests"),
+    ]
+
+    report = proving_checkout.test(paths=suites)
 
     assert report.test_count == 3
     assert [name.rpartition("::")[2] for name in report.failures] == [
         "test_one_and_one_are_three"
     ]
     assert report.unstarted_suites == ()
+    assert report.suites_failing(among=suites) == {suites[0]}
 
 
 def test_a_suite_that_does_not_start_is_named(proving_checkout: ProvingCheckout):

@@ -111,6 +111,21 @@ class SuiteReport:
             },
         )
 
+    def suites_failing(
+        self, *, among: Collection[PurePosixPath]
+    ) -> frozenset[PurePosixPath]:
+        """
+        :param among: Suites.
+        :return: Those of them a failed test is in.
+        """
+        return frozenset(
+            suite
+            for suite in among
+            if any(
+                name.startswith(f"{'.'.join(suite.parts)}.") for name in self.failures
+            )
+        )
+
     @classmethod
     def joining(cls, *, reports: Collection[SuiteReport]) -> SuiteReport:
         """
@@ -222,7 +237,10 @@ class ProvingCheckout(HasGitCommandRunner):
             (compared_with.object_hash,) if check is ProjectCheck.CROSSINGS else ()
         )
         status = self._python(*check.value, *compared).returncode
-        return status == 0 and not self.git.run("status", GitOption.PORCELAIN)
+        rewritten = self.git.run("status", GitOption.PORCELAIN)
+        if rewritten:
+            self.git.run("checkout", GitOption.QUIET, GitOption.FORCE)
+        return status == 0 and not rewritten
 
     def test(self, *, paths: Collection[PurePosixPath]) -> SuiteReport:
         """
@@ -466,9 +484,11 @@ class Proof(HasGitCommandRunner):
                 for check in failed_checks
                 if checkout.passes(check=check, compared_with=self.base)
             ]
-            known = checkout.test(paths=self.suites).failures
+            known = checkout.test(paths=tested.suites_failing(among=self.suites))
             failed_tests = {
-                name: said for name, said in failed_tests.items() if name not in known
+                name: said
+                for name, said in failed_tests.items()
+                if name not in known.failures
             }
         return ProofResult(
             failed_checks=tuple(check.name for check in failed_checks),
