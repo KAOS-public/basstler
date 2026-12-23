@@ -287,6 +287,91 @@ push_notes_branch() {
   } 3>&1
 }
 
+# local_instructions_section <NAME>: prints what CLAUDE.local.md holds between the
+# BEGIN-<NAME> and END-<NAME> markers.
+local_instructions_section() {
+  awk -v begin="<!-- BEGIN-$1 -->" -v end="<!-- END-$1 -->" \
+    '$0 == begin { inside = 1; next } $0 == end { inside = 0 } inside' "${CLAUDE_LOCAL_MD}"
+}
+
+# local_instructions_have_section <NAME>: whether CLAUDE.local.md holds that section.
+local_instructions_have_section() {
+  [ -f "${CLAUDE_LOCAL_MD}" ] && grep -qxF -e "<!-- BEGIN-$1 -->" "${CLAUDE_LOCAL_MD}"
+}
+
+# replace_local_instructions_section <NAME> <file>: puts the text of <file> between those
+# markers.
+replace_local_instructions_section() {
+  local replaced
+  replaced="$(mktemp)"
+  awk -v begin="<!-- BEGIN-$1 -->" -v end="<!-- END-$1 -->" -v file="$2" '
+    $0 == end { inside = 0 }
+    !inside
+    $0 == begin { inside = 1; while ((getline line < file) > 0) print line }
+  ' "${CLAUDE_LOCAL_MD}" > "${replaced}"
+  cat "${replaced}" > "${CLAUDE_LOCAL_MD}"
+  rm -f "${replaced}"
+}
+
+# read_notes_reference <path>: prints the ref whose blob is the text of the notes branch's
+# <path> this worktree last read or saved. Hashed, since not every path is a ref name.
+read_notes_reference() {
+  printf 'refs/worktree/basstler/read-notes/%s\n' \
+    "$(printf '%s' "${NOTES_BRANCH}:$1" | git hash-object --stdin)"
+}
+
+# read_notes_text <path>: prints that text, and nothing where none is recorded.
+read_notes_text() {
+  git cat-file blob "$(read_notes_reference "$1")" 2>/dev/null || true
+}
+
+# record_read_notes <path>: records the text on standard input as that text.
+record_read_notes() {
+  git update-ref "$(read_notes_reference "$1")" "$(git hash-object -w --stdin)"
+}
+
+# merge_saved_notes <path> <file> <command...>: merges into <file> what another session
+# saved at <path> since this worktree read it, runs <command...> <file> to put the result
+# where the session edits it, and records what it merged as read. Returns 1, having said
+# why, where nothing may be saved: both changed the same lines, which then hold both versions.
+# Call it as a plain statement, so set -e stops the save at any step that fails.
+merge_saved_notes() {
+  local path="$1" file="$2" read_text saved_text status=0
+  local this_session="this session" another_session="saved by another session"
+  shift 2
+  if grep -q -e "^<<<<<<< ${this_session}" -e "^>>>>>>> ${another_session}" "${file}"; then
+    echo "Nothing was saved: the text still holds both versions of lines two sessions changed." >&2
+    echo "Join them, remove the lines starting with <<<<<<<, ======= and >>>>>>>, and save again." >&2
+    return 1
+  fi
+  git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${path}" 2>/dev/null || return 0
+  read_text="$(mktemp)"
+  saved_text="$(mktemp)"
+  read_notes_text "${path}" > "${read_text}"
+  saved_notes_text "${path}" > "${saved_text}"
+  if cmp -s "${read_text}" "${saved_text}" || cmp -s "${file}" "${saved_text}"; then
+    rm -f "${read_text}" "${saved_text}"
+    return 0
+  fi
+  git merge-file --quiet -L "${this_session}" -L "read before" -L "${another_session}" \
+    "${file}" "${read_text}" "${saved_text}" || status=$?
+  # git merge-file returns the number of conflicts, at most 127, and more for an error.
+  if [ "${status}" -gt 127 ]; then
+    echo "Nothing was saved: git could not merge '${path}' with what another session saved." >&2
+    return 1
+  fi
+  "$@" "${file}"
+  record_read_notes "${path}" < "${saved_text}"
+  rm -f "${read_text}" "${saved_text}"
+  if [ "${status}" -gt 0 ]; then
+    echo "Nothing was saved: another session changed the same lines of '${path}' on '${NOTES_BRANCH}'." >&2
+    echo "Both versions are now in the text you saved from, between <<<<<<< and >>>>>>>. Join them," >&2
+    echo "remove those lines and save again." >&2
+    return 1
+  fi
+  echo "Another session changed '${path}' too: its changes are kept, and are now in the text you saved from."
+}
+
 # default_branch_name: prints the repo's actual default branch name, with no
 # network access - resolved from origin's local HEAD ref
 # (refs/remotes/origin/HEAD, set by a normal `git clone` or `git remote

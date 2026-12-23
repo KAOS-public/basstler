@@ -36,6 +36,10 @@ set -euo pipefail
 # CLAUDE.local.md has no PR-progress section to extract - run
 # session-start.sh first in that case.
 #
+# Merges what another session saved since this one read the progress, also into
+# CLAUDE.local.md or <file>, and saves nothing where both changed the same lines:
+# that text then holds both versions to join.
+#
 # Safe to re-run: a no-op if the extracted content already matches what's on
 # the branch. Does its work in a scratch worktree, so it never touches your
 # current branch or working tree - and never touches the PR branch itself, or
@@ -77,7 +81,7 @@ if [ -z "${SOURCE_FILE}" ] && [ ! -f "${CLAUDE_LOCAL_MD}" ]; then
   exit 1
 fi
 
-if [ -z "${SOURCE_FILE}" ] && ! grep -q '^<!-- BEGIN-PR-PROGRESS -->$' "${CLAUDE_LOCAL_MD}"; then
+if [ -z "${SOURCE_FILE}" ] && ! local_instructions_have_section PR-PROGRESS; then
   echo "CLAUDE.local.md has no PR-progress section to extract." >&2
   echo "Run session-start.sh first, then edit the section it writes." >&2
   exit 1
@@ -100,9 +104,18 @@ trap cleanup EXIT
 if [ -n "${SOURCE_FILE}" ]; then
   cp "${SOURCE_FILE}" "${CONTENT_FILE}"
 else
-  awk '/^<!-- BEGIN-PR-PROGRESS -->$/{flag=1; next} /^<!-- END-PR-PROGRESS -->$/{flag=0} flag' \
-    "${CLAUDE_LOCAL_MD}" > "${CONTENT_FILE}"
+  local_instructions_section PR-PROGRESS > "${CONTENT_FILE}"
 fi
+
+# Puts the progress in the file $1 where the session edits it.
+show_merged_progress() {
+  if [ -n "${SOURCE_FILE}" ]; then
+    cp "$1" "${SOURCE_FILE}"
+  else
+    replace_local_instructions_section PR-PROGRESS "$1"
+  fi
+}
+merge_saved_notes "${PROGRESS_PATH}" "${CONTENT_FILE}" show_merged_progress
 
 "${BASSTLER_PYTHON}" -m "${PLAN_SIZE_LIMITS_MODULE}" check-progress "${CONTENT_FILE}" || exit 1
 
@@ -122,11 +135,13 @@ cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${PROGRESS_PATH}"
 git -C "${SCRATCH_DIR}" add --all -- "${PR_PROGRESS_DIRECTORY}"
 
 if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${PR_PROGRESS_DIRECTORY}"; then
+  record_read_notes "${PROGRESS_PATH}" < "${CONTENT_FILE}"
   echo "No changes to save - '${PROGRESS_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') is already up to date."
   exit 0
 fi
 
 commit_personal_notes "${SCRATCH_DIR}" "Update PR progress for ${BRANCH}"
 push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
+record_read_notes "${PROGRESS_PATH}" < "${CONTENT_FILE}"
 
 echo "Saved '${PROGRESS_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
