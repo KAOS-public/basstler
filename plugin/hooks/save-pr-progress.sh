@@ -132,7 +132,7 @@ cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${PROGRESS_PATH}"
   --remote "$(git config "branch.${BRANCH}.remote" || echo origin)" \
   --keep "${BRANCH}" \
   || echo "Pruning finished branches' progress notes failed (above); saving without it." >&2
-git -C "${SCRATCH_DIR}" add --all -- "${PR_PROGRESS_DIRECTORY}"
+git -C "${SCRATCH_DIR}" add --force --all -- "${PR_PROGRESS_DIRECTORY}"
 
 if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${PR_PROGRESS_DIRECTORY}"; then
   record_read_notes "${PROGRESS_PATH}" < "${CONTENT_FILE}"

@@ -467,6 +467,14 @@ class ScratchRepository(ScratchClone):
             hook=GitHook.PRE_COMMIT, script=DatasetLocation.REJECTING_PRE_COMMIT_HOOK
         )
 
+    def ignore_every_file(self) -> None:
+        """
+        Have this clone ignore every file, as a person's own list of ignored files may
+        ignore those of the notes branch.
+        """
+        exclusions = self.run_git("rev-parse", "--git-path", "info/exclude").stdout
+        self.write(relative_path=exclusions.strip(), content="*\n")
+
     def install_git_hook(self, *, hook: GitHook, script: Path) -> None:
         """
         Give the project a git hook.

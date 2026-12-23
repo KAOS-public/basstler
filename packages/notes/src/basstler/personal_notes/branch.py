@@ -366,8 +366,8 @@ class NotesBranchWriter:
         """
         Apply *edit* to the latest notes branch in one commit, and push it to the remote
         it was fetched from; a rejected push is retried from a fresh fetch. The
-        project's commit hooks do not run: the notes branch carries none of the
-        project's files they check.
+        project's commit hooks do not run, since the branch carries none of the files
+        they check, and files the clone ignores are written too.
 
         :param edit: The change to make.
         :param message: The commit message.
@@ -379,7 +379,7 @@ class NotesBranchWriter:
             remote = self.branch.fetch()
             with ScratchWorktree(git=self.branch.git) as worktree:
                 edit.apply(root=worktree.working_directory)
-                worktree.run("add", GitOption.ALL_CHANGES)
+                worktree.run("add", GitOption.ALL_CHANGES, GitOption.FORCE)
                 if worktree.attempt(
                     "diff", GitOption.STAGED, GitOption.QUIET
                 ).succeeded:
