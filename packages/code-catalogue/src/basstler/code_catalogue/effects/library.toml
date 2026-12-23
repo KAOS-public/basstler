@@ -1,4 +1,5 @@
-# What the functions and classes of the standard library do, as far as basstler knows.
+# What the functions and classes of the standard library do, as far as basstler knows, and
+# what the exceptions of krrood, which basstler requires, do when they are created.
 # Anything not listed here is unknown, never harmless. Each table is one record of
 # `basstler.code_catalogue.effects.library`, where every key is explained.
 
@@ -26,11 +27,13 @@ is_immutable = true
 [[classes]]
 names = ["pathlib.PurePath"]
 is_immutable = true
+calls_own = ["with_segments", "__str__", "__fspath__"]
 
 [[classes]]
 names = ["pathlib.PurePosixPath", "pathlib.PureWindowsPath", "pathlib.Path"]
 bases = ["pathlib.PurePath"]
 is_immutable = true
+calls_own = ["stat", "open", "iterdir", "is_dir", "mkdir", "glob"]
 
 [[classes]]
 names = ["pathlib.PosixPath", "pathlib.WindowsPath"]
@@ -144,7 +147,26 @@ names = ["enum.Flag"]
 bases = ["enum.Enum"]
 
 [[classes]]
-names = ["io.StringIO", "io.BytesIO", "threading.Lock", "threading.RLock", "threading.local", "re.Match", "types.SimpleNamespace", "argparse.Namespace", "subprocess.CompletedProcess", "string.Template", "itertools.count", "logging.Logger", "logging.LogRecord", "logging.Formatter", "weakref.WeakKeyDictionary", "weakref.WeakValueDictionary", "inspect.Signature", "inspect.Parameter", "types.TracebackType", "types.FrameType", "types.CodeType", "types.FunctionType", "types.MethodType", "types.MappingProxyType"]
+names = ["io.StringIO", "io.BytesIO", "threading.Lock", "threading.RLock", "threading.local", "re.Match", "types.SimpleNamespace", "argparse.Namespace", "subprocess.CompletedProcess", "string.Template", "itertools.count", "logging.Logger", "logging.LogRecord", "logging.Formatter", "logging.Filterer", "logging.Filter", "weakref.WeakKeyDictionary", "weakref.WeakValueDictionary", "inspect.Signature", "inspect.Parameter", "types.TracebackType", "types.FrameType", "types.CodeType", "types.FunctionType", "types.MethodType", "types.MappingProxyType"]
+
+[[classes]]
+names = ["logging.Handler"]
+bases = ["logging.Filterer"]
+
+[[classes]]
+names = ["logging.StreamHandler"]
+bases = ["logging.Handler"]
+
+[[classes]]
+names = ["krrood.exceptions.DataclassException"]
+bases = ["builtins.Exception"]
+
+[[classes]]
+names = ["krrood.exceptions.InputError"]
+bases = ["krrood.exceptions.DataclassException"]
+
+[[classes]]
+names = ["builtins.property", "functools.cached_property"]
 
 [[classes]]
 names = ["typing.NamedTuple"]
@@ -1676,6 +1698,7 @@ raises = ["OSError"]
 [[functions]]
 owner = "subprocess"
 names = ["run"]
+reads_world = ["environment"]
 returns = "subprocess.CompletedProcess"
 changes_world = ["processes"]
 raises = ["OSError", "ValueError", "subprocess.SubprocessError"]
@@ -1683,6 +1706,7 @@ raises = ["OSError", "ValueError", "subprocess.SubprocessError"]
 [[functions]]
 owner = "subprocess"
 names = ["call", "check_call"]
+reads_world = ["environment"]
 returns = "builtins.int"
 changes_world = ["processes"]
 raises = ["OSError", "ValueError", "subprocess.SubprocessError"]
@@ -1690,6 +1714,7 @@ raises = ["OSError", "ValueError", "subprocess.SubprocessError"]
 [[functions]]
 owner = "subprocess"
 names = ["check_output"]
+reads_world = ["environment"]
 changes_world = ["processes"]
 raises = ["OSError", "ValueError", "subprocess.SubprocessError"]
 
@@ -1869,6 +1894,19 @@ names = ["platform.system", "platform.machine", "platform.python_version", "plat
 returns = "builtins.str"
 reads_world = ["interpreter"]
 
+[[functions]]
+names = ["krrood.exceptions.DataclassException.__post_init__"]
+returns = "builtins.NoneType"
+operators = [
+    { arguments = ["receiver"], methods = ["error_message"] },
+    { arguments = ["receiver"], methods = ["suggest_correction"] },
+]
+
+[[functions]]
+names = ["builtins.property", "functools.cached_property"]
+returns_itself = true
+leaves_alone = ["*"]
+
 # --- logging ---------------------------------------------------------------------------
 
 [[functions]]
@@ -1879,6 +1917,7 @@ changes_world = ["interpreter"]
 
 [[functions]]
 owner = "logging.Logger"
+calls_elsewhere = ["logging.Handler.emit", "logging.Handler.handle", "logging.Handler.format", "logging.Filterer.filter", "logging.Filter.filter", "logging.Formatter.format", "logging.Formatter.formatTime", "logging.Formatter.formatException"]
 names = ["debug", "info", "warning", "error", "critical", "exception", "log", "warn"]
 returns = "builtins.NoneType"
 changes_world = ["streams"]
@@ -1886,6 +1925,7 @@ operators = [{ arguments = ["*"], methods = ["__str__", "__repr__"], may_be_skip
 
 [[functions]]
 owner = "logging"
+calls_elsewhere = ["logging.Handler.emit", "logging.Handler.handle", "logging.Handler.format", "logging.Filterer.filter", "logging.Filter.filter", "logging.Formatter.format", "logging.Formatter.formatTime", "logging.Formatter.formatException"]
 names = ["debug", "info", "warning", "error", "critical", "exception", "log"]
 returns = "builtins.NoneType"
 changes_world = ["streams", "interpreter"]

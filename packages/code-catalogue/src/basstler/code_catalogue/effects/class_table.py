@@ -131,6 +131,24 @@ class ClassEntry:
                 found[unit.node.name] = (*found.get(unit.node.name, ()), unit)
         return found
 
+    @cached_property
+    def method_names(self) -> frozenset[str]:
+        """
+        Every name its body gives something that may be a method.
+        """
+        emptied = {
+            target.id
+            for node in self.code.reader.module.scope_reader.own_statements(
+                self.code.node.body
+            )
+            if isinstance(node, ast.Assign)
+            and isinstance(node.value, ast.Constant)
+            and node.value.value is None
+            for target in node.targets
+            if isinstance(target, ast.Name)
+        }
+        return frozenset(self.functions) | (self.body_names - emptied)
+
     def property_function(self, name: str, part: PropertyPart) -> CodeUnit | None:
         """
         :param name: The name of a property.
@@ -530,6 +548,20 @@ class ClassTable:
         related = {*self.lookup_order(place), *self.subclasses.get(place, ())}
         return any(
             entry not in related for entry in self.partly_known_members.get(name, ())
+        )
+
+    def replacing(self, path: str, name: str) -> tuple[CodeUnit, ...]:
+        """
+        :param path: The dotted path of a class of the library.
+        :param name: The name of a method.
+        :return: The functions of that name in classes that are or may be subclasses.
+        """
+        return tuple(
+            unit
+            for entry in self.entries.values()
+            if name in entry.functions
+            and self.is_subclass(entry.place, DefinitionPlace(path)) is not False
+            for unit in entry.functions[name]
         )
 
     def overriding(self, place: DefinitionPlace, name: str) -> tuple[ClassEntry, ...]:

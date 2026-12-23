@@ -391,7 +391,7 @@ class StatementReading(ExpressionReading):
         ):
             value = replace(
                 value,
-                shapes=written,
+                shapes=written | self.told_besides(written, value.shapes),
                 assumptions=value.assumptions | {Assumption.ANNOTATIONS_HOLD},
             )
         self.bind(node.target, value)

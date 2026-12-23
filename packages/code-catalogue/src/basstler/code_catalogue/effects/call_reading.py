@@ -77,6 +77,11 @@ INITIALIZER = "__init__"
 The method running on a new instance.
 """
 
+DATACLASS_FINISHER = "__post_init__"
+"""
+The method running on a new instance of a dataclass once its fields are filled.
+"""
+
 ITERATED_IN_THE_WORLD = frozenset(
     ("builtins.read_file", "builtins.text_file", "os.environ")
 )
@@ -643,6 +648,8 @@ class CallReading(ObjectReading, ABC):
         """
         certainty = certainty or Certainty.resting_on()
         if unit.remembers_result:
+            for value in () if unit.is_property else passed.values():
+                self.use_as_key(value, node)
             certainty = Certainty.resting_on(
                 (*certainty.assumptions, Assumption.BRANCHES_ARE_TAKEN),
                 certainty.reasons,
@@ -997,6 +1004,7 @@ class CallReading(ObjectReading, ABC):
             )
         elif isinstance(entry, DescribedBase):
             self.fill_described(entry, instance.references, arguments)
+            self.finish_described(entry, instance, node, certainty)
         elif INITIALIZER in entry.functions:
             units = entry.functions[INITIALIZER]
         else:
@@ -1137,10 +1145,50 @@ class CallReading(ObjectReading, ABC):
                     node,
                 )
                 self.put(instance.references, name, made)
-        for entry in order:
-            for unit in entry.functions.get("__post_init__", ()):
+        for base in self.knowledge.classes.lookup_order(place):
+            if isinstance(base, DescribedBase):
+                self.finish_described(base, instance, node, certainty)
+            elif isinstance(base, UndecidedBase):
+                self.call_unknown(
+                    OpenReason.OUTSIDE_COMMIT if base.path else OpenReason.UNKNOWN_BASE,
+                    CallArguments(),
+                    node,
+                    base.path and f"{base.path}.{DATACLASS_FINISHER}",
+                    receiver=instance,
+                )
+            for unit in (
+                base.functions.get(DATACLASS_FINISHER, ())
+                if isinstance(base, ClassEntry)
+                else ()
+            ):
                 self.call_unit(unit, instance, CallArguments(), node, certainty)
                 return
+
+    def finish_described(
+        self,
+        base: DescribedBase,
+        instance: Value,
+        node: ast.AST,
+        certainty: Certainty,
+    ) -> None:
+        """
+        Follow what a dataclass of the library does once its fields are filled.
+
+        :param base: The library's class.
+        :param instance: The new instance.
+        :param node: The step creating it.
+        :param certainty: How certain it is that this class is called.
+        """
+        path = f"{base.path}.{DATACLASS_FINISHER}"
+        described = self.knowledge.library.functions.get(path)
+        if described is not None:
+            self.call_described(
+                described,
+                LibraryShape(path, receiver=instance),
+                CallArguments(),
+                node,
+                certainty,
+            )
 
     @staticmethod
     def default_factory(declared: AnnotatedField) -> ast.expr | None:
@@ -1180,6 +1228,8 @@ class CallReading(ObjectReading, ABC):
         library = self.knowledge.library
         path = shape.path
         self.note_outside_call(path, node, certainty)
+        if shape.receiver is not None:
+            self.call_own_methods(path, shape.receiver, node)
         described = library.functions.get(path)
         if path in PLAIN_ASSIGNMENTS:
             return self.assign_plainly(shape, arguments, node)
@@ -1223,6 +1273,51 @@ class CallReading(ObjectReading, ABC):
             receiver=shape.receiver,
             may_call_back=may_call_back,
         )
+
+    def call_own_methods(self, path: str, receiver: Value, node: ast.AST) -> None:
+        classes = self.knowledge.classes
+        used = path.rpartition(".")[2]
+        for shape in receiver.shapes:
+            if not isinstance(shape, InstanceShape) or shape.class_place.file is None:
+                continue
+            order = classes.lookup_order(shape.class_place)
+            names = {
+                name
+                for base in order
+                if isinstance(base, DescribedBase)
+                for name in self.knowledge.library.classes[base.path].calls_own
+            }
+            for name in sorted(names - {used}):
+                if any(
+                    isinstance(base, ClassEntry) and name in base.method_names
+                    for base in (*order, *classes.overriding(shape.class_place, name))
+                ):
+                    with self.perhaps():
+                        self.call_method(
+                            self.instance(shape, receiver),
+                            name,
+                            UNKNOWN_ARGUMENTS,
+                            node,
+                        )
+
+    def call_elsewhere(self, described: LibraryFunction, node: ast.AST) -> None:
+        """
+        Record the methods of the commit's classes a function of the library may run on
+        instances it was not given.
+
+        :param described: The function's description.
+        :param node: The step calling it.
+        """
+        for path in described.calls_elsewhere:
+            owner, _, name = path.rpartition(".")
+            for unit in self.knowledge.classes.replacing(owner, name):
+                self.knowledge.used_as_values.add(unit.key)
+                with self.perhaps():
+                    self.note_call(
+                        CallEdge(unit.key, self.bound_unknown(unit, None, node)),
+                        node,
+                        Certainty.resting_on((), (OpenReason.OUTSIDE_COMMIT,)),
+                    )
 
     def may_lead_back(self, value: Value) -> bool:
         """
@@ -1323,6 +1418,7 @@ class CallReading(ObjectReading, ABC):
                     else self.element(given).joined(given),
                 )
         self.note_undescribed_uses(described, shape, arguments, node)
+        self.call_elsewhere(described, node)
         for operator in described.operators:
             for value in selected(operator.arguments):
                 with self.skipped_if(operator.may_be_skipped):
@@ -1497,7 +1593,7 @@ class CallReading(ObjectReading, ABC):
             name.startswith("__") and name not in EXPLICIT_METHODS
             for base in self.knowledge.classes.lookup_order(shape.class_place)
             if isinstance(base, ClassEntry)
-            for name in base.functions
+            for name in base.method_names
         )
 
     @staticmethod
@@ -1953,9 +2049,9 @@ class CallReading(ObjectReading, ABC):
                 self.operate_on_held(self.instance(shape, value), (name,), node)
         if self.is_exception(shape) and names[-1] == "__repr__":
             self.write_exception(self.instance(shape, value), names, node)
-        method = self.special_method(
-            shape, value, tuple(name for name in names if name != "__iter__"), node
-        )
+        special = tuple(name for name in names if name != "__iter__")
+        self.operate_on_subclasses(shape, value, special, arguments, node)
+        method = self.special_method(shape, value, special, node)
         if method is None:
             if names[-1] != "__iter__":
                 return None
@@ -1973,6 +2069,42 @@ class CallReading(ObjectReading, ABC):
             node,
             names[0],
         )
+
+    def operate_on_subclasses(
+        self,
+        shape: InstanceShape,
+        value: Value,
+        names: tuple[str, ...],
+        arguments: CallArguments,
+        node: ast.AST,
+    ) -> None:
+        """
+        Follow the special methods only subclasses of an operand's class define.
+
+        :param shape: What the operand is.
+        :param value: The operand.
+        :param names: As :meth:`operate`.
+        :param arguments: What the method is passed.
+        :param node: The step applying the operator.
+        """
+        if shape.is_exact or shape.class_place.file is None:
+            return
+        for name in names:
+            if self.has_method(shape, name):
+                return
+            for entry in self.knowledge.classes.overriding(shape.class_place, name):
+                with self.perhaps():
+                    method = self.member_of_entry(entry, shape, value, name, node)
+                    self.call(
+                        replace(
+                            method or NOTHING,
+                            assumptions=value.assumptions
+                            | {Assumption.SUBCLASSES_ARE_KNOWN},
+                        ),
+                        arguments,
+                        node,
+                        name,
+                    )
 
     def is_library_collection(self, shape: InstanceShape) -> bool:
         """
@@ -2122,7 +2254,7 @@ class CallReading(ObjectReading, ABC):
                     self.assume(*assumed)
                     break
                 is_defined = (
-                    name in base.functions
+                    name in base.method_names
                     if isinstance(base, ClassEntry)
                     else f"{base.path}.{name}" in self.knowledge.library.functions
                     and base.path != OBJECT
@@ -2321,7 +2453,7 @@ class CallReading(ObjectReading, ABC):
         """
         order = self.knowledge.classes.lookup_order(shape.class_place)
         return DescribedBase("builtins.dict") in order and not any(
-            isinstance(base, ClassEntry) and "__iter__" in base.functions
+            isinstance(base, ClassEntry) and "__iter__" in base.method_names
             for base in order
         )
 
@@ -2332,7 +2464,7 @@ class CallReading(ObjectReading, ABC):
         :return: Whether its class or one of its bases defines it.
         """
         return any(
-            name in base.functions
+            name in base.method_names
             if isinstance(base, ClassEntry)
             else not isinstance(base, UndecidedBase)
             and f"{base.path}.{name}" in self.knowledge.library.functions

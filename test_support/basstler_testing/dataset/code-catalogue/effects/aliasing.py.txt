@@ -1,0 +1,326 @@
+"""
+Methods a class body gives another name, and methods subclasses define for an operator.
+"""
+
+from collections import defaultdict
+from collections.abc import Mapping
+from functools import cache
+from logging import Handler, Logger
+from pathlib import PurePath
+
+SEEN = []
+
+
+class Aliased:
+    """
+    A class whose operators run methods of other names.
+    """
+
+    __hash__ = None
+
+    def advance(self):
+        """
+        calls: builtins.list.append
+        reads: aliasing.SEEN
+        changes: aliasing.SEEN
+        """
+        SEEN.append(1)
+        return 1
+
+    __next__ = advance
+
+    def __iter__(self):
+        """ """
+        return self
+
+    def __add__(self, other):
+        """
+        calls: builtins.list.append
+        reads: aliasing.SEEN
+        changes: aliasing.SEEN
+        """
+        SEEN.append(other)
+        return self
+
+    __radd__ = __add__
+
+    def mark(self):
+        """
+        changes: field aliasing.Aliased.is_marked of argument self
+        """
+        self.is_marked = True
+
+    marked = mark
+
+    def make(self):
+        """
+        calls: builtins.list.append
+        reads: aliasing.SEEN
+        changes: aliasing.SEEN
+        """
+        SEEN.append(2)
+
+    made = property(make)
+
+
+def advances(aliased: Aliased):
+    """
+    calls: aliasing.Aliased.advance, builtins.next
+    reads: aliasing.SEEN, field aliasing.Aliased.__next__ of argument aliased
+    changes: aliasing.SEEN, argument aliased
+    raises: builtins.StopIteration or a subclass?
+    """
+    return next(aliased)
+
+
+def adds_from_the_right(aliased: Aliased):
+    """
+    calls: aliasing.Aliased.__add__
+    reads: aliasing.SEEN, field aliasing.Aliased.__radd__ of argument aliased
+    changes: aliasing.SEEN
+    """
+    return 1 + aliased
+
+
+def loops_over(aliased: Aliased):
+    """
+    calls: aliasing.Aliased.__iter__, aliasing.Aliased.advance
+    reads: aliasing.SEEN, field aliasing.Aliased.__next__ of argument aliased
+    changes: aliasing.SEEN
+    """
+    for _ in aliased:
+        pass
+
+
+def marks_by_another_name(aliased: Aliased):
+    """
+    calls: aliasing.Aliased.mark
+    reads: field aliasing.Aliased.marked of argument aliased
+    changes: field aliasing.Aliased.is_marked of argument aliased
+    """
+    aliased.marked()
+
+
+def reads_a_property_made_by_a_call(aliased: Aliased):
+    """
+    open: undescribed use builtins.property
+    """
+    return aliased.made
+
+
+class Answer:
+    """
+    A descriptor used as a decorator.
+    """
+
+    def __init__(self, accessor):
+        """
+        changes: field aliasing.Answer.accessor of argument self
+        """
+        self.accessor = accessor
+
+    def __get__(self, instance, owner=None):
+        """
+        reads: field aliasing.Answer.accessor of argument self
+        open: unknown class accessor
+        """
+        return self.accessor(owner)
+
+
+class Answering:
+    """
+    A class whose attribute runs a function when it is read.
+    """
+
+    @Answer
+    def answer(cls):
+        """
+        calls: builtins.list.append
+        reads: aliasing.SEEN
+        changes: aliasing.SEEN
+        """
+        SEEN.append(3)
+
+
+def reads_an_answer(answering: Answering):
+    """
+    calls: aliasing.Answer.__get__
+    reads: field aliasing.Answer.accessor of an unknown object
+    open: decorated answer, unknown class accessor
+    """
+    return answering.answer
+
+
+class Part:
+    """
+    A class without operators of its own.
+    """
+
+
+class WrittenPart(Part):
+    """
+    A subclass that writes itself.
+    """
+
+    def __str__(self):
+        """
+        calls: builtins.list.append
+        reads: aliasing.SEEN
+        changes: aliasing.SEEN
+        """
+        SEEN.append(4)
+        return ""
+
+
+def writes_a_part(part: Part):
+    """
+    calls: aliasing.WrittenPart.__str__, builtins.str
+    reads: aliasing.SEEN
+    changes: aliasing.SEEN
+    """
+    return str(part)
+
+
+def make_default():
+    """
+    calls: builtins.list.append
+    reads: aliasing.SEEN
+    changes: aliasing.SEEN
+    """
+    SEEN.append(5)
+    return 5
+
+
+COUNTS: dict[int, int] = defaultdict(make_default)
+
+
+def looks_up_a_default():
+    """
+    reads: aliasing.COUNTS
+    raises: builtins.KeyError or a subclass?
+    open: unknown class
+    """
+    return COUNTS[1]
+
+
+@Mapping.register
+class Registered:
+    """
+    A mapping that does not inherit from one.
+    """
+
+    def get(self, key):
+        """
+        calls: builtins.list.append
+        reads: aliasing.SEEN
+        changes: aliasing.SEEN
+        """
+        SEEN.append(key)
+
+
+class Keeping:
+    """
+    Keeps a mapping under an annotation that does not tell its class.
+    """
+
+    def __init__(self):
+        """
+        changes: field aliasing.Keeping.kept of argument self
+        open: generated code aliasing.Registered.__init__
+        """
+        self.kept: Mapping[int, int] = Registered()
+
+    def looks_up(self):
+        """
+        calls: aliasing.Registered.get, collections.abc.Mapping.get
+        reads: aliasing.SEEN, field aliasing.Keeping.kept of argument self
+        changes: aliasing.SEEN
+        """
+        return self.kept.get(1)
+
+
+class Folder(PurePath):
+    """
+    A path that notes every path made from it.
+    """
+
+    def with_segments(self, *segments):
+        """
+        calls: builtins.list.append, pathlib.PurePath
+        reads: aliasing.SEEN
+        changes: aliasing.SEEN
+        """
+        SEEN.append(segments)
+        return PurePath(*segments)
+
+
+def joins(folder: Folder):
+    """
+    calls: aliasing.Folder.with_segments, pathlib.PurePath.__truediv__
+    reads: aliasing.SEEN
+    changes: aliasing.SEEN
+    raises: builtins.ValueError or a subclass?
+    """
+    return folder / "name"
+
+
+def reads_the_parent(folder: Folder):
+    """
+    calls: aliasing.Folder.with_segments
+    reads: aliasing.SEEN
+    changes: aliasing.SEEN
+    """
+    return folder.parent
+
+
+class Noting(Handler):
+    """
+    A handler of log messages.
+    """
+
+    def emit(self, record):
+        """
+        calls: builtins.list.append
+        reads: aliasing.SEEN
+        changes: aliasing.SEEN
+        """
+        SEEN.append(record)
+
+
+def logs(logger: Logger):
+    """
+    calls: aliasing.Noting.emit?, logging.Logger.info
+    reads: aliasing.SEEN?
+    changes: aliasing.SEEN?, streams
+    """
+    logger.info("text")
+
+
+class Key:
+    """
+    A key that notes when it is hashed.
+    """
+
+    def __hash__(self):
+        """
+        calls: builtins.list.append
+        reads: aliasing.SEEN
+        changes: aliasing.SEEN
+        """
+        SEEN.append(6)
+        return 1
+
+
+@cache
+def remembered(key):
+    """ """
+    return 1
+
+
+def asks_what_is_remembered(key: Key):
+    """
+    calls: aliasing.Key.__hash__, aliasing.remembered
+    reads: aliasing.SEEN
+    changes: aliasing.SEEN
+    """
+    return remembered(key)

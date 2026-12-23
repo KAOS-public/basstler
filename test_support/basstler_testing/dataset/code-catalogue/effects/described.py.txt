@@ -31,6 +31,7 @@ def reads_a_query(address: str):
 def reads_output():
     """
     calls: builtins.bytes.strip, builtins.str.strip, subprocess.run
+    reads: environment
     changes: processes
     raises: builtins.OSError or a subclass?, builtins.ValueError or a subclass?, subprocess.SubprocessError or a subclass?
     """

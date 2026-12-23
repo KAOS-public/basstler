@@ -76,6 +76,11 @@ class LibraryClass(LibraryRecord):
     that is not described.
     """
 
+    calls_own: tuple[str, ...] = ()
+    """
+    Methods that the others call on the instance, so that they run a subclass's own.
+    """
+
     stands_for: str | None = None
     """
     The documented class a name this description makes up stands for.
@@ -276,6 +281,11 @@ class LibraryFunction(LibraryResult):
     repeats_with_answer: bool = False
     """
     Whether it passes a function it calls what that function gave before.
+    """
+
+    calls_elsewhere: tuple[str, ...] = ()
+    """
+    The dotted paths of methods it may run on instances it was not given.
     """
 
     calls_with_receiver: tuple[str, ...] = ()

@@ -55,18 +55,33 @@ from basstler.code_catalogue.effects.values import (
     ModuleValueSource,
     ObjectReference,
     Shape,
+    Shapes,
     UnknownShape,
     Value,
     WorldSource,
 )
 from basstler.code_catalogue.reader import DefinitionReader
 from basstler.code_catalogue.references import DefinitionPlace, UnknownReason
-from basstler.code_catalogue.resolution import ModuleResolver, Resolution
+from basstler.code_catalogue.resolution import (
+    ModuleResolver,
+    NameTarget,
+    Resolution,
+)
 from basstler.code_catalogue.scopes import QualifiedNamePart, ReadingContext
 
 ENUMERATION = "enum.Enum"
 """
 The class whose subclasses' body values are their only instances.
+"""
+
+DEFAULT_DICTIONARY = "collections.defaultdict"
+"""
+The library's class that runs a function given to it when it lacks a key.
+"""
+
+PROPERTY_CLASSES = frozenset(("builtins.property", "functools.cached_property"))
+"""
+The library's classes whose instances run a function when the attribute is used.
 """
 
 PATH_DEPTH = 8
@@ -576,6 +591,12 @@ class ObjectReading(UnitState, ABC):
                     return found
                 found = self.outside_object(f"{base.path}.{name}", value)
                 break
+            if isinstance(base, DescribedBase) and (
+                f"{base.path}.{name}" in self.knowledge.library.values
+            ):
+                self.call_own_methods(
+                    f"{base.path}.{name}", self.instance(shape, value), node
+                )
             found = (
                 self.member_of_described(base, value, name)
                 if isinstance(base, DescribedBase)
@@ -663,6 +684,12 @@ class ObjectReading(UnitState, ABC):
         for shape in self.each_way(held.shapes):
             if not isinstance(shape, InstanceShape) or self.is_open(shape):
                 self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+                continue
+            if shape.class_place.qualified_name in PROPERTY_CLASSES:
+                self.leave_open(
+                    OpenReason.UNDESCRIBED_USE, node, shape.class_place.qualified_name
+                )
+                found.append(Value.unknown(OpenReason.UNDESCRIBED_USE))
                 continue
             for base in self.knowledge.classes.lookup_order(shape.class_place):
                 units = (
@@ -754,15 +781,19 @@ class ObjectReading(UnitState, ABC):
                 return described
         if name in entry.fields:
             field = entry.fields[name]
+            written = TypeReading(
+                entry.code.reader,
+                field.context,
+                self.knowledge.classes,
+                shape.class_place,
+            ).shapes(field.annotation)
+            assigned = self.knowledge.value(
+                AttributeTopic(name, entry.place), self.unit.key
+            )
             return self.field_value(
                 place,
                 Value(
-                    TypeReading(
-                        entry.code.reader,
-                        field.context,
-                        self.knowledge.classes,
-                        shape.class_place,
-                    ).shapes(field.annotation),
+                    written | self.told_besides(written, assigned.shapes),
                     assumptions=frozenset((Assumption.ANNOTATIONS_HOLD,)),
                 ),
                 value,
@@ -780,6 +811,8 @@ class ObjectReading(UnitState, ABC):
             described = self.ask_descriptor(assigned, "__get__", asked, node)
             if described is not None:
                 return described
+        if name in entry.body_names and name not in entry.receiver_names:
+            assigned = self.bound_to(assigned, shape, value)
         return self.field_value(
             place,
             Value(
@@ -790,6 +823,61 @@ class ObjectReading(UnitState, ABC):
             value,
             name,
             node,
+        )
+
+    def bound_to(
+        self, assigned: Value, shape: InstanceShape | ClassShape, value: Value
+    ) -> Value:
+        """
+        :param assigned: What a class body assigns an attribute.
+        :param shape: What the object the attribute is read from is.
+        :param value: That object.
+        :return: The same, every function in it being a method of the object.
+        """
+        if not isinstance(shape, InstanceShape):
+            return assigned
+        units = self.knowledge.units
+        return replace(
+            assigned,
+            shapes=frozenset(
+                replace(one, receiver=self.instance(shape, value))
+                if isinstance(one, FunctionShape)
+                and one.receiver is None
+                and DecoratorMeaning.STATIC_METHOD not in units[one.unit].decorated_as
+                else one
+                for one in assigned.shapes
+            ),
+        )
+
+    def told_besides(self, written: Shapes, assigned: Shapes) -> Shapes:
+        """
+        :param written: What a value is by its annotation.
+        :param assigned: What the source shows to be assigned.
+        :return: The assigned classes whose code the annotation does not lead to.
+        """
+        classes = self.knowledge.classes
+        places = {
+            shape.class_place for shape in written if isinstance(shape, InstanceShape)
+        }
+        if len(places) < len(written):
+            return frozenset()
+        return frozenset(
+            shape
+            for shape in assigned
+            if isinstance(shape, InstanceShape)
+            and classes.is_known(shape.class_place)
+            and shape != NONE_TYPE
+            and shape.class_place not in places
+            and (
+                shape.class_place.qualified_name == DEFAULT_DICTIONARY
+                or (
+                    shape.class_place.file is not None
+                    and not any(
+                        classes.is_subclass(shape.class_place, place)
+                        for place in places
+                    )
+                )
+            )
         )
 
     def is_enumeration(self, place: DefinitionPlace) -> bool:
@@ -849,8 +937,31 @@ class ObjectReading(UnitState, ABC):
             function = Value.of(
                 FunctionShape(unit.key, receiver=receiver if is_bound else None)
             )
-            found.append(self.decorated(function) if unit.is_replaced else function)
+            if unit.is_replaced:
+                self.read_replaced(unit, value, node)
+                function = self.decorated(function)
+            found.append(function)
         return found[0].joined(*found[1:]) if found else NOTHING
+
+    def read_replaced(self, unit: CodeUnit, value: Value, node: ast.AST) -> None:
+        """
+        Follow the reading of an attribute a decorator gave a class, which runs code when
+        the decorator made a descriptor.
+
+        :param unit: The function decorated.
+        :param value: The object the attribute is read from.
+        :param node: The step reading it.
+        """
+        asked = (value, Value.unknown(OpenReason.UNKNOWN_CLASS))
+        for decorator in unit.node.decorator_list:
+            named = unit.reader.meaning(decorator, unit.signature_context)
+            if isinstance(named, NameTarget):
+                place = DefinitionPlace(named.qualified_name, named.file)
+                made = Value.of(
+                    InstanceShape(place), references=frozenset((UNDECIDED_OBJECT,))
+                )
+                self.ask_descriptor(made, "__get__", asked, node)
+        self.leave_open(OpenReason.DECORATED, node, unit.node.name)
 
     # %%% changing objects
 
@@ -1087,6 +1198,16 @@ class ObjectReading(UnitState, ABC):
                 within.reasons,
             )
         )
+
+    @abstractmethod
+    def call_own_methods(self, path: str, receiver: Value, node: ast.AST) -> None:
+        """
+        Follow a member of a library class running methods a subclass defines anew.
+
+        :param path: The dotted path of the member.
+        :param receiver: The object it is used on.
+        :param node: The step using it.
+        """
 
     @abstractmethod
     def call_function(

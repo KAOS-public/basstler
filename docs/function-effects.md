@@ -1,0 +1,111 @@
+# What the functions of a commit do
+
+basstler reads what every function of a commit calls, reads, changes and raises, from
+the source alone. Nothing is imported or run. Two commands answer questions from it:
+
+```bash
+basstler code-questions effects <function> --commit <commit>
+basstler code-questions functions "<condition>" --commit <commit>
+```
+
+`effects` describes one function. `functions` lists every function a condition holds
+for. The functions are read again for each question, which takes about ten seconds for
+every 10,000 lines of the commit.
+
+## What is told of a function
+
+| Part | What it lists |
+|---|---|
+| calls | The functions it calls itself. |
+| reads | Fields, module values, and parts of the outside world. |
+| changes | Arguments, its own object, module values, and parts of the outside world. |
+| raises | The classes of the exceptions that can leave it. |
+| result | What can decide what it returns. |
+| open steps | The steps whose code is unknown, each with the reason. |
+
+Reads, changes and exceptions include those of everything it calls. Each fact names its
+line, the call it comes through, and how certain it is.
+
+The parts of the outside world are `files`, `environment`, `streams`, `network`,
+`processes`, `clock`, `randomness` and `interpreter`.
+
+## How certain a fact is
+
+- *Proved*: it happens in every run of the function in which no step raises before it.
+- *Assumed*: it can happen, if the named assumptions hold.
+- *Unknown*: the source does not decide it.
+
+"Can" means that a path in the source leads there, taking every condition on the way as
+able to turn out either way. The assumptions are:
+
+| Assumption | What it takes for granted |
+|---|---|
+| annotations hold | A value is what its annotation says. |
+| subclasses are known | No class outside the commit overrides the method. |
+| assignments are known | A field without an annotation holds only what the commit puts there. |
+| library is described | The standard library does what basstler's description says. |
+| operations are plain | An operator or attribute read on a value of unknown class runs no code of interest. |
+| branches are taken | Each condition on the way there can turn out as needed. |
+| no faults | No step fails for a wrong type, a missing name, or a lack of memory. |
+
+A step calling code outside the commit and the described standard library is open. So
+is every function that calls one with an open step. Nothing is concluded from silence
+there: "does not change files" is then undecided, not true.
+
+## Asking
+
+A condition is one word with what it is about in brackets. Conditions are joined with
+`and`, `or`, `not` and brackets.
+
+| Condition | True where |
+|---|---|
+| `calls(function)` | it can call that function itself |
+| `reaches(function)` | it can call that function, itself or through others |
+| `reads(what)` | it can read that, itself or through others |
+| `changes(what)` | it can change that, itself or through others |
+| `raises(exception)` | an exception of that class, or of one inheriting from it, can leave it |
+| `result_from(what)` | that can decide what it returns |
+| `within(name)` | it is that function, or in that module or class |
+
+`what` is one of:
+
+- `anything`, `outside`, or one part of the outside world, such as `files`;
+- `arguments`, `own_object` or `module_state`;
+- the full dotted path of a field, a value, a class or a module;
+- `'argument name'`, one argument by its name, with the quotes.
+
+Some questions a person asks, and how to write them:
+
+| Question | Condition |
+|---|---|
+| What can this function change? | `effects package.module.function` |
+| Who reaches this function? | `functions "reaches(package.module.function)"` |
+| Which functions have no effect outside themselves? | `functions "not changes(anything)"` |
+| What can raise this exception? | `functions "raises(package.exceptions.Refused)"` |
+| Which inputs can reach this function's result? | `effects package.module.function` |
+| Which results depend on the environment? | `functions "result_from(environment)"` |
+| Which functions write files without handling the failure? | `functions "changes(files) and raises(OSError)"` |
+
+An answer has two lists: the functions it surely holds for under the assumptions named,
+and those left undecided with the step that leaves them so. A function in neither list
+is one it does not hold for.
+
+The conditions become queries of EQL, krrood's query language. EQL knows true and false
+only, so each condition gives two queries: where it surely holds, and where it may.
+
+## What it does not tell
+
+- What the source does not name. A function replaced while the program runs, by a test
+  for example, is not seen.
+- Failures almost any step can have: `TypeError`, `AttributeError`, `NameError`, a lack
+  of memory, too deep recursion, an interruption.
+- Which value a condition has. A branch never taken is still told as one that can be.
+- Special methods that only compute, such as `int.__add__`, are not listed as calls.
+- Remembering a result, as `functools.cache` does, is not told as a change.
+- Exceptions thrown into a generator from outside it, by closing it for example.
+- Changes to an object put more than two collections deep: those are unknown.
+- That an exception or the time a step takes says something of a result.
+- Names a star import brings, and modules imported from a directory no `pyproject.toml`
+  declares: they are unknown.
+
+@@MEASURED@@
