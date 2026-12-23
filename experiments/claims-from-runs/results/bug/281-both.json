@@ -1,0 +1,33 @@
+{
+ "title": "Pull request #281",
+ "base": "d44baf0014de96ef58c87a32c8254d20fd935ba1",
+ "head": "3fd06e207cf6bcb878fa7bfc76547cc9f522c282",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "tests/plan/test_handover_pull_request.py::test_each_plan_in_the_description_links_to_its_section_of_the_guide",
+   "kind": "Fixed",
+   "reason": "Fails on the base on its own assertion, passes on the head.",
+   "change": "added",
+   "assertion": "assert all(",
+   "failing_value": "assert False\n +  where False = all(<generator object test_each_plan_in_the_description_links_to_its_section_of_the_guide.<locals>.<genexpr> at 0x7f85bf5307c0>)",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  }
+ ],
+ "functions": [],
+ "test_files_left_out": [],
+ "tests_skipped": 0,
+ "unbroken_files": [
+  "src/basstler/templates/plan_handover_summary.md.jinja"
+ ],
+ "seconds": {
+  "copies and environments": 3.3,
+  "tests at the head": 43.3,
+  "tests on the base": 4.9,
+  "breaks": 0.0,
+  "all": 51.5
+ }
+}

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the tests prove</title>
+<style>
+:root { --ground:#f6f7f5; --card:#fff; --ink:#1c2321; --quiet:#5b6663; --line:#dbe0dd;
+  --good:#1d6b45; --good-ground:#e3f1e9; --bad:#a3341c; --bad-ground:#fbe9e4;
+  --warn:#7d5600; --warn-ground:#faf0d7; --code:#eef1ef; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --ground:#141917; --card:#1c2320; --ink:#e6ebe8;
+  --quiet:#9aa7a2; --line:#323c38; --good:#7fd0a5; --good-ground:#1b3529; --bad:#f2a18d;
+  --bad-ground:#40211a; --warn:#e8c26a; --warn-ground:#3a2f14; --code:#262f2b; } }
+:root[data-theme=dark] { --ground:#141917; --card:#1c2320; --ink:#e6ebe8;
+  --quiet:#9aa7a2; --line:#323c38; --good:#7fd0a5; --good-ground:#1b3529; --bad:#f2a18d;
+  --bad-ground:#40211a; --warn:#e8c26a; --warn-ground:#3a2f14; --code:#262f2b; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--ground); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+main { max-width:56rem; margin:0 auto; padding:1.5rem 1rem 4rem; }
+h1 { font-size:1.6rem; line-height:1.25; margin:0 0 .25rem; text-wrap:balance; }
+h2 { font-size:1.2rem; margin:2.25rem 0 .25rem; }
+h3 { font-size:1rem; margin:1.25rem 0 .5rem; overflow-wrap:anywhere; }
+p { margin:.25rem 0 .75rem; max-width:44rem; }
+.quiet { color:var(--quiet); }
+.small { font-size:.875rem; }
+code,pre { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.8125rem; }
+code { overflow-wrap:anywhere; }
+pre { background:var(--code); padding:.6rem .75rem; margin:.4rem 0; border-radius:6px;
+  overflow-x:auto; max-height:22rem; }
+.answer { list-style:none; margin:1rem 0; padding:0; }
+.answer li { padding:.45rem 0; border-top:1px solid var(--line); display:flex; gap:.75rem; }
+.answer b { flex:0 0 3rem; text-align:right; font-variant-numeric:tabular-nums; }
+.item { background:var(--card); border:1px solid var(--line); border-radius:8px;
+  padding:.7rem .85rem; margin:.6rem 0; }
+.item p { margin:.25rem 0; }
+.word { font-weight:600; font-size:.8125rem; padding:.1rem .45rem; border-radius:4px;
+  background:var(--code); white-space:nowrap; }
+.good { color:var(--good); background:var(--good-ground); }
+.bad { color:var(--bad); background:var(--bad-ground); }
+.warn { color:var(--warn); background:var(--warn-ground); }
+.removed { color:var(--bad); } .added { color:var(--good); }
+summary { cursor:pointer; padding:.3rem 0; }
+summary:focus-visible { outline:2px solid var(--good); outline-offset:2px; }
+ul.plain { margin:.25rem 0; padding-left:1.1rem; }
+</style>
+</head>
+<body>
+<main id="page"></main>
+<script>
+const claims = {
+ "title": "Pull request #286",
+ "base": "751fbd70aca688c6f19f6760689a28ce462d2d35",
+ "head": "c30f259465254f6e6e485053e467247d40f48710",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "tests/test_document_references.py::test_a_retired_skill_is_reported_with_what_replaced_it",
+   "kind": "New",
+   "reason": "Cannot run on the base: CitedNames.stale() takes 2 positional arguments but 3 were given.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/document_references.py::CitedNames.stale"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/test_document_references.py::test_notes_naming_moved_modules_and_a_retired_skill_report_each_of_them",
+   "kind": "New",
+   "reason": "Cannot run on the base: CitedNames.stale() takes 2 positional arguments but 3 were given.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/document_references.py::CitedNames.stale"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/test_document_references.py::test_the_next_major_release_no_longer_reports_a_retired_skill",
+   "kind": "New",
+   "reason": "Cannot run on the base: CitedNames.stale() takes 2 positional arguments but 3 were given.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/document_references.py::CitedNames.stale"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/hooks/test_session_start.py::test_every_name_the_notes_cite_that_is_no_longer_shipped_is_listed",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/document_references.py::CitedNames.stale"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/test_document_references.py::test_no_plugin_document_cites_a_name_this_release_does_not_ship",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 39,
+   "all_cases": 39,
+   "functions": [
+    "src/basstler/document_references.py::CitedNames.stale"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/test_document_references.py::test_notes_naming_only_shipped_names_report_nothing",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/document_references.py::CitedNames.stale"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "src/basstler/document_references.py",
+   "function": "CitedNames.stale",
+   "is_new": false,
+   "first_line": 235,
+   "tests": [
+    "tests/hooks/test_session_start.py::test_every_name_the_notes_cite_that_is_no_longer_shipped_is_listed",
+    "tests/test_document_references.py::test_a_retired_skill_is_reported_with_what_replaced_it",
+    "tests/test_document_references.py::test_no_plugin_document_cites_a_name_this_release_does_not_ship",
+    "tests/test_document_references.py::test_notes_naming_moved_modules_and_a_retired_skill_report_each_of_them",
+    "tests/test_document_references.py::test_notes_naming_only_shipped_names_report_nothing",
+    "tests/test_document_references.py::test_the_next_major_release_no_longer_reports_a_retired_skill"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/document_references.py",
+     "line": 235,
+     "function": "CitedNames.stale",
+     "kind": "this part of the change is undone",
+     "original": "    def stale(\n        self,\n        shipped: ShippedModules,\n        retirements: Mapping[str, Retirement] = MappingProxyType(\n            RetiredSkill.retirements()\n        ),\n    ) -> list[StaleReference]:\n",
+     "replacement": "    def stale(self, shipped: ShippedModules) -> list[StaleReference]:\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/test_document_references.py::test_notes_naming_moved_modules_and_a_retired_skill_report_each_of_them",
+     "tests": 56,
+     "seconds": 2.27,
+     "diff": "@@ -233,11 +233,5 @@\n         )\n \n-    def stale(\n-        self,\n-        shipped: ShippedModules,\n-        retirements: Mapping[str, Retirement] = MappingProxyType(\n-            RetiredSkill.retirements()\n-        ),\n-    ) -> list[StaleReference]:\n+    def stale(self, shipped: ShippedModules) -> list[StaleReference]:\n         \"\"\"\n         :param shipped: What the installed package ships.\n"
+    },
+    {
+     "path": "src/basstler/document_references.py",
+     "line": 250,
+     "function": "CitedNames.stale",
+     "kind": "this part of the change is undone",
+     "original": "            name: retirement\n            for name, retirement in retirements.items()\n            if retirement.major_version >= shipped.major_version\n",
+     "replacement": "            skill.invoked_as.removeprefix(\"/\"): skill\n            for skill in RetiredSkill\n            if skill.value.major_version >= shipped.major_version\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/test_document_references.py::test_notes_naming_moved_modules_and_a_retired_skill_report_each_of_them",
+     "tests": 56,
+     "seconds": 1.11,
+     "diff": "@@ -248,7 +248,7 @@\n         \"\"\"\n         retired = {\n-            name: retirement\n-            for name, retirement in retirements.items()\n-            if retirement.major_version >= shipped.major_version\n+            skill.invoked_as.removeprefix(\"/\"): skill\n+            for skill in RetiredSkill\n+            if skill.value.major_version >= shipped.major_version\n         }\n         skills = [\n"
+    },
+    {
+     "path": "src/basstler/document_references.py",
+     "line": 252,
+     "function": "CitedNames.stale",
+     "kind": "the filter is dropped",
+     "original": "retirement.major_version >= shipped.major_version",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/test_document_references.py::test_the_next_major_release_no_longer_reports_a_retired_skill",
+     "tests": 56,
+     "seconds": 2.09,
+     "diff": "@@ -250,5 +250,5 @@\n             name: retirement\n             for name, retirement in retirements.items()\n-            if retirement.major_version >= shipped.major_version\n+            if True\n         }\n         skills = [\n"
+    },
+    {
+     "path": "src/basstler/document_references.py",
+     "line": 252,
+     "function": "CitedNames.stale",
+     "kind": "the boundary moves by one",
+     "original": "retirement.major_version >= shipped.major_version",
+     "replacement": "(retirement.major_version > shipped.major_version)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/test_document_references.py::test_notes_naming_moved_modules_and_a_retired_skill_report_each_of_them",
+     "tests": 56,
+     "seconds": 2.14,
+     "diff": "@@ -250,5 +250,5 @@\n             name: retirement\n             for name, retirement in retirements.items()\n-            if retirement.major_version >= shipped.major_version\n+            if (retirement.major_version > shipped.major_version)\n         }\n         skills = [\n"
+    },
+    {
+     "path": "src/basstler/document_references.py",
+     "line": 255,
+     "function": "CitedNames.stale",
+     "kind": "this part of the change is undone",
+     "original": "            StaleReference(f\"/{name}\", retired[name].replacement)\n",
+     "replacement": "            StaleReference(retired[name].invoked_as, retired[name].value.replacement)\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/test_document_references.py::test_notes_naming_moved_modules_and_a_retired_skill_report_each_of_them",
+     "tests": 46,
+     "seconds": 0.96,
+     "diff": "@@ -253,5 +253,5 @@\n         }\n         skills = [\n-            StaleReference(f\"/{name}\", retired[name].replacement)\n+            StaleReference(retired[name].invoked_as, retired[name].value.replacement)\n             for name in sorted(self.skills & retired.keys())\n         ]\n"
+    }
+   ]
+  },
+  {
+   "path": "src/basstler/document_references.py",
+   "function": "RetiredSkill.invoked_as",
+   "is_new": false,
+   "first_line": 88,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/document_references.py",
+     "line": 88,
+     "function": "RetiredSkill.invoked_as",
+     "kind": "this part of the change is undone",
+     "original": "",
+     "replacement": "    PLAN_DASHBOARD = Retirement(\n        replacement=\"drop it: every plan save rebuilds the plan's page on the plan \"\n        \"site; link a page with plan_site_page_url <plan-id> [<item-id>]\",\n        major_version=3,\n    )\n    \"\"\"\n    Republished a plan's dashboard after each save.\n    \"\"\"\n\n    PLAN_SYNC = Retirement(\n        replacement=\"drop it: the plan site shows an item whose pull request merged \"\n        \"as done\",\n        major_version=3,\n    )\n    \"\"\"\n    Marked items whose pull request merged as done.\n    \"\"\"\n\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 56,
+     "seconds": 44.11,
+     "diff": "@@ -84,4 +84,22 @@\n     \"\"\"\n     A skill the plugin once shipped and no longer does.\n+    \"\"\"\n+\n+    PLAN_DASHBOARD = Retirement(\n+        replacement=\"drop it: every plan save rebuilds the plan's page on the plan \"\n+        \"site; link a page with plan_site_page_url <plan-id> [<item-id>]\",\n+        major_version=3,\n+    )\n+    \"\"\"\n+    Republished a plan's dashboard after each save.\n+    \"\"\"\n+\n+    PLAN_SYNC = Retirement(\n+        replacement=\"drop it: the plan site shows an item whose pull request merged \"\n+        \"as done\",\n+        major_version=3,\n+    )\n+    \"\"\"\n+    Marked items whose pull request merged as done.\n     \"\"\"\n \n"
+    }
+   ]
+  },
+  {
+   "path": "src/basstler/document_references.py",
+   "function": "RetiredSkill.retirements",
+   "is_new": true,
+   "first_line": 95,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": []
+  }
+ ],
+ "test_files_left_out": [
+  "tests/skills/test_starter_notes_stay_generic.py",
+  "tests/hooks/test_basstler_entry_point.py"
+ ],
+ "tests_skipped": 2,
+ "unbroken_files": [],
+ "seconds": {
+  "copies and environments": 3.1,
+  "tests at the head": 142.6,
+  "tests on the base": 10.7,
+  "breaks": 44.1,
+  "all": 200.6
+ }
+};
+
+// Builds one element; texts are always set as text, never as markup.
+function element(name, options = {}, ...children) {
+  const made = document.createElement(name);
+  if (options.class) made.className = options.class;
+  if (options.text !== undefined) made.textContent = options.text;
+  made.append(...children.filter(Boolean));
+  return made;
+}
+const shortName = (test) => test.split("::").slice(1).join("::");
+const fileName = (test) => test.split("::")[0];
+const count = (number, one, many) => `${number} ${number === 1 ? one : many}`;
+const TONES = { "Fixed": "good", "Weakened": "bad", "Failing": "bad", "Crashed before": "good",
+  "Unsettled": "warn", "Not held": "bad", "Not run": "warn", "Old code passes": "warn", "Held": "good" };
+const word = (text) => element("span", { class: `word ${TONES[text] || ""}`, text });
+
+function diff(text) {
+  const block = element("pre");
+  for (const line of text.split("\n")) {
+    const tone = line.startsWith("-") ? "removed" : line.startsWith("+") ? "added" : "";
+    block.append(element("span", { class: tone, text: line + "\n" }));
+  }
+  return block;
+}
+
+function testItem(claim) {
+  const cases = claim.all_cases > 1
+    ? ` ${claim.cases} of its ${claim.all_cases} cases.` : "";
+  return element("div", { class: "item" },
+    element("p", {}, word(claim.kind), " ", element("code", { text: shortName(claim.test) })),
+    element("p", { class: "small", text: claim.reason + cases }),
+    claim.assertion && element("pre", { text: claim.assertion }),
+    claim.failing_value && element("p", { class: "small quiet", text: "On the base it said:" }),
+    claim.failing_value && element("pre", { text: claim.failing_value }),
+    ...claim.details.map((detail) => element("pre", { text: detail })),
+    element("p", { class: "small quiet" }, `${claim.change} · `,
+      element("code", { text: fileName(claim.test) })));
+}
+
+function breakItem(one) {
+  return element("div", { class: "item" },
+    element("p", {}, word(one.verdict), " ", `line ${one.line}: ${one.kind}`),
+    diff(one.diff),
+    element("p", { class: "small quiet", text:
+      one.verdict === "Not held" ? `${count(one.tests, "test that could notice still passes",
+        "tests that could notice all still pass")}.`
+      : one.verdict === "Not run" ? "No test that ran reaches this line."
+      : one.verdict === "Held" ? `Noticed by ${one.noticed_by}` : "" }));
+}
+
+function folded(title, ...children) {
+  return element("details", {}, element("summary", { text: title }), ...children);
+}
+
+const page = document.getElementById("page");
+const tests = (kind) => claims.tests.filter((one) => one.kind === kind);
+const breaks = claims.functions.flatMap((one) => one.breaks);
+const broken = (verdict) => breaks.filter((one) => one.verdict === verdict);
+const tried = broken("Held").length + broken("Not held").length + broken("Unsettled").length;
+
+page.append(
+  element("h1", { text: `${claims.title}: what the tests prove` }),
+  element("p", { class: "quiet small", text: `Base ${claims.base.slice(0, 9)}, head ${claims.head.slice(0, 9)}. `
+    + `Every line below comes from running tests, ${Math.round(claims.seconds.all / 6) / 10} minutes in all.` }));
+
+const answer = element("ul", { class: "answer" });
+for (const [number, text] of [
+  [tests("Fixed").length, "tests fail on the base on their own assertion and pass now: something was fixed or changed"],
+  [tests("Crashed before").length, "tests met an error in the base's code and pass now"],
+  [tests("New").length, "tests cannot run on the base, as what they need is new: they prove no fix"],
+  [tests("Kept").length, "tests run changed lines and pass before and after"],
+  [tests("Weakened").length, "tests check less than before, or now expect something else"],
+  [broken("Not held").length, `of ${tried} deliberate breaks of the changed lines went unnoticed`],
+  [broken("Old code passes").length, "edits could be undone without a test noticing: right for a rewrite, a gap for a fix"],
+  [broken("Not run").length, "more breaks are on lines no test runs"],
+]) answer.append(element("li", {}, element("b", { text: number }), element("span", { text })));
+page.append(answer);
+
+const SECTIONS = [
+  ["Failing", "Failing", "These fail on the head where this ran."],
+  ["Weakened", "Weakened tests", "Read these first: a green result says less than it did."],
+  ["Fixed", "Fixed", "Run on the base's code, each of these fails on its own assertion; on the head it passes. Both were run twice."],
+  ["Crashed before", "Crashed before", "On the base the tested code raised an error before the test could check anything."],
+];
+for (const [kind, title, text] of SECTIONS) {
+  const found = tests(kind);
+  if (!found.length) continue;
+  page.append(element("h2", { text: `${title} (${found.length})` }),
+    element("p", { class: "quiet", text }), ...found.slice(0, 12).map(testItem));
+  if (found.length > 12) page.append(folded(`${found.length - 12} more`, ...found.slice(12).map(testItem)));
+}
+
+page.append(element("h2", { text: `Not held (${broken("Not held").length})` }),
+  element("p", { class: "quiet", text: "Each of these is a changed line broken on purpose, after which every test that runs it, and the other tests in the same files, still passed. Some breaks change nothing that matters; the rest are gaps." }));
+for (const claim of claims.functions) {
+  const missed = claim.breaks.filter((one) => one.verdict === "Not held");
+  if (!missed.length) continue;
+  page.append(element("h3", {}, element("code", { text: `${claim.path.split("/").pop()} ${claim.function}` })),
+    ...missed.map(breakItem));
+}
+
+const undone = broken("Old code passes");
+if (undone.length) page.append(element("h2", { text: `Old code passes too (${undone.length})` }),
+  element("p", { class: "quiet", text: "Each of these edits was undone, and every test that runs the line still passed. That is right for a rewrite meant to change nothing. For an edit that is part of a fix, it means no test holds that edit." }),
+  folded(count(undone.length, "edit", "edits"), ...undone.map(breakItem)));
+
+page.append(element("h2", { text: `Each changed function (${claims.functions.length})` }));
+for (const claim of claims.functions) {
+  const by = (verdict) => claim.breaks.filter((one) => one.verdict === verdict);
+  const tryable = by("Held").length + by("Not held").length + by("Unsettled").length;
+  const state = !claim.tests.length ? "Not run" : by("Not held").length ? "Not held" : tryable ? "Held" : "Kept";
+  page.append(element("div", { class: "item" },
+    element("p", {}, claim.tests.length && !tryable ? null : word(state), " ",
+      element("code", { text: claim.function || "code outside functions" })),
+    element("p", { class: "small", text: [
+      claim.is_new ? "New." : "Edited.",
+      claim.tests.length ? `${count(claim.tests.length, "test runs", "tests run")} its changed lines.` : "No test that ran reaches its changed lines, other than by loading the file.",
+      tryable ? `${by("Held").length} of ${count(tryable, "break", "breaks")} noticed.` : "",
+      by("Old code passes").length ? `${count(by("Old code passes").length, "edit", "edits")} could be undone unnoticed.` : "",
+      by("Unsettled").length ? `${by("Unsettled").length} not settled in time.` : "",
+      by("Not tried").length ? `${by("Not tried").length} not tried in time.` : "",
+      claim.lines_not_run.length ? `Lines no test runs: ${claim.lines_not_run.join(", ")}.` : "",
+    ].filter(Boolean).join(" ") }),
+    element("p", { class: "small quiet" }, element("code", { text: claim.path })),
+    claim.breaks.length ? folded("Every break", ...claim.breaks.map(breakItem)) : null));
+}
+
+page.append(element("h2", { text: "The other tests" }));
+for (const [kind, text] of [["New", "cannot run on the base, as what they need is new"],
+    ["Kept", "pass on both and run changed lines"], ["Not touched", "were edited, pass on both and run no changed line of Python"],
+    ["Unsettled", "did not end the same way twice"]]) {
+  const found = tests(kind);
+  if (found.length) page.append(folded(`${kind}: ${found.length} ${text}`, ...found.map(testItem)));
+}
+
+const notes = element("ul", { class: "plain small quiet" });
+for (const text of [
+  claims.unbroken_files.length && `Not broken, as they are not Python: ${claims.unbroken_files.join(", ")}.`,
+  claims.test_files_left_out.length && `${claims.test_files_left_out.length} test files import the changed code only from far away and were not run, as the time was up. One of them may notice a break shown as not held.`,
+  claims.tests_skipped && `${count(claims.tests_skipped, "test was", "tests were")} skipped on this machine and may notice more elsewhere.`,
+  "Nobody wrote these claims and no language model decided one.",
+]) if (text) notes.append(element("li", { text }));
+page.append(element("h2", { text: "What this does not say" }), notes);
+</script>
+</body>
+</html>

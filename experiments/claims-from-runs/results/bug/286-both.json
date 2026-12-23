@@ -1,0 +1,239 @@
+{
+ "title": "Pull request #286",
+ "base": "751fbd70aca688c6f19f6760689a28ce462d2d35",
+ "head": "c30f259465254f6e6e485053e467247d40f48710",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "tests/test_document_references.py::test_a_retired_skill_is_reported_with_what_replaced_it",
+   "kind": "New",
+   "reason": "Cannot run on the base: CitedNames.stale() takes 2 positional arguments but 3 were given.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/document_references.py::CitedNames.stale"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/test_document_references.py::test_notes_naming_moved_modules_and_a_retired_skill_report_each_of_them",
+   "kind": "New",
+   "reason": "Cannot run on the base: CitedNames.stale() takes 2 positional arguments but 3 were given.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/document_references.py::CitedNames.stale"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/test_document_references.py::test_the_next_major_release_no_longer_reports_a_retired_skill",
+   "kind": "New",
+   "reason": "Cannot run on the base: CitedNames.stale() takes 2 positional arguments but 3 were given.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/document_references.py::CitedNames.stale"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/hooks/test_session_start.py::test_every_name_the_notes_cite_that_is_no_longer_shipped_is_listed",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/document_references.py::CitedNames.stale"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/test_document_references.py::test_no_plugin_document_cites_a_name_this_release_does_not_ship",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 39,
+   "all_cases": 39,
+   "functions": [
+    "src/basstler/document_references.py::CitedNames.stale"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/test_document_references.py::test_notes_naming_only_shipped_names_report_nothing",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/document_references.py::CitedNames.stale"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "src/basstler/document_references.py",
+   "function": "CitedNames.stale",
+   "is_new": false,
+   "first_line": 235,
+   "tests": [
+    "tests/hooks/test_session_start.py::test_every_name_the_notes_cite_that_is_no_longer_shipped_is_listed",
+    "tests/test_document_references.py::test_a_retired_skill_is_reported_with_what_replaced_it",
+    "tests/test_document_references.py::test_no_plugin_document_cites_a_name_this_release_does_not_ship",
+    "tests/test_document_references.py::test_notes_naming_moved_modules_and_a_retired_skill_report_each_of_them",
+    "tests/test_document_references.py::test_notes_naming_only_shipped_names_report_nothing",
+    "tests/test_document_references.py::test_the_next_major_release_no_longer_reports_a_retired_skill"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/document_references.py",
+     "line": 235,
+     "function": "CitedNames.stale",
+     "kind": "this part of the change is undone",
+     "original": "    def stale(\n        self,\n        shipped: ShippedModules,\n        retirements: Mapping[str, Retirement] = MappingProxyType(\n            RetiredSkill.retirements()\n        ),\n    ) -> list[StaleReference]:\n",
+     "replacement": "    def stale(self, shipped: ShippedModules) -> list[StaleReference]:\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/test_document_references.py::test_notes_naming_moved_modules_and_a_retired_skill_report_each_of_them",
+     "tests": 56,
+     "seconds": 2.27,
+     "diff": "@@ -233,11 +233,5 @@\n         )\n \n-    def stale(\n-        self,\n-        shipped: ShippedModules,\n-        retirements: Mapping[str, Retirement] = MappingProxyType(\n-            RetiredSkill.retirements()\n-        ),\n-    ) -> list[StaleReference]:\n+    def stale(self, shipped: ShippedModules) -> list[StaleReference]:\n         \"\"\"\n         :param shipped: What the installed package ships.\n"
+    },
+    {
+     "path": "src/basstler/document_references.py",
+     "line": 250,
+     "function": "CitedNames.stale",
+     "kind": "this part of the change is undone",
+     "original": "            name: retirement\n            for name, retirement in retirements.items()\n            if retirement.major_version >= shipped.major_version\n",
+     "replacement": "            skill.invoked_as.removeprefix(\"/\"): skill\n            for skill in RetiredSkill\n            if skill.value.major_version >= shipped.major_version\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/test_document_references.py::test_notes_naming_moved_modules_and_a_retired_skill_report_each_of_them",
+     "tests": 56,
+     "seconds": 1.11,
+     "diff": "@@ -248,7 +248,7 @@\n         \"\"\"\n         retired = {\n-            name: retirement\n-            for name, retirement in retirements.items()\n-            if retirement.major_version >= shipped.major_version\n+            skill.invoked_as.removeprefix(\"/\"): skill\n+            for skill in RetiredSkill\n+            if skill.value.major_version >= shipped.major_version\n         }\n         skills = [\n"
+    },
+    {
+     "path": "src/basstler/document_references.py",
+     "line": 252,
+     "function": "CitedNames.stale",
+     "kind": "the filter is dropped",
+     "original": "retirement.major_version >= shipped.major_version",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/test_document_references.py::test_the_next_major_release_no_longer_reports_a_retired_skill",
+     "tests": 56,
+     "seconds": 2.09,
+     "diff": "@@ -250,5 +250,5 @@\n             name: retirement\n             for name, retirement in retirements.items()\n-            if retirement.major_version >= shipped.major_version\n+            if True\n         }\n         skills = [\n"
+    },
+    {
+     "path": "src/basstler/document_references.py",
+     "line": 252,
+     "function": "CitedNames.stale",
+     "kind": "the boundary moves by one",
+     "original": "retirement.major_version >= shipped.major_version",
+     "replacement": "(retirement.major_version > shipped.major_version)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/test_document_references.py::test_notes_naming_moved_modules_and_a_retired_skill_report_each_of_them",
+     "tests": 56,
+     "seconds": 2.14,
+     "diff": "@@ -250,5 +250,5 @@\n             name: retirement\n             for name, retirement in retirements.items()\n-            if retirement.major_version >= shipped.major_version\n+            if (retirement.major_version > shipped.major_version)\n         }\n         skills = [\n"
+    },
+    {
+     "path": "src/basstler/document_references.py",
+     "line": 255,
+     "function": "CitedNames.stale",
+     "kind": "this part of the change is undone",
+     "original": "            StaleReference(f\"/{name}\", retired[name].replacement)\n",
+     "replacement": "            StaleReference(retired[name].invoked_as, retired[name].value.replacement)\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/test_document_references.py::test_notes_naming_moved_modules_and_a_retired_skill_report_each_of_them",
+     "tests": 46,
+     "seconds": 0.96,
+     "diff": "@@ -253,5 +253,5 @@\n         }\n         skills = [\n-            StaleReference(f\"/{name}\", retired[name].replacement)\n+            StaleReference(retired[name].invoked_as, retired[name].value.replacement)\n             for name in sorted(self.skills & retired.keys())\n         ]\n"
+    }
+   ]
+  },
+  {
+   "path": "src/basstler/document_references.py",
+   "function": "RetiredSkill.invoked_as",
+   "is_new": false,
+   "first_line": 88,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/document_references.py",
+     "line": 88,
+     "function": "RetiredSkill.invoked_as",
+     "kind": "this part of the change is undone",
+     "original": "",
+     "replacement": "    PLAN_DASHBOARD = Retirement(\n        replacement=\"drop it: every plan save rebuilds the plan's page on the plan \"\n        \"site; link a page with plan_site_page_url <plan-id> [<item-id>]\",\n        major_version=3,\n    )\n    \"\"\"\n    Republished a plan's dashboard after each save.\n    \"\"\"\n\n    PLAN_SYNC = Retirement(\n        replacement=\"drop it: the plan site shows an item whose pull request merged \"\n        \"as done\",\n        major_version=3,\n    )\n    \"\"\"\n    Marked items whose pull request merged as done.\n    \"\"\"\n\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 56,
+     "seconds": 44.11,
+     "diff": "@@ -84,4 +84,22 @@\n     \"\"\"\n     A skill the plugin once shipped and no longer does.\n+    \"\"\"\n+\n+    PLAN_DASHBOARD = Retirement(\n+        replacement=\"drop it: every plan save rebuilds the plan's page on the plan \"\n+        \"site; link a page with plan_site_page_url <plan-id> [<item-id>]\",\n+        major_version=3,\n+    )\n+    \"\"\"\n+    Republished a plan's dashboard after each save.\n+    \"\"\"\n+\n+    PLAN_SYNC = Retirement(\n+        replacement=\"drop it: the plan site shows an item whose pull request merged \"\n+        \"as done\",\n+        major_version=3,\n+    )\n+    \"\"\"\n+    Marked items whose pull request merged as done.\n     \"\"\"\n \n"
+    }
+   ]
+  },
+  {
+   "path": "src/basstler/document_references.py",
+   "function": "RetiredSkill.retirements",
+   "is_new": true,
+   "first_line": 95,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": []
+  }
+ ],
+ "test_files_left_out": [
+  "tests/skills/test_starter_notes_stay_generic.py",
+  "tests/hooks/test_basstler_entry_point.py"
+ ],
+ "tests_skipped": 2,
+ "unbroken_files": [],
+ "seconds": {
+  "copies and environments": 3.1,
+  "tests at the head": 142.6,
+  "tests on the base": 10.7,
+  "breaks": 44.1,
+  "all": 200.6
+ }
+}

@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the tests prove</title>
+<style>
+:root { --ground:#f6f7f5; --card:#fff; --ink:#1c2321; --quiet:#5b6663; --line:#dbe0dd;
+  --good:#1d6b45; --good-ground:#e3f1e9; --bad:#a3341c; --bad-ground:#fbe9e4;
+  --warn:#7d5600; --warn-ground:#faf0d7; --code:#eef1ef; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --ground:#141917; --card:#1c2320; --ink:#e6ebe8;
+  --quiet:#9aa7a2; --line:#323c38; --good:#7fd0a5; --good-ground:#1b3529; --bad:#f2a18d;
+  --bad-ground:#40211a; --warn:#e8c26a; --warn-ground:#3a2f14; --code:#262f2b; } }
+:root[data-theme=dark] { --ground:#141917; --card:#1c2320; --ink:#e6ebe8;
+  --quiet:#9aa7a2; --line:#323c38; --good:#7fd0a5; --good-ground:#1b3529; --bad:#f2a18d;
+  --bad-ground:#40211a; --warn:#e8c26a; --warn-ground:#3a2f14; --code:#262f2b; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--ground); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+main { max-width:56rem; margin:0 auto; padding:1.5rem 1rem 4rem; }
+h1 { font-size:1.6rem; line-height:1.25; margin:0 0 .25rem; text-wrap:balance; }
+h2 { font-size:1.2rem; margin:2.25rem 0 .25rem; }
+h3 { font-size:1rem; margin:1.25rem 0 .5rem; overflow-wrap:anywhere; }
+p { margin:.25rem 0 .75rem; max-width:44rem; }
+.quiet { color:var(--quiet); }
+.small { font-size:.875rem; }
+code,pre { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.8125rem; }
+code { overflow-wrap:anywhere; }
+pre { background:var(--code); padding:.6rem .75rem; margin:.4rem 0; border-radius:6px;
+  overflow-x:auto; max-height:22rem; }
+.answer { list-style:none; margin:1rem 0; padding:0; }
+.answer li { padding:.45rem 0; border-top:1px solid var(--line); display:flex; gap:.75rem; }
+.answer b { flex:0 0 3rem; text-align:right; font-variant-numeric:tabular-nums; }
+.item { background:var(--card); border:1px solid var(--line); border-radius:8px;
+  padding:.7rem .85rem; margin:.6rem 0; }
+.item p { margin:.25rem 0; }
+.word { font-weight:600; font-size:.8125rem; padding:.1rem .45rem; border-radius:4px;
+  background:var(--code); white-space:nowrap; }
+.good { color:var(--good); background:var(--good-ground); }
+.bad { color:var(--bad); background:var(--bad-ground); }
+.warn { color:var(--warn); background:var(--warn-ground); }
+.removed { color:var(--bad); } .added { color:var(--good); }
+summary { cursor:pointer; padding:.3rem 0; }
+summary:focus-visible { outline:2px solid var(--good); outline-offset:2px; }
+ul.plain { margin:.25rem 0; padding-left:1.1rem; }
+</style>
+</head>
+<body>
+<main id="page"></main>
+<script>
+const claims = {
+ "title": "Pull request #268",
+ "base": "9a7a2fca7d13aaf02416ebd7be7c840e452d077e",
+ "head": "98767e4dde39e1c194674625c09c2db4a0bf3109",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread",
+   "kind": "Fixed",
+   "reason": "Fails on the base on its own assertion, passes on the head.",
+   "change": "added",
+   "assertion": "assert [",
+   "failing_value": "assert ['/repos/an-u...per_page=100'] == []\n  \n  Left contains one more item: '/repos/an-upstream-owner/a-project/pulls?state=open&per_page=100'\n  Use -v to get more diff",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/pull_request_source.py::GitHubPullRequestSource.from_environment",
+    "src/basstler/github/pull_request_source.py::GitHubPullRequestSource.upstream_pull_requests_of",
+    "src/basstler/plan/item_brief.py::main"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_github_source_reading_no_upstream_pull_requests_leaves_the_upstream_unread",
+   "kind": "New",
+   "reason": "Cannot run on the base: GitHubPullRequestSource.__init__() got an unexpected keyword argument 'reads_upstream_pull_requests'.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/pull_request_source.py::GitHubPullRequestSource.upstream_pull_requests_of"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_github_source_records_the_upstream_of_each_fork_it_read_pull_requests_of",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/pull_request_source.py::GitHubPullRequestSource.upstream_pull_requests_of"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_github_source_records_the_upstream_pull_request_of_each_fork_branch",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/pull_request_source.py::GitHubPullRequestSource.upstream_pull_requests_of"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "src/basstler/github/pull_request_source.py",
+   "function": "GitHubPullRequestSource",
+   "is_new": true,
+   "first_line": 128,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/github/pull_request_source.py",
+     "line": 172,
+     "function": "GitHubPullRequestSource",
+     "kind": "a flag is flipped",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/github/test_pull_request_source.py::test_github_source_records_the_upstream_pull_request_of_each_fork_branch",
+     "tests": 138,
+     "seconds": 1.85,
+     "diff": "@@ -170,5 +170,5 @@\n     \"\"\"\n \n-    reads_upstream_pull_requests: bool = True\n+    reads_upstream_pull_requests: bool = False\n     \"\"\"\n     Whether a fork's upstream is listed for the open pull requests opened from the\n"
+    }
+   ]
+  },
+  {
+   "path": "src/basstler/github/pull_request_source.py",
+   "function": "GitHubPullRequestSource.from_environment",
+   "is_new": false,
+   "first_line": 178,
+   "tests": [
+    "tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/github/pull_request_source.py",
+     "line": 180,
+     "function": "GitHubPullRequestSource.from_environment",
+     "kind": "this part of the change is undone",
+     "original": "        cls,\n        reads_check_states: bool = True,\n        reads_mergeable_states: bool = False,\n        reads_upstream_pull_requests: bool = True,\n",
+     "replacement": "        cls, reads_check_states: bool = True, reads_mergeable_states: bool = False\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread",
+     "tests": 138,
+     "seconds": 2.99,
+     "diff": "@@ -178,8 +178,5 @@\n     @classmethod\n     def from_environment(\n-        cls,\n-        reads_check_states: bool = True,\n-        reads_mergeable_states: bool = False,\n-        reads_upstream_pull_requests: bool = True,\n+        cls, reads_check_states: bool = True, reads_mergeable_states: bool = False\n     ) -> GitHubPullRequestSource:\n         \"\"\"\n"
+    },
+    {
+     "path": "src/basstler/github/pull_request_source.py",
+     "line": 181,
+     "function": "GitHubPullRequestSource.from_environment",
+     "kind": "a flag is flipped",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 138,
+     "seconds": 46.47,
+     "diff": "@@ -179,5 +179,5 @@\n     def from_environment(\n         cls,\n-        reads_check_states: bool = True,\n+        reads_check_states: bool = False,\n         reads_mergeable_states: bool = False,\n         reads_upstream_pull_requests: bool = True,\n"
+    },
+    {
+     "path": "src/basstler/github/pull_request_source.py",
+     "line": 182,
+     "function": "GitHubPullRequestSource.from_environment",
+     "kind": "a flag is flipped",
+     "original": "False",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 138,
+     "seconds": 46.4,
+     "diff": "@@ -180,5 +180,5 @@\n         cls,\n         reads_check_states: bool = True,\n-        reads_mergeable_states: bool = False,\n+        reads_mergeable_states: bool = True,\n         reads_upstream_pull_requests: bool = True,\n     ) -> GitHubPullRequestSource:\n"
+    },
+    {
+     "path": "src/basstler/github/pull_request_source.py",
+     "line": 183,
+     "function": "GitHubPullRequestSource.from_environment",
+     "kind": "a flag is flipped",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 138,
+     "seconds": 45.25,
+     "diff": "@@ -181,5 +181,5 @@\n         reads_check_states: bool = True,\n         reads_mergeable_states: bool = False,\n-        reads_upstream_pull_requests: bool = True,\n+        reads_upstream_pull_requests: bool = False,\n     ) -> GitHubPullRequestSource:\n         \"\"\"\n"
+    },
+    {
+     "path": "src/basstler/github/pull_request_source.py",
+     "line": 194,
+     "function": "GitHubPullRequestSource.from_environment",
+     "kind": "a named argument is dropped",
+     "original": "cls(\n            client=GitHubRestClient(),\n            reads_check_states=reads_check_states,\n            reads_mergeable_states=reads_mergeable_states,\n            reads_upstream_pull_requests=reads_upstream_pull_requests,\n        )",
+     "replacement": "cls(reads_check_states=reads_check_states, reads_mergeable_states=reads_mergeable_states, reads_upstream_pull_requests=reads_upstream_pull_requests)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread",
+     "tests": 11,
+     "seconds": 4.59,
+     "diff": "@@ -192,10 +192,5 @@\n             carries.\n         \"\"\"\n-        return cls(\n-            client=GitHubRestClient(),\n-            reads_check_states=reads_check_states,\n-            reads_mergeable_states=reads_mergeable_states,\n-            reads_upstream_pull_requests=reads_upstream_pull_requests,\n-        )\n+        return cls(reads_check_states=reads_check_states, reads_mergeable_states=reads_mergeable_states, reads_upstream_pull_requests=reads_upstream_pull_requests)\n \n     def client_for(self, repository: Repository) -> GitHubRepository:\n"
+    },
+    {
+     "path": "src/basstler/github/pull_request_source.py",
+     "line": 194,
+     "function": "GitHubPullRequestSource.from_environment",
+     "kind": "a named argument is dropped",
+     "original": "cls(\n            client=GitHubRestClient(),\n            reads_check_states=reads_check_states,\n            reads_mergeable_states=reads_mergeable_states,\n            reads_upstream_pull_requests=reads_upstream_pull_requests,\n        )",
+     "replacement": "cls(client=GitHubRestClient(), reads_mergeable_states=reads_mergeable_states, reads_upstream_pull_requests=reads_upstream_pull_requests)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 11,
+     "seconds": 2.71,
+     "diff": "@@ -192,10 +192,5 @@\n             carries.\n         \"\"\"\n-        return cls(\n-            client=GitHubRestClient(),\n-            reads_check_states=reads_check_states,\n-            reads_mergeable_states=reads_mergeable_states,\n-            reads_upstream_pull_requests=reads_upstream_pull_requests,\n-        )\n+        return cls(client=GitHubRestClient(), reads_mergeable_states=reads_mergeable_states, reads_upstream_pull_requests=reads_upstream_pull_requests)\n \n     def client_for(self, repository: Repository) -> GitHubRepository:\n"
+    },
+    {
+     "path": "src/basstler/github/pull_request_source.py",
+     "line": 194,
+     "function": "GitHubPullRequestSource.from_environment",
+     "kind": "a named argument is dropped",
+     "original": "cls(\n            client=GitHubRestClient(),\n            reads_check_states=reads_check_states,\n            reads_mergeable_states=reads_mergeable_states,\n            reads_upstream_pull_requests=reads_upstream_pull_requests,\n        )",
+     "replacement": "cls(client=GitHubRestClient(), reads_check_states=reads_check_states, reads_upstream_pull_requests=reads_upstream_pull_requests)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 11,
+     "seconds": 2.66,
+     "diff": "@@ -192,10 +192,5 @@\n             carries.\n         \"\"\"\n-        return cls(\n-            client=GitHubRestClient(),\n-            reads_check_states=reads_check_states,\n-            reads_mergeable_states=reads_mergeable_states,\n-            reads_upstream_pull_requests=reads_upstream_pull_requests,\n-        )\n+        return cls(client=GitHubRestClient(), reads_check_states=reads_check_states, reads_upstream_pull_requests=reads_upstream_pull_requests)\n \n     def client_for(self, repository: Repository) -> GitHubRepository:\n"
+    },
+    {
+     "path": "src/basstler/github/pull_request_source.py",
+     "line": 194,
+     "function": "GitHubPullRequestSource.from_environment",
+     "kind": "a named argument is dropped",
+     "original": "cls(\n            client=GitHubRestClient(),\n            reads_check_states=reads_check_states,\n            reads_mergeable_states=reads_mergeable_states,\n            reads_upstream_pull_requests=reads_upstream_pull_requests,\n        )",
+     "replacement": "cls(client=GitHubRestClient(), reads_check_states=reads_check_states, reads_mergeable_states=reads_mergeable_states)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread",
+     "tests": 11,
+     "seconds": 2.61,
+     "diff": "@@ -192,10 +192,5 @@\n             carries.\n         \"\"\"\n-        return cls(\n-            client=GitHubRestClient(),\n-            reads_check_states=reads_check_states,\n-            reads_mergeable_states=reads_mergeable_states,\n-            reads_upstream_pull_requests=reads_upstream_pull_requests,\n-        )\n+        return cls(client=GitHubRestClient(), reads_check_states=reads_check_states, reads_mergeable_states=reads_mergeable_states)\n \n     def client_for(self, repository: Repository) -> GitHubRepository:\n"
+    }
+   ]
+  },
+  {
+   "path": "src/basstler/github/pull_request_source.py",
+   "function": "GitHubPullRequestSource.upstream_pull_requests_of",
+   "is_new": false,
+   "first_line": 239,
+   "tests": [
+    "tests/github/test_pull_request_source.py::test_github_source_reading_no_upstream_pull_requests_leaves_the_upstream_unread",
+    "tests/github/test_pull_request_source.py::test_github_source_records_the_upstream_of_each_fork_it_read_pull_requests_of",
+    "tests/github/test_pull_request_source.py::test_github_source_records_the_upstream_pull_request_of_each_fork_branch",
+    "tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/github/pull_request_source.py",
+     "line": 242,
+     "function": "GitHubPullRequestSource.upstream_pull_requests_of",
+     "kind": "the condition always holds",
+     "original": "not self.reads_upstream_pull_requests",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/github/test_pull_request_source.py::test_github_source_records_the_upstream_pull_request_of_each_fork_branch",
+     "tests": 47,
+     "seconds": 2.58,
+     "diff": "@@ -240,5 +240,5 @@\n         self, fork: Repository, lineage: ForkLineage\n     ) -> dict[str, int]:\n-        if not self.reads_upstream_pull_requests:\n+        if True:\n             return {}\n         return PullRequestHead.numbers_by_branch(\n"
+    },
+    {
+     "path": "src/basstler/github/pull_request_source.py",
+     "line": 242,
+     "function": "GitHubPullRequestSource.upstream_pull_requests_of",
+     "kind": "the condition never holds",
+     "original": "not self.reads_upstream_pull_requests",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/github/test_pull_request_source.py::test_github_source_reading_no_upstream_pull_requests_leaves_the_upstream_unread",
+     "tests": 47,
+     "seconds": 2.56,
+     "diff": "@@ -240,5 +240,5 @@\n         self, fork: Repository, lineage: ForkLineage\n     ) -> dict[str, int]:\n-        if not self.reads_upstream_pull_requests:\n+        if False:\n             return {}\n         return PullRequestHead.numbers_by_branch(\n"
+    }
+   ]
+  },
+  {
+   "path": "src/basstler/plan/item_brief.py",
+   "function": "main",
+   "is_new": false,
+   "first_line": 281,
+   "tests": [
+    "tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/plan/item_brief.py",
+     "line": 287,
+     "function": "main",
+     "kind": "the call is removed",
+     "original": "ItemBriefCommandLine.run(\n        ItemBriefCommandLine.parser().parse_args(),\n        GitHubPullRequestSource.from_environment(reads_upstream_pull_requests=False),\n        Path.cwd(),\n    )",
+     "replacement": "pass",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 11,
+     "seconds": 2.67,
+     "diff": "@@ -285,9 +285,5 @@\n     :return: The process exit code.\n     \"\"\"\n-    ItemBriefCommandLine.run(\n-        ItemBriefCommandLine.parser().parse_args(),\n-        GitHubPullRequestSource.from_environment(reads_upstream_pull_requests=False),\n-        Path.cwd(),\n-    )\n+    pass\n     return 0\n \n"
+    },
+    {
+     "path": "src/basstler/plan/item_brief.py",
+     "line": 289,
+     "function": "main",
+     "kind": "a flag is flipped",
+     "original": "False",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread",
+     "tests": 11,
+     "seconds": 2.76,
+     "diff": "@@ -287,5 +287,5 @@\n     ItemBriefCommandLine.run(\n         ItemBriefCommandLine.parser().parse_args(),\n-        GitHubPullRequestSource.from_environment(reads_upstream_pull_requests=False),\n+        GitHubPullRequestSource.from_environment(reads_upstream_pull_requests=True),\n         Path.cwd(),\n     )\n"
+    },
+    {
+     "path": "src/basstler/plan/item_brief.py",
+     "line": 289,
+     "function": "main",
+     "kind": "this part of the change is undone",
+     "original": "        GitHubPullRequestSource.from_environment(reads_upstream_pull_requests=False),\n",
+     "replacement": "        GitHubPullRequestSource.from_environment(),\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread",
+     "tests": 11,
+     "seconds": 2.52,
+     "diff": "@@ -287,5 +287,5 @@\n     ItemBriefCommandLine.run(\n         ItemBriefCommandLine.parser().parse_args(),\n-        GitHubPullRequestSource.from_environment(reads_upstream_pull_requests=False),\n+        GitHubPullRequestSource.from_environment(),\n         Path.cwd(),\n     )\n"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [
+  "tests/plan_site/test_build_workflow.py"
+ ],
+ "tests_skipped": 0,
+ "unbroken_files": [],
+ "seconds": {
+  "copies and environments": 2.7,
+  "tests at the head": 142.0,
+  "tests on the base": 3.7,
+  "breaks": 52.6,
+  "all": 201.0
+ }
+};
+
+// Builds one element; texts are always set as text, never as markup.
+function element(name, options = {}, ...children) {
+  const made = document.createElement(name);
+  if (options.class) made.className = options.class;
+  if (options.text !== undefined) made.textContent = options.text;
+  made.append(...children.filter(Boolean));
+  return made;
+}
+const shortName = (test) => test.split("::").slice(1).join("::");
+const fileName = (test) => test.split("::")[0];
+const count = (number, one, many) => `${number} ${number === 1 ? one : many}`;
+const TONES = { "Fixed": "good", "Weakened": "bad", "Failing": "bad", "Crashed before": "good",
+  "Unsettled": "warn", "Not held": "bad", "Not run": "warn", "Old code passes": "warn", "Held": "good" };
+const word = (text) => element("span", { class: `word ${TONES[text] || ""}`, text });
+
+function diff(text) {
+  const block = element("pre");
+  for (const line of text.split("\n")) {
+    const tone = line.startsWith("-") ? "removed" : line.startsWith("+") ? "added" : "";
+    block.append(element("span", { class: tone, text: line + "\n" }));
+  }
+  return block;
+}
+
+function testItem(claim) {
+  const cases = claim.all_cases > 1
+    ? ` ${claim.cases} of its ${claim.all_cases} cases.` : "";
+  return element("div", { class: "item" },
+    element("p", {}, word(claim.kind), " ", element("code", { text: shortName(claim.test) })),
+    element("p", { class: "small", text: claim.reason + cases }),
+    claim.assertion && element("pre", { text: claim.assertion }),
+    claim.failing_value && element("p", { class: "small quiet", text: "On the base it said:" }),
+    claim.failing_value && element("pre", { text: claim.failing_value }),
+    ...claim.details.map((detail) => element("pre", { text: detail })),
+    element("p", { class: "small quiet" }, `${claim.change} · `,
+      element("code", { text: fileName(claim.test) })));
+}
+
+function breakItem(one) {
+  return element("div", { class: "item" },
+    element("p", {}, word(one.verdict), " ", `line ${one.line}: ${one.kind}`),
+    diff(one.diff),
+    element("p", { class: "small quiet", text:
+      one.verdict === "Not held" ? `${count(one.tests, "test that could notice still passes",
+        "tests that could notice all still pass")}.`
+      : one.verdict === "Not run" ? "No test that ran reaches this line."
+      : one.verdict === "Held" ? `Noticed by ${one.noticed_by}` : "" }));
+}
+
+function folded(title, ...children) {
+  return element("details", {}, element("summary", { text: title }), ...children);
+}
+
+const page = document.getElementById("page");
+const tests = (kind) => claims.tests.filter((one) => one.kind === kind);
+const breaks = claims.functions.flatMap((one) => one.breaks);
+const broken = (verdict) => breaks.filter((one) => one.verdict === verdict);
+const tried = broken("Held").length + broken("Not held").length + broken("Unsettled").length;
+
+page.append(
+  element("h1", { text: `${claims.title}: what the tests prove` }),
+  element("p", { class: "quiet small", text: `Base ${claims.base.slice(0, 9)}, head ${claims.head.slice(0, 9)}. `
+    + `Every line below comes from running tests, ${Math.round(claims.seconds.all / 6) / 10} minutes in all.` }));
+
+const answer = element("ul", { class: "answer" });
+for (const [number, text] of [
+  [tests("Fixed").length, "tests fail on the base on their own assertion and pass now: something was fixed or changed"],
+  [tests("Crashed before").length, "tests met an error in the base's code and pass now"],
+  [tests("New").length, "tests cannot run on the base, as what they need is new: they prove no fix"],
+  [tests("Kept").length, "tests run changed lines and pass before and after"],
+  [tests("Weakened").length, "tests check less than before, or now expect something else"],
+  [broken("Not held").length, `of ${tried} deliberate breaks of the changed lines went unnoticed`],
+  [broken("Old code passes").length, "edits could be undone without a test noticing: right for a rewrite, a gap for a fix"],
+  [broken("Not run").length, "more breaks are on lines no test runs"],
+]) answer.append(element("li", {}, element("b", { text: number }), element("span", { text })));
+page.append(answer);
+
+const SECTIONS = [
+  ["Failing", "Failing", "These fail on the head where this ran."],
+  ["Weakened", "Weakened tests", "Read these first: a green result says less than it did."],
+  ["Fixed", "Fixed", "Run on the base's code, each of these fails on its own assertion; on the head it passes. Both were run twice."],
+  ["Crashed before", "Crashed before", "On the base the tested code raised an error before the test could check anything."],
+];
+for (const [kind, title, text] of SECTIONS) {
+  const found = tests(kind);
+  if (!found.length) continue;
+  page.append(element("h2", { text: `${title} (${found.length})` }),
+    element("p", { class: "quiet", text }), ...found.slice(0, 12).map(testItem));
+  if (found.length > 12) page.append(folded(`${found.length - 12} more`, ...found.slice(12).map(testItem)));
+}
+
+page.append(element("h2", { text: `Not held (${broken("Not held").length})` }),
+  element("p", { class: "quiet", text: "Each of these is a changed line broken on purpose, after which every test that runs it, and the other tests in the same files, still passed. Some breaks change nothing that matters; the rest are gaps." }));
+for (const claim of claims.functions) {
+  const missed = claim.breaks.filter((one) => one.verdict === "Not held");
+  if (!missed.length) continue;
+  page.append(element("h3", {}, element("code", { text: `${claim.path.split("/").pop()} ${claim.function}` })),
+    ...missed.map(breakItem));
+}
+
+const undone = broken("Old code passes");
+if (undone.length) page.append(element("h2", { text: `Old code passes too (${undone.length})` }),
+  element("p", { class: "quiet", text: "Each of these edits was undone, and every test that runs the line still passed. That is right for a rewrite meant to change nothing. For an edit that is part of a fix, it means no test holds that edit." }),
+  folded(count(undone.length, "edit", "edits"), ...undone.map(breakItem)));
+
+page.append(element("h2", { text: `Each changed function (${claims.functions.length})` }));
+for (const claim of claims.functions) {
+  const by = (verdict) => claim.breaks.filter((one) => one.verdict === verdict);
+  const tryable = by("Held").length + by("Not held").length + by("Unsettled").length;
+  const state = !claim.tests.length ? "Not run" : by("Not held").length ? "Not held" : tryable ? "Held" : "Kept";
+  page.append(element("div", { class: "item" },
+    element("p", {}, claim.tests.length && !tryable ? null : word(state), " ",
+      element("code", { text: claim.function || "code outside functions" })),
+    element("p", { class: "small", text: [
+      claim.is_new ? "New." : "Edited.",
+      claim.tests.length ? `${count(claim.tests.length, "test runs", "tests run")} its changed lines.` : "No test that ran reaches its changed lines, other than by loading the file.",
+      tryable ? `${by("Held").length} of ${count(tryable, "break", "breaks")} noticed.` : "",
+      by("Old code passes").length ? `${count(by("Old code passes").length, "edit", "edits")} could be undone unnoticed.` : "",
+      by("Unsettled").length ? `${by("Unsettled").length} not settled in time.` : "",
+      by("Not tried").length ? `${by("Not tried").length} not tried in time.` : "",
+      claim.lines_not_run.length ? `Lines no test runs: ${claim.lines_not_run.join(", ")}.` : "",
+    ].filter(Boolean).join(" ") }),
+    element("p", { class: "small quiet" }, element("code", { text: claim.path })),
+    claim.breaks.length ? folded("Every break", ...claim.breaks.map(breakItem)) : null));
+}
+
+page.append(element("h2", { text: "The other tests" }));
+for (const [kind, text] of [["New", "cannot run on the base, as what they need is new"],
+    ["Kept", "pass on both and run changed lines"], ["Not touched", "were edited, pass on both and run no changed line of Python"],
+    ["Unsettled", "did not end the same way twice"]]) {
+  const found = tests(kind);
+  if (found.length) page.append(folded(`${kind}: ${found.length} ${text}`, ...found.map(testItem)));
+}
+
+const notes = element("ul", { class: "plain small quiet" });
+for (const text of [
+  claims.unbroken_files.length && `Not broken, as they are not Python: ${claims.unbroken_files.join(", ")}.`,
+  claims.test_files_left_out.length && `${claims.test_files_left_out.length} test files import the changed code only from far away and were not run, as the time was up. One of them may notice a break shown as not held.`,
+  claims.tests_skipped && `${count(claims.tests_skipped, "test was", "tests were")} skipped on this machine and may notice more elsewhere.`,
+  "Nobody wrote these claims and no language model decided one.",
+]) if (text) notes.append(element("li", { text }));
+page.append(element("h2", { text: "What this does not say" }), notes);
+</script>
+</body>
+</html>

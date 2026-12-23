@@ -1,0 +1,983 @@
+{
+ "title": "Pull request #279",
+ "base": "849d233d8ba790b68824f675ab2fac18b58fb833",
+ "head": "07353ca5f1f514fd17132a153d76b7801cfb0069",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "tests/github/test_pull_request_source.py::test_a_closed_pull_request_is_not_compared",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_a_comparison_that_cannot_be_read_leaves_the_pull_request_unread_and_says_so",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_a_pull_request_of_a_repository_that_is_not_a_fork_is_not_compared",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_a_pull_request_whose_commits_are_in_the_upstream_is_read_as_landed",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_a_pull_request_with_commits_the_upstream_lacks_is_read_as_not_landed",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_a_pull_request_with_no_commits_beyond_its_own_base_is_read_as_not_landed",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_github_source_answers_a_listed_pull_request_from_the_listing",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_github_source_answers_none_for_a_pull_request_that_does_not_exist",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_github_source_finds_a_repository_whose_details_are_refused_unreadable",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_github_source_leaves_the_checks_of_a_closed_pull_request_unread",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_github_source_leaves_the_mergeable_state_of_a_closed_or_draft_pull_request_unread",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_github_source_reading_no_check_states_leaves_an_open_pull_requests_unread",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_github_source_reading_no_mergeable_states_leaves_them_unread",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_github_source_reading_no_upstream_pull_requests_leaves_the_upstream_unread",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_github_source_reads_an_unlisted_pull_request_on_its_own",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_github_source_reads_the_checks_of_an_open_pull_request",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_github_source_reads_the_mergeable_state_of_an_open_pull_request_on_its_own",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 8,
+   "all_cases": 8,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_github_source_records_the_upstream_of_each_fork_it_read_pull_requests_of",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_github_source_records_the_upstream_pull_request_of_each_fork_branch",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/maintenance/test_command_line.py::test_a_command_in_a_repository_naming_no_upstream_runs_on_its_own_remote",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/maintenance/test_command_line.py::test_a_run_needing_a_credential_it_has_not_got_is_its_own_exit_status",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/maintenance/test_command_line.py::test_an_unknown_command_is_a_usage_error",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/maintenance/test_command_line.py::test_every_command_is_reachable_from_the_command_line",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_handover_pull_request.py::test_a_continued_item_names_its_new_pull_request_on_the_receivers_fork",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/plan/handover_continuation.py::UnderwayWork.reopen_on_receiver",
+    "src/basstler/plan/handover_pull_request.py::HandoverOffer.push_and_open_pull_request",
+    "src/basstler/plan/handover_pull_request.py::HandoverPullRequests.list_open_handover_pull_requests"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_handover_pull_request.py::test_a_handover_left_underway_is_moved_onto_the_receivers_fork",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/plan/handover_pull_request.py::HandoverOffer.push_and_open_pull_request",
+    "src/basstler/plan/handover_pull_request.py::HandoverPullRequests.list_open_handover_pull_requests"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_handover_pull_request.py::test_an_import_of_a_pull_request_not_offered_is_refused",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/plan/handover_pull_request.py::HandoverOffer.push_and_open_pull_request",
+    "src/basstler/plan/handover_pull_request.py::HandoverPullRequests.list_open_handover_pull_requests"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_handover_pull_request.py::test_an_import_with_no_handover_pull_request_open_names_none",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/plan/handover_pull_request.py::HandoverPullRequests.list_open_handover_pull_requests"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_handover_pull_request.py::test_an_offer_closing_pull_requests_closes_every_underway_original",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/plan/handover_pull_request.py::HandoverOffer.push_and_open_pull_request"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_handover_pull_request.py::test_an_offer_opens_one_draft_pull_request_marked_as_a_handover",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/plan/handover_pull_request.py::HandoverOffer.push_and_open_pull_request"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_handover_pull_request.py::test_branches_are_deleted_once_the_receivers_fork_holds_them",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/plan/handover_continuation.py::UnderwayWork.reopen_on_receiver",
+    "src/basstler/plan/handover_pull_request.py::HandoverOffer.push_and_open_pull_request",
+    "src/basstler/plan/handover_pull_request.py::HandoverPullRequests.list_open_handover_pull_requests"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_handover_pull_request.py::test_branches_the_receivers_fork_lacks_are_kept",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/plan/handover_pull_request.py::HandoverOffer.push_and_open_pull_request"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_handover_pull_request.py::test_every_open_handover_pull_request_is_chosen_when_all_are_asked_for",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/plan/handover_pull_request.py::HandoverOffer.push_and_open_pull_request",
+    "src/basstler/plan/handover_pull_request.py::HandoverPullRequests.list_open_handover_pull_requests"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_handover_pull_request.py::test_items_whose_originals_were_closed_on_offering_still_continue",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/plan/handover_continuation.py::UnderwayWork.reopen_on_receiver",
+    "src/basstler/plan/handover_pull_request.py::HandoverOffer.push_and_open_pull_request",
+    "src/basstler/plan/handover_pull_request.py::HandoverPullRequests.list_open_handover_pull_requests"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_handover_pull_request.py::test_offering_the_same_plans_again_updates_the_open_pull_request",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/plan/handover_pull_request.py::HandoverOffer.push_and_open_pull_request"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_handover_pull_request.py::test_several_open_handover_pull_requests_are_named_when_none_is_asked_for",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/plan/handover_pull_request.py::HandoverOffer.push_and_open_pull_request",
+    "src/basstler/plan/handover_pull_request.py::HandoverPullRequests.list_open_handover_pull_requests"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_handover_pull_request.py::test_the_offered_commit_stands_on_the_receivers_branch",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/plan/handover_pull_request.py::HandoverOffer.push_and_open_pull_request"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_handover_pull_request.py::test_underway_items_continue_in_pull_requests_on_the_receivers_fork",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/plan/handover_continuation.py::UnderwayWork.reopen_on_receiver",
+    "src/basstler/plan/handover_pull_request.py::HandoverOffer.push_and_open_pull_request",
+    "src/basstler/plan/handover_pull_request.py::HandoverPullRequests.list_open_handover_pull_requests"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/client.py::GitHubReader.get_entries",
+    "src/basstler/github/repository_access.py::GitHubRepository._every_entry"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "src/basstler/github/client.py",
+   "function": "GitHubReader.get_entries",
+   "is_new": true,
+   "first_line": 77,
+   "tests": [
+    "tests/github/test_pull_request_source.py::test_a_closed_pull_request_is_not_compared",
+    "tests/github/test_pull_request_source.py::test_a_comparison_that_cannot_be_read_leaves_the_pull_request_unread_and_says_so",
+    "tests/github/test_pull_request_source.py::test_a_pull_request_of_a_repository_that_is_not_a_fork_is_not_compared",
+    "tests/github/test_pull_request_source.py::test_a_pull_request_whose_commits_are_in_the_upstream_is_read_as_landed",
+    "tests/github/test_pull_request_source.py::test_a_pull_request_with_commits_the_upstream_lacks_is_read_as_not_landed",
+    "tests/github/test_pull_request_source.py::test_a_pull_request_with_no_commits_beyond_its_own_base_is_read_as_not_landed",
+    "tests/github/test_pull_request_source.py::test_github_source_answers_a_listed_pull_request_from_the_listing",
+    "tests/github/test_pull_request_source.py::test_github_source_answers_none_for_a_pull_request_that_does_not_exist",
+    "tests/github/test_pull_request_source.py::test_github_source_finds_a_repository_whose_details_are_refused_unreadable",
+    "tests/github/test_pull_request_source.py::test_github_source_leaves_the_checks_of_a_closed_pull_request_unread",
+    "tests/github/test_pull_request_source.py::test_github_source_leaves_the_mergeable_state_of_a_closed_or_draft_pull_request_unread",
+    "tests/github/test_pull_request_source.py::test_github_source_reading_no_check_states_leaves_an_open_pull_requests_unread",
+    "tests/github/test_pull_request_source.py::test_github_source_reading_no_mergeable_states_leaves_them_unread",
+    "tests/github/test_pull_request_source.py::test_github_source_reading_no_upstream_pull_requests_leaves_the_upstream_unread",
+    "tests/github/test_pull_request_source.py::test_github_source_reads_an_unlisted_pull_request_on_its_own",
+    "tests/github/test_pull_request_source.py::test_github_source_reads_the_checks_of_an_open_pull_request",
+    "tests/github/test_pull_request_source.py::test_github_source_reads_the_mergeable_state_of_an_open_pull_request_on_its_own",
+    "tests/github/test_pull_request_source.py::test_github_source_records_the_upstream_of_each_fork_it_read_pull_requests_of",
+    "tests/github/test_pull_request_source.py::test_github_source_records_the_upstream_pull_request_of_each_fork_branch",
+    "tests/maintenance/test_command_line.py::test_a_command_in_a_repository_naming_no_upstream_runs_on_its_own_remote",
+    "tests/maintenance/test_command_line.py::test_a_run_needing_a_credential_it_has_not_got_is_its_own_exit_status",
+    "tests/maintenance/test_command_line.py::test_an_unknown_command_is_a_usage_error",
+    "tests/maintenance/test_command_line.py::test_every_command_is_reachable_from_the_command_line",
+    "tests/plan/test_handover_pull_request.py::test_a_continued_item_names_its_new_pull_request_on_the_receivers_fork",
+    "tests/plan/test_handover_pull_request.py::test_a_handover_left_underway_is_moved_onto_the_receivers_fork",
+    "tests/plan/test_handover_pull_request.py::test_an_import_of_a_pull_request_not_offered_is_refused",
+    "tests/plan/test_handover_pull_request.py::test_an_import_with_no_handover_pull_request_open_names_none",
+    "tests/plan/test_handover_pull_request.py::test_an_offer_closing_pull_requests_closes_every_underway_original",
+    "tests/plan/test_handover_pull_request.py::test_an_offer_opens_one_draft_pull_request_marked_as_a_handover",
+    "tests/plan/test_handover_pull_request.py::test_branches_are_deleted_once_the_receivers_fork_holds_them",
+    "tests/plan/test_handover_pull_request.py::test_branches_the_receivers_fork_lacks_are_kept",
+    "tests/plan/test_handover_pull_request.py::test_every_open_handover_pull_request_is_chosen_when_all_are_asked_for",
+    "tests/plan/test_handover_pull_request.py::test_items_whose_originals_were_closed_on_offering_still_continue",
+    "tests/plan/test_handover_pull_request.py::test_offering_the_same_plans_again_updates_the_open_pull_request",
+    "tests/plan/test_handover_pull_request.py::test_several_open_handover_pull_requests_are_named_when_none_is_asked_for",
+    "tests/plan/test_handover_pull_request.py::test_the_offered_commit_stands_on_the_receivers_branch",
+    "tests/plan/test_handover_pull_request.py::test_underway_items_continue_in_pull_requests_on_the_receivers_fork",
+    "tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "src/basstler/github/repository_access.py",
+   "function": "GitHubRepository._every_entry",
+   "is_new": false,
+   "first_line": 399,
+   "tests": [
+    "tests/github/test_pull_request_source.py::test_a_closed_pull_request_is_not_compared",
+    "tests/github/test_pull_request_source.py::test_a_comparison_that_cannot_be_read_leaves_the_pull_request_unread_and_says_so",
+    "tests/github/test_pull_request_source.py::test_a_pull_request_of_a_repository_that_is_not_a_fork_is_not_compared",
+    "tests/github/test_pull_request_source.py::test_a_pull_request_whose_commits_are_in_the_upstream_is_read_as_landed",
+    "tests/github/test_pull_request_source.py::test_a_pull_request_with_commits_the_upstream_lacks_is_read_as_not_landed",
+    "tests/github/test_pull_request_source.py::test_a_pull_request_with_no_commits_beyond_its_own_base_is_read_as_not_landed",
+    "tests/github/test_pull_request_source.py::test_github_source_answers_a_listed_pull_request_from_the_listing",
+    "tests/github/test_pull_request_source.py::test_github_source_answers_none_for_a_pull_request_that_does_not_exist",
+    "tests/github/test_pull_request_source.py::test_github_source_finds_a_repository_whose_details_are_refused_unreadable",
+    "tests/github/test_pull_request_source.py::test_github_source_leaves_the_checks_of_a_closed_pull_request_unread",
+    "tests/github/test_pull_request_source.py::test_github_source_leaves_the_mergeable_state_of_a_closed_or_draft_pull_request_unread",
+    "tests/github/test_pull_request_source.py::test_github_source_reading_no_check_states_leaves_an_open_pull_requests_unread",
+    "tests/github/test_pull_request_source.py::test_github_source_reading_no_mergeable_states_leaves_them_unread",
+    "tests/github/test_pull_request_source.py::test_github_source_reading_no_upstream_pull_requests_leaves_the_upstream_unread",
+    "tests/github/test_pull_request_source.py::test_github_source_reads_an_unlisted_pull_request_on_its_own",
+    "tests/github/test_pull_request_source.py::test_github_source_reads_the_checks_of_an_open_pull_request",
+    "tests/github/test_pull_request_source.py::test_github_source_reads_the_mergeable_state_of_an_open_pull_request_on_its_own",
+    "tests/github/test_pull_request_source.py::test_github_source_records_the_upstream_of_each_fork_it_read_pull_requests_of",
+    "tests/github/test_pull_request_source.py::test_github_source_records_the_upstream_pull_request_of_each_fork_branch",
+    "tests/maintenance/test_command_line.py::test_a_command_in_a_repository_naming_no_upstream_runs_on_its_own_remote",
+    "tests/maintenance/test_command_line.py::test_a_run_needing_a_credential_it_has_not_got_is_its_own_exit_status",
+    "tests/maintenance/test_command_line.py::test_an_unknown_command_is_a_usage_error",
+    "tests/maintenance/test_command_line.py::test_every_command_is_reachable_from_the_command_line",
+    "tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/github/repository_access.py",
+     "line": 401,
+     "function": "GitHubRepository._every_entry",
+     "kind": "this part of the change is undone",
+     "original": "    ) -> list[dict[str, Any]]:\n",
+     "replacement": "    ) -> list[Any]:\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Old code passes",
+     "noticed_by": "",
+     "tests": 20,
+     "seconds": 8.72,
+     "diff": "@@ -399,5 +399,5 @@\n     def _every_entry(\n         self, path: GitHubRepositoryPath, filters: Mapping[ListingParameter, str]\n-    ) -> list[dict[str, Any]]:\n+    ) -> list[Any]:\n         \"\"\"\n         Read a listing below the repository whose pages are lists, to its end.\n"
+    },
+    {
+     "path": "src/basstler/github/repository_access.py",
+     "line": 409,
+     "function": "GitHubRepository._every_entry",
+     "kind": "this part of the change is undone",
+     "original": "        return self.client.get_entries(self._listing(str(path), filters))\n",
+     "replacement": "        return [\n            entry\n            for page in self.client.get_pages(self._listing(str(path), filters))\n            for entry in page\n        ]\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Old code passes",
+     "noticed_by": "",
+     "tests": 67,
+     "seconds": 10.27,
+     "diff": "@@ -407,5 +407,9 @@\n         :return: Every entry, first page first.\n         \"\"\"\n-        return self.client.get_entries(self._listing(str(path), filters))\n+        return [\n+            entry\n+            for page in self.client.get_pages(self._listing(str(path), filters))\n+            for entry in page\n+        ]\n \n     def _listing(self, path: str, filters: Mapping[ListingParameter, str]) -> str:\n"
+    }
+   ]
+  },
+  {
+   "path": "src/basstler/plan/handover_continuation.py",
+   "function": "UnderwayWork.reopen_on_receiver",
+   "is_new": false,
+   "first_line": 134,
+   "tests": [
+    "tests/plan/test_handover_pull_request.py::test_a_continued_item_names_its_new_pull_request_on_the_receivers_fork",
+    "tests/plan/test_handover_pull_request.py::test_branches_are_deleted_once_the_receivers_fork_holds_them",
+    "tests/plan/test_handover_pull_request.py::test_items_whose_originals_were_closed_on_offering_still_continue",
+    "tests/plan/test_handover_pull_request.py::test_underway_items_continue_in_pull_requests_on_the_receivers_fork"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/plan/handover_continuation.py",
+     "line": 165,
+     "function": "UnderwayWork.reopen_on_receiver",
+     "kind": "this part of the change is undone",
+     "original": "        already_open = self.client.get_entries(\n",
+     "replacement": "        already_open = self.client.get_pages(\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan/test_handover_pull_request.py::test_underway_items_continue_in_pull_requests_on_the_receivers_fork",
+     "tests": 16,
+     "seconds": 19.23,
+     "diff": "@@ -163,5 +163,5 @@\n             ),\n         )\n-        already_open = self.client.get_entries(\n+        already_open = self.client.get_pages(\n             PullRequestListState.OPEN.path_between(opening)\n         )\n"
+    }
+   ]
+  },
+  {
+   "path": "src/basstler/plan/handover_pull_request.py",
+   "function": "HandoverOffer.push_and_open_pull_request",
+   "is_new": false,
+   "first_line": 187,
+   "tests": [
+    "tests/plan/test_handover_pull_request.py::test_a_continued_item_names_its_new_pull_request_on_the_receivers_fork",
+    "tests/plan/test_handover_pull_request.py::test_a_handover_left_underway_is_moved_onto_the_receivers_fork",
+    "tests/plan/test_handover_pull_request.py::test_an_import_of_a_pull_request_not_offered_is_refused",
+    "tests/plan/test_handover_pull_request.py::test_an_offer_closing_pull_requests_closes_every_underway_original",
+    "tests/plan/test_handover_pull_request.py::test_an_offer_opens_one_draft_pull_request_marked_as_a_handover",
+    "tests/plan/test_handover_pull_request.py::test_branches_are_deleted_once_the_receivers_fork_holds_them",
+    "tests/plan/test_handover_pull_request.py::test_branches_the_receivers_fork_lacks_are_kept",
+    "tests/plan/test_handover_pull_request.py::test_every_open_handover_pull_request_is_chosen_when_all_are_asked_for",
+    "tests/plan/test_handover_pull_request.py::test_items_whose_originals_were_closed_on_offering_still_continue",
+    "tests/plan/test_handover_pull_request.py::test_offering_the_same_plans_again_updates_the_open_pull_request",
+    "tests/plan/test_handover_pull_request.py::test_several_open_handover_pull_requests_are_named_when_none_is_asked_for",
+    "tests/plan/test_handover_pull_request.py::test_the_offered_commit_stands_on_the_receivers_branch",
+    "tests/plan/test_handover_pull_request.py::test_underway_items_continue_in_pull_requests_on_the_receivers_fork"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/plan/handover_pull_request.py",
+     "line": 216,
+     "function": "HandoverOffer.push_and_open_pull_request",
+     "kind": "this part of the change is undone",
+     "original": "        already_open = client.get_entries(\n            PullRequestListState.OPEN.path_between(opening)\n        )\n",
+     "replacement": "        already_open = client.get_pages(PullRequestListState.OPEN.path_between(opening))\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan/test_handover_pull_request.py::test_an_offer_opens_one_draft_pull_request_marked_as_a_handover",
+     "tests": 16,
+     "seconds": 4.44,
+     "diff": "@@ -214,7 +214,5 @@\n             body=description.render(),\n         )\n-        already_open = client.get_entries(\n-            PullRequestListState.OPEN.path_between(opening)\n-        )\n+        already_open = client.get_pages(PullRequestListState.OPEN.path_between(opening))\n         if not already_open:\n             return PullRequestReference(\n"
+    }
+   ]
+  },
+  {
+   "path": "src/basstler/plan/handover_pull_request.py",
+   "function": "HandoverPullRequests.list_open_handover_pull_requests",
+   "is_new": false,
+   "first_line": 325,
+   "tests": [
+    "tests/plan/test_handover_pull_request.py::test_a_continued_item_names_its_new_pull_request_on_the_receivers_fork",
+    "tests/plan/test_handover_pull_request.py::test_a_handover_left_underway_is_moved_onto_the_receivers_fork",
+    "tests/plan/test_handover_pull_request.py::test_an_import_of_a_pull_request_not_offered_is_refused",
+    "tests/plan/test_handover_pull_request.py::test_an_import_with_no_handover_pull_request_open_names_none",
+    "tests/plan/test_handover_pull_request.py::test_branches_are_deleted_once_the_receivers_fork_holds_them",
+    "tests/plan/test_handover_pull_request.py::test_every_open_handover_pull_request_is_chosen_when_all_are_asked_for",
+    "tests/plan/test_handover_pull_request.py::test_items_whose_originals_were_closed_on_offering_still_continue",
+    "tests/plan/test_handover_pull_request.py::test_several_open_handover_pull_requests_are_named_when_none_is_asked_for",
+    "tests/plan/test_handover_pull_request.py::test_underway_items_continue_in_pull_requests_on_the_receivers_fork"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/plan/handover_pull_request.py",
+     "line": 337,
+     "function": "HandoverPullRequests.list_open_handover_pull_requests",
+     "kind": "this part of the change is undone",
+     "original": "                client.get_entries(PullRequestListState.OPEN.path_on(repository)),\n",
+     "replacement": "                client.get_pages(PullRequestListState.OPEN.path_on(repository)),\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan/test_handover_pull_request.py::test_a_handover_left_underway_is_moved_onto_the_receivers_fork",
+     "tests": 16,
+     "seconds": 12.9,
+     "diff": "@@ -335,5 +335,5 @@\n             for pull_request in map(\n                 RestPullRequest.from_json,\n-                client.get_entries(PullRequestListState.OPEN.path_on(repository)),\n+                client.get_pages(PullRequestListState.OPEN.path_on(repository)),\n             )\n             if HandoverPullRequestDescription.marker in pull_request.description\n"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [
+  "tests/upstream_reviews/test_action.py",
+  "tests/upstream_reviews/test_open_pull_requests_action.py",
+  "tests/hooks/test_save_pr_progress.py",
+  "tests/maintenance/test_branch_owner.py",
+  "tests/maintenance/test_check_overview.py",
+  "tests/maintenance/test_finish_summary.py",
+  "tests/maintenance/test_invoking_checkout.py",
+  "tests/maintenance/test_landed_closing.py",
+  "tests/maintenance/test_promotion.py",
+  "tests/maintenance/test_promotion_context.py",
+  "tests/maintenance/test_push.py",
+  "tests/maintenance/test_report.py",
+  "tests/maintenance/test_restack.py",
+  "tests/maintenance/test_superseded_merges.py",
+  "tests/maintenance/test_upstream_pull_request_synchronization.py",
+  "tests/plan/test_check_dependency_readiness.py",
+  "tests/plan/test_handover.py",
+  "tests/plan_site/test_build_site.py",
+  "tests/plan_site/test_build_start.py",
+  "tests/plan_site/test_draft_recheck.py",
+  "tests/plan_site/test_entry_point_approval.py",
+  "tests/plan_site/test_handover_button.py",
+  "tests/plan_site/test_hub_page.py",
+  "tests/plan_site/test_item_classifier.py",
+  "tests/plan_site/test_live_states.py",
+  "tests/plan_site/test_plan_page_promotion.py",
+  "tests/plan_site/test_promotion_recheck.py",
+  "tests/plan_site/test_shared_token_steps.py",
+  "tests/plan_site/test_token_storage.py",
+  "tests/review_triage/test_comparison.py",
+  "tests/review_triage/test_declaration.py",
+  "tests/review_triage/test_pull_request_triage.py",
+  "tests/review_triage/test_renames.py",
+  "tests/test_render_common.py",
+  "tests/upstream_reviews/test_command_line.py",
+  "tests/upstream_reviews/test_helper.py",
+  "tests/upstream_reviews/test_rest.py",
+  "tests/upstream_reviews/test_validated_models.py",
+  "tests/code_modification/test_actions.py",
+  "tests/code_modification/test_patterns.py",
+  "tests/code_modification/test_references.py",
+  "tests/code_modification/test_specification.py",
+  "tests/code_modification/test_syntax.py",
+  "tests/code_rules/test_address_building.py",
+  "tests/code_rules/test_bash_by_name.py",
+  "tests/code_rules/test_checker.py",
+  "tests/code_rules/test_command_line.py",
+  "tests/code_rules/test_docstring_presence.py",
+  "tests/code_rules/test_fixes.py",
+  "tests/code_rules/test_instructions.py",
+  "tests/code_rules/test_locale_encoding.py",
+  "tests/code_rules/test_package_boundaries.py",
+  "tests/code_rules/test_prose_length.py",
+  "tests/code_rules/test_text_file_usage.py",
+  "tests/code_rules/test_tree_removal.py",
+  "tests/git/test_branch.py",
+  "tests/git/test_command_failure.py",
+  "tests/git/test_remote_branch.py",
+  "tests/github/test_actions_budget.py",
+  "tests/github/test_basstler_project.py",
+  "tests/github/test_login_lending.py",
+  "tests/github/test_pull_request_description.py",
+  "tests/github/test_pull_request_form.py",
+  "tests/github/test_release_version.py",
+  "tests/github/test_remote_branch.py",
+  "tests/github/test_repository.py",
+  "tests/github/test_repository_attachment.py",
+  "tests/github/test_repository_details.py",
+  "tests/github/test_stack_configuration.py",
+  "tests/github/test_token_form.py",
+  "tests/hooks/test_basstler_entry_point.py",
+  "tests/hooks/test_create_personal_notes_branch.py",
+  "tests/hooks/test_personal_notes_saving.py",
+  "tests/hooks/test_personal_settings_sync.py",
+  "tests/maintenance/test_default_branch_sync.py",
+  "tests/maintenance/test_skill.py",
+  "tests/maintenance/test_transient_git_setting.py",
+  "tests/personal_notes/test_branch.py",
+  "tests/plan/item_bootstrap/test_branch_items.py",
+  "tests/plan/item_bootstrap/test_check.py",
+  "tests/plan/item_bootstrap/test_command_line.py",
+  "tests/plan/item_bootstrap/test_documents.py",
+  "tests/plan/item_bootstrap/test_indentless_items.py",
+  "tests/plan/item_bootstrap/test_open.py",
+  "tests/plan/item_bootstrap/test_record.py",
+  "tests/plan/item_bootstrap/test_update.py",
+  "tests/plan/item_bootstrap/test_vocabulary.py",
+  "tests/plan/test_check_scope_overlap.py",
+  "tests/plan/test_dependencies.py",
+  "tests/plan/test_item_mode.py",
+  "tests/plan/test_manifest_tools.py",
+  "tests/plan/test_merge.py",
+  "tests/plan/test_model.py",
+  "tests/plan/test_named_items.py",
+  "tests/plan/test_repository_rules.py",
+  "tests/plan/test_repository_rules_command.py",
+  "tests/plan/test_size_check.py",
+  "tests/plan/test_size_limits.py",
+  "tests/plan/test_structure.py",
+  "tests/plan/test_validation.py",
+  "tests/plan_site/test_attach_approval.py",
+  "tests/plan_site/test_build_workflow.py",
+  "tests/plan_site/test_chip_tone.py",
+  "tests/plan_site/test_hub.py",
+  "tests/plan_site/test_merge_workflow_refresh.py",
+  "tests/plan_site/test_plan_page_actions.py",
+  "tests/plan_site/test_plan_page_cross_plan.py",
+  "tests/plan_site/test_plan_page_dependency_chips.py",
+  "tests/plan_site/test_plan_page_example.py",
+  "tests/plan_site/test_plan_page_header.py",
+  "tests/plan_site/test_plan_page_layout.py",
+  "tests/plan_site/test_plan_page_live_state.py",
+  "tests/plan_site/test_plan_page_next_steps.py",
+  "tests/plan_site/test_site_repository.py",
+  "tests/plan_site/test_whole_site.py",
+  "tests/setup/test_configure_upstream.py",
+  "tests/setup/test_dependencies.py",
+  "tests/setup/test_gate.py",
+  "tests/setup/test_report.py",
+  "tests/setup/test_steps.py",
+  "tests/skills/test_manifest_staleness_document.py",
+  "tests/skills/test_setup_prerequisite_documents.py",
+  "tests/skills/test_setup_skill_rows.py",
+  "tests/skills/test_skill_document_sizes.py",
+  "tests/skills/test_skill_documents.py",
+  "tests/skills/test_starter_notes_stay_generic.py",
+  "tests/stack/test_command_line.py",
+  "tests/stack/test_effective_parent.py",
+  "tests/stack/test_landed_and_skipped.py",
+  "tests/stack/test_landed_branches.py",
+  "tests/stack/test_lifecycle.py",
+  "tests/stack/test_merge_probe.py",
+  "tests/stack/test_model.py",
+  "tests/stack/test_promotability.py",
+  "tests/stack/test_settings.py",
+  "tests/stack/test_writes.py",
+  "tests/test_bash.py",
+  "tests/test_basstler_command.py",
+  "tests/test_class_name.py",
+  "tests/test_class_property.py",
+  "tests/test_command_line.py",
+  "tests/test_directory_tree.py",
+  "tests/test_document_references.py",
+  "tests/test_email_address.py",
+  "tests/test_environment.py",
+  "tests/test_exit_codes.py",
+  "tests/test_license.py",
+  "tests/test_locations.py",
+  "tests/test_package_contract.py",
+  "tests/test_package_map.py",
+  "tests/test_plugin_root.py",
+  "tests/test_shell_configuration.py",
+  "tests/test_standard_streams.py",
+  "tests/test_suite_shard.py",
+  "tests/test_text_file.py",
+  "tests/test_windows_setup_workflow.py",
+  "tests/test_windows_tests_workflow.py",
+  "tests/upstream_reviews/test_review_reading.py"
+ ],
+ "tests_skipped": 0,
+ "unbroken_files": [],
+ "seconds": {
+  "copies and environments": 3.0,
+  "tests at the head": 143.8,
+  "tests on the base": 47.6,
+  "breaks": 19.3,
+  "all": 213.7
+ }
+}

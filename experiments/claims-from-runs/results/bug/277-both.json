@@ -1,0 +1,218 @@
+{
+ "title": "Pull request #277",
+ "base": "d08c406588a9e9d71ca6c97ce02c92031151455a",
+ "head": "ebb47016a32cb37ebcc6000cf78ec427998ac24e",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "tests/github/test_repository_attachment.py::test_the_session_is_told_to_skip_the_clone_and_registration_the_attach_asks_for",
+   "kind": "New",
+   "reason": "Cannot run on the base: `REGISTER_REPOSITORY_ROOT` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/repository_attachment.py::RepositoryAttachment.instruction"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_repository_attachment.py::test_a_refused_attach_is_put_to_the_user_with_attaching_recommended",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/repository_attachment.py::RepositoryAttachment.instruction"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_repository_attachment.py::test_the_command_to_run_once_attached_is_named",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/repository_attachment.py::RepositoryAttachment.instruction"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_repository_attachment.py::test_the_session_is_told_to_attach_the_repository_with_push_access",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/repository_attachment.py::RepositoryAttachment.instruction"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_start.py::test_a_build_that_did_not_start_names_the_command_that_starts_it_again",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/repository_attachment.py::RepositoryAttachment.instruction"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_start.py::test_a_cloud_session_is_told_to_attach_the_site_repository_and_ask_if_refused",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/repository_attachment.py::RepositoryAttachment.instruction"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_start.py::test_a_cloud_session_that_cannot_read_the_site_repository_is_told_to_attach_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/repository_attachment.py::RepositoryAttachment.instruction"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_start.py::test_the_remedy_names_the_command_to_run_once_the_site_is_reached",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/repository_attachment.py::RepositoryAttachment.instruction"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_publication.py::test_each_failed_read_of_the_site_repository_gets_the_fix_for_its_cause",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 3,
+   "all_cases": 3,
+   "functions": [
+    "src/basstler/github/repository_attachment.py::RepositoryAttachment.instruction"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_site_read.py::test_a_refused_credential_is_fixed_by_gaining_access",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/repository_attachment.py::RepositoryAttachment.instruction"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_site_read.py::test_an_unattached_repository_is_fixed_by_attaching_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/repository_attachment.py::RepositoryAttachment.instruction"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "src/basstler/github/repository_attachment.py",
+   "function": "RepositoryAttachment.instruction",
+   "is_new": false,
+   "first_line": 85,
+   "tests": [
+    "tests/github/test_repository_attachment.py::test_a_refused_attach_is_put_to_the_user_with_attaching_recommended",
+    "tests/github/test_repository_attachment.py::test_the_command_to_run_once_attached_is_named",
+    "tests/github/test_repository_attachment.py::test_the_session_is_told_to_attach_the_repository_with_push_access",
+    "tests/github/test_repository_attachment.py::test_the_session_is_told_to_skip_the_clone_and_registration_the_attach_asks_for",
+    "tests/plan_site/test_build_start.py::test_a_build_that_did_not_start_names_the_command_that_starts_it_again",
+    "tests/plan_site/test_build_start.py::test_a_cloud_session_is_told_to_attach_the_site_repository_and_ask_if_refused",
+    "tests/plan_site/test_build_start.py::test_a_cloud_session_that_cannot_read_the_site_repository_is_told_to_attach_it",
+    "tests/plan_site/test_build_start.py::test_the_remedy_names_the_command_to_run_once_the_site_is_reached",
+    "tests/plan_site/test_publication.py::test_each_failed_read_of_the_site_repository_gets_the_fix_for_its_cause",
+    "tests/plan_site/test_site_read.py::test_a_refused_credential_is_fixed_by_gaining_access",
+    "tests/plan_site/test_site_read.py::test_an_unattached_repository_is_fixed_by_attaching_it"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/github/repository_attachment.py",
+     "line": 94,
+     "function": "RepositoryAttachment.instruction",
+     "kind": "this part of the change is undone",
+     "original": "            f\"{self.repository.name} and access push, then run {self.retry_command}. \"\n            f\"Only the attachment's credential is needed: skip the clone and the \"\n            f\"{SessionTool.REGISTER_REPOSITORY_ROOT} call the attach answer asks for. If \"\n",
+     "replacement": "            f\"{self.repository.name} and access push, then run {self.retry_command}. If \"\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/github/test_repository_attachment.py::test_the_session_is_told_to_skip_the_clone_and_registration_the_attach_asks_for",
+     "tests": 145,
+     "seconds": 1.48,
+     "diff": "@@ -92,7 +92,5 @@\n             f\"Attach {self.repository.full_name} to this session: call \"\n             f\"{SessionTool.ATTACH_REPOSITORY} with owner {self.repository.owner}, repo \"\n-            f\"{self.repository.name} and access push, then run {self.retry_command}. \"\n-            f\"Only the attachment's credential is needed: skip the clone and the \"\n-            f\"{SessionTool.REGISTER_REPOSITORY_ROOT} call the attach answer asks for. If \"\n+            f\"{self.repository.name} and access push, then run {self.retry_command}. If \"\n             f\"the attach is refused, ask the user with {SessionTool.ASK_USER} to allow \"\n             f'it, with \"{self.recommended_option}\" as the first option: '\n"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [
+  "tests/hooks/test_session_start.py",
+  "tests/hooks/test_save_plan.py",
+  "tests/personal_notes/test_access.py"
+ ],
+ "tests_skipped": 0,
+ "unbroken_files": [
+  "plugin/hooks/session-rules.md"
+ ],
+ "seconds": {
+  "copies and environments": 3.0,
+  "tests at the head": 138.9,
+  "tests on the base": 4.4,
+  "breaks": 1.5,
+  "all": 147.7
+ }
+}

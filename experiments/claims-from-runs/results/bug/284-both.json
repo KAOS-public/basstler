@@ -1,0 +1,390 @@
+{
+ "title": "Pull request #284",
+ "base": "e117202133089eb66fb5a5e2443cc9e69d7909e5",
+ "head": "751fbd70aca688c6f19f6760689a28ce462d2d35",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "tests/github/test_published_releases.py::test_a_repository_without_releases_has_no_latest_release",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.github.release_version.PublishedReleases` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/release_version.py::PublishedReleases.latest"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_published_releases.py::test_an_installed_release_is_behind_only_when_an_older_release",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.github.release_version.PublishedReleases` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 4,
+   "all_cases": 4,
+   "functions": [
+    "src/basstler/github/release_version.py::PublishedReleases.is_ahead_of",
+    "src/basstler/github/release_version.py::PublishedReleases.latest"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_published_releases.py::test_the_installed_release_is_read_from_the_package_version",
+   "kind": "New",
+   "reason": "Cannot run on the base: `installed` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "src/basstler/github/release_version.py::ReleaseVersion.installed"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_published_releases.py::test_the_latest_release_is_the_highest_version_not_the_last_tag_alphabetically",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.github.release_version.PublishedReleases` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/release_version.py::PublishedReleases.latest"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_merge_workflow_refresh.py::test_an_older_release_proposes_nothing_so_it_cannot_revert_a_newer_one",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.github.release_version.PublishedReleases` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/release_version.py::PublishedReleases.is_ahead_of",
+    "src/basstler/plan_site/merge_workflow_refresh.py::refresh_merge_workflow"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/release_version.py::",
+    "src/basstler/github/release_version.py::PublishedReleases",
+    "src/basstler/github/release_version.py::PublishedReleases.is_ahead_of",
+    "src/basstler/github/release_version.py::PublishedReleases.latest",
+    "src/basstler/github/release_version.py::ReleaseVersion.installed"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/release_version.py::",
+    "src/basstler/github/release_version.py::PublishedReleases",
+    "src/basstler/github/release_version.py::PublishedReleases.is_ahead_of",
+    "src/basstler/github/release_version.py::PublishedReleases.latest",
+    "src/basstler/github/release_version.py::ReleaseVersion.installed"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/release_version.py::",
+    "src/basstler/github/release_version.py::PublishedReleases",
+    "src/basstler/github/release_version.py::PublishedReleases.is_ahead_of",
+    "src/basstler/github/release_version.py::PublishedReleases.latest",
+    "src/basstler/github/release_version.py::ReleaseVersion.installed"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/release_version.py::",
+    "src/basstler/github/release_version.py::PublishedReleases",
+    "src/basstler/github/release_version.py::PublishedReleases.is_ahead_of",
+    "src/basstler/github/release_version.py::PublishedReleases.latest",
+    "src/basstler/github/release_version.py::ReleaseVersion.installed"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/release_version.py::",
+    "src/basstler/github/release_version.py::PublishedReleases",
+    "src/basstler/github/release_version.py::PublishedReleases.is_ahead_of",
+    "src/basstler/github/release_version.py::PublishedReleases.latest",
+    "src/basstler/github/release_version.py::ReleaseVersion.installed"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_merge_workflow_refresh.py::test_a_repository_no_plan_site_lists_is_left_alone",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan_site/merge_workflow_refresh.py::refresh_merge_workflow"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "src/basstler/github/release_version.py",
+   "function": "PublishedReleases.is_ahead_of",
+   "is_new": true,
+   "first_line": 312,
+   "tests": [
+    "tests/github/test_published_releases.py::test_an_installed_release_is_behind_only_when_an_older_release",
+    "tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+    "tests/plan_site/test_merge_workflow_refresh.py::test_an_older_release_proposes_nothing_so_it_cannot_revert_a_newer_one"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/github/release_version.py",
+     "line": 318,
+     "function": "PublishedReleases.is_ahead_of",
+     "kind": "one part of the condition is dropped",
+     "original": "installed is not None and latest is not None and installed < latest",
+     "replacement": "((latest is not None) and (installed < latest))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/github/test_published_releases.py::test_an_installed_release_is_behind_only_when_an_older_release[not a release]",
+     "tests": 10,
+     "seconds": 3.87,
+     "diff": "@@ -316,5 +316,5 @@\n         \"\"\"\n         latest = self.latest()\n-        return installed is not None and latest is not None and installed < latest\n+        return ((latest is not None) and (installed < latest))\n \n \n"
+    },
+    {
+     "path": "src/basstler/github/release_version.py",
+     "line": 318,
+     "function": "PublishedReleases.is_ahead_of",
+     "kind": "one part of the condition is dropped",
+     "original": "installed is not None and latest is not None and installed < latest",
+     "replacement": "((installed is not None) and (installed < latest))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 10,
+     "seconds": 1.85,
+     "diff": "@@ -316,5 +316,5 @@\n         \"\"\"\n         latest = self.latest()\n-        return installed is not None and latest is not None and installed < latest\n+        return ((installed is not None) and (installed < latest))\n \n \n"
+    },
+    {
+     "path": "src/basstler/github/release_version.py",
+     "line": 318,
+     "function": "PublishedReleases.is_ahead_of",
+     "kind": "one part of the condition is dropped",
+     "original": "installed is not None and latest is not None and installed < latest",
+     "replacement": "((installed is not None) and (latest is not None))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/github/test_published_releases.py::test_an_installed_release_is_behind_only_when_an_older_release[the latest]",
+     "tests": 10,
+     "seconds": 2.44,
+     "diff": "@@ -316,5 +316,5 @@\n         \"\"\"\n         latest = self.latest()\n-        return installed is not None and latest is not None and installed < latest\n+        return ((installed is not None) and (latest is not None))\n \n \n"
+    },
+    {
+     "path": "src/basstler/github/release_version.py",
+     "line": 318,
+     "function": "PublishedReleases.is_ahead_of",
+     "kind": "the boundary moves by one",
+     "original": "installed < latest",
+     "replacement": "(installed <= latest)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/github/test_published_releases.py::test_an_installed_release_is_behind_only_when_an_older_release[the latest]",
+     "tests": 10,
+     "seconds": 2.36,
+     "diff": "@@ -316,5 +316,5 @@\n         \"\"\"\n         latest = self.latest()\n-        return installed is not None and latest is not None and installed < latest\n+        return installed is not None and latest is not None and (installed <= latest)\n \n \n"
+    }
+   ]
+  },
+  {
+   "path": "src/basstler/github/release_version.py",
+   "function": "PublishedReleases.latest",
+   "is_new": true,
+   "first_line": 302,
+   "tests": [
+    "tests/github/test_published_releases.py::test_a_repository_without_releases_has_no_latest_release",
+    "tests/github/test_published_releases.py::test_an_installed_release_is_behind_only_when_an_older_release",
+    "tests/github/test_published_releases.py::test_the_latest_release_is_the_highest_version_not_the_last_tag_alphabetically",
+    "tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/github/release_version.py",
+     "line": 308,
+     "function": "PublishedReleases.latest",
+     "kind": "a number is one higher",
+     "original": "2",
+     "replacement": "3",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/github/test_published_releases.py::test_the_latest_release_is_the_highest_version_not_the_last_tag_alphabetically",
+     "tests": 9,
+     "seconds": 1.89,
+     "diff": "@@ -306,5 +306,5 @@\n         listed = self.git.run(\"ls-remote\", \"--tags\", \"--refs\", self.remote)\n         tags = \"\\n\".join(\n-            line.rpartition(\"refs/tags/\")[2] for line in listed.splitlines()\n+            line.rpartition(\"refs/tags/\")[3] for line in listed.splitlines()\n         )\n         return max(Release.released(tags), default=None)\n"
+    },
+    {
+     "path": "src/basstler/github/release_version.py",
+     "line": 310,
+     "function": "PublishedReleases.latest",
+     "kind": "a named argument is dropped",
+     "original": "max(Release.released(tags), default=None)",
+     "replacement": "max(Release.released(tags))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/github/test_published_releases.py::test_a_repository_without_releases_has_no_latest_release",
+     "tests": 9,
+     "seconds": 2.77,
+     "diff": "@@ -308,5 +308,5 @@\n             line.rpartition(\"refs/tags/\")[2] for line in listed.splitlines()\n         )\n-        return max(Release.released(tags), default=None)\n+        return max(Release.released(tags))\n \n     def is_ahead_of(self, installed: ReleaseVersion | None) -> bool:\n"
+    }
+   ]
+  },
+  {
+   "path": "src/basstler/github/release_version.py",
+   "function": "ReleaseVersion.installed",
+   "is_new": true,
+   "first_line": 256,
+   "tests": [
+    "tests/github/test_published_releases.py::test_the_installed_release_is_read_from_the_package_version",
+    "tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+    "tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+    "tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+    "tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+    "tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "src/basstler/plan_site/merge_workflow_refresh.py",
+   "function": "refresh_merge_workflow",
+   "is_new": false,
+   "first_line": 35,
+   "tests": [
+    "tests/plan_site/test_merge_workflow_refresh.py::test_a_repository_no_plan_site_lists_is_left_alone",
+    "tests/plan_site/test_merge_workflow_refresh.py::test_an_older_release_proposes_nothing_so_it_cannot_revert_a_newer_one"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/plan_site/merge_workflow_refresh.py",
+     "line": 52,
+     "function": "refresh_merge_workflow",
+     "kind": "the condition always holds",
+     "original": "releases.is_ahead_of(ReleaseVersion.installed())",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 10,
+     "seconds": 2.92,
+     "diff": "@@ -50,5 +50,5 @@\n         GitCommandRunner(Path.cwd()), BasstlerProject.repository.clone_url\n     )\n-    if releases.is_ahead_of(ReleaseVersion.installed()):\n+    if True:\n         return StackExitCode.SUCCESS\n     step = clone_publication(\n"
+    },
+    {
+     "path": "src/basstler/plan_site/merge_workflow_refresh.py",
+     "line": 52,
+     "function": "refresh_merge_workflow",
+     "kind": "the condition never holds",
+     "original": "releases.is_ahead_of(ReleaseVersion.installed())",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan_site/test_merge_workflow_refresh.py::test_an_older_release_proposes_nothing_so_it_cannot_revert_a_newer_one",
+     "tests": 10,
+     "seconds": 2.11,
+     "diff": "@@ -50,5 +50,5 @@\n         GitCommandRunner(Path.cwd()), BasstlerProject.repository.clone_url\n     )\n-    if releases.is_ahead_of(ReleaseVersion.installed()):\n+    if False:\n         return StackExitCode.SUCCESS\n     step = clone_publication(\n"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [],
+ "tests_skipped": 0,
+ "unbroken_files": [],
+ "seconds": {
+  "copies and environments": 3.0,
+  "tests at the head": 139.9,
+  "tests on the base": 8.5,
+  "breaks": 6.2,
+  "all": 157.6
+ }
+}

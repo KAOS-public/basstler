@@ -1,0 +1,353 @@
+{
+ "title": "Pull request #268",
+ "base": "9a7a2fca7d13aaf02416ebd7be7c840e452d077e",
+ "head": "98767e4dde39e1c194674625c09c2db4a0bf3109",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread",
+   "kind": "Fixed",
+   "reason": "Fails on the base on its own assertion, passes on the head.",
+   "change": "added",
+   "assertion": "assert [",
+   "failing_value": "assert ['/repos/an-u...per_page=100'] == []\n  \n  Left contains one more item: '/repos/an-upstream-owner/a-project/pulls?state=open&per_page=100'\n  Use -v to get more diff",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/pull_request_source.py::GitHubPullRequestSource.from_environment",
+    "src/basstler/github/pull_request_source.py::GitHubPullRequestSource.upstream_pull_requests_of",
+    "src/basstler/plan/item_brief.py::main"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_github_source_reading_no_upstream_pull_requests_leaves_the_upstream_unread",
+   "kind": "New",
+   "reason": "Cannot run on the base: GitHubPullRequestSource.__init__() got an unexpected keyword argument 'reads_upstream_pull_requests'.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/pull_request_source.py::GitHubPullRequestSource.upstream_pull_requests_of"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_github_source_records_the_upstream_of_each_fork_it_read_pull_requests_of",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/pull_request_source.py::GitHubPullRequestSource.upstream_pull_requests_of"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_pull_request_source.py::test_github_source_records_the_upstream_pull_request_of_each_fork_branch",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/github/pull_request_source.py::GitHubPullRequestSource.upstream_pull_requests_of"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "src/basstler/github/pull_request_source.py",
+   "function": "GitHubPullRequestSource",
+   "is_new": true,
+   "first_line": 128,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/github/pull_request_source.py",
+     "line": 172,
+     "function": "GitHubPullRequestSource",
+     "kind": "a flag is flipped",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/github/test_pull_request_source.py::test_github_source_records_the_upstream_pull_request_of_each_fork_branch",
+     "tests": 138,
+     "seconds": 1.85,
+     "diff": "@@ -170,5 +170,5 @@\n     \"\"\"\n \n-    reads_upstream_pull_requests: bool = True\n+    reads_upstream_pull_requests: bool = False\n     \"\"\"\n     Whether a fork's upstream is listed for the open pull requests opened from the\n"
+    }
+   ]
+  },
+  {
+   "path": "src/basstler/github/pull_request_source.py",
+   "function": "GitHubPullRequestSource.from_environment",
+   "is_new": false,
+   "first_line": 178,
+   "tests": [
+    "tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/github/pull_request_source.py",
+     "line": 180,
+     "function": "GitHubPullRequestSource.from_environment",
+     "kind": "this part of the change is undone",
+     "original": "        cls,\n        reads_check_states: bool = True,\n        reads_mergeable_states: bool = False,\n        reads_upstream_pull_requests: bool = True,\n",
+     "replacement": "        cls, reads_check_states: bool = True, reads_mergeable_states: bool = False\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread",
+     "tests": 138,
+     "seconds": 2.99,
+     "diff": "@@ -178,8 +178,5 @@\n     @classmethod\n     def from_environment(\n-        cls,\n-        reads_check_states: bool = True,\n-        reads_mergeable_states: bool = False,\n-        reads_upstream_pull_requests: bool = True,\n+        cls, reads_check_states: bool = True, reads_mergeable_states: bool = False\n     ) -> GitHubPullRequestSource:\n         \"\"\"\n"
+    },
+    {
+     "path": "src/basstler/github/pull_request_source.py",
+     "line": 181,
+     "function": "GitHubPullRequestSource.from_environment",
+     "kind": "a flag is flipped",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 138,
+     "seconds": 46.47,
+     "diff": "@@ -179,5 +179,5 @@\n     def from_environment(\n         cls,\n-        reads_check_states: bool = True,\n+        reads_check_states: bool = False,\n         reads_mergeable_states: bool = False,\n         reads_upstream_pull_requests: bool = True,\n"
+    },
+    {
+     "path": "src/basstler/github/pull_request_source.py",
+     "line": 182,
+     "function": "GitHubPullRequestSource.from_environment",
+     "kind": "a flag is flipped",
+     "original": "False",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 138,
+     "seconds": 46.4,
+     "diff": "@@ -180,5 +180,5 @@\n         cls,\n         reads_check_states: bool = True,\n-        reads_mergeable_states: bool = False,\n+        reads_mergeable_states: bool = True,\n         reads_upstream_pull_requests: bool = True,\n     ) -> GitHubPullRequestSource:\n"
+    },
+    {
+     "path": "src/basstler/github/pull_request_source.py",
+     "line": 183,
+     "function": "GitHubPullRequestSource.from_environment",
+     "kind": "a flag is flipped",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 138,
+     "seconds": 45.25,
+     "diff": "@@ -181,5 +181,5 @@\n         reads_check_states: bool = True,\n         reads_mergeable_states: bool = False,\n-        reads_upstream_pull_requests: bool = True,\n+        reads_upstream_pull_requests: bool = False,\n     ) -> GitHubPullRequestSource:\n         \"\"\"\n"
+    },
+    {
+     "path": "src/basstler/github/pull_request_source.py",
+     "line": 194,
+     "function": "GitHubPullRequestSource.from_environment",
+     "kind": "a named argument is dropped",
+     "original": "cls(\n            client=GitHubRestClient(),\n            reads_check_states=reads_check_states,\n            reads_mergeable_states=reads_mergeable_states,\n            reads_upstream_pull_requests=reads_upstream_pull_requests,\n        )",
+     "replacement": "cls(reads_check_states=reads_check_states, reads_mergeable_states=reads_mergeable_states, reads_upstream_pull_requests=reads_upstream_pull_requests)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread",
+     "tests": 11,
+     "seconds": 4.59,
+     "diff": "@@ -192,10 +192,5 @@\n             carries.\n         \"\"\"\n-        return cls(\n-            client=GitHubRestClient(),\n-            reads_check_states=reads_check_states,\n-            reads_mergeable_states=reads_mergeable_states,\n-            reads_upstream_pull_requests=reads_upstream_pull_requests,\n-        )\n+        return cls(reads_check_states=reads_check_states, reads_mergeable_states=reads_mergeable_states, reads_upstream_pull_requests=reads_upstream_pull_requests)\n \n     def client_for(self, repository: Repository) -> GitHubRepository:\n"
+    },
+    {
+     "path": "src/basstler/github/pull_request_source.py",
+     "line": 194,
+     "function": "GitHubPullRequestSource.from_environment",
+     "kind": "a named argument is dropped",
+     "original": "cls(\n            client=GitHubRestClient(),\n            reads_check_states=reads_check_states,\n            reads_mergeable_states=reads_mergeable_states,\n            reads_upstream_pull_requests=reads_upstream_pull_requests,\n        )",
+     "replacement": "cls(client=GitHubRestClient(), reads_mergeable_states=reads_mergeable_states, reads_upstream_pull_requests=reads_upstream_pull_requests)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 11,
+     "seconds": 2.71,
+     "diff": "@@ -192,10 +192,5 @@\n             carries.\n         \"\"\"\n-        return cls(\n-            client=GitHubRestClient(),\n-            reads_check_states=reads_check_states,\n-            reads_mergeable_states=reads_mergeable_states,\n-            reads_upstream_pull_requests=reads_upstream_pull_requests,\n-        )\n+        return cls(client=GitHubRestClient(), reads_mergeable_states=reads_mergeable_states, reads_upstream_pull_requests=reads_upstream_pull_requests)\n \n     def client_for(self, repository: Repository) -> GitHubRepository:\n"
+    },
+    {
+     "path": "src/basstler/github/pull_request_source.py",
+     "line": 194,
+     "function": "GitHubPullRequestSource.from_environment",
+     "kind": "a named argument is dropped",
+     "original": "cls(\n            client=GitHubRestClient(),\n            reads_check_states=reads_check_states,\n            reads_mergeable_states=reads_mergeable_states,\n            reads_upstream_pull_requests=reads_upstream_pull_requests,\n        )",
+     "replacement": "cls(client=GitHubRestClient(), reads_check_states=reads_check_states, reads_upstream_pull_requests=reads_upstream_pull_requests)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 11,
+     "seconds": 2.66,
+     "diff": "@@ -192,10 +192,5 @@\n             carries.\n         \"\"\"\n-        return cls(\n-            client=GitHubRestClient(),\n-            reads_check_states=reads_check_states,\n-            reads_mergeable_states=reads_mergeable_states,\n-            reads_upstream_pull_requests=reads_upstream_pull_requests,\n-        )\n+        return cls(client=GitHubRestClient(), reads_check_states=reads_check_states, reads_upstream_pull_requests=reads_upstream_pull_requests)\n \n     def client_for(self, repository: Repository) -> GitHubRepository:\n"
+    },
+    {
+     "path": "src/basstler/github/pull_request_source.py",
+     "line": 194,
+     "function": "GitHubPullRequestSource.from_environment",
+     "kind": "a named argument is dropped",
+     "original": "cls(\n            client=GitHubRestClient(),\n            reads_check_states=reads_check_states,\n            reads_mergeable_states=reads_mergeable_states,\n            reads_upstream_pull_requests=reads_upstream_pull_requests,\n        )",
+     "replacement": "cls(client=GitHubRestClient(), reads_check_states=reads_check_states, reads_mergeable_states=reads_mergeable_states)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread",
+     "tests": 11,
+     "seconds": 2.61,
+     "diff": "@@ -192,10 +192,5 @@\n             carries.\n         \"\"\"\n-        return cls(\n-            client=GitHubRestClient(),\n-            reads_check_states=reads_check_states,\n-            reads_mergeable_states=reads_mergeable_states,\n-            reads_upstream_pull_requests=reads_upstream_pull_requests,\n-        )\n+        return cls(client=GitHubRestClient(), reads_check_states=reads_check_states, reads_mergeable_states=reads_mergeable_states)\n \n     def client_for(self, repository: Repository) -> GitHubRepository:\n"
+    }
+   ]
+  },
+  {
+   "path": "src/basstler/github/pull_request_source.py",
+   "function": "GitHubPullRequestSource.upstream_pull_requests_of",
+   "is_new": false,
+   "first_line": 239,
+   "tests": [
+    "tests/github/test_pull_request_source.py::test_github_source_reading_no_upstream_pull_requests_leaves_the_upstream_unread",
+    "tests/github/test_pull_request_source.py::test_github_source_records_the_upstream_of_each_fork_it_read_pull_requests_of",
+    "tests/github/test_pull_request_source.py::test_github_source_records_the_upstream_pull_request_of_each_fork_branch",
+    "tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/github/pull_request_source.py",
+     "line": 242,
+     "function": "GitHubPullRequestSource.upstream_pull_requests_of",
+     "kind": "the condition always holds",
+     "original": "not self.reads_upstream_pull_requests",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/github/test_pull_request_source.py::test_github_source_records_the_upstream_pull_request_of_each_fork_branch",
+     "tests": 47,
+     "seconds": 2.58,
+     "diff": "@@ -240,5 +240,5 @@\n         self, fork: Repository, lineage: ForkLineage\n     ) -> dict[str, int]:\n-        if not self.reads_upstream_pull_requests:\n+        if True:\n             return {}\n         return PullRequestHead.numbers_by_branch(\n"
+    },
+    {
+     "path": "src/basstler/github/pull_request_source.py",
+     "line": 242,
+     "function": "GitHubPullRequestSource.upstream_pull_requests_of",
+     "kind": "the condition never holds",
+     "original": "not self.reads_upstream_pull_requests",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/github/test_pull_request_source.py::test_github_source_reading_no_upstream_pull_requests_leaves_the_upstream_unread",
+     "tests": 47,
+     "seconds": 2.56,
+     "diff": "@@ -240,5 +240,5 @@\n         self, fork: Repository, lineage: ForkLineage\n     ) -> dict[str, int]:\n-        if not self.reads_upstream_pull_requests:\n+        if False:\n             return {}\n         return PullRequestHead.numbers_by_branch(\n"
+    }
+   ]
+  },
+  {
+   "path": "src/basstler/plan/item_brief.py",
+   "function": "main",
+   "is_new": false,
+   "first_line": 281,
+   "tests": [
+    "tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/plan/item_brief.py",
+     "line": 287,
+     "function": "main",
+     "kind": "the call is removed",
+     "original": "ItemBriefCommandLine.run(\n        ItemBriefCommandLine.parser().parse_args(),\n        GitHubPullRequestSource.from_environment(reads_upstream_pull_requests=False),\n        Path.cwd(),\n    )",
+     "replacement": "pass",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 11,
+     "seconds": 2.67,
+     "diff": "@@ -285,9 +285,5 @@\n     :return: The process exit code.\n     \"\"\"\n-    ItemBriefCommandLine.run(\n-        ItemBriefCommandLine.parser().parse_args(),\n-        GitHubPullRequestSource.from_environment(reads_upstream_pull_requests=False),\n-        Path.cwd(),\n-    )\n+    pass\n     return 0\n \n"
+    },
+    {
+     "path": "src/basstler/plan/item_brief.py",
+     "line": 289,
+     "function": "main",
+     "kind": "a flag is flipped",
+     "original": "False",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread",
+     "tests": 11,
+     "seconds": 2.76,
+     "diff": "@@ -287,5 +287,5 @@\n     ItemBriefCommandLine.run(\n         ItemBriefCommandLine.parser().parse_args(),\n-        GitHubPullRequestSource.from_environment(reads_upstream_pull_requests=False),\n+        GitHubPullRequestSource.from_environment(reads_upstream_pull_requests=True),\n         Path.cwd(),\n     )\n"
+    },
+    {
+     "path": "src/basstler/plan/item_brief.py",
+     "line": 289,
+     "function": "main",
+     "kind": "this part of the change is undone",
+     "original": "        GitHubPullRequestSource.from_environment(reads_upstream_pull_requests=False),\n",
+     "replacement": "        GitHubPullRequestSource.from_environment(),\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan/test_item_brief.py::test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread",
+     "tests": 11,
+     "seconds": 2.52,
+     "diff": "@@ -287,5 +287,5 @@\n     ItemBriefCommandLine.run(\n         ItemBriefCommandLine.parser().parse_args(),\n-        GitHubPullRequestSource.from_environment(reads_upstream_pull_requests=False),\n+        GitHubPullRequestSource.from_environment(),\n         Path.cwd(),\n     )\n"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [
+  "tests/plan_site/test_build_workflow.py"
+ ],
+ "tests_skipped": 0,
+ "unbroken_files": [],
+ "seconds": {
+  "copies and environments": 2.7,
+  "tests at the head": 142.0,
+  "tests on the base": 3.7,
+  "breaks": 52.6,
+  "all": 201.0
+ }
+}
