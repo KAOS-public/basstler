@@ -25,7 +25,7 @@ from cyclopts import App, Parameter
 
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, ExitCode, ScopeOverlapExitCode
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandRunner, GitOutputMarker
 from basstler.standard_streams import StandardStreamHandler
 from basstler.git.command_options import GitOption
 
@@ -314,13 +314,18 @@ def changed_paths_since_base(
     :param base_branch: The branch the work ultimately targets.
     :param branch: The candidate branch.
     :raises UnknownBranchError: If either branch doesn't resolve.
-    :return: The changed paths, in git's own order.
+    :return: The changed paths, in git's own order; a renamed file is both its paths.
     """
     merge_base = run_git(repository_path, "merge-base", base_branch, branch)
     listing = run_git(
-        repository_path, "diff", GitOption.NAME_ONLY, f"{merge_base}..{branch}"
+        repository_path,
+        "diff",
+        GitOption.NAME_ONLY,
+        GitOption.NO_RENAMES,
+        GitOption.NUL_TERMINATED,
+        f"{merge_base}..{branch}",
     )
-    return [line for line in listing.splitlines() if line]
+    return [path for path in listing.split(GitOutputMarker.PATH_TERMINATOR) if path]
 
 
 # %% the report

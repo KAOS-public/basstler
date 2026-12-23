@@ -62,6 +62,38 @@ def test_an_export_reads_the_plans_without_sessions_and_only_their_progress_note
     )
 
 
+def test_an_export_carries_the_progress_note_of_a_branch_named_beyond_ascii(
+    exporting_repository: ScratchRepository, dataset_handover: PlanHandover
+):
+    """
+    A branch name git may hold but quotes when it lists paths keeps its progress note.
+    """
+    upstream = plan_named(dataset_handover, HandedOverPlan.UPSTREAM)
+    (former_branch_name,) = [
+        item.branch for item in upstream.manifest.items if item.branch
+    ]
+    branch_name = f"{former_branch_name}-größe"
+    note = dataset_handover.progress_notes[former_branch_name]
+    exporting_repository.update_notes_branch_file(
+        relative_path=PlanDocument.MANIFEST.path_within_notes_branch(
+            plan_identifier=upstream.identifier
+        ),
+        content=upstream.manifest.text.replace(former_branch_name, branch_name),
+    )
+    exporting_repository.update_notes_branch_file(
+        relative_path=PlanProjectLocation.PULL_REQUEST_PROGRESS
+        / PlanHandover.progress_note_path(branch=branch_name),
+        content=note,
+    )
+
+    exported = PlanHandover.from_notes_branch(
+        project_root=exporting_repository.project_root,
+        plan_identifiers=[HandedOverPlan.UPSTREAM],
+    )
+
+    assert exported.progress_notes == {branch_name: note}
+
+
 def test_the_export_command_writes_the_handover_with_its_guide(
     exporting_repository: ScratchRepository,
     tmp_path: Path,

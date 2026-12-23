@@ -115,7 +115,10 @@ def _format_file(path: Path) -> FileFormattingOutcome:
 
         if not _run_ruff_format(scratch_path):
             return FileFormattingOutcome(
-                path, original_content, original_content, False
+                path=path,
+                original_content=original_content,
+                final_content=original_content,
+                docstrings_reformatted=False,
             )
         formatter_only_content = scratch_path.read_text(encoding="utf-8")
 

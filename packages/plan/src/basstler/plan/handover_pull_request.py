@@ -25,7 +25,7 @@ from basstler.github.pull_request_changes import RestPullRequest
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.repository_access import PullRequestListState
 from basstler.plan.locations import PlanHandoverLocation
-from basstler.personal_notes.branch import PersonalNotesLocation
+from basstler.git.personal_notes import PersonalNotesLocation
 from basstler.plan.exceptions import HandoverPullRequestNotChosenError
 from basstler.plan.handover import PlanHandover
 from basstler.plan.handover_continuation import (
@@ -278,20 +278,13 @@ class HandoverPullRequest(PullRequestReference):
             f"+{self.head_reference}:{self.fetched_head_reference}",
         )
         directory = PurePosixPath(PlanHandoverLocation.PULL_REQUEST_DIRECTORY)
-        paths = git.run(
-            "ls-tree",
-            GitOption.RECURSIVE,
-            GitOption.NAME_ONLY,
-            self.fetched_head_reference,
-            directory.as_posix(),
-        ).splitlines()
         return PlanHandover.from_files(
             files={
-                PurePosixPath(path).relative_to(directory): git.run(
+                path.relative_to(directory): git.run(
                     "show", f"{self.fetched_head_reference}:{path}"
                 )
                 + "\n"
-                for path in paths
+                for path in git.paths_at(directory, commit=self.fetched_head_reference)
             }
         )
 

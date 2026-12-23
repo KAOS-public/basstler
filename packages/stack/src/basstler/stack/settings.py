@@ -19,7 +19,7 @@ from basstler.github.stack_configuration import (
 )
 from basstler.git.commands import GitCommandRunner
 from basstler.locations import PackageLocation, ProjectLocation
-from basstler.personal_notes.branch import PersonalNotesBranch
+from basstler.git.personal_notes import PersonalNotesBranch
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.stack.checkout import CurrentCheckout
 from basstler.stack.exceptions import (
