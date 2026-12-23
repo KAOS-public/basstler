@@ -23,13 +23,12 @@ permissions:
 
 jobs:
   test:
-    name: pytest on Windows (shard ${{ matrix.shard }})
     runs-on: windows-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        copy: [1, 2, 3]
     steps:
       # Defender scans every file git and the tests write and every process they start.
       - name: Stop scanning files as they are written
@@ -71,19 +70,82 @@ jobs:
           path: ~/AppData/Local/ms-playwright
           key: playwright-windows-${{ steps.playwright.outputs.version }}
 
-      # Each suite runs its shard's share in an environment holding only its distribution
-      # and what its pyproject.toml lists for it and its tests, the browser installed into
-      # each that holds Playwright. The runner's temporary directory is on its faster
-      # drive.
-      - name: Run the shard of every suite
+      - name: Machine
+        shell: pwsh
+        run: |
+          Get-MpComputerStatus | Select-Object AntivirusEnabled,RealTimeProtectionEnabled,OnAccessProtectionEnabled,BehaviorMonitorEnabled,IoavProtectionEnabled,AMRunningMode,IsTamperProtected | Format-List
+          Get-Volume | Format-Table -AutoSize
+          Get-CimInstance Win32_Processor | Format-List Name,NumberOfCores,NumberOfLogicalProcessors
+          Get-MpPreference | Format-List Disable*
+          fltmc filters
+
+      - name: Environment
         shell: bash
-        env:
-          TEMP: ${{ runner.temp }}
-          TMP: ${{ runner.temp }}
-        run: >-
-          python -m basstler.affected_tests run
-          ${{ inputs.selection }}
-          -- -p basstler_testing.suite_shard
-          --shard-index "${{ strategy.job-index }}"
-          --shard-count "${{ strategy.job-total }}"
-          --durations=20
+        run: |
+          UV_PROJECT_ENVIRONMENT="$PWD/.venv/suites/basstler" uv sync --frozen --package basstler
+
+      - name: Probe
+        shell: bash
+        env: {TEMP: "${{ runner.temp }}", TMP: "${{ runner.temp }}"}
+        run: python .github/experiments/probe.py "$PWD/.venv/suites/basstler/Scripts/python.exe"
+
+      - name: baseline
+        if: always()
+        shell: bash
+        env: {TEMP: "${{ runner.temp }}", TMP: "${{ runner.temp }}"}
+        run: |
+          export PATH="$PWD/.venv/suites/basstler/Scripts:$PATH" PYTHONPATH="$PWD/test_support"
+          true
+          command -v git bash python
+          time python -m pytest packages/basstler/tests -n auto --dist worksteal -p basstler_testing.suite_shard --shard-index 3 --shard-count 24 -q --durations=12 --deselect packages/basstler/tests/test_distribution_build.py 
+
+      - name: direct
+        if: always()
+        shell: bash
+        env: {TEMP: "${{ runner.temp }}", TMP: "${{ runner.temp }}"}
+        run: |
+          export PATH="$PWD/.venv/suites/basstler/Scripts:$PATH" PYTHONPATH="$PWD/test_support"
+          export PATH="/c/Program Files/Git/mingw64/bin:/c/Program Files/Git/usr/bin:$PATH"
+          command -v git bash python
+          time python -m pytest packages/basstler/tests -n auto --dist worksteal -p basstler_testing.suite_shard --shard-index 3 --shard-count 24 -q --durations=12 --deselect packages/basstler/tests/test_distribution_build.py 
+
+      - name: eight workers
+        if: always()
+        shell: bash
+        env: {TEMP: "${{ runner.temp }}", TMP: "${{ runner.temp }}"}
+        run: |
+          export PATH="$PWD/.venv/suites/basstler/Scripts:$PATH" PYTHONPATH="$PWD/test_support"
+          true
+          command -v git bash python
+          time python -m pytest packages/basstler/tests -n auto --dist worksteal -p basstler_testing.suite_shard --shard-index 3 --shard-count 24 -q --durations=12 --deselect packages/basstler/tests/test_distribution_build.py -n 8
+
+      - name: compiled
+        if: always()
+        shell: bash
+        env: {TEMP: "${{ runner.temp }}", TMP: "${{ runner.temp }}"}
+        run: |
+          export PATH="$PWD/.venv/suites/basstler/Scripts:$PATH" PYTHONPATH="$PWD/test_support"
+          python -m compileall -q -j 4 .venv packages test_support "$(python -c "import sys;print(sys.base_prefix)")/Lib" || true
+          command -v git bash python
+          time python -m pytest packages/basstler/tests -n auto --dist worksteal -p basstler_testing.suite_shard --shard-index 3 --shard-count 24 -q --durations=12 --deselect packages/basstler/tests/test_distribution_build.py 
+
+      - name: drive C
+        if: always()
+        shell: bash
+        env: {TEMP: "${{ runner.temp }}", TMP: "${{ runner.temp }}"}
+        run: |
+          export PATH="$PWD/.venv/suites/basstler/Scripts:$PATH" PYTHONPATH="$PWD/test_support"
+          unset TEMP TMP; export TEMP="$LOCALAPPDATA/Temp" TMP="$LOCALAPPDATA/Temp"
+          command -v git bash python
+          time python -m pytest packages/basstler/tests -n auto --dist worksteal -p basstler_testing.suite_shard --shard-index 3 --shard-count 24 -q --durations=12 --deselect packages/basstler/tests/test_distribution_build.py 
+
+      - name: baseline again
+        if: always()
+        shell: bash
+        env: {TEMP: "${{ runner.temp }}", TMP: "${{ runner.temp }}"}
+        run: |
+          export PATH="$PWD/.venv/suites/basstler/Scripts:$PATH" PYTHONPATH="$PWD/test_support"
+          true
+          command -v git bash python
+          time python -m pytest packages/basstler/tests -n auto --dist worksteal -p basstler_testing.suite_shard --shard-index 3 --shard-count 24 -q --durations=12 --deselect packages/basstler/tests/test_distribution_build.py 
+
