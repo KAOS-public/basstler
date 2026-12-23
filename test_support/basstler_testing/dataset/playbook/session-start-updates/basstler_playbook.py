@@ -11,6 +11,7 @@ from basstler.playbook.playbook import DefaultPlaybook, Playbook
 from basstler.setup.checks import SetupCheck
 from basstler.setup.package_steps import (
     AbandonedEnvironmentRemoval,
+    InstalledDependencies,
     ReleaseComparison,
 )
 from basstler.setup.session_start_steps import PluginUpdatesReport, SetupVerdict
@@ -22,6 +23,7 @@ BASSTLER_PLAYBOOK = Playbook(
     components=(
         SessionPageReport(),
         AbandonedEnvironmentRemoval(),
+        InstalledDependencies(),
         ReleaseComparison(),
         PluginUpdatesReport(),
         SetupVerdict(),

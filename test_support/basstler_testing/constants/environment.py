@@ -298,6 +298,17 @@ class ShellExitStatus(IntEnum):
     """
 
 
+class SessionStartStepVariable(StrEnum):
+    """
+    The environment variables the session-start steps of the tests read.
+    """
+
+    CHECKED_FILE = "BASSTLER_TESTING_CHECKED_FILE"
+    """
+    The file a check says whether it is there.
+    """
+
+
 class CheckSetupStubVariable(StrEnum):
     """
     The variables ``dataset/stubs/check_setup_fails.sh`` reads.

@@ -36,7 +36,7 @@ from basstler.plan_site.locations import SiteWorkflowLocation, SiteProjectLocati
 from basstler.setup.locations import SetupPluginLocation
 from basstler.plan.locations import PlanPluginLocation
 from basstler.plan_site.environment import SiteBasstlerVariable
-from basstler.personal_notes import access
+from basstler.personal_notes import access, git_identity
 import basstler.github
 import basstler.playbook.session_start
 import basstler_testing
@@ -77,6 +77,7 @@ from basstler_testing.constants.environment import (
     InterpreterStubVariable,
     ServiceControllerStubVariable,
     PullRequestStubVariable,
+    SessionStartStepVariable,
     ScrubbedEnvironmentPrefix,
     SearchPathVariable,
 )
@@ -109,9 +110,10 @@ from basstler_testing.scratch_repository import (
     write_interpreter_wrapper,
 )
 from basstler_testing.script_runner import configuration_value
-from basstler_testing.session_start_steps import Check
+from basstler_testing.session_start_steps import Check, FileCheck
 
 from ..bash_path import BashPath
+from .test_git_identity_sync import COLLEAGUE_IDENTITY, COLLEAGUE_IDENTITY_PATH
 
 
 class StubVariable(StrEnum):
@@ -1524,6 +1526,25 @@ def environment_interpreter(repository: ScratchRepository) -> str:
     )
 
 
+def log_interpreter_runs(
+    repository: ScratchRepository, run_log: Path
+) -> dict[str, str]:
+    """
+    Make the package environment's interpreter log each of its runs.
+
+    :param repository: The fixture-built scratch repository.
+    :param run_log: The file each run's arguments are appended to, one line a run.
+    :return: The variables the hook's run needs for it.
+    """
+    interpreter = Path(environment_interpreter(repository))
+    shutil.copy(DatasetLocation.INTERPRETER_LOGGING_ITS_RUNS_STUB, interpreter)
+    interpreter.chmod(FileMode.EXECUTABLE)
+    return {
+        InterpreterStubVariable.RUN_LOG: str(run_log),
+        InterpreterStubVariable.INTERPRETER: sys.executable,
+    }
+
+
 def uv_installer_call(repository: ScratchRepository, **overrides: str) -> str:
     """
     :param repository: The fixture-built scratch repository.
@@ -1577,6 +1598,279 @@ def test_installs_nothing_when_every_requirement_is_already_installed(
         environment_directory(session_start_repository),
     )
     assert not call_log.exists()
+
+
+def test_the_step_words_a_complete_environment_as_the_hook_does(
+    session_start_repository: ScratchRepository,
+):
+    """
+    Where the record says nothing is missing, the row comes from the step alone.
+    """
+    result = run_with_playbook(session_start_repository, PlaybookSnippet.PACKAGE_STEPS)
+
+    assert result.returncode == 0, result.stderr
+    assert summary_value(result.stdout, SummaryLine.DEPENDENCIES) == summary_message(
+        SummaryMessage.DEPENDENCIES_ALREADY_INSTALLED,
+        environment_directory(session_start_repository),
+    )
+
+
+def test_installs_what_is_missing_though_the_record_says_nothing_is(
+    session_start_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+):
+    """
+    A distribution removed from the environment changes no file the hook compares, so the
+    step finds it missing, and the same session start installs it.
+    """
+    require_the_uninstallable(session_start_repository)
+    session_start_repository.record_complete_package()
+    stub_bin.install(executable_name=PackageManager.UV)
+    call_log = tmp_path / "uv-calls"
+    search_path = {
+        SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path()
+    }
+
+    result = run_with_playbook(
+        session_start_repository,
+        PlaybookSnippet.PACKAGE_STEPS,
+        environment={**search_path, StubVariable.UV_CALL_LOG: str(call_log)},
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert summary_value(result.stdout, SummaryLine.DEPENDENCIES) == summary_message(
+        SummaryMessage.DEPENDENCIES_INSTALLED,
+        UNINSTALLABLE_REQUIREMENT,
+        environment_directory(session_start_repository),
+    )
+    assert TextFile(path=call_log).read().splitlines() == [
+        uv_installer_call(session_start_repository, **search_path)
+    ]
+
+
+def test_an_install_between_two_runs_of_the_steps_loses_no_change_and_no_answer(
+    session_start_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+):
+    """
+    The environment the first run removed is named though the second finds none, and the
+    check answers for what the install left.
+    """
+    project = other_project(session_start_repository)
+    abandoned = environment_of(session_start_repository, project)
+    DirectoryTree(root=project).remove()
+    require_the_uninstallable(session_start_repository)
+    session_start_repository.record_complete_package()
+    stub_bin.install(executable_name=PackageManager.UV)
+    call_log = tmp_path / "uv-calls"
+
+    result = run_with_playbook(
+        session_start_repository,
+        PlaybookSnippet.PACKAGE_INSTALL_SEEN,
+        environment={
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+            StubVariable.UV_CALL_LOG: str(call_log),
+            SessionStartStepVariable.CHECKED_FILE: str(call_log),
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert not abandoned.exists()
+    (check,) = (
+        PlaybookFile(project_root=session_start_repository.project_root)
+        .read()
+        .components_of(kind=FileCheck)
+    )
+    assert (
+        summary_value(result.stdout, SummaryLine.ENVIRONMENTS)
+        == AbandonedEnvironmentRemoval.row_of(removed=(abandoned,)).line
+    )
+    assert (
+        SummaryRow(summary_label=check.summary_label, line=check.line).rendered
+        in result.stdout.splitlines()
+    )
+
+
+def test_a_change_is_reported_though_the_run_after_an_install_fails(
+    session_start_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+):
+    """
+    The install writes its call into the playbook, which can no longer be read.
+    """
+    project = other_project(session_start_repository)
+    abandoned = environment_of(session_start_repository, project)
+    DirectoryTree(root=project).remove()
+    require_the_uninstallable(session_start_repository)
+    session_start_repository.record_complete_package()
+    stub_bin.install(executable_name=PackageManager.UV)
+    playbook = session_start_repository.project_root / ProjectLocation.PLAYBOOK
+
+    result = run_with_playbook(
+        session_start_repository,
+        PlaybookSnippet.PACKAGE_INSTALL_SEEN,
+        environment={
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+            StubVariable.UV_CALL_LOG: str(playbook),
+            SessionStartStepVariable.CHECKED_FILE: str(playbook),
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert summary_value(result.stdout, SummaryLine.SESSION_START_STEPS) == (
+        summary_message(
+            SummaryMessage.SESSION_START_STEPS_NOT_RUN,
+            f"{SyntaxError.__name__}: invalid syntax",
+            f'"${{BASSTLER_PYTHON}}" -m {basstler.playbook.session_start.__name__}',
+        )
+    )
+    assert (
+        summary_value(result.stdout, SummaryLine.ENVIRONMENTS)
+        == AbandonedEnvironmentRemoval.row_of(removed=(abandoned,)).line
+    )
+
+
+def test_the_steps_run_again_once_another_session_completed_the_package(
+    session_start_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    This session then finds nothing to install, though its first run of the steps failed
+    for what was missing.
+    """
+    result = run_with_playbook(
+        session_start_repository,
+        PlaybookSnippet.PACKAGE_COMPLETED_MEANWHILE,
+        environment={SessionStartStepVariable.CHECKED_FILE: str(tmp_path / "module")},
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert f"  {SummaryLine.SESSION_START_STEPS}:" not in result.stdout
+    assert (
+        summary_value(result.stdout, SummaryLine.ENVIRONMENTS)
+        == AbandonedEnvironmentRemoval.row_of(removed=()).line
+    )
+    assert not summary_value(result.stdout, SummaryLine.RELEASE).startswith(
+        NOT_CHECKED_PREFIX
+    )
+
+
+def test_steps_that_ran_do_not_run_again_where_nothing_was_installed(
+    session_start_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    The playbook leaves out the look for what is missing, so the hook looks itself.
+    """
+    run_log = tmp_path / "interpreter-runs"
+    result = run_with_playbook(
+        session_start_repository,
+        PlaybookSnippet.PACKAGE_INSTALL_SEEN,
+        environment={
+            **log_interpreter_runs(session_start_repository, run_log),
+            SessionStartStepVariable.CHECKED_FILE: str(tmp_path / "never-made"),
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert summary_value(result.stdout, SummaryLine.DEPENDENCIES) == summary_message(
+        SummaryMessage.DEPENDENCIES_ALREADY_INSTALLED,
+        environment_directory(session_start_repository),
+    )
+    runs_of_the_steps = [
+        run
+        for run in TextFile(path=run_log).read().splitlines()
+        if basstler.playbook.session_start.__name__ in run
+    ]
+    assert runs_of_the_steps == [f"-m {basstler.playbook.session_start.__name__}"]
+
+
+@pytest.mark.parametrize("is_missing", [False, True])
+def test_a_check_and_an_install_record_the_environment_complete(
+    session_start_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    is_missing: bool,
+):
+    """
+    The next session start then looks for nothing itself.
+    """
+    if is_missing:
+        require_the_uninstallable(session_start_repository)
+    stub_bin.install(executable_name=PackageManager.UV)
+    record = Path(
+        session_start_repository.configuration_value(
+            variable_name=ConfigurationVariable.INSTALLED_DECLARATIONS_FILE
+        )
+    )
+    record.unlink()
+
+    result = publish_and_run(
+        session_start_repository,
+        environment={
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path()
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    recorded = TextFile(path=record).read()
+    session_start_repository.record_complete_package()
+    assert recorded == TextFile(path=record).read()
+
+
+def test_a_complete_environment_another_session_installs_into_is_not_called_complete(
+    session_start_repository: ScratchRepository, running_shell_process_id: int
+):
+    """
+    The record is of the environment before that install, so it is not relied on.
+    """
+    marker = Path(
+        session_start_repository.configuration_value(
+            variable_name=ConfigurationVariable.INSTALL_MARKER
+        )
+    )
+    marker.parent.mkdir(parents=True)
+    TextFile(path=marker).write(text=f"{running_shell_process_id}\n")
+
+    result = run_with_playbook(
+        session_start_repository,
+        PlaybookSnippet.PACKAGE_STEPS,
+        environment={ConfigurationVariable.INSTALL_WAIT_SECONDS: "0"},
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert summary_value(result.stdout, SummaryLine.DEPENDENCIES) == summary_message(
+        SummaryMessage.DEPENDENCIES_INSTALL_RUNNING,
+        session_start_repository.configuration_value(
+            variable_name=ConfigurationVariable.INSTALL_LOCK
+        ),
+    )
+
+
+def test_a_failed_install_shows_no_credential_of_the_package_s_repository(
+    session_start_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    The line names where the package comes from, which may hold a credential.
+    """
+    session_start_repository.detach_plugin_from_checkout()
+    session_start_repository.release_plugin_as(version=SampleReleaseTag.OLDER.version)
+
+    result = publish_and_run(
+        session_start_repository,
+        environment={
+            ConfigurationVariable.REPOSITORY_URL: "https://user:secret@example.com/fork",
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: path_hiding_executables(
+                tmp_path, PackageManager.PIP, PackageManager.UV
+            ),
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "secret" not in result.stdout
+    assert (
+        f"git+https://***@example.com/fork@{SampleReleaseTag.OLDER} "
+        in summary_value(result.stdout, SummaryLine.DEPENDENCIES)
+    )
 
 
 def test_marks_the_install_in_progress_only_while_it_runs(
@@ -1847,6 +2141,110 @@ def tagged_release_repository(session_start_repository: ScratchRepository) -> st
     for tag in SampleReleaseTag:
         session_start_repository.run_git("tag", tag)
     return str(session_start_repository.project_root)
+
+
+# %% whose git identity the clone takes where the package lacks something
+
+
+def run_as_a_colleague(
+    repository: ScratchRepository,
+    checked_file: Path,
+    stub_bin: ExecutableStubDirectory,
+    module_stub: DatasetLocation = DatasetLocation.GIT_IDENTITY_AFTER_AN_INSTALL_STUB,
+) -> subprocess.CompletedProcess[str]:
+    """
+    Run the hook in a clone without an identity, whose notes record the owner's and a
+    colleague's, as that colleague.
+
+    :param repository: The fixture-built scratch repository.
+    :param checked_file: What the package needs to tell whose session it is.
+    :param stub_bin: Holds the ``uv`` that installs *checked_file*.
+    :param module_stub: What stands in for the module telling whose session it is.
+    :return: The finished session-start.sh process.
+    """
+    repository.replace_package_module(
+        module=git_identity,
+        stand_in=module_stub,
+    )
+    repository.record_complete_package()
+    repository.clear_local_git_identity()
+    stub_bin.install(executable_name=PackageManager.UV)
+    return run_with_playbook(
+        repository,
+        PlaybookSnippet.PACKAGE_STEPS,
+        environment={
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+            StubVariable.UV_CALL_LOG: str(checked_file),
+            SessionStartStepVariable.CHECKED_FILE: str(checked_file),
+        },
+        notes_branch_files={
+            COLLEAGUE_IDENTITY_PATH: COLLEAGUE_IDENTITY.to_git_config_file()
+        },
+    )
+
+
+def test_a_colleague_s_identity_is_written_once_the_package_is_complete(
+    session_start_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+):
+    """
+    The record wrongly says nothing is missing, so the package cannot tell whose session
+    it is until the install at the end of the session start.
+    """
+    require_the_uninstallable(session_start_repository)
+
+    result = run_as_a_colleague(
+        session_start_repository, tmp_path / "uv-calls", stub_bin
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert session_start_repository.local_git_identity() == COLLEAGUE_IDENTITY
+    assert summary_value(result.stdout, SummaryLine.GIT_IDENTITY) == summary_message(
+        SummaryMessage.GIT_IDENTITY_WRITTEN,
+        ScratchBranch.PERSONAL_NOTES,
+        COLLEAGUE_IDENTITY_PATH.as_posix(),
+        f"{COLLEAGUE_IDENTITY.name} <{COLLEAGUE_IDENTITY.email}>",
+    )
+
+
+def test_a_colleague_s_identity_is_written_once_another_session_completes_the_package(
+    session_start_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+):
+    """
+    Nothing is left to install by the time the steps look, so this session installs
+    nothing itself.
+    """
+    result = run_as_a_colleague(
+        session_start_repository,
+        tmp_path / "completed",
+        stub_bin,
+        module_stub=DatasetLocation.GIT_IDENTITY_FROM_ITS_SECOND_RUN_STUB,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert session_start_repository.local_git_identity() == COLLEAGUE_IDENTITY
+
+
+def test_no_identity_is_written_while_the_package_cannot_tell_whose_session_it_is(
+    session_start_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+):
+    """
+    One written for the wrong person would stay.
+    """
+    result = run_as_a_colleague(
+        session_start_repository, tmp_path / "never-made", stub_bin
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert session_start_repository.local_git_identity() is None
+    assert summary_value(result.stdout, SummaryLine.GIT_IDENTITY) == summary_message(
+        SummaryMessage.GIT_IDENTITY_NOT_CHECKED, git_identity.__name__
+    )
 
 
 # %% the release the package is installed at
@@ -2678,7 +3076,7 @@ def test_runs_the_package_with_the_interpreter_of_a_windows_environment(
 
 # %% how often a session start starts Python
 
-SESSION_START_PYTHON_STARTS = 7
+SESSION_START_PYTHON_STARTS = 4
 """
 How many times a session start of a set up clone runs the package's interpreter.
 """
@@ -2691,17 +3089,11 @@ def test_a_session_start_starts_python_exactly_as_often_as_budgeted(
     Each start-up costs every session and every test of a hook a few tenths of a second,
     so a new one fails here rather than slowing them unnoticed.
     """
-    interpreter = Path(environment_interpreter(session_start_repository))
-    shutil.copy(DatasetLocation.INTERPRETER_LOGGING_ITS_RUNS_STUB, interpreter)
-    interpreter.chmod(FileMode.EXECUTABLE)
     run_log = tmp_path / "interpreter-runs"
 
     result = publish_and_run(
         session_start_repository,
-        environment={
-            InterpreterStubVariable.RUN_LOG: str(run_log),
-            InterpreterStubVariable.INTERPRETER: sys.executable,
-        },
+        environment=log_interpreter_runs(session_start_repository, run_log),
     )
 
     assert result.returncode == 0, result.stderr

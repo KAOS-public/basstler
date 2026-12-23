@@ -14,7 +14,7 @@ import sys
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from concurrent.futures import Executor, Future, ThreadPoolExecutor, wait
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import timedelta
 from enum import IntEnum
 from pathlib import Path
@@ -36,6 +36,16 @@ SUMMARY_LABEL_WIDTH = 16
 """
 The characters a summary row's label and colon fill, so every row's line starts in one
 column.
+"""
+
+ROW_INDENTATION = "  "
+"""
+What a printed row opens with, before its label.
+"""
+
+DETAIL_INDENTATION = "    "
+"""
+What each line printed below a row opens with.
 """
 
 NOT_CHECKED_PREFIX = "not checked - "
@@ -353,13 +363,43 @@ class SummaryRow:
             summary_label=summary_label, line=f"{NOT_CHECKED_PREFIX}{reason}{by_hand}"
         )
 
+    @classmethod
+    def from_rendered(cls, *, text: str) -> tuple[SummaryRow, ...]:
+        """
+        :param text: Rows as :attr:`rendered` prints them, each ending its line.
+        :return: Those rows.
+        """
+        rows: list[SummaryRow] = []
+        for printed_line in text.splitlines():
+            if printed_line.startswith(DETAIL_INDENTATION):
+                detail = printed_line.removeprefix(DETAIL_INDENTATION)
+                rows[-1] = replace(rows[-1], details=(*rows[-1].details, detail))
+                continue
+            summary_label, _, line = printed_line.removeprefix(
+                ROW_INDENTATION
+            ).partition(":")
+            rows.append(cls(summary_label=summary_label, line=line.lstrip()))
+        return tuple(rows)
+
+    @property
+    def is_answer(self) -> bool:
+        """
+        Whether the row says what its step answered, not why it gave no answer.
+        """
+        return not self.line.startswith(NOT_CHECKED_PREFIX)
+
     @property
     def rendered(self) -> str:
         """
         The row as the summary prints it, indented and aligned with its other rows.
         """
-        row = f"  {self.summary_label + ':':<{SUMMARY_LABEL_WIDTH}} {self.line}"
-        return "\n".join((row, *(f"    {detail}" for detail in self.details)))
+        label = f"{self.summary_label + ':':<{SUMMARY_LABEL_WIDTH}}"
+        return "\n".join(
+            (
+                f"{ROW_INDENTATION}{label} {self.line}",
+                *(f"{DETAIL_INDENTATION}{detail}" for detail in self.details),
+            )
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -377,6 +417,17 @@ class StepRun:
     """
     Its report, once it answers; never answered where the step was not started.
     """
+
+    @classmethod
+    def from_earlier_row(cls, *, step: SessionStartStep, row: SummaryRow) -> StepRun:
+        """
+        :param step: The step that answered in an earlier run.
+        :param row: The row it answered then.
+        :return: The step with that answer, not run again.
+        """
+        answer: Future[StepReport | None] = Future()
+        answer.set_result(StepReport(line=row.line, details=row.details))
+        return cls(step=step, answer=answer)
 
     def row(self, *, deadline_seconds: float) -> SummaryRow | None:
         """
@@ -432,7 +483,11 @@ class SessionStart:
         )
 
     def run(
-        self, *, project_root: Path, deadline_seconds: float
+        self,
+        *,
+        project_root: Path,
+        deadline_seconds: float,
+        earlier_rows: tuple[SummaryRow, ...] = (),
     ) -> tuple[SummaryRow, ...]:
         """
         Run the steps before the checks one after another, then the checks at the same
@@ -442,6 +497,8 @@ class SessionStart:
 
         :param project_root: The checkout the session works in.
         :param deadline_seconds: How long the whole run is waited for.
+        :param earlier_rows: The rows of an earlier run this one continues: a step
+            before the checks that answered in it keeps its row and does not run again.
         :return: A row for each step with something to say, in :attr:`ordered_steps`
             order.
         """
@@ -451,7 +508,17 @@ class SessionStart:
         local_steps = steps[: len(steps) - len(checks)]
         executor = ThreadPoolExecutor()
         runs: list[StepRun] = []
+        earlier_answers = {
+            row.summary_label: row for row in earlier_rows if row.is_answer
+        }
         for step in local_steps:
+            if step.summary_label in earlier_answers:
+                runs.append(
+                    StepRun.from_earlier_row(
+                        step=step, row=earlier_answers[step.summary_label]
+                    )
+                )
+                continue
             is_late = deadline.has_passed or not all(run.answer.done() for run in runs)
             answer = (
                 Future()
@@ -495,7 +562,9 @@ The command, which prints the summary rows of the project's session-start steps.
 
 
 @app.default
-def start_session(deadline_seconds: float = 20.0) -> NoReturn:
+def start_session(
+    deadline_seconds: float = 20.0, continues_earlier_run: bool = False
+) -> NoReturn:
     """
     Run the project's session-start steps and print their rows; whatever a step or a
     process it starts writes to standard output goes to standard error, and a step still
@@ -503,7 +572,14 @@ def start_session(deadline_seconds: float = 20.0) -> NoReturn:
     the deadline.
 
     :param deadline_seconds: How long the whole run is waited for.
+    :param continues_earlier_run: Whether standard input holds the rows an earlier run
+        printed, whose answers this one keeps, as :meth:`SessionStart.run` says.
     """
+    earlier_rows = (
+        SummaryRow.from_rendered(text=sys.stdin.buffer.read().decode("utf-8"))
+        if continues_earlier_run
+        else ()
+    )
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
     )
@@ -517,7 +593,9 @@ def start_session(deadline_seconds: float = 20.0) -> NoReturn:
     )
     with InterruptibleThreads(time_to_end=timedelta(seconds=1)):
         rows = session_start.run(
-            project_root=project_root, deadline_seconds=deadline_seconds
+            project_root=project_root,
+            deadline_seconds=deadline_seconds,
+            earlier_rows=earlier_rows,
         )
     summary.write("".join(f"{row.rendered}\n" for row in rows))
     summary.flush()

@@ -44,6 +44,7 @@ from basstler.setup.notes_location_checks import (
 )
 from basstler.setup.package_steps import (
     AbandonedEnvironmentRemoval,
+    InstalledDependencies,
     ReleaseComparison,
 )
 from basstler.setup.release_checks import BasstlerVersionCheck, PluginUpdatesCheck
@@ -115,6 +116,7 @@ class NotesContribution(PackageContribution):
                 command=PackageModuleCommand(module=basstler.review_comments)
             ),
             AbandonedEnvironmentRemoval(),
+            InstalledDependencies(),
             ReleaseComparison(),
             PluginUpdatesReport(),
             SetupVerdict(),

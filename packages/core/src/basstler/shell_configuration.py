@@ -136,6 +136,12 @@ class ShellConfigurationFunction(StrEnum):
     the plugin's own release, else ``main``.
     """
 
+    RECORD_COMPLETE_PACKAGE = "record_complete_package"
+    """
+    Records that the package's environment holds everything declared when
+    :attr:`PACKAGE_DECLARATIONS_DIGEST` printed its argument.
+    """
+
     PACKAGE_DECLARATIONS_DIGEST = "package_declarations_digest"
     """
     Prints a checksum of what the checkout's distributions declare.

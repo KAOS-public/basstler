@@ -23,6 +23,8 @@ from basstler.playbook.session_start import (
 )
 from basstler.text_file import TextFile
 
+from basstler_testing.constants.environment import SessionStartStepVariable
+
 # %% steps that answer
 
 
@@ -94,6 +96,33 @@ class ListingCheck(Check):
         return StepReport(
             line=super().run(project_root=project_root).line, details=self.details
         )
+
+
+@dataclass(frozen=True, kw_only=True)
+class FileCheck(Check):
+    """
+    A check saying whether the file :attr:`SessionStartStepVariable.CHECKED_FILE` names
+    is there.
+    """
+
+    line: str = "is there"
+    """
+    What its row says where the file is there.
+    """
+
+    line_without_file: str = "is not there"
+    """
+    What its row says where it is not.
+    """
+
+    def run(self, *, project_root: Path) -> StepReport:
+        """
+        :meth:`LocalStep.run`, saying :attr:`line_without_file` where there is no file.
+        """
+        report = super().run(project_root=project_root)
+        if Path(os.environ[SessionStartStepVariable.CHECKED_FILE]).exists():
+            return report
+        return StepReport(line=self.line_without_file)
 
 
 @dataclass(frozen=True, kw_only=True)

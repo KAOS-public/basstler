@@ -1,6 +1,7 @@
 """
-Tests for :mod:`basstler.setup.package_steps`: a session start comparing the plugin's
-release with the package's, and removing the environments of projects that are gone.
+Tests for :mod:`basstler.setup.package_steps`: a session start looking for what the
+package requires, comparing the plugin's release with the package's, and removing the
+environments of projects that are gone.
 """
 
 from __future__ import annotations
@@ -8,6 +9,7 @@ from __future__ import annotations
 import errno
 import importlib.metadata
 import os
+import sys
 from dataclasses import replace
 from pathlib import Path
 
@@ -16,20 +18,27 @@ import pytest
 from basstler.directory_tree import DirectoryTree
 from basstler.github.basstler_project import BasstlerProject
 from basstler.github.release_version import ReleaseVersion
-from basstler.locations import BasstlerVariable
+from basstler.locations import BasstlerVariable, WorkspaceLocation
 from basstler.package_map import Distribution
 from basstler.personal_notes.contribution import NotesContribution
 from basstler.playbook.playbook import Playbook
 from basstler.playbook.session_start import SessionStart, StepReport, SummaryRow
 from basstler.setup import package_steps
+from basstler.setup.dependencies import (
+    DependencyDeclaration,
+    RequirementSource,
+    UnreadableDependencyDeclarationError,
+)
 from basstler.setup.environment import SetupBasstlerVariable
 from basstler.setup.package_environment import PackageEnvironment
 from basstler.setup.package_steps import (
     AbandonedEnvironmentRemoval,
+    InstalledDependencies,
     ReleaseComparison,
 )
 from basstler.text_file import TextFile
 
+from basstler_testing.project_declaration import ProjectDeclaration
 from basstler_testing.scratch_repository import ScratchRepository
 
 PACKAGE_RELEASE = ReleaseVersion(major=1, minor=2, patch=0)
@@ -53,6 +62,109 @@ UNPRINTABLE_SPACES = pytest.mark.parametrize(
 """
 Spaces a directory's name may hold that Python does not count as printable.
 """
+
+# %% the dependencies row
+
+
+@pytest.fixture
+def declaration(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """
+    :return: Where the package's requirements are declared, a file not written yet.
+    """
+    path = tmp_path / WorkspaceLocation.METADATA
+    monkeypatch.setattr(
+        RequirementSource,
+        "from_this_package",
+        staticmethod(lambda: DependencyDeclaration(path=path)),
+    )
+    return path
+
+
+def declare(declaration: Path, *dependencies: str) -> None:
+    """
+    :param declaration: Where the package's requirements are declared.
+    :param dependencies: What the package requires.
+    """
+    TextFile(path=declaration).write(
+        text=ProjectDeclaration(
+            name=Distribution.NOTES, dependencies=dependencies
+        ).to_toml()
+    )
+
+
+def test_an_environment_with_every_requirement_is_named(
+    declaration: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    The environment is the one the hook names, whichever interpreter answers.
+    """
+    declare(declaration, "pytest>=1")
+    monkeypatch.setenv(BasstlerVariable.ENVIRONMENT_DIRECTORY, str(tmp_path))
+
+    assert InstalledDependencies().run(project_root=tmp_path) == StepReport(
+        line=f"already installed in {tmp_path.as_posix()}"
+    )
+
+
+def test_the_environment_of_this_interpreter_is_named_where_none_is_given(
+    declaration: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    As when the runner is started by hand.
+    """
+    declare(declaration)
+    monkeypatch.delenv(BasstlerVariable.ENVIRONMENT_DIRECTORY, raising=False)
+
+    assert InstalledDependencies().run(project_root=tmp_path) == StepReport(
+        line=f"already installed in {Path(sys.prefix).as_posix()}"
+    )
+
+
+@UNPRINTABLE_SPACES
+def test_a_complete_environment_whose_path_holds_an_unprintable_space_is_named(
+    declaration: Path, monkeypatch: pytest.MonkeyPatch, unprintable_space: str
+):
+    """
+    The space is shown as a plain one, which keeps the row.
+    """
+    declare(declaration)
+    monkeypatch.setenv(
+        BasstlerVariable.ENVIRONMENT_DIRECTORY, f"/a{unprintable_space}home/project-1"
+    )
+
+    assert InstalledDependencies().run(project_root=declaration.parent) == StepReport(
+        line="already installed in /a home/project-1"
+    )
+
+
+def test_a_missing_requirement_is_left_to_the_hook_to_install(
+    declaration: Path, tmp_path: Path
+):
+    """
+    A step cannot install into the environment it runs in, so it says nothing.
+    """
+    declare(declaration, "basstler-no-such-distribution>=1")
+
+    assert InstalledDependencies().run(project_root=tmp_path) is None
+
+
+def test_requirements_that_cannot_be_read_are_not_checked(
+    declaration: Path, tmp_path: Path
+):
+    """
+    Nothing is said to be installed that was not looked for.
+    """
+    rows = SessionStart(playbook=Playbook(components=(InstalledDependencies(),))).run(
+        project_root=tmp_path, deadline_seconds=0
+    )
+
+    assert rows == (
+        SummaryRow.from_failure(
+            summary_label=InstalledDependencies.summary_label,
+            error=UnreadableDependencyDeclarationError(declaration=declaration),
+        ),
+    )
+
 
 # %% the release row
 
@@ -483,11 +595,12 @@ def test_an_environment_that_cannot_be_looked_at_is_named(
 # %% the default playbook
 
 
-def test_both_steps_are_in_the_default_playbook():
+def test_every_step_is_in_the_default_playbook():
     """
-    Every session start without a playbook of its own prints both rows.
+    Every session start without a playbook of its own prints their rows.
     """
     components = NotesContribution.playbook_components
 
+    assert InstalledDependencies() in components
     assert ReleaseComparison() in components
     assert AbandonedEnvironmentRemoval() in components

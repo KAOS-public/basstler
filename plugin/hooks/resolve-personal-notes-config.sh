@@ -541,16 +541,24 @@ recorded_git_identity() {
   printf '%s\t%s\n' "${name}" "${email}"
 }
 
-# git_identity_path: prints where the notes branch records the identity of the
-# account this session works as - PERSONAL_GIT_IDENTITY_PATH for the notes
-# repository's owner, a file below CONTRIBUTOR_GIT_IDENTITIES_DIRECTORY for anyone
-# else (see basstler.personal_notes.git_identity). The owner's path when the
-# package cannot run or GitHub does not say who the session is.
-git_identity_path() {
+# git_identity_path_from_package: prints where the notes branch records the
+# identity of the account this session works as - PERSONAL_GIT_IDENTITY_PATH for the
+# notes repository's owner, also when GitHub does not say who the session is, a file
+# below CONTRIBUTOR_GIT_IDENTITIES_DIRECTORY for anyone else (see
+# basstler.personal_notes.git_identity). Fails, printing nothing, when the package
+# cannot run.
+git_identity_path_from_package() {
   local identity_path
   identity_path="$("${BASSTLER_PYTHON}" -m "${GIT_IDENTITY_MODULE}" 2>/dev/null)" \
-    || identity_path=""
-  printf '%s\n' "${identity_path:-${PERSONAL_GIT_IDENTITY_PATH}}"
+    || return 1
+  [ -n "${identity_path}" ] || return 1
+  printf '%s\n' "${identity_path}"
+}
+
+# git_identity_path: git_identity_path_from_package, the owner's path when the
+# package cannot run.
+git_identity_path() {
+  git_identity_path_from_package || printf '%s\n' "${PERSONAL_GIT_IDENTITY_PATH}"
 }
 
 # PLANS_DIR / PLAN_MANIFEST_FILENAME / PLAN_ROADMAP_FILENAME: the one,
@@ -1176,14 +1184,18 @@ installed_for_this_plugin() {
   [ "$(cat "${BASSTLER_INSTALLED_PLUGIN_DIGEST_FILE}")" = "$(plugin_content_digest)" ]
 }
 
-# installed_package_is_current: whether BASSTLER_PYTHON imports the package and
-# it was installed from what basstler_package_source names now, for the plugin
-# running now.
-installed_package_is_current() {
+# installed_from_current_source: whether the environment's package was installed
+# from what basstler_package_source names now, for the plugin running now.
+installed_from_current_source() {
   installed_for_this_plugin || return 1
   [ -f "${BASSTLER_INSTALLED_SOURCE_FILE}" ] || return 1
-  [ "$(cat "${BASSTLER_INSTALLED_SOURCE_FILE}")" = "$(basstler_package_source)" ] \
-    || return 1
+  [ "$(cat "${BASSTLER_INSTALLED_SOURCE_FILE}")" = "$(basstler_package_source)" ]
+}
+
+# installed_package_is_current: whether BASSTLER_PYTHON imports the package and
+# it was installed from the current source.
+installed_package_is_current() {
+  installed_from_current_source || return 1
   "${BASSTLER_PYTHON}" -c "import basstler" > /dev/null 2>&1
 }
 
@@ -1230,6 +1242,21 @@ package_declarations_are_recorded() {
   [ ! "${BASSTLER_INSTALLED_SOURCE_FILE}" -nt "${BASSTLER_INSTALLED_DECLARATIONS_FILE}" ] \
     || return 1
   [ "$(cat "${BASSTLER_INSTALLED_DECLARATIONS_FILE}")" = "$(package_declarations_digest)" ]
+}
+
+# package_is_recorded_complete: whether the environment was last known to hold
+# everything the package requires, and nothing changed since that a file tells.
+# Starts no Python, so it does not notice what was removed from the environment.
+# False where the locks' directory cannot be written, which the full check names.
+package_is_recorded_complete() {
+  [ -x "${BASSTLER_ENVIRONMENT_INTERPRETER}" ] || return 1
+  if [ -e "${BASSTLER_INSTALL_LOCKS_DIRECTORY}" ]; then
+    [ -d "${BASSTLER_INSTALL_LOCKS_DIRECTORY}" ] || return 1
+    [ -w "${BASSTLER_INSTALL_LOCKS_DIRECTORY}" ] || return 1
+  fi
+  basstler_install_in_progress && return 1
+  installed_from_current_source || return 1
+  package_declarations_are_recorded
 }
 
 # missing_dependencies: prints the requirement specifiers - the package itself,
@@ -1480,12 +1507,12 @@ ready_basstler_python() {
     package_declarations_are_recorded && return 0
     # A checkout's own source is always found; what it imports may not be.
     if "${BASSTLER_PYTHON}" -c "import basstler${1:+.$1}" > /dev/null 2>&1; then
-      { install_changed_declarations_later || true; } >&2
+      { install_changed_declarations_later || true; } | text_without_credentials >&2
       return 0
     fi
   fi
   if ! ensure_basstler_package; then
-    basstler_package_failure_line >&2
+    basstler_package_failure_line | text_without_credentials >&2
     exit 1
   fi
 }

@@ -44,6 +44,7 @@ from basstler_testing.session_start_steps import (
     RepeatableWaitingStep,
     SilentStep,
     SlowCheck,
+    PrintingStep,
     SlowUpdate,
     WaitingCheck,
     WaitingStep,
@@ -527,7 +528,112 @@ def test_every_row_s_line_starts_in_the_same_column():
     assert len({row.rendered.index(row.line) for row in rows}) == 1
 
 
+# %% a run that continues an earlier one
+
+
+def test_a_change_an_earlier_run_reported_is_neither_lost_nor_made_again(
+    tmp_path: Path,
+):
+    """
+    The step would find nothing left to change and say so; a check is made again, for
+    what it reads may have changed since.
+    """
+    runs: list[str] = []
+    update = LocalStep(line="nothing to do", runs=runs)
+    check = Check(line="ready", runs=runs)
+    changed = SummaryRow(
+        summary_label=update.summary_label, line="changed", details=("a file",)
+    )
+
+    rows = SessionStart(playbook=Playbook(components=(update, check))).run(
+        project_root=tmp_path,
+        deadline_seconds=DEADLINE_SECONDS,
+        earlier_rows=(
+            changed,
+            SummaryRow(summary_label=check.summary_label, line="not ready"),
+        ),
+    )
+
+    assert rows == (
+        changed,
+        SummaryRow(summary_label=check.summary_label, line=check.line),
+    )
+    assert runs == [check.summary_label]
+
+
+def test_a_step_an_earlier_run_got_no_answer_from_runs_again(tmp_path: Path):
+    """
+    It may have failed for what was missing then.
+    """
+    step = LocalStep(line="done")
+
+    rows = SessionStart(playbook=Playbook(components=(step,))).run(
+        project_root=tmp_path,
+        deadline_seconds=DEADLINE_SECONDS,
+        earlier_rows=(
+            SummaryRow.from_failure(
+                summary_label=step.summary_label, error=ImportError("gone")
+            ),
+        ),
+    )
+
+    assert rows == (SummaryRow(summary_label=step.summary_label, line=step.line),)
+
+
+def test_printed_rows_are_read_back_as_they_were():
+    """
+    A label may be longer than its column, and a line may hold a colon.
+    """
+    rows = (
+        SummaryRow(summary_label="checkout", line="changed: 2", details=("a: b", "c")),
+        SummaryRow(summary_label="a label longer than its column", line="done"),
+    )
+
+    assert (
+        SummaryRow.from_rendered(text="".join(f"{row.rendered}\n" for row in rows))
+        == rows
+    )
+
+
 # %% the command
+
+
+def test_the_command_continues_the_run_whose_rows_it_reads(tmp_path: Path):
+    """
+    The rows of the steps before the checks are printed as they were.
+    """
+    TextFile(path=tmp_path / ProjectLocation.PLAYBOOK).write(
+        text=TextFile(
+            path=PlaybookSnippet.SESSION_START_MISBEHAVING / ProjectLocation.PLAYBOOK
+        ).read()
+    )
+    earlier = SummaryRow(
+        summary_label=PrintingStep.summary_label, line="changed before"
+    )
+
+    result = subprocess.run(
+        (
+            sys.executable,
+            "-m",
+            basstler.playbook.session_start.__name__,
+            "--continues-earlier-run",
+            "--deadline-seconds",
+            str(DEADLINE_SECONDS),
+        ),
+        input=f"{earlier.rendered}\n",
+        capture_output=True,
+        encoding="utf-8",
+        env={
+            **os.environ,
+            ClaudeCodeVariable.PROJECT_DIRECTORY: str(tmp_path),
+            PythonVariable.IMPORT_PATH: Path(
+                basstler_testing.__file__
+            ).parent.parent.as_posix(),
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert SummaryRow.from_rendered(text=result.stdout)[0] == earlier
 
 
 def test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check(
