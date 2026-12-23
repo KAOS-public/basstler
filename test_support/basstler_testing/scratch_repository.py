@@ -148,6 +148,11 @@ class GitHook(StrEnum):
     Runs before every commit, and aborts it when it fails.
     """
 
+    POST_CHECKOUT = "post-checkout"
+    """
+    Runs after every checkout, a new worktree's included, whose command fails with it.
+    """
+
     PRE_PUSH = "pre-push"
     """
     Runs before every push, and aborts it when it fails.
@@ -467,6 +472,14 @@ class ScratchRepository(ScratchClone):
             hook=GitHook.PRE_COMMIT, script=DatasetLocation.REJECTING_PRE_COMMIT_HOOK
         )
 
+    def ignore_every_file(self) -> None:
+        """
+        Have this clone ignore every file, as a person's own list of ignored files may
+        ignore those of the notes branch.
+        """
+        exclusions = self.run_git("rev-parse", "--git-path", "info/exclude").stdout
+        self.write(relative_path=exclusions.strip(), content="*\n")
+
     def install_git_hook(self, *, hook: GitHook, script: Path) -> None:
         """
         Give the project a git hook.
@@ -480,6 +493,15 @@ class ScratchRepository(ScratchClone):
         )
         hooks.mkdir(parents=True, exist_ok=True)
         shutil.copy(script, hooks / hook)
+
+    def fail_after_every_checkout(self) -> None:
+        """
+        Give the project a post-checkout hook that fails, as the project's own tools do on
+        the notes branch, which carries no configuration for them.
+        """
+        self.install_git_hook(
+            hook=GitHook.POST_CHECKOUT, script=DatasetLocation.REJECTING_PRE_COMMIT_HOOK
+        )
 
     def install_stack_configuration(self, *, content: str) -> Path:
         """
