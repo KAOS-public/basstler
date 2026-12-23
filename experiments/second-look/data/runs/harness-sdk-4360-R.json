@@ -1,0 +1,89 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 53120,
+  "total_cost_usd": 0.1805428,
+  "usage": {
+   "input_tokens": 12,
+   "cache_creation_input_tokens": 31099,
+   "cache_read_input_tokens": 116828,
+   "output_tokens": 4444,
+   "output_tokens_details": {
+    "thinking_tokens": 2607
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 31099,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 313,
+     "cache_read_input_tokens": 35107,
+     "cache_creation_input_tokens": 2746,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2746
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Review is done and checks have run; reporting now.\n\n- Fixed a false test comment (both files) that said `bedrock-mantle` doesn't serve in-Region GPT ids, and a code comment that claimed minting a token costs a round trip (it's signed locally).\n- Two `client_args` errors now name `bedrock_mantle_config` rather than \"the Mantle config\"; also trimmed a repeated docstring paragraph.\n- The 321 OpenAI model tests, ruff lint and mypy on the three source files pass; the one format complaint is in a file my change doesn't touch. Nothing is committed.\n- Not verified, with no network: live calls to `bedrock-runtime`, including token acceptance, native token counting and stateful mode there. Try those before merging.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git show HEAD && ls && cat AGENTS.md | head -150"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD -- . ':!*.md' ':!*.mdx' "
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD -- '*.md' '*.mdx'; git show HEAD --stat | tail -12; cat AGENTS.md | head -120; ls . strands-py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/strands-py/src/strands/models && grep -n \"mantle\\|Mantle\\|_resolve_client_args\\|input_tokens\\|use_native_token_count\\|context_window\\|model_id\\b.*(\" openai.py openai_responses.py _defaults.py model.py | head -80; grep -rn \"resolve_bedrock_client_args\\|bedrock_mantle_config\" --include=*.py .. | grep -v \"models/openai\\(_responses\\)\\?.py\\|_openai_bedrock.py\"; grep -rn -i \"mantle\" /work/repository/site/src/content/docs --include=*.md* | grep -v \"amazon-bedrock.mdx\"; cat _defaults.py | sed -n '/def \\(_lookup\\|_resolve\\|resolve\\|get_\\)/,+30p'"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; f=site/src/content/docs/user-guide/concepts/model-providers/amazon-bedrock.mdx; sed -n 995,1140p $f; cd strands-py; sed -n 105,130p src/strands/models/openai.py; sed -n 186,215p src/strands/models/openai_responses.py; python - <<'E'\nimport inspect, aws_bedrock_token_generator as a\nfrom aws_bedrock_token_generator import token_generator as t\nprint(inspect.getsource(t))\nE"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/fix.py <<'E'\nimport pathlib\ndef sub(p, old, new):\n    f = pathlib.Path(p); s = f.read_text(); assert s.count(old) == 1, (p, old); f.write_text(s.replace(old, new))\nfor p in [\"tests/strands/models/test_openai.py\", \"tests/strands/models/test_openai_responses.py\"]:\n    sub(p, \"\"\"            # Cross-Region inference profiles are the only way to reach the OpenAI GPT\n            # models on bedrock-runtime, and bedrock-mantle serves neither them nor\n            # in-Region ids for those models.\n\"\"\", \"\"\"            # bedrock-runtime serves the OpenAI GPT models only through cross-Region\n            # inference profiles, which bedrock-mantle does not accept.\n\"\"\")\nm = \"src/strands/models/_openai_bedrock.py\"\nsub(m, \"# Resolved before the token is minted so invalid input never costs a token round trip.\", \"# Resolved first so an unknown endpoint raises before any credential lookup or token mint.\")\nsub(m, \"\"\"    ``bedrock-runtime`` serves every OpenAI-compatible API from ``/openai/v1``, so the\n    base path is fixed there; on ``bedrock-mantle`` it is a per-model property resolved by\n    :func:`_resolve_mantle_base_path`.\n\n\"\"\", \"\")\nfor p in [\"src/strands/models/openai.py\", \"src/strands/models/openai_responses.py\"]:\n    sub(p, \"derived from the Mantle config automatically.\", \"derived from bedrock_mantle_config automatically.\")\nE\npython /tmp/fix.py && grep -rn \"Mantle config\" src tests; python -m pytest tests/strands/models/test_openai.py tests/strands/models/test_openai_responses.py -q 2>&1 | tail -5; ruff check src tests/strands/models; ruff format --check src tests/strands/models; mypy src/strands/models/_openai_bedrock.py src/strands/models/openai.py src/strands/models/openai_responses.py 2>&1 | tail -5; git diff --stat"
+   }
+  }
+ ],
+ "seconds": 53.7,
+ "case": "harness-sdk-4360",
+ "arm": "R",
+ "edits": "diff --git a/strands-py/src/strands/models/_openai_bedrock.py b/strands-py/src/strands/models/_openai_bedrock.py\nindex f35b9ff..3eb2a36 100644\n--- a/strands-py/src/strands/models/_openai_bedrock.py\n+++ b/strands-py/src/strands/models/_openai_bedrock.py\n@@ -86,10 +86,6 @@ class BedrockMantleConfig(TypedDict, total=False):\n def _resolve_base_url(config: BedrockMantleConfig, region: str, model_id: str) -> str:\n     \"\"\"Resolve the OpenAI client's ``base_url`` for the configured endpoint family.\n \n-    ``bedrock-runtime`` serves every OpenAI-compatible API from ``/openai/v1``, so the\n-    base path is fixed there; on ``bedrock-mantle`` it is a per-model property resolved by\n-    :func:`_resolve_mantle_base_path`.\n-\n     Raises:\n         ValueError: If ``endpoint`` is neither ``\"mantle\"`` nor ``\"runtime\"``. ``TypedDict``\n             is not enforced at runtime, so an unknown value is rejected here rather than\n@@ -162,7 +158,7 @@ def resolve_bedrock_client_args(\n         RuntimeError: If token minting fails (e.g. missing AWS credentials).\n     \"\"\"\n     region = _resolve_region(config)\n-    # Resolved before the token is minted so invalid input never costs a token round trip.\n+    # Resolved first so an unknown endpoint raises before any credential lookup or token mint.\n     base_url = _resolve_base_url(config, region, model_id)\n \n     # ``aws-bedrock-token-generator`` is included in the ``openai`` extras group but not in\ndiff --git a/strands-py/src/strands/models/openai.py b/strands-py/src/strands/models/openai.py\nindex 23b20f9..c17dfbc 100644\n--- a/strands-py/src/strands/models/openai.py\n+++ b/strands-py/src/strands/models/openai.py\n@@ -119,7 +119,7 @@ class OpenAIModel(Model):\n             if conflicting:\n                 raise ValueError(\n                     f\"client_args must not contain {conflicting} when bedrock_mantle_config is set; \"\n-                    \"these are derived from the Mantle config automatically.\"\n+                    \"these are derived from bedrock_mantle_config automatically.\"\n                 )\n \n         self._custom_client = client\ndiff --git a/strands-py/src/strands/models/openai_responses.py b/strands-py/src/strands/models/openai_responses.py\nindex d28c3e4..f898507 100644\n--- a/strands-py/src/strands/models/openai_responses.py\n+++ b/strands-py/src/strands/models/openai_responses.py\n@@ -194,7 +194,7 @@ class OpenAIResponsesModel(Model):\n             if conflicting:\n                 raise ValueError(\n                     f\"client_args must not contain {conflicting} when bedrock_mantle_config is set; \"\n-                    \"these are derived from the Mantle config automatically.\"\n+                    \"these are derived from bedrock_mantle_config automatically.\"\n                 )\n \n         logger.debug(\"config=<%s> | initializing\", self.config)\ndiff --git a/strands-py/tests/strands/models/test_openai.py b/strands-py/tests/strands/models/test_openai.py\nindex 9340568..360cd75 100644\n--- a/strands-py/tests/strands/models/test_openai.py\n+++ b/strands-py/tests/strands/models/test_openai.py\n@@ -2335,9 +2335,8 @@ class TestOpenAIModelBedrockMantleConfig:\n     @pytest.mark.parametrize(\n         \"model_id\",\n         [\n-            # Cross-Region inference profiles are the only way to reach the OpenAI GPT\n-            # models on bedrock-runtime, and bedrock-mantle serves neither them nor\n-            # in-Region ids for those models.\n+            # bedrock-runtime serves the OpenAI GPT models only through cross-Region\n+            # inference profiles, which bedrock-mantle does not accept.\n             \"global.openai.gpt-5.6-luna\",\n             \"us.openai.gpt-5.6-sol\",\n             \"us-gov.openai.gpt-5.6-terra\",\ndiff --git a/strands-py/tests/strands/models/test_openai_responses.py b/strands-py/tests/strands/models/test_openai_responses.py\nindex bb5b31e..2455f72 100644\n--- a/strands-py/tests/strands/models/test_openai_responses.py\n+++ b/strands-py/tests/strands/models/test_openai_responses.py\n@@ -2158,9 +2158,8 @@ class TestOpenAIResponsesModelBedrockMantleConfig:\n     @pytest.mark.parametrize(\n         \"model_id\",\n         [\n-            # Cross-Region inference profiles are the only way to reach the OpenAI GPT\n-            # models on bedrock-runtime, and bedrock-mantle serves neither them nor\n-            # in-Region ids for those models.\n+            # bedrock-runtime serves the OpenAI GPT models only through cross-Region\n+            # inference profiles, which bedrock-mantle does not accept.\n             \"global.openai.gpt-5.6-luna\",\n             \"us.openai.gpt-5.6-sol\",\n             \"us-gov.openai.gpt-5.6-terra\",\n"
+}
