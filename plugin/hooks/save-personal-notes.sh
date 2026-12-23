@@ -54,7 +54,6 @@ CONTENT_FILE="$(mktemp)"
 SCRATCH_DIR="$(mktemp -d)"
 cleanup() {
   git worktree remove --force "${SCRATCH_DIR}" 2>/dev/null || rm -rf "${SCRATCH_DIR}"
-  git branch -D __save-personal-notes-tmp > /dev/null 2>&1 || true
   rm -f "${CONTENT_FILE}"
 }
 trap cleanup EXIT
@@ -74,10 +73,9 @@ else
   ' "${CLAUDE_LOCAL_MD}" | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > "${CONTENT_FILE}"
 fi
 
-git branch -D __save-personal-notes-tmp > /dev/null 2>&1 || true
 # PERSONAL_NOTES_REFERENCE is shared across worktrees (unlike HEAD/index), so
 # this scratch worktree sees the fetch above.
-git worktree add -b __save-personal-notes-tmp "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}" --quiet
+git worktree add --detach "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}" --quiet
 
 mkdir -p "${SCRATCH_DIR}/$(dirname "${NOTES_PATH}")"
 cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${NOTES_PATH}"
