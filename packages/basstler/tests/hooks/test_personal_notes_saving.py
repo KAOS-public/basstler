@@ -48,6 +48,33 @@ def notes_saving_repository(scratch_repository: ScratchRepository) -> ScratchRep
     return scratch_repository
 
 
+# %% two sessions of one clone
+
+
+def test_notes_are_saved_while_another_save_is_pushing(
+    notes_saving_repository: ScratchRepository,
+):
+    """
+    A save that has not finished, or was cut off before it could clean up, does not stop
+    the next one.
+    """
+    notes = "- Open every pull request as a draft.\n"
+    notes_saving_repository.write(
+        relative_path=PersonalNotesPath.LOCAL_INSTRUCTIONS, content=notes
+    )
+
+    notes_saving_repository.run_save_twice_at_once(
+        script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name
+    )
+
+    assert (
+        notes_saving_repository.published_file(
+            path=ProjectLocation.PERSONAL_NOTES_DOCUMENT
+        )
+        == notes
+    )
+
+
 # %% first notes written beside what the session start generated
 
 
