@@ -12,7 +12,12 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
-from basstler.locations import FileSuffix, PluginLocation, ProjectLocation
+from basstler.locations import (
+    FileSuffix,
+    PluginLocation,
+    ProjectLocation,
+    WorktreeStateLocation,
+)
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
@@ -261,6 +266,148 @@ def test_changes_to_the_same_line_are_saved_only_once_joined(
     assert left_on_the_branch == "- Theirs.\n"
     assert saving.returncode == 0, saving.stderr
     assert document.saved(two_session_repository) == "- Ours and theirs.\n"
+
+
+def test_both_versions_of_a_line_outlive_the_next_session_start(
+    two_session_repository: ScratchRepository,
+):
+    """
+    This session's version is on no branch yet, so a copy of the file that holds it is
+    kept when the session start writes the file anew.
+    """
+    NOTES.save_from_another_session(two_session_repository, FIRST)
+    NOTES.start_session(two_session_repository)
+    NOTES.save_from_another_session(two_session_repository, "- Theirs.\n")
+    NOTES.edit(two_session_repository, "- Ours.\n")
+    stopped = NOTES.save(two_session_repository)
+    unsaved = NOTES.local_instructions(two_session_repository).read()
+
+    NOTES.start_session(two_session_repository)
+
+    (copy,) = (
+        two_session_repository.project_root
+        / ".git"
+        / WorktreeStateLocation.UNSAVED_LOCAL_INSTRUCTIONS
+    ).iterdir()
+    assert stopped.returncode == 1
+    assert "- Ours.\n" in unsaved
+    assert TextFile(path=copy).read() == unsaved
+    assert NOTES.text(two_session_repository) == "- Theirs.\n"
+
+
+def test_the_two_versions_are_shown_alike_whatever_conflicts_git_is_set_to_show(
+    two_session_repository: ScratchRepository,
+):
+    """
+    A setting that also shows the text both started from would add a line the check for
+    unjoined versions does not know.
+    """
+    shown = []
+    for style in ("merge", "diff3"):
+        two_session_repository.run_git("config", "merge.conflictStyle", style)
+        NOTES.save_from_another_session(two_session_repository, FIRST)
+        NOTES.start_session(two_session_repository)
+        NOTES.save_from_another_session(two_session_repository, "- Theirs.\n")
+        NOTES.edit(two_session_repository, "- Ours.\n")
+        assert NOTES.save(two_session_repository).returncode == 1
+        shown.append(NOTES.text(two_session_repository))
+
+    assert shown[0] == shown[1]
+
+
+def test_a_note_about_the_marker_of_a_version_is_saved(
+    two_session_repository: ScratchRepository,
+):
+    """
+    Only a line that is nothing but the marker stands for versions not joined yet.
+    """
+    NOTES.save_from_another_session(two_session_repository, FIRST)
+    NOTES.start_session(two_session_repository)
+    note = "<<<<<<< this session is what a save writes above our version.\n"
+    NOTES.edit(two_session_repository, note)
+
+    saving = NOTES.save(two_session_repository)
+
+    assert saving.returncode == 0, saving.stderr
+    assert NOTES.saved(two_session_repository) == note
+
+
+# %% a file with other line endings
+
+
+@either_section
+def test_a_file_whose_every_line_ends_another_way_is_saved_and_merged(
+    two_session_repository: ScratchRepository, document: SavedSection
+):
+    """
+    An editor may end every line with a carriage return too, which changes no text.
+    """
+    document.save_from_another_session(two_session_repository, FIRST + MIDDLE + LAST)
+    document.start_session(two_session_repository)
+    document.save_from_another_session(
+        two_session_repository, "- Theirs.\n" + MIDDLE + LAST
+    )
+    document.edit(two_session_repository, FIRST + MIDDLE + "- Ours.\n")
+    path = document.local_instructions(two_session_repository).path
+    path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+
+    saving = document.save(two_session_repository)
+
+    both = "- Theirs.\n" + MIDDLE + "- Ours.\n"
+    assert saving.returncode == 0, saving.stderr
+    assert document.saved(two_session_repository) == both
+    assert document.text(two_session_repository) == both
+
+
+# %% notes written without the section
+
+
+def test_a_file_written_anew_after_the_session_start_does_not_replace_the_notes(
+    two_session_repository: ScratchRepository,
+):
+    """
+    That the session start read the notes says nothing about a file without them.
+    """
+    NOTES.save_from_another_session(two_session_repository, FIRST)
+    NOTES.start_session(two_session_repository)
+    NOTES.local_instructions(two_session_repository).write(text="- A quick note.\n")
+
+    saving = NOTES.save(two_session_repository)
+
+    assert saving.returncode == 1
+    assert NOTES.saved(two_session_repository) == FIRST
+
+
+# %% progress from a file
+
+
+@pytest.mark.parametrize(
+    "ending",
+    [pytest.param("", id="no last line break"), pytest.param("\r\n", id="CRLF")],
+)
+@pytest.mark.parametrize("converted_by_git", ["false", "true"])
+def test_a_second_save_from_a_file_is_no_change_of_another_session(
+    two_session_repository: ScratchRepository,
+    tmp_path: Path,
+    ending: str,
+    converted_by_git: str,
+):
+    """
+    Another line ending makes no other text, so the file is saved and left as it is.
+    """
+    two_session_repository.run_git("config", "core.autocrlf", converted_by_git)
+    source = TextFile(path=tmp_path / "progress.md")
+    arguments = ("--branch", ScratchBranch.WORK, "--source", source.path.as_posix())
+    source.write(text=f"- Plan.{ending}")
+    first = PROGRESS.save(two_session_repository, *arguments)
+    latest = f"- Done.{ending}"
+    source.write(text=latest)
+
+    second = PROGRESS.save(two_session_repository, *arguments)
+
+    assert (first.returncode, second.returncode) == (0, 0), second.stderr
+    assert source.path.read_bytes().decode() == latest
+    assert PROGRESS.saved(two_session_repository) == "- Done.\n"
 
 
 # %% progress the session never read
