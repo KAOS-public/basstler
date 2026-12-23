@@ -1,0 +1,96 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 142449,
+  "total_cost_usd": 0.2043361,
+  "usage": {
+   "input_tokens": 12,
+   "cache_creation_input_tokens": 32088,
+   "cache_read_input_tokens": 119401,
+   "output_tokens": 6402,
+   "output_tokens_details": {
+    "thinking_tokens": 3516
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 32088,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 236,
+     "cache_read_input_tokens": 38388,
+     "cache_creation_input_tokens": 454,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 454
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "I fixed three bugs: lazy adapters overrode `configure_mtls_channel` in `AuthorizedSession` (including on its rotation retry), `bytes` URLs to mTLS hosts broke, and `http://` URLs loaded the certificate.\nI added two tests; the full `tests/` run gives 1863 passed and 7 skipped. Changes are uncommitted.\nStill open: a long-lived standalone `Request` keeps its first certificate after rotation, so consider a follow-up.\nYour commit body also repeats the title with a typo (`ix(auth)`); delete that line when you amend.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git show HEAD -- . ':!*/tests*' && ls; ls packages/google-auth; cat AGENTS.md 2>/dev/null | head -60"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/packages/google-auth && cat google/auth/transport/requests.py; grep -n \"def is_mtls_endpoint\" -B3 -A30 google/auth/transport/_mtls_helper.py; grep -n \"def check_use_client_cert\\b\\|def get_client_cert_and_key\\|def check_use_client_cert_for\\|def check_parameters\" -A60 google/auth/transport/_mtls_helper.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -rn \"Request()\\|deepcopy\\|_MutualTlsAdapter\\|mount(\\|\\.adapters\\b\\|is_mtls_endpoint\\|_is_mtls\\|auth_request.session\\|_auth_request\" google/ | grep -v \"\\.pyc\" | head -60; git show HEAD -- tests; pip list 2>/dev/null | grep -i \"requests\\|urllib3\\|OpenSSL\"; cat ../../AGENT_WORKFLOW.md | head -50"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 225,720p google/auth/transport/requests.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -n \"def is_mtls_endpoint\" -B3 -A30 google/auth/transport/_mtls_helper.py; for f in check_use_client_cert get_client_cert_and_key get_client_ssl_credentials; do grep -n \"^def $f\\b\" -A55 google/auth/transport/_mtls_helper.py; done; sed -n 160,200p google/auth/compute_engine/_metadata.py; sed -n 395,450p google/auth/_regional_access_boundary_utils.py; sed -n 45,65p google/auth/_refresh_worker.py; python -m pytest -q tests/transport/test_requests.py 2>&1 | tail -5"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/fix.py <<'EOF'\np=\"google/auth/transport/requests.py\"\ns=open(p).read()\ndef rep(a,b):\n    global s\n    assert s.count(a)==1,a\n    s=s.replace(a,b)\nrep('''        if not _mtls_helper.is_mtls_endpoint(url):\n            return\n''','''        if not _mtls_helper.is_mtls_endpoint(url):\n            return\n        if isinstance(url, bytes):\n            url = url.decode(\"utf-8\")\n''')\nrep('''        parsed = urllib_parse.urlparse(url)\n        prefix''','''        parsed = urllib_parse.urlparse(url)\n        if parsed.scheme != \"https\":\n            return\n        prefix''')\nrep('''    def __call__(\n        self,\n        url,\n        method=\"GET\",''','''    def _reset_mtls(self):\n        \"\"\"Removes the lazily mounted mutual TLS adapter, if any.\n\n        The per-origin mounts take precedence over an adapter mounted on\n        \"https://\", so they must be removed when that one is reconfigured.\n        \"\"\"\n        with self._mtls_lock:\n            if self._mtls_adapter is not None:\n                self.session.adapters = collections.OrderedDict(\n                    (prefix, adapter)\n                    for prefix, adapter in self.session.adapters.items()\n                    if adapter is not self._mtls_adapter\n                )\n                self._mtls_adapter.close()\n                self._mtls_adapter = None\n            self._mtls_unavailable = False\n\n    def __call__(\n        self,\n        url,\n        method=\"GET\",''')\nrep('''                old_auth_adapter.close()\n\n        self._is_mtls = is_mtls''','''                old_auth_adapter.close()\n\n            # Drop any per-origin adapter still holding the previous certificate.\n            self._auth_request._reset_mtls()\n\n        self._is_mtls = is_mtls''')\nopen(p,\"w\").write(s)\n\np=\"tests/transport/test_requests.py\"\ns=open(p).read()\nrep('''    @pytest.mark.parametrize(\"use_cert,has_cert\", [(False, True), (True, False)])''','''    @mock.patch.object(requests.adapters.HTTPAdapter, \"send\", autospec=True)\n    def test_mtls_bytes_url_and_plain_http(self, mock_send, workload_cert_config):\n        mock_send.return_value = make_response()\n        request = google.auth.transport.requests.Request(requests.Session())\n\n        request(\"http://iamcredentials.mtls.googleapis.com/v1/token\")\n        assert request._mtls_adapter is None\n\n        request(b\"https://iamcredentials.mtls.googleapis.com/v1/token\")\n        assert mock_send.call_args.args[0] is request._mtls_adapter\n\n    @pytest.mark.parametrize(\"use_cert,has_cert\", [(False, True), (True, False)])''')\nrep('''class TestTimeoutGuard(object):''','''@mock.patch.object(requests.adapters.HTTPAdapter, \"send\", autospec=True)\ndef test_configure_mtls_channel_replaces_lazy_mtls_adapter(\n    mock_send, workload_cert_config\n):\n    mock_send.return_value = make_response()\n    authed_session = google.auth.transport.requests.AuthorizedSession(mock.Mock())\n    url = \"https://iamcredentials.mtls.googleapis.com/v1/token\"\n    authed_session._auth_request(url)\n    lazy_adapter = authed_session._auth_request._mtls_adapter\n    assert lazy_adapter is not None\n\n    authed_session.configure_mtls_channel(\n        lambda: (pytest.public_cert_bytes, pytest.private_key_bytes)\n    )\n    authed_session._auth_request(url)\n\n    auth_session = authed_session._auth_request_session\n    assert mock_send.call_args.args[0] is auth_session.adapters[\"https://\"]\n    assert lazy_adapter not in auth_session.adapters.values()\n\n\nclass TestTimeoutGuard(object):''')\nopen(p,\"w\").write(s)\nEOF\npython /tmp/fix.py && python -m pytest -q tests/transport/test_requests.py 2>&1 | tail -3; python -m pytest -q tests -n 4 2>&1 | tail -8; git status --short; black --check google tests; flake8 google/auth/transport/requests.py tests/transport/test_requests.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "timeout 500 python -m pytest -q -p no:cacheprovider tests 2>&1 | tail -8; git status --short",
+    "timeout": 600000
+   }
+  }
+ ],
+ "seconds": 143.2,
+ "case": "google-cloud-python-18486",
+ "arm": "R",
+ "edits": "diff --git a/packages/google-auth/google/auth/transport/requests.py b/packages/google-auth/google/auth/transport/requests.py\nindex 91006e66..513e6006 100644\n--- a/packages/google-auth/google/auth/transport/requests.py\n+++ b/packages/google-auth/google/auth/transport/requests.py\n@@ -176,11 +176,15 @@ class Request(transport.Request):\n         \"\"\"\n         if not _mtls_helper.is_mtls_endpoint(url):\n             return\n+        if isinstance(url, bytes):\n+            url = url.decode(\"utf-8\")\n \n         # Mount on the specific origin rather than globally on \"https://\" so client\n         # certificates are not sent to other hosts sharing this session. The trailing\n         # slash prevents requests' startswith() matching from matching lookalike domains.\n         parsed = urllib_parse.urlparse(url)\n+        if parsed.scheme != \"https\":\n+            return\n         prefix = f\"{parsed.scheme}://{parsed.netloc.lower()}/\"\n         with self._mtls_lock:\n             session_adapter = self.session.get_adapter(url if parsed.path else prefix)\n@@ -229,6 +233,23 @@ class Request(transport.Request):\n                 )\n             )\n \n+    def _reset_mtls(self):\n+        \"\"\"Removes the lazily mounted mutual TLS adapter, if any.\n+\n+        The per-origin mounts take precedence over an adapter mounted on\n+        \"https://\", so they must be removed when that one is reconfigured.\n+        \"\"\"\n+        with self._mtls_lock:\n+            if self._mtls_adapter is not None:\n+                self.session.adapters = collections.OrderedDict(\n+                    (prefix, adapter)\n+                    for prefix, adapter in self.session.adapters.items()\n+                    if adapter is not self._mtls_adapter\n+                )\n+                self._mtls_adapter.close()\n+                self._mtls_adapter = None\n+            self._mtls_unavailable = False\n+\n     def __call__(\n         self,\n         url,\n@@ -646,6 +667,9 @@ class AuthorizedSession(requests.Session):\n             ):\n                 old_auth_adapter.close()\n \n+            # Drop any per-origin adapter still holding the previous certificate.\n+            self._auth_request._reset_mtls()\n+\n         self._is_mtls = is_mtls\n         if is_mtls:\n             self._cached_cert = cert\ndiff --git a/packages/google-auth/tests/transport/test_requests.py b/packages/google-auth/tests/transport/test_requests.py\nindex 1d15ab16..058a9f4f 100644\n--- a/packages/google-auth/tests/transport/test_requests.py\n+++ b/packages/google-auth/tests/transport/test_requests.py\n@@ -167,6 +167,17 @@ class TestRequestResponse(compliance.RequestResponseTests):\n             is custom_adapter\n         )\n \n+    @mock.patch.object(requests.adapters.HTTPAdapter, \"send\", autospec=True)\n+    def test_mtls_bytes_url_and_plain_http(self, mock_send, workload_cert_config):\n+        mock_send.return_value = make_response()\n+        request = google.auth.transport.requests.Request(requests.Session())\n+\n+        request(\"http://iamcredentials.mtls.googleapis.com/v1/token\")\n+        assert request._mtls_adapter is None\n+\n+        request(b\"https://iamcredentials.mtls.googleapis.com/v1/token\")\n+        assert mock_send.call_args.args[0] is request._mtls_adapter\n+\n     @pytest.mark.parametrize(\"use_cert,has_cert\", [(False, True), (True, False)])\n     @mock.patch.object(requests.adapters.HTTPAdapter, \"send\", autospec=True)\n     @mock.patch.object(google.auth.transport._mtls_helper, \"get_client_cert_and_key\")\n@@ -250,6 +261,27 @@ class TestRequestResponse(compliance.RequestResponseTests):\n         assert mock_send.call_args_list[1].args[0] is copied_request._mtls_adapter\n \n \n+@mock.patch.object(requests.adapters.HTTPAdapter, \"send\", autospec=True)\n+def test_configure_mtls_channel_replaces_lazy_mtls_adapter(\n+    mock_send, workload_cert_config\n+):\n+    mock_send.return_value = make_response()\n+    authed_session = google.auth.transport.requests.AuthorizedSession(mock.Mock())\n+    url = \"https://iamcredentials.mtls.googleapis.com/v1/token\"\n+    authed_session._auth_request(url)\n+    lazy_adapter = authed_session._auth_request._mtls_adapter\n+    assert lazy_adapter is not None\n+\n+    authed_session.configure_mtls_channel(\n+        lambda: (pytest.public_cert_bytes, pytest.private_key_bytes)\n+    )\n+    authed_session._auth_request(url)\n+\n+    auth_session = authed_session._auth_request_session\n+    assert mock_send.call_args.args[0] is auth_session.adapters[\"https://\"]\n+    assert lazy_adapter not in auth_session.adapters.values()\n+\n+\n class TestTimeoutGuard(object):\n     def make_guard(self, *args, **kwargs):\n         return google.auth.transport.requests.TimeoutGuard(*args, **kwargs)\n"
+}
