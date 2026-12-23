@@ -254,6 +254,12 @@ class DatasetLocation(PathEnumeration):
     the push it runs for.
     """
 
+    SECOND_SAVE_HOOK = DIRECTORY / "second-save-pre-push.sh"
+    """
+    A pre-push hook that runs the saving script again while the first save pushes, as
+    another session of the same clone does.
+    """
+
     REJECTING_PRE_COMMIT_HOOK = DIRECTORY / "rejecting-pre-commit.sh"
     """
     A pre-commit hook that rejects every commit, as a project's checks do on a branch

@@ -16,7 +16,8 @@ experiment:
 ```
 
 A save refuses a verdict whose `depends_on` names no experiment, an `experiment` that lists no
-question, and a `verdict` that is not `true` or `false`.
+question, and a `verdict` that is not `true` or `false`. A verdict already saved keeps its mark
+once its experiment has landed and is no longer in its `depends_on`.
 
 A `<plan-id>/*` entry is ready once every item that plan holds and has not deferred is: done,
 merged, or its pull request out of draft. A plan whose items all landed counts as ready; one

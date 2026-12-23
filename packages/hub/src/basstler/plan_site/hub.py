@@ -313,21 +313,48 @@ class PlanHub:
         :return: *notes_repository*, then every other repository the registry's hub
             file lists.
         """
-        # Only the registry's copy lists every repository; this one names the registry.
         own_copy = cls.from_yaml(
             text=notes_branch.read_latest(path=SiteProjectLocation.PLAN_HUB)
         )
         if own_copy is None:
             return [notes_repository]
-        hub = (
-            cls.from_registry(
-                registry=Repository.parse(text=own_copy.registry),
+        return [
+            notes_repository,
+            *own_copy.other_published_repositories(
+                notes_repository=notes_repository,
+                notes_branch_name=notes_branch.name,
                 remote_root=remote_root,
-            )
-            or own_copy
+            ),
+        ]
+
+    def other_published_repositories(
+        self,
+        *,
+        notes_repository: Repository,
+        notes_branch_name: str,
+        remote_root: str = GitHubAddress.WEB,
+    ) -> list[Repository]:
+        """
+        :param notes_repository: The repository whose notes hold this copy.
+        :param notes_branch_name: The branch they are on.
+        :param remote_root: Where the registry is fetched from, as
+            :meth:`Repository.clone_url_under` takes it.
+        :return: Every repository but *notes_repository* the registry's hub file lists.
+        :raises RegistryUnreadableError: If the registry is another repository whose
+            notes branch cannot be fetched.
+        """
+        registry = Repository.parse(text=self.registry)
+        is_the_registry_s_copy = (
+            registry == notes_repository
+            and notes_branch_name == PersonalNotesSetting.BRANCH.default
         )
-        listed = [Repository.parse(text=name) for name in hub.repositories]
-        return list(dict.fromkeys([notes_repository, *listed]))
+        hub = (
+            self
+            if is_the_registry_s_copy
+            else self.from_registry(registry=registry, remote_root=remote_root) or self
+        )
+        listed = dict.fromkeys(Repository.parse(text=name) for name in hub.repositories)
+        return [repository for repository in listed if repository != notes_repository]
 
     def register(self, *, repository: str) -> bool:
         """

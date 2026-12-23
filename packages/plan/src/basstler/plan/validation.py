@@ -6,7 +6,7 @@ every :class:`~basstler.plan.exceptions.ValidationProblem` it carries at once.
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cached_property
 from typing import Any
 
@@ -313,6 +313,17 @@ class PlanValidator:
             self.saved_item_identifiers is not None
             and item_identifier not in self.saved_item_identifiers
         )
+
+    @cached_property
+    def of_saved_copy(self) -> PlanValidator | None:
+        """
+        The validator of the plan as :attr:`plan_directory` holds it, ``None`` when it
+        holds none.
+        """
+        if self.plan_directory is None or not isinstance(self.plan_id, str):
+            return None
+        saved = self.plan_directory.manifest(plan_id=self.plan_id)
+        return None if saved is None else replace(self, manifest=saved.content)
 
     def item_problems(self, *, item: dict[str, Any]) -> list[ValidationProblem]:
         """
