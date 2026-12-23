@@ -114,7 +114,7 @@ class BatchCheck:
                     dropped=dropped,
                     unexplained_probes=finding.probes,
                 )
-            dropped.append(self.drop_culprit(checked=checked, finding=finding))
+            dropped.append(self.drop_culprit(batch=batch, finding=finding))
             waiting.remove(finding.culprit.head)
 
     def check(self, *, batch: MergedBatch) -> CheckedBatch:
@@ -135,19 +135,23 @@ class BatchCheck:
 
     @staticmethod
     def drop_culprit(
-        *, checked: CheckedBatch, finding: SearchFinding
+        *, batch: MergedBatch, finding: SearchFinding
     ) -> DroppedPullRequest:
         """
-        :return: The culprit found in *checked*, with what shows it.
+        :return: The culprit found in *batch*, with what shows it.
         """
-        position = checked.batch.members.index(finding.culprit)
+        position = batch.members.index(finding.culprit)
+        first_failing_probe = next(
+            probe for probe in finding.probes if probe.member_count == position + 1
+        )
         return DroppedPullRequest(
             head=finding.culprit.head,
             merged_before=tuple(
-                member.head.pull_request_number
-                for member in checked.batch.members[:position]
+                member.head.pull_request_number for member in batch.members[:position]
             ),
-            failed_steps=tuple(result for _, result in checked.failed),
+            failed_steps=tuple(
+                result for result in first_failing_probe.steps if not result.passed
+            ),
             probes=finding.probes,
         )
 

@@ -1,0 +1,97 @@
+{
+ "base_branch_name": "main",
+ "base": {
+  "object_hash": "30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0"
+ },
+ "result": {
+  "object_hash": "c737b5a1f46cca03e1541a461e90fe54649a1bc5"
+ },
+ "result_tree": "8a959eff5461e8cec2e12c3c1e27e8c822d3da9a",
+ "verdict": "passed",
+ "steps": [
+  {
+   "step": "true",
+   "exit_status": 0,
+   "seconds": 0.0
+  }
+ ],
+ "landed": [
+  {
+   "object_hash": "f92fe58d938bc6b04a60e048b7d59713750f0d49",
+   "pull_request_number": 561
+  },
+  {
+   "object_hash": "3a5b3e1b9b1b67187127632dc544cac850405b77",
+   "pull_request_number": 569
+  },
+  {
+   "object_hash": "e6cc216fed3bec1d0ad53e3b4f0074617c48cf92",
+   "pull_request_number": 578
+  },
+  {
+   "object_hash": "dc3f3ada22dbd87a25d815c5a4d85f4033573247",
+   "pull_request_number": 581
+  },
+  {
+   "object_hash": "5ddd56eb13ec13bcc9c931eab57e135cfe68a59d",
+   "pull_request_number": 586
+  },
+  {
+   "object_hash": "515cad5ea37ea73aec29d3ac9cf31be7a01feba7",
+   "pull_request_number": 587
+  },
+  {
+   "object_hash": "4baab5d697cd198c6dbe0e89afe2b7e49b12f2ea",
+   "pull_request_number": 588
+  },
+  {
+   "object_hash": "539d13e27eb80c7edd2c1b5b899354f75a93add2",
+   "pull_request_number": 589
+  },
+  {
+   "object_hash": "f99d53846e568063ee1b6671eb20065af7dd5953",
+   "pull_request_number": 590
+  },
+  {
+   "object_hash": "0d6bd5bf5644aaa6155d8e03be7ea7c346a2df74",
+   "pull_request_number": 591
+  },
+  {
+   "object_hash": "3d28387c6545f78ac3ea1f1489996cc42fcc4eb6",
+   "pull_request_number": 592
+  },
+  {
+   "object_hash": "1ca08f874ac549603d119e416c55dcaea919e98a",
+   "pull_request_number": 593
+  },
+  {
+   "object_hash": "a63edbc7faa6a29419bfd2a82b04c7f6f6e1a972",
+   "pull_request_number": 594
+  },
+  {
+   "object_hash": "80c02c1e058f394e5ea035577051cb06cbc994f7",
+   "pull_request_number": 596
+  },
+  {
+   "object_hash": "a0b80ce02b9d9c532413522f51cf4ee2c1a0c8eb",
+   "pull_request_number": 606
+  },
+  {
+   "object_hash": "a61cbf3fde8139b900c27200d10dc2938558f2d2",
+   "pull_request_number": 609
+  }
+ ],
+ "dropped": [],
+ "conflicting": [
+  {
+   "head": {
+    "object_hash": "c650655094f163f2706c29b293f9db036877fe9c",
+    "pull_request_number": 607
+   },
+   "conflicted_paths": [
+    "packages/hub/tests/conftest.py"
+   ]
+  }
+ ],
+ "unexplained_probes": []
+}

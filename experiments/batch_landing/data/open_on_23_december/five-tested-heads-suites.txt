@@ -1,0 +1,23 @@
+started 2026-12-23T08:55:34Z load 15.25 14.12 12.33 17/346 30063
+E       assert 20030 <= <SkillDocumentLimit.DOCUMENT_LENGTH: 20000>
+FAILED packages/basstler/tests/skills/test_skill_document_sizes.py::test_no_skill_document_is_over_its_length[setup-personal-notes/SKILL.md]
+1 failed, 1732 passed, 1 skipped in 3732.61s (1:02:12)
+8 passed in 147.69s (0:02:27)
+499 passed in 19.61s
+63 passed in 17.79s
+511 passed in 35.53s
+898 passed, 6 skipped in 186.62s (0:03:06)
+327 passed, 2 skipped in 40.98s
+E   TypeError: CloudSession.__init__() takes 1 positional argument but 2 were given
+E   TypeError: CloudSession.__init__() takes 1 positional argument but 2 were given
+ERROR packages/orchestration/tests/orchestration/test_item_session.py - TypeE...
+ERROR packages/orchestration/tests/orchestration/test_item_session.py - TypeE...
+42 passed, 2 errors in 11.02s
+4 passed in 2.15s
+686 passed in 30.28s
+128 passed, 1 skipped in 6.77s
+195 passed in 16.60s
+238 passed in 19.54s
+311 passed in 102.17s (0:01:42)
+455 passed in 143.79s (0:02:23)
+41 passed in 7.45s

@@ -1,0 +1,49 @@
+passed: #561, #569, #578, #581, #586, #587, #588, #589, #590, #591, #592, #593, #594, #596, #606, #609 on main at 30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0
+  merged as c737b5a1f46cca03e1541a461e90fe54649a1bc5, tree 8a959eff5461e8cec2e12c3c1e27e8c822d3da9a
+  step true: exit 0 after 0 s
+  left out #607: conflicts in packages/hub/tests/conftest.py
+Recorded in case-work/.git/basstler/landing-record.json
+exit 3
+== from this tree to the landed one
+ packages/git/tests/conftest.py                     |  2 +
+ packages/github/tests/conftest.py                  |  2 +
+ packages/hub/tests/conftest.py                     |  2 +
+ packages/hub/tests/plan_site/test_publication.py   | 25 ++++++-
+ packages/plan/tests/conftest.py                    |  2 +
+ packages/stack/tests/conftest.py                   |  2 +
+ test_support/basstler_testing/fork_checkout.py     | 46 +++++++++++++
+ .../basstler_testing/repository_fixtures.py        | 21 +++++-
+ .../basstler_testing/test_fork_checkout.py         | 78 ++++++++++++++++++++++
+ 9 files changed, 175 insertions(+), 5 deletions(-)
+== the same after merging the one left out, its conflict left as git writes it
+diff --git a/packages/hub/tests/conftest.py b/packages/hub/tests/conftest.py
+index 3c4cde57e..ce83808e2 100644
+--- a/packages/hub/tests/conftest.py
++++ b/packages/hub/tests/conftest.py
+@@ -15,11 +15,8 @@ from basstler_testing.fixtures import (
+ from basstler_testing.notes_fixtures import git_calls, notes_repository
+ from basstler_testing.repository_fixtures import (
+     fork_checkout,
+-<<<<<<< c737b5a1f46cca03e1541a461e90fe54649a1bc5
+-    scratch_repository,
+-=======
+     fork_checkout_original,
+->>>>>>> c650655094f163f2706c29b293f9db036877fe9c
++    scratch_repository,
+ )
+ 
+ # %% the fixtures pytest finds here
+@@ -28,12 +25,9 @@ __all__ = [
+     "browser",
+     "browser_page",
+     "fork_checkout",
+-<<<<<<< c737b5a1f46cca03e1541a461e90fe54649a1bc5
++    "fork_checkout_original",
+     "git_calls",
+     "notes_repository",
+-=======
+-    "fork_checkout_original",
+->>>>>>> c650655094f163f2706c29b293f9db036877fe9c
+     "package_environment_of_the_suite",
+     "python3_directory",
+     "scratch_repository",

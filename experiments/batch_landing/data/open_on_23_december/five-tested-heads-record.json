@@ -1,0 +1,173 @@
+{
+ "base_branch_name": "main",
+ "base": {
+  "object_hash": "f5622eafe2d728d18bdaadb458cf2bca61564c58"
+ },
+ "result": {
+  "object_hash": "3d9b3e41b361b0edc900b0c110a0bea1baae16c0"
+ },
+ "result_tree": "b90b0493fc3e835004f1fa93c1e109f89a8a1a07",
+ "verdict": "passed",
+ "steps": [
+  {
+   "step": "experiments/batch_landing/test_file.sh basstler packages/basstler/tests/skills/test_skill_document_sizes.py",
+   "exit_status": 0,
+   "seconds": 3.5
+  },
+  {
+   "step": "experiments/batch_landing/test_file.sh basstler-orchestration packages/orchestration/tests/orchestration/test_item_session.py",
+   "exit_status": 0,
+   "seconds": 0.0
+  }
+ ],
+ "landed": [
+  {
+   "object_hash": "fb37dbe7e221470a99bf7dbc09db27282cb33727",
+   "pull_request_number": 486
+  },
+  {
+   "object_hash": "627a78005d73ba29948c61484d6e17e7f812ea9e",
+   "pull_request_number": 500
+  },
+  {
+   "object_hash": "17c87f9739d96e2a44e3b6fce2e8a0ae3618b426",
+   "pull_request_number": 543
+  }
+ ],
+ "dropped": [
+  {
+   "head": {
+    "object_hash": "b34d898a8e86f40359e491bab0ce37772cb79db4",
+    "pull_request_number": 454
+   },
+   "merged_before": [],
+   "failed_steps": [
+    {
+     "step": "experiments/batch_landing/test_file.sh basstler-orchestration packages/orchestration/tests/orchestration/test_item_session.py",
+     "exit_status": 2,
+     "seconds": 1.8
+    }
+   ],
+   "probes": [
+    {
+     "member_count": 5,
+     "steps": [
+      {
+       "step": "experiments/batch_landing/test_file.sh basstler packages/basstler/tests/skills/test_skill_document_sizes.py",
+       "exit_status": 1,
+       "seconds": 1.1
+      },
+      {
+       "step": "experiments/batch_landing/test_file.sh basstler-orchestration packages/orchestration/tests/orchestration/test_item_session.py",
+       "exit_status": 2,
+       "seconds": 1.3
+      }
+     ]
+    },
+    {
+     "member_count": 2,
+     "steps": [
+      {
+       "step": "experiments/batch_landing/test_file.sh basstler packages/basstler/tests/skills/test_skill_document_sizes.py",
+       "exit_status": 1,
+       "seconds": 2.3
+      },
+      {
+       "step": "experiments/batch_landing/test_file.sh basstler-orchestration packages/orchestration/tests/orchestration/test_item_session.py",
+       "exit_status": 2,
+       "seconds": 1.3
+      }
+     ]
+    },
+    {
+     "member_count": 1,
+     "steps": [
+      {
+       "step": "experiments/batch_landing/test_file.sh basstler packages/basstler/tests/skills/test_skill_document_sizes.py",
+       "exit_status": 0,
+       "seconds": 1.0
+      },
+      {
+       "step": "experiments/batch_landing/test_file.sh basstler-orchestration packages/orchestration/tests/orchestration/test_item_session.py",
+       "exit_status": 2,
+       "seconds": 1.8
+      }
+     ]
+    },
+    {
+     "member_count": 0,
+     "steps": [
+      {
+       "step": "experiments/batch_landing/test_file.sh basstler packages/basstler/tests/skills/test_skill_document_sizes.py",
+       "exit_status": 0,
+       "seconds": 1.7
+      },
+      {
+       "step": "experiments/batch_landing/test_file.sh basstler-orchestration packages/orchestration/tests/orchestration/test_item_session.py",
+       "exit_status": 0,
+       "seconds": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "head": {
+    "object_hash": "2bd758019ec96fa9b7b0c322a165702583e7f020",
+    "pull_request_number": 480
+   },
+   "merged_before": [],
+   "failed_steps": [
+    {
+     "step": "experiments/batch_landing/test_file.sh basstler packages/basstler/tests/skills/test_skill_document_sizes.py",
+     "exit_status": 1,
+     "seconds": 2.5
+    }
+   ],
+   "probes": [
+    {
+     "member_count": 4,
+     "steps": [
+      {
+       "step": "experiments/batch_landing/test_file.sh basstler packages/basstler/tests/skills/test_skill_document_sizes.py",
+       "exit_status": 1,
+       "seconds": 0.9
+      }
+     ]
+    },
+    {
+     "member_count": 2,
+     "steps": [
+      {
+       "step": "experiments/batch_landing/test_file.sh basstler packages/basstler/tests/skills/test_skill_document_sizes.py",
+       "exit_status": 1,
+       "seconds": 1.0
+      }
+     ]
+    },
+    {
+     "member_count": 1,
+     "steps": [
+      {
+       "step": "experiments/batch_landing/test_file.sh basstler packages/basstler/tests/skills/test_skill_document_sizes.py",
+       "exit_status": 1,
+       "seconds": 2.5
+      }
+     ]
+    },
+    {
+     "member_count": 0,
+     "steps": [
+      {
+       "step": "experiments/batch_landing/test_file.sh basstler packages/basstler/tests/skills/test_skill_document_sizes.py",
+       "exit_status": 0,
+       "seconds": 1.0
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "conflicting": [],
+ "unexplained_probes": []
+}

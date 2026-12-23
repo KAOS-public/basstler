@@ -1,6 +1,0 @@
-commit	workflow	event	status	conclusion	started	ended_or_updated
-52c8e10a6	Windows tests of a pull request	pull_request	completed	cancelled	2026-12-23T09:04:00Z	2026-12-23T09:04:28Z
-52c8e10a6	Windows tests of a pull request	pull_request	completed	skipped	2026-12-23T08:36:47Z	2026-12-23T08:36:49Z
-52c8e10a6	Windows setup	pull_request	completed	success	2026-12-23T08:36:47Z	2026-12-23T08:39:33Z
-52c8e10a6	Tests	pull_request	completed	success	2026-12-23T08:36:47Z	2026-12-23T09:00:27Z
-52c8e10a6	Windows tests	workflow_dispatch	completed	success	2026-12-23T08:36:47Z	2026-12-23T09:03:15Z

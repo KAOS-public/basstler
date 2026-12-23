@@ -1,5 +1,5 @@
 passed: #555, #556, #557, #558, #562, #564, #565, #566, #567, #568, #571, #572, #574, #575, #576, #577 on main at f5622eafe2d728d18bdaadb458cf2bca61564c58
-  merged as cceba445999385d971edf23655d201cbae2d215f, tree 5f2b196f208ae21ce08381fe8dcccd511dea8439
+  merged as 42579b2c323619d3744ab5aae525df486cbf500d, tree 5f2b196f208ae21ce08381fe8dcccd511dea8439
   step true: exit 0 after 0 s
   left out #563: conflicts in packages/git/src/basstler/git/command_options.py
 Recorded in case-work/.git/basstler/landing-record.json
@@ -9,16 +9,16 @@ exit 3
  .../plan/src/basstler/plan/check_scope_overlap.py  | 13 +++++--
  .../plan/tests/plan/test_check_scope_overlap.py    | 45 ++++++++++++++++++++++
  3 files changed, 59 insertions(+), 4 deletions(-)
-== the same after merging 563 as well, its conflict left as git writes it
+== the same after merging the one left out, its conflict left as git writes it
 diff --git a/packages/git/src/basstler/git/command_options.py b/packages/git/src/basstler/git/command_options.py
-index 8112b6315..42da3e65d 100644
+index 20c047ab7..42da3e65d 100644
 --- a/packages/git/src/basstler/git/command_options.py
 +++ b/packages/git/src/basstler/git/command_options.py
 @@ -132,15 +132,14 @@ class GitOption(StrEnum):
      Pairs a deleted and an added file as one renamed file.
      """
  
--<<<<<<< cceba445999385d971edf23655d201cbae2d215f
+-<<<<<<< 42579b2c323619d3744ab5aae525df486cbf500d
      FILE = "--file"
      """
      Reads the configuration from the file named, not from the clone's own.
@@ -28,7 +28,7 @@ index 8112b6315..42da3e65d 100644
      NO_RENAMES = "--no-renames"
      """
      Lists a renamed file as one deleted and one added.
-->>>>>>> 0fb2feffd
+->>>>>>> 0fb2feffdd4d2312f20216b78dc86116b44760cc
      """
  
      FIRST_PARENT = "--first-parent"

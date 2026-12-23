@@ -64,6 +64,28 @@ class StepFailingOnce(CheckStep):
 
 
 @dataclass(frozen=True, kw_only=True)
+class StepRefusingFile(CheckStep):
+    """
+    A step that fails on a checkout holding one file.
+    """
+
+    file_name: str
+    """
+    The file.
+    """
+
+    @property
+    def name(self) -> str:
+        return f"no {self.file_name}"
+
+    def applies_in(self, *, checkout: Path) -> bool:
+        return True
+
+    def exit_status_in(self, *, checkout: Path) -> int:
+        return int((checkout / self.file_name).exists())
+
+
+@dataclass(frozen=True, kw_only=True)
 class ChosenSteps(StepChoice):
     """
     The same steps for every batch.
@@ -183,6 +205,26 @@ def test_two_culprits_are_both_dropped(example_hub: ExampleHub, tmp_path: Path):
     assert record.verdict is BatchVerdict.PASSED
     assert {dropped.head.pull_request_number for dropped in record.dropped} == {2, 4}
     assert landed_numbers(record) == [1, 3]
+
+
+def test_each_culprit_is_named_with_the_steps_it_fails(
+    example_hub: ExampleHub, tmp_path: Path
+):
+    """
+    What another pull request of the same batch breaks is not laid at its door.
+    """
+    notes, licence = (
+        StepRefusingFile(file_name="notes.py"),
+        StepRefusingFile(file_name="licence.py"),
+    )
+
+    record = check_batch(
+        example_hub, tmp_path, HARMLESS, ChosenSteps(steps=(notes, licence))
+    )
+
+    assert [
+        [result.step for result in dropped.failed_steps] for dropped in record.dropped
+    ] == [[notes.name], [licence.name]]
 
 
 def test_a_failing_base_blames_no_pull_request(example_hub: ExampleHub, tmp_path: Path):

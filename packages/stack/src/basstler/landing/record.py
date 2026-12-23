@@ -70,7 +70,7 @@ class DroppedPullRequest(ValidatedJSONModel):
 
     failed_steps: tuple[StepResult, ...]
     """
-    The steps that failed on the batch holding it.
+    The steps that failed once it was merged.
     """
 
     probes: tuple[Probe, ...]

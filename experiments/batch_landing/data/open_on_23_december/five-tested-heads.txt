@@ -1,0 +1,12 @@
+passed: #486, #500, #543 on main at f5622eafe2d728d18bdaadb458cf2bca61564c58
+  merged as 3d9b3e41b361b0edc900b0c110a0bea1baae16c0, tree b90b0493fc3e835004f1fa93c1e109f89a8a1a07
+  step experiments/batch_landing/test_file.sh basstler packages/basstler/tests/skills/test_skill_document_sizes.py: exit 0 after 3.5 s
+  step experiments/batch_landing/test_file.sh basstler-orchestration packages/orchestration/tests/orchestration/test_item_session.py: exit 0 after 0 s
+  dropped #454: experiments/batch_landing/test_file.sh basstler-orchestration packages/orchestration/tests/orchestration/test_item_session.py fails with it on top of the base alone, found in 4 further runs
+  dropped #480: experiments/batch_landing/test_file.sh basstler packages/basstler/tests/skills/test_skill_document_sizes.py fails with it on top of the base alone, found in 4 further runs
+Recorded in five-work/.git/basstler/landing-record.json
+
+real	0m46.342s
+user	0m28.451s
+sys	0m3.228s
+exit 3
