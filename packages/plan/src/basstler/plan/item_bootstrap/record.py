@@ -7,6 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from basstler.plan.dependencies import DependencyReference
 from basstler.plan.difficulty import HasDifficulty
 from basstler.plan.item_bootstrap.documents import PlanDocuments
 from basstler.plan.item_bootstrap.exceptions import IncompleteNewItemError
@@ -57,6 +58,12 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
     leaves an existing item's as it is.
     """
 
+    depends_on: list[DependencyReference] | None = None
+    """
+    What the item depends on, replacing what it depended on before; ``None`` leaves an
+    existing item's as it is.
+    """
+
     kind: WorkKind | None = None
     """
     What the item does to the code; ``None`` leaves an existing item's as it is.
@@ -96,6 +103,18 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
         values = {ManifestKey.TITLE: self.title, ManifestKey.TRACK: self.track}
         return {key: value for key, value in values.items() if value is not None}
 
+    @property
+    def depends_on_value(self) -> dict[ManifestKey, list[str]]:
+        """
+        :return: The manifest value to write for :attr:`depends_on`, empty when it is
+            not set.
+        """
+        if self.depends_on is None:
+            return {}
+        return {
+            ManifestKey.DEPENDS_ON: [reference.text for reference in self.depends_on]
+        }
+
     def render_new_item(self, *, indentation: ItemIndentation) -> str:
         """
         Render a brand-new item block, in the field order ``plan-schema.md`` documents.
@@ -121,6 +140,7 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
             ManifestKey.BRANCH: None,
             ManifestKey.TRACK: self.track,
             ManifestKey.DEPENDS_ON: (),
+            **self.depends_on_value,
             ManifestKey.STATUS: self.status.value,
             **self.difficulty_value,
             **self.kind_value,
@@ -169,6 +189,7 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
                 item_identifier=self.item_identifier,
                 values_by_key={
                     **self.placement_values,
+                    **self.depends_on_value,
                     ManifestKey.STATUS: self.status.value,
                     **self.difficulty_value,
                     **self.kind_value,

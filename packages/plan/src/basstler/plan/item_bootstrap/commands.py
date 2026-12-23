@@ -14,6 +14,7 @@ from basstler.class_property import classproperty
 from basstler.command_line import Command
 from basstler.git.commands import GitCommandRunner
 from basstler.github.pull_request_source import GitHubPullRequestSource
+from basstler.plan.dependencies import DependencyReference
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.item_bootstrap.blockers import BranchReport, OwnedBlocker
 from basstler.plan.item_bootstrap.check import ItemCheckRequest, StalenessReport
@@ -128,6 +129,15 @@ class RecordCommand(BootstrapCommand):
         parser.add_argument("--roadmap-entry")
         parser.add_argument("--title")
         parser.add_argument("--track")
+        parser.add_argument(
+            "--depends-on",
+            type=lambda text: DependencyReference.from_text(text=text),
+            action="append",
+            help=(
+                "What the item depends on, as depends_on writes it; repeat for each. An "
+                "existing item's dependencies are replaced"
+            ),
+        )
         self.declare_difficulty_argument(parser=parser)
         parser.add_argument("--kind", type=WorkKind)
         self.declare_sources_argument(parser=parser)
@@ -142,6 +152,7 @@ class RecordCommand(BootstrapCommand):
             roadmap_entry=arguments.roadmap_entry,
             title=arguments.title,
             track=arguments.track,
+            depends_on=arguments.depends_on,
             difficulty=arguments.difficulty,
             kind=arguments.kind,
             sources_to_add=arguments.sources,
