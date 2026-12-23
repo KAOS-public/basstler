@@ -138,7 +138,7 @@ NEW_SHA="$(git rev-parse "${PERSONAL_NOTES_REFERENCE}")"
 PLAN_DIRECTORY="$(plan_directory_path "${PLAN_ID}")"
 
 echo "=== Changes to ${PLAN_DIRECTORY} (${SINCE_SHA}..${NEW_SHA}) ==="
-DELTA="$(git diff "${SINCE_SHA}" "${NEW_SHA}" -- "${PLAN_DIRECTORY}")"
+DELTA="$(git diff --no-ext-diff --no-textconv --no-color "${SINCE_SHA}" "${NEW_SHA}" -- "${PLAN_DIRECTORY}")"
 if [ -z "${DELTA}" ]; then
   "${BASSTLER_PYTHON}" -m "${PLAN_UPDATES_SINCE_SUPPORT_MODULE}" print-no-changes-message
 else
@@ -162,7 +162,7 @@ else
     exit 1
   fi
 
-  SINCE_TIMESTAMP_UTC="$(date -u -d "@$(git show -s --format=%ct "${SINCE_SHA}")" '+%Y-%m-%dT%H:%M:%SZ')"
+  SINCE_TIMESTAMP_UTC="$(date -u -d "@$(git show -s --no-show-signature --format=%ct "${SINCE_SHA}")" '+%Y-%m-%dT%H:%M:%SZ')"
   echo "=== Tracking issue #${TRACKING_ISSUE} comments since ${SINCE_TIMESTAMP_UTC} ==="
   print_issue_comments_since "${DEFAULT_REPOSITORY}" "${TRACKING_ISSUE}" "${SINCE_TIMESTAMP_UTC}"
 fi
