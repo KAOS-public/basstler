@@ -1,0 +1,95 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 67398,
+  "total_cost_usd": 0.2067119,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 37149,
+   "cache_read_input_tokens": 190879,
+   "output_tokens": 3900,
+   "output_tokens_details": {
+    "thinking_tokens": 1892
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 37149,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 398,
+     "cache_read_input_tokens": 43300,
+     "cache_creation_input_tokens": 603,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 603
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Removed the debug `print` from `test_chat_token_usage.py` (left uncommitted, and it undoes your \"Show exported usage\" commit); I found no production-code bug to fix.\nThat file passes (40 tests) and is ruff-clean; `tox` and the `-oldest`/`-v2` environments weren't run.\nThe full package run had 58 passed, 1 skipped and 295 errors; the error lines say `fixture 'vcr' not found`, so the cassette tests are unverified.\nFor reviewers: the test uses a local HTTP server, not the usual cassettes, and `text_tokens`/`image_tokens` aren't declared in the installed SDK's prompt-details type, so expect them only if a server sends them.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git log --oneline -3 && git show HEAD --stat && git show HEAD -- . ':!*.yaml' && ls; cat AGENTS.md CONTRIBUTING.md | head -250"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "P=instrumentation/opentelemetry-instrumentation-genai-openai; cat $P/pyproject.toml $P/tests/requirements.*.txt; ls $P/.changelog $P/tests $P/src/opentelemetry/instrumentation/genai/openai util/opentelemetry-util-genai/.changelog\ngrep -rnE \"cache_write|text_input_tokens|audio_(in|out)put_tokens|image_input_tokens|cache_read_input|reasoning\" util/opentelemetry-util-genai/src $P/src\ngrep -n \"openai\" tox.ini | head -30; sed -n 80,120p $P/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py; sed -n 175,230p $P/src/opentelemetry/instrumentation/genai/openai/patch.py; grep -n -A8 \"util-genai\\|^name = \\\"openai\\\"$\" uv.lock | head -30; pip list 2>/dev/null | grep -iE \"openai|opentelemetry|pyright|ruff\""
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "P=instrumentation/opentelemetry-instrumentation-genai-openai; python -m pytest -q -p no:cacheprovider $P/tests 2>&1 | tail -30; python -c \"\nfrom openai.types import CompletionUsage as C\nimport openai;print(openai.__version__)\nprint(C.model_fields['prompt_tokens_details'].annotation.__args__[0].model_fields.keys())\"; which ruff pyright; git status --short"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "P=instrumentation/opentelemetry-instrumentation-genai-openai; python -m pytest -q -p no:cacheprovider $P/tests 2>&1 | grep -E \"^E \" | sort | uniq -c | head; python -m pytest -q -p no:cacheprovider $P/tests/test_chat_token_usage.py 2>&1 | tail -5; grep -n -iE \"cassette|vcr|test\" CONTRIBUTING.md | head -30; grep -n -B3 -A25 \"def fixture_vcr\\|def vcr\\|def instrument_no_content\\|def content_mode\" $P/tests/conftest.py | head -80; pyright $P/src/opentelemetry/instrumentation/genai/openai/utils.py 2>&1 | tail -15; ruff check $P; ruff format --check $P"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "P=instrumentation/opentelemetry-instrumentation-genai-openai; sed -n 575,615p $P/src/opentelemetry/instrumentation/genai/openai/response_extractors.py; pyright $P/src/opentelemetry/instrumentation/genai/openai/utils.py 2>&1 | grep -E \"utils.py:(1[0-9]|[6-9][0-9]):\"; grep -rn \"cache_creation\" $P/src $P/tests/*.py | head; grep -rn \"def fixture_vcr\" -A8 util/opentelemetry-test-util-genai/src"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "P=instrumentation/opentelemetry-instrumentation-genai-openai; sed -n 130,215p $P/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py; grep -n -A20 \"^\\[tool.pyright\\]\" pyproject.toml"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "T=instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_token_usage.py\npython - <<'E'\np=\"instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_token_usage.py\"\ns=open(p).read()\nold='    print(json.dumps({\"exported_usage\": actual}, sort_keys=True))\\n'\nassert s.count(old)==1\nopen(p,\"w\").write(s.replace(old,\"\"))\nE\npython -m pytest -q -p no:cacheprovider $T 2>&1 | tail -3; ruff check $T; ruff format --check $T; git diff --stat"
+   }
+  }
+ ],
+ "seconds": 68.1,
+ "case": "opentelemetry-python-genai-681",
+ "arm": "R",
+ "edits": "diff --git a/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_token_usage.py b/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_token_usage.py\nindex cb34954..a51ae6f 100644\n--- a/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_token_usage.py\n+++ b/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_token_usage.py\n@@ -219,7 +219,6 @@ def assert_usage(\n         for key, value in span.attributes.items()\n         if key.startswith(\"gen_ai.usage.\")\n     }\n-    print(json.dumps({\"exported_usage\": actual}, sort_keys=True))\n     assert actual == expected\n \n \n"
+}
