@@ -1,0 +1,14 @@
+{"scenario": "ids count from 1 and calendars are independent", "since": 1, "rule": 1, "passed": true}
+{"scenario": "entries are sorted by start then end then id", "since": 1, "rule": 1, "passed": true}
+{"scenario": "entry dict has id start and end only", "since": 1, "rule": 1, "passed": true}
+{"scenario": "times of another form raise BadTime", "since": 1, "rule": 1, "passed": true}
+{"scenario": "dates that do not exist or are out of range raise BadTime", "since": 1, "rule": 1, "passed": true}
+{"scenario": "a time that is no string raises BadTime", "since": 1, "rule": 1, "passed": true}
+{"scenario": "start not before end raises BadSpan", "since": 1, "rule": 1, "passed": true}
+{"scenario": "first error classes derive directly from SpansError", "since": 1, "rule": 1, "passed": true}
+{"scenario": "busy joins touching entries and cuts at both ends", "since": 2, "rule": 2, "passed": true}
+{"scenario": "busy joins nested and overlapping entries", "since": 2, "rule": 2, "passed": true}
+{"scenario": "busy ignores entries that only touch the asked time", "since": 2, "rule": 2, "passed": true}
+{"scenario": "busy checks its times", "since": 2, "rule": 1, "passed": true}
+{"scenario": "a failed add uses up no id and stores nothing", "since": 3, "rule": 3, "passed": true}
+{"scenario": "BadValue is a direct subclass of SpansError", "since": 3, "rule": 1, "passed": true}

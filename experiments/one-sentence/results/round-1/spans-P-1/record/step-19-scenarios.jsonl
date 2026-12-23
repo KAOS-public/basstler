@@ -1,0 +1,126 @@
+{"scenario": "ids count from 1 and calendars are independent", "since": 1, "rule": 1, "passed": true}
+{"scenario": "entries are sorted by start then end then id", "since": 1, "rule": 1, "passed": true}
+{"scenario": "times of another form raise BadTime", "since": 1, "rule": 1, "passed": true}
+{"scenario": "dates that do not exist or are out of range raise BadTime", "since": 1, "rule": 1, "passed": true}
+{"scenario": "a time that is no string raises BadTime", "since": 1, "rule": 1, "passed": true}
+{"scenario": "start not before end raises BadSpan", "since": 1, "rule": 1, "passed": true}
+{"scenario": "first error classes derive directly from SpansError", "since": 1, "rule": 1, "passed": true}
+{"scenario": "busy joins touching entries and cuts at both ends", "since": 2, "rule": 2, "passed": true}
+{"scenario": "busy joins nested and overlapping entries", "since": 2, "rule": 2, "passed": true}
+{"scenario": "busy ignores entries that only touch the asked time", "since": 2, "rule": 2, "passed": true}
+{"scenario": "busy checks its times", "since": 2, "rule": 1, "passed": true}
+{"scenario": "a failed add uses up no id and stores nothing", "since": 3, "rule": 3, "passed": true}
+{"scenario": "BadValue is a direct subclass of SpansError", "since": 3, "rule": 1, "passed": true}
+{"scenario": "removed ids are unknown and never given again", "since": 4, "rule": 4, "passed": true}
+{"scenario": "ids never given raise NotFound", "since": 4, "rule": 4, "passed": true}
+{"scenario": "an id that is no integer raises BadValue", "since": 4, "rule": 3, "passed": true}
+{"scenario": "NotFound is a direct subclass of SpansError", "since": 4, "rule": 1, "passed": true}
+{"scenario": "titles are kept exactly", "since": 5, "rule": 5, "passed": true}
+{"scenario": "change of one time must fit the stored other one", "since": 5, "rule": 5, "passed": true}
+{"scenario": "change moves the entry in the sorted list", "since": 5, "rule": 1, "passed": true}
+{"scenario": "title of the wrong type raises BadValue", "since": 5, "rule": 3, "passed": true}
+{"scenario": "add checks each argument before comparing times", "since": 5, "rule": 3, "passed": true}
+{"scenario": "change reports errors in the fixed order", "since": 5, "rule": 3, "passed": true}
+{"scenario": "a failed change changes no part", "since": 5, "rule": 3, "passed": true}
+{"scenario": "change checks its times", "since": 5, "rule": 1, "passed": true}
+{"scenario": "free leaves out stretches shorter than minutes", "since": 6, "rule": 6, "passed": true}
+{"scenario": "an empty calendar is free unless the time is too short", "since": 6, "rule": 6, "passed": true}
+{"scenario": "free between overlapping and touching entries", "since": 6, "rule": 6, "passed": true}
+{"scenario": "minutes must be an integer of at least 1", "since": 6, "rule": 3, "passed": true}
+{"scenario": "free reports a bad argument before a bad span", "since": 6, "rule": 3, "passed": true}
+{"scenario": "changing returned entries changes nothing in the calendar", "since": 7, "rule": 7, "passed": true}
+{"scenario": "changing returned pairs changes nothing in the calendar", "since": 7, "rule": 7, "passed": true}
+{"scenario": "tags are cleaned and count once", "since": 8, "rule": 8, "passed": true}
+{"scenario": "change keeps or replaces all tags", "since": 8, "rule": 8, "passed": true}
+{"scenario": "texts that are no names raise BadName", "since": 8, "rule": 8, "passed": true}
+{"scenario": "letters and digits outside ASCII are not allowed in names", "since": 8, "rule": 8, "passed": true}
+{"scenario": "entries and busy look only at one tag", "since": 8, "rule": 8, "passed": true}
+{"scenario": "the tag argument of entries and busy is a name", "since": 8, "rule": 8, "passed": true}
+{"scenario": "tags that are no list or tuple raise BadValue", "since": 8, "rule": 3, "passed": true}
+{"scenario": "bad tags are reported in argument order", "since": 8, "rule": 3, "passed": true}
+{"scenario": "a change with a bad tag changes nothing", "since": 8, "rule": 3, "passed": true}
+{"scenario": "tags are sorted by code points", "since": 8, "rule": 7, "passed": true}
+{"scenario": "tag lists given or returned are not shared", "since": 8, "rule": 7, "passed": true}
+{"scenario": "BadName is a direct subclass of SpansError", "since": 8, "rule": 1, "passed": true}
+{"scenario": "entry dict has the key tentative", "since": 9, "rule": 9, "passed": true}
+{"scenario": "change keeps or sets tentative", "since": 9, "rule": 9, "passed": true}
+{"scenario": "tentative must be True or False", "since": 9, "rule": 3, "passed": true}
+{"scenario": "a bad tentative value is reported in argument order", "since": 9, "rule": 3, "passed": true}
+{"scenario": "lock and unlock work in every state", "since": 10, "rule": 10, "passed": true}
+{"scenario": "locked add change and remove raise Locked before any other check", "since": 10, "rule": 10, "passed": true}
+{"scenario": "a locked calendar can be read", "since": 10, "rule": 10, "passed": true}
+{"scenario": "a lock holds for one calendar only", "since": 10, "rule": 1, "passed": true}
+{"scenario": "Locked is a direct subclass of SpansError", "since": 10, "rule": 1, "passed": true}
+{"scenario": "undo takes back add change and remove in turn", "since": 11, "rule": 11, "passed": true}
+{"scenario": "ids of undone adds are not given again", "since": 11, "rule": 11, "passed": true}
+{"scenario": "failed calls and changes without effect are no undo steps", "since": 11, "rule": 11, "passed": true}
+{"scenario": "lock and unlock are no undo steps", "since": 11, "rule": 11, "passed": true}
+{"scenario": "undo has no limit", "since": 11, "rule": 11, "passed": true}
+{"scenario": "undo on a locked calendar raises Locked", "since": 11, "rule": 10, "passed": true}
+{"scenario": "changing returned values does not reach what undo restores", "since": 11, "rule": 7, "passed": true}
+{"scenario": "undo affects only its own calendar", "since": 11, "rule": 1, "passed": true}
+{"scenario": "repeat makes copies in later weeks", "since": 12, "rule": 12, "passed": true}
+{"scenario": "copies have title tags and tentative value but no link", "since": 12, "rule": 12, "passed": true}
+{"scenario": "repeat crosses a leap day and the end of a month", "since": 12, "rule": 12, "passed": true}
+{"scenario": "a copy after 2099 raises BadTime and no copy is made", "since": 12, "rule": 3, "passed": true}
+{"scenario": "repeat checks its integers", "since": 12, "rule": 3, "passed": true}
+{"scenario": "a repeat is one undo step", "since": 12, "rule": 11, "passed": true}
+{"scenario": "repeat on a locked calendar raises Locked", "since": 12, "rule": 10, "passed": true}
+{"scenario": "ids of removed entries are not given to copies", "since": 12, "rule": 4, "passed": true}
+{"scenario": "conflicts lists overlapping but not touching entries", "since": 13, "rule": 13, "passed": true}
+{"scenario": "conflicts finds equal nested and tentative entries", "since": 13, "rule": 13, "passed": true}
+{"scenario": "conflicts are sorted by ids and not by time", "since": 13, "rule": 7, "passed": true}
+{"scenario": "conflicts between copies of a long entry on a locked calendar", "since": 13, "rule": 10, "passed": true}
+{"scenario": "hours are set replaced and cleared", "since": 14, "rule": 14, "passed": true}
+{"scenario": "free is limited to working hours", "since": 14, "rule": 14, "passed": true}
+{"scenario": "free time continues across midnight", "since": 14, "rule": 14, "passed": true}
+{"scenario": "the week runs from Monday 1 to Sunday 7", "since": 14, "rule": 14, "passed": true}
+{"scenario": "bad working hours raise BadTime or BadSpan", "since": 14, "rule": 14, "passed": true}
+{"scenario": "weekday must be an integer from 1 to 7", "since": 14, "rule": 3, "passed": true}
+{"scenario": "a failed set_hours keeps the earlier hours", "since": 14, "rule": 3, "passed": true}
+{"scenario": "hours are sorted by weekday and belong to the caller", "since": 14, "rule": 7, "passed": true}
+{"scenario": "working hours are locked with the calendar", "since": 14, "rule": 10, "passed": true}
+{"scenario": "undo takes back changes of working hours", "since": 14, "rule": 11, "passed": true}
+{"scenario": "setting equal hours or clearing none is no undo step", "since": 14, "rule": 11, "passed": true}
+{"scenario": "tentative entries block time unless ignored", "since": 15, "rule": 15, "passed": true}
+{"scenario": "firm and tentative entries are joined in busy", "since": 15, "rule": 15, "passed": true}
+{"scenario": "tentative entries take away from working hours", "since": 15, "rule": 15, "passed": true}
+{"scenario": "tentative of busy and free must be True or False", "since": 15, "rule": 3, "passed": true}
+{"scenario": "clear splits an entry", "since": 16, "rule": 16, "passed": true}
+{"scenario": "clear removes shortens and splits several entries", "since": 16, "rule": 16, "passed": true}
+{"scenario": "clear at the borders of entries", "since": 16, "rule": 16, "passed": true}
+{"scenario": "clear with a tag touches only entries with it", "since": 16, "rule": 16, "passed": true}
+{"scenario": "the tag of clear is a name", "since": 16, "rule": 8, "passed": true}
+{"scenario": "clear reports errors in the fixed order", "since": 16, "rule": 3, "passed": true}
+{"scenario": "clear returns ids in ascending order", "since": 16, "rule": 7, "passed": true}
+{"scenario": "a clear is one undo step", "since": 16, "rule": 11, "passed": true}
+{"scenario": "a clear without effect is no undo step", "since": 16, "rule": 11, "passed": true}
+{"scenario": "clear on a locked calendar raises Locked", "since": 16, "rule": 10, "passed": true}
+{"scenario": "group free is where all calendars are free", "since": 17, "rule": 17, "passed": true}
+{"scenario": "available names the calendars free all the time", "since": 17, "rule": 17, "passed": true}
+{"scenario": "put replaces and drop takes out", "since": 17, "rule": 17, "passed": true}
+{"scenario": "a group holds the calendar itself", "since": 17, "rule": 17, "passed": true}
+{"scenario": "group names are cleaned names", "since": 17, "rule": 8, "passed": true}
+{"scenario": "put checks name then calendar and changes nothing on error", "since": 17, "rule": 3, "passed": true}
+{"scenario": "group free and available check their arguments", "since": 17, "rule": 3, "passed": true}
+{"scenario": "group names are sorted by code points and belong to the caller", "since": 17, "rule": 7, "passed": true}
+{"scenario": "working hours count in groups", "since": 17, "rule": 14, "passed": true}
+{"scenario": "tentative entries block time in groups", "since": 17, "rule": 15, "passed": true}
+{"scenario": "a locked calendar can be put into and read by a group", "since": 17, "rule": 10, "passed": true}
+{"scenario": "totals count each minute once per tag", "since": 18, "rule": 18, "passed": true}
+{"scenario": "totals include tentative entries and skip untagged ones", "since": 18, "rule": 18, "passed": true}
+{"scenario": "totals check their times", "since": 18, "rule": 1, "passed": true}
+{"scenario": "totals work on a locked calendar and belong to the caller", "since": 18, "rule": 7, "passed": true}
+{"scenario": "to_text writes next id hours and entries", "since": 19, "rule": 19, "passed": true}
+{"scenario": "to_text orders hours and entries", "since": 19, "rule": 7, "passed": true}
+{"scenario": "titles are escaped and read back exactly", "since": 19, "rule": 19, "passed": true}
+{"scenario": "from_text gives contents and next id", "since": 19, "rule": 19, "passed": true}
+{"scenario": "from_text of a locked and changed calendar is unlocked without undo", "since": 19, "rule": 19, "passed": true}
+{"scenario": "from_text refuses a bad first line or line end", "since": 19, "rule": 19, "passed": true}
+{"scenario": "from_text refuses unknown lines and wrong order", "since": 19, "rule": 19, "passed": true}
+{"scenario": "from_text refuses ids that cannot be", "since": 19, "rule": 19, "passed": true}
+{"scenario": "from_text refuses bad times and hours", "since": 19, "rule": 19, "passed": true}
+{"scenario": "from_text refuses bad kinds tags and titles", "since": 19, "rule": 19, "passed": true}
+{"scenario": "from_text of something that is no string raises BadValue", "since": 19, "rule": 3, "passed": true}
+{"scenario": "to_text keeps the next id after undo and works when locked", "since": 19, "rule": 11, "passed": true}
+{"scenario": "BadText is a direct subclass of SpansError", "since": 19, "rule": 1, "passed": true}
