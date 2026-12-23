@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from basstler.claims.command_line import claims_app
 from basstler.class_property import classproperty
 from basstler.playbook.command_group import CommandGroup
 from basstler.playbook.component import PlaybookComponent
@@ -63,6 +64,7 @@ class ReviewTriageContribution(PackageContribution):
     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:
         return (
             CommandGroup(app=review_triage_app),
+            CommandGroup(app=claims_app),
             SetupReviewTriageSkill(),
             MarkViewedStep(),
         )

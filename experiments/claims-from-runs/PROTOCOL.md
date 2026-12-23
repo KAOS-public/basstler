@@ -43,7 +43,7 @@ Test files, their data and `test_support` count as test; all else as code.
 `data/pull-requests.json`, fixed here. Base is the merge commit's first parent, head the
 merge commit.
 
-- *Tuning*: merged, numbers 498 to 520 (20). The only ones looked at while building.
+- *Tuning*: merged, numbers 498 to 520 (19). The only ones looked at while building.
 - *Held-out*: merged, numbers 521 to 560 (32). The tool sees them first when measured. #523
   is left out: it touches 813 files mechanically.
 - *Bug*: the 20 most recent merged pull requests below 498 labelled `bug` that add or change
