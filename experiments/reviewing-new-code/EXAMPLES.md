@@ -44,7 +44,8 @@ Opened after step 1 was committed.
 | Split a long test into two | no |
 | Why one plugin has two names in a test | no |
 
-Not raised by any reviewer, merged, and **put right three months later**:
+Merged as they were and **put right three months later** (the archive shows only line comments on Python files, so somebody may have
+raised them elsewhere):
 
 - point 2, the wrong import (merged 1 March 2025, corrected 2 June 2025);
 - point 3, the wrong example `-p NAME,NAME2` (corrected 17 June 2025 and 17 January 2026).
@@ -60,11 +61,12 @@ strength.
 | Use the type for a length of time | no |
 | Six comments: the same request text is typed again and again in the tests | no |
 
-Not raised, merged, and **put right five weeks later**: point 3. A broken connection stopped a whole build of the site; the commit of 11
-December 2026 makes such reads try again too. Point 1 is still open today (step 3). B is newer than the model's training, so
-it cannot remember it.
+Point 3 was no secret: the description of the pull request says that a call without an answer is not tried again. No line comment took it up. Five
+weeks later such a call stopped a whole build of the site, and the commit of 11 December 2026 makes these reads try again too. Point 1 is still
+open today (step 3). B is newer than the model's training, so it cannot remember it.
 
-**Score**: step 1 had 2 of the reviewers' 12 comments, and 3 real defects that they had not raised.
+**Score**: step 1 had 2 of the reviewers' 12 comments. It also had two mistakes (A) and one known gap (B) that passed review and were
+corrected later.
 
 ## Step 3: break each new line, see whether a test notices
 
@@ -111,4 +113,5 @@ This would have met one of the reviewers' four points (the two names).
 > My choice: only reads are tried again, 3 times, after 1, 2 and 4 seconds. The numbers are a guess.
 > Left out: a broken connection still fails at once.
 
-This would have met none of the reviewer's eight comments. But the last line names what broke five weeks later.
+This would have met none of the reviewer's eight comments. Worse for the idea: the real description of B already had such a part, with the broken
+connection in it. It was written down, nobody took it up, and it broke five weeks later.
