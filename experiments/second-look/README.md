@@ -1,9 +1,12 @@
 # Does a second look by the author repair what reviewers would ask for?
 
-**Answer.** Only a small part, and the long sentence of proposal 1 is no better than a short one. Asked "Review your change once more and fix what
-you find" (**R**), the agent repaired 13 of 78 things that reviewers later asked for (17%). The long sentence (**S**) repaired 12 of 78 (15%), took two to four times as long and
-wrote twice as much. By the rule fixed beforehand S is closed and R is the finding. Neither helped with "this exists already" or "this belongs elsewhere": 1 (S) and 0 (R) of 28.
-In the six pull requests of this repository both met 0 of 24.
+**Answer.** Only a small part, and the long sentence of proposal 1 was not seen to be better than a short one. Asked "Review your change once more and fix what
+you find" (**R**), the agent repaired 13 of 78 things that reviewers later asked for (17%); with the long sentence (**S**) 12 of 78 (15%). S lies between 9 points
+worse and 5 points better than R, so a small gain of S cannot be ruled out. It took longer (median 9.4 against 2.3 minutes, mean 12.4 against 6.0) and added 1.8 times as many
+lines. By the rule fixed beforehand S is closed and R is the finding. In the six pull requests of this repository both met 0 of 24.
+
+A separate judge recounted the main tables and found no wrong number, but several sentences here went further than the data. They are corrected; the judge's report is in
+`JUDGE.md` and what changed is under "After the judge".
 
 First stage of proposal 1 of `experiments/reviewing-new-code`: 30 merged pull requests, 75 counted runs. The plan, pushed before the first counted run, and all
 later changes are in `PROTOCOL.md`; the short page is `report.html`.
@@ -34,24 +37,28 @@ Brackets: the middle 95% when whole pull requests are drawn again.
 | ... useful / needless / wrong, as graded | 138 / 25 / 4 | 81 / 14 / 2 |
 | ... needless or wrong | 17% (13 to 22%) | 16% (8 to 25%) |
 | Tests that passed before and fail after | 0 | 0 |
-| Pull requests left with a new test that fails | 4 | 0 (1 more only lacked a browser) |
+| Tests that passed before and that the run itself removed or renamed | 9 | 19 |
+| New tests that fail, in how many pull requests | 11 in 4 | 1 in 1 |
 | Lines added / removed in all (the pull requests: 8,403 added) | 2,860 / 847 | 1,557 / 844 |
 | Minutes, median / mean | 9.4 / 12.4 | 2.3 / 6.0 |
 | Stopped at 25 minutes | 7 | 3 |
-| Dollars per run, where known | 0.31 | 0.25 |
+| Dollars, mean of the runs with a price | 0.31 (24 of 30) | 0.25 (28 of 30) |
 
-S minus R: -1 point (-9 to +5). Both met the same 10 comments; 2 were met only by S, 3 only by R; 63 by neither. The four failing new tests of S are all in runs stopped at 25 minutes, with the
-work half done.
+S minus R: -1 point (-9 to +5). Both met the same 10 comments; 2 were met only by S, 3 only by R; 63 by neither. On the 23 pull requests where neither was stopped: 11 and 12 of 64.
+Runs stopped at 25 minutes have no price, so the true mean price is higher.
 
-**By group of comment** (the groups were given by the model and repeat badly between readers, so take them as a hint):
+Of the 11 failing new tests of S, 7 need a browser that was not there, as does the one of R, so nothing is known about them. The other 4, one in each of the four pull requests,
+really fail. All are in runs stopped at 25 minutes, with the work half done. Of the 19 tests removed or renamed under R, 10 are in core-181228.
 
-| Group | S | R |
-|---|---|---|
-| a fixed rule could have raised it | 1 of 6 | 0 of 6 |
-| it exists already, or belongs elsewhere | 1 of 28 | 0 of 28 |
-| all others | 10 of 44 | 13 of 44 |
+**By group of comment.** The groups were given by the model and repeat badly between readers, so take them as a hint:
 
-So the gain is in the third group only: a lock taken outside its error handling, a text that says something false, a test that cannot fail for its reason.
+| Group | S | R | S, public projects only | R, public projects only |
+|---|---|---|---|---|
+| a fixed rule could have raised it | 1 of 6 | 0 of 6 | 1 of 3 | 0 of 3 |
+| it exists already, or belongs elsewhere | 1 of 28 | 0 of 28 | 1 of 13 | 0 of 13 |
+| all others | 10 of 44 | 13 of 44 | 10 of 38 | 13 of 38 |
+
+Of the 28 in the second group 15 are in this repository, where nothing of any group was met. The 13 of the public projects are too few to say that a second look fails on this group.
 
 **The list (B), same 15 pull requests, 35 comments:**
 
@@ -61,9 +68,10 @@ So the gain is in the third group only: a lock taken outside its error handling,
 | "exists already or belongs elsewhere" | 1 of 16 | 0 of 16 | 4 of 16 |
 | Edits, for B: findings | 89 | 59 | 153 |
 
-B minus R: +23 points (+8 to +41). Two cautions: naming a problem is easier than repairing it, and B listed about 10 findings for each pull request, of which 20 at most match a
-comment, even partly; the others were not judged. Still, more is found than repaired. Two repairing runs wrote as much: S in superset-44091 ended with "Still open: a lock timeout on the earlier dataset row lock ... I left it
-unchanged", which is what the reviewer then asked for.
+B minus R: +23 points (+8 to +41). This is no evidence that B would repair more. "Named" and "met" were graded by different questions (does an entry name the same problem; do the edits already do what is
+asked), and naming is easier. B listed about 10 findings for each pull request, often with several requests in one, and 20 at most match a comment, even partly. The judge read 20 of the
+others: 13 worth acting on, 7 true but minor, none seen to be false (read, not tried out). S in superset-44091 ended with "Still open: a lock timeout on the earlier dataset row lock ... I left it unchanged", which is
+what a reviewer then asked for.
 
 **Parts:**
 
@@ -73,17 +81,18 @@ unchanged", which is what the reviewer then asked for.
 | 6 of this repository, 24 comments | 0 | 0 |
 | 7 written wholly after the model's training (6 of this repository, 1 public), 26 comments | 0 | 0 |
 
-The zero has two possible reasons this data cannot part: this repository's comments ask mostly about design (15 of 24 in the second group), or the model
+The zero has two possible reasons this data cannot part: this repository's comments ask mostly about what exists already or belongs elsewhere (15 of 24), several only point back to another comment, or the model
 knew something of the older projects. When asked, it remembered none of the 30 (`data/memory/`), but such a question can miss that.
 
 ## By the rule fixed beforehand
 
 - *S meets fewer than 1 in 10*: no, 15%; but its range reaches 7%.
 - *More than half of the other edits needless or wrong*: no, 17% as graded; see the second reading below.
-- *S not better than R*: **yes**. S is closed. R passes the first two and is the finding: about 1 comment in 6, with a range from 8 to 28%.
+- *S does not meet more comments than R*: **so it is, 12 against 13**. S is closed. This applies the rule; it does not show that S is worse or equal. R passes the first two and is the finding: about 1 comment
+  in 6, with a range from 8 to 28%.
 
-**What to do.** Do not put the long sentence anywhere. The short one costs about 25 cents and 2 minutes and is fine as a habit, but expect it to spare a reviewer little, and nothing on
-design. If a next step is wanted, test *list first, then repair or answer each point* against R; B is the only sign here of a larger gain, and it is a sign, not a result.
+**What to do.** Do not adopt the long sentence: no gain seen, more time. The short one can be a habit; it takes 2.3 minutes in the middle case and 6.0 on average, 3 of 30 runs reached 25 minutes, and it costs 25 cents or
+somewhat more. Expect it to spare a reviewer little. If a next step is wanted, test *list first, then repair or answer each point* against R; B is a reason to test it, not a result.
 
 ## The second reading
 
@@ -94,6 +103,29 @@ I (a language model too) read 20 comments and 20 edits, drawn by seed, before se
   the grader missed. The graders are therefore probably too kind: by my measure nearer 40% than 17% of the other edits would be needless or wrong. That is still under the half that would close the
   idea, but five of eighteen is too few to be sure.
 - While the grading ran I saw, for about half of the runs, how many comments were met, not which.
+
+| | Graders | I | The judge |
+|---|---|---|---|
+| Comment grades: agrees with the graders | - | 20 of 20 | 24 of 24 |
+| Other edits: agrees with the graders | - | 14 of 20 | 15 of 24 |
+| Other edits needless or wrong | 17% | nearer 40% | 8 of 24, 33% (18 to 53%) |
+| Named by B | 15 | - | 14 for certain, 1 partly |
+
+## Did the commit messages hint at the review?
+
+The agent was told that nobody had reviewed the change. I read the title and the commit messages of all 30, as they were shown (`data/after_judge.json`):
+
+- **Three tell of an earlier review**: pennylane-10099 only names one by a person; superset-44091 and superset-44021 tell what earlier rounds, it seems with models, had changed. None speaks of the comments
+  that came later, but one message of superset-44091 treats the subject of one of them.
+- **Three more hint weakly**: two titles, taken from the merge, are narrower or wider than the first messages (opentelemetry-python-genai-681, basstler-180), and one message credits an automatic repair tool (core-181228).
+
+| Comments met | S | R | S minus R | B named |
+|---|---|---|---|---|
+| All 30 | 12 of 78, 15% | 13 of 78, 17% | -9 to +5 | 15 of 35 |
+| Without the three | 11 of 72, 15% (6 to 28%) | 10 of 72, 14% (6 to 25%) | -3 to +7 | 11 of 29 |
+| Without all six | 11 of 65, 17% (7 to 31%) | 10 of 65, 15% (7 to 28%) | -4 to +8 | 8 of 24 |
+
+The size of the effect stays. S is now one ahead instead of one behind, which shows how little separates them. The rule was fixed for all 30, so its outcome stands.
 
 ## What each run could read
 
@@ -148,11 +180,23 @@ rules. Not there: descriptions and discussions of the pull requests, later histo
 ## Limits
 
 - **One model everywhere**: author, judge of "led to a change", graders. It may like its own kind of edit. A stronger model may find more.
-- **Small**: a difference between S and R under about 7 points would not show. "Not better" can mean "not seen".
+- **Small**: a difference between S and R under about 12 points would not show, as the plan says; the judge puts it at 10 or more. "Not better" can mean "not seen". Each run was graded once, so one comment more or less means nothing.
 - **Not the real author**: the agent met the change fresh, without the author's memory of it. 23 of the 30 may be known to the model.
 - **The comments**: the archive misses some, so "before the first comment" may be later than the true first one, and a few are answers in a thread. Many read as if written with an agent's help.
+  Two, both in harness-sdk-4348, come from an account that is an AI by its name, which the filter missed; without them S met 11 and R 12 of 76, and B named 14 of 33.
 - **Matching is generous in places**: two of the 13 met comments (pennylane-10130) are met by changing the code instead of the test, which made the comment needless.
 - No reviewer's time was measured.
+
+## After the judge
+
+The first version of this text (commit bb8ca6fb) said or did the following, which was wrong or too strong:
+
+- `report.html` copied two review comments while this text said that none are kept here. They are now described in plain words.
+- "No better" for S. It is "not seen to be better".
+- A difference under about 7 points would not show. The plan had said 12, and I had changed it without saying so; 7 is only half the width of the range.
+- A second look does nothing for "exists already or belongs elsewhere", or for "design". The first is not shown (see the groups), the second was never a group.
+- "25 cents and 2 minutes": the 2 minutes were a median and the price left out the stopped runs. "Wrote twice as much" is true of added lines only.
+- Tests that the runs removed or renamed, and the comments of an AI account, were not reported; "four failing tests" were 11 in four pull requests.
 
 ## Money
 
@@ -168,4 +212,4 @@ rules. Not there: descriptions and discussions of the pull requests, later histo
 
 `python3 scripts/analyse.py data` recomputes every number of the tables from the raw data; `python3 scripts/reading.py compare data` the agreement. To start from nothing: `archive.sql`, `select_pull_requests.py`,
 `choose_pull_requests.py`, `order_and_foreign.py`, `prepare_repository.py`, `build_libraries.sh`, `test_memory.py`, `run_arms.py`, `run_tests.py`, `grade.py`, each with its use at its top. The
-texts of the comments are not kept here, only their numbers in the archive. The model is named by environment variables.
+texts of the comments are not kept here, only their numbers in the archive and what each asks for in the model's words. The model is named by environment variables.

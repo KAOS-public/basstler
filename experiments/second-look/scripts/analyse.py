@@ -145,6 +145,19 @@ def arm_numbers(
     return numbers
 
 
+def smaller_set(cases: list[str], met: Callable[[str, str], tuple[int, int]]) -> dict:
+    """:return: The met comments of each arm over some pull requests, with the range of the shares.
+
+    :param met: Gives the met comments of a run, and all, from a pull request and an arm.
+    """
+    numbers: dict = {"pull requests": len(cases)}
+    for arm in "SR":
+        pairs = [met(case, arm) for case in cases]
+        numbers[arm] = [sum(one[0] for one in pairs), sum(one[1] for one in pairs), interval(cases, lambda drawn, arm=arm: share(met(case, arm) for case in drawn))]  # fmt: skip
+    numbers["S minus R"] = interval(cases, lambda drawn: share(met(case, "S") for case in drawn) - share(met(case, "R") for case in drawn))  # fmt: skip
+    return numbers
+
+
 def main() -> None:
     """Writes the numbers over all complete pull requests and over parts of them."""
     data = Path(sys.argv[1])
@@ -191,6 +204,32 @@ def main() -> None:
     }  # fmt: skip
     results["dollars of all runs with a price"] = round(sum(one["answer"]["total_cost_usd"] for one in runs.values() if one["answer"]), 2)  # fmt: skip
     results["dollars of the grading"] = round(sum(one["dollars"] for one in graded.values()), 2)  # fmt: skip
+    found = json.loads((data / "after_judge.json").read_text(encoding="utf-8"))
+    told = set(found["messages that tell of an earlier review"])
+    hinted = told | set(found["weaker hints"])
+    stopped = {case for case in complete if any(runs[f"{case}-{arm}"]["seconds"] >= MOST_SECONDS for arm in "SR")}  # fmt: skip
+    results["leaving out pull requests"] = {
+        name: smaller_set([case for case in complete if case not in left_out], met)
+        for name, left_out in (
+            ("whose messages tell of an earlier review", told),
+            ("with any hint", hinted),
+            ("with a stopped run", stopped),
+        )
+    }
+    automatic = set(found["comments from an account that is an AI by its name"])
+    for left_out, name in ((told, "whose messages tell of an earlier review"), (hinted, "with any hint")):  # fmt: skip
+        pairs_of_list = [met(case, "B") for case in with_list if case not in left_out]  # fmt: skip
+        results["leaving out pull requests"][name]["B"] = [sum(one[0] for one in pairs_of_list), sum(one[1] for one in pairs_of_list)]  # fmt: skip
+    results["without the comments of an AI account"] = {
+        arm: [
+            sum(one["met"] == "yes" for one in points),
+            len(points),
+        ]
+        for arm in "SRB"
+        for points in [[one for case in complete if f"{case}-{arm}" in graded for one in graded[f"{case}-{arm}"]["points"] if one["own"] and one["comment_id"] not in automatic]]
+    }  # fmt: skip
+    results["tests removed or renamed by a run"] = {arm: sum(len(one[arm]["gone"]) for one in tests.values()) for arm in "SR"}  # fmt: skip
+    results["new tests that fail"] = {arm: sum(len(one[arm]["new and failing"]) for one in tests.values()) for arm in "SR"}  # fmt: skip
     pairs = Counter()
     for case in complete:
         by_arm = [{one["comment_id"]: one["met"] == "yes" for one in graded[f"{case}-{arm}"]["points"] if one["own"]} for arm in "SR"]  # fmt: skip

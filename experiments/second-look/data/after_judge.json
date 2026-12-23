@@ -1,0 +1,17 @@
+{
+ "about": "Found after the first report, by reading the title and the commit messages of all 30 pull requests as the agent was shown them.",
+ "messages that tell of an earlier review": {
+  "pennylane-10099": "One commit message only names a review by a person. It does not say what was asked.",
+  "superset-44091": "Two commit messages tell of earlier review rounds, by what they say with models, and what those rounds changed. One treats the same subject as a later comment.",
+  "superset-44021": "Two commit messages tell of earlier review rounds, by what they say with models, and what those rounds changed."
+ },
+ "weaker hints": {
+  "opentelemetry-python-genai-681": "The title comes from the merge and is narrower than the first commit message: it leaves out what a reviewer later asked to drop.",
+  "basstler-180": "The title comes from the merge and names a second repository that the commit messages do not.",
+  "core-181228": "A line in one commit message credits an automatic repair tool."
+ },
+ "comments from an account that is an AI by its name": [
+  4018835274,
+  4018835296
+ ]
+}

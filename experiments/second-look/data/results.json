@@ -898,6 +898,107 @@
  },
  "dollars of all runs with a price": 19.37,
  "dollars of the grading": 12.11,
+ "leaving out pull requests": {
+  "whose messages tell of an earlier review": {
+   "pull requests": 27,
+   "S": [
+    11,
+    72,
+    [
+     0.064,
+     0.276
+    ]
+   ],
+   "R": [
+    10,
+    72,
+    [
+     0.062,
+     0.246
+    ]
+   ],
+   "S minus R": [
+    -0.033,
+    0.067
+   ],
+   "B": [
+    11,
+    29
+   ]
+  },
+  "with any hint": {
+   "pull requests": 24,
+   "S": [
+    11,
+    65,
+    [
+     0.07,
+     0.308
+    ]
+   ],
+   "R": [
+    10,
+    65,
+    [
+     0.068,
+     0.276
+    ]
+   ],
+   "S minus R": [
+    -0.036,
+    0.075
+   ],
+   "B": [
+    8,
+    24
+   ]
+  },
+  "with a stopped run": {
+   "pull requests": 23,
+   "S": [
+    11,
+    64,
+    [
+     0.074,
+     0.315
+    ]
+   ],
+   "R": [
+    12,
+    64,
+    [
+     0.087,
+     0.333
+    ]
+   ],
+   "S minus R": [
+    -0.109,
+    0.06
+   ]
+  }
+ },
+ "without the comments of an AI account": {
+  "S": [
+   11,
+   76
+  ],
+  "R": [
+   12,
+   76
+  ],
+  "B": [
+   14,
+   33
+  ]
+ },
+ "tests removed or renamed by a run": {
+  "S": 9,
+  "R": 19
+ },
+ "new tests that fail": {
+  "S": 11,
+  "R": 1
+ },
  "met by": {
   "both": 10,
   "only S": 2,

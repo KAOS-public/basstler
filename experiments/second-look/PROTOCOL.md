@@ -123,3 +123,5 @@ All of these were made before any grade of a counted run was made or read.
 - **The project's tests, again** (before any total was computed): where files of the same name in several packages stop the tests before the first one, each file is
   run on its own. Four pull requests were tested again for this.
 - **Added numbers, not planned**: B minus R on the same pull requests, and the total of the money.
+- **After the judge's report** (`JUDGE.md`, after the first version of the README): the counts without the pull requests whose messages tell of an earlier review, with any hint of one, or with a
+  stopped run; without the comments of an AI account; and the tests a run removed or renamed. No run and no grade was made again.
