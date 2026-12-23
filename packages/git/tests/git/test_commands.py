@@ -10,6 +10,7 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 from basstler.git.commands import (
+    GitFileMode,
     GitCommandFailed,
     GitCommandRunner,
     GitCommandTimedOut,
@@ -41,6 +42,41 @@ def test_file_round_trips_non_ascii_text(tmp_path: Path) -> None:
     )
 
     assert git.file_at(commit=commit, path="notes.txt") == text
+
+
+# %% a committed file's mode
+
+
+def test_a_rewritten_file_stays_executable(tmp_path: Path) -> None:
+    """
+    Writing an executable file's text again leaves it one; a new file is none.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    created = git.commit_files(
+        parent=None, files={"run it.sh": "first", "notes.txt": "first"}, message="Start"
+    )
+    git.run("reset", "--quiet", "--hard", created)
+    git.run("update-index", "--chmod=+x", "run it.sh")
+    start = git.run("commit-tree", git.run("write-tree"), "-m", "Make it executable")
+
+    commit = git.commit_files(
+        parent=start,
+        files={"run it.sh": "second", "notes.txt": "second", "new.txt": "new"},
+        message="Write all",
+    )
+
+    modes = {
+        path: git.run("ls-tree", commit, "--", path).split()[0]
+        for path in ("run it.sh", "notes.txt", "new.txt")
+    }
+    assert modes == {
+        "run it.sh": GitFileMode.EXECUTABLE,
+        "notes.txt": GitFileMode.REGULAR,
+        "new.txt": GitFileMode.REGULAR,
+    }
 
 
 # %% a file that cannot be read

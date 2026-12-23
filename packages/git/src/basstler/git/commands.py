@@ -77,6 +77,22 @@ class GitMergeTreeExitCode(ExitCode):
     """
 
 
+class GitFileMode(StrEnum):
+    """
+    The mode a commit records a file with.
+    """
+
+    REGULAR = "100644"
+    """
+    A file that is only read and written.
+    """
+
+    EXECUTABLE = "100755"
+    """
+    A file that can be run.
+    """
+
+
 # %% running git
 
 
@@ -576,6 +592,25 @@ class GitCommandRunner:
         )
         return tuple(PurePosixPath(path) for path in listed.splitlines())
 
+    def executable_paths(self, *, commit: str) -> frozenset[PurePosixPath]:
+        """
+        :param commit: The commit to list.
+        :return: The path of every executable file the commit holds.
+        :raises GitCommandFailed: If the commit does not resolve.
+        """
+        listed = self.run(
+            "ls-tree",
+            GitOption.FULL_TREE,
+            GitOption.RECURSIVE,
+            GitOption.NUL_TERMINATED,
+            commit,
+        )
+        return frozenset(
+            PurePosixPath(entry.partition(GitOutputMarker.FIELD_SEPARATOR)[2])
+            for entry in listed.split(GitOutputMarker.PATH_TERMINATOR)
+            if entry.startswith(GitFileMode.EXECUTABLE)
+        )
+
     def commit_files(
         self,
         *,
@@ -587,7 +622,8 @@ class GitCommandRunner:
     ) -> str:
         """
         Commit files on top of a commit without touching the working tree or the index,
-        keeping every file of the parent not given or removed.
+        keeping every file of the parent not given or removed, and an executable file
+        executable.
 
         :param parent: The commit to build on, ``None`` for a commit with no parent.
         :param files: What to write, by path, each without its final newline.
@@ -597,6 +633,7 @@ class GitCommandRunner:
         :param removed_paths: The parent's files the commit leaves out, by path.
         :return: The new commit.
         """
+        executable = self.executable_paths(commit=parent) if parent else frozenset()
         with tempfile.TemporaryDirectory() as scratch:
             index = {
                 GitVariable.INDEX_FILE: (
@@ -608,11 +645,16 @@ class GitCommandRunner:
             for path, text in files.items():
                 TextFile(path=blob_file).write(text=text + "\n")
                 blob = self.run("hash-object", GitOption.WRITE_OBJECT, str(blob_file))
+                mode = (
+                    GitFileMode.EXECUTABLE
+                    if PurePosixPath(path) in executable
+                    else GitFileMode.REGULAR
+                )
                 self.run(
                     "update-index",
                     GitOption.ADD_TO_INDEX,
                     GitOption.CACHE_INFO,
-                    f"100644,{blob},{path}",
+                    f"{mode},{blob},{path}",
                     environment=index,
                 )
             for path in removed_paths:
