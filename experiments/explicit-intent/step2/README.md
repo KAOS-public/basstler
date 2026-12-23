@@ -2,7 +2,7 @@
 
 **Answer: in 8 of 50 merged pull requests that add functions (16%, 95% interval 8 to 28%). It is mostly a few lines, seldom a whole function.** The 50 were found by drawing 260 merged pull requests at random; the rest add no new function of five lines or more, so of *all* merged pull requests it is about 3% (8 of 260, assuming none in the others, which were not judged).
 
-In 4 of the 50 (8%, interval 3 to 19%) the existing code was in another file and nothing shows the author knew it. Only there could a better way of *asking* have helped. In the other 4 it was in the same file or class, or the author had just replaced it.
+In at most 3 of the 50 (6%, interval 2 to 16%) the existing code was in another file and nothing shows the author knew it: icalendar-1472, packaging-1267 and, weakly, basstler-413. Only there could a better way of *asking* have helped. In the other 5 it was in the same file or class, or the author had just replaced it. (Corrected after the independent check in `../judge/REPORT.md`: sqlfluff-9606 was counted here first, but it copies a method of its own class. That check finds 4 of the 8 solid, 1 partial and 3 weak or misplaced.)
 
 ## How it was counted
 
