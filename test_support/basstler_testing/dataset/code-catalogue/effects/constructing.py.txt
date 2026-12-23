@@ -1,0 +1,129 @@
+"""
+Classes of the library whose own code calls what a subclass defines.
+"""
+
+import logging
+from collections import Counter, UserDict
+from collections.abc import Generator, Iterator
+
+SEEN = []
+
+
+def seen():
+    """
+    calls: builtins.list.append
+    changes: constructing.SEEN
+    reads: constructing.SEEN
+    """
+    SEEN.append(1)
+
+
+class Updating(UserDict):
+    def update(self, *mappings):
+        """
+        calls: constructing.seen
+        changes: constructing.SEEN
+        reads: constructing.SEEN
+        """
+        seen()
+
+
+def fills_a_dictionary():
+    """
+    calls: constructing.Updating.update
+    reads: constructing.SEEN
+    changes: constructing.SEEN
+    """
+    Updating({"a": 1})
+
+
+class Counting(Counter):
+    def update(self, *mappings):
+        """
+        calls: constructing.seen
+        changes: constructing.SEEN
+        reads: constructing.SEEN
+        """
+        seen()
+
+
+def fills_a_counter():
+    """
+    calls: constructing.Counting.update
+    reads: constructing.SEEN
+    changes: constructing.SEEN
+    """
+    Counting("a")
+
+
+class Locking(logging.StreamHandler):
+    def createLock(self):
+        """
+        calls: constructing.seen
+        changes: constructing.SEEN
+        reads: constructing.SEEN
+        """
+        seen()
+
+
+def makes_a_handler():
+    """
+    calls: constructing.Locking.createLock
+    reads: constructing.SEEN
+    changes: constructing.SEEN
+    """
+    Locking()
+
+
+class Giving(Generator):
+    def send(self, value):
+        """
+        calls: constructing.seen
+        changes: constructing.SEEN
+        reads: constructing.SEEN
+        """
+        seen()
+
+    def throw(self, *raised):
+        """
+        """
+
+
+def asks_for_the_next():
+    """
+    calls: builtins.next, collections.abc.Generator.__next__, constructing.Giving.send
+    reads: constructing.SEEN
+    changes: constructing.SEEN
+    raises: builtins.StopIteration or a subclass?
+    """
+    next(Giving())
+
+
+def iterates_over_a_generator_of_its_own():
+    """
+    calls: collections.abc.Generator.__next__, collections.abc.Iterator.__iter__, constructing.Giving.send
+    reads: constructing.SEEN
+    changes: constructing.SEEN
+    """
+    for _ in Giving():
+        pass
+
+
+class Stepping(Iterator):
+    def __next__(self):
+        """
+        calls: constructing.seen
+        changes: constructing.SEEN
+        reads: constructing.SEEN
+        """
+        seen()
+
+
+def iterates_over_an_iterator_of_its_own():
+    """
+    calls: collections.abc.Iterator.__iter__, constructing.Stepping.__next__
+    reads: constructing.SEEN
+    changes: constructing.SEEN
+    """
+    for _ in Stepping():
+        pass

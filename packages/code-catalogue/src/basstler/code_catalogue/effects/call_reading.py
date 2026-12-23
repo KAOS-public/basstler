@@ -1182,23 +1182,26 @@ class CallReading(ObjectReading, ABC):
         certainty: Certainty,
     ) -> None:
         """
-        Follow what a dataclass of the library does once its fields are filled.
+        Follow what a class of the library runs of a new instance's own methods.
 
         :param base: The library's class.
         :param instance: The new instance.
         :param node: The step creating it.
         :param certainty: How certain it is that this class is called.
         """
-        path = f"{base.path}.{DATACLASS_FINISHER}"
-        described = self.knowledge.library.functions.get(path)
-        if described is not None:
-            self.call_described(
-                described,
-                LibraryShape(path, receiver=instance),
-                CallArguments(),
-                node,
-                certainty,
-            )
+        if base.path == OBJECT:
+            return
+        for name in (INITIALIZER, DATACLASS_FINISHER):
+            path = f"{base.path}.{name}"
+            described = self.knowledge.library.functions.get(path)
+            if described is not None:
+                self.call_described(
+                    described,
+                    LibraryShape(path, receiver=instance),
+                    CallArguments(),
+                    node,
+                    certainty,
+                )
 
     @staticmethod
     def default_factory(declared: AnnotatedField) -> ast.expr | None:

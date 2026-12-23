@@ -1080,6 +1080,30 @@ leaves_alone = ["1"]
 [[functions]]
 names = ["collections.Counter.most_common"]
 returns = "builtins.list"
+operators = [{ arguments = ["receiver"], methods = ["items"] }]
+
+[[functions]]
+names = ["collections.UserDict.__init__", "collections.Counter.__init__"]
+returns = "builtins.NoneType"
+operators = [{ arguments = ["receiver"], methods = ["update"], may_be_skipped = true }, { arguments = ["receiver"], methods = ["__setitem__"], may_be_skipped = true }]
+
+[[functions]]
+names = ["collections.OrderedDict.__init__"]
+returns = "builtins.NoneType"
+operators = [{ arguments = ["receiver"], methods = ["__setitem__"], may_be_skipped = true }]
+
+[[functions]]
+names = ["logging.Handler.__init__", "logging.StreamHandler.__init__"]
+returns = "builtins.NoneType"
+operators = [{ arguments = ["receiver"], methods = ["createLock"] }]
+
+[[functions]]
+names = ["collections.abc.Iterator.__iter__", "collections.abc.AsyncIterator.__aiter__"]
+returns_argument = ["receiver"]
+
+[[functions]]
+names = ["collections.abc.Generator.__next__"]
+operators = [{ arguments = ["receiver"], methods = ["send"] }]
 
 [[functions]]
 names = ["collections.Counter.elements"]

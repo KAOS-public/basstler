@@ -6,7 +6,7 @@ import itertools
 import math
 import os
 import pathlib
-from collections import Counter
+from collections import Counter, OrderedDict, UserDict
 from collections.abc import Mapping, MutableSequence
 
 
@@ -596,3 +596,42 @@ def matches_a_class():
     match 1:
         case Claimed():
             pass
+
+
+class StoringInOrder(OrderedDict):
+    """
+    An ordered dictionary storing in its own way.
+    """
+
+    def __setitem__(self, key, value):
+        super().__setitem__(key, value)
+
+
+def ordered_dictionary_filled():
+    StoringInOrder(a=1)
+
+
+class StoringInside(UserDict):
+    """
+    A dictionary kept inside an object, storing in its own way.
+    """
+
+    def __setitem__(self, key, value):
+        super().__setitem__(key, value)
+
+
+def inside_dictionary_filled():
+    StoringInside({"a": 1})
+
+
+class StoringCounts(Counter):
+    """
+    A counter storing in its own way.
+    """
+
+    def __setitem__(self, key, value):
+        super().__setitem__(key, value)
+
+
+def counter_filled():
+    StoringCounts("a")
