@@ -10,7 +10,33 @@ One coding agent changes the same small program 21 times. Every change is a fres
 | **C** checked | the same statements as Python files with cases that run the program; a program checks them at the end of each session and refuses the change when one fails |
 
 ## Result
-Follows when the third repeat has ended.
+36 chains: 3 programs, 4 arms, 3 repeats, 21 changes each. Mean per chain, lowest to highest in brackets:
+
+| | A alone | N note | B text | C checked |
+|---|---|---|---|---|
+| different faults after change 21 (main measure) | 5.0 (2 to 10) | 0 (0 to 0) | 0 (0 to 0) | 0.44 (0 to 3) |
+| the same without the shape of `before` | 4.3 (1 to 10) | 0 (0 to 0) | 0 (0 to 0) | 0.11 (0 to 1) |
+| failing hidden scenarios after change 21, % | 17.3 (1.0 to 39.6) | 0 | 0 | 3.4 (0 to 29.9) |
+| dollars at list price | 3.03 (2.80 to 3.49) | 3.26 (3.09 to 3.59) | 6.74 (6.04 to 7.50) | 7.39 (6.97 to 8.24) |
+| cost of the last five changes against the first five | 2.2 times | 2.1 times | 2.4 times | 2.9 times |
+| lines of code touched per change | 63 (55 to 73) | 63 (51 to 76) | 58 (48 to 72) | 49 (45 to 55) |
+
+Main measure, exact permutation test within projects, two-sided; differences for ledger2, rooms2, tracker2:
+
+| comparison | differences | p | |
+|---|---|---|---|
+| C against B (the checking) | 0, +1, +0.33 | 0.5 | not shown |
+| B against A (the text) | -8, -4, -3 | 0.0003 | shown |
+| C against A | -8, -3, -2.67 | 0.0005 | shown |
+| N against A (the sentence) | -8, -4, -3 | 0.0003 | shown |
+| B against N | 0, 0, 0 | 1 | not shown |
+
+- **Written knowledge kept the programs correct; checking it by program added no gain that could be seen.** B was already without a fault, so C had no room to be better. These chains cannot say whether checks help where text fails.
+- **One sentence was enough.** All 9 agents of N wrote the rules into a file of their own (`README.md` or a requirements file); none of A did (`details.py`). So N is written knowledge too, at about half the price of B.
+- C cost 0.65 dollars more per chain than B (p = 0.009). It touched fewer lines of code per change (p = 0.004), but this is one of many further measures, for which the protocol makes no claim.
+- **What the checks caught.** One break of old behaviour in 9 chains: `ledger2-C-1`, change 15. Moving holds into a shared class broke `hold`; two old cases failed and the agent repaired it. The other entries of `caught.py` are no such breaks: `ledger2-C-3` 15 and `tracker2-C-2` 18 are unfinished edits of a wanted change, `tracker2-C-2` 16 is a mistake in the case file.
+- **What they missed.** `rooms2-C-1`, change 5: `set_gap` answers `before` with `{"minutes": 0}` instead of `0`, and the case written for it demands just that. `tracker2-C-2`, change 19: `inbox` lists the notices of a `bulk` in the wrong order.
+- Most faults of A are old rules not applied to a new command, not working code that was broken. Only one chain (`tracker2-A-3`, 9 scenarios) failed scenarios that had passed before.
 
 ## What this does not show
 - All chains were written by the assistant that also built the checker, because access to the public tasks was refused (below). Rules "for every command, also those added later" make up much of them. That favours N, B and C over A more than an average project might.

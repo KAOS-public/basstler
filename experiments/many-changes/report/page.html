@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Many changes experiment</title>
+<meta name="claude:search" content="Result page of an experiment: a coding agent changes the same small program 21 times, alone, with a note, with rules as text, or with rules checked by a program. Shows a line chart of failing hidden tests over the steps, a table of mistakes and cost, one mistake the check caught and one it missed, limits and the next step.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#0d0e0f);--card:light-dark(#fff,#141517);--ink:light-dark(#111,#f0f0f0);--soft:light-dark(#55585e,#a5a8ae);--line:light-dark(#d5d7db,#2c2e32);
+--a:light-dark(#f47230,#e76624);--c:light-dark(#257de0,#338ced);--b:light-dark(#00b894,#00a888)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}.band>*{max-width:1200px;margin-inline:auto}
+.white{background:var(--card)}
+h1{font-size:clamp(30px,3.6vw,44px);line-height:1.08;font-weight:600;letter-spacing:-.02em;margin:0 auto 12px;text-wrap:balance}
+h2{font-size:20px;line-height:1.25;font-weight:600;margin:0 0 8px}
+p{margin:0 0 10px}.lead{font-size:17px}.lead p{max-width:78ch}
+.soft{color:var(--soft);font-size:14px}
+svg{display:block;width:100%;height:290px;touch-action:pan-y}svg text{fill:var(--soft);font-size:13px}svg text.name{fill:var(--ink);font-weight:500}
+figure{margin:0;position:relative}
+#tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--card);font-size:13px;padding:6px 9px;border-radius:6px;visibility:hidden;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--soft);font-size:14px;text-align:start}td,th{padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td b{font-weight:600;font-size:19px}td span{color:var(--soft);font-size:14px}
+i.key{display:inline-block;width:14px;height:4px;border-radius:2px;margin-inline-end:8px;vertical-align:middle}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 40px}
+code{font:14px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+ul{margin:0;padding-inline-start:18px}li{margin-bottom:5px}
+@media(max-width:600px){table thead{display:none}tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}td{border:0;padding:2px 0}td[data-l]::before{content:attr(data-l) ": ";color:var(--soft);font-size:14px}}
+</style></head><body>
+<section class="band white">
+<h1>Writing the rules down kept the program correct. Checking them by program added cost, but no gain we could see.</h1>
+<div class="lead"><p>A coding agent changed the same small program 21 times. Each change was a new session that saw only the project folder and one new requirement. We did this with 3 programs and 4 ways of working, 3 runs each: 36 runs.</p>
+<p>Alone, the agent left 2 to 10 different mistakes in every run. The surprise: one sentence, saying that whoever makes the next change has not seen the earlier requirements, was enough. All 9 of those agents then wrote the rules down on their own and ended without a mistake. None of the 9 agents alone did so.</p></div>
+<figure><svg id="chart" role="img" aria-label="Line chart: failing hidden tests over 21 changes. The agent alone rises to 17 percent, checked rules end at 3 percent, one sentence and text stay at zero."></svg><div id="tip"></div></figure>
+<p class="soft">Failing hidden tests in percent, after each of the 21 changes. A hidden test is a list of commands with the right answers, which the agent never sees. Thick lines: mean of 9 runs. Thin lines: the single runs of “alone” and “checked”.</p>
+</section>
+<section class="band">
+<table><thead><tr><th>What the agent gets</th><th>Different mistakes left at the end</th><th>Cost of all 21 changes</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="soft" style="margin-top:8px">Mean of 9 runs, lowest to highest in brackets. One mistake that many tests see counts about once. Cost is at list price.</p>
+</section>
+<section class="band white"><div class="two">
+<div><h2>A break that the check caught</h2><p>Bank program, change 15 (planned payments). The agent moved some code into a shared part and broke the old command <code>hold</code>, which sets money aside. The program crashed, two old checks failed, and the agent repaired it in the same session.</p>
+<p>This was the only such case we found in 9 runs with 21 changes each. An ordinary test could have caught it too.</p></div>
+<div><h2>A mistake that the check missed</h2><p>Room booking, change 5. Rule: every <code>set_…</code> command answers with the old value. For <code>set_gap</code> that is <code>0</code>. The agent answered <code>{"minutes": 0}</code> and wrote a check that demands exactly this. The check passed, and the mistake came back in two later commands.</p>
+<p>The agent writes both the program and the checks, so a rule it misreads is wrong in both. The rule’s only example invites this; two of the 9 agents alone made the same mistake.</p></div>
+</div></section>
+<section class="band"><div class="two">
+<div><h2>What this does not show</h2><ul><li>It does not show that checks are useless. Text alone already gave zero mistakes, so checks had nothing left to improve.</li>
+<li>The programs are small (about 450 to 650 lines) and one model was used. The same assistant wrote the requirements and the checker, which should favour written rules. Other sessions wrote nearly all hidden tests.</li>
+<li>We chose these programs because the agent alone did too well on three easier ones.</li>
+<li>With 3 runs per program, a small difference would be missed. If all ways were equally good, a gap as large as that between “alone” and any other way would appear less than once in 1,000 tries. The gap between “checked” and “text” would appear in half of them, so it says nothing.</li></ul></div>
+<div><h2>Next step</h2><p>The one sentence is worth trying in real projects: here it cost about 8% more than the agent alone. Text cost 2.2 times as much, checks 2.4 times.</p>
+<p>To learn whether checks help, we need tasks where written rules alone still fail. Published tasks such as SlopCodeBench are the best candidate: there, agents do get worse from step to step. This session was refused access to them twice. Once access is allowed, first run “one sentence” on them. Only if it makes mistakes is a comparison with checks worth its cost.</p></div>
+</div></section>
+<script>{
+const D={"max": 50, "arms": [{"name": "Alone", "color": "--a", "what": "An ordinary instruction file", "faults": {"mean": 5, "low": 2, "high": 10}, "dollars": {"mean": 3.0344845444444446, "low": 2.8046623, "high": 3.4902531}}, {"name": "One sentence", "color": "--b", "what": "Also told that whoever makes the next change has not seen the earlier requirements", "faults": {"mean": 0, "low": 0, "high": 0}, "dollars": {"mean": 3.2636719333333333, "low": 3.0941127, "high": 3.5890469}}, {"name": "Text", "color": "--b", "what": "Also told to keep every rule and design decision in a text file", "faults": {"mean": 0, "low": 0, "high": 0}, "dollars": {"mean": 6.738920455555555, "low": 6.0391457, "high": 7.4963489}}, {"name": "Checked", "color": "--c", "what": "The same rules as small tests; a program runs them after each change and refuses it if one fails", "faults": {"mean": 0.4444444444444444, "low": 0, "high": 3}, "dollars": {"mean": 7.3892713, "low": 6.97074, "high": 8.2358353}}], "lines": [{"name": "Alone", "color": "--a", "values": [0, 0, 0, 0, 9.26, 10.35, 9.13, 8.43, 13.12, 14.88, 13.58, 13.02, 15.07, 16.18, 15.86, 16.73, 17.84, 18.51, 17.38, 17.94, 17.32], "shift": 0}, {"name": "Checked", "color": "--c", "values": [0, 0, 0, 0, 1.98, 2.29, 2.05, 1.74, 3.41, 3.15, 2.81, 2.75, 2.73, 2.75, 2.63, 2.47, 3.08, 3.5, 3.45, 3.52, 3.37], "shift": -6}, {"name": "One sentence, text", "color": "--b", "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "shift": 6}], "thin": [{"color": "--a", "values": [0, 0, 0, 0, 0, 0, 0, 0, 2.38, 5.36, 4.69, 4.11, 3.61, 10.64, 9.73, 10.08, 9.92, 9.66, 8.81, 8.38, 7.69]}, {"color": "--a", "values": [0, 0, 0, 0, 0, 0, 2.94, 2.63, 2.38, 17.86, 17.19, 16.44, 26.51, 30.85, 28.32, 29.41, 29.01, 27.59, 26.42, 33.52, 32.82]}, {"color": "--a", "values": [0, 0, 0, 0, 0, 0, 0, 0, 2.38, 3.57, 3.12, 2.74, 14.46, 12.77, 11.5, 12.61, 11.45, 11.72, 10.69, 9.5, 9.74]}, {"color": "--c", "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"color": "--c", "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"color": "--c", "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"color": "--a", "values": [0, 0, 0, 0, 17.86, 20.59, 18.42, 15.69, 30.65, 29.73, 26.44, 25.81, 25.47, 25.66, 24.44, 23.53, 28.92, 32.58, 31.55, 32.16, 30.81]}, {"color": "--a", "values": [0, 0, 0, 0, 17.86, 20.59, 18.42, 15.69, 30.65, 29.73, 27.59, 26.88, 26.42, 26.55, 25.19, 24.18, 29.52, 33.15, 32.09, 32.66, 31.28]}, {"color": "--a", "values": [0, 0, 0, 0, 0, 0, 0, 0, 1.61, 2.7, 3.45, 3.23, 2.83, 2.65, 2.22, 2.61, 2.41, 2.25, 2.14, 2.01, 1.9]}, {"color": "--c", "values": [0, 0, 0, 0, 17.86, 20.59, 18.42, 15.69, 30.65, 28.38, 25.29, 24.73, 24.53, 24.78, 23.7, 22.22, 27.71, 31.46, 30.48, 31.16, 29.86]}, {"color": "--c", "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"color": "--c", "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"color": "--a", "values": [0, 0, 0, 0, 0, 4.0, 3.03, 2.33, 2.0, 1.67, 1.47, 1.27, 1.14, 0.96, 0.83, 1.46, 1.35, 1.29, 1.16, 1.08, 1.02]}, {"color": "--a", "values": [0, 0, 0, 0, 0, 4.0, 3.03, 2.33, 2.0, 1.67, 1.47, 1.27, 1.14, 0.96, 0.83, 1.46, 1.35, 1.29, 1.16, 1.08, 1.02]}, {"color": "--a", "values": [0, 0, 0, 0, 47.62, 44.0, 36.36, 37.21, 44.0, 41.67, 36.76, 35.44, 34.09, 34.62, 39.67, 45.26, 46.62, 47.1, 42.44, 41.08, 39.59]}, {"color": "--c", "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"color": "--c", "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.58, 0.54, 0.51]}, {"color": "--c", "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}]};
+const f=x=>x.toFixed(1),rows=document.getElementById('rows');
+rows.innerHTML=D.arms.map(a=>`<tr><td><i class="key" style="background:var(${a.color})"></i><strong>${a.name}</strong><br><span>${a.what}</span></td><td data-l="Mistakes"><b>${f(a.faults.mean)}</b> <span>(${a.faults.low} to ${a.faults.high})</span></td><td data-l="Cost"><b>$${a.dollars.mean.toFixed(2)}</b> <span>(${a.dollars.low.toFixed(2)} to ${a.dollars.high.toFixed(2)})</span></td></tr>`).join('');
+const svg=document.getElementById('chart'),tip=document.getElementById('tip'),max=D.max;
+let X,Y;
+const draw=()=>{const w=svg.clientWidth,h=svg.clientHeight,l=40,r=w<600?16:150,t=14,b=w<600?50:34;
+X=i=>l+(w-l-r)*i/20;Y=v=>h-b-(h-t-b)*v/max;
+const path=v=>v.map((y,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(y).toFixed(1)).join('');
+let s='';for(let v=0;v<=max;v+=10)s+=`<line x1="${l}" x2="${w-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${v}%</text>`;
+for(const i of [0,4,9,14,20])s+=`<text x="${X(i)}" y="${h-12}" text-anchor="middle">${i?i+1:'change 1'}</text>`;
+for(const t of D.thin)s+=`<path d="${path(t.values)}" fill="none" stroke="var(${t.color})" stroke-width="1" opacity=".45"/>`;
+for(const m of D.lines){s+=`<path d="${path(m.values)}" fill="none" stroke="var(${m.color})" stroke-width="3" stroke-linejoin="round"/>`;
+const y=Y(m.values[20])+4+m.shift;s+=w<600?`<text class="name" x="${w-r}" y="${m.shift>0?y+8:y-10}" text-anchor="end">${m.name}</text>`:`<text class="name" x="${X(20)+10}" y="${y}">${m.name}</text>`}
+s+=`<line id="cross" y1="${t}" y2="${h-b}" stroke="var(--soft)" visibility="hidden"/>`;svg.innerHTML=s};
+const ro=new ResizeObserver(draw);ro.observe(svg);draw();
+svg.addEventListener('pointermove',e=>{const box=svg.getBoundingClientRect(),x=e.clientX-box.left,i=Math.max(0,Math.min(20,Math.round((x-X(0))/(X(20)-X(0))*20)));
+const c=document.getElementById('cross');c.setAttribute('x1',X(i));c.setAttribute('x2',X(i));c.setAttribute('visibility','visible');
+tip.innerHTML=`Change ${i+1}<br>`+D.lines.map(m=>`${m.name}: ${f(m.values[i])}%`).join('<br>');tip.style.visibility='visible';tip.style.left=Math.max(0,Math.min(box.width-tip.offsetWidth,X(i)+(i>12?-tip.offsetWidth-10:10)))+'px'});
+svg.addEventListener('pointerleave',()=>{tip.style.visibility='hidden';document.getElementById('cross').setAttribute('visibility','hidden')});
+}</script></body></html>
