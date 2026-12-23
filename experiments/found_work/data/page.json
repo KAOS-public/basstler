@@ -90,6 +90,18 @@
    "see_it": "Open the plan page of a plan with a not-started item that has a blocker written down.",
    "how_often": "Happening now: 7 not-started items carry a blocker, and 2 of them are offered with \"Start now\".",
    "remark": ""
+  },
+  "20": {
+   "goes_wrong": "Saving a pull request's review comments leaves out what a reviewer wrote in the review itself and every plain comment, without a word.",
+   "see_it": "Run `basstler.sh review_comments save` on a pull request with a change request that has a text; only comments on lines of code are printed.",
+   "how_often": "Of 235 plain comments since 20 November, 225 are missing from the notes that hold their pull request; 7 of 20 review texts likewise.",
+   "remark": "A missing capability, `release:minor`."
+  },
+  "21": {
+   "goes_wrong": "The brief of a plan item says that a comment names the item but shows only the comment's first line, so not that the item was deferred, split or changed.",
+   "see_it": "Run plan.item_brief for an item that is named further down in a comment of its plan's issue.",
+   "how_often": "134 of 463 items are named in such a comment; for 126 of them the brief shows no line that names the item.",
+   "remark": ""
   }
  }
 }

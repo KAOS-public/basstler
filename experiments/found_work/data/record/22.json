@@ -1,0 +1,15 @@
+{
+  "title": "A pull request whose checks all pass is reported as failing when an earlier run on the same commit was cancelled and replaced",
+  "kind": "defect",
+  "today": "When two runs of one workflow start on the same commit, GitHub cancels the first (tests.yml sets `cancel-in-progress: true`) but keeps listing its cancelled check runs and its failed `Tests passed`; basstler counts those beside the later run's passing ones and calls the pull request failing. Whoever reads the plan site, the recommender, an item's brief or the upstream review report is told to fix checks that passed, and stack maintenance withholds an approved branch from promotion for a failed check. GitHub itself counts only the later run: it reports `mergeable_state: clean` for the three open pull requests where this happens today.",
+  "place": "packages/github/src/basstler/github/pull_request_models.py::CheckStatus.over",
+  "test_commit": "4826add743334cb4fa598950b8ac859289e8d6eb",
+  "tests": [
+    "packages/github/tests/github/test_pull_request_source.py::test_github_source_passes_checks_whose_cancelled_run_a_later_run_replaced",
+    "packages/reviews/tests/upstream_reviews/test_rest.py::test_checks_of_a_cancelled_run_a_later_run_replaced_hold_nothing_back"
+  ],
+  "expected_failure": "<CombinedCheckState.FAILURE: 'failure'> is <CombinedCheckState.SUCCESS: 'success'>",
+  "seen": "3 of the 134 open pull requests whose head has check runs: #583, #303 and #306. Running today's `GitHubRepository.check_state` on those three heads answered `failure` each time, while GitHub's REST API gives `mergeable_state: clean`. Also 3 of the 300 most recently updated closed ones: #259, #273 and #289. Counted over REST by reading each head's check runs and, where one had not passed, its workflow runs, then keeping the heads where every check of each workflow's latest run passed, was skipped or was neutral. Only final heads were read, so earlier pushes are not counted. The fixture is a shortened copy of #583's check runs, with the repository name replaced. Open pull requests: I read the diffs of those changing the files named here but did not run the tests on their heads. None repairs it; #383 takes each workflow's latest run only when GitHub refuses the check runs. The two test files must be run in separate pytest calls, because their conftest modules clash.",
+  "state": "accepted",
+  "note": "fails on 1fe7a39d6"
+}
