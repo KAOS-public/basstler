@@ -8,9 +8,11 @@ personal-notes remote - no network access or real personal-notes branch involved
 from __future__ import annotations
 
 import os
+import random
 import shutil
 import subprocess
 import sys
+from dataclasses import dataclass
 from enum import StrEnum
 from importlib.metadata import version
 from pathlib import Path
@@ -22,7 +24,7 @@ from basstler.environment import (
     PythonVariable,
     UserDirectoryVariable,
 )
-from basstler.exit_codes import SetupCheckExitCode
+from basstler.exit_codes import INTERRUPTED_EXIT_STATUS, SetupCheckExitCode
 from basstler.locations import (
     BasstlerVariable,
     ClaudeCodeStateLocation,
@@ -38,9 +40,10 @@ from basstler.setup.locations import SetupPluginLocation, SetupUserDataLocation
 from basstler.plan_site.locations import SiteWorkflowLocation, SiteProjectLocation
 from basstler.plan_site import publication
 from basstler.plan_site.hub import HubFileKey
+from basstler.playbook import session_start
 from basstler.playbook.session_start import NOT_CHECKED_PREFIX, SummaryRow
 from basstler.plugin_root import PluginRoot
-from basstler.shell_configuration import PersonalNotesSetting
+from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
 from basstler.text_file import TextFile
 from basstler.setup.gate import BasstlerSkill, UpstreamReviews
 from basstler.setup.report import (
@@ -55,9 +58,11 @@ from basstler_testing.constants.environment import (
     ConfigurationVariable,
     InterpreterVariable,
     ScrubbedEnvironmentPrefix,
+    TemporaryDirectoryVariable,
 )
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.constants.paths import DatasetLocation, PlaybookSnippet
+from basstler_testing.interruption import InterruptedCommand
 from basstler_testing.project_declaration import ProjectDeclaration
 from basstler_testing.scratch_repository import (
     SCRATCH_IDENTITY,
@@ -67,6 +72,7 @@ from basstler_testing.scratch_repository import (
 )
 from basstler_testing.script_runner import BashScriptRunner
 from basstler_testing.setup_checks import HangingCheck
+from basstler_testing.slow_remote import SlowTransport, SlowUploadPack
 
 from ..bash_path import BashPath
 
@@ -1279,6 +1285,156 @@ def test_a_check_that_hangs_does_not_hold_the_command(
         summary_label=HangingCheck.check_name, deadline_seconds=time_limit_seconds
     )
     assert report.results[HangingCheck.check_name].detail == late.line
+
+
+# %% interrupted while the notes arrive
+
+
+@pytest.fixture
+def slow_notes_repository(
+    check_setup_repository: ScratchRepository,
+) -> ScratchRepository:
+    """
+    :return: :func:`check_setup_repository`, with notes a slow remote takes long to send.
+    """
+    check_setup_repository.update_notes_branch_file(
+        relative_path="incompressible.txt",
+        content=random.Random(0).randbytes(1_000_000).hex(),
+    )
+    # Git otherwise unpacks so few objects one by one, without a pack.
+    check_setup_repository.run_git("config", "fetch.unpackLimit", "1")
+    return check_setup_repository
+
+
+@dataclass(frozen=True, kw_only=True)
+class InterruptedNotesFetch:
+    """
+    What interrupting a command in the middle of its notes fetch left.
+    """
+
+    command: InterruptedCommand
+    """
+    How the command ended.
+    """
+
+    has_fetched: bool
+    """
+    Whether the clone got the notes all the same.
+    """
+
+    leftovers: tuple[Path, ...]
+    """
+    The lock files in the clone, and everything in the temporary directory.
+    """
+
+    @classmethod
+    def run(
+        cls,
+        *arguments: str,
+        repository: ScratchRepository,
+        temporary_directory: Path,
+    ) -> InterruptedNotesFetch:
+        """
+        :param arguments: What Python runs, up to its end or the interruption.
+        :param repository: The clone, whose notes are fetched from a slow remote.
+        :param temporary_directory: Where the command keeps its temporary files.
+        :return: What was left once everything the command started had ended.
+        """
+        temporary_directory.mkdir()
+        git_directory = repository.project_root / ".git"
+        upload_pack = SlowUploadPack(
+            repository=repository.notes_remote_path, bytes_before_silence=sys.maxsize
+        )
+        with SlowTransport.LOCAL.serve(
+            upload_pack=upload_pack, reader=repository.git
+        ) as address:
+            repository.run_git(
+                "config", PersonalNotesSetting.REMOTE.git_config_key, address
+            )
+            command = InterruptedCommand.run(
+                [sys.executable, "-m", *arguments],
+                directory=repository.project_root,
+                environment=repository.runner_environment(
+                    **{
+                        BasstlerVariable.PLUGIN_ROOT: repository.plugin_root.as_posix(),
+                        TemporaryDirectoryVariable.TEMPORARY_DIRECTORY: temporary_directory.as_posix(),
+                        PythonVariable.IMPORT_PATH: Path(
+                            basstler_testing.__file__
+                        ).parent.parent.as_posix(),
+                    }
+                ),
+                is_underway=lambda: any(git_directory.glob("objects/pack/tmp_pack_*")),
+            )
+        fetched = repository.git.commit_or_none(
+            reference=FetchedBranchReference.PERSONAL_NOTES
+        )
+        return cls(
+            command=command,
+            has_fetched=fetched is not None,
+            leftovers=(
+                *git_directory.rglob("*.lock"),
+                *temporary_directory.iterdir(),
+            ),
+        )
+
+
+SETUP_CHECK_ARGUMENTS = (PackageLocation.DIRECTORY.name, setup_app.name[0], "check")
+"""
+What Python runs for ``basstler setup check``.
+"""
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows has no process group to interrupt"
+)
+@pytest.mark.parametrize(
+    "arguments", [SETUP_CHECK_ARGUMENTS, (session_start.__name__,)]
+)
+def test_an_interrupted_command_stops_its_notes_fetch(
+    arguments: tuple[str, ...],
+    slow_notes_repository: ScratchRepository,
+    tmp_path: Path,
+):
+    """
+    It neither waits for the rest of the notes nor leaves git to fetch them.
+    """
+    interrupted = InterruptedNotesFetch.run(
+        *arguments,
+        repository=slow_notes_repository,
+        temporary_directory=tmp_path / "temporary",
+    )
+
+    assert interrupted == InterruptedNotesFetch(
+        command=InterruptedCommand(exit_status=INTERRUPTED_EXIT_STATUS, output=""),
+        has_fetched=False,
+        leftovers=(),
+    )
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows has no process group to interrupt"
+)
+def test_an_interrupted_setup_check_leaves_a_check_that_hangs(
+    slow_notes_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    What such a check waits for may never come.
+    """
+    shutil.copytree(
+        PlaybookSnippet.SETUP_CHECK_HANGING,
+        slow_notes_repository.project_root,
+        dirs_exist_ok=True,
+    )
+
+    interrupted = InterruptedNotesFetch.run(
+        *SETUP_CHECK_ARGUMENTS,
+        repository=slow_notes_repository,
+        temporary_directory=tmp_path / "temporary",
+    )
+
+    assert interrupted.command == InterruptedCommand(
+        exit_status=INTERRUPTED_EXIT_STATUS, output=""
+    )
 
 
 # %% the rows as Windows ends them
