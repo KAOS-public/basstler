@@ -113,12 +113,12 @@ jobs:
       - name: Report the code the pull request adds that breaks a checked rule
         if: github.event_name == 'pull_request'
         continue-on-error: true
+        timeout-minutes: 2
         shell: bash
         run: >-
           git diff -z --name-only --diff-filter=d HEAD^1 --
           '*.py' '*pyproject.toml' ':!test_support/basstler_testing/dataset'
-          | xargs --null --no-run-if-empty
-          python -m basstler code-rules check --since HEAD^1 2>&1
+          | xargs --null --no-run-if-empty python -m basstler code-rules check --since HEAD^1 2>&1
           | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Reported without failing the job: basstler keeps imports from typing, which
