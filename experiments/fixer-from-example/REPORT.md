@@ -1,5 +1,7 @@
 # Can one correction become a fixer?
 
+An independent judge says not to land the learner yet: see [JUDGE.md](JUDGE.md).
+
 **Yes, as a proposal that a person reads.** Two of the three goals fixed beforehand are met,
 one is refuted: a learned rule can break tests without noticing.
 
