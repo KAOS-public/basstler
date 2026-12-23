@@ -11,7 +11,10 @@
    "function": "update_service",
    "line": 373,
    "kind": "one part of the condition is dropped",
-   "diff": "@@ -371,7 +371,5 @@\n         return\n     settings = ServeSettings.from_service_command(installed.command)\n-    if LocalSiteServer.port_is_taken(settings.port) and not settings.served_by(\n-        installed\n-    ):\n+    if ((LocalSiteServer.port_is_taken(settings.port))):\n         raise LocalSitePortTaken(settings.port)\n     replace(installed, command=settings.service_command(), release=release).install()\n"
+   "diff": "@@ -371,7 +371,5 @@\n         return\n     settings = ServeSettings.from_service_command(installed.command)\n-    if LocalSiteServer.port_is_taken(settings.port) and not settings.served_by(\n-        installed\n-    ):\n+    if ((LocalSiteServer.port_is_taken(settings.port))):\n         raise LocalSitePortTaken(settings.port)\n     replace(installed, command=settings.service_command(), release=release).install()\n",
+   "right": true,
+   "category": "gap",
+   "why": "An installed older-release service that is running holds its own port, so update-service raises LocalSitePortTaken instead of moving it, and the only taken-port update test has the service not running."
   },
   {
    "id": 2,
@@ -23,7 +26,10 @@
    "function": "main",
    "line": 554,
    "kind": "a named argument is dropped",
-   "diff": "@@ -552,10 +552,5 @@\n         help=\"Where repositories are fetched from, as <root>/<owner>/<repo>.git\",\n     )\n-    parser.add_argument(\n-        \"--response-store\",\n-        type=Path,\n-        default=None,\n-        help=\"The file keeping GitHub's answers between builds\",\n-    )\n+    parser.add_argument('--response-store', type=Path, default=None)\n     arguments = parser.parse_args()\n     response_store = (\n"
+   "diff": "@@ -552,10 +552,5 @@\n         help=\"Where repositories are fetched from, as <root>/<owner>/<repo>.git\",\n     )\n-    parser.add_argument(\n-        \"--response-store\",\n-        type=Path,\n-        default=None,\n-        help=\"The file keeping GitHub's answers between builds\",\n-    )\n+    parser.add_argument('--response-store', type=Path, default=None)\n     arguments = parser.parse_args()\n     response_store = (\n",
+   "right": false,
+   "category": "wording",
+   "why": "Only the --help text of --response-store disappears; parsing is unchanged."
   },
   {
    "id": 3,
@@ -35,7 +41,10 @@
    "function": "ResponseStore.conditional_headers",
    "line": 417,
    "kind": "one part of the condition is dropped",
-   "diff": "@@ -415,5 +415,5 @@\n         \"\"\"\n         stored = self.responses.get(path)\n-        if stored is None or stored.entity_tag is None:\n+        if ((stored is None)):\n             return {}\n         return {RequestHeader.IF_NONE_MATCH: stored.entity_tag}\n"
+   "diff": "@@ -415,5 +415,5 @@\n         \"\"\"\n         stored = self.responses.get(path)\n-        if stored is None or stored.entity_tag is None:\n+        if ((stored is None)):\n             return {}\n         return {RequestHeader.IF_NONE_MATCH: stored.entity_tag}\n",
+   "right": false,
+   "category": "same",
+   "why": "ResponseStore.answer only ever stores answers whose entity tag is set, so a stored answer without one cannot occur."
   },
   {
    "id": 4,
@@ -47,7 +56,10 @@
    "function": "Plan.from_mapping",
    "line": 617,
    "kind": "a named argument is dropped",
-   "diff": "@@ -615,25 +615,3 @@\n         :meth:`PlanValidator.validate` has already confirmed the data is well-formed.\"\"\"\n         focus = list(data.get(ManifestKey.FOCUS.key) or [])\n-        return cls(\n-            id=data[ManifestKey.IDENTIFIER.key],\n-            title=data[ManifestKey.TITLE.key],\n-            description=data[ManifestKey.DESCRIPTION.key],\n-            default_repository=data[ManifestKey.DEFAULT_REPOSITORY.key],\n-            waves=[\n-                Wave.from_mapping(wave) for wave in data.get(ManifestKey.WAVES.key, [])\n-            ],\n-            tracks=[\n-                Track.from_mapping(track)\n-                for track in data.get(ManifestKey.TRACKS.key, [])\n-            ],\n-            items=[\n-                Item.from_mapping(item, focus)\n-                for item in data.get(ManifestKey.ITEMS.key, [])\n-            ],\n-            tracking_issue=data.get(ManifestKey.TRACKING_ISSUE.key),\n-            landed_item_count=data.get(ManifestKey.LANDED_ITEM_COUNT.key, 0),\n-            focus=focus,\n-            experiment_questions=MalformedExperiment.questions_in(\n-                data.get(ManifestKey.EXPERIMENT.key)\n-            ),\n-        )+        return cls(id=data[ManifestKey.IDENTIFIER.key], title=data[ManifestKey.TITLE.key], description=data[ManifestKey.DESCRIPTION.key], default_repository=data[ManifestKey.DEFAULT_REPOSITORY.key], waves=[Wave.from_mapping(wave) for wave in data.get(ManifestKey.WAVES.key, [])], tracks=[Track.from_mapping(track) for track in data.get(ManifestKey.TRACKS.key, [])], items=[Item.from_mapping(item, focus) for item in data.get(ManifestKey.ITEMS.key, [])], tracking_issue=data.get(ManifestKey.TRACKING_ISSUE.key), landed_item_count=data.get(ManifestKey.LANDED_ITEM_COUNT.key, 0), experiment_questions=MalformedExperiment.questions_in(data.get(ManifestKey.EXPERIMENT.key)))"
+   "diff": "@@ -615,25 +615,3 @@\n         :meth:`PlanValidator.validate` has already confirmed the data is well-formed.\"\"\"\n         focus = list(data.get(ManifestKey.FOCUS.key) or [])\n-        return cls(\n-            id=data[ManifestKey.IDENTIFIER.key],\n-            title=data[ManifestKey.TITLE.key],\n-            description=data[ManifestKey.DESCRIPTION.key],\n-            default_repository=data[ManifestKey.DEFAULT_REPOSITORY.key],\n-            waves=[\n-                Wave.from_mapping(wave) for wave in data.get(ManifestKey.WAVES.key, [])\n-            ],\n-            tracks=[\n-                Track.from_mapping(track)\n-                for track in data.get(ManifestKey.TRACKS.key, [])\n-            ],\n-            items=[\n-                Item.from_mapping(item, focus)\n-                for item in data.get(ManifestKey.ITEMS.key, [])\n-            ],\n-            tracking_issue=data.get(ManifestKey.TRACKING_ISSUE.key),\n-            landed_item_count=data.get(ManifestKey.LANDED_ITEM_COUNT.key, 0),\n-            focus=focus,\n-            experiment_questions=MalformedExperiment.questions_in(\n-                data.get(ManifestKey.EXPERIMENT.key)\n-            ),\n-        )+        return cls(id=data[ManifestKey.IDENTIFIER.key], title=data[ManifestKey.TITLE.key], description=data[ManifestKey.DESCRIPTION.key], default_repository=data[ManifestKey.DEFAULT_REPOSITORY.key], waves=[Wave.from_mapping(wave) for wave in data.get(ManifestKey.WAVES.key, [])], tracks=[Track.from_mapping(track) for track in data.get(ManifestKey.TRACKS.key, [])], items=[Item.from_mapping(item, focus) for item in data.get(ManifestKey.ITEMS.key, [])], tracking_issue=data.get(ManifestKey.TRACKING_ISSUE.key), landed_item_count=data.get(ManifestKey.LANDED_ITEM_COUNT.key, 0), experiment_questions=MalformedExperiment.questions_in(data.get(ManifestKey.EXPERIMENT.key)))",
+   "right": false,
+   "category": "noticed",
+   "why": "test_a_plan_focus_the_policy_does_not_declare_is_reported_once_for_the_plan (packages/recommender) builds a plan with from_mapping and expects the area reported for the plan; with plan.focus empty it is reported for the item, so the test fails."
   },
   {
    "id": 5,
@@ -59,7 +71,10 @@
    "function": "MaintenanceReport.of_pass",
    "line": 141,
    "kind": "a named argument is dropped",
-   "diff": "@@ -139,18 +139,5 @@\n         :return: The report.\n         \"\"\"\n-        return cls(\n-            fast_forward=fast_forward_report,\n-            restacked=tuple(restacked),\n-            promoted=tuple(promoted),\n-            promotion_labels_cleared=tuple(promotion_labels_cleared),\n-            upstream_pull_request_synchronization_changes=tuple(\n-                upstream_pull_request_synchronization_changes\n-            ),\n-            reparents=tuple(stack.reparents()),\n-            landed=tuple(branch.name for branch in stack.landed_branches()),\n-            promotable=tuple(branch.name for branch in stack.promotion_order()),\n-            skipped=tuple(stack.skipped_pull_requests()),\n-            fork_refresh=stack.fork_refresh,\n-        )\n+        return cls(fast_forward=fast_forward_report, restacked=tuple(restacked), promoted=tuple(promoted), upstream_pull_request_synchronization_changes=tuple(upstream_pull_request_synchronization_changes), reparents=tuple(stack.reparents()), landed=tuple((branch.name for branch in stack.landed_branches())), promotable=tuple((branch.name for branch in stack.promotion_order())), skipped=tuple(stack.skipped_pull_requests()), fork_refresh=stack.fork_refresh)\n \n     def as_json(self) -> str:\n"
+   "diff": "@@ -139,18 +139,5 @@\n         :return: The report.\n         \"\"\"\n-        return cls(\n-            fast_forward=fast_forward_report,\n-            restacked=tuple(restacked),\n-            promoted=tuple(promoted),\n-            promotion_labels_cleared=tuple(promotion_labels_cleared),\n-            upstream_pull_request_synchronization_changes=tuple(\n-                upstream_pull_request_synchronization_changes\n-            ),\n-            reparents=tuple(stack.reparents()),\n-            landed=tuple(branch.name for branch in stack.landed_branches()),\n-            promotable=tuple(branch.name for branch in stack.promotion_order()),\n-            skipped=tuple(stack.skipped_pull_requests()),\n-            fork_refresh=stack.fork_refresh,\n-        )\n+        return cls(fast_forward=fast_forward_report, restacked=tuple(restacked), promoted=tuple(promoted), upstream_pull_request_synchronization_changes=tuple(upstream_pull_request_synchronization_changes), reparents=tuple(stack.reparents()), landed=tuple((branch.name for branch in stack.landed_branches())), promotable=tuple((branch.name for branch in stack.promotion_order())), skipped=tuple(stack.skipped_pull_requests()), fork_refresh=stack.fork_refresh)\n \n     def as_json(self) -> str:\n",
+   "right": true,
+   "category": "gap",
+   "why": "A pass that removes a spent link label no longer lists that branch in its JSON report or finish summary, and tests only fill that field by building the report directly."
   },
   {
    "id": 6,
@@ -71,7 +86,10 @@
    "function": "Plan.from_mapping",
    "line": 617,
    "kind": "a named argument is dropped",
-   "diff": "@@ -615,25 +615,3 @@\n         :meth:`PlanValidator.validate` has already confirmed the data is well-formed.\"\"\"\n         focus = list(data.get(ManifestKey.FOCUS.key) or [])\n-        return cls(\n-            id=data[ManifestKey.IDENTIFIER.key],\n-            title=data[ManifestKey.TITLE.key],\n-            description=data[ManifestKey.DESCRIPTION.key],\n-            default_repository=data[ManifestKey.DEFAULT_REPOSITORY.key],\n-            waves=[\n-                Wave.from_mapping(wave) for wave in data.get(ManifestKey.WAVES.key, [])\n-            ],\n-            tracks=[\n-                Track.from_mapping(track)\n-                for track in data.get(ManifestKey.TRACKS.key, [])\n-            ],\n-            items=[\n-                Item.from_mapping(item, focus)\n-                for item in data.get(ManifestKey.ITEMS.key, [])\n-            ],\n-            tracking_issue=data.get(ManifestKey.TRACKING_ISSUE.key),\n-            landed_item_count=data.get(ManifestKey.LANDED_ITEM_COUNT.key, 0),\n-            focus=focus,\n-            experiment_questions=MalformedExperiment.questions_in(\n-                data.get(ManifestKey.EXPERIMENT.key)\n-            ),\n-        )+        return cls(id=data[ManifestKey.IDENTIFIER.key], title=data[ManifestKey.TITLE.key], description=data[ManifestKey.DESCRIPTION.key], default_repository=data[ManifestKey.DEFAULT_REPOSITORY.key], waves=[Wave.from_mapping(wave) for wave in data.get(ManifestKey.WAVES.key, [])], tracks=[Track.from_mapping(track) for track in data.get(ManifestKey.TRACKS.key, [])], items=[Item.from_mapping(item, focus) for item in data.get(ManifestKey.ITEMS.key, [])], tracking_issue=data.get(ManifestKey.TRACKING_ISSUE.key), focus=focus, experiment_questions=MalformedExperiment.questions_in(data.get(ManifestKey.EXPERIMENT.key)))"
+   "diff": "@@ -615,25 +615,3 @@\n         :meth:`PlanValidator.validate` has already confirmed the data is well-formed.\"\"\"\n         focus = list(data.get(ManifestKey.FOCUS.key) or [])\n-        return cls(\n-            id=data[ManifestKey.IDENTIFIER.key],\n-            title=data[ManifestKey.TITLE.key],\n-            description=data[ManifestKey.DESCRIPTION.key],\n-            default_repository=data[ManifestKey.DEFAULT_REPOSITORY.key],\n-            waves=[\n-                Wave.from_mapping(wave) for wave in data.get(ManifestKey.WAVES.key, [])\n-            ],\n-            tracks=[\n-                Track.from_mapping(track)\n-                for track in data.get(ManifestKey.TRACKS.key, [])\n-            ],\n-            items=[\n-                Item.from_mapping(item, focus)\n-                for item in data.get(ManifestKey.ITEMS.key, [])\n-            ],\n-            tracking_issue=data.get(ManifestKey.TRACKING_ISSUE.key),\n-            landed_item_count=data.get(ManifestKey.LANDED_ITEM_COUNT.key, 0),\n-            focus=focus,\n-            experiment_questions=MalformedExperiment.questions_in(\n-                data.get(ManifestKey.EXPERIMENT.key)\n-            ),\n-        )+        return cls(id=data[ManifestKey.IDENTIFIER.key], title=data[ManifestKey.TITLE.key], description=data[ManifestKey.DESCRIPTION.key], default_repository=data[ManifestKey.DEFAULT_REPOSITORY.key], waves=[Wave.from_mapping(wave) for wave in data.get(ManifestKey.WAVES.key, [])], tracks=[Track.from_mapping(track) for track in data.get(ManifestKey.TRACKS.key, [])], items=[Item.from_mapping(item, focus) for item in data.get(ManifestKey.ITEMS.key, [])], tracking_issue=data.get(ManifestKey.TRACKING_ISSUE.key), focus=focus, experiment_questions=MalformedExperiment.questions_in(data.get(ManifestKey.EXPERIMENT.key)))",
+   "right": true,
+   "category": "gap",
+   "why": "A plan whose manifest counts landed items shows too few done items on its card and overview (and may read as deferred), while the only from_mapping test compares the card with the plan's own, equally wrong, count."
   },
   {
    "id": 7,
@@ -83,7 +101,10 @@
    "function": "MaintenanceReport.of_pass",
    "line": 141,
    "kind": "a named argument is dropped",
-   "diff": "@@ -139,18 +139,5 @@\n         :return: The report.\n         \"\"\"\n-        return cls(\n-            fast_forward=fast_forward_report,\n-            restacked=tuple(restacked),\n-            promoted=tuple(promoted),\n-            promotion_labels_cleared=tuple(promotion_labels_cleared),\n-            upstream_pull_request_synchronization_changes=tuple(\n-                upstream_pull_request_synchronization_changes\n-            ),\n-            reparents=tuple(stack.reparents()),\n-            landed=tuple(branch.name for branch in stack.landed_branches()),\n-            promotable=tuple(branch.name for branch in stack.promotion_order()),\n-            skipped=tuple(stack.skipped_pull_requests()),\n-            fork_refresh=stack.fork_refresh,\n-        )\n+        return cls(fast_forward=fast_forward_report, restacked=tuple(restacked), promoted=tuple(promoted), promotion_labels_cleared=tuple(promotion_labels_cleared), upstream_pull_request_synchronization_changes=tuple(upstream_pull_request_synchronization_changes), landed=tuple((branch.name for branch in stack.landed_branches())), promotable=tuple((branch.name for branch in stack.promotion_order())), skipped=tuple(stack.skipped_pull_requests()), fork_refresh=stack.fork_refresh)\n \n     def as_json(self) -> str:\n"
+   "diff": "@@ -139,18 +139,5 @@\n         :return: The report.\n         \"\"\"\n-        return cls(\n-            fast_forward=fast_forward_report,\n-            restacked=tuple(restacked),\n-            promoted=tuple(promoted),\n-            promotion_labels_cleared=tuple(promotion_labels_cleared),\n-            upstream_pull_request_synchronization_changes=tuple(\n-                upstream_pull_request_synchronization_changes\n-            ),\n-            reparents=tuple(stack.reparents()),\n-            landed=tuple(branch.name for branch in stack.landed_branches()),\n-            promotable=tuple(branch.name for branch in stack.promotion_order()),\n-            skipped=tuple(stack.skipped_pull_requests()),\n-            fork_refresh=stack.fork_refresh,\n-        )\n+        return cls(fast_forward=fast_forward_report, restacked=tuple(restacked), promoted=tuple(promoted), promotion_labels_cleared=tuple(promotion_labels_cleared), upstream_pull_request_synchronization_changes=tuple(upstream_pull_request_synchronization_changes), landed=tuple((branch.name for branch in stack.landed_branches())), promotable=tuple((branch.name for branch in stack.promotion_order())), skipped=tuple(stack.skipped_pull_requests()), fork_refresh=stack.fork_refresh)\n \n     def as_json(self) -> str:\n",
+   "right": true,
+   "category": "gap",
+   "why": "When a child's base has landed, the pass report and finish summary no longer name the pull request to retarget; tests of of_pass only assert an empty list."
   },
   {
    "id": 8,
@@ -95,7 +116,10 @@
    "function": "MalformedExperiment.questions_in",
    "line": 762,
    "kind": "one part of the condition is dropped",
-   "diff": "@@ -760,5 +760,5 @@\n         :return: The questions it lists, none when it is missing or malformed.\n         \"\"\"\n-        if experiment is None or cls.most_applicable(experiment=experiment) is not None:\n+        if ((cls.most_applicable(experiment=experiment) is not None)):\n             return []\n         return list(experiment)\n"
+   "diff": "@@ -760,5 +760,5 @@\n         :return: The questions it lists, none when it is missing or malformed.\n         \"\"\"\n-        if experiment is None or cls.most_applicable(experiment=experiment) is not None:\n+        if ((cls.most_applicable(experiment=experiment) is not None)):\n             return []\n         return list(experiment)\n",
+   "right": false,
+   "category": "same",
+   "why": "For None the rule ExperimentNotAList applies, so most_applicable is not None and the empty list is returned anyway."
   },
   {
    "id": 9,
@@ -107,7 +131,10 @@
    "function": "MaintenanceReport.of_pass",
    "line": 141,
    "kind": "a named argument is dropped",
-   "diff": "@@ -139,18 +139,5 @@\n         :return: The report.\n         \"\"\"\n-        return cls(\n-            fast_forward=fast_forward_report,\n-            restacked=tuple(restacked),\n-            promoted=tuple(promoted),\n-            promotion_labels_cleared=tuple(promotion_labels_cleared),\n-            upstream_pull_request_synchronization_changes=tuple(\n-                upstream_pull_request_synchronization_changes\n-            ),\n-            reparents=tuple(stack.reparents()),\n-            landed=tuple(branch.name for branch in stack.landed_branches()),\n-            promotable=tuple(branch.name for branch in stack.promotion_order()),\n-            skipped=tuple(stack.skipped_pull_requests()),\n-            fork_refresh=stack.fork_refresh,\n-        )\n+        return cls(fast_forward=fast_forward_report, restacked=tuple(restacked), promoted=tuple(promoted), promotion_labels_cleared=tuple(promotion_labels_cleared), upstream_pull_request_synchronization_changes=tuple(upstream_pull_request_synchronization_changes), reparents=tuple(stack.reparents()), promotable=tuple((branch.name for branch in stack.promotion_order())), skipped=tuple(stack.skipped_pull_requests()), fork_refresh=stack.fork_refresh)\n \n     def as_json(self) -> str:\n"
+   "diff": "@@ -139,18 +139,5 @@\n         :return: The report.\n         \"\"\"\n-        return cls(\n-            fast_forward=fast_forward_report,\n-            restacked=tuple(restacked),\n-            promoted=tuple(promoted),\n-            promotion_labels_cleared=tuple(promotion_labels_cleared),\n-            upstream_pull_request_synchronization_changes=tuple(\n-                upstream_pull_request_synchronization_changes\n-            ),\n-            reparents=tuple(stack.reparents()),\n-            landed=tuple(branch.name for branch in stack.landed_branches()),\n-            promotable=tuple(branch.name for branch in stack.promotion_order()),\n-            skipped=tuple(stack.skipped_pull_requests()),\n-            fork_refresh=stack.fork_refresh,\n-        )\n+        return cls(fast_forward=fast_forward_report, restacked=tuple(restacked), promoted=tuple(promoted), promotion_labels_cleared=tuple(promotion_labels_cleared), upstream_pull_request_synchronization_changes=tuple(upstream_pull_request_synchronization_changes), reparents=tuple(stack.reparents()), promotable=tuple((branch.name for branch in stack.promotion_order())), skipped=tuple(stack.skipped_pull_requests()), fork_refresh=stack.fork_refresh)\n \n     def as_json(self) -> str:\n",
+   "right": true,
+   "category": "gap",
+   "why": "An open pull request whose branch has already landed is no longer listed in the pass report and finish summary; tests of of_pass only assert an empty list."
   },
   {
    "id": 10,
@@ -119,7 +146,10 @@
    "function": "CurrentCheckout.published_branches",
    "line": 306,
    "kind": "a number is one higher",
-   "diff": "@@ -304,5 +304,5 @@\n             .output\n         )\n-        published = {line.split(\"\\t\", maxsplit=1)[1] for line in listing.splitlines()}\n+        published = {line.split(\"\\t\", maxsplit=2)[1] for line in listing.splitlines()}\n         return [\n             branch\n"
+   "diff": "@@ -304,5 +304,5 @@\n             .output\n         )\n-        published = {line.split(\"\\t\", maxsplit=1)[1] for line in listing.splitlines()}\n+        published = {line.split(\"\\t\", maxsplit=2)[1] for line in listing.splitlines()}\n         return [\n             branch\n",
+   "right": false,
+   "category": "same",
+   "why": "A line of git ls-remote holds exactly one tab and a reference name cannot contain one, so the second field is the same."
   },
   {
    "id": 11,
@@ -131,7 +161,10 @@
    "function": "Item.from_mapping",
    "line": 409,
    "kind": "a named argument is dropped",
-   "diff": "@@ -407,38 +407,5 @@\n             )\n         )\n-        return cls(\n-            title=data[ManifestKey.TITLE.key],\n-            branch=data.get(ManifestKey.BRANCH.key),\n-            track=data[ManifestKey.TRACK.key],\n-            status=ItemStatus(data[ManifestKey.STATUS.key]),\n-            id=data.get(ManifestKey.IDENTIFIER.key),\n-            pull_request_number=data.get(ManifestKey.PULL_REQUEST_NUMBER.key),\n-            repository=data.get(ManifestKey.REPOSITORY.key),\n-            session=sanitize_http_url(data.get(ManifestKey.SESSION.key)),\n-            difficulty=PlanItem(data).difficulty,\n-            kind=WorkKind(kind) if kind else None,\n-            focus=[own_focus] if own_focus else list(plan_focus or []),\n-            size_estimate=data.get(ManifestKey.SIZE.key),\n-            notes=notes.strip() if notes else None,\n-            depends_on=list(data.get(ManifestKey.DEPENDS_ON.key) or []),\n-            external_dependencies=[\n-                ExternalDependency.from_content(entry)\n-                for entry in data.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or []\n-            ],\n-            blockers=[\n-                *(data.get(ManifestKey.BLOCKERS.key) or []),\n-                *(\n-                    []\n-                    if experiment_problem is None\n-                    else [experiment_problem.item_blocker]\n-                ),\n-            ],\n-            sources=[\n-                ReferenceSource.from_json(entry)\n-                for entry in data.get(ManifestKey.SOURCES.key) or []\n-            ],\n-            experiment_questions=MalformedExperiment.questions_in(experiment),\n-            is_verdict=bool(data.get(ManifestKey.VERDICT.key)),\n-        )\n+        return cls(title=data[ManifestKey.TITLE.key], branch=data.get(ManifestKey.BRANCH.key), track=data[ManifestKey.TRACK.key], status=ItemStatus(data[ManifestKey.STATUS.key]), id=data.get(ManifestKey.IDENTIFIER.key), pull_request_number=data.get(ManifestKey.PULL_REQUEST_NUMBER.key), repository=data.get(ManifestKey.REPOSITORY.key), session=sanitize_http_url(data.get(ManifestKey.SESSION.key)), difficulty=PlanItem(data).difficulty, focus=[own_focus] if own_focus else list(plan_focus or []), size_estimate=data.get(ManifestKey.SIZE.key), notes=notes.strip() if notes else None, depends_on=list(data.get(ManifestKey.DEPENDS_ON.key) or []), external_dependencies=[ExternalDependency.from_content(entry) for entry in data.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or []], blockers=[*(data.get(ManifestKey.BLOCKERS.key) or []), *([] if experiment_problem is None else [experiment_problem.item_blocker])], sources=[ReferenceSource.from_json(entry) for entry in data.get(ManifestKey.SOURCES.key) or []], experiment_questions=MalformedExperiment.questions_in(experiment), is_verdict=bool(data.get(ManifestKey.VERDICT.key)))\n \n     def is_effectively_done(self) -> bool:\n"
+   "diff": "@@ -407,38 +407,5 @@\n             )\n         )\n-        return cls(\n-            title=data[ManifestKey.TITLE.key],\n-            branch=data.get(ManifestKey.BRANCH.key),\n-            track=data[ManifestKey.TRACK.key],\n-            status=ItemStatus(data[ManifestKey.STATUS.key]),\n-            id=data.get(ManifestKey.IDENTIFIER.key),\n-            pull_request_number=data.get(ManifestKey.PULL_REQUEST_NUMBER.key),\n-            repository=data.get(ManifestKey.REPOSITORY.key),\n-            session=sanitize_http_url(data.get(ManifestKey.SESSION.key)),\n-            difficulty=PlanItem(data).difficulty,\n-            kind=WorkKind(kind) if kind else None,\n-            focus=[own_focus] if own_focus else list(plan_focus or []),\n-            size_estimate=data.get(ManifestKey.SIZE.key),\n-            notes=notes.strip() if notes else None,\n-            depends_on=list(data.get(ManifestKey.DEPENDS_ON.key) or []),\n-            external_dependencies=[\n-                ExternalDependency.from_content(entry)\n-                for entry in data.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or []\n-            ],\n-            blockers=[\n-                *(data.get(ManifestKey.BLOCKERS.key) or []),\n-                *(\n-                    []\n-                    if experiment_problem is None\n-                    else [experiment_problem.item_blocker]\n-                ),\n-            ],\n-            sources=[\n-                ReferenceSource.from_json(entry)\n-                for entry in data.get(ManifestKey.SOURCES.key) or []\n-            ],\n-            experiment_questions=MalformedExperiment.questions_in(experiment),\n-            is_verdict=bool(data.get(ManifestKey.VERDICT.key)),\n-        )\n+        return cls(title=data[ManifestKey.TITLE.key], branch=data.get(ManifestKey.BRANCH.key), track=data[ManifestKey.TRACK.key], status=ItemStatus(data[ManifestKey.STATUS.key]), id=data.get(ManifestKey.IDENTIFIER.key), pull_request_number=data.get(ManifestKey.PULL_REQUEST_NUMBER.key), repository=data.get(ManifestKey.REPOSITORY.key), session=sanitize_http_url(data.get(ManifestKey.SESSION.key)), difficulty=PlanItem(data).difficulty, focus=[own_focus] if own_focus else list(plan_focus or []), size_estimate=data.get(ManifestKey.SIZE.key), notes=notes.strip() if notes else None, depends_on=list(data.get(ManifestKey.DEPENDS_ON.key) or []), external_dependencies=[ExternalDependency.from_content(entry) for entry in data.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or []], blockers=[*(data.get(ManifestKey.BLOCKERS.key) or []), *([] if experiment_problem is None else [experiment_problem.item_blocker])], sources=[ReferenceSource.from_json(entry) for entry in data.get(ManifestKey.SOURCES.key) or []], experiment_questions=MalformedExperiment.questions_in(experiment), is_verdict=bool(data.get(ManifestKey.VERDICT.key)))\n \n     def is_effectively_done(self) -> bool:\n",
+   "right": false,
+   "category": "noticed",
+   "why": "test_an_item_reads_its_kind in packages/plan/tests/plan/test_work_classification.py asserts that the item read from a mapping has kind BUG, which fails when kind is dropped."
   },
   {
    "id": 12,
@@ -143,7 +176,10 @@
    "function": "main",
    "line": 287,
    "kind": "the call is removed",
-   "diff": "@@ -285,9 +285,5 @@\n     :return: The process exit code.\n     \"\"\"\n-    ItemBriefCommandLine.run(\n-        ItemBriefCommandLine.parser().parse_args(),\n-        GitHubPullRequestSource.from_environment(reads_upstream_pull_requests=False),\n-        Path.cwd(),\n-    )\n+    pass\n     return 0\n \n"
+   "diff": "@@ -285,9 +285,5 @@\n     :return: The process exit code.\n     \"\"\"\n-    ItemBriefCommandLine.run(\n-        ItemBriefCommandLine.parser().parse_args(),\n-        GitHubPullRequestSource.from_environment(reads_upstream_pull_requests=False),\n-        Path.cwd(),\n-    )\n+    pass\n     return 0\n \n",
+   "right": true,
+   "category": "gap",
+   "why": "Running python -m basstler.plan.item_brief prints nothing and exits 0; the one test calling main only asserts that no upstream path was read, which also holds when nothing runs."
   },
   {
    "id": 13,
@@ -155,7 +191,10 @@
    "function": "Item.from_mapping",
    "line": 409,
    "kind": "a named argument is dropped",
-   "diff": "@@ -407,38 +407,5 @@\n             )\n         )\n-        return cls(\n-            title=data[ManifestKey.TITLE.key],\n-            branch=data.get(ManifestKey.BRANCH.key),\n-            track=data[ManifestKey.TRACK.key],\n-            status=ItemStatus(data[ManifestKey.STATUS.key]),\n-            id=data.get(ManifestKey.IDENTIFIER.key),\n-            pull_request_number=data.get(ManifestKey.PULL_REQUEST_NUMBER.key),\n-            repository=data.get(ManifestKey.REPOSITORY.key),\n-            session=sanitize_http_url(data.get(ManifestKey.SESSION.key)),\n-            difficulty=PlanItem(data).difficulty,\n-            kind=WorkKind(kind) if kind else None,\n-            focus=[own_focus] if own_focus else list(plan_focus or []),\n-            size_estimate=data.get(ManifestKey.SIZE.key),\n-            notes=notes.strip() if notes else None,\n-            depends_on=list(data.get(ManifestKey.DEPENDS_ON.key) or []),\n-            external_dependencies=[\n-                ExternalDependency.from_content(entry)\n-                for entry in data.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or []\n-            ],\n-            blockers=[\n-                *(data.get(ManifestKey.BLOCKERS.key) or []),\n-                *(\n-                    []\n-                    if experiment_problem is None\n-                    else [experiment_problem.item_blocker]\n-                ),\n-            ],\n-            sources=[\n-                ReferenceSource.from_json(entry)\n-                for entry in data.get(ManifestKey.SOURCES.key) or []\n-            ],\n-            experiment_questions=MalformedExperiment.questions_in(experiment),\n-            is_verdict=bool(data.get(ManifestKey.VERDICT.key)),\n-        )\n+        return cls(title=data[ManifestKey.TITLE.key], branch=data.get(ManifestKey.BRANCH.key), track=data[ManifestKey.TRACK.key], status=ItemStatus(data[ManifestKey.STATUS.key]), id=data.get(ManifestKey.IDENTIFIER.key), pull_request_number=data.get(ManifestKey.PULL_REQUEST_NUMBER.key), repository=data.get(ManifestKey.REPOSITORY.key), session=sanitize_http_url(data.get(ManifestKey.SESSION.key)), difficulty=PlanItem(data).difficulty, kind=WorkKind(kind) if kind else None, focus=[own_focus] if own_focus else list(plan_focus or []), size_estimate=data.get(ManifestKey.SIZE.key), notes=notes.strip() if notes else None, depends_on=list(data.get(ManifestKey.DEPENDS_ON.key) or []), blockers=[*(data.get(ManifestKey.BLOCKERS.key) or []), *([] if experiment_problem is None else [experiment_problem.item_blocker])], sources=[ReferenceSource.from_json(entry) for entry in data.get(ManifestKey.SOURCES.key) or []], experiment_questions=MalformedExperiment.questions_in(experiment), is_verdict=bool(data.get(ManifestKey.VERDICT.key)))\n \n     def is_effectively_done(self) -> bool:\n"
+   "diff": "@@ -407,38 +407,5 @@\n             )\n         )\n-        return cls(\n-            title=data[ManifestKey.TITLE.key],\n-            branch=data.get(ManifestKey.BRANCH.key),\n-            track=data[ManifestKey.TRACK.key],\n-            status=ItemStatus(data[ManifestKey.STATUS.key]),\n-            id=data.get(ManifestKey.IDENTIFIER.key),\n-            pull_request_number=data.get(ManifestKey.PULL_REQUEST_NUMBER.key),\n-            repository=data.get(ManifestKey.REPOSITORY.key),\n-            session=sanitize_http_url(data.get(ManifestKey.SESSION.key)),\n-            difficulty=PlanItem(data).difficulty,\n-            kind=WorkKind(kind) if kind else None,\n-            focus=[own_focus] if own_focus else list(plan_focus or []),\n-            size_estimate=data.get(ManifestKey.SIZE.key),\n-            notes=notes.strip() if notes else None,\n-            depends_on=list(data.get(ManifestKey.DEPENDS_ON.key) or []),\n-            external_dependencies=[\n-                ExternalDependency.from_content(entry)\n-                for entry in data.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or []\n-            ],\n-            blockers=[\n-                *(data.get(ManifestKey.BLOCKERS.key) or []),\n-                *(\n-                    []\n-                    if experiment_problem is None\n-                    else [experiment_problem.item_blocker]\n-                ),\n-            ],\n-            sources=[\n-                ReferenceSource.from_json(entry)\n-                for entry in data.get(ManifestKey.SOURCES.key) or []\n-            ],\n-            experiment_questions=MalformedExperiment.questions_in(experiment),\n-            is_verdict=bool(data.get(ManifestKey.VERDICT.key)),\n-        )\n+        return cls(title=data[ManifestKey.TITLE.key], branch=data.get(ManifestKey.BRANCH.key), track=data[ManifestKey.TRACK.key], status=ItemStatus(data[ManifestKey.STATUS.key]), id=data.get(ManifestKey.IDENTIFIER.key), pull_request_number=data.get(ManifestKey.PULL_REQUEST_NUMBER.key), repository=data.get(ManifestKey.REPOSITORY.key), session=sanitize_http_url(data.get(ManifestKey.SESSION.key)), difficulty=PlanItem(data).difficulty, kind=WorkKind(kind) if kind else None, focus=[own_focus] if own_focus else list(plan_focus or []), size_estimate=data.get(ManifestKey.SIZE.key), notes=notes.strip() if notes else None, depends_on=list(data.get(ManifestKey.DEPENDS_ON.key) or []), blockers=[*(data.get(ManifestKey.BLOCKERS.key) or []), *([] if experiment_problem is None else [experiment_problem.item_blocker])], sources=[ReferenceSource.from_json(entry) for entry in data.get(ManifestKey.SOURCES.key) or []], experiment_questions=MalformedExperiment.questions_in(experiment), is_verdict=bool(data.get(ManifestKey.VERDICT.key)))\n \n     def is_effectively_done(self) -> bool:\n",
+   "right": false,
+   "category": "same",
+   "why": "Nothing reads Item.external_dependencies: the brief and the handover guide read it from PlanItem, straight from the manifest."
   },
   {
    "id": 14,
@@ -167,7 +206,10 @@
    "function": "GitCommandFailed.suggest_correction",
    "line": 71,
    "kind": "the condition always holds",
-   "diff": "@@ -69,5 +69,5 @@\n \n     def suggest_correction(self) -> str:\n-        if self.arguments and self.arguments[0] in set(RemoteSubcommand):\n+        if True:\n             return (\n                 f\"check that the remote is reachable with this session's credential, \"\n"
+   "diff": "@@ -69,5 +69,5 @@\n \n     def suggest_correction(self) -> str:\n-        if self.arguments and self.arguments[0] in set(RemoteSubcommand):\n+        if True:\n             return (\n                 f\"check that the remote is reachable with this session's credential, \"\n",
+   "right": false,
+   "category": "wording",
+   "why": "Only the suggestion sentence in the error text of a failed local git command changes; exception, status and command shown stay the same."
   },
   {
    "id": 15,
@@ -179,7 +221,10 @@
    "function": "ForkBaseFastForward.onto",
    "line": 172,
    "kind": "a named argument is dropped",
-   "diff": "@@ -170,10 +170,5 @@\n             )\n         if (wider_visibility := self.visibility.refusal()) is not None:\n-            return self.report(\n-                FastForwardOutcome.REFUSED_WIDER_VISIBILITY,\n-                upstream_reference,\n-                fork_commit,\n-                explanation=wider_visibility,\n-            )\n+            return self.report(FastForwardOutcome.REFUSED_WIDER_VISIBILITY, upstream_reference, fork_commit)\n         pushed = self.git.push(\n             ProposedPush(\n"
+   "diff": "@@ -170,10 +170,5 @@\n             )\n         if (wider_visibility := self.visibility.refusal()) is not None:\n-            return self.report(\n-                FastForwardOutcome.REFUSED_WIDER_VISIBILITY,\n-                upstream_reference,\n-                fork_commit,\n-                explanation=wider_visibility,\n-            )\n+            return self.report(FastForwardOutcome.REFUSED_WIDER_VISIBILITY, upstream_reference, fork_commit)\n         pushed = self.git.push(\n             ProposedPush(\n",
+   "right": true,
+   "category": "gap",
+   "why": "When the maintenance pass refuses to push a not-known-public upstream base to a not-known-private fork, the JSON report's explanation is null and the summary omits why and what to do; tests assert only the outcome."
   },
   {
    "id": 16,
@@ -191,7 +236,10 @@
    "function": "GitCommandFailed.suggest_correction",
    "line": 71,
    "kind": "one part of the condition is dropped",
-   "diff": "@@ -69,5 +69,5 @@\n \n     def suggest_correction(self) -> str:\n-        if self.arguments and self.arguments[0] in set(RemoteSubcommand):\n+        if ((self.arguments[0] in set(RemoteSubcommand))):\n             return (\n                 f\"check that the remote is reachable with this session's credential, \"\n"
+   "diff": "@@ -69,5 +69,5 @@\n \n     def suggest_correction(self) -> str:\n-        if self.arguments and self.arguments[0] in set(RemoteSubcommand):\n+        if ((self.arguments[0] in set(RemoteSubcommand))):\n             return (\n                 f\"check that the remote is reachable with this session's credential, \"\n",
+   "right": false,
+   "category": "same",
+   "why": "Every GitCommandFailed is built from a command that was actually run with at least a subcommand, so the arguments are never empty."
   },
   {
    "id": 17,
@@ -203,7 +251,10 @@
    "function": "refresh_merge_workflow",
    "line": 52,
    "kind": "the condition always holds",
-   "diff": "@@ -50,5 +50,5 @@\n         GitCommandRunner(Path.cwd()), BasstlerProject.repository.clone_url\n     )\n-    if releases.is_ahead_of(ReleaseVersion.installed()):\n+    if True:\n         return StackExitCode.SUCCESS\n     step = clone_publication(\n"
+   "diff": "@@ -50,5 +50,5 @@\n         GitCommandRunner(Path.cwd()), BasstlerProject.repository.clone_url\n     )\n-    if releases.is_ahead_of(ReleaseVersion.installed()):\n+    if True:\n         return StackExitCode.SUCCESS\n     step = clone_publication(\n",
+   "right": true,
+   "category": "gap",
+   "why": "With a recorded site, an up-to-date release and an outdated merge workflow, the command returns before proposing the current workflow; the only test past the site check covers an older release."
   },
   {
    "id": 18,
@@ -215,7 +266,10 @@
    "function": "DefaultBranchSync.drop_stale_tracking_reference",
    "line": 467,
    "kind": "the condition always holds",
-   "diff": "@@ -465,5 +465,5 @@\n             return \"\"\n         deleted = self.git.attempt(\"update-ref\", \"-d\", tracking_reference, previous_tip)\n-        return tracking_reference if deleted.succeeded else \"\"\n+        return tracking_reference if True else \"\"\n \n     def move_local_base(self, local_tip: str | None, upstream_tip: str) -> bool:\n"
+   "diff": "@@ -465,5 +465,5 @@\n             return \"\"\n         deleted = self.git.attempt(\"update-ref\", \"-d\", tracking_reference, previous_tip)\n-        return tracking_reference if deleted.succeeded else \"\"\n+        return tracking_reference if True else \"\"\n \n     def move_local_base(self, local_tip: str | None, upstream_tip: str) -> bool:\n",
+   "right": true,
+   "category": "gap",
+   "why": "When update-ref fails because another git process holds the ref's lock, the session summary says the tracking ref was deleted although it is still there; no test makes the deletion fail."
   },
   {
    "id": 19,
@@ -227,7 +281,10 @@
    "function": "DispatchCheck.local_site_recommendation",
    "line": 514,
    "kind": "the condition never holds",
-   "diff": "@@ -512,5 +512,5 @@\n             repository.full_name for repository in self.private_other_repositories\n         )\n-        verb = \"is\" if len(self.private_other_repositories) == 1 else \"are\"\n+        verb = \"is\" if False else \"are\"\n         return f\"{names} {verb} private, so {LocalSiteRecommendation.text}\"\n \n"
+   "diff": "@@ -512,5 +512,5 @@\n             repository.full_name for repository in self.private_other_repositories\n         )\n-        verb = \"is\" if len(self.private_other_repositories) == 1 else \"are\"\n+        verb = \"is\" if False else \"are\"\n         return f\"{names} {verb} private, so {LocalSiteRecommendation.text}\"\n \n",
+   "right": false,
+   "category": "wording",
+   "why": "Only the verb is/are in the recommendation sentence changes, when exactly one repository is private."
   },
   {
    "id": 20,
@@ -239,7 +296,10 @@
    "function": "Item.from_mapping",
    "line": 409,
    "kind": "a named argument is dropped",
-   "diff": "@@ -407,38 +407,5 @@\n             )\n         )\n-        return cls(\n-            title=data[ManifestKey.TITLE.key],\n-            branch=data.get(ManifestKey.BRANCH.key),\n-            track=data[ManifestKey.TRACK.key],\n-            status=ItemStatus(data[ManifestKey.STATUS.key]),\n-            id=data.get(ManifestKey.IDENTIFIER.key),\n-            pull_request_number=data.get(ManifestKey.PULL_REQUEST_NUMBER.key),\n-            repository=data.get(ManifestKey.REPOSITORY.key),\n-            session=sanitize_http_url(data.get(ManifestKey.SESSION.key)),\n-            difficulty=PlanItem(data).difficulty,\n-            kind=WorkKind(kind) if kind else None,\n-            focus=[own_focus] if own_focus else list(plan_focus or []),\n-            size_estimate=data.get(ManifestKey.SIZE.key),\n-            notes=notes.strip() if notes else None,\n-            depends_on=list(data.get(ManifestKey.DEPENDS_ON.key) or []),\n-            external_dependencies=[\n-                ExternalDependency.from_content(entry)\n-                for entry in data.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or []\n-            ],\n-            blockers=[\n-                *(data.get(ManifestKey.BLOCKERS.key) or []),\n-                *(\n-                    []\n-                    if experiment_problem is None\n-                    else [experiment_problem.item_blocker]\n-                ),\n-            ],\n-            sources=[\n-                ReferenceSource.from_json(entry)\n-                for entry in data.get(ManifestKey.SOURCES.key) or []\n-            ],\n-            experiment_questions=MalformedExperiment.questions_in(experiment),\n-            is_verdict=bool(data.get(ManifestKey.VERDICT.key)),\n-        )\n+        return cls(title=data[ManifestKey.TITLE.key], branch=data.get(ManifestKey.BRANCH.key), track=data[ManifestKey.TRACK.key], status=ItemStatus(data[ManifestKey.STATUS.key]), id=data.get(ManifestKey.IDENTIFIER.key), pull_request_number=data.get(ManifestKey.PULL_REQUEST_NUMBER.key), repository=data.get(ManifestKey.REPOSITORY.key), session=sanitize_http_url(data.get(ManifestKey.SESSION.key)), difficulty=PlanItem(data).difficulty, kind=WorkKind(kind) if kind else None, size_estimate=data.get(ManifestKey.SIZE.key), notes=notes.strip() if notes else None, depends_on=list(data.get(ManifestKey.DEPENDS_ON.key) or []), external_dependencies=[ExternalDependency.from_content(entry) for entry in data.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or []], blockers=[*(data.get(ManifestKey.BLOCKERS.key) or []), *([] if experiment_problem is None else [experiment_problem.item_blocker])], sources=[ReferenceSource.from_json(entry) for entry in data.get(ManifestKey.SOURCES.key) or []], experiment_questions=MalformedExperiment.questions_in(experiment), is_verdict=bool(data.get(ManifestKey.VERDICT.key)))\n \n     def is_effectively_done(self) -> bool:\n"
+   "diff": "@@ -407,38 +407,5 @@\n             )\n         )\n-        return cls(\n-            title=data[ManifestKey.TITLE.key],\n-            branch=data.get(ManifestKey.BRANCH.key),\n-            track=data[ManifestKey.TRACK.key],\n-            status=ItemStatus(data[ManifestKey.STATUS.key]),\n-            id=data.get(ManifestKey.IDENTIFIER.key),\n-            pull_request_number=data.get(ManifestKey.PULL_REQUEST_NUMBER.key),\n-            repository=data.get(ManifestKey.REPOSITORY.key),\n-            session=sanitize_http_url(data.get(ManifestKey.SESSION.key)),\n-            difficulty=PlanItem(data).difficulty,\n-            kind=WorkKind(kind) if kind else None,\n-            focus=[own_focus] if own_focus else list(plan_focus or []),\n-            size_estimate=data.get(ManifestKey.SIZE.key),\n-            notes=notes.strip() if notes else None,\n-            depends_on=list(data.get(ManifestKey.DEPENDS_ON.key) or []),\n-            external_dependencies=[\n-                ExternalDependency.from_content(entry)\n-                for entry in data.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or []\n-            ],\n-            blockers=[\n-                *(data.get(ManifestKey.BLOCKERS.key) or []),\n-                *(\n-                    []\n-                    if experiment_problem is None\n-                    else [experiment_problem.item_blocker]\n-                ),\n-            ],\n-            sources=[\n-                ReferenceSource.from_json(entry)\n-                for entry in data.get(ManifestKey.SOURCES.key) or []\n-            ],\n-            experiment_questions=MalformedExperiment.questions_in(experiment),\n-            is_verdict=bool(data.get(ManifestKey.VERDICT.key)),\n-        )\n+        return cls(title=data[ManifestKey.TITLE.key], branch=data.get(ManifestKey.BRANCH.key), track=data[ManifestKey.TRACK.key], status=ItemStatus(data[ManifestKey.STATUS.key]), id=data.get(ManifestKey.IDENTIFIER.key), pull_request_number=data.get(ManifestKey.PULL_REQUEST_NUMBER.key), repository=data.get(ManifestKey.REPOSITORY.key), session=sanitize_http_url(data.get(ManifestKey.SESSION.key)), difficulty=PlanItem(data).difficulty, kind=WorkKind(kind) if kind else None, size_estimate=data.get(ManifestKey.SIZE.key), notes=notes.strip() if notes else None, depends_on=list(data.get(ManifestKey.DEPENDS_ON.key) or []), external_dependencies=[ExternalDependency.from_content(entry) for entry in data.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or []], blockers=[*(data.get(ManifestKey.BLOCKERS.key) or []), *([] if experiment_problem is None else [experiment_problem.item_blocker])], sources=[ReferenceSource.from_json(entry) for entry in data.get(ManifestKey.SOURCES.key) or []], experiment_questions=MalformedExperiment.questions_in(experiment), is_verdict=bool(data.get(ManifestKey.VERDICT.key)))\n \n     def is_effectively_done(self) -> bool:\n",
+   "right": false,
+   "category": "noticed",
+   "why": "test_an_item_without_a_focus_serves_its_plans and test_an_item_focus_replaces_its_plans assert the exact focus that would now be empty."
   },
   {
    "id": 21,
@@ -251,7 +311,10 @@
    "function": "ResponseStore.answer",
    "line": 431,
    "kind": "one part of the condition is dropped",
-   "diff": "@@ -429,5 +429,5 @@\n         \"\"\"\n         stored = self.responses.get(path)\n-        if response.unchanged and stored is not None:\n+        if ((response.unchanged)):\n             self.unchanged_reads.append(path)\n             return GitHubResponse(\n"
+   "diff": "@@ -429,5 +429,5 @@\n         \"\"\"\n         stored = self.responses.get(path)\n-        if response.unchanged and stored is not None:\n+        if ((response.unchanged)):\n             self.unchanged_reads.append(path)\n             return GitHubResponse(\n",
+   "right": false,
+   "category": "same",
+   "why": "GitHub answers 304 only to a conditional read, and the entity tag is sent only when an answer is stored for that path, so stored is never None here."
   },
   {
    "id": 22,
@@ -263,7 +326,10 @@
    "function": "GitHubPullRequestSource.from_environment",
    "line": 194,
    "kind": "a named argument is dropped",
-   "diff": "@@ -192,10 +192,5 @@\n             carries.\n         \"\"\"\n-        return cls(\n-            client=GitHubRestClient(),\n-            reads_check_states=reads_check_states,\n-            reads_mergeable_states=reads_mergeable_states,\n-            reads_upstream_pull_requests=reads_upstream_pull_requests,\n-        )\n+        return cls(client=GitHubRestClient(), reads_mergeable_states=reads_mergeable_states, reads_upstream_pull_requests=reads_upstream_pull_requests)\n \n     def client_for(self, repository: Repository) -> GitHubRepository:\n"
+   "diff": "@@ -192,10 +192,5 @@\n             carries.\n         \"\"\"\n-        return cls(\n-            client=GitHubRestClient(),\n-            reads_check_states=reads_check_states,\n-            reads_mergeable_states=reads_mergeable_states,\n-            reads_upstream_pull_requests=reads_upstream_pull_requests,\n-        )\n+        return cls(client=GitHubRestClient(), reads_mergeable_states=reads_mergeable_states, reads_upstream_pull_requests=reads_upstream_pull_requests)\n \n     def client_for(self, repository: Repository) -> GitHubRepository:\n",
+   "right": true,
+   "category": "gap",
+   "why": "merged_items would read every open pull request's checks, so with a credential that may read pull requests but not checks the refusal stops the recording of merged items; no test covers the flag being passed on."
   },
   {
    "id": 23,
@@ -275,7 +341,10 @@
    "function": "GitHubPullRequestSource.from_environment",
    "line": 194,
    "kind": "a named argument is dropped",
-   "diff": "@@ -192,10 +192,5 @@\n             carries.\n         \"\"\"\n-        return cls(\n-            client=GitHubRestClient(),\n-            reads_check_states=reads_check_states,\n-            reads_mergeable_states=reads_mergeable_states,\n-            reads_upstream_pull_requests=reads_upstream_pull_requests,\n-        )\n+        return cls(client=GitHubRestClient(), reads_check_states=reads_check_states, reads_upstream_pull_requests=reads_upstream_pull_requests)\n \n     def client_for(self, repository: Repository) -> GitHubRepository:\n"
+   "diff": "@@ -192,10 +192,5 @@\n             carries.\n         \"\"\"\n-        return cls(\n-            client=GitHubRestClient(),\n-            reads_check_states=reads_check_states,\n-            reads_mergeable_states=reads_mergeable_states,\n-            reads_upstream_pull_requests=reads_upstream_pull_requests,\n-        )\n+        return cls(client=GitHubRestClient(), reads_check_states=reads_check_states, reads_upstream_pull_requests=reads_upstream_pull_requests)\n \n     def client_for(self, repository: Repository) -> GitHubRepository:\n",
+   "right": true,
+   "category": "gap",
+   "why": "The plan site build asks for mergeable states, and without them a conflicting pull request lacking the needs-resolution label is offered for promotion; no test covers the flag being passed on."
   },
   {
    "id": 24,
@@ -287,7 +356,10 @@
    "function": "ResponseStore.answer",
    "line": 436,
    "kind": "one part of the condition is dropped",
-   "diff": "@@ -434,5 +434,5 @@\n                 stored.body, stored.has_next_page, waits=response.waits\n             )\n-        if response.failure is None and response.entity_tag is not None:\n+        if ((response.entity_tag is not None)):\n             self.responses[path] = StoredResponse(\n                 entity_tag=response.entity_tag,\n"
+   "diff": "@@ -434,5 +434,5 @@\n                 stored.body, stored.has_next_page, waits=response.waits\n             )\n-        if response.failure is None and response.entity_tag is not None:\n+        if ((response.entity_tag is not None)):\n             self.responses[path] = StoredResponse(\n                 entity_tag=response.entity_tag,\n",
+   "right": false,
+   "category": "same",
+   "why": "Every failed response is built without an entity tag, so a response with a tag never has a failure."
   },
   {
    "id": 25,
@@ -299,7 +371,10 @@
    "function": "ResponseStore.answer",
    "line": 433,
    "kind": "a named argument is dropped",
-   "diff": "@@ -431,7 +431,5 @@\n         if response.unchanged and stored is not None:\n             self.unchanged_reads.append(path)\n-            return GitHubResponse(\n-                stored.body, stored.has_next_page, waits=response.waits\n-            )\n+            return GitHubResponse(stored.body, stored.has_next_page)\n         if response.failure is None and response.entity_tag is not None:\n             self.responses[path] = StoredResponse(\n"
+   "diff": "@@ -431,7 +431,5 @@\n         if response.unchanged and stored is not None:\n             self.unchanged_reads.append(path)\n-            return GitHubResponse(\n-                stored.body, stored.has_next_page, waits=response.waits\n-            )\n+            return GitHubResponse(stored.body, stored.has_next_page)\n         if response.failure is None and response.entity_tag is not None:\n             self.responses[path] = StoredResponse(\n",
+   "right": false,
+   "category": "same",
+   "why": "The waits of a response are read only to describe a failed read, and an answer from the store is always a success."
   },
   {
    "id": 26,
@@ -311,7 +386,10 @@
    "function": "DispatchCheck.local_site_recommendation",
    "line": 514,
    "kind": "the condition always holds",
-   "diff": "@@ -512,5 +512,5 @@\n             repository.full_name for repository in self.private_other_repositories\n         )\n-        verb = \"is\" if len(self.private_other_repositories) == 1 else \"are\"\n+        verb = \"is\" if True else \"are\"\n         return f\"{names} {verb} private, so {LocalSiteRecommendation.text}\"\n \n"
+   "diff": "@@ -512,5 +512,5 @@\n             repository.full_name for repository in self.private_other_repositories\n         )\n-        verb = \"is\" if len(self.private_other_repositories) == 1 else \"are\"\n+        verb = \"is\" if True else \"are\"\n         return f\"{names} {verb} private, so {LocalSiteRecommendation.text}\"\n \n",
+   "right": false,
+   "category": "wording",
+   "why": "Only the verb is/are in the recommendation sentence changes, when several repositories are private."
   },
   {
    "id": 27,
@@ -323,7 +401,10 @@
    "function": "DefaultBranchSync.drop_stale_tracking_reference",
    "line": 453,
    "kind": "the condition never holds",
-   "diff": "@@ -451,5 +451,5 @@\n         \"\"\"\n         tracking_reference = f\"refs/remotes/{self.source.fork_remote}/{branch}\"\n-        if self.git.commit_or_none(tracking_reference) != previous_tip:\n+        if False:\n             return \"\"\n         if not self.git.contains(previous_tip, base_tip):\n"
+   "diff": "@@ -451,5 +451,5 @@\n         \"\"\"\n         tracking_reference = f\"refs/remotes/{self.source.fork_remote}/{branch}\"\n-        if self.git.commit_or_none(tracking_reference) != previous_tip:\n+        if False:\n             return \"\"\n         if not self.git.contains(previous_tip, base_tip):\n",
+   "right": false,
+   "category": "same",
+   "why": "A missing or different tracking ref is still kept and reported as empty, because update-ref -d with the expected old commit refuses both; only an extra ls-remote may run."
   },
   {
    "id": 28,
@@ -335,7 +416,10 @@
    "function": "DefaultBranchSync.publish_to_fork",
    "line": 461,
    "kind": "one part of the condition is dropped",
-   "diff": "@@ -459,5 +459,5 @@\n                 PushVisibilityGuard(\n                     self.github,\n-                    self.source.upstream_repository or self.source.fork_repository,\n+                    ((self.source.upstream_repository)),\n                     self.source.fork_repository,\n                 ),\n"
+   "diff": "@@ -459,5 +459,5 @@\n                 PushVisibilityGuard(\n                     self.github,\n-                    self.source.upstream_repository or self.source.fork_repository,\n+                    ((self.source.upstream_repository)),\n                     self.source.fork_repository,\n                 ),\n",
+   "right": false,
+   "category": "same",
+   "why": "publish_to_fork returns earlier when there is no upstream repository, so the fallback is never reached."
   },
   {
    "id": 29,
@@ -347,7 +431,10 @@
    "function": "CurrentCheckout.published_branches",
    "line": 306,
    "kind": "a named argument is dropped",
-   "diff": "@@ -304,5 +304,5 @@\n             .output\n         )\n-        published = {line.split(\"\\t\", maxsplit=1)[1] for line in listing.splitlines()}\n+        published = {line.split('\\t')[1] for line in listing.splitlines()}\n         return [\n             branch\n"
+   "diff": "@@ -304,5 +304,5 @@\n             .output\n         )\n-        published = {line.split(\"\\t\", maxsplit=1)[1] for line in listing.splitlines()}\n+        published = {line.split('\\t')[1] for line in listing.splitlines()}\n         return [\n             branch\n",
+   "right": false,
+   "category": "same",
+   "why": "Each ls-remote line has exactly one tab, as a ref name cannot contain one, so both splits give the same name."
   },
   {
    "id": 30,
@@ -359,7 +446,10 @@
    "function": "DispatchCheck.local_site_recommendation",
    "line": 514,
    "kind": "a number is one higher",
-   "diff": "@@ -512,5 +512,5 @@\n             repository.full_name for repository in self.private_other_repositories\n         )\n-        verb = \"is\" if len(self.private_other_repositories) == 1 else \"are\"\n+        verb = \"is\" if len(self.private_other_repositories) == 2 else \"are\"\n         return f\"{names} {verb} private, so {LocalSiteRecommendation.text}\"\n \n"
+   "diff": "@@ -512,5 +512,5 @@\n             repository.full_name for repository in self.private_other_repositories\n         )\n-        verb = \"is\" if len(self.private_other_repositories) == 1 else \"are\"\n+        verb = \"is\" if len(self.private_other_repositories) == 2 else \"are\"\n         return f\"{names} {verb} private, so {LocalSiteRecommendation.text}\"\n \n",
+   "right": false,
+   "category": "wording",
+   "why": "Only the verb is/are in the recommendation sentence changes, for one or two private repositories."
   }
  ]
 }
