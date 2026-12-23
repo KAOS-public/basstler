@@ -173,7 +173,7 @@
   {
    "tool": "Bash",
    "input": {
-    "command": "cd /work/repository; grep -n \"optionflags\\|ELLIPSIS\\|NORMALIZE\\|Parser\\|Sybil(\" -A2 conftest.py; grep -n \"def add_decomps\" -A140 pennylane/decomposition/decomposition_rule.py | grep -v '^\\d*-$' | tail -40; grep -n \"def to_name\" -A30 pennylane/decomposition/utils.py\ncat > /tmp/q.py <<'EOF'\nimport pennylane as qp\<address>\<address>(lambda **_: True)\ndef NoRes(wires): qp.X(wires)\nprint(NoRes(0).has_decomposition, qp.list_decomps(NoRes))\ntry: print(qp.inspect_decomps(NoRes(0)))\nexcept Exception as e: print(type(e).__name__, e)\nEOF\npython /tmp/q.py; grep -n \"subcircuit\\|Added :func\" doc/releases/changelog-dev.md | head"
+    "command": "cd /work/repository; grep -n \"optionflags\\|ELLIPSIS\\|NORMALIZE\\|Parser\\|Sybil(\" -A2 conftest.py; grep -n \"def add_decomps\" -A140 pennylane/decomposition/decomposition_rule.py | grep -v '^\\d*-$' | tail -40; grep -n \"def to_name\" -A30 pennylane/decomposition/utils.py\ncat > /tmp/q.py <<'EOF'\nimport pennylane as qp\n@qp.subcircuit\n@qp.register_condition(lambda **_: True)\ndef NoRes(wires): qp.X(wires)\nprint(NoRes(0).has_decomposition, qp.list_decomps(NoRes))\ntry: print(qp.inspect_decomps(NoRes(0)))\nexcept Exception as e: print(type(e).__name__, e)\nEOF\npython /tmp/q.py; grep -n \"subcircuit\\|Added :func\" doc/releases/changelog-dev.md | head"
    }
   },
   {
