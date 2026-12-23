@@ -260,6 +260,12 @@ class DatasetLocation(PathEnumeration):
     another session of the same clone does.
     """
 
+    MEANWHILE_HOOK = DIRECTORY / "meanwhile-hook.sh"
+    """
+    A hook that runs a git command in another worktree while git works in this one, as
+    somebody working there does.
+    """
+
     REJECTING_PRE_COMMIT_HOOK = DIRECTORY / "rejecting-pre-commit.sh"
     """
     A pre-commit hook that rejects every commit, as a project's checks do on a branch
@@ -678,6 +684,11 @@ class DatasetLocation(PathEnumeration):
     A plan with a comment below each kind of value, indented deeper than its field.
     """
 
+    UNINSTALLED_PACKAGE = DIRECTORY / "uninstalled-package"
+    """
+    A package's sources in ``src``, not installed, and a module importing from it.
+    """
+
     PLAN_ITEMS_IN_BRACKETS = DIRECTORY / "plan-items-in-brackets.yaml"
     """
     A plan whose one item is written in braces on one line.
@@ -895,6 +906,14 @@ class RecordedRankedWorkAnswer(PathEnumeration):
     )
     """
     The last page: #12, whose one review thread is resolved.
+    """
+
+    OPEN_PULL_REQUEST_THREADS_BEYOND_ONE_PAGE = (
+        DIRECTORY / "open-pull-request-threads-beyond-one-page.json"
+    )
+    """
+    Two pull requests with more review threads than one answer holds: every thread read
+    of #13 is resolved, the one read of #14 is not.
     """
 
     OPEN_PULL_REQUEST_THREADS_REFUSED = (
@@ -1483,6 +1502,12 @@ class PlaybookSnippet(PathEnumeration):
     SESSION_START_CHECK = DIRECTORY / "session-start-check"
     """
     A project whose playbook module declares one session-start check, which answers.
+    """
+
+    PACKAGE_STEPS = DIRECTORY / "package-steps"
+    """
+    A project whose playbook module declares only the session start's step about the
+    installed package.
     """
 
     SESSION_START_SLOW_UPDATE = DIRECTORY / "session-start-slow-update"

@@ -346,6 +346,34 @@ class ReviewThreadsPageResult(ValidatedJSONModel):
 # %% the review threads of every open pull request
 
 
+class ReviewThreadStatePage(ValidatedJSONModel):
+    """
+    The first page of a pull request's review threads, each read only for whether it is
+    resolved.
+    """
+
+    threads: Annotated[list[ReviewThreadState], Field(alias="nodes")]
+    """
+    The threads on the page.
+    """
+
+    has_next_page: Annotated[
+        bool, Field(validation_alias=AliasPath("pageInfo", "hasNextPage"))
+    ] = False
+    """
+    Whether the pull request has more threads than these.
+    """
+
+    @property
+    def unresolved_count(self) -> int | None:
+        """
+        How many of :attr:`threads` are not resolved, ``None`` when none is but more
+        threads follow, any of which may be unresolved.
+        """
+        count = sum(not thread.is_resolved for thread in self.threads)
+        return None if count == 0 and self.has_next_page else count
+
+
 class PullRequestReviewState(ValidatedJSONModel):
     """
     How far one open pull request's review is: how many reviews it has, and its review
@@ -359,11 +387,9 @@ class PullRequestReviewState(ValidatedJSONModel):
     The pull request, on the repository it was read from.
     """
 
-    threads: Annotated[
-        GraphQLConnection[ReviewThreadState], Field(alias="reviewThreads")
-    ]
+    thread_page: Annotated[ReviewThreadStatePage, Field(alias="reviewThreads")]
     """
-    Its review threads, as many as one page of them holds.
+    The first page of its review threads.
     """
 
     review_count: Annotated[
@@ -372,13 +398,6 @@ class PullRequestReviewState(ValidatedJSONModel):
     """
     How many reviews were submitted on it.
     """
-
-    @property
-    def unresolved_count(self) -> int:
-        """
-        How many of :attr:`threads` are not resolved.
-        """
-        return sum(not thread.is_resolved for thread in self.threads)
 
 
 class OpenPullRequestThreadsPage(ValidatedJSONModel):
