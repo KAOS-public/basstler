@@ -1,0 +1,252 @@
+{
+ "kept_changes_on_the_main_they_were_found_on": {
+  "03": {
+   "commit": "dc8bf1c57",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "05": {
+   "commit": "ecc1a2f1f",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "07": {
+   "commit": "181865ae6",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "08": {
+   "commit": "aa14879cd",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "09": {
+   "commit": "dd5ddca68",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "10": {
+   "commit": "03284c16c",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "11": {
+   "commit": "2943bb771",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "12": {
+   "commit": "e721250da",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "13": {
+   "commit": "9bd2d753f",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "14": {
+   "commit": "97bc968d2",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "15": {
+   "commit": "953dead9e",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "16": {
+   "commit": "bf4d5d5ff",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "17": {
+   "commit": "ed5cb9857",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "18": {
+   "commit": "109186f17",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "19": {
+   "commit": "94226bc9f",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "20": {
+   "commit": "a63d94956",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "22": {
+   "commit": "e930c1b04",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "23": {
+   "commit": "1a168d15f",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  }
+ },
+ "open_changes_on_main_e7ba5a8c3": {
+  "13": {
+   "commit": "1db99e193",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "15": {
+   "commit": "065e3779a",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "16": {
+   "commit": "6ab5e2105",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "14": {
+   "commit": "e89ceffc9",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "17": {
+   "commit": "290059289",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "18": {
+   "commit": "f697bae4c",
+   "applies_alone": false,
+   "fails_without": true,
+   "passes_with": false,
+   "note": "the form on the results branch, 109186f17, applies there together with the other open changes"
+  },
+  "19": {
+   "commit": "734ea932c",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "10": {
+   "commit": "fdddc62be",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  }
+ },
+ "rival": {
+  "1": {
+   "commit": "85bcbeec2",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "2": {
+   "commit": "064f7e643",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "3": {
+   "commit": "b4069542d",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "4": {
+   "commit": "506e83945",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": false,
+   "note": "its test file holds tests of the earlier commits; by hand, its own tests pass alone"
+  },
+  "5": {
+   "commit": "a776a4410",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": false,
+   "note": "by hand, 1 of 22 tests fails alone: it needs commit 4"
+  },
+  "6": {
+   "commit": "4c667afa7",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "7": {
+   "commit": "893893cc2",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "8": {
+   "commit": "5e9848c0f",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "9": {
+   "commit": "197a68344",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": false,
+   "note": "its test file holds tests of the earlier commits; by hand, its own tests pass alone"
+  },
+  "10": {
+   "commit": "9fd91d87c",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "11": {
+   "commit": "ac308efdf",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "12": {
+   "commit": "4ccbe225a",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  },
+  "13": {
+   "commit": "7cffd5fa1",
+   "applies_alone": false,
+   "fails_without": true,
+   "passes_with": false
+  },
+  "14": {
+   "commit": "b317f4d39",
+   "applies_alone": true,
+   "fails_without": true,
+   "passes_with": true
+  }
+ }
+}

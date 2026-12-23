@@ -83,7 +83,8 @@
    "goes_wrong": "Starting a plan item right after the one it depends on was merged ends in \"does not carry the edit\", although everything was saved; the review that should follow is never queued.",
    "see_it": "Merge a pull request and, in the same session, start the item that depends on it.",
    "how_often": "Not seen for certain. 10 of 57 items were started within an hour after their dependency was recorded as merged, the shortest gap 3 minutes.",
-   "remark": ""
+   "remark": "Both readers found that the first commit let a save pass whose whole plan was missing. The second commit repairs that; take both together.",
+   "repair": "592df3497"
   },
   "19": {
    "goes_wrong": "A plan item that waits on something outside the plans, such as another project's release, is offered as ready to start.",

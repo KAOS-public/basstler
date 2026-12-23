@@ -204,12 +204,19 @@ def print_rounds(data: RawData) -> None:
         int(change.name) - KNOWN_BUGS: change
         for change in data.changes_from(Origin.LOOP)
     }
+    landed = {int(name) - KNOWN_BUGS for name in data.parse("page.json")["landed"]}
+    in_work = {
+        int(name) - KNOWN_BUGS
+        for name, reason in data.parse("loop_checks.json").items()
+        if reason
+    } - landed
     print("rounds:", len(data.rounds), "kept:", len(read))
     print("states:", [found["state"] for found in data.rounds.values()])
     print(
         "wasted:",
         share_of(
             found["state"] == FindingState.REFUSED
+            or number in in_work
             or (number in read and not read[number].is_real)
             for number, found in data.rounds.items()
         ),

@@ -1,0 +1,39 @@
+Whole suites, 2026-12-23: main at e7ba5a8c3 with all 11 open changes and the repair of record 18 on top (cherry-picked in the order of the results branch).
+The repair was added while the first package ran; its own 61 tests passed on the results branch.
+
+== basstler
+1827 passed, 1 skipped in 832.18s (0:13:52)
+== build
+8 passed in 35.06s
+== core
+568 passed in 9.08s
+== git
+81 passed in 2.70s
+== github
+581 passed in 19.94s
+== hub
+868 passed, 6 skipped, 88 errors in 54.41s
+== notes
+399 passed, 2 skipped in 28.18s
+== orchestration
+42 passed in 5.73s
+== packaging
+4 passed in 2.13s
+== plan
+711 passed in 9.52s
+== recommender
+129 passed, 1 skipped in 1.16s
+== review-triage
+109 passed in 2.02s
+== reviews
+259 passed in 7.74s
+== rules
+307 passed in 34.18s
+== stack
+495 passed in 57.67s
+== test_support
+FAILED test_support/basstler_testing/test_suite_shard.py::test_a_test_falls_in_the_same_shard_in_every_process
+1 failed, 51 passed in 12.68s
+
+hub again, its browser tests pointed at the installed browser: 956 passed, 6 skipped
+test_suite_shard fails on main without these changes as well.
