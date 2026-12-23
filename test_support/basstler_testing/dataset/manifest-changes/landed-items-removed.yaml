@@ -1,0 +1,32 @@
+# Kept by hand: read the roadmap before changing the order.
+schema_version: 1
+id: shrinking-plan
+title: "Shrinking Plan"
+description: >
+  Four of its items have landed.
+default_repository: owner/repo   # a fork
+waves:
+  - {id: wave-1, name: "Wave 1"}
+tracks:
+  - {id: track-1, name: "Track 1", wave: wave-1}
+
+landed_item_count: 4
+# In the order they were agreed on.
+items:
+  # The parser, agreed on in review.
+  - id: parser
+    title: "Parser"
+    track: track-1
+    depends_on: []
+    status: in_progress   # waits for review
+    # Split it when it grows.
+  # Not agreed on yet.
+
+  - id: writer
+    title: 'Writer'
+    track: track-1
+    depends_on: ["parser"] # see the roadmap
+    status: not_started
+    notes: "Two formats, of which the first
+  # is the one everybody reads."
+# The end.

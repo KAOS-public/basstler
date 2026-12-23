@@ -253,9 +253,19 @@ class GitOption(StrEnum):
     Leaves colour codes out of the output.
     """
 
+    NO_COLUMNS = "--no-column"
+    """
+    Lists one name per line.
+    """
+
     NO_CONTEXT = "--unified=0"
     """
     Shows each hunk without any unchanged line around it.
+    """
+
+    NO_JOINED_HUNKS = "--inter-hunk-context=0"
+    """
+    Shows no lines between two hunks to join them.
     """
 
     NO_EDIT = "--no-edit"
@@ -297,6 +307,11 @@ class GitOption(StrEnum):
     NO_SUBMODULES = "--recurse-submodules=no"
     """
     Leaves submodules unfetched.
+    """
+
+    NO_TEXT_CONVERSION = "--no-textconv"
+    """
+    Shows a file as it is, not the text a person has git show for it.
     """
 
     NO_TAGS = "--no-tags"

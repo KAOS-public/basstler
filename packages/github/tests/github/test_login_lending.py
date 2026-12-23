@@ -4,11 +4,10 @@ Tests for lending git ``gh``'s login for GitHub, so a push over HTTPS needs no s
 
 from __future__ import annotations
 
-import os
-
 import pytest
 
-from basstler.git.commands import GitCommandRunner, TransientGitSetting
+from basstler.git.commands import GitCommandRunner
+from basstler.git.environment import GitVariable
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.repository import GitHubAddress
 
@@ -52,18 +51,22 @@ def test_lending_keeps_configuration_the_caller_set(
     """
     Configuration already passed to git through its environment stays in force.
     """
-    settings = [
-        TransientGitSetting(key=f"basstler.test{index}", value=str(index))
-        for index in range(configured_before)
-    ]
-    for setting in settings:
-        for name, value in setting.variables(environment=os.environ).items():
-            monkeypatch.setenv(name, value)
+    monkeypatch.setenv(GitVariable.CONFIGURATION_COUNT, str(configured_before))
+    for index in range(configured_before):
+        monkeypatch.setenv(
+            f"{GitVariable.CONFIGURATION_KEY_PREFIX}{index}", f"basstler.test{index}"
+        )
+        monkeypatch.setenv(
+            f"{GitVariable.CONFIGURATION_VALUE_PREFIX}{index}", str(index)
+        )
     runner = GitHubLoginLendingRunner(working_directory=scratch_repository.project_root)
 
-    kept = [runner.run("config", setting.key) for setting in settings]
+    kept = [
+        runner.run("config", f"basstler.test{index}")
+        for index in range(configured_before)
+    ]
 
-    assert kept == [setting.value for setting in settings]
+    assert kept == [str(index) for index in range(configured_before)]
 
 
 # %% what git prints

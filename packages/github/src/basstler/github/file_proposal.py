@@ -356,9 +356,7 @@ class FileProposal:
             return None
         carrying = [
             pull_request
-            for pull_request in (
-                RestPullRequestSummary.from_json(data=entry) for entry in listed.body
-            )
+            for pull_request in RestPullRequestSummary.from_listing(entries=listed.body)
             if pull_request.head.name != self.commit.branch.name
             and self._held_by(client=client, pull_request=pull_request)
         ]

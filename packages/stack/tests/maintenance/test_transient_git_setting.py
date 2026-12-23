@@ -22,7 +22,8 @@ def test_a_setting_added_on_top_of_another_leaves_both_in_force(
     scratch_repository: ScratchRepository,
 ):
     """
-    A setting added later never replaces one already in the environment.
+    Each setting takes the next free index, so one added later never replaces one
+    already in the environment.
     """
     settings = [
         TransientGitSetting(key="basstler.first", value="one"),
