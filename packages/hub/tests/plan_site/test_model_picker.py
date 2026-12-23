@@ -80,6 +80,26 @@ def test_the_copied_notice_names_the_model_and_effort_of_the_owners_scale(
     )
 
 
+@pytest.mark.parametrize("scale", list(ModelScale))
+def test_picking_a_scales_choice_names_its_model_and_effort_instead(
+    open_item_actions: Locator, scale: ModelScale
+):
+    """
+    A reader on another subscription picks their scale's choice before copying.
+    """
+    choice = scale.choices[OPEN_ITEM.difficulty]
+    open_item_actions.locator(".model-picker-toggle").click()
+    open_item_actions.get_by_role("option", name=scale.label).click()
+    button = open_item_actions.locator(".action-button")
+
+    button.click()
+
+    expect(open_item_actions.locator(".model-picker-toggle")).to_have_text(
+        f"{choice.label} ▾"
+    )
+    expect(button).to_have_text(copied_notice(choice))
+
+
 @pytest.mark.parametrize("key", ["Enter", "Space"])
 def test_a_scales_choice_is_picked_with_the_keyboard_alone(
     open_item_actions: Locator, key: str
@@ -100,23 +120,3 @@ def test_a_scales_choice_is_picked_with_the_keyboard_alone(
 
     expect(toggle).to_have_text(f"{scale.choices[OPEN_ITEM.difficulty].label} ▾")
     expect(toggle).to_be_focused()
-
-
-@pytest.mark.parametrize("scale", list(ModelScale))
-def test_picking_a_scales_choice_names_its_model_and_effort_instead(
-    open_item_actions: Locator, scale: ModelScale
-):
-    """
-    A reader on another subscription picks their scale's choice before copying.
-    """
-    choice = scale.choices[OPEN_ITEM.difficulty]
-    open_item_actions.locator(".model-picker-toggle").click()
-    open_item_actions.get_by_role("option", name=scale.label).click()
-    button = open_item_actions.locator(".action-button")
-
-    button.click()
-
-    expect(open_item_actions.locator(".model-picker-toggle")).to_have_text(
-        f"{choice.label} ▾"
-    )
-    expect(button).to_have_text(copied_notice(choice))
