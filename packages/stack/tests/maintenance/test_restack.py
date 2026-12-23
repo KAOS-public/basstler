@@ -18,6 +18,7 @@ from basstler.git.commands import (
     PushLease,
 )
 from basstler.stack.commit_move import RefusalReason
+from basstler.github.constants import MergeableState
 from basstler.maintenance.commands import RestackCommand
 from basstler.maintenance.fast_forward import (
     FastForwardOutcome,
@@ -892,6 +893,32 @@ def test_a_branch_already_handed_back_for_a_gone_base_is_not_reported_again(
     )
 
     assert outcomes[0].outcome == RestackOutcome.WITHHELD
+    assert fork.comments == []
+
+
+def test_a_branch_handed_back_for_a_gone_base_it_merges_into_is_not_reported_again(
+    fork_checkout: ForkCheckout,
+):
+    """
+    A branch merges cleanly into the base it was cut from, so GitHub finding no conflict
+    does not mean its base leads somewhere again.
+    """
+    an_abandoned_base_and_its_child(fork_checkout)
+    fork = RecordingPullRequests(
+        states={StackPullRequestNumber.CHILD: MergeableState.CLEAN}
+    )
+
+    outcomes = restack(
+        a_stack(
+            fork_checkout,
+            the_board_with_an_abandoned_base(labels=[StackLabel.NEEDS_RESOLUTION]),
+        ),
+        fork_checkout.git,
+        fork,
+    )
+
+    assert outcomes[0].outcome == RestackOutcome.WITHHELD
+    assert fork.label_writes == []
     assert fork.comments == []
 
 

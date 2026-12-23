@@ -543,32 +543,50 @@ class RestackStep(ABC):
 @dataclass(frozen=True, kw_only=True)
 class WithholdBranchStillConflicting(RestackStep):
     """
-    Leaves a branch alone while it is still conflicted from an earlier pass.
+    Leaves a branch alone while what an earlier pass handed it back for still stands.
 
-    Clears the label as a side effect when it is not, since that is what lets the branch
-    rejoin the pass without anybody remembering to remove it by hand.
+    Clears the label as a side effect when it does not, since that is what lets the
+    branch rejoin the pass without anybody remembering to remove it by hand.
     """
 
     def attempt(self, *, restacking: BranchUnderRestack) -> BranchOutcome | None:
         """:param restacking: The branch being restacked.
-        :return: A withheld outcome while it still conflicts, otherwise ``None``."""
+        :return: A withheld outcome while there is a reason to, otherwise ``None``."""
         branch = restacking.branch
         label = restacking.configuration.needs_resolution_label
         if label not in branch.labels:
             return None
-        state = PullRequestField.MERGEABLE_STATE.read(
-            record=restacking.fork.pull_request(number=branch.pull_request_number),
-            number=branch.pull_request_number,
-        )
-        if state == MergeableState.DIRTY:
+        reason = self.reason_to_withhold(restacking=restacking)
+        if reason is not None:
             return restacking.concluded(
-                outcome=RestackOutcome.WITHHELD,
-                explanation="still conflicted against its base since a previous pass",
+                outcome=RestackOutcome.WITHHELD, explanation=reason
             )
         restacking.fork.replace_labels(
             number=branch.pull_request_number,
             labels=LabelWrite.replacing(current=branch.labels, removed=[label]).labels,
         )
+        return None
+
+    @staticmethod
+    def reason_to_withhold(*, restacking: BranchUnderRestack) -> str | None:
+        """
+        :param restacking: A branch an earlier pass handed back to its owner.
+        :return: Why it cannot rejoin the pass yet, ``None`` when it can.
+        """
+        parent = restacking.stack.effective_parent(branch=restacking.branch)
+        if parent.situation is ParentSituation.GONE:
+            return f"{restacking.gone_parent_explanation}, as in a previous pass"
+        number = restacking.branch.pull_request_number
+        state = PullRequestField.MERGEABLE_STATE.read(
+            record=restacking.fork.pull_request(number=number), number=number
+        )
+        if state == MergeableState.DIRTY:
+            return "still conflicted against its base since a previous pass"
+        if state in (None, MergeableState.UNKNOWN):
+            return (
+                "conflicted against its base in a previous pass, and GitHub has not "
+                "worked out yet whether it still does"
+            )
         return None
 
 
