@@ -424,13 +424,30 @@ class StackRestack:
                 message=write.error_output,
             )
         if git.checked_out_branch() == branch.name:
-            return None
+            return self._refusal_where_held_twice(branch=branch)
         move = git.move_branch(branch=branch.name, reference=branch.reference)
         if move.succeeded:
             return None
         return RefusalToMove(
             outcome=BranchRestackOutcome.CHECKED_OUT_ELSEWHERE,
             message=move.error_output,
+        )
+
+    def _refusal_where_held_twice(
+        self, *, branch: Branch[Repository]
+    ) -> RefusalToMove | None:
+        """
+        :param branch: The branch the checkout is on.
+        :return: Why it stays where another worktree has it checked out too, whose files
+            would not follow; ``None`` where none has.
+        """
+        holding = self.remote.git.worktrees_holding(branch=branch.name)
+        if len(holding) < 2:
+            return None
+        places = ", ".join(f"'{worktree.as_posix()}'" for worktree in holding)
+        return RefusalToMove(
+            outcome=BranchRestackOutcome.CHECKED_OUT_ELSEWHERE,
+            message=f"'{branch.name}' is checked out in more than one worktree: {places}",
         )
 
     def _rebase_of(self, *, pull_request: StackedPullRequest) -> BranchRebase:

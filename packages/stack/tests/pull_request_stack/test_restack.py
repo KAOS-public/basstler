@@ -657,6 +657,37 @@ def test_a_branch_another_worktree_has_checked_out_holds_those_above_it_back(
     }
 
 
+def test_the_checkouts_branch_stays_where_another_worktree_has_it_checked_out_too(
+    fork_checkout: ForkCheckout, tmp_path: Path
+):
+    """
+    Moved from here, the branch would leave the other worktree's files behind, and git
+    there would list them as changes.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+    fork_checkout.run_git("checkout", "--quiet", StackBranch.ENGINE)
+    elsewhere = tmp_path / "elsewhere"
+    fork_checkout.run_git(
+        "worktree",
+        "add",
+        "--quiet",
+        "--force",
+        elsewhere.as_posix(),
+        StackBranch.ENGINE,
+    )
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    other = GitCommandRunner(working_directory=elsewhere)
+    assert (
+        run.outcomes[StackBranch.ENGINE],
+        other.run("status", GitOption.PORCELAIN),
+    ) == (BranchRestackOutcome.CHECKED_OUT_ELSEWHERE, "")
+
+
 @pytest.mark.parametrize(
     "stopped",
     [
