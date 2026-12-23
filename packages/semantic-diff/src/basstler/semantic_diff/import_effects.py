@@ -538,6 +538,32 @@ class ImportEffects:
 
     # base classes
 
+    def ancestors(self, unit: SourceUnit) -> frozenset[Referent]:
+        """
+        :param unit: The heading of a class of the project.
+        :return: Every class it derives from, at any distance, the project's ones
+            followed.
+        """
+        found: set[Referent] = set()
+        pending = [(unit.file, node) for node in unit.nodes]
+        while pending:
+            file, node = pending.pop()
+            if not isinstance(node, ast.ClassDef):
+                continue
+            for base in node.bases:
+                path = ParsedSource.dotted_path(
+                    base.value if isinstance(base, ast.Subscript) else base
+                )
+                if path is None:
+                    continue
+                referent = self.version.referent(file, path)
+                if referent in found:
+                    continue
+                found.add(referent)
+                if referent.kind is ReferentKind.DEFINITION:
+                    pending.append((referent.file, self.definition(referent)))
+        return frozenset(found)
+
     @cached_property
     def listed_classes(self) -> frozenset[Referent]:
         """

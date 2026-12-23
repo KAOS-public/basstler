@@ -225,7 +225,21 @@ class LoadOrder:
         :param running: As :meth:`events_of`.
         :return: What happens when it runs, in order.
         """
-        loaded = self.modules_run(unit.nodes[0], unit.file)
+        return self.events_of_statement(unit.nodes[0], unit.file, running)
+
+    def events_of_statement(
+        self,
+        node: ast.Import | ast.ImportFrom,
+        importer: PurePosixPath,
+        running: frozenset[PurePosixPath] = frozenset(),
+    ) -> tuple[LoudEvent, ...]:
+        """
+        :param node: An import statement, which no file needs to hold.
+        :param importer: The file it is run in.
+        :param running: As :meth:`events_of`.
+        :return: What happens when it runs, in order.
+        """
+        loaded = self.modules_run(node, importer)
         events = [
             event for file in loaded.files for event in self.events_of(file, running)
         ]
@@ -235,7 +249,7 @@ class LoadOrder:
             if self.is_loud_library(library)
         ]
         if not loaded.is_known:
-            events.append(LoudEvent(unit.file.as_posix(), unit.stripped_lines))
+            events.append(LoudEvent(importer.as_posix(), (ast.unparse(node),)))
         return tuple(events)
 
     # which file runs which

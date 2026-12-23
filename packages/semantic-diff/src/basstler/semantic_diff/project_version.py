@@ -262,6 +262,18 @@ class ProjectVersion:
             return None
         return Referent(ReferentKind.DEFINITION, target.file, path, rest)
 
+    @cached_property
+    def names_imported(self) -> frozenset[str]:
+        """
+        The dotted path of everything some file imports, as the import names it.
+        """
+        return frozenset(
+            ".".join(imported.path.parts)
+            for module in self.modules.values()
+            for imported in module.scope_reader.imported_names
+            if not imported.path.level
+        )
+
     # what other files read from a file
 
     @cached_property

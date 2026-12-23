@@ -12,6 +12,7 @@ from enum import StrEnum
 from functools import cached_property
 from pathlib import PurePosixPath
 
+from basstler.code_catalogue.module_paths import PythonFileName
 from basstler.code_catalogue.python_source import ParsedSource
 from basstler.code_catalogue.scopes import ImportedBinding
 from basstler.locations import FileSuffix
@@ -112,6 +113,11 @@ class WholeFileReach(StrEnum):
     The table of imported files, as ``sys.modules``.
     """
 
+
+TABLE_ATTRIBUTE = "__dict__"
+"""
+The attribute holding everything a file or class defines.
+"""
 
 # %% what a commit reaches through text
 
@@ -340,6 +346,8 @@ class TextReach:
                     or not self.imports_name(file, path[0])
                 ):
                     continue
+                if path[-1] == TABLE_ATTRIBUTE:
+                    path = path[:-1]
                 referent = self.version.referent(file, path)
                 if referent.kind is ReferentKind.MODULE:
                     found.add(referent.file)
@@ -360,10 +368,13 @@ class TextReach:
         """
         :param file: A Python file of the commit.
         :return: Whether its own code reads its names from a table or runs text as code,
-            or other code is handed the file itself.
+            or other code is handed the file itself or a package holding it.
         """
         names = set(WholeFileReach)
-        return file in self.files_passed_around or any(
+        packages = {
+            directory / PythonFileName.PACKAGE_INITIALIZER for directory in file.parents
+        }
+        return not self.files_passed_around.isdisjoint({file, *packages}) or any(
             ParsedSource.referenced_name(node) in names
             if isinstance(node, (ast.Name, ast.Attribute))
             else isinstance(node, ast.FunctionDef) and node.name in names

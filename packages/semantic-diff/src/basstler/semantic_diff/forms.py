@@ -6,17 +6,20 @@ every name of the module replaced by what it refers to.
 from __future__ import annotations
 
 import ast
-from collections.abc import Hashable, Iterable
+from collections.abc import Hashable, Iterable, Mapping
 from dataclasses import dataclass, field
+from functools import cached_property
 from pathlib import PurePosixPath
 
 from basstler.code_catalogue.python_source import ParsedSource
+from basstler.semantic_diff.local_names import LocalNames
 from basstler.semantic_diff.name_places import NamePlace
 from basstler.semantic_diff.project_version import (
     ProjectVersion,
     Referent,
     ReferentKind,
 )
+from basstler.semantic_diff.text_names import TextReach
 from basstler.semantic_diff.units import FileUnits, SourceUnit, UnitKind
 
 IGNORED_FIELDS = frozenset({"ctx", "kind", "type_comment"})
@@ -122,6 +125,27 @@ class FormReader:
     What to write definitions of the commit as, so that both commits' forms agree.
     """
 
+    reach: TextReach | None = None
+    """
+    What the commit reaches through text, for also taking out the spelling of local
+    variables and of arguments given by position or name; ``None`` to keep it.
+    """
+
+    @cached_property
+    def variable_numbers(self) -> Mapping[int, int]:
+        """
+        The number of each local variable whose spelling is taken out, by the identity
+        of the names reading and binding it.
+        """
+        if self.reach is None:
+            return {}
+        return {
+            name: number
+            for node in ast.walk(self.units.module.source.tree)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            for name, number in LocalNames(node).numbers.items()
+        }
+
     @property
     def units(self) -> FileUnits:
         """
@@ -197,6 +221,15 @@ class FormReader:
         match node:
             case ast.Name() | ast.Attribute():
                 return self.written_name(node, documentation)
+            case ast.Call() if (parameters := self.parameters_given(node)) is not None:
+                return (
+                    "call",
+                    self.written(node.func, documentation),
+                    *(
+                        (name, self.written(value, documentation))
+                        for name, value in parameters
+                    ),
+                )
             case ast.Constant():
                 return ("constant", type(node.value).__name__, repr(node.value))
             case ast.Global():
@@ -242,6 +275,8 @@ class FormReader:
         :return: What it refers to when its module decides that, else its form as
             written.
         """
+        if id(node) in self.variable_numbers:
+            return ("variable", self.variable_numbers[id(node)])
         referent = self.referent(node)
         if referent is not None:
             return self.successors.followed(referent)
@@ -267,3 +302,39 @@ class FormReader:
         if not self.units.places.is_module_name(root):
             return None
         return self.version.referent(self.file, path)
+
+    def parameters_given(self, node: ast.Call) -> list[tuple[str, ast.expr]] | None:
+        """
+        :param node: A call.
+        :return: The parameter each argument is for, in the order they are evaluated;
+            ``None`` unless a plain function of the project is called, no code reaches
+            it as text, and :attr:`reach` is given.
+        """
+        if self.reach is None or not isinstance(node.func, (ast.Name, ast.Attribute)):
+            return None
+        referent = self.referent(node.func)
+        if (
+            referent is None
+            or referent.kind is not ReferentKind.DEFINITION
+            or referent.rest
+            or self.reach.any_reached([referent.path])
+        ):
+            return None
+        units = self.version.units_of(referent.file).by_name.get(referent.path, ())
+        function = units[0].nodes[0] if len(units) == 1 else None
+        if not isinstance(function, ast.FunctionDef) or function.decorator_list:
+            return None
+        names = [parameter.arg for parameter in function.args.args]
+        if (
+            function.args.posonlyargs
+            or function.args.vararg
+            or function.args.kwarg
+            or len(node.args) > len(names)
+            or any(isinstance(argument, ast.Starred) for argument in node.args)
+            or any(keyword.arg is None for keyword in node.keywords)
+        ):
+            return None
+        return [
+            *zip(names, node.args, strict=False),
+            *((keyword.arg, keyword.value) for keyword in node.keywords),
+        ]
