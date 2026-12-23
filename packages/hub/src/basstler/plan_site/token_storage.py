@@ -27,7 +27,7 @@ from basstler.github.client import GitHubAttemptClient, GitHubRestClient
 from basstler.github.constants import GitHubExecutable
 from basstler.github.repository import HasRepository, Repository
 from basstler.locations import ClaudeCodeVariable
-from basstler.personal_notes.branch import PersonalNotesLocation
+from basstler.git.personal_notes import PersonalNotesLocation
 from basstler.plan_site.build_start import BuildStart
 from basstler.plan_site.exceptions import (
     NotesRepositoryUnresolvedError,

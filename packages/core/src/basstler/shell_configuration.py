@@ -90,12 +90,6 @@ class ShellConfigurationFunction(StrEnum):
     Prints the remote name or URL the personal-notes branch lives on.
     """
 
-    PLAN_ID_FOR_BRANCH = "plan_id_for_branch"
-    """
-    Prints the plan the fetched branch index says tracks the branch it is given, and
-    nothing when no plan does.
-    """
-
     RECORD_BASSTLER_PROJECT = "record_basstler_project"
     """
     Records, in the package's environment, the project directory it belongs to.
@@ -128,6 +122,12 @@ class ShellConfigurationFunction(StrEnum):
     PRINT_BASSTLER_INSTALL_COMMAND = "print_basstler_install_command"
     """
     Prints on one line the command :attr:`BASSTLER_INSTALL_COMMAND` sets.
+    """
+
+    PACKAGE_DEPENDENCIES_REPORT = "package_dependencies_report"
+    """
+    Prints whether the package's requirements are installed, as the status and the detail
+    of a row of the setup report.
     """
 
     BASSTLER_BRANCH_OR_TAG = "basstler_branch_or_tag"
@@ -346,12 +346,10 @@ class PersonalNotesSettingSpecification:
         """
         if self.pointer_record is None:
             return None
-        common_directory = git_value(
-            project_root, "rev-parse", "--path-format=absolute", "--git-common-dir"
-        )
+        common_directory = git_value(project_root, "rev-parse", "--git-common-dir")
         if common_directory is None:
             return None
-        record = Path(common_directory) / self.pointer_record
+        record = Path(project_root, common_directory) / self.pointer_record
         if not record.is_file():
             return None
         return TextFile(path=record).read().strip() or None

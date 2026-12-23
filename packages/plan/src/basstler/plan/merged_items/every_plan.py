@@ -18,12 +18,8 @@ from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.pull_request_source import PullRequestSource
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.locations import ProjectLocation
-from basstler.personal_notes.branch import (
-    NotesBranchWriter,
-    NotesEdit,
-    PersonalNotesBranch,
-    PersonalNotesLocation,
-)
+from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
+from basstler.personal_notes.branch import NotesBranchWriter, NotesEdit
 from basstler.plan.manifest_change import ManifestChange
 from basstler.plan.manifest_tools import BranchIndex
 from basstler.plan.merged_items.plan_items import MergedItems

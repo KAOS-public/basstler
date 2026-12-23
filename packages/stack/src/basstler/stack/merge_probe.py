@@ -142,7 +142,8 @@ class MergeProbe:
 
     def run(self, *, working_directory: Path) -> MergeProbeResult:
         """
-        Fetch both branches and merge them.
+        Fetch both branches and merge them. A shallow checkout whose history does not
+        reach a commit both branches share is given the whole history first.
 
         :param working_directory: The checkout to fetch into.
         :return: The verdict on the commits just fetched.
@@ -150,17 +151,11 @@ class MergeProbe:
             merge them for a reason other than a conflict.
         """
         git = GitCommandRunner(working_directory=working_directory)
-        for location, branch, reference in (
-            (self.base_location, self.base, ProbedReference.BASE),
-            (self.head_location, self.head, ProbedReference.HEAD),
+        self.fetch_branches(git=git)
+        if not git.share_history(
+            first=ProbedReference.BASE, second=ProbedReference.HEAD
         ):
-            git.run(
-                GitArgument.FETCH,
-                GitOption.QUIET,
-                GitOption.NO_WRITE_FETCH_HEAD,
-                location,
-                f"+refs/heads/{branch}:{reference}",
-            )
+            self.fetch_branches(GitOption.WHOLE_HISTORY, git=git)
         merge = git.attempt(
             GitArgument.MERGE_TREE,
             GitOption.WRITE_TREE,
@@ -185,3 +180,24 @@ class MergeProbe:
             verdict=MergeVerdict.CLEAN if clean else MergeVerdict.CONFLICTS,
             conflicting_paths=tuple(sorted({path for path in conflicting if path})),
         )
+
+    def fetch_branches(self, *options: GitOption, git: GitCommandRunner) -> None:
+        """
+        Fetch both branches to where the probe keeps them.
+
+        :param options: Options for each fetch, beside the ones every probe passes.
+        :param git: The checkout to fetch into.
+        :raises GitCommandFailed: If either branch cannot be fetched.
+        """
+        for location, branch, reference in (
+            (self.base_location, self.base, ProbedReference.BASE),
+            (self.head_location, self.head, ProbedReference.HEAD),
+        ):
+            git.run(
+                GitArgument.FETCH,
+                GitOption.QUIET,
+                GitOption.NO_WRITE_FETCH_HEAD,
+                *options,
+                location,
+                f"+refs/heads/{branch}:{reference}",
+            )

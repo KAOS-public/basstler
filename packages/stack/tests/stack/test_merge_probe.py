@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import json
 import subprocess
+from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
@@ -67,6 +69,27 @@ def conflicting_feature(checkout: ForkCheckout) -> str:
     return shared_file
 
 
+def shallow_clone_of(checkout: ForkCheckout, *, parent_directory: Path) -> ForkCheckout:
+    """
+    Clone only the latest commit of the fork's base, as a cloud session's checkout holds
+    only the latest commits of the branch it starts on.
+
+    :param checkout: The checkout whose fork is cloned.
+    :param parent_directory: Where to put the clone.
+    :return: The clone.
+    """
+    project_root = parent_directory / "shallow-clone"
+    checkout.run_git(
+        "clone",
+        "--quiet",
+        "--depth=1",
+        f"--branch={StackBranch.BASE}",
+        checkout.fork_path.as_uri(),
+        project_root.as_posix(),
+    )
+    return replace(checkout, project_root=project_root)
+
+
 # %% the verdict
 
 
@@ -114,6 +137,32 @@ def test_a_conflicting_path_beyond_ascii_is_named_as_it_is(fork_checkout: ForkCh
     result = probe(checkout, base=StackBranch.BASE, head=StackBranch.FEATURE)
 
     assert json.loads(result.stdout)["conflicting_paths"] == [name]
+
+
+def test_a_shallow_clone_gives_the_verdict_of_a_full_one(
+    fork_checkout: ForkCheckout, tmp_path: Path
+):
+    """
+    A branch cut from a commit the clone's history no longer reaches is merged like any
+    other.
+    """
+    checkout = fork_checkout
+    checkout.branch_from(name=StackBranch.FEATURE, start_point=StackBranch.BASE)
+    checkout.commit_on(
+        branch=StackBranch.BASE,
+        name=checkout.own_file(branch=StackBranch.BASE),
+        content="the base's line\n",
+    )
+    shallow = shallow_clone_of(checkout, parent_directory=tmp_path)
+
+    in_full = probe(checkout, base=StackBranch.BASE, head=StackBranch.FEATURE)
+    in_shallow = probe(shallow, base=StackBranch.BASE, head=StackBranch.FEATURE)
+
+    assert json.loads(in_full.stdout)["verdict"] == MergeVerdict.CLEAN
+    assert (in_shallow.returncode, in_shallow.stdout) == (
+        StackExitCode.SUCCESS,
+        in_full.stdout,
+    ), in_shallow.stderr
 
 
 def test_the_probe_reports_the_commits_it_merged(fork_checkout: ForkCheckout):

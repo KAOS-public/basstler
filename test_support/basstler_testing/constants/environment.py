@@ -244,6 +244,11 @@ class InterpreterVariable(StrEnum):
     Variables the Python interpreter reads when it starts.
     """
 
+    STREAM_ENCODING = "PYTHONIOENCODING"
+    """
+    The encoding an interpreter reads and writes its standard streams in.
+    """
+
     HASH_SEED = "PYTHONHASHSEED"
     """
     The seed the interpreter hashes strings with.
@@ -333,6 +338,17 @@ class CheckSetupStubVariable(StrEnum):
     STATUS = "STUB_CHECK_SETUP_STATUS"
     """
     The status the stub exits with.
+    """
+
+
+class GitStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/old_git.sh`` reads.
+    """
+
+    GIT = "STUB_GIT"
+    """
+    The git each run is handed to.
     """
 
 
