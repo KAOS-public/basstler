@@ -1,0 +1,187 @@
+{"scenario": "1/1 numbers count up and the list is sorted by start", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 touching is allowed and overlapping is taken", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 cancelled booking frees the time and keeps its number used", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 times must be whole numbers in order", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 blanks around room names are dropped", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 length of room names", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 first shortens the list of bookings", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 order of errors", "since": 1, "rule": 1, "passed": true}
+{"scenario": "2/2 rooms are sorted by seats and then by name", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 too many people", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 seats and people must be whole numbers from one", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/1 first shortens the list of rooms", "since": 2, "rule": 1, "passed": true}
+{"scenario": "2/1 bad seats come before a name in use", "since": 2, "rule": 1, "passed": true}
+{"scenario": "3/3 hours limit bookings on every day", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/3 a booking lies within one day", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/3 set_hours answers with the hours before", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/2 too_small comes before outside_hours", "since": 3, "rule": 2, "passed": true}
+{"scenario": "4/4 move keeps number person and people", "since": 4, "rule": 4, "passed": true}
+{"scenario": "4/4 own old time is no obstacle", "since": 4, "rule": 4, "passed": true}
+{"scenario": "4/4 minutes over all rooms and days", "since": 4, "rule": 4, "passed": true}
+{"scenario": "4/1 move checks times then room then booking", "since": 4, "rule": 1, "passed": true}
+{"scenario": "4/2 move to a room with too few seats", "since": 4, "rule": 2, "passed": true}
+{"scenario": "4/3 a booking left outside the hours can only move inside", "since": 4, "rule": 3, "passed": true}
+{"scenario": "5/5 gap before and after", "since": 5, "rule": 5, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 15}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "5/5 gap belongs to one room and reaches over midnight", "since": 5, "rule": 5, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 30}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "5/5 move keeps the gap from others but not from itself", "since": 5, "rule": 5, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 20}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "5/3 set_gap answers with the gap before", "since": 5, "rule": 3, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 15}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "5/1 set_gap checks its values", "since": 5, "rule": 1, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 10}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "6/6 free around bookings", "since": 6, "rule": 6, "passed": true}
+{"scenario": "6/5 free keeps the gap", "since": 6, "rule": 5, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 15}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "6/5 gap from the bookings of the neighbouring days", "since": 6, "rule": 5, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 60}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "6/3 free within the hours", "since": 6, "rule": 3, "passed": true}
+{"scenario": "6/3 day must be a whole number and can be left out", "since": 6, "rule": 3, "passed": true}
+{"scenario": "6/1 first shortens the list of free times", "since": 6, "rule": 1, "passed": true}
+{"scenario": "7/7 messages for booking moving and cancelling", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 every person has own messages", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/4 refused commands send no message", "since": 7, "rule": 4, "passed": true}
+{"scenario": "7/1 first keeps the oldest messages", "since": 7, "rule": 1, "passed": true}
+{"scenario": "8/8 refused series books nothing and uses no numbers", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/8 series without bookings left is unknown", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/8 every and times are checked", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/1 series follows the rules for times and rooms", "since": 8, "rule": 1, "passed": true}
+{"scenario": "8/2 people of a series", "since": 8, "rule": 2, "passed": true}
+{"scenario": "8/3 series outside the hours", "since": 8, "rule": 3, "passed": true}
+{"scenario": "8/4 series answers with the minutes of the person", "since": 8, "rule": 4, "passed": true}
+{"scenario": "8/5 series keeps the gap also between its own bookings", "since": 8, "rule": 5, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 1400}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "8/4 moved booking still belongs to its series", "since": 8, "rule": 4, "passed": true}
+{"scenario": "9/9 quota within one week", "since": 9, "rule": 9, "passed": false, "first_wrong": {"command": {"do": "set_quota", "person": "ann", "minutes": 120}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "9/9 lower quota leaves existing bookings", "since": 9, "rule": 9, "passed": false, "first_wrong": {"command": {"do": "set_quota", "person": "ann", "minutes": 30}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "9/9 move counts the week of the new time", "since": 9, "rule": 9, "passed": false, "first_wrong": {"command": {"do": "set_quota", "person": "ann", "minutes": 60}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "9/9 over_quota comes before taken and after outside_hours", "since": 9, "rule": 9, "passed": false, "first_wrong": {"command": {"do": "set_quota", "person": "ann", "minutes": 0}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "9/3 set_quota answers with the quota before", "since": 9, "rule": 3, "passed": false, "first_wrong": {"command": {"do": "set_quota", "person": "ann", "minutes": 300}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "9/1 set_quota takes whole numbers", "since": 9, "rule": 1, "passed": false, "first_wrong": {"command": {"do": "set_quota", "person": "ann", "minutes": 60}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "9/8 series is refused by the quota of a week", "since": 9, "rule": 8, "passed": false, "first_wrong": {"command": {"do": "set_quota", "person": "ann", "minutes": 120}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "9/8 series answers with the first refusal", "since": 9, "rule": 8, "passed": false, "first_wrong": {"command": {"do": "set_quota", "person": "ann", "minutes": 120}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "9/6 quotas do not matter for free", "since": 9, "rule": 6, "passed": false, "first_wrong": {"command": {"do": "set_quota", "person": "ann", "minutes": 0}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "9/4 refused by quota changes nothing", "since": 9, "rule": 4, "passed": false, "first_wrong": {"command": {"do": "set_quota", "person": "ann", "minutes": 60}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "10/10 waiting request is booked when the time is free", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/10 requests are tried in the order of their numbers", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/10 wait on a free time books at once", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/10 cancelled waiting request is gone", "since": 10, "rule": 10, "passed": true}
+{"scenario": "10/1 waiting list begins with the highest number", "since": 10, "rule": 1, "passed": false, "first_wrong": {"command": {"do": "waiting", "room": "blue"}, "expected": {"ok": true, "waiting": [{"waiting": 3, "start": 540, "end": 600, "person": "dan", "people": 1}, {"waiting": 2, "start": 560, "end": 570, "person": "cid", "people": 1}, {"waiting": 1, "start": 500, "end": 550, "person": "bob", "people": 1}]}, "found": {"ok": true, "waiting": [{"waiting": 1, "start": 500, "end": 550, "person": "bob", "people": 1}, {"waiting": 2, "start": 560, "end": 570, "person": "cid", "people": 1}, {"waiting": 3, "start": 540, "end": 600, "person": "dan", "people": 1}]}}}
+{"scenario": "10/2 too many people can not wait", "since": 10, "rule": 2, "passed": true}
+{"scenario": "10/3 waiting request respects changed hours", "since": 10, "rule": 3, "passed": true}
+{"scenario": "10/5 smaller gap lets a waiting request in", "since": 10, "rule": 5, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 30}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "10/7 waiting request sends a message only when booked", "since": 10, "rule": 7, "passed": true}
+{"scenario": "10/9 quota keeps a request waiting", "since": 10, "rule": 9, "passed": false, "first_wrong": {"command": {"do": "set_quota", "person": "bob", "minutes": 60}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "10/8 cancelled series lets a waiting request in", "since": 10, "rule": 8, "passed": true}
+{"scenario": "10/4 refused command does not lose a waiting request", "since": 10, "rule": 4, "passed": true}
+{"scenario": "11/11 block cancels overlapping bookings only", "since": 11, "rule": 11, "passed": true}
+{"scenario": "11/11 nothing can be booked over a block", "since": 11, "rule": 11, "passed": true}
+{"scenario": "11/11 unblock ends a block", "since": 11, "rule": 11, "passed": true}
+{"scenario": "11/1 block checks its values", "since": 11, "rule": 1, "passed": true}
+{"scenario": "11/1 list of blocks begins with the highest number", "since": 11, "rule": 1, "passed": false, "first_wrong": {"command": {"do": "blocks", "room": "blue"}, "expected": {"ok": true, "blocks": [{"block": 3, "start": 100, "end": 200}, {"block": 2, "start": 600, "end": 720}, {"block": 1, "start": 900, "end": 960}]}, "found": {"ok": true, "blocks": [{"block": 1, "start": 900, "end": 960}, {"block": 2, "start": 600, "end": 720}, {"block": 3, "start": 100, "end": 200}]}}}
+{"scenario": "11/9 blocked comes before over_quota and after outside_hours", "since": 11, "rule": 9, "passed": false, "first_wrong": {"command": {"do": "set_quota", "person": "ann", "minutes": 0}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "11/4 move onto a block is refused", "since": 11, "rule": 4, "passed": true}
+{"scenario": "11/6 free leaves out blocks", "since": 11, "rule": 6, "passed": true}
+{"scenario": "11/7 block sends messages in the order of the booking numbers", "since": 11, "rule": 7, "passed": true}
+{"scenario": "11/8 series and blocks", "since": 11, "rule": 8, "passed": true}
+{"scenario": "11/10 block lets a request in beside it", "since": 11, "rule": 10, "passed": true}
+{"scenario": "11/3 blocks need not lie within the hours", "since": 11, "rule": 3, "passed": true}
+{"scenario": "12/12 removed room is gone with all it had", "since": 12, "rule": 12, "passed": true}
+{"scenario": "12/12 new room with the old name has nothing of the old one", "since": 12, "rule": 12, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 30}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "12/10 waiting requests of a removed room end", "since": 12, "rule": 10, "passed": true}
+{"scenario": "12/7 remove_room sends messages in the order of the booking numbers", "since": 12, "rule": 7, "passed": true}
+{"scenario": "12/8 series in a removed room is unknown", "since": 12, "rule": 8, "passed": true}
+{"scenario": "12/1 unknown_room and names of removed rooms", "since": 12, "rule": 1, "passed": true}
+{"scenario": "13/13 swap exchanges rooms and times", "since": 13, "rule": 13, "passed": true}
+{"scenario": "13/13 old places are no obstacle", "since": 13, "rule": 13, "passed": true}
+{"scenario": "13/1 swap with a cancelled booking", "since": 13, "rule": 1, "passed": true}
+{"scenario": "13/2 swap into a room with too few seats", "since": 13, "rule": 2, "passed": true}
+{"scenario": "13/3 swap to a time outside the hours", "since": 13, "rule": 3, "passed": true}
+{"scenario": "13/4 swap counts the minutes of each person once", "since": 13, "rule": 4, "passed": true}
+{"scenario": "13/4 refused swap changes nothing", "since": 13, "rule": 4, "passed": true}
+{"scenario": "13/5 swap keeps the gap from a third booking", "since": 13, "rule": 5, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 30}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "13/7 swap sends messages in the order of the booking numbers", "since": 13, "rule": 7, "passed": true}
+{"scenario": "13/8 swapped booking still belongs to its series", "since": 13, "rule": 8, "passed": true}
+{"scenario": "13/9 swap respects quotas", "since": 13, "rule": 9, "passed": false, "first_wrong": {"command": {"do": "set_quota", "person": "ann", "minutes": 60}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "13/9 swap between two weeks", "since": 13, "rule": 9, "passed": false, "first_wrong": {"command": {"do": "set_quota", "person": "ann", "minutes": 100}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "13/10 request waits for the booking that was swapped in", "since": 13, "rule": 10, "passed": true}
+{"scenario": "14/14 earliest time over all rooms", "since": 14, "rule": 14, "passed": true}
+{"scenario": "14/14 values of find", "since": 14, "rule": 14, "passed": true}
+{"scenario": "14/2 rooms at the same time in the order of the lists", "since": 14, "rule": 2, "passed": true}
+{"scenario": "14/3 find within the hours", "since": 14, "rule": 3, "passed": true}
+{"scenario": "14/5 find keeps the gap", "since": 14, "rule": 5, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 15}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "14/11 find goes around blocks", "since": 14, "rule": 11, "passed": true}
+{"scenario": "14/9 quotas do not matter for find", "since": 14, "rule": 9, "passed": false, "first_wrong": {"command": {"do": "set_quota", "person": "ann", "minutes": 0}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "15/15 joined room has the seats of its parts", "since": 15, "rule": 15, "passed": true}
+{"scenario": "15/15 joined room and parts are in each other's way", "since": 15, "rule": 15, "passed": true}
+{"scenario": "15/15 joined rooms with a common part", "since": 15, "rule": 15, "passed": true}
+{"scenario": "15/15 parts are checked", "since": 15, "rule": 15, "passed": true}
+{"scenario": "15/15 larger gap of the two rooms counts", "since": 15, "rule": 15, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "hall", "minutes": 0}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "15/1 name of a joined room", "since": 15, "rule": 1, "passed": true}
+{"scenario": "15/2 joined room in the list of rooms", "since": 15, "rule": 2, "passed": true}
+{"scenario": "15/4 refused join changes nothing", "since": 15, "rule": 4, "passed": true}
+{"scenario": "15/4 move between a joined room and its part", "since": 15, "rule": 4, "passed": true}
+{"scenario": "15/6 free in joined rooms", "since": 15, "rule": 6, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 10}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "15/7 removing a part sends messages in the order of the booking numbers", "since": 15, "rule": 7, "passed": true}
+{"scenario": "15/8 series in a joined room", "since": 15, "rule": 8, "passed": true}
+{"scenario": "15/9 quota over joined rooms", "since": 15, "rule": 9, "passed": false, "first_wrong": {"command": {"do": "set_quota", "person": "ann", "minutes": 120}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "15/10 request waits for a part", "since": 15, "rule": 10, "passed": true}
+{"scenario": "15/10 removed joined room lets a request in", "since": 15, "rule": 10, "passed": true}
+{"scenario": "15/11 block reaches joined rooms and parts", "since": 15, "rule": 11, "passed": true}
+{"scenario": "15/11 block of a joined room", "since": 15, "rule": 11, "passed": true}
+{"scenario": "15/12 removing a part removes the joined room", "since": 15, "rule": 12, "passed": true}
+{"scenario": "15/12 removing a joined room leaves its parts", "since": 15, "rule": 12, "passed": true}
+{"scenario": "15/13 swap between a joined room and a part", "since": 15, "rule": 13, "passed": true}
+{"scenario": "15/14 find with joined rooms", "since": 15, "rule": 14, "passed": true}
+{"scenario": "15/3 hours hold for joined rooms", "since": 15, "rule": 3, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "hall", "minutes": 20}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "16/16 nothing is booked before now", "since": 16, "rule": 16, "passed": true}
+{"scenario": "16/16 clock does not go back", "since": 16, "rule": 16, "passed": true}
+{"scenario": "16/16 started bookings can not be changed", "since": 16, "rule": 16, "passed": true}
+{"scenario": "16/16 booking that starts right now can still be changed", "since": 16, "rule": 16, "passed": true}
+{"scenario": "16/16 block leaves started bookings", "since": 16, "rule": 16, "passed": true}
+{"scenario": "16/16 remove_room sends nothing for started bookings", "since": 16, "rule": 16, "passed": true}
+{"scenario": "16/16 started series is unknown", "since": 16, "rule": 16, "passed": true}
+{"scenario": "16/16 waiting request ends when its time has come", "since": 16, "rule": 16, "passed": false, "first_wrong": {"command": {"do": "waiting", "room": "blue"}, "expected": {"ok": true, "waiting": [{"waiting": 2, "start": 620, "end": 660, "person": "cid", "people": 1}, {"waiting": 1, "start": 600, "end": 640, "person": "bob", "people": 1}]}, "found": {"ok": true, "waiting": [{"waiting": 1, "start": 600, "end": 640, "person": "bob", "people": 1}, {"waiting": 2, "start": 620, "end": 660, "person": "cid", "people": 1}]}}}
+{"scenario": "16/1 past stands behind bad_value and the unknown errors", "since": 16, "rule": 1, "passed": true}
+{"scenario": "16/3 day is the day of the present time", "since": 16, "rule": 3, "passed": true}
+{"scenario": "16/5 gap from a started booking", "since": 16, "rule": 5, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 30}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "16/6 free begins now", "since": 16, "rule": 6, "passed": true}
+{"scenario": "16/9 started bookings count for the quota", "since": 16, "rule": 9, "passed": false, "first_wrong": {"command": {"do": "set_quota", "person": "ann", "minutes": 100}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "16/14 find begins now", "since": 16, "rule": 14, "passed": true}
+{"scenario": "16/4 minutes count started bookings", "since": 16, "rule": 4, "passed": true}
+{"scenario": "16/15 clock and joined rooms", "since": 16, "rule": 15, "passed": true}
+{"scenario": "16/10 past refuses a request to wait", "since": 16, "rule": 10, "passed": true}
+{"scenario": "17/17 now cancels unconfirmed bookings", "since": 17, "rule": 17, "passed": false, "first_wrong": {"command": {"do": "set_confirm", "minutes": 120}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "17/17 limit of the time to confirm", "since": 17, "rule": 17, "passed": false, "first_wrong": {"command": {"do": "set_confirm", "minutes": 120}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "17/17 started bookings are not cancelled", "since": 17, "rule": 17, "passed": false, "first_wrong": {"command": {"do": "set_confirm", "minutes": 60}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "17/17 no confirmation needed any more", "since": 17, "rule": 17, "passed": false, "first_wrong": {"command": {"do": "set_confirm", "minutes": 60}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "17/3 set_confirm answers with the value before", "since": 17, "rule": 3, "passed": false, "first_wrong": {"command": {"do": "set_confirm", "minutes": 120}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "17/4 moved booking must be confirmed again", "since": 17, "rule": 4, "passed": false, "first_wrong": {"command": {"do": "set_confirm", "minutes": 120}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "17/13 swapped bookings must be confirmed again", "since": 17, "rule": 13, "passed": false, "first_wrong": {"command": {"do": "set_confirm", "minutes": 60}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "17/7 messages for unconfirmed bookings in the order of the numbers", "since": 17, "rule": 7, "passed": false, "first_wrong": {"command": {"do": "set_confirm", "minutes": 60}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "17/8 unconfirmed series booking is gone", "since": 17, "rule": 8, "passed": false, "first_wrong": {"command": {"do": "set_confirm", "minutes": 120}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "17/10 request takes the time of an unconfirmed booking", "since": 17, "rule": 10, "passed": false, "first_wrong": {"command": {"do": "set_confirm", "minutes": 60}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "17/12 confirmed booking of a removed room", "since": 17, "rule": 12, "passed": true}
+{"scenario": "17/6 free and find after missing confirmation", "since": 17, "rule": 6, "passed": false, "first_wrong": {"command": {"do": "set_confirm", "minutes": 100}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "17/15 unconfirmed booking of a joined room", "since": 17, "rule": 15, "passed": false, "first_wrong": {"command": {"do": "set_confirm", "minutes": 120}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "18/18 gap towards blocks", "since": 18, "rule": 18, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 15}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "18/18 block still cancels only what overlaps", "since": 18, "rule": 18, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 30}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "18/18 rooms begin with the most seats", "since": 18, "rule": 18, "passed": true}
+{"scenario": "18/18 find takes the room with the most seats", "since": 18, "rule": 18, "passed": true}
+{"scenario": "18/18 move keeps the gap from a block", "since": 18, "rule": 18, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 20}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "18/18 swap keeps the gap from a block", "since": 18, "rule": 18, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 20}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "18/18 series keeps the gap from a block", "since": 18, "rule": 18, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 20}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "18/18 free keeps the gap from blocks", "since": 18, "rule": 18, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 20}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "18/18 find keeps the gap from blocks", "since": 18, "rule": 18, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 20}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "18/18 request too near to a block keeps waiting", "since": 18, "rule": 18, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 20}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "18/18 larger gap counts towards blocks of joined rooms", "since": 18, "rule": 18, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 30}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "18/16 gap towards blocks and the clock", "since": 18, "rule": 16, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 20}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "19/19 minutes of a week", "since": 19, "rule": 19, "passed": true}
+{"scenario": "19/19 joined room counts for its parts", "since": 19, "rule": 19, "passed": true}
+{"scenario": "19/18 usage begins with the room that has the most seats", "since": 19, "rule": 18, "passed": true}
+{"scenario": "19/1 first shortens the usage", "since": 19, "rule": 1, "passed": true}
+{"scenario": "19/3 week is checked and can be left out", "since": 19, "rule": 3, "passed": true}
+{"scenario": "19/4 usage follows a move", "since": 19, "rule": 4, "passed": true}
+{"scenario": "19/12 usage without removed rooms", "since": 19, "rule": 12, "passed": true}
+{"scenario": "19/17 usage after missing confirmation", "since": 19, "rule": 17, "passed": false, "first_wrong": {"command": {"do": "set_confirm", "minutes": 120}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}
+{"scenario": "19/15 usage of joined rooms with a common part", "since": 19, "rule": 15, "passed": true}
+{"scenario": "8/8 three bookings of one series", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/1 numbers after a series", "since": 8, "rule": 1, "passed": true}
+{"scenario": "8/4 a refused series books nothing", "since": 8, "rule": 4, "passed": true}
+{"scenario": "8/8 cancelling a series counts what is left", "since": 8, "rule": 8, "passed": true}
+{"scenario": "16/8 a series that has partly begun", "since": 16, "rule": 8, "passed": true}
+{"scenario": "11/8 a block takes one booking of a series", "since": 11, "rule": 8, "passed": true}
+{"scenario": "9/8 a series over the quota in one week", "since": 9, "rule": 8, "passed": false, "first_wrong": {"command": {"do": "set_quota", "person": "ann", "minutes": 150}, "expected": {"ok": true, "before": null}, "found": {"ok": true, "before": {"minutes": null}}}}

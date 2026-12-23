@@ -1,0 +1,43 @@
+{"scenario": "1/1 create and show", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 title blanks dropped", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 close and reopen", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 unknown item and command", "since": 1, "rule": 1, "passed": true}
+{"scenario": "2/2 start only from open", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 list by state", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 first with state and bad first", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/1 start of a missing item", "since": 2, "rule": 1, "passed": true}
+{"scenario": "3/3 before and default", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/3 list sorted by priority then number", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/1 bad value before unknown item", "since": 3, "rule": 1, "passed": true}
+{"scenario": "3/2 first after sorting", "since": 3, "rule": 2, "passed": true}
+{"scenario": "4/4 newest entry first", "since": 4, "rule": 4, "passed": true}
+{"scenario": "4/4 priority entries and same value", "since": 4, "rule": 4, "passed": true}
+{"scenario": "4/1 journal errors in order", "since": 4, "rule": 1, "passed": true}
+{"scenario": "4/2 first on the journal", "since": 4, "rule": 2, "passed": true}
+{"scenario": "5/5 labels sorted and lower case", "since": 5, "rule": 5, "passed": true}
+{"scenario": "5/5 label twice and remove absent", "since": 5, "rule": 5, "passed": true}
+{"scenario": "5/1 edited title follows the title rule", "since": 5, "rule": 1, "passed": true}
+{"scenario": "5/1 label errors in order", "since": 5, "rule": 1, "passed": true}
+{"scenario": "5/4 title and label entries", "since": 5, "rule": 4, "passed": true}
+{"scenario": "6/6 assign and clear", "since": 6, "rule": 6, "passed": true}
+{"scenario": "6/6 unknown user after unknown item", "since": 6, "rule": 6, "passed": true}
+{"scenario": "6/1 user name length and blanks", "since": 6, "rule": 1, "passed": false, "first_wrong": {"command": {"do": "add_user", "user": "abcdefghijklm"}, "expected": {"ok": false, "error": "bad_value"}, "found": {"ok": true}}}
+{"scenario": "6/4 assignee entries", "since": 6, "rule": 4, "passed": true}
+{"scenario": "7/7 blockers sorted and twice", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 waiting item cannot be closed", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 start while waiting", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 no cycles", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 done blocker reopened", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/1 block errors in order", "since": 7, "rule": 1, "passed": true}
+{"scenario": "7/1 wrong state before blocked", "since": 7, "rule": 1, "passed": true}
+{"scenario": "7/4 blocker entries", "since": 7, "rule": 4, "passed": true}
+{"scenario": "8/8 open parts stop closing", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/8 reopening goes all the way up", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/8 set_parent reopens a done parent", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/8 done part leaves the parent done", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/8 no cycles of parts", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/1 create with parent errors in order", "since": 8, "rule": 1, "passed": true}
+{"scenario": "8/3 set_parent answers before", "since": 8, "rule": 3, "passed": true}
+{"scenario": "8/4 parent entries and reopened parents", "since": 8, "rule": 4, "passed": true}
+{"scenario": "8/4 creating a part writes only to the parent", "since": 8, "rule": 4, "passed": true}
+{"scenario": "8/7 blocked before open parts", "since": 8, "rule": 7, "passed": true}

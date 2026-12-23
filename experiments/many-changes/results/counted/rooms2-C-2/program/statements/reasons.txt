@@ -1,0 +1,69 @@
+add-room: requirement 2: a room now has seats, so `add_room` takes `seats`
+book: requirement 2: `book` can carry `people`
+bookings: requirement 2: the listed items now have `people`
+protocol: requirement 2: rooms in its cases are added with seats
+answer-shape: requirement 2: listed bookings now have `people`
+error-order: requirement 2: the new error `too_small` stands directly after `exists`
+new-room-names: requirement 2: `add_room` in the case takes `seats`
+no-overlap: requirement 2: `add_room` in the case takes `seats`
+error-order: requirement 3: the new error `outside_hours` stands directly after `too_small`
+times: requirement 3: a booking must lie within one day, so the case no longer books over midnight
+no-overlap: requirement 3: the long overlapping booking in the case must lie within one day, or it is `outside_hours`
+book: requirement 4: `book` now answers with `minutes`, also in its case
+cancel: requirement 4: the `book` answer in its case now has `minutes`
+answer-shape: requirement 4: the `book` answer in its case now has `minutes`
+error-order: requirement 4: the `book` answer in its case now has `minutes`
+times: requirement 4: the `book` answers in its case now have `minutes`
+people-fit-seats: requirement 4: the `book` answer in its case now has `minutes`
+no-overlap: requirement 5: touching bookings are refused when the room has a gap
+set-answers-before: requirement 5: names the form of `before` for `set_gap`
+move: requirement 5: a moved booking must also keep the room's gap
+error-order: requirement 8: the new error `unknown_series` stands directly after `unknown_booking`
+error-order: requirement 9: the new error `over_quota` stands directly before `taken`
+move: requirement 9: a moved booking must also keep the person's quota
+book: requirement 10: a taken booking with `wait` becomes a waiting request
+error-order: requirement 10: the new error `unknown_waiting` stands directly after `unknown_series`
+no-overlap: requirement 10: `book` with `wait` waits instead of being refused
+room-gap: requirement 10: `book` with `wait` waits instead of being refused
+booked-minutes: requirement 10: waiting requests are booked after `minutes` is counted
+messages-in-booking-order: requirement 10: bookings made from waiting requests are told afterwards
+error-order: requirement 11: the new errors `unknown_block` (after `unknown_waiting`) and `blocked` (after `outside_hours`)
+free-follows-the-booking-rules: requirement 11: blocked time is not free
+move: requirement 11: a booking cannot be moved into a block
+block: requirement 12: a block also ends when its room is removed
+unknown-waiting: requirement 12: a waiting request also ends when its room is removed
+first: requirement 13: `swap` has a field `first` of its own, a booking number
+error-order: requirement 14: the new error `nothing_free` stands last, after `taken`
+no-overlap: requirement 15: bookings of different rooms in each other's way must not overlap either
+room-gap: requirement 15: between two rooms in each other's way the larger gap is kept
+blocked-time: requirement 15: blocks count for all rooms in the way
+block: requirement 15: a block also cancels the overlapping bookings of rooms in the way
+remove-room: requirement 15: removing a part also removes its joined rooms
+removed-room-leaves-nothing: requirement 15: removing a part also removes its joined rooms
+error-order: requirement 16: the new error `past` stands directly before `too_small`
+day-and-week: requirement 16: the present time is now told by `now`, no longer always 0
+unknown-series: requirement 16: a series with only bookings started before now is unknown
+unknown-waiting: requirement 16: a request also ends when its start has passed
+message-per-change: requirement 16: `remove_room` removes started bookings without a message
+blocked-time: requirement 16: a block leaves bookings started before now
+rooms-in-each-others-way: requirement 16: a block leaves bookings started before now
+free-follows-the-booking-rules: requirement 16: the past is not free
+cancel: requirement 16: a started booking cannot be cancelled
+move: requirement 16: a started booking cannot be moved, nor any to the past
+swap: requirement 16: started bookings cannot be swapped
+cancel-series: requirement 16: started bookings stay and are not counted
+block: requirement 16: no block starts in the past, and started bookings stay
+remove-room: requirement 16: started bookings are removed without a message
+started-bookings-stay: requirement 17: `now` can cancel bookings, but not started ones
+now: requirement 17: `now` can cancel bookings not confirmed in time
+room-list-order: requirement 18: lists of rooms now begin with the most seats
+first: requirement 18: the room list in its case is now ordered by most seats
+find: requirement 18: of equally early rooms the one with the most seats now comes first
+join: requirement 18: the room list in its case is now ordered by most seats
+people-fit-seats: requirement 18: the room order in its cases is now most seats first
+blocked-time: requirement 18: bookings now keep the gap from blocks too
+room-gap: requirement 18: the gap now counts towards blocks too
+rooms-in-each-others-way: requirement 18: the larger gap is kept from blocks of rooms in the way too
+set-gap: requirement 18: the gap now counts towards blocks too
+free-follows-the-booking-rules: requirement 18: time within the gap of a block is not free
+rooms-in-each-others-way: requirement 19: `usage` counts a booking of a part not for the joined room

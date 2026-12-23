@@ -1,0 +1,85 @@
+close-and-reopen: requirement 2 lets `close` work from `doing` as well as from `open`.
+list: requirement 2 lets `list` carry `state` to filter the items.
+layout: requirement 2 adds `first` for reading commands with a list; `with_first` handles it in one place.
+create: requirement 3 gives a new item priority 3, which `list` shows.
+list: requirement 3 adds `priority` to each listed item and sorts by priority, then number.
+show-every-field: requirement 3 adds the field `priority`.
+layout: requirement 3 adds rules for `set_` commands and lists of items; `set_value` and `item_list` hold them.
+layout: requirement 4 adds the journal; `shown` and recording.py hold it.
+show-every-field: requirement 4 journals what `show` gives, so `show` answers with `shown`.
+show-every-field: requirement 5 adds the field `labels`.
+layout: requirement 5 adds titles and labels as command values; `text_of`, `label_of` and `new_name` check them.
+error-order: requirement 6 adds `unknown_user` and `exists` after `unknown_item`.
+show-every-field: requirement 6 adds the field `assignee`.
+layout: requirement 6 adds users; items.py holds them, `user_of` and `assignee_of` read them.
+error-order: requirement 7 adds `cycle` and `blocked` at the end; `start` and `close` can now meet two errors.
+show-every-field: requirement 7 adds the field `blocked_by`.
+layout: requirement 7 adds blockers; `change_state` and `add_blocker` hold the rules for all commands.
+create: requirement 8 lets `create` carry `parent`.
+close-and-reopen: requirement 8 lets `close` be refused while a part is not done.
+error-order: requirement 8 adds `open_parts` directly after `blocked`.
+show-every-field: requirement 8 adds the field `parent`.
+blocked: requirement 8 puts `open_parts` after `blocked` and reopens done items over open parts.
+layout: requirement 8 adds parts; `chain_up`, `change_state` and `reopen_over_open_parts` hold their rules.
+layout: requirement 9 adds `search`; `SEARCH_CONDITIONS` holds its conditions.
+error-order: requirement 10 adds `archived` directly before `wrong_state`.
+show-every-field: requirement 10 adds the field `archived`.
+list: requirement 10 leaves archived items out of every list.
+search: requirement 10 leaves archived items out of every search.
+reopen-over-open-parts: requirement 10 refuses a command that would reopen an archived item.
+layout: requirement 10 adds archiving; `in_use`, `get_in_use` and `check_new_open_part` hold its rules.
+show-every-field: requirement 11 adds the field `estimate`.
+layout: requirement 11 adds estimates; `counted_hours` and `percentage` hold the rules for sums and percentages.
+block: requirement 12 renames the blocker field from `by` to `blocker`.
+error-order: requirement 12 adds `not_allowed` directly after `unknown_command`; blockers are now under `blocker`.
+journalled: requirement 12 adds `by` to every journal entry.
+unknown-user: requirement 12 adds `by`, which names the giver and follows `protection` instead.
+layout: requirement 12 adds roles and protection; protection.py holds their rules.
+archived-is-refused: requirement 12 renames the blocker field from `by` to `blocker`.
+refused-changes-nothing: requirement 12 renames the blocker field from `by` to `blocker` in the cases.
+unknown-item: requirement 12 renames the blocker field from `by` to `blocker` in the cases.
+blocked: requirement 12 renames the blocker field from `by` to `blocker` in the cases.
+no-cycles: requirement 12 renames the blocker field from `by` to `blocker` in the cases.
+done-takes-no-blocker: requirement 12 renames the blocker field from `by` to `blocker` in the cases.
+no-part-cycles: requirement 12 renames the blocker field from `by` to `blocker` in the cases.
+open-parts: requirement 12 renames the blocker field from `by` to `blocker` in the cases.
+answer-shape: requirement 12 renames the blocker field from `by` to `blocker` in the cases.
+one-line-each: requirement 12 renames the blocker field from `by` to `blocker` in the cases.
+in-memory: requirement 12 renames the blocker field from `by` to `blocker` in the cases.
+show-every-field: requirement 12 renames the blocker field from `by` to `blocker` in the cases.
+reopen-over-open-parts: requirement 12 renames the blocker field from `by` to `blocker` in the cases.
+archived-counts-as-done: requirement 12 renames the blocker field from `by` to `blocker` in the cases.
+error-order: requirement 13 adds `too_much_work` directly after `open_parts`.
+open-parts: requirement 13 adds `too_much_work` after `open_parts`, which is no longer the last error.
+layout: requirement 13 adds limits on work; `check_more_work` holds their rule.
+layout: requirement 14 adds merging, which changes several items and so checks everything first.
+answer-shape: requirement 15 adds the field `item` to a refusal of `bulk` for one item.
+journalled: requirement 15 gives several commands at once; each of them is journalled as its own command.
+layout: requirement 15 adds `bulk`; `ON_AN_ITEM`, `carried_out` and `all_or_nothing` hold its rules.
+error-order: requirement 16 adds `unknown_sprint` directly after `unknown_user` and `sprint_full` directly after `too_much_work`.
+show-every-field: requirement 16 adds the field `sprint`.
+too-much-work: requirement 16 adds `sprint_full` after `too_much_work`, which is no longer the last error.
+reopen-over-open-parts: requirement 16 refuses a command that would reopen items into a full sprint.
+layout: requirement 16 adds sprints; `sprint_of` reads them and `recorded` checks their capacity after every command.
+protection: requirement 16 adds `sprint`, a command that only reads.
+unknown-sprint: requirement 17 makes a closed sprint unknown to every command but `sprint`, and adds `into`.
+sprint: requirement 17 lets `sprint` answer for a closed sprint.
+add-sprint: requirement 17 keeps the name of a closed sprint taken.
+sprint-full: requirement 17 adds closed sprints, whose done items can still be reopened; the capacity stays in force.
+layout: requirement 17 adds closing sprints; `check_sprint` refuses closed ones, `check_added_sprint` does not.
+item-lists: requirement 18 makes priority 5 the most urgent, so lists begin with it.
+list: requirement 18 sorts priority 5 first.
+set-priority: requirement 18 makes 5 the most urgent priority and 1 the least.
+blocked: requirement 18 lets an item that waits be `doing`; only `done` is still refused.
+error-order: requirement 18: starting a waiting item is no longer `blocked`, so the limit on work answers.
+answer-shape: requirement 18 accepts `start` of a waiting item.
+one-line-each: requirement 18 accepts `start` of a waiting item.
+refused-changes-nothing: requirement 18 accepts `start` of a waiting item, so the case starts it before.
+bulk: requirement 18: the cases set priority 5 as the urgent one, which is listed first.
+first: requirement 18 makes priority 5 the urgent one.
+show-every-field: requirement 18 makes priority 5 the urgent one.
+journalled: requirement 18 makes priority 5 the urgent one.
+protection: requirement 19 adds `inbox`, a command that only reads, and lets guests use `watch` and `unwatch`.
+layout: requirement 19 adds watching; items.py holds watchers and notices, and `record` there sends the notices.
+archived-is-hidden: requirement 19 gives a notice for every journal entry, so `inbox` keeps those of archived items.
+assign: requirement 20, `assignee` of an item that was archived can be the name of a removed user
