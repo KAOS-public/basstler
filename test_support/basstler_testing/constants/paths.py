@@ -1935,6 +1935,11 @@ class ShardSuite(PathEnumeration):
     A suite of one test, which only one of two shards holds.
     """
 
+    ONE_GROUP = DIRECTORY / "one_group" / "one_group.py"
+    """
+    A suite of several tests in one group, all of which one shard holds.
+    """
+
     NO_TESTS = DIRECTORY / "no_tests" / "no_tests.py"
     """
     A suite holding no test at all.
