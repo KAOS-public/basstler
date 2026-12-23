@@ -13,12 +13,13 @@ from pathlib import Path
 from basstler.class_property import classproperty
 from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.playbook import Playbook
+from basstler.title import HasTitle
 
 # %% one step
 
 
 @dataclass(frozen=True, kw_only=True)
-class SetupStep(ABC):
+class SetupStep(HasTitle, ABC):
     """
     One setup step basstler leaves to its user, because it changes a setting held by
     GitHub or by Claude, which basstler holds no credential or approval to change.

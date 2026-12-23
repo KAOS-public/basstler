@@ -91,6 +91,18 @@ class HubFileKey(StrEnum):
     """
 
 
+@dataclass(kw_only=True)
+class HasStylesheetUrl:
+    """
+    A page that links the site's one stylesheet.
+    """
+
+    stylesheet_url: str
+    """
+    The address of the site's stylesheet.
+    """
+
+
 @dataclass(frozen=True, kw_only=True)
 class SiteAddress:
     """

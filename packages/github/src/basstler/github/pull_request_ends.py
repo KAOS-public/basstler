@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 from basstler.git.branch import Branch
 from basstler.github.repository import Repository
+from basstler.title import HasTitle
 
 # %% the ends
 
@@ -41,15 +42,22 @@ class PullRequestEnds:
 
 
 @dataclass(frozen=True, kw_only=True)
-class PullRequestOpening(PullRequestEnds):
+class HasPullRequestTitle(HasTitle):
     """
-    What a pull request is opened with: the branches it joins, its title and its
-    description.
+    Something saying what a pull request is titled.
     """
 
     title: str
     """
     The pull request's title.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class PullRequestOpening(HasPullRequestTitle, PullRequestEnds):
+    """
+    What a pull request is opened with: the branches it joins, its title and its
+    description.
     """
 
     body: str = ""

@@ -20,6 +20,7 @@ from basstler.github.client import HttpMethod, RepositoryWrite
 from basstler.github.post import GitHubPost, PostMarkdown
 from basstler.github.web_url import HasWebUrl
 from basstler.json_model import JSONModel, ValidatedJSONModel
+from basstler.title import HasTitle
 
 MAXIMUM_ISSUES_PER_PAGE = 100
 """
@@ -57,7 +58,19 @@ class ClosingReason(StrEnum):
 # %% an issue as GitHub returns it
 
 
-class Issue(ValidatedJSONModel):
+@dataclass(frozen=True, kw_only=True)
+class HasIssueTitle(HasTitle):
+    """
+    Something saying what an issue is titled.
+    """
+
+    title: str
+    """
+    The issue's title.
+    """
+
+
+class Issue(HasIssueTitle, ValidatedJSONModel):
     """
     One issue of a repository.
     """
@@ -70,11 +83,6 @@ class Issue(ValidatedJSONModel):
     url: Annotated[str, Field(alias="html_url")]
     """
     Its page on GitHub.
-    """
-
-    title: str
-    """
-    Its title.
     """
 
 
@@ -112,14 +120,9 @@ class AuthoredIssue(Issue):
 # %% what is sent to GitHub
 
 
-class NewIssue(RepositoryWrite):
+class NewIssue(RepositoryWrite, HasIssueTitle):
     """
     An issue to open.
-    """
-
-    title: str
-    """
-    The issue's title.
     """
 
     body: Annotated[GitHubPost, PostMarkdown()]

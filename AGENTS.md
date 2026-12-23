@@ -71,7 +71,7 @@
 - Never abbreviate an identifier
 - A name says *what* a thing is or does - never *how* it does it, *when* it runs, or the layer or mechanism it is built on. Keep it short
 - A name whose meaning has to be looked up elsewhere is wrong. Never adopt another system's vocabulary as an identifier of ours: name the thing for what it is here, and explain a foreign shape in the docstring
-- Methods are verb phrases for what they do; classes and attributes are noun phrases for what they are, except a mixin that only adds one field, which is named `Has<Field>`, as in `HasRepository`. Name a field for its subject, not for the shape of its value
+- Methods are verb phrases for what they do; classes and attributes are noun phrases for what they are, except a mixin that only adds one field, which is named `Has<Field>` for the field it adds, whatever that is, as in `HasRepository` and `HasTitle`. Name a field for its subject, not for the shape of its value
 - One operation has one name throughout a module. Where callers depend on that name, declare it in a base class instead of leaving it a convention each class is trusted to follow
 - Name an enum member for the situation it means, not for the function it dispatches to or the text it renders
 - Never repeat the enclosing type's name in its members, or the same word twice within one name

@@ -13,6 +13,7 @@ from typing import Annotated, Any
 
 from pydantic import ConfigDict, Field
 
+from basstler.github.pull_request_ends import HasPullRequestTitle
 from basstler.github.pull_request_models import (
     CheckResult,
 )
@@ -128,14 +129,11 @@ class PullRequestAtHead(PullRequestNumber):
         return self.number == other.number and self.head.commit == other.head.commit
 
 
-class RestPullRequestSummary(RestResponse, PullRequestAtHead, PullRequestPage):
+class RestPullRequestSummary(
+    RestResponse, PullRequestAtHead, PullRequestPage, HasPullRequestTitle
+):
     """
     One pull request as REST describes it, whether listed or read on its own.
-    """
-
-    title: str
-    """
-    Its title.
     """
 
     state: RestPullRequestState

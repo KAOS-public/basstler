@@ -18,7 +18,7 @@ from basstler.github.repository import (
 )
 from basstler.github.repository_details import RepositoryDetails, RepositoryDetailsRead
 from basstler.github.rest_models import PullRequestEnd, PullRequestEndForm
-from basstler.github.wire_form import RepositoryFullName
+from basstler.github.wire_form import HasWrittenRepository, RepositoryFullName
 from basstler.json_model import ValidatedJSONModel
 
 
@@ -166,3 +166,23 @@ def test_a_repository_named_without_its_owner_cannot_be_read():
     assert isinstance(
         raised.value.errors()[0]["ctx"]["error"], MalformedRepositoryError
     )
+
+
+# %% what belongs to a repository
+
+
+class NamedByItsPayload(HasWrittenRepository, ValidatedJSONModel):
+    """
+    What belongs to a repository its payload names.
+    """
+
+
+def test_a_written_repository_is_read_back_from_the_payload_it_is_written_in():
+    """
+    What :class:`HasRepository` leaves out of a payload, :class:`HasWrittenRepository`
+    writes as the full name it is read back from.
+    """
+    owned = NamedByItsPayload(repository=REPOSITORY)
+
+    assert owned.to_json() == {"repository": REPOSITORY.full_name}
+    assert NamedByItsPayload.from_json(data=owned.to_json()) == owned

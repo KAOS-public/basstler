@@ -6,8 +6,9 @@ request - each read into the model of what it names and written back from it.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from types import UnionType
-from typing import Any, Union, get_args, get_origin
+from typing import Annotated, Any, Union, get_args, get_origin
 
 from pydantic import GetCoreSchemaHandler, ValidationInfo
 from pydantic_core import core_schema
@@ -179,3 +180,15 @@ class RepositoryFullName(WireForm[Repository]):
 
     def write(self, *, owned: Repository) -> str:
         return owned.full_name
+
+
+@dataclass(frozen=True, kw_only=True)
+class HasWrittenRepository(HasRepository):
+    """
+    Something that belongs to one repository and names it in its payload.
+    """
+
+    repository: Annotated[Repository, RepositoryFullName()]
+    """
+    The repository it belongs to, written as its full name.
+    """

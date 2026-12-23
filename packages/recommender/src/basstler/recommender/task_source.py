@@ -128,10 +128,10 @@ class StartableItemSource(TaskSource[StartableItemTask]):
     def waiting_work_in(self, *, work: RepositoryWork) -> list[WaitingWork]:
         return [
             WaitingWork(
-                work.repository,
-                item.title,
-                handover.url or work.repository.url,
-                WaitingReason.HANDED_OVER,
+                repository=work.repository,
+                title=item.title,
+                page_url=handover.url or work.repository.url,
+                reason=WaitingReason.HANDED_OVER,
             )
             for resolver in work.plans
             for item in resolver.plan.items_worked_on
@@ -166,10 +166,10 @@ class PullRequestStageSource(TaskSource[PullRequestStageTask]):
     def waiting_work_in(self, *, work: RepositoryWork) -> list[WaitingWork]:
         return [
             WaitingWork(
-                work.repository,
-                item.title,
-                item.pull_request_reference.url,
-                WaitingReason.from_item(item=item),
+                repository=work.repository,
+                title=item.title,
+                page_url=item.pull_request_reference.url,
+                reason=WaitingReason.from_item(item=item),
             )
             for resolver in work.plans
             for item in resolver.plan.items_worked_on
@@ -202,7 +202,12 @@ class IssueSource(TaskSource[IssueTask]):
 
     def waiting_work_in(self, *, work: RepositoryWork) -> list[WaitingWork]:
         return [
-            WaitingWork(work.repository, issue.title, issue.url, WaitingReason.ASSIGNEE)
+            WaitingWork(
+                repository=work.repository,
+                title=issue.title,
+                page_url=issue.url,
+                reason=WaitingReason.ASSIGNEE,
+            )
             for issue in self.issues_to_take_in(work=work)
             if issue.is_assigned_only_to_others(account=work.owner)
         ]

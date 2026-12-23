@@ -25,6 +25,7 @@ from basstler.plan_site.item_records import PlanItemRecords
 from basstler.plan_site.plan_overview import NextSteps, PlanOverview
 from basstler.plan_site.plan_page_header import PlanPageHeader
 from basstler.plan_site.plan_page_vocabulary import PlanPageVocabulary
+from basstler.plan_site.hub import HasStylesheetUrl
 from basstler.render_common import TemplatePage, render_markdown_to_html
 
 # %% the rendered page
@@ -67,18 +68,13 @@ class RenderedPlanPage:
 
 
 @dataclass(kw_only=True)
-class PlanPage(HasPublishedPlanPages, TemplatePage):
+class PlanPage(HasPublishedPlanPages, HasStylesheetUrl, TemplatePage):
     """
     A plan's page on the site: one column per wave, each item a card with its status,
     pull request, CI, assignee and dependency chips, plus the plan's next steps.
 
     In the browser, the page reads every pull request's state from GitHub, shows it
     live, and shows the items no draft holds back any longer as startable.
-    """
-
-    stylesheet_url: str
-    """
-    The address of the site's stylesheet.
     """
 
     api_root: str = GitHubAddress.API

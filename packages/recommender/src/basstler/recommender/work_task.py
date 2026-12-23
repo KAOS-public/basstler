@@ -9,7 +9,6 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Annotated
 
 from krrood.exceptions import DataclassException
 from krrood.patterns.specificity_ranking import SpecificityRankedAlternative
@@ -18,13 +17,13 @@ from basstler.class_name import HyphenatedClassName
 from basstler.class_property import classproperty
 from basstler.github.issue import AuthoredIssue
 from basstler.github.pull_request_state import PullRequestRecord
-from basstler.github.repository import HasRepository, Repository
+from basstler.github.repository import HasRepository
 from basstler.github.stack_configuration import (
     CommittedStackConfiguration,
     StackSetting,
 )
 from basstler.github.states import CombinedCheckState
-from basstler.github.wire_form import RepositoryFullName
+from basstler.github.wire_form import HasWrittenRepository
 from basstler.json_model import ValidatedJSONModel
 from basstler.plan.exceptions import UnknownManifestValue
 from basstler.plan.model import ManifestKey
@@ -32,6 +31,7 @@ from basstler.plan.structure import Item, Plan
 from basstler.plan.work_classification import WorkKind
 from basstler.recommender.exceptions import ItemLacksRankingKey, ItemServesNoFocusArea
 from basstler.recommender.priority_policy import PriorityPolicy, SizeBucket
+from basstler.title import HasTitle
 
 # %% an open pull request's stage
 
@@ -203,7 +203,7 @@ class ConflictsWithBase(PullRequestStage):
 
 
 @dataclass(frozen=True, kw_only=True)
-class WorkTask(HasRepository, HyphenatedClassName, ABC):
+class WorkTask(HasRepository, HasTitle, HyphenatedClassName, ABC):
     """
     One thing the owner can do now, in the repository whose notes or issues hold it.
     """
@@ -571,14 +571,9 @@ class WaitingReason(StrEnum):
         return cls.REVIEW
 
 
-class LinkedWork(ValidatedJSONModel):
+class LinkedWork(HasWrittenRepository, HasTitle, ValidatedJSONModel):
     """
     Work of one repository, with the page that shows it.
-    """
-
-    repository: Annotated[Repository, RepositoryFullName()]
-    """
-    The repository whose notes or issues hold the work.
     """
 
     title: str

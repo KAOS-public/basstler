@@ -14,6 +14,7 @@ from typing import Any
 from basstler.class_name import ClassNameWords
 from basstler.class_property import classproperty
 from basstler.code_rules.checker import CodeRuleChecker
+from basstler.title import HasTopicTitle
 
 # %% code named by rules
 
@@ -78,7 +79,7 @@ class AgentRule:
 # %% sections
 
 
-class Section(AgentRule, Enum):
+class Section(HasTopicTitle, AgentRule, Enum):
     """
     A section of ``AGENTS.md`` on one topic, whose members are the rules it lists.
 
@@ -94,21 +95,12 @@ class Section(AgentRule, Enum):
         return None
 
     @classproperty
-    def title(cls) -> str:
+    def topic_words(cls) -> list[str]:
         """
-        The text of the section's heading: the words of the topic in sentence case,
-        keeping acronyms such as ``CI`` in capitals, as ``CI pipeline`` for
-        ``CIPipelineRules``.
+        See :attr:`~basstler.title.HasTopicTitle.topic_words`: the words of the class
+        name before ``Rules``.
         """
-        first_word, *other_words = ClassNameWords.split(
-            name=cls.__name__.removesuffix("Rules")
-        )
-        return " ".join(
-            [
-                first_word,
-                *(word if word.isupper() else word.lower() for word in other_words),
-            ]
-        )
+        return ClassNameWords.split(name=cls.__name__.removesuffix("Rules"))
 
     @classproperty
     def subsections(cls) -> list[type[Section]]:

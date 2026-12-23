@@ -389,7 +389,8 @@ class NamingRules(Section):
     VERB_AND_NOUN_PHRASES = (
         "Methods are verb phrases for what they do; classes and attributes are noun"
         " phrases for what they are, except a mixin that only adds one field, which "
-        "is named `Has<Field>`, as in `HasRepository`. Name a field for its subject, "
+        "is named `Has<Field>` for the field it adds, whatever that is, as in "
+        "`HasRepository` and `HasTitle`. Name a field for its subject, "
         "not for the shape of its value"
     )
 

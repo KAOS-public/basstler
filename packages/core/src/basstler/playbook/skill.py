@@ -34,6 +34,7 @@ from basstler.regular_expression import (
 from basstler.render_common import create_template_environment
 from basstler.session_tool import SessionTool
 from basstler.text_file import TextFile
+from basstler.title import HasTopicTitle
 
 
 class MarkdownMarkup(StrEnum):
@@ -144,24 +145,10 @@ class SessionSkill:
 
 
 @dataclass(frozen=True, kw_only=True)
-class Skill(SessionSkill, PlaybookComponent, ABC):
+class Skill(SessionSkill, HasTopicTitle, PlaybookComponent, ABC):
     """
     A skill a playbook ships, whose ``SKILL.md`` the plugin is built with.
     """
-
-    @classproperty
-    def title(cls) -> str:
-        """
-        The heading of the skill's instructions: the words of its topic in sentence
-        case, keeping acronyms in capitals.
-        """
-        first_word, *other_words = cls.topic_words
-        return " ".join(
-            [
-                first_word,
-                *(word if word.isupper() else word.lower() for word in other_words),
-            ]
-        )
 
     @classproperty
     @abstractmethod

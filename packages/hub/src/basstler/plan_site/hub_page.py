@@ -24,7 +24,7 @@ from basstler.plan_site.cards import PlanTimeAttribute
 from basstler.plan_site.local_site import LocalBuildAttribute
 from basstler.plan_site.locations import SiteTemplate
 from basstler.plan.model import ItemStatus, SetAside
-from basstler.plan.structure import Item, Plan, ProgressStage
+from basstler.plan.structure import HasDisplayTitle, Item, Plan, ProgressStage
 from basstler.plan_site.recommendations import (
     HubTab,
     RankingAddressParameter,
@@ -34,6 +34,7 @@ from basstler.plan_site.recommendations import (
 )
 from basstler.recommender.work_ranker import DayQueueBasis
 from basstler.plan_site.site_vocabulary import LiveStateVocabulary
+from basstler.plan_site.hub import HasStylesheetUrl
 from basstler.render_common import TemplatePage
 
 # %% what a card's script reads
@@ -415,7 +416,7 @@ class ProgressCard(ABC):
 
 
 @dataclass(kw_only=True)
-class PlanSummary(ProgressCard):
+class PlanSummary(HasDisplayTitle, ProgressCard):
     """
     One plan's card on its repository's index.
     """
@@ -424,11 +425,6 @@ class PlanSummary(ProgressCard):
     """
     The plan's identifier: a short kebab-case slug such as ``rdr-refactor``, which is also
     its directory name and the ``<plan-id>`` a person types.
-    """
-
-    title: str
-    """
-    The plan's display title.
     """
 
     description: str
@@ -766,7 +762,7 @@ class LiveProgressPage(TemplatePage, ABC):
 
 
 @dataclass(kw_only=True)
-class HubPage(LiveProgressPage):
+class HubPage(HasStylesheetUrl, LiveProgressPage):
     """
     The hub page: a card per registered repository, and the ranking of what to work on
     next when the site publishes one.
@@ -775,11 +771,6 @@ class HubPage(LiveProgressPage):
     site: SiteSummary
     """
     The whole site, whose repositories are listed in the order they should appear.
-    """
-
-    stylesheet_url: str
-    """
-    The address of the site's :class:`SiteStylesheet`.
     """
 
     ranking_panel: RankingPanel | None = field(default=None, kw_only=True)
@@ -806,7 +797,7 @@ class HubPage(LiveProgressPage):
 
 
 @dataclass(kw_only=True)
-class RepositoryIndexPage(LiveProgressPage):
+class RepositoryIndexPage(HasStylesheetUrl, LiveProgressPage):
     """
     One repository's index on the site: a card per published plan, and a banner naming
     every plan the build left out.
@@ -820,11 +811,6 @@ class RepositoryIndexPage(LiveProgressPage):
     hub_url: str
     """
     The hub's address, linked back up to.
-    """
-
-    stylesheet_url: str
-    """
-    The address of the site's :class:`SiteStylesheet`.
     """
 
     @classproperty

@@ -31,6 +31,7 @@ from basstler.plan.model import (
 )
 from basstler.plan.work_classification import WorkKind
 from basstler.render_common import sanitize_http_url
+from basstler.title import HasTitle
 
 # %% waves and tracks
 
@@ -107,14 +108,21 @@ class Track:
 
 
 @dataclass(kw_only=True)
-class PlannedWork(ABC):
+class HasDisplayTitle(HasTitle):
     """
-    A plan or one of its items: work tracked under a title, which may be an experiment.
+    A plan or an item as a page shows it.
     """
 
     title: str
     """
-    The display title.
+    The title the page shows it under.
+    """
+
+
+@dataclass(kw_only=True)
+class PlannedWork(HasDisplayTitle, ABC):
+    """
+    A plan or one of its items: work tracked under a title, which may be an experiment.
     """
 
     experiment_questions: list[str] = field(default_factory=list, kw_only=True)

@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit_range import CommitRange, FileChange
+from basstler.github.pull_request_ends import HasPullRequestTitle
 from basstler.github.pull_request_record import (
     PullRequestField,
 )
@@ -69,7 +70,7 @@ class ChangeSize:
 
 
 @dataclass(frozen=True, kw_only=True)
-class PromotionContext:
+class PromotionContext(HasPullRequestTitle):
     """
     Everything one upstream summary is written from.
     """
@@ -88,11 +89,6 @@ class PromotionContext:
     """
     The reference its change is measured against: its parent on the fork, or the
     upstream's base once that parent has landed.
-    """
-
-    title: str
-    """
-    The fork pull request's title.
     """
 
     description: str

@@ -16,7 +16,7 @@ import yaml
 from pydantic import AfterValidator, ConfigDict, Field
 
 from basstler.github.repository import Repository
-from basstler.github.wire_form import RepositoryFullName
+from basstler.github.wire_form import HasWrittenRepository, RepositoryFullName
 from basstler.json_model import ValidatedJSONModel
 from basstler.plan.exceptions import UnknownManifestValue
 from basstler.plan.model import ManifestKey
@@ -256,14 +256,9 @@ class Topic(NamedPolicyEntry, HasFocusAreaName):
 # %% writing
 
 
-class WritingProject(PolicySection):
+class WritingProject(HasWrittenRepository, PolicySection):
     """
     A long document the owner writes, such as a thesis, and the length it aims for.
-    """
-
-    repository: Annotated[Repository, RepositoryFullName()]
-    """
-    The repository holding the document's source.
     """
 
     target_page_count: pydantic.PositiveInt

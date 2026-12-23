@@ -10,6 +10,7 @@ from typing import Annotated, Literal
 
 from pydantic import AliasPath, Field
 
+from basstler.github.pull_request_ends import HasPullRequestTitle
 from basstler.github.repository import PullRequestReference
 from basstler.github.wire_form import PullRequestNumber
 from basstler.github.graphql import GraphQLConnection
@@ -196,7 +197,7 @@ class PullRequestCommit(ValidatedJSONModel):
     """
 
 
-class PullRequest(ValidatedJSONModel):
+class PullRequest(HasPullRequestTitle, ValidatedJSONModel):
     """
     One upstream pull request, as a single page of the review-threads query reads it.
     """
@@ -206,11 +207,6 @@ class PullRequest(ValidatedJSONModel):
     ]
     """
     The pull request, on the repository it was read from.
-    """
-
-    title: str
-    """
-    Its title.
     """
 
     commits: GraphQLConnection[PullRequestCommit]
@@ -243,7 +239,7 @@ class PullRequest(ValidatedJSONModel):
 
 
 @dataclass(frozen=True, kw_only=True)
-class UpstreamPullRequestSnapshot:
+class UpstreamPullRequestSnapshot(HasPullRequestTitle):
     """
     Everything read from one upstream pull request in a single run.
     """
@@ -251,11 +247,6 @@ class UpstreamPullRequestSnapshot:
     reference: PullRequestReference
     """
     The pull request, on the upstream repository.
-    """
-
-    title: str
-    """
-    The pull request's title.
     """
 
     reviews: list[Review]
