@@ -1,0 +1,84 @@
+{
+ "finding": {
+  "added": "src/packaging/_ranges.py::_nearest_release_above_prerelease",
+  "existing": "src/packaging/_ranges.py::_lowest_release_at_or_above",
+  "rating": "nearly",
+  "reason": "The existing function already finds the smallest non-pre-release at or above a value, and strips pre, dev and local for a pre-release Version. It differs in keeping the post segment for a/b/rc versions (1.0a1.post0 gives 1.0.post0, not 1.0), so the two could share one corrected helper.",
+  "question": "Do we already compute the first non-pre-release at or above a given pre-release version?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 13977,
+  "duration_api_ms": 13938,
+  "total_cost_usd": 0.0898566,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 7145,
+   "cache_read_input_tokens": 11003,
+   "output_tokens": 1524,
+   "output_tokens_details": {
+    "thinking_tokens": 757
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7145,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1282,
+     "cache_read_input_tokens": 6441,
+     "cache_creation_input_tokens": 5266,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5266
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The overlap is real, but it looks like a corrected extraction from the existing function, not a missed reuse. _lowest_release_at_or_above (src/packaging/_ranges.py:572-590) takes None, a _BoundaryVersion or a Version. It repeats `__replace__(pre=None, dev=None, local=None)` in two branches, both reached only when the version is a pre-release. The added helper accepts only a pre-release Version, which is the precondition of those two branches, so it fits as their shared sub-step. If the existing function delegates to it, having the helper call the existing function would be circular.\\n\\nThe behaviour also differs on purpose. For 1.0a1.post0 the existing code returns 1.0.post0, which is not the smallest non-pre-release above it, because 1.0 is lower. The new helper returns 1.0, and its comments explain both the a/b/rc case and the dev-only case. Calling the existing function unchanged would therefore give the wrong result. Fixing it means putting this same pre/dev-only split into both branches, which is what a small helper is for.\\n\\nCaveat: the folder holds only the pre-merge source, so I could not see the helper's call sites. That the existing function delegates to it is inferred from its precondition, its docstring and the duplicated branches. If the old function was left unfixed and the helper is used only elsewhere, the reviewer's case would be stronger.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The overlap is real, but it looks like a corrected extraction from the existing function, not a missed reuse. _lowest_release_at_or_above (src/packaging/_ranges.py:572-590) takes None, a _BoundaryVersion or a Version. It repeats `__replace__(pre=None, dev=None, local=None)` in two branches, both reached only when the version is a pre-release. The added helper accepts only a pre-release Version, which is the precondition of those two branches, so it fits as their shared sub-step. If the existing function delegates to it, having the helper call the existing function would be circular.\n\nThe behaviour also differs on purpose. For 1.0a1.post0 the existing code returns 1.0.post0, which is not the smallest non-pre-release above it, because 1.0 is lower. The new helper returns 1.0, and its comments explain both the a/b/rc case and the dev-only case. Calling the existing function unchanged would therefore give the wrong result. Fixing it means putting this same pre/dev-only split into both branches, which is what a small helper is for.\n\nCaveat: the folder holds only the pre-merge source, so I could not see the helper's call sites. That the existing function delegates to it is inferred from its precondition, its docstring and the duplicated branches. If the old function was left unfixed and the helper is used only elsewhere, the reviewer's case would be stronger."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_lowest_release_at_or_above|_nearest_|_ranges",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def _lowest_release_at_or_above",
+    "path": "src",
+    "output_mode": "content",
+    "-B": 60,
+    "-A": 70
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The overlap is real, but it looks like a corrected extraction from the existing function, not a missed reuse. _lowest_release_at_or_above (src/packaging/_ranges.py:572-590) takes None, a _BoundaryVersion or a Version. It repeats `__replace__(pre=None, dev=None, local=None)` in two branches, both reached only when the version is a pre-release. The added helper accepts only a pre-release Version, which is the precondition of those two branches, so it fits as their shared sub-step. If the existing function delegates to it, having the helper call the existing function would be circular.\n\nThe behaviour also differs on purpose. For 1.0a1.post0 the existing code returns 1.0.post0, which is not the smallest non-pre-release above it, because 1.0 is lower. The new helper returns 1.0, and its comments explain both the a/b/rc case and the dev-only case. Calling the existing function unchanged would therefore give the wrong result. Fixing it means putting this same pre/dev-only split into both branches, which is what a small helper is for.\n\nCaveat: the folder holds only the pre-merge source, so I could not see the helper's call sites. That the existing function delegates to it is inferred from its precondition, its docstring and the duplicated branches. If the old function was left unfixed and the helper is used only elsewhere, the reviewer's case would be stronger."
+   }
+  }
+ ],
+ "seconds": 14.4
+}

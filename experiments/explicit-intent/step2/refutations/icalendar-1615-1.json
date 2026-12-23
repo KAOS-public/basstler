@@ -1,0 +1,110 @@
+{
+ "finding": {
+  "added": "src/icalendar/attr.py::_set_attachments",
+  "existing": "src/icalendar/attr.py::multi_string_property",
+  "rating": "nearly",
+  "reason": "Its `fset` already deletes the old values, stops on None, wraps a single value in a list and adds each item under the property name. An optional per-item converter parameter would let it apply `_normalize_attachment`. It would need to convert every item before deleting, so that a bad value leaves the old attachments in place.",
+  "question": "Is there already a generic setter that replaces all occurrences of a repeatable property from a single value, a list or None?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 12064,
+  "duration_api_ms": 12007,
+  "total_cost_usd": 0.1576416,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 15520,
+   "cache_read_input_tokens": 24388,
+   "output_tokens": 1429,
+   "output_tokens_details": {
+    "thinking_tokens": 176
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 15520,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 472,
+     "cache_read_input_tokens": 13463,
+     "cache_creation_input_tokens": 6619,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6619
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The claim does not hold, though it is a judgement call. multi_string_property (attr.py:2552) is a factory that returns a whole property for plain string values (typed list[str] | str | None). It is not a reusable setter, and it is used only for REFID and REQUEST-STATUS. Its fset deletes the old values first and then adds each item raw, with no conversion.\\n\\n_set_attachments handles typed attachment values. It normalizes every item before deleting anything, so a bad value leaves the old attachments in place. Calling the existing function as it stands would lose both the conversion and that safety. Reuse would need a new converter parameter, a reordered fset and wider types in a helper named and documented for strings.\\n\\nWhat the two share is the short 'None deletes, wrap a single value in a list, pop, add each' idiom. This module already writes that out by hand for its typed multi-value properties: _set_links (2311), _set_related_to (2467) and _set_concepts (2533). _set_links even does its own per-item conversion. The new setter follows that convention. Merging these setters into a generic factory would be a reasonable wider refactor, but a careful maintainer would not say this function should have called multi_string_property.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The claim does not hold, though it is a judgement call. multi_string_property (attr.py:2552) is a factory that returns a whole property for plain string values (typed list[str] | str | None). It is not a reusable setter, and it is used only for REFID and REQUEST-STATUS. Its fset deletes the old values first and then adds each item raw, with no conversion.\n\n_set_attachments handles typed attachment values. It normalizes every item before deleting anything, so a bad value leaves the old attachments in place. Calling the existing function as it stands would lose both the conversion and that safety. Reuse would need a new converter parameter, a reordered fset and wider types in a helper named and documented for strings.\n\nWhat the two share is the short 'None deletes, wrap a single value in a list, pop, add each' idiom. This module already writes that out by hand for its typed multi-value properties: _set_links (2311), _set_related_to (2467) and _set_concepts (2533). _set_links even does its own per-item conversion. The new setter follows that convention. Merging these setters into a generic factory would be a reasonable wider refactor, but a careful maintainer would not say this function should have called multi_string_property."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "multi_string_property|^def |^[a-z_]+ = |ATTACH",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615/src/icalendar/attr.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def multi_string_property",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615/src/icalendar/attr.py",
+    "output_mode": "content",
+    "-A": 60
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def _set_|def _del_",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615/src/icalendar/attr.py",
+    "output_mode": "content",
+    "-A": 32
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615/src/icalendar/attr.py",
+    "offset": 2290,
+    "limit": 290
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "attachments|_normalize_attachment|\"ATTACH\"",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615",
+    "output_mode": "content",
+    "head_limit": 60
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The claim does not hold, though it is a judgement call. multi_string_property (attr.py:2552) is a factory that returns a whole property for plain string values (typed list[str] | str | None). It is not a reusable setter, and it is used only for REFID and REQUEST-STATUS. Its fset deletes the old values first and then adds each item raw, with no conversion.\n\n_set_attachments handles typed attachment values. It normalizes every item before deleting anything, so a bad value leaves the old attachments in place. Calling the existing function as it stands would lose both the conversion and that safety. Reuse would need a new converter parameter, a reordered fset and wider types in a helper named and documented for strings.\n\nWhat the two share is the short 'None deletes, wrap a single value in a list, pop, add each' idiom. This module already writes that out by hand for its typed multi-value properties: _set_links (2311), _set_related_to (2467) and _set_concepts (2533). _set_links even does its own per-item conversion. The new setter follows that convention. Merging these setters into a generic factory would be a reasonable wider refactor, but a careful maintainer would not say this function should have called multi_string_property."
+   }
+  }
+ ],
+ "seconds": 12.6
+}

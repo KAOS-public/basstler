@@ -1,0 +1,118 @@
+{
+ "finding": {
+  "added": "pypdf/_page.py::_get_font_resources",
+  "existing": "pypdf/_page.py::_get_page_resources",
+  "rating": "nearly",
+  "reason": "Both fetch a resource entry, return an empty DictionaryObject if it is missing or null, warn and return an empty one if it is not a dictionary, and otherwise return it. The existing function is fixed to the inherited /Resources of a page and its own warning text, so it can't be called as is. A shared helper taking the already fetched value (or the key and lookup) and a label for the warning could serve both. It would also need to call get_object(), as the new function does.",
+  "question": "Is there already a helper that reads a resource dictionary from a PDF object and falls back to an empty one, with a warning, when it is malformed?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 15821,
+  "duration_api_ms": 15764,
+  "total_cost_usd": 0.1047588,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 8145,
+   "cache_read_input_tokens": 20074,
+   "output_tokens": 1778,
+   "output_tokens_details": {
+    "thinking_tokens": 379
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8145,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 750,
+     "cache_read_input_tokens": 9062,
+     "cache_creation_input_tokens": 3645,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3645
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The two functions do different lookups. _get_page_resources (pypdf/_page.py:102) takes a page or XObject and resolves /Resources through get_inherited, which walks the /Parent chain. _get_font_resources takes an already resolved resources dictionary and does a plain, non-inherited .get(\\\"/Font\\\") followed by get_object(). They are consecutive steps: in _extract_text, _get_page_resources produces resources_dict (line 1880), and /Font is then read from that result (lines 1886-1888). The layout-mode font code (lines 2081-2097) walks /Parent itself and reads each level's own /Resources, so an inherited lookup is not wanted there either.\\n\\nThe existing function cannot be called as is, because its key, lookup method and warning text are all fixed. Making it serve both would mean parametrising all three, or extracting a new third helper that takes a value and a label. That is a new abstraction, not a call to the existing function after a small change. Adding only a key parameter would apply /Parent inheritance to a resources dictionary, which is semantically wrong.\\n\\nWhat they share is the short guard: null gives an empty dictionary, a non-dictionary gives a warning and an empty dictionary. The codebase repeats similar \\\"are not a dictionary\\\" warnings inline for XObject resources (_page.py:682), viewer preferences and outlines (_doc_common.py:353, 979) and page labels (_page_labels.py:216). The overlap is real, and a shared helper would be a reasonable optional refactor, but the pull request did not rebuild an existing capability it should have called.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The two functions do different lookups. _get_page_resources (pypdf/_page.py:102) takes a page or XObject and resolves /Resources through get_inherited, which walks the /Parent chain. _get_font_resources takes an already resolved resources dictionary and does a plain, non-inherited .get(\"/Font\") followed by get_object(). They are consecutive steps: in _extract_text, _get_page_resources produces resources_dict (line 1880), and /Font is then read from that result (lines 1886-1888). The layout-mode font code (lines 2081-2097) walks /Parent itself and reads each level's own /Resources, so an inherited lookup is not wanted there either.\n\nThe existing function cannot be called as is, because its key, lookup method and warning text are all fixed. Making it serve both would mean parametrising all three, or extracting a new third helper that takes a value and a label. That is a new abstraction, not a call to the existing function after a small change. Adding only a key parameter would apply /Parent inheritance to a resources dictionary, which is semantically wrong.\n\nWhat they share is the short guard: null gives an empty dictionary, a non-dictionary gives a warning and an empty dictionary. The codebase repeats similar \"are not a dictionary\" warnings inline for XObject resources (_page.py:682), viewer preferences and outlines (_doc_common.py:353, 979) and page labels (_page_labels.py:216). The overlap is real, and a shared helper would be a reasonable optional refactor, but the pull request did not rebuild an existing capability it should have called."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_get_page_resources|RES\\.FONT|\"/Font\"|_get_inherited|are not a dictionary|def _get_.*resourc",
+    "path": "pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def _get_page_resources",
+    "path": "pypdf/_page.py",
+    "output_mode": "content",
+    "-A": 40,
+    "-B": 15
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def get_inherited",
+    "path": "pypdf",
+    "output_mode": "content",
+    "-A": 32
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4138/pypdf/_page.py",
+    "offset": 655,
+    "limit": 50
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4138/pypdf/_page.py",
+    "offset": 1865,
+    "limit": 45
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4138/pypdf/_page.py",
+    "offset": 2080,
+    "limit": 25
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The two functions do different lookups. _get_page_resources (pypdf/_page.py:102) takes a page or XObject and resolves /Resources through get_inherited, which walks the /Parent chain. _get_font_resources takes an already resolved resources dictionary and does a plain, non-inherited .get(\"/Font\") followed by get_object(). They are consecutive steps: in _extract_text, _get_page_resources produces resources_dict (line 1880), and /Font is then read from that result (lines 1886-1888). The layout-mode font code (lines 2081-2097) walks /Parent itself and reads each level's own /Resources, so an inherited lookup is not wanted there either.\n\nThe existing function cannot be called as is, because its key, lookup method and warning text are all fixed. Making it serve both would mean parametrising all three, or extracting a new third helper that takes a value and a label. That is a new abstraction, not a call to the existing function after a small change. Adding only a key parameter would apply /Parent inheritance to a resources dictionary, which is semantically wrong.\n\nWhat they share is the short guard: null gives an empty dictionary, a non-dictionary gives a warning and an empty dictionary. The codebase repeats similar \"are not a dictionary\" warnings inline for XObject resources (_page.py:682), viewer preferences and outlines (_doc_common.py:353, 979) and page labels (_page_labels.py:216). The overlap is real, and a shared helper would be a reasonable optional refactor, but the pull request did not rebuild an existing capability it should have called."
+   }
+  }
+ ],
+ "seconds": 16.3
+}

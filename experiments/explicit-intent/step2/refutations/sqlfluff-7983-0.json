@@ -1,0 +1,79 @@
+{
+ "finding": {
+  "added": "src/sqlfluff/core/parser/rust_parser.py::RustParser._apply_rs_match_result",
+  "existing": "src/sqlfluff/core/parser/match_result.py::MatchResult.apply",
+  "rating": "nearly",
+  "reason": "It repeats apply() almost line for line: zero-length meta inserts, trigger_locs merging, skip-ahead check, recursion into children, trailing segments, from_result_segments and parse-node counting. Only the input differs: RsMatchResult has a tuple slice, a class name and raw fields instead of a MatchResult. Sharing one tree-building walk, parameterised by how a node's slice, class, kwargs, inserts and children are read, would avoid two copies. This is more than adding a parameter, and the PR duplicates the walk deliberately so it can skip building intermediate MatchResult objects for speed.",
+  "question": "Is there already code that walks a match tree and instantiates the nested BaseSegment tree from it, inserting the meta segments along the way?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 8721,
+  "duration_api_ms": 8651,
+  "total_cost_usd": 0.15989820000000002,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 17134,
+   "cache_read_input_tokens": 12151,
+   "output_tokens": 1019,
+   "output_tokens_details": {
+    "thinking_tokens": 125
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 17134,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 816,
+     "cache_read_input_tokens": 7589,
+     "cache_creation_input_tokens": 14107,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 14107
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The tree-walking algorithm really is duplicated: zero-length inserts, trigger_locs, the skip-ahead check, recursion, from_result_segments and node counting all match MatchResult.apply (match_result.py:197-296). But the new code could not sensibly have called apply().\\n\\napply() is an instance method on the Python MatchResult dataclass. It reads self.matched_slice as a slice object, self.matched_class as a class, and self.segment_kwargs and (idx, class) inserts that are already resolved. It recurses through isinstance(trigger, MatchResult) and trigger.apply(). An RsMatchResult is a Rust object with a tuple slice, a class name string, raw kwarg fields and (idx, seg_type, is_implicit) inserts.\\n\\nCalling apply() therefore means first building the whole MatchResult tree with _convert_rs_match_result. That is the existing two-stage path in RustParser.parse (rust_parser.py:247-261), and it is the cost this perf PR sets out to remove. The docstring says the function fuses convert and apply into one pass so the intermediate tree is never built. Reusing apply() would undo the change the PR wanted.\\n\\nSharing the code would need more than a small change. apply() would have to become a generic walk with accessors or callbacks for slice, class, kwargs, inserts and children. That would add per-node indirection to a hot path and put Rust-specific concerns into the core MatchResult class. The reviewer also concedes that this is 'more than adding a parameter' and that the duplication is deliberate for speed. The new code does reuse the piece that can be shared cheaply, _get_point_pos_at_idx.\\n\\nThis is a deliberate, gated, fused alternative to the convert+apply path, not an overlooked reuse of apply(). I judged this from the pre-PR source and the supplied function; I did not measure the speed difference.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The tree-walking algorithm really is duplicated: zero-length inserts, trigger_locs, the skip-ahead check, recursion, from_result_segments and node counting all match MatchResult.apply (match_result.py:197-296). But the new code could not sensibly have called apply().\n\napply() is an instance method on the Python MatchResult dataclass. It reads self.matched_slice as a slice object, self.matched_class as a class, and self.segment_kwargs and (idx, class) inserts that are already resolved. It recurses through isinstance(trigger, MatchResult) and trigger.apply(). An RsMatchResult is a Rust object with a tuple slice, a class name string, raw kwarg fields and (idx, seg_type, is_implicit) inserts.\n\nCalling apply() therefore means first building the whole MatchResult tree with _convert_rs_match_result. That is the existing two-stage path in RustParser.parse (rust_parser.py:247-261), and it is the cost this perf PR sets out to remove. The docstring says the function fuses convert and apply into one pass so the intermediate tree is never built. Reusing apply() would undo the change the PR wanted.\n\nSharing the code would need more than a small change. apply() would have to become a generic walk with accessors or callbacks for slice, class, kwargs, inserts and children. That would add per-node indirection to a hot path and put Rust-specific concerns into the core MatchResult class. The reviewer also concedes that this is 'more than adding a parameter' and that the duplication is deliberate for speed. The new code does reuse the piece that can be shared cheaply, _get_point_pos_at_idx.\n\nThis is a deliberate, gated, fused alternative to the convert+apply path, not an overlooked reuse of apply(). I judged this from the pre-PR source and the supplied function; I did not measure the speed difference."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-7983/src/sqlfluff/core/parser/match_result.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-7983/src/sqlfluff/core/parser/rust_parser.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The tree-walking algorithm really is duplicated: zero-length inserts, trigger_locs, the skip-ahead check, recursion, from_result_segments and node counting all match MatchResult.apply (match_result.py:197-296). But the new code could not sensibly have called apply().\n\napply() is an instance method on the Python MatchResult dataclass. It reads self.matched_slice as a slice object, self.matched_class as a class, and self.segment_kwargs and (idx, class) inserts that are already resolved. It recurses through isinstance(trigger, MatchResult) and trigger.apply(). An RsMatchResult is a Rust object with a tuple slice, a class name string, raw kwarg fields and (idx, seg_type, is_implicit) inserts.\n\nCalling apply() therefore means first building the whole MatchResult tree with _convert_rs_match_result. That is the existing two-stage path in RustParser.parse (rust_parser.py:247-261), and it is the cost this perf PR sets out to remove. The docstring says the function fuses convert and apply into one pass so the intermediate tree is never built. Reusing apply() would undo the change the PR wanted.\n\nSharing the code would need more than a small change. apply() would have to become a generic walk with accessors or callbacks for slice, class, kwargs, inserts and children. That would add per-node indirection to a hot path and put Rust-specific concerns into the core MatchResult class. The reviewer also concedes that this is 'more than adding a parameter' and that the duplication is deliberate for speed. The new code does reuse the piece that can be shared cheaply, _get_point_pos_at_idx.\n\nThis is a deliberate, gated, fused alternative to the convert+apply path, not an overlooked reuse of apply(). I judged this from the pre-PR source and the supplied function; I did not measure the speed difference."
+   }
+  }
+ ],
+ "seconds": 9.2
+}

@@ -1,0 +1,80 @@
+{
+ "finding": {
+  "added": "src/sqlfluff/core/linter/runner.py::ParallelRunner._render_file_static",
+  "existing": "src/sqlfluff/core/linter/runner.py::BaseRunner.iter_rendered",
+  "rating": "nearly",
+  "reason": "The loop body of the existing generator does the same per-file work: it calls linter.render_file(fname, config), pairs the result with fname, catches SQLFluffSkipFile and logs str(s) as a warning on linter_logger. The differences are that it works on a sequence of files taken from self and omits skipped files, while the new helper takes one (fname, linter, config) tuple and returns None for a skip. The generator cannot be passed to a process pool as it is, but moving its loop body into a single-file static helper would have let the sequential and parallel paths share the render-and-skip logic.",
+  "question": "Where do we already render a file by name before linting and log a warning instead of failing when the file should be skipped?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 10567,
+  "duration_api_ms": 10522,
+  "total_cost_usd": 0.0868362,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 7827,
+   "cache_read_input_tokens": 11021,
+   "output_tokens": 1100,
+   "output_tokens_details": {
+    "thinking_tokens": 446
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7827,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 901,
+     "cache_read_input_tokens": 6459,
+     "cache_creation_input_tokens": 5930,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5930
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The overlap is real but thin, and the new code could not sensibly have called the existing function. BaseRunner.iter_rendered (runner.py:47-55) is an instance-method generator over a whole file list. It asks the templater to order the files via sequence_files (passing the formatter), then lazily renders each one in the calling process. _render_file_static is a picklable single-file worker that takes its state as a tuple and returns a value or None, so that pool workers can do the rendering. Calling iter_rendered from the worker would mean building or pickling a runner in each task and re-running sequence_files on a one-item list, although sequencing belongs in the parent over the full list. Calling it from the parent would keep rendering serial, which is what the PR set out to change. No small change to iter_rendered makes it usable as a pool task. The reviewer concedes this: their proposal is to extract the loop body into a new single-file static helper, which is essentially the function the PR added. At most, iter_rendered could later be refactored to call the new helper, which is the reverse of the claim. The substantive work, Linter.render_file, is already reused by both. What is repeated is only a short try/except that logs a skipped file.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The overlap is real but thin, and the new code could not sensibly have called the existing function. BaseRunner.iter_rendered (runner.py:47-55) is an instance-method generator over a whole file list. It asks the templater to order the files via sequence_files (passing the formatter), then lazily renders each one in the calling process. _render_file_static is a picklable single-file worker that takes its state as a tuple and returns a value or None, so that pool workers can do the rendering. Calling iter_rendered from the worker would mean building or pickling a runner in each task and re-running sequence_files on a one-item list, although sequencing belongs in the parent over the full list. Calling it from the parent would keep rendering serial, which is what the PR set out to change. No small change to iter_rendered makes it usable as a pool task. The reviewer concedes this: their proposal is to extract the loop body into a new single-file static helper, which is essentially the function the PR added. At most, iter_rendered could later be refactored to call the new helper, which is the reverse of the claim. The substantive work, Linter.render_file, is already reused by both. What is repeated is only a short try/except that logs a skipped file."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-7129/src/sqlfluff/core/linter/runner.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "iter_rendered|iter_partials|def render_file|SQLFluffSkipFile",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The overlap is real but thin, and the new code could not sensibly have called the existing function. BaseRunner.iter_rendered (runner.py:47-55) is an instance-method generator over a whole file list. It asks the templater to order the files via sequence_files (passing the formatter), then lazily renders each one in the calling process. _render_file_static is a picklable single-file worker that takes its state as a tuple and returns a value or None, so that pool workers can do the rendering. Calling iter_rendered from the worker would mean building or pickling a runner in each task and re-running sequence_files on a one-item list, although sequencing belongs in the parent over the full list. Calling it from the parent would keep rendering serial, which is what the PR set out to change. No small change to iter_rendered makes it usable as a pool task. The reviewer concedes this: their proposal is to extract the loop body into a new single-file static helper, which is essentially the function the PR added. At most, iter_rendered could later be refactored to call the new helper, which is the reverse of the claim. The substantive work, Linter.render_file, is already reused by both. What is repeated is only a short try/except that logs a skipped file."
+   }
+  }
+ ],
+ "seconds": 11.1
+}

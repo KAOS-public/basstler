@@ -1,0 +1,123 @@
+{
+ "finding": {
+  "added": "src/icalendar/parser/content_line.py::Contentline.raw_parts",
+  "existing": "src/icalendar/parser/content_line.py::Contentline.parts",
+  "rating": "nearly",
+  "reason": "The body matches the existing method line for line: the same delimiter scan, name validation, parameter parsing and error wrapping. The only difference is that the existing method applies unescape_backslash to the value before returning it. One extra parameter, or having the existing method unescape the result of a shared raw split, would let both use the same code. The post-merge version of the existing method was not provided, so if the pull request turned it into a wrapper around raw_parts, this is an extraction (moved) and not a duplicate.",
+  "question": "Is there already a method that splits an iCalendar content line into its name, parameters and value, respecting quotes and backslash escapes?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 9,
+  "duration_ms": 15153,
+  "duration_api_ms": 14621,
+  "total_cost_usd": 0.1725972,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 16340,
+   "cache_read_input_tokens": 43126,
+   "output_tokens": 1661,
+   "output_tokens_details": {
+    "thinking_tokens": 258
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 16340,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 430,
+     "cache_read_input_tokens": 17989,
+     "cache_creation_input_tokens": 2913,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2913
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"This is an extraction, not a duplicate. The body of the pre-merge Contentline.parts (content_line.py:163-235) matches raw_parts line for line, except for the final unescape_backslash call. raw_parts could not simply call the old parts, because unescaping loses information and UNKNOWN values must stay verbatim. The right fix is to move the shared body into raw_parts and have parts unescape its result. A later upstream checkout in the sibling directory scratchpad/clones/icalendar shows exactly that: parts there is only `name, params, values = self.raw_parts(); return (name, params, unescape_backslash(values))` (content_line.py:280-281), and prop/unknown.py:127 uses raw_parts. So the parsing logic exists once, and this is the 'moved' case the reviewer allowed for. Caveat: that checkout is newer than this pull request (it includes a later fix for issue 1870), so I infer rather than directly confirm that parts became a wrapper in this same merge. The raw_parts docstring, which defers to parts for documentation, is consistent with that.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "This is an extraction, not a duplicate. The body of the pre-merge Contentline.parts (content_line.py:163-235) matches raw_parts line for line, except for the final unescape_backslash call. raw_parts could not simply call the old parts, because unescaping loses information and UNKNOWN values must stay verbatim. The right fix is to move the shared body into raw_parts and have parts unescape its result. A later upstream checkout in the sibling directory scratchpad/clones/icalendar shows exactly that: parts there is only `name, params, values = self.raw_parts(); return (name, params, unescape_backslash(values))` (content_line.py:280-281), and prop/unknown.py:127 uses raw_parts. So the parsing logic exists once, and this is the 'moved' case the reviewer allowed for. Caveat: that checkout is newer than this pull request (it includes a later fix for issue 1870), so I infer rather than directly confirm that parts became a wrapper in this same merge. The raw_parts docstring, which defers to parts for documentation, is consistent with that."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1450/src/icalendar/parser/content_line.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\\.parts\\(|raw_parts|unescape_backslash|def raw_value",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1450/src",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def raw_parts|raw_parts\\(",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad",
+    "output_mode": "content",
+    "-C": 4
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1450/src/icalendar/parser/ical/component.py",
+    "offset": 90,
+    "limit": 240
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "**/icalendar/parser/content_line.py",
+    "path": "/usr"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/clones/icalendar/src/icalendar/parser/content_line.py",
+    "offset": 180,
+    "limit": 110
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "1445|1450|raw_parts",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/clones/icalendar",
+    "output_mode": "content",
+    "glob": "*.{rst,md,py}",
+    "head_limit": 30
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "This is an extraction, not a duplicate. The body of the pre-merge Contentline.parts (content_line.py:163-235) matches raw_parts line for line, except for the final unescape_backslash call. raw_parts could not simply call the old parts, because unescaping loses information and UNKNOWN values must stay verbatim. The right fix is to move the shared body into raw_parts and have parts unescape its result. A later upstream checkout in the sibling directory scratchpad/clones/icalendar shows exactly that: parts there is only `name, params, values = self.raw_parts(); return (name, params, unescape_backslash(values))` (content_line.py:280-281), and prop/unknown.py:127 uses raw_parts. So the parsing logic exists once, and this is the 'moved' case the reviewer allowed for. Caveat: that checkout is newer than this pull request (it includes a later fix for issue 1870), so I infer rather than directly confirm that parts became a wrapper in this same merge. The raw_parts docstring, which defers to parts for documentation, is consistent with that."
+   }
+  }
+ ],
+ "seconds": 15.6
+}

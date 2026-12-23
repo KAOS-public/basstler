@@ -1,0 +1,95 @@
+{
+ "finding": {
+  "added": "src/sqlfluff/core/parser/rust_parser.py::RustParser.parse_lazy",
+  "existing": "src/sqlfluff/core/parser/helpers.py::trim_non_code_segments",
+  "rating": "same",
+  "reason": "The two index loops at the start of parse_lazy find the first and last code segment, and the results are only used to slice the segments into leading non-code, code and trailing non-code parts. The existing helper takes the same tuple and returns exactly those three slices; the start and end indices follow from their lengths, and an empty middle slice signals that there is no code. This covers only that block, not the whole function.",
+  "question": "Is there already a helper that splits a tuple of segments into leading non-code, the code portion and trailing non-code?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 12140,
+  "duration_api_ms": 12092,
+  "total_cost_usd": 0.25546739999999996,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 28120,
+   "cache_read_input_tokens": 12757,
+   "output_tokens": 1397,
+   "output_tokens_details": {
+    "thinking_tokens": 423
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 28120,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 958,
+     "cache_read_input_tokens": 8195,
+     "cache_creation_input_tokens": 24487,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 24487
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":true,\"reason\":\"I could not refute the claim, which covers only the trimming block of parse_lazy.\\n\\nSame job: trim_non_code_segments (helpers.py:35-59) takes the same segment tuple, uses the same is_code test, and returns the (leading non-code, code, trailing non-code) slices. parse_lazy's two loops compute the boundaries of those same three slices. It then uses segments[:_start_idx], segments[_start_idx:_end_idx] and segments[_end_idx:].\\n\\nEdge cases: when there is no code, the loops end with both indices at len-1. The helper instead gives an empty middle slice. Either way the same early return is taken, and it uses the full segments tuple, so the different index value does not matter. When code exists, the boundaries are identical. The indices needed for matched_stop and _build_eager_tree_from_match are len(leading) and len(leading)+len(code).\\n\\nLayering: the helper is public, sits in the same core/parser package, and is already imported by segments/base.py. helpers.py has only light imports, so there is no cycle or layer problem.\\n\\nCounter-argument: the loops are copied from RustParser.parse (rust_parser.py:812-822), which mirrors the root_parse code in segments/file.py:58-66 under 'PYTHON PARITY' comments. That explains the duplication, but parity concerns the result, which the helper preserves. The new code does not call the helper or replace it.\"}",
+  "structured_output": {
+   "claim_holds": true,
+   "reason": "I could not refute the claim, which covers only the trimming block of parse_lazy.\n\nSame job: trim_non_code_segments (helpers.py:35-59) takes the same segment tuple, uses the same is_code test, and returns the (leading non-code, code, trailing non-code) slices. parse_lazy's two loops compute the boundaries of those same three slices. It then uses segments[:_start_idx], segments[_start_idx:_end_idx] and segments[_end_idx:].\n\nEdge cases: when there is no code, the loops end with both indices at len-1. The helper instead gives an empty middle slice. Either way the same early return is taken, and it uses the full segments tuple, so the different index value does not matter. When code exists, the boundaries are identical. The indices needed for matched_stop and _build_eager_tree_from_match are len(leading) and len(leading)+len(code).\n\nLayering: the helper is public, sits in the same core/parser package, and is already imported by segments/base.py. helpers.py has only light imports, so there is no cycle or layer problem.\n\nCounter-argument: the loops are copied from RustParser.parse (rust_parser.py:812-822), which mirrors the root_parse code in segments/file.py:58-66 under 'PYTHON PARITY' comments. That explains the duplication, but parity concerns the result, which the helper preserves. The new code does not call the helper or replace it."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "trim_non_code_segments|_start_idx = 0|_end_idx = len",
+    "path": "src",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9606/src/sqlfluff/core/parser/helpers.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9606/src/sqlfluff/core/parser/rust_parser.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_start_idx|_end_idx",
+    "path": "src/sqlfluff/core/parser/segments/file.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": true,
+    "reason": "I could not refute the claim, which covers only the trimming block of parse_lazy.\n\nSame job: trim_non_code_segments (helpers.py:35-59) takes the same segment tuple, uses the same is_code test, and returns the (leading non-code, code, trailing non-code) slices. parse_lazy's two loops compute the boundaries of those same three slices. It then uses segments[:_start_idx], segments[_start_idx:_end_idx] and segments[_end_idx:].\n\nEdge cases: when there is no code, the loops end with both indices at len-1. The helper instead gives an empty middle slice. Either way the same early return is taken, and it uses the full segments tuple, so the different index value does not matter. When code exists, the boundaries are identical. The indices needed for matched_stop and _build_eager_tree_from_match are len(leading) and len(leading)+len(code).\n\nLayering: the helper is public, sits in the same core/parser package, and is already imported by segments/base.py. helpers.py has only light imports, so there is no cycle or layer problem.\n\nCounter-argument: the loops are copied from RustParser.parse (rust_parser.py:812-822), which mirrors the root_parse code in segments/file.py:58-66 under 'PYTHON PARITY' comments. That explains the duplication, but parity concerns the result, which the helper preserves. The new code does not call the helper or replace it."
+   }
+  }
+ ],
+ "seconds": 12.6
+}

@@ -1,0 +1,111 @@
+{
+ "finding": {
+  "added": "src/icalendar/attr.py::_get_attachments",
+  "existing": "src/icalendar/attr.py::multi_string_property",
+  "rating": "nearly",
+  "reason": "The `fget` built by `multi_string_property` already reads a property that can occur several times and always returns a list, so `multi_string_property(\"ATTACH\", ...)` would cover this. The differences are small: it tests `isinstance(value, list)` rather than `SEQUENCE_TYPES`, and it returns the stored list instead of a copy.",
+  "question": "Is there already a generic getter that returns every occurrence of a repeatable property as a list?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 19710,
+  "duration_api_ms": 19655,
+  "total_cost_usd": 0.2219486,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 21872,
+   "cache_read_input_tokens": 25643,
+   "output_tokens": 2091,
+   "output_tokens_details": {
+    "thinking_tokens": 737
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 21872,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1094,
+     "cache_read_input_tokens": 14760,
+     "cache_creation_input_tokens": 11674,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 11674
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"Close call, but the claim does not hold. The read logic does overlap: `fget` inside `multi_string_property` (attr.py:2555-2560) gets the value, defaults to [] and wraps a single value in a list.\\n\\nHowever, `multi_string_property` is not a getter that `_get_attachments` could call. It is a factory that returns a complete property, with a getter typed `list[str]` and a setter that passes raw values to `self.add`. It is used only for the plain-text properties REFID and REQUEST-STATUS. ATTACH holds `vUri | vBinary` values. Using the factory would mean either adopting its string-oriented setter, which has no handling for bytes or vBinary (alarm.py:597 converts bytes to vBinary explicitly before adding), or extracting the nested `fget`.\\n\\nWhat is really shared is the 'get, wrap in a list if single' idiom. The module repeats it in `_get_links`, `_get_related_to`, `_get_concepts` and `multi_text_property`. Typed multi-value properties here conventionally have their own get/set/del functions, and `_get_attachments` follows that pattern.\\n\\nBehaviour also differs. The new getter returns a copy and accepts tuples, while `fget` returns the stored list itself, so mutating the result would change the component.\\n\\nUncertainty: the pull request's setter was not among the material I had. If it only adds raw values, the case for using the factory would be stronger.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "Close call, but the claim does not hold. The read logic does overlap: `fget` inside `multi_string_property` (attr.py:2555-2560) gets the value, defaults to [] and wraps a single value in a list.\n\nHowever, `multi_string_property` is not a getter that `_get_attachments` could call. It is a factory that returns a complete property, with a getter typed `list[str]` and a setter that passes raw values to `self.add`. It is used only for the plain-text properties REFID and REQUEST-STATUS. ATTACH holds `vUri | vBinary` values. Using the factory would mean either adopting its string-oriented setter, which has no handling for bytes or vBinary (alarm.py:597 converts bytes to vBinary explicitly before adding), or extracting the nested `fget`.\n\nWhat is really shared is the 'get, wrap in a list if single' idiom. The module repeats it in `_get_links`, `_get_related_to`, `_get_concepts` and `multi_text_property`. Typed multi-value properties here conventionally have their own get/set/del functions, and `_get_attachments` follows that pattern.\n\nBehaviour also differs. The new getter returns a copy and accepts tuples, while `fget` returns the stored list itself, so mutating the result would change the component.\n\nUncertainty: the pull request's setter was not among the material I had. If it only adds raw values, the case for using the factory would be stronger."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "multi_string_property|SEQUENCE_TYPES|ATTACH|def _get_|_property\\(",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615/src/icalendar",
+    "output_mode": "content",
+    "glob": "!tests/**"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def multi_string_property",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615/src/icalendar/attr.py",
+    "output_mode": "content",
+    "-A": 60,
+    "-B": 5
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615/src/icalendar/attr.py",
+    "offset": 2185,
+    "limit": 515
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615/src/icalendar/attr.py",
+    "offset": 730,
+    "limit": 75
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "attachments|ATTACH\\b",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615",
+    "output_mode": "content",
+    "glob": "*.{py,rst,md}"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "Close call, but the claim does not hold. The read logic does overlap: `fget` inside `multi_string_property` (attr.py:2555-2560) gets the value, defaults to [] and wraps a single value in a list.\n\nHowever, `multi_string_property` is not a getter that `_get_attachments` could call. It is a factory that returns a complete property, with a getter typed `list[str]` and a setter that passes raw values to `self.add`. It is used only for the plain-text properties REFID and REQUEST-STATUS. ATTACH holds `vUri | vBinary` values. Using the factory would mean either adopting its string-oriented setter, which has no handling for bytes or vBinary (alarm.py:597 converts bytes to vBinary explicitly before adding), or extracting the nested `fget`.\n\nWhat is really shared is the 'get, wrap in a list if single' idiom. The module repeats it in `_get_links`, `_get_related_to`, `_get_concepts` and `multi_text_property`. Typed multi-value properties here conventionally have their own get/set/del functions, and `_get_attachments` follows that pattern.\n\nBehaviour also differs. The new getter returns a copy and accepts tuples, while `fget` returns the stored list itself, so mutating the result would change the component.\n\nUncertainty: the pull request's setter was not among the material I had. If it only adds raw values, the case for using the factory would be stronger."
+   }
+  }
+ ],
+ "seconds": 20.3
+}

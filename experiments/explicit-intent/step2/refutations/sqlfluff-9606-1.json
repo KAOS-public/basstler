@@ -1,0 +1,107 @@
+{
+ "finding": {
+  "added": "src/sqlfluff/core/parser/rust_parser.py::RustParser.parse_lazy",
+  "existing": "src/sqlfluff/core/parser/context.py::ParseContext.increment_parse_nodes",
+  "rating": "nearly",
+  "reason": "The `len(rs_tree) > max_nodes` block repeats this limit check and error message. Calling it on a fresh context with len(rs_tree) would raise the same error, and Linter._parse_tokens_lazy already anchors segment-less errors; the existing parse_context is already seeded, so it can't be reused unchanged.",
+  "question": "Is there already something that raises the maximum-node-count error when a node total goes over the configured limit?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 16472,
+  "duration_api_ms": 16412,
+  "total_cost_usd": 0.3157032,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 33510,
+   "cache_read_input_tokens": 48096,
+   "output_tokens": 1899,
+   "output_tokens_details": {
+    "thinking_tokens": 599
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 33510,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 830,
+     "cache_read_input_tokens": 35347,
+     "cache_creation_input_tokens": 2725,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2725
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":true,\"reason\":\"I could not refute the claim, though it covers only the node-limit block, not parse_lazy as a whole.\\n\\n**Same job:** ParseContext.increment_parse_nodes (context.py:148-160) adds a count to the budget. If max_parse_nodes > 0 and the total is over the limit, it raises SQLParseError with exactly the text the new block repeats. This is a project-specific policy and message, not a generic idiom. Other code also matches on that message string (rust_parser.py:275, base.py:1513).\\n\\n**Reachable:** The method is public. ParseContext is already imported in rust_parser.py, and parse_lazy already holds a parse_context. It seeds that context through the same method and calls increment_parse_nodes() in its no-code branch.\\n\\n**Counting difference:** The context is already seeded with len(segments), while len(rs_tree) is a total that includes the raw leaves. Passing len(rs_tree) directly would double count. Passing the difference, len(rs_tree) - parse_context.current_parse_nodes, gives the same threshold check. The arena includes the leading, code and trailing tokens, so the difference should not be negative on this clean full-file path.\\n\\n**Anchor difference:** The existing method raises without a segment, while the new block attaches the first code segment. The existing parse() and Linter._parse_tokens both add that anchor to segment-less errors. The reviewer says the new lazy linter path does too, but that code is not in this pre-merge tree, so I could not check it. The seed call in parse_lazy already raises without an anchor, so relying on the caller for it is consistent.\\n\\nThe new block is not a deliberate replacement, and it does not already call the method for this check. A careful maintainer would reasonably ask for the call instead of a second copy of the limit check and message.\"}",
+  "structured_output": {
+   "claim_holds": true,
+   "reason": "I could not refute the claim, though it covers only the node-limit block, not parse_lazy as a whole.\n\n**Same job:** ParseContext.increment_parse_nodes (context.py:148-160) adds a count to the budget. If max_parse_nodes > 0 and the total is over the limit, it raises SQLParseError with exactly the text the new block repeats. This is a project-specific policy and message, not a generic idiom. Other code also matches on that message string (rust_parser.py:275, base.py:1513).\n\n**Reachable:** The method is public. ParseContext is already imported in rust_parser.py, and parse_lazy already holds a parse_context. It seeds that context through the same method and calls increment_parse_nodes() in its no-code branch.\n\n**Counting difference:** The context is already seeded with len(segments), while len(rs_tree) is a total that includes the raw leaves. Passing len(rs_tree) directly would double count. Passing the difference, len(rs_tree) - parse_context.current_parse_nodes, gives the same threshold check. The arena includes the leading, code and trailing tokens, so the difference should not be negative on this clean full-file path.\n\n**Anchor difference:** The existing method raises without a segment, while the new block attaches the first code segment. The existing parse() and Linter._parse_tokens both add that anchor to segment-less errors. The reviewer says the new lazy linter path does too, but that code is not in this pre-merge tree, so I could not check it. The seed call in parse_lazy already raises without an anchor, so relying on the caller for it is consistent.\n\nThe new block is not a deliberate replacement, and it does not already call the method for this check. A careful maintainer would reasonably ask for the call instead of a second copy of the limit check and message."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "parse_nodes?\\b|parse_node_count|Maximum parse node",
+    "path": "src",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9606/src/sqlfluff/core/parser/rust_parser.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def seed_parse_nodes|def increment_parse_nodes|_parse_node",
+    "path": "src/sqlfluff/core/parser/context.py",
+    "output_mode": "content",
+    "-A": 32
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9606/src/sqlfluff/core/linter/linter.py",
+    "offset": 585,
+    "limit": 120
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "Maximum parse node|max_parse_nodes",
+    "path": "test",
+    "output_mode": "content",
+    "-C": 6
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": true,
+    "reason": "I could not refute the claim, though it covers only the node-limit block, not parse_lazy as a whole.\n\n**Same job:** ParseContext.increment_parse_nodes (context.py:148-160) adds a count to the budget. If max_parse_nodes > 0 and the total is over the limit, it raises SQLParseError with exactly the text the new block repeats. This is a project-specific policy and message, not a generic idiom. Other code also matches on that message string (rust_parser.py:275, base.py:1513).\n\n**Reachable:** The method is public. ParseContext is already imported in rust_parser.py, and parse_lazy already holds a parse_context. It seeds that context through the same method and calls increment_parse_nodes() in its no-code branch.\n\n**Counting difference:** The context is already seeded with len(segments), while len(rs_tree) is a total that includes the raw leaves. Passing len(rs_tree) directly would double count. Passing the difference, len(rs_tree) - parse_context.current_parse_nodes, gives the same threshold check. The arena includes the leading, code and trailing tokens, so the difference should not be negative on this clean full-file path.\n\n**Anchor difference:** The existing method raises without a segment, while the new block attaches the first code segment. The existing parse() and Linter._parse_tokens both add that anchor to segment-less errors. The reviewer says the new lazy linter path does too, but that code is not in this pre-merge tree, so I could not check it. The seed call in parse_lazy already raises without an anchor, so relying on the caller for it is consistent.\n\nThe new block is not a deliberate replacement, and it does not already call the method for this check. A careful maintainer would reasonably ask for the call instead of a second copy of the limit check and message."
+   }
+  }
+ ],
+ "seconds": 16.9
+}

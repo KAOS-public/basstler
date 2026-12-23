@@ -1,0 +1,117 @@
+{
+ "finding": {
+  "added": "src/icalendar/parser/content_line.py::Contentline.value_separator_index",
+  "existing": "src/icalendar/parser/parameter.py::q_split",
+  "rating": "nearly",
+  "reason": "q_split runs the same scan: it toggles a flag on each double quote, gives backslash no special meaning, and acts on the first separator outside quotes. q_split(line, ':', maxsplit=1) cuts the line at exactly the colon the new method finds. The output differs only in form: it returns the two parts instead of the index. The index is len(parts[0]) when there are two parts, and -1 otherwise. The CATEGORIES handler only needs the raw text after that colon, which is parts[1].",
+  "question": "Is there already a helper that splits a string at the first separator character that is not inside double quotes?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 15369,
+  "duration_api_ms": 15310,
+  "total_cost_usd": 0.2218922,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 22465,
+   "cache_read_input_tokens": 29241,
+   "output_tokens": 1815,
+   "output_tokens_details": {
+    "thinking_tokens": 352
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 22465,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 765,
+     "cache_read_input_tokens": 18128,
+     "cache_creation_input_tokens": 8899,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8899
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":true,\"reason\":\"I could not refute the claim. q_split (parameter.py:117-162) toggles a flag on every double quote, ignores backslashes, and splits at the first separator outside quotes. With maxsplit=1 it stops there and returns the untouched remainder. That is the same scan as value_separator_index, and the edge cases agree: a trailing colon gives ['CATEGORIES', ''], and no unquoted colon gives a single part, matching -1. An unbalanced quote also behaves the same.\\n\\nThe visible caller, handle_categories (ical/component.py:268-273), uses the index only to check it is > 0 and to slice the raw text after the colon. `parts = q_split(line, ':', maxsplit=1)` with a length check supplies both. An index, if needed elsewhere, is len(parts[0]).\\n\\nThere is no layering obstacle. q_split is public, exported from icalendar.parser and in the same package, and content_line.py already imports from parser.parameter. Parameters.from_ical already uses the same idiom, `q_split(param, '=', maxsplit=1)`, at line 351. The method does not replace q_split or call it.\\n\\nThe best counterargument is that q_split is documented for parameter values and returns parts rather than an index. That is only a difference in form, since its quote-aware rule is exactly the one the pull request wanted. The PR's edited call site is not in this pre-merge tree, so I judged usage from the existing handler.\"}",
+  "structured_output": {
+   "claim_holds": true,
+   "reason": "I could not refute the claim. q_split (parameter.py:117-162) toggles a flag on every double quote, ignores backslashes, and splits at the first separator outside quotes. With maxsplit=1 it stops there and returns the untouched remainder. That is the same scan as value_separator_index, and the edge cases agree: a trailing colon gives ['CATEGORIES', ''], and no unquoted colon gives a single part, matching -1. An unbalanced quote also behaves the same.\n\nThe visible caller, handle_categories (ical/component.py:268-273), uses the index only to check it is > 0 and to slice the raw text after the colon. `parts = q_split(line, ':', maxsplit=1)` with a length check supplies both. An index, if needed elsewhere, is len(parts[0]).\n\nThere is no layering obstacle. q_split is public, exported from icalendar.parser and in the same package, and content_line.py already imports from parser.parameter. Parameters.from_ical already uses the same idiom, `q_split(param, '=', maxsplit=1)`, at line 351. The method does not replace q_split or call it.\n\nThe best counterargument is that q_split is documented for parameter values and returns parts rather than an index. That is only a difference in form, since its quote-aware rule is exactly the one the pull request wanted. The PR's edited call site is not in this pre-merge tree, so I judged usage from the existing handler."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1472/src/icalendar/parser/content_line.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def q_split",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1472/src/icalendar/parser/parameter.py",
+    "output_mode": "content",
+    "-A": 45
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "q_split|CATEGORIES|split_on_unescaped",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1472/src/icalendar",
+    "output_mode": "content",
+    "glob": "!tests/**",
+    "-C": 12
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "CATEGORIES|categor|q_split|^from|^import",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1472/src/icalendar/parser",
+    "output_mode": "content",
+    "-i": true
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1472/src/icalendar/parser/ical/component.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "value_separator_index|1472|CATEGORIES",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1472",
+    "output_mode": "content",
+    "glob": "*.{py,rst,md}",
+    "head_limit": 80
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": true,
+    "reason": "I could not refute the claim. q_split (parameter.py:117-162) toggles a flag on every double quote, ignores backslashes, and splits at the first separator outside quotes. With maxsplit=1 it stops there and returns the untouched remainder. That is the same scan as value_separator_index, and the edge cases agree: a trailing colon gives ['CATEGORIES', ''], and no unquoted colon gives a single part, matching -1. An unbalanced quote also behaves the same.\n\nThe visible caller, handle_categories (ical/component.py:268-273), uses the index only to check it is > 0 and to slice the raw text after the colon. `parts = q_split(line, ':', maxsplit=1)` with a length check supplies both. An index, if needed elsewhere, is len(parts[0]).\n\nThere is no layering obstacle. q_split is public, exported from icalendar.parser and in the same package, and content_line.py already imports from parser.parameter. Parameters.from_ical already uses the same idiom, `q_split(param, '=', maxsplit=1)`, at line 351. The method does not replace q_split or call it.\n\nThe best counterargument is that q_split is documented for parameter values and returns parts rather than an index. That is only a difference in form, since its quote-aware rule is exactly the one the pull request wanted. The PR's edited call site is not in this pre-merge tree, so I judged usage from the existing handler."
+   }
+  }
+ ],
+ "seconds": 15.9
+}

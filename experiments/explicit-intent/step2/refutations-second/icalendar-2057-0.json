@@ -1,0 +1,83 @@
+{
+ "finding": {
+  "added": "src/icalendar/prop/cal_address.py::vCalAddress.has_email",
+  "existing": "src/icalendar/prop/cal_address.py::vCalAddress.__eq__",
+  "rating": "nearly",
+  "reason": "The existing comparison already matches a calendar address against a plain string or another address, ignoring case and an optional mailto: prefix on either side. The new method rebuilds that normalize-and-compare logic and only adds a second candidate, the EMAIL parameter. It could have been written as `self == email or (self.EMAIL is not None and vCalAddress(self.EMAIL) == email)`. Small differences: the existing code uses lower() rather than casefold(), and strings containing CR or LF are not converted to an address. Changing the existing method itself to consider EMAIL would be wrong, because it must stay consistent with the hash; the shared part is the address comparison.",
+  "question": "Is there already a way to check whether a calendar address matches a given email string, ignoring case and an optional mailto: prefix?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 10211,
+  "duration_api_ms": 10166,
+  "total_cost_usd": 0.11983740000000001,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 11807,
+   "cache_read_input_tokens": 11327,
+   "output_tokens": 1155,
+   "output_tokens_details": {
+    "thinking_tokens": 239
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 11807,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 867,
+     "cache_read_input_tokens": 6765,
+     "cache_creation_input_tokens": 9604,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9604
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":true,\"reason\":\"I could not refute the claim. `vCalAddress.__eq__` is in the same class. It compares `self.email.lower()` with the other address's `email.lower()`, and `email` strips an optional `mailto:` prefix in any case. It also accepts plain strings by converting them to `vCalAddress`. Its docstring says it supports matching such as `my_email in event.attendees`. `has_email` does the same case-insensitive, prefix-insensitive comparison by hand, with `casefold().removeprefix(\\\"mailto:\\\")` on both sides, and only adds the EMAIL parameter as a second candidate.\\n\\nNone of the exceptions apply:\\n- The shared part is a domain rule about calendar address equality, not a generic idiom.\\n- There is no layering barrier, because both methods are in one class.\\n- `has_email` neither replaces `__eq__` nor calls it.\\n\\n`self == email or (self.EMAIL is not None and vCalAddress(self.EMAIL) == email)` would give the documented behaviour.\\n\\nThe remaining differences are edge cases:\\n- `casefold` and `lower` differ only for unusual non-ASCII characters such as \u00df. Having `has_email` disagree with `==` there is a drawback of the duplication, not a documented goal.\\n- If `email` contains CR or LF, `__eq__` returns `NotImplemented`, and Python falls back to a plain string comparison, which is False for a valid address.\\n- An EMAIL parameter containing CR or LF would raise an error when converted, but that is malformed data and easy to guard against.\\n\\n`has_email` is still needed as a method because of the EMAIL candidate, but its comparison should have reused the existing equality, or the `email` property behind it.\"}",
+  "structured_output": {
+   "claim_holds": true,
+   "reason": "I could not refute the claim. `vCalAddress.__eq__` is in the same class. It compares `self.email.lower()` with the other address's `email.lower()`, and `email` strips an optional `mailto:` prefix in any case. It also accepts plain strings by converting them to `vCalAddress`. Its docstring says it supports matching such as `my_email in event.attendees`. `has_email` does the same case-insensitive, prefix-insensitive comparison by hand, with `casefold().removeprefix(\"mailto:\")` on both sides, and only adds the EMAIL parameter as a second candidate.\n\nNone of the exceptions apply:\n- The shared part is a domain rule about calendar address equality, not a generic idiom.\n- There is no layering barrier, because both methods are in one class.\n- `has_email` neither replaces `__eq__` nor calls it.\n\n`self == email or (self.EMAIL is not None and vCalAddress(self.EMAIL) == email)` would give the documented behaviour.\n\nThe remaining differences are edge cases:\n- `casefold` and `lower` differ only for unusual non-ASCII characters such as \u00df. Having `has_email` disagree with `==` there is a drawback of the duplication, not a documented goal.\n- If `email` contains CR or LF, `__eq__` returns `NotImplemented`, and Python falls back to a plain string comparison, which is False for a valid address.\n- An EMAIL parameter containing CR or LF would raise an error when converted, but that is malformed data and easy to guard against.\n\n`has_email` is still needed as a method because of the EMAIL candidate, but its comparison should have reused the existing equality, or the `email` property behind it."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-2057/src/icalendar/prop/cal_address.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "mailto:|\\.email\\b|casefold",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-2057/src/icalendar",
+    "glob": "*.py",
+    "output_mode": "content",
+    "head_limit": 80
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": true,
+    "reason": "I could not refute the claim. `vCalAddress.__eq__` is in the same class. It compares `self.email.lower()` with the other address's `email.lower()`, and `email` strips an optional `mailto:` prefix in any case. It also accepts plain strings by converting them to `vCalAddress`. Its docstring says it supports matching such as `my_email in event.attendees`. `has_email` does the same case-insensitive, prefix-insensitive comparison by hand, with `casefold().removeprefix(\"mailto:\")` on both sides, and only adds the EMAIL parameter as a second candidate.\n\nNone of the exceptions apply:\n- The shared part is a domain rule about calendar address equality, not a generic idiom.\n- There is no layering barrier, because both methods are in one class.\n- `has_email` neither replaces `__eq__` nor calls it.\n\n`self == email or (self.EMAIL is not None and vCalAddress(self.EMAIL) == email)` would give the documented behaviour.\n\nThe remaining differences are edge cases:\n- `casefold` and `lower` differ only for unusual non-ASCII characters such as \u00df. Having `has_email` disagree with `==` there is a drawback of the duplication, not a documented goal.\n- If `email` contains CR or LF, `__eq__` returns `NotImplemented`, and Python falls back to a plain string comparison, which is False for a valid address.\n- An EMAIL parameter containing CR or LF would raise an error when converted, but that is malformed data and easy to guard against.\n\n`has_email` is still needed as a method because of the EMAIL candidate, but its comparison should have reused the existing equality, or the `email` property behind it."
+   }
+  }
+ ],
+ "seconds": 10.8
+}

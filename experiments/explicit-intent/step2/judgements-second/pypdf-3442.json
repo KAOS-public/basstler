@@ -1,0 +1,75 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 3969,
+  "duration_api_ms": 3929,
+  "total_cost_usd": 0.0653444,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 7137,
+   "cache_read_input_tokens": 11162,
+   "output_tokens": 300,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7137,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 53,
+     "cache_read_input_tokens": 6509,
+     "cache_creation_input_tokens": 5281,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5281
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"findings\":[]}",
+  "structured_output": {
+   "findings": []
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "named_dest|_cache\\b|cached_property|lru_cache",
+    "path": "pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def _?get_named_dest|def named_dest",
+    "path": "pypdf",
+    "output_mode": "content",
+    "-A": 75
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "findings": []
+   }
+  }
+ ],
+ "seconds": 4.5
+}

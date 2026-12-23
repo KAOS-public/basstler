@@ -1,0 +1,203 @@
+{
+ "summary": {
+  "pull requests judged": 50,
+  "drawn at random to find them": 260,
+  "claims made per pass": {
+   "refutations": 22,
+   "refutations-second": 15
+  },
+  "pull requests with a rebuild": [
+   "basstler-413",
+   "icalendar-1472",
+   "icalendar-1615",
+   "icalendar-2057",
+   "packaging-1267",
+   "packaging-1473",
+   "pypdf-4138",
+   "sqlfluff-9606"
+  ],
+  "share": [
+   0.16,
+   [
+    0.083,
+    0.285
+   ]
+  ],
+  "share of all drawn": [
+   0.031,
+   [
+    0.016,
+    0.06
+   ]
+  ],
+  "with the existing code in another file": [
+   "basstler-413",
+   "icalendar-1472",
+   "packaging-1267",
+   "sqlfluff-9606"
+  ],
+  "share in another file": [
+   0.08,
+   [
+    0.032,
+    0.188
+   ]
+  ],
+  "found by each pass": {
+   "refutations": 7,
+   "refutations-second": 6
+  },
+  "found by both": 5,
+  "estimate with those both passes missed (Lincoln-Petersen)": 8.4
+ },
+ "findings": [
+  {
+   "pull request": "basstler-413",
+   "question": "Is there already a way to ask a remote which of some named branches it has, while telling a missing branch apart from an unreadable remote?",
+   "added": "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.drop_stale_tracking_reference",
+   "existing": "packages/stack/src/basstler/stack/checkout.py::CurrentCheckout.published_branches",
+   "passes": [
+    "refutations",
+    "refutations-second"
+   ],
+   "rebuilt": true,
+   "part": "part",
+   "where": "another file",
+   "note": "8 lines ask git whether a remote has a branch"
+  },
+  {
+   "pull request": "icalendar-1450",
+   "question": "Is there already a method that splits a content line into name, parameters and value, which could be told to leave the value escaped?",
+   "added": "src/icalendar/parser/content_line.py::Contentline.raw_parts",
+   "existing": "src/icalendar/parser/content_line.py::Contentline.parts",
+   "passes": [
+    "refutations"
+   ],
+   "rebuilt": false,
+   "part": "",
+   "where": "",
+   "note": "an extraction: after the pull request the old method calls the new one"
+  },
+  {
+   "pull request": "icalendar-1472",
+   "question": "Is there already a helper that splits a string at a separator while ignoring any separator inside double quotes?",
+   "added": "src/icalendar/parser/content_line.py::Contentline.value_separator_index",
+   "existing": "src/icalendar/parser/parameter.py::q_split",
+   "passes": [
+    "refutations",
+    "refutations-second"
+   ],
+   "rebuilt": true,
+   "part": "whole",
+   "where": "another file",
+   "note": "finds the first colon outside quotes"
+  },
+  {
+   "pull request": "icalendar-1615",
+   "question": "Can I add validation to a single-valued string property and still reuse its standard set behaviour?",
+   "added": "src/icalendar/cal/alarm.py::Alarm.ACTION",
+   "existing": "src/icalendar/attr.py::single_string_property",
+   "passes": [
+    "refutations"
+   ],
+   "rebuilt": true,
+   "part": "part",
+   "where": "another file",
+   "note": "3 lines; the old definition of the same property already used it, so the author knew it"
+  },
+  {
+   "pull request": "icalendar-2057",
+   "question": "Is there already a way to compare a calendar user's address with an email string while ignoring case and the mailto: prefix?",
+   "added": "src/icalendar/prop/cal_address.py::vCalAddress.has_email",
+   "existing": "src/icalendar/prop/cal_address.py::vCalAddress.__eq__",
+   "passes": [
+    "refutations",
+    "refutations-second"
+   ],
+   "rebuilt": true,
+   "part": "whole",
+   "where": "same class",
+   "note": "compares an address ignoring case and mailto:"
+  },
+  {
+   "pull request": "packaging-1267",
+   "question": "Is there already a helper that applies the pre-release policy to an iterable of items that have already matched?",
+   "added": "src/packaging/ranges.py::VersionRange._filter_with_admission",
+   "existing": "src/packaging/specifiers.py::_apply_prereleases_filter",
+   "passes": [
+    "refutations",
+    "refutations-second"
+   ],
+   "rebuilt": true,
+   "part": "part",
+   "where": "another file",
+   "note": "three branches of the pre-release policy, near copy"
+  },
+  {
+   "pull request": "packaging-1267",
+   "question": "Do we already have a function that resolves the effective pre-release policy from the configured and autodetected values?",
+   "added": "src/packaging/ranges.py::VersionRange._combined_policy",
+   "existing": "src/packaging/_ranges.py::resolve_prereleases",
+   "passes": [
+    "refutations",
+    "refutations-second"
+   ],
+   "rebuilt": true,
+   "part": "whole",
+   "where": "another file",
+   "note": "same three-way rule"
+  },
+  {
+   "pull request": "packaging-1473",
+   "question": "Is there already a method that says whether one range is contained in another, including the arbitrary-string admission case?",
+   "added": "src/packaging/ranges.py::VersionRange.relation",
+   "existing": "src/packaging/ranges.py::VersionRange.is_subset",
+   "passes": [
+    "refutations"
+   ],
+   "rebuilt": true,
+   "part": "part",
+   "where": "same class",
+   "note": "4 lines spell out the slow path"
+  },
+  {
+   "pull request": "sqlfluff-9606",
+   "question": "Is there already something that raises the maximum-node-count error when a node total goes over the configured limit?",
+   "added": "src/sqlfluff/core/parser/rust_parser.py::RustParser.parse_lazy",
+   "existing": "src/sqlfluff/core/parser/context.py::ParseContext.increment_parse_nodes",
+   "passes": [
+    "refutations"
+   ],
+   "rebuilt": true,
+   "part": "part",
+   "where": "another file",
+   "note": "limit check and its error text"
+  },
+  {
+   "pull request": "pypdf-4138",
+   "question": "Is there already a helper that fetches a resources entry from a PDF object and falls back to an empty dictionary, with a warning, when it is missing or not a dictionary?",
+   "added": "pypdf/_page.py::_get_font_resources",
+   "existing": "pypdf/_page.py::_get_page_resources",
+   "passes": [
+    "refutations-second"
+   ],
+   "rebuilt": true,
+   "part": "whole",
+   "where": "same file",
+   "note": "same steps for another key; needs three parameters"
+  },
+  {
+   "pull request": "sqlfluff-9606",
+   "question": "Is there already a helper that splits a tuple of segments into leading non-code, the code portion and trailing non-code?",
+   "added": "src/sqlfluff/core/parser/rust_parser.py::RustParser.parse_lazy",
+   "existing": "src/sqlfluff/core/parser/helpers.py::trim_non_code_segments",
+   "passes": [
+    "refutations-second"
+   ],
+   "rebuilt": true,
+   "part": "part",
+   "where": "another file",
+   "note": "two loops that find where code starts and ends"
+  }
+ ]
+}

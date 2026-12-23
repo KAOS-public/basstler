@@ -1,0 +1,123 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 10315,
+  "duration_api_ms": 10262,
+  "total_cost_usd": 0.29543660000000005,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 33740,
+   "cache_read_input_tokens": 13003,
+   "output_tokens": 1145,
+   "output_tokens_details": {
+    "thinking_tokens": 66
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 33740,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 769,
+     "cache_read_input_tokens": 8350,
+     "cache_creation_input_tokens": 30043,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 30043
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"findings\":[{\"added\":\"pypdf/_cmap.py::_parse_encoding_from_embedded_font\",\"existing\":\"pypdf/_cmap.py::_derive_character_map_from_font_file\",\"rating\":\"moved\",\"reason\":\"The old function has the same sha256 digest check, per-stream cache and almost the same docstring. The new one is its renamed replacement, returning a code-to-character dict, and it also absorbs the /FontFile and /FontFile3 handler selection and fontTools warning that were inline in _parse_to_unicode.\",\"question\":\"Is there already a function that parses an embedded font program once and caches the resulting character mapping on its stream, keyed by a digest of the data?\"},{\"added\":\"pypdf/_cmap.py::_derive_encoding_from_cff_type1_font_file\",\"existing\":\"pypdf/_cmap.py::_derive_character_map_from_cff_type1_font_file\",\"rating\":\"moved\",\"reason\":\"The body is the same: decompile with CFFFontSet, skip string encodings and .notdef, and map glyph names to unicode. Only the output changed, from filling map_dict and int_entry to returning a dict keyed by character code, so this is the old function renamed and refactored.\",\"question\":\"Is there already a function that reads the built-in encoding of a CFF Type1 font program and maps its character codes to unicode?\"},{\"added\":\"pypdf/_cmap.py::_derive_encoding_from_type1_font_file\",\"existing\":\"pypdf/_cmap.py::_derive_character_map_from_type1_font_file\",\"rating\":\"moved\",\"reason\":\"Both parse the 'dup <code> /<glyph> put' lines after /Encoding in the clear-text part of a Type1 font and map glyph names to unicode. The new version is the old one renamed, with stricter line and range checks and a dict keyed by character code as its result.\",\"question\":\"Is there already a function that parses the /Encoding section of a plain Type1 font program into a mapping from character codes to unicode?\"}]}",
+  "structured_output": {
+   "findings": [
+    {
+     "added": "pypdf/_cmap.py::_parse_encoding_from_embedded_font",
+     "existing": "pypdf/_cmap.py::_derive_character_map_from_font_file",
+     "rating": "moved",
+     "reason": "The old function has the same sha256 digest check, per-stream cache and almost the same docstring. The new one is its renamed replacement, returning a code-to-character dict, and it also absorbs the /FontFile and /FontFile3 handler selection and fontTools warning that were inline in _parse_to_unicode.",
+     "question": "Is there already a function that parses an embedded font program once and caches the resulting character mapping on its stream, keyed by a digest of the data?"
+    },
+    {
+     "added": "pypdf/_cmap.py::_derive_encoding_from_cff_type1_font_file",
+     "existing": "pypdf/_cmap.py::_derive_character_map_from_cff_type1_font_file",
+     "rating": "moved",
+     "reason": "The body is the same: decompile with CFFFontSet, skip string encodings and .notdef, and map glyph names to unicode. Only the output changed, from filling map_dict and int_entry to returning a dict keyed by character code, so this is the old function renamed and refactored.",
+     "question": "Is there already a function that reads the built-in encoding of a CFF Type1 font program and maps its character codes to unicode?"
+    },
+    {
+     "added": "pypdf/_cmap.py::_derive_encoding_from_type1_font_file",
+     "existing": "pypdf/_cmap.py::_derive_character_map_from_type1_font_file",
+     "rating": "moved",
+     "reason": "Both parse the 'dup <code> /<glyph> put' lines after /Encoding in the clear-text part of a Type1 font and map glyph names to unicode. The new version is the old one renamed, with stricter line and range checks and a dict keyed by character code as its result.",
+     "question": "Is there already a function that parses the /Encoding section of a plain Type1 font program into a mapping from character codes to unicode?"
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "FontFile|eexec|cffLib|CFFFontSet|_glyph_name_to_unicode|_type1_alternative|sha256|adobe_glyphs|_font_file_encoding",
+    "path": "pypdf",
+    "output_mode": "content",
+    "glob": "!_codecs/adobe_glyphs.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4392/pypdf/_cmap.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4392/pypdf/generic/_font.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "findings": [
+     {
+      "added": "pypdf/_cmap.py::_parse_encoding_from_embedded_font",
+      "existing": "pypdf/_cmap.py::_derive_character_map_from_font_file",
+      "rating": "moved",
+      "reason": "The old function has the same sha256 digest check, per-stream cache and almost the same docstring. The new one is its renamed replacement, returning a code-to-character dict, and it also absorbs the /FontFile and /FontFile3 handler selection and fontTools warning that were inline in _parse_to_unicode.",
+      "question": "Is there already a function that parses an embedded font program once and caches the resulting character mapping on its stream, keyed by a digest of the data?"
+     },
+     {
+      "added": "pypdf/_cmap.py::_derive_encoding_from_cff_type1_font_file",
+      "existing": "pypdf/_cmap.py::_derive_character_map_from_cff_type1_font_file",
+      "rating": "moved",
+      "reason": "The body is the same: decompile with CFFFontSet, skip string encodings and .notdef, and map glyph names to unicode. Only the output changed, from filling map_dict and int_entry to returning a dict keyed by character code, so this is the old function renamed and refactored.",
+      "question": "Is there already a function that reads the built-in encoding of a CFF Type1 font program and maps its character codes to unicode?"
+     },
+     {
+      "added": "pypdf/_cmap.py::_derive_encoding_from_type1_font_file",
+      "existing": "pypdf/_cmap.py::_derive_character_map_from_type1_font_file",
+      "rating": "moved",
+      "reason": "Both parse the 'dup <code> /<glyph> put' lines after /Encoding in the clear-text part of a Type1 font and map glyph names to unicode. The new version is the old one renamed, with stricter line and range checks and a dict keyed by character code as its result.",
+      "question": "Is there already a function that parses the /Encoding section of a plain Type1 font program into a mapping from character codes to unicode?"
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 10.8
+}

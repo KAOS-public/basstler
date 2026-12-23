@@ -1,0 +1,93 @@
+{
+ "finding": {
+  "added": "src/icalendar/cal/alarm.py::Alarm.ACTION",
+  "existing": "src/icalendar/attr.py::single_string_property",
+  "rating": "nearly",
+  "reason": "After the AUDIO attachment check, the setter pops ACTION and adds the new value unless it is None, which is what the `fset` from `single_string_property` does. That was the previous definition of `ACTION`, so the new setter could have run its check and then called that `fset`, as `single_string_enum_property` does. The overlap is small, about three lines.",
+  "question": "Can I add validation to a single-valued string property and still reuse its standard set behaviour?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 9582,
+  "duration_api_ms": 9540,
+  "total_cost_usd": 0.0903466,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 8218,
+   "cache_read_input_tokens": 10933,
+   "output_tokens": 1120,
+   "output_tokens_details": {
+    "thinking_tokens": 290
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8218,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 712,
+     "cache_read_input_tokens": 6371,
+     "cache_creation_input_tokens": 6409,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6409
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":true,\"reason\":\"I could not refute the claim, though the overlap is small. Before the PR, `Alarm.ACTION` was `single_string_property(\\\"ACTION\\\", ...)` (alarm.py:343), and that function is already imported there. With no aliases, its `fset` pops \\\"ACTION\\\" and then adds the value if it is not None (attr.py:519-532). The last three lines of the new setter do exactly the same. The only new behaviour is the AUDIO attachment check, which could run first and then delegate to the base property's `fset`. The project already wraps properties this way: `single_string_enum_property` calls `prop.fset` (attr.py:1285-1304), and `_make_repeat_property` reuses `_base.fset` and `_base.fdel` (attr.py:1327-1355). Delegating would keep the behaviour the PR wanted, and there is no layering barrier. The PR adds validation to one property and does not replace the shared factory. The main counterargument is that only about three simple lines are duplicated, but they are the factory's own set semantics for this same property, not just a generic idiom.\"}",
+  "structured_output": {
+   "claim_holds": true,
+   "reason": "I could not refute the claim, though the overlap is small. Before the PR, `Alarm.ACTION` was `single_string_property(\"ACTION\", ...)` (alarm.py:343), and that function is already imported there. With no aliases, its `fset` pops \"ACTION\" and then adds the value if it is not None (attr.py:519-532). The last three lines of the new setter do exactly the same. The only new behaviour is the AUDIO attachment check, which could run first and then delegate to the base property's `fset`. The project already wraps properties this way: `single_string_enum_property` calls `prop.fset` (attr.py:1285-1304), and `_make_repeat_property` reuses `_base.fset` and `_base.fdel` (attr.py:1327-1355). Delegating would keep the behaviour the PR wanted, and there is no layering barrier. The PR adds validation to one property and does not replace the shared factory. The main counterargument is that only about three simple lines are duplicated, but they are the factory's own set semantics for this same property, not just a generic idiom."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def single_string_property|def single_string_enum_property|single_string_enum_property\\(|\\.fset|\\.fget",
+    "path": "src",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "ACTION|^from|^import|single_string|attachments",
+    "path": "src/icalendar/cal/alarm.py",
+    "output_mode": "content",
+    "-A": 12
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def single_string_(enum_)?property",
+    "path": "src/icalendar/attr.py",
+    "output_mode": "content",
+    "-A": 75
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": true,
+    "reason": "I could not refute the claim, though the overlap is small. Before the PR, `Alarm.ACTION` was `single_string_property(\"ACTION\", ...)` (alarm.py:343), and that function is already imported there. With no aliases, its `fset` pops \"ACTION\" and then adds the value if it is not None (attr.py:519-532). The last three lines of the new setter do exactly the same. The only new behaviour is the AUDIO attachment check, which could run first and then delegate to the base property's `fset`. The project already wraps properties this way: `single_string_enum_property` calls `prop.fset` (attr.py:1285-1304), and `_make_repeat_property` reuses `_base.fset` and `_base.fdel` (attr.py:1327-1355). Delegating would keep the behaviour the PR wanted, and there is no layering barrier. The PR adds validation to one property and does not replace the shared factory. The main counterargument is that only about three simple lines are duplicated, but they are the factory's own set semantics for this same property, not just a generic idiom."
+   }
+  }
+ ],
+ "seconds": 10.1
+}

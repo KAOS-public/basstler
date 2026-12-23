@@ -1,0 +1,81 @@
+{
+ "finding": {
+  "added": "src/icalendar/parser/content_line.py::Contentline.raw_parts",
+  "existing": "src/icalendar/parser/content_line.py::Contentline.parts",
+  "rating": "nearly",
+  "reason": "raw_parts repeats the whole body of parts: the delimiter scan, name validation, parameter parsing and error wrapping. The only difference is that parts applies unescape_backslash to the value slice. A flag such as unescape=False, or a shared helper that parts wraps with unescape_backslash, would serve both.",
+  "question": "Is there already a method that splits a content line into name, parameters and value, which could be told to leave the value escaped?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 5427,
+  "duration_api_ms": 5376,
+  "total_cost_usd": 0.0851442,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 8774,
+   "cache_read_input_tokens": 11681,
+   "output_tokens": 630,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8774,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 389,
+     "cache_read_input_tokens": 7119,
+     "cache_creation_input_tokens": 6217,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6217
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":true,\"reason\":\"I could not refute the claim. Contentline.parts (content_line.py:163-235) and raw_parts are methods of the same class. Their bodies match line for line: the delimiter scan, the name validation, the parameter parsing and the ValueError wrapping. The one difference is the last assignment: parts returns unescape_backslash(self[value_split + 1:]) and raw_parts returns the bare slice. This is specific parsing logic, not a generic idiom. There is no layering barrier, and raw_parts does not replace parts, since its own docstring describes it as 'parts without the unescaping'. It also does not call parts. The raw value cannot be recovered from the output of parts, so a small change is needed: an unescape flag, or having parts call raw_parts and then unescape the value. Either would keep the verbatim UNKNOWN value behaviour and leave parts unchanged. Unescaping a string slice is not expected to raise ValueError, so error handling would not change either.\"}",
+  "structured_output": {
+   "claim_holds": true,
+   "reason": "I could not refute the claim. Contentline.parts (content_line.py:163-235) and raw_parts are methods of the same class. Their bodies match line for line: the delimiter scan, the name validation, the parameter parsing and the ValueError wrapping. The one difference is the last assignment: parts returns unescape_backslash(self[value_split + 1:]) and raw_parts returns the bare slice. This is specific parsing logic, not a generic idiom. There is no layering barrier, and raw_parts does not replace parts, since its own docstring describes it as 'parts without the unescaping'. It also does not call parts. The raw value cannot be recovered from the output of parts, so a small change is needed: an unescape flag, or having parts call raw_parts and then unescape the value. Either would keep the verbatim UNKNOWN value behaviour and leave parts unchanged. Unescaping a string slice is not expected to raise ValueError, so error handling would not change either."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1450/src/icalendar/parser/content_line.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\\.parts\\(|raw_parts|raw_value|splitting",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1450/src",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": true,
+    "reason": "I could not refute the claim. Contentline.parts (content_line.py:163-235) and raw_parts are methods of the same class. Their bodies match line for line: the delimiter scan, the name validation, the parameter parsing and the ValueError wrapping. The one difference is the last assignment: parts returns unescape_backslash(self[value_split + 1:]) and raw_parts returns the bare slice. This is specific parsing logic, not a generic idiom. There is no layering barrier, and raw_parts does not replace parts, since its own docstring describes it as 'parts without the unescaping'. It also does not call parts. The raw value cannot be recovered from the output of parts, so a small change is needed: an unescape flag, or having parts call raw_parts and then unescape the value. Either would keep the verbatim UNKNOWN value behaviour and leave parts unchanged. Unescaping a string slice is not expected to raise ValueError, so error handling would not change either."
+   }
+  }
+ ],
+ "seconds": 6.0
+}

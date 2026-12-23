@@ -1,0 +1,118 @@
+{
+ "finding": {
+  "added": "pypdf/_page.py::_get_font_resources",
+  "existing": "pypdf/_page.py::_get_page_resources",
+  "rating": "nearly",
+  "reason": "Both look up one entry of a PDF dictionary, return an empty DictionaryObject if it is missing or null, log a '... are not a dictionary' warning and return an empty DictionaryObject if it has the wrong type, and otherwise return the entry. They differ only in the key (/Resources or /Font), the label in the warning, and the lookup (get_inherited or get plus get_object). Parameters for the key and label, with the lookup adjusted or the validation part split out, would let both share the code.",
+  "question": "Is there already a helper that fetches a resources entry from a PDF object and falls back to an empty dictionary, with a warning, when it is missing or not a dictionary?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 14743,
+  "duration_api_ms": 14688,
+  "total_cost_usd": 0.1258922,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 11035,
+   "cache_read_input_tokens": 20041,
+   "output_tokens": 1679,
+   "output_tokens_details": {
+    "thinking_tokens": 324
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 11035,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 856,
+     "cache_read_input_tokens": 9014,
+     "cache_creation_input_tokens": 6583,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6583
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":true,\"reason\":\"I could not refute the claim, though it is a judgement call because the shared logic is short. `_get_page_resources` (pypdf/_page.py:102-114) is a module-level helper in the same file, so there is no layering or privacy obstacle. Its body follows the same steps as the new function: look up one key, return an empty DictionaryObject if null or missing, log \\\"... are not a dictionary\\\" and return an empty DictionaryObject if the type is wrong, otherwise return the value. The new function does not call it and does not replace it; it handles the next level down, /Font inside /Resources.\\n\\nThe differences are the key, the warning label and the lookup. `get_inherited` returns `current[key]`, or the default when there is no /Parent. A normal resources dictionary has no /Parent, so the lookup would give the same result as `get` plus `get_object`. The one catch is that the font-collecting loop at line 2088 uses a plain `{}` default, which has no `get_inherited`. Moving the null/type/warning part into a small helper that takes the value and a label avoids this and keeps both warning texts and all the behaviour the pull request wanted.\\n\\nThe strongest counter-argument is that this is only a common validate-and-warn idiom, also written inline for XObject at line 680. However, the XObject code returns an empty list, while these two helpers share the exact same fallback contract and are near copies, so a small refactor to share the code is reasonable.\"}",
+  "structured_output": {
+   "claim_holds": true,
+   "reason": "I could not refute the claim, though it is a judgement call because the shared logic is short. `_get_page_resources` (pypdf/_page.py:102-114) is a module-level helper in the same file, so there is no layering or privacy obstacle. Its body follows the same steps as the new function: look up one key, return an empty DictionaryObject if null or missing, log \"... are not a dictionary\" and return an empty DictionaryObject if the type is wrong, otherwise return the value. The new function does not call it and does not replace it; it handles the next level down, /Font inside /Resources.\n\nThe differences are the key, the warning label and the lookup. `get_inherited` returns `current[key]`, or the default when there is no /Parent. A normal resources dictionary has no /Parent, so the lookup would give the same result as `get` plus `get_object`. The one catch is that the font-collecting loop at line 2088 uses a plain `{}` default, which has no `get_inherited`. Moving the null/type/warning part into a small helper that takes the value and a label avoids this and keeps both warning texts and all the behaviour the pull request wanted.\n\nThe strongest counter-argument is that this is only a common validate-and-warn idiom, also written inline for XObject at line 680. However, the XObject code returns an empty list, while these two helpers share the exact same fallback contract and are near copies, so a small refactor to share the code is reasonable."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_get_page_resources|RES\\.FONT\\b|not a dictionary|get_inherited|def is_null_or_none",
+    "path": "pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def _get_page_resources",
+    "path": "pypdf/_page.py",
+    "output_mode": "content",
+    "-B": 30,
+    "-A": 40
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4138/pypdf/_page.py",
+    "offset": 655,
+    "limit": 60
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4138/pypdf/_page.py",
+    "offset": 1860,
+    "limit": 80
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/pypdf-4138/pypdf/generic/_data_structures.py",
+    "offset": 435,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "/Font\"|PG\\.RESOURCES",
+    "path": "pypdf/_page.py",
+    "output_mode": "content",
+    "-C": 6
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": true,
+    "reason": "I could not refute the claim, though it is a judgement call because the shared logic is short. `_get_page_resources` (pypdf/_page.py:102-114) is a module-level helper in the same file, so there is no layering or privacy obstacle. Its body follows the same steps as the new function: look up one key, return an empty DictionaryObject if null or missing, log \"... are not a dictionary\" and return an empty DictionaryObject if the type is wrong, otherwise return the value. The new function does not call it and does not replace it; it handles the next level down, /Font inside /Resources.\n\nThe differences are the key, the warning label and the lookup. `get_inherited` returns `current[key]`, or the default when there is no /Parent. A normal resources dictionary has no /Parent, so the lookup would give the same result as `get` plus `get_object`. The one catch is that the font-collecting loop at line 2088 uses a plain `{}` default, which has no `get_inherited`. Moving the null/type/warning part into a small helper that takes the value and a label avoids this and keeps both warning texts and all the behaviour the pull request wanted.\n\nThe strongest counter-argument is that this is only a common validate-and-warn idiom, also written inline for XObject at line 680. However, the XObject code returns an empty list, while these two helpers share the exact same fallback contract and are near copies, so a small refactor to share the code is reasonable."
+   }
+  }
+ ],
+ "seconds": 15.2
+}

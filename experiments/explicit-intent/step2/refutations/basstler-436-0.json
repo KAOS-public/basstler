@@ -1,0 +1,93 @@
+{
+ "finding": {
+  "added": "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.remove_merge_workflow",
+  "existing": "packages/hub/src/basstler/plan_site/publication.py::PlanSitePublication.rebuild",
+  "rating": "nearly",
+  "reason": "The `if head_tip is not None: delete` then `attempt_create` block, with both pushes wrapped in `raise_if_refused`, repeats `rebuild`, which replaces a branch with one commit on top of a parent. `rebuild` only adds a workflow file and records it in a report. It would need to take the files or removed paths instead, and make the report optional.",
+  "question": "Is there already a helper that replaces a remote branch with a single new commit on a given parent and raises if a push is refused?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 13060,
+  "duration_api_ms": 13010,
+  "total_cost_usd": 0.1176166,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 10984,
+   "cache_read_input_tokens": 22303,
+   "output_tokens": 1263,
+   "output_tokens_details": {
+    "thinking_tokens": 242
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 10984,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 749,
+     "cache_read_input_tokens": 10762,
+     "cache_creation_input_tokens": 4784,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4784
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The overlap is real but small: delete the branch if it exists, then attempt_create, with each push wrapped in raise_if_refused. That is about four lines, and the shared work already sits in RemoteBranch.delete, attempt_create and raise_if_refused, which the new code calls.\\n\\n`rebuild` (publication.py:540-565) does a different job. It takes a PlanSiteWorkflow, commits that workflow's text and records the location in report.written. The new method adds no file, has no workflow object and no report, and needs a removed_paths argument that attempt_create does not have before this PR. Reuse would mean replacing the workflow parameter with files and removed paths and making the report optional, which rewrites most of the signature and leaves only the small delete/create idiom.\\n\\n`rebuild` has one caller, write_merge_workflow (line 714), which installs the merge workflow. The PR branch is named remove-plan-site-merge-workflow, and the new docstring speaks of a workflow \\\"an earlier release put\\\" on the default branch. So the PR appears to retire that install path and put this removal in its place, leaving `rebuild` with no other user. I infer this from the pre-merge source and the PR name, since the full diff is not available. On that reading the new code replaces the old path, and a careful maintainer would not generalise a helper whose only caller is going away.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The overlap is real but small: delete the branch if it exists, then attempt_create, with each push wrapped in raise_if_refused. That is about four lines, and the shared work already sits in RemoteBranch.delete, attempt_create and raise_if_refused, which the new code calls.\n\n`rebuild` (publication.py:540-565) does a different job. It takes a PlanSiteWorkflow, commits that workflow's text and records the location in report.written. The new method adds no file, has no workflow object and no report, and needs a removed_paths argument that attempt_create does not have before this PR. Reuse would mean replacing the workflow parameter with files and removed paths and making the report optional, which rewrites most of the signature and leaves only the small delete/create idiom.\n\n`rebuild` has one caller, write_merge_workflow (line 714), which installs the merge workflow. The PR branch is named remove-plan-site-merge-workflow, and the new docstring speaks of a workflow \"an earlier release put\" on the default branch. So the PR appears to retire that install path and put this removal in its place, leaving `rebuild` with no other user. I infer this from the pre-merge source and the PR name, since the full diff is not available. On that reading the new code replaces the old path, and a careful maintainer would not generalise a helper whose only caller is going away."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def |^class |rebuild\\(|attempt_create|raise_if_refused",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-436/packages/hub/src/basstler/plan_site/publication.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def attempt_create|\\.rebuild\\(|removed_paths|\\.attempt_create\\(",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-436/packages",
+    "output_mode": "content",
+    "-A": 12,
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-436/packages/hub/src/basstler/plan_site/publication.py",
+    "offset": 500,
+    "limit": 305
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The overlap is real but small: delete the branch if it exists, then attempt_create, with each push wrapped in raise_if_refused. That is about four lines, and the shared work already sits in RemoteBranch.delete, attempt_create and raise_if_refused, which the new code calls.\n\n`rebuild` (publication.py:540-565) does a different job. It takes a PlanSiteWorkflow, commits that workflow's text and records the location in report.written. The new method adds no file, has no workflow object and no report, and needs a removed_paths argument that attempt_create does not have before this PR. Reuse would mean replacing the workflow parameter with files and removed paths and making the report optional, which rewrites most of the signature and leaves only the small delete/create idiom.\n\n`rebuild` has one caller, write_merge_workflow (line 714), which installs the merge workflow. The PR branch is named remove-plan-site-merge-workflow, and the new docstring speaks of a workflow \"an earlier release put\" on the default branch. So the PR appears to retire that install path and put this removal in its place, leaving `rebuild` with no other user. I infer this from the pre-merge source and the PR name, since the full diff is not available. On that reading the new code replaces the old path, and a careful maintainer would not generalise a helper whose only caller is going away."
+   }
+  }
+ ],
+ "seconds": 13.5
+}

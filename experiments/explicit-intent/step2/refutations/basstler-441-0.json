@@ -1,0 +1,80 @@
+{
+ "finding": {
+  "added": "packages/hub/src/basstler/plan_site/local_server.py::LocalSiteRequestHandler.send_json",
+  "existing": "packages/hub/src/basstler/plan_site/local_server.py::LocalSiteRequestHandler.send_github_read",
+  "rating": "nearly",
+  "reason": "The end of send_github_read (json.dumps and encode, a 200 response, Content-Type application/json, Content-Length, end_headers, write) is line for line the body of send_json. It is inline there, so extracting it into a helper lets both share it. If the pull request itself made send_github_read call send_json, this is an extraction and not a duplicate; the pre-merge source cannot show that.",
+  "question": "Does the request handler already answer a request with a JSON body somewhere?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 8493,
+  "duration_api_ms": 8443,
+  "total_cost_usd": 0.086543,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 8549,
+   "cache_read_input_tokens": 10975,
+   "output_tokens": 797,
+   "output_tokens_details": {
+    "thinking_tokens": 175
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8549,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 614,
+     "cache_read_input_tokens": 6413,
+     "cache_creation_input_tokens": 6698,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6698
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The textual overlap is real: lines 406-411 of send_github_read match the body of send_json, with response.body in place of body. But the two functions do different jobs. send_github_read takes a PagePullRequestRead, answers 404 when it is None, calls server.github.attempt_get, maps failures to error statuses, and only then writes JSON. send_json writes an arbitrary object as a 200 JSON response. It could not call send_github_read, because that would require a GitHub read and has no way to accept a ready-made body. No small change fixes that: the only sensible reuse is to pull the tail out into a helper that send_github_read calls, and that helper is exactly send_json. The pre-merge project has no other JSON response helper in this handler that the pull request overlooked; send_page writes HTML with the build status added. The generic signature, the identical body and the same local name 'encoded' suggest send_json was extracted from send_github_read. The pre-merge source cannot confirm that send_github_read was switched to call it. If it was not, the leftover fault is that the old function was not refactored to use the new helper, not that the new code should have called the old function.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The textual overlap is real: lines 406-411 of send_github_read match the body of send_json, with response.body in place of body. But the two functions do different jobs. send_github_read takes a PagePullRequestRead, answers 404 when it is None, calls server.github.attempt_get, maps failures to error statuses, and only then writes JSON. send_json writes an arbitrary object as a 200 JSON response. It could not call send_github_read, because that would require a GitHub read and has no way to accept a ready-made body. No small change fixes that: the only sensible reuse is to pull the tail out into a helper that send_github_read calls, and that helper is exactly send_json. The pre-merge project has no other JSON response helper in this handler that the pull request overlooked; send_page writes HTML with the build status added. The generic signature, the identical body and the same local name 'encoded' suggest send_json was extracted from send_github_read. The pre-merge source cannot confirm that send_github_read was switched to call it. If it was not, the leftover fault is that the old function was not refactored to use the new helper, not that the new code should have called the old function."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-441/packages/hub/src/basstler/plan_site/local_server.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "send_github_read|send_json|application/json",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The textual overlap is real: lines 406-411 of send_github_read match the body of send_json, with response.body in place of body. But the two functions do different jobs. send_github_read takes a PagePullRequestRead, answers 404 when it is None, calls server.github.attempt_get, maps failures to error statuses, and only then writes JSON. send_json writes an arbitrary object as a 200 JSON response. It could not call send_github_read, because that would require a GitHub read and has no way to accept a ready-made body. No small change fixes that: the only sensible reuse is to pull the tail out into a helper that send_github_read calls, and that helper is exactly send_json. The pre-merge project has no other JSON response helper in this handler that the pull request overlooked; send_page writes HTML with the build status added. The generic signature, the identical body and the same local name 'encoded' suggest send_json was extracted from send_github_read. The pre-merge source cannot confirm that send_github_read was switched to call it. If it was not, the leftover fault is that the old function was not refactored to use the new helper, not that the new code should have called the old function."
+   }
+  }
+ ],
+ "seconds": 9.1
+}

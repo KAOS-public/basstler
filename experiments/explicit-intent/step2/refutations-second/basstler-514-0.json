@@ -1,0 +1,103 @@
+{
+ "finding": {
+  "added": "packages/core/src/basstler/suite_reads.py::SuiteRecord.write",
+  "existing": "packages/hub/src/basstler/plan_site/local_site.py::RecordedBuild.write",
+  "rating": "nearly",
+  "reason": "Both write json.dumps(self.to_json()) through TextFile to a '.partial' file in the given directory, then rename it over the final name, so an interrupted write never leaves a partial record. Only the file names differ: fixed locations for the build, derived from the suite's path here. The existing method is on a model in the hub package, which core cannot import, so sharing means moving the write-then-replace step into core (for example onto TextFile or the JSON model) with the destination path as a parameter.",
+  "question": "Is there already code that writes a JSON record to a temporary partial file and then renames it into place, so an interrupted write never leaves a half-written record?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 10931,
+  "duration_api_ms": 10878,
+  "total_cost_usd": 0.130221,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 12962,
+   "cache_read_input_tokens": 23305,
+   "output_tokens": 1092,
+   "output_tokens_details": {
+    "thinking_tokens": 95
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 12962,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 422,
+     "cache_read_input_tokens": 12276,
+     "cache_creation_input_tokens": 5248,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5248
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The mechanics do match: RecordedBuild.write (packages/hub/src/basstler/plan_site/local_site.py:176-183) writes json.dumps(self.to_json()) through TextFile to a partial file, then os.replace's it over the final one. But the new code could not reasonably have called it. It is an instance method on the plan site's build-state model (number, built_at), with destinations fixed by the hub's LocalBuildLocation constants. It lives in basstler-hub, which depends on basstler-core, so a call from core would invert the package dependency. A small change to the method would not fix that. Sharing would need a new abstraction in core, such as an atomic write on TextFile (which has only plain read and write today), with both callers moved onto it. What is common is the generic two-step idiom of writing a temporary file and renaming it. The records, naming schemes and purposes are different: one is a single overwritten current-build pointer, the other is one record per test suite. Extracting a core helper would be a reasonable optional refactor, but the project had no reusable function that the pull request overlooked.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The mechanics do match: RecordedBuild.write (packages/hub/src/basstler/plan_site/local_site.py:176-183) writes json.dumps(self.to_json()) through TextFile to a partial file, then os.replace's it over the final one. But the new code could not reasonably have called it. It is an instance method on the plan site's build-state model (number, built_at), with destinations fixed by the hub's LocalBuildLocation constants. It lives in basstler-hub, which depends on basstler-core, so a call from core would invert the package dependency. A small change to the method would not fix that. Sharing would need a new abstraction in core, such as an atomic write on TextFile (which has only plain read and write today), with both callers moved onto it. What is common is the generic two-step idiom of writing a temporary file and renaming it. The records, naming schemes and purposes are different: one is a single overwritten current-build pointer, the other is one record per test suite. Extracting a core helper would be a reasonable optional refactor, but the project had no reusable function that the pull request overlooked."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-514/packages/hub/src/basstler/plan_site/local_site.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\\.replace\\([a-z_.]+\\)|os\\.replace|class TextFile|\\.partial|PARTIAL|atomic",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/basstler-514/packages/core/src/basstler/text_file.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "basstler[-a-z]*",
+    "glob": "packages/{core,hub}/pyproject.toml",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "basstler\\.plan_site|LocalBuildLocation|RecordedBuild",
+    "glob": "*.{py,toml}",
+    "output_mode": "count"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The mechanics do match: RecordedBuild.write (packages/hub/src/basstler/plan_site/local_site.py:176-183) writes json.dumps(self.to_json()) through TextFile to a partial file, then os.replace's it over the final one. But the new code could not reasonably have called it. It is an instance method on the plan site's build-state model (number, built_at), with destinations fixed by the hub's LocalBuildLocation constants. It lives in basstler-hub, which depends on basstler-core, so a call from core would invert the package dependency. A small change to the method would not fix that. Sharing would need a new abstraction in core, such as an atomic write on TextFile (which has only plain read and write today), with both callers moved onto it. What is common is the generic two-step idiom of writing a temporary file and renaming it. The records, naming schemes and purposes are different: one is a single overwritten current-build pointer, the other is one record per test suite. Extracting a core helper would be a reasonable optional refactor, but the project had no reusable function that the pull request overlooked."
+   }
+  }
+ ],
+ "seconds": 11.4
+}

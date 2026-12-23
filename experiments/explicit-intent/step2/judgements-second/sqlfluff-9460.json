@@ -1,0 +1,73 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 4858,
+  "duration_api_ms": 4815,
+  "total_cost_usd": 0.1250944,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 14295,
+   "cache_read_input_tokens": 11092,
+   "output_tokens": 425,
+   "output_tokens_details": {
+    "thinking_tokens": 49
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 14295,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 103,
+     "cache_read_input_tokens": 6439,
+     "cache_creation_input_tokens": 12509,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 12509
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"findings\":[]}",
+  "structured_output": {
+   "findings": []
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "isupper\\(|islower\\(|ascii_upper|ascii_lower|def \\w*(upper|lower|case|capital)\\w*\\(|\\[A-Z\\]|\\[a-z\\]|A-Z",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9460",
+    "glob": "*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-9460/src/sqlfluff/rules/capitalisation/CP01.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "findings": []
+   }
+  }
+ ],
+ "seconds": 5.4
+}

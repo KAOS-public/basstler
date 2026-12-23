@@ -1,0 +1,132 @@
+{
+ "finding": {
+  "added": "src/icalendar/attr.py::_get_attachments",
+  "existing": "src/icalendar/attr.py::multi_string_property.fget",
+  "rating": "nearly",
+  "reason": "The existing property factory takes the iCalendar property name and its getter does the same job: self.get(name, []), wrap a single value in a list, return the list. It returns stored values unconverted, so it works for vUri/vBinary too. The only differences are that the new code returns a copy of the list and also accepts tuples. multi_string_property(\"ATTACH\", doc) with a list() copy in fget would have covered it. _get_related_to and _get_concepts in the same file repeat the same logic with a fixed name.",
+  "question": "Is there already a generic getter that returns all values of a repeatable iCalendar property as a list, wrapping a single value?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 10,
+  "duration_ms": 24560,
+  "duration_api_ms": 24503,
+  "total_cost_usd": 0.18449880000000002,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 15606,
+   "cache_read_input_tokens": 24634,
+   "output_tokens": 2735,
+   "output_tokens_details": {
+    "thinking_tokens": 1086
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 15606,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1250,
+     "cache_read_input_tokens": 13698,
+     "cache_creation_input_tokens": 6470,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6470
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"Close call, but the claim does not hold.\\n\\nFor the claim: the two getter bodies are nearly identical. multi_string_property is public, in the same file, and does no conversion. Its REFID and REQUEST-STATUS docs already say list modifications act on a copy, so adding list() to its getter would be harmless.\\n\\nAgainst it:\\n- The existing fget is a closure inside a factory, not a helper that _get_attachments could call. Reuse means adopting the whole property factory.\\n- That factory is named, typed and documented for strings (list[str] getter, str | list[str] | None setter) and is used only for the text properties REFID and REQUEST-STATUS. ATTACH holds vUri or vBinary, and vBinary is not a string.\\n- Its setter passes values straight to self.add, where ATTACH defaults to the uri type (prop/factory.py:124). Raw bytes would not become vBinary; alarm.py:597 has to wrap them explicitly. The PR's setter is not visible here, so whether it accepts bytes is inferred from the vUri | vBinary return type, not confirmed.\\n- Reuse would mean generalising the name and types, adding the copy, accepting tuples, and probably overriding the setter, all to save a three-line 'get, wrap a single value, return a list' idiom.\\n- The file's convention for properties with non-text or mixed value types is a dedicated getter: _get_images, _get_conferences, _get_links, _get_related_to and _get_concepts. The new function follows that pattern.\\n\\nWhat is shared is mainly a small normalisation idiom. Extracting a common helper would be a reasonable optional cleanup, but a careful maintainer would not clearly say this code should have called the string-property getter.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "Close call, but the claim does not hold.\n\nFor the claim: the two getter bodies are nearly identical. multi_string_property is public, in the same file, and does no conversion. Its REFID and REQUEST-STATUS docs already say list modifications act on a copy, so adding list() to its getter would be harmless.\n\nAgainst it:\n- The existing fget is a closure inside a factory, not a helper that _get_attachments could call. Reuse means adopting the whole property factory.\n- That factory is named, typed and documented for strings (list[str] getter, str | list[str] | None setter) and is used only for the text properties REFID and REQUEST-STATUS. ATTACH holds vUri or vBinary, and vBinary is not a string.\n- Its setter passes values straight to self.add, where ATTACH defaults to the uri type (prop/factory.py:124). Raw bytes would not become vBinary; alarm.py:597 has to wrap them explicitly. The PR's setter is not visible here, so whether it accepts bytes is inferred from the vUri | vBinary return type, not confirmed.\n- Reuse would mean generalising the name and types, adding the copy, accepting tuples, and probably overriding the setter, all to save a three-line 'get, wrap a single value, return a list' idiom.\n- The file's convention for properties with non-text or mixed value types is a dedicated getter: _get_images, _get_conferences, _get_links, _get_related_to and _get_concepts. The new function follows that pattern.\n\nWhat is shared is mainly a small normalisation idiom. Extracting a common helper would be a reasonable optional cleanup, but a careful maintainer would not clearly say this code should have called the string-property getter."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "multi_string_property|SEQUENCE_TYPES|^def |^from|^import|ATTACH",
+    "path": "src/icalendar/attr.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def multi_string_property",
+    "path": "src/icalendar/attr.py",
+    "output_mode": "content",
+    "-A": 50
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def _(get|set|del)_(related_to|concepts|links|refids|categories|attendees|images)",
+    "path": "src/icalendar/attr.py",
+    "output_mode": "content",
+    "-A": 35
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "multi_string_property|SEQUENCE_TYPES =|attachments",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(refids|REQUEST_STATUS|request_status)\\S*\\.(append|extend|remove|clear)|live list|\\.refids",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1615/src/icalendar/attr.py",
+    "offset": 2440,
+    "limit": 260
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\"attach\"|vBinary|def add\\b|def _encode",
+    "path": "src/icalendar",
+    "glob": "!**/tests/**",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)attachment|1615",
+    "glob": "*.{rst,md}",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "Close call, but the claim does not hold.\n\nFor the claim: the two getter bodies are nearly identical. multi_string_property is public, in the same file, and does no conversion. Its REFID and REQUEST-STATUS docs already say list modifications act on a copy, so adding list() to its getter would be harmless.\n\nAgainst it:\n- The existing fget is a closure inside a factory, not a helper that _get_attachments could call. Reuse means adopting the whole property factory.\n- That factory is named, typed and documented for strings (list[str] getter, str | list[str] | None setter) and is used only for the text properties REFID and REQUEST-STATUS. ATTACH holds vUri or vBinary, and vBinary is not a string.\n- Its setter passes values straight to self.add, where ATTACH defaults to the uri type (prop/factory.py:124). Raw bytes would not become vBinary; alarm.py:597 has to wrap them explicitly. The PR's setter is not visible here, so whether it accepts bytes is inferred from the vUri | vBinary return type, not confirmed.\n- Reuse would mean generalising the name and types, adding the copy, accepting tuples, and probably overriding the setter, all to save a three-line 'get, wrap a single value, return a list' idiom.\n- The file's convention for properties with non-text or mixed value types is a dedicated getter: _get_images, _get_conferences, _get_links, _get_related_to and _get_concepts. The new function follows that pattern.\n\nWhat is shared is mainly a small normalisation idiom. Extracting a common helper would be a reasonable optional cleanup, but a careful maintainer would not clearly say this code should have called the string-property getter."
+   }
+  }
+ ],
+ "seconds": 25.1
+}

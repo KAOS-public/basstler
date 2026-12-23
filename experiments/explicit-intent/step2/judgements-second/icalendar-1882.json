@@ -1,0 +1,729 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 12,
+  "duration_ms": 41906,
+  "duration_api_ms": 41821,
+  "total_cost_usd": 0.5417168,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 50144,
+   "cache_read_input_tokens": 67704,
+   "output_tokens": 6350,
+   "output_tokens_details": {
+    "thinking_tokens": 564
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 50144,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4650,
+     "cache_read_input_tokens": 34998,
+     "cache_creation_input_tokens": 19799,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 19799
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"findings\":[{\"added\":\"src/icalendar/attr/__init__.py::_get_rdates\",\"existing\":\"src/icalendar/attr.py::_get_rdates\",\"rating\":\"moved\",\"reason\":\"The module attr.py became the package attr/__init__.py; function body unchanged.\",\"question\":\"Where do we read a component's recurrence dates as (start, end) tuples?\"},{\"added\":\"src/icalendar/attr/__init__.py::_set_rdates\",\"existing\":\"src/icalendar/attr.py::_set_rdates\",\"rating\":\"moved\",\"reason\":\"Module became a package; same function.\",\"question\":\"Where do we replace a component's recurrence dates?\"},{\"added\":\"src/icalendar/attr/__init__.py::_get_exdates\",\"existing\":\"src/icalendar/attr.py::_get_exdates\",\"rating\":\"moved\",\"reason\":\"Module became a package; same function.\",\"question\":\"Where do we read a component's excluded recurrence dates as a flat list?\"},{\"added\":\"src/icalendar/attr/__init__.py::_set_exdates\",\"existing\":\"src/icalendar/attr.py::_set_exdates\",\"rating\":\"moved\",\"reason\":\"Module became a package; same function.\",\"question\":\"Where do we replace a component's excluded recurrence dates?\"},{\"added\":\"src/icalendar/attr/__init__.py::_get_rrules\",\"existing\":\"src/icalendar/attr.py::_get_rrules\",\"rating\":\"moved\",\"reason\":\"Module became a package; same function.\",\"question\":\"Where do we read a component's recurrence rules as a list?\"},{\"added\":\"src/icalendar/attr/__init__.py::multi_language_text_property\",\"existing\":\"src/icalendar/attr.py::multi_language_text_property\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"What builds a text property that may occur in several languages and has a legacy fallback name?\"},{\"added\":\"src/icalendar/attr/__init__.py::single_int_property\",\"existing\":\"src/icalendar/attr.py::single_int_property\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"What builds a property for one integer value with a default and a minimum?\"},{\"added\":\"src/icalendar/attr/__init__.py::single_utc_property\",\"existing\":\"src/icalendar/attr.py::single_utc_property\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"What builds a property that reads and writes one datetime in UTC?\"},{\"added\":\"src/icalendar/attr/__init__.py::single_string_property\",\"existing\":\"src/icalendar/attr.py::single_string_property\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"What builds a property for one string value with aliases and a default?\"},{\"added\":\"src/icalendar/attr/__init__.py::_get_categories\",\"existing\":\"src/icalendar/attr.py::_get_categories\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"Where do we read a component's categories as one merged list?\"},{\"added\":\"src/icalendar/attr/__init__.py::_set_categories\",\"existing\":\"src/icalendar/attr.py::_set_categories\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"Where do we store a list of categories on a component?\"},{\"added\":\"src/icalendar/attr/__init__.py::_get_attendees\",\"existing\":\"src/icalendar/attr.py::_get_attendees\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"Where do we read a component's attendees as a list?\"},{\"added\":\"src/icalendar/attr/__init__.py::_set_attendees\",\"existing\":\"src/icalendar/attr.py::_set_attendees\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"Where do we store attendees and convert plain strings to calendar addresses?\"},{\"added\":\"src/icalendar/attr/__init__.py::create_single_property\",\"existing\":\"src/icalendar/attr.py::create_single_property\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"What builds a type-checked property that may occur only once in a component?\"},{\"added\":\"src/icalendar/attr/__init__.py::property_get_duration\",\"existing\":\"src/icalendar/attr.py::property_get_duration\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"Where do we read the raw DURATION value as a timedelta?\"},{\"added\":\"src/icalendar/attr/__init__.py::property_set_duration\",\"existing\":\"src/icalendar/attr.py::property_set_duration\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"Where do we store DURATION and remove the conflicting end properties?\"},{\"added\":\"src/icalendar/attr/__init__.py::duration_property\",\"existing\":\"src/icalendar/attr.py::duration_property\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"What builds the documented DURATION property for a given component?\"},{\"added\":\"src/icalendar/attr/__init__.py::multi_text_property\",\"existing\":\"src/icalendar/attr.py::multi_text_property\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"What builds a property for text values that can occur several times, such as comments?\"},{\"added\":\"src/icalendar/attr/__init__.py::_get_organizer\",\"existing\":\"src/icalendar/attr.py::_get_organizer\",\"rating\":\"moved\",\"reason\":\"Module became a package; same function.\",\"question\":\"Where do we read who organizes a component?\"},{\"added\":\"src/icalendar/attr/__init__.py::_set_organizer\",\"existing\":\"src/icalendar/attr.py::_set_organizer\",\"rating\":\"moved\",\"reason\":\"Module became a package; same function.\",\"question\":\"Where do we store who organizes a component?\"},{\"added\":\"src/icalendar/attr/__init__.py::single_string_enum_property\",\"existing\":\"src/icalendar/attr.py::single_string_enum_property\",\"rating\":\"moved\",\"reason\":\"Module became a package; same function.\",\"question\":\"What builds a property that converts one string value to an enum?\"},{\"added\":\"src/icalendar/attr/__init__.py::_make_repeat_property\",\"existing\":\"src/icalendar/attr.py::_make_repeat_property\",\"rating\":\"moved\",\"reason\":\"Module became a package; same function.\",\"question\":\"What builds the capped alarm repetition count property?\"},{\"added\":\"src/icalendar/attr/__init__.py::rfc_7953_duration_property\",\"existing\":\"src/icalendar/attr.py::rfc_7953_duration_property\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"Where do we compute an availability component's duration when its end may be unbounded?\"},{\"added\":\"src/icalendar/attr/__init__.py::get_start_end_duration_with_validation\",\"existing\":\"src/icalendar/attr.py::get_start_end_duration_with_validation\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"Where do we check that start, end and duration of an event or todo are consistent?\"},{\"added\":\"src/icalendar/attr/__init__.py::get_start_property\",\"existing\":\"src/icalendar/attr.py::get_start_property\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"Where do we get the validated start of an event or todo?\"},{\"added\":\"src/icalendar/attr/__init__.py::get_end_property\",\"existing\":\"src/icalendar/attr.py::get_end_property\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"Where do we compute the end of an event or todo from its start and duration?\"},{\"added\":\"src/icalendar/attr/__init__.py::get_duration_property\",\"existing\":\"src/icalendar/attr.py::get_duration_property\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"Where do we get an event's or todo's duration, falling back to end minus start?\"},{\"added\":\"src/icalendar/attr/__init__.py::set_duration_with_locking\",\"existing\":\"src/icalendar/attr.py::set_duration_with_locking\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"Where do we change a duration while keeping either the start or the end fixed?\"},{\"added\":\"src/icalendar/attr/__init__.py::set_start_with_locking\",\"existing\":\"src/icalendar/attr.py::set_start_with_locking\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"Where do we change a start while keeping either the duration or the end fixed?\"},{\"added\":\"src/icalendar/attr/__init__.py::set_end_with_locking\",\"existing\":\"src/icalendar/attr.py::set_end_with_locking\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"Where do we change an end while keeping either the start or the duration fixed?\"},{\"added\":\"src/icalendar/attr/__init__.py::_get_images\",\"existing\":\"src/icalendar/attr.py::_get_images\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"Where do we read the images attached to a component?\"},{\"added\":\"src/icalendar/attr/__init__.py::_get_conferences\",\"existing\":\"src/icalendar/attr.py::_get_conferences\",\"rating\":\"moved\",\"reason\":\"Module became a package; same function.\",\"question\":\"Where do we read a component's conferencing details as a list?\"},{\"added\":\"src/icalendar/attr/__init__.py::_set_conferences\",\"existing\":\"src/icalendar/attr.py::_set_conferences\",\"rating\":\"moved\",\"reason\":\"Module became a package; same function.\",\"question\":\"Where do we replace a component's conferencing details?\"},{\"added\":\"src/icalendar/attr/__init__.py::_get_links\",\"existing\":\"src/icalendar/attr.py::_get_links\",\"rating\":\"moved\",\"reason\":\"Module became a package; same function.\",\"question\":\"Where do we read a component's external links as a list?\"},{\"added\":\"src/icalendar/attr/__init__.py::_set_links\",\"existing\":\"src/icalendar/attr.py::_set_links\",\"rating\":\"moved\",\"reason\":\"Module became a package; same function.\",\"question\":\"Where do we replace a component's external links?\"},{\"added\":\"src/icalendar/attr/__init__.py::_get_related_to\",\"existing\":\"src/icalendar/attr.py::_get_related_to\",\"rating\":\"moved\",\"reason\":\"Moved with the module; the body now returns a live PropertyListView instead of a plain list.\",\"question\":\"Where do we read a component's relationships to other components as a list?\"},{\"added\":\"src/icalendar/attr/__init__.py::_get_concepts\",\"existing\":\"src/icalendar/attr.py::_get_concepts\",\"rating\":\"moved\",\"reason\":\"Moved with the module; the body now returns a live PropertyListView instead of a plain list.\",\"question\":\"Where do we read a component's formal category URIs as a list?\"},{\"added\":\"src/icalendar/attr/__init__.py::multi_string_property\",\"existing\":\"src/icalendar/attr.py::multi_string_property\",\"rating\":\"moved\",\"reason\":\"Moved with the module; the getter, setter and deleter now delegate to PropertyListView.\",\"question\":\"What builds a list property for a string value that can occur multiple times?\"},{\"added\":\"src/icalendar/attr/__init__.py::_normalize_attachment\",\"existing\":\"src/icalendar/attr.py::_normalize_attachment\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"Where do we convert a string or bytes to the right attachment value type?\"},{\"added\":\"src/icalendar/attr/__init__.py::_get_attachments\",\"existing\":\"src/icalendar/attr.py::_get_attachments\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"Where do we read a component's attached files as a list?\"},{\"added\":\"src/icalendar/attr/__init__.py::_set_attachments\",\"existing\":\"src/icalendar/attr.py::_set_attachments\",\"rating\":\"moved\",\"reason\":\"Module became a package; body unchanged.\",\"question\":\"Where do we replace a component's attached files?\"},{\"added\":\"src/icalendar/attr/property_list.py::PropertyListView.replace_with\",\"existing\":\"src/icalendar/attr.py::multi_string_property.fset\",\"rating\":\"moved\",\"reason\":\"The old nested setter cleared the property, wrapped a single value in a list and added each value. The pull request extracted that logic here, extended it to any sequence, and made the setter call it.\",\"question\":\"Where do we replace all values of a repeatable property with one value or a list of values?\"}]}",
+  "structured_output": {
+   "findings": [
+    {
+     "added": "src/icalendar/attr/__init__.py::_get_rdates",
+     "existing": "src/icalendar/attr.py::_get_rdates",
+     "rating": "moved",
+     "reason": "The module attr.py became the package attr/__init__.py; function body unchanged.",
+     "question": "Where do we read a component's recurrence dates as (start, end) tuples?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::_set_rdates",
+     "existing": "src/icalendar/attr.py::_set_rdates",
+     "rating": "moved",
+     "reason": "Module became a package; same function.",
+     "question": "Where do we replace a component's recurrence dates?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::_get_exdates",
+     "existing": "src/icalendar/attr.py::_get_exdates",
+     "rating": "moved",
+     "reason": "Module became a package; same function.",
+     "question": "Where do we read a component's excluded recurrence dates as a flat list?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::_set_exdates",
+     "existing": "src/icalendar/attr.py::_set_exdates",
+     "rating": "moved",
+     "reason": "Module became a package; same function.",
+     "question": "Where do we replace a component's excluded recurrence dates?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::_get_rrules",
+     "existing": "src/icalendar/attr.py::_get_rrules",
+     "rating": "moved",
+     "reason": "Module became a package; same function.",
+     "question": "Where do we read a component's recurrence rules as a list?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::multi_language_text_property",
+     "existing": "src/icalendar/attr.py::multi_language_text_property",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "What builds a text property that may occur in several languages and has a legacy fallback name?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::single_int_property",
+     "existing": "src/icalendar/attr.py::single_int_property",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "What builds a property for one integer value with a default and a minimum?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::single_utc_property",
+     "existing": "src/icalendar/attr.py::single_utc_property",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "What builds a property that reads and writes one datetime in UTC?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::single_string_property",
+     "existing": "src/icalendar/attr.py::single_string_property",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "What builds a property for one string value with aliases and a default?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::_get_categories",
+     "existing": "src/icalendar/attr.py::_get_categories",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "Where do we read a component's categories as one merged list?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::_set_categories",
+     "existing": "src/icalendar/attr.py::_set_categories",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "Where do we store a list of categories on a component?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::_get_attendees",
+     "existing": "src/icalendar/attr.py::_get_attendees",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "Where do we read a component's attendees as a list?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::_set_attendees",
+     "existing": "src/icalendar/attr.py::_set_attendees",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "Where do we store attendees and convert plain strings to calendar addresses?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::create_single_property",
+     "existing": "src/icalendar/attr.py::create_single_property",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "What builds a type-checked property that may occur only once in a component?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::property_get_duration",
+     "existing": "src/icalendar/attr.py::property_get_duration",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "Where do we read the raw DURATION value as a timedelta?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::property_set_duration",
+     "existing": "src/icalendar/attr.py::property_set_duration",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "Where do we store DURATION and remove the conflicting end properties?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::duration_property",
+     "existing": "src/icalendar/attr.py::duration_property",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "What builds the documented DURATION property for a given component?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::multi_text_property",
+     "existing": "src/icalendar/attr.py::multi_text_property",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "What builds a property for text values that can occur several times, such as comments?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::_get_organizer",
+     "existing": "src/icalendar/attr.py::_get_organizer",
+     "rating": "moved",
+     "reason": "Module became a package; same function.",
+     "question": "Where do we read who organizes a component?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::_set_organizer",
+     "existing": "src/icalendar/attr.py::_set_organizer",
+     "rating": "moved",
+     "reason": "Module became a package; same function.",
+     "question": "Where do we store who organizes a component?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::single_string_enum_property",
+     "existing": "src/icalendar/attr.py::single_string_enum_property",
+     "rating": "moved",
+     "reason": "Module became a package; same function.",
+     "question": "What builds a property that converts one string value to an enum?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::_make_repeat_property",
+     "existing": "src/icalendar/attr.py::_make_repeat_property",
+     "rating": "moved",
+     "reason": "Module became a package; same function.",
+     "question": "What builds the capped alarm repetition count property?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::rfc_7953_duration_property",
+     "existing": "src/icalendar/attr.py::rfc_7953_duration_property",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "Where do we compute an availability component's duration when its end may be unbounded?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::get_start_end_duration_with_validation",
+     "existing": "src/icalendar/attr.py::get_start_end_duration_with_validation",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "Where do we check that start, end and duration of an event or todo are consistent?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::get_start_property",
+     "existing": "src/icalendar/attr.py::get_start_property",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "Where do we get the validated start of an event or todo?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::get_end_property",
+     "existing": "src/icalendar/attr.py::get_end_property",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "Where do we compute the end of an event or todo from its start and duration?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::get_duration_property",
+     "existing": "src/icalendar/attr.py::get_duration_property",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "Where do we get an event's or todo's duration, falling back to end minus start?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::set_duration_with_locking",
+     "existing": "src/icalendar/attr.py::set_duration_with_locking",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "Where do we change a duration while keeping either the start or the end fixed?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::set_start_with_locking",
+     "existing": "src/icalendar/attr.py::set_start_with_locking",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "Where do we change a start while keeping either the duration or the end fixed?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::set_end_with_locking",
+     "existing": "src/icalendar/attr.py::set_end_with_locking",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "Where do we change an end while keeping either the start or the duration fixed?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::_get_images",
+     "existing": "src/icalendar/attr.py::_get_images",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "Where do we read the images attached to a component?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::_get_conferences",
+     "existing": "src/icalendar/attr.py::_get_conferences",
+     "rating": "moved",
+     "reason": "Module became a package; same function.",
+     "question": "Where do we read a component's conferencing details as a list?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::_set_conferences",
+     "existing": "src/icalendar/attr.py::_set_conferences",
+     "rating": "moved",
+     "reason": "Module became a package; same function.",
+     "question": "Where do we replace a component's conferencing details?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::_get_links",
+     "existing": "src/icalendar/attr.py::_get_links",
+     "rating": "moved",
+     "reason": "Module became a package; same function.",
+     "question": "Where do we read a component's external links as a list?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::_set_links",
+     "existing": "src/icalendar/attr.py::_set_links",
+     "rating": "moved",
+     "reason": "Module became a package; same function.",
+     "question": "Where do we replace a component's external links?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::_get_related_to",
+     "existing": "src/icalendar/attr.py::_get_related_to",
+     "rating": "moved",
+     "reason": "Moved with the module; the body now returns a live PropertyListView instead of a plain list.",
+     "question": "Where do we read a component's relationships to other components as a list?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::_get_concepts",
+     "existing": "src/icalendar/attr.py::_get_concepts",
+     "rating": "moved",
+     "reason": "Moved with the module; the body now returns a live PropertyListView instead of a plain list.",
+     "question": "Where do we read a component's formal category URIs as a list?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::multi_string_property",
+     "existing": "src/icalendar/attr.py::multi_string_property",
+     "rating": "moved",
+     "reason": "Moved with the module; the getter, setter and deleter now delegate to PropertyListView.",
+     "question": "What builds a list property for a string value that can occur multiple times?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::_normalize_attachment",
+     "existing": "src/icalendar/attr.py::_normalize_attachment",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "Where do we convert a string or bytes to the right attachment value type?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::_get_attachments",
+     "existing": "src/icalendar/attr.py::_get_attachments",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "Where do we read a component's attached files as a list?"
+    },
+    {
+     "added": "src/icalendar/attr/__init__.py::_set_attachments",
+     "existing": "src/icalendar/attr.py::_set_attachments",
+     "rating": "moved",
+     "reason": "Module became a package; body unchanged.",
+     "question": "Where do we replace a component's attached files?"
+    },
+    {
+     "added": "src/icalendar/attr/property_list.py::PropertyListView.replace_with",
+     "existing": "src/icalendar/attr.py::multi_string_property.fset",
+     "rating": "moved",
+     "reason": "The old nested setter cleared the property, wrapped a single value in a list and added each value. The pull request extracted that logic here, extended it to any sequence, and made the setter call it.",
+     "question": "Where do we replace all values of a repeatable property with one value or a list of values?"
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^\\s*def |^class |PropertyListView|SEQUENCE_TYPES",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1882/src/icalendar/attr.py",
+    "output_mode": "content",
+    "head_limit": 0
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "MutableSequence|contextmanager|def (insert|replace_with|_normalize\\w*|.*attach\\w*|.*as_list\\w*|.*to_list\\w*|_?get_\\w*|_clamp\\w*)\\(|isinstance\\([^)]*list\\)",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1882/src/icalendar",
+    "output_mode": "content",
+    "glob": "!tests/**",
+    "head_limit": 0
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "src/icalendar/attr*/**"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1882/src/icalendar/attr.py",
+    "offset": 2436,
+    "limit": 130
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1882/src/icalendar/attr.py",
+    "offset": 2760,
+    "limit": 55
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1882/src/icalendar/cal/component.py",
+    "offset": 185,
+    "limit": 270
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1882/src/icalendar/attr.py",
+    "offset": 366,
+    "limit": 170
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1882/src/icalendar/attr.py",
+    "offset": 640,
+    "limit": 130
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1882/src/icalendar/attr.py",
+    "offset": 984,
+    "limit": 175
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/icalendar-1882/src/icalendar/attr.py",
+    "offset": 1690,
+    "limit": 375
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "findings": [
+     {
+      "added": "src/icalendar/attr/__init__.py::_get_rdates",
+      "existing": "src/icalendar/attr.py::_get_rdates",
+      "rating": "moved",
+      "reason": "The module attr.py became the package attr/__init__.py; function body unchanged.",
+      "question": "Where do we read a component's recurrence dates as (start, end) tuples?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::_set_rdates",
+      "existing": "src/icalendar/attr.py::_set_rdates",
+      "rating": "moved",
+      "reason": "Module became a package; same function.",
+      "question": "Where do we replace a component's recurrence dates?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::_get_exdates",
+      "existing": "src/icalendar/attr.py::_get_exdates",
+      "rating": "moved",
+      "reason": "Module became a package; same function.",
+      "question": "Where do we read a component's excluded recurrence dates as a flat list?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::_set_exdates",
+      "existing": "src/icalendar/attr.py::_set_exdates",
+      "rating": "moved",
+      "reason": "Module became a package; same function.",
+      "question": "Where do we replace a component's excluded recurrence dates?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::_get_rrules",
+      "existing": "src/icalendar/attr.py::_get_rrules",
+      "rating": "moved",
+      "reason": "Module became a package; same function.",
+      "question": "Where do we read a component's recurrence rules as a list?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::multi_language_text_property",
+      "existing": "src/icalendar/attr.py::multi_language_text_property",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "What builds a text property that may occur in several languages and has a legacy fallback name?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::single_int_property",
+      "existing": "src/icalendar/attr.py::single_int_property",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "What builds a property for one integer value with a default and a minimum?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::single_utc_property",
+      "existing": "src/icalendar/attr.py::single_utc_property",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "What builds a property that reads and writes one datetime in UTC?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::single_string_property",
+      "existing": "src/icalendar/attr.py::single_string_property",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "What builds a property for one string value with aliases and a default?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::_get_categories",
+      "existing": "src/icalendar/attr.py::_get_categories",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "Where do we read a component's categories as one merged list?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::_set_categories",
+      "existing": "src/icalendar/attr.py::_set_categories",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "Where do we store a list of categories on a component?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::_get_attendees",
+      "existing": "src/icalendar/attr.py::_get_attendees",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "Where do we read a component's attendees as a list?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::_set_attendees",
+      "existing": "src/icalendar/attr.py::_set_attendees",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "Where do we store attendees and convert plain strings to calendar addresses?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::create_single_property",
+      "existing": "src/icalendar/attr.py::create_single_property",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "What builds a type-checked property that may occur only once in a component?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::property_get_duration",
+      "existing": "src/icalendar/attr.py::property_get_duration",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "Where do we read the raw DURATION value as a timedelta?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::property_set_duration",
+      "existing": "src/icalendar/attr.py::property_set_duration",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "Where do we store DURATION and remove the conflicting end properties?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::duration_property",
+      "existing": "src/icalendar/attr.py::duration_property",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "What builds the documented DURATION property for a given component?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::multi_text_property",
+      "existing": "src/icalendar/attr.py::multi_text_property",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "What builds a property for text values that can occur several times, such as comments?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::_get_organizer",
+      "existing": "src/icalendar/attr.py::_get_organizer",
+      "rating": "moved",
+      "reason": "Module became a package; same function.",
+      "question": "Where do we read who organizes a component?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::_set_organizer",
+      "existing": "src/icalendar/attr.py::_set_organizer",
+      "rating": "moved",
+      "reason": "Module became a package; same function.",
+      "question": "Where do we store who organizes a component?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::single_string_enum_property",
+      "existing": "src/icalendar/attr.py::single_string_enum_property",
+      "rating": "moved",
+      "reason": "Module became a package; same function.",
+      "question": "What builds a property that converts one string value to an enum?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::_make_repeat_property",
+      "existing": "src/icalendar/attr.py::_make_repeat_property",
+      "rating": "moved",
+      "reason": "Module became a package; same function.",
+      "question": "What builds the capped alarm repetition count property?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::rfc_7953_duration_property",
+      "existing": "src/icalendar/attr.py::rfc_7953_duration_property",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "Where do we compute an availability component's duration when its end may be unbounded?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::get_start_end_duration_with_validation",
+      "existing": "src/icalendar/attr.py::get_start_end_duration_with_validation",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "Where do we check that start, end and duration of an event or todo are consistent?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::get_start_property",
+      "existing": "src/icalendar/attr.py::get_start_property",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "Where do we get the validated start of an event or todo?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::get_end_property",
+      "existing": "src/icalendar/attr.py::get_end_property",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "Where do we compute the end of an event or todo from its start and duration?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::get_duration_property",
+      "existing": "src/icalendar/attr.py::get_duration_property",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "Where do we get an event's or todo's duration, falling back to end minus start?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::set_duration_with_locking",
+      "existing": "src/icalendar/attr.py::set_duration_with_locking",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "Where do we change a duration while keeping either the start or the end fixed?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::set_start_with_locking",
+      "existing": "src/icalendar/attr.py::set_start_with_locking",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "Where do we change a start while keeping either the duration or the end fixed?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::set_end_with_locking",
+      "existing": "src/icalendar/attr.py::set_end_with_locking",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "Where do we change an end while keeping either the start or the duration fixed?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::_get_images",
+      "existing": "src/icalendar/attr.py::_get_images",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "Where do we read the images attached to a component?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::_get_conferences",
+      "existing": "src/icalendar/attr.py::_get_conferences",
+      "rating": "moved",
+      "reason": "Module became a package; same function.",
+      "question": "Where do we read a component's conferencing details as a list?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::_set_conferences",
+      "existing": "src/icalendar/attr.py::_set_conferences",
+      "rating": "moved",
+      "reason": "Module became a package; same function.",
+      "question": "Where do we replace a component's conferencing details?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::_get_links",
+      "existing": "src/icalendar/attr.py::_get_links",
+      "rating": "moved",
+      "reason": "Module became a package; same function.",
+      "question": "Where do we read a component's external links as a list?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::_set_links",
+      "existing": "src/icalendar/attr.py::_set_links",
+      "rating": "moved",
+      "reason": "Module became a package; same function.",
+      "question": "Where do we replace a component's external links?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::_get_related_to",
+      "existing": "src/icalendar/attr.py::_get_related_to",
+      "rating": "moved",
+      "reason": "Moved with the module; the body now returns a live PropertyListView instead of a plain list.",
+      "question": "Where do we read a component's relationships to other components as a list?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::_get_concepts",
+      "existing": "src/icalendar/attr.py::_get_concepts",
+      "rating": "moved",
+      "reason": "Moved with the module; the body now returns a live PropertyListView instead of a plain list.",
+      "question": "Where do we read a component's formal category URIs as a list?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::multi_string_property",
+      "existing": "src/icalendar/attr.py::multi_string_property",
+      "rating": "moved",
+      "reason": "Moved with the module; the getter, setter and deleter now delegate to PropertyListView.",
+      "question": "What builds a list property for a string value that can occur multiple times?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::_normalize_attachment",
+      "existing": "src/icalendar/attr.py::_normalize_attachment",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "Where do we convert a string or bytes to the right attachment value type?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::_get_attachments",
+      "existing": "src/icalendar/attr.py::_get_attachments",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "Where do we read a component's attached files as a list?"
+     },
+     {
+      "added": "src/icalendar/attr/__init__.py::_set_attachments",
+      "existing": "src/icalendar/attr.py::_set_attachments",
+      "rating": "moved",
+      "reason": "Module became a package; body unchanged.",
+      "question": "Where do we replace a component's attached files?"
+     },
+     {
+      "added": "src/icalendar/attr/property_list.py::PropertyListView.replace_with",
+      "existing": "src/icalendar/attr.py::multi_string_property.fset",
+      "rating": "moved",
+      "reason": "The old nested setter cleared the property, wrapped a single value in a list and added each value. The pull request extracted that logic here, extended it to any sequence, and made the setter call it.",
+      "question": "Where do we replace all values of a repeatable property with one value or a list of values?"
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 42.4
+}

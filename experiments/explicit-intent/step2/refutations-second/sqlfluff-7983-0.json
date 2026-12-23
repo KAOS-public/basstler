@@ -1,0 +1,79 @@
+{
+ "finding": {
+  "added": "src/sqlfluff/core/parser/rust_parser.py::RustParser._apply_rs_match_result",
+  "existing": "src/sqlfluff/core/parser/match_result.py::MatchResult.apply",
+  "rating": "nearly",
+  "reason": "Both walk a match tree recursively, handle zero-length matches with inserts only, merge inserts and child matches into trigger locations, copy untouched segments, raise the same skip-ahead error, call from_result_segments and count parse nodes in the same places. The only real difference is the input type: RsMatchResult has a (start, stop) tuple and raw fields that need decoding, where MatchResult has a slice and ready fields. Sharing would need the walk to take a small field accessor or adapter. The duplication is deliberate, since the new function avoids building the intermediate MatchResult tree for speed, and its docstring says it mirrors apply() exactly.",
+  "question": "Is there already a function that walks a match result tree with its inserts and child matches and instantiates the nested BaseSegment tree from it?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 8842,
+  "duration_api_ms": 8791,
+  "total_cost_usd": 0.1593602,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 17144,
+   "cache_read_input_tokens": 12161,
+   "output_tokens": 988,
+   "output_tokens_details": {
+    "thinking_tokens": 189
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 17144,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 785,
+     "cache_read_input_tokens": 7599,
+     "cache_creation_input_tokens": 14107,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 14107
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The tree-walking algorithm really is duplicated: zero-length inserts, trigger_locs merging, the skip-ahead error, from_result_segments and node counting all match MatchResult.apply (match_result.py:197-296). But the new function is a deliberate fused replacement for a two-step path, not an overlooked rebuild. Before the PR, RustParser.parse already called _convert_rs_match_result and then match.apply (rust_parser.py:247-261). The PR adds a gated alternative whose purpose is to avoid building that intermediate MatchResult tree.\\n\\nCalling apply() directly is not possible without that conversion. It is an instance method on a frozen dataclass. It reads self.matched_slice as a slice, self.matched_class as a class, and ready-made kwargs and inserts. It also recurses through isinstance(trigger, MatchResult) and trigger.apply. RsMatchResult instead has a (start, stop) tuple, a class name string that needs a dialect lookup, and raw fields such as casefold, trim_chars and (idx, type, is_implicit) inserts. Converting first restores the cost the PR set out to remove.\\n\\nSharing the code would mean pulling the walk out of apply() into a generic function with field accessors, a different child type check and a recursion callback. That is a redesign of the core Python parser's hot path, not a small change, and it would add per-node indirection to code written for speed. The docstring openly says it fuses the two steps and mirrors apply(). A careful maintainer could worry about the two drifting apart, but would not say the new code should simply have called apply().\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The tree-walking algorithm really is duplicated: zero-length inserts, trigger_locs merging, the skip-ahead error, from_result_segments and node counting all match MatchResult.apply (match_result.py:197-296). But the new function is a deliberate fused replacement for a two-step path, not an overlooked rebuild. Before the PR, RustParser.parse already called _convert_rs_match_result and then match.apply (rust_parser.py:247-261). The PR adds a gated alternative whose purpose is to avoid building that intermediate MatchResult tree.\n\nCalling apply() directly is not possible without that conversion. It is an instance method on a frozen dataclass. It reads self.matched_slice as a slice, self.matched_class as a class, and ready-made kwargs and inserts. It also recurses through isinstance(trigger, MatchResult) and trigger.apply. RsMatchResult instead has a (start, stop) tuple, a class name string that needs a dialect lookup, and raw fields such as casefold, trim_chars and (idx, type, is_implicit) inserts. Converting first restores the cost the PR set out to remove.\n\nSharing the code would mean pulling the walk out of apply() into a generic function with field accessors, a different child type check and a recursion callback. That is a redesign of the core Python parser's hot path, not a small change, and it would add per-node indirection to code written for speed. The docstring openly says it fuses the two steps and mirrors apply(). A careful maintainer could worry about the two drifting apart, but would not say the new code should simply have called apply()."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-7983/src/sqlfluff/core/parser/match_result.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/step2/sqlfluff-7983/src/sqlfluff/core/parser/rust_parser.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The tree-walking algorithm really is duplicated: zero-length inserts, trigger_locs merging, the skip-ahead error, from_result_segments and node counting all match MatchResult.apply (match_result.py:197-296). But the new function is a deliberate fused replacement for a two-step path, not an overlooked rebuild. Before the PR, RustParser.parse already called _convert_rs_match_result and then match.apply (rust_parser.py:247-261). The PR adds a gated alternative whose purpose is to avoid building that intermediate MatchResult tree.\n\nCalling apply() directly is not possible without that conversion. It is an instance method on a frozen dataclass. It reads self.matched_slice as a slice, self.matched_class as a class, and ready-made kwargs and inserts. It also recurses through isinstance(trigger, MatchResult) and trigger.apply. RsMatchResult instead has a (start, stop) tuple, a class name string that needs a dialect lookup, and raw fields such as casefold, trim_chars and (idx, type, is_implicit) inserts. Converting first restores the cost the PR set out to remove.\n\nSharing the code would mean pulling the walk out of apply() into a generic function with field accessors, a different child type check and a recursion callback. That is a redesign of the core Python parser's hot path, not a small change, and it would add per-node indirection to code written for speed. The docstring openly says it fuses the two steps and mirrors apply(). A careful maintainer could worry about the two drifting apart, but would not say the new code should simply have called apply()."
+   }
+  }
+ ],
+ "seconds": 9.4
+}
