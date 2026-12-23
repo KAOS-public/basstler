@@ -1,0 +1,3075 @@
+============================== CHANGE 17
+End a turn whose transcript holds a Unicode line separator
+
+While a pull request opened by a kickoff waited for its review, the turn-end
+hook could fail on every turn with a validation error, "Invalid JSON: EOF
+while parsing a string", so the review was neither requested nor settled.
+
+The hook reads the session's transcript to see whether the review ran. The
+transcript holds one JSON value per line, and JSON leaves the line separator
+(U+2028), the paragraph separator (U+2029) and the next line character
+(U+0085) as they are within a text, so any message or tool output holding one
+puts it there. The transcript was cut at these as well, in the middle of a
+value. It is cut at line feeds alone now.
+
+Tests: the recorded transcript in which the review ran, with the three
+characters in a tool's output, shows that the review ran. It failed before
+the fix.
+
+Release: a patch, so no release label.
+
+diff --git a/packages/core/src/basstler/playbook/transcript.py b/packages/core/src/basstler/playbook/transcript.py
+index bf1d875d9..611878648 100644
+--- a/packages/core/src/basstler/playbook/transcript.py
++++ b/packages/core/src/basstler/playbook/transcript.py
+@@ -180,7 +180,7 @@ class SessionTranscript:
+             return False
+         return any(
+             call.runs(invocation=invocation)
+-            for line in TextFile(path=self.path).read().splitlines()
++            for line in TextFile(path=self.path).read().split("\n")
+             if line.strip()
+             for call in TranscriptEntry.from_line(line=line).skill_calls
+         )
+diff --git a/packages/core/tests/playbook/test_transcript.py b/packages/core/tests/playbook/test_transcript.py
+index 2a55a50c8..c1a30b9d8 100644
+--- a/packages/core/tests/playbook/test_transcript.py
++++ b/packages/core/tests/playbook/test_transcript.py
+@@ -29,6 +29,17 @@ def test_a_transcript_shows_the_review_its_session_ran():
+     )
+ 
+ 
++def test_a_unicode_line_break_within_a_message_does_not_end_its_entry():
++    """
++    A session is read past a message holding a line or paragraph separator.
++    """
++    transcript = SessionTranscript(
++        path=DatasetLocation.TRANSCRIPT_WITH_UNICODE_LINE_BREAKS.value
++    )
++
++    assert transcript.ran(invocation=REVIEW)
++
++
+ def test_a_review_of_another_pull_request_is_not_this_one():
+     """
+     Skills run with other arguments, or other skills, do not count.
+diff --git a/test_support/basstler_testing/constants/paths.py b/test_support/basstler_testing/constants/paths.py
+index 5d527f17c..d1ad67d4b 100644
+--- a/test_support/basstler_testing/constants/paths.py
++++ b/test_support/basstler_testing/constants/paths.py
+@@ -392,6 +392,14 @@ class DatasetLocation(PathEnumeration):
+     ``/code-review medium --fix 143``.
+     """
+ 
++    TRANSCRIPT_WITH_UNICODE_LINE_BREAKS = (
++        DIRECTORY / "session-transcript" / "review-run-after-unicode-line-breaks.jsonl"
++    )
++    """
++    The transcript of :attr:`TRANSCRIPT_REVIEW_RUN`, one of its tools printing the line
++    breaks that Unicode knows and JSON leaves unescaped in a text.
++    """
++
+     TRANSCRIPT_REVIEW_NOT_RUN = (
+         DIRECTORY / "session-transcript" / "review-not-run.jsonl"
+     )
+diff --git a/test_support/basstler_testing/dataset/session-transcript/review-run-after-unicode-line-breaks.jsonl b/test_support/basstler_testing/dataset/session-transcript/review-run-after-unicode-line-breaks.jsonl
+new file mode 100644
+index 000000000..83458eeb9
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/session-transcript/review-run-after-unicode-line-breaks.jsonl
+@@ -0,0 +1,5 @@
++{"type": "user", "message": {"role": "user", "content": "Kick off the item."}, "sessionId": "8aae2504-28bd-4b16-8d84-6c06de90c974"}
++{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "Pushing the work."}, {"type": "tool_use", "id": "toolu_1", "name": "Bash", "input": {"command": "git push"}}]}, "sessionId": "8aae2504-28bd-4b16-8d84-6c06de90c974"}
++{"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu_1", "content": "pushed one branch"}]}, "sessionId": "8aae2504-28bd-4b16-8d84-6c06de90c974"}
++{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_2", "name": "Skill", "input": {"skill": "code-review", "args": "medium --fix 143"}, "caller": {"type": "direct"}}]}, "sessionId": "8aae2504-28bd-4b16-8d84-6c06de90c974"}
++{"type": "system", "subtype": "notice", "content": "Skill launched in the background."}
+
+============================== CHANGE 18
+Name the items that depend on a deferred item on save, and mark them on the plan site
+
+Plan item `basstler-v3-plans/deferred-dependency-report`.
+
+A deferred item never unblocks its dependents, and nothing rewires them. This makes a plan save name each item left depending on a deferred one, with the deferred item's own dependencies, so the owner can decide whether to depend on those instead. The save never changes `depends_on` itself. The plan site marks those dependents as blocked by a deferred item.
+
+## What changes
+
+- **`Dependency.is_deferred`** (`basstler.plan.dependencies`): whether the item a `depends_on` entry names is deferred. An unresolved entry is never deferred.
+- **`basstler.plan.deferred_dependencies`**: the report, built from the saved plan and the plans directory. It covers two directions:
+  - the saved plan's items that depend on a deferred item, in the same plan or in another one;
+  - other plans' items that depend on a deferred item of the saved plan. This is the case that prompted the item: `basstler-v3/v2-removal` depends on `basstler-v3-stacks/maintenance-action`.
+
+  Each deferred item's own dependencies are written the way the dependent's manifest would write them: a bare id within one plan, `<plan-id>/<item-id>` across plans.
+- **`basstler.plan.save_staging`**: once the plan is staged, the save prints the report. It runs in the staging step's own Python process, so a save still starts Python as often as before. Nothing is printed when no item depends on a deferred item, or when the plan was removed.
+- **Plan site**: a card that depends on a deferred item gets a line naming the deferred item(s) it is blocked by.
+
+- **`plan-schema.md`**: a short "Depending on a deferred item" section. To stay under the 20,000-character cap for skill documents, three history and justification sentences were cut from the cross-plan section next to it.
+
+## Assumptions
+
+- A dependent that is done is not reported or marked, since nothing about it is still waiting.
+- The report is information, not a refusal. The save goes through either way.
+- The report prints when the plan is staged, before the push. If a push is rejected and retried, it prints again on each attempt.
+
+## Release
+
+`release:minor`: a new report on save and a new mark on the plan site.
+
+diff --git a/packages/basstler/tests/hooks/test_save_plan.py b/packages/basstler/tests/hooks/test_save_plan.py
+index ff38f8547..6c810fdc3 100644
+--- a/packages/basstler/tests/hooks/test_save_plan.py
++++ b/packages/basstler/tests/hooks/test_save_plan.py
+@@ -24,6 +24,7 @@ from basstler.plan.locations import PlanPluginLocation
+ from basstler.plan_site.locations import SiteProjectLocation
+ from basstler.personal_notes import access
+ from basstler.plan.item_bootstrap.vocabulary import PlanSavingOption
++from basstler.plan.deferred_dependencies import DeferredDependencyReport
+ from basstler.plan.merge import PlanVersion
+ import basstler.github
+ from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
+@@ -62,6 +63,10 @@ from basstler_testing.plan.concurrent_edits import (
+     deferred,
+     read_version,
+ )
++from basstler_testing.plan.deferred_plans import (
++    DeferredDependencyPlan,
++    deferred_dependency_plan_directory,
++)
+ from basstler_testing.plan_dataset import LandedItemsPlan
+ from basstler_testing.project_declaration import ProjectDeclaration
+ from basstler_testing.scratch_repository import ScratchRepository
+@@ -625,6 +630,36 @@ def test_a_save_prints_the_plan_s_page_on_the_plan_site(
+     assert result.stdout.splitlines()[-1].endswith(page_url)
+ 
+ 
++# %% naming the items a deferred item never unblocks
++
++
++def test_a_save_names_the_items_depending_on_a_deferred_item(
++    save_plan_repository: ScratchRepository,
++):
++    """
++    A save names the plan's own items and other plans' items that depend on a deferred
++    item, as the plans stand on the notes branch once saved.
++    """
++    waiting = DeferredDependencyPlan.WAITING
++    save_plan_repository.update_notes_branch_file(
++        ProjectLocation.PLANS / waiting / PlanDocument.MANIFEST,
++        TextFile(waiting.manifest).read(),
++    )
++    deferring = DeferredDependencyPlan.DEFERRING
++
++    result = save_from_files(
++        save_plan_repository,
++        deferring.manifest,
++        DatasetLocation.ROADMAP_OF_STANDING_RULES,
++    )
++
++    assert result.returncode == 0, result.stderr
++    report = DeferredDependencyReport(
++        deferring.plan, deferred_dependency_plan_directory()
++    )
++    assert report.text in result.stdout
++
++
+ def test_a_save_starts_the_plan_site_build(save_plan_repository: ScratchRepository):
+     """
+     A save to a repository the plan site lists starts the site's build itself.
+diff --git a/packages/hub/src/basstler/plan_site/cards.py b/packages/hub/src/basstler/plan_site/cards.py
+index b544fa188..86cba4398 100644
+--- a/packages/hub/src/basstler/plan_site/cards.py
++++ b/packages/hub/src/basstler/plan_site/cards.py
+@@ -454,6 +454,16 @@ class ItemCard:
+     request is open in a fork.
+     """
+ 
++    @property
++    def deferred_dependency_chips(self) -> list[DependencyChip]:
++        """
++        The chips of the item's deferred dependencies, which never unblock it; none once
++        the item is done.
++        """
++        if self.item.is_effectively_done():
++            return []
++        return [chip for chip in self.dependency_chips if chip.dependency.is_deferred]
++
+ 
+ # %% track and wave sections
+ 
+diff --git a/packages/hub/src/basstler/templates/site.css b/packages/hub/src/basstler/templates/site.css
+index caf73a503..dae6ae955 100644
+--- a/packages/hub/src/basstler/templates/site.css
++++ b/packages/hub/src/basstler/templates/site.css
+@@ -231,7 +231,7 @@ a.chip:hover { border-color: currentColor; }
+ .item-links { display: flex; flex-wrap: wrap; gap: var(--space-3); font-size: 0.78rem; }
+ .dependencies { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); font-size: 0.75rem; color: var(--text-muted); }
+ .drift, .access-warning { color: var(--warn); font-size: 0.8rem; }
+-.blocker { color: var(--bad); font-size: 0.8rem; }
++.blocker, .deferred-dependency { color: var(--bad); font-size: 0.8rem; }
+ .notes { font-size: 0.82rem; color: var(--text-muted); white-space: pre-wrap; margin-top: var(--space-1); }
+ .sources { font-size: 0.82rem; margin: var(--space-1) 0 0; padding-left: var(--space-3); }
+ .source-relevance { display: block; color: var(--text-muted); }
+diff --git a/packages/hub/src/basstler/templates/site_plan.html b/packages/hub/src/basstler/templates/site_plan.html
+index 94efbc850..dd4666fe6 100644
+--- a/packages/hub/src/basstler/templates/site_plan.html
++++ b/packages/hub/src/basstler/templates/site_plan.html
+@@ -32,6 +32,9 @@
+           {% endfor %}
+         </div>
+         {% endif %}
++        {% if card.deferred_dependency_chips %}
++        <div class="deferred-dependency">⏸ blocked by deferred {{ card.deferred_dependency_chips | map(attribute='dependency.reference.text') | join(', ') }}</div>
++        {% endif %}
+         {% if item.access_warning %}
+         <div class="access-warning">⚠ {{ item.access_warning }}</div>
+         {% endif %}
+diff --git a/packages/hub/tests/plan_site/test_plan_page_dependency_chips.py b/packages/hub/tests/plan_site/test_plan_page_dependency_chips.py
+index 0afb5169f..f2cbc24e1 100644
+--- a/packages/hub/tests/plan_site/test_plan_page_dependency_chips.py
++++ b/packages/hub/tests/plan_site/test_plan_page_dependency_chips.py
+@@ -16,6 +16,7 @@ from .plan_page_builders import (
+     STYLESHEET_URL,
+     item,
+     make_renderer,
++    renderer_with_cards,
+ )
+ 
+ # %% dependency chips
+@@ -156,3 +157,50 @@ def test_render_does_not_mark_a_ready_dependency_chip_as_unmet():
+     output = renderer.render().html
+     assert 'class="chip"' in output
+     assert 'class="chip chip-unmet"' not in output
++
++
++# %% dependents of a deferred item
++
++
++def test_a_card_names_the_deferred_items_it_depends_on():
++    """
++    Of a card's dependencies, only the deferred ones block it for good.
++    """
++    page = renderer_with_cards(
++        [
++            item("a", ItemStatus.DEFERRED),
++            item("b", ItemStatus.IN_PROGRESS),
++            item("c", ItemStatus.NOT_STARTED, depends_on=["a", "b"]),
++        ]
++    ).render()
++
++    card = page.cards_by_identifier["c"]
++    assert card.deferred_dependency_chips == card.dependency_chips[:1]
++
++
++def test_a_card_depending_on_a_deferred_item_says_it_is_blocked_by_it():
++    """
++    The card shows which deferred item blocks it.
++    """
++    page = renderer_with_cards(
++        [
++            item("a", ItemStatus.DEFERRED),
++            item("b", ItemStatus.NOT_STARTED, depends_on=["a"]),
++        ]
++    ).render()
++
++    assert "⏸ blocked by deferred a</div>" in page.html
++
++
++def test_a_done_card_is_not_blocked_by_a_deferred_item():
++    """
++    A done item waits on nothing, deferred or not.
++    """
++    page = renderer_with_cards(
++        [
++            item("a", ItemStatus.DEFERRED),
++            item("b", ItemStatus.DONE, depends_on=["a"]),
++        ]
++    ).render()
++
++    assert page.cards_by_identifier["b"].deferred_dependency_chips == []
+diff --git a/packages/plan/src/basstler/plan/deferred_dependencies.py b/packages/plan/src/basstler/plan/deferred_dependencies.py
+new file mode 100644
+index 000000000..7f3efdd9b
+--- /dev/null
++++ b/packages/plan/src/basstler/plan/deferred_dependencies.py
+@@ -0,0 +1,155 @@
++"""
++The items a plan leaves depending on a deferred item, which never unblocks them.
++"""
++
++from __future__ import annotations
++
++from dataclasses import dataclass
++from functools import cached_property
++
++from basstler.plan.dependencies import (
++    DependencyReference,
++    DependencyResolver,
++    PlanDirectory,
++    ResolvedDependency,
++)
++from basstler.plan.model import ItemStatus
++from basstler.plan.structure import Item, Plan
++
++# %% one item depending on a deferred item
++
++
++@dataclass(frozen=True)
++class DeferredDependency:
++    """
++    An item depending on a deferred item, with what the deferred item depends on, so the
++    owner can decide whether the item should depend on that instead.
++    """
++
++    dependent: DependencyReference
++    """
++    The depending item, as ``<plan-id>/<item-id>``.
++    """
++
++    deferred: DependencyReference
++    """
++    The deferred item it depends on, as ``<plan-id>/<item-id>``.
++    """
++
++    deferred_dependencies: tuple[DependencyReference, ...]
++    """
++    The deferred item's own dependencies, each as ``<plan-id>/<item-id>``.
++    """
++
++    @classmethod
++    def from_deferred_item(
++        cls, dependent: DependencyReference, deferred_item: Item, plan: Plan
++    ) -> DeferredDependency:
++        """
++        :param dependent: The depending item, as ``<plan-id>/<item-id>``.
++        :param deferred_item: The deferred item it depends on.
++        :param plan: The plan holding the deferred item.
++        :return: The pair.
++        """
++        return cls(
++            dependent=dependent,
++            deferred=DependencyReference(deferred_item.identifier, plan.id),
++            deferred_dependencies=tuple(
++                DependencyReference.from_text(entry).qualified_in(plan.id)
++                for entry in deferred_item.depends_on
++            ),
++        )
++
++    @property
++    def text(self) -> str:
++        """
++        The pair as one line, each item but the dependent named as the dependent's
++        manifest writes it.
++        """
++        dependent_plan_id = self.dependent.plan_id
++        deferred_dependencies = ", ".join(
++            reference.written_in(dependent_plan_id).text
++            for reference in self.deferred_dependencies
++        )
++        return (
++            f"{self.dependent.text} depends on "
++            f"{self.deferred.written_in(dependent_plan_id).text}, which is deferred and "
++            f"depends on {deferred_dependencies or 'nothing'}"
++        )
++
++
++# %% the report
++
++
++@dataclass
++class DeferredDependencyReport:
++    """
++    The items depending on a deferred item that a plan leaves: its own, and those of
++    other plans that depend on its deferred items.
++    """
++
++    plan: Plan
++    """
++    The plan reported on.
++    """
++
++    plan_directory: PlanDirectory | None = None
++    """
++    The other plans, or ``None`` to report only the plan's own items.
++    """
++
++    @cached_property
++    def deferred_dependencies(self) -> list[DeferredDependency]:
++        """
++        Every pair: the plan's own items in manifest order, then other plans' items.
++        """
++        return [*self.dependents_in_plan, *self.dependents_in_other_plans]
++
++    @property
++    def dependents_in_plan(self) -> list[DeferredDependency]:
++        """
++        The plan's own items that depend on a deferred item of any plan.
++        """
++        resolver = DependencyResolver(self.plan, self.plan_directory)
++        return [
++            DeferredDependency.from_deferred_item(
++                DependencyReference(item.identifier, self.plan.id),
++                dependency.item,
++                dependency.plan,
++            )
++            for item in self.plan.items
++            for dependency in resolver.dependencies_of(item)
++            if isinstance(dependency, ResolvedDependency) and dependency.is_deferred
++        ]
++
++    @property
++    def dependents_in_other_plans(self) -> list[DeferredDependency]:
++        """
++        Other plans' items that depend on a deferred item of the plan.
++        """
++        if self.plan_directory is None:
++            return []
++        return [
++            DeferredDependency.from_deferred_item(
++                DependencyReference.from_text(dependent), item, self.plan
++            )
++            for item in self.plan.items
++            if item.status is ItemStatus.DEFERRED
++            for dependent in self.plan_directory.items_naming(
++                DependencyReference(item.identifier, self.plan.id).text
++            )
++        ]
++
++    @property
++    def text(self) -> str:
++        """
++        Why the pairs need the owner's decision, then one line per pair.
++        """
++        return "\n".join(
++            [
++                "These items depend on a deferred item, which never unblocks them. "
++                "Decide whether each should depend on the deferred item's own "
++                "dependencies instead; the save changed no depends_on:",
++                *(f"- {pair.text}" for pair in self.deferred_dependencies),
++            ]
++        )
+diff --git a/packages/plan/src/basstler/plan/dependencies.py b/packages/plan/src/basstler/plan/dependencies.py
+index 8b9f5eeae..dcf9a1c12 100644
+--- a/packages/plan/src/basstler/plan/dependencies.py
++++ b/packages/plan/src/basstler/plan/dependencies.py
+@@ -16,7 +16,7 @@ import yaml
+ from basstler.class_property import classproperty
+ from basstler.github.pull_request_state import LivePullRequests, LiveState
+ from basstler.github.repository import PullRequestReference, Repository
+-from basstler.plan.model import PlanDocument, PlanManifest
++from basstler.plan.model import ItemStatus, PlanDocument, PlanManifest
+ from basstler.plan.structure import Item, Plan
+ from basstler.text_file import TextFile
+ 
+@@ -90,6 +90,23 @@ class DependencyReference:
+             return self.item_identifier
+         return f"{self.plan_id}{self.separator}{self.item_identifier}"
+ 
++    def qualified_in(self, plan_id: str) -> DependencyReference:
++        """
++        :param plan_id: The plan whose manifest wrote this reference.
++        :return: This reference as ``<plan-id>/<item-id>``.
++        """
++        return DependencyReference(self.item_identifier, self.plan_id or plan_id)
++
++    def written_in(self, plan_id: str | None) -> DependencyReference:
++        """
++        :param plan_id: The plan whose manifest is to write this reference.
++        :return: This reference as that manifest writes it: a bare id for an item of
++            that plan.
++        """
++        if self.plan_id == plan_id:
++            return DependencyReference(self.item_identifier)
++        return self
++
+     @property
+     def names_another_plan(self) -> bool:
+         """
+@@ -153,6 +170,13 @@ class Dependency(ABC):
+         nothing resolves this entry.
+         """
+ 
++    @property
++    @abstractmethod
++    def is_deferred(self) -> bool:
++        """
++        Whether the referenced item is deferred, and so never unblocks its dependents.
++        """
++
+     @abstractmethod
+     def is_ready_to_unblock_dependents(self) -> bool:
+         """
+@@ -233,6 +257,10 @@ class ResolvedDependency(Dependency):
+             Repository.parse(self.repository), self.item.pull_request_number
+         )
+ 
++    @property
++    def is_deferred(self) -> bool:
++        return self.item.status is ItemStatus.DEFERRED
++
+     def is_ready_to_unblock_dependents(self) -> bool:
+         """See :meth:`Dependency.is_ready_to_unblock_dependents` - the
+         referenced item's own answer."""
+@@ -274,6 +302,10 @@ class UnresolvedDependency(Dependency):
+         """See :attr:`Dependency.live_state` - always ``None``."""
+         return None
+ 
++    @property
++    def is_deferred(self) -> bool:
++        return False
++
+     def is_ready_to_unblock_dependents(self) -> bool:
+         """See :meth:`Dependency.is_ready_to_unblock_dependents` - always
+         ``False``."""
+diff --git a/packages/plan/src/basstler/plan/save_staging.py b/packages/plan/src/basstler/plan/save_staging.py
+index 6cca00f52..da16f872f 100644
+--- a/packages/plan/src/basstler/plan/save_staging.py
++++ b/packages/plan/src/basstler/plan/save_staging.py
+@@ -23,12 +23,14 @@ from basstler.github.pull_request_source import (
+     PullRequestSource,
+ )
+ from basstler.locations import ProjectLocation
++from basstler.plan.deferred_dependencies import DeferredDependencyReport
+ from basstler.plan.dependencies import PlanDirectory
+ from basstler.plan.manifest_tools import BranchIndex, PlanManifest
+ from basstler.plan.merge import PlanMerge, PlanVersion
+ from basstler.plan.merged_items.plan_items import MergedItems
+ from basstler.plan.model import PlanDocument
+ from basstler.plan.size_limits import PlanFiles, StagedPlan
++from basstler.plan.structure import Plan
+ from basstler.standard_streams import StandardStreamHandler
+ from basstler.text_file import TextFile
+ 
+@@ -161,6 +163,17 @@ class PlanSave:
+             checked.saved_item_identifiers(self.plans_directory),
+         )
+ 
++    @property
++    def deferred_dependency_report(self) -> DeferredDependencyReport:
++        """
++        The items the saved plan leaves depending on a deferred item, read from
++        :attr:`notes_checkout` once the plan is staged there.
++        """
++        return DeferredDependencyReport(
++            Plan.from_mapping(PlanManifest(self.destination.manifest).content),
++            PlanDirectory(self.plans_directory),
++        )
++
+     def rewrite_branch_index(self) -> None:
+         """
+         Rewrite the branch index of :attr:`notes_checkout` from the plans it holds.
+@@ -221,7 +234,7 @@ def stage_plan_save(
+ ) -> ManifestToolsExitCode:
+     """
+     Prepare the save of a plan in a checkout of the notes branch, reading its merged
+-    items from GitHub.
++    items from GitHub, and print the items it leaves depending on a deferred item.
+ 
+     :param plan_identifier: The id of the plan being saved.
+     :param read: The plan's directory as the session read it.
+@@ -229,7 +242,7 @@ def stage_plan_save(
+     :param notes_checkout: The checkout of the notes branch to save into.
+     :param origin_url: The URL of the saving checkout's ``origin``.
+     """
+-    PlanSave(
++    save = PlanSave(
+         plan_identifier=plan_identifier,
+         read=read,
+         session=session,
+@@ -238,7 +251,12 @@ def stage_plan_save(
+         pull_request_source=GitHubPullRequestSource.from_environment(
+             reads_check_states=False
+         ),
+-    ).stage()
++    )
++    if save.stage() is StagedPlan.REMOVED:
++        return ManifestToolsExitCode.SUCCESS
++    report = save.deferred_dependency_report
++    if report.deferred_dependencies:
++        logger.info(report.text)
+     return ManifestToolsExitCode.SUCCESS
+ 
+ 
+diff --git a/packages/plan/tests/plan/test_deferred_dependencies.py b/packages/plan/tests/plan/test_deferred_dependencies.py
+new file mode 100644
+index 000000000..c576ff3e5
+--- /dev/null
++++ b/packages/plan/tests/plan/test_deferred_dependencies.py
+@@ -0,0 +1,169 @@
++"""
++Tests for :mod:`basstler.plan.deferred_dependencies`: the items a plan leaves depending
++on a deferred item.
++"""
++
++from __future__ import annotations
++
++from basstler.plan.deferred_dependencies import (
++    DeferredDependency,
++    DeferredDependencyReport,
++)
++from basstler.plan.dependencies import DependencyReference
++
++from basstler_testing.plan.deferred_plans import (
++    DeferredDependencyPlan,
++    DeferringPlanItem,
++    WaitingPlanItem,
++    deferred_dependency_plan_directory,
++)
++
++# %% the pairs a report names
++
++DEFERRING = DeferredDependencyPlan.DEFERRING
++"""
++The plan whose save is reported on.
++"""
++
++WAITING = DeferredDependencyPlan.WAITING
++"""
++The other plan of the directory.
++"""
++
++PARKED_DEPENDENCIES = (
++    DEFERRING.reference(DeferringPlanItem.GROUNDWORK),
++    WAITING.reference(WaitingPlanItem.SHARED_BASE),
++)
++"""
++What :attr:`DeferringPlanItem.PARKED` depends on, each as ``<plan-id>/<item-id>``.
++"""
++
++
++def test_a_report_names_each_item_depending_on_a_deferred_item():
++    """
++    The plan's own dependents come first, then other plans' dependents of its deferred
++    items.
++    """
++    report = DeferredDependencyReport(
++        DEFERRING.plan, deferred_dependency_plan_directory()
++    )
++
++    assert report.deferred_dependencies == [
++        DeferredDependency(
++            dependent=DEFERRING.reference(DeferringPlanItem.WAITING_HERE),
++            deferred=DEFERRING.reference(DeferringPlanItem.PARKED),
++            deferred_dependencies=PARKED_DEPENDENCIES,
++        ),
++        DeferredDependency(
++            dependent=DEFERRING.reference(DeferringPlanItem.WAITING_ON_ELSEWHERE),
++            deferred=WAITING.reference(WaitingPlanItem.ELSEWHERE_PARKED),
++            deferred_dependencies=(),
++        ),
++        DeferredDependency(
++            dependent=WAITING.reference(WaitingPlanItem.WAITING_THERE),
++            deferred=DEFERRING.reference(DeferringPlanItem.PARKED),
++            deferred_dependencies=PARKED_DEPENDENCIES,
++        ),
++    ]
++
++
++def test_a_report_without_the_plans_directory_names_only_the_plan_s_own_items():
++    """
++    Without the other plans, neither a deferred item of theirs nor their items are
++    known.
++    """
++    report = DeferredDependencyReport(DEFERRING.plan)
++
++    assert report.deferred_dependencies == [
++        DeferredDependency(
++            dependent=DEFERRING.reference(DeferringPlanItem.WAITING_HERE),
++            deferred=DEFERRING.reference(DeferringPlanItem.PARKED),
++            deferred_dependencies=PARKED_DEPENDENCIES,
++        ),
++    ]
++
++
++def test_a_report_on_a_plan_whose_items_depend_on_nothing_deferred_names_nothing():
++    """
++    An item depending only on items that are not deferred is no pair.
++    """
++    plan = DEFERRING.plan
++    plan.items = [
++        item
++        for item in plan.items
++        if item.identifier
++        in (DeferringPlanItem.GROUNDWORK, DeferringPlanItem.UNAFFECTED)
++    ]
++
++    assert DeferredDependencyReport(plan).deferred_dependencies == []
++
++
++# %% how a pair reads
++
++
++def test_a_pair_names_the_deferred_item_as_the_dependent_s_manifest_writes_it():
++    """
++    Within the dependent's own plan an item is its bare id; in another plan it is
++    ``<plan-id>/<item-id>``.
++    """
++    pair = DeferredDependency(
++        dependent=WAITING.reference(WaitingPlanItem.WAITING_THERE),
++        deferred=DEFERRING.reference(DeferringPlanItem.PARKED),
++        deferred_dependencies=PARKED_DEPENDENCIES,
++    )
++
++    assert pair.text == (
++        f"{WAITING}/{WaitingPlanItem.WAITING_THERE} depends on "
++        f"{DEFERRING}/{DeferringPlanItem.PARKED}, which is deferred and depends on "
++        f"{DEFERRING}/{DeferringPlanItem.GROUNDWORK}, {WaitingPlanItem.SHARED_BASE}"
++    )
++
++
++def test_a_pair_whose_deferred_item_depends_on_nothing_says_so():
++    """
++    A deferred item with no dependencies of its own leaves nothing to depend on instead.
++    """
++    pair = DeferredDependency(
++        dependent=DEFERRING.reference(DeferringPlanItem.WAITING_HERE),
++        deferred=DEFERRING.reference(DeferringPlanItem.PARKED),
++        deferred_dependencies=(),
++    )
++
++    assert pair.text == (
++        f"{DEFERRING}/{DeferringPlanItem.WAITING_HERE} depends on "
++        f"{DeferringPlanItem.PARKED}, which is deferred and depends on nothing"
++    )
++
++
++# %% writing a reference for a plan's manifest
++
++
++def test_a_reference_into_the_writing_plan_is_written_bare():
++    """
++    A manifest names an item of its own plan by its bare id.
++    """
++    reference = DEFERRING.reference(DeferringPlanItem.PARKED)
++
++    assert reference.written_in(DEFERRING) == DependencyReference(
++        DeferringPlanItem.PARKED
++    )
++
++
++def test_a_reference_into_another_plan_keeps_its_plan():
++    """
++    A manifest names an item of another plan as ``<plan-id>/<item-id>``.
++    """
++    reference = DEFERRING.reference(DeferringPlanItem.PARKED)
++
++    assert reference.written_in(WAITING) == reference
++
++
++def test_a_bare_reference_is_placed_in_the_plan_that_wrote_it():
++    """
++    A bare entry names an item of the plan whose manifest wrote it.
++    """
++    reference = DependencyReference(DeferringPlanItem.PARKED)
++
++    assert reference.qualified_in(DEFERRING) == DEFERRING.reference(
++        DeferringPlanItem.PARKED
++    )
+diff --git a/packages/plan/tests/plan/test_dependencies.py b/packages/plan/tests/plan/test_dependencies.py
+index a7d4cd324..f87f06c6a 100644
+--- a/packages/plan/tests/plan/test_dependencies.py
++++ b/packages/plan/tests/plan/test_dependencies.py
+@@ -23,6 +23,10 @@ from basstler_testing.fixture_plans import (
+     fixture_repository,
+     foreign_reference,
+ )
++from basstler_testing.plan.deferred_plans import (
++    DeferredDependencyPlan,
++    DeferringPlanItem,
++)
+ from basstler_testing.plan.first_plan import (
+     ELSEWHERE_PULL_REQUEST,
+     FIRST_PLAN,
+@@ -139,3 +143,34 @@ def test_the_resolver_names_the_pull_request_of_every_item_that_has_one():
+         OPEN_PULL_REQUEST,
+         ELSEWHERE_PULL_REQUEST,
+     ]
++
++
++# %% deferred dependencies
++
++
++@pytest.mark.parametrize(
++    ("item_identifier", "is_deferred"),
++    [
++        (DeferringPlanItem.PARKED, True),
++        (DeferringPlanItem.GROUNDWORK, False),
++    ],
++)
++def test_a_dependency_is_deferred_when_the_item_it_names_is(
++    item_identifier: str, is_deferred: bool
++):
++    """
++    A dependency is deferred exactly when the item it resolves to is.
++    """
++    resolver = DependencyResolver(DeferredDependencyPlan.DEFERRING.plan)
++
++    assert resolver.resolve(item_identifier).is_deferred is is_deferred
++
++
++def test_an_unresolved_dependency_is_not_deferred():
++    """
++    An entry naming no item names no deferred item either.
++    """
++    assert (
++        UnresolvedDependency(DependencyReference(ForeignItemId.ABSENT)).is_deferred
++        is False
++    )
+diff --git a/packages/plan/tests/plan/test_save_staging.py b/packages/plan/tests/plan/test_save_staging.py
+index 5066a0492..779ddd6b5 100644
+--- a/packages/plan/tests/plan/test_save_staging.py
++++ b/packages/plan/tests/plan/test_save_staging.py
+@@ -15,6 +15,7 @@ from basstler.github.exceptions import GitHubUnreachableError
+ from basstler.github.pull_request_source import PullRequestSource
+ from basstler.github.repository import Repository
+ from basstler.locations import ProjectLocation
++from basstler.plan.deferred_dependencies import DeferredDependencyReport
+ from basstler.plan.exceptions import PlanValidationError
+ from basstler.plan.manifest_tools import BranchIndex
+ from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
+@@ -23,6 +24,10 @@ from basstler.plan.size_limits import StagedPlan
+ from basstler.text_file import TextFile
+ 
+ from basstler_testing.constants.paths import DatasetLocation
++from basstler_testing.plan.deferred_plans import (
++    DeferredDependencyPlan,
++    deferred_dependency_plan_directory,
++)
+ from basstler_testing.plan_dataset import LandedItemsPlan
+ from basstler_testing.recorded_pull_requests import (
+     MERGED,
+@@ -205,3 +210,30 @@ def test_a_save_from_a_checkout_of_another_repository_writes_nothing(
+         save.stage()
+ 
+     assert not saved_manifest(save).exists()
++
++
++# %% the items left depending on a deferred item
++
++
++def test_a_save_reports_the_items_left_depending_on_a_deferred_item(tmp_path: Path):
++    """
++    The report reads the saved plan and the other plans as the checkout holds them.
++    """
++    deferring = DeferredDependencyPlan.DEFERRING
++    waiting = DeferredDependencyPlan.WAITING
++    save = save_of(
++        PlanManifest.from_file(deferring.manifest),
++        tmp_path,
++        RecordedPullRequestSource(),
++    )
++    waiting_destination = save.plans_directory / waiting / PlanDocument.MANIFEST
++    waiting_destination.parent.mkdir(parents=True)
++    shutil.copyfile(waiting.manifest, waiting_destination)
++
++    save.stage()
++
++    assert save.deferred_dependency_report.deferred_dependencies == (
++        DeferredDependencyReport(
++            deferring.plan, deferred_dependency_plan_directory()
++        ).deferred_dependencies
++    )
+diff --git a/plugin/hooks/save-plan.sh b/plugin/hooks/save-plan.sh
+index e0ae7a7f5..30124ca50 100755
+--- a/plugin/hooks/save-plan.sh
++++ b/plugin/hooks/save-plan.sh
+@@ -4,7 +4,8 @@ set -euo pipefail
+ # Saves a plan's plan.yaml and roadmap.md to the personal-notes branch and
+ # regenerates the branch index in the same commit. Items GitHub reports merged are
+ # recorded done, landed items are pruned, an emptied plan is removed, and a plan
+-# over basstler.plan.size_limits is refused.
++# over basstler.plan.size_limits is refused. A saved plan names the items left
++# depending on a deferred item.
+ #
+ # The save carries only what the session changed since it read the plan: each
+ # top-level field, item and the roadmap the session changed is applied onto the
+diff --git a/plugin/skills/plan-create/plan-schema.md b/plugin/skills/plan-create/plan-schema.md
+index f2553c854..239bd76da 100644
+--- a/plugin/skills/plan-create/plan-schema.md
++++ b/plugin/skills/plan-create/plan-schema.md
+@@ -181,9 +181,7 @@ plan, and `<plan-id>/<item-id>` when it names one in another plan. Neither
+ kebab-case id can contain a `/`, so the two forms never collide, and a plan
+ that depends on nothing outside itself never has to know the form exists.
+ 
+-A precondition that lives in another plan used to have nowhere to go but a
+-freeform `blockers` sentence, which nothing resolves, re-checks or renders. A
+-reference is checked and shown like any other dependency: the plan site
++A reference is checked and shown like any other dependency: the plan site
+ resolves it against the referenced plan's own manifest, renders it as a chip
+ that opens that item's card on its plan's page of the plan site in a new tab,
+ and reads the foreign item's live pull request state from its own plan's
+@@ -201,8 +199,7 @@ Four rules, each rejected outright rather than passed over:
+   plan inside a plan, which means nothing.
+ - A cross-plan reference needs the plans directory to resolve against, so a
+   manifest carrying one is refused when the tooling was given no directory
+-  (`--plans-dir`, see [`SKILL.md`](./SKILL.md)). Accepting it unchecked is how
+-  an unresolvable dependency used to count as *ready*.
++  (`--plans-dir`, see [`SKILL.md`](./SKILL.md)).
+ 
+ A save also refuses removing an item that another plan's item still names. To
+ move items into another plan, save them there first, then every plan that names
+@@ -218,9 +215,14 @@ this page to indent under.
+ Only the plans some entry actually names are read, and only their manifests —
+ never their roadmaps, and never a plan nothing here depends on. What reaches
+ the page from a foreign plan is one chip per reference: the reference text, the
+-foreign item's title, its plan's title, and its live state. Keeping one plan's
+-page from carrying another plan's contents is the whole point of a
+-per-plan size budget.
++foreign item's title, its plan's title, and its live state.
++
++### Depending on a deferred item
++
++A deferred item never unblocks its dependents. A save lists each item, of this plan or
++another, left depending on one, with the deferred item's own dependencies, so the owner
++can decide to depend on those instead; it never changes `depends_on`. The plan site marks
++such an item's card.
+ 
+ ### Why items are flat, not nested under wave/track
+ 
+diff --git a/test_support/basstler_testing/constants/paths.py b/test_support/basstler_testing/constants/paths.py
+index 4f047f944..4a227a455 100644
+--- a/test_support/basstler_testing/constants/paths.py
++++ b/test_support/basstler_testing/constants/paths.py
+@@ -473,6 +473,12 @@ class DatasetLocation(PathEnumeration):
+     per fixture plan.
+     """
+ 
++    DEFERRED_DEPENDENCY_PLANS = DIRECTORY / "deferred-dependency-plans"
++    """
++    A plans directory whose two plans each defer an item that items of both plans
++    depend on.
++    """
++
+     BASH_PATH_SCRIPT = DIRECTORY / "bash-path.sh"
+     """
+     Prints a path as the bash running it writes it.
+diff --git a/test_support/basstler_testing/dataset/deferred-dependency-plans/deferring-plan/plan.yaml b/test_support/basstler_testing/dataset/deferred-dependency-plans/deferring-plan/plan.yaml
+new file mode 100644
+index 000000000..8f0849e18
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/deferred-dependency-plans/deferring-plan/plan.yaml
+@@ -0,0 +1,52 @@
++schema_version: 1
++id: deferring-plan
++title: The Deferring Plan
++description: A plan that defers an item other items, in it and in another plan, depend on.
++default_repository: owner/repo
++waves:
++- id: wave-1
++  name: Wave One
++tracks:
++- id: track-1
++  name: Track One
++  wave: wave-1
++items:
++- id: groundwork
++  title: Work the deferred item builds on
++  track: track-1
++  status: in progress
++  recommended_model: sonnet
++  kind: feature
++- id: parked
++  title: An item set aside
++  track: track-1
++  status: deferred
++  recommended_model: sonnet
++  kind: feature
++  depends_on:
++  - groundwork
++  - waiting-plan/shared-base
++- id: waiting-here
++  title: An item of the same plan waiting on the deferred item
++  track: track-1
++  status: not started
++  recommended_model: sonnet
++  kind: feature
++  depends_on:
++  - parked
++- id: waiting-on-elsewhere
++  title: An item waiting on a deferred item of another plan
++  track: track-1
++  status: not started
++  recommended_model: sonnet
++  kind: feature
++  depends_on:
++  - waiting-plan/elsewhere-parked
++- id: unaffected
++  title: An item depending on nothing deferred
++  track: track-1
++  status: not started
++  recommended_model: sonnet
++  kind: feature
++  depends_on:
++  - groundwork
+diff --git a/test_support/basstler_testing/dataset/deferred-dependency-plans/waiting-plan/plan.yaml b/test_support/basstler_testing/dataset/deferred-dependency-plans/waiting-plan/plan.yaml
+new file mode 100644
+index 000000000..ed227cba5
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/deferred-dependency-plans/waiting-plan/plan.yaml
+@@ -0,0 +1,33 @@
++schema_version: 1
++id: waiting-plan
++title: The Waiting Plan
++description: A plan with an item waiting on the deferring plan's deferred item, and a deferred item of its own.
++default_repository: owner/repo
++waves:
++- id: wave-1
++  name: Wave One
++tracks:
++- id: track-1
++  name: Track One
++  wave: wave-1
++items:
++- id: shared-base
++  title: Work both plans build on
++  track: track-1
++  status: in progress
++  recommended_model: sonnet
++  kind: feature
++- id: waiting-there
++  title: An item of another plan waiting on the deferred item
++  track: track-1
++  status: not started
++  recommended_model: sonnet
++  kind: feature
++  depends_on:
++  - deferring-plan/parked
++- id: elsewhere-parked
++  title: A deferred item that depends on nothing
++  track: track-1
++  status: deferred
++  recommended_model: sonnet
++  kind: feature
+diff --git a/test_support/basstler_testing/plan/deferred_plans.py b/test_support/basstler_testing/plan/deferred_plans.py
+new file mode 100644
+index 000000000..ff1516593
+--- /dev/null
++++ b/test_support/basstler_testing/plan/deferred_plans.py
+@@ -0,0 +1,118 @@
++"""
++The plans of :attr:`DatasetLocation.DEFERRED_DEPENDENCY_PLANS`, whose items depend on
++deferred items within their own plan and across the two plans.
++"""
++
++from __future__ import annotations
++
++from enum import StrEnum
++from pathlib import Path
++
++from basstler.plan.dependencies import DependencyReference, PlanDirectory
++from basstler.plan.model import PlanDocument
++from basstler.plan.structure import Plan
++
++from ..constants.paths import DatasetLocation
++
++# %% the plans and their items
++
++
++class DeferringPlanItem(StrEnum):
++    """
++    The items of :attr:`DeferredDependencyPlan.DEFERRING`.
++    """
++
++    GROUNDWORK = "groundwork"
++    """
++    What :attr:`PARKED` builds on.
++    """
++
++    PARKED = "parked"
++    """
++    The deferred item, depending on :attr:`GROUNDWORK` and on
++    :attr:`WaitingPlanItem.SHARED_BASE`.
++    """
++
++    WAITING_HERE = "waiting-here"
++    """
++    Depends on :attr:`PARKED`.
++    """
++
++    WAITING_ON_ELSEWHERE = "waiting-on-elsewhere"
++    """
++    Depends on :attr:`WaitingPlanItem.ELSEWHERE_PARKED`.
++    """
++
++    UNAFFECTED = "unaffected"
++    """
++    Depends on :attr:`GROUNDWORK` alone.
++    """
++
++
++class WaitingPlanItem(StrEnum):
++    """
++    The items of :attr:`DeferredDependencyPlan.WAITING`.
++    """
++
++    SHARED_BASE = "shared-base"
++    """
++    What :attr:`DeferringPlanItem.PARKED` builds on.
++    """
++
++    WAITING_THERE = "waiting-there"
++    """
++    Depends on :attr:`DeferringPlanItem.PARKED`.
++    """
++
++    ELSEWHERE_PARKED = "elsewhere-parked"
++    """
++    A deferred item depending on nothing.
++    """
++
++
++class DeferredDependencyPlan(StrEnum):
++    """
++    The ids of the plans the directory holds.
++    """
++
++    DEFERRING = "deferring-plan"
++    """
++    The plan holding :class:`DeferringPlanItem`.
++    """
++
++    WAITING = "waiting-plan"
++    """
++    The plan holding :class:`WaitingPlanItem`.
++    """
++
++    def reference(self, item_identifier: str) -> DependencyReference:
++        """
++        :param item_identifier: An item of this plan.
++        :return: That item, as ``<plan-id>/<item-id>``.
++        """
++        return DependencyReference(item_identifier, self.value)
++
++    @property
++    def plan(self) -> Plan:
++        """
++        This plan, as its manifest declares it.
++        """
++        return deferred_dependency_plan_directory().plan(self.value)
++
++    @property
++    def manifest(self) -> Path:
++        """
++        Where this plan's manifest is.
++        """
++        return (
++            DatasetLocation.DEFERRED_DEPENDENCY_PLANS
++            / self.value
++            / PlanDocument.MANIFEST
++        )
++
++
++def deferred_dependency_plan_directory() -> PlanDirectory:
++    """
++    :return: A fresh reading of :attr:`DatasetLocation.DEFERRED_DEPENDENCY_PLANS`.
++    """
++    return PlanDirectory(DatasetLocation.DEFERRED_DEPENDENCY_PLANS)
+
+============================== CHANGE 19
+Save personal notes in a clone that ignores .claude
+
+Someone whose global gitignore, or whose clone's `.git/info/exclude`, ignores
+`.claude/` could keep no notes: creating the notes branch, saving the notes, a
+plan or a pull request's progress, and writing a settings file each stopped at
+"The following paths are ignored by one of your .gitignore files". Saves made
+from Python, such as a plan item's update, were worse: a new file was reported
+unchanged, and never reached the branch.
+
+Every save stages its files in a scratch worktree of the notes branch, where
+git applies the same ignore rules as in the project. The notes branch carries
+none of the project's files, so those rules have nothing to say there: each
+save now stages with `--force`.
+
+Tests: each of the five scripts that push to the notes branch, and the Python
+writer, run in a clone that ignores `.claude/`, and the pushed file is read
+back. All six failed before the fix.
+
+Release: a patch, so no release label.
+
+diff --git a/packages/basstler/tests/hooks/test_refused_pushes.py b/packages/basstler/tests/hooks/test_refused_pushes.py
+index f83b86dde..232a2cebf 100644
+--- a/packages/basstler/tests/hooks/test_refused_pushes.py
++++ b/packages/basstler/tests/hooks/test_refused_pushes.py
+@@ -1,20 +1,22 @@
+ """
+-Tests of what every script pushing to the personal-notes branch prints and returns when
+-the push is refused, run against a local bare repository that refuses every push.
++Tests of what holds for every script pushing to the personal-notes branch, run against a
++local bare repository: what it does when the push is refused, and in a clone that
++ignores the notes.
+ """
+ 
+ from __future__ import annotations
+ 
+ import shutil
+ from dataclasses import dataclass
+-from pathlib import Path
++from pathlib import Path, PurePosixPath
+ 
+ import pytest
+ 
+ import basstler.github
+-from basstler.locations import PluginLocation, ProjectLocation
++from basstler.locations import FileSuffix, PluginLocation, ProjectLocation
+ from basstler.plan.locations import PlanPluginLocation
+-from basstler_testing.constants.notes import ClaudeLocalSection
++from basstler.plan.model import PlanDocument
++from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
+ from basstler_testing.constants.paths import (
+     DatasetLocation,
+     PersonalNotesPath,
+@@ -48,6 +50,16 @@ class PushingScript:
+     The script.
+     """
+ 
++    pushed_path: PurePosixPath
++    """
++    A file it pushes that the notes branch does not have yet.
++    """
++
++    pushed_text: str
++    """
++    What the pushed file holds.
++    """
++
+     arguments: tuple[str, ...] = ()
+     """
+     Its arguments.
+@@ -66,22 +78,59 @@ class PushingScript:
+         return self.location.name
+ 
+ 
++NOTES = "notes\n"
++"""
++The personal notes of the session.
++"""
++
++PROGRESS = "- Next: a step.\n"
++"""
++The pull request progress of the session.
++"""
++
++README = "scratch repo\n"
++"""
++The project file the notes writer is asked to write to the notes branch.
++"""
++
++WRITTEN_FILE = PurePosixPath(ProjectLocation.PERSONAL_NOTES / "a-file")
++"""
++The file the notes writer is asked to write.
++"""
++
+ PUSHING_SCRIPTS = (
+-    PushingScript(location=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT),
+-    PushingScript(location=PluginLocation.PULL_REQUEST_PROGRESS_SAVING_SCRIPT),
++    PushingScript(
++        location=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT,
++        pushed_path=PurePosixPath(ProjectLocation.PERSONAL_NOTES_DOCUMENT),
++        pushed_text=NOTES,
++    ),
++    PushingScript(
++        location=PluginLocation.PULL_REQUEST_PROGRESS_SAVING_SCRIPT,
++        pushed_path=PurePosixPath(
++            PersonalNotesPath.PULL_REQUEST_PROGRESS
++            / f"{ScratchBranch.WORK}{FileSuffix.MARKDOWN}"
++        ),
++        pushed_text=PROGRESS,
++    ),
+     PushingScript(
+         location=PluginLocation.PERSONAL_NOTES_WRITER_SCRIPT,
++        pushed_path=WRITTEN_FILE,
++        pushed_text=README,
+         arguments=(
+             "--source",
+             "README.md",
+             "--destination",
+-            "a-file",
++            WRITTEN_FILE.as_posix(),
+             "--message",
+             "Write it",
+         ),
+     ),
+     PushingScript(
+         location=PlanPluginLocation.PLAN_SAVING_SCRIPT,
++        pushed_path=PurePosixPath(
++            ProjectLocation.PLANS / DatasetPlan.IDENTIFIER / PlanDocument.ROADMAP
++        ),
++        pushed_text=TextFile(path=DatasetLocation.ROADMAP).read(),
+         arguments=(
+             DatasetPlan.IDENTIFIER,
+             "--manifest",
+@@ -92,6 +141,8 @@ PUSHING_SCRIPTS = (
+     ),
+     PushingScript(
+         location=PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT,
++        pushed_path=PurePosixPath(ProjectLocation.PERSONAL_NOTES_DOCUMENT),
++        pushed_text="",
+         creates_the_branch=True,
+     ),
+ )
+@@ -113,17 +164,33 @@ def pushing_repository(scratch_repository: ScratchRepository) -> ScratchReposito
+     scratch_repository.replace_package_module(
+         module=basstler.github, stand_in=DatasetLocation.PULL_REQUEST_SOURCE_RECORDING
+     )
+-    scratch_repository.write(relative_path="README.md", content="scratch repo\n")
++    scratch_repository.write(relative_path="README.md", content=README)
+     scratch_repository.commit_everything(message="initial commit")
+     scratch_repository.write(
+         relative_path=PersonalNotesPath.LOCAL_INSTRUCTIONS,
+-        content=ClaudeLocalSection.PERSONAL_NOTES.around(content="notes\n")
+-        + ClaudeLocalSection.PULL_REQUEST_PROGRESS.around(content="- Next: a step.\n"),
++        content=ClaudeLocalSection.PERSONAL_NOTES.around(content=NOTES)
++        + ClaudeLocalSection.PULL_REQUEST_PROGRESS.around(content=PROGRESS),
+     )
+     scratch_repository.serve_origin_as(clone_url=dataset_plan_repository().clone_url)
+     return scratch_repository
+ 
+ 
++def publish_notes_branch_for(
++    repository: ScratchRepository, script: PushingScript
++) -> None:
++    """
++    Publish a notes branch without the script's files, unless the script creates it.
++
++    :param repository: The repository the script runs in.
++    :param script: The script about to run.
++    """
++    if script.creates_the_branch:
++        return
++    repository.publish_notes_branch(
++        files={ProjectLocation.PERSONAL_NOTES / "placeholder.md": NOTES}
++    )
++
++
+ def refuse_every_push(repository: ScratchRepository, message: str) -> None:
+     """
+     :param repository: The repository whose notes remote is to refuse every push.
+@@ -143,10 +210,7 @@ def test_a_refused_push_fails_the_script_and_is_shown_without_a_credential(
+     """
+     What the remote answered is printed with its address alone, and the script fails.
+     """
+-    if not script.creates_the_branch:
+-        pushing_repository.publish_notes_branch(
+-            files={ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
+-        )
++    publish_notes_branch_for(pushing_repository, script)
+     pushing_repository.serve_notes_remote_as(
+         clone_url=f"https://user:{TOKEN}@{ADDRESS}/a/notes"
+     )
+@@ -161,6 +225,35 @@ def test_a_refused_push_fails_the_script_and_is_shown_without_a_credential(
+     assert TOKEN not in result.stdout + result.stderr
+ 
+ 
++# %% a clone that ignores the notes
++
++
++@pytest.mark.parametrize(
++    "script", PUSHING_SCRIPTS, ids=lambda script: script.script_name
++)
++def test_files_this_clone_ignores_are_pushed(
++    pushing_repository: ScratchRepository, script: PushingScript
++):
++    """
++    Ignoring Claude Code's directory keeps it out of the project, not off the notes
++    branch.
++    """
++    publish_notes_branch_for(pushing_repository, script)
++    pushing_repository.resolve_notes_remote_to()
++    pushing_repository.ignore_locally(
++        pattern=f"{ProjectLocation.CLAUDE_CODE_DIRECTORY.as_posix()}/"
++    )
++
++    result = pushing_repository.run_hook_script(
++        *script.arguments, script_name=script.script_name
++    )
++
++    assert result.returncode == 0, result.stderr
++    assert (
++        pushing_repository.published_file(path=script.pushed_path) == script.pushed_text
++    )
++
++
+ # %% every message of the scripts
+ 
+ RAW_REMOTES = (
+diff --git a/packages/notes/src/basstler/personal_notes/branch.py b/packages/notes/src/basstler/personal_notes/branch.py
+index 93eb178da..b432287f0 100644
+--- a/packages/notes/src/basstler/personal_notes/branch.py
++++ b/packages/notes/src/basstler/personal_notes/branch.py
+@@ -366,8 +366,8 @@ class NotesBranchWriter:
+         """
+         Apply *edit* to the latest notes branch in one commit, and push it to the remote
+         it was fetched from; a rejected push is retried from a fresh fetch. The
+-        project's commit hooks do not run: the notes branch carries none of the
+-        project's files they check.
++        project's commit hooks and the files this clone ignores do not count: the notes
++        branch carries none of the project's files.
+ 
+         :param edit: The change to make.
+         :param message: The commit message.
+@@ -379,7 +379,7 @@ class NotesBranchWriter:
+             remote = self.branch.fetch()
+             with ScratchWorktree(git=self.branch.git) as worktree:
+                 edit.apply(root=worktree.working_directory)
+-                worktree.run("add", GitOption.ALL_CHANGES)
++                worktree.run("add", GitOption.FORCE, GitOption.ALL_CHANGES)
+                 if worktree.attempt(
+                     "diff", GitOption.STAGED, GitOption.QUIET
+                 ).succeeded:
+diff --git a/packages/notes/tests/personal_notes/test_branch.py b/packages/notes/tests/personal_notes/test_branch.py
+index 25048e3e2..09ddf230d 100644
+--- a/packages/notes/tests/personal_notes/test_branch.py
++++ b/packages/notes/tests/personal_notes/test_branch.py
+@@ -366,6 +366,21 @@ def test_writing_ignores_the_projects_commit_hooks(notes_repository):
+     assert notes_repository.published_file(path=path) == "- Next: a step.\n"
+ 
+ 
++def test_writing_pushes_a_file_this_clone_ignores(notes_repository):
++    """
++    A new file is pushed where git ignores the notes' directory.
++    """
++    notes_repository.ignore_locally(pattern=".claude/")
++    path = PurePosixPath(".claude/personal/pr-progress/work.md")
++    writer = NotesBranchWriter(branch=notes_branch(notes_repository))
++    outcome = writer.write(
++        edit=NotesFileChanges(changes={path: "- Next: a step.\n"}),
++        message="Save progress",
++    )
++    assert outcome == NotesWriteOutcome.PUSHED
++    assert notes_repository.published_file(path=path) == "- Next: a step.\n"
++
++
+ def test_writing_unchanged_content_pushes_nothing(notes_repository):
+     """Writing unchanged content pushes nothing."""
+     commits_before = notes_commit_count(notes_repository)
+diff --git a/packages/stack/tests/maintenance/test_default_branch_sync.py b/packages/stack/tests/maintenance/test_default_branch_sync.py
+index 90599d521..843179541 100644
+--- a/packages/stack/tests/maintenance/test_default_branch_sync.py
++++ b/packages/stack/tests/maintenance/test_default_branch_sync.py
+@@ -390,10 +390,7 @@ def test_an_ignored_file_the_upstream_starts_tracking_is_not_overwritten(
+     repository.run_git(
+         "worktree", "add", "--quiet", str(other_worktree), DEFAULT_BRANCH
+     )
+-    ignored_names = repository.run_git("rev-parse", "--git-path", "info/exclude")
+-    repository.write(
+-        relative_path=ignored_names.stdout.strip(), content="settings.txt\n"
+-    )
++    repository.ignore_locally(pattern="settings.txt")
+     ignored = TextFile(path=other_worktree / "settings.txt")
+     ignored.write(text="only here\n")
+ 
+diff --git a/plugin/hooks/create-personal-notes-branch.sh b/plugin/hooks/create-personal-notes-branch.sh
+index 1fb851750..e07e13bfa 100755
+--- a/plugin/hooks/create-personal-notes-branch.sh
++++ b/plugin/hooks/create-personal-notes-branch.sh
+@@ -62,7 +62,7 @@ git -C "${SCRATCH_DIR}" rm -rf --quiet . > /dev/null 2>&1 || true
+ mkdir -p "${SCRATCH_DIR}/$(dirname "${NOTES_PATH}")"
+ : > "${SCRATCH_DIR}/${NOTES_PATH}"
+ 
+-git -C "${SCRATCH_DIR}" add "${NOTES_PATH}"
++git -C "${SCRATCH_DIR}" add --force "${NOTES_PATH}"
+ commit_personal_notes "${SCRATCH_DIR}" "Initialize personal notes branch"
+ push_notes_branch "${SCRATCH_DIR}" "${NOTES_REMOTE}" "${NOTES_BRANCH}"
+ 
+diff --git a/plugin/hooks/save-personal-notes.sh b/plugin/hooks/save-personal-notes.sh
+index 2588f5847..d9d964d47 100755
+--- a/plugin/hooks/save-personal-notes.sh
++++ b/plugin/hooks/save-personal-notes.sh
+@@ -99,7 +99,7 @@ git worktree add --detach "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}" --quiet
+ 
+ mkdir -p "${SCRATCH_DIR}/$(dirname "${NOTES_PATH}")"
+ cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${NOTES_PATH}"
+-git -C "${SCRATCH_DIR}" add "${NOTES_PATH}"
++git -C "${SCRATCH_DIR}" add --force "${NOTES_PATH}"
+ 
+ if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${NOTES_PATH}"; then
+   echo "No changes to save - '${NOTES_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') is already up to date."
+diff --git a/plugin/hooks/save-plan.sh b/plugin/hooks/save-plan.sh
+index 0e833fd49..0dd44f259 100755
+--- a/plugin/hooks/save-plan.sh
++++ b/plugin/hooks/save-plan.sh
+@@ -222,7 +222,7 @@ while :; do
+       || echo "Saving all the same: the priority policy never refuses a save." >&2
+   fi
+ 
+-  git -C "${SCRATCH_DIR}" add --all -- \
++  git -C "${SCRATCH_DIR}" add --force --all -- \
+     "${PLANS_DIR}" \
+     "${PLAN_BRANCH_INDEX_PATH}"
+ 
+diff --git a/plugin/hooks/save-pr-progress.sh b/plugin/hooks/save-pr-progress.sh
+index caff613fe..ca727aeb1 100755
+--- a/plugin/hooks/save-pr-progress.sh
++++ b/plugin/hooks/save-pr-progress.sh
+@@ -119,7 +119,7 @@ cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${PROGRESS_PATH}"
+   --remote "$(git config "branch.${BRANCH}.remote" || echo origin)" \
+   --keep "${BRANCH}" \
+   || echo "Pruning finished branches' progress notes failed (above); saving without it." >&2
+-git -C "${SCRATCH_DIR}" add --all -- "${PR_PROGRESS_DIRECTORY}"
++git -C "${SCRATCH_DIR}" add --force --all -- "${PR_PROGRESS_DIRECTORY}"
+ 
+ if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${PR_PROGRESS_DIRECTORY}"; then
+   echo "No changes to save - '${PROGRESS_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') is already up to date."
+diff --git a/plugin/hooks/write-personal-notes-file.sh b/plugin/hooks/write-personal-notes-file.sh
+index 61dbe02a0..a3e90ed77 100755
+--- a/plugin/hooks/write-personal-notes-file.sh
++++ b/plugin/hooks/write-personal-notes-file.sh
+@@ -90,7 +90,7 @@ git worktree add -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFER
+ 
+ mkdir -p "${SCRATCH_DIR}/$(dirname "${DESTINATION_PATH}")"
+ cp "${SOURCE_FILE}" "${SCRATCH_DIR}/${DESTINATION_PATH}"
+-git -C "${SCRATCH_DIR}" add "${DESTINATION_PATH}"
++git -C "${SCRATCH_DIR}" add --force "${DESTINATION_PATH}"
+ 
+ if git -C "${SCRATCH_DIR}" diff --cached --quiet; then
+   echo "No changes to '${DESTINATION_PATH}' - already up to date on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}')."
+diff --git a/test_support/basstler_testing/scratch_repository.py b/test_support/basstler_testing/scratch_repository.py
+index b9c1d42f2..a16e0516a 100644
+--- a/test_support/basstler_testing/scratch_repository.py
++++ b/test_support/basstler_testing/scratch_repository.py
+@@ -467,6 +467,15 @@ class ScratchRepository(ScratchClone):
+             hook=GitHook.PRE_COMMIT, script=DatasetLocation.REJECTING_PRE_COMMIT_HOOK
+         )
+ 
++    def ignore_locally(self, *, pattern: str) -> None:
++        """
++        Have git ignore the untracked files *pattern* matches, in this clone alone.
++
++        :param pattern: The ignored files, in the syntax of a `.gitignore`.
++        """
++        exclusions = self.run_git("rev-parse", "--git-path", "info/exclude")
++        self.write(relative_path=exclusions.stdout.strip(), content=f"{pattern}\n")
++
+     def install_git_hook(self, *, hook: GitHook, script: Path) -> None:
+         """
+         Give the project a git hook.
+
+============================== CHANGE 20
+Keep the space after a dash that ends a line of a plan note
+
+A note saved on a plan item lost the space after a dash its author had wrapped
+the line at: "the first pass -" followed by "nothing else" was stored as "the
+first pass -nothing else".
+
+A note's lines are joined into paragraphs before it is written to the plan. A
+hyphen at the end of a line closes up with the next line, so that "blank-" and
+"line" become "blank-line", and a dash standing on its own was taken for one
+too. Only a hyphen that ends a word closes up now.
+
+Tests: a single and a double dash at the end of a line are listed beside the
+paragraph they give. Both failed before the fix.
+
+Release: a patch, so no release label.
+
+diff --git a/packages/plan/src/basstler/plan/model.py b/packages/plan/src/basstler/plan/model.py
+index efe0f23b1..c6e3364a6 100644
+--- a/packages/plan/src/basstler/plan/model.py
++++ b/packages/plan/src/basstler/plan/model.py
+@@ -32,7 +32,13 @@ from basstler.locations import ProjectLocation
+ from basstler.plan.citation_type import CitationType
+ from basstler.plan.difficulty import ItemDifficulty
+ from basstler.plan.model_alias import ModelAlias
+-from basstler.regular_expression import Anchor, RegularExpression, Separator, Wildcard
++from basstler.regular_expression import (
++    Anchor,
++    CharacterSet,
++    RegularExpression,
++    Separator,
++    Wildcard,
++)
+ from basstler.text_file import NamedTextStream, TextFile
+ 
+ 
+@@ -212,17 +218,24 @@ class Prose:
+     @classproperty
+     def wrapped_hyphen(cls) -> re.Pattern[str]:
+         r"""
+-        A hyphen its author wrapped the line right after.
++        A hyphen inside a word its author wrapped the line right after.
+ 
+         >>> Prose.wrapped_hyphen.findall("plan-\nsite")
+         ['-\n']
++        >>> Prose.wrapped_hyphen.findall("a dash -\nwrapped")
++        []
+         """
+-        return RegularExpression.sequence("-\n").compiled()
++        return RegularExpression.sequence(
++            RegularExpression.lookbehind(
++                piece=CharacterSet.any_except(Separator.WHITESPACE, "-")
++            ),
++            "-\n",
++        ).compiled()
+ 
+     @property
+     def paragraphs(self) -> list[str]:
+         """
+-        The paragraphs the text breaks into, stripped, a hyphen before a wrapped line break
++        The paragraphs the text breaks into, stripped, a hyphenated word wrapped at its hyphen
+         closing up: ``blank-\\nline`` is *blank-line*.
+         """
+         return [
+diff --git a/packages/plan/tests/plan/test_line_patterns.py b/packages/plan/tests/plan/test_line_patterns.py
+index bd56ac8e3..11fc21ba8 100644
+--- a/packages/plan/tests/plan/test_line_patterns.py
++++ b/packages/plan/tests/plan/test_line_patterns.py
+@@ -99,6 +99,8 @@ def test_a_key_is_found_where_it_starts_a_line_of_an_item_block(
+         ("first\n\nsecond", ["first", "second"]),
+         ("first\n   \nsecond", ["first", "second"]),
+         ("blank-\nline", ["blank-line"]),
++        ("a dash -\nwrapped after", ["a dash -\nwrapped after"]),
++        ("a dash --\nwrapped after", ["a dash --\nwrapped after"]),
+         ("a suspended- hyphen", ["a suspended- hyphen"]),
+         ("wrapped\nline", ["wrapped\nline"]),
+     ],
+
+============================== CHANGE 21
+Never call a pull request ready to merge while some of its review threads are unread
+
+**What a user saw.** The recommender could say "merge it" about a pull request with more than 100 review threads although one of them was still unresolved.
+
+**Cause.** The listing of open pull requests reads the first 100 review threads of each and did not ask whether more follow. When all of those were resolved, the pull request counted as having no unresolved thread.
+
+**Fix.** The listing now asks whether more threads follow. If they do and every thread it read is resolved, the number of unresolved threads stays unknown, so the pull request is not called ready to merge. If a thread it read is unresolved, nothing changes. A pull request with more than 100 threads that are all resolved is therefore no longer suggested for merging.
+
+**Tests.** New tests read a pull request with more threads than one answer holds, once with every read thread resolved and once with one unresolved, and check that the listing asks whether more follow. The case with every read thread resolved and the last check fail without the fix. No existing test is changed.
+
+diff --git a/packages/github/src/basstler/github/pull_request_models.py b/packages/github/src/basstler/github/pull_request_models.py
+index e9eea1d2b..6c73ba5e8 100644
+--- a/packages/github/src/basstler/github/pull_request_models.py
++++ b/packages/github/src/basstler/github/pull_request_models.py
+@@ -346,6 +346,34 @@ class ReviewThreadsPageResult(ValidatedJSONModel):
+ # %% the review threads of every open pull request
+ 
+ 
++class ReviewThreadStatePage(ValidatedJSONModel):
++    """
++    The first page of a pull request's review threads, each read only for whether it is
++    resolved.
++    """
++
++    threads: Annotated[list[ReviewThreadState], Field(alias="nodes")]
++    """
++    The threads on the page.
++    """
++
++    has_next_page: Annotated[
++        bool, Field(validation_alias=AliasPath("pageInfo", "hasNextPage"))
++    ] = False
++    """
++    Whether the pull request has more threads than these.
++    """
++
++    @property
++    def unresolved_count(self) -> int | None:
++        """
++        How many of :attr:`threads` are not resolved, ``None`` when none is but more
++        threads follow, any of which may be unresolved.
++        """
++        count = sum(not thread.is_resolved for thread in self.threads)
++        return None if count == 0 and self.has_next_page else count
++
++
+ class PullRequestReviewState(ValidatedJSONModel):
+     """
+     How far one open pull request's review is: how many reviews it has, and its review
+@@ -359,11 +387,9 @@ class PullRequestReviewState(ValidatedJSONModel):
+     The pull request, on the repository it was read from.
+     """
+ 
+-    threads: Annotated[
+-        GraphQLConnection[ReviewThreadState], Field(alias="reviewThreads")
+-    ]
++    thread_page: Annotated[ReviewThreadStatePage, Field(alias="reviewThreads")]
+     """
+-    Its review threads, as many as one page of them holds.
++    The first page of its review threads.
+     """
+ 
+     review_count: Annotated[
+@@ -373,13 +399,6 @@ class PullRequestReviewState(ValidatedJSONModel):
+     How many reviews were submitted on it.
+     """
+ 
+-    @property
+-    def unresolved_count(self) -> int:
+-        """
+-        How many of :attr:`threads` are not resolved.
+-        """
+-        return sum(not thread.is_resolved for thread in self.threads)
+-
+ 
+ class OpenPullRequestThreadsPage(ValidatedJSONModel):
+     """
+diff --git a/packages/github/src/basstler/github/pull_request_source.py b/packages/github/src/basstler/github/pull_request_source.py
+index 2b5538198..32cec2f0a 100644
+--- a/packages/github/src/basstler/github/pull_request_source.py
++++ b/packages/github/src/basstler/github/pull_request_source.py
+@@ -418,7 +418,9 @@ class GitHubPullRequestSource(PullRequestSource):
+         if review_state is None:
+             return
+         record.review_count = review_state.review_count
+-        record.unresolved_review_thread_count = review_state.unresolved_count
++        record.unresolved_review_thread_count = (
++            review_state.thread_page.unresolved_count
++        )
+ 
+     def list_review_states_of(
+         self, *, repository: Repository
+diff --git a/packages/github/src/basstler/github/pull_request_state.py b/packages/github/src/basstler/github/pull_request_state.py
+index 0de619d5a..f09cbe004 100644
+--- a/packages/github/src/basstler/github/pull_request_state.py
++++ b/packages/github/src/basstler/github/pull_request_state.py
+@@ -216,8 +216,8 @@ class PullRequestRecord:
+ 
+     unresolved_review_thread_count: int | None = None
+     """
+-    How many of the pull request's review threads are not resolved, ``None`` while they
+-    were not read.
++    How many of the pull request's review threads are known not to be resolved, ``None``
++    while it is unknown whether any is.
+     """
+ 
+     requested_reviewers: list[GitHubAccount] | None = None
+diff --git a/packages/github/src/basstler/github/queries/open_pull_request_threads.graphql b/packages/github/src/basstler/github/queries/open_pull_request_threads.graphql
+index 6a1f50fda..1f41720b1 100644
+--- a/packages/github/src/basstler/github/queries/open_pull_request_threads.graphql
++++ b/packages/github/src/basstler/github/queries/open_pull_request_threads.graphql
+@@ -15,6 +15,9 @@ query OpenPullRequestThreads(
+           totalCount
+         }
+         reviewThreads(first: 100) {
++          pageInfo {
++            hasNextPage
++          }
+           nodes {
+             id
+             isResolved
+diff --git a/packages/github/tests/github/test_pull_request_source.py b/packages/github/tests/github/test_pull_request_source.py
+index d0b88d211..9969e75f0 100644
+--- a/packages/github/tests/github/test_pull_request_source.py
++++ b/packages/github/tests/github/test_pull_request_source.py
+@@ -27,6 +27,7 @@ from basstler.github.pull_request_state import (
+     PullRequestRecord,
+     LiveState,
+ )
++from basstler.github.query_documents import GraphQLDocument
+ from basstler.github.repository import PullRequestReference, Repository
+ from basstler.github.repository_access import (
+     CommitReport,
+@@ -425,6 +426,40 @@ def test_github_source_counts_the_reviews_and_unresolved_threads_of_each_open_pu
+     assert record.review_count == review_count
+ 
+ 
++@pytest.mark.parametrize(
++    ("number", "unresolved_count"),
++    [(13, None), (14, 1)],
++    ids=["every thread read is resolved", "a thread read is unresolved"],
++)
++def test_github_source_never_counts_zero_unresolved_threads_while_more_follow(
++    number: int, unresolved_count: int | None
++):
++    """
++    A thread that was not read may be unresolved, so a count of zero would be a guess.
++    """
++    reference = PullRequestReference(
++        repository=OPEN_PULL_REQUEST.repository, number=number
++    )
++    source = a_source_reading_review_threads(
++        reference, [RecordedRankedWorkAnswer.OPEN_PULL_REQUEST_THREADS_BEYOND_ONE_PAGE]
++    )
++
++    record = source.pull_request(reference=reference)
++
++    assert record.unresolved_review_thread_count == unresolved_count
++
++
++def test_the_listing_of_review_threads_asks_whether_more_follow():
++    """
++    Without the answer to it, a hundred resolved threads would look like all of them.
++    """
++    _, _, asked_of_threads = GraphQLDocument.OPEN_PULL_REQUEST_THREADS.read().partition(
++        "reviewThreads"
++    )
++
++    assert "hasNextPage" in asked_of_threads
++
++
+ def test_github_source_leaves_review_threads_unread_when_their_listing_is_refused(
+     caplog: pytest.LogCaptureFixture,
+ ):
+diff --git a/test_support/basstler_testing/constants/paths.py b/test_support/basstler_testing/constants/paths.py
+index c90ab9255..6d874c1bd 100644
+--- a/test_support/basstler_testing/constants/paths.py
++++ b/test_support/basstler_testing/constants/paths.py
+@@ -950,6 +950,14 @@ class RecordedRankedWorkAnswer(PathEnumeration):
+     The last page: #12, whose one review thread is resolved.
+     """
+ 
++    OPEN_PULL_REQUEST_THREADS_BEYOND_ONE_PAGE = (
++        DIRECTORY / "open-pull-request-threads-beyond-one-page.json"
++    )
++    """
++    Two pull requests with more review threads than one answer holds: every thread read
++    of #13 is resolved, the one read of #14 is not.
++    """
++
+     OPEN_PULL_REQUEST_THREADS_REFUSED = (
+         DIRECTORY / "open-pull-request-threads-refused.json"
+     )
+diff --git a/test_support/basstler_testing/dataset/ranked-work/open-pull-request-threads-beyond-one-page.json b/test_support/basstler_testing/dataset/ranked-work/open-pull-request-threads-beyond-one-page.json
+new file mode 100644
+index 000000000..74470ea13
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/ranked-work/open-pull-request-threads-beyond-one-page.json
+@@ -0,0 +1,27 @@
++{
++  "data": {
++    "repository": {
++      "pullRequests": {
++        "pageInfo": {"hasNextPage": false, "endCursor": null},
++        "nodes": [
++          {
++            "number": 13,
++            "reviews": {"totalCount": 1},
++            "reviewThreads": {
++              "pageInfo": {"hasNextPage": true},
++              "nodes": [{"id": "resolved-thread", "isResolved": true}]
++            }
++          },
++          {
++            "number": 14,
++            "reviews": {"totalCount": 1},
++            "reviewThreads": {
++              "pageInfo": {"hasNextPage": true},
++              "nodes": [{"id": "unresolved-thread", "isResolved": false}]
++            }
++          }
++        ]
++      }
++    }
++  }
++}
+
+============================== CHANGE 22
+Move a plan item, with everything that names it, into another plan with one command
+
+**What a user saw.** An item with a branch that another plan's item depends on
+could not be moved into another plan. The plan schema says to save it in the new
+plan first, but that save is refused because two items then name one branch.
+Taking it out of the old plan first is refused too, because the other plan still
+names it. An item without a branch took a save of each plan, with every
+reference changed by hand.
+
+**Cause.** A save writes one plan, and each save is checked on its own. A move
+changes two or more plans, and the plans in between break one of the two rules.
+
+**Fix.** `basstler.sh plan.item_bootstrap move --plan <plan> --item <item>
+--to-plan <plan> --track <track>` moves the item as it is, changes every
+`depends_on` in every plan that names it, and pushes all of it in one commit.
+Each changed plan is held to the rules and size limits of a normal save, and a
+refused move pushes nothing. The plan schema and the refusal of a removed item
+now name the command. Like other direct writes to the notes branch, it does not
+start the plan site's build; the plan schema gives the command that does.
+
+The same mistake was in the save: an item written at another indentation than
+the plan it was merged into broke the plan's YAML. Both now indent the item as
+the plan it joins does.
+
+**Tests.** The two tests of the move failed before the change, as did the test
+of a save whose items are indented differently. Further tests cover a third
+plan's references, the item's own dependencies, a plan left empty and the
+refused moves. The tests of the plan and basstler packages pass. So do those of
+the notes package, but for one that fails in a cloud session and passes once
+`CLAUDE_CODE_REMOTE` is unset. On a local copy of this repository's plans, 49 of
+50 sampled moves kept every field of the item but its track and `depends_on`,
+which a move may change; the other was refused because the plan it would join was
+full.
+
+Release label: `release:minor`
+
+diff --git a/packages/basstler/tests/plan/item_bootstrap/test_move.py b/packages/basstler/tests/plan/item_bootstrap/test_move.py
+new file mode 100644
+index 000000000..2c390a85a
+--- /dev/null
++++ b/packages/basstler/tests/plan/item_bootstrap/test_move.py
+@@ -0,0 +1,164 @@
++"""
++Tests for moving an item from one plan into another.
++"""
++
++from __future__ import annotations
++
++import subprocess
++from pathlib import Path
++
++from basstler.exit_codes import ManifestToolsExitCode
++from basstler.plan.dependencies import ItemReference
++from basstler.plan.handover import PlanHandover
++from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode
++from basstler.plan.model import ManifestKey, PlanDocument, PlanItem, PlanManifest
++
++from basstler_testing.plan.handover import HandedOverPlan, plan_named
++from basstler_testing.scratch_repository import ScratchRepository
++from basstler_testing.script_runner import PythonModuleRunner
++from .bootstrap_scenario import BOOTSTRAP_MODULE
++
++MOVED_ITEM = "base-layer"
++"""
++The underway item of :attr:`HandedOverPlan.UPSTREAM`, on a branch of its own, which an
++item of each plan depends on.
++"""
++
++DEPENDENT_LEFT_BEHIND = "top-layer"
++"""
++The item of :attr:`HandedOverPlan.UPSTREAM` depending on :data:`MOVED_ITEM`.
++"""
++
++DEPENDENT_JOINED = "uses-base"
++"""
++The item of :attr:`HandedOverPlan.DOWNSTREAM` depending on :data:`MOVED_ITEM`.
++"""
++
++# %% moving the item
++
++
++def move_downstream(
++    repository: ScratchRepository, *, moved: PlanItem, track: str | None = None
++) -> subprocess.CompletedProcess[str]:
++    """
++    Move an item of :attr:`HandedOverPlan.UPSTREAM` into
++    :attr:`HandedOverPlan.DOWNSTREAM`, whose track has the same id.
++
++    :param repository: A clone whose notes branch holds both plans.
++    :param moved: The item to move.
++    :param track: The track to put it on, the one it is on if ``None``.
++    :return: The finished command.
++    """
++    return PythonModuleRunner(
++        project_root=repository.project_root, module_name=BOOTSTRAP_MODULE
++    ).run(
++        "move",
++        "--plan",
++        HandedOverPlan.UPSTREAM.value,
++        "--item",
++        moved.identifier,
++        "--to-plan",
++        HandedOverPlan.DOWNSTREAM.value,
++        "--track",
++        track or moved.content[ManifestKey.TRACK.key],
++    )
++
++
++def published_items_by_plan(
++    repository: ScratchRepository, *, checkout_directory: Path
++) -> dict[HandedOverPlan, dict[str, PlanItem]]:
++    """
++    :param repository: A clone whose notes branch holds both plans.
++    :param checkout_directory: Where to check its notes branch out.
++    :return: Each plan's items as the branch holds them, by their ids.
++    """
++    checkout = repository.clone_notes_branch(destination=checkout_directory)
++    return {
++        plan: {
++            item.identifier: item
++            for item in PlanManifest.from_file(
++                path=checkout
++                / PlanDocument.MANIFEST.path_within_notes_branch(plan_identifier=plan)
++            ).items
++        }
++        for plan in HandedOverPlan
++    }
++
++
++def test_an_underway_item_moves_into_another_plan_as_it_is(
++    exporting_repository: ScratchRepository,
++    dataset_handover: PlanHandover,
++    tmp_path: Path,
++):
++    """
++    The item leaves its plan and is in the other one with its branch, pull request and
++    everything else recorded on it.
++    """
++    moved = plan_named(dataset_handover, HandedOverPlan.UPSTREAM).manifest.item_named(
++        identifier=MOVED_ITEM
++    )
++
++    result = move_downstream(exporting_repository, moved=moved)
++
++    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
++    published = published_items_by_plan(
++        exporting_repository, checkout_directory=tmp_path / "published"
++    )
++    assert set(published[HandedOverPlan.UPSTREAM]) == {DEPENDENT_LEFT_BEHIND}
++    assert published[HandedOverPlan.DOWNSTREAM][MOVED_ITEM].content == moved.content
++
++
++def test_the_items_depending_on_a_moved_item_name_it_in_its_new_plan(
++    exporting_repository: ScratchRepository,
++    dataset_handover: PlanHandover,
++    tmp_path: Path,
++):
++    """
++    An item left behind names the moved one with its new plan, and an item of that plan
++    by its bare id.
++    """
++    moved = plan_named(dataset_handover, HandedOverPlan.UPSTREAM).manifest.item_named(
++        identifier=MOVED_ITEM
++    )
++
++    result = move_downstream(exporting_repository, moved=moved)
++
++    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
++    published = published_items_by_plan(
++        exporting_repository, checkout_directory=tmp_path / "published"
++    )
++    left_behind = published[HandedOverPlan.UPSTREAM][DEPENDENT_LEFT_BEHIND]
++    joined = published[HandedOverPlan.DOWNSTREAM][DEPENDENT_JOINED]
++    assert left_behind.content[ManifestKey.DEPENDS_ON.key] == [
++        ItemReference(
++            item_identifier=MOVED_ITEM, plan_id=HandedOverPlan.DOWNSTREAM.value
++        ).text
++    ]
++    assert joined.content[ManifestKey.DEPENDS_ON.key] == [MOVED_ITEM]
++
++
++def test_a_refused_move_leaves_every_plan_as_it_was(
++    exporting_repository: ScratchRepository,
++    dataset_handover: PlanHandover,
++    tmp_path: Path,
++):
++    """
++    A move that breaks a rule of a save ends with that rule's status and pushes nothing.
++    """
++    upstream = plan_named(dataset_handover, HandedOverPlan.UPSTREAM).manifest
++    downstream = plan_named(dataset_handover, HandedOverPlan.DOWNSTREAM).manifest
++
++    result = move_downstream(
++        exporting_repository,
++        moved=upstream.item_named(identifier=MOVED_ITEM),
++        track="no-such-track",
++    )
++
++    assert result.returncode == ManifestToolsExitCode.INVALID_MANIFEST, result.stderr
++    published = published_items_by_plan(
++        exporting_repository, checkout_directory=tmp_path / "published"
++    )
++    assert published == {
++        HandedOverPlan.UPSTREAM: {item.identifier: item for item in upstream.items},
++        HandedOverPlan.DOWNSTREAM: {item.identifier: item for item in downstream.items},
++    }
+diff --git a/packages/notes/src/basstler/personal_notes/branch.py b/packages/notes/src/basstler/personal_notes/branch.py
+index 93eb178da..c62c8c35f 100644
+--- a/packages/notes/src/basstler/personal_notes/branch.py
++++ b/packages/notes/src/basstler/personal_notes/branch.py
+@@ -7,6 +7,7 @@ session works in is never switched or touched.
+ 
+ from __future__ import annotations
+ 
++import os
+ import tempfile
+ from abc import ABC, abstractmethod
+ from collections.abc import Mapping
+@@ -100,6 +101,21 @@ class PersonalNotesBranch:
+     The clone that fetches the branch.
+     """
+ 
++    @classmethod
++    def from_project_root(cls, *, project_root: Path) -> PersonalNotesBranch:
++        """
++        :param project_root: The clone whose settings say where the notes are.
++        :return: The branch as that clone reaches it, giving up on a remote that hangs.
++        """
++        return cls(
++            location=PersonalNotesLocation.resolve(
++                project_root=project_root, environment=os.environ
++            ),
++            git=GitCommandRunner.build_with_network_timeout(
++                working_directory=project_root
++            ),
++        )
++
+     def candidate_remotes(self) -> list[str]:
+         """
+         :return: The configured remote, then the current branch's upstream remote when
+diff --git a/packages/plan/src/basstler/plan/exceptions.py b/packages/plan/src/basstler/plan/exceptions.py
+index cec07c3a4..06814e44a 100644
+--- a/packages/plan/src/basstler/plan/exceptions.py
++++ b/packages/plan/src/basstler/plan/exceptions.py
+@@ -451,8 +451,9 @@ class RemovedItemStillNamed(ValidationProblem):
+         item.
+         """
+         return (
+-            "point each of them at the item's new <plan-id>/<item-id>, or drop it "
+-            "there, and save them before removing it; mark a finished item done instead"
++            "move it into another plan with basstler.plan.item_bootstrap's move, or "
++            "drop it from each of them and save them before removing it; mark a "
++            "finished item done instead"
+         )
+ 
+ 
+diff --git a/packages/plan/src/basstler/plan/item_bootstrap/__main__.py b/packages/plan/src/basstler/plan/item_bootstrap/__main__.py
+index 677baa90a..4a2e7fed5 100644
+--- a/packages/plan/src/basstler/plan/item_bootstrap/__main__.py
++++ b/packages/plan/src/basstler/plan/item_bootstrap/__main__.py
+@@ -9,9 +9,9 @@ import os
+ import sys
+ from pathlib import Path
+ 
++from basstler.exit_codes import CommandFailure
+ from basstler.locations import ClaudeCodeVariable
+ from basstler.plan.item_bootstrap.commands import BootstrapCommand
+-from basstler.plan.item_bootstrap.exceptions import BootstrapError
+ from basstler.standard_streams import StandardStreamHandler
+ 
+ # %% command line
+@@ -41,7 +41,7 @@ def main() -> int:
+     )
+     try:
+         report = command.run(arguments=arguments, project_root=project_root)
+-    except BootstrapError as error:
++    except CommandFailure as error:
+         logger.error(f"{error.exit_code.name_for_a_caller}: {error}")
+         return int(error.exit_code)
+ 
+diff --git a/packages/plan/src/basstler/plan/item_bootstrap/commands.py b/packages/plan/src/basstler/plan/item_bootstrap/commands.py
+index b575724ca..c50bbbd8d 100644
+--- a/packages/plan/src/basstler/plan/item_bootstrap/commands.py
++++ b/packages/plan/src/basstler/plan/item_bootstrap/commands.py
+@@ -12,9 +12,12 @@ from typing import Any
+ 
+ from basstler.class_property import classproperty
+ from basstler.command_line import Command
++from basstler.git.commands import GitCommandRunner
++from basstler.github.pull_request_source import GitHubPullRequestSource
+ from basstler.plan.difficulty import ItemDifficulty
+ from basstler.plan.item_bootstrap.blockers import BranchReport, OwnedBlocker
+ from basstler.plan.item_bootstrap.check import ItemCheckRequest, StalenessReport
++from basstler.plan.item_bootstrap.move import ItemMove
+ from basstler.plan.item_bootstrap.opening import WorkOpener, WorkOpenRequest
+ from basstler.plan.item_bootstrap.record import ItemRecordRequest
+ from basstler.plan.item_bootstrap.report import BootstrapReport, OperationReport
+@@ -276,6 +279,46 @@ class UpdateCommand(BootstrapCommand):
+         ).update(project_root=project_root)
+ 
+ 
++@dataclass(frozen=True, kw_only=True)
++class MoveCommand(BootstrapCommand):
++    """
++    Moves an item into another plan, with every reference to it.
++    """
++
++    @classproperty
++    def description(cls) -> str:
++        return "Move an item into another plan, with every reference to it"
++
++    def declare_arguments(self, *, parser: argparse.ArgumentParser) -> None:
++        """
++        :meth:`Command.declare_arguments`: the item, the plan it leaves, and the plan
++        and track it joins.
++        """
++        parser.add_argument("--plan", required=True)
++        parser.add_argument("--item", required=True)
++        parser.add_argument("--to-plan", required=True)
++        parser.add_argument(
++            "--track", required=True, help="A track of the plan the item joins"
++        )
++
++    def run(
++        self, *, arguments: argparse.Namespace, project_root: Path
++    ) -> BootstrapReport:
++        return ItemMove(
++            plan_identifier=arguments.plan,
++            item_identifier=arguments.item,
++            destination_plan_identifier=arguments.to_plan,
++            track=arguments.track,
++            origin_url=GitCommandRunner(
++                working_directory=project_root
++            ).configured_remote_url(remote="origin")
++            or "",
++            pull_request_source=GitHubPullRequestSource.from_environment(
++                reads_check_states=False
++            ),
++        ).push(project_root=project_root)
++
++
+ @dataclass(frozen=True, kw_only=True)
+ class CheckCommand(BootstrapCommand):
+     """
+diff --git a/packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py b/packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py
+index 67fb4c030..328d4bb1d 100644
+--- a/packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py
++++ b/packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py
+@@ -316,6 +316,24 @@ class ManifestText:
+             field_indent=" " * field_width,
+         )
+ 
++    def item_block_lines(
++        self, *, block: tuple[int, int], indentation: ItemIndentation
++    ) -> list[str]:
++        """
++        :param block: The half-open line range of an item block.
++        :param indentation: How the manifest the lines are for indents its items.
++        :return: The block's lines, its marker as deep as that manifest's.
++        """
++        start, end = block
++        former_indent = " " * self.indentation_width(line=self.lines[start])
++        indent = " " * self.indentation_width(line=indentation.marker)
++        return [
++            indent + line.removeprefix(former_indent)
++            if line.strip() and line.startswith(former_indent)
++            else line
++            for line in self.lines[start:end]
++        ]
++
+     def without_marker(self, *, line_number: int) -> str:
+         """
+         :param line_number: The line that opens an item.
+diff --git a/packages/plan/src/basstler/plan/item_bootstrap/move.py b/packages/plan/src/basstler/plan/item_bootstrap/move.py
+new file mode 100644
+index 000000000..77441d1f2
+--- /dev/null
++++ b/packages/plan/src/basstler/plan/item_bootstrap/move.py
+@@ -0,0 +1,232 @@
++"""
++Moving an item from one plan into another.
++"""
++
++from __future__ import annotations
++
++from dataclasses import dataclass, replace
++from pathlib import Path
++
++from basstler.github.pull_request_source import PullRequestSource
++from basstler.locations import ProjectLocation
++from basstler.personal_notes.branch import (
++    NotesBranchWriter,
++    NotesEdit,
++    PersonalNotesBranch,
++)
++from basstler.plan.dependencies import DependencyReference, ItemReference
++from basstler.plan.exceptions import DuplicateItemId, PlanValidationError
++from basstler.plan.item_bootstrap.exceptions import UnknownItemError, UnknownPlanError
++from basstler.plan.item_bootstrap.manifest_text import ManifestText
++from basstler.plan.item_bootstrap.report import BootstrapReport
++from basstler.plan.merge import ItemPart, PlanVersion
++from basstler.plan.model import ManifestKey, PlanDocument, PlanManifest
++from basstler.plan.save_staging import PlanSave
++
++# %% moving an item
++
++
++@dataclass(frozen=True, kw_only=True)
++class ItemMove(NotesEdit):
++    """
++    Moves one item into another plan as it is, with every reference to it, in one commit
++    of the notes branch.
++    """
++
++    plan_identifier: str
++    """
++    The plan the item leaves.
++    """
++
++    item_identifier: str
++    """
++    The item, whose id stays the same.
++    """
++
++    destination_plan_identifier: str
++    """
++    The plan the item joins.
++    """
++
++    track: str
++    """
++    The track of the joined plan the item is on.
++    """
++
++    origin_url: str
++    """
++    The URL of the moving checkout's ``origin``; a changed plan for another repository
++    is refused.
++    """
++
++    pull_request_source: PullRequestSource
++    """
++    Where the changed plans' pull requests are read from, as in every save of a plan.
++    """
++
++    def push(self, *, project_root: Path, push_attempts: int = 5) -> BootstrapReport:
++        """
++        Make the move on the latest notes branch and push it.
++
++        :param project_root: The clone whose settings say where the notes are.
++        :param push_attempts: How many pushes to make before giving up on a branch that
++            keeps moving.
++        :raises CommandFailure: If the move is refused; nothing is pushed.
++        :raises NotesPushRejectedError: If every push was rejected.
++        :return: The item in the plan it joined.
++        """
++        NotesBranchWriter(
++            branch=PersonalNotesBranch.from_project_root(project_root=project_root),
++            push_attempts=push_attempts,
++        ).write(
++            edit=self,
++            message=f"Move plan item {self.item_identifier} from {self.plan_identifier} "
++            f"to {self.destination_plan_identifier}",
++        )
++        return BootstrapReport(
++            plan_identifier=self.destination_plan_identifier,
++            item_identifier=self.item_identifier,
++        )
++
++    def apply(self, *, root: Path) -> None:
++        """
++        :meth:`NotesEdit.apply`, holding every changed plan to the rules of a save.
++
++        :raises UnknownPlanError: If there is no such plan to leave or to join.
++        :raises UnknownItemError: If the plan to leave has no such item.
++        :raises CommandFailure: If a changed plan breaks a rule or a size limit.
++        """
++        plans_directory = root / ProjectLocation.PLANS
++        changed_versions = self.changed_versions(
++            versions={
++                manifest_path.parent.name: PlanVersion.from_directory(
++                    directory=manifest_path.parent
++                )
++                for manifest_path in sorted(
++                    plans_directory.glob(f"*/{PlanDocument.MANIFEST}")
++                )
++            }
++        )
++        for plan_identifier, version in changed_versions.items():
++            version.write(directory=plans_directory / plan_identifier)
++        for plan_identifier in changed_versions:
++            PlanSave(
++                plan_identifier=plan_identifier,
++                read=plans_directory / plan_identifier,
++                session=plans_directory / plan_identifier,
++                notes_checkout=root,
++                origin_url=self.origin_url,
++                pull_request_source=self.pull_request_source,
++            ).stage()
++
++    def changed_versions(
++        self, *, versions: dict[str, PlanVersion]
++    ) -> dict[str, PlanVersion]:
++        """
++        :param versions: Every plan of the notes branch, by id.
++        :raises UnknownPlanError: If there is no such plan to leave or to join.
++        :raises UnknownItemError: If the plan to leave has no such item.
++        :raises PlanValidationError: If the plan to join has an item of that id.
++        :return: The plan the item leaves, the plan it joins and every other plan that
++            names the one it leaves, as they stand after the move.
++        """
++        for plan_identifier in (self.plan_identifier, self.destination_plan_identifier):
++            if plan_identifier not in versions:
++                raise UnknownPlanError(
++                    plan_identifier=plan_identifier,
++                    manifest_path=PlanDocument.MANIFEST.path_within_notes_branch(
++                        plan_identifier=plan_identifier
++                    ),
++                )
++        left = versions[self.plan_identifier]
++        joined = versions[self.destination_plan_identifier]
++        if self.item_identifier not in left.items_by_identifier:
++            raise UnknownItemError(
++                plan_identifier=self.plan_identifier,
++                item_identifier=self.item_identifier,
++            )
++        if self.item_identifier in joined.items_by_identifier:
++            raise PlanValidationError(
++                problems=[DuplicateItemId(duplicate_identifiers=[self.item_identifier])]
++            )
++        moved_part = ItemPart(item_identifier=self.item_identifier)
++        moved_versions = {
++            self.plan_identifier: moved_part.copied_from(session=joined, onto=left),
++            self.destination_plan_identifier: moved_part.copied_from(
++                session=left, onto=joined
++            ),
++        }
++        for plan_identifier, version in versions.items():
++            depended_on_plans = DependencyReference.read_other_plans(
++                plan_identifier=plan_identifier,
++                entries=(
++                    entry
++                    for item in PlanManifest(content=version.manifest_content).items
++                    for entry in item.dependencies
++                ),
++            )
++            if self.plan_identifier in depended_on_plans:
++                moved_versions.setdefault(plan_identifier, version)
++        return {
++            plan_identifier: self.with_references_renamed(
++                plan_identifier=plan_identifier, version=version
++            )
++            for plan_identifier, version in moved_versions.items()
++        }
++
++    def with_references_renamed(
++        self, *, plan_identifier: str, version: PlanVersion
++    ) -> PlanVersion:
++        """
++        :param plan_identifier: The id of a changed plan.
++        :param version: The plan, already without the moved item or with it.
++        :return: The plan with every ``depends_on`` entry naming what it named before
++            the move, and the moved item on its new track.
++        """
++        manifest_text = version.manifest_text
++        for item in PlanManifest(content=version.manifest_content).items:
++            is_moved = (
++                plan_identifier == self.destination_plan_identifier
++                and item.identifier == self.item_identifier
++            )
++            dependencies = [
++                self.reference_after_move(
++                    reference=DependencyReference.from_text(text=entry).qualified_in(
++                        plan_id=self.plan_identifier if is_moved else plan_identifier
++                    )
++                )
++                .written_in(plan_id=plan_identifier)
++                .text
++                for entry in item.dependencies
++            ]
++            values_by_key: dict[ManifestKey, str | list[str]] = {}
++            if is_moved:
++                values_by_key[ManifestKey.TRACK] = self.track
++            if dependencies != item.dependencies:
++                values_by_key[ManifestKey.DEPENDS_ON] = dependencies
++            if not values_by_key:
++                continue
++            manifest_text = ManifestText.from_text(
++                manifest_text=manifest_text
++            ).set_item_fields(
++                plan_identifier=plan_identifier,
++                item_identifier=item.identifier,
++                values_by_key=values_by_key,
++            )
++        return PlanVersion(
++            manifest_text=manifest_text, roadmap_text=version.roadmap_text
++        )
++
++    def reference_after_move(
++        self, *, reference: DependencyReference
++    ) -> DependencyReference:
++        """
++        :param reference: What an item depended on before the move, naming its plan.
++        :return: The same work after the move.
++        """
++        moved = ItemReference(
++            item_identifier=self.item_identifier, plan_id=self.plan_identifier
++        )
++        if reference != moved:
++            return reference
++        return replace(moved, plan_id=self.destination_plan_identifier)
+diff --git a/packages/plan/src/basstler/plan/merge.py b/packages/plan/src/basstler/plan/merge.py
+index 20d79bfad..178c6d9c5 100644
+--- a/packages/plan/src/basstler/plan/merge.py
++++ b/packages/plan/src/basstler/plan/merge.py
+@@ -293,16 +293,23 @@ class ItemPart(PlanPart):
+         onto_text = ManifestText.from_text(manifest_text=onto.manifest_text)
+         onto_block = onto_text.item_block_named(item_identifier=self.item_identifier)
+         if session_block is None:
+-            manifest_text = ManifestText.from_text(
+-                manifest_text=onto_text.replace_lines(bounds=onto_block, replacement=[])
+-            ).write_out_empty_items()
+-        elif onto_block is None:
+-            block = "\n".join(session_text.lines[session_block[0] : session_block[1]])
++            return PlanVersion(
++                manifest_text=ManifestText.from_text(
++                    manifest_text=onto_text.replace_lines(
++                        bounds=onto_block, replacement=[]
++                    )
++                ).write_out_empty_items(),
++                roadmap_text=onto.roadmap_text,
++            )
++        block_lines = session_text.item_block_lines(
++            block=session_block, indentation=onto_text.item_indentation()
++        )
++        if onto_block is None:
++            block = "\n".join(block_lines)
+             manifest_text = onto_text.add_item(block=block.rstrip("\n") + "\n")
+         else:
+             manifest_text = onto_text.replace_lines(
+-                bounds=onto_block,
+-                replacement=session_text.lines[session_block[0] : session_block[1]],
++                bounds=onto_block, replacement=block_lines
+             )
+         return PlanVersion(manifest_text=manifest_text, roadmap_text=onto.roadmap_text)
+ 
+diff --git a/packages/plan/src/basstler/plan/merged_items/every_plan.py b/packages/plan/src/basstler/plan/merged_items/every_plan.py
+index da3f72920..1b421a29a 100644
+--- a/packages/plan/src/basstler/plan/merged_items/every_plan.py
++++ b/packages/plan/src/basstler/plan/merged_items/every_plan.py
+@@ -4,7 +4,6 @@ Recording the merged items of every plan on a notes branch and dropping the land
+ 
+ from __future__ import annotations
+ 
+-import os
+ import shutil
+ import tempfile
+ from concurrent.futures import ThreadPoolExecutor
+@@ -12,7 +11,6 @@ from dataclasses import dataclass, field
+ from enum import StrEnum
+ from pathlib import Path
+ 
+-from basstler.git.commands import GitCommandRunner
+ from basstler.github.exceptions import GitHubRequestFailed
+ from basstler.github.pull_request_state import PullRequestRecord
+ from basstler.github.pull_request_source import PullRequestSource
+@@ -22,7 +20,6 @@ from basstler.personal_notes.branch import (
+     NotesBranchWriter,
+     NotesEdit,
+     PersonalNotesBranch,
+-    PersonalNotesLocation,
+ )
+ from basstler.plan.manifest_tools import BranchIndex
+ from basstler.plan.merged_items.plan_items import MergedItems
+@@ -298,15 +295,8 @@ class MergedItemsInEveryPlan(NotesEdit):
+         :raises NotesPushRejectedError: If every push was rejected.
+         :return: The line saying what was recorded.
+         """
+-        branch = PersonalNotesBranch(
+-            location=PersonalNotesLocation.resolve(
+-                project_root=project_root, environment=os.environ
+-            ),
+-            git=GitCommandRunner.build_with_network_timeout(
+-                working_directory=project_root
+-            ),
+-        )
+-        NotesBranchWriter(branch=branch, push_attempts=push_attempts).write(
+-            edit=self, message="Record merged plan items"
+-        )
++        NotesBranchWriter(
++            branch=PersonalNotesBranch.from_project_root(project_root=project_root),
++            push_attempts=push_attempts,
++        ).write(edit=self, message="Record merged plan items")
+         return self.summary.line
+diff --git a/packages/plan/tests/plan/item_bootstrap/test_item_move.py b/packages/plan/tests/plan/item_bootstrap/test_item_move.py
+new file mode 100644
+index 000000000..2b3aa5ebc
+--- /dev/null
++++ b/packages/plan/tests/plan/item_bootstrap/test_item_move.py
+@@ -0,0 +1,286 @@
++"""
++Tests for :mod:`basstler.plan.item_bootstrap.move`: the plans of a notes checkout after
++an item moved between two of them.
++"""
++
++from __future__ import annotations
++
++from dataclasses import replace
++from pathlib import Path
++
++import pytest
++
++from basstler.locations import ProjectLocation
++from basstler.plan.dependencies import ItemReference, PlanReference
++from basstler.plan.exceptions import (
++    DuplicateItemId,
++    PlanValidationError,
++    UnknownTrack,
++)
++from basstler.plan.handover import PlanHandover
++from basstler.plan.item_bootstrap.exceptions import UnknownItemError, UnknownPlanError
++from basstler.plan.item_bootstrap.move import ItemMove
++from basstler.plan.merge import PlanVersion
++from basstler.plan.model import ManifestKey, PlanDocument, PlanItem, PlanManifest
++
++from basstler_testing.plan.concurrent_edits import (
++    PLAN_IDENTIFIER,
++    PLAN_REPOSITORY,
++    read_version,
++)
++from basstler_testing.plan.handover import HandedOverPlan
++from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
++
++# %% the notes checkout and the move
++
++
++@pytest.fixture
++def notes_checkout(tmp_path: Path, dataset_handover: PlanHandover) -> Path:
++    """
++    :return: A notes checkout holding three plans of one repository: the two handed-over
++        ones, whose items stand flush with their key, and one whose items are indented.
++    """
++    write_plan(tmp_path, read_version())
++    for plan in dataset_handover.plans:
++        write_plan(
++            tmp_path,
++            replace(
++                plan,
++                manifest=PlanManifest(
++                    content={
++                        **plan.manifest.content,
++                        ManifestKey.DEFAULT_REPOSITORY.key: PLAN_REPOSITORY.full_name,
++                    }
++                ),
++            ).version,
++        )
++    return tmp_path
++
++
++@pytest.fixture
++def move() -> ItemMove:
++    """
++    :return: The move of an item two plans depend on into the plan that depends on
++        neither.
++    """
++    return ItemMove(
++        plan_identifier=HandedOverPlan.UPSTREAM,
++        item_identifier="base-layer",
++        destination_plan_identifier=PLAN_IDENTIFIER,
++        track="a-track",
++        origin_url=PLAN_REPOSITORY.clone_url,
++        pull_request_source=RecordedPullRequestSource(),
++    )
++
++
++def plan_directory(notes_checkout: Path, plan_identifier: str) -> Path:
++    """
++    :return: Where the checkout holds that plan.
++    """
++    return notes_checkout / ProjectLocation.PLANS / plan_identifier
++
++
++def write_plan(notes_checkout: Path, version: PlanVersion) -> None:
++    """
++    Write a plan into the checkout.
++    """
++    version.write(
++        directory=plan_directory(
++            notes_checkout, version.manifest_content[ManifestKey.IDENTIFIER.key]
++        )
++    )
++
++
++def manifest_of(notes_checkout: Path, plan_identifier: str) -> PlanManifest:
++    """
++    :return: The plan's manifest as the checkout holds it.
++    """
++    return PlanManifest.from_file(
++        path=plan_directory(notes_checkout, plan_identifier) / PlanDocument.MANIFEST
++    )
++
++
++def replace_items(
++    notes_checkout: Path, plan_identifier: str, items: list[PlanItem]
++) -> None:
++    """
++    Make *items* the only ones of a plan in the checkout.
++    """
++    manifest = manifest_of(notes_checkout, plan_identifier)
++    PlanManifest(
++        content={
++            **manifest.content,
++            ManifestKey.ITEMS.key: [item.content for item in items],
++        }
++    ).write(
++        path=plan_directory(notes_checkout, plan_identifier) / PlanDocument.MANIFEST
++    )
++
++
++def item_depending_on(item: PlanItem, *entries: str) -> PlanItem:
++    """
++    :return: *item* depending on *entries* and nothing else.
++    """
++    return PlanItem(content={**item.content, ManifestKey.DEPENDS_ON.key: list(entries)})
++
++
++# %% what the move changes
++
++
++def test_an_item_joins_a_plan_indenting_its_items_differently(
++    notes_checkout: Path, move: ItemMove
++):
++    """
++    The item is read back as it was but for its track, beside the items already there.
++    """
++    former_items = manifest_of(notes_checkout, PLAN_IDENTIFIER).items
++    moved = manifest_of(notes_checkout, HandedOverPlan.UPSTREAM).item_named(
++        identifier=move.item_identifier
++    )
++
++    move.apply(root=notes_checkout)
++
++    assert manifest_of(notes_checkout, PLAN_IDENTIFIER).items == [
++        *former_items,
++        PlanItem(content={**moved.content, ManifestKey.TRACK.key: move.track}),
++    ]
++
++
++def test_an_item_of_a_third_plan_names_the_moved_item_in_its_new_plan(
++    notes_checkout: Path, move: ItemMove
++):
++    """
++    A plan the item neither leaves nor joins names it where it is now.
++    """
++    move.apply(root=notes_checkout)
++
++    [dependent] = manifest_of(notes_checkout, HandedOverPlan.DOWNSTREAM).items
++    assert dependent.dependencies == [
++        ItemReference(
++            item_identifier=move.item_identifier, plan_id=PLAN_IDENTIFIER
++        ).text
++    ]
++
++
++def test_a_moved_item_still_names_what_it_depends_on(
++    notes_checkout: Path, move: ItemMove
++):
++    """
++    The item names an item of the plan it left with that plan, and one of the plan it
++    joined by its bare id.
++    """
++    [base_layer, top_layer] = manifest_of(notes_checkout, HandedOverPlan.UPSTREAM).items
++    joined_item = manifest_of(notes_checkout, PLAN_IDENTIFIER).items[0]
++    replace_items(
++        notes_checkout,
++        HandedOverPlan.UPSTREAM,
++        [
++            base_layer,
++            item_depending_on(
++                top_layer,
++                base_layer.identifier,
++                ItemReference(
++                    item_identifier=joined_item.identifier, plan_id=PLAN_IDENTIFIER
++                ).text,
++            ),
++        ],
++    )
++
++    replace(move, item_identifier=top_layer.identifier).apply(root=notes_checkout)
++
++    moved = manifest_of(notes_checkout, PLAN_IDENTIFIER).item_named(
++        identifier=top_layer.identifier
++    )
++    assert moved.dependencies == [
++        ItemReference(
++            item_identifier=base_layer.identifier, plan_id=HandedOverPlan.UPSTREAM
++        ).text,
++        joined_item.identifier,
++    ]
++
++
++def test_moving_the_last_item_of_a_plan_removes_the_plan(
++    notes_checkout: Path, move: ItemMove
++):
++    """
++    A plan left without items is removed, as a save removes one.
++    """
++    [base_layer, _] = manifest_of(notes_checkout, HandedOverPlan.UPSTREAM).items
++    replace_items(notes_checkout, HandedOverPlan.UPSTREAM, [base_layer])
++
++    move.apply(root=notes_checkout)
++
++    assert not plan_directory(notes_checkout, HandedOverPlan.UPSTREAM).exists()
++
++
++# %% the moves it refuses
++
++
++def test_emptying_a_plan_another_plan_depends_on_as_a_whole_is_refused(
++    notes_checkout: Path, move: ItemMove
++):
++    """
++    An entry naming every item of a plan would name nothing once the plan is removed.
++    """
++    [base_layer, _] = manifest_of(notes_checkout, HandedOverPlan.UPSTREAM).items
++    replace_items(notes_checkout, HandedOverPlan.UPSTREAM, [base_layer])
++    [dependent] = manifest_of(notes_checkout, HandedOverPlan.DOWNSTREAM).items
++    replace_items(
++        notes_checkout,
++        HandedOverPlan.DOWNSTREAM,
++        [
++            item_depending_on(
++                dependent, PlanReference(plan_id=HandedOverPlan.UPSTREAM).text
++            )
++        ],
++    )
++
++    with pytest.raises(PlanValidationError):
++        move.apply(root=notes_checkout)
++
++
++def test_a_track_the_joined_plan_lacks_is_refused(notes_checkout: Path, move: ItemMove):
++    """
++    The item is not put on a track its new plan does not declare.
++    """
++    with pytest.raises(PlanValidationError) as refusal:
++        replace(move, track="another-track").apply(root=notes_checkout)
++
++    assert [type(problem) for problem in refusal.value.problems] == [UnknownTrack]
++
++
++def test_an_item_the_joined_plan_already_has_is_refused(
++    notes_checkout: Path, move: ItemMove
++):
++    """
++    An item never replaces another of the same id.
++    """
++    with pytest.raises(PlanValidationError) as refusal:
++        replace(move, destination_plan_identifier=move.plan_identifier).apply(
++            root=notes_checkout
++        )
++
++    assert refusal.value.problems == [
++        DuplicateItemId(duplicate_identifiers=[move.item_identifier])
++    ]
++
++
++@pytest.mark.parametrize(
++    "plan_field", ["plan_identifier", "destination_plan_identifier"]
++)
++def test_an_unknown_plan_is_refused(
++    notes_checkout: Path, move: ItemMove, plan_field: str
++):
++    """
++    Neither the plan to leave nor the plan to join may be missing.
++    """
++    with pytest.raises(UnknownPlanError):
++        replace(move, **{plan_field: "no-such-plan"}).apply(root=notes_checkout)
++
++
++def test_an_unknown_item_is_refused(notes_checkout: Path, move: ItemMove):
++    """
++    Only an item of the plan to leave can be moved.
++    """
++    with pytest.raises(UnknownItemError):
++        replace(move, item_identifier="no-such-item").apply(root=notes_checkout)
+diff --git a/packages/plan/tests/plan/test_merge.py b/packages/plan/tests/plan/test_merge.py
+index 52883d98b..a7f8d1e10 100644
+--- a/packages/plan/tests/plan/test_merge.py
++++ b/packages/plan/tests/plan/test_merge.py
+@@ -150,6 +150,19 @@ def test_dropping_one_flush_item_keeps_the_others():
+     assert parsed_items(result) == parsed_items(without_item(latest, FIRST_ITEM))
+ 
+ 
++def test_an_item_the_session_wrote_flush_joins_the_indented_items():
++    """
++    A session that rewrote the plan with flush items changes one item of a plan whose
++    items are indented.
++    """
++    session = blocked(flush_version(), FIRST_ITEM)
++    latest = deferred(read_version(), SECOND_ITEM)
++
++    result = merged(session, latest)
++
++    assert parsed_items(result) == parsed_items(blocked(latest, FIRST_ITEM))
++
++
+ def test_a_flush_plan_field_the_session_changed_is_merged_whole():
+     """
+     A flush plan field the session changed is merged whole.
+diff --git a/plugin/skills/plan-create/plan-schema.md b/plugin/skills/plan-create/plan-schema.md
+index c26c83569..88b343b95 100644
+--- a/plugin/skills/plan-create/plan-schema.md
++++ b/plugin/skills/plan-create/plan-schema.md
+@@ -191,10 +191,16 @@ Four rules, each rejected outright rather than passed over:
+   manifest carrying one is refused when the tooling was given no directory
+   (`--plans-dir`, see [`SKILL.md`](./SKILL.md)).
+ 
+-A save also refuses removing an item that another plan's item still names. To
+-move items into another plan, save them there first, then every plan that names
+-them with their new `<plan-id>/<item-id>`, and only then the plan they leave. A
+-finished item is marked done instead of removed.
++A save also refuses removing an item that another plan's item still names. A
++finished item is marked done instead of removed. To move an item into another
++plan, never edit the plans by hand: one command moves it as it is, with every
++`depends_on` that names it, in one commit, then the plan site is built again:
++
++```bash
++"${BASSTLER_PLUGIN_ROOT}/hooks/basstler.sh" plan.item_bootstrap move --plan <plan-id> \
++  --item <item-id> --to-plan <plan-id> --track <track-id of the plan it joins>
++"${BASSTLER_PLUGIN_ROOT}/hooks/basstler.sh" plan_site.build_start
++```
+ 
+ The cycle check runs over the resulting union graph, so a loop that closes
+ through another plan is caught even though neither manifest can see it alone.
+
+============================== CHANGE 23
+Recognise a remote whose address ends in ".git/"
+
+A clone whose remote is written "https://github.com/owner/name.git/", which git
+accepts, was taken to be of the repository "name.git". GitHub has none of that
+name, so everything read from it failed as not found.
+
+The ending was taken off before the slash behind it, so it was never at the
+end. The slash goes first now.
+
+Tests: the address with a final slash, with and without ".git", joins those
+that name the same repository. The one with ".git" failed before the fix.
+
+Release: a patch, so no release label.
+
+diff --git a/packages/github/src/basstler/github/repository.py b/packages/github/src/basstler/github/repository.py
+index 67982ce67..981d0ed94 100644
+--- a/packages/github/src/basstler/github/repository.py
++++ b/packages/github/src/basstler/github/repository.py
+@@ -208,7 +208,7 @@ class Repository(GitRepository):
+         :param url: The remote URL to split.
+         :return: The path segments, which name a repository when there are two or more.
+         """
+-        reference = url.removesuffix(".git").rstrip("/")
++        reference = url.rstrip("/").removesuffix(".git")
+         if "://" in reference:
+             _, _, host_and_path = reference.partition("://")
+             _, _, path = host_and_path.partition("/")
+diff --git a/packages/github/tests/github/test_repository.py b/packages/github/tests/github/test_repository.py
+index 5ca8b900c..5b3362f50 100644
+--- a/packages/github/tests/github/test_repository.py
++++ b/packages/github/tests/github/test_repository.py
+@@ -107,6 +107,8 @@ def test_repository_rejects_a_reference_that_is_not_owner_and_name(malformed: st
+     [
+         f"{GitHubAddress.WEB}/{REPOSITORY.full_name}.git",
+         f"{GitHubAddress.WEB}/{REPOSITORY.full_name}",
++        f"{GitHubAddress.WEB}/{REPOSITORY.full_name}/",
++        f"{GitHubAddress.WEB}/{REPOSITORY.full_name}.git/",
+         f"git@{GITHUB_HOST}:{REPOSITORY.full_name}.git",
+         f"http://127.0.0.1:41729/git/{REPOSITORY.full_name}",
+     ],
+
+============================== CHANGE 24
+Never replace personal notes the session never read
+
+**What a user saw.** `save-personal-notes.sh` said "Saved" and left the personal notes on the branch empty. It happened when `CLAUDE.local.md` had no notes section, as when the session start could not read the notes: the save took what was left beside the generated sections, often nothing, and replaced everyone's notes with it. The edits of the session before were lost from the branch the same way when a few lines had been written.
+
+**Cause.** Without a notes section the script assumed the branch holds no notes yet, and never looked.
+
+**Fix.** Without a notes section, the save is refused when the branch holds notes, and says how to read them first. Two cases still save as before: the branch's notes are empty, as on a new notes branch, or they are what this checkout itself saved last, so first notes can be edited and saved again in one session.
+
+Tests: both new refusal cases failed before the change; saving first notes twice in a session is covered too. A patch release: no label.
+
+diff --git a/packages/basstler/tests/hooks/test_personal_notes_saving.py b/packages/basstler/tests/hooks/test_personal_notes_saving.py
+index de7d6e355..f7b395fc5 100644
+--- a/packages/basstler/tests/hooks/test_personal_notes_saving.py
++++ b/packages/basstler/tests/hooks/test_personal_notes_saving.py
+@@ -85,6 +85,73 @@ def test_first_notes_are_saved_without_the_sections_the_session_start_generated(
+     assert saved_notes == first_notes
+ 
+ 
++# %% notes on the branch the session never read
++
++
++@pytest.mark.parametrize("written", ["", "- Written before the notes were read.\n"])
++def test_notes_the_session_never_read_are_not_replaced(
++    notes_saving_repository: ScratchRepository, written: str
++):
++    """
++    Local instructions without a notes section, as a session start that could not reach
++    the notes leaves them, never replace the notes the branch holds.
++    """
++    session_start = notes_saving_repository.run_hook_script(
++        script_name=PluginLocation.SESSION_START_SCRIPT.name
++    )
++    assert session_start.returncode == 0, session_start.stderr
++    local_instructions = TextFile(
++        path=notes_saving_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
++    )
++    local_instructions.write(text=written + local_instructions.read())
++    unread_notes = "- Notes of many sessions.\n"
++    notes_saving_repository.update_notes_branch_file(
++        relative_path=ProjectLocation.PERSONAL_NOTES_DOCUMENT, content=unread_notes
++    )
++
++    saving = notes_saving_repository.run_hook_script(
++        script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name
++    )
++
++    assert saving.returncode != 0
++    assert (
++        notes_saving_repository.published_file(
++            path=ProjectLocation.PERSONAL_NOTES_DOCUMENT
++        )
++        == unread_notes
++    )
++
++
++def test_first_notes_are_saved_again_in_the_same_session(
++    notes_saving_repository: ScratchRepository,
++):
++    """
++    The notes a save put on the branch are the session's own, which it may replace
++    before the next session start writes their section; the empty file a new notes
++    branch starts with holds none.
++    """
++    notes_saving_repository.update_notes_branch_file(
++        relative_path=ProjectLocation.PERSONAL_NOTES_DOCUMENT, content=""
++    )
++    local_instructions = TextFile(
++        path=notes_saving_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
++    )
++    latest_notes = "- Open every pull request as a draft, on a branch.\n"
++    for notes in ("- Open every pull request as a draft.\n", latest_notes):
++        local_instructions.write(text=notes)
++        saving = notes_saving_repository.run_hook_script(
++            script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name
++        )
++        assert saving.returncode == 0, saving.stderr
++
++    assert (
++        notes_saving_repository.published_file(
++            path=ProjectLocation.PERSONAL_NOTES_DOCUMENT
++        )
++        == latest_notes
++    )
++
++
+ # %% a notes remote whose URL holds a credential
+ 
+ 
+diff --git a/plugin/hooks/save-personal-notes.sh b/plugin/hooks/save-personal-notes.sh
+index 7ab92f198..c64d5f666 100755
+--- a/plugin/hooks/save-personal-notes.sh
++++ b/plugin/hooks/save-personal-notes.sh
+@@ -34,7 +34,9 @@ set -euo pipefail
+ # header) already matches what's on the branch. Does its work in a scratch
+ # worktree, so it never touches your current branch or working tree. Fails
+ # with a clear message if the target branch doesn't exist yet on any resolved
+-# remote - run ./create-personal-notes-branch.sh first in that case.
++# remote - run ./create-personal-notes-branch.sh first in that case. Refuses to
++# replace notes on the branch that CLAUDE.local.md shows no section of, since the
++# session never read them.
+ 
+ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ source "${SCRIPT_DIR}/resolve-personal-notes-config.sh"
+@@ -50,6 +52,24 @@ if ! fetch_personal_notes_branch; then
+   exit 1
+ fi
+ 
++# The commit this checkout last saved notes from without a notes section, so they can
++# be saved again before a session start writes the section. One per worktree.
++SAVED_NOTES_REFERENCE="refs/worktree/basstler/saved-personal-notes"
++
++HAS_NOTES_SECTION=0
++if grep -q '^<!-- BEGIN-PERSONAL-NOTES -->$' "${CLAUDE_LOCAL_MD}"; then
++  HAS_NOTES_SECTION=1
++fi
++if [ "${HAS_NOTES_SECTION}" = "0" ] \
++    && [ -n "$(git show "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" 2>/dev/null)" ] \
++    && [ "$(git rev-parse "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}")" \
++      != "$(git rev-parse --verify --quiet "${SAVED_NOTES_REFERENCE}:${NOTES_PATH}")" ]; then
++  echo "Nothing was saved: '${NOTES_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') holds notes" >&2
++  echo "that CLAUDE.local.md has no section of, so saving would replace notes this session never read." >&2
++  echo "Keep a copy of what you wrote, run session-start.sh to read them, edit the section it writes and save again." >&2
++  exit 1
++fi
++
+ CONTENT_FILE="$(mktemp)"
+ SCRATCH_DIR="$(mktemp -d)"
+ cleanup() {
+@@ -59,7 +79,7 @@ cleanup() {
+ }
+ trap cleanup EXIT
+ 
+-if grep -q '^<!-- BEGIN-PERSONAL-NOTES -->$' "${CLAUDE_LOCAL_MD}"; then
++if [ "${HAS_NOTES_SECTION}" = "1" ]; then
+   awk '/^<!-- BEGIN-PERSONAL-NOTES -->$/{flag=1; next} /^<!-- END-PERSONAL-NOTES -->$/{flag=0} flag' \
+     "${CLAUDE_LOCAL_MD}" > "${CONTENT_FILE}"
+ else
+@@ -93,5 +113,7 @@ commit_personal_notes "${SCRATCH_DIR}" "Update personal notes"
+ # from above), not unconditionally to NOTES_REMOTE, so a save always lands on
+ # the same remote the notes came from - see fetch_personal_notes_branch.
+ push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
++[ "${HAS_NOTES_SECTION}" = "1" ] \
++  || git update-ref "${SAVED_NOTES_REFERENCE}" "$(git -C "${SCRATCH_DIR}" rev-parse HEAD)"
+ 
+ echo "Saved '${NOTES_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."

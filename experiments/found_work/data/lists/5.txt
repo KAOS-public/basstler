@@ -1,0 +1,1558 @@
+============================== CHANGE 33
+Take a plan item's last blocker off with the update command
+
+**What a user saw.** Once nothing blocked a plan item any more, `plan.item_bootstrap update` could not record that. An empty `--blockers` file reported success and saved a blocker with no text. The plan had to be edited by hand to remove it. The plans on the notes branch hold two such blank blockers in their history.
+
+**Cause.** The command turned every `--blockers` file into a blocker, also one that holds no text. The code that writes the plan could already save an item without blockers, but the command never asked it to.
+
+**Fix.** A `--blockers` file without text adds no blocker, so one empty file alone clears them all. The option's help and the skills' guide to writing the manifest say so. Three other lines of that guide are worded shorter, because what a kickoff reads was 4 characters below its length limit.
+
+**Tests.** A new test gives an item a blocker, runs the update command with an empty blockers file and expects no blocker. It failed before the fix, with `[''] == []`. The tests of the plan package pass, and so do the skill and item-bootstrap tests of the `basstler` package. A full run of the `basstler` package's tests, made before the guide was shortened, failed only on that length limit.
+
+Release label: `release:minor`
+
+diff --git a/packages/basstler/tests/plan/item_bootstrap/test_command_line.py b/packages/basstler/tests/plan/item_bootstrap/test_command_line.py
+index 3625b11e1..ee4e9e3c2 100644
+--- a/packages/basstler/tests/plan/item_bootstrap/test_command_line.py
++++ b/packages/basstler/tests/plan/item_bootstrap/test_command_line.py
+@@ -355,6 +355,36 @@ def test_the_update_subcommand_writes_the_sources_a_file_lists(
+     assert item.sources == [ITEM_SOURCE]
+ 
+ 
++def test_the_update_subcommand_leaves_no_blocker_once_nothing_blocks_the_item(
++    bootstrap_repository: ScratchRepository,
++):
++    """
++    A session that settled the last blocker of an item says so with an empty blockers
++    file, and the item then carries none.
++    """
++    update_request(values_by_key={ManifestKey.BLOCKERS: [CONFLICT_REASON]}).update(
++        project_root=bootstrap_repository.project_root
++    )
++    nothing_blocks = bootstrap_repository.write(relative_path="blockers.md", content="")
++
++    result = run_bootstrap(
++        bootstrap_repository,
++        "update",
++        "--plan",
++        PLAN_IDENTIFIER,
++        "--item",
++        EXISTING_ITEM,
++        "--status",
++        ItemStatus.IN_PROGRESS.value,
++        "--blockers",
++        str(nothing_blocks),
++    )
++
++    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
++    item = PlanItem(content=published_items(bootstrap_repository)[EXISTING_ITEM])
++    assert item.blockers == []
++
++
+ def test_replacing_a_note_and_extending_it_cannot_be_asked_for_at_once(
+     bootstrap_repository: ScratchRepository,
+ ):
+diff --git a/packages/plan/src/basstler/plan/item_bootstrap/commands.py b/packages/plan/src/basstler/plan/item_bootstrap/commands.py
+index 0293a6631..27dd28de2 100644
+--- a/packages/plan/src/basstler/plan/item_bootstrap/commands.py
++++ b/packages/plan/src/basstler/plan/item_bootstrap/commands.py
+@@ -252,7 +252,10 @@ class UpdateCommand(BootstrapCommand):
+             "--blockers",
+             type=Path,
+             action="append",
+-            help="A file whose text becomes one blocker; repeat for each",
++            help=(
++                "A file whose text becomes one blocker; repeat for each. An empty file "
++                "adds none, so one alone leaves the item without blockers"
++            ),
+         )
+         self.declare_sources_argument(parser=parser)
+ 
+@@ -274,9 +277,12 @@ class UpdateCommand(BootstrapCommand):
+         if arguments.notes:
+             values_by_key[ManifestKey.NOTES] = TextFile(path=arguments.notes).read()
+         if arguments.blockers:
+-            values_by_key[ManifestKey.BLOCKERS] = [
++            blocker_texts = [
+                 TextFile(path=blocker).read().strip() for blocker in arguments.blockers
+             ]
++            values_by_key[ManifestKey.BLOCKERS] = [
++                text for text in blocker_texts if text
++            ]
+         return ItemUpdateRequest(
+             plan_identifier=arguments.plan,
+             item_identifier=arguments.item,
+diff --git a/plugin/skills/plan-create/manifest-staleness.md b/plugin/skills/plan-create/manifest-staleness.md
+index 2e6469dde..dad43cefa 100644
+--- a/plugin/skills/plan-create/manifest-staleness.md
++++ b/plugin/skills/plan-create/manifest-staleness.md
+@@ -20,13 +20,12 @@
+ ```
+ 
+ - `--append-notes` adds to the recorded note; never read a note back to rewrite it.
+-- Separate paragraphs in a notes file with blank lines; the report's `note_paragraphs`
++- An empty `--blockers` file clears them.
++- Separate a notes file's paragraphs with blank lines; the report's `note_paragraphs`
+   is the count written.
+-- `check` compares the manifest against local git and exits `manifest_is_stale` on a
+-  contradiction.
++- `check` exits `manifest_is_stale` where local git contradicts the manifest.
+ - A standing rule for every later item goes through `record --roadmap-entry`.
+-- Create the pull request yourself and pass `--pull-request-number`, so it is
+-  attributed to you.
++- Create the pull request yourself and pass `--pull-request-number`, so it is yours.
+ 
+ ## Automation holding a branch
+
+============================== CHANGE 34
+Stop offering to start plan items that wait on a recorded blocker
+
+**What a user saw.** An item that is not started but waits on something outside the plans,
+such as a library release, records that in `blockers`. The plan page still listed it under
+"Ready to start" with a "Start now" button, and the recommender ranked it as work to do
+now, saying "everything it depends on is ready to build on". The ranking published on
+2026-12-23 held two such items of the plan krrood-basstler-codevelopment.
+
+**Cause.** The page, the button and the recommender each looked only at the item's status
+and its dependencies, and none at its blockers.
+
+**Fix.** An item that is not started and records a blocker now counts as blocked, like one
+whose status says so. One rule says whether an item is ready to start, and the page's list
+and the recommender both ask it. The item's button is "Resolve", whether or not its
+dependencies are ready, and the page lists it under "Blocker may be cleared" once a
+dependency is ready. Clearing the blockers offers it to start again.
+
+**Tests.** New tests cover the recommender, the page's two lists and the button; the first
+two failed before the fix. The suites of the plan and recommender packages pass. In the
+hub's suite 868 tests pass, and the 88 that open a browser could not run here, because the
+browser version they need is not installed.
+
+diff --git a/docs/recommender.md b/docs/recommender.md
+index c965b437f..6f398b2ed 100644
+--- a/docs/recommender.md
++++ b/docs/recommender.md
+@@ -23,7 +23,7 @@ thing to do is a task, and a task source draws it:
+ | Task source | What it draws |
+ |---|---|
+ | `pull-request-stage` | A plan item's open pull request that needs you. The stages are, in order: resolve its conflicts, fix its failing checks, answer its unresolved review threads, review a draft yourself and mark it ready, merge it. The first stage that applies is the task. |
+-| `startable-item` | A plan item that is not started, has no open pull request, and whose dependencies are all ready to build on. |
++| `startable-item` | A plan item that is not started, records no blocker, has no open pull request, and whose dependencies are all ready to build on. |
+ | `issue` | An open issue that nobody else is assigned to: yours or someone else's, unassigned or assigned to you. An issue a plan is tracked in is left out. It ranks as a `bug`. |
+ 
+ A pull request only needs merging when it merges into its repository's default branch, is
+diff --git a/packages/hub/src/basstler/plan_site/item_classifier.py b/packages/hub/src/basstler/plan_site/item_classifier.py
+index 706d35da5..2ccf137bb 100644
+--- a/packages/hub/src/basstler/plan_site/item_classifier.py
++++ b/packages/hub/src/basstler/plan_site/item_classifier.py
+@@ -235,19 +235,19 @@ class ItemClassifier(HasPublishedPlanPages):
+     def _action_for(self, *, item: Item) -> PlanItemAction | None:
+         """
+         One item's action button: none for an item of a plan handed over, whose receiver
+-        acts on it, for a done item, or for a not-started item until its dependencies
+-        are ready to build on.
++        acts on it, for a done item, or for an unblocked not-started item until its
++        dependencies are ready to build on.
+         """
+         if self.plan.handover_record is not None:
+             return None
+         match item.status:
+             case ItemStatus.DONE:
+                 return None
+-            case ItemStatus.NOT_STARTED:
++            case ItemStatus.NOT_STARTED if not item.is_blocked:
+                 if not self.dependencies.dependencies_are_ready(item=item):
+                     return None
+                 return self._start_action_for(item=item)
+-            case ItemStatus.BLOCKED:
++            case ItemStatus.NOT_STARTED | ItemStatus.BLOCKED:
+                 label = ResolveLabel.RESOLVE
+             case ItemStatus.IN_PROGRESS:
+                 label = ResolveLabel.RESUME
+diff --git a/packages/hub/src/basstler/plan_site/plan_overview.py b/packages/hub/src/basstler/plan_site/plan_overview.py
+index e011410ea..48238950e 100644
+--- a/packages/hub/src/basstler/plan_site/plan_overview.py
++++ b/packages/hub/src/basstler/plan_site/plan_overview.py
+@@ -21,7 +21,8 @@ class NextSteps:
+ 
+     ready_to_start: list[Item]
+     """
+-    Not-started items not set aside whose dependencies are all ready to build on.
++    Not-started items not set aside that no blocker holds and whose dependencies are all
++    ready to build on.
+     """
+ 
+     blocker_maybe_cleared: list[Item]
+@@ -46,13 +47,12 @@ class NextSteps:
+             ready_to_start=[
+                 item
+                 for item in plan.items_worked_on
+-                if item.status is ItemStatus.NOT_STARTED
+-                and dependencies.dependencies_are_ready(item=item)
++                if dependencies.is_ready_to_start(item=item)
+             ],
+             blocker_maybe_cleared=[
+                 item
+                 for item in plan.items_worked_on
+-                if item.status is ItemStatus.BLOCKED
++                if item.is_blocked
+                 and any(
+                     dependency.is_ready_to_unblock_dependents()
+                     for dependency in dependencies.dependencies_of(item=item)
+@@ -62,7 +62,7 @@ class NextSteps:
+                 item
+                 for item in plan.items
+                 if item.needs_review
+-                and item.status is not ItemStatus.BLOCKED
++                and not item.is_blocked
+                 and all(
+                     dependency.is_ready_for_dependent_review()
+                     for dependency in dependencies.dependencies_of(item=item)
+diff --git a/packages/hub/tests/plan_site/test_plan_page_actions.py b/packages/hub/tests/plan_site/test_plan_page_actions.py
+index c4bf0a389..8b7d511f1 100644
+--- a/packages/hub/tests/plan_site/test_plan_page_actions.py
++++ b/packages/hub/tests/plan_site/test_plan_page_actions.py
+@@ -5,6 +5,8 @@ how the page renders it.
+ 
+ from __future__ import annotations
+ 
++from dataclasses import replace
++
+ import pytest
+ 
+ from basstler.github.pull_request_state import (
+@@ -147,6 +149,23 @@ def test_action_is_resolve_for_a_blocked_item():
+     assert action.command == "/plan-item-resolve test-plan a"
+ 
+ 
++@pytest.mark.parametrize("dependency_status", [ItemStatus.DONE, ItemStatus.IN_PROGRESS])
++def test_action_is_resolve_for_a_not_started_item_with_a_recorded_blocker(
++    dependency_status: ItemStatus,
++):
++    """
++    Its blocker is what to work on, whether or not its dependency is ready.
++    """
++    waiting = replace(
++        item("b", ItemStatus.NOT_STARTED, depends_on=["a"]),
++        blockers=["A release of a library that carries the fix."],
++    )
++    page = make_renderer([item("a", dependency_status), waiting]).render()
++    card = page.cards_by_identifier["b"]
++    assert card.action.command == "/plan-item-resolve test-plan b"
++    assert card.pending_start_action is None
++
++
+ def test_action_is_resume_for_an_in_progress_item():
+     """
+     An in-progress item gets the resolve command, labelled Resume.
+diff --git a/packages/hub/tests/plan_site/test_plan_page_next_steps.py b/packages/hub/tests/plan_site/test_plan_page_next_steps.py
+index 2fb232f78..0a08fd935 100644
+--- a/packages/hub/tests/plan_site/test_plan_page_next_steps.py
++++ b/packages/hub/tests/plan_site/test_plan_page_next_steps.py
+@@ -4,6 +4,7 @@ Tests for :mod:`basstler.plan_site.plan_page`: which items the page lists as nex
+ 
+ from __future__ import annotations
+ 
++from dataclasses import replace
+ from datetime import datetime
+ 
+ from basstler.github.pull_request_state import (
+@@ -133,6 +134,29 @@ def test_dependency_free_not_started_item_is_ready_to_start():
+     assert summary.ready_to_start == ["a"]
+ 
+ 
++def test_not_started_item_with_a_recorded_blocker_is_not_ready_to_start():
++    """
++    What it waits for is no plan item, so only its blocker says that it waits.
++    """
++    waiting = replace(
++        item("a", ItemStatus.NOT_STARTED),
++        blockers=["A release of a library that carries the fix."],
++    )
++    assert make_renderer([waiting]).render().overview.ready_to_start == []
++
++
++def test_not_started_item_with_a_recorded_blocker_is_recheck_candidate():
++    """
++    One of its dependencies being ready is a reason to look at its blocker again.
++    """
++    waiting = replace(
++        item("b", ItemStatus.NOT_STARTED, depends_on=["a"]),
++        blockers=["A release of a library that carries the fix."],
++    )
++    overview = make_renderer([item("a", ItemStatus.DONE), waiting]).render().overview
++    assert overview.blocker_maybe_cleared == ["b"]
++
++
+ def test_no_item_of_a_handed_over_plan_is_ready_to_start():
+     """
+     The receiver starts the plan's items, so its sender's page lists none.
+diff --git a/packages/plan/src/basstler/plan/dependencies.py b/packages/plan/src/basstler/plan/dependencies.py
+index 9ded26f4c..71d4c3943 100644
+--- a/packages/plan/src/basstler/plan/dependencies.py
++++ b/packages/plan/src/basstler/plan/dependencies.py
+@@ -17,6 +17,7 @@ from basstler.github.repository import PullRequestReference, Repository
+ from basstler.plan.model import (
+     DependencyReferenceSyntax,
+     HandoverRecord,
++    ItemStatus,
+     PlanDocument,
+     PlanItem,
+     PlanManifest,
+@@ -925,6 +926,18 @@ class DependencyResolver:
+             for dependency in self.dependencies_of(item=item)
+         )
+ 
++    def is_ready_to_start(self, *, item: Item) -> bool:
++        """
++        :param item: The item to start.
++        :return: Whether the item is not started, not blocked, and has only dependencies
++            that are ready to build on.
++        """
++        return (
++            item.status is ItemStatus.NOT_STARTED
++            and not item.is_blocked
++            and self.dependencies_are_ready(item=item)
++        )
++
+     def handover_waited_on(self, *, item: Item) -> HandoverRecord | None:
+         """
+         :param item: The depending item.
+diff --git a/packages/plan/src/basstler/plan/structure.py b/packages/plan/src/basstler/plan/structure.py
+index 638583d61..0c1eb3dc2 100644
+--- a/packages/plan/src/basstler/plan/structure.py
++++ b/packages/plan/src/basstler/plan/structure.py
+@@ -328,6 +328,16 @@ class Item(PlannedWork):
+             ItemStatus.DONE,
+         )
+ 
++    @property
++    def is_blocked(self) -> bool:
++        """
++        Whether this item waits on something its dependencies do not name: its status
++        says so, or it is not started and records a blocker.
++        """
++        return self.status is ItemStatus.BLOCKED or (
++            self.status is ItemStatus.NOT_STARTED and bool(self.blockers)
++        )
++
+     @property
+     def is_reviewed(self) -> bool:
+         """
+diff --git a/packages/recommender/src/basstler/recommender/task_source.py b/packages/recommender/src/basstler/recommender/task_source.py
+index f9679cd60..af245317f 100644
+--- a/packages/recommender/src/basstler/recommender/task_source.py
++++ b/packages/recommender/src/basstler/recommender/task_source.py
+@@ -104,8 +104,8 @@ class TaskSource[Task: WorkTask](TypeBinding, ABC):
+ 
+ class StartableItemSource(TaskSource[StartableItemTask]):
+     """
+-    The items not started yet and not set aside, without an open pull request, whose
+-    dependencies are ready to build on; waiting, those whose dependency was handed over.
++    The items ready to start and not set aside, without an open pull request; waiting,
++    those not started whose dependency was handed over.
+     """
+ 
+     def tasks_in(self, *, work: RepositoryWork) -> list[StartableItemTask]:
+@@ -120,9 +120,7 @@ class StartableItemSource(TaskSource[StartableItemTask]):
+             )
+             for resolver in work.plans
+             for item in resolver.plan.items_worked_on
+-            if item.status is ItemStatus.NOT_STARTED
+-            and not item.has_open_pull_request
+-            and resolver.dependencies_are_ready(item=item)
++            if not item.has_open_pull_request and resolver.is_ready_to_start(item=item)
+         ]
+ 
+     def waiting_work_in(self, *, work: RepositoryWork) -> list[WaitingWork]:
+diff --git a/packages/recommender/tests/recommender/test_task_sources.py b/packages/recommender/tests/recommender/test_task_sources.py
+index 34964ac40..28a48bbd1 100644
+--- a/packages/recommender/tests/recommender/test_task_sources.py
++++ b/packages/recommender/tests/recommender/test_task_sources.py
+@@ -175,6 +175,16 @@ def test_a_not_started_item_with_an_open_pull_request_is_not_startable():
+     assert StartableItemSource().tasks_in(work=repository_work(plan)) == []
+ 
+ 
++def test_a_not_started_item_with_a_recorded_blocker_is_not_startable():
++    """
++    What it waits for is no plan item, so only its blocker says that it waits.
++    """
++    plan = resolved_plan(
++        manifest_item("a", blockers=["A release of a library that carries the fix."])
++    )
++    assert StartableItemSource().tasks_in(work=repository_work(plan)) == []
++
++
+ # %% pull request stages
+ 
+ 
+diff --git a/plugin/skills/plan-create/plan-schema.md b/plugin/skills/plan-create/plan-schema.md
+index 88b343b95..ffb0b9c7c 100644
+--- a/plugin/skills/plan-create/plan-schema.md
++++ b/plugin/skills/plan-create/plan-schema.md
+@@ -98,7 +98,8 @@ items:                         # the actual trackable units of work - flat,
+     size: <bucket>  # optional: a policy size bucket
+     session: <url or omitted>
+     notes: "short, freeform"
+-    blockers: ["freeform reasons", ...]   # optional, defaults to []
++    blockers: ["freeform reasons", ...]   # optional, defaults to []; a not-started item
++                                          # with one is not offered to start
+     sources:                     # optional CSL items, see "Sources"
+       - id: <citation-key>
+         type: webpage            # a CSL type
+
+============================== CHANGE 35
+Ask again when a GitHub read gets no answer
+
+## Problem
+
+`GitHubHttpClient._read` asks a read again, on its retry policy, while GitHub answers with a server error, but a read that gets no answer at all failed at once. On the local plan site, one connection dropped mid-request (`[WinError 10053] An established connection was aborted`) while reading a pull request's check runs (`GET /repos/KAOS-repositories/basstler/commits/<sha>/check-runs`). The `GitHubUnreachableError` it raised ended the whole site build, so the site kept an hours-old build.
+
+## Fix
+
+- `GitHubResponse.is_worth_asking_again`: a server error, or a call that got no answer.
+- `_read` asks again while that holds, on the same `RetryPolicy` (by default 3 more times after 1, 2 and 4 seconds). Writes go through `_exchange` alone and are still sent once.
+
+When GitHub really is unreachable, a read now fails after those waits (about 7 seconds by default) instead of at once, as a persistent server error already does, with the same `GitHubUnreachableError`.
+
+## Tests
+
+In `test_client.py`, through a `ConnectionDroppingClient` whose first calls get no answer: a read and a page that get no answer are asked again; a read that never gets one is asked only as often as the policy allows and then raises; a write that gets no answer is not sent again. The first three failed before the fix.
+
+Locally `test_client.py` (49 passed), the tests that touch unanswered reads (`test_merged_items.py`, `test_save_staging.py`, `test_publication.py`, `test_site_read.py`), `ruff check .` and `basstler code-rules check` pass; the full suites are left to CI.
+
+## Release
+
+Patch (no label): a bug fix; no command, flag, file or setting a user relies on changes.
+
+Created in a Claude Code desktop session.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+diff --git a/packages/github/src/basstler/github/client.py b/packages/github/src/basstler/github/client.py
+index 0d359a388..baf463941 100644
+--- a/packages/github/src/basstler/github/client.py
++++ b/packages/github/src/basstler/github/client.py
+@@ -343,6 +343,14 @@ class GitHubResponse(HasEntityTag):
+             and self.failure.status in SERVER_ERROR_STATUSES
+         )
+ 
++    @property
++    def is_worth_asking_again(self) -> bool:
++        """
++        :return: Whether a read may succeed if asked again: GitHub answered with a
++            server error, or the call got no answer, as when the connection dropped.
++        """
++        return self.is_server_error or isinstance(self.failure, GitHubUnreachableError)
++
+     @property
+     def is_not_found(self) -> bool:
+         """
+@@ -532,8 +540,8 @@ class GitHubHttpClient(GitHubFullClient, ABC):
+ 
+     def _read(self, path: str) -> GitHubResponse:
+         """
+-        Read a resource, asking again as :attr:`retry_policy` says while GitHub answers
+-        with a server error.
++        Read a resource, asking again as :attr:`retry_policy` says while the answer
++        :attr:`GitHubResponse.is_worth_asking_again`.
+ 
+         :param path: The path below :attr:`api_root`.
+         :return: The last answer, with the waits made before it; the stored answer
+@@ -547,7 +555,7 @@ class GitHubHttpClient(GitHubFullClient, ABC):
+         response = self._exchange(HttpMethod.GET, path, None, conditional_headers)
+         waits: list[timedelta] = []
+         for delay in self.retry_policy.delays():
+-            if not response.is_server_error:
++            if not response.is_worth_asking_again:
+                 break
+             time.sleep(delay.total_seconds())
+             waits.append(delay)
+diff --git a/packages/github/tests/github/test_client.py b/packages/github/tests/github/test_client.py
+index d36e425f9..ccd0bec4a 100644
+--- a/packages/github/tests/github/test_client.py
++++ b/packages/github/tests/github/test_client.py
+@@ -5,15 +5,19 @@ refusals and where its credential comes from.
+ 
+ from __future__ import annotations
+ 
++from collections.abc import Mapping
++from dataclasses import dataclass, field
+ from datetime import timedelta
+ from enum import StrEnum
+ from http import HTTPStatus
++from typing import Any
+ 
+ import pytest
+ 
+ from basstler.credential_origin import CredentialOrigin
+ from basstler.environment import GitHubCredentialVariable
+ from basstler.github.client import (
++    GitHubResponse,
+     GitHubRestClient,
+     HttpMethod,
+     ResponseStore,
+@@ -385,6 +389,98 @@ def test_a_write_answered_with_a_server_error_is_not_sent_again(
+     assert len(api_server.requests) == 1
+ 
+ 
++# %% asking again after no answer
++
++
++@dataclass(frozen=True)
++class ConnectionDroppingClient(GitHubRestClient):
++    """
++    A client whose first calls get no answer, as when the connection drops, and whose
++    later ones reach the server.
++    """
++
++    unanswered_call_count: int = 1
++    """
++    How many calls, counted from the first, get no answer.
++    """
++
++    calls: list[str] = field(default_factory=list)
++    """
++    The path of every call made, oldest first.
++    """
++
++    def _exchange(
++        self,
++        method: HttpMethod,
++        path: str,
++        payload: Mapping[str, Any] | None,
++        conditional_headers: Mapping[str, str],
++    ) -> GitHubResponse:
++        self.calls.append(path)
++        if len(self.calls) <= self.unanswered_call_count:
++            return GitHubResponse(
++                None,
++                failure=GitHubUnreachableError(
++                    method, path, "the connection was dropped"
++                ),
++            )
++        return super()._exchange(method, path, payload, conditional_headers)
++
++
++def dropping_client(
++    api_server: RecordingApiServer, unanswered_call_count: int
++) -> ConnectionDroppingClient:
++    """
++    :param api_server: The server the calls reach once answered.
++    :param unanswered_call_count: How many calls get no answer first.
++    :return: A client that asks again without waiting between the attempts.
++    """
++    return ConnectionDroppingClient(
++        TOKEN,
++        api_root=api_server.root,
++        retry_policy=RetryPolicy(first_delay=timedelta(0)),
++        unanswered_call_count=unanswered_call_count,
++    )
++
++
++def test_a_read_that_gets_no_answer_is_asked_again(api_server):
++    body = {"login": "someone"}
++    api_server.responses[str(USER)] = CannedResponse(body)
++    client = dropping_client(api_server, unanswered_call_count=1)
++
++    assert client.get(USER.target) == body
++    assert len(client.calls) == 2
++
++
++def test_a_page_that_gets_no_answer_is_asked_again(api_server):
++    page = [{"number": 1}]
++    api_server.responses[str(LISTING.page(1))] = CannedResponse(page)
++
++    assert dropping_client(api_server, unanswered_call_count=1).get_pages(
++        LISTING.target
++    ) == [page]
++
++
++def test_a_read_that_never_gets_an_answer_is_asked_again_only_as_often_as_allowed(
++    api_server,
++):
++    client = dropping_client(api_server, unanswered_call_count=100)
++
++    with pytest.raises(GitHubUnreachableError):
++        client.get(USER.target)
++
++    assert len(client.calls) == 1 + client.retry_policy.retries
++
++
++def test_a_write_that_gets_no_answer_is_not_sent_again(api_server):
++    client = dropping_client(api_server, unanswered_call_count=1)
++
++    response = client.attempt_send(COMMENT)
++
++    assert type(response.failure) is GitHubUnreachableError
++    assert len(client.calls) == 1
++
++
+ def test_the_wait_between_attempts_grows_by_the_policys_factor():
+     policy = RetryPolicy(retries=3, first_delay=timedelta(seconds=1), delay_factor=2.0)
+
+============================== CHANGE 36
+Start a plan item right after its dependency merged without a false save error
+
+**What a user saw.** Whoever merged a pull request and, in the same session, started
+the plan item that depends on it got "the plan save reported success, but
+plan '...' on the personal-notes branch does not carry the edit to plan.yaml". The edit
+was there, and so were the branch and the draft pull request. Marking the last item of a
+plan done ended in "no plan '...' on the personal-notes branch", although the save had
+rightly removed the finished plan.
+
+**Cause.** A save asks GitHub which items' pull requests merged, drops those items and
+takes them out of the other items' dependencies. The check after the save only expected
+the items the session itself had marked done to be dropped, so it took the rest for a
+lost edit. It also could not read a plan the save had removed.
+
+**Fix.** The check treats an item the plan had when it was read, and no longer has on
+the notes branch, as landed, and expects the other items without it. A plan that is gone
+is fine when no item is left to do; otherwise the save is still reported as not written.
+Every command that saves through this check gets the fix: open, record, update, block,
+the tracking issue and the handover record.
+
+**Tests.** Opening an item whose dependency has just merged, and finishing a plan's last
+item, both failed before and pass now. A third test holds that a plan with work left
+that is missing from the notes branch is reported as not written. The plan package's
+tests and the plan tests of the basstler package pass. The rules check reports the call
+of `WorkOpener.open` in the new opening test as opening a text file, as it does for the
+calls already in that file; #611 corrects that check.
+
+**Release:** none, a bug fix.
+
+diff --git a/packages/basstler/tests/plan/item_bootstrap/test_open.py b/packages/basstler/tests/plan/item_bootstrap/test_open.py
+index 9a3536c89..09fff43a7 100644
+--- a/packages/basstler/tests/plan/item_bootstrap/test_open.py
++++ b/packages/basstler/tests/plan/item_bootstrap/test_open.py
+@@ -6,6 +6,10 @@ from __future__ import annotations
+ 
+ import urllib.request
+ from http import HTTPStatus
++import json
++from dataclasses import asdict
++from datetime import datetime
++from pathlib import Path
+ 
+ import pytest
+ import yaml
+@@ -16,6 +20,8 @@ from basstler.github.pull_request import NewPullRequest
+ from basstler.github.pull_request_record import PullRequestField
+ from basstler.github.repository import PullRequestReference, Repository
+ from basstler.network_timeout import NETWORK_TIMEOUT
++import basstler.github
++from basstler.locations import BasstlerVariable
+ from basstler.plan.item_bootstrap.exceptions import (
+     BootstrapError,
+     BranchAlreadyPublishedError,
+@@ -34,20 +40,31 @@ from basstler.plan.model import (
+     PlanDocument,
+     PlanManifest,
+ )
++from basstler.text_file import TextFile
+ 
++from basstler_testing.constants.environment import PullRequestStubVariable
+ from basstler_testing.constants.notes import ScratchBranch
++from basstler_testing.constants.paths import DatasetLocation
++from basstler_testing.plan.concurrent_edits import read_version, set_item_fields
++from basstler_testing.recorded_pull_requests import MERGED
+ from basstler_testing.scratch_repository import ScratchRepository
+ from basstler_testing.silent_server import silent_server
+ from .bootstrap_scenario import (
++    EXISTING_ITEM,
+     NEW_BRANCH,
++    PLAN_IDENTIFIER,
+     PLAN_MANIFEST,
+     PULL_REQUEST_NUMBER,
++    SECOND_ITEM,
+     SESSION_URL,
+     AnswersEveryRequest,
+     RecordingPullRequestOpener,
+     RefusingPullRequestOpener,
++    item_named,
+     manifest_line,
+     open_request,
++    opened_item_fields,
++    published_items,
+     published_plan,
+ )
+ 
+@@ -349,3 +366,71 @@ def test_creating_a_pull_request_sends_a_token_only_when_the_environment_has_one
+     assert [request.get_header("Authorization") for request in github.requests] == [
+         authorization
+     ]
++
++
++# %% opening an item whose dependency has just merged
++
++
++@pytest.fixture
++def repository_with_a_merged_dependency(
++    bootstrap_repository: ScratchRepository,
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> ScratchRepository:
++    """
++    :return: A scratch repository whose plan has :data:`EXISTING_ITEM` depend on
++        :data:`SECOND_ITEM`, whose pull request GitHub reports merged and the plan still
++        records in progress.
++    """
++    bootstrap_repository.update_notes_branch_file(
++        relative_path=PlanDocument.MANIFEST.path_within_notes_branch(
++            plan_identifier=PLAN_IDENTIFIER
++        ),
++        content=set_item_fields(
++            read_version(), EXISTING_ITEM, {ManifestKey.DEPENDS_ON: [SECOND_ITEM]}
++        ).manifest_text,
++    )
++    bootstrap_repository.replace_package_module(
++        module=basstler.github, stand_in=DatasetLocation.PULL_REQUEST_SOURCE_RECORDING
++    )
++    repository = PlanManifest(content=yaml.safe_load(PLAN_MANIFEST)).default_repository
++    number = item_named(PLAN_MANIFEST, SECOND_ITEM)[ManifestKey.PULL_REQUEST_NUMBER.key]
++    recording = tmp_path / "merged-dependency.json"
++    TextFile(path=recording).write(
++        text=json.dumps(
++            {str(repository): {str(number): asdict(MERGED)}},
++            default=datetime.isoformat,
++        )
++    )
++    monkeypatch.setenv(PullRequestStubVariable.RECORDING, recording.as_posix())
++    monkeypatch.setenv(
++        BasstlerVariable.PLUGIN_ROOT, bootstrap_repository.plugin_root.as_posix()
++    )
++    return bootstrap_repository
++
++
++def test_opening_an_item_whose_dependency_has_just_merged_records_the_work(
++    repository_with_a_merged_dependency: ScratchRepository,
++):
++    """
++    The save that records the work also records the merged dependency, so the item is
++    published without it and the opening succeeds.
++    """
++    fields = opened_item_fields()
++
++    result = WorkOpener(
++        project_root=repository_with_a_merged_dependency.project_root
++    ).open(
++        request=open_request(),
++        pull_request_opener=RecordingPullRequestOpener(
++            number=fields[ManifestKey.PULL_REQUEST_NUMBER]
++        ),
++    )
++
++    assert result.exit_code is PlanItemBootstrapExitCode.SUCCESS
++    assert published_items(repository_with_a_merged_dependency) == {
++        EXISTING_ITEM: {
++            **item_named(PLAN_MANIFEST, EXISTING_ITEM),
++            **{written_key.key: value for written_key, value in fields.items()},
++        }
++    }
+diff --git a/packages/basstler/tests/plan/item_bootstrap/test_update.py b/packages/basstler/tests/plan/item_bootstrap/test_update.py
+index 50455650f..a75bc4449 100644
+--- a/packages/basstler/tests/plan/item_bootstrap/test_update.py
++++ b/packages/basstler/tests/plan/item_bootstrap/test_update.py
+@@ -13,6 +13,7 @@ from basstler.plan.item_bootstrap.documents import PlanDocuments
+ from basstler.plan.item_bootstrap.exceptions import (
+     PlanNotWrittenError,
+     UnknownItemError,
++    UnknownPlanError,
+ )
+ from basstler.plan.model import (
+     ItemStatus,
+@@ -29,6 +30,7 @@ from basstler_testing.plan.concurrent_edits import (
+     blocked,
+     deferred,
+     read_version,
++    without_item,
+ )
+ from .bootstrap_scenario import (
+     EXISTING_ITEM,
+@@ -433,6 +435,50 @@ def test_finishing_an_item_saves_the_plan_without_it(
+     assert EXISTING_ITEM not in published_items(bootstrap_repository)
+ 
+ 
++def test_finishing_the_last_item_removes_the_plan(
++    bootstrap_repository: ScratchRepository,
++):
++    """
++    Finishing a plan's last item succeeds, and the plan is gone from the notes branch.
++    """
++    for item_identifier in (SECOND_ITEM, EXISTING_ITEM):
++        update_request(
++            item_identifier=item_identifier,
++            values_by_key={ManifestKey.STATUS: ItemStatus.DONE.value},
++        ).update(project_root=bootstrap_repository.project_root)
++
++    with pytest.raises(UnknownPlanError):
++        PlanDocuments.load(
++            plan_identifier=PLAN_IDENTIFIER,
++            project_root=bootstrap_repository.project_root,
++        )
++
++
++def test_a_save_whose_plan_is_missing_from_the_notes_branch_is_refused(
++    bootstrap_repository: ScratchRepository,
++):
++    """
++    A plan that still has an item to do and is not on the notes branch was not saved.
++    """
++    documents = PlanDocuments(
++        plan_identifier="a-plan-never-saved",
++        manifest_text=without_item(read_version(), SECOND_ITEM).manifest_text,
++        roadmap_text=PLAN_ROADMAP,
++        read_at=bootstrap_repository.git.commit_at(reference="HEAD"),
++    )
++
++    with pytest.raises(PlanNotWrittenError) as refusal:
++        documents.confirm_written(
++            written={
++                PlanDocument.MANIFEST: PLAN_MANIFEST,
++                PlanDocument.ROADMAP: PLAN_ROADMAP,
++            },
++            project_root=bootstrap_repository.project_root,
++        )
++
++    assert refusal.value.documents == (PlanDocument.MANIFEST,)
++
++
+ # %% an item sharing its id with a wave and a track
+ 
+ 
+diff --git a/packages/plan/src/basstler/plan/item_bootstrap/documents.py b/packages/plan/src/basstler/plan/item_bootstrap/documents.py
+index a9903e7b9..8fd707c80 100644
+--- a/packages/plan/src/basstler/plan/item_bootstrap/documents.py
++++ b/packages/plan/src/basstler/plan/item_bootstrap/documents.py
+@@ -255,6 +255,20 @@ class PlanDocuments:
+         """
+         checkout = ProjectCheckout(project_root=project_root)
+         checkout.fetch_notes_branch()
++        return cls.read_fetched(plan_identifier=plan_identifier, checkout=checkout)
++
++    @classmethod
++    def read_fetched(
++        cls, *, plan_identifier: str, checkout: ProjectCheckout
++    ) -> PlanDocuments:
++        """
++        Read a plan's manifest and roadmap off the notes branch as last fetched.
++
++        :param plan_identifier: The plan's id.
++        :param checkout: The repository the notes branch was fetched into.
++        :raises UnknownPlanError: If the plan has no manifest on the branch.
++        :return: The documents read.
++        """
+         contents = {}
+         for document in PlanDocument:
+             path = document.path_within_notes_branch(plan_identifier=plan_identifier)
+@@ -357,31 +371,51 @@ class PlanDocuments:
+         )
+         self.confirm_written(written=written, project_root=project_root)
+ 
++    def stored_version(self, *, project_root: Path) -> PlanVersion:
++        """
++        :param project_root: The repository to read within.
++        :return: The plan on the freshly fetched notes branch, absent once a save removed
++            it with its last item.
++        """
++        checkout = ProjectCheckout(project_root=project_root)
++        checkout.fetch_notes_branch()
++        if not checkout.notes_branch_paths(
++            directory=ProjectLocation.PLANS / self.plan_identifier
++        ):
++            return PlanVersion.absent()
++        return self.read_fetched(
++            plan_identifier=self.plan_identifier, checkout=checkout
++        ).version
++
+     def confirm_written(
+         self, *, written: dict[PlanDocument, str], project_root: Path
+     ) -> None:
+         """
+         Check that the notes branch carries every change the save made to the documents
+-        as they were read, as the save stores them: the manifest without its landed
+-        items.
++        as they were read, as the save stores them: without the items that landed,
++        whether the session or the save itself found that they had.
+ 
+         :param written: The content each document was saved with.
+         :param project_root: The repository to read within.
+         :raises PlanNotWrittenError: If the branch lacks a change the save made.
+         """
+-        landed = PlanDocuments.load(
+-            plan_identifier=self.plan_identifier, project_root=project_root
++        stored = self.stored_version(project_root=project_root)
++        dropped = set(self.version.items_by_identifier) - set(
++            stored.items_by_identifier
++        )
++        expected = (
++            PlanManifest(content=yaml.safe_load(written[PlanDocument.MANIFEST]))
++            .mark_items_done(identifiers=dropped)
++            .without_landed_items()
+         )
++        if stored == PlanVersion.absent() and not expected.items:
++            return
+         session = PlanVersion(
+-            manifest_text=yaml.safe_dump(
+-                PlanManifest(content=yaml.safe_load(written[PlanDocument.MANIFEST]))
+-                .without_landed_items()
+-                .content
+-            ),
++            manifest_text=yaml.safe_dump(expected.content),
+             roadmap_text=written[PlanDocument.ROADMAP],
+         )
+         unapplied = PlanMerge(
+-            read=self.version, session=session, latest=landed.version
++            read=self.version, session=session, latest=stored
+         ).unapplied_parts
+         if unapplied:
+             raise PlanNotWrittenError(
+
+============================== CHANGE 37
+Find the plugin again after Claude Code renames its directory
+
+Bug fix: one root cause, based off `main`.
+
+## Release
+Unlabelled besides `bug`, so a patch: nothing a user relies on is added, removed or renamed.
+
+## The bug
+`session-start.sh` writes `export BASSTLER_PLUGIN_ROOT=<absolute path>` to `CLAUDE_ENV_FILE` once. In a cloud session the synced plugin's directory was replaced by a renamed sibling (`basstler` became `basstler~g2`) while the session was running, so the exported path no longer existed. Every later command through `"${BASSTLER_PLUGIN_ROOT}/hooks/..."`, for example `save-pr-progress.sh`, failed with `No such file or directory` (exit 127) until the new path was typed by hand.
+
+## Reproduction
+1. Run the real `session-start.sh` from `<synced>/market/basstler` with `CLAUDE_ENV_FILE` set, in a scratch repository.
+2. Rename the directory to `basstler~g2`.
+3. In a fresh shell, `source` the env file and run `"${BASSTLER_PLUGIN_ROOT}/hooks/save-pr-progress.sh" --help`: the variable still names `…/basstler` and the command exits 127.
+
+The new test `test_a_later_command_finds_the_plugin_after_its_directory_is_renamed` fails the same way before the fix (the exported path ends in `plugin`, the directory is now `plugin~g2`).
+
+## The fix
+After the export, the env file also carries a few lines that run every time a later command sources it. When the recorded directory is gone, they take the newest sibling in the same parent whose name is the recorded name up to the first `~` (or that name followed by `~…`) and which holds `hooks/session-start.sh`, newest by `sort -V`. If none exists, nothing changes, as before. The helper variables are unset again.
+
+## Assumptions and flags
+- I have not confirmed what the `~g2` suffix means or why Claude Code renamed the directory; the fix matches on the part of the name before the `~`, not on a suffix scheme.
+- I could not tell whether the restarted session's hook ran before or after the swap, so the cause of the stale value after the restart is a guess; the fix does not depend on it.
+- A session that has already exported the old path recovers on its next command; a session whose directory is replaced by one with a different name is not found.
+- Checked by hand besides the test: an untouched directory is unchanged, `~g2`, `~g9` and `~g10` siblings resolve to `~g10`, an unrelated `basstler-other` sibling is ignored, nothing left leaves the path as it was, and none of it breaks under `set -eu`.
+- The hook tests pass (243), as does ruff.
+
+
+https://claude.ai/code/session_018wfiv8YLuqCdED6dhazFdi
+
+diff --git a/packages/basstler/tests/hooks/test_session_start.py b/packages/basstler/tests/hooks/test_session_start.py
+index 1b3cd9c32..9b2adfc2b 100644
+--- a/packages/basstler/tests/hooks/test_session_start.py
++++ b/packages/basstler/tests/hooks/test_session_start.py
+@@ -1844,6 +1844,35 @@ def test_tells_the_session_where_the_plugin_is(
+     assert exported == BashPath(session_start_repository.plugin_root).text
+ 
+ 
++def test_a_later_command_finds_the_plugin_after_its_directory_is_renamed(
++    session_start_repository: ScratchRepository, tmp_path: Path
++):
++    """
++    Claude Code replaces a synced plugin's directory with a renamed sibling while the
++    session runs, so the path the hook exported no longer exists; the commands the
++    session runs afterwards find the renamed directory.
++    """
++    environment_file = tmp_path / "session-environment"
++    publish_and_run(
++        session_start_repository,
++        environment={ScrubbedEnvironmentPrefix.ENVIRONMENT_FILE: str(environment_file)},
++    )
++    plugin_root = session_start_repository.plugin_root
++    renamed = plugin_root.rename(plugin_root.with_name(f"{plugin_root.name}~g2"))
++
++    exported = subprocess.run(
++        Bash.locate(os.environ).command(
++            "-c",
++            f'source "$0" && printf "%s" "${{{BasstlerVariable.PLUGIN_ROOT}}}"',
++            environment_file,
++        ),
++        capture_output=True,
++        encoding="utf-8",
++        check=True,
++    ).stdout
++    assert exported == BashPath(renamed).text
++
++
+ def test_tells_the_session_which_interpreter_runs_the_package(
+     session_start_repository: ScratchRepository, tmp_path: Path
+ ):
+diff --git a/plugin/hooks/session-start.sh b/plugin/hooks/session-start.sh
+index 20ef2ef6f..e66374b98 100755
+--- a/plugin/hooks/session-start.sh
++++ b/plugin/hooks/session-start.sh
+@@ -19,9 +19,25 @@ git -C "${CLAUDE_PROJECT_DIR:-.}" rev-parse --is-inside-work-tree > /dev/null 2>
+ source "${SCRIPT_DIR}/resolve-personal-notes-config.sh"
+ source "${SCRIPT_DIR}/session-start-messages.sh"
+ 
+-# Tell later commands where the plugin is (CLAUDE_ENV_FILE is SessionStart-only).
++# Tell later commands where the plugin is (CLAUDE_ENV_FILE is SessionStart-only). Claude
++# Code can replace the plugin's directory by a renamed sibling (basstler~g2) while the
++# session runs, so every later read of the file looks for the newest sibling if it is gone.
+ if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
+   printf 'export BASSTLER_PLUGIN_ROOT=%q\n' "${PLUGIN_ROOT}" >> "${CLAUDE_ENV_FILE}"
++  cat >> "${CLAUDE_ENV_FILE}" <<'RECOVER_PLUGIN_ROOT'
++if [ ! -d "${BASSTLER_PLUGIN_ROOT}" ]; then
++  _basstler_parent="$(dirname "${BASSTLER_PLUGIN_ROOT}")"
++  _basstler_stem="$(basename "${BASSTLER_PLUGIN_ROOT}")"
++  _basstler_stem="${_basstler_stem%%~*}"
++  _basstler_current="$(for _basstler_candidate in "${_basstler_parent}/${_basstler_stem}"~* "${_basstler_parent}/${_basstler_stem}"; do
++    [ -f "${_basstler_candidate}/hooks/session-start.sh" ] && printf '%s\n' "${_basstler_candidate}"
++  done | sort -V | tail -n 1)"
++  if [ -n "${_basstler_current}" ]; then
++    export BASSTLER_PLUGIN_ROOT="${_basstler_current}"
++  fi
++  unset _basstler_parent _basstler_stem _basstler_current _basstler_candidate
++fi
++RECOVER_PLUGIN_ROOT
+ fi
+ 
+ # In a cloud session, how to attach a notes repository it cannot reach; empty otherwise.
+
+============================== CHANGE 38
+Quote what a failed command printed in the upstream review report
+
+**What a user saw.** When a formatting, lint, docs or install step failed, the report
+quoted only "Process completed with exit code 1." for it. The file or error was in the
+job's log, but not in the report.
+
+**Cause.** Without a pytest summary, the excerpt kept only the lines the runner marks as
+errors. For a failed command that is usually just its exit code.
+
+**Fix.** Where the exit code is all the runner marked, the excerpt is now the last 40
+lines up to that line, so it shows what the command printed and leaves out the cleanup
+after it. A pytest summary, and error lines that say more, are quoted as before. Where
+the log can't be read, the report still has only the check run's annotations.
+
+**Tests.** The recorded log is from a failed formatting check in this repository. One
+test checks that the excerpt names both refused files, and failed before the fix. A
+second checks that the excerpt ends where the command failed. The reviews package's
+tests pass. Of 525 logs of failed jobs in this repository, 109 gave only the exit code
+before, and none does now.
+
+Release label: none, as this is a bug fix.
+
+diff --git a/packages/reviews/src/basstler/upstream_reviews/failure_logs.py b/packages/reviews/src/basstler/upstream_reviews/failure_logs.py
+index e2c3a057b..7c74157b4 100644
+--- a/packages/reviews/src/basstler/upstream_reviews/failure_logs.py
++++ b/packages/reviews/src/basstler/upstream_reviews/failure_logs.py
+@@ -83,8 +83,13 @@ class LogMarker(StrEnum):
+ 
+     ERROR_ANNOTATION = "##[error]"
+     """
+-    Marks a line the runner itself flagged, which is all a job that died before pytest
+-    leaves behind.
++    Marks a line the runner itself flagged.
++    """
++
++    EXIT_CODE_ANNOTATION = f"{ERROR_ANNOTATION}Process completed with exit code"
++    """
++    Flags the end of a failed command by its exit code alone; what went wrong is in the
++    lines the command printed above it.
+     """
+ 
+ 
+@@ -219,8 +224,9 @@ class FailureLog:
+     @classmethod
+     def excerpt(cls, *, check_name: str, log: str) -> FailureLog:
+         """
+-        Cut one whole job log down to pytest's summary, else the runner's error annotations,
+-        else its last lines, without timestamps or colour.
++        Cut one whole job log down to pytest's summary, else the error annotations that say
++        more than an exit code, else the last lines up to where a command failed, without
++        timestamps or colour.
+ 
+         :param check_name: The check the job reported for.
+         :param log: The job log, exactly as the runner recorded it.
+@@ -236,16 +242,17 @@ class FailureLog:
+                 omitted_line_count=cls.omitted_line_count_of(lines=ended),
+             )
+         annotations = [line for line in lines if LogMarker.ERROR_ANNOTATION in line]
+-        if annotations:
++        if any(LogMarker.EXIT_CODE_ANNOTATION not in line for line in annotations):
+             return cls(
+                 check_name=check_name,
+                 lines=annotations[: cls.line_limit],
+                 omitted_line_count=cls.omitted_line_count_of(lines=annotations),
+             )
++        ended = cls._until_marker(lines=lines, marker=LogMarker.EXIT_CODE_ANNOTATION)
+         return cls(
+             check_name=check_name,
+-            lines=lines[-cls.line_limit :],
+-            omitted_line_count=cls.omitted_line_count_of(lines=lines),
++            lines=ended[-cls.line_limit :],
++            omitted_line_count=cls.omitted_line_count_of(lines=ended),
+         )
+ 
+     @classmethod
+diff --git a/packages/reviews/tests/upstream_reviews/test_command_line.py b/packages/reviews/tests/upstream_reviews/test_command_line.py
+index 54c77cd3b..1e6e8f1b2 100644
+--- a/packages/reviews/tests/upstream_reviews/test_command_line.py
++++ b/packages/reviews/tests/upstream_reviews/test_command_line.py
+@@ -1380,6 +1380,37 @@ def test_a_job_that_died_before_pytest_is_excerpted_from_its_error_annotations()
+     assert all(LogMarker.ERROR_ANNOTATION in line for line in excerpt.lines)
+ 
+ 
++def test_a_command_that_failed_outside_pytest_is_excerpted_with_what_it_printed():
++    """
++    The runner's own error line gives only the exit code, so the excerpt also names the
++    files the formatting check refused.
++    """
++    excerpt = FailureLog.excerpt(
++        check_name=str(RecordedCheck.FAILING),
++        log=RecordedJobLog.FAILED_FORMATTING_CHECK.load(),
++    )
++
++    example_directory = (
++        "test_support/basstler_testing/dataset/rule-fixes/FileUriChecker/path-as-text"
++    )
++    assert [line for line in excerpt.lines if "-->" in line] == [
++        f"  --> {example_directory}/after.py:12:24",
++        f"  --> {example_directory}/before.py:13:11",
++    ]
++
++
++def test_an_excerpt_of_a_failed_command_leaves_out_the_steps_after_it():
++    """
++    The job's cleanup runs after the command failed and says nothing about it.
++    """
++    excerpt = FailureLog.excerpt(
++        check_name=str(RecordedCheck.FAILING),
++        log=RecordedJobLog.FAILED_FORMATTING_CHECK.load(),
++    )
++
++    assert excerpt.lines[-1] == f"{LogMarker.EXIT_CODE_ANNOTATION} 1."
++
++
+ def test_a_log_with_neither_marker_falls_back_to_its_last_lines():
+     """A log with neither marker falls back to its last lines."""
+     log = "\n".join(f"line {number}" for number in range(FailureLog.line_limit + 10))
+diff --git a/test_support/basstler_testing/dataset/upstream-review-responses/failed_formatting_check.log b/test_support/basstler_testing/dataset/upstream-review-responses/failed_formatting_check.log
+new file mode 100644
+index 000000000..27371af23
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/upstream-review-responses/failed_formatting_check.log
+@@ -0,0 +1,39 @@
++2026-12-23T09:14:29.5297439Z ##[group]Run ruff format --check .
++2026-12-23T09:14:29.5297792Z [36;1mruff format --check .[0m
++2026-12-23T09:14:29.5335923Z shell: /usr/bin/bash -e {0}
++2026-12-23T09:14:29.5336197Z env:
++2026-12-23T09:14:29.5336462Z   BASE_COMMIT: 30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0
++2026-12-23T09:14:29.5336876Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
++2026-12-23T09:14:29.5337342Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
++2026-12-23T09:14:29.5337815Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
++2026-12-23T09:14:29.5338212Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
++2026-12-23T09:14:29.5338616Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
++2026-12-23T09:14:29.5339015Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
++2026-12-23T09:14:29.5339360Z ##[endgroup]
++2026-12-23T09:14:29.6564422Z unformatted: File would be reformatted
++2026-12-23T09:14:29.6565585Z   --> test_support/basstler_testing/dataset/rule-fixes/FileUriChecker/path-as-text/after.py:12:24
++2026-12-23T09:14:29.6566488Z    |
++2026-12-23T09:14:29.6566860Z 11 | page_added = root.as_uri() + "/page.html"
++2026-12-23T09:14:29.6567388Z    - interpolated = (root / 'pages').as_uri()
++2026-12-23T09:14:29.6567904Z 12 + interpolated = (root / "pages").as_uri()
++2026-12-23T09:14:29.6568388Z 13 | wrapped = root.as_uri()
++2026-12-23T09:14:29.6568765Z    |
++2026-12-23T09:14:29.6568989Z 
++2026-12-23T09:14:29.6569160Z unformatted: File would be reformatted
++2026-12-23T09:14:29.6570131Z   --> test_support/basstler_testing/dataset/rule-fixes/FileUriChecker/path-as-text/before.py:13:11
++2026-12-23T09:14:29.6570927Z    |
++2026-12-23T09:14:29.6571339Z 12 | interpolated = f"file://{(root / 'pages').as_posix()}"
++2026-12-23T09:14:29.6571887Z    - wrapped = (
++2026-12-23T09:14:29.6572240Z    -     "file://" + str(root)
++2026-12-23T09:14:29.6572619Z    - )
++2026-12-23T09:14:29.6572943Z 13 + wrapped = "file://" + str(root)
++2026-12-23T09:14:29.6573390Z    |
++2026-12-23T09:14:29.6573567Z 
++2026-12-23T09:14:29.6573841Z 2 files would be reformatted, 1226 files already formatted
++2026-12-23T09:14:29.6597421Z ##[error]Process completed with exit code 1.
++2026-12-23T09:14:29.6759062Z Post job cleanup.
++2026-12-23T09:14:29.7737150Z [command]/usr/bin/git version
++2026-12-23T09:14:29.7787476Z git version 2.56.1
++2026-12-23T09:14:29.7834108Z Temporarily overriding HOME='/home/runner/work/_temp/cc00f2cc-f416-4979-a107-ad9aa94981fd' before making global git config changes
++2026-12-23T09:14:29.7835580Z Adding repository directory to the temporary git global config as a safe directory
++2026-12-23T09:14:29.7840626Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/basstler/basstler
+diff --git a/test_support/basstler_testing/upstream_reviews/replay.py b/test_support/basstler_testing/upstream_reviews/replay.py
+index 0aaac2fdc..849638379 100644
+--- a/test_support/basstler_testing/upstream_reviews/replay.py
++++ b/test_support/basstler_testing/upstream_reviews/replay.py
+@@ -119,6 +119,7 @@ class RecordedJobLog(StrEnum):
+ 
+     FAILED_JOB = "failed_job"
+     FAILED_JOB_WITHOUT_SUMMARY = "failed_job_without_summary"
++    FAILED_FORMATTING_CHECK = "failed_formatting_check"
+ 
+     def load(self) -> str:
+         """:return: The recorded log, exactly as recorded."""
+
+============================== CHANGE 39
+Keep generated sections out of notes whose last line does not end
+
+**What a user saw.** After editing the personal notes in a way that left their last line without a line break, as GitHub's editor allows, the next save put the pull request progress and everything else session start generated into the notes themselves. From then on every session loaded them as notes.
+
+**Cause.** Session start wrote the marker that ends the notes right after their text, so it landed on the notes' last line, where the save does not recognise it.
+
+**Fix.** Session start ends the last line first. The progress section is written the same way.
+
+Test: one that failed before the fix. A patch release: no label.
+
+diff --git a/packages/basstler/tests/hooks/test_personal_notes_saving.py b/packages/basstler/tests/hooks/test_personal_notes_saving.py
+index 9ffe672d7..b1337a7ae 100644
+--- a/packages/basstler/tests/hooks/test_personal_notes_saving.py
++++ b/packages/basstler/tests/hooks/test_personal_notes_saving.py
+@@ -226,6 +226,43 @@ def test_neither_script_shows_the_credential_of_the_notes_remote(
+         assert token not in shown
+ 
+ 
++# %% notes whose last line does not end
++
++
++def test_notes_whose_last_line_does_not_end_are_saved_alone(
++    notes_saving_repository: ScratchRepository,
++):
++    """
++    Notes edited without a final line break, as on GitHub, are saved back without the
++    sections that follow them.
++    """
++    notes_saving_repository.update_notes_branch_file(
++        relative_path=ProjectLocation.PERSONAL_NOTES_DOCUMENT, content="- Last."
++    )
++    session_start = notes_saving_repository.run_hook_script(
++        script_name=PluginLocation.SESSION_START_SCRIPT.name
++    )
++    assert session_start.returncode == 0, session_start.stderr
++    local_instructions = TextFile(
++        path=notes_saving_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
++    )
++    local_instructions.write(
++        text=local_instructions.read().replace("- Last.", "- Added.\n- Last.")
++    )
++
++    saving = notes_saving_repository.run_hook_script(
++        script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name
++    )
++
++    assert saving.returncode == 0, saving.stderr
++    assert (
++        notes_saving_repository.published_file(
++            path=ProjectLocation.PERSONAL_NOTES_DOCUMENT
++        )
++        == "- Added.\n- Last.\n"
++    )
++
++
+ # %% the project's commit hooks
+ 
+ 
+diff --git a/plugin/hooks/resolve-personal-notes-config.sh b/plugin/hooks/resolve-personal-notes-config.sh
+index 0436dbca9..7771b8f8e 100644
+--- a/plugin/hooks/resolve-personal-notes-config.sh
++++ b/plugin/hooks/resolve-personal-notes-config.sh
+@@ -273,6 +273,12 @@ fetch_personal_notes_branch() {
+   return 1
+ }
+ 
++# saved_notes_text <path>: prints the file at <path> on the fetched notes branch with its
++# last line ended, so a marker written after it stands on a line of its own.
++saved_notes_text() {
++  git cat-file blob "${PERSONAL_NOTES_REFERENCE}:$1" | awk 1
++}
++
+ # commit_personal_notes <worktree> <message>: commits what is staged in a notes
+ # branch worktree. The project's commit hooks do not run: the notes branch carries
+ # none of the files they check.
+diff --git a/plugin/hooks/session-start.sh b/plugin/hooks/session-start.sh
+index 7234b0d10..0dd1366a6 100755
+--- a/plugin/hooks/session-start.sh
++++ b/plugin/hooks/session-start.sh
+@@ -197,7 +197,7 @@ ever saved.
+ -->
+ <!-- BEGIN-PERSONAL-NOTES -->
+ HEADER
+-  git show "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" >> "${OUTPUT_FILE}"
++  saved_notes_text "${NOTES_PATH}" >> "${OUTPUT_FILE}"
+   echo "<!-- END-PERSONAL-NOTES -->" >> "${OUTPUT_FILE}"
+   WROTE_ANYTHING=1
+   SUMMARY_NOTES="loaded from '${NOTES_BRANCH}' (${NOTES_PATH}) on '${SHOWN_NOTES_REMOTE}'"
+@@ -237,7 +237,7 @@ ${PLAN_SIZE_LIMITS_MODULE}. Edit between the markers, then run
+ <!-- BEGIN-PR-PROGRESS -->
+ PROGRESS_HEADER
+   if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PROGRESS_PATH}" 2>/dev/null; then
+-    git show "${PERSONAL_NOTES_REFERENCE}:${PROGRESS_PATH}" >> "${OUTPUT_FILE}"
++    saved_notes_text "${PROGRESS_PATH}" >> "${OUTPUT_FILE}"
+     SUMMARY_PROGRESS="loaded for branch '${CURRENT_BRANCH}' (${PROGRESS_PATH})"
+   else
+     cat <<'SCAFFOLD' >> "${OUTPUT_FILE}"
+
+============================== CHANGE 40
+Keep nested notes and branches when setting a plan item's own field
+
+**What a user saw.** Recording a note or a branch for a plan item (`plan.item_bootstrap update` or `open`, which the plan skills run) could lose text that belonged to something else in the plan:
+
+- An item that has no notes of its own but lists `external_dependencies` got its new note written over the *first external dependency's* notes. The item still had no note afterwards, and the dependency's text was gone without a word.
+- The same happened with a branch, and with a line inside an item's longer notes that happens to read like a field (`branch: ...`). There the plan could end up as YAML that no longer parses.
+
+**Cause.** The plan is edited as text so that its layout is kept. The edit looked for the first line in the item's block that starts with the field's name, at any depth, so a nested entry's field or a line of prose counted as the item's own.
+
+**Fix.** A field is looked for only at the indentation the item's own fields have. An item without the field now gets it added, and everything nested stays as it was.
+
+**Tests.** Four new tests set fields on an item with external dependencies and with prose that reads like a field, and compare the whole plan read back. They fail without the fix.
+
+**Release:** patch (unlabelled): a bug fix that changes no command, file or setting.
+
+diff --git a/.github/workflows/tests.yml b/.github/workflows/tests.yml
+index 1c20d9aa5..2ab28e039 100644
+--- a/.github/workflows/tests.yml
++++ b/.github/workflows/tests.yml
+@@ -89,6 +89,12 @@ jobs:
+       - name: Check the docstring formatter runs from the development tools
+         run: python scripts/format_docstrings.py scripts/format_docstrings.py
+ 
++      - name: Check the docstring formatter leaves a file ruff cannot parse alone
++        run: |
++          unparsable_file="$(mktemp --directory)/unparsable.py"
++          printf 'def unparsable(:\n' > "$unparsable_file"
++          python scripts/format_docstrings.py "$unparsable_file"
++
+       # Which files of the pull request need review, in the run's summary.
+       - name: Triage the files for review
+         if: github.event_name == 'pull_request'
+diff --git a/packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py b/packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py
+index 72e0fc2ff..ebf5c9592 100644
+--- a/packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py
++++ b/packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py
+@@ -261,13 +261,8 @@ class ManifestText:
+                 .rstrip("\n")
+                 .split("\n")
+             )
+-            existing = next(
+-                (
+-                    index
+-                    for index in range(start, end)
+-                    if manifest_key.pattern.match(lines[index])
+-                ),
+-                None,
++            existing = patched.item_field_line(
++                block=(start, end), manifest_key=manifest_key
+             )
+             if existing is not None:
+                 replaced = patched.value_end(
+@@ -288,6 +283,29 @@ class ManifestText:
+             end += len(rendered)
+         return patched.text
+ 
++    def item_field_line(
++        self, *, block: tuple[int, int], manifest_key: ManifestKey
++    ) -> int | None:
++        """
++        A key nested deeper in the item, and prose reading like the key, are not its
++        field.
++
++        :param block: The bounds of the item.
++        :param manifest_key: The field to find.
++        :return: The line the item's own field starts on, or ``None`` where it has none.
++        """
++        field_width = len(self.item_indentation(block=block).field_indent)
++        start, end = block
++        return next(
++            (
++                index
++                for index in range(start + 1, end)
++                if self.indentation_width(line=self.lines[index]) == field_width
++                and manifest_key.pattern.match(self.lines[index])
++            ),
++            None,
++        )
++
+     def value_end(self, *, key_line: int, end: int, manifest_key: ManifestKey) -> int:
+         """
+         One past the last line a key's value occupies.
+@@ -348,17 +366,10 @@ class ManifestText:
+         start, end = self.locate_item_block(
+             plan_identifier=plan_identifier, item_identifier=item_identifier
+         )
+-        key_line = next(
+-            (
+-                line
+-                for line in self.lines[start:end]
+-                if manifest_key.pattern.match(line)
+-            ),
+-            None,
+-        )
++        key_line = self.item_field_line(block=(start, end), manifest_key=manifest_key)
+         if key_line is None:
+             return BlockScalarStyle.FOLDED
+-        indicator = key_line.split(":", 1)[1].strip()
++        indicator = self.lines[key_line].split(":", 1)[1].strip()
+         if indicator.startswith(BlockScalarStyle.LITERAL.value):
+             return BlockScalarStyle.LITERAL
+         return BlockScalarStyle.FOLDED
+diff --git a/packages/plan/tests/plan/item_bootstrap/test_manifest_text.py b/packages/plan/tests/plan/item_bootstrap/test_manifest_text.py
+new file mode 100644
+index 000000000..ed47f7711
+--- /dev/null
++++ b/packages/plan/tests/plan/item_bootstrap/test_manifest_text.py
+@@ -0,0 +1,98 @@
++"""
++Tests for setting an item's fields where the item nests keys of the same names.
++"""
++
++from __future__ import annotations
++
++from typing import Any
++
++import pytest
++import yaml
++
++from basstler.plan.item_bootstrap.manifest_text import ManifestText
++from basstler.plan.item_bootstrap.vocabulary import BlockScalarStyle
++from basstler.plan.model import ManifestKey, PlanItem, PlanManifest
++from basstler.text_file import TextFile
++
++from basstler_testing.constants.paths import DatasetLocation
++
++# %% fields an item lacks, but what it depends on outside its plan has
++
++
++@pytest.fixture
++def manifest_text() -> str:
++    """:return: A plan whose one item has no notes and no branch of its own."""
++    return TextFile(path=DatasetLocation.PLAN_WITH_EXTERNAL_DEPENDENCIES).read()
++
++
++def only_item(*, manifest_text: str) -> PlanItem:
++    """:return: The one item the manifest reads as."""
++    (item,) = PlanManifest(content=yaml.safe_load(manifest_text)).items
++    return item
++
++
++@pytest.mark.parametrize(
++    ("manifest_key", "value"),
++    [(ManifestKey.NOTES, "Our own note.\n"), (ManifestKey.BRANCH, "receiver/work")],
++    ids=["notes", "branch"],
++)
++def test_setting_a_field_keeps_the_one_an_external_dependency_has(
++    manifest_text: str, manifest_key: ManifestKey, value: Any
++):
++    """
++    Setting a field the item lacks adds it, and leaves its external dependency's alone.
++    """
++    item = only_item(manifest_text=manifest_text)
++
++    patched = ManifestText.from_text(manifest_text=manifest_text).set_item_fields(
++        plan_identifier="received-plan",
++        item_identifier=item.identifier,
++        values_by_key={manifest_key: value},
++    )
++
++    assert only_item(manifest_text=patched).content == {
++        **item.content,
++        manifest_key.key: value,
++    }
++
++
++def test_an_item_without_notes_is_not_given_the_style_of_an_external_dependency_s(
++    manifest_text: str,
++):
++    """
++    An external dependency's notes are written ``|``; the item's own would be ``>``.
++    """
++    assert (
++        ManifestText.from_text(manifest_text=manifest_text).block_scalar_style(
++            plan_identifier="received-plan",
++            item_identifier=only_item(manifest_text=manifest_text).identifier,
++            manifest_key=ManifestKey.NOTES,
++        )
++        is BlockScalarStyle.FOLDED
++    )
++
++
++# %% prose that reads like a field
++
++
++def test_setting_a_field_keeps_prose_that_reads_like_it(manifest_text: str):
++    """
++    A line of the item's notes opening with a key's name is prose, not the field.
++    """
++    identifier = only_item(manifest_text=manifest_text).identifier
++    noted = ManifestText.from_text(manifest_text=manifest_text).set_item_fields(
++        plan_identifier="received-plan",
++        item_identifier=identifier,
++        values_by_key={ManifestKey.NOTES: "First.\n\nsession: ask the sender."},
++    )
++
++    patched = ManifestText.from_text(manifest_text=noted).set_item_fields(
++        plan_identifier="received-plan",
++        item_identifier=identifier,
++        values_by_key={ManifestKey.SESSION: "https://claude.ai/code/session"},
++    )
++
++    assert (
++        only_item(manifest_text=patched).content[ManifestKey.NOTES.key]
++        == only_item(manifest_text=noted).content[ManifestKey.NOTES.key]
++    )
+diff --git a/scripts/format_docstrings.py b/scripts/format_docstrings.py
+index 6fb2a083b..ef4f726f4 100644
+--- a/scripts/format_docstrings.py
++++ b/scripts/format_docstrings.py
+@@ -115,7 +115,10 @@ def _format_file(path: Path) -> FileFormattingOutcome:
+ 
+         if not _run_ruff_format(scratch_path):
+             return FileFormattingOutcome(
+-                path, original_content, original_content, False
++                path=path,
++                original_content=original_content,
++                final_content=original_content,
++                docstrings_reformatted=False,
+             )
+         formatter_only_content = scratch_path.read_text(encoding="utf-8")
+ 
+diff --git a/test_support/basstler_testing/constants/paths.py b/test_support/basstler_testing/constants/paths.py
+index 73f87bb85..2eaf72533 100644
+--- a/test_support/basstler_testing/constants/paths.py
++++ b/test_support/basstler_testing/constants/paths.py
+@@ -703,6 +703,12 @@ class DatasetLocation(PathEnumeration):
+     is wrong with it.
+     """
+ 
++    PLAN_WITH_EXTERNAL_DEPENDENCIES = DIRECTORY / "plan-with-external-dependencies.yaml"
++    """
++    A plan whose one item has neither notes nor a branch, but depends on work outside
++    its plan that has both.
++    """
++
+     PLAN_CITING_SOURCES = DIRECTORY / "item-sources" / "plan-citing-sources.yaml"
+     """
+     A plan whose first item lists CSL items as its sources, each opening with ``- id:``
+diff --git a/test_support/basstler_testing/dataset/plan-with-external-dependencies.yaml b/test_support/basstler_testing/dataset/plan-with-external-dependencies.yaml
+new file mode 100644
+index 000000000..5050b6640
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/plan-with-external-dependencies.yaml
+@@ -0,0 +1,25 @@
++id: received-plan
++schema_version: 1
++title: "A plan taken over from someone else"
++default_repository: example/project
++waves:
++  - id: only
++    name: "Only"
++tracks:
++  - id: core
++    name: "Core"
++    wave: only
++items:
++  - id: received-item
++    title: "Work resting on a plan that was not handed over"
++    track: core
++    depends_on: []
++    status: not started
++    external_dependencies:
++      - reference: sender-plan/groundwork
++        title: "Groundwork"
++        status: in progress
++        plan_description: "The sender's own plan."
++        branch: sender/groundwork
++        notes: |
++          What the sender recorded about the groundwork.

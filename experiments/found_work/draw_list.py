@@ -135,10 +135,16 @@ def merged_pull_requests(*, git: GitCommandRunner, listing: Path) -> list[Listed
     """
     :param listing: What GitHub answers for the closed pull requests onto main, reduced
         to the merged ones.
-    :return: Every merged pull request that stands alone: it names no other one and
-        changes both sources and tests.
+    :return: Every merged pull request that stands alone: its merge is still on main
+        and has a parent there, it names no other one, and it changes both sources and
+        tests.
     """
-    merged = json.loads(TextFile(path=listing).read())
+    on_main = set(git.run("rev-list", "--min-parents=1", "origin/main").splitlines())
+    merged = [
+        record
+        for record in json.loads(TextFile(path=listing).read())
+        if record["merge_commit_sha"] in on_main
+    ]
     changes = [
         ListedChange(
             origin=Origin.REAL,

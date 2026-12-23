@@ -1,0 +1,2609 @@
+============================== CHANGE 1
+Triage a pull request that changes a Python file which does not parse
+
+`basstler review-triage report` and `mark-viewed` stopped with a
+SyntaxError as soon as one changed `.py` file was not valid Python in the
+base or the head commit: a file that repairs a syntax error, one left with
+conflict markers, a fixture that is broken on purpose. No file of the
+pull request was triaged or marked viewed, and the turn-end step that
+marks them failed on every turn of that branch.
+
+The Python comparison applied to every changed file named `.py` or `.pyi`
+and parsed both versions, as did the detection of renames. It now applies
+only to a file that is valid Python in both, so another file needs review,
+the renames are found in the rest, and the rest is triaged. Whether a file
+parses is read from the finished parsing, a `Future`, as session start
+reads the outcome of its steps, since the parser can only raise.
+
+The tests triage a file repaired and a file broken by the pull request,
+and detect the sample pull request's rename with such a file among its
+changes; all three failed before.
+
+Release: a patch, so no release label.
+
+diff --git a/packages/review-triage/src/basstler/review_triage/comparison.py b/packages/review-triage/src/basstler/review_triage/comparison.py
+index 7a451d9c0..e339bdfd8 100644
+--- a/packages/review-triage/src/basstler/review_triage/comparison.py
++++ b/packages/review-triage/src/basstler/review_triage/comparison.py
+@@ -233,6 +233,15 @@ class PythonComparison(ContentComparison):
+     def suffixes(cls) -> frozenset[str]:
+         return frozenset({FileSuffix.PYTHON, FileSuffix.PYTHON_STUB})
+ 
++    def applies_to(self, *, change: FileVersions) -> bool:
++        """
++        :meth:`ContentComparison.applies_to`, for a file valid in both versions.
++        """
++        return super().applies_to(change=change) and all(
++            PythonSource(text=text).is_valid_python
++            for text in (change.base_text, change.head_text)
++        )
++
+     def text_changes(
+         self, *, base_text: str, head_text: str, renames: RenameMap
+     ) -> frozenset[ChangeKind] | None:
+diff --git a/packages/review-triage/src/basstler/review_triage/python_source.py b/packages/review-triage/src/basstler/review_triage/python_source.py
+index 2ce492160..7248a1712 100644
+--- a/packages/review-triage/src/basstler/review_triage/python_source.py
++++ b/packages/review-triage/src/basstler/review_triage/python_source.py
+@@ -11,6 +11,7 @@ import io
+ import keyword
+ import tokenize
+ from collections.abc import Iterator
++from concurrent.futures import Future, ThreadPoolExecutor
+ from dataclasses import dataclass
+ from enum import StrEnum
+ from functools import cached_property
+@@ -187,13 +188,29 @@ class PythonSource:
+     """
+ 
+     @cached_property
++    def parsing(self) -> Future[ast.Module]:
++        """
++        The finished parsing of the file, holding its syntax tree or the error that kept
++        it from being parsed.
++        """
++        with ThreadPoolExecutor(max_workers=1) as executor:
++            return executor.submit(ast.parse, self.text)
++
++    @property
++    def is_valid_python(self) -> bool:
++        """
++        Whether the file can be parsed.
++        """
++        return not isinstance(self.parsing.exception(), SyntaxError)
++
++    @property
+     def tree(self) -> ast.Module:
+         """
+         The file's syntax tree.
+ 
+         :raises SyntaxError: If the file is not valid Python.
+         """
+-        return ast.parse(self.text)
++        return self.parsing.result()
+ 
+     def renamed_tree(self, *, renames: RenameMap) -> ast.Module:
+         """
+diff --git a/packages/review-triage/tests/review_triage/samples.py b/packages/review-triage/tests/review_triage/samples.py
+index b18acb796..501a6f869 100644
+--- a/packages/review-triage/tests/review_triage/samples.py
++++ b/packages/review-triage/tests/review_triage/samples.py
+@@ -33,6 +33,7 @@ class FileSample(StrEnum):
+     IMPORT_SOURCE_CHANGED = "import-source-changed"
+     IMPORTS_REORDERED = "imports-reordered"
+     STRING_LITERAL_RENAMED = "string-literal-renamed"
++    SYNTAX_REPAIRED = "syntax-repaired"
+ 
+     @property
+     def directory(self) -> Path:
+@@ -43,15 +44,15 @@ class FileSample(StrEnum):
+ 
+     def change(self) -> FileVersions:
+         """
+-        :return: The change from the base to the head version, at a path with their
+-            suffix.
++        :return: The change from the base to the head version, at a path with the
++            head's suffix.
+         """
+         base = next(self.directory.glob("base.*"))
+         head = next(self.directory.glob("head.*"))
+         return FileVersions(
+-            path=PurePosixPath(f"sample{base.suffix}"),
+-            base_text=base.read_text(encoding="utf-8"),
+-            head_text=head.read_text(encoding="utf-8"),
++            path=PurePosixPath(f"sample{head.suffix}"),
++            base_text=TextFile(path=base).read(),
++            head_text=TextFile(path=head).read(),
+         )
+ 
+ 
+diff --git a/packages/review-triage/tests/review_triage/test_comparison.py b/packages/review-triage/tests/review_triage/test_comparison.py
+index a1dcb17e6..36f09f0b2 100644
+--- a/packages/review-triage/tests/review_triage/test_comparison.py
++++ b/packages/review-triage/tests/review_triage/test_comparison.py
+@@ -129,6 +129,34 @@ def test_a_file_no_judgment_proves_mechanical_needs_review(change: FileVersions)
+     )
+ 
+ 
++# %% files that are not valid Python
++
++
++SYNTAX_REPAIR = FileSample.SYNTAX_REPAIRED.change()
++"""
++The change closing the bracket a Python file left open, so that it parses.
++"""
++
++SYNTAX_BREAK = replace(
++    SYNTAX_REPAIR, base_text=SYNTAX_REPAIR.head_text, head_text=SYNTAX_REPAIR.base_text
++)
++"""
++The change leaving a bracket open in a Python file that parsed.
++"""
++
++
++@pytest.mark.parametrize("change", [SYNTAX_REPAIR, SYNTAX_BREAK], ids=["base", "head"])
++def test_a_python_file_with_a_version_that_does_not_parse_needs_review(
++    change: FileVersions,
++):
++    """
++    A Python file needs review when its base or its head version is not valid Python.
++    """
++    assert FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(
++        change=change
++    )
++
++
+ # %% extending the triage
+ 
+ 
+diff --git a/packages/review-triage/tests/review_triage/test_pull_request_triage.py b/packages/review-triage/tests/review_triage/test_pull_request_triage.py
+index bbf715c1e..5b2cce65c 100644
+--- a/packages/review-triage/tests/review_triage/test_pull_request_triage.py
++++ b/packages/review-triage/tests/review_triage/test_pull_request_triage.py
+@@ -40,7 +40,12 @@ from .conftest import (
+     committed_payload,
+     read_sample,
+ )
+-from .samples import DescriptionSample, ModuleNameKeptSample, PullRequestSample
++from .samples import (
++    DescriptionSample,
++    FileSample,
++    ModuleNameKeptSample,
++    PullRequestSample,
++)
+ 
+ # %% renames
+ 
+@@ -115,6 +120,22 @@ def test_an_import_respelled_to_another_module_that_still_exists_needs_review(
+     }
+ 
+ 
++def test_a_file_that_is_not_valid_python_does_not_keep_a_rename_from_being_found(
++    sample_changes: PullRequestChanges,
++):
++    """
++    The renames are detected from the other files of a pull request that changes a
++    Python file which does not parse.
++    """
++    changes = replace(
++        sample_changes,
++        files=(*sample_changes.files, FileSample.SYNTAX_REPAIRED.change()),
++    )
++    assert RenameDetection().decisions(changes=changes) == RenameDetection().decisions(
++        changes=sample_changes
++    )
++
++
+ # %% the verdicts
+ 
+ 
+diff --git a/test_support/basstler_testing/dataset/review-triage/syntax-repaired/base.txt b/test_support/basstler_testing/dataset/review-triage/syntax-repaired/base.txt
+new file mode 100644
+index 000000000..3b7046cdc
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/review-triage/syntax-repaired/base.txt
+@@ -0,0 +1,5 @@
++from __future__ import annotations
++
++
++def area(width, height):
++    return (width * height
+diff --git a/test_support/basstler_testing/dataset/review-triage/syntax-repaired/head.py b/test_support/basstler_testing/dataset/review-triage/syntax-repaired/head.py
+new file mode 100644
+index 000000000..e341dbd8f
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/review-triage/syntax-repaired/head.py
+@@ -0,0 +1,5 @@
++from __future__ import annotations
++
++
++def area(width, height):
++    return width * height
+
+============================== CHANGE 2
+Checking one plan for updates no longer hides the updates of the others
+
+**What a user saw.** After `plan-updates-since.sh` checked plan A, checking plan B
+printed that nothing changed, although B had changed since it was last read.
+
+**Cause.** The script recorded the notes commit it had read once for the whole
+clone, so checking one plan moved the starting point of every plan.
+
+**Fix.** A check now records that commit for the plan it checked alone, in a file
+named by the plan id beside the clone's own stamp. A plan without such a file is
+compared with the clone's stamp, as before. Where the clone has no stamp yet, the
+commit given with `--since` becomes it. Session start still moves the starting point
+of every plan, as the README says.
+
+**Tests.** One test checks a plan and then a second, changed one, once with a
+recorded starting point and once with `--since`; both failed before. Another checks
+that session start still replaces the starting point of a plan checked earlier. No
+existing test changed.
+
+Release label: none, a bug fix.
+
+diff --git a/packages/basstler/tests/hooks/test_plan_updates_since.py b/packages/basstler/tests/hooks/test_plan_updates_since.py
+index b77adc431..8d54af038 100644
+--- a/packages/basstler/tests/hooks/test_plan_updates_since.py
++++ b/packages/basstler/tests/hooks/test_plan_updates_since.py
+@@ -51,6 +51,11 @@ PLAN_ROADMAP = (DatasetLocation.DIRECTORY / "roadmap.md").read_text(encoding="ut
+ 
+ PLAN_ID = "test-plan"
+ 
++OTHER_PLAN_ID = "other-plan"
++"""
++A second plan on the notes branch, for what checking one plan leaves of the others.
++"""
++
+ TRACKING_ISSUE_REPOSITORY = "octo-org/octo-repo"
+ """
+ The default_repository plan-with-tracking-issue.yaml sets.
+@@ -334,6 +339,72 @@ def test_stamp_is_updated_after_running(scratch_repo: ScratchRepository):
+     assert PlanUpdatesSinceMessage.NO_CHANGES in second_result.stdout
+ 
+ 
++@pytest.mark.parametrize(
++    "baseline_is_recorded", [True, False], ids=["recorded", "given"]
++)
++def test_checking_one_plan_keeps_the_updates_of_another(
++    scratch_repo: ScratchRepository, baseline_is_recorded: bool
++):
++    """
++    Another plan is still compared with the baseline the first check started from,
++    whether that was recorded or given.
++    """
++    write_plan_commit(
++        scratch_repo, PLAN_ID, PLAN_MANIFEST_NOT_STARTED, PLAN_ROADMAP, "v1"
++    )
++    baseline = write_plan_commit(
++        scratch_repo, OTHER_PLAN_ID, PLAN_MANIFEST_NOT_STARTED, PLAN_ROADMAP, "other v1"
++    )
++    if baseline_is_recorded:
++        scratch_repo.configuration_output(
++            command="fetch_personal_notes_branch && record_plan_state_sync_stamp"
++        )
++    write_plan_commit(
++        scratch_repo,
++        OTHER_PLAN_ID,
++        PLAN_MANIFEST_IN_PROGRESS,
++        PLAN_ROADMAP,
++        "other v2",
++    )
++
++    first_result = run_plan_updates_since(
++        scratch_repo,
++        PLAN_ID,
++        *([] if baseline_is_recorded else [PlanUpdatesSinceOption.SINCE, baseline]),
++    )
++    result = run_plan_updates_since(scratch_repo, OTHER_PLAN_ID)
++
++    assert first_result.returncode == 0, first_result.stderr
++    assert result.returncode == 0, result.stderr
++    assert "+    status: in_progress" in result.stdout
++
++
++def test_a_session_start_replaces_the_baseline_of_a_checked_plan(
++    scratch_repo: ScratchRepository,
++):
++    """
++    What session start has read is not reported again for a plan checked before it.
++    """
++    baseline = write_plan_commit(
++        scratch_repo, PLAN_ID, PLAN_MANIFEST_NOT_STARTED, PLAN_ROADMAP, "v1"
++    )
++    first_result = run_plan_updates_since(
++        scratch_repo, PLAN_ID, PlanUpdatesSinceOption.SINCE, baseline
++    )
++    write_plan_commit(
++        scratch_repo, PLAN_ID, PLAN_MANIFEST_IN_PROGRESS, PLAN_ROADMAP, "v2"
++    )
++    scratch_repo.configuration_output(
++        command="fetch_personal_notes_branch && record_plan_state_sync_stamp"
++    )
++
++    result = run_plan_updates_since(scratch_repo, PLAN_ID)
++
++    assert first_result.returncode == 0, first_result.stderr
++    assert result.returncode == 0, result.stderr
++    assert PlanUpdatesSinceMessage.NO_CHANGES in result.stdout
++
++
+ # %% tracking-issue comments
+ 
+ 
+diff --git a/packages/core/src/basstler/locations.py b/packages/core/src/basstler/locations.py
+index f7ceda6b5..49a660aa3 100644
+--- a/packages/core/src/basstler/locations.py
++++ b/packages/core/src/basstler/locations.py
+@@ -256,8 +256,16 @@ class RepositoryStateLocation(RepositoryStateFile):
+ 
+     PLAN_STATE_SYNC_STAMP = DIRECTORY / "plan-state-sync-sha"
+     """
+-    The personal-notes commit this clone last read plan state at. The shell
+-    configuration's ``PLAN_STATE_SYNC_STAMP`` spells the same name.
++    The personal-notes commit every plan was last read at, unless
++    :attr:`CHECKED_PLAN_STAMPS` holds a later one. The shell configuration's
++    ``PLAN_STATE_SYNC_STAMP`` spells the same name.
++    """
++
++    CHECKED_PLAN_STAMPS = DIRECTORY / "checked-plan-shas"
++    """
++    The personal-notes commit each plan checked for updates since then was read at, in
++    a file named by its plan id. The shell configuration's ``CHECKED_PLAN_STAMPS``
++    spells the same name.
+     """
+ 
+     PERSONAL_SETTINGS_SYNC_STAMP = DIRECTORY / "personal-settings-sync-hash"
+diff --git a/plugin/hooks/README.md b/plugin/hooks/README.md
+index 933d73c1c..98e0fec4b 100644
+--- a/plugin/hooks/README.md
++++ b/plugin/hooks/README.md
+@@ -287,7 +287,8 @@ the narrative that doesn't belong in structured data.
+   [`plan-updates-since.sh`](./plan-updates-since.sh) `<plan-id> [--since <sha>]`. Every
+   `session-start.sh` run stamps the notes-branch commit it just fetched (kept in the repository's git
+   directory as `basstler/plan-state-sync-sha`), so this can diff the plan's directory from that stamp and print
+-  only the tracking-issue comments newer than it. Needs no Claude Code session: it prefers the `gh`
++  only the tracking-issue comments newer than it. A check then moves the baseline of the plan it
++  checked, never of another one. Needs no Claude Code session: it prefers the `gh`
+   CLI when installed, otherwise `GH_TOKEN`/`GITHUB_TOKEN` with `curl`.
+ - Know which Python dependencies are absent →
+   [`packages/notes/src/basstler/setup/dependencies.py`](../../packages/notes/src/basstler/setup/dependencies.py), which prints the
+diff --git a/plugin/hooks/plan-updates-since.sh b/plugin/hooks/plan-updates-since.sh
+index dd1cd27f2..7b4acbade 100755
+--- a/plugin/hooks/plan-updates-since.sh
++++ b/plugin/hooks/plan-updates-since.sh
+@@ -16,9 +16,9 @@ set -euo pipefail
+ # including a branch that isn't itself a tracked item.
+ #
+ # --since <sha> is optional. Without it, the baseline is
+-# ./resolve-personal-notes-config.sh's PLAN_STATE_SYNC_STAMP - the
+-# notes-branch commit session-start.sh (or a previous run of this script)
+-# last recorded. Pass it explicitly to diff from an older or arbitrary point
++# ./resolve-personal-notes-config.sh's last_recorded_sha_of_plan - the
++# notes-branch commit session-start.sh (or a previous run of this script for
++# the same plan) last recorded. Pass it explicitly to diff from an older or arbitrary point
+ # instead.
+ #
+ # The tracking-issue comment lookup needs no Claude Code session: like
+@@ -35,8 +35,8 @@ set -euo pipefail
+ # against, and the comment-parsing logic is real, testable Python rather
+ # than an inline `python3 -c` snippet. See that module's own docstring.
+ #
+-# Finishes by advancing PLAN_STATE_SYNC_STAMP to the commit it just diffed
+-# up to, so the next recheck starts from here.
++# Finishes by recording the commit it just diffed up to for this plan alone, so
++# the plan's next recheck starts from here and no other plan's does.
+ 
+ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ source "${SCRIPT_DIR}/resolve-personal-notes-config.sh"
+@@ -126,7 +126,7 @@ if ! git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${MANIFEST_PATH}" 2>/dev/null;
+ fi
+ 
+ if [ -z "${SINCE_SHA}" ]; then
+-  SINCE_SHA="$(last_recorded_plan_state_sha || true)"
++  SINCE_SHA="$(last_recorded_sha_of_plan "${PLAN_ID}" || true)"
+ fi
+ if [ -z "${SINCE_SHA}" ]; then
+   echo "No baseline SHA known - pass --since <sha> explicitly, or run" >&2
+@@ -167,6 +167,6 @@ else
+   print_issue_comments_since "${DEFAULT_REPOSITORY}" "${TRACKING_ISSUE}" "${SINCE_TIMESTAMP_UTC}"
+ fi
+ 
+-record_plan_state_sync_stamp
++record_checked_plan_stamp "${PLAN_ID}" "${SINCE_SHA}"
+ echo
+ echo "Recorded '${NEW_SHA}' as the new baseline for '${PLAN_ID}' (was ${SINCE_SHA})."
+diff --git a/plugin/hooks/resolve-personal-notes-config.sh b/plugin/hooks/resolve-personal-notes-config.sh
+index 7771b8f8e..b3fa125e6 100644
+--- a/plugin/hooks/resolve-personal-notes-config.sh
++++ b/plugin/hooks/resolve-personal-notes-config.sh
+@@ -1433,22 +1433,36 @@ install_basstler_into_environment() {
+ }
+ 
+ # PLAN_STATE_SYNC_STAMP: file, kept in the git directory, recording the personal-notes commit
+-# SHA that was PERSONAL_NOTES_REFERENCE the last time this clone read plan state (either
+-# session-start.sh's own auto-discovery, or ./plan-updates-since.sh). This is
+-# the "last-seen SHA" the recheck-deltas convention in the personal notes is built
+-# around: a session that wants to know what changed since it last looked
+-# diffs from this stamp instead of rereading whole files - see
+-# ./plan-updates-since.sh, which is also what advances it.
++# SHA that was PERSONAL_NOTES_REFERENCE the last time session-start.sh read plan
++# state. This is the "last-seen SHA" the recheck-deltas convention in the personal
++# notes is built around: a session that wants to know what changed since it last
++# looked diffs from this stamp instead of rereading whole files - see
++# ./plan-updates-since.sh.
+ PLAN_STATE_SYNC_STAMP="${REPOSITORY_STATE_DIRECTORY}/plan-state-sync-sha"
++# CHECKED_PLAN_STAMPS: directory beside it, holding one such stamp per plan that
++# ./plan-updates-since.sh checked since, named by its plan id
++# (basstler.locations.RepositoryStateLocation.CHECKED_PLAN_STAMPS).
++CHECKED_PLAN_STAMPS="${REPOSITORY_STATE_DIRECTORY}/checked-plan-shas"
+ 
+ # record_plan_state_sync_stamp: stamps PERSONAL_NOTES_REFERENCE as the notes-branch commit
+-# this clone has now read plan state at. Caller must have already fetched
++# this clone has now read every plan's state at. Caller must have already fetched
+ # NOTES_BRANCH successfully (see fetch_personal_notes_branch) - reads
+ # PERSONAL_NOTES_REFERENCE rather than fetching again itself, same reasoning as
+ # plan_id_for_branch above.
+ record_plan_state_sync_stamp() {
+   mkdir -p "$(dirname "${PLAN_STATE_SYNC_STAMP}")"
+   git rev-parse "${PERSONAL_NOTES_REFERENCE}" > "${PLAN_STATE_SYNC_STAMP}"
++  rm -rf "${CHECKED_PLAN_STAMPS}"
++}
++
++# record_checked_plan_stamp: stamps PERSONAL_NOTES_REFERENCE as the commit plan $1
++# was last read at, leaving every other plan's baseline alone. With no baseline
++# recorded for those yet, $2, the commit $1 was compared with, becomes theirs.
++record_checked_plan_stamp() {
++  local stamp="${CHECKED_PLAN_STAMPS}/$1"
++  mkdir -p "$(dirname "${stamp}")"
++  [ -f "${PLAN_STATE_SYNC_STAMP}" ] || git rev-parse "$2" > "${PLAN_STATE_SYNC_STAMP}"
++  git rev-parse "${PERSONAL_NOTES_REFERENCE}" > "${stamp}"
+ }
+ 
+ # last_recorded_plan_state_sha: prints the SHA record_plan_state_sync_stamp
+@@ -1459,3 +1473,15 @@ last_recorded_plan_state_sha() {
+   [ -f "${PLAN_STATE_SYNC_STAMP}" ] || return 1
+   cat "${PLAN_STATE_SYNC_STAMP}"
+ }
++
++# last_recorded_sha_of_plan: prints the SHA plan $1 was last read at, by its own
++# check or else by session-start.sh. Returns 1 (prints nothing) if neither
++# recorded one.
++last_recorded_sha_of_plan() {
++  local stamp="${CHECKED_PLAN_STAMPS}/$1"
++  if [ -f "${stamp}" ]; then
++    cat "${stamp}"
++  else
++    last_recorded_plan_state_sha
++  fi
++}
+
+============================== CHANGE 3
+Save and print reviews' own texts and pull request comments, not only threads
+
+**What a user saw.** `review_comments save`, which a session runs first when it resolves
+a pull request, printed and saved only the comments on lines of the diff. The text a
+review was submitted with, its verdict and the comments on the pull request itself were
+missing, and nothing said so. The collection at session start left them out too. On
+#486, the change request that begins "We always use str to refer to a commit" is missing
+from the saved record.
+
+**Cause.** Both commands read the review threads and nothing else, and the saved record
+had no place for the rest. The skill told the session to read reviews and comments by
+hand afterwards.
+
+**Fix.** Both commands now read a pull request through one method, which also reads its
+submitted reviews and its comments. A review with neither a text nor a verdict is left
+out: GitHub files one for each reply in a thread. Records saved earlier still read, with
+no reviews and no comments. The reads of reviews and comments that finding the owner's
+words already had are moved to a class both use, not copied. The resolve skill now reads
+by hand only when the command fails.
+
+A saved "changes requested" verdict could not be read back, because the enum accepted
+only GitHub's spelling of it. It now accepts its own value too, as do the check states
+that share the code.
+
+Each pull request read now takes at least two more GitHub requests. A comment for which
+GitHub names no account would still fail to read, as it already does for the other
+readers of these comments; I did not check whether GitHub sends any.
+
+**Tests.** New tests run the command against a recorded pull request and look for the
+thread comments, the review's text and the comment in what it prints; the last two
+failed before the fix. Others cover the collection, the reviews left out, reading a
+record back, records saved earlier, and every review verdict read back from its value.
+The existing collection test now also expects reviews and comments. The tests of the
+notes, github, reviews and plan packages pass, and so do the skill and whole-package
+tests of the basstler package; its full suite did not finish within my time limit. Those
+runs had `CLAUDE_CODE_REMOTE` unset, because a plugin update test this change does not
+touch fails in a cloud session with it set. Reading #486 from GitHub, without saving,
+gave its three change requests and two comments, and the record read back the same.
+
+Release label: `release:minor`, for a new capability.
+
+diff --git a/packages/github/src/basstler/github/states.py b/packages/github/src/basstler/github/states.py
+index 03c6ff97e..b81a2ee54 100644
+--- a/packages/github/src/basstler/github/states.py
++++ b/packages/github/src/basstler/github/states.py
+@@ -43,12 +43,13 @@ class NamedAsGitHub(StrEnum):
+     @classmethod
+     def from_github_name(cls, *, spelling: str) -> Self:
+         """
+-        :param spelling: A value as GitHub spells it, or a member already.
++        :param spelling: A value as GitHub spells it, or a member's own value, which is
++            how a saved model holds it.
+         :return: The member it names.
+         :raises KeyError: If no member has that name.
+         """
+-        if isinstance(spelling, cls):
+-            return spelling
++        if spelling in cls:
++            return cls(spelling)
+         return cls[spelling.upper()]
+ 
+     @classmethod
+diff --git a/packages/notes/src/basstler/review_comments/__main__.py b/packages/notes/src/basstler/review_comments/__main__.py
+index d6ac1543b..897389452 100644
+--- a/packages/notes/src/basstler/review_comments/__main__.py
++++ b/packages/notes/src/basstler/review_comments/__main__.py
+@@ -23,7 +23,6 @@ from basstler.github.repository import PullRequestReference
+ from basstler.locations import ClaudeCodeVariable
+ from basstler.review_comments.collection import ReviewCommentCollection
+ from basstler.review_comments.notes import ReviewCommentNotes, ReviewCommentWrite
+-from basstler.review_comments.records import PullRequestReviewRecord
+ from basstler.standard_streams import StandardStreamHandler
+ from basstler.upstream_reviews.readers import ReadSource
+ 
+@@ -40,16 +39,25 @@ The commands: collecting by default, and saving one pull request's comments.
+ """
+ 
+ 
+-def clone_notes(github: GitHubRestClient) -> ReviewCommentNotes:
++def clone_collection(github: GitHubRestClient) -> ReviewCommentCollection:
+     """
+-    :param github: Reads who can read the clone's repository and its notes repository.
+-    :return: The review comments of the clone the session works in.
++    :param github: Reads the clone's repository and who can read it.
++    :return: What reads the pull requests of the clone the session works in, and saves
++        what was said on them in its notes.
+     """
+-    project_root = Path(
+-        os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
++    notes = ReviewCommentNotes.from_clone(
++        project_root=Path(
++            os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
++        ),
++        environment=os.environ,
++        github=github,
+     )
+-    return ReviewCommentNotes.from_clone(
+-        project_root=project_root, environment=os.environ, github=github
++    return ReviewCommentCollection(
++        notes=notes,
++        pull_request_source=ReadSource.detect().reader(
++            upstream_repository=notes.repository, fork_owner=notes.repository.owner
++        ),
++        github=github,
+     )
+ 
+ 
+@@ -65,14 +73,7 @@ def collect() -> StackExitCode:
+     if github.found_credential is None:
+         logger.info("Review comments were not collected: no GitHub token is available.")
+         return StackExitCode.SUCCESS
+-    notes = clone_notes(github)
+-    collected = ReviewCommentCollection(
+-        notes=notes,
+-        pull_request_source=ReadSource.detect().reader(
+-            upstream_repository=notes.repository, fork_owner=notes.repository.owner
+-        ),
+-        github=github,
+-    ).collect(now=datetime.now(UTC))
++    collected = clone_collection(github).collect(now=datetime.now(UTC))
+     if collected is None:
+         logger.info("Review comments were not collected: there are no personal notes.")
+         return StackExitCode.SUCCESS
+@@ -88,20 +89,18 @@ def collect() -> StackExitCode:
+ @app.command
+ def save(*, pull_request: int) -> StackExitCode:
+     """
+-    Save and print the review threads of one of the clone's own pull requests.
++    Save and print what was said on one of the clone's own pull requests: its review
++    threads, its reviews and the comments on it.
+ 
+     :param pull_request: The pull request's number on the clone's repository.
+     :return: :attr:`StackExitCode.SUCCESS`.
+     """
+-    notes = clone_notes(GitHubRestClient())
+-    reader = ReadSource.detect().reader(
+-        upstream_repository=notes.repository, fork_owner=notes.repository.owner
+-    )
+-    record = PullRequestReviewRecord.from_threads(
++    collection = clone_collection(GitHubRestClient())
++    notes = collection.notes
++    record = collection.read_record(
+         pull_request=PullRequestReference(
+             repository=notes.repository, number=pull_request
+         ),
+-        threads=reader.read_review_threads(pull_request_number=pull_request),
+         read_at=datetime.now(UTC),
+     )
+     notes.save(write=ReviewCommentWrite(records=(record,)))
+diff --git a/packages/notes/src/basstler/review_comments/collection.py b/packages/notes/src/basstler/review_comments/collection.py
+index d4414701d..e1b9bad8e 100644
+--- a/packages/notes/src/basstler/review_comments/collection.py
++++ b/packages/notes/src/basstler/review_comments/collection.py
+@@ -13,6 +13,7 @@ from basstler.github.client import GitHubReader
+ from basstler.github.issue import IssueListing, IssueState
+ from basstler.github.repository import PullRequestReference
+ from basstler.github.rest_models import IssueUpdate
++from basstler.review_comments.discussion import PullRequestDiscussionReader
+ from basstler.review_comments.notes import ReviewCommentNotes, ReviewCommentWrite
+ from basstler.review_comments.records import PullRequestReviewRecord
+ from basstler.upstream_reviews.readers import PullRequestSource
+@@ -36,7 +37,8 @@ class ReviewCommentCollection:
+ 
+     github: GitHubReader
+     """
+-    Lists the repository's updated pull requests.
++    Lists the repository's updated pull requests, and what was said on one outside its
++    review threads.
+     """
+ 
+     def collect(self, *, now: datetime) -> list[PullRequestReference] | None:
+@@ -63,21 +65,40 @@ class ReviewCommentCollection:
+         if not pull_requests:
+             return []
+         with ThreadPoolExecutor() as executor:
+-            threads = executor.map(
+-                lambda number: self.pull_request_source.read_review_threads(
+-                    pull_request_number=number
+-                ),
+-                [pull_request.number for pull_request in pull_requests],
+-            )
+             records = tuple(
+-                PullRequestReviewRecord.from_threads(
+-                    pull_request=pull_request, threads=read, read_at=now
++                executor.map(
++                    lambda pull_request: self.read_record(
++                        pull_request=pull_request, read_at=now
++                    ),
++                    pull_requests,
+                 )
+-                for pull_request, read in zip(pull_requests, threads, strict=True)
+             )
+         self.notes.save(write=ReviewCommentWrite(records=records, collected_at=now))
+         return pull_requests
+ 
++    def read_record(
++        self, *, pull_request: PullRequestReference, read_at: datetime
++    ) -> PullRequestReviewRecord:
++        """
++        :param pull_request: One of the repository's pull requests.
++        :param read_at: When it is read.
++        :return: Everything said on it: its review threads, its reviews' own texts and
++            verdicts, and the comments on the pull request itself.
++        """
++        discussion = PullRequestDiscussionReader(github=self.github)
++        return PullRequestReviewRecord.from_threads(
++            pull_request=pull_request,
++            threads=self.pull_request_source.read_review_threads(
++                pull_request_number=pull_request.number
++            ),
++            read_at=read_at,
++            reviews=[
++                review.review
++                for review in discussion.submitted_reviews(pull_request=pull_request)
++            ],
++            comments=discussion.comments(pull_request=pull_request),
++        )
++
+     def unread_since(self, *, last_collection: datetime) -> list[int]:
+         """
+         :param last_collection: When comments were last collected.
+diff --git a/packages/notes/src/basstler/review_comments/discussion.py b/packages/notes/src/basstler/review_comments/discussion.py
+new file mode 100644
+index 000000000..108ed93ad
+--- /dev/null
++++ b/packages/notes/src/basstler/review_comments/discussion.py
+@@ -0,0 +1,59 @@
++"""
++Reading what was said on a pull request outside its review threads.
++"""
++
++from __future__ import annotations
++
++from dataclasses import dataclass
++
++from basstler.github.client import GitHubReader
++from basstler.github.issue import PostedIssueComment
++from basstler.github.repository import PullRequestReference
++from basstler.github.rest_models import RestReview
++from basstler.upstream_reviews.readers import UpstreamRestRoute
++
++
++@dataclass(frozen=True, kw_only=True)
++class PullRequestDiscussionReader:
++    """
++    Reads a pull request's submitted reviews and the comments on the pull request
++    itself.
++    """
++
++    github: GitHubReader
++    """
++    Lists the pull request's reviews and comments.
++    """
++
++    def submitted_reviews(
++        self, *, pull_request: PullRequestReference
++    ) -> list[RestReview]:
++        """
++        :param pull_request: The pull request to read.
++        :return: Every submitted review on it, oldest first.
++        """
++        reviews = [
++            RestReview.from_json(data=entry)
++            for entry in self.github.get_entries(
++                path=UpstreamRestRoute(repository=pull_request.repository).reviews(
++                    number=pull_request.number
++                )
++            )
++        ]
++        return [review for review in reviews if review.submitted_at is not None]
++
++    def comments(
++        self, *, pull_request: PullRequestReference
++    ) -> list[PostedIssueComment]:
++        """
++        :param pull_request: The pull request to read.
++        :return: Every comment on it, oldest first.
++        """
++        return [
++            PostedIssueComment.from_json(data=entry)
++            for entry in self.github.get_entries(
++                path=pull_request.repository.issue_comments_path(
++                    number=pull_request.number
++                )
++            )
++        ]
+diff --git a/packages/notes/src/basstler/review_comments/notes.py b/packages/notes/src/basstler/review_comments/notes.py
+index 2f0f33fbd..2d6f4f744 100644
+--- a/packages/notes/src/basstler/review_comments/notes.py
++++ b/packages/notes/src/basstler/review_comments/notes.py
+@@ -39,13 +39,13 @@ from basstler.shell_configuration import FetchedBranchReference
+ @dataclass(frozen=True, kw_only=True)
+ class ReviewCommentWrite(NotesEdit):
+     """
+-    New records of pull requests' review threads, and the time of a collection, written
++    New records of what was said on pull requests, and the time of a collection, written
+     to the notes branch in one commit.
+     """
+ 
+     records: tuple[PullRequestReviewRecord, ...] = ()
+     """
+-    The pull requests whose saved threads are replaced.
++    The pull requests whose saved records are replaced.
+     """
+ 
+     collected_at: datetime | None = None
+diff --git a/packages/notes/src/basstler/review_comments/owner_words.py b/packages/notes/src/basstler/review_comments/owner_words.py
+index d9c0f9e9d..6cbd88934 100644
+--- a/packages/notes/src/basstler/review_comments/owner_words.py
++++ b/packages/notes/src/basstler/review_comments/owner_words.py
+@@ -10,13 +10,10 @@ from datetime import datetime
+ from enum import StrEnum
+ 
+ from basstler.github.account import GitHubAccount
+-from basstler.github.client import GitHubReader
+ from basstler.github.constants import ClaudeCodeSessionLink
+-from basstler.github.issue import PostedIssueComment
+ from basstler.github.post import GitHubPost
+ from basstler.github.repository import PullRequestReference
+-from basstler.github.rest_models import RestReview
+-from basstler.upstream_reviews.readers import UpstreamRestRoute
++from basstler.review_comments.discussion import PullRequestDiscussionReader
+ 
+ # %% what a session's words carry
+ 
+@@ -99,7 +96,7 @@ class PullRequestWords:
+ 
+ 
+ @dataclass(frozen=True, kw_only=True)
+-class OwnerWordsReader:
++class OwnerWordsReader(PullRequestDiscussionReader):
+     """
+     Reads what the owner wrote on a pull request in its review bodies and comments.
+     """
+@@ -109,11 +106,6 @@ class OwnerWordsReader:
+     The account the owner writes under, which the owner's sessions post under as well.
+     """
+ 
+-    github: GitHubReader
+-    """
+-    Lists the pull request's reviews and comments.
+-    """
+-
+     def read(self, *, pull_request: PullRequestReference) -> list[PullRequestWords]:
+         """
+         :param pull_request: The pull request to read.
+@@ -123,7 +115,7 @@ class OwnerWordsReader:
+         return [
+             words
+             for words in self._review_bodies(pull_request=pull_request)
+-            + self._comments(pull_request=pull_request)
++            + self._comment_words(pull_request=pull_request)
+             if self.owner.is_same_account(other=words.author)
+             and words.says_something
+             and not words.is_written_by_session
+@@ -136,14 +128,6 @@ class OwnerWordsReader:
+         :param pull_request: The pull request to read.
+         :return: The body of every submitted review on it, oldest first.
+         """
+-        reviews = [
+-            RestReview.from_json(data=entry)
+-            for entry in self.github.get_entries(
+-                path=UpstreamRestRoute(repository=pull_request.repository).reviews(
+-                    number=pull_request.number
+-                )
+-            )
+-        ]
+         return [
+             PullRequestWords(
+                 pull_request=pull_request,
+@@ -152,25 +136,16 @@ class OwnerWordsReader:
+                 text=review.body or "",
+                 written_at=datetime.fromisoformat(review.submitted_at),
+             )
+-            for review in reviews
+-            if review.submitted_at is not None
++            for review in self.submitted_reviews(pull_request=pull_request)
+         ]
+ 
+-    def _comments(
++    def _comment_words(
+         self, *, pull_request: PullRequestReference
+     ) -> list[PullRequestWords]:
+         """
+         :param pull_request: The pull request to read.
+         :return: Every comment on it, oldest first.
+         """
+-        comments = [
+-            PostedIssueComment.from_json(data=entry)
+-            for entry in self.github.get_entries(
+-                path=pull_request.repository.issue_comments_path(
+-                    number=pull_request.number
+-                )
+-            )
+-        ]
+         return [
+             PullRequestWords(
+                 pull_request=pull_request,
+@@ -179,5 +154,5 @@ class OwnerWordsReader:
+                 text=comment.body,
+                 written_at=datetime.fromisoformat(comment.created_at),
+             )
+-            for comment in comments
++            for comment in self.comments(pull_request=pull_request)
+         ]
+diff --git a/packages/notes/src/basstler/review_comments/records.py b/packages/notes/src/basstler/review_comments/records.py
+index 12f21d6c7..ec5479917 100644
+--- a/packages/notes/src/basstler/review_comments/records.py
++++ b/packages/notes/src/basstler/review_comments/records.py
+@@ -4,22 +4,25 @@ The saved form of a pull request's review comments.
+ 
+ from __future__ import annotations
+ 
++from collections.abc import Iterable
++from dataclasses import field
+ from datetime import datetime
+ from typing import Annotated
+ 
+ from pydantic import Field
+ 
++from basstler.github.issue import PostedIssueComment
+ from basstler.github.repository import PullRequestReference
+-from basstler.github.review_models import ReviewThread
++from basstler.github.review_models import Review, ReviewThread
+ from basstler.github.wire_form import PullRequestNumber
+ from basstler.json_model import ValidatedJSONModel
+ 
+-# %% a pull request's threads
++# %% what was said on a pull request
+ 
+ 
+ class PullRequestReviewRecord(ValidatedJSONModel):
+     """
+-    One pull request's review threads, as a read found them.
++    What was said on one pull request, as a read found it.
+     """
+ 
+     pull_request: Annotated[
+@@ -31,7 +34,7 @@ class PullRequestReviewRecord(ValidatedJSONModel):
+ 
+     read_at: datetime
+     """
+-    When its threads were read.
++    When it was read.
+     """
+ 
+     threads: dict[int, ReviewThread]
+@@ -40,6 +43,18 @@ class PullRequestReviewRecord(ValidatedJSONModel):
+     which GraphQL and REST report alike.
+     """
+ 
++    reviews: list[Review] = field(default_factory=list)
++    """
++    The submitted reviews that carry a text or a verdict of their own, oldest first;
++    none in a record saved before they were kept.
++    """
++
++    comments: list[PostedIssueComment] = field(default_factory=list)
++    """
++    The comments on the pull request itself, oldest first; none in a record saved before
++    they were kept.
++    """
++
+     @classmethod
+     def from_threads(
+         cls,
+@@ -47,12 +62,16 @@ class PullRequestReviewRecord(ValidatedJSONModel):
+         pull_request: PullRequestReference,
+         threads: list[ReviewThread],
+         read_at: datetime,
++        reviews: Iterable[Review] = (),
++        comments: Iterable[PostedIssueComment] = (),
+     ) -> PullRequestReviewRecord:
+         """
+         :param pull_request: The pull request read.
+         :param threads: Its review threads, as read.
+         :param read_at: When they were read.
+-        :return: Its threads, as saved.
++        :param reviews: Its submitted reviews.
++        :param comments: The comments on the pull request itself.
++        :return: What was said on it, as saved.
+         """
+         return cls(
+             pull_request=pull_request,
+@@ -62,6 +81,8 @@ class PullRequestReviewRecord(ValidatedJSONModel):
+                 for thread in threads
+                 if thread.comments
+             },
++            reviews=[review for review in reviews if review.says_something],
++            comments=list(comments),
+         )
+ 
+     def was_read_since(self, *, update: datetime) -> bool:
+diff --git a/packages/notes/tests/review_comments/test_collection.py b/packages/notes/tests/review_comments/test_collection.py
+index fcdf78c2c..2558dbbfc 100644
+--- a/packages/notes/tests/review_comments/test_collection.py
++++ b/packages/notes/tests/review_comments/test_collection.py
+@@ -11,8 +11,9 @@ from datetime import UTC, datetime
+ import pytest
+ 
+ from basstler.git.commands import GitCommandRunner
+-from basstler.github.issue import IssueListing, IssueState
++from basstler.github.issue import IssueListing, IssueState, PostedIssueComment
+ from basstler.github.repository import PullRequestReference
++from basstler.github.rest_models import RestReview
+ from basstler.personal_notes.branch import PersonalNotesBranch, PersonalNotesLocation
+ from basstler.review_comments.collection import ReviewCommentCollection
+ from basstler.review_comments.notes import ReviewCommentNotes, ReviewCommentWrite
+@@ -26,10 +27,12 @@ from basstler_testing.scratch_repository import ScratchRepository
+ from basstler_testing.upstream_reviews.recorded_rest_pull_request import (
+     NUMBER,
+     PULL_REQUEST,
++    ROUTE,
+     UPSTREAM,
+     make_reader,
+     pull_request_responses,
+ )
++from basstler_testing.upstream_reviews.replay import RecordedRestResponse
+ 
+ LAST_COLLECTION = datetime(2026, 8, 6, 10, tzinfo=UTC)
+ """
+@@ -51,6 +54,15 @@ RESOLVED_AT = datetime(2026, 8, 6, 10, 45, tzinfo=UTC)
+ When that resolve read it, after its update at half past ten.
+ """
+ 
++COMMENT = PostedIssueComment(
++    body="Fit to merge.",
++    author_login="second-reviewer",
++    created_at="2026-08-06T11:30:00Z",
++)
++"""
++The one comment on the recorded pull request itself.
++"""
++
+ 
+ def notes_commit_count(repository: ScratchRepository) -> int:
+     """
+@@ -74,7 +86,9 @@ def collection(notes: ReviewCommentNotes) -> ReviewCommentCollection:
+         pages={
+             UPSTREAM.issue_listing_path(
+                 query=IssueListing(state=IssueState.ALL, since=LAST_COLLECTION).query
+-            ): json.loads(TextFile(path=DatasetLocation.ISSUES_UPDATED_SINCE).read())
++            ): json.loads(TextFile(path=DatasetLocation.ISSUES_UPDATED_SINCE).read()),
++            ROUTE.reviews(number=NUMBER): RecordedRestResponse.REVIEWS.load(),
++            UPSTREAM.issue_comments_path(number=NUMBER): [[COMMENT.to_json()]],
+         }
+     )
+     return ReviewCommentCollection(
+@@ -135,9 +149,10 @@ def test_only_pull_requests_updated_since_and_read_by_no_resolve_are_read(
+     ]
+ 
+ 
+-def test_a_collected_pull_request_s_comments_are_saved(collected_before):
++def test_everything_said_on_a_collected_pull_request_is_saved(collected_before):
+     """
+-    The pull request read is saved as read at the collection's time.
++    The pull request read is saved with its threads, reviews and comments, as read at
++    the collection's time.
+     """
+     collection(collected_before).collect(now=NOW)
+     collected_before.branch.fetch()
+@@ -150,6 +165,12 @@ def test_a_collected_pull_request_s_comments_are_saved(collected_before):
+             pull_request_number=NUMBER
+         ),
+         read_at=NOW,
++        reviews=[
++            RestReview.from_json(data=entry).review
++            for page in RecordedRestResponse.REVIEWS.load()
++            for entry in page
++        ],
++        comments=[COMMENT],
+     )
+ 
+ 
+diff --git a/packages/notes/tests/review_comments/test_records.py b/packages/notes/tests/review_comments/test_records.py
+index 7f598a0af..3bf689435 100644
+--- a/packages/notes/tests/review_comments/test_records.py
++++ b/packages/notes/tests/review_comments/test_records.py
+@@ -1,12 +1,15 @@
+ """
+-Tests for review_comments/records.py: the saved form of a pull request's review threads.
++Tests for review_comments/records.py: the saved form of what was said on a pull request.
+ """
+ 
+ from __future__ import annotations
+ 
+ from datetime import UTC, datetime
+ 
++from basstler.github.issue import PostedIssueComment
+ from basstler.github.repository import HasRepository
++from basstler.github.review_models import Author, Review
++from basstler.github.states import ReviewState
+ from basstler.review_comments.records import PullRequestReviewRecord
+ 
+ from basstler_testing.upstream_reviews.recorded_rest_pull_request import (
+@@ -25,6 +28,32 @@ READ_AT = datetime(2026, 8, 6, 12, tzinfo=UTC)
+ When the recorded pull request is taken to have been read.
+ """
+ 
++REVIEWER = Author(login="first-reviewer")
++"""
++Whoever submitted the sample reviews.
++"""
++
++COMMENT = PostedIssueComment(
++    body="Fit to merge.",
++    author_login=REVIEWER.login,
++    created_at=READ_AT.isoformat(),
++)
++"""
++A comment on the pull request itself.
++"""
++
++
++def review(state: ReviewState, body: str) -> Review:
++    """
++    :param state: The verdict submitted.
++    :param body: The text submitted with it.
++    :return: The review.
++    """
++    return Review(
++        author=REVIEWER, state=state, body=body, submitted_at=READ_AT.isoformat()
++    )
++
++
+ # %% threads by id
+ 
+ 
+@@ -90,6 +119,27 @@ def test_a_thread_whose_comments_are_all_gone_is_left_out():
+     assert list(record.threads) == [entry["comment_ids"][0] for entry in threads[1:]]
+ 
+ 
++# %% reviews
++
++
++def test_a_review_without_a_text_or_a_verdict_is_left_out():
++    """
++    GitHub files such a review for each reply in a thread, which the thread holds.
++    """
++    with_text = review(ReviewState.COMMENTED, "A few naming things.")
++    with_verdict = review(ReviewState.CHANGES_REQUESTED, "")
++    of_a_reply = review(ReviewState.COMMENTED, "")
++
++    record = PullRequestReviewRecord.from_threads(
++        pull_request=PULL_REQUEST,
++        threads=[],
++        read_at=READ_AT,
++        reviews=[with_text, of_a_reply, with_verdict],
++    )
++
++    assert record.reviews == [with_text, with_verdict]
++
++
+ # %% the saved form
+ 
+ 
+@@ -103,6 +153,8 @@ def test_a_record_reads_back_from_its_saved_form_in_its_repository():
+             pull_request_number=NUMBER
+         ),
+         read_at=READ_AT,
++        reviews=[review(ReviewState.CHANGES_REQUESTED, "A few naming things.")],
++        comments=[COMMENT],
+     )
+ 
+     assert (
+@@ -113,6 +165,27 @@ def test_a_record_reads_back_from_its_saved_form_in_its_repository():
+     )
+ 
+ 
++def test_a_record_saved_before_reviews_and_comments_were_kept_reads_back():
++    """
++    Records already in the notes hold neither key.
++    """
++    record = PullRequestReviewRecord.from_threads(
++        pull_request=PULL_REQUEST, threads=[], read_at=READ_AT
++    )
++    saved = {
++        key: value
++        for key, value in record.to_json().items()
++        if key in {"number", "read_at", "threads"}
++    }
++
++    assert (
++        PullRequestReviewRecord.from_json(
++            data=saved, read=HasRepository(repository=UPSTREAM)
++        )
++        == record
++    )
++
++
+ def test_a_record_was_read_since_an_update_no_later_than_its_read():
+     """
+     An update at the moment of the read counts as read.
+diff --git a/packages/notes/tests/review_comments/test_save_command.py b/packages/notes/tests/review_comments/test_save_command.py
+new file mode 100644
+index 000000000..2f6c41a70
+--- /dev/null
++++ b/packages/notes/tests/review_comments/test_save_command.py
+@@ -0,0 +1,125 @@
++"""
++Tests for the ``save`` command of review_comments: what a session resolving a pull
++request reads of what its reviewers said.
++"""
++
++from __future__ import annotations
++
++from pathlib import PurePosixPath
++
++import pytest
++
++from basstler.environment import EnvironmentFlag
++from basstler.github.client import GitHubRestClient
++from basstler.github.issue import PostedIssueComment
++from basstler.github.rest_models import RestReview
++from basstler.locations import ClaudeCodeVariable
++from basstler.review_comments.__main__ import save
++
++from basstler_testing.scratch_repository import ScratchRepository
++from basstler_testing.upstream_reviews.recorded_rest_pull_request import (
++    NUMBER,
++    UPSTREAM,
++    make_reader,
++    pull_request_responses,
++)
++from basstler_testing.upstream_reviews.replay import (
++    RecordedRestResponse,
++    ReplayingRestClient,
++)
++
++REVIEW = RestReview.from_json(data=RecordedRestResponse.REVIEWS.load()[0][0])
++"""
++The recorded review that requests changes in its own text, not in a thread.
++"""
++
++COMMENT = PostedIssueComment(
++    body="Must fix: the report is lost when two sessions save at once.",
++    author_login=REVIEW.author.login,
++    created_at=REVIEW.submitted_at,
++)
++"""
++A reviewer's comment on the pull request itself, not on a line of its diff.
++"""
++
++# %% the session running the command
++
++
++@pytest.fixture
++def cloud_session(
++    scratch_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """
++    A cloud session in a clone of the recorded upstream, whose GitHub answers with the
++    recorded pull request and :data:`COMMENT` on it.
++    """
++    scratch_repository.write(relative_path="README.md", content="scratch repo\n")
++    scratch_repository.commit_everything(message="initial commit")
++    scratch_repository.publish_notes_branch(
++        files={PurePosixPath(".claude/personal/notes.md"): "- a rule\n"}
++    )
++    scratch_repository.add_remote(name="origin", url=UPSTREAM.clone_url)
++    scratch_repository.serve_notes_remote_as(clone_url=UPSTREAM.clone_url)
++    github = ReplayingRestClient(
++        responses={
++            **pull_request_responses(),
++            UPSTREAM.issue_comments_path(number=NUMBER): [[COMMENT.to_json()]],
++        }
++    )
++    monkeypatch.setattr(
++        GitHubRestClient, "get", lambda _, *, path: github.get(path=path)
++    )
++    monkeypatch.setattr(
++        GitHubRestClient, "get_pages", lambda _, *, path: github.get_pages(path=path)
++    )
++    monkeypatch.setenv(
++        ClaudeCodeVariable.PROJECT_DIRECTORY,
++        scratch_repository.project_root.as_posix(),
++    )
++    monkeypatch.setenv(ClaudeCodeVariable.REMOTE, EnvironmentFlag.TRUE)
++
++
++# %% what the command prints
++
++
++def test_saving_prints_what_a_reviewer_said_in_a_thread(
++    cloud_session: None, capsys: pytest.CaptureFixture[str]
++):
++    """
++    Every comment of the pull request's review threads is printed.
++    """
++    threads = make_reader(pull_request_responses()).read_review_threads(
++        pull_request_number=NUMBER
++    )
++
++    save(pull_request=NUMBER)
++
++    printed = capsys.readouterr().out
++    assert [
++        comment.page_url
++        for thread in threads
++        for comment in thread.comments
++        if comment.page_url not in printed
++    ] == []
++
++
++def test_saving_prints_what_a_reviewer_said_in_the_review_itself(
++    cloud_session: None, capsys: pytest.CaptureFixture[str]
++):
++    """
++    The text a review was submitted with belongs to no thread, and is printed too.
++    """
++    save(pull_request=NUMBER)
++
++    assert REVIEW.body in capsys.readouterr().out
++
++
++def test_saving_prints_what_a_reviewer_commented_on_the_pull_request(
++    cloud_session: None, capsys: pytest.CaptureFixture[str]
++):
++    """
++    A comment on the pull request itself belongs to no thread, and is printed too.
++    """
++    save(pull_request=NUMBER)
++
++    assert COMMENT.body in capsys.readouterr().out
+diff --git a/packages/reviews/tests/upstream_reviews/test_validated_models.py b/packages/reviews/tests/upstream_reviews/test_validated_models.py
+index dd9e28186..93a103463 100644
+--- a/packages/reviews/tests/upstream_reviews/test_validated_models.py
++++ b/packages/reviews/tests/upstream_reviews/test_validated_models.py
+@@ -69,6 +69,14 @@ def test_a_value_is_read_by_its_github_name_in_any_case(member: ReviewState):
+     assert ReviewState.from_github_name(spelling=member.name.lower()) is member
+ 
+ 
++@pytest.mark.parametrize("member", list(ReviewState))
++def test_a_value_reads_back_from_its_saved_form(member: ReviewState):
++    """
++    A model saves a member as its value, which reads back as the same member.
++    """
++    assert ReviewState.from_github_name(spelling=member.value) is member
++
++
+ def test_a_member_reads_as_itself():
+     """
+     A value already read stays the member it is.
+diff --git a/plugin/skills/pull-request-resolve/SKILL.md b/plugin/skills/pull-request-resolve/SKILL.md
+index 2400f0af6..c16785f17 100644
+--- a/plugin/skills/pull-request-resolve/SKILL.md
++++ b/plugin/skills/pull-request-resolve/SKILL.md
+@@ -52,22 +52,21 @@ stall almost always is:
+   JSON object: `verdict`, every `conflicting_paths` entry, the `base_location` it read
+   and the `base_commit` and `head_commit` it merged. Exit 0 (`success`) is clean and 13
+   (`merge-conflicts`) is conflicting; any other status means the conflict state is *not
+-  checked* - stderr says why - so say so, and never report the pull request as mergeable. Then read its review threads
+-  with
++  checked* - stderr says why - so say so, and never report the pull request as mergeable. Then read what was
++  said on it with
+ 
+   ```bash
+   "${BASSTLER_PLUGIN_ROOT}/hooks/basstler.sh" review_comments save --pull-request <number>
+   ```
+ 
+-  which saves them in the personal notes and prints them as JSON, each thread with
+-  its path, quoted code and comments. If it exits non-zero, relay its stderr, say the
+-  comments were not saved, and read the threads with `method: "get_review_comments"`
+-  instead; then its reviews (`method: "get_reviews"`) and
+-  plain comments (`method: "get_comments"`) — read every one, not just the most
+-  recent, since an older unresolved thread is exactly the kind of thing this
+-  skill exists to surface. A review submitted with a body and no inline
+-  comment appears only among the reviews: page through all of them and read
+-  every body, newest included, past the empty ones each inline reply files. A failing check or a requested-changes review is
++  which saves it in the personal notes and prints it as JSON: `threads`, each with its
++  path, quoted code and comments; `reviews`, each with its verdict or text; and
++  `comments`, those on the pull request itself. If it exits non-zero, relay its
++  stderr, say the comments were not saved, and read the same instead with
++  `method: "get_review_comments"`, `method: "get_reviews"` and
++  `method: "get_comments"`, every page of each. Read every one, not just the most recent, since an older
++  unresolved thread is exactly the kind of thing this skill exists to surface, and a
++  review's text or a plain comment is in no thread. A failing check or a requested-changes review is
+   usually the actual blocker; state exactly which one and why, don't just
+   say "CI is failing."
+ - Invoke `/upstream-reviews` for the branch and read every
+
+============================== CHANGE 4
+Say when nothing has tested a plan item's pull request instead of calling it clean
+
+**What a user saw.** The brief a session reads before working on a plan item said
+`verdict: clean` for an open pull request on whose head commit no check had reported.
+Sessions are told to call an item clean when the verdict says so. On 2026-12-23 the brief
+said it for three tracked items whose commits no check had run on: #238, #300 and #326.
+
+**Cause.** The checks section of the brief gave the same answer, nothing found, when no
+check had reported and when every check had passed.
+
+**Fix.** With no check reported, the section now says it was not checked, and why, so the
+verdict is `not fully checked`. The other readers of a pull request's checks already tell
+the two cases apart or act only on failed checks, so they stay as they are.
+
+**Tests.** A new test reads an item whose head commit has no check run and no status; it
+failed before the fix. The plan package's tests pass, and the brief now reads
+`not fully checked` for the three items above.
+
+No release label: this is a bug fix.
+
+diff --git a/packages/plan/src/basstler/plan/item_live_state.py b/packages/plan/src/basstler/plan/item_live_state.py
+index 78e63c32a..d94691173 100644
+--- a/packages/plan/src/basstler/plan/item_live_state.py
++++ b/packages/plan/src/basstler/plan/item_live_state.py
+@@ -178,6 +178,11 @@ class UncheckedReason(StrEnum):
+     There are no tracking-issue comments to read.
+     """
+ 
++    NO_CHECK_REPORTED = "no check has reported on the pull request's head commit"
++    """
++    Nothing tested the commit, which says nothing about whether it passes.
++    """
++
+     BRANCHES_UNKNOWN = "the pull request's base or the item's branch is not known"
+     """
+     A merge needs both branches by name.
+@@ -586,11 +591,21 @@ class ChecksSection(ReviewStateSection):
+     def key(cls) -> LiveStateKey:
+         return LiveStateKey.CHECKS
+ 
++    def unchecked(self, *, context: ItemLiveContext) -> UncheckedSection | None:
++        """
++        See :meth:`ReviewStateSection.unchecked`: also unread while no check has
++        reported.
++        """
++        unchecked = super().unchecked(context=context)
++        if unchecked is not None or context.review_state.checks is not None:
++            return unchecked
++        return UncheckedSection(reason=UncheckedReason.NO_CHECK_REPORTED)
++
+     def findings(self, *, context: ItemLiveContext) -> list[str]:
+-        checks = context.review_state.checks
+-        if checks is None:
+-            return []
+-        return [self.describe(check=check) for check in checks.holding_back]
++        return [
++            self.describe(check=check)
++            for check in context.review_state.checks.holding_back
++        ]
+ 
+     @staticmethod
+     def describe(*, check: CheckResult) -> str:
+diff --git a/packages/plan/tests/plan/test_item_live_state.py b/packages/plan/tests/plan/test_item_live_state.py
+index 7aeccf390..32c19cb65 100644
+--- a/packages/plan/tests/plan/test_item_live_state.py
++++ b/packages/plan/tests/plan/test_item_live_state.py
+@@ -54,7 +54,10 @@ from basstler_testing.upstream_reviews.recorded_rest_pull_request import (
+     make_reader,
+     pull_request_responses,
+ )
+-from basstler_testing.upstream_reviews.replay import ReplayingRestClient
++from basstler_testing.upstream_reviews.replay import (
++    RecordedRestResponse,
++    ReplayingRestClient,
++)
+ 
+ # %% the item read live
+ 
+@@ -144,6 +147,7 @@ def sources(
+     conflicts: ConflictSource | None = None,
+     reads_review_state: bool = True,
+     pull_requests: RecordedPullRequestSource | None = None,
++    review_state: dict[str, Any] | None = None,
+ ) -> LiveStateSources:
+     """
+     :param records: The pull requests that exist; the item's, open, unless given.
+@@ -151,6 +155,8 @@ def sources(
+     :param conflicts: Where conflicts are found; none conflict unless given.
+     :param reads_review_state: Whether checks and threads can be read.
+     :param pull_requests: The pull request source, in place of one over *records*.
++    :param review_state: The responses reading the pull request's checks, reviews and
++        threads takes; the recorded ones unless given.
+     :return: Sources answering from recordings.
+     """
+     return LiveStateSources(
+@@ -160,7 +166,7 @@ def sources(
+         ),
+         client=ReplayingRestClient(
+             responses={
+-                **pull_request_responses(),
++                **(review_state or pull_request_responses()),
+                 TRACKING_ISSUE_COMMENTS_PATH: [comments or []],
+             }
+         ),
+@@ -453,6 +459,21 @@ def test_the_checks_holding_the_pull_request_back_are_listed():
+     )
+ 
+ 
++def test_a_head_no_check_reported_on_is_not_clean():
++    """
++    A pull request whose head commit no check ever ran on was not checked, which is not
++    to say that its checks passed.
++    """
++    readings = read(
++        review_state=pull_request_responses(
++            check_runs=RecordedRestResponse.CHECK_RUNS_NONE,
++            status=RecordedRestResponse.STATUS_NONE,
++        )
++    ).readings
++
++    assert readings[LiveStateKey.CHECKS].verdict is BriefVerdict.NOT_FULLY_CHECKED
++
++
+ def test_only_unresolved_threads_are_listed():
+     """
+     Resolved threads are left out.
+
+============================== CHANGE 5
+Opening a plan item ends in time and says why when GitHub does not answer
+
+**What a user saw.** Opening a plan item pushes its branch and then creates its pull request. When GitHub did not answer that second request, the command waited for ever. When the connection was lost, it ended in a Python traceback that did not say what had already been done.
+
+**Cause.** `GitHubPullRequestOpener` sent the request itself, without a timeout, and handled only an answer with an error status.
+
+**Fix.** The request goes through the GitHub client the other commands use, which waits at most 10 seconds and reports a lost connection. The command then ends with a new status, `pull_request_unconfirmed` (14). It says that the branch is published and that the pull request may or may not exist, and tells the user to look for it and run the command again with `--pull-request-number`. A request GitHub refuses still ends with `pull_request_refused`. A token is still sent only when the environment has one.
+
+**Tests.** New tests cover a lost connection, the time the request may wait, a refused request, and a request with and without a token. The first two fail without the fix.
+
+diff --git a/packages/basstler/tests/plan/item_bootstrap/bootstrap_scenario.py b/packages/basstler/tests/plan/item_bootstrap/bootstrap_scenario.py
+index 91de46c8b..0b021db9f 100644
+--- a/packages/basstler/tests/plan/item_bootstrap/bootstrap_scenario.py
++++ b/packages/basstler/tests/plan/item_bootstrap/bootstrap_scenario.py
+@@ -4,8 +4,14 @@ The fixture plan's items, and the requests and stand-ins the item-bootstrap test
+ 
+ from __future__ import annotations
+ 
++import io
++import json
++import urllib.request
+ from dataclasses import dataclass, field
++from email.message import Message
++from http import HTTPStatus
+ from typing import Any
++from urllib.response import addinfourl
+ 
+ import yaml
+ 
+@@ -221,6 +227,52 @@ class RefusingPullRequestOpener(PullRequestOpener):
+         raise PullRequestRefusedError(detail="422 refused")
+ 
+ 
++@dataclass(kw_only=True)
++class AnswersEveryRequest:
++    """
++    Answers every HTTP request the same way without a network, recording each request and
++    how long it was allowed to wait.
++    """
++
++    body: dict[str, Any]
++    """
++    The JSON body answered.
++    """
++
++    status: HTTPStatus
++    """
++    The status answered.
++    """
++
++    requests: list[urllib.request.Request] = field(default_factory=list)
++    """
++    Every request made, in call order.
++    """
++
++    allowed_waits: list[float] = field(default_factory=list)
++    """
++    How many seconds each request was allowed to wait for an answer, in call order.
++    """
++
++    def open(
++        self,
++        request: urllib.request.Request,
++        data: bytes | None = None,
++        timeout: float | None = None,
++    ) -> addinfourl:
++        """
++        Stand in for :meth:`urllib.request.OpenerDirector.open`.
++        """
++        self.requests.append(request)
++        self.allowed_waits.append(timeout)
++        return addinfourl(
++            io.BytesIO(json.dumps(self.body).encode()),
++            Message(),
++            request.full_url,
++            self.status,
++        )
++
++
+ # %% the scenario
+ 
+ 
+diff --git a/packages/basstler/tests/plan/item_bootstrap/test_open.py b/packages/basstler/tests/plan/item_bootstrap/test_open.py
+index 5d4a89b14..9a3536c89 100644
+--- a/packages/basstler/tests/plan/item_bootstrap/test_open.py
++++ b/packages/basstler/tests/plan/item_bootstrap/test_open.py
+@@ -4,16 +4,29 @@ Tests for opening an item's branch and draft pull request.
+ 
+ from __future__ import annotations
+ 
++import urllib.request
++from http import HTTPStatus
++
+ import pytest
+ import yaml
+ 
++from basstler.environment import GitHubCredentialVariable
++from basstler.git.branch import Branch
++from basstler.github.pull_request import NewPullRequest
++from basstler.github.pull_request_record import PullRequestField
++from basstler.github.repository import PullRequestReference, Repository
++from basstler.network_timeout import NETWORK_TIMEOUT
+ from basstler.plan.item_bootstrap.exceptions import (
++    BootstrapError,
+     BranchAlreadyPublishedError,
+     PullRequestDetailsMissingError,
+     PullRequestRefusedError,
+     UnknownItemError,
+ )
+-from basstler.plan.item_bootstrap.opening import WorkOpener
++from basstler.plan.item_bootstrap.opening import (
++    GitHubPullRequestOpener,
++    WorkOpener,
++)
+ from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode
+ from basstler.plan.model import (
+     ItemStatus,
+@@ -24,10 +37,13 @@ from basstler.plan.model import (
+ 
+ from basstler_testing.constants.notes import ScratchBranch
+ from basstler_testing.scratch_repository import ScratchRepository
++from basstler_testing.silent_server import silent_server
+ from .bootstrap_scenario import (
+     NEW_BRANCH,
+     PLAN_MANIFEST,
++    PULL_REQUEST_NUMBER,
+     SESSION_URL,
++    AnswersEveryRequest,
+     RecordingPullRequestOpener,
+     RefusingPullRequestOpener,
+     manifest_line,
+@@ -241,3 +257,95 @@ def test_a_supplied_pull_request_number_adopts_the_branch_its_caller_published(
+     )
+ 
+     assert result.pull_request_number == 57
++
++
++# %% creating the pull request on GitHub
++
++
++def a_new_pull_request() -> NewPullRequest:
++    """:return: A pull request to create from the new branch."""
++    repository = Repository(owner="example-owner", name="example-repo")
++    return NewPullRequest(
++        base=Branch(repository=repository, name=ScratchBranch.WORK),
++        head=Branch(repository=repository, name=NEW_BRANCH),
++        title="An item that has not been started",
++        body="What it does.",
++    )
++
++
++def test_a_lost_connection_while_creating_a_pull_request_ends_as_a_bootstrap_error():
++    """
++    The command prints a :class:`BootstrapError`; anything else ends in a traceback.
++    """
++    with silent_server() as port_nothing_listens_on_afterwards:
++        api_root = f"http://127.0.0.1:{port_nothing_listens_on_afterwards}"
++
++    with pytest.raises(BootstrapError):
++        GitHubPullRequestOpener(api_root=api_root).open_pull_request(
++            pull_request=a_new_pull_request()
++        )
++
++
++def test_creating_a_pull_request_waits_no_longer_than_the_network_timeout(
++    monkeypatch: pytest.MonkeyPatch,
++):
++    """
++    A request that sets no timeout of its own waits for ever.
++    """
++    github = AnswersEveryRequest(
++        body={PullRequestField.NUMBER.key: PULL_REQUEST_NUMBER},
++        status=HTTPStatus.CREATED,
++    )
++    monkeypatch.setattr(urllib.request.OpenerDirector, "open", github.open)
++    pull_request = a_new_pull_request()
++
++    created = GitHubPullRequestOpener().open_pull_request(pull_request=pull_request)
++
++    assert created == PullRequestReference(
++        repository=pull_request.base.repository, number=PULL_REQUEST_NUMBER
++    )
++    assert github.allowed_waits == [NETWORK_TIMEOUT.total_seconds()]
++
++
++def test_a_pull_request_github_refuses_is_reported_as_refused(
++    monkeypatch: pytest.MonkeyPatch,
++):
++    """
++    The failure carries the reason GitHub gave.
++    """
++    reason = "No commits between the two branches"
++    github = AnswersEveryRequest(
++        body={"message": reason}, status=HTTPStatus.UNPROCESSABLE_ENTITY
++    )
++    monkeypatch.setattr(urllib.request.OpenerDirector, "open", github.open)
++
++    with pytest.raises(PullRequestRefusedError) as refusal:
++        GitHubPullRequestOpener().open_pull_request(pull_request=a_new_pull_request())
++
++    assert reason in refusal.value.detail
++
++
++@pytest.mark.parametrize(
++    ("token", "authorization"),
++    [("example-token", "Bearer example-token"), ("", None)],
++    ids=["a token in the environment", "no token in the environment"],
++)
++def test_creating_a_pull_request_sends_a_token_only_when_the_environment_has_one(
++    monkeypatch: pytest.MonkeyPatch, token: str, authorization: str | None
++):
++    """
++    With no token the request is still sent, for a proxy to authenticate.
++    """
++    for variable in GitHubCredentialVariable:
++        monkeypatch.setenv(variable, token)
++    github = AnswersEveryRequest(
++        body={PullRequestField.NUMBER.key: PULL_REQUEST_NUMBER},
++        status=HTTPStatus.CREATED,
++    )
++    monkeypatch.setattr(urllib.request.OpenerDirector, "open", github.open)
++
++    GitHubPullRequestOpener().open_pull_request(pull_request=a_new_pull_request())
++
++    assert [request.get_header("Authorization") for request in github.requests] == [
++        authorization
++    ]
+diff --git a/packages/basstler/tests/plan/item_bootstrap/test_vocabulary.py b/packages/basstler/tests/plan/item_bootstrap/test_vocabulary.py
+index 4f1da7dee..97b173450 100644
+--- a/packages/basstler/tests/plan/item_bootstrap/test_vocabulary.py
++++ b/packages/basstler/tests/plan/item_bootstrap/test_vocabulary.py
+@@ -21,6 +21,7 @@ from basstler.plan.item_bootstrap.exceptions import (
+     PlanSaveRefusedError,
+     PullRequestDetailsMissingError,
+     PullRequestRefusedError,
++    PullRequestUnconfirmedError,
+     UnknownItemError,
+     UnknownPlanError,
+ )
+@@ -320,6 +321,9 @@ def test_each_refusal_carries_its_own_exit_code():
+             PlanItemBootstrapExitCode.PULL_REQUEST_DETAILS_MISSING
+         ),
+         PullRequestRefusedError: PlanItemBootstrapExitCode.PULL_REQUEST_REFUSED,
++        PullRequestUnconfirmedError: (
++            PlanItemBootstrapExitCode.PULL_REQUEST_UNCONFIRMED
++        ),
+         PlanSaveRefusedError: PlanItemBootstrapExitCode.PLAN_SAVE_REFUSED,
+         PlanNotWrittenError: PlanItemBootstrapExitCode.PLAN_NOT_WRITTEN,
+     }
+diff --git a/packages/plan/src/basstler/plan/item_bootstrap/exceptions.py b/packages/plan/src/basstler/plan/item_bootstrap/exceptions.py
+index 116d58107..5191ac974 100644
+--- a/packages/plan/src/basstler/plan/item_bootstrap/exceptions.py
++++ b/packages/plan/src/basstler/plan/item_bootstrap/exceptions.py
+@@ -247,6 +247,33 @@ class PullRequestRefusedError(BootstrapError):
+         )
+ 
+ 
++@dataclass(kw_only=True)
++class PullRequestUnconfirmedError(BootstrapError):
++    """
++    Raised when the remote does not answer the creation of the pull request, so it may
++    or may not exist.
++    """
++
++    @classproperty
++    def exit_code(cls) -> PlanItemBootstrapExitCode:
++        """:return: The status this kind of error ends a command with."""
++        return PlanItemBootstrapExitCode.PULL_REQUEST_UNCONFIRMED
++
++    detail: str
++    """
++    What stopped the answer.
++    """
++
++    def error_message(self) -> str:
++        return f"it is not known whether the pull request was created: {self.detail}"
++
++    def suggest_correction(self) -> str:
++        return (
++            "The branch is published. Look on GitHub for a pull request from it, create "
++            "one if there is none, and re-run with --pull-request-number."
++        )
++
++
+ @dataclass(kw_only=True)
+ class PlanSaveRefusedError(BootstrapError):
+     """
+diff --git a/packages/plan/src/basstler/plan/item_bootstrap/opening.py b/packages/plan/src/basstler/plan/item_bootstrap/opening.py
+index fa8591c7b..ca8a53bbe 100644
+--- a/packages/plan/src/basstler/plan/item_bootstrap/opening.py
++++ b/packages/plan/src/basstler/plan/item_bootstrap/opening.py
+@@ -4,9 +4,6 @@ Opening an item's work: its branch and its draft pull request.
+ 
+ from __future__ import annotations
+ 
+-import json
+-import urllib.error
+-import urllib.request
+ from abc import ABC, abstractmethod
+ from dataclasses import dataclass
+ from pathlib import Path
+@@ -14,6 +11,12 @@ from pathlib import Path
+ from basstler.git.branch import Branch
+ from basstler.git.commands import GitCommandRunner
+ from basstler.environment import GitHubCredentialVariable
++from basstler.github.client import (
++    GitHubHttpClient,
++    GitHubRestClient,
++    UnauthenticatedGitHubRestClient,
++)
++from basstler.github.exceptions import GitHubUnreachableError
+ from basstler.github.pull_request import NewPullRequest
+ from basstler.github.pull_request_record import (
+     PullRequestField,
+@@ -27,6 +30,7 @@ from basstler.plan.item_bootstrap.exceptions import (
+     BranchAlreadyPublishedError,
+     PullRequestDetailsMissingError,
+     PullRequestRefusedError,
++    PullRequestUnconfirmedError,
+ )
+ from basstler.plan.item_bootstrap.manifest_text import ManifestText
+ from basstler.plan.item_bootstrap.report import BootstrapReport
+@@ -55,6 +59,7 @@ class PullRequestOpener(ABC):
+ 
+         :param pull_request: The pull request to create.
+         :raises PullRequestRefusedError: If the remote declines it.
++        :raises PullRequestUnconfirmedError: If the remote does not answer.
+         :return: The created pull request.
+         """
+ 
+@@ -76,37 +81,25 @@ class GitHubPullRequestOpener(PullRequestOpener):
+     def open_pull_request(
+         self, *, pull_request: NewPullRequest
+     ) -> PullRequestReference:
+-        http_request = urllib.request.Request(
+-            f"{self.api_root}/{pull_request.path}",
+-            data=json.dumps(pull_request.to_json()).encode(),
+-            method="POST",
+-            headers={
+-                "Accept": "application/vnd.github+json",
+-                "Content-Type": "application/json",
+-                **self.authorization_headers(),
+-            },
+-        )
+-        try:
+-            with urllib.request.urlopen(http_request) as response:
+-                created = json.loads(response.read())
+-        except urllib.error.HTTPError as error:
+-            raise PullRequestRefusedError(
+-                detail=f"{error.code} {error.read().decode(errors='replace').strip()}"
+-            ) from error
++        response = self.client.attempt_send(write=pull_request)
++        if isinstance(response.failure, GitHubUnreachableError):
++            raise PullRequestUnconfirmedError(detail=response.failure.error_message())
++        if response.failure is not None:
++            raise PullRequestRefusedError(detail=response.failure.error_message())
+         return PullRequestReference(
+             repository=pull_request.base.repository,
+-            number=created[PullRequestField.NUMBER.key],
++            number=response.body[PullRequestField.NUMBER.key],
+         )
+ 
+-    @staticmethod
+-    def authorization_headers() -> dict[str, str]:
++    @property
++    def client(self) -> GitHubHttpClient:
+         """
+-        The ``Authorization`` header, when the environment carries a token to send.
+-
+-        :return: The header, or an empty mapping when there is no token.
++        What the creation is sent through, sending the environment's token if it carries
++        one.
+         """
+-        token = GitHubCredentialVariable.first_token()
+-        return {"Authorization": f"Bearer {token}"} if token else {}
++        if GitHubCredentialVariable.first_set() is None:
++            return UnauthenticatedGitHubRestClient(api_root=self.api_root)
++        return GitHubRestClient(api_root=self.api_root)
+ 
+ 
+ @dataclass(frozen=True, kw_only=True)
+@@ -210,8 +203,8 @@ class WorkOpener:
+         """
+         Create the item's branch and draft pull request, record both on the item, and
+         record the code review its pull request is owed. A pull request the remote
+-        declines leaves the published branch but not the manifest; every other refusal
+-        leaves nothing behind.
++        declines or does not answer leaves the published branch but not the manifest;
++        every other refusal leaves nothing behind.
+ 
+         :param request: The work to open.
+         :param pull_request_opener: What creates the pull request, defaulting to GitHub.
+@@ -220,6 +213,7 @@ class WorkOpener:
+             given nothing to create one from.
+         :raises BranchAlreadyPublishedError: If the branch already exists on the remote.
+         :raises PullRequestRefusedError: If the pull request could not be created.
++        :raises PullRequestUnconfirmedError: If GitHub did not answer the creation.
+         :return: What was opened.
+         """
+         opener = pull_request_opener or GitHubPullRequestOpener()
+diff --git a/packages/plan/src/basstler/plan/item_bootstrap/vocabulary.py b/packages/plan/src/basstler/plan/item_bootstrap/vocabulary.py
+index fcf5582fb..4d647cb6d 100644
+--- a/packages/plan/src/basstler/plan/item_bootstrap/vocabulary.py
++++ b/packages/plan/src/basstler/plan/item_bootstrap/vocabulary.py
+@@ -162,6 +162,11 @@ class PlanItemBootstrapExitCode(ExitCode):
+     GitHub rejected the creation; its own message says why.
+     """
+ 
++    PULL_REQUEST_UNCONFIRMED = 14
++    """
++    GitHub did not answer the creation, so the pull request may or may not exist.
++    """
++
+     PLAN_SAVE_REFUSED = 9
+     """
+     The plan save rejected the edited manifest or roadmap; its own message says why.
+
+============================== CHANGE 6
+Keep a module name a file of the head still has from counting as renamed
+
+## What
+
+Rename detection accepted an identifier the diff replaces once no file of the head holds it as a word. A module the diff stops importing from usually has its name only in its file's path. So respelling `from shapes.types import Shape` to `from shapes.point import Shape` read as the rename `types -> point` while `shapes/types.py` still existed, and the import was marked mechanical even though it now binds another class. That is a false positive.
+
+A commit now also mentions every directory name and file stem among its paths (`basstler.git.commit_tree`), so such a module name keeps counting as present.
+
+A commit's paths are listed through the new `GitCommandRunner.paths_at`, which also replaces the hand-built `git ls-tree -r --name-only` in `RemoteBranch.read_every_latest` and `check_scope_overlap.paths_present_on`. That function still raises `UnknownBranchError` for a branch that does not resolve.
+
+## Tests
+
+- New sample `module-name-kept` and a test in `test_pull_request_triage.py`; the test failed before the fix.
+- `committed_payload` takes a sample class and reads both of its trees (`SampleTrees.base_tree` and `head_tree`), so trees of two samples cannot be mixed.
+- Tests for `paths_at` in `test_remote_branch.py`, which failed before it existed.
+- Passed locally: `ruff check .`, `basstler code-rules check`, and every package's suite. The exception is hub, whose 43 errors come from this container's Playwright browser version not from the change.
+
+## Release
+
+Patch (no label): a bug fix.
+
+diff --git a/packages/git/src/basstler/git/commands.py b/packages/git/src/basstler/git/commands.py
+index 02a453ddb..c9d168f1d 100644
+--- a/packages/git/src/basstler/git/commands.py
++++ b/packages/git/src/basstler/git/commands.py
+@@ -321,6 +321,26 @@ class GitCommandRunner:
+         shown = self.attempt("show", f"{commit}:{PurePosixPath(path)}")
+         return shown.output if shown.succeeded else None
+ 
++    def paths_at(
++        self, commit: str, *paths: str | PurePath
++    ) -> tuple[PurePosixPath, ...]:
++        """
++        :param commit: The commit to list.
++        :param paths: The files and directories to list, from the commit's root; every
++            file of the commit when none is given.
++        :return: The path of every file the commit holds among them, in path order.
++        :raises GitCommandFailed: If the commit does not resolve.
++        """
++        listed = self.run(
++            "ls-tree",
++            "-r",
++            "--name-only",
++            commit,
++            "--",
++            *(PurePath(path).as_posix() for path in paths),
++        )
++        return tuple(PurePosixPath(path) for path in listed.splitlines())
++
+     def commit_files(
+         self,
+         parent: str | None,
+diff --git a/packages/git/src/basstler/git/commit_tree.py b/packages/git/src/basstler/git/commit_tree.py
+index 68da9ccc0..66c6869ba 100644
+--- a/packages/git/src/basstler/git/commit_tree.py
++++ b/packages/git/src/basstler/git/commit_tree.py
+@@ -5,6 +5,7 @@ Searching the files of one commit.
+ from __future__ import annotations
+ 
+ from dataclasses import dataclass
++from functools import cached_property
+ 
+ from basstler.exit_codes import ExitCode
+ from basstler.git.commands import GitCommandRunner
+@@ -44,12 +45,28 @@ class CommitTree:
+     The commit searched.
+     """
+ 
++    @cached_property
++    def path_names(self) -> frozenset[str]:
++        """
++        The name of every directory and the stem of every file in the commit.
++
++        :raises GitCommandFailed: If listing the files fails.
++        """
++        return frozenset(
++            name
++            for path in self.git.paths_at(self.commit)
++            for name in (*path.parent.parts, path.stem)
++        )
++
+     def mentions(self, word: str) -> bool:
+         """
+         :param word: A name or any other fixed string.
+-        :return: Whether any file of the commit holds it as a whole word.
++        :return: Whether any file of the commit holds it as a whole word, or one of
++            :attr:`path_names` is it.
+         :raises GitCommandFailed: If the search itself fails.
+         """
++        if word in self.path_names:
++            return True
+         search = self.git.attempt(
+             "grep",
+             "--quiet",
+diff --git a/packages/git/src/basstler/git/remote_branch.py b/packages/git/src/basstler/git/remote_branch.py
+index c6ae37d45..ee32d8424 100644
+--- a/packages/git/src/basstler/git/remote_branch.py
++++ b/packages/git/src/basstler/git/remote_branch.py
+@@ -122,13 +122,10 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
+         tip = self.fetch()
+         if tip is None:
+             return []
+-        listed = self.repository.git.run(
+-            "ls-tree", "-r", "--name-only", tip, "--", Path(directory).as_posix()
+-        )
+         return [
+             self.repository.git.file_at(tip, path)
+-            for path in sorted(listed.splitlines())
+-            if Path(path).name == file_name
++            for path in sorted(self.repository.git.paths_at(tip, directory))
++            if path.name == file_name
+         ]
+ 
+     def attempt_write(
+diff --git a/packages/git/tests/git/test_remote_branch.py b/packages/git/tests/git/test_remote_branch.py
+index 6f5a1b721..38d1744c4 100644
+--- a/packages/git/tests/git/test_remote_branch.py
++++ b/packages/git/tests/git/test_remote_branch.py
+@@ -8,6 +8,7 @@ import json
+ import logging
+ import subprocess
+ from dataclasses import dataclass
++from pathlib import Path, PurePosixPath
+ from typing import Any
+ 
+ import pytest
+@@ -200,6 +201,32 @@ def test_a_file_the_branch_lacks_reads_as_none(fork_checkout):
+     assert branch.repository.git.file_at(branch.fetch(), "missing.txt") is None
+ 
+ 
++def test_a_commit_s_paths_are_every_file_it_holds_in_path_order(fork_checkout):
++    branch = branch_on_fork(fork_checkout, "notes/someone")
++    branch.write({"top.txt": "top", "plans/a/plan.yaml": "a"}, "First")
++
++    assert branch.repository.git.paths_at(branch.fetch()) == (
++        PurePosixPath("plans/a/plan.yaml"),
++        PurePosixPath("top.txt"),
++    )
++
++
++def test_a_commit_s_paths_under_a_directory_leave_out_the_rest(fork_checkout):
++    branch = branch_on_fork(fork_checkout, "notes/someone")
++    branch.write({"top.txt": "top", "plans/a/plan.yaml": "a"}, "First")
++
++    assert branch.repository.git.paths_at(branch.fetch(), Path("plans")) == (
++        PurePosixPath("plans/a/plan.yaml"),
++    )
++
++
++def test_listing_the_paths_of_a_missing_commit_fails(fork_checkout):
++    git = GitCommandRunner(fork_checkout.project_root)
++
++    with pytest.raises(GitCommandFailed):
++        git.paths_at("no-such-commit")
++
++
+ def test_two_branches_of_one_remote_are_kept_apart(fork_checkout):
+     first = branch_on_fork(fork_checkout, "first")
+     second = branch_on_fork(fork_checkout, "second")
+diff --git a/packages/plan/src/basstler/plan/check_scope_overlap.py b/packages/plan/src/basstler/plan/check_scope_overlap.py
+index 43ab68c37..0213720e5 100644
+--- a/packages/plan/src/basstler/plan/check_scope_overlap.py
++++ b/packages/plan/src/basstler/plan/check_scope_overlap.py
+@@ -40,6 +40,7 @@ from cyclopts import App, Parameter
+ 
+ from basstler.class_property import classproperty
+ from basstler.exit_codes import CommandFailure, ExitCode, ScopeOverlapExitCode
++from basstler.git.commands import GitCommandRunner
+ from basstler.standard_streams import StandardStreamHandler
+ 
+ logger = StandardStreamHandler.logger_for(__name__)
+@@ -291,10 +292,13 @@ def paths_present_on(
+     :raises UnknownBranchError: If *branch* doesn't resolve.
+     :return: The subset of *paths* that exist there.
+     """
+-    listing = run_git(
+-        repository_path, "ls-tree", "-r", "--name-only", branch, "--", *paths
+-    )
+-    found = [line for line in listing.splitlines() if line]
++    git = GitCommandRunner(repository_path)
++    commit = git.commit_or_none(branch)
++    if commit is None:
++        raise UnknownBranchError(
++            f"git rev-parse --verify {branch}", f"{branch!r} names no commit"
++        )
++    found = [file.as_posix() for file in git.paths_at(commit, *paths)]
+     return {
+         path
+         for path in paths
+diff --git a/packages/review-triage/tests/review_triage/conftest.py b/packages/review-triage/tests/review_triage/conftest.py
+index 587745d4a..e5920251b 100644
+--- a/packages/review-triage/tests/review_triage/conftest.py
++++ b/packages/review-triage/tests/review_triage/conftest.py
+@@ -44,7 +44,7 @@ from basstler_testing.constants.paths import DatasetLocation
+ from basstler_testing.github.path_answering_client import refusal
+ from basstler_testing.scratch_repository import ScratchRepository
+ 
+-from .samples import DescriptionSample, PullRequestSample
++from .samples import DescriptionSample, PullRequestSample, SampleTrees
+ 
+ # %% stand-ins for GitHub
+ 
+@@ -223,20 +223,22 @@ def old_name_renamed() -> RenameMap:
+     return RenameMap((Rename("old_name", "new_name", RenameDetection()),))
+ 
+ 
+-@pytest.fixture
+-def sample_payload(scratch_repository: ScratchRepository) -> dict[str, Any]:
++def committed_payload(
++    scratch_repository: ScratchRepository, sample: type[SampleTrees]
++) -> dict[str, Any]:
+     """
+-    Commit the sample pull request's base tree, then its head tree on top.
++    Commit a sample's base tree, then its head tree on top.
+ 
+     :param scratch_repository: The repository to commit in.
+-    :return: The pull request's payload, naming the two commits.
++    :param sample: The sample whose trees are committed.
++    :return: The sample pull request's payload, naming the two commits.
+     """
+-    for path, text in PullRequestSample.BASE_TREE.files().items():
++    for path, text in sample.base_tree.files().items():
+         scratch_repository.write(path, text)
+     scratch_repository.commit_everything("base")
+     base_commit = scratch_repository.git.commit_at("HEAD")
+     scratch_repository.run_git("rm", "-r", "--quiet", ".")
+-    for path, text in PullRequestSample.HEAD_TREE.files().items():
++    for path, text in sample.head_tree.files().items():
+         scratch_repository.write(path, text)
+     scratch_repository.commit_everything("head")
+     payload = PullRequestSample.PAYLOAD.payload()
+@@ -245,6 +247,14 @@ def sample_payload(scratch_repository: ScratchRepository) -> dict[str, Any]:
+     return payload
+ 
+ 
++@pytest.fixture
++def sample_payload(scratch_repository: ScratchRepository) -> dict[str, Any]:
++    """
++    :return: The sample pull request's payload, once its trees are committed.
++    """
++    return committed_payload(scratch_repository, PullRequestSample)
++
++
+ def read_sample(
+     scratch_repository: ScratchRepository,
+     payload: dict[str, Any],
+diff --git a/packages/review-triage/tests/review_triage/samples.py b/packages/review-triage/tests/review_triage/samples.py
+index 118c106fb..8eedf13b1 100644
+--- a/packages/review-triage/tests/review_triage/samples.py
++++ b/packages/review-triage/tests/review_triage/samples.py
+@@ -9,7 +9,9 @@ from enum import StrEnum
+ from pathlib import Path, PurePosixPath
+ from typing import Any
+ 
++from basstler.class_property import classproperty
+ from basstler.git.commit_range import FileVersions
++from basstler.text_file import TextFile
+ 
+ from basstler_testing.constants.paths import DatasetLocation
+ 
+@@ -75,36 +77,93 @@ class DescriptionSample(StrEnum):
+ # %% the pull request
+ 
+ 
+-class PullRequestSample(StrEnum):
++class SampleTreeSide(StrEnum):
+     """
+-    The parts of the sample pull request: its two trees, its REST payload and its
+-    report.
++    The directory of a sample pull request holding one of its two trees.
+     """
+ 
+-    BASE_TREE = "base"
+-    HEAD_TREE = "head"
+-    PAYLOAD = "pull-request.json"
+-    REPORT = "report.md"
++    BASE = "base"
++    HEAD = "head"
++
++
++class SampleTrees(StrEnum):
++    """
++    The parts of a sample pull request kept in one directory, its two trees among them.
++    """
++
++    @classproperty
++    def directory_name(cls) -> str:
++        """
++        The name of the directory holding the parts.
++        """
++        raise NotImplementedError
++
++    @classproperty
++    def base_tree(cls) -> SampleTrees:
++        """
++        The sample's base tree.
++        """
++        return cls(SampleTreeSide.BASE)
++
++    @classproperty
++    def head_tree(cls) -> SampleTrees:
++        """
++        The sample's head tree.
++        """
++        return cls(SampleTreeSide.HEAD)
+ 
+     @property
+     def path(self) -> Path:
+         """
+         Where the part is.
+         """
+-        return DatasetLocation.REVIEW_TRIAGE / "pull-request" / self
++        return DatasetLocation.REVIEW_TRIAGE / self.directory_name / self
+ 
+     def files(self) -> dict[Path, str]:
+         """
+         :return: The content of each file of this tree, by its path in the tree.
+         """
+         return {
+-            file.relative_to(self.path): file.read_text(encoding="utf-8")
++            file.relative_to(self.path): TextFile(file).read()
+             for file in self.path.rglob("*")
+             if file.is_file()
+         }
+ 
++
++class PullRequestSample(SampleTrees):
++    """
++    The parts of the sample pull request: its two trees, its REST payload and its
++    report.
++    """
++
++    BASE_TREE = SampleTreeSide.BASE
++    HEAD_TREE = SampleTreeSide.HEAD
++    PAYLOAD = "pull-request.json"
++    REPORT = "report.md"
++
++    @classproperty
++    def directory_name(cls) -> str:
++        return "pull-request"
++
+     def payload(self) -> dict[str, Any]:
+         """
+         :return: The REST payload, parsed.
+         """
+-        return json.loads(self.path.read_text(encoding="utf-8"))
++        return json.loads(TextFile(self.path).read())
++
++
++# %% an import respelled to another module that still exists
++
++
++class ModuleNameKeptSample(SampleTrees):
++    """
++    A pull request respelling an import to another module binding another object of the
++    same name, while the module it imported from stays.
++    """
++
++    BASE_TREE = SampleTreeSide.BASE
++    HEAD_TREE = SampleTreeSide.HEAD
++
++    @classproperty
++    def directory_name(cls) -> str:
++        return "module-name-kept"
+diff --git a/packages/review-triage/tests/review_triage/test_pull_request_triage.py b/packages/review-triage/tests/review_triage/test_pull_request_triage.py
+index 62db558b2..5787af3c1 100644
+--- a/packages/review-triage/tests/review_triage/test_pull_request_triage.py
++++ b/packages/review-triage/tests/review_triage/test_pull_request_triage.py
+@@ -37,9 +37,10 @@ from .conftest import (
+     OnePullRequestReader,
+     RecordingWriter,
+     RefusingWriter,
++    committed_payload,
+     read_sample,
+ )
+-from .samples import DescriptionSample, PullRequestSample
++from .samples import DescriptionSample, ModuleNameKeptSample, PullRequestSample
+ 
+ # %% renames
+ 
+@@ -76,6 +77,42 @@ def test_a_consistent_rename_gone_from_the_head_is_detected(
+     )
+ 
+ 
++@pytest.fixture
++def module_name_kept(scratch_repository: ScratchRepository) -> PullRequestChanges:
++    """
++    :return: The pull request respelling an import to another module, while the module
++        it imported from stays.
++    """
++    return read_sample(
++        scratch_repository,
++        committed_payload(scratch_repository, ModuleNameKeptSample),
++        DescriptionSample.WITHOUT_DECLARATION,
++    )
++
++
++def test_a_module_name_kept_as_a_file_of_the_head_is_no_rename(
++    module_name_kept: PullRequestChanges,
++):
++    """
++    A module name the diff replaces is no rename while a file of the head still has it.
++    """
++    assert RenameDetection().decisions(module_name_kept) == RenameDecisions(())
++
++
++def test_an_import_respelled_to_another_module_that_still_exists_needs_review(
++    module_name_kept: PullRequestChanges,
++):
++    """
++    An import respelled to another module binding another object of the same name needs
++    review.
++    """
++    triage = PullRequestTriager().triage(module_name_kept)
++    assert {file.change.path for file in triage.files_needing_review} == {
++        PurePosixPath("caller.py"),
++        PurePosixPath("shapes/point.py"),
++    }
++
++
+ # %% the verdicts
+ 
+ 
+diff --git a/test_support/basstler_testing/dataset/review-triage/module-name-kept/base/caller.py b/test_support/basstler_testing/dataset/review-triage/module-name-kept/base/caller.py
+new file mode 100644
+index 000000000..81f4208b2
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/review-triage/module-name-kept/base/caller.py
+@@ -0,0 +1,5 @@
++from __future__ import annotations
++
++from shapes.types import Shape
++
++UNIT = Shape()
+diff --git a/test_support/basstler_testing/dataset/review-triage/module-name-kept/base/shapes/__init__.py b/test_support/basstler_testing/dataset/review-triage/module-name-kept/base/shapes/__init__.py
+new file mode 100644
+index 000000000..9d48db4f9
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/review-triage/module-name-kept/base/shapes/__init__.py
+@@ -0,0 +1 @@
++from __future__ import annotations
+diff --git a/test_support/basstler_testing/dataset/review-triage/module-name-kept/base/shapes/types.py b/test_support/basstler_testing/dataset/review-triage/module-name-kept/base/shapes/types.py
+new file mode 100644
+index 000000000..ad7e57c43
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/review-triage/module-name-kept/base/shapes/types.py
+@@ -0,0 +1,7 @@
++from __future__ import annotations
++
++
++class Shape:
++    """
++    Something drawn in the plane.
++    """
+diff --git a/test_support/basstler_testing/dataset/review-triage/module-name-kept/head/caller.py b/test_support/basstler_testing/dataset/review-triage/module-name-kept/head/caller.py
+new file mode 100644
+index 000000000..8dd382193
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/review-triage/module-name-kept/head/caller.py
+@@ -0,0 +1,5 @@
++from __future__ import annotations
++
++from shapes.point import Shape
++
++UNIT = Shape()
+diff --git a/test_support/basstler_testing/dataset/review-triage/module-name-kept/head/shapes/__init__.py b/test_support/basstler_testing/dataset/review-triage/module-name-kept/head/shapes/__init__.py
+new file mode 100644
+index 000000000..9d48db4f9
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/review-triage/module-name-kept/head/shapes/__init__.py
+@@ -0,0 +1 @@
++from __future__ import annotations
+diff --git a/test_support/basstler_testing/dataset/review-triage/module-name-kept/head/shapes/point.py b/test_support/basstler_testing/dataset/review-triage/module-name-kept/head/shapes/point.py
+new file mode 100644
+index 000000000..0c21e04a0
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/review-triage/module-name-kept/head/shapes/point.py
+@@ -0,0 +1,7 @@
++from __future__ import annotations
++
++
++class Shape:
++    """
++    Something drawn through points.
++    """
+diff --git a/test_support/basstler_testing/dataset/review-triage/module-name-kept/head/shapes/types.py b/test_support/basstler_testing/dataset/review-triage/module-name-kept/head/shapes/types.py
+new file mode 100644
+index 000000000..ad7e57c43
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/review-triage/module-name-kept/head/shapes/types.py
+@@ -0,0 +1,7 @@
++from __future__ import annotations
++
++
++class Shape:
++    """
++    Something drawn in the plane.
++    """
+
+============================== CHANGE 7
+Keep a plan page as wide as the phone it is read on
+
+**What a user saw.** On a phone, a plan page with one long word was wider than the screen, so the whole page had to be pushed sideways to read any line of it. A web address in an item's notes was enough. So were a long title, description, blocker or dependency, and a line of code or a table in the roadmap. On a computer the same words ran out of their item's card.
+
+**Before and after.** Before, one long web address made the whole plan page slide sideways on a phone; now the address breaks across lines, the page stays as wide as the screen, and only code and tables in the roadmap scroll sideways.
+
+**Cause.** The stylesheet let no word break, kept a dependency's name on one line, and let code and tables grow as wide as they like.
+
+**Fix.** A word that does not fit its line breaks. A dependency's name may take several lines. Code and tables in the roadmap keep their lines and scroll sideways on their own, inside the page.
+
+**Tests.** A browser test opens a page at a phone's width with a long word in each of nine places. All nine fail without the fix.
+
+**Release:** patch (unlabelled): a bug fix that changes no command, file or setting.
+
+diff --git a/packages/hub/src/basstler/templates/site.css b/packages/hub/src/basstler/templates/site.css
+index 15b9fea90..472f9d592 100644
+--- a/packages/hub/src/basstler/templates/site.css
++++ b/packages/hub/src/basstler/templates/site.css
+@@ -94,6 +94,7 @@ body {
+   background: var(--bg);
+   color: var(--text);
+   font: 15px/1.55 var(--font-sans);
++  overflow-wrap: anywhere;
+   -webkit-font-smoothing: antialiased;
+ }
+ a { color: var(--accent-strong); }
+@@ -187,6 +188,7 @@ a.chip:hover { border-color: currentColor; }
+ .next-steps .next-reason { color: var(--text-muted); }
+ .roadmap { margin: var(--space-4) 0 0; }
+ .roadmap-body { font-size: 0.88rem; max-width: 75ch; }
++.roadmap-body pre, .roadmap-body table { display: block; overflow: auto; overflow-wrap: normal; }
+ 
+ .waves {
+   display: grid; gap: var(--space-4);
+@@ -230,6 +232,7 @@ a.chip:hover { border-color: currentColor; }
+ .promote-reason { font-size: 0.75rem; color: var(--text-muted); }
+ .promote-override { font-size: 0.75rem; font-weight: 600; color: var(--bad); cursor: pointer; }
+ .item-links { display: flex; flex-wrap: wrap; gap: var(--space-3); font-size: 0.78rem; }
++.dependencies .chip { white-space: normal; }
+ .dependencies { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); font-size: 0.75rem; color: var(--text-muted); }
+ .drift, .access-warning { color: var(--warn); font-size: 0.8rem; }
+ .blocker, .deferred-dependency { color: var(--bad); font-size: 0.8rem; }
+diff --git a/packages/hub/tests/plan_site/test_long_words.py b/packages/hub/tests/plan_site/test_long_words.py
+new file mode 100644
+index 000000000..55658599f
+--- /dev/null
++++ b/packages/hub/tests/plan_site/test_long_words.py
+@@ -0,0 +1,91 @@
++"""
++Tests for a plan page whose texts hold words wider than a phone, in the browser.
++"""
++
++from __future__ import annotations
++
++from dataclasses import replace
++from pathlib import Path
++
++import pytest
++from playwright.sync_api import Page
++
++from basstler.github.pull_request_state import LivePullRequests
++from basstler.plan.model import ItemStatus
++from basstler.plan.structure import Plan, Track, Wave
++from basstler.plan_site.hub_page import SiteStylesheet
++from basstler.plan_site.__main__ import SiteFile
++from basstler.plan_site.plan_page import PlanPage
++from basstler.text_file import TextFile
++
++from .plan_page_builders import item
++from .test_recommendations import PAGE_FITS_ITS_WIDTH, PHONE_VIEWPORT
++
++LONG_WORD = "https://example.org/" + "a_long_path_without_a_space" * 6
++"""
++A word wider than a phone's screen, as an address often is.
++"""
++
++ITEM = item("a", ItemStatus.IN_PROGRESS)
++"""
++An item whose every text is short.
++"""
++
++PLAN = Plan(
++    id="plan",
++    title="Plan",
++    description="desc",
++    default_repository="owner/repo",
++    waves=[Wave(id="wave-1", name="Wave One")],
++    tracks=[Track(id=ITEM.track, name="Track One", wave="wave-1")],
++    items=[ITEM],
++)
++"""
++A plan whose every text is short.
++"""
++
++
++@pytest.mark.parametrize(
++    ("plan", "roadmap"),
++    [
++        pytest.param(replace(PLAN, title=LONG_WORD), "", id="title"),
++        pytest.param(replace(PLAN, description=LONG_WORD), "", id="description"),
++        *(
++            pytest.param(replace(PLAN, items=[changed]), "", id=name)
++            for name, changed in {
++                "item-title": replace(ITEM, title=LONG_WORD),
++                "item-notes": replace(ITEM, notes=LONG_WORD),
++                "item-blocker": replace(ITEM, blockers=[LONG_WORD]),
++                "item-dependency": replace(ITEM, depends_on=[LONG_WORD]),
++            }.items()
++        ),
++        pytest.param(PLAN, LONG_WORD, id="roadmap-text"),
++        pytest.param(PLAN, f"    {LONG_WORD}", id="roadmap-code"),
++        pytest.param(PLAN, f"| a |\n| --- |\n| `{LONG_WORD}` |", id="roadmap-table"),
++    ],
++)
++def test_a_long_word_leaves_the_page_no_wider_than_a_phone(
++    browser_page: Page, tmp_path: Path, plan: Plan, roadmap: str
++):
++    """
++    A page wider than the screen has to be pushed sideways to be read at all.
++    """
++    page_file = tmp_path / SiteFile.PAGE
++    TextFile(path=tmp_path / SiteFile.STYLESHEET).write(text=SiteStylesheet().render())
++    TextFile(path=page_file).write(
++        text=PlanPage(
++            stylesheet_url=SiteFile.STYLESHEET.as_posix(),
++            plan=plan,
++            roadmap_text=roadmap,
++            live_pull_requests=LivePullRequests(pull_requests_by_repository={}),
++        )
++        .render()
++        .html
++    )
++    browser_page.set_viewport_size(PHONE_VIEWPORT)
++
++    browser_page.goto(page_file.as_uri())
++    for summary in browser_page.locator("summary").all():
++        summary.click()
++
++    assert browser_page.evaluate(TextFile(path=PAGE_FITS_ITS_WIDTH).read())
+
+============================== CHANGE 8
+Refuse a repository given by its address
+
+Commands and settings name a repository as "owner/name". Given its address
+instead, "https://github.com/owner/name", or a longer path such as
+"owner/name/pull", they took it: the owner became "https:" and the name
+"/github.com/owner/name". The mistake showed only later, as a request to GitHub
+that found nothing, or as a plan saved under a repository that does not exist.
+
+The check for "owner/name" only looked for something on both sides of the first
+slash. It now asks for exactly two parts, so such a value is refused where it
+is given, with "expected a repository as 'owner/name'". A plan naming its
+repository that way is refused when it is saved.
+
+Tests: an address and a longer path join the malformed references. Both were
+accepted before the fix.
+
+Release: a patch, so no release label.
+
+diff --git a/packages/github/src/basstler/github/repository.py b/packages/github/src/basstler/github/repository.py
+index 301bf7bb4..67982ce67 100644
+--- a/packages/github/src/basstler/github/repository.py
++++ b/packages/github/src/basstler/github/repository.py
+@@ -194,10 +194,11 @@ class Repository(GitRepository):
+     def is_full_name(*, text: str) -> bool:
+         """
+         :param text: A value that may name a repository.
+-        :return: Whether *text* is an ``owner/name`` repository reference.
++        :return: Whether *text* is an ``owner/name`` repository reference and nothing
++            more, such as a URL.
+         """
+-        owner, separator, name = text.partition("/")
+-        return bool(owner and separator and name)
++        parts = text.split("/")
++        return len(parts) == 2 and all(parts)
+ 
+     @staticmethod
+     def _remote_url_segments(*, url: str) -> list[str]:
+diff --git a/packages/github/tests/github/test_repository.py b/packages/github/tests/github/test_repository.py
+index f64f14808..5ca8b900c 100644
+--- a/packages/github/tests/github/test_repository.py
++++ b/packages/github/tests/github/test_repository.py
+@@ -84,7 +84,16 @@ def test_a_repository_keeps_the_spelling_it_was_named_in():
+     assert Repository.parse(text=spelling).full_name == spelling
+ 
+ 
+-@pytest.mark.parametrize("malformed", ["no-separator", "/no-owner", "no-name/"])
++@pytest.mark.parametrize(
++    "malformed",
++    [
++        "no-separator",
++        "/no-owner",
++        "no-name/",
++        f"{REPOSITORY.full_name}/pull",
++        REPOSITORY.url,
++    ],
++)
+ def test_repository_rejects_a_reference_that_is_not_owner_and_name(malformed: str):
+     """
+     A half-parsed reference would silently target the wrong repository.

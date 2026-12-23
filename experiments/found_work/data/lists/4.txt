@@ -1,0 +1,2810 @@
+============================== CHANGE 25
+Stop calling a pull request failing for a cancelled run that a later run replaced
+
+**What a user saw.** When two runs of one workflow start on the same commit, the first is
+cancelled for the second. A pull request then read as failing although every check of the
+second run passed: on the plan site, in the recommender, in an item's brief and in the
+upstream review report. Stack maintenance holds back an approved branch with a failed
+check. Three open pull requests show it today, #303, #306 and #583; GitHub reports all
+three as clean.
+
+**Cause.** GitHub keeps listing the check runs of the cancelled run beside those of the
+second one, and both REST readers of a commit's checks counted all of them.
+
+**Fix.** The new `CommitCheckRuns` leaves out a check suite that had checks cancelled when
+one later suite on the commit runs all of those checks again. Both readers use it. A
+matrix cancelled before it was expanded is listed under its expression, which no later run
+names, so it is not looked for. A suite that failed with nothing cancelled still counts,
+because two workflows may use the same check names. The GraphQL read, used outside cloud
+sessions, is unchanged: it could not be tried here.
+
+**Tests.** One test for each reader on a shortened copy of #583's check runs; both failed
+before the fix. More tests cover the matrix, and the checks that must keep counting. The
+tests of the github, reviews and stack packages pass. On the head commits of 439 pull
+requests the rule left out 10 suites, each one replaced by a later run of the same
+workflow. Read live, #303, #306 and #583 now pass, and #584, whose second run was
+cancelled too, still fails.
+
+Release label: none, this is a bug fix.
+
+diff --git a/packages/github/src/basstler/github/repository_access.py b/packages/github/src/basstler/github/repository_access.py
+index ef4216e8a..6b803b719 100644
+--- a/packages/github/src/basstler/github/repository_access.py
++++ b/packages/github/src/basstler/github/repository_access.py
+@@ -32,7 +32,7 @@ from basstler.github.pull_request_record import (
+ )
+ from basstler.github.repository import HasRepository, Repository
+ from basstler.github.rest_models import (
+-    RestCheckRunPage,
++    CommitCheckRuns,
+     RestCombinedStatusPage,
+ )
+ from basstler.github.states import CombinedCheckState, RestPullRequestState
+@@ -382,9 +382,8 @@ class GitHubRepository(
+         )
+ 
+     def check_state(self, *, commit: str) -> CombinedCheckState:
+-        runs = [
+-            run
+-            for page in self.client.get_pages(
++        runs = CommitCheckRuns.from_pages(
++            pages=self.client.get_pages(
+                 path=self._listing(
+                     path=self._commit_report(
+                         commit=commit, report=CommitReport.CHECK_RUNS
+@@ -392,8 +391,7 @@ class GitHubRepository(
+                     filters={},
+                 )
+             )
+-            for run in RestCheckRunPage.from_json(data=page).check_runs
+-        ]
++        ).current
+         statuses = [
+             status
+             for page in self.client.get_pages(
+diff --git a/packages/github/src/basstler/github/rest_models.py b/packages/github/src/basstler/github/rest_models.py
+index d24bcf3ab..475a576f5 100644
+--- a/packages/github/src/basstler/github/rest_models.py
++++ b/packages/github/src/basstler/github/rest_models.py
+@@ -11,7 +11,7 @@ from enum import StrEnum
+ from pathlib import Path
+ from typing import Annotated, Any
+ 
+-from pydantic import ConfigDict, Field
++from pydantic import AliasPath, ConfigDict, Field
+ 
+ from basstler.github.pull_request_models import (
+     CheckResult,
+@@ -25,6 +25,7 @@ from basstler.github.review_models import (
+     ThreadComment,
+ )
+ from basstler.github.states import (
++    CheckOutcome,
+     ConclusionOutcome,
+     PullRequestState,
+     RestPullRequestState,
+@@ -314,6 +315,12 @@ class RestReviewThread(RestResponse, ValidatedJSONModel):
+         )
+ 
+ 
++ACTIONS_EXPRESSION_OPENING = "${{"
++"""
++What opens an expression in a GitHub Actions workflow.
++"""
++
++
+ class RestCheckRun(CheckResult):
+     """
+     A check run, as the REST check-runs listing returns it.
+@@ -329,6 +336,22 @@ class RestCheckRun(CheckResult):
+     The run's page, empty when it has none.
+     """
+ 
++    check_suite_identifier: Annotated[
++        int | None, Field(validation_alias=AliasPath("check_suite", "id"))
++    ] = None
++    """
++    The number of the check suite holding the run, which holds the checks of one
++    workflow run; a later suite has a higher one. ``None`` when GitHub names none.
++    """
++
++    @property
++    def names_unexpanded_matrix(self) -> bool:
++        """
++        Whether its name still holds the expression of a matrix that was cancelled or
++        skipped before GitHub expanded it.
++        """
++        return ACTIONS_EXPRESSION_OPENING in self.name
++
+ 
+ class AnnotationLevel(StrEnum):
+     """
+@@ -406,6 +429,67 @@ class RestCheckRunPage(RestResponse, ValidatedJSONModel):
+     """
+ 
+ 
++@dataclass(frozen=True, kw_only=True)
++class CommitCheckRuns:
++    """
++    Every check run reported against one commit.
++    """
++
++    runs: tuple[RestCheckRun, ...]
++    """
++    The check runs, in the order GitHub lists them.
++    """
++
++    @classmethod
++    def from_pages(cls, *, pages: list[Any]) -> CommitCheckRuns:
++        """
++        :param pages: Every page of the commit's check-runs listing.
++        :return: The check runs on them.
++        """
++        return cls(
++            runs=tuple(
++                run
++                for page in pages
++                for run in RestCheckRunPage.from_json(data=page).check_runs
++            )
++        )
++
++    @property
++    def current(self) -> list[RestCheckRun]:
++        """
++        The check runs without those of a check suite cancelled for a later one.
++        """
++        suites = {run.check_suite_identifier for run in self.runs} - {None}
++        replaced = {
++            suite for suite in suites if self._is_replaced(check_suite_identifier=suite)
++        }
++        return [run for run in self.runs if run.check_suite_identifier not in replaced]
++
++    def _is_replaced(self, *, check_suite_identifier: int) -> bool:
++        """
++        :param check_suite_identifier: One of the commit's check suites.
++        :return: Whether checks of it were cancelled and one later suite runs all of
++            those again.
++        """
++        cancelled = {
++            run.name
++            for run in self.runs
++            if run.check_suite_identifier == check_suite_identifier
++            and run.outcome is CheckOutcome.CANCELLED
++            and not run.names_unexpanded_matrix
++        }
++        if not cancelled:
++            return False
++        later_names: dict[int, set[str]] = {}
++        for run in self.runs:
++            if (
++                run.check_suite_identifier is not None
++                and run.check_suite_identifier > check_suite_identifier
++            ):
++                later_names.setdefault(run.check_suite_identifier, set()).add(run.name)
++        return any(cancelled <= names for names in later_names.values())
++
++
+ class RestCombinedStatusPage(RestResponse, ValidatedJSONModel):
+     """
+     One page of the statuses posted against a commit.
+diff --git a/packages/github/tests/github/test_commit_check_runs.py b/packages/github/tests/github/test_commit_check_runs.py
+new file mode 100644
+index 000000000..47d83d1a6
+--- /dev/null
++++ b/packages/github/tests/github/test_commit_check_runs.py
+@@ -0,0 +1,132 @@
++"""
++Tests for basstler.github.rest_models.CommitCheckRuns: which check runs of a commit
++still count once a later run replaced a cancelled one.
++"""
++
++from __future__ import annotations
++
++import pytest
++
++from basstler.github.rest_models import CommitCheckRuns, RestCheckRun
++from basstler.github.states import CheckOutcome
++
++# %% the check runs of one commit
++
++EARLIER_SUITE = 101
++"""
++The check suite of the run that started first.
++"""
++
++LATER_SUITE = 102
++"""
++The check suite of a run that started after it.
++"""
++
++
++def check_run(
++    *, name: str, outcome: CheckOutcome, suite: int | None = EARLIER_SUITE
++) -> RestCheckRun:
++    """
++    :param name: What the check calls itself.
++    :param outcome: Where it stands.
++    :param suite: The check suite holding it.
++    :return: The check run.
++    """
++    return RestCheckRun(
++        name=name, outcome=outcome, target_url="", check_suite_identifier=suite
++    )
++
++
++# %% a suite a later one replaced
++
++
++@pytest.mark.parametrize("later_outcome", list(CheckOutcome))
++def test_only_the_later_suite_counts_whatever_became_of_it(
++    later_outcome: CheckOutcome,
++):
++    """
++    A replaced suite says nothing, neither its cancelled check nor the one that failed
++    for it; the later suite's checks stay, passed or not.
++    """
++    later = check_run(name="lint", outcome=later_outcome, suite=LATER_SUITE)
++    runs = CommitCheckRuns(
++        runs=(
++            later,
++            check_run(name="lint", outcome=CheckOutcome.CANCELLED),
++            check_run(name="all passed", outcome=CheckOutcome.FAILURE),
++        )
++    )
++
++    assert runs.current == [later]
++
++
++def test_a_cancelled_matrix_is_replaced_by_the_jobs_it_expands_to():
++    """
++    A matrix cancelled before it was expanded is listed under its expression, which the
++    later run never names.
++    """
++    later = (
++        check_run(name="lint", outcome=CheckOutcome.SUCCESS, suite=LATER_SUITE),
++        check_run(name="test on 3.13", outcome=CheckOutcome.SUCCESS, suite=LATER_SUITE),
++    )
++    runs = CommitCheckRuns(
++        runs=(
++            *later,
++            check_run(name="lint", outcome=CheckOutcome.CANCELLED),
++            check_run(
++                name="test on ${{ matrix.python }}", outcome=CheckOutcome.CANCELLED
++            ),
++        )
++    )
++
++    assert runs.current == list(later)
++
++
++# %% checks that keep counting
++
++
++@pytest.mark.parametrize(
++    "runs",
++    [
++        pytest.param(
++            (check_run(name="lint", outcome=CheckOutcome.CANCELLED),),
++            id="cancelled-and-never-run-again",
++        ),
++        pytest.param(
++            (
++                check_run(
++                    name="lint", outcome=CheckOutcome.CANCELLED, suite=LATER_SUITE
++                ),
++                check_run(name="lint", outcome=CheckOutcome.SUCCESS),
++            ),
++            id="cancelled-after-the-run-that-passed",
++        ),
++        pytest.param(
++            (
++                check_run(name="docs", outcome=CheckOutcome.SUCCESS, suite=LATER_SUITE),
++                check_run(name="lint", outcome=CheckOutcome.CANCELLED),
++                check_run(name="docs", outcome=CheckOutcome.CANCELLED),
++            ),
++            id="later-suite-runs-only-one-of-the-cancelled-checks",
++        ),
++        pytest.param(
++            (
++                check_run(name="test", outcome=CheckOutcome.SUCCESS, suite=LATER_SUITE),
++                check_run(name="test", outcome=CheckOutcome.FAILURE),
++            ),
++            id="failed-without-being-cancelled",
++        ),
++        pytest.param(
++            (
++                check_run(name="lint", outcome=CheckOutcome.SUCCESS, suite=LATER_SUITE),
++                check_run(name="lint", outcome=CheckOutcome.CANCELLED, suite=None),
++            ),
++            id="in-no-suite",
++        ),
++    ],
++)
++def test_checks_no_later_suite_replaced_all_count(runs: tuple[RestCheckRun, ...]):
++    """
++    A check is left out only when its suite was cancelled and run again as a whole.
++    """
++    assert CommitCheckRuns(runs=runs).current == list(runs)
+diff --git a/packages/github/tests/github/test_pull_request_source.py b/packages/github/tests/github/test_pull_request_source.py
+index 9969e75f0..6b3ea68af 100644
+--- a/packages/github/tests/github/test_pull_request_source.py
++++ b/packages/github/tests/github/test_pull_request_source.py
+@@ -192,6 +192,39 @@ def test_github_source_reads_the_checks_of_an_open_pull_request():
+     )
+ 
+ 
++def test_github_source_passes_checks_whose_cancelled_run_a_later_run_replaced():
++    """
++    A workflow run cancelled for a later run on the same commit fails nothing once every
++    check of the later run passed.
++    """
++    source = GitHubPullRequestSource(
++        client=RecordedGitHubClient(
++            responses=details_of(OPEN_PULL_REQUEST.repository),
++            pages={
++                listing_path(OPEN_PULL_REQUEST.repository): [
++                    [api_pull_request_at_head(RestPullRequestState.OPEN)]
++                ],
++                commit_report_path(CommitReport.CHECK_RUNS): [
++                    json.loads(
++                        TextFile(
++                            path=RecordedCommitChecks.CHECK_RUNS_CANCELLED_THEN_PASSED.value
++                        ).read()
++                    )
++                ],
++                commit_report_path(CommitReport.STATUS): [
++                    json.loads(
++                        TextFile(path=RecordedCommitChecks.NO_STATUSES.value).read()
++                    )
++                ],
++            },
++        )
++    )
++    assert (
++        source.pull_request(reference=OPEN_PULL_REQUEST).check_state
++        is CombinedCheckState.SUCCESS
++    )
++
++
+ def test_github_source_leaves_the_checks_of_a_closed_pull_request_unread():
+     """
+     Github source leaves the checks of a closed pull request unread.
+diff --git a/packages/reviews/src/basstler/upstream_reviews/readers.py b/packages/reviews/src/basstler/upstream_reviews/readers.py
+index 00deed1a3..e74ebff2b 100644
+--- a/packages/reviews/src/basstler/upstream_reviews/readers.py
++++ b/packages/reviews/src/basstler/upstream_reviews/readers.py
+@@ -24,7 +24,7 @@ from basstler.github.pull_request_models import (
+ from basstler.github.query_documents import GraphQLDocument, QueryVariable
+ from basstler.github.repository import HasRepository, PullRequestReference, Repository
+ from basstler.github.rest_models import (
+-    RestCheckRunPage,
++    CommitCheckRuns,
+     RestCombinedStatusPage,
+     RestPullRequestSummary,
+     RestReview,
+@@ -389,13 +389,12 @@ class RestPullRequestReader(PullRequestSource):
+         Read the check runs and the commit statuses, which REST reports apart.
+ 
+         :param sha: The head commit.
+-        :return: The checks, or ``None`` when nothing has reported.
++        :return: The checks, without those of a cancelled run a later one replaced, or
++            ``None`` when nothing has reported.
+         """
+-        runs = [
+-            run
+-            for page in self.client.get_pages(path=self.route.check_runs(sha=sha))
+-            for run in RestCheckRunPage.from_json(data=page).check_runs
+-        ]
++        runs = CommitCheckRuns.from_pages(
++            pages=self.client.get_pages(path=self.route.check_runs(sha=sha))
++        ).current
+         statuses = [
+             status
+             for page in self.client.get_pages(path=self.route.commit_status(sha=sha))
+diff --git a/packages/reviews/tests/upstream_reviews/test_rest.py b/packages/reviews/tests/upstream_reviews/test_rest.py
+index a53c21115..4299f5309 100644
+--- a/packages/reviews/tests/upstream_reviews/test_rest.py
++++ b/packages/reviews/tests/upstream_reviews/test_rest.py
+@@ -5,6 +5,8 @@ held to the same report as the GraphQL reader for the same recorded pull request
+ 
+ from __future__ import annotations
+ 
++import json
++
+ import pytest
+ 
+ from basstler.github.pull_request_models import UpstreamPullRequestSnapshot
+@@ -25,7 +27,10 @@ from basstler.upstream_reviews.readers import (
+ from basstler.upstream_reviews.report import (
+     UpstreamPullRequestReport,
+ )
++from basstler.text_file import TextFile
++from basstler_testing.constants.paths import RecordedCommitChecks
+ from basstler_testing.upstream_reviews.recorded_rest_pull_request import (
++    HEAD_SHA,
+     NUMBER,
+     ROUTE,
+     UPSTREAM,
+@@ -203,6 +208,29 @@ def test_check_runs_and_commit_statuses_are_read_together_in_order():
+     ]
+ 
+ 
++def test_checks_of_a_cancelled_run_a_later_run_replaced_hold_nothing_back():
++    """
++    A workflow run cancelled for a later run on the same commit leaves nothing to act on
++    once every check of the later run passed.
++    """
++    responses = {
++        **pull_request_responses(status=RecordedRestResponse.STATUS_NONE),
++        ROUTE.check_runs(sha=HEAD_SHA): [
++            json.loads(
++                TextFile(
++                    path=RecordedCommitChecks.CHECK_RUNS_CANCELLED_THEN_PASSED.value
++                ).read()
++            )
++        ],
++    }
++
++    checks = (
++        make_reader(responses).read_current_state(pull_request_number=NUMBER).checks
++    )
++
++    assert [(result.name, result.outcome) for result in checks.holding_back] == []
++
++
+ def test_a_head_commit_nothing_reported_against_has_no_checks():
+     """
+     A head commit nothing reported against has no checks.
+diff --git a/test_support/basstler_testing/constants/paths.py b/test_support/basstler_testing/constants/paths.py
+index 6d874c1bd..6ca3e4b80 100644
+--- a/test_support/basstler_testing/constants/paths.py
++++ b/test_support/basstler_testing/constants/paths.py
+@@ -909,6 +909,14 @@ class RecordedCommitChecks(PathEnumeration):
+     Three finished check runs, ending in success, skipped and neutral.
+     """
+ 
++    CHECK_RUNS_CANCELLED_THEN_PASSED = (
++        DIRECTORY / "check-runs-cancelled-then-passed.json"
++    )
++    """
++    Two runs of one workflow on the same commit, three check runs each: the earlier was
++    cancelled, which failed its ``Tests passed``, and every check of the later passed.
++    """
++
+     NO_CHECK_RUNS = DIRECTORY / "check-runs-none.json"
+     """
+     A listing with no check runs in it.
+diff --git a/test_support/basstler_testing/dataset/commit-checks/check-runs-cancelled-then-passed.json b/test_support/basstler_testing/dataset/commit-checks/check-runs-cancelled-then-passed.json
+new file mode 100644
+index 000000000..dec68df7b
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/commit-checks/check-runs-cancelled-then-passed.json
+@@ -0,0 +1,11 @@
++{
++  "total_count": 6,
++  "check_runs": [
++    {"id": 158589091086, "name": "Tests passed", "status": "completed", "conclusion": "success", "started_at": "2026-12-23T12:40:14Z", "check_suite": {"id": 138685818723}, "details_url": "https://github.com/owner/notes/actions/runs/51329398519/job/158589091086"},
++    {"id": 158572989254, "name": "ruff", "status": "completed", "conclusion": "success", "started_at": "2026-12-23T12:15:18Z", "check_suite": {"id": 138685818723}, "details_url": "https://github.com/owner/notes/actions/runs/51329398519/job/158572989254"},
++    {"id": 158572988793, "name": "Actions usage", "status": "completed", "conclusion": "success", "started_at": "2026-12-23T12:17:45Z", "check_suite": {"id": 138685818723}, "details_url": "https://github.com/owner/notes/actions/runs/51329398519/job/158572988793"},
++    {"id": 158572438290, "name": "Tests passed", "status": "completed", "conclusion": "failure", "started_at": "2026-12-23T12:14:15Z", "check_suite": {"id": 138685808914}, "details_url": "https://github.com/owner/notes/actions/runs/51329395066/job/158572438290"},
++    {"id": 158572422358, "name": "ruff", "status": "completed", "conclusion": "cancelled", "started_at": "2026-12-23T12:13:28Z", "check_suite": {"id": 138685808914}, "details_url": "https://github.com/owner/notes/actions/runs/51329395066/job/158572422358"},
++    {"id": 158572422030, "name": "Actions usage", "status": "completed", "conclusion": "cancelled", "started_at": "2026-12-23T12:13:27Z", "check_suite": {"id": 138685808914}, "details_url": "https://github.com/owner/notes/actions/runs/51329395066/job/158572422030"}
++  ]
++}
+
+============================== CHANGE 26
+Maintain the stack from a single-branch clone
+
+In a clone made with `git clone --single-branch` or `--depth`, a maintenance
+pass restacked nothing. The first branch whose parent it needed stopped with
+"ambiguous argument 'origin/<parent>': unknown revision", and the branches
+above it were reported blocked by it. The board could not tell which branches
+had landed either.
+
+The pass fetched the fork's branches by name and left it to git to update their
+`origin/<branch>` references. Git does that only for the branches the clone is
+set to follow, which here is one. A rebased branch would have been refused at
+the push for the same reason: a bare `--force-with-lease` finds no tracked
+commit to hold the branch to.
+
+Every fetch of the fork's branches now says where the branch is kept, and the
+lease names the commit it was last seen at. Pushes name their branch in full,
+so a tag of the same name no longer makes them ambiguous.
+
+Tests: a clone that follows only the base refreshes a branch, and restacks a
+child by merge and by rebase, publishing it and then knowing it where it was
+published. All three failed before the fix.
+
+Release: a patch, so no release label.
+
+diff --git a/packages/git/src/basstler/git/commands.py b/packages/git/src/basstler/git/commands.py
+index 8124fa47e..b6ea8f617 100644
+--- a/packages/git/src/basstler/git/commands.py
++++ b/packages/git/src/basstler/git/commands.py
+@@ -281,12 +281,14 @@ class PushLease:
+     checkout last saw it.
+     """
+ 
+-    @property
+-    def option(self) -> str:
++    def option(self, *, push: ProposedPush) -> str:
+         """
++        :param push: The push the right is granted to.
+         :return: The option of ``git push`` granting it.
+         """
+-        return GitOption.FORCE_WITH_LEASE
++        return GitOption.FORCE_WITH_LEASE.join_value(
++            value=f"{push.destination}:{push.tracking_reference}"
++        )
+ 
+ 
+ @dataclass(frozen=True, kw_only=True)
+@@ -305,12 +307,13 @@ class CommitLease(PushLease):
+     The only commit the push may replace.
+     """
+ 
+-    @property
+-    def option(self) -> str:
++    def option(self, *, push: ProposedPush) -> str:
+         """
+-        :attr:`PushLease.option`, limited to :attr:`reference` at :attr:`commit`.
++        :meth:`PushLease.option`, limited to :attr:`reference` at :attr:`commit`.
+         """
+-        return f"{super().option}={self.reference}:{self.commit.object_hash}"
++        return GitOption.FORCE_WITH_LEASE.join_value(
++            value=f"{self.reference}:{self.commit.object_hash}"
++        )
+ 
+ 
+ @dataclass(frozen=True, kw_only=True)
+@@ -340,7 +343,21 @@ class ProposedPush:
+         """
+         :return: The options naming what the push may overwrite.
+         """
+-        return () if self.lease is None else (self.lease.option,)
++        return () if self.lease is None else (self.lease.option(push=self),)
++
++    @property
++    def destination(self) -> str:
++        """
++        :return: The full name of the reference on the remote the push moves.
++        """
++        return self.refspec.rpartition(":")[2]
++
++    @property
++    def tracking_reference(self) -> str:
++        """
++        :return: Where this checkout keeps what it last saw of :attr:`destination`.
++        """
++        return self.destination.replace("refs/heads", f"refs/remotes/{self.remote}", 1)
+ 
+     @classmethod
+     def publishing(
+@@ -368,7 +385,7 @@ class ProposedPush:
+         )
+         return cls(
+             remote=remote,
+-            refspec=f"{branch}:{branch}",
++            refspec=f"refs/heads/{branch}:refs/heads/{branch}",
+             lease=PushLease() if rewrites_history else None,
+         )
+ 
+@@ -516,6 +533,16 @@ class GitCommandRunner:
+         """
+         self.run("fetch", GitOption.QUIET, remote, *references)
+ 
++    @staticmethod
++    def tracking_refspec(*, branch: str, tracking_remote: str) -> str:
++        """
++        :param branch: A branch of a remote.
++        :param tracking_remote: The remote whose tracking refs the branch is kept under.
++        :return: What to fetch to keep the branch there, whichever branches the clone is
++            set to follow.
++        """
++        return f"+refs/heads/{branch}:refs/remotes/{tracking_remote}/{branch}"
++
+     def fetch_branch(
+         self, *, location: str, branch: str, tracking_remote: str
+     ) -> GitCommandResult:
+@@ -532,7 +559,7 @@ class GitCommandRunner:
+             GitOption.QUIET,
+             GitOption.NO_WRITE_FETCH_HEAD,
+             location,
+-            f"+refs/heads/{branch}:refs/remotes/{tracking_remote}/{branch}",
++            self.tracking_refspec(branch=branch, tracking_remote=tracking_remote),
+         )
+ 
+     def configured_remote_url(self, *, remote: str) -> str | None:
+diff --git a/packages/stack/src/basstler/maintenance/restack_steps.py b/packages/stack/src/basstler/maintenance/restack_steps.py
+index c805212f8..8eb8fac9e 100644
+--- a/packages/stack/src/basstler/maintenance/restack_steps.py
++++ b/packages/stack/src/basstler/maintenance/restack_steps.py
+@@ -789,9 +789,10 @@ class PublishBranch(RestackStep):
+         """:param restacking: The branch being restacked.
+         :return: What became of the push - this step always concludes the branch."""
+         git = restacking.git
++        fork_remote = restacking.configuration.fork_remote
+         push = git.push(
+             proposed=ProposedPush.publishing(
+-                remote=restacking.configuration.fork_remote,
++                remote=fork_remote,
+                 branch=restacking.branch.name,
+                 strategy=restacking.strategy,
+                 replaces_superseded_merges=not git.contains(
+@@ -803,7 +804,11 @@ class PublishBranch(RestackStep):
+             return restacking.concluded(
+                 outcome=RestackOutcome.PUSH_REJECTED, explanation=push.error_output
+             )
+-        git.fetch(restacking.branch.name, remote=restacking.configuration.fork_remote)
++        git.fetch_branch(
++            location=fork_remote,
++            branch=restacking.branch.name,
++            tracking_remote=fork_remote,
++        ).raise_if_failed()
+         return restacking.concluded(
+             outcome=RestackOutcome.PUSHED, pushed_commit=git.commit_at(reference="HEAD")
+         )
+diff --git a/packages/stack/src/basstler/stack/checkout.py b/packages/stack/src/basstler/stack/checkout.py
+index f33748717..fbd2a0e24 100644
+--- a/packages/stack/src/basstler/stack/checkout.py
++++ b/packages/stack/src/basstler/stack/checkout.py
+@@ -201,7 +201,15 @@ class CurrentCheckout:
+             git=git, remote=configuration.fork_remote, branches=branches
+         )
+         if published:
+-            git.fetch(*published, remote=configuration.fork_remote)
++            git.fetch(
++                *(
++                    git.tracking_refspec(
++                        branch=branch, tracking_remote=configuration.fork_remote
++                    )
++                    for branch in published
++                ),
++                remote=configuration.fork_remote,
++            )
+         return ForkRefresh(
+             missing_branches=tuple(
+                 branch for branch in branches if branch not in published
+diff --git a/packages/stack/tests/maintenance/test_restack.py b/packages/stack/tests/maintenance/test_restack.py
+index ecdd70c01..49f354a26 100644
+--- a/packages/stack/tests/maintenance/test_restack.py
++++ b/packages/stack/tests/maintenance/test_restack.py
+@@ -32,6 +32,7 @@ from basstler.maintenance.restack_steps import (
+     RestackOutcome,
+     TellTheBranchOwner,
+ )
++from basstler.stack.checkout import CurrentCheckout
+ from basstler.stack.model import PullRequest
+ 
+ from basstler_testing.constants.stack import RemoteName, StackBranch, StackLabel
+@@ -246,6 +247,44 @@ def test_a_branch_whose_parent_moved_is_integrated_and_pushed(
+     assert child.pushed_commit == after
+ 
+ 
++@pytest.mark.parametrize("labels", [[], [StackLabel.REBASE]], ids=["merge", "rebase"])
++def test_a_single_branch_clone_publishes_and_then_knows_the_restacked_branch(
++    fork_checkout: ForkCheckout, monkeypatch: pytest.MonkeyPatch, labels: list[str]
++):
++    """
++    A clone following the base alone restacks the branches it was asked to fetch.
++    """
++    a_parent_and_child(fork_checkout)
++    fork_checkout.commit_on(
++        branch=StackBranch.PARENT,
++        name=fork_checkout.own_file(branch=StackBranch.PARENT),
++        content="the parent moved\n",
++    )
++    fork_checkout.follow_only_the_base_of_the_fork()
++    monkeypatch.chdir(fork_checkout.project_root)
++    configuration = make_configuration()
++    CurrentCheckout.fetch(
++        configuration=configuration, branches=[StackBranch.PARENT, StackBranch.CHILD]
++    )
++
++    outcomes = restack(
++        a_stack(fork_checkout, the_board(labels=labels)),
++        fork_checkout.git,
++        RecordingPullRequests(),
++    )
++
++    child = next(outcome for outcome in outcomes if outcome.branch == StackBranch.CHILD)
++    assert child.outcome == RestackOutcome.PUSHED
++    published = fork_checkout.commit_on_the_fork(branch=StackBranch.CHILD)
++    assert child.pushed_commit == published
++    assert (
++        fork_checkout.git.commit_at(
++            reference=configuration.reference_on_fork(name=StackBranch.CHILD)
++        )
++        == published
++    )
++
++
+ def test_a_conflicting_integration_pushes_nothing_and_names_the_files(
+     fork_checkout: ForkCheckout,
+ ):
+diff --git a/packages/stack/tests/stack/test_landed_branches.py b/packages/stack/tests/stack/test_landed_branches.py
+index c517bbe8a..dc7e97fee 100644
+--- a/packages/stack/tests/stack/test_landed_branches.py
++++ b/packages/stack/tests/stack/test_landed_branches.py
+@@ -196,6 +196,22 @@ def test_a_landed_branch_is_found_though_the_board_also_names_a_branch_the_fork_
+     )
+ 
+ 
++def test_a_single_branch_clone_is_refreshed_with_the_forks_other_branches(
++    fork_with_a_branch: ForkCheckout,
++):
++    """
++    A clone following the base alone still gets the branches the stack names.
++    """
++    fork_with_a_branch.follow_only_the_base_of_the_fork()
++    configuration = make_configuration()
++
++    CurrentCheckout.fetch(configuration=configuration, branches=[StackBranch.PARENT])
++
++    assert fork_with_a_branch.git.commit_at(
++        reference=configuration.reference_on_fork(name=StackBranch.PARENT)
++    ) == fork_with_a_branch.commit_on_the_fork(branch=StackBranch.PARENT)
++
++
+ def test_refreshing_names_the_branches_the_fork_does_not_have(
+     fork_with_a_branch: ForkCheckout,
+ ):
+diff --git a/test_support/basstler_testing/fork_checkout.py b/test_support/basstler_testing/fork_checkout.py
+index 907d2534a..5b09d158a 100644
+--- a/test_support/basstler_testing/fork_checkout.py
++++ b/test_support/basstler_testing/fork_checkout.py
+@@ -184,6 +184,26 @@ class ForkCheckout(ScratchClone):
+         self.run_git("commit", "--quiet", "-m", f"write {name}")
+         return self.run_git("rev-parse", "HEAD")
+ 
++    def follow_only_the_base_of_the_fork(self) -> None:
++        """
++        Track only the base of the fork, as a clone made with ``--single-branch`` does,
++        and forget its other branches.
++        """
++        base = f"refs/remotes/{RemoteName.ORIGIN}/{UPSTREAM_BASE}"
++        self.run_git(
++            "config",
++            f"remote.{RemoteName.ORIGIN}.fetch",
++            f"+refs/heads/{UPSTREAM_BASE}:{base}",
++        )
++        tracked = self.run_git(
++            "for-each-ref",
++            "--format=%(refname)",
++            f"refs/remotes/{RemoteName.ORIGIN}",
++        )
++        for reference in tracked.splitlines():
++            if reference != base:
++                self.run_git("update-ref", "-d", reference)
++
+     def branch_from(self, *, name: str, start_point: str) -> str:
+         """
+         Create a branch with a commit of its own, and publish it to the fork.
+
+============================== CHANGE 27
+Get a merge verdict for an older branch in a cloud session's shallow clone
+
+**What a user saw.** In a shallow clone, such as a cloud session's checkout,
+`basstler.sh stack merge-probe` ended with "refusing to merge unrelated histories" for a
+branch cut before the clone's history starts. The item brief, which runs the same probe,
+stopped with a traceback and printed nothing. In a clone of the latest 50 commits this
+happened for 13 of the 122 open pull requests, all of which do conflict.
+
+**Cause.** The probe fetched both branches but not the history the shallow clone lacks,
+so git found no commit the two share and refused to merge them.
+
+**Fix.** When the two fetched branches share no commit, the probe fetches them once more
+with their whole history. The clone then keeps that history. Other probes fetch as before.
+
+**Tests.** A new test probes the same two branches in a full and in a shallow clone and
+expects the same answer; it failed before. The tests of the git, stack and plan packages
+pass. In a clone of 50 commits, those 13 pull requests now get the verdict and the number
+of conflicting files a full clone gives, in about 5 seconds each.
+
+Release label: none, this is a bug fix.
+
+diff --git a/packages/git/src/basstler/git/command_options.py b/packages/git/src/basstler/git/command_options.py
+index 1cb6bac0a..dc72fbb58 100644
+--- a/packages/git/src/basstler/git/command_options.py
++++ b/packages/git/src/basstler/git/command_options.py
+@@ -474,6 +474,12 @@ class GitOption(StrEnum):
+     Fails unless the name resolves to exactly one object.
+     """
+ 
++    WHOLE_HISTORY = "--depth=2147483647"
++    """
++    Fetches every commit a shallow clone lacks; git reads this depth as unlimited and,
++    unlike ``--unshallow``, takes it in a complete clone too.
++    """
++
+     WHOLE_WORDS = "--word-regexp"
+     """
+     Matches the pattern only as a whole word.
+diff --git a/packages/stack/src/basstler/stack/merge_probe.py b/packages/stack/src/basstler/stack/merge_probe.py
+index 1b78b90e1..152e3bb89 100644
+--- a/packages/stack/src/basstler/stack/merge_probe.py
++++ b/packages/stack/src/basstler/stack/merge_probe.py
+@@ -142,7 +142,8 @@ class MergeProbe:
+ 
+     def run(self, *, working_directory: Path) -> MergeProbeResult:
+         """
+-        Fetch both branches and merge them.
++        Fetch both branches and merge them. A shallow checkout whose history does not
++        reach a commit both branches share is given the whole history first.
+ 
+         :param working_directory: The checkout to fetch into.
+         :return: The verdict on the commits just fetched.
+@@ -150,17 +151,11 @@ class MergeProbe:
+             merge them for a reason other than a conflict.
+         """
+         git = GitCommandRunner(working_directory=working_directory)
+-        for location, branch, reference in (
+-            (self.base_location, self.base, ProbedReference.BASE),
+-            (self.head_location, self.head, ProbedReference.HEAD),
++        self.fetch_branches(git=git)
++        if not git.share_history(
++            first=ProbedReference.BASE, second=ProbedReference.HEAD
+         ):
+-            git.run(
+-                GitArgument.FETCH,
+-                GitOption.QUIET,
+-                GitOption.NO_WRITE_FETCH_HEAD,
+-                location,
+-                f"+refs/heads/{branch}:{reference}",
+-            )
++            self.fetch_branches(GitOption.WHOLE_HISTORY, git=git)
+         merge = git.attempt(
+             GitArgument.MERGE_TREE,
+             GitOption.WRITE_TREE,
+@@ -185,3 +180,24 @@ class MergeProbe:
+             verdict=MergeVerdict.CLEAN if clean else MergeVerdict.CONFLICTS,
+             conflicting_paths=tuple(sorted({path for path in conflicting if path})),
+         )
++
++    def fetch_branches(self, *options: GitOption, git: GitCommandRunner) -> None:
++        """
++        Fetch both branches to where the probe keeps them.
++
++        :param options: Options for each fetch, beside the ones every probe passes.
++        :param git: The checkout to fetch into.
++        :raises GitCommandFailed: If either branch cannot be fetched.
++        """
++        for location, branch, reference in (
++            (self.base_location, self.base, ProbedReference.BASE),
++            (self.head_location, self.head, ProbedReference.HEAD),
++        ):
++            git.run(
++                GitArgument.FETCH,
++                GitOption.QUIET,
++                GitOption.NO_WRITE_FETCH_HEAD,
++                *options,
++                location,
++                f"+refs/heads/{branch}:{reference}",
++            )
+diff --git a/packages/stack/tests/stack/test_merge_probe.py b/packages/stack/tests/stack/test_merge_probe.py
+index 34526b20d..085802da4 100644
+--- a/packages/stack/tests/stack/test_merge_probe.py
++++ b/packages/stack/tests/stack/test_merge_probe.py
+@@ -7,6 +7,8 @@ from __future__ import annotations
+ 
+ import json
+ import subprocess
++from dataclasses import replace
++from pathlib import Path
+ 
+ import pytest
+ 
+@@ -67,6 +69,27 @@ def conflicting_feature(checkout: ForkCheckout) -> str:
+     return shared_file
+ 
+ 
++def shallow_clone_of(checkout: ForkCheckout, *, parent_directory: Path) -> ForkCheckout:
++    """
++    Clone only the latest commit of the fork's base, as a cloud session's checkout holds
++    only the latest commits of the branch it starts on.
++
++    :param checkout: The checkout whose fork is cloned.
++    :param parent_directory: Where to put the clone.
++    :return: The clone.
++    """
++    project_root = parent_directory / "shallow-clone"
++    checkout.run_git(
++        "clone",
++        "--quiet",
++        "--depth=1",
++        f"--branch={StackBranch.BASE}",
++        checkout.fork_path.as_uri(),
++        project_root.as_posix(),
++    )
++    return replace(checkout, project_root=project_root)
++
++
+ # %% the verdict
+ 
+ 
+@@ -116,6 +139,32 @@ def test_a_conflicting_path_beyond_ascii_is_named_as_it_is(fork_checkout: ForkCh
+     assert json.loads(result.stdout)["conflicting_paths"] == [name]
+ 
+ 
++def test_a_shallow_clone_gives_the_verdict_of_a_full_one(
++    fork_checkout: ForkCheckout, tmp_path: Path
++):
++    """
++    A branch cut from a commit the clone's history no longer reaches is merged like any
++    other.
++    """
++    checkout = fork_checkout
++    checkout.branch_from(name=StackBranch.FEATURE, start_point=StackBranch.BASE)
++    checkout.commit_on(
++        branch=StackBranch.BASE,
++        name=checkout.own_file(branch=StackBranch.BASE),
++        content="the base's line\n",
++    )
++    shallow = shallow_clone_of(checkout, parent_directory=tmp_path)
++
++    in_full = probe(checkout, base=StackBranch.BASE, head=StackBranch.FEATURE)
++    in_shallow = probe(shallow, base=StackBranch.BASE, head=StackBranch.FEATURE)
++
++    assert json.loads(in_full.stdout)["verdict"] == MergeVerdict.CLEAN
++    assert (in_shallow.returncode, in_shallow.stdout) == (
++        StackExitCode.SUCCESS,
++        in_full.stdout,
++    ), in_shallow.stderr
++
++
+ def test_the_probe_reports_the_commits_it_merged(fork_checkout: ForkCheckout):
+     """
+     The probe reports the commits it merged.
+
+============================== CHANGE 28
+Add PlanChangePost for announcing plan changes on tracking issues
+
+## Summary
+
+Adds `PlanChangePost` to `basstler.plan.tracking_issue`: the comment announcing a change to a plan on its tracking issue. No post class covered these, so they were posted as free text.
+
+The **Changes** section is built from a new `basstler.plan.change.PlanChange`. It lists each part of the plan (a top-level field, an item, the roadmap) that differs between two `PlanVersion`s, whether that part was added, removed or changed, and for an item, which fields changed. Only **Why** is prose. `PlanPart.every_part_of` now collects the parts for both the merge and the change.
+
+## Tests
+
+`test_change.py` covers an unchanged plan and an edited, added and removed item, plus a rewritten roadmap and the Markdown list. `test_tracking_issue.py` checks that the post reads back and lists the change. `ruff check .`, `basstler code-rules check` and the `plan` package's tests (586) pass.
+
+## Release
+
+Patch, no label: internal classes, with no command, flag, file or setting a user relies on.
+
+https://claude.ai/code/session_018wfiv6BdfB1Ae1B2Pi1nSs
+
+diff --git a/packages/plan/src/basstler/plan/change.py b/packages/plan/src/basstler/plan/change.py
+new file mode 100644
+index 000000000..0da4ed8dc
+--- /dev/null
++++ b/packages/plan/src/basstler/plan/change.py
+@@ -0,0 +1,119 @@
++"""
++What changed in a plan between two of its versions, part by part.
++"""
++
++from __future__ import annotations
++
++from dataclasses import dataclass
++from enum import StrEnum
++
++from basstler.plan.merge import Absence, PlanPart, PlanVersion
++
++# %% one part's change
++
++
++class PartChangeKind(StrEnum):
++    """
++    How a part of a plan differs between two versions.
++    """
++
++    ADDED = "added"
++    """
++    Only the later version holds the part.
++    """
++
++    REMOVED = "removed"
++    """
++    Only the earlier version holds the part.
++    """
++
++    CHANGED = "changed"
++    """
++    Both versions hold the part, with different values.
++    """
++
++
++@dataclass(frozen=True)
++class PartChange:
++    """
++    One part of a plan that differs between two versions, and how.
++    """
++
++    part: PlanPart
++    """
++    The part that differs.
++    """
++
++    kind: PartChangeKind
++    """
++    Whether the part was added, removed or changed.
++    """
++
++    changed_fields: tuple[str, ...] = ()
++    """
++    The part's fields whose values differ, for a changed part that has fields.
++    """
++
++    @classmethod
++    def between(
++        cls, part: PlanPart, before: PlanVersion, after: PlanVersion
++    ) -> PartChange:
++        """
++        :param part: A part whose value differs between the versions.
++        :param before: The plan before the change.
++        :param after: The plan after it.
++        :return: How the part differs.
++        """
++        if part.value_in(before) is Absence.ABSENT:
++            return cls(part, PartChangeKind.ADDED)
++        if part.value_in(after) is Absence.ABSENT:
++            return cls(part, PartChangeKind.REMOVED)
++        return cls(part, PartChangeKind.CHANGED, part.changed_fields(before, after))
++
++    @property
++    def markdown(self) -> str:
++        """
++        The change as one Markdown list entry: its kind, its part and any changed
++        fields.
++        """
++        entry = f"- {self.kind} {self.part.description}"
++        if not self.changed_fields:
++            return entry
++        return f"{entry}: {', '.join(f'`{field}`' for field in self.changed_fields)}"
++
++
++# %% a whole plan's change
++
++
++@dataclass(frozen=True)
++class PlanChange:
++    """
++    Every part of a plan that differs between two versions.
++    """
++
++    parts: tuple[PartChange, ...]
++    """
++    Each differing part, in the later version's order, then the earlier one's.
++    """
++
++    @classmethod
++    def between(cls, before: PlanVersion, after: PlanVersion) -> PlanChange:
++        """
++        :param before: The plan before the change.
++        :param after: The plan after it.
++        :return: The parts that differ between them.
++        """
++        return cls(
++            tuple(
++                PartChange.between(part, before, after)
++                for part in PlanPart.every_part_of(after, before)
++                if part.value_in(before) != part.value_in(after)
++            )
++        )
++
++    @property
++    def markdown(self) -> str:
++        """
++        The change as a Markdown list, one entry per part.
++        """
++        return "\n".join(part.markdown for part in self.parts)
+diff --git a/packages/plan/src/basstler/plan/merge.py b/packages/plan/src/basstler/plan/merge.py
+index 147b731ec..20fc3df04 100644
+--- a/packages/plan/src/basstler/plan/merge.py
++++ b/packages/plan/src/basstler/plan/merge.py
+@@ -134,6 +134,30 @@ class PlanPart(ABC):
+         :return: Every part of this kind the version holds, in the order it holds them.
+         """
+ 
++    @staticmethod
++    def every_part_of(*versions: PlanVersion) -> list[PlanPart]:
++        """
++        :param versions: The plans to look through.
++        :return: Every part any of the versions holds, in the first version's order,
++            then the next one's.
++        """
++        parts: dict[PlanPart, None] = {}
++        for version in versions:
++            for kind in PlanPart.__subclasses__():
++                parts.update(dict.fromkeys(kind.parts_of(version)))
++        return list(parts)
++
++    def changed_fields(
++        self, before: PlanVersion, after: PlanVersion
++    ) -> tuple[str, ...]:
++        """
++        :param before: The plan before the change.
++        :param after: The plan after it.
++        :return: The fields of the part whose values differ between the versions, empty
++            where the part has no fields or either version lacks it.
++        """
++        return ()
++
+     @property
+     @abstractmethod
+     def description(self) -> str:
+@@ -240,6 +264,18 @@ class ItemPart(PlanPart):
+     def value_in(self, version: PlanVersion) -> Any:
+         return version.items_by_identifier.get(self.item_identifier, Absence.ABSENT)
+ 
++    def changed_fields(
++        self, before: PlanVersion, after: PlanVersion
++    ) -> tuple[str, ...]:
++        old, new = self.value_in(before), self.value_in(after)
++        if old is Absence.ABSENT or new is Absence.ABSENT:
++            return ()
++        return tuple(
++            key
++            for key in dict.fromkeys([*old, *new])
++            if old.get(key, Absence.ABSENT) != new.get(key, Absence.ABSENT)
++        )
++
+     def copied_from(self, session: PlanVersion, onto: PlanVersion) -> PlanVersion:
+         session_text = ManifestText.from_text(session.manifest_text)
+         session_block = session_text.item_block_named(self.item_identifier)
+@@ -402,7 +438,8 @@ class PlanMerge:
+     @cached_property
+     def resolutions(self) -> dict[PlanPart, PartResolution]:
+         """
+-        Which writer's value each part of the plan takes, in :attr:`parts` order.
++        Which writer's value each part of the plan takes, in the latest version's order,
++        then the session's, then the read version's.
+         """
+         return {
+             part: PartResolution.between(
+@@ -410,21 +447,9 @@ class PlanMerge:
+                 part.value_in(self.session),
+                 part.value_in(self.latest),
+             )
+-            for part in self.parts
++            for part in PlanPart.every_part_of(self.latest, self.session, self.read)
+         }
+ 
+-    @property
+-    def parts(self) -> list[PlanPart]:
+-        """
+-        Every part any of the three versions holds, in the latest version's order, then
+-        the session's, then the read version's.
+-        """
+-        parts: dict[PlanPart, None] = {}
+-        for version in (self.latest, self.session, self.read):
+-            for kind in PlanPart.__subclasses__():
+-                parts.update(dict.fromkeys(kind.parts_of(version)))
+-        return list(parts)
+-
+     def confirm_reads_back(self, merged: PlanVersion) -> None:
+         """
+         :param merged: The merged plan.
+diff --git a/packages/plan/src/basstler/plan/tracking_issue.py b/packages/plan/src/basstler/plan/tracking_issue.py
+index 7f8819ee3..28de8e5b3 100644
+--- a/packages/plan/src/basstler/plan/tracking_issue.py
++++ b/packages/plan/src/basstler/plan/tracking_issue.py
+@@ -18,6 +18,7 @@ from basstler.github.issue import (
+ from basstler.github.post import GitHubPost, PostSection
+ from basstler.github.repository import Repository
+ from basstler.github.tooling_labels import GitHubLabel
++from basstler.plan.change import PlanChange
+ from basstler.plan.exceptions import TrackingIssueAlreadyRecordedError
+ from basstler.plan.item_bootstrap.documents import PlanDocuments, ProjectCheckout
+ from basstler.plan.item_bootstrap.manifest_text import ManifestText
+@@ -48,6 +49,31 @@ class PlanTrackingPost(GitHubPost):
+     """
+ 
+ 
++class PlanChangePost(GitHubPost):
++    """
++    The comment announcing a change to a plan on its tracking issue.
++    """
++
++    changes: Annotated[str, PostSection("Changes")]
++    """
++    The parts of the plan that changed, as :attr:`PlanChange.markdown` lists them.
++    """
++
++    reason: Annotated[str, PostSection("Why")]
++    """
++    Why the plan changed, and who agreed to it.
++    """
++
++    @classmethod
++    def for_change(cls, change: PlanChange, reason: str) -> PlanChangePost:
++        """
++        :param change: The parts of the plan that changed.
++        :param reason: Why the plan changed, and who agreed to it.
++        :return: The post announcing the change.
++        """
++        return cls(changes=change.markdown, reason=reason)
++
++
+ # %% opening the issue
+ 
+ 
+diff --git a/packages/plan/tests/plan/test_change.py b/packages/plan/tests/plan/test_change.py
+new file mode 100644
+index 000000000..a4ced12de
+--- /dev/null
++++ b/packages/plan/tests/plan/test_change.py
+@@ -0,0 +1,101 @@
++"""
++Tests for what changed in a plan between two of its versions.
++"""
++
++from __future__ import annotations
++
++from basstler.plan.change import PartChange, PartChangeKind, PlanChange
++from basstler.plan.merge import ItemPart, RoadmapPart
++from basstler.plan.model import ItemStatus, ManifestKey
++
++from basstler_testing.constants.paths import DatasetLocation
++from basstler_testing.plan.concurrent_edits import (
++    FIRST_ITEM,
++    read_version,
++    with_added_item,
++    with_item_fields,
++    with_roadmap,
++    without_item,
++)
++
++# %% which parts changed, and how
++
++
++def test_an_unchanged_plan_has_no_part_changes():
++    assert PlanChange.between(read_version(), read_version()).parts == ()
++
++
++def test_an_edited_item_names_the_fields_that_changed():
++    edited = with_item_fields(
++        read_version(),
++        FIRST_ITEM,
++        {ManifestKey.STATUS: ItemStatus.BLOCKED, ManifestKey.NOTES: "New notes."},
++    )
++
++    change = PlanChange.between(read_version(), edited)
++
++    assert change.parts == (
++        PartChange(
++            part=ItemPart(FIRST_ITEM),
++            kind=PartChangeKind.CHANGED,
++            changed_fields=(ManifestKey.STATUS.key, ManifestKey.NOTES.key),
++        ),
++    )
++
++
++def test_an_added_item_is_added_without_fields():
++    added = with_added_item(read_version())
++    (new_item,) = set(added.items_by_identifier) - set(
++        read_version().items_by_identifier
++    )
++
++    change = PlanChange.between(read_version(), added)
++
++    assert change.parts == (
++        PartChange(part=ItemPart(new_item), kind=PartChangeKind.ADDED),
++    )
++
++
++def test_a_removed_item_is_removed():
++    change = PlanChange.between(
++        read_version(), without_item(read_version(), FIRST_ITEM)
++    )
++
++    assert change.parts == (
++        PartChange(part=ItemPart(FIRST_ITEM), kind=PartChangeKind.REMOVED),
++    )
++
++
++def test_a_rewritten_roadmap_is_changed():
++    rewritten = with_roadmap(read_version(), DatasetLocation.ROADMAP_WITH_SESSION_RULE)
++
++    change = PlanChange.between(read_version(), rewritten)
++
++    assert change.parts == (
++        PartChange(part=RoadmapPart(), kind=PartChangeKind.CHANGED),
++    )
++
++
++# %% the change as a post lists it
++
++
++def test_each_part_change_is_one_line_naming_its_kind_part_and_fields():
++    part_change = PartChange(
++        part=ItemPart(FIRST_ITEM),
++        kind=PartChangeKind.CHANGED,
++        changed_fields=(ManifestKey.STATUS.key, ManifestKey.NOTES.key),
++    )
++
++    assert part_change.markdown == (
++        f"- {PartChangeKind.CHANGED} {ItemPart(FIRST_ITEM).description}: "
++        f"`{ManifestKey.STATUS.key}`, `{ManifestKey.NOTES.key}`"
++    )
++
++
++def test_a_plan_change_lists_one_line_per_part():
++    removed = PartChange(part=ItemPart(FIRST_ITEM), kind=PartChangeKind.REMOVED)
++    roadmap = PartChange(part=RoadmapPart(), kind=PartChangeKind.CHANGED)
++
++    assert PlanChange(parts=(removed, roadmap)).markdown == (
++        f"{removed.markdown}\n{roadmap.markdown}"
++    )
+diff --git a/packages/plan/tests/plan/test_tracking_issue.py b/packages/plan/tests/plan/test_tracking_issue.py
+index 3e2d5a93a..10def23db 100644
+--- a/packages/plan/tests/plan/test_tracking_issue.py
++++ b/packages/plan/tests/plan/test_tracking_issue.py
+@@ -14,17 +14,20 @@ import yaml
+ from basstler.github.issue import Issue
+ from basstler.github.repository import Repository
+ from basstler.github.tooling_labels import GitHubLabel
++from basstler.plan.change import PlanChange
+ from basstler.plan.item_bootstrap.exceptions import TopLevelKeyMissingError
+ from basstler.plan.item_bootstrap.manifest_text import ManifestText
+ from basstler.plan.model import ManifestKey
+ from basstler.plan.tracking_issue import (
+     NewPlanTrackingIssue,
++    PlanChangePost,
+     PlanTrackingPost,
+ )
+ from basstler.text_file import TextFile
+ 
+ from basstler_testing.constants.paths import DatasetLocation
+ from basstler_testing.github.issue_opening_client import IssueOpeningClient
++from basstler_testing.plan.concurrent_edits import FIRST_ITEM, blocked, read_version
+ 
+ # %% the issue to open
+ 
+@@ -58,6 +61,34 @@ def test_the_post_reads_back_from_its_markdown():
+     assert PlanTrackingPost.from_markdown(post.markdown) == post
+ 
+ 
++PLAN_CHANGE = PlanChange.between(read_version(), blocked(read_version(), FIRST_ITEM))
++"""
++A change to the fixture plan: one item blocked.
++"""
++
++CHANGE_POST = PlanChangePost.for_change(
++    PLAN_CHANGE, "The owner agreed to it in the review of #1."
++)
++"""
++The post announcing :data:`PLAN_CHANGE`.
++"""
++
++
++def test_a_change_post_reads_back_from_its_markdown():
++    """
++    A post announcing a change to the plan renders to Markdown and parses back to the
++    same post.
++    """
++    assert PlanChangePost.from_markdown(CHANGE_POST.markdown) == CHANGE_POST
++
++
++def test_a_change_post_lists_the_change():
++    """
++    The post's changes are the change's own list of the parts that differ.
++    """
++    assert CHANGE_POST.changes == PLAN_CHANGE.markdown
++
++
+ def test_the_post_links_the_plan_address():
+     """
+     The post carries the address of the plan it was given.
+
+============================== CHANGE 29
+Tell a contributor's branch from the fork's branch of the same name
+
+When a pull request from another fork had the same branch name as one of the
+fork's own, the stack mixed the two up. Whichever the board listed first hid
+the other, so the fork's branch could go without any restack or promotion. A
+conflict on the fork's branch could be commented on the contributor's pull
+request. A contribution named like a branch that had landed counted as landed
+too, and was not moved off a base that had.
+
+The stack looked its branches up by name alone. It now looks up only the
+fork's own by name, keeps every contributed pull request as a skipped one of
+its own, and no longer asks whether a contributed branch has landed, which it
+can only answer for the fork's.
+
+Tests: both pull requests on one board in either order, a contribution named
+like a missing parent, like a landed branch and like the branch a pass is
+scoped to, and a real conflict reported on the right pull request. All failed
+before the fix.
+
+Release: a patch, so no release label.
+
+diff --git a/packages/stack/src/basstler/maintenance/finish_summary.py b/packages/stack/src/basstler/maintenance/finish_summary.py
+index b5b5a9390..66cc8a34d 100644
+--- a/packages/stack/src/basstler/maintenance/finish_summary.py
++++ b/packages/stack/src/basstler/maintenance/finish_summary.py
+@@ -5,7 +5,6 @@ a bounded size whatever the size of the stack.
+ 
+ from __future__ import annotations
+ 
+-import functools
+ from collections.abc import Sequence
+ from dataclasses import dataclass
+ from enum import StrEnum
+@@ -240,13 +239,6 @@ class FinishSummary:
+         """
+         return f"### {heading}"
+ 
+-    @functools.cached_property
+-    def branches_by_name(self) -> dict[str, StackBranch]:
+-        """
+-        The stack's branches, by the name a report entry refers to them by.
+-        """
+-        return {branch.name: branch for branch in self.stack.branches}
+-
+     def to_markdown(self) -> str:
+         """
+         :return: The status, then every section that has something in it, in the order
+@@ -368,7 +360,7 @@ class FinishSummary:
+             and branch.status not in {BranchStatus.IN_REVIEW, BranchStatus.MERGED}
+         ]
+         return [
+-            self.branch_line(branch=self.branches_by_name[name])
++            self.branch_line(branch=self.stack.fork_branches[name])
+             for name in [*promoted, *earlier]
+         ]
+ 
+@@ -380,7 +372,7 @@ class FinishSummary:
+         for outcome in self.report.restacked:
+             if outcome.reported_at is None:
+                 continue
+-            branch = self.branches_by_name[outcome.branch]
++            branch = self.stack.fork_branches[outcome.branch]
+             addressed = branch.session or "the description names no session"
+             entries.append(
+                 f"{self.branch_line(branch=branch)}: {self.outcome_detail(outcome=outcome)} - "
+@@ -422,7 +414,7 @@ class FinishSummary:
+         :return: One entry per landed branch whose pull request is still open.
+         """
+         return [
+-            self.branch_line(branch=self.branches_by_name[name])
++            self.branch_line(branch=self.stack.fork_branches[name])
+             for name in self.report.landed
+         ]
+ 
+@@ -444,7 +436,7 @@ class FinishSummary:
+             about.
+         """
+         return [
+-            f"{self.branch_line(branch=self.branches_by_name[outcome.branch])}: "
++            f"{self.branch_line(branch=self.stack.fork_branches[outcome.branch])}: "
+             f"{outcome.outcome} - {self.outcome_detail(outcome=outcome)}"
+             for outcome in self.report.branches_left_unpublished
+             if outcome.reported_at is None
+@@ -484,7 +476,7 @@ class FinishSummary:
+         :return: One entry per in-review label or upstream link written.
+         """
+         return [
+-            f"{self.branch_line(branch=self.branches_by_name[change.branch])}: {change.action}"
++            f"{self.branch_line(branch=self.stack.fork_branches[change.branch])}: {change.action}"
+             for change in self.report.upstream_pull_request_synchronization_changes
+         ]
+ 
+@@ -494,7 +486,7 @@ class FinishSummary:
+             refresh.
+         """
+         return [
+-            self.branch_line(branch=self.branches_by_name[pull_request.branch])
++            self.branch_line(branch=self.stack.fork_branches[pull_request.branch])
+             for pull_request in self.report.upstream_review_refreshes
+         ]
+ 
+diff --git a/packages/stack/src/basstler/maintenance/restack_procedure.py b/packages/stack/src/basstler/maintenance/restack_procedure.py
+index dd57c3ab3..a1ebbcd98 100644
+--- a/packages/stack/src/basstler/maintenance/restack_procedure.py
++++ b/packages/stack/src/basstler/maintenance/restack_procedure.py
+@@ -101,12 +101,12 @@ def restack(
+                 candidate=candidate, descendant=descendant
+             ),
+         )
+-        by_name = {branch.name: branch for branch in stack.branches}
++        fork_branches = stack.fork_branches
+         blocking_ancestors: dict[str, str] = {}
+         outcomes = []
+         for entry in stack.restack_plan(stacked_on=stacked_on):
+             restacking = BranchUnderRestack(
+-                branch=by_name[entry.branch],
++                branch=fork_branches[entry.branch],
+                 parent=entry.parent,
+                 strategy=entry.strategy,
+                 stack=stack,
+diff --git a/packages/stack/src/basstler/maintenance/upstream_review_refreshes.py b/packages/stack/src/basstler/maintenance/upstream_review_refreshes.py
+index ddb6b6ab6..1418ba770 100644
+--- a/packages/stack/src/basstler/maintenance/upstream_review_refreshes.py
++++ b/packages/stack/src/basstler/maintenance/upstream_review_refreshes.py
+@@ -43,7 +43,7 @@ class UpstreamReviewRefreshSelection:
+             BranchPullRequest(
+                 branch=branch.name, pull_request_number=branch.pull_request_number
+             )
+-            for branch in self.stack.branches
++            for branch in self.stack.fork_branches.values()
+             if branch.name in pushed and branch.upstream_pull_request is not None
+         ]
+ 
+diff --git a/packages/stack/src/basstler/stack/commit_move.py b/packages/stack/src/basstler/stack/commit_move.py
+index eb4c07b28..c33065cd5 100644
+--- a/packages/stack/src/basstler/stack/commit_move.py
++++ b/packages/stack/src/basstler/stack/commit_move.py
+@@ -167,7 +167,7 @@ class CommitMoveChecks:
+                 f"make it an ancestor of its own parent '{move.destination}' and GitHub "
+                 f"would close pull request #{child.pull_request_number} as merged",
+             )
+-            for child in self.stack.branches
++            for child in self.stack.fork_branches.values()
+             if child.parent == move.destination
+             and self.is_ancestor(child.name, move.source)
+         ]
+diff --git a/packages/stack/src/basstler/stack/model.py b/packages/stack/src/basstler/stack/model.py
+index 830d4beb2..dc26670c3 100644
+--- a/packages/stack/src/basstler/stack/model.py
++++ b/packages/stack/src/basstler/stack/model.py
+@@ -206,7 +206,7 @@ class StackBranch(Branch[Repository]):
+             pull_request_number=pull_request.number,
+             status=BranchStatus.derive(
+                 draft=pull_request.draft,
+-                merged=is_merged(pull_request.head),
++                merged=skip_reason is None and is_merged(pull_request.head),
+                 in_review=pull_request.upstream_pull_request is not None,
+             ),
+             strategy=(
+@@ -393,6 +393,18 @@ class Stack:
+             fork_refresh=fork_refresh,
+         )
+ 
++    @property
++    def fork_branches(self) -> dict[str, StackBranch]:
++        """
++        :return: Every branch whose head is on the fork, by name; a head on another fork
++            may have the name of one of them.
++        """
++        return {
++            branch.name: branch
++            for branch in self.branches
++            if branch.skipped_pull_request is None
++        }
++
+     def maintained_branches(self) -> list[StackBranch]:
+         """The branches this pass can restack, promote and write to, parent before child.
+ 
+@@ -431,8 +443,8 @@ class Stack:
+ 
+     def tracks(self, *, branch_name: str) -> bool:
+         """:param branch_name: The branch to look for.
+-        :return: Whether an open pull request on the board describes it."""
+-        return any(branch.name == branch_name for branch in self.branches)
++        :return: Whether it is the head of an open pull request of the fork."""
++        return branch_name in self.fork_branches
+ 
+     def effective_parent(self, *, branch: StackBranch) -> EffectiveParent:
+         """Where a branch's parent went, and what the branch therefore builds on.
+@@ -479,7 +491,7 @@ class Stack:
+     def ordered(self) -> list[StackBranch]:
+         """:return: The branches, topologically ordered so a parent always precedes its
+         children."""
+-        by_name = {branch.name: branch for branch in self.branches}
++        fork_branches = self.fork_branches
+         ordered: list[StackBranch] = []
+         seen: set[str] = set()
+ 
+@@ -487,10 +499,11 @@ class Stack:
+             """
+             Append *branch* to the order once, after the branches it is stacked on.
+             """
+-            if branch.name in seen:
+-                return
+-            seen.add(branch.name)
+-            parent = by_name.get(branch.parent)
++            if branch.skipped_pull_request is None:
++                if branch.name in seen:
++                    return
++                seen.add(branch.name)
++            parent = fork_branches.get(branch.parent)
+             if parent is not None:
+                 visit(parent)
+             ordered.append(branch)
+@@ -535,16 +548,22 @@ class Stack:
+             return self
+         if branch_name == self.configuration.upstream_base:
+             raise BaseBranchScopeError(upstream_base=branch_name)
+-        by_name = {branch.name: branch for branch in self.branches}
++        fork_branches = self.fork_branches
+         kept = {
+-            branch.name for branch in self.branches_stacked_on(branch_name=branch_name)
++            branch.name: branch
++            for branch in self.branches_stacked_on(branch_name=branch_name)
+         }
+-        beneath = by_name.get(branch_name)
++        beneath = fork_branches.get(branch_name) or next(
++            (branch for branch in self.branches if branch.name == branch_name), None
++        )
+         while beneath is not None and beneath.name not in kept:
+-            kept.add(beneath.name)
+-            beneath = by_name.get(beneath.parent)
++            kept[beneath.name] = beneath
++            beneath = fork_branches.get(beneath.parent)
+         return replace(
+-            self, branches=[branch for branch in self.branches if branch.name in kept]
++            self,
++            branches=[
++                branch for branch in self.branches if kept.get(branch.name) is branch
++            ],
+         )
+ 
+     def parent_landed(self, *, branch: StackBranch) -> bool:
+@@ -558,14 +577,7 @@ class Stack:
+         effective_parent = self.effective_parent(branch=branch)
+         if effective_parent.situation is not ParentSituation.TRACKED:
+             return effective_parent.situation is ParentSituation.LANDED
+-        parent = next(
+-            (
+-                candidate
+-                for candidate in self.branches
+-                if candidate.name == branch.parent
+-            ),
+-            None,
+-        )
++        parent = self.fork_branches.get(branch.parent)
+         if parent is None:
+             return True
+         return parent.status is BranchStatus.MERGED
+diff --git a/packages/stack/tests/maintenance/test_branch_owner.py b/packages/stack/tests/maintenance/test_branch_owner.py
+index 385535fb7..f825e58e4 100644
+--- a/packages/stack/tests/maintenance/test_branch_owner.py
++++ b/packages/stack/tests/maintenance/test_branch_owner.py
+@@ -10,11 +10,13 @@ from dataclasses import replace
+ from basstler.github.constants import MaintenanceText, MergeableState
+ from basstler.maintenance.restack_procedure import restack
+ from basstler.maintenance.restack_steps import RestackOutcome
++from basstler.stack.model import PullRequest
+ 
+ from basstler_testing.constants.stack import StackBranch, StackLabel
+ from basstler_testing.github.pull_request_samples import (
+     A_SESSION_LINK,
+     PromotionSampleText,
++    PullRequestHeadRepository,
+     StackPullRequestNumber,
+ )
+ from basstler_testing.maintenance.fork import (
+@@ -24,7 +26,7 @@ from basstler_testing.maintenance.fork import (
+     make_configuration,
+     the_board,
+ )
+-from basstler_testing.fork_checkout import ForkCheckout
++from basstler_testing.fork_checkout import UPSTREAM_BASE, ForkCheckout
+ from .recorded_fork import (
+     RecordedLabelWrite,
+     RecordingPullRequests,
+@@ -72,6 +74,36 @@ def test_a_conflict_labels_the_branch_and_tells_its_owner(
+     assert child.reported_at == f"{PromotionSampleText.COMMENT_LINK_PREFIX}1"
+ 
+ 
++def test_a_conflict_is_not_reported_on_a_contributed_branch_of_the_same_name(
++    fork_checkout: ForkCheckout,
++):
++    """
++    The pull request told is the one of the fork's branch, not one from another fork
++    whose branch has the same name.
++    """
++    a_parent_and_child(fork_checkout)
++    for branch in (StackBranch.PARENT, StackBranch.CHILD):
++        fork_checkout.commit_on(
++            branch=branch, name=FixtureFile.CONTESTED, content=f"{branch}'s version\n"
++        )
++    contributed = PullRequest(
++        number=StackPullRequestNumber.ON_ANOTHER_FORK,
++        head=StackBranch.CHILD,
++        base=UPSTREAM_BASE,
++        draft=False,
++        head_repository=PullRequestHeadRepository.ANOTHER_CONTRIBUTORS_FORK.value.full_name,
++    )
++    fork = RecordingPullRequests()
++
++    restack(
++        a_stack(fork_checkout, [*the_board(), contributed]), fork_checkout.git, fork
++    )
++
++    assert [comment.pull_request_number for comment in fork.comments] == [
++        StackPullRequestNumber.CHILD
++    ]
++
++
+ def test_a_conflict_on_a_merged_branch_says_to_merge_the_parent_in_and_push(
+     fork_checkout: ForkCheckout,
+ ):
+diff --git a/packages/stack/tests/stack/test_landed_and_skipped.py b/packages/stack/tests/stack/test_landed_and_skipped.py
+index 20e4861e2..517020be3 100644
+--- a/packages/stack/tests/stack/test_landed_and_skipped.py
++++ b/packages/stack/tests/stack/test_landed_and_skipped.py
+@@ -5,9 +5,12 @@ as needing a new base, or as skipped because their head is not on the fork.
+ 
+ from __future__ import annotations
+ 
++from dataclasses import replace
++
+ import pytest
+ 
+ from basstler.stack.model import (
++    ParentSituation,
+     PullRequest,
+     Reparent,
+     RestackPlanEntry,
+@@ -196,6 +199,95 @@ def test_a_head_outside_the_fork_is_still_reparented_once_its_base_has_landed(
+     ]
+ 
+ 
++@pytest.mark.parametrize("contributed_first", [True, False])
++def test_a_contributed_branch_named_like_one_of_the_forks_replaces_nothing(
++    contributed_first: bool,
++):
++    """
++    Two forks may both have a branch of one name; the pass maintains its own and skips
++    the other, whichever pull request the board lists first.
++    """
++    contributed = a_pull_request_with_its_head_in(
++        StackRepository.SOMEBODY_ELSES_FORK.value.full_name, base=StackBranch.BASE
++    )
++    own = replace(
++        contributed, number=3, head_repository=StackRepository.FORK.value.full_name
++    )
++
++    stack = build([contributed, own] if contributed_first else [own, contributed])
++
++    assert [branch.pull_request_number for branch in stack.maintained_branches()] == [
++        own.number
++    ]
++    assert stack.skipped_pull_requests() == [
++        SkippedPullRequest(
++            pull_request=contributed, reason=SkipReason.HEAD_ON_ANOTHER_FORK
++        )
++    ]
++
++
++def test_a_contributed_branch_named_like_a_missing_parent_does_not_stand_in_for_it():
++    """
++    A base is always a branch of the fork, so one of the same name elsewhere says
++    nothing about where the base went.
++    """
++    contributed = a_pull_request_with_its_head_in(
++        StackRepository.SOMEBODY_ELSES_FORK.value.full_name, base=StackBranch.BASE
++    )
++    child = PullRequest(
++        number=3,
++        head=StackBranch.GRANDCHILD,
++        base=contributed.head,
++        draft=False,
++        head_repository=StackRepository.FORK.value.full_name,
++    )
++    stack = build([contributed, child])
++
++    assert (
++        stack.effective_parent(branch=stack.branches[1]).situation
++        is ParentSituation.GONE
++    )
++
++
++def test_a_contributed_branch_named_like_a_landed_one_has_not_landed():
++    """
++    What landed is the fork's branch of that name, so the contributed pull request is
++    still retargeted off a base that landed.
++    """
++    contributed = a_pull_request_with_its_head_in(
++        StackRepository.SOMEBODY_ELSES_FORK.value.full_name
++    )
++
++    stack = build(
++        [contributed], merged={StackBranch.LANDED_ELSEWHERE, contributed.head}
++    )
++
++    assert stack.reparents() == [
++        Reparent(
++            branch=contributed.head,
++            pull_request_number=contributed.number,
++            current_base=contributed.base,
++            target_base=StackBranch.BASE,
++        )
++    ]
++
++
++def test_scoping_to_a_branch_leaves_out_a_contributed_one_of_its_name():
++    """
++    The part of the stack one branch belongs to holds the fork's branch of that name.
++    """
++    contributed = a_pull_request_with_its_head_in(
++        StackRepository.SOMEBODY_ELSES_FORK.value.full_name, base=StackBranch.BASE
++    )
++    own = replace(
++        contributed, number=3, head_repository=StackRepository.FORK.value.full_name
++    )
++
++    scoped = build([own, contributed]).scoped_to(branch_name=own.head)
++
++    assert [branch.pull_request_number for branch in scoped.branches] == [own.number]
++
++
+ def test_only_heads_outside_the_fork_are_listed_as_skipped():
+     """
+     Only heads outside the fork are listed as skipped.
+
+============================== CHANGE 30
+Release a feature as a minor version when its pull request landed in a batch
+
+**What a user saw.** Several pull requests can land on main with one merge, a batch. A
+`release:minor` or `release:major` label on a pull request inside the batch was ignored:
+unless the batch carried the label too, a feature or a breaking change would have been
+released as a patch. Four batches have landed so far, with 45 pull requests in them. None
+of those had a release label, so no published version is wrong. Of the 118 pull requests
+open when this was found, 56 have one.
+
+**Cause.** The release workflow asked GitHub which pull request each merge on main belongs
+to. For every commit of a batch checked, GitHub names only the batch.
+
+**Fix.** The workflow now lists the closed pull requests and keeps those whose own merge
+commit is among the commits since the latest release. That finds the batch and every pull
+request in it. A failed request still stops the release.
+
+**Tests.** A new test runs the workflow's step on a batch holding a pull request labelled
+`release:minor`, with a stand-in for `gh` that answers as GitHub does. It got a patch
+release before the change and gets a minor one now; it is skipped on Windows. The new step
+was also run, only reading from GitHub, at the commits of v6.14.16, v7.0.0, v7.0.16,
+v7.0.17 and v7.0.19: it found the pull requests inside the three batches among them, and
+each version came out as it was published.
+
+Release label: none, a bug fix.
+
+diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
+index 01f94e2b5..0d478cb1e 100644
+--- a/.github/workflows/release.yml
++++ b/.github/workflows/release.yml
+@@ -62,8 +62,10 @@ jobs:
+             uv sync --frozen --package basstler --no-dev --project basstler
+ 
+       # Every pull request merged since the latest release, so a run a later merge
+-      # cancelled while it waited still counts its labels. Bash fails the step on any
+-      # failed request, instead of releasing without that request's labels.
++      # cancelled while it waited still counts its labels. One that landed inside another
++      # is found by its own merge commit: asked which pull requests a commit belongs to,
++      # GitHub names only the outer one. Bash fails the step on any failed request,
++      # instead of releasing without that request's labels.
+       - name: Read the merged pull requests
+         shell: bash
+         working-directory: basstler
+@@ -72,9 +74,12 @@ jobs:
+         run: |
+           python -m basstler.github.release_version unreleased --checkout . \
+             | while read -r commit; do
+-                gh api "repos/${GITHUB_REPOSITORY}/commits/${commit}/pulls"
+-              done \
+-            | jq --slurp 'add // []' > "${RUNNER_TEMP}/pull-requests.json"
++                git rev-list "${commit}^1..${commit}"
++              done > "${RUNNER_TEMP}/unreleased-commits.txt"
++          gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls?state=closed&per_page=100" \
++            | jq --slurp --rawfile commits "${RUNNER_TEMP}/unreleased-commits.txt" \
++              'add // [] | map(select(.merge_commit_sha | IN($commits | splits("\n"))))' \
++              > "${RUNNER_TEMP}/pull-requests.json"
+ 
+       - name: Tag the release
+         id: release
+diff --git a/packages/github/tests/github/test_release_version.py b/packages/github/tests/github/test_release_version.py
+index 459d4726e..7350e2c06 100644
+--- a/packages/github/tests/github/test_release_version.py
++++ b/packages/github/tests/github/test_release_version.py
+@@ -29,14 +29,20 @@ from basstler.github.release_version import (
+     ReleaseVersion,
+     VersionPart,
+ )
++from basstler.github.repository import Repository
+ from basstler.github.workflows import ActivityType, Trigger, TriggerEvent, WorkflowKey
+ from basstler.github.workflows import Workflow as DeclaredWorkflow
+ from basstler.locations import PathEnumeration, BasstlerRepositoryLocation
+ from basstler.github.environment import GitHubActionsOutputVariable
+ from basstler.github.locations import ReleaseRepositoryLocation
++from basstler.text_file import TextFile
+ 
+ from basstler_testing.constants.environment import SearchPathVariable
+ from basstler_testing.constants.paths import RepositoryLocation
++from basstler_testing.executable_stubs import (
++    NEEDS_SCRIPT_AS_EXECUTABLE,
++    ExecutableStubDirectory,
++)
+ from basstler_testing.release_workflow import (
+     ReleaseWorkflowVariable,
+     plugin_release_branch,
+@@ -117,7 +123,7 @@ class ReleaseSampleLabel(StrEnum):
+ 
+ class ReleaseStepCommand(StrEnum):
+     """
+-    The commands that pick out the release workflow's tag step.
++    The commands that pick out one step of the release workflow each.
+     """
+ 
+     PUSH = "git push"
+@@ -125,6 +131,11 @@ class ReleaseStepCommand(StrEnum):
+     Only the tag step pushes.
+     """
+ 
++    READ_PULL_REQUESTS = "gh api"
++    """
++    Only the step reading the merged pull requests asks GitHub's REST interface.
++    """
++
+ 
+ class ReleaseSampleFile(PathEnumeration):
+     """
+@@ -492,15 +503,16 @@ def test_a_push_runs_the_tests_whatever_the_budget():
+ # %% the workflow's tag step
+ 
+ 
+-def release_step_script() -> str:
++def release_step_script(
++    *, running: ReleaseStepCommand = ReleaseStepCommand.PUSH
++) -> str:
+     """
+-    :return: The shell the release workflow runs to tag and push a release.
++    :param running: The command only the wanted step runs.
++    :return: The shell that step of the release workflow runs.
+     """
+     (job,) = Workflow.read(path=RepositoryLocation.RELEASE_WORKFLOW).jobs.values()
+     return next(
+-        step.command
+-        for step in job.steps
+-        if step.command and ReleaseStepCommand.PUSH in step.command
++        step.command for step in job.steps if step.command and running in step.command
+     )
+ 
+ 
+@@ -765,6 +777,213 @@ def test_the_release_step_does_nothing_when_nothing_changed(
+     assert not release_step_files.output.exists()
+ 
+ 
++# %% the workflow's step reading the merged pull requests
++
++
++class ReadStepVariable(StrEnum):
++    """
++    The variables the step reading the merged pull requests runs with.
++    """
++
++    REPOSITORY = "GITHUB_REPOSITORY"
++    """
++    The repository the workflow runs in, as ``owner/name``.
++    """
++
++    ANSWERS = "STUB_GH_ANSWERS"
++    """
++    The directory ``dataset/stubs/gh_answers_from_files.sh`` answers from.
++    """
++
++
++@dataclass(frozen=True, kw_only=True)
++class MergedBranch:
++    """
++    A pull request GitHub reports merged into ``main``.
++    """
++
++    number: int
++    """
++    Its number.
++    """
++
++    name: str
++    """
++    The branch it merged.
++    """
++
++    head: str
++    """
++    The commit its branch ended at.
++    """
++
++    merge_commit: str
++    """
++    The commit that merged it.
++    """
++
++    labels: tuple[str, ...] = ()
++    """
++    The names of its labels.
++    """
++
++    @property
++    def answer(self) -> dict[str, Any]:
++        """:return: The pull request as GitHub's REST interface returns one."""
++        return {
++            **pull_request_json(self.number, *self.labels),
++            "state": "closed",
++            "merged_at": "2026-12-23T10:57:53Z",
++            "merge_commit_sha": self.merge_commit,
++            "head": {"ref": self.name, "sha": self.head},
++            "base": {"ref": ReleaseGate.BRANCH},
++        }
++
++
++@dataclass(frozen=True, kw_only=True)
++class GitHubAnswers:
++    """
++    What GitHub answers about one repository, kept as files for a stubbed ``gh``.
++    """
++
++    directory: Path
++    """
++    The directory holding each answer at its REST path.
++    """
++
++    repository: Repository
++    """
++    The repository asked about.
++    """
++
++    def keep(self, *, path: str, answer: Any) -> None:
++        """
++        :param path: The REST path asked.
++        :param answer: What GitHub answers.
++        """
++        file = self.directory / f"{path}.json"
++        file.parent.mkdir(parents=True, exist_ok=True)
++        TextFile(path=file).write(text=json.dumps(answer))
++
++    def keep_merged(self, *branches: MergedBranch) -> None:
++        """
++        Answer for the merged pull requests themselves, alone and listed.
++
++        :param branches: Every pull request merged since the latest release.
++        """
++        for branch in branches:
++            self.keep(
++                path=self.repository.pull_request_path(number=branch.number),
++                answer=branch.answer,
++            )
++        self.keep(
++            path=self.repository.pull_requests_path,
++            answer=[branch.answer for branch in branches],
++        )
++
++    def keep_pull_request_of_commits(
++        self, *, commits: list[str], branch: MergedBranch
++    ) -> None:
++        """
++        :param commits: Commits of the default branch.
++        :param branch: The one pull request GitHub associates with each of them.
++        """
++        for commit in commits:
++            self.keep(
++                path=f"{self.repository.api_path}/commits/{commit}/pulls",
++                answer=[branch.answer],
++            )
++
++
++def merge_pull_request(
++    repository: ScratchRepository, *, number: int, name: str, labels: tuple[str, ...]
++) -> MergedBranch:
++    """
++    Merge a branch into the checked-out one, with the message GitHub gives a merge.
++
++    :param repository: The scratch checkout.
++    :param number: The pull request's number.
++    :param name: The branch it merges.
++    :param labels: The names of its labels.
++    :return: The merged pull request.
++    """
++    repository.git.run(
++        "merge",
++        "--quiet",
++        "--no-ff",
++        "-m",
++        f"Merge pull request #{number} from owner/{name}",
++        name,
++    )
++    return MergedBranch(
++        number=number,
++        name=name,
++        head=repository.git.commit_at(reference=name),
++        merge_commit=repository.git.commit_at(reference="HEAD"),
++        labels=labels,
++    )
++
++
++@NEEDS_SCRIPT_AS_EXECUTABLE
++def test_a_labelled_pull_request_landed_in_a_batch_releases_its_part(
++    released_checkout: ScratchRepository,
++    release_step_files: ReleaseStepFiles,
++    stub_bin: ExecutableStubDirectory,
++    tmp_path: Path,
++):
++    """
++    A batch merges several pull requests' branches and lands them with one merge. GitHub
++    marks each merged, and answers for every commit of the batch with the batch alone.
++    """
++    git = released_checkout.git
++    git.run("checkout", "--quiet", "-b", "feature")
++    change_and_commit(released_checkout, ReleaseSampleFile.PACKAGE_MODULE)
++    git.run(
++        "checkout", "--quiet", "-b", "batch", version(ReleaseSampleVersion.RELEASED).tag
++    )
++    feature = merge_pull_request(
++        released_checkout, number=1, name="feature", labels=(VersionPart.MINOR.label,)
++    )
++    git.run(
++        "checkout", "--quiet", "--detach", version(ReleaseSampleVersion.RELEASED).tag
++    )
++    batch = merge_pull_request(released_checkout, number=2, name="batch", labels=())
++    answers = GitHubAnswers(
++        directory=tmp_path / "answers", repository=Repository.parse(text="owner/name")
++    )
++    answers.keep_merged(feature, batch)
++    answers.keep_pull_request_of_commits(
++        commits=[feature.head, feature.merge_commit, batch.merge_commit], branch=batch
++    )
++    stub_bin.install(executable_name="gh", stub_name="gh_answers_from_files")
++
++    result = BashCommandRunner(
++        project_root=released_checkout.project_root,
++        script=release_step_script(running=ReleaseStepCommand.READ_PULL_REQUESTS),
++    ).run(
++        **{
++            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of(
++                search_path=os.pathsep.join(
++                    [
++                        Path(sys.executable).parent.as_posix(),
++                        os.environ[SearchPathVariable.EXECUTABLE_SEARCH_PATH],
++                    ]
++                )
++            ),
++            GitHubActionsVariable.RUNNER_TEMPORARY_DIRECTORY: str(
++                release_step_files.directory
++            ),
++            ReadStepVariable.REPOSITORY: str(answers.repository),
++            ReadStepVariable.ANSWERS: str(answers.directory),
++        }
++    )
++
++    assert result.returncode == 0, result.stderr
++    assert release_of(released_checkout).plan(
++        merged=MergedPullRequest.read_all(path=release_step_files.pull_requests)
++    ) == PlannedRelease(version=version(ReleaseSampleVersion.NEXT_MINOR))
++
++
+ # %% versions
+ 
+ 
+diff --git a/test_support/basstler_testing/dataset/stubs/gh_answers_from_files.sh b/test_support/basstler_testing/dataset/stubs/gh_answers_from_files.sh
+new file mode 100644
+index 000000000..44e2f7a95
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/stubs/gh_answers_from_files.sh
+@@ -0,0 +1,20 @@
++#!/bin/bash
++set -uo pipefail
++
++# Stands in for `gh` on PATH: prints the answer kept for a REST path, whatever options and
++# query it is asked with, from STUB_GH_ANSWERS/<path>.json. A path without one exits 64.
++
++for argument in "$@"; do
++  case "${argument}" in
++    repos/*)
++      answer="${STUB_GH_ANSWERS}/${argument%%\?*}.json"
++      if [ -f "${answer}" ]; then
++        cat "${answer}"
++        exit 0
++      fi
++      ;;
++  esac
++done
++
++echo "stub gh: no answer kept for: $*" >&2
++exit 64
+
+============================== CHANGE 31
+Name every failed check in the upstream review report, also beyond the first 100
+
+**What a user saw.** On an upstream pull request with more than 100 checks, the report could say that the checks failed and that "100/100 passed", and name no failed check.
+
+**Cause.** The GraphQL query read the first 100 checks and did not ask whether more follow. Reading over REST was not affected.
+
+**Fix.** The query now reads the checks page by page, as it already does for reviews and review threads. The report puts the checks of all pages together under the verdict of the last page.
+
+**Tests.** New tests read a pull request whose failed check is on the second page, and check that this page is asked for where the first one ended. The first fails without the fix. The answers written in two existing tests now say where their page of checks stands, and so do the two recorded pages other tests read, whose checks are now split over both pages. No existing test expects anything else than before. Waits for the owner: it changes the recorded answers of two existing tests.
+
+diff --git a/packages/github/src/basstler/github/pull_request_models.py b/packages/github/src/basstler/github/pull_request_models.py
+index 6c73ba5e8..6a3ec1a07 100644
+--- a/packages/github/src/basstler/github/pull_request_models.py
++++ b/packages/github/src/basstler/github/pull_request_models.py
+@@ -5,10 +5,12 @@ GraphQL API returns them, and the snapshot a report is rendered from.
+ 
+ from __future__ import annotations
+ 
++from krrood.patterns.called_positionally import called_positionally
++
+ from dataclasses import dataclass
+-from typing import Annotated, Literal
++from typing import Annotated, Any, Literal
+ 
+-from pydantic import AliasPath, Field
++from pydantic import AliasPath, Field, model_validator
+ 
+ from basstler.github.repository import PullRequestReference
+ from basstler.github.wire_form import PullRequestNumber
+@@ -165,13 +167,42 @@ class CheckStatus(ValidatedJSONModel):
+ 
+ class GraphQLCheckStatus(CheckStatus):
+     """
+-    The checks of a commit, as GitHub's GraphQL API rolls them up.
++    One page of a commit's checks, as GitHub's GraphQL API rolls them up.
+     """
+ 
+     results: Annotated[GraphQLConnection[GraphQLCheck], Field(alias="contexts")]
+     """
+-    Every check, in the order GitHub returned them.
++    The checks on this page, in the order GitHub returned them.
++    """
++
++    page_info: Annotated[PageInfo, Field(alias="pageInfo")]
+     """
++    Whether another page of checks follows, and the cursor to request it with.
++    """
++
++    @called_positionally
++    @model_validator(mode="before")
++    @classmethod
++    def read_page_info(cls, data: Any) -> Any:
++        """
++        :param data: The rolled-up checks, whose page info GitHub nests in the list.
++        :return: The checks, with the page info beside the list.
++        """
++        return {**data, "pageInfo": data["contexts"].get("pageInfo")}
++
++    @classmethod
++    def over_pages(cls, *, pages: list[GraphQLCheckStatus]) -> CheckStatus | None:
++        """
++        :param pages: Every page of the checks, first page first.
++        :return: All their checks under the verdict read last, or ``None`` when nothing
++            has reported.
++        """
++        if not pages:
++            return None
++        return CheckStatus(
++            state=pages[-1].state,
++            results=[result for page in pages for result in page.results],
++        )
+ 
+ 
+ class Commit(ValidatedJSONModel):
+@@ -229,9 +260,9 @@ class PullRequest(ValidatedJSONModel):
+     """
+ 
+     @property
+-    def checks(self) -> CheckStatus | None:
++    def checks(self) -> GraphQLCheckStatus | None:
+         """
+-        The checks reported against the head commit.
++        The page of checks reported against the head commit.
+ 
+         GitHub hangs the combined checks off the commit rather than the pull request.
+ 
+@@ -241,6 +272,15 @@ class PullRequest(ValidatedJSONModel):
+             return None
+         return self.commits[-1].commit.checks
+ 
++    @property
++    def check_page_info(self) -> PageInfo:
++        """
++        Where the page of checks stands, which is the end when nothing has reported.
++        """
++        if self.checks is None:
++            return PageInfo(has_next_page=False, end_cursor=None)
++        return self.checks.page_info
++
+ 
+ @dataclass(frozen=True, kw_only=True)
+ class UpstreamPullRequestSnapshot:
+diff --git a/packages/github/src/basstler/github/queries/review_threads_page.graphql b/packages/github/src/basstler/github/queries/review_threads_page.graphql
+index 9894fa7d0..68febaac7 100644
+--- a/packages/github/src/basstler/github/queries/review_threads_page.graphql
++++ b/packages/github/src/basstler/github/queries/review_threads_page.graphql
+@@ -4,6 +4,7 @@ query ReviewThreadsPage(
+   $number: Int!
+   $threadCursor: String
+   $reviewCursor: String
++  $checkCursor: String
+ ) {
+   repository(owner: $owner, name: $name) {
+     pullRequest(number: $number) {
+@@ -15,7 +16,11 @@ query ReviewThreadsPage(
+           commit {
+             statusCheckRollup {
+               state
+-              contexts(first: 100) {
++              contexts(first: 100, after: $checkCursor) {
++                pageInfo {
++                  hasNextPage
++                  endCursor
++                }
+                 nodes {
+                   __typename
+                   ... on CheckRun {
+diff --git a/packages/github/src/basstler/github/query_documents.py b/packages/github/src/basstler/github/query_documents.py
+index 087dceeb2..fbde871e8 100644
+--- a/packages/github/src/basstler/github/query_documents.py
++++ b/packages/github/src/basstler/github/query_documents.py
+@@ -23,6 +23,7 @@ class QueryVariable(StrEnum):
+     NUMBER = "number"
+     THREAD_CURSOR = "threadCursor"
+     REVIEW_CURSOR = "reviewCursor"
++    CHECK_CURSOR = "checkCursor"
+     PULL_REQUEST_CURSOR = "pullRequestCursor"
+ 
+ 
+diff --git a/packages/reviews/src/basstler/upstream_reviews/readers.py b/packages/reviews/src/basstler/upstream_reviews/readers.py
+index 7991d7835..00deed1a3 100644
+--- a/packages/reviews/src/basstler/upstream_reviews/readers.py
++++ b/packages/reviews/src/basstler/upstream_reviews/readers.py
+@@ -5,7 +5,7 @@ Reading one upstream pull request's checks and review state, through GraphQL or
+ from __future__ import annotations
+ 
+ from abc import ABC, abstractmethod
+-from dataclasses import dataclass
++from dataclasses import dataclass, replace
+ from enum import StrEnum
+ from typing import Any
+ from urllib.parse import urlencode
+@@ -16,6 +16,7 @@ from basstler.github.client import GitHubReader, GitHubRestClient
+ from basstler.github.graphql_listing import GraphQLListing
+ from basstler.github.pull_request_models import (
+     CheckStatus,
++    GraphQLCheckStatus,
+     PullRequestForBranchResult,
+     ReviewThreadsPageResult,
+     UpstreamPullRequestSnapshot,
+@@ -190,6 +191,7 @@ class UpstreamPullRequestReader(PullRequestSource):
+             connections={
+                 QueryVariable.THREAD_CURSOR: lambda page: page.review_threads.page_info,
+                 QueryVariable.REVIEW_CURSOR: lambda page: page.reviews.page_info,
++                QueryVariable.CHECK_CURSOR: lambda page: page.check_page_info,
+             },
+             variables={
+                 **self._repository_variables,
+@@ -203,9 +205,12 @@ class UpstreamPullRequestReader(PullRequestSource):
+         )
+         threads = [thread for page in pages for thread in page.review_threads.threads]
+         reviews = [review for page in pages for review in page.reviews.reviews]
+-        pull_request = pages[-1]
+-        return UpstreamPullRequestSnapshot.assemble(
+-            pull_request=pull_request, threads=threads, reviews=reviews
++        checks = [page.checks for page in pages if page.checks is not None]
++        return replace(
++            UpstreamPullRequestSnapshot.assemble(
++                pull_request=pages[-1], threads=threads, reviews=reviews
++            ),
++            checks=GraphQLCheckStatus.over_pages(pages=checks),
+         )
+ 
+     def read_review_threads(self, *, pull_request_number: int) -> list[ReviewThread]:
+diff --git a/packages/reviews/tests/upstream_reviews/test_command_line.py b/packages/reviews/tests/upstream_reviews/test_command_line.py
+index e5fdf4649..54c77cd3b 100644
+--- a/packages/reviews/tests/upstream_reviews/test_command_line.py
++++ b/packages/reviews/tests/upstream_reviews/test_command_line.py
+@@ -453,7 +453,13 @@ def test_a_check_of_a_graphql_type_no_model_reads_is_rejected():
+ 
+     with pytest.raises(ValidationError):
+         GraphQLCheckStatus.from_json(
+-            data={"state": "SUCCESS", "contexts": {"nodes": [context_of_a_new_type]}}
++            data={
++                "state": "SUCCESS",
++                "contexts": {
++                    "pageInfo": {"hasNextPage": False, "endCursor": None},
++                    "nodes": [context_of_a_new_type],
++                },
++            }
+         )
+ 
+ 
+@@ -472,7 +478,10 @@ def test_a_check_run_is_read_only_from_a_check_run_s_keys():
+         GraphQLCheckStatus.from_json(
+             data={
+                 "state": "SUCCESS",
+-                "contexts": {"nodes": [check_run_with_status_keys]},
++                "contexts": {
++                    "pageInfo": {"hasNextPage": False, "endCursor": None},
++                    "nodes": [check_run_with_status_keys],
++                },
+             }
+         )
+ 
+@@ -582,6 +591,50 @@ def test_paging_goes_on_while_only_the_reviews_have_a_next_page():
+     ]
+ 
+ 
++# %% check pagination
++
++
++@pytest.fixture
++def client_paging_checks() -> ReplayingClient:
++    """:return: A client answering with a pull request whose checks fill two pages."""
++    return ReplayingClient(
++        responses=[
++            RecordedResponse.PULL_REQUEST_CHECKS_PAGE_ONE.load(),
++            RecordedResponse.PULL_REQUEST_CHECKS_PAGE_TWO.load(),
++        ]
++    )
++
++
++def test_the_report_names_a_failed_check_of_a_later_page(client_paging_checks):
++    """
++    The recorded failed check is on the second page of the checks.
++    """
++    snapshot = make_reader(client_paging_checks).read_current_state(
++        pull_request_number=RECORDED_PULL_REQUEST_NUMBER
++    )
++
++    report = UpstreamPullRequestReport(snapshot=snapshot).render()
++
++    assert f"- **{RecordedCheck.FAILING}** — {CheckOutcome.FAILURE}" in report
++
++
++def test_the_second_request_carries_the_first_pages_check_cursor(client_paging_checks):
++    """
++    The second page of the checks is asked for by the cursor the first one ends at.
++    """
++    make_reader(client_paging_checks).read_current_state(
++        pull_request_number=RECORDED_PULL_REQUEST_NUMBER
++    )
++    first_page = RecordedResponse.PULL_REQUEST_CHECKS_PAGE_ONE.recorded(
++        upstream=UPSTREAM
++    ).pull_request
++
++    assert [
++        call.variables[QueryVariable.CHECK_CURSOR]
++        for call in client_paging_checks.calls
++    ] == [None, first_page.check_page_info.end_cursor]
++
++
+ # %% the reviews section
+ 
+ 
+diff --git a/test_support/basstler_testing/dataset/upstream-review-responses/pull_request_checks_page_one.json b/test_support/basstler_testing/dataset/upstream-review-responses/pull_request_checks_page_one.json
+new file mode 100644
+index 000000000..ade78821e
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/upstream-review-responses/pull_request_checks_page_one.json
+@@ -0,0 +1,39 @@
++{
++  "repository": {
++    "pullRequest": {
++      "number": 513,
++      "title": "[DevTools] Even more scripted and Less agentic stacked PRs maintenance",
++      "url": "https://github.com/example-upstream/example-repo/pull/513",
++      "commits": {
++        "nodes": [
++          {
++            "commit": {
++              "statusCheckRollup": {
++                "state": "FAILURE",
++                "contexts": {
++                  "pageInfo": {"hasNextPage": true, "endCursor": "CHECKS_CURSOR_PAGE_ONE"},
++                  "nodes": [
++                    {
++                      "__typename": "CheckRun",
++                      "name": "test (krrood)",
++                      "conclusion": "SUCCESS",
++                      "detailsUrl": "https://github.com/example-upstream/example-repo/actions/runs/1/job/21"
++                    }
++                  ]
++                }
++              }
++            }
++          }
++        ]
++      },
++      "reviews": {
++        "pageInfo": {"hasNextPage": false, "endCursor": null},
++        "nodes": []
++      },
++      "reviewThreads": {
++        "pageInfo": {"hasNextPage": false, "endCursor": null},
++        "nodes": []
++      }
++    }
++  }
++}
+diff --git a/test_support/basstler_testing/dataset/upstream-review-responses/pull_request_checks_page_two.json b/test_support/basstler_testing/dataset/upstream-review-responses/pull_request_checks_page_two.json
+new file mode 100644
+index 000000000..50d8d8cc4
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/upstream-review-responses/pull_request_checks_page_two.json
+@@ -0,0 +1,39 @@
++{
++  "repository": {
++    "pullRequest": {
++      "number": 513,
++      "title": "[DevTools] Even more scripted and Less agentic stacked PRs maintenance",
++      "url": "https://github.com/example-upstream/example-repo/pull/513",
++      "commits": {
++        "nodes": [
++          {
++            "commit": {
++              "statusCheckRollup": {
++                "state": "FAILURE",
++                "contexts": {
++                  "pageInfo": {"hasNextPage": false, "endCursor": "CHECKS_CURSOR_PAGE_TWO"},
++                  "nodes": [
++                    {
++                      "__typename": "CheckRun",
++                      "name": "test (robokudo)",
++                      "conclusion": "FAILURE",
++                      "detailsUrl": "https://github.com/example-upstream/example-repo/actions/runs/1/job/22"
++                    }
++                  ]
++                }
++              }
++            }
++          }
++        ]
++      },
++      "reviews": {
++        "pageInfo": {"hasNextPage": false, "endCursor": null},
++        "nodes": []
++      },
++      "reviewThreads": {
++        "pageInfo": {"hasNextPage": false, "endCursor": null},
++        "nodes": []
++      }
++    }
++  }
++}
+diff --git a/test_support/basstler_testing/dataset/upstream-review-responses/pull_request_page_one.json b/test_support/basstler_testing/dataset/upstream-review-responses/pull_request_page_one.json
+index 6d03dc5df..8b12bee65 100644
+--- a/test_support/basstler_testing/dataset/upstream-review-responses/pull_request_page_one.json
++++ b/test_support/basstler_testing/dataset/upstream-review-responses/pull_request_page_one.json
+@@ -9,14 +9,15 @@
+           {
+             "commit": {
+               "statusCheckRollup": {
+-                "state": "PENDING",
++                "state": "FAILURE",
+                 "contexts": {
++                  "pageInfo": {"hasNextPage": true, "endCursor": "CHECKS_CURSOR_PAGE_ONE"},
+                   "nodes": [
+                     {
+                       "__typename": "CheckRun",
+                       "name": "test (krrood)",
+-                      "conclusion": null,
+-                      "detailsUrl": "https://github.com/example-upstream/example-repo/actions/runs/1/job/11"
++                      "conclusion": "SUCCESS",
++                      "detailsUrl": "https://github.com/example-upstream/example-repo/actions/runs/1/job/21"
+                     }
+                   ]
+                 }
+diff --git a/test_support/basstler_testing/dataset/upstream-review-responses/pull_request_page_two.json b/test_support/basstler_testing/dataset/upstream-review-responses/pull_request_page_two.json
+index 2603b3db7..980e1885a 100644
+--- a/test_support/basstler_testing/dataset/upstream-review-responses/pull_request_page_two.json
++++ b/test_support/basstler_testing/dataset/upstream-review-responses/pull_request_page_two.json
+@@ -11,13 +11,8 @@
+               "statusCheckRollup": {
+                 "state": "FAILURE",
+                 "contexts": {
++                  "pageInfo": {"hasNextPage": false, "endCursor": "CHECKS_CURSOR_PAGE_TWO"},
+                   "nodes": [
+-                    {
+-                      "__typename": "CheckRun",
+-                      "name": "test (krrood)",
+-                      "conclusion": "SUCCESS",
+-                      "detailsUrl": "https://github.com/example-upstream/example-repo/actions/runs/1/job/21"
+-                    },
+                     {
+                       "__typename": "CheckRun",
+                       "name": "test (robokudo)",
+diff --git a/test_support/basstler_testing/upstream_reviews/replay.py b/test_support/basstler_testing/upstream_reviews/replay.py
+index 29d61e2c4..0aaac2fdc 100644
+--- a/test_support/basstler_testing/upstream_reviews/replay.py
++++ b/test_support/basstler_testing/upstream_reviews/replay.py
+@@ -36,6 +36,8 @@ class RecordedResponse(StrEnum):
+ 
+     PULL_REQUEST_PAGE_ONE = "pull_request_page_one"
+     PULL_REQUEST_PAGE_TWO = "pull_request_page_two"
++    PULL_REQUEST_CHECKS_PAGE_ONE = "pull_request_checks_page_one"
++    PULL_REQUEST_CHECKS_PAGE_TWO = "pull_request_checks_page_two"
+     PULL_REQUEST_WITHOUT_CHECKS = "pull_request_without_checks"
+     BRANCH_PULL_REQUESTS = "branch_pull_requests"
+     BRANCH_PULL_REQUESTS_FOREIGN_OWNER = "branch_pull_requests_foreign_owner"
+
+============================== CHANGE 32
+Name a missing branch in `stack check` instead of reporting a conflict
+
+**What a user saw.** `basstler stack check` printed CONFLICTS for a branch that this
+checkout does not have, or whose parent it does not have, so the user looked for a
+conflict that is not there.
+
+**Cause.** `git merge-tree` exits with the status of a conflict for a reference it
+cannot find (seen with git 2.43), and the report read that status as a conflict.
+
+**Fix.** On that status the report first looks both references up. A missing one gives
+UNKNOWN and is named; only when both exist is it a conflict. Every other status of git
+is reported as before, never as a conflict.
+
+**Tests.** One test checks a branch that was never pushed beside a clean and beside a
+conflicting one, another a branch whose parent is gone. All failed before.
+
+Release label: none, a bug fix.
+
+diff --git a/packages/stack/src/basstler/stack/checkout.py b/packages/stack/src/basstler/stack/checkout.py
+index f33748717..1bfc3f322 100644
+--- a/packages/stack/src/basstler/stack/checkout.py
++++ b/packages/stack/src/basstler/stack/checkout.py
+@@ -286,6 +286,23 @@ class CurrentCheckout:
+ 
+         return is_contained_by
+ 
++    @classmethod
++    def missing_references(cls, *references: str) -> list[str]:
++        """
++        :param references: References to look up.
++        :return: The ones that name no commit here, in the order given.
++        """
++        return [
++            reference
++            for reference in references
++            if not cls.succeeds(
++                GitArgument.REVISION_PARSE,
++                GitOption.VERIFY,
++                GitOption.QUIET,
++                f"{reference}^{{commit}}",
++            )
++        ]
++
+     @classmethod
+     def resolved_on_fork(cls, *, configuration: Configuration, branch: str) -> str:
+         """
+@@ -295,12 +312,7 @@ class CurrentCheckout:
+         :raises UnresolvableReferenceError: If it names none here.
+         """
+         reference = configuration.reference_on_fork(name=branch)
+-        if not cls.succeeds(
+-            GitArgument.REVISION_PARSE,
+-            GitOption.VERIFY,
+-            GitOption.QUIET,
+-            f"{reference}^{{commit}}",
+-        ):
++        if cls.missing_references(reference):
+             raise UnresolvableReferenceError(reference=reference)
+         return reference
+ 
+diff --git a/packages/stack/src/basstler/stack/report.py b/packages/stack/src/basstler/stack/report.py
+index 7385a3a58..923484844 100644
+--- a/packages/stack/src/basstler/stack/report.py
++++ b/packages/stack/src/basstler/stack/report.py
+@@ -185,6 +185,16 @@ class StackReport:
+             match status:
+                 case GitMergeTreeExitCode.SUCCESS:
+                     verdict = f"{MergeVerdict.CLEAN}"
++                case GitMergeTreeExitCode.CONFLICT if (
++                    missing := CurrentCheckout.missing_references(
++                        parent_reference, reference
++                    )
++                ):
++                    # Git 2.43 exits with this status for a missing reference too.
++                    verdict = (
++                        f"{MergeVerdict.UNKNOWN} (reference missing: "
++                        f"{', '.join(missing)})"
++                    )
+                 case GitMergeTreeExitCode.CONFLICT:
+                     verdict = f"{MergeVerdict.CONFLICTS} onto {branch.parent}"
+                 case _:
+diff --git a/packages/stack/tests/stack/test_merge_probe.py b/packages/stack/tests/stack/test_merge_probe.py
+index b36746080..34526b20d 100644
+--- a/packages/stack/tests/stack/test_merge_probe.py
++++ b/packages/stack/tests/stack/test_merge_probe.py
+@@ -8,14 +8,18 @@ from __future__ import annotations
+ import json
+ import subprocess
+ 
++import pytest
++
+ import basstler.stack.__main__
+ from basstler.exit_codes import StackExitCode
+ from basstler.stack.__main__ import Command, CommandOption
+-from basstler.stack.report import MergeVerdict
++from basstler.stack.model import PullRequest
++from basstler.stack.report import MergeVerdict, StackReport
+ 
+ from basstler_testing.constants.stack import RemoteName, StackBranch
+ from basstler_testing.fork_checkout import ForkCheckout
+ from basstler_testing.script_runner import PythonModuleRunner
++from .dataset import StackRepository, build
+ 
+ # %% running the probe
+ 
+@@ -244,3 +248,83 @@ def test_without_a_named_upstream_the_base_is_read_from_the_given_remote(
+     )
+ 
+     assert report["base_location"] == RemoteName.ORIGIN
++
++
++# %% the probe of a whole stack
++
++
++@pytest.mark.parametrize("conflicts", [True, False], ids=["conflicting", "clean"])
++def test_the_stack_check_names_each_branch_with_its_verdict(
++    fork_checkout: ForkCheckout,
++    monkeypatch: pytest.MonkeyPatch,
++    capsys: pytest.CaptureFixture[str],
++    conflicts: bool,
++):
++    """
++    A branch beside the feature that was never pushed is unknown, whatever the feature's
++    own verdict is.
++    """
++    if conflicts:
++        conflicting_feature(fork_checkout)
++    else:
++        fork_checkout.branch_from(
++            name=StackBranch.FEATURE, start_point=StackBranch.BASE
++        )
++    monkeypatch.chdir(fork_checkout.project_root)
++    stack = build(
++        [
++            PullRequest(
++                number=number,
++                head=branch,
++                base=StackBranch.BASE,
++                draft=True,
++                head_repository=StackRepository.FORK.value.full_name,
++            )
++            for number, branch in enumerate(
++                (StackBranch.FEATURE, StackBranch.PARSER), start=1
++            )
++        ]
++    )
++
++    StackReport(stack=stack).print_check()
++
++    verdicts = {
++        line.split()[0]: line.split()[1]
++        for line in capsys.readouterr().out.splitlines()
++        if line.startswith("  ")
++    }
++    assert verdicts == {
++        StackBranch.FEATURE: (
++            MergeVerdict.CONFLICTS if conflicts else MergeVerdict.CLEAN
++        ),
++        StackBranch.PARSER: MergeVerdict.UNKNOWN,
++    }
++
++
++def test_the_stack_check_names_a_parent_that_is_missing(
++    fork_checkout: ForkCheckout,
++    monkeypatch: pytest.MonkeyPatch,
++    capsys: pytest.CaptureFixture[str],
++):
++    """
++    The verdict is unknown, and says which reference to look for.
++    """
++    fork_checkout.branch_from(name=StackBranch.CHILD, start_point=StackBranch.BASE)
++    monkeypatch.chdir(fork_checkout.project_root)
++    stack = build(
++        [
++            PullRequest(
++                number=1,
++                head=StackBranch.CHILD,
++                base=StackBranch.PARENT,
++                draft=True,
++                head_repository=StackRepository.FORK.value.full_name,
++            )
++        ]
++    )
++
++    StackReport(stack=stack).print_check()
++
++    line = capsys.readouterr().out.splitlines()[-1]
++    assert line.split()[:2] == [StackBranch.CHILD, MergeVerdict.UNKNOWN]
++    assert stack.configuration.reference_on_fork(name=StackBranch.PARENT) in line
