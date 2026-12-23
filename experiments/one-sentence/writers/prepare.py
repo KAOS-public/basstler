@@ -1,4 +1,4 @@
-"""Set up the folders of the writers. usage: prepare.py <work folder> chain|tests   prints the prompts into <folder>/PROMPT.md"""
+"""Set up the folders of the writers. usage: prepare.py <work folder> chain|tests [project...]   writes <work>/<stage>/<project>/PROMPT.md"""
 
 import json
 import shutil
@@ -9,6 +9,8 @@ HERE = Path(__file__).resolve().parent
 work, stage = Path(sys.argv[1]), sys.argv[2]
 uses = json.loads((HERE / "use.json").read_text())
 for project, (form, kind) in json.loads((HERE / "kinds.json").read_text()).items():
+    if sys.argv[3:] and project not in sys.argv[3:]:
+        continue
     folder = work / stage / project
     folder.mkdir(parents=True)
     if stage == "tests":
