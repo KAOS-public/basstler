@@ -16,7 +16,7 @@ from cyclopts import App
 from basstler.class_property import classproperty
 from basstler.directory_tree import DirectoryTree
 from basstler.exit_codes import CommandFailure, ExitCode, SizeLimitExitCode
-from basstler.plan.dependencies import ItemReference
+from basstler.plan.dependencies import ItemReference, PlanReference
 from basstler.plan.model import ItemSummaryKey, PlanDocument, PlanItem, PlanManifest
 from basstler.regular_expression import Anchor, CharacterClass, RegularExpression
 from basstler.standard_streams import StandardStreamHandler
@@ -765,8 +765,8 @@ class PlanFiles:
     def release_dependents(self, *, plan: PlanManifest, destination: PlanFiles) -> None:
         """
         Stop every other plan beside *destination* depending on an item of *plan* that
-        has landed, since a landed item is removed from its plan and the entry would
-        no longer resolve.
+        has landed, or on *plan* as a whole once all its items have, since what landed
+        is removed and the entry would no longer resolve.
 
         :param plan: The plan being saved, with its landed items still in it.
         :param destination: Where the plan is saved; its directory's siblings hold the
@@ -776,6 +776,8 @@ class PlanFiles:
             ItemReference(item_identifier=identifier, plan_id=plan.identifier).text
             for identifier in plan.landed_identifiers
         }
+        if plan.landed_identifiers and not plan.without_landed_items().items:
+            landed_references.add(PlanReference(plan_id=plan.identifier).text)
         plans_directory = destination.manifest.parent.parent
         for manifest_path in sorted(plans_directory.glob(f"*/{PlanDocument.MANIFEST}")):
             if manifest_path == destination.manifest:

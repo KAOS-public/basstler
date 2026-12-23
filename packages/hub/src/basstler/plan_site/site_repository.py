@@ -5,8 +5,9 @@ The repository the user owns that builds and serves the plan site.
 from __future__ import annotations
 
 import shlex
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from basstler.git.remote_branch import RemoteBranch
@@ -84,14 +85,24 @@ class SiteRepository(HasRepository):
         :return: The site repository its dispatch workflow starts the build in, else the
             one serving the site its hub file names, ``None`` when it records neither.
         """
-        dispatch_text = notes_branch.read_latest(
-            path=SiteWorkflowLocation.PLAN_SITE_DISPATCH
+        return cls.recorded_in(
+            read_file=lambda path: notes_branch.read_latest(path=path)
         )
+
+    @classmethod
+    def recorded_in(
+        cls, *, read_file: Callable[[Path], str | None]
+    ) -> SiteRepository | None:
+        """
+        :meth:`recorded_on`, for notes read another way.
+
+        :param read_file: Answers the text of a file of the notes branch, ``None`` for a
+            file it does not hold.
+        """
+        dispatch_text = read_file(SiteWorkflowLocation.PLAN_SITE_DISPATCH)
         if dispatch_text is not None:
             return cls.from_dispatch_workflow(workflow_text=dispatch_text)
-        hub = PlanHub.from_yaml(
-            text=notes_branch.read_latest(path=SiteProjectLocation.PLAN_HUB)
-        )
+        hub = PlanHub.from_yaml(text=read_file(SiteProjectLocation.PLAN_HUB))
         if hub is None or hub.site_url is None:
             return None
         return cls.from_site_url(site_url=hub.site_url)

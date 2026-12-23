@@ -346,21 +346,36 @@ class VerdictMarkCheck(ItemCheck):
 @dataclass(frozen=True, kw_only=True)
 class VerdictCheck(ItemCheck):
     """
-    A verdict item depends on at least one experiment.
+    A verdict item depends on at least one experiment, unless its saved copy already
+    names none: an experiment that landed is removed from its plan and from the verdict.
     """
 
     def problems(
         self, *, item: dict[str, Any], item_identifier: str
     ) -> list[ValidationProblem]:
-        depends_on = item.get(ManifestKey.DEPENDS_ON.key) or []
-        if item.get(ManifestKey.VERDICT.key) is not True or not isinstance(
-            depends_on, list
-        ):
+        if not self.lacks_experiment(item=item):
             return []
-        if any(
-            self.validator.names_experiment(entry=entry)
-            for entry in depends_on
-            if isinstance(entry, str)
+        saved = self.validator.of_saved_copy
+        if saved is not None and any(
+            VerdictCheck(validator=saved).lacks_experiment(item=saved_item)
+            for saved_item in saved.items
+            if saved.identifier_of(item=saved_item) == item_identifier
         ):
             return []
         return [VerdictWithoutExperiment(item_identifier=item_identifier)]
+
+    def lacks_experiment(self, *, item: dict[str, Any]) -> bool:
+        """
+        :param item: An item of the validated plan, as loaded.
+        :return: Whether it is a verdict whose ``depends_on`` names no experiment.
+        """
+        depends_on = item.get(ManifestKey.DEPENDS_ON.key) or []
+        return (
+            item.get(ManifestKey.VERDICT.key) is True
+            and isinstance(depends_on, list)
+            and not any(
+                self.validator.names_experiment(entry=entry)
+                for entry in depends_on
+                if isinstance(entry, str)
+            )
+        )

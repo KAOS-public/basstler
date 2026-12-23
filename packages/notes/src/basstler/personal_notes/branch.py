@@ -21,7 +21,7 @@ from basstler.personal_notes.exceptions import (
     NotesPushRejectedError,
     UnsafeNotesPathError,
 )
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.shell_configuration import (
     FetchedBranchReference,
     NotesSourceReference,
@@ -125,23 +125,59 @@ class PersonalNotesBranch:
 
         :return: That remote, ``None`` when no candidate remote has the branch.
         """
+        return next(
+            (
+                remote
+                for remote in self.candidate_remotes()
+                if self.fetch_attempt(remote=remote).succeeded
+            ),
+            None,
+        )
+
+    def fetch_unless_absent(self) -> str | None:
+        """
+        :meth:`fetch_if_present`, except that a remote that cannot say whether it has
+        the branch is an error. A remote name this clone does not configure has none.
+
+        :raises GitCommandFailed: If no remote served the branch and one of them cannot
+            be read, or has the branch and did not serve it.
+        """
+        failures: dict[str, GitCommandResult] = {}
         for remote in self.candidate_remotes():
-            if not self.git.attempt(
-                "fetch",
-                GitOption.QUIET,
-                GitOption.NO_WRITE_FETCH_HEAD,
-                remote,
-                f"+refs/heads/{self.location.branch}:"
-                f"{FetchedBranchReference.PERSONAL_NOTES}",
-            ).succeeded:
+            fetched = self.fetch_attempt(remote=remote)
+            if fetched.succeeded:
+                return remote
+            failures[remote] = fetched
+        for remote, failure in failures.items():
+            if self.git.is_unknown_remote_name(remote=remote):
                 continue
+            if failure.timed_out or self.git.run(
+                "ls-remote", remote, f"refs/heads/{self.location.branch}"
+            ):
+                failure.raise_if_failed()
+        return None
+
+    def fetch_attempt(self, *, remote: str) -> GitCommandResult:
+        """
+        :param remote: One of the candidates.
+        :return: The fetch of the branch from it, into the references
+            :meth:`fetch_if_present` names, whether or not it succeeded.
+        """
+        fetched = self.git.attempt(
+            "fetch",
+            GitOption.QUIET,
+            GitOption.NO_WRITE_FETCH_HEAD,
+            remote,
+            f"+refs/heads/{self.location.branch}:"
+            f"{FetchedBranchReference.PERSONAL_NOTES}",
+        )
+        if fetched.succeeded:
             self.git.attempt(
                 "update-ref",
                 self.source_reference(remote=remote),
                 FetchedBranchReference.PERSONAL_NOTES,
             )
-            return remote
-        return None
+        return fetched
 
     def fetch(self) -> str:
         """

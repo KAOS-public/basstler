@@ -11,8 +11,6 @@ from dataclasses import dataclass, field, replace
 from functools import cached_property
 from pathlib import Path
 
-import yaml
-
 from basstler.class_property import classproperty
 from basstler.github.pull_request_state import LivePullRequests, LiveState
 from basstler.github.repository import PullRequestReference, Repository
@@ -25,7 +23,6 @@ from basstler.plan.model import (
     SetAside,
 )
 from basstler.plan.structure import Item, Plan, PlannedWork
-from basstler.text_file import TextFile
 
 # %% references
 
@@ -698,14 +695,22 @@ class PlanDirectory:
             return None
         if plan_id in self.plans_by_id:
             return self.plans_by_id[plan_id]
+        manifest = self.manifest(plan_id=plan_id)
+        if manifest is None:
+            return None
+        plan = Plan.from_mapping(data=manifest.content)
+        self.plans_by_id[plan_id] = plan
+        return plan
+
+    def manifest(self, *, plan_id: str) -> PlanManifest | None:
+        """
+        :param plan_id: A plan's own ``id``, which is also its directory's name.
+        :return: Its manifest as loaded, or ``None`` if the directory doesn't hold it.
+        """
         manifest_path = self.directory / plan_id / PlanDocument.MANIFEST
         if not manifest_path.is_file():
             return None
-        plan = Plan.from_mapping(
-            data=yaml.safe_load(TextFile(path=manifest_path).read())
-        )
-        self.plans_by_id[plan_id] = plan
-        return plan
+        return PlanManifest.from_file(path=manifest_path)
 
     def every_plan(self) -> list[Plan]:
         """
