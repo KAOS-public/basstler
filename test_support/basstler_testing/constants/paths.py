@@ -1617,6 +1617,12 @@ class FileUriSnippet(PathEnumeration):
     Two file URLs built by putting a path after ``file://``.
     """
 
+    BUILT_IN_OTHER_WAYS = DIRECTORY / "built-in-other-ways.py"
+    """
+    File URLs built by adding a path after ``file://``, and by putting one after a
+    slash of its own.
+    """
+
     OTHER_URLS = DIRECTORY / "other-urls.py"
     """
     A URL from :meth:`pathlib.PurePath.as_uri`, a web URL, a file URL with more text

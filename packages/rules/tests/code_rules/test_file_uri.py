@@ -26,6 +26,18 @@ def test_a_path_put_after_the_file_scheme_is_reported():
     ]
 
 
+def test_a_path_put_after_the_file_scheme_in_another_way_is_reported():
+    """
+    How the string is put together makes no difference to the URL it gives.
+    """
+    snippet = MarkedSnippet(path=FileUriSnippet.BUILT_IN_OTHER_WAYS)
+    assert snippet.reported_code(checker=FileUriChecker()) == [
+        'added = "file://" + str(repository)',
+        'page_added = "file://" + repository.as_posix() + "/page.html"',
+        'with_root = f"file:///{repository}"',
+    ]
+
+
 def test_other_urls_are_not_reported():
     """
     URLs that are anything but ``file://`` and one unconverted path are left alone.

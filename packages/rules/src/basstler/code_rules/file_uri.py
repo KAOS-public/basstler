@@ -7,15 +7,19 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import PurePath
 from typing import override
 
 import libcst
+from libcst import matchers
 
 from basstler.class_property import classproperty
+from basstler.code_modification.patterns import CodePattern
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.specification import Specification
 from basstler.code_modification.symbolic_expression import SymbolicExpression
+from basstler.code_modification.syntax import ExpressionSyntax
 from basstler.code_rules.plain_interpolation import PlainInterpolation
 from basstler.code_rules.fixes import (
     BehaviourDeclaration,
@@ -29,18 +33,118 @@ FILE_SCHEME = "file://"
 The text a file URL starts with.
 """
 
+
+class FileSchemeText(StrEnum):
+    """
+    The texts a path is put after to make it a file URL.
+    """
+
+    SCHEME = FILE_SCHEME
+    """
+    The scheme alone, as a path that starts with a slash follows it.
+    """
+
+    SCHEME_AND_ROOT = f"{FILE_SCHEME}/"
+    """
+    The scheme and a slash, as a Windows path follows it.
+    """
+
+
+# %% the patterns
+
+
+class PathAsText(CodePattern):
+    """
+    A path turned into text; the path is saved as :attr:`saved_path_name`.
+
+        >>> PathAsText.sources_in(source="str(path); path.as_posix(); path.as_uri()")
+        ['str(path)', 'path.as_posix()']
+    """
+
+    @classproperty
+    def saved_path_name(cls) -> str:
+        """
+        The name the path is saved under when the pattern matches.
+        """
+        return "path"
+
+    @classproperty
+    def matcher(cls) -> matchers.OneOf:
+        path = matchers.SaveMatchedNode(matchers.DoNotCare(), cls.saved_path_name)
+        return matchers.OneOf(
+            matchers.Call(
+                func=matchers.Name(str.__name__),
+                args=[matchers.Arg(value=path, keyword=None, star="")],
+            ),
+            matchers.Call(
+                func=matchers.Attribute(
+                    value=path, attr=matchers.Name(PurePath.as_posix.__name__)
+                ),
+                args=[],
+            ),
+        )
+
+
+class PathAfterScheme(CodePattern):
+    """
+    A string built of a :class:`FileSchemeText` followed by nothing but one path; the
+    path is saved as :attr:`saved_path_name`.
+
+        >>> PathAfterScheme.sources_in(source="f'file://{path}'; f'file://{path}/page.html'")
+        ["f'file://{path}'"]
+        >>> PathAfterScheme.sources_in(source="'file://' + path; 'https://' + host")
+        ["'file://' + path"]
+    """
+
+    @classproperty
+    def saved_path_name(cls) -> str:
+        """
+        The name the path is saved under when the pattern matches.
+        """
+        return "path"
+
+    @classproperty
+    def matcher(cls) -> matchers.OneOf:
+        path = matchers.SaveMatchedNode(matchers.DoNotCare(), cls.saved_path_name)
+        return matchers.OneOf(
+            matchers.FormattedString(
+                parts=[
+                    matchers.FormattedStringText(
+                        value=matchers.MatchIfTrue(
+                            lambda text: text in tuple(FileSchemeText)
+                        )
+                    ),
+                    matchers.AllOf(
+                        PlainInterpolation.matcher,
+                        matchers.FormattedStringExpression(expression=path),
+                    ),
+                ]
+            ),
+            matchers.BinaryOperation(
+                left=matchers.MatchIfTrue(
+                    lambda expression: (
+                        ExpressionSyntax(expression=expression).literal_text
+                        in tuple(FileSchemeText)
+                    )
+                ),
+                operator=matchers.Add(),
+                right=path,
+            ),
+        )
+
+
 # %% the places
 
 
 @dataclass(frozen=True, kw_only=True)
 class PathAfterFileScheme(Specification):
     """
-    A formatted string that is :data:`FILE_SCHEME` followed by nothing but one path.
+    A string that is a :class:`FileSchemeText` followed by nothing but one path.
     """
 
-    node: libcst.FormattedString
+    node: libcst.BaseExpression
     """
-    The formatted string.
+    The expression building the string.
     """
 
     path: libcst.BaseExpression
@@ -54,7 +158,7 @@ class PathAfterFileScheme(Specification):
 
 class AsUriFix(CodeFix[PathAfterFileScheme]):
     """
-    Replaces the formatted string with a call of :meth:`pathlib.PurePath.as_uri` on its
+    Replaces the string with a call of :meth:`pathlib.PurePath.as_uri` on its
     path.
     """
 
@@ -77,8 +181,8 @@ class AsUriFix(CodeFix[PathAfterFileScheme]):
 @dataclass(frozen=True, kw_only=True)
 class FileUriChecker(FixableChecker[PathAfterFileScheme]):
     """
-    Finds formatted strings that put one path after :data:`FILE_SCHEME`, leaving out
-    those concatenated with another literal, where no call can take their place.
+    Finds strings that put one path after a :class:`FileSchemeText`, leaving out
+    f-strings concatenated with another literal, where no call can take their place.
     """
 
     @classproperty
@@ -103,31 +207,15 @@ class FileUriChecker(FixableChecker[PathAfterFileScheme]):
             if isinstance(node, libcst.ConcatenatedString)
             for part in (node.left, node.right)
         }
-        for node, location in module.positions.items():
-            if not isinstance(node, libcst.FormattedString) or node in concatenated:
+        for occurrence in PathAfterScheme.found_in(module=module):
+            if occurrence.node in concatenated:
                 continue
-            path = self.path_after_scheme(formatted=node)
-            if path is not None:
-                yield PathAfterFileScheme(location=location, node=node, path=path)
-
-    @staticmethod
-    def path_after_scheme(
-        *,
-        formatted: libcst.FormattedString,
-    ) -> libcst.BaseExpression | None:
-        """
-        :return: The expression *formatted* puts after :data:`FILE_SCHEME`, ``None``
-            unless that expression, unconverted and unformatted, is all that follows.
-        """
-        if len(formatted.parts) != 2:
-            return None
-        scheme, replacement = formatted.parts
-        if not isinstance(scheme, libcst.FormattedStringText) or scheme.value != (
-            FILE_SCHEME
-        ):
-            return None
-        if not PlainInterpolation.matches(node=replacement):
-            return None
-        return libcst.ensure_type(
-            replacement, libcst.FormattedStringExpression
-        ).expression
+            path = PathAfterScheme.captures(node=occurrence.node)[
+                PathAfterScheme.saved_path_name
+            ]
+            as_text = PathAsText.captures(node=path)
+            yield PathAfterFileScheme(
+                location=occurrence.location,
+                node=occurrence.node,
+                path=path if as_text is None else as_text[PathAsText.saved_path_name],
+            )
