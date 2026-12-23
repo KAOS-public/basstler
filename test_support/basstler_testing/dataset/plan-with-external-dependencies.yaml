@@ -1,0 +1,25 @@
+id: received-plan
+schema_version: 1
+title: "A plan taken over from someone else"
+default_repository: example/project
+waves:
+  - id: only
+    name: "Only"
+tracks:
+  - id: core
+    name: "Core"
+    wave: only
+items:
+  - id: received-item
+    title: "Work resting on a plan that was not handed over"
+    track: core
+    depends_on: []
+    status: not started
+    external_dependencies:
+      - reference: sender-plan/groundwork
+        title: "Groundwork"
+        status: in progress
+        plan_description: "The sender's own plan."
+        branch: sender/groundwork
+        notes: |
+          What the sender recorded about the groundwork.

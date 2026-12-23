@@ -8,6 +8,7 @@ from basstler_testing.fixtures import (
     package_environment_of_the_suite,
     python3_directory,
 )
+from basstler_testing.notes_fixtures import git_calls, notes_repository
 from basstler_testing.repository_fixtures import (
     scratch_repository,
 )
@@ -15,6 +16,8 @@ from basstler_testing.repository_fixtures import (
 # %% the fixtures pytest finds here
 
 __all__ = [
+    "git_calls",
+    "notes_repository",
     "package_environment_of_the_suite",
     "python3_directory",
     "scratch_repository",

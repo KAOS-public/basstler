@@ -45,6 +45,11 @@ class ScriptRunner(ABC):
     Variables every run of this runner sets, ahead of what a single call sets.
     """
 
+    standard_input: str | None = None
+    """
+    What every run reads on standard input, this process's own when ``None``.
+    """
+
     @property
     @abstractmethod
     def command(self) -> tuple[str, ...]:
@@ -76,6 +81,7 @@ class ScriptRunner(ABC):
         return subprocess.run(
             [*self.command, *arguments],
             cwd=self.project_root,
+            input=self.standard_input,
             capture_output=True,
             encoding="utf-8",
             env=self.environment(overrides=environment_overrides),
