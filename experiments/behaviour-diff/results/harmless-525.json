@@ -1,0 +1,492 @@
+{
+ "title": "harmless-525",
+ "base": "3bd828f66d1bb9abaaa635cd3ba794660efd18c6",
+ "head": "eb89746d21b3bfdc258accb6ca241d39eb0600e0",
+ "seconds": {
+  "making four copies": 24.2,
+  "finding tests": 0.0,
+  "running the tests on both commits": 7.4,
+  "comparing and replaying": 2.7
+ },
+ "tests": [
+  "packages/core/tests/playbook/test_session_start.py::test_every_row_s_line_starts_in_the_same_column",
+  "packages/core/tests/playbook/test_session_start.py::test_what_a_step_lists_stands_below_its_row_s_line",
+  "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks",
+  "packages/core/tests/playbook/test_session_start.py::test_a_failure_s_row_shows_no_credential",
+  "packages/core/tests/playbook/test_session_start.py::test_the_checks_run_at_the_same_time",
+  "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked",
+  "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+  "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+  "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there",
+  "packages/core/tests/playbook/test_session_start.py::test_a_check_not_answering_by_the_deadline_is_reported_not_checked",
+  "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check"
+ ],
+ "lines_run": {
+  "packages/core/src/basstler/playbook/session_start.py::SummaryRow.rendered": {
+   "packages/core/tests/playbook/test_session_start.py::test_every_row_s_line_starts_in_the_same_column": [
+    164,
+    165
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_what_a_step_lists_stands_below_its_row_s_line": [
+    164,
+    165
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check": [
+    164,
+    165
+   ]
+  },
+  "packages/core/src/basstler/playbook/session_start.py::StepReport.__post_init__": {
+   "packages/core/tests/playbook/test_session_start.py::test_what_a_step_lists_stands_below_its_row_s_line": [
+    92,
+    93
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks": [
+    92,
+    93
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_checks_run_at_the_same_time": [
+    92,
+    93
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked": [
+    92,
+    93,
+    94
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked": [
+    92,
+    93,
+    94
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on": [
+    92,
+    93
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there": [
+    92,
+    93
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_check_not_answering_by_the_deadline_is_reported_not_checked": [
+    92,
+    93
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check": [
+    92,
+    93
+   ]
+  },
+  "packages/core/src/basstler/playbook/session_start.py::StepRun.row": {
+   "packages/core/tests/playbook/test_session_start.py::test_what_a_step_lists_stands_below_its_row_s_line": [
+    205,
+    207,
+    208,
+    210,
+    211
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks": [
+    205,
+    207,
+    208,
+    210,
+    211
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_checks_run_at_the_same_time": [
+    205,
+    207,
+    208,
+    210,
+    211
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked": [
+    205,
+    207,
+    208,
+    209
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked": [
+    205,
+    207,
+    208,
+    209
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on": [
+    205,
+    207,
+    208,
+    209,
+    210,
+    211
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there": [
+    205,
+    206
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_check_not_answering_by_the_deadline_is_reported_not_checked": [
+    205,
+    206,
+    207,
+    208,
+    210,
+    211
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check": [
+    205,
+    206,
+    207,
+    208,
+    210,
+    211
+   ]
+  },
+  "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_failure": {
+   "packages/core/tests/playbook/test_session_start.py::test_a_failure_s_row_shows_no_credential": [
+    175,
+    176,
+    177,
+    178,
+    180
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked": [
+    175,
+    176,
+    177,
+    178,
+    180
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked": [
+    175,
+    176,
+    177,
+    178,
+    180
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on": [
+    175,
+    176,
+    177,
+    178,
+    180
+   ]
+  },
+  "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_lateness": {
+   "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there": [
+    157
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_check_not_answering_by_the_deadline_is_reported_not_checked": [
+    157
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check": [
+    157
+   ]
+  }
+ },
+ "unchanged": [
+  "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_lateness"
+ ],
+ "functions": [
+  {
+   "name": "packages/core/src/basstler/playbook/session_start.py::StepReport.__post_init__",
+   "verdict": "same on every call",
+   "same_calls": 15,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 15,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 10,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 10,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 10,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 60,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  },
+  {
+   "name": "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+   "verdict": "same on every call",
+   "same_calls": 16,
+   "same_calls_running_the_change": 13,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 16,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 13,
+     "running_the_change": 13,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "it holds a value whose content cannot be read: _thread:RLock": 9,
+      "it holds a value whose content cannot be read: _thread:lock": 4
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -2,7 +2,7 @@",
+    "         if not self.answer.done():",
+    "             return SummaryRow.from_lateness(self.step.summary_label, deadline_seconds)",
+    "-        error = self.answer.exception()",
+    "-        if error is not None:",
+    "-            return SummaryRow.from_failure(self.step.summary_label, error)",
+    "-        report = self.answer.result()",
+    "-        return SummaryRow(self.step.summary_label, report.line, report.details)",
+    "+        error_renamed = self.answer.exception()",
+    "+        if error_renamed is not None:",
+    "+            return SummaryRow.from_failure(self.step.summary_label, error_renamed)",
+    "+        report_renamed = self.answer.result()",
+    "+        return SummaryRow(self.step.summary_label, report_renamed.line, report_renamed.details)"
+   ]
+  },
+  {
+   "name": "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_failure",
+   "verdict": "same on every call",
+   "same_calls": 7,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 7,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 4,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 4,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 4,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 59,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  },
+  {
+   "name": "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_lateness",
+   "verdict": "same on every call",
+   "same_calls": 10,
+   "same_calls_running_the_change": 10,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 10,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 4,
+     "running_the_change": 10,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 4,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 4,
+     "running_the_change": 4,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 29,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 29,
+     "running_the_change": 29,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,6 +1,3 @@",
+    "     @classmethod",
+    "     def from_lateness(cls, summary_label: str, deadline_seconds: float) -> SummaryRow:",
+    "-        return cls(",
+    "-            summary_label,",
+    "-            f\"{NOT_CHECKED_PREFIX}no answer within {deadline_seconds:g} s\",",
+    "-        )",
+    "+        return cls(summary_label, f'{NOT_CHECKED_PREFIX}no answer within {deadline_seconds:g} s')"
+   ]
+  },
+  {
+   "name": "packages/core/src/basstler/playbook/session_start.py::SummaryRow.rendered",
+   "verdict": "same on every call",
+   "same_calls": 12,
+   "same_calls_running_the_change": 12,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 12,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 8,
+     "running_the_change": 12,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 8,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 8,
+     "running_the_change": 8,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 60,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,4 +1,4 @@",
+    "     @property",
+    "     def rendered(self) -> str:",
+    "-        row = f\"  {self.summary_label + ':':<{SUMMARY_LABEL_WIDTH}} {self.line}\"",
+    "-        return \"\\n\".join((row, *(f\"    {detail}\" for detail in self.details)))",
+    "+        row_renamed = f\"  {self.summary_label + ':':<{SUMMARY_LABEL_WIDTH}} {self.line}\"",
+    "+        return \"\\n\".join((row_renamed, *(f\"    {detail_renamed}\" for detail_renamed in self.details)))"
+   ]
+  }
+ ],
+ "total_seconds": 35.3,
+ "load_before": [
+  7.142578125,
+  6.13818359375,
+  7.8203125
+ ],
+ "load_after": [
+  8.626953125,
+  6.666015625,
+  7.93701171875
+ ],
+ "processes": 1,
+ "kinds": {
+  "packages/core/src/basstler/playbook/session_start.py::StepReport.__post_init__": "reformatted",
+  "packages/core/src/basstler/playbook/session_start.py::StepRun.row": "renamed inside",
+  "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_failure": "moved",
+  "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_lateness": "reformatted",
+  "packages/core/src/basstler/playbook/session_start.py::SummaryRow.rendered": "renamed inside"
+ }
+}

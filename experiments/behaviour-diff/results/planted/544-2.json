@@ -1,0 +1,184 @@
+{
+ "pull_request": 544,
+ "commit": "3e2447fa5760e2591186ec0953596b21fcac9052",
+ "function": "packages/notes/src/basstler/personal_notes/branch.py::PersonalNotesBranch.fetch_if_present",
+ "kind": "statement removed",
+ "line": 138,
+ "before": "self.git.attempt(\n                \"update-ref\",\n                self.source_reference(remote=remote),\n                FetchedBranchReference.PERSONAL_NOTES,\n            )",
+ "after": "pass",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/notes/src/basstler/personal_notes/branch.py::PersonalNotesBranch.fetch_if_present",
+  "verdict": "does something else",
+  "same_calls": 1,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/notes/tests/personal_notes/test_branch.py::test_fetching_reports_the_configured_remote",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "PersonalNotesBranch(location=PersonalNotesLocation(remote=\"<temporary folder>/test_fetching_reports_the_conf0/personal-notes.git\", branch=\"claude/personal-notes\", notes_path=\".claude/personal/notes.md\"), git=GitCommandRunner(working_directory=<temporary folder\u2026 (65 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"update-ref\", \"refs/basstler/personal-notes-source/configured\", \"refs/basstler/personal-notes\"], \"directory\": <temporary folder>/test_fetching_reports_the_conf0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/notes/tests/personal_notes/test_branch.py::test_writing_unchanged_content_pushes_nothing",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "PersonalNotesBranch(location=PersonalNotesLocation(remote=\"<temporary folder>/test_writing_unchanged_content0/personal-notes.git\", branch=\"claude/personal-notes\", notes_path=\".claude/personal/notes.md\"), git=GitCommandRunner(working_directory=<temporary folder\u2026 (65 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"update-ref\", \"refs/basstler/personal-notes-source/configured\", \"refs/basstler/personal-notes\"], \"directory\": <temporary folder>/test_writing_unchanged_content0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/notes/tests/personal_notes/test_branch.py::test_a_remote_refusing_the_connection_after_the_fetch_still_served_the_branch",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "PersonalNotesBranch(location=PersonalNotesLocation(remote=\"<temporary folder>/test_a_remote_refusing_the_con0/personal-notes.git\", branch=\"claude/personal-notes\", notes_path=\".claude/personal/notes.md\"), git=GitCommandRunner(working_directory=<temporary folder\u2026 (65 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"update-ref\", \"refs/basstler/personal-notes-source/configured\", \"refs/basstler/personal-notes\"], \"directory\": <temporary folder>/test_a_remote_refusing_the_con0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/notes/tests/personal_notes/test_branch.py::test_fetching_falls_back_to_the_current_branchs_upstream",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "PersonalNotesBranch(location=PersonalNotesLocation(remote=\"<temporary folder>/test_fetching_falls_back_to_th0/empty.git\", branch=\"claude/personal-notes\", notes_path=\".claude/personal/notes.md\"), git=GitCommandRunner(working_directory=<temporary folder>/test_fe\u2026 (56 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"update-ref\", \"refs/basstler/personal-notes-source/upstream/fork\", \"refs/basstler/personal-notes\"], \"directory\": <temporary folder>/test_fetching_falls_back_to_th0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/notes/tests/personal_notes/test_branch.py::test_the_serving_remote_is_the_one_the_branch_was_fetched_from[True]",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "PersonalNotesBranch(location=PersonalNotesLocation(remote=\"<temporary folder>/test_the_serving_remote_is_the0/personal-notes.git\", branch=\"claude/personal-notes\", notes_path=\".claude/personal/notes.md\"), git=GitCommandRunner(working_directory=<temporary folder\u2026 (65 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"update-ref\", \"refs/basstler/personal-notes-source/configured\", \"refs/basstler/personal-notes\"], \"directory\": <temporary folder>/test_the_serving_remote_is_the0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/notes/tests/personal_notes/test_branch.py::test_writing_leaves_no_worktree_behind",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "PersonalNotesBranch(location=PersonalNotesLocation(remote=\"<temporary folder>/test_writing_leaves_no_worktre0/personal-notes.git\", branch=\"claude/personal-notes\", notes_path=\".claude/personal/notes.md\"), git=GitCommandRunner(working_directory=<temporary folder\u2026 (65 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"update-ref\", \"refs/basstler/personal-notes-source/configured\", \"refs/basstler/personal-notes\"], \"directory\": <temporary folder>/test_writing_leaves_no_worktre0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 9,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 1,
+     "different": 9,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 1,
+    "running_the_change": 9,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "refused: subprocess.Popen": 11
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -10,9 +10,5 @@",
+   "             ).succeeded:",
+   "                 continue",
+   "-            self.git.attempt(",
+   "-                \"update-ref\",",
+   "-                self.source_reference(remote=remote),",
+   "-                FetchedBranchReference.PERSONAL_NOTES,",
+   "-            )",
+   "+            pass",
+   "             return remote",
+   "         return None"
+  ]
+ },
+ "total_seconds": 42.8
+}

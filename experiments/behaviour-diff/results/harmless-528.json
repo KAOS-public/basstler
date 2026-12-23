@@ -1,0 +1,646 @@
+{
+ "title": "harmless-528",
+ "base": "c6cea071e34bbdb6db6409305b3358ab0edc8930",
+ "head": "2990d48fd8366e23df687bd4fa987fad444f8c22",
+ "seconds": {
+  "making four copies": 30.1,
+  "finding tests": 0.0,
+  "running the tests on both commits": 25.9,
+  "comparing and replaying": 15.6
+ },
+ "tests": [
+  "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_offers_no_model_picker_for_an_item_whose_difficulty_was_never_judged",
+  "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_lists_every_scales_choice_for_the_items_difficulty[design]",
+  "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_lists_every_scales_choice_for_the_items_difficulty[routine]",
+  "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_preselects_the_choice_of_the_owners_scale_on_the_action_button[standard-not started]",
+  "packages/hub/tests/plan_site/test_plan_page_actions.py::test_no_action_for_an_item_of_a_handed_over_plan[not started]",
+  "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_preselects_the_choice_of_the_owners_scale_on_the_action_button[max-in progress]",
+  "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_preselects_the_choice_of_the_owners_scale_on_the_action_button[standard-in progress]",
+  "packages/hub/tests/plan_site/test_plan_page_actions.py::test_no_pending_start_for_an_item_of_a_handed_over_plan",
+  "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_preselects_the_choice_of_the_owners_scale_on_the_action_button[max-not started]",
+  "packages/hub/tests/plan_site/test_plan_page_actions.py::test_no_action_for_an_item_of_a_handed_over_plan[deferred]",
+  "packages/hub/tests/plan_site/test_plan_page_actions.py::test_action_is_resolve_for_a_blocked_item",
+  "packages/hub/tests/plan_site/test_plan_page_actions.py::test_action_none_for_a_not_started_item_when_dependency_is_still_a_draft"
+ ],
+ "lines_run": {
+  "packages/hub/src/basstler/plan_site/item_classifier.py::ItemClassifier._classify_pull_request": {
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_offers_no_model_picker_for_an_item_whose_difficulty_was_never_judged": [
+    107,
+    109,
+    110,
+    112,
+    114,
+    115,
+    118
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_lists_every_scales_choice_for_the_items_difficulty[design]": [
+    107,
+    109,
+    110,
+    112,
+    114,
+    115,
+    118
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_lists_every_scales_choice_for_the_items_difficulty[routine]": [
+    107,
+    109,
+    110,
+    112,
+    114,
+    115,
+    118
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_preselects_the_choice_of_the_owners_scale_on_the_action_button[standard-not started]": [
+    107,
+    109,
+    110,
+    112,
+    114,
+    115,
+    118
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_no_action_for_an_item_of_a_handed_over_plan[not started]": [
+    107,
+    109,
+    110,
+    112,
+    114,
+    115,
+    118
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_preselects_the_choice_of_the_owners_scale_on_the_action_button[max-in progress]": [
+    107,
+    109,
+    110,
+    112,
+    114,
+    115,
+    118
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_preselects_the_choice_of_the_owners_scale_on_the_action_button[standard-in progress]": [
+    107,
+    109,
+    110,
+    112,
+    114,
+    115,
+    118
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_no_pending_start_for_an_item_of_a_handed_over_plan": [
+    107,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    118
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_preselects_the_choice_of_the_owners_scale_on_the_action_button[max-not started]": [
+    107,
+    109,
+    110,
+    112,
+    114,
+    115,
+    118
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_no_action_for_an_item_of_a_handed_over_plan[deferred]": [
+    107,
+    109,
+    110,
+    112,
+    114,
+    115,
+    118
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_action_is_resolve_for_a_blocked_item": [
+    107,
+    109,
+    110,
+    112,
+    114,
+    115,
+    118
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_action_none_for_a_not_started_item_when_dependency_is_still_a_draft": [
+    107,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    118
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/item_classifier.py::ItemClassifier._promotion_for": {
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_offers_no_model_picker_for_an_item_whose_difficulty_was_never_judged": [
+    126,
+    128,
+    129,
+    131,
+    132,
+    133
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_lists_every_scales_choice_for_the_items_difficulty[design]": [
+    126,
+    128,
+    129,
+    131,
+    132,
+    133
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_lists_every_scales_choice_for_the_items_difficulty[routine]": [
+    126,
+    128,
+    129,
+    131,
+    132,
+    133
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_preselects_the_choice_of_the_owners_scale_on_the_action_button[standard-not started]": [
+    126,
+    128,
+    129,
+    131,
+    132,
+    133
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_no_action_for_an_item_of_a_handed_over_plan[not started]": [
+    126,
+    127
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_preselects_the_choice_of_the_owners_scale_on_the_action_button[max-in progress]": [
+    126,
+    128,
+    129,
+    131,
+    132,
+    133
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_preselects_the_choice_of_the_owners_scale_on_the_action_button[standard-in progress]": [
+    126,
+    128,
+    129,
+    131,
+    132,
+    133
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_no_pending_start_for_an_item_of_a_handed_over_plan": [
+    126,
+    127
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_preselects_the_choice_of_the_owners_scale_on_the_action_button[max-not started]": [
+    126,
+    128,
+    129,
+    131,
+    132,
+    133
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_no_action_for_an_item_of_a_handed_over_plan[deferred]": [
+    126,
+    127
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_action_is_resolve_for_a_blocked_item": [
+    126,
+    128,
+    129,
+    131,
+    132,
+    133
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_action_none_for_a_not_started_item_when_dependency_is_still_a_draft": [
+    126,
+    128,
+    129,
+    131,
+    132,
+    133
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/plan_overview.py::NextSteps.of_plan": {
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_offers_no_model_picker_for_an_item_whose_difficulty_was_never_judged": [
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    53,
+    54,
+    55,
+    56,
+    62,
+    63,
+    64,
+    65
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_lists_every_scales_choice_for_the_items_difficulty[design]": [
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    53,
+    54,
+    55,
+    56,
+    62,
+    63,
+    64,
+    65
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_lists_every_scales_choice_for_the_items_difficulty[routine]": [
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    53,
+    54,
+    55,
+    56,
+    62,
+    63,
+    64,
+    65
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_preselects_the_choice_of_the_owners_scale_on_the_action_button[standard-not started]": [
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    53,
+    54,
+    55,
+    56,
+    62,
+    63,
+    64,
+    65
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_no_action_for_an_item_of_a_handed_over_plan[not started]": [
+    46,
+    47,
+    49,
+    53,
+    55,
+    62,
+    63,
+    64,
+    65
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_preselects_the_choice_of_the_owners_scale_on_the_action_button[max-in progress]": [
+    46,
+    47,
+    48,
+    49,
+    50,
+    53,
+    54,
+    55,
+    56,
+    62,
+    63,
+    64,
+    65
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_preselects_the_choice_of_the_owners_scale_on_the_action_button[standard-in progress]": [
+    46,
+    47,
+    48,
+    49,
+    50,
+    53,
+    54,
+    55,
+    56,
+    62,
+    63,
+    64,
+    65
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_no_pending_start_for_an_item_of_a_handed_over_plan": [
+    46,
+    47,
+    49,
+    53,
+    55,
+    62,
+    63,
+    64,
+    65
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_render_preselects_the_choice_of_the_owners_scale_on_the_action_button[max-not started]": [
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    53,
+    54,
+    55,
+    56,
+    62,
+    63,
+    64,
+    65
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_no_action_for_an_item_of_a_handed_over_plan[deferred]": [
+    46,
+    47,
+    49,
+    53,
+    55,
+    62,
+    63,
+    64,
+    65
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_action_is_resolve_for_a_blocked_item": [
+    46,
+    47,
+    48,
+    49,
+    50,
+    53,
+    54,
+    55,
+    56,
+    57,
+    59,
+    62,
+    63,
+    64,
+    65
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_actions.py::test_action_none_for_a_not_started_item_when_dependency_is_still_a_draft": [
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    53,
+    54,
+    55,
+    56,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    69
+   ]
+  }
+ },
+ "unchanged": [
+  "packages/hub/src/basstler/plan_site/item_classifier.py::ItemClassifier._classify_pull_request"
+ ],
+ "functions": [
+  {
+   "name": "packages/hub/src/basstler/plan_site/item_classifier.py::ItemClassifier._classify_pull_request",
+   "verdict": "same on every call",
+   "same_calls": 14,
+   "same_calls_running_the_change": 14,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 14,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 12,
+     "running_the_change": 14,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 12,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 12,
+     "running_the_change": 12,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 60,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -4,21 +4,10 @@",
+    "         item.pull_request_record = self._pull_request_record_of(item)",
+    "         if item.pull_request_number is not None:",
+    "-            item.pull_request_reference = PullRequestReference(",
+    "-                self.plan.repository_of(item), item.pull_request_number",
+    "-            )",
+    "+            item.pull_request_reference = PullRequestReference(self.plan.repository_of(item), item.pull_request_number)",
+    "         if item.pull_request_record is not None:",
+    "             item.upstream_pull_request_url = item.pull_request_record.upstream_link",
+    "-        item.drift_description = (",
+    "-            None",
+    "-            if self.plan.handover_record is not None",
+    "-            else self._drift_description_of(item)",
+    "-        )",
+    "+        item.drift_description = None if self.plan.handover_record is not None else self._drift_description_of(item)",
+    "         if item.live_state is LiveState.REPOSITORY_UNREADABLE:",
+    "             repository = self.plan.repository_of(item)",
+    "-            item.access_warning = self.access_warning_of(",
+    "-                repository, self.live_pull_requests.read_failures[repository]",
+    "-            )",
+    "-        item.needs_review = (",
+    "-            item.live_state is LiveState.OPEN_DRAFT",
+    "-            and self.plan.set_aside_of(item) is None",
+    "-        )",
+    "+            item.access_warning = self.access_warning_of(repository, self.live_pull_requests.read_failures[repository])",
+    "+        item.needs_review = item.live_state is LiveState.OPEN_DRAFT and self.plan.set_aside_of(item) is None"
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/item_classifier.py::ItemClassifier._promotion_for",
+   "verdict": "same on every call",
+   "same_calls": 14,
+   "same_calls_running_the_change": 10,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 14,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 12,
+     "running_the_change": 10,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 12,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 12,
+     "running_the_change": 8,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 59,
+     "running_the_change": 34,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -2,24 +2,24 @@",
+    "         if self.plan.handover_record is not None:",
+    "             return None",
+    "-        lineage = self.live_pull_requests.fork_lineages.get(",
+    "+        lineage_renamed = self.live_pull_requests.fork_lineages.get(",
+    "             self.plan.repository_of(item).full_name",
+    "         )",
+    "-        record = item.pull_request_record",
+    "-        if lineage is None or record is None or not item.has_open_pull_request:",
+    "+        record_renamed = item.pull_request_record",
+    "+        if lineage_renamed is None or record_renamed is None or not item.has_open_pull_request:",
+    "             return None",
+    "-        blockers = self._readiness_of(item, record, lineage).blockers",
+    "-        fork = self.plan.repository_of(item)",
+    "-        link = PromotionLink.for_target(",
+    "+        blockers_renamed = self._readiness_of(item, record_renamed, lineage_renamed).blockers",
+    "+        fork_renamed = self.plan.repository_of(item)",
+    "+        link_renamed = PromotionLink.for_target(",
+    "             PromotionTarget(",
+    "                 upstream_base=Branch(",
+    "-                    lineage.upstream_repository, lineage.upstream_default_branch",
+    "+                    lineage_renamed.upstream_repository, lineage_renamed.upstream_default_branch",
+    "                 ),",
+    "-                fork=fork,",
+    "+                fork=fork_renamed,",
+    "             ),",
+    "             item.branch,",
+    "-            record.title or item.title,",
+    "+            record_renamed.title or item.title,",
+    "             PromotionSummary().upstream_description(",
+    "-                fork.pull_request_url(item.pull_request_number)",
+    "+                fork_renamed.pull_request_url(item.pull_request_number)",
+    "             ),",
+    "         )",
+    "-        return PromotionButton(lineage.upstream_repository, link.url, blockers)",
+    "+        return PromotionButton(lineage_renamed.upstream_repository, link_renamed.url, blockers_renamed)"
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/plan_overview.py::NextSteps.of_plan",
+   "verdict": "same on every call",
+   "same_calls": 12,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 12,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 10,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 5,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 5,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "does something else outside its test": 5
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 60,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  }
+ ],
+ "total_seconds": 92.5,
+ "load_before": [
+  10.46142578125,
+  10.115234375,
+  9.1611328125
+ ],
+ "load_after": [
+  9.36376953125,
+  10.02587890625,
+  9.23046875
+ ],
+ "processes": 1,
+ "kinds": {
+  "packages/hub/src/basstler/plan_site/item_classifier.py::ItemClassifier._classify_pull_request": "reformatted",
+  "packages/hub/src/basstler/plan_site/item_classifier.py::ItemClassifier._promotion_for": "renamed inside",
+  "packages/hub/src/basstler/plan_site/plan_overview.py::NextSteps.of_plan": "moved"
+ }
+}

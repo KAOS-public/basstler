@@ -1,0 +1,438 @@
+{
+ "pull_request": 545,
+ "commit": "00191ad8817c9a64f0121d6175a5fec4675f3de8",
+ "function": "packages/plan/src/basstler/plan/model.py::PlanManifest.from_yaml",
+ "kind": "and swapped with or",
+ "line": 1161,
+ "before": "yaml.safe_load(\n                NamedTextStream(text=text, path=path or PurePath(PlanDocument.MANIFEST))\n            )\n            or {}",
+ "after": "(yaml.safe_load(NamedTextStream(text=text, path=path or PurePath(PlanDocument.MANIFEST))) and {})",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/plan/src/basstler/plan/model.py::PlanManifest.from_yaml",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/plan/tests/plan/test_manifest_tools.py::test_item_summary_holds_the_one_item_and_the_plan_header",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "PlanManifest"
+     },
+     {
+      "name": "text",
+      "text": "\"schema_version: 1\\nid: limits-plan\\ntitle: Limits Plan\\ndescription: A plan with one landed item and two that build on it.\\ndefault_repository: owner/repo\\ntracking_issue: 7\\nwaves:\\n- id: wave-1\\n  name: Wave 1\\ntracks:\\n- id: track-1\\n  name: Track 1\\n  wav\u2026 (769 more characters)"
+     },
+     {
+      "name": "path",
+      "text": "DatasetLocation.PLAN_WITH_LANDED_ITEMS"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result content.schema_version",
+      "before": "1",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.id",
+      "before": "\"limits-plan\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.title",
+      "before": "\"Limits Plan\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.description",
+      "before": "\"A plan with one landed item and two that build on it.\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.default_repository",
+      "before": "\"owner/repo\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.tracking_issue",
+      "before": "7",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.waves",
+      "before": "[{\"id\": \"wave-1\", \"name\": \"Wave 1\"}]",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.tracks",
+      "before": "[{\"id\": \"track-1\", \"name\": \"Track 1\", \"wave\": \"wave-1\"}]",
+      "after": "nothing"
+     }
+    ],
+    "alike": 4
+   },
+   {
+    "source": "A",
+    "test": "packages/plan/tests/plan/test_manifest_tools.py::test_a_save_refuses_a_new_item_without_a_difficulty",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "PlanManifest"
+     },
+     {
+      "name": "text",
+      "text": "\"default_repository: owner/repo\\ndescription: A plan.\\nid: test-plan\\nitems:\\n- branch: old\\n  id: old\\n  kind: feature\\n  status: not started\\n  title: OLD\\n  track: track-1\\nschema_version: 1\\ntitle: Test Plan\\ntracks:\\n- id: track-1\\n  name: Track 1\\n  wave\u2026 (49 more characters)"
+     },
+     {
+      "name": "path",
+      "text": "<temporary folder>/test_a_save_refuses_a_new_item0/plans/test-plan/plan.yaml"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result content.default_repository",
+      "before": "\"owner/repo\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.description",
+      "before": "\"A plan.\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.id",
+      "before": "\"test-plan\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.items",
+      "before": "[{\"branch\": \"old\", \"id\": \"old\", \"kind\": \"feature\", \"status\": \"not started\", \"title\": \"OLD\", \"track\": \"track-1\"}]",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.schema_version",
+      "before": "1",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.title",
+      "before": "\"Test Plan\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.tracks",
+      "before": "[{\"id\": \"track-1\", \"name\": \"Track 1\", \"wave\": \"wave-1\"}]",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.waves",
+      "before": "[{\"id\": \"wave-1\", \"name\": \"Wave 1\"}]",
+      "after": "nothing"
+     }
+    ],
+    "alike": 2
+   },
+   {
+    "source": "A",
+    "test": "packages/plan/tests/plan/test_manifest_tools.py::test_a_plan_saved_from_its_own_repository_is_accepted",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "PlanManifest"
+     },
+     {
+      "name": "text",
+      "text": "\"schema_version: 1\\nid: test-plan\\ntitle: Test Plan\\ndescription: A plan.\\ndefault_repository: owner/repo\\nwaves:\\n  - id: wave-1\\n    name: Wave 1\\ntracks:\\n  - id: track-1\\n    name: Track 1\\n    wave: wave-1\\nitems:\\n  - id: a\\n    title: Item A\\n    branch\u2026 (107 more characters)"
+     },
+     {
+      "name": "path",
+      "text": "<checkout>/test_support/basstler_testing/dataset/plan.yaml"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result content.schema_version",
+      "before": "1",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.id",
+      "before": "\"test-plan\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.title",
+      "before": "\"Test Plan\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.description",
+      "before": "\"A plan.\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.default_repository",
+      "before": "\"owner/repo\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.waves",
+      "before": "[{\"id\": \"wave-1\", \"name\": \"Wave 1\"}]",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.tracks",
+      "before": "[{\"id\": \"track-1\", \"name\": \"Track 1\", \"wave\": \"wave-1\"}]",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.items",
+      "before": "[{\"id\": \"a\", \"title\": \"Item A\", \"branch\": \"item-a-branch\", \"track\": \"track-1\", \"status\": \"not_started\", \"difficulty\": \"routine\", \"kind\": \"feature\"}]",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/plan/tests/plan/test_manifest_tools.py::test_validation_refuses_a_reference_to_a_plan_the_directory_lacks",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "PlanManifest"
+     },
+     {
+      "name": "text",
+      "text": "\"schema_version: 1\\nid: experiment-plan\\ntitle: The Experiment Plan\\ndescription: A plan marked as an experiment, so a verdict has a whole plan to depend on.\\ndefault_repository: other/owner-repo\\nexperiment:\\n- Does stacking a verdict on a whole plan read bet\u2026 (531 more characters)"
+     },
+     {
+      "name": "path",
+      "text": "<checkout>/test_support/basstler_testing/dataset/plans/experiment-plan/plan.yaml"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result content.schema_version",
+      "before": "1",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.id",
+      "before": "\"experiment-plan\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.title",
+      "before": "\"The Experiment Plan\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.description",
+      "before": "\"A plan marked as an experiment, so a verdict has a whole plan to depend on.\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.default_repository",
+      "before": "\"other/owner-repo\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.experiment",
+      "before": "[\"Does stacking a verdict on a whole plan read better than on its items?\"]",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.waves",
+      "before": "[{\"id\": \"wave-1\", \"name\": \"Wave One\"}]",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.tracks",
+      "before": "[{\"id\": \"track-1\", \"name\": \"Track One\", \"wave\": \"wave-1\"}]",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/plan/tests/plan/test_manifest_tools.py::test_validation_refuses_a_reference_to_a_plan_the_directory_lacks",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "PlanManifest"
+     },
+     {
+      "name": "text",
+      "text": "\"schema_version: 1\\nid: other-plan\\ntitle: The Other Plan\\ndescription: A second manifest, so a cross-plan reference has something real to resolve against.\\ndefault_repository: other/owner-repo\\nwaves:\\n- id: wave-1\\n  name: Wave One\\ntracks:\\n- id: track-1\\n \u2026 (971 more characters)"
+     },
+     {
+      "name": "path",
+      "text": "<checkout>/test_support/basstler_testing/dataset/plans/other-plan/plan.yaml"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result content.schema_version",
+      "before": "1",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.id",
+      "before": "\"other-plan\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.title",
+      "before": "\"The Other Plan\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.description",
+      "before": "\"A second manifest, so a cross-plan reference has something real to resolve against.\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.default_repository",
+      "before": "\"other/owner-repo\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.waves",
+      "before": "[{\"id\": \"wave-1\", \"name\": \"Wave One\"}]",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.tracks",
+      "before": "[{\"id\": \"track-1\", \"name\": \"Track One\", \"wave\": \"wave-1\"}]",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.items",
+      "before": "[{\"id\": \"foreign-ready\", \"title\": \"A foreign item whose pull request is out of draft\", \"branch\": \"foreign-ready\", \"pull_request_number\": 91, \"track\": \"track-1\", \"status\": \"in_progress\", \"difficulty\": \"routine\"}, {\"id\": \"foreign-draft\", \"title\": \"A foreign item whose pull request is still a draft\", \"\u2026 (691 more characters)",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_build_site.py::test_from_directory_leaves_an_item_without_a_difficulty_without_one",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "PlanManifest"
+     },
+     {
+      "name": "text",
+      "text": "\"schema_version: 1\\nid: second-plan\\ntitle: Second Plan\\ndescription: A plan with no pull requests of its own, whose one item depends on an item of the first plan.\\ndefault_repository: owner/repo\\nwaves:\\n- id: wave-1\\n  name: Wave 1\\ntracks:\\n- id: track-1\\n \u2026 (219 more characters)"
+     },
+     {
+      "name": "path",
+      "text": "<checkout>/test_support/basstler_testing/dataset/site-plans/second-plan/plan.yaml"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result content.schema_version",
+      "before": "1",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.id",
+      "before": "\"second-plan\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.title",
+      "before": "\"Second Plan\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.description",
+      "before": "\"A plan with no pull requests of its own, whose one item depends on an item of the first plan.\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.default_repository",
+      "before": "\"owner/repo\"",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.waves",
+      "before": "[{\"id\": \"wave-1\", \"name\": \"Wave 1\"}]",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.tracks",
+      "before": "[{\"id\": \"track-1\", \"name\": \"Track 1\", \"wave\": \"wave-1\"}]",
+      "after": "nothing"
+     },
+     {
+      "part": "result content.items",
+      "before": "[{\"id\": \"unstarted-item\", \"title\": \"Unstarted Item\", \"branch\": \"unstarted-item\", \"track\": \"track-1\", \"status\": \"not started\", \"difficulty\": \"routine\", \"depends_on\": [1 items]}]",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 13,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 11,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 11,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 8,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 8,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 5,
+     "different": 55,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 5,
+    "running_the_change": 60,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -2,7 +2,4 @@",
+   "     def from_yaml(cls, *, text: str, path: PurePath | None = None) -> PlanManifest:",
+   "         return cls(",
+   "-            content=yaml.safe_load(",
+   "-                NamedTextStream(text=text, path=path or PurePath(PlanDocument.MANIFEST))",
+   "-            )",
+   "-            or {}",
+   "+            content=(yaml.safe_load(NamedTextStream(text=text, path=path or PurePath(PlanDocument.MANIFEST))) and {})",
+   "         )"
+  ]
+ },
+ "total_seconds": 95.2
+}

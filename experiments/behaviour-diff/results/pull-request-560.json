@@ -1,0 +1,89 @@
+{
+ "title": "Behaviour diff of #560",
+ "base": "e586fcf49c4d2cd0b73c9add36da50b861d3b2f2",
+ "head": "f5622eafe2d728d18bdaadb458cf2bca61564c58",
+ "seconds": {
+  "making four copies": 13.5,
+  "finding tests": 0.9,
+  "running the tests on both commits": 0.0,
+  "comparing and replaying": 0.6
+ },
+ "tests": [],
+ "lines_run": {},
+ "unchanged": [],
+ "functions": [
+  {
+   "name": "scripts/format_docstrings.py::_format_file",
+   "verdict": "no call to compare",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -8,5 +8,8 @@",
+    "         if not _run_ruff_format(scratch_path):",
+    "             return FileFormattingOutcome(",
+    "-                path, original_content, original_content, False",
+    "+                path=path,",
+    "+                original_content=original_content,",
+    "+                final_content=original_content,",
+    "+                docstrings_reformatted=False,",
+    "             )",
+    "         formatter_only_content = scratch_path.read_text(encoding=\"utf-8\")"
+   ]
+  }
+ ],
+ "total_seconds": 19.9,
+ "load_before": [
+  3.650390625,
+  5.3818359375,
+  7.67919921875
+ ],
+ "load_after": [
+  5.9326171875,
+  5.7939453125,
+  7.7666015625
+ ],
+ "processes": 1
+}

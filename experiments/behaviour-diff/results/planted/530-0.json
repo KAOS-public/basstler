@@ -1,0 +1,150 @@
+{
+ "pull_request": 530,
+ "commit": "9d16bda66fe8d029bde19b207c8be950c4db3456",
+ "function": "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.point_notes_remote",
+ "kind": "statement removed",
+ "line": 330,
+ "before": "GitCommandRunner(self.project_root).run(\n            \"config\", PersonalNotesSetting.REMOTE.git_config_key, self.request.remote\n        )",
+ "after": "pass",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.point_notes_remote",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/basstler/tests/test_messages_without_credentials.py::test_a_notes_remote_git_would_not_record_is_named_without_its_credential",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "PersonalNotesSetup(project_root=<temporary folder>/test_a_notes_remote_git_would_0, environment={}, request=SetupRequest(remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\", identity=None, starter_notes=False, create_labels=False), github=No\u2026 (56 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "raised GitCommandFailed(args=(\"git config claude.personalNotesRemote https://***@github.com/owner/notes failed with 128: fatal: not in a git directory\\nSuggestion: run `git config claude.personalNotesRemote https://github.com/owner/notes` in the checkout to see why git refused it\"), print_stack_trace=True,\u2026 (197 more characters)",
+      "after": "returned None"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"config\", \"claude.personalNotesRemote\", \"https://user:a-token-of-no-known-shape@github.com/owner/notes\"], \"directory\": <temporary folder>/test_a_notes_remote_git_would_0}",
+      "after": "printed: \"Notes remote set to 'https://***@github.com/owner/notes'.\\n\""
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/basstler/tests/test_messages_without_credentials.py::test_the_notes_setup_names_the_remote_without_its_credential",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "PersonalNotesSetup(project_root=<temporary folder>/test_the_notes_setup_names_the0, environment={}, request=SetupRequest(remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\", identity=None, starter_notes=False, create_labels=False), github=No\u2026 (56 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"config\", \"claude.personalNotesRemote\", \"https://user:a-token-of-no-known-shape@github.com/owner/notes\"], \"directory\": <temporary folder>/test_the_notes_setup_names_the0}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/basstler/tests/setup/test_personal_notes.py::test_leaves_a_new_notes_file_empty_without_starter_notes",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "PersonalNotesSetup(project_root=<temporary folder>/test_leaves_a_new_notes_file_e0/project, environment={\"PATH\": \"<environment>/bin:<machine>:/nix/var/nix/profiles/default/bin:<machine>:<machine> (1372 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"config\", \"claude.personalNotesRemote\", \"<temporary folder>/test_leaves_a_new_notes_file_e0/personal-notes.git\"], \"directory\": <temporary folder>/test_leaves_a_new_notes_file_e0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/basstler/tests/setup/test_personal_notes.py::test_completes_a_full_setup",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "PersonalNotesSetup(project_root=<temporary folder>/test_completes_a_full_setup0/project, environment={\"PATH\": \"<environment>/bin:<machine>:/nix/var/nix/profiles/default/bin:<machine>:<machine>:\u2026 (1316 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"config\", \"claude.personalNotesRemote\", \"<temporary folder>/test_completes_a_full_setup0/personal-notes.git\"], \"directory\": <temporary folder>/test_completes_a_full_setup0/project}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 4,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 4,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 4,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "refused: subprocess.Popen": 6
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -1,6 +1,4 @@",
+   "     def point_notes_remote(self) -> None:",
+   "-        GitCommandRunner(self.project_root).run(",
+   "-            \"config\", PersonalNotesSetting.REMOTE.git_config_key, self.request.remote",
+   "-        )",
+   "+        pass",
+   "         logger.info(",
+   "             CredentialRedaction.from_environment().redacted("
+  ]
+ },
+ "total_seconds": 189.3
+}

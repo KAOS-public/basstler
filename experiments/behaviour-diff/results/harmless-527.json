@@ -1,0 +1,1357 @@
+{
+ "title": "harmless-527",
+ "base": "f9e9fa1b29ca643f95d7e3ce93cffa42b1624bba",
+ "head": "d82304f8e3a91e883942503fa3fadadd1ea90ab0",
+ "seconds": {
+  "making four copies": 16.6,
+  "finding tests": 0.0,
+  "running the tests on both commits": 256.1,
+  "comparing and replaying": 45.2
+ },
+ "tests": [
+  "packages/git/tests/git/test_command_failure.py::test_the_message_shows_no_credential_of_a_remote_given_as_a_url",
+  "packages/recommender/tests/recommender/test_priority_policy.py::test_a_policy_naming_a_repository_without_its_owner_is_refused",
+  "packages/github/tests/github/test_repository.py::test_a_refused_remote_url_is_named_without_its_credential",
+  "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[ls-remote]",
+  "packages/git/tests/git/test_command_failure.py::test_a_failed_local_command_suggests_running_it_to_see_why",
+  "packages/github/tests/github/test_wire_form.py::test_a_repository_named_without_its_owner_cannot_be_read",
+  "packages/git/tests/git/test_command_failure.py::test_the_suggested_command_runs_with_the_reader_s_own_login",
+  "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[fetch]",
+  "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[push]",
+  "packages/git/tests/git/test_command_failure.py::test_the_message_names_the_command_its_status_and_what_git_said_then_the_suggestion",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_read_that_raises_is_raised_not_turned_into_a_pass",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py::test_a_fork_without_the_action_is_sent_no_refresh",
+  "packages/reviews/tests/upstream_reviews/test_action.py::test_a_request_to_a_fork_without_the_action_is_refused",
+  "packages/notes/tests/personal_notes/test_branch.py::test_fetching_a_missing_branch_names_every_remote_tried",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py::test_refreshing_a_fork_without_the_mirror_says_how_to_install_it",
+  "packages/git/tests/git/test_remote_branch.py::test_listing_the_paths_of_a_missing_commit_fails",
+  "packages/git/tests/git/test_remote_branch.py::test_a_missing_branch_is_not_fetched_without_a_warning",
+  "packages/stack/tests/maintenance/test_upstream_read_route.py::test_a_pass_reading_through_the_action_asks_the_fork_s_action_branch",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py::test_an_action_installed_before_the_mirror_is_sent_no_refresh",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_notes_remote_off_github_cannot_be_checked",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py::test_a_refresh_no_run_started_for_is_given_up_on_after_twenty_seconds",
+  "packages/notes/tests/personal_notes/test_progress_notes.py::test_pruning_against_an_unreadable_remote_removes_nothing",
+  "packages/hub/tests/plan_site/test_publication.py::test_a_site_repository_git_cannot_reach_is_not_left_to_the_user_to_create",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py::test_the_run_started_for_the_refresh_is_found",
+  "packages/git/tests/git/test_remote_branch.py::test_a_reachable_branch_is_fetched_to_its_tip",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py::test_a_refresh_leaves_the_action_branch_as_installed",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py::test_each_pull_request_is_refreshed_once_on_a_branch_of_its_own",
+  "packages/git/tests/git/test_remote_branch.py::test_a_fetch_that_fails_is_warned_about_where_the_branch_is_only_wanted_if_reachable",
+  "packages/git/tests/git/test_remote_branch.py::test_a_fetch_that_fails_is_raised",
+  "packages/basstler/tests/setup/test_personal_notes.py::test_completes_a_full_setup",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py::test_never_moves_the_checked_out_branch_but_says_how_far_behind_it_is"
+ ],
+ "lines_run": {
+  "packages/core/src/basstler/exceptions.py::ExternalCallFailed.error_message": {
+   "packages/git/tests/git/test_command_failure.py::test_the_message_shows_no_credential_of_a_remote_given_as_a_url": [
+    95
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[ls-remote]": [
+    95
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_local_command_suggests_running_it_to_see_why": [
+    95
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_the_suggested_command_runs_with_the_reader_s_own_login": [
+    95
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[fetch]": [
+    95
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[push]": [
+    95
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_the_message_names_the_command_its_status_and_what_git_said_then_the_suggestion": [
+    95
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_listing_the_paths_of_a_missing_commit_fails": [
+    95
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_a_fetch_that_fails_is_raised": [
+    95
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_a_site_repository_git_cannot_reach_is_not_left_to_the_user_to_create": [
+    95
+   ]
+  },
+  "packages/git/src/basstler/git/commands.py::GitCommandFailed.call": {
+   "packages/git/tests/git/test_command_failure.py::test_the_message_shows_no_credential_of_a_remote_given_as_a_url": [
+    134
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[ls-remote]": [
+    134
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_local_command_suggests_running_it_to_see_why": [
+    134
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_the_suggested_command_runs_with_the_reader_s_own_login": [
+    134
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[fetch]": [
+    134
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[push]": [
+    134
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_the_message_names_the_command_its_status_and_what_git_said_then_the_suggestion": [
+    134
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_listing_the_paths_of_a_missing_commit_fails": [
+    134
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_a_fetch_that_fails_is_raised": [
+    134
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_a_site_repository_git_cannot_reach_is_not_left_to_the_user_to_create": [
+    134
+   ]
+  },
+  "packages/git/src/basstler/git/commands.py::GitCommandFailed.suggest_correction": {
+   "packages/git/tests/git/test_command_failure.py::test_the_message_shows_no_credential_of_a_remote_given_as_a_url": [
+    138,
+    139,
+    141,
+    142,
+    143,
+    144
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[ls-remote]": [
+    138,
+    139,
+    141,
+    142,
+    143,
+    144
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_local_command_suggests_running_it_to_see_why": [
+    138,
+    139,
+    141,
+    142,
+    143,
+    144,
+    146
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_the_suggested_command_runs_with_the_reader_s_own_login": [
+    138,
+    139,
+    141,
+    142,
+    143,
+    144
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[fetch]": [
+    138,
+    139,
+    141,
+    142,
+    143,
+    144
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[push]": [
+    138,
+    139,
+    141,
+    142,
+    143,
+    144
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_the_message_names_the_command_its_status_and_what_git_said_then_the_suggestion": [
+    138,
+    139,
+    141,
+    142,
+    143,
+    144
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_listing_the_paths_of_a_missing_commit_fails": [
+    138,
+    139,
+    141,
+    146
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_a_fetch_that_fails_is_raised": [
+    138,
+    139,
+    141,
+    142,
+    143,
+    144
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_a_site_repository_git_cannot_reach_is_not_left_to_the_user_to_create": [
+    138,
+    139,
+    141,
+    142,
+    143,
+    144
+   ]
+  },
+  "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.fetch_if_reachable": {
+   "packages/git/tests/git/test_remote_branch.py::test_a_missing_branch_is_not_fetched_without_a_warning": [
+    82,
+    83
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_a_reachable_branch_is_fetched_to_its_tip": [
+    82,
+    84,
+    85,
+    93
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_a_fetch_that_fails_is_warned_about_where_the_branch_is_only_wanted_if_reachable": [
+    82,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    92
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_a_fork_without_the_action_is_sent_no_refresh": [
+    82,
+    83
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_refreshing_a_fork_without_the_mirror_says_how_to_install_it": [
+    82,
+    83
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_an_action_installed_before_the_mirror_is_sent_no_refresh": [
+    82,
+    84,
+    85,
+    93
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_a_refresh_no_run_started_for_is_given_up_on_after_twenty_seconds": [
+    82,
+    84,
+    85,
+    93
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_the_run_started_for_the_refresh_is_found": [
+    82,
+    84,
+    85,
+    93
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_a_refresh_leaves_the_action_branch_as_installed": [
+    82,
+    84,
+    85,
+    93
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_each_pull_request_is_refreshed_once_on_a_branch_of_its_own": [
+    82,
+    84,
+    85,
+    93
+   ]
+  },
+  "packages/github/src/basstler/github/repository.py::MalformedRepositoryError.__str__": {
+   "packages/recommender/tests/recommender/test_priority_policy.py::test_a_policy_naming_a_repository_without_its_owner_is_refused": [
+    108
+   ],
+   "packages/github/tests/github/test_repository.py::test_a_refused_remote_url_is_named_without_its_credential": [
+    108
+   ],
+   "packages/github/tests/github/test_wire_form.py::test_a_repository_named_without_its_owner_cannot_be_read": [
+    108
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/exceptions.py::NotesRepositoryUnresolvedError.error_message": {
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_read_that_raises_is_raised_not_turned_into_a_pass": [
+    47,
+    48
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_notes_remote_off_github_cannot_be_checked": [
+    47,
+    48
+   ]
+  },
+  "packages/reviews/src/basstler/upstream_reviews/exceptions.py::ActionNotInstalled.error_message": {
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_a_request_to_a_fork_without_the_action_is_refused": [
+    110,
+    111
+   ],
+   "packages/stack/tests/maintenance/test_upstream_read_route.py::test_a_pass_reading_through_the_action_asks_the_fork_s_action_branch": [
+    110,
+    111
+   ]
+  },
+  "packages/reviews/src/basstler/upstream_reviews/exceptions.py::MirrorNotInstalled.error_message": {
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_refreshing_a_fork_without_the_mirror_says_how_to_install_it": [
+    207
+   ]
+  },
+  "packages/notes/src/basstler/personal_notes/exceptions.py::NotesBranchMissingError.error_message": {
+   "packages/notes/tests/personal_notes/test_branch.py::test_fetching_a_missing_branch_names_every_remote_tried": [
+    35
+   ]
+  },
+  "packages/notes/src/basstler/personal_notes/progress_notes.py::UnreadableRemoteError.reason": {
+   "packages/notes/tests/personal_notes/test_progress_notes.py::test_pruning_against_an_unreadable_remote_removes_nothing": [
+    186,
+    187
+   ]
+  },
+  "packages/notes/src/basstler/personal_notes/progress_notes.py::UnreadableRemoteError.suggest_correction": {
+   "packages/notes/tests/personal_notes/test_progress_notes.py::test_pruning_against_an_unreadable_remote_removes_nothing": [
+    183
+   ]
+  },
+  "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchReport.render": {
+   "packages/stack/tests/maintenance/test_default_branch_sync.py::test_never_moves_the_checked_out_branch_but_says_how_far_behind_it_is": [
+    227,
+    228,
+    229
+   ]
+  },
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.verify_notes_remote_access": {
+   "packages/basstler/tests/setup/test_personal_notes.py::test_completes_a_full_setup": [
+    300,
+    301,
+    302
+   ]
+  },
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.point_notes_remote": {
+   "packages/basstler/tests/setup/test_personal_notes.py::test_completes_a_full_setup": [
+    319,
+    320
+   ]
+  }
+ },
+ "unchanged": [
+  "packages/core/src/basstler/exceptions.py::ExternalCallFailed.error_message",
+  "packages/git/src/basstler/git/commands.py::GitCommandFailed.call",
+  "packages/github/src/basstler/github/repository.py::MalformedRepositoryError.__str__",
+  "packages/notes/src/basstler/personal_notes/exceptions.py::NotesBranchMissingError.error_message",
+  "packages/notes/src/basstler/personal_notes/progress_notes.py::UnreadableRemoteError.suggest_correction",
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.point_notes_remote",
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.verify_notes_remote_access",
+  "packages/plan/src/basstler/plan/exceptions.py::OriginNamesNoRepository.error_message",
+  "packages/plan/src/basstler/plan/item_bootstrap/exceptions.py::BranchAlreadyPublishedError.error_message",
+  "packages/reviews/src/basstler/upstream_reviews/exceptions.py::MirrorNotInstalled.error_message"
+ ],
+ "functions": [
+  {
+   "name": "packages/core/src/basstler/exceptions.py::ExternalCallFailed.error_message",
+   "verdict": "same on every call",
+   "same_calls": 11,
+   "same_calls_running_the_change": 11,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 11,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 10,
+     "running_the_change": 11,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 8,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 8,
+     "running_the_change": 8,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "does something else outside its test": 2
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 59,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,4 +1,2 @@",
+    "     def error_message(self) -> str:",
+    "-        return CredentialRedaction.from_environment().redacted(",
+    "-            f\"{self.call} failed with {self.status}: {self.detail}\"",
+    "-        )",
+    "+        return CredentialRedaction.from_environment().redacted(f'{self.call} failed with {self.status}: {self.detail}')"
+   ]
+  },
+  {
+   "name": "packages/git/src/basstler/git/commands.py::GitCommandFailed.call",
+   "verdict": "same on every call",
+   "same_calls": 17,
+   "same_calls_running_the_change": 17,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 17,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 15,
+     "running_the_change": 17,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 14,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 14,
+     "running_the_change": 14,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "does something else outside its test": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 60,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,5 +1,3 @@",
+    "     @property",
+    "     def call(self) -> str:",
+    "-        return CredentialRedaction.from_environment().redacted(",
+    "-            f\"git {' '.join(self.arguments)}\"",
+    "-        )",
+    "+        return CredentialRedaction.from_environment().redacted(f\"git {' '.join(self.arguments)}\")"
+   ]
+  },
+  {
+   "name": "packages/git/src/basstler/git/commands.py::GitCommandFailed.suggest_correction",
+   "verdict": "same on every call",
+   "same_calls": 22,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 22,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 16,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 15,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 15,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "does something else outside its test": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 59,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  },
+  {
+   "name": "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.fetch_if_reachable",
+   "verdict": "same on every call",
+   "same_calls": 10,
+   "same_calls_running_the_change": 7,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 10,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 10,
+     "running_the_change": 7,
+     "hidden_as_noise": 5,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 10
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -2,10 +2,10 @@",
+    "         if not self.exists():",
+    "             return None",
+    "-        fetched = self.fetch_attempt()",
+    "-        if not fetched.succeeded:",
+    "+        fetched_renamed = self.fetch_attempt()",
+    "+        if not fetched_renamed.succeeded:",
+    "             logger.warning(",
+    "                 CredentialRedaction.from_environment().redacted(",
+    "                     f\"could not fetch {self.name} from {self.repository.location}: \"",
+    "-                    f\"{fetched.error_output}\"",
+    "+                    f\"{fetched_renamed.error_output}\"",
+    "                 )",
+    "             )"
+   ]
+  },
+  {
+   "name": "packages/github/src/basstler/github/repository.py::MalformedRepositoryError.__str__",
+   "verdict": "same on every call",
+   "same_calls": 6,
+   "same_calls_running_the_change": 6,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 6,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 3,
+     "running_the_change": 6,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 3,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 3,
+     "running_the_change": 3,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 57,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 57,
+     "running_the_change": 57,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,4 +1,2 @@",
+    "     def __str__(self) -> str:",
+    "-        return CredentialRedaction.from_environment().redacted(",
+    "-            f\"expected a repository as 'owner/name', got {self.text!r}\"",
+    "-        )",
+    "+        return CredentialRedaction.from_environment().redacted(f\"expected a repository as 'owner/name', got {self.text!r}\")"
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/exceptions.py::NotesRepositoryUnresolvedError.error_message",
+   "verdict": "same on every call",
+   "same_calls": 5,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 5,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 1,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 20,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 20,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  },
+  {
+   "name": "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.verify_notes_remote_access",
+   "verdict": "same on every call",
+   "same_calls": 3,
+   "same_calls_running_the_change": 3,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 1,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 1,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 3,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 3,
+     "running_the_change": 3,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 60,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,11 +1,5 @@",
+    "     def verify_notes_remote_access(self, initial_report: SetupReport) -> None:",
+    "         if self.github is None:",
+    "-            logger.info(",
+    "-                CredentialRedaction.from_environment().redacted(",
+    "-                    f\"Did not verify who owns '{self.request.remote}': it names no GitHub \"",
+    "-                    f\"repository, or no GitHub token is set. Continuing, since \"",
+    "-                    f\"{SetupOption.REMOTE} named it.\"",
+    "-                )",
+    "-            )",
+    "+            logger.info(CredentialRedaction.from_environment().redacted(f\"Did not verify who owns '{self.request.remote}': it names no GitHub repository, or no GitHub token is set. Continuing, since {SetupOption.REMOTE} named it.\"))",
+    "             return",
+    "         repository = self.github.repository",
+    "@@ -19,6 +13,3 @@",
+    "         if notes_branch is not CheckStatus.OK or access is not PermissionLevel.WRITE:",
+    "             raise ForeignNotesRemoteError(repository, login)",
+    "-        logger.info(",
+    "-            f\"'{repository.full_name}' is owned by '{repository.owner}'; '{login}' \"",
+    "-            f\"may push to it and joins its notes branch.\"",
+    "-        )",
+    "+        logger.info(f\"'{repository.full_name}' is owned by '{repository.owner}'; '{login}' may push to it and joins its notes branch.\")"
+   ]
+  },
+  {
+   "name": "packages/notes/src/basstler/personal_notes/exceptions.py::NotesBranchMissingError.error_message",
+   "verdict": "same, but on one or two calls",
+   "same_calls": 1,
+   "same_calls_running_the_change": 1,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 1,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 1,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "does something else outside its test": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,5 +1,2 @@",
+    "     def error_message(self) -> str:",
+    "-        return CredentialRedaction.from_environment().redacted(",
+    "-            f\"branch '{self.branch}' doesn't exist yet (tried: \"",
+    "-            f\"{', '.join(self.attempted_remotes)})\"",
+    "-        )",
+    "+        return CredentialRedaction.from_environment().redacted(f\"branch '{self.branch}' doesn't exist yet (tried: {', '.join(self.attempted_remotes)})\")"
+   ]
+  },
+  {
+   "name": "packages/notes/src/basstler/personal_notes/progress_notes.py::UnreadableRemoteError.reason",
+   "verdict": "same, but on one or two calls",
+   "same_calls": 1,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 1,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 1,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 10,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 10,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  },
+  {
+   "name": "packages/notes/src/basstler/personal_notes/progress_notes.py::UnreadableRemoteError.suggest_correction",
+   "verdict": "same, but on one or two calls",
+   "same_calls": 1,
+   "same_calls_running_the_change": 1,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 1,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 1,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 1,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 1,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 10,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 10,
+     "running_the_change": 10,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,5 +1,2 @@",
+    "     def suggest_correction(self) -> str:",
+    "-        return CredentialRedaction.from_environment().redacted(",
+    "-            f\"Make sure remote {self.remote!r} names a GitHub repository, then save \"",
+    "-            \"again.\"",
+    "-        )",
+    "+        return CredentialRedaction.from_environment().redacted(f'Make sure remote {self.remote!r} names a GitHub repository, then save again.')"
+   ]
+  },
+  {
+   "name": "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.point_notes_remote",
+   "verdict": "same, but on one or two calls",
+   "same_calls": 1,
+   "same_calls_running_the_change": 1,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 1,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 1,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 3
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,16 +1,3 @@",
+    "     def point_notes_remote(self) -> None:",
+    "-        subprocess.run(",
+    "-            [",
+    "-                \"git\",",
+    "-                \"config\",",
+    "-                PersonalNotesSetting.REMOTE.git_config_key,",
+    "-                self.request.remote,",
+    "-            ],",
+    "-            cwd=self.project_root,",
+    "-            check=True,",
+    "-        )",
+    "-        logger.info(",
+    "-            CredentialRedaction.from_environment().redacted(",
+    "-                f\"Notes remote set to '{self.request.remote}'.\"",
+    "-            )",
+    "-        )",
+    "+        subprocess.run(['git', 'config', PersonalNotesSetting.REMOTE.git_config_key, self.request.remote], cwd=self.project_root, check=True)",
+    "+        logger.info(CredentialRedaction.from_environment().redacted(f\"Notes remote set to '{self.request.remote}'.\"))"
+   ]
+  },
+  {
+   "name": "packages/reviews/src/basstler/upstream_reviews/exceptions.py::ActionNotInstalled.error_message",
+   "verdict": "same, but on one or two calls",
+   "same_calls": 2,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 2,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 1,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 20,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 20,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  },
+  {
+   "name": "packages/reviews/src/basstler/upstream_reviews/exceptions.py::MirrorNotInstalled.error_message",
+   "verdict": "same, but on one or two calls",
+   "same_calls": 1,
+   "same_calls_running_the_change": 1,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 1,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 1,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 1,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 1,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 20,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 20,
+     "running_the_change": 20,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,5 +1,2 @@",
+    "     def error_message(self) -> str:",
+    "-        return CredentialRedaction.from_environment().redacted(",
+    "-            f\"'{self.remote}' has no {ActionBranch.NAME} branch carrying \"",
+    "-            f\"{ActionFile.MIRROR_WORKFLOW.file_name}\"",
+    "-        )",
+    "+        return CredentialRedaction.from_environment().redacted(f\"'{self.remote}' has no {ActionBranch.NAME} branch carrying {ActionFile.MIRROR_WORKFLOW.file_name}\")"
+   ]
+  },
+  {
+   "name": "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchReport.render",
+   "verdict": "same, but on one or two calls",
+   "same_calls": 1,
+   "same_calls_running_the_change": 1,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 1,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 1,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 1,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 1,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 58,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 58,
+     "running_the_change": 58,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,5 +1,5 @@",
+    "     def render(self) -> str:",
+    "-        rows = (f\"{FOLLOW_UP_ROW_INDENT}{row}\" for row in self.follow_up_rows)",
+    "+        rows_renamed = (f\"{FOLLOW_UP_ROW_INDENT}{row_renamed}\" for row_renamed in self.follow_up_rows)",
+    "         return CredentialRedaction.from_environment().redacted(",
+    "-            \"\\n\".join([self.outcome_line, *rows])",
+    "+            \"\\n\".join([self.outcome_line, *rows_renamed])",
+    "         )"
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/exceptions.py::PublicationPushRefusedError.suggest_correction",
+   "verdict": "no call to compare",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  },
+  {
+   "name": "packages/plan/src/basstler/plan/exceptions.py::OriginNamesNoRepository.error_message",
+   "verdict": "no call to compare",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,4 +1,2 @@",
+    "     def error_message(self) -> str:",
+    "-        return CredentialRedaction.from_environment().redacted(",
+    "-            f\"this checkout's origin {self.origin_url!r} names no owner/name repository\"",
+    "-        )",
+    "+        return CredentialRedaction.from_environment().redacted(f\"this checkout's origin {self.origin_url!r} names no owner/name repository\")"
+   ]
+  },
+  {
+   "name": "packages/plan/src/basstler/plan/item_bootstrap/exceptions.py::BranchAlreadyPublishedError.error_message",
+   "verdict": "no call to compare",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,5 +1,2 @@",
+    "     def error_message(self) -> str:",
+    "-        return CredentialRedaction.from_environment().redacted(",
+    "-            f\"branch {self.branch!r} already exists on {self.remote!r} - it is already \"",
+    "-            \"being worked, and republishing it would discard those commits\"",
+    "-        )",
+    "+        return CredentialRedaction.from_environment().redacted(f'branch {self.branch!r} already exists on {self.remote!r} - it is already being worked, and republishing it would discard those commits')"
+   ]
+  }
+ ],
+ "total_seconds": 371.9,
+ "load_before": [
+  8.626953125,
+  6.666015625,
+  7.93701171875
+ ],
+ "load_after": [
+  10.46142578125,
+  10.115234375,
+  9.1611328125
+ ],
+ "processes": 1,
+ "kinds": {
+  "packages/core/src/basstler/exceptions.py::ExternalCallFailed.error_message": "reformatted",
+  "packages/git/src/basstler/git/commands.py::GitCommandFailed.call": "reformatted",
+  "packages/git/src/basstler/git/commands.py::GitCommandFailed.suggest_correction": "moved",
+  "packages/github/src/basstler/github/repository.py::MalformedRepositoryError.__str__": "reformatted",
+  "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.fetch_if_reachable": "renamed inside",
+  "packages/hub/src/basstler/plan_site/exceptions.py::NotesRepositoryUnresolvedError.error_message": "moved",
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.verify_notes_remote_access": "reformatted",
+  "packages/notes/src/basstler/personal_notes/exceptions.py::NotesBranchMissingError.error_message": "reformatted",
+  "packages/notes/src/basstler/personal_notes/progress_notes.py::UnreadableRemoteError.reason": "moved",
+  "packages/notes/src/basstler/personal_notes/progress_notes.py::UnreadableRemoteError.suggest_correction": "reformatted",
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.point_notes_remote": "reformatted",
+  "packages/reviews/src/basstler/upstream_reviews/exceptions.py::ActionNotInstalled.error_message": "moved",
+  "packages/reviews/src/basstler/upstream_reviews/exceptions.py::MirrorNotInstalled.error_message": "reformatted",
+  "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchReport.render": "renamed inside",
+  "packages/hub/src/basstler/plan_site/exceptions.py::PublicationPushRefusedError.suggest_correction": "moved",
+  "packages/plan/src/basstler/plan/exceptions.py::OriginNamesNoRepository.error_message": "reformatted",
+  "packages/plan/src/basstler/plan/item_bootstrap/exceptions.py::BranchAlreadyPublishedError.error_message": "reformatted"
+ }
+}

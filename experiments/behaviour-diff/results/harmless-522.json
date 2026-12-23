@@ -1,0 +1,146 @@
+{
+ "title": "harmless-522",
+ "base": "7200a4fdf4269b8cbdcd43966151e59da913e8d6",
+ "head": "6abf9e46dd9f41a476083bef32ff3dfd6e3ec785",
+ "seconds": {
+  "making four copies": 16.9,
+  "finding tests": 0.0,
+  "running the tests on both commits": 5.4,
+  "comparing and replaying": 2.3
+ },
+ "tests": [
+  "packages/core/tests/test_affected_tests.py::test_a_suite_runs_in_parallel_with_the_runs_own_arguments",
+  "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test[-9-False]",
+  "packages/core/tests/test_affected_tests.py::test_a_traced_suite_writes_no_bytecode",
+  "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test[4-False]",
+  "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test[2-False]",
+  "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test[5-True]",
+  "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary",
+  "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test[3-False]",
+  "packages/core/tests/test_affected_tests.py::test_a_traced_suite_finds_no_bytecode_cached_before_it",
+  "packages/core/tests/test_affected_tests.py::test_a_failed_suite_is_named_in_an_annotation_of_the_actions_job[None-False]"
+ ],
+ "lines_run": {
+  "packages/core/src/basstler/affected_tests.py::SuiteRun.pytest_call": {
+   "packages/core/tests/test_affected_tests.py::test_a_suite_runs_in_parallel_with_the_runs_own_arguments": [
+    453
+   ],
+   "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test[-9-False]": [
+    453
+   ],
+   "packages/core/tests/test_affected_tests.py::test_a_traced_suite_writes_no_bytecode": [
+    453
+   ],
+   "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test[4-False]": [
+    453
+   ],
+   "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test[2-False]": [
+    453
+   ],
+   "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test[5-True]": [
+    453
+   ],
+   "packages/core/tests/test_affected_tests.py::test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary": [
+    453
+   ],
+   "packages/core/tests/test_affected_tests.py::test_a_record_says_whether_its_pytest_ran_every_test[3-False]": [
+    453
+   ],
+   "packages/core/tests/test_affected_tests.py::test_a_traced_suite_finds_no_bytecode_cached_before_it": [
+    453
+   ],
+   "packages/core/tests/test_affected_tests.py::test_a_failed_suite_is_named_in_an_annotation_of_the_actions_job[None-False]": [
+    453
+   ]
+  }
+ },
+ "unchanged": [
+  "packages/core/src/basstler/affected_tests.py::SuiteRun.pytest_call"
+ ],
+ "functions": [
+  {
+   "name": "packages/core/src/basstler/affected_tests.py::SuiteRun.pytest_call",
+   "verdict": "same on every call",
+   "same_calls": 42,
+   "same_calls_running_the_change": 42,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 42,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 24,
+     "running_the_change": 42,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "does something else outside its test": 24
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,14 +1,2 @@",
+    "     def pytest_call(self, suite: PytestSuite) -> ProgramCall:",
+    "-        return ProgramCall(",
+    "-            str(self.environment_of(suite.distribution).interpreter),",
+    "-            (",
+    "-                PythonWord.MODULE,",
+    "-                PytestWord.MODULE,",
+    "-                str(suite.tests),",
+    "-                PytestWord.PROCESSES,",
+    "-                PytestWord.ONE_PER_PROCESSOR,",
+    "-                PytestWord.DISTRIBUTION,",
+    "-                PytestWord.TAKING_WAITING_TESTS,",
+    "-                *self.pytest_arguments,",
+    "-            ),",
+    "-        )",
+    "+        return ProgramCall(str(self.environment_of(suite.distribution).interpreter), (PythonWord.MODULE, PytestWord.MODULE, str(suite.tests), PytestWord.PROCESSES, PytestWord.ONE_PER_PROCESSOR, PytestWord.DISTRIBUTION, PytestWord.TAKING_WAITING_TESTS, *self.pytest_arguments))"
+   ]
+  }
+ ],
+ "total_seconds": 30.9,
+ "load_before": [
+  5.9326171875,
+  5.7939453125,
+  7.7666015625
+ ],
+ "load_after": [
+  7.142578125,
+  6.13818359375,
+  7.8203125
+ ],
+ "processes": 1,
+ "kinds": {
+  "packages/core/src/basstler/affected_tests.py::SuiteRun.pytest_call": "reformatted"
+ }
+}
