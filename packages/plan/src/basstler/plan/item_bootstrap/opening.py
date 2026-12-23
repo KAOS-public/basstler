@@ -233,6 +233,12 @@ class WorkOpener:
             plan_identifier=request.plan_identifier, project_root=self.project_root
         )
         repository = documents.repository_for(item_identifier=request.item_identifier)
+        manifest_text = ManifestText.from_text(manifest_text=documents.manifest_text)
+        # An item whose lines cannot be edited is refused before anything is published.
+        manifest_text.locate_item_block(
+            plan_identifier=request.plan_identifier,
+            item_identifier=request.item_identifier,
+        )
 
         if not ProjectCheckout(project_root=self.project_root).branch_is_published(
             branch=request.branch, remote=self.remote
@@ -256,9 +262,7 @@ class WorkOpener:
             )
         )
 
-        manifest_text = ManifestText.from_text(
-            manifest_text=documents.manifest_text
-        ).set_item_fields(
+        opened_manifest_text = manifest_text.set_item_fields(
             plan_identifier=request.plan_identifier,
             item_identifier=request.item_identifier,
             values_by_key={
@@ -269,7 +273,7 @@ class WorkOpener:
             },
         )
         documents.save(
-            manifest_text=manifest_text,
+            manifest_text=opened_manifest_text,
             roadmap_text=documents.roadmap_text,
             project_root=self.project_root,
         )

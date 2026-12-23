@@ -254,6 +254,31 @@ class MissingHubFileKeyError(DataclassException, KeyError):
 
 
 @dataclass(kw_only=True)
+class MalformedHubEntryError(DataclassException, ValueError):
+    """
+    Raised when a hub file lists something that is no repository.
+    """
+
+    hub_path: PurePath
+    """
+    The hub file, relative to the notes branch's root.
+    """
+
+    entry: str
+    """
+    What it lists.
+    """
+
+    def error_message(self) -> str:
+        return CredentialRedaction.from_environment().redacted(
+            text=f"{self.hub_path.as_posix()} lists {self.entry!r}, which is no repository"
+        )
+
+    def suggest_correction(self) -> str:
+        return "write it as 'owner/name' on the notes branch, or remove it"
+
+
+@dataclass(kw_only=True)
 class RegistryFileMissing(DataclassException, LookupError):
     """
     Raised when the registry's notes lack a file a command needs.

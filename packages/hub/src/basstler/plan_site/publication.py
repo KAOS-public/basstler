@@ -482,11 +482,7 @@ class PlanSitePublication:
         setup = MarkViewedSetup(
             workflow_repository=self.dispatch_workflow.notes_repository,
             pull_request_repository=self.mark_viewed_on,
-            shared_uses=(
-                site.token_use(
-                    stored_on=[Repository.parse(text=name) for name in hub.repositories]
-                ),
-            ),
+            shared_uses=(site.token_use(stored_on=list(hub.listed_repositories)),),
         )
         report.mark_viewed = setup
         report.mark_viewed_report = setup.run(client=self.github)
@@ -600,10 +596,7 @@ class PlanSitePublication:
             for repository in dict.fromkeys(
                 [
                     registry,
-                    *(
-                        Repository.parse(text=text)
-                        for text in (hub.repositories if hub else [])
-                    ),
+                    *(hub.listed_repositories if hub else ()),
                 ]
             )
             if repository != self.dispatch_workflow.notes_repository

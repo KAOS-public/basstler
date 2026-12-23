@@ -33,6 +33,7 @@ from basstler.locations import ProjectLocation
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan.structure import Item
 from basstler.plan_site.exceptions import (
+    MalformedHubEntryError,
     MissingHubFileKeyError,
     PlansCheckoutFailedError,
     RegistryUnreadableError,
@@ -257,13 +258,19 @@ class PlanHub:
     @staticmethod
     def distinct_names(*, names: list[str]) -> list[str]:
         """
-        :param names: Repositories as ``owner/repo``.
-        :return: Each repository once, as it is spelled first; a further spelling of it
-            is warned about.
+        :param names: What a hub file lists, each as ``owner/repo`` unless it is
+            malformed.
+        :return: Each repository once, as it is spelled first, and each malformed entry
+            as it is; a further spelling of a repository is warned about.
         """
-        listed_names: dict[Repository, str] = {}
+        listed_names: dict[Repository | str, str] = {}
         for name in names:
-            listed_name = listed_names.setdefault(Repository.parse(text=name), name)
+            listed_name = listed_names.setdefault(
+                Repository.parse(text=name)
+                if Repository.is_full_name(text=name)
+                else name,
+                name,
+            )
             if listed_name != name:
                 logger.warning(
                     f"{SiteProjectLocation.PLAN_HUB.as_posix()} lists {listed_name} and {name}, "
@@ -371,6 +378,7 @@ class PlanHub:
         :return: Every repository but *notes_repository* the registry's hub file lists.
         :raises RegistryUnreadableError: If the registry is another repository whose
             notes branch cannot be fetched.
+        :raises MalformedHubEntryError: If an entry of that file names no repository.
         """
         registry = Repository.parse(text=self.registry)
         is_the_registry_s_copy = (
@@ -382,15 +390,33 @@ class PlanHub:
             if is_the_registry_s_copy
             else self.from_registry(registry=registry, remote_root=remote_root) or self
         )
-        listed = dict.fromkeys(Repository.parse(text=name) for name in hub.repositories)
+        listed = dict.fromkeys(hub.listed_repositories)
         return [repository for repository in listed if repository != notes_repository]
 
     @property
     def listed_repositories(self) -> tuple[Repository, ...]:
         """
         :attr:`repositories`, parsed.
+
+        :raises MalformedHubEntryError: If an entry names no repository.
         """
-        return tuple(Repository.parse(text=name) for name in self.repositories)
+        for entry in self.repositories:
+            if not Repository.is_full_name(text=entry):
+                raise MalformedHubEntryError(
+                    hub_path=SiteProjectLocation.PLAN_HUB, entry=entry
+                )
+        return self.well_formed_repositories
+
+    @property
+    def well_formed_repositories(self) -> tuple[Repository, ...]:
+        """
+        :attr:`repositories`, parsed, without the entries that name no repository.
+        """
+        return tuple(
+            Repository.parse(text=entry)
+            for entry in self.repositories
+            if Repository.is_full_name(text=entry)
+        )
 
     @property
     def site_address(self) -> SiteAddress | None:
@@ -400,7 +426,7 @@ class PlanHub:
         if not self.site_url:
             return None
         return SiteAddress(
-            site_url=self.site_url, listed_repositories=self.listed_repositories
+            site_url=self.site_url, listed_repositories=self.well_formed_repositories
         )
 
     def register(self, *, repository: str) -> bool:
@@ -408,10 +434,19 @@ class PlanHub:
         :param repository: The ``owner/repo`` to list.
         :return: Whether it was not listed before.
         """
-        if Repository.parse(text=repository) in self.listed_repositories:
+        if Repository.parse(text=repository) in self.well_formed_repositories:
             return False
         self.repositories.append(repository)
         return True
+
+    def differs_from(self, *, path: Path) -> bool:
+        """
+        :param path: A hub file, which may not exist.
+        :return: Whether it says something else than this one, however it is laid out.
+        """
+        return not path.is_file() or yaml.safe_load(
+            TextFile(path=path).read()
+        ) != yaml.safe_load(self.to_text())
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -668,17 +703,13 @@ def register_repository(arguments: argparse.Namespace) -> int:
     :param arguments: The parsed ``register`` arguments.
     :return: The exit status.
     """
-    hub = PlanHub.load(path=arguments.hub)
-    created = hub is None
-    if created:
-        hub = PlanHub(
-            registry=arguments.registry or arguments.repository,
-            site_url=arguments.site_url,
-        )
-    changed = hub.register(repository=arguments.repository) or created
-    if arguments.site_url and hub.site_url != arguments.site_url:
+    hub = PlanHub.load(path=arguments.hub) or PlanHub(
+        registry=arguments.registry or arguments.repository
+    )
+    hub.register(repository=arguments.repository)
+    if arguments.site_url:
         hub.site_url = arguments.site_url
-        changed = True
+    changed = hub.differs_from(path=arguments.hub)
     TextFile(path=arguments.output).write(text=hub.to_text())
     logger.info(json.dumps({"changed": changed}))
     return 0

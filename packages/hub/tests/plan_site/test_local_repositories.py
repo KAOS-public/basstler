@@ -227,3 +227,18 @@ def test_naming_repositories_narrows_the_site_to_them_without_listing_any():
     )
 
     assert (hub.repositories, github.writes) == ([str(PRIVATE_NOTES)], [])
+
+
+def test_a_repository_named_in_two_spellings_is_selected_once():
+    """
+    GitHub ignores the letter case of a repository's name, so the site shows it once, as
+    it is spelled first.
+    """
+    other_spelling = Repository.parse(text=PRIVATE_NOTES.full_name.upper())
+
+    hub = RepositorySelection(narrowed_to=(PRIVATE_NOTES, other_spelling)).hub(
+        github=PagedAnswers(answers=iter([])),
+        site_url=SiteSampleText.SITE_URL.value,
+    )
+
+    assert hub.repositories == [PRIVATE_NOTES.full_name]

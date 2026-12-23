@@ -5,6 +5,7 @@ branch.
 
 from __future__ import annotations
 
+import json
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -19,6 +20,7 @@ from basstler.locations import ProjectLocation
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan.model import PlanDocument
 from basstler.plan_site.exceptions import (
+    MalformedHubEntryError,
     MissingHubFileKeyError,
     RegistryUnreadableError,
 )
@@ -554,6 +556,102 @@ def test_the_page_url_command_fails_when_the_hub_names_no_site(
 
     assert status != 0
     assert capsys.readouterr().out == ""
+
+
+# %% the command listing a repository
+
+
+def run_register(monkeypatch: pytest.MonkeyPatch, hub_path: Path) -> None:
+    """
+    Run the hub command's listing subcommand in process, writing the hub file it reads.
+
+    :param hub_path: The hub file, listing :data:`REGISTRY` or not.
+    """
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "hub",
+            HubCommand.REGISTER,
+            f"--hub={hub_path}",
+            f"--repository={REGISTRY}",
+            f"--output={hub_path}",
+        ],
+    )
+    main()
+
+
+@pytest.mark.parametrize(
+    ("listed", "is_changed"),
+    [
+        ([REGISTRY.full_name], False),
+        ([], True),
+        ([REGISTRY.full_name, REGISTRY.full_name.upper()], True),
+    ],
+)
+def test_the_register_command_says_whether_the_hub_file_changed(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture,
+    listed: list[str],
+    is_changed: bool,
+):
+    """
+    Dropping the second spelling of a listed repository is a change too.
+    """
+    hub_path = tmp_path / SiteProjectLocation.PLAN_HUB.name
+    TextFile(path=hub_path).write(
+        text=PlanHub(registry=REGISTRY.full_name, repositories=listed).to_text()
+    )
+
+    run_register(monkeypatch, hub_path)
+
+    assert json.loads(capsys.readouterr().out) == {"changed": is_changed}
+    assert PlanHub.load(path=hub_path).repositories == [REGISTRY.full_name]
+
+
+# %% a hub file with an entry that names no repository
+
+MALFORMED_ENTRY = "oops"
+"""
+An entry a hand edited hub file may hold, which is no ``owner/repo``.
+"""
+
+
+def test_an_entry_that_names_no_repository_stops_only_what_reads_every_repository():
+    """
+    A page address and a further listing need no other entry, and the entry stays in the
+    file for its writer to correct.
+    """
+    hub = PlanHub.from_yaml(
+        text=PlanHub(
+            registry=REGISTRY.full_name,
+            repositories=[MALFORMED_ENTRY],
+            site_url=SiteSampleText.SITE_URL.value,
+        ).to_text()
+    )
+
+    assert hub.register(repository=REGISTRY.full_name)
+    assert hub.repositories == [MALFORMED_ENTRY, REGISTRY.full_name]
+    assert hub.site_address.repository_url(repository=REGISTRY) == SITE.repository_url(
+        repository=REGISTRY
+    )
+
+
+def test_an_entry_that_names_no_repository_is_named_with_its_file():
+    """
+    The reader is told which file to correct, and which entry.
+    """
+    hub = PlanHub(registry=REGISTRY.full_name, repositories=[MALFORMED_ENTRY])
+
+    with pytest.raises(MalformedHubEntryError) as raised:
+        assert hub.listed_repositories
+
+    assert raised.value == MalformedHubEntryError(
+        hub_path=SiteProjectLocation.PLAN_HUB, entry=MALFORMED_ENTRY
+    )
+    assert SiteProjectLocation.PLAN_HUB.as_posix() in str(raised.value)
+    assert MALFORMED_ENTRY in str(raised.value)
 
 
 # %% a hub file that says too little

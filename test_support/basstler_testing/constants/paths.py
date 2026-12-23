@@ -1632,6 +1632,11 @@ class LocaleEncodingSnippet(PathEnumeration):
     as violations.
     """
 
+    LZMA_FILES = DIRECTORY / "lzma-files.py"
+    """
+    The same with :mod:`lzma`.
+    """
+
 
 class PosixPathTextSnippet(PathEnumeration):
     """

@@ -656,11 +656,11 @@ class HubSite(SiteSection[SiteSummary]):
             listed = ListedRepositoryPlans()
             prepared = [
                 self.prepare_repository(
-                    repository=Repository.parse(text=repository),
+                    repository=repository,
                     scratch=Path(scratch) / str(position),
                     listed=listed,
                 )
-                for position, repository in enumerate(self.hub.repositories)
+                for position, repository in enumerate(self.hub.listed_repositories)
             ]
             repositories = [
                 self.build_repository(site=site, output=output)

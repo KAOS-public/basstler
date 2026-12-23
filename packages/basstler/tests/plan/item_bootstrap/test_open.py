@@ -8,6 +8,7 @@ import pytest
 import yaml
 
 from basstler.plan.item_bootstrap.exceptions import (
+    BootstrapError,
     BranchAlreadyPublishedError,
     PullRequestDetailsMissingError,
     PullRequestRefusedError,
@@ -145,6 +146,28 @@ def test_opening_an_unknown_item_is_refused_before_anything_is_created(
     assert opener.requests == []
     published = bootstrap_repository.run_git(
         "ls-remote", "--heads", str(bootstrap_repository.work_remote_path)
+    )
+    assert NEW_BRANCH not in published.stdout
+
+
+def test_opening_an_item_the_plan_cannot_record_is_refused_before_anything_is_created(
+    repository_with_an_item_in_braces: ScratchRepository,
+):
+    """
+    An item written in braces has no lines of its own to record the work on.
+    """
+    opener = RecordingPullRequestOpener()
+
+    with pytest.raises(BootstrapError):
+        WorkOpener(project_root=repository_with_an_item_in_braces.project_root).open(
+            request=open_request(), pull_request_opener=opener
+        )
+
+    assert opener.requests == []
+    published = repository_with_an_item_in_braces.run_git(
+        "ls-remote",
+        "--heads",
+        repository_with_an_item_in_braces.work_remote_path.as_posix(),
     )
     assert NEW_BRANCH not in published.stdout
 
