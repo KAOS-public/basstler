@@ -58,8 +58,27 @@ For the 11 goals nothing achieves, no arm wrote code that repeats the project; o
 | Cost to write | $5.40 | $17.61 |
 | Time to check them all, no model | about 1 min | about 5 min |
 
-*Checked* means that every condition that could be judged held in the calls seen; it is evidence, not proof. Of the outcomes that could
-be judged, 0.5% were false (1.9% in pypdf, 0.1% in basstler). That is a second reason why checking changed so little: there was little to correct.
+An outcome is *checked* if it held in every call where it could be judged; it is evidence, not proof. A statement is *checked* if at least
+one outcome is, and *contradicted* only if an outcome is contradicted and none is checked. So 10 of the 2,358 checked statements
+also hold a contradicted outcome; 15 of the 3,092 statements have one at all. (Corrected afterwards: this paragraph first said
+that everything judged in a checked statement held.) Of the outcomes that could be judged, 0.5% were false (1.9% in pypdf, 0.1% in basstler).
+
+### What is an agreement worth?
+
+I read 50 of the 2,358 checked statements, drawn at random (`scripts/draw_statements.py`, seed 50), after the results were known.
+My verdict on each is in `statements/hand-reading.json`; nobody else read them.
+
+| | of 50 |
+|---|---|
+| Says more than the name and signature | 45 |
+| A wrong function would pass its checked conditions too | 11 |
+| Only repeats the function's own expression or constant | 35 |
+| Neither: tells a wrong function from a right one in words of its own | 4 |
+
+The 11 often leave out the point of the function: `clear_spent_promotion_labels` passes without clearing a label,
+`ProgressNotesDirectory.remove_finished` passes while also deleting the notes it must keep. The 35 agree by construction, since
+the writer read the code: they cannot show that the code was right, only that it changed later. The high share of
+agreement is therefore no sign that the code does what it should. It also explains why so little was contradicted.
 
 ### Change 20 functions so that their statement is false
 
@@ -77,8 +96,19 @@ changes; each does make the named sentence false. For basstler only the tests of
 
 ## How often is something rebuilt? (step 2)
 
-In 8 of 50 merged pull requests that add functions (16%, interval 8 to 28%), about 3% of all merged ones. See
+In 8 of 50 merged pull requests that add functions (16%, interval 8 to 28%), about 3% of all merged ones. In only 4 of the 50
+(8%, interval 3 to 19%) could better asking have helped; that 8% rests on four cases. See
 [`step2/README.md`](step2/README.md).
+
+## Requests that came too late
+
+The session that ordered this experiment sent three requests while it ran; they were read only at 09:02 UTC, after the last run (all times 23 December).
+
+- 07:51: let a second reader at higher effort compare forms of statement and attack the protocol. **Not done.** The form was not compared with others.
+- 07:58: try plain search alone first and stop if it reuses rightly in more than 9 of 10. The pilots did that (22 of 24), and the
+  protocol names the limit, but the full comparison ran all the same.
+- 08:28, half a minute after the protocol was pushed: drop the 168 runs with one function per task, since no gain could show. They
+  were complete by 08:54. They stay in the data and are reported, because the protocol registered them, but the main claim does not rest on them.
 
 ## Limits
 

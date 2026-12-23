@@ -1,0 +1,402 @@
+[
+ {
+  "number": 1,
+  "function": "basstler packages/rules/src/basstler/code_rules/commands.py::CodeRulesCommand.group",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 2,
+  "function": "basstler packages/hub/src/basstler/plan_site/cards.py::DependencyChip.tooltip_separator",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 3,
+  "function": "basstler packages/plan/src/basstler/plan/exceptions.py::ConcurrentEditError.exit_code",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 4,
+  "function": "basstler packages/github/src/basstler/github/stack_configuration.py::CommittedStackConfiguration.values",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": false
+ },
+ {
+  "number": 5,
+  "function": "basstler packages/reviews/src/basstler/upstream_reviews/helper/__main__.py::main",
+  "says more than name and signature": true,
+  "a wrong function would also pass": true,
+  "which wrong function": "a `report` command that prints anything passes",
+  "condition repeats the function's own expression": false
+ },
+ {
+  "number": 6,
+  "function": "basstler packages/notes/src/basstler/document_references.py::RetiredSkill.retirements",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 7,
+  "function": "pypdf pypdf/generic/_data_structures.py::Destination.dest_array",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 8,
+  "function": "basstler packages/stack/src/basstler/maintenance/finish_summary.py::FinishSummary.reported",
+  "says more than name and signature": true,
+  "a wrong function would also pass": true,
+  "which wrong function": "which branch, what went wrong and who was addressed are not checked",
+  "condition repeats the function's own expression": false
+ },
+ {
+  "number": 9,
+  "function": "basstler packages/hub/src/basstler/plan_site/site_repository.py::SiteRepository.from_site_url",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 10,
+  "function": "basstler packages/github/src/basstler/github/repository.py::Repository.clone_url_under",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 11,
+  "function": "basstler packages/stack/src/basstler/stack/checkout.py::CurrentCheckout.commit_count",
+  "says more than name and signature": false,
+  "a wrong function would also pass": true,
+  "which wrong function": "any non-negative number passes",
+  "condition repeats the function's own expression": false
+ },
+ {
+  "number": 12,
+  "function": "pypdf pypdf/generic/_data_structures.py::Destination.write_to_stream",
+  "says more than name and signature": true,
+  "a wrong function would also pass": true,
+  "which wrong function": "what the destination array holds is not checked",
+  "condition repeats the function's own expression": false
+ },
+ {
+  "number": 13,
+  "function": "basstler packages/core/src/basstler/shell_configuration.py::git_value",
+  "says more than name and signature": true,
+  "a wrong function would also pass": true,
+  "which wrong function": "always returning None passes",
+  "condition repeats the function's own expression": false
+ },
+ {
+  "number": 14,
+  "function": "basstler packages/notes/src/basstler/setup/report.py::SetupReport.is_readable",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 15,
+  "function": "pypdf pypdf/generic/_viewerpref.py::ViewerPreferences.PRINT_SCALING",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 16,
+  "function": "basstler packages/notes/src/basstler/setup/steps.py::Host.url",
+  "says more than name and signature": false,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 17,
+  "function": "basstler packages/hub/src/basstler/plan_site/user_service.py::SystemdUserService.for_current_user",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 18,
+  "function": "basstler packages/github/src/basstler/github/repository.py::NewTokenPage.url",
+  "says more than name and signature": false,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 19,
+  "function": "basstler packages/github/src/basstler/github/file_proposal.py::FileWrite.method",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 20,
+  "function": "pypdf pypdf/generic/_base.py::ByteStringObject.hash_bin",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 21,
+  "function": "basstler packages/hub/src/basstler/plan_site/workflows.py::MergeWorkflow.location",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 22,
+  "function": "basstler packages/plan/src/basstler/plan/validation.py::DependencyGraph.key_of",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 23,
+  "function": "pypdf pypdf/generic/_files.py::EmbeddedFile.size",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 24,
+  "function": "pypdf pypdf/generic/_base.py::BooleanObject.read_from_stream",
+  "says more than name and signature": true,
+  "a wrong function would also pass": true,
+  "which wrong function": "for false, reading one byte too few passes",
+  "condition repeats the function's own expression": false
+ },
+ {
+  "number": 25,
+  "function": "basstler packages/notes/src/basstler/personal_notes/contribution.py::SetupPersonalNotesSkill.description",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 26,
+  "function": "basstler packages/plan/src/basstler/plan/validation.py::PlanValidator.track_identifiers",
+  "says more than name and signature": false,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 27,
+  "function": "pypdf pypdf/_doc_common.py::DocumentInformation.title",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 28,
+  "function": "basstler packages/github/src/basstler/github/repository.py::Repository.new_actions_secret_url",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 29,
+  "function": "basstler packages/notes/src/basstler/personal_notes/progress_notes.py::ProgressNotesDirectory.remove_finished",
+  "says more than name and signature": true,
+  "a wrong function would also pass": true,
+  "which wrong function": "deleting the kept branch's notes as well, without returning it, passes",
+  "condition repeats the function's own expression": false
+ },
+ {
+  "number": 30,
+  "function": "basstler packages/review-triage/src/basstler/review_triage/comparison.py::ContentComparison.changes",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 31,
+  "function": "pypdf pypdf/xmp.py::XmpInformation.xmpmm_instance_id",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": false
+ },
+ {
+  "number": 32,
+  "function": "basstler packages/github/src/basstler/github/post.py::GitHubPost.marker",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 33,
+  "function": "basstler packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.tree",
+  "says more than name and signature": false,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 34,
+  "function": "basstler packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 35,
+  "function": "basstler packages/reviews/src/basstler/upstream_reviews/action/read.py::ActionRead.request_branch",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 36,
+  "function": "basstler packages/core/src/basstler/playbook/contribution.py::PackageContribution.installed_playbook_components",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 37,
+  "function": "basstler packages/hub/src/basstler/plan_site/cards.py::PromotionButton.reason",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 38,
+  "function": "basstler packages/github/src/basstler/github/pull_request_record.py::MissingPullRequestFieldError.exit_code",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 39,
+  "function": "basstler packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.report",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 40,
+  "function": "basstler packages/core/src/basstler/markdown_code_block.py::CodeBlockLanguage.fenced",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 41,
+  "function": "basstler packages/plan/src/basstler/plan/model.py::PlanManifest.item_on_branch",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 42,
+  "function": "basstler packages/core/src/basstler/exceptions.py::UndeclaredDistribution.error_message",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 43,
+  "function": "basstler packages/stack/src/basstler/maintenance/promotion.py::clear_spent_promotion_labels",
+  "says more than name and signature": true,
+  "a wrong function would also pass": true,
+  "which wrong function": "clearing no label at all passes: only the returned names are checked",
+  "condition repeats the function's own expression": false
+ },
+ {
+  "number": 44,
+  "function": "basstler packages/rules/src/basstler/code_rules/checker.py::StagedLines.lines_by_file",
+  "says more than name and signature": true,
+  "a wrong function would also pass": true,
+  "which wrong function": "an empty result passes",
+  "condition repeats the function's own expression": false
+ },
+ {
+  "number": 45,
+  "function": "basstler packages/plan/src/basstler/plan/structure.py::Plan.items_by_identifier",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": false
+ },
+ {
+  "number": 46,
+  "function": "basstler packages/rules/src/basstler/code_rules/rules/code_quality.py::RunningTestsRules.parent",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 47,
+  "function": "basstler packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchReport.outcome_line",
+  "says more than name and signature": true,
+  "a wrong function would also pass": true,
+  "which wrong function": "for four of the six outcomes only the start of the line is checked",
+  "condition repeats the function's own expression": false
+ },
+ {
+  "number": 48,
+  "function": "basstler packages/core/src/basstler/package_map.py::Workspace.package_directories",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": true
+ },
+ {
+  "number": 49,
+  "function": "basstler packages/rules/src/basstler/code_rules/exceptions.py::FixDoesNotConvergeError.error_message",
+  "says more than name and signature": true,
+  "a wrong function would also pass": false,
+  "which wrong function": "",
+  "condition repeats the function's own expression": false
+ },
+ {
+  "number": 50,
+  "function": "basstler packages/stack/src/basstler/stack/model.py::Stack.reparents",
+  "says more than name and signature": true,
+  "a wrong function would also pass": true,
+  "which wrong function": "leaving out a child whose base's commits are in another branch passes",
+  "condition repeats the function's own expression": false
+ }
+]
