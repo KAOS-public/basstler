@@ -651,5 +651,198 @@
   "ran": 1,
   "probed": {},
   "repaired": []
+ },
+ "44e97280316b2566c84e8653eda763eb6556a016": {
+  "date": "2026-12-11",
+  "title": "Create missing parent directories for storage files (#6588)",
+  "tests": [
+   "tests/test_storage.py"
+  ],
+  "regressions": {},
+  "ran": 37,
+  "probed": {
+   "2026-12-08": "failed",
+   "2026-12-02": "failed",
+   "2026-11-13": "failed",
+   "2026-09-11": "did not run",
+   "2026-03-12": "did not run"
+  },
+  "repaired": [
+   "tests/test_storage.py::test_awaiting_backup_scheduled_during_teardown"
+  ]
+ },
+ "b6ce29217b10f8375abd92b4507dd99fbff4416f": {
+  "date": "2026-12-10",
+  "title": "Clamp element values through a single hook in ValueElement (#6578)",
+  "tests": [
+   "tests/test_knob.py",
+   "tests/test_pagination.py",
+   "tests/test_range.py",
+   "tests/test_rating.py",
+   "tests/test_slider.py",
+   "tests/test_splitter.py"
+  ],
+  "regressions": {
+   "cb94767251c9b342acb6f6acc53d2c2b06179295": {
+    "date": "2026-12-07",
+    "title": "Keep ui.range's value inside its bounds (#6569)",
+    "tests": [
+     "tests/test_range.py::test_default_props_of_the_bounds_do_not_leak_into_the_initial_value"
+    ],
+    "same failure": true,
+    "message": "KeyError: 'min'",
+    "message at the change": "KeyError: 'min'"
+   }
+  },
+  "ran": 96,
+  "probed": {
+   "2026-12-08": "failed",
+   "2026-12-02": "passed"
+  },
+  "repaired": [
+   "tests/test_knob.py::test_change_events_report_only_clamped_values",
+   "tests/test_knob.py::test_value_is_clamped[-0.5-0.0-assignment]",
+   "tests/test_knob.py::test_value_is_clamped[-0.5-0.0-binding]",
+   "tests/test_knob.py::test_value_is_clamped[-0.5-0.0-constructor]",
+   "tests/test_knob.py::test_value_is_clamped[1.5-1.0-assignment]",
+   "tests/test_knob.py::test_value_is_clamped[1.5-1.0-binding]",
+   "tests/test_knob.py::test_value_is_clamped[1.5-1.0-constructor]",
+   "tests/test_pagination.py::test_change_events_report_only_clamped_values",
+   "tests/test_pagination.py::test_changing_the_bounds_clamps_the_page[7-5-5]",
+   "tests/test_pagination.py::test_value_is_clamped[0-1-assignment]",
+   "tests/test_pagination.py::test_value_is_clamped[0-1-binding]",
+   "tests/test_pagination.py::test_value_is_clamped[0-1-constructor]",
+   "tests/test_pagination.py::test_value_is_clamped[99-10-assignment]",
+   "tests/test_pagination.py::test_value_is_clamped[99-10-binding]",
+   "tests/test_pagination.py::test_value_is_clamped[99-10-constructor]",
+   "tests/test_range.py::test_default_props_of_the_bounds_do_not_leak_into_the_initial_value",
+   "tests/test_rating.py::test_change_events_report_only_clamped_values",
+   "tests/test_rating.py::test_strings_from_default_props_are_converted[max=3-kwargs0-3]",
+   "tests/test_rating.py::test_strings_from_default_props_are_converted[model-value=10-kwargs1-5]",
+   "tests/test_rating.py::test_value_is_clamped[-1-0-assignment]",
+   "tests/test_rating.py::test_value_is_clamped[-1-0-binding]",
+   "tests/test_rating.py::test_value_is_clamped[-1-0-constructor]",
+   "tests/test_rating.py::test_value_is_clamped[10-5-assignment]",
+   "tests/test_rating.py::test_value_is_clamped[10-5-binding]",
+   "tests/test_rating.py::test_value_is_clamped[10-5-constructor]",
+   "tests/test_slider.py::test_change_events_report_only_clamped_values",
+   "tests/test_slider.py::test_value_is_clamped[-20-0-assignment]",
+   "tests/test_slider.py::test_value_is_clamped[-20-0-binding]",
+   "tests/test_slider.py::test_value_is_clamped[-20-0-constructor]",
+   "tests/test_slider.py::test_value_is_clamped[150-100-assignment]",
+   "tests/test_slider.py::test_value_is_clamped[150-100-binding]",
+   "tests/test_slider.py::test_value_is_clamped[150-100-constructor]",
+   "tests/test_splitter.py::test_a_missing_limit_gets_quasars_default[%-expected_limits0-90]",
+   "tests/test_splitter.py::test_a_missing_limit_gets_quasars_default[px-expected_limits1-95]",
+   "tests/test_splitter.py::test_change_events_report_only_clamped_values",
+   "tests/test_splitter.py::test_value_is_clamped[-20-0-assignment]",
+   "tests/test_splitter.py::test_value_is_clamped[-20-0-binding]",
+   "tests/test_splitter.py::test_value_is_clamped[-20-0-constructor]",
+   "tests/test_splitter.py::test_value_is_clamped[150-100-assignment]",
+   "tests/test_splitter.py::test_value_is_clamped[150-100-binding]",
+   "tests/test_splitter.py::test_value_is_clamped[150-100-constructor]"
+  ]
+ },
+ "61779dbc269d8e421bd89eb2d39fc7a7391e1dba": {
+  "date": "2026-12-09",
+  "title": "Fix from_pandas for DataFrames with timestamp column labels (#6573)",
+  "tests": [
+   "tests/test_aggrid.py",
+   "tests/test_table.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "probed": {},
+  "repaired": []
+ },
+ "56f16d6422c0eb6eb72420f1a4c9755ad6536d42": {
+  "date": "2026-12-09",
+  "title": "Fix multi-upload batching for handlers registered via method (#6568)",
+  "tests": [
+   "tests/test_upload.py"
+  ],
+  "regressions": {},
+  "ran": 33,
+  "probed": {
+   "2026-12-07": "failed",
+   "2026-12-01": "failed",
+   "2026-11-13": "failed",
+   "2026-09-09": "did not run",
+   "2026-03-11": "did not run"
+  },
+  "repaired": [
+   "tests/test_upload.py::test_multi_upload_event[True]"
+  ]
+ },
+ "4a8fef4e8b9c209ad330b4209ac4630b0a698822": {
+  "date": "2026-12-08",
+  "title": "Add Python controls for scene zoom, rotation, and pan (#6565)",
+  "tests": [
+   "tests/test_scene.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "2b49ba23de7178d793c7b37fe42d04e092283015": {
+  "date": "2026-12-08",
+  "title": "Keep the text typed into ui.number while its validation changes (#6556)",
+  "tests": [
+   "tests/test_input.py",
+   "tests/test_number.py"
+  ],
+  "regressions": {},
+  "ran": 60,
+  "probed": {
+   "2026-12-07": "failed",
+   "2026-12-01": "failed",
+   "2026-11-12": "failed",
+   "2026-09-09": "did not run",
+   "2026-03-10": "did not run"
+  },
+  "repaired": [
+   "tests/test_number.py::test_keep_typed_text_while_validation_changes"
+  ]
+ },
+ "68582ddc19d2c1272be37cd5ebe9dca68ffb13d0": {
+  "date": "2026-12-08",
+  "title": "Fix Tree.nodes(visible=False) to filter by actual node visibility (#6202)",
+  "tests": [
+   "tests/test_tree.py",
+   "tests/test_user_simulation.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "cb94767251c9b342acb6f6acc53d2c2b06179295": {
+  "date": "2026-12-07",
+  "title": "Keep ui.range's value inside its bounds (#6569)",
+  "tests": [
+   "tests/test_range.py"
+  ],
+  "regressions": {},
+  "ran": 19,
+  "probed": {
+   "2026-12-04": "failed",
+   "2026-11-30": "failed",
+   "2026-11-09": "failed",
+   "2026-08-27": "did not run",
+   "2026-03-07": "did not run"
+  },
+  "repaired": [
+   "tests/test_range.py::test_change_events_report_only_clamped_values",
+   "tests/test_range.py::test_value_is_clamped[value0-expected0-assignment]",
+   "tests/test_range.py::test_value_is_clamped[value0-expected0-binding]",
+   "tests/test_range.py::test_value_is_clamped[value0-expected0-constructor]",
+   "tests/test_range.py::test_value_is_clamped[value1-expected1-assignment]",
+   "tests/test_range.py::test_value_is_clamped[value1-expected1-binding]",
+   "tests/test_range.py::test_value_is_clamped[value1-expected1-constructor]",
+   "tests/test_range.py::test_value_is_clamped[value3-expected3-assignment]",
+   "tests/test_range.py::test_value_is_clamped[value3-expected3-binding]",
+   "tests/test_range.py::test_value_is_clamped[value3-expected3-constructor]"
+  ]
  }
 }

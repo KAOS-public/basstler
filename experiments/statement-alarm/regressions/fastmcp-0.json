@@ -1891,5 +1891,340 @@
    "tests/client/client/test_session.py::TestLostConnectionInsideContext::test_call_after_session_task_fails_reports_its_error",
    "tests/client/client/test_session.py::TestLostConnectionInsideContext::test_call_while_transport_unwinds_reports_closed_connection"
   ]
+ },
+ "4e7d3271e7c0fe4611b586d67e410312ef99961c": {
+  "date": "2026-11-02",
+  "title": "fix(client): identify as fastmcp in clientInfo by default (#6254)",
+  "tests": [
+   "tests/client/client/test_initialize.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "repaired": [
+   "tests/client/client/test_initialize.py::TestClientInfo::test_identifies_as_fastmcp_by_default[auto]",
+   "tests/client/client/test_initialize.py::TestClientInfo::test_identifies_as_fastmcp_by_default[legacy]"
+  ]
+ },
+ "ea8bb322b08ce606338ffe10f5e630c3b95ae6c3": {
+  "date": "2026-11-02",
+  "title": "fix(openapi): preserve explicit null in nullable JSON body properties (#5633)",
+  "tests": [
+   "tests/utilities/openapi/test_null_body.py"
+  ],
+  "regressions": {},
+  "ran": 24,
+  "repaired": [
+   "tests/utilities/openapi/test_null_body.py::test_explicit_json_null[application/json-False-3.0.3-property_schema0]",
+   "tests/utilities/openapi/test_null_body.py::test_explicit_json_null[application/json-False-3.1.0-property_schema1]",
+   "tests/utilities/openapi/test_null_body.py::test_explicit_json_null[application/json-False-3.1.0-property_schema2]",
+   "tests/utilities/openapi/test_null_body.py::test_explicit_json_null[application/json-False-3.1.0-property_schema3]",
+   "tests/utilities/openapi/test_null_body.py::test_explicit_json_null[application/json-False-3.1.0-property_schema4]",
+   "tests/utilities/openapi/test_null_body.py::test_explicit_json_null[application/json-True-3.0.3-property_schema0]",
+   "tests/utilities/openapi/test_null_body.py::test_explicit_json_null[application/json-True-3.1.0-property_schema1]",
+   "tests/utilities/openapi/test_null_body.py::test_explicit_json_null[application/json-True-3.1.0-property_schema2]",
+   "tests/utilities/openapi/test_null_body.py::test_explicit_json_null[application/json-True-3.1.0-property_schema3]",
+   "tests/utilities/openapi/test_null_body.py::test_explicit_json_null[application/json-True-3.1.0-property_schema4]",
+   "tests/utilities/openapi/test_null_body.py::test_explicit_json_null[application/merge-patch+json-False-3.0.3-property_schema0]",
+   "tests/utilities/openapi/test_null_body.py::test_explicit_json_null[application/merge-patch+json-False-3.1.0-property_schema1]",
+   "tests/utilities/openapi/test_null_body.py::test_explicit_json_null[application/merge-patch+json-False-3.1.0-property_schema2]",
+   "tests/utilities/openapi/test_null_body.py::test_explicit_json_null[application/merge-patch+json-False-3.1.0-property_schema3]",
+   "tests/utilities/openapi/test_null_body.py::test_explicit_json_null[application/merge-patch+json-False-3.1.0-property_schema4]",
+   "tests/utilities/openapi/test_null_body.py::test_explicit_json_null[application/merge-patch+json-True-3.0.3-property_schema0]",
+   "tests/utilities/openapi/test_null_body.py::test_explicit_json_null[application/merge-patch+json-True-3.1.0-property_schema1]",
+   "tests/utilities/openapi/test_null_body.py::test_explicit_json_null[application/merge-patch+json-True-3.1.0-property_schema2]",
+   "tests/utilities/openapi/test_null_body.py::test_explicit_json_null[application/merge-patch+json-True-3.1.0-property_schema3]",
+   "tests/utilities/openapi/test_null_body.py::test_explicit_json_null[application/merge-patch+json-True-3.1.0-property_schema4]"
+  ]
+ },
+ "d9bcffedd140a089c16ea32730859ba3031899d1": {
+  "date": "2026-11-02",
+  "title": "Match Gemini function responses to tool-use IDs (#6244)",
+  "tests": [
+   "tests/client/sampling/handlers/test_google_genai_handler.py"
+  ],
+  "regressions": {},
+  "ran": 30,
+  "repaired": []
+ },
+ "66bf8296d844143361e71fa25b29e114da887446": {
+  "date": "2026-11-02",
+  "title": "Stop preloading the server before launching the Inspector (#6241)",
+  "tests": [
+   "tests/cli/test_run.py"
+  ],
+  "regressions": {},
+  "ran": 61,
+  "repaired": [
+   "tests/cli/test_run.py::TestInspectorServerLoading::test_server_is_not_imported_in_the_invoking_environment"
+  ]
+ },
+ "2c3a2deb9b98ee6f2f17ac35e1b775331a0206b0": {
+  "date": "2026-11-02",
+  "title": "fix: name root self-references after the generated root class (#5671)",
+  "tests": [
+   "tests/utilities/json_schema_type/test_advanced.py"
+  ],
+  "regressions": {},
+  "ran": 78,
+  "repaired": [
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_explicit_name_root_self_reference",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_name_override_does_not_reuse_stale_nested_class",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_nested_class_named_like_root_does_not_shadow_root",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_nested_direct_root_reference_points_at_root",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_titled_nullable_object_root_self_reference",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_titled_root_self_reference_in_items",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_titled_root_self_reference_in_property_with_extras",
+   "tests/utilities/json_schema_type/test_advanced.py::TestCircularReferences::test_titled_root_self_reference_in_union"
+  ]
+ },
+ "a51b40962ff581355606d7e80dc8dedd25702232": {
+  "date": "2026-11-02",
+  "title": "Rewrite component refs under not, if/then/else and similar keywords (#5698)",
+  "tests": [
+   "tests/utilities/openapi/test_subschema_keyword_refs.py"
+  ],
+  "regressions": {},
+  "ran": 12,
+  "repaired": [
+   "tests/utilities/openapi/test_subschema_keyword_refs.py::test_dependent_schemas_refs_are_rewritten",
+   "tests/utilities/openapi/test_subschema_keyword_refs.py::test_not_reference_resolves_in_tool_schemas[3.0.3]",
+   "tests/utilities/openapi/test_subschema_keyword_refs.py::test_not_reference_resolves_in_tool_schemas[3.1.0]",
+   "tests/utilities/openapi/test_subschema_keyword_refs.py::test_single_schema_keyword_refs_are_rewritten[contains]",
+   "tests/utilities/openapi/test_subschema_keyword_refs.py::test_single_schema_keyword_refs_are_rewritten[contentSchema]",
+   "tests/utilities/openapi/test_subschema_keyword_refs.py::test_single_schema_keyword_refs_are_rewritten[else]",
+   "tests/utilities/openapi/test_subschema_keyword_refs.py::test_single_schema_keyword_refs_are_rewritten[if]",
+   "tests/utilities/openapi/test_subschema_keyword_refs.py::test_single_schema_keyword_refs_are_rewritten[not]",
+   "tests/utilities/openapi/test_subschema_keyword_refs.py::test_single_schema_keyword_refs_are_rewritten[then]",
+   "tests/utilities/openapi/test_subschema_keyword_refs.py::test_single_schema_keyword_refs_are_rewritten[unevaluatedItems]",
+   "tests/utilities/openapi/test_subschema_keyword_refs.py::test_single_schema_keyword_refs_are_rewritten[unevaluatedProperties]"
+  ]
+ },
+ "83099e11920e3bf69e9803745fdefcdea8f60783": {
+  "date": "2026-11-02",
+  "title": "fix(openapi): serialize header and path parameters per the simple style (#5091)",
+  "tests": [
+   "tests/server/providers/openapi/test_header_path_serialization.py"
+  ],
+  "regressions": {},
+  "ran": 25,
+  "repaired": [
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_header_array_serialization",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_header_nested_array_flattens_one_level",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_header_object_serialization[False-R,100,G,200]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_header_object_serialization[None-R,100,G,200]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_header_object_serialization[True-R=100,G=200]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_header_scalar_serialization[1.5-1.5]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_header_scalar_serialization[5-5]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_header_scalar_serialization[False-false]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_header_scalar_serialization[True-true]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_array_items_encode_separately_on_the_wire",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_array_serialization",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_nested_array_flattens_one_level",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_object_pairs_encode_separately_on_the_wire",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_object_serialization[None-/items/R,100,G,200]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_object_serialization[True-/items/R=100,G=200]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_scalar_serialization[True-/items/true]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_serialized_items_reject_dot_segments[value0]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_serialized_items_reject_dot_segments[value1]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_serialized_items_reject_dot_segments[value2]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_serialized_items_reject_dot_segments[value3]"
+  ]
+ },
+ "5711de1b6e74a028963542dc10b9d2f16ba59a25": {
+  "date": "2026-11-02",
+  "title": "Fix namespaced file resource reads while preserving URI normalization (#5716)",
+  "tests": [
+   "tests/server/mount/test_resources.py"
+  ],
+  "regressions": {},
+  "ran": 107,
+  "repaired": [
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_resource[False-read_resource-auto-code]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_resource[False-read_resource-auto-localhost]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_resource[False-read_resource-legacy-code]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_resource[False-read_resource-legacy-localhost]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_resource[False-read_resource_mcp-auto-code]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_resource[False-read_resource_mcp-auto-localhost]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_resource[False-read_resource_mcp-legacy-code]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_resource[False-read_resource_mcp-legacy-localhost]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_resource[True-read_resource-auto-code]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_resource[True-read_resource-auto-localhost]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_resource[True-read_resource-legacy-code]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_resource[True-read_resource-legacy-localhost]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_resource[True-read_resource_mcp-auto-code]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_resource[True-read_resource_mcp-auto-localhost]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_resource[True-read_resource_mcp-legacy-code]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_resource[True-read_resource_mcp-legacy-localhost]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_template[False-read_resource-auto-code]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_template[False-read_resource-auto-localhost]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_template[False-read_resource-legacy-code]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_template[False-read_resource-legacy-localhost]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_template[False-read_resource_mcp-auto-code]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_template[False-read_resource_mcp-auto-localhost]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_template[False-read_resource_mcp-legacy-code]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_template[False-read_resource_mcp-legacy-localhost]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_template[True-read_resource-auto-code]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_template[True-read_resource-auto-localhost]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_template[True-read_resource-legacy-code]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_template[True-read_resource-legacy-localhost]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_template[True-read_resource_mcp-auto-code]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_template[True-read_resource_mcp-auto-localhost]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_template[True-read_resource_mcp-legacy-code]",
+   "tests/server/mount/test_resources.py::test_client_reads_advertised_file_template[True-read_resource_mcp-legacy-localhost]",
+   "tests/server/mount/test_resources.py::test_client_reads_nested_namespaced_file_template[True-legacy]",
+   "tests/server/mount/test_resources.py::test_namespaced_file_read_does_not_alias_parent_resource[False-auto]",
+   "tests/server/mount/test_resources.py::test_namespaced_file_read_does_not_alias_parent_resource[False-legacy]",
+   "tests/server/mount/test_resources.py::test_namespaced_file_read_does_not_alias_parent_resource[True-auto]",
+   "tests/server/mount/test_resources.py::test_namespaced_file_read_does_not_alias_parent_resource[True-legacy]"
+  ]
+ },
+ "3b161448d94d49a54cd5dd19aaf45d2550aff875": {
+  "date": "2026-11-02",
+  "title": "fix(mcp-config): reuse one OAuth client per configured server (#6097)",
+  "tests": [
+   "tests/client/transports/test_oauth_transport_reuse.py"
+  ],
+  "regressions": {},
+  "ran": 9,
+  "repaired": [
+   "tests/client/transports/test_oauth_transport_reuse.py::test_multi_server_proxy_authorizes_once[http]",
+   "tests/client/transports/test_oauth_transport_reuse.py::test_multi_server_proxy_authorizes_once[sse]",
+   "tests/client/transports/test_oauth_transport_reuse.py::test_oauth_auth_is_shared_across_transport_rebuilds",
+   "tests/client/transports/test_oauth_transport_reuse.py::test_oauth_token_store_survives_rebuilds",
+   "tests/client/transports/test_oauth_transport_reuse.py::test_one_authorization_per_configured_server[http]",
+   "tests/client/transports/test_oauth_transport_reuse.py::test_one_authorization_per_configured_server[sse]"
+  ]
+ },
+ "868ae9f0eb5e1948b90c98d91c7dc1d99d545617": {
+  "date": "2026-11-01",
+  "title": "Let clients with different timeouts share a kept-alive stdio session (#6223)",
+  "tests": [
+   "tests/client/test_stdio_session_kwargs.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "repaired": [
+   "tests/client/test_stdio_session_kwargs.py::test_nested_client_with_another_timeout_shares_the_active_session[3-1]",
+   "tests/client/test_stdio_session_kwargs.py::test_nested_client_with_another_timeout_shares_the_active_session[None-5]"
+  ]
+ },
+ "391b6515a82601dbffffd0d11ec9e53305795a18": {
+  "date": "2026-10-30",
+  "title": "fix(resources): reverse hostless URIs through Namespace unchanged (#5230)",
+  "tests": [
+   "tests/server/mount/test_resources.py",
+   "tests/server/providers/test_transforming_provider.py"
+  ],
+  "regressions": {},
+  "ran": 28,
+  "repaired": [
+   "tests/server/mount/test_resources.py::TestResourcesAndTemplates::test_mount_with_hostless_uris",
+   "tests/server/providers/test_transforming_provider.py::TestTransformReverseLookup::test_namespace_get_resource_template_with_hostless_uri",
+   "tests/server/providers/test_transforming_provider.py::TestTransformReverseLookup::test_namespace_get_resource_with_hostless_uri"
+  ]
+ },
+ "c322c6466d315f9d45fb9cded18fd700b0785c5a": {
+  "date": "2026-10-30",
+  "title": "fix(cli): preserve JSON content block fields (#5530)",
+  "tests": [
+   "tests/cli/test_content_json.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "repaired": [
+   "tests/cli/test_content_json.py::test_annotations_and_metadata[audio]",
+   "tests/cli/test_content_json.py::test_annotations_and_metadata[image]",
+   "tests/cli/test_content_json.py::test_annotations_and_metadata[resource]",
+   "tests/cli/test_content_json.py::test_annotations_and_metadata[resource_link]",
+   "tests/cli/test_content_json.py::test_annotations_and_metadata[text]",
+   "tests/cli/test_content_json.py::test_content_variants[block3-expected3]",
+   "tests/cli/test_content_json.py::test_content_variants[block4-expected4]",
+   "tests/cli/test_content_json.py::test_content_variants[block5-expected5]",
+   "tests/cli/test_content_json.py::test_prompt_json_preserves_embedded_resource",
+   "tests/cli/test_content_json.py::test_tool_json_preserves_resource"
+  ]
+ },
+ "0a125c1c0b5a619275de913bc5b355cd258af781": {
+  "date": "2026-10-29",
+  "title": "Fix kept-alive stdio transports ignoring client timeouts (#6156)",
+  "tests": [
+   "tests/client/test_stdio_session_kwargs.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "repaired": [
+   "tests/client/test_stdio_session_kwargs.py::test_different_client_settings_do_not_replace_an_active_session[1]",
+   "tests/client/test_stdio_session_kwargs.py::test_different_client_settings_do_not_replace_an_active_session[None]",
+   "tests/client/test_stdio_session_kwargs.py::test_second_client_uses_its_own_timeout[0-1]",
+   "tests/client/test_stdio_session_kwargs.py::test_second_client_uses_its_own_timeout[1-0]",
+   "tests/client/test_stdio_session_kwargs.py::test_second_client_uses_its_own_timeout[1-3]",
+   "tests/client/test_stdio_session_kwargs.py::test_second_client_uses_its_own_timeout[1-None]",
+   "tests/client/test_stdio_session_kwargs.py::test_second_client_uses_its_own_timeout[3-1]",
+   "tests/client/test_stdio_session_kwargs.py::test_second_client_uses_its_own_timeout[None-1]"
+  ]
+ },
+ "2938609d9c563addf06a6b0cf33fbedc4c6101fc": {
+  "date": "2026-10-28",
+  "title": "Bound Skills proxy backend pagination (#6104)",
+  "tests": [
+   "tests/server/providers/proxy/test_skills.py"
+  ],
+  "regressions": {},
+  "ran": 29,
+  "repaired": [
+   "tests/server/providers/proxy/test_skills.py::test_backend_pagination_is_bounded"
+  ]
+ },
+ "a76b9bd62ab3a41aeb7e83085f0d02cf86d6adae": {
+  "date": "2026-10-28",
+  "title": "fix: preserve _list_query_params in FastMCPProviderResourceTemplate.wrap (#6130)",
+  "tests": [
+   "tests/resources/test_resource_template.py"
+  ],
+  "regressions": {},
+  "ran": 208,
+  "repaired": [
+   "tests/resources/test_resource_template.py::TestMalformedURITemplates::test_mounted_template_wrapper_preserves_list_query_params"
+  ]
+ },
+ "e54bc65237853f0cd65adbc26de921220eb0b499": {
+  "date": "2026-10-27",
+  "title": "Prefix backend hash addresses with double underscores (#6100)",
+  "tests": [
+   "tests/apps/test_tool_names.py",
+   "tests/server/providers/test_addressing.py",
+   "tests/server/providers/test_prefab_roundtrip.py",
+   "tests/server/test_hashed_tool_dispatch.py"
+  ],
+  "regressions": {},
+  "ran": 102,
+  "repaired": [
+   "tests/apps/test_tool_names.py::test_add_tool_rejects_identity_address_as_tool_name[False]",
+   "tests/apps/test_tool_names.py::test_add_tool_rejects_identity_address_as_tool_name[True]",
+   "tests/apps/test_tool_names.py::test_app_rejects_identity_address_as_tool_name[function-tool]",
+   "tests/apps/test_tool_names.py::test_app_rejects_identity_address_as_tool_name[function-ui]",
+   "tests/apps/test_tool_names.py::test_app_rejects_identity_address_as_tool_name[keyword-tool]",
+   "tests/apps/test_tool_names.py::test_app_rejects_identity_address_as_tool_name[keyword-ui]",
+   "tests/apps/test_tool_names.py::test_app_rejects_identity_address_as_tool_name[positional-tool]",
+   "tests/apps/test_tool_names.py::test_app_rejects_identity_address_as_tool_name[positional-ui]",
+   "tests/server/providers/test_addressing.py::TestBackendNameRoundtrip::test_format_and_parse",
+   "tests/server/providers/test_addressing.py::TestBackendNameRoundtrip::test_parse_requires_double_underscore_prefix",
+   "tests/server/providers/test_prefab_roundtrip.py::test_hash_shaped_user_name_round_trip[mount-abcdef012345_save]",
+   "tests/server/providers/test_prefab_roundtrip.py::test_hash_shaped_user_name_round_trip[provider-abcdef012345_save]"
+  ]
+ },
+ "9d3e5eae0c24279ce1783e94e313c15b93ef2a73": {
+  "date": "2026-10-27",
+  "title": "Verify advertised skill frontmatter when reading content (#6090)",
+  "tests": [
+   "tests/skills/test_read_skill.py"
+  ],
+  "regressions": {},
+  "ran": 23,
+  "repaired": [
+   "tests/skills/test_read_skill.py::test_read_skill_reconciles_all_advertised_frontmatter[advertised0]",
+   "tests/skills/test_read_skill.py::test_read_skill_reconciles_all_advertised_frontmatter[advertised1]",
+   "tests/skills/test_read_skill.py::test_read_skill_reconciles_all_advertised_frontmatter[advertised2]"
+  ]
  }
 }

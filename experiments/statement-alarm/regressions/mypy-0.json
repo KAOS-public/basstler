@@ -710,5 +710,100 @@
    "test-data/unit/check-functions.test::mypy::test::testcheck::TypeCheckSuite::check-functions::test::testAllowCovariantArgumentInLambda",
    "test-data/unit/check-functions.test::mypy::test::testcheck::TypeCheckSuite::check-functions::test::testGenericContextLambdaNoError"
   ]
+ },
+ "f501cd0b7ab673daef6a0bcf1859656f1616ae3e": {
+  "date": "2026-10-11",
+  "title": "Handle overloaded method ambiguity caused by self-types (#22011)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 280,
+  "repaired": [
+   "test-data/unit/check-overloading.test::mypy::test::testcheck::TypeCheckSuite::check-overloading::test::testOverloadWithOverlappingItemsAndAnyArgumentSelf1",
+   "test-data/unit/check-overloading.test::mypy::test::testcheck::TypeCheckSuite::check-overloading::test::testOverloadWithOverlappingItemsAndAnyArgumentSelf3"
+  ]
+ },
+ "bbd7904dfca522dabf5d77199c08b46e84357f07": {
+  "date": "2026-10-09",
+  "title": "Fix protocol subtyping in case of restricted self-types (#22106)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 202,
+  "repaired": [
+   "test-data/unit/check-protocols.test::mypy::test::testcheck::TypeCheckSuite::check-protocols::test::testLateSelfArgCheckRejectsProtoImpl"
+  ]
+ },
+ "6a6979c49a96d677396fe6df7301c903c7bcc01e": {
+  "date": "2026-10-08",
+  "title": "Fix crash on non-normalized parameters expansion (#22123)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 142,
+  "repaired": [
+   "test-data/unit/check-python312.test::mypy::test::testcheck::TypeCheckSuite::check-python312::test::testTypeVarTupleCapturedByParamSpec_no_verbose_reveal"
+  ]
+ },
+ "8305c99691686338d266651a46572f5475d1c6d9": {
+  "date": "2026-10-08",
+  "title": "Correctly infer TypeVarTuple against Any (#22140)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 277,
+  "repaired": [
+   "test-data/unit/check-typevar-tuple.test::mypy::test::testcheck::TypeCheckSuite::check-typevar-tuple::test::testTypeVarTupleApplyResultsFromUnionWithAnyNoCrash"
+  ]
+ },
+ "4c91067470ed9e211f93e06012195be282245182": {
+  "date": "2026-10-07",
+  "title": "Support namespaced error codes (#22089)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 172,
+  "repaired": [
+   "test-data/unit/check-errorcodes.test::mypy::test::testcheck::TypeCheckSuite::check-errorcodes::test::testErrorCodeWarnUnusedIgnores3",
+   "test-data/unit/check-errorcodes.test::mypy::test::testcheck::TypeCheckSuite::check-errorcodes::test::testErrorCodeWarnUnusedIgnores5",
+   "test-data/unit/check-ignore.test::mypy::test::testcheck::TypeCheckSuite::check-ignore::test::testNamespaceErrorCodes"
+  ]
+ },
+ "f9f3c967f96ddd5871bcb8a32abfa6f92303b7e1": {
+  "date": "2026-10-07",
+  "title": "Make expression cache robust for nested generic calls (#22059)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 813,
+  "repaired": []
+ },
+ "1ca7337fefd5d3b427bbecc093d6e4b34bf2501e": {
+  "date": "2026-10-05",
+  "title": "Avoid quadratic rescans when ordering methods by subclassing (#22111)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 613,
+  "repaired": []
+ },
+ "50c950bb46b31ee0486e85dbacad4dcfd86772f6": {
+  "date": "2026-10-05",
+  "title": "Wait for all superclass method groups before processing subclasses (#22113)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 612,
+  "repaired": [
+   "test-data/unit/check-classes.test::mypy::test::testcheck::TypeCheckSuite::check-classes::test::testAttributeDefOrderNestedClass"
+  ]
  }
 }

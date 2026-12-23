@@ -2301,5 +2301,480 @@
   "repaired": [
    "tests/client/test_stdio.py::TestKeepAlive::test_cancelled_initial_connect_can_reuse_starting_session"
   ]
+ },
+ "1605a5c80edfeacfbbdc8a6bd28fa3b5eed331a7": {
+  "date": "2026-11-02",
+  "title": "Match Claude Code project keys by path on Windows (#6240)",
+  "tests": [
+   "tests/cli/test_discovery.py"
+  ],
+  "regressions": {},
+  "ran": 68,
+  "repaired": [
+   "tests/cli/test_discovery.py::TestScanClaudeCode::test_duplicate_project_key_spellings_use_one_entry"
+  ]
+ },
+ "cd8be219fbfec69b0f59f92c006ae51916d2341b": {
+  "date": "2026-11-02",
+  "title": "Omit readOnly properties from OpenAPI tool input schemas (#5753)",
+  "tests": [
+   "tests/server/providers/openapi/test_read_only_requests.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "repaired": [
+   "tests/server/providers/openapi/test_read_only_requests.py::test_input_schema_omits_read_only_properties[3.0.3]",
+   "tests/server/providers/openapi/test_read_only_requests.py::test_input_schema_omits_read_only_properties[3.1.0]",
+   "tests/server/providers/openapi/test_read_only_requests.py::test_object_parameter_omits_nested_read_only_properties",
+   "tests/server/providers/openapi/test_read_only_requests.py::test_whole_body_argument_omits_read_only_properties"
+  ]
+ },
+ "3ea2422a3225149795c82aa5a799277e233cfaf3": {
+  "date": "2026-11-02",
+  "title": "Convert OpenAPI 3.0 boolean exclusive bounds to numeric bounds (#5697)",
+  "tests": [
+   "tests/utilities/openapi/test_exclusive_bounds.py"
+  ],
+  "regressions": {},
+  "ran": 9,
+  "repaired": [
+   "tests/utilities/openapi/test_exclusive_bounds.py::test_boolean_exclusive_bounds_are_converted[schema0-expected0]",
+   "tests/utilities/openapi/test_exclusive_bounds.py::test_boolean_exclusive_bounds_are_converted[schema1-expected1]",
+   "tests/utilities/openapi/test_exclusive_bounds.py::test_boolean_exclusive_bounds_are_converted[schema2-expected2]",
+   "tests/utilities/openapi/test_exclusive_bounds.py::test_boolean_exclusive_bounds_are_converted[schema3-expected3]",
+   "tests/utilities/openapi/test_exclusive_bounds.py::test_boolean_exclusive_bounds_are_converted[schema4-expected4]",
+   "tests/utilities/openapi/test_exclusive_bounds.py::test_boolean_exclusive_bounds_are_converted[schema5-expected5]",
+   "tests/utilities/openapi/test_exclusive_bounds.py::test_nested_boolean_exclusive_bounds_are_converted",
+   "tests/utilities/openapi/test_exclusive_bounds.py::test_tool_with_boolean_exclusive_bound_is_callable"
+  ]
+ },
+ "f6d87607b349274545786f6765354c7661bc8c6f": {
+  "date": "2026-11-02",
+  "title": "fix(auth): Preserve browser consent bindings across concurrent OAuth approvals (#5541)",
+  "tests": [
+   "tests/server/auth/test_oauth_consent_page.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "92789979a62b7e1852a048909b4688a803d81b70": {
+  "date": "2026-11-02",
+  "title": "fix(middleware): treat an empty methods allowlist as \"log nothing\" (#5727)",
+  "tests": [
+   "tests/server/middleware/test_logging_methods_filter.py"
+  ],
+  "regressions": {},
+  "ran": 4,
+  "repaired": [
+   "tests/server/middleware/test_logging_methods_filter.py::test_empty_methods_logs_nothing",
+   "tests/server/middleware/test_logging_methods_filter.py::test_structured_middleware_shares_the_filter"
+  ]
+ },
+ "5c232d2f5d4c9edab8267d48325611eff9b4abd3": {
+  "date": "2026-11-02",
+  "title": "Honor empty include tags in multi-server configs (#6200)",
+  "tests": [
+   "tests/client/transports/test_config_tag_filters.py"
+  ],
+  "regressions": {},
+  "ran": 36,
+  "repaired": [
+   "tests/client/transports/test_config_tag_filters.py::test_tag_filters_with_one_or_multiple_servers[http-filters1-expected1-2]",
+   "tests/client/transports/test_config_tag_filters.py::test_tag_filters_with_one_or_multiple_servers[http-filters4-expected4-2]",
+   "tests/client/transports/test_config_tag_filters.py::test_tag_filters_with_one_or_multiple_servers[sse-filters1-expected1-2]",
+   "tests/client/transports/test_config_tag_filters.py::test_tag_filters_with_one_or_multiple_servers[sse-filters4-expected4-2]",
+   "tests/client/transports/test_config_tag_filters.py::test_tag_filters_with_one_or_multiple_servers[stdio-filters1-expected1-2]",
+   "tests/client/transports/test_config_tag_filters.py::test_tag_filters_with_one_or_multiple_servers[stdio-filters4-expected4-2]"
+  ]
+ },
+ "21b9e60b53f91593042b9131a51df447f009796a": {
+  "date": "2026-11-01",
+  "title": "Drop client context holds left by finished tasks (#6205)",
+  "tests": [
+   "tests/client/client/test_client.py"
+  ],
+  "regressions": {
+   "de37675d566bad2d963176161599df6617516d8d": {
+    "date": "2026-10-25",
+    "title": "fix(client): keep stale contexts from closing newer sessions (#6018)",
+    "tests": [
+     "tests/client/client/test_client.py::test_client_context_does_not_keep_entering_task_alive"
+    ],
+    "same failure": false,
+    "message": "AssertionError: assert [<Task finish...fe6794b3800>>] == [None, None, None]\n  \n  At index 0 diff: <Task finished name='Task-150' coro=<Client.__aenter__() done, defined at <work>/trees/fastmcp1/fastmcp_slim/fastmcp/client/client.py:974> result=<fastmcp.clie...x7fe6794b3800>> != None\n  Use -v to get more diff",
+    "message at the change": "AssertionError: assert [<Task finish...f4a401cd370>>] == [None, None, None]\n  \n  At index 0 diff: <Task finished name='Task-2' coro=<Client.__aenter__() done, defined at <work>/trees/fastmcp1/fastmcp_slim/fastmcp/client/client.py:974> result=<fastmcp.clie...x7f4a401cd370>> != None\n  Use -v to get more diff"
+   }
+  },
+  "ran": 59,
+  "repaired": [
+   "tests/client/client/test_client.py::test_client_context_does_not_keep_entering_task_alive"
+  ]
+ },
+ "3642246a4c4c45482001c810c552cf06eaadde94": {
+  "date": "2026-10-30",
+  "title": "Reject undeclared OpenAPI tool arguments under strict input validation (#6140)",
+  "tests": [
+   "tests/server/providers/openapi/test_undeclared_arguments.py"
+  ],
+  "regressions": {},
+  "ran": 34,
+  "repaired": [
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_strict_input_validation_rejects_undeclared_arguments",
+   "tests/server/providers/openapi/test_undeclared_arguments.py::test_strict_validation_accepts_suffix_on_manual_route"
+  ]
+ },
+ "ae1b6bd25c2311a2faf7de54fd2825fd52972b59": {
+  "date": "2026-10-30",
+  "title": "fix(cli): prefer Claude Code project servers (#5522)",
+  "tests": [
+   "tests/cli/test_claude_code_precedence.py"
+  ],
+  "regressions": {},
+  "ran": 8,
+  "repaired": [
+   "tests/cli/test_claude_code_precedence.py::test_local_wins_for_bare_and_qualified_names",
+   "tests/cli/test_claude_code_precedence.py::test_other_source_remains_ambiguous",
+   "tests/cli/test_claude_code_precedence.py::test_remote_local_overrides_stdio_user"
+  ]
+ },
+ "d07877e062337842cfd46afef4efe85fc87bab28": {
+  "date": "2026-10-28",
+  "title": "Return invalid params for prompts/get with a missing required argument (#6027)",
+  "tests": [
+   "tests/prompts/test_prompt.py",
+   "tests/server/middleware/test_error_handling.py"
+  ],
+  "regressions": {},
+  "ran": 120,
+  "repaired": [
+   "tests/prompts/test_prompt.py::TestMissingRequiredArguments::test_get_prompt_missing_required_argument_is_invalid_params[False]",
+   "tests/prompts/test_prompt.py::TestMissingRequiredArguments::test_get_prompt_missing_required_argument_is_invalid_params[True]",
+   "tests/prompts/test_prompt.py::TestRenderPrompt::test_fn_with_invalid_kwargs",
+   "tests/server/middleware/test_error_handling.py::test_missing_prompt_argument_preserves_invalid_params[False-False-auto]",
+   "tests/server/middleware/test_error_handling.py::test_missing_prompt_argument_preserves_invalid_params[False-False-legacy]",
+   "tests/server/middleware/test_error_handling.py::test_missing_prompt_argument_preserves_invalid_params[False-True-auto]",
+   "tests/server/middleware/test_error_handling.py::test_missing_prompt_argument_preserves_invalid_params[False-True-legacy]",
+   "tests/server/middleware/test_error_handling.py::test_missing_prompt_argument_preserves_invalid_params[True-True-auto]",
+   "tests/server/middleware/test_error_handling.py::test_missing_prompt_argument_preserves_invalid_params[True-True-legacy]"
+  ]
+ },
+ "7eac6f36e4abfa817cc9e4a08c94fd4c7cb3e501": {
+  "date": "2026-10-28",
+  "title": "Compare JSON const and enum values by JSON equality (#6126)",
+  "tests": [
+   "tests/client/test_result_hydration.py",
+   "tests/utilities/json_schema_type/test_json_schema_type.py"
+  ],
+  "regressions": {},
+  "ran": 72,
+  "repaired": [
+   "tests/client/test_result_hydration.py::TestStructuredResultHydration::test_const_enum_results_preserve_json_value_types[field_schema0-1.0-1]",
+   "tests/client/test_result_hydration.py::TestStructuredResultHydration::test_const_enum_results_preserve_json_value_types[field_schema1-1.0-1]",
+   "tests/client/test_result_hydration.py::TestStructuredResultHydration::test_const_enum_results_preserve_json_value_types[field_schema11-True-True]",
+   "tests/client/test_result_hydration.py::TestStructuredResultHydration::test_const_enum_results_preserve_json_value_types[field_schema12-1-1]",
+   "tests/client/test_result_hydration.py::TestStructuredResultHydration::test_const_enum_results_preserve_json_value_types[field_schema13-value13-expected13]",
+   "tests/client/test_result_hydration.py::TestStructuredResultHydration::test_const_enum_results_preserve_json_value_types[field_schema4-0.0-0]",
+   "tests/client/test_result_hydration.py::TestStructuredResultHydration::test_const_enum_results_preserve_json_value_types[field_schema5-0.0-0]",
+   "tests/client/test_result_hydration.py::TestStructuredResultHydration::test_const_enum_results_preserve_json_value_types[field_schema7-1-1.0]",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestConstrainedTypes::test_boolean_falls_through_numeric_const_in_union",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestConstrainedTypes::test_const_and_enum_reject_booleans_for_numbers[schema0-True]",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestConstrainedTypes::test_const_and_enum_reject_booleans_for_numbers[schema1-True]",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestConstrainedTypes::test_const_and_enum_reject_booleans_for_numbers[schema2-1]",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestConstrainedTypes::test_const_and_enum_reject_booleans_for_numbers[schema3-value3]",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestConstrainedTypes::test_const_and_enum_reject_booleans_for_numbers[schema4-value4]",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestConstrainedTypes::test_enum_int",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestConstrainedTypes::test_mixed_boolean_numeric_enums_preserve_value_types[values0]",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestConstrainedTypes::test_mixed_boolean_numeric_enums_preserve_value_types[values1]",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestConstrainedTypes::test_mixed_boolean_numeric_enums_preserve_value_types[values2]",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestConstrainedTypes::test_mixed_boolean_numeric_enums_preserve_value_types[values3]",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestConstrainedTypes::test_mixed_boolean_numeric_enums_preserve_value_types[values4]",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestConstrainedTypes::test_mixed_boolean_numeric_enums_preserve_value_types[values6]",
+   "tests/utilities/json_schema_type/test_json_schema_type.py::TestConstrainedTypes::test_object_const_in_union"
+  ]
+ },
+ "2f7a999c81cd1e847bf8e092aaa8959ff7f18e81": {
+  "date": "2026-10-27",
+  "title": "Rebind pre-4.2 Prefab backend addresses through 4.2 proxies (#6108)",
+  "tests": [
+   "tests/server/providers/test_prefab_payload.py"
+  ],
+  "regressions": {
+   "e54bc65237853f0cd65adbc26de921220eb0b499": {
+    "date": "2026-10-27",
+    "title": "Prefix backend hash addresses with double underscores (#6100)",
+    "tests": [
+     "tests/server/providers/test_prefab_payload.py::test_pre_4_2_address_is_rebound_to_the_listed_name"
+    ],
+    "same failure": true,
+    "message": "AssertionError: assert '10c0803009ff_save' == 'up_save'\n  \n  - up_save\n  + 10c0803009ff_save",
+    "message at the change": "AssertionError: assert '10c0803009ff_save' == 'up_save'\n  \n  - up_save\n  + 10c0803009ff_save"
+   }
+  },
+  "ran": 2,
+  "repaired": [
+   "tests/server/providers/test_prefab_payload.py::test_pre_4_2_address_is_rebound_to_the_listed_name"
+  ]
+ },
+ "d3e5ee06e98745144b474c3ca2b0eec2df75578f": {
+  "date": "2026-10-27",
+  "title": "Check skill limits before reading directory and remote files (#6092)",
+  "tests": [
+   "tests/experimental/skills/test_snapshot.py",
+   "tests/skills/test_read_skill.py",
+   "tests/skills/test_skill.py"
+  ],
+  "regressions": {},
+  "ran": 74,
+  "repaired": [
+   "tests/skills/test_read_skill.py::test_read_skill_rejects_oversized_entries_before_reading_files[count]",
+   "tests/skills/test_read_skill.py::test_read_skill_rejects_oversized_entries_before_reading_files[size]",
+   "tests/skills/test_skill.py::test_from_directory_checks_limits_before_reading_files[count]",
+   "tests/skills/test_skill.py::test_from_directory_checks_limits_before_reading_files[size]"
+  ]
+ },
+ "d14c168b832277097f0e7e459f10469a6778e0a3": {
+  "date": "2026-10-27",
+  "title": "Share strict skill snapshot projection (#6089)",
+  "tests": [
+   "tests/experimental/skills/test_snapshot.py"
+  ],
+  "regressions": {},
+  "ran": 20,
+  "repaired": [
+   "tests/experimental/skills/test_snapshot.py::test_snapshot_rejects_skills_over_spec_limits[MAX_SKILL_FILES-1]"
+  ]
+ },
+ "7ebabb2e0db6b989c281eee5655f6077e933831c": {
+  "date": "2026-10-26",
+  "title": "Add Client.read_skill and tighten skills docs (#6087)",
+  "tests": [
+   "tests/skills/test_provider.py"
+  ],
+  "regressions": {},
+  "ran": 16,
+  "repaired": [
+   "tests/skills/test_provider.py::test_read_skill_can_be_served_again",
+   "tests/skills/test_provider.py::test_read_skill_rejects_bytes_that_miss_the_manifest",
+   "tests/skills/test_provider.py::test_read_skill_returns_the_served_skill"
+  ]
+ },
+ "fdfa5ef9b684fe813390ffa169eb77261c881f20": {
+  "date": "2026-10-26",
+  "title": "Add skills discovery to ClientGroup (#6072)",
+  "tests": [
+   "tests/client/group/test_skills.py"
+  ],
+  "regressions": {},
+  "ran": 4,
+  "repaired": [
+   "tests/client/group/test_skills.py::test_get_skill_reads_from_the_named_server",
+   "tests/client/group/test_skills.py::test_get_skill_requires_a_connection",
+   "tests/client/group/test_skills.py::test_list_skills_keys_entries_by_server",
+   "tests/client/group/test_skills.py::test_list_skills_skips_clients_without_the_extension"
+  ]
+ },
+ "c3cca93f775d015f7d86117f66145ad30bfa2976": {
+  "date": "2026-10-26",
+  "title": "Build the Prefab renderer page on read, not on resources/list (#6039)",
+  "tests": [
+   "tests/server/providers/test_prefab_synthesis.py",
+   "tests/test_apps_prefab.py"
+  ],
+  "regressions": {},
+  "ran": 40,
+  "repaired": [
+   "tests/server/providers/test_prefab_synthesis.py::TestReadResource::test_renderer_html_is_built_on_read_not_list",
+   "tests/test_apps_prefab.py::TestAppTrue::test_renderer_resource_has_correct_mime_type"
+  ]
+ },
+ "f086fc32d826e7e11586a5ebf25147f2c5ee918b": {
+  "date": "2026-10-26",
+  "title": "Rename the resource-era list_skills helper to list_skill_summaries (#6051)",
+  "tests": [
+   "tests/utilities/test_skills.py"
+  ],
+  "regressions": {},
+  "ran": 31,
+  "repaired": []
+ },
+ "de37675d566bad2d963176161599df6617516d8d": {
+  "date": "2026-10-25",
+  "title": "fix(client): keep stale contexts from closing newer sessions (#6018)",
+  "tests": [
+   "tests/client/client/test_client.py",
+   "tests/client/group/test_client_group.py"
+  ],
+  "regressions": {},
+  "ran": 88,
+  "repaired": [
+   "tests/client/client/test_client.py::test_stale_client_context_does_not_disconnect_reconnected_session[auto]",
+   "tests/client/client/test_client.py::test_stale_client_context_does_not_disconnect_reconnected_session[legacy]",
+   "tests/client/group/test_client_group.py::test_stale_group_context_does_not_disconnect_reconnected_session[auto]",
+   "tests/client/group/test_client_group.py::test_stale_group_context_does_not_disconnect_reconnected_session[legacy]"
+  ]
+ },
+ "2ae660a341146393fc1bd6e7e4152d5139c88f8d": {
+  "date": "2026-10-25",
+  "title": "Fix generate-cli commands for tools with a json parameter (#6032)",
+  "tests": [
+   "tests/cli/test_generate_cli_arguments.py"
+  ],
+  "regressions": {},
+  "ran": 5,
+  "repaired": [
+   "tests/cli/test_generate_cli_arguments.py::test_parameter_named_json_does_not_break_json_arguments"
+  ]
+ },
+ "616860c846e4524b02805dda91160ccbf95fb390": {
+  "date": "2026-10-25",
+  "title": "Run dev inspector servers over stdio and stop mapping the deployment port to the proxy (#6029)",
+  "tests": [
+   "tests/cli/test_run.py"
+  ],
+  "regressions": {},
+  "ran": 60,
+  "repaired": [
+   "tests/cli/test_run.py::TestInspectorHttpDeployment::test_deployment_port_is_not_the_proxy_port",
+   "tests/cli/test_run.py::TestInspectorHttpDeployment::test_server_runs_over_stdio"
+  ]
+ },
+ "3c07bfae6db90d9443ddbba3795b07a76325d218": {
+  "date": "2026-10-22",
+  "title": "Create the MCP config file on install when it is missing or empty (#5887)",
+  "tests": [
+   "tests/cli/test_cursor.py",
+   "tests/cli/test_install.py"
+  ],
+  "regressions": {},
+  "ran": 77,
+  "repaired": [
+   "tests/cli/test_cursor.py::TestInstallCursor::test_install_cursor_workspace_empty_config_file",
+   "tests/cli/test_install.py::TestClaudeDesktopConfigFile::test_install_creates_missing_or_blank_config_file[  \\n\\t\\n]",
+   "tests/cli/test_install.py::TestClaudeDesktopConfigFile::test_install_creates_missing_or_blank_config_file[None]",
+   "tests/cli/test_install.py::TestClaudeDesktopConfigFile::test_install_creates_missing_or_blank_config_file[]"
+  ]
+ },
+ "435948521d40a2d4b9b13b7f76ccfaa6a54a72c6": {
+  "date": "2026-10-21",
+  "title": "Support rotating Redis credentials for tasks (#5970)",
+  "tests": [
+   "tests/integration_tests/test_task_credentials.py",
+   "tests/server/test_server_docket.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "repaired": [
+   "tests/integration_tests/test_task_credentials.py::test_invalid_provider_credentials_are_rejected",
+   "tests/integration_tests/test_task_credentials.py::test_static_credentials_do_not_refresh",
+   "tests/integration_tests/test_task_credentials.py::test_tasks_reconnect_with_rotated_credentials[AsyncFileCredentials]",
+   "tests/integration_tests/test_task_credentials.py::test_tasks_reconnect_with_rotated_credentials[FileCredentials]",
+   "tests/server/test_server_docket.py::test_memory_backend_does_not_request_credentials",
+   "tests/server/test_server_docket.py::test_provider_and_url_credentials_are_rejected"
+  ]
+ },
+ "bd3fc2e56ec8f53902554e88652e4429af63256d": {
+  "date": "2026-10-21",
+  "title": "Fix generated CLI JSON parameter name collisions (#5959)",
+  "tests": [
+   "tests/cli/test_generate_cli.py",
+   "tests/cli/test_generate_cli_arguments.py"
+  ],
+  "regressions": {},
+  "ran": 91,
+  "repaired": [
+   "tests/cli/test_generate_cli.py::TestToolFunctionSource::test_complex_object_parameter",
+   "tests/cli/test_generate_cli.py::TestToolFunctionSource::test_nested_array_parameter",
+   "tests/cli/test_generate_cli_arguments.py::test_complex_parameter_preserves_parsed_suffix_parameter[False-object]",
+   "tests/cli/test_generate_cli_arguments.py::test_complex_parameter_preserves_parsed_suffix_parameter[False-string]",
+   "tests/cli/test_generate_cli_arguments.py::test_complex_parameter_preserves_parsed_suffix_parameter[True-object]",
+   "tests/cli/test_generate_cli_arguments.py::test_complex_parameter_preserves_parsed_suffix_parameter[True-string]"
+  ]
+ },
+ "ed6d6c1e60a1db6a3c17201f8b8d1a9f74d090bf": {
+  "date": "2026-10-21",
+  "title": "Serialize HTTP and SSE transports in generate-cli (#5891)",
+  "tests": [
+   "tests/cli/test_generate_cli_remote.py"
+  ],
+  "regressions": {},
+  "ran": 17,
+  "repaired": [
+   "tests/cli/test_generate_cli_remote.py::TestGenerateCliForNamedRemoteServer::test_script_connects_to_the_configured_server[entry0-StreamableHttpTransport]",
+   "tests/cli/test_generate_cli_remote.py::TestGenerateCliForNamedRemoteServer::test_script_connects_to_the_configured_server[entry1-StreamableHttpTransport]",
+   "tests/cli/test_generate_cli_remote.py::TestGenerateCliForNamedRemoteServer::test_script_connects_to_the_configured_server[entry2-SSETransport]",
+   "tests/cli/test_generate_cli_remote.py::TestGenerateCliForNamedRemoteServer::test_script_keeps_oauth",
+   "tests/cli/test_generate_cli_remote.py::TestGenerateCliForNamedRemoteServer::test_untranslatable_transport_exits_without_writing",
+   "tests/cli/test_generate_cli_remote.py::TestSerializeRemoteTransport::test_bearer_token[SSETransport]",
+   "tests/cli/test_generate_cli_remote.py::TestSerializeRemoteTransport::test_bearer_token[StreamableHttpTransport]",
+   "tests/cli/test_generate_cli_remote.py::TestSerializeRemoteTransport::test_custom_auth_raises[SSETransport]",
+   "tests/cli/test_generate_cli_remote.py::TestSerializeRemoteTransport::test_custom_auth_raises[StreamableHttpTransport]",
+   "tests/cli/test_generate_cli_remote.py::TestSerializeRemoteTransport::test_headers[SSETransport]",
+   "tests/cli/test_generate_cli_remote.py::TestSerializeRemoteTransport::test_headers[StreamableHttpTransport]",
+   "tests/cli/test_generate_cli_remote.py::TestSerializeRemoteTransport::test_oauth[SSETransport]",
+   "tests/cli/test_generate_cli_remote.py::TestSerializeRemoteTransport::test_oauth[StreamableHttpTransport]",
+   "tests/cli/test_generate_cli_remote.py::TestSerializeRemoteTransport::test_sse_read_timeout",
+   "tests/cli/test_generate_cli_remote.py::TestSerializeRemoteTransport::test_unsupported_transport_raises",
+   "tests/cli/test_generate_cli_remote.py::TestSerializeRemoteTransport::test_url[SSETransport-https://weather.example.com/sse]",
+   "tests/cli/test_generate_cli_remote.py::TestSerializeRemoteTransport::test_url[StreamableHttpTransport-https://weather.example.com/mcp]"
+  ]
+ },
+ "ceb465a2dfd61feca47a7dc6537ba3b9f73234e0": {
+  "date": "2026-10-20",
+  "title": "Default upstream token auth method to none without a client secret (#5879)",
+  "tests": [
+   "tests/server/auth/oauth_proxy/test_oauth_proxy.py",
+   "tests/server/auth/oauth_proxy/test_upstream_client.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "9921d5eaa06aab76fed412ae30be4759d751dd00": {
+  "date": "2026-10-19",
+  "title": "Add experimental Skills discovery to SkillsDirectoryProvider (#5704)",
+  "tests": [
+   "tests/experimental/skills/test_lookup_scaling.py",
+   "tests/experimental/skills/test_opt_in.py",
+   "tests/experimental/skills/test_provider.py",
+   "tests/experimental/skills/test_resource_fallback.py",
+   "tests/experimental/skills/test_resources.py",
+   "tests/experimental/skills/test_snapshot.py",
+   "tests/server/middleware/test_extension_resource_caching.py",
+   "tests/skills/test_extension.py"
+  ],
+  "regressions": {},
+  "ran": 74,
+  "repaired": []
+ },
+ "f01957f7e048bdfa42cad05d0770322121ab0e98": {
+  "date": "2026-10-19",
+  "title": "Propagate component meta to list[ResourceContent] reads (#5843)",
+  "tests": [
+   "tests/resources/test_resource_template.py",
+   "tests/resources/test_resources.py"
+  ],
+  "regressions": {},
+  "ran": 242,
+  "repaired": [
+   "tests/resources/test_resource_template.py::TestTemplateComponentMetaPropagation::test_list_resource_content_return_preserves_template_meta",
+   "tests/resources/test_resources.py::TestResourceMetaPropagation::test_list_resource_content_item_meta_overrides_component_meta",
+   "tests/resources/test_resources.py::TestResourceMetaPropagation::test_list_resource_content_return_preserves_component_meta"
+  ]
+ },
+ "a9ec97e0e066f03a30db7bbd62c994cb514f56e3": {
+  "date": "2026-10-19",
+  "title": "fix(resources): preserve public metadata in built-in read contents (#5778)",
+  "tests": [
+   "tests/resources/test_builtin_resource_meta.py"
+  ],
+  "regressions": {},
+  "ran": 12,
+  "repaired": [
+   "tests/resources/test_builtin_resource_meta.py::test_builtin_read_preserves_public_metadata[public-directory]",
+   "tests/resources/test_builtin_resource_meta.py::test_builtin_read_preserves_public_metadata[public-file_binary]",
+   "tests/resources/test_builtin_resource_meta.py::test_builtin_read_preserves_public_metadata[public-file_text]",
+   "tests/resources/test_builtin_resource_meta.py::test_builtin_read_preserves_public_metadata[public-http]"
+  ]
  }
 }

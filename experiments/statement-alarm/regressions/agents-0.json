@@ -1494,5 +1494,165 @@
    "tests/models/test_openai_chatcompletions.py::test_extended_content_filter_preserves_output[output2-tool output-True]",
    "tests/models/test_openai_chatcompletions.py::test_extended_content_filter_raises_for_empty_message"
   ]
+ },
+ "6d1e385d7010dec25cbbbbf5ab8ee4a80dcc9091": {
+  "date": "2026-11-30",
+  "title": "Omit missing eager skills from sandbox instructions (#6278)",
+  "tests": [
+   "tests/sandbox/capabilities/test_skills_capability.py"
+  ],
+  "regressions": {},
+  "ran": 193,
+  "repaired": [
+   "tests/sandbox/capabilities/test_skills_capability.py::TestSkillsInstructions::test_instructions_omit_unmaterialized_from_skills_when_manifest_predeclares_dir",
+   "tests/sandbox/capabilities/test_skills_capability.py::TestSkillsInstructions::test_instructions_omit_unmaterialized_from_skills_when_unbound_with_predeclared_dir[dir]",
+   "tests/sandbox/capabilities/test_skills_capability.py::TestSkillsInstructions::test_instructions_omit_unmaterialized_from_skills_when_unbound_with_predeclared_dir[empty-local-dir]",
+   "tests/sandbox/capabilities/test_skills_capability.py::TestSkillsInstructions::test_unbound_instructions_follow_each_manifest",
+   "tests/sandbox/capabilities/test_skills_capability.py::TestSkillsInstructions::test_unbound_preview_matches_sandbox_paths_case_sensitively",
+   "tests/sandbox/capabilities/test_skills_capability.py::TestSkillsInstructions::test_unreadable_declared_skill_stays_omitted"
+  ]
+ },
+ "8949a452456ad44da8714641853b19e82fabc68e": {
+  "date": "2026-11-30",
+  "title": "Reuse the Cloudflare workspace archive when retrying a restore (#6274)",
+  "tests": [
+   "tests/extensions/sandbox/test_cloudflare.py"
+  ],
+  "regressions": {},
+  "ran": 97,
+  "repaired": [
+   "tests/extensions/sandbox/test_cloudflare.py::test_cloudflare_hydrate_resends_same_archive_after_transient_503"
+  ]
+ },
+ "d31805345718faf51e3934434228286c1046a2d5": {
+  "date": "2026-11-30",
+  "title": "Count retries and reported usage when a model turn fails (#6285)",
+  "tests": [
+   "tests/models/test_openai_chatcompletions.py",
+   "tests/models/test_openai_chatcompletions_stream.py",
+   "tests/test_streamed_retry_terminal_usage.py"
+  ],
+  "regressions": {},
+  "ran": 221,
+  "repaired": [
+   "tests/models/test_openai_chatcompletions.py::test_runner_counts_usage_for_truncated_empty_turn[usage]",
+   "tests/models/test_openai_chatcompletions_stream.py::test_streamed_run_counts_usage_for_truncated_empty_turn[usage]",
+   "tests/models/test_openai_chatcompletions_stream.py::test_streamed_run_keeps_truncated_attempt_usage_on_retry[success]",
+   "tests/models/test_openai_chatcompletions_stream.py::test_streamed_run_keeps_truncated_attempt_usage_on_retry[truncated-again]",
+   "tests/test_streamed_retry_terminal_usage.py::test_streamed_terminal_failure_accounts_for_retry_attempts[retry-no-usage-response.failed]",
+   "tests/test_streamed_retry_terminal_usage.py::test_streamed_terminal_failure_accounts_for_retry_attempts[retry-no-usage-response.incomplete]",
+   "tests/test_streamed_retry_terminal_usage.py::test_streamed_terminal_failure_accounts_for_retry_attempts[retry-usage-response.failed]",
+   "tests/test_streamed_retry_terminal_usage.py::test_streamed_terminal_failure_accounts_for_retry_attempts[retry-usage-response.incomplete]"
+  ]
+ },
+ "4c29ee6ac6548783a20272636d1982376c8adec7": {
+  "date": "2026-11-30",
+  "title": "Use max_completion_tokens by default for Chat Completions on api.openai.com (#6287)",
+  "tests": [
+   "tests/models/test_openai_chatcompletions.py",
+   "tests/models/test_openai_chatcompletions_stream.py"
+  ],
+  "regressions": {},
+  "ran": 202,
+  "repaired": [
+   "tests/models/test_openai_chatcompletions.py::test_chat_completions_max_tokens_request_parameter[official]",
+   "tests/models/test_openai_chatcompletions.py::test_chat_completions_max_tokens_request_parameter[zero-cap]",
+   "tests/models/test_openai_chatcompletions_stream.py::test_stream_response_forwards_dictionary_agent_model_settings[dictionary]",
+   "tests/models/test_openai_chatcompletions_stream.py::test_stream_response_forwards_dictionary_agent_model_settings[model-settings]"
+  ]
+ },
+ "b16e3aced75ea92f71d3789359dc928a38a99047": {
+  "date": "2026-11-30",
+  "title": "Keep buffered arguments when an indexed Chat Completions tool call starts streaming (#6281)",
+  "tests": [
+   "tests/models/test_openai_chatcompletions_stream.py"
+  ],
+  "regressions": {},
+  "ran": 114,
+  "repaired": [
+   "tests/models/test_openai_chatcompletions_stream.py::test_stream_response_flushes_arguments_when_each_call_starts[late-name-with-arguments]",
+   "tests/models/test_openai_chatcompletions_stream.py::test_stream_response_flushes_arguments_when_each_call_starts[late-name-with-empty-arguments]"
+  ]
+ },
+ "6a088afb1efe40e371646006407641e80ae3bd8d": {
+  "date": "2026-11-30",
+  "title": "fix: Replay Chat Completions handoffs with null reasoning content (#6254)",
+  "tests": [
+   "tests/models/test_openai_chatcompletions.py",
+   "tests/models/test_reasoning_content.py"
+  ],
+  "regressions": {},
+  "ran": 92,
+  "repaired": [
+   "tests/models/test_openai_chatcompletions.py::test_handoff_replays_redacted_reasoning_content"
+  ]
+ },
+ "b95ee2371ca6b888a5689d3d4f0414dfbd590bfc": {
+  "date": "2026-11-30",
+  "title": "Release completed speech synthesis tasks between voice turns (#6263)",
+  "tests": [
+   "tests/voice/test_pipeline.py"
+  ],
+  "regressions": {},
+  "ran": 78,
+  "repaired": [
+   "tests/voice/test_pipeline.py::test_voicepipeline_releases_completed_turn_contexts"
+  ]
+ },
+ "39bf3183c04675a2685a3e16de366b6d22e746ce": {
+  "date": "2026-11-30",
+  "title": "fix: Keep placeholder response IDs out of continuation and compaction (#6258)",
+  "tests": [
+   "tests/test_agent_runner_streamed.py",
+   "tests/test_run_impl_resume_paths.py"
+  ],
+  "regressions": {},
+  "ran": 413,
+  "repaired": [
+   "tests/test_agent_runner_streamed.py::test_streamed_response_id_normalizes_provider_placeholder[__fake_id__-None]",
+   "tests/test_run_impl_resume_paths.py::test_resume_legacy_pending_write_skips_placeholder_compaction",
+   "tests/test_run_impl_resume_paths.py::test_resume_legacy_streamed_placeholder_uses_last_available_response_id[None]",
+   "tests/test_run_impl_resume_paths.py::test_resume_legacy_streamed_placeholder_uses_last_available_response_id[resp-handoff]"
+  ]
+ },
+ "3243e63ebef2797f983a033c4ce60df7cde4e784": {
+  "date": "2026-11-30",
+  "title": "Pass Mistral chat headers as http_headers in AnyLLM (#6252)",
+  "tests": [
+   "tests/models/test_any_llm_model.py"
+  ],
+  "regressions": {},
+  "ran": 105,
+  "repaired": [
+   "tests/models/test_any_llm_model.py::test_any_llm_mistral_chat_uses_http_headers[ Mistral -False]",
+   "tests/models/test_any_llm_model.py::test_any_llm_mistral_chat_uses_http_headers[ Mistral -True]",
+   "tests/models/test_any_llm_model.py::test_any_llm_mistral_chat_uses_http_headers[mistral-False]",
+   "tests/models/test_any_llm_model.py::test_any_llm_mistral_chat_uses_http_headers[mistral-True]"
+  ]
+ },
+ "693aa22d5586addd7a5283dcc66258dc58f8c175": {
+  "date": "2026-11-30",
+  "title": "fix: Stream quoted, Chinese, and Japanese sentences before the voice turn ends (#6250)",
+  "tests": [
+   "tests/voice/test_utils.py"
+  ],
+  "regressions": {},
+  "ran": 45,
+  "repaired": [
+   "tests/voice/test_utils.py::test_cjk_split_keeps_sentences_unspaced",
+   "tests/voice/test_utils.py::test_cjk_split_waits_for_text_after_closing_punctuation",
+   "tests/voice/test_utils.py::test_cjk_text_is_spoken_sentence_by_sentence[1-chinese]",
+   "tests/voice/test_utils.py::test_cjk_text_is_spoken_sentence_by_sentence[1-japanese]",
+   "tests/voice/test_utils.py::test_cjk_text_is_spoken_sentence_by_sentence[3-chinese]",
+   "tests/voice/test_utils.py::test_cjk_text_is_spoken_sentence_by_sentence[3-japanese]",
+   "tests/voice/test_utils.py::test_cjk_text_is_spoken_sentence_by_sentence[7-chinese]",
+   "tests/voice/test_utils.py::test_cjk_text_is_spoken_sentence_by_sentence[7-japanese]",
+   "tests/voice/test_utils.py::test_quoted_sentence_boundaries_can_span_streamed_deltas",
+   "tests/voice/test_utils.py::test_quoted_sentence_is_emitted_before_next_sentence[\"\"]",
+   "tests/voice/test_utils.py::test_quoted_sentence_is_emitted_before_next_sentence['']",
+   "tests/voice/test_utils.py::test_quoted_sentence_is_emitted_before_next_sentence[\\u2018\\u2019]",
+   "tests/voice/test_utils.py::test_quoted_sentence_is_emitted_before_next_sentence[\\u201c\\u201d]",
+   "tests/voice/test_utils.py::test_split_normalizes_only_present_sentence_separators"
+  ]
  }
 }

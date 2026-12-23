@@ -675,5 +675,367 @@
   "repaired": [
    "tests/mcp/test_mcp_util.py::test_strict_mcp_required_names_ignore_numbers_before_hashing"
   ]
+ },
+ "b8b429e430d56c197226cf22c2b541f41e01981f": {
+  "date": "2026-12-20",
+  "title": "fix: stop streamed output checks on input guardrail rejection (#6829)",
+  "tests": [
+   "tests/test_stream_input_guardrail_timing.py"
+  ],
+  "regressions": {},
+  "ran": 21,
+  "probed": {
+   "2026-12-18": "failed",
+   "2026-12-16": "failed",
+   "2026-12-12": "failed",
+   "2026-12-02": "failed",
+   "2026-09-28": "failed",
+   "2026-07-29": "did not run"
+  },
+  "repaired": [
+   "tests/test_stream_input_guardrail_timing.py::test_input_veto_during_blocked_tool_output_cleanup",
+   "tests/test_stream_input_guardrail_timing.py::test_input_veto_during_terminal_tool_validation[before-collection]",
+   "tests/test_stream_input_guardrail_timing.py::test_input_veto_during_terminal_tool_validation[cancelled]",
+   "tests/test_stream_input_guardrail_timing.py::test_input_veto_during_terminal_tool_validation[during-cleanup]",
+   "tests/test_stream_input_guardrail_timing.py::test_streamed_input_verdict_during_output_guardrail[True]"
+  ]
+ },
+ "d5d3b09bbb81fd821cb3fc0811f7a1c1727a47d7": {
+  "date": "2026-12-20",
+  "title": "fix: preserve completed input guardrail results when a sibling raises (#6828)",
+  "tests": [
+   "tests/test_guardrails.py"
+  ],
+  "regressions": {},
+  "ran": 65,
+  "probed": {
+   "2026-12-18": "failed",
+   "2026-12-16": "failed",
+   "2026-12-12": "failed",
+   "2026-12-02": "failed",
+   "2026-09-28": "failed",
+   "2026-07-29": "did not run"
+  },
+  "repaired": [
+   "tests/test_guardrails.py::test_input_guardrail_exception_reports_completed_results",
+   "tests/test_guardrails.py::test_input_guardrail_exception_reports_completed_results_streamed[False]",
+   "tests/test_guardrails.py::test_input_guardrail_exception_reports_completed_results_streamed[True]"
+  ]
+ },
+ "838fd6d3b7f1c8b0b27c40284f9a816235376d15": {
+  "date": "2026-12-19",
+  "title": "feat: add an optional A2A Agent executor (#6670)",
+  "tests": [
+   "integration_tests/packaging/test_distribution_contents.py",
+   "tests/extensions/a2a/test_executor.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "510ae4b53f909252fab2146777f361dc14f831b2": {
+  "date": "2026-12-18",
+  "title": "fix: preserve structured tool outputs during replay (#6806)",
+  "tests": [
+   "tests/test_call_model_input_filter.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "probed": {
+   "2026-12-16": "failed",
+   "2026-12-15": "failed",
+   "2026-12-11": "failed",
+   "2026-12-02": "failed",
+   "2026-09-27": "failed",
+   "2026-07-28": "did not run"
+  },
+  "repaired": [
+   "tests/test_call_model_input_filter.py::test_call_model_input_filter_preserves_structured_tool_output[run]",
+   "tests/test_call_model_input_filter.py::test_call_model_input_filter_preserves_structured_tool_output[run_streamed]"
+  ]
+ },
+ "793300c177c31fc597effbaece278954b1ad44ba": {
+  "date": "2026-12-16",
+  "title": "fix(a2a): check request size before copying message fields (#6784)",
+  "tests": [
+   "tests/extensions/a2a/test_client.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "f7ac2cad8e334d781edc43ec7e1b7362093242f1": {
+  "date": "2026-12-16",
+  "title": "fix: continue runner cleanup after cancellation during teardown (#6775)",
+  "tests": [
+   "tests/sandbox/test_runtime.py"
+  ],
+  "regressions": {},
+  "ran": 238,
+  "probed": {
+   "2026-12-15": "failed",
+   "2026-12-14": "failed",
+   "2026-12-11": "failed",
+   "2026-12-01": "failed",
+   "2026-09-27": "failed",
+   "2026-07-26": "did not run"
+  },
+  "repaired": [
+   "tests/sandbox/test_runtime.py::test_runner_releases_resources_when_cancelled_during_teardown[dispose]",
+   "tests/sandbox/test_runtime.py::test_runner_releases_resources_when_cancelled_during_teardown[memory]",
+   "tests/sandbox/test_runtime.py::test_runner_releases_resources_when_cancelled_during_teardown[model]",
+   "tests/sandbox/test_runtime.py::test_runner_releases_resources_when_cancelled_during_teardown[pre_stop]"
+  ]
+ },
+ "856612f2e23919237bc4514acbc9f072d5134c07": {
+  "date": "2026-12-15",
+  "title": "fix(voice): migrate default speech synthesis and Realtime captions (#6763)",
+  "tests": [
+   "tests/models/test_websocket_handshake_errors.py",
+   "tests/realtime/test_openai_realtime.py",
+   "tests/voice/test_openai_tts.py"
+  ],
+  "regressions": {},
+  "ran": 216,
+  "probed": {},
+  "repaired": []
+ },
+ "27255a638b5075005cc2ce20d6256202713b693a": {
+  "date": "2026-12-15",
+  "title": "fix(handoff): Surface cancelled input checks in streamed runs (#6738)",
+  "tests": [
+   "tests/test_handoff_input_guardrails.py"
+  ],
+  "regressions": {
+   "28d9e749cb4e515aa566e3a273af2805318ab6e6": {
+    "date": "2026-12-14",
+    "title": "feat: identify model and guardrail failures in streamed runs (#6727)",
+    "tests": [
+     "tests/test_handoff_input_guardrails.py::test_stream_distinguishes_cancelled_guard_from_caller_cancellation[hybrid]"
+    ],
+    "same failure": true,
+    "message": "Failed: DID NOT RAISE CancelledError",
+    "message at the change": "Failed: DID NOT RAISE CancelledError"
+   }
+  },
+  "ran": 69,
+  "probed": {
+   "2026-12-14": "passed"
+  },
+  "repaired": [
+   "tests/test_handoff_input_guardrails.py::test_stream_distinguishes_cancelled_guard_from_caller_cancellation[hybrid]"
+  ]
+ },
+ "e9277dad1e2f845189ebb98ac16b43e2b1c5ea04": {
+  "date": "2026-12-14",
+  "title": "fix(sandbox): clear setuid and setgid on Cloudflare workspace files (#6731)",
+  "tests": [
+   "tests/extensions/sandbox/test_tar_hydration_metadata.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "probed": {
+   "2026-12-13": "failed",
+   "2026-12-12": "failed",
+   "2026-12-09": "failed",
+   "2026-11-30": "failed",
+   "2026-09-25": "failed",
+   "2026-07-23": "failed"
+  },
+  "repaired": [
+   "tests/extensions/sandbox/test_tar_hydration_metadata.py::test_provider_tar_hydration_preserves_data_without_file_privilege_bits[3565-493-cloudflare-snapshot]",
+   "tests/extensions/sandbox/test_tar_hydration_metadata.py::test_provider_tar_hydration_preserves_data_without_file_privilege_bits[3565-493-cloudflare]"
+  ]
+ },
+ "28d9e749cb4e515aa566e3a273af2805318ab6e6": {
+  "date": "2026-12-14",
+  "title": "feat: identify model and guardrail failures in streamed runs (#6727)",
+  "tests": [
+   "tests/test_agent_runner_streamed.py",
+   "tests/test_released_api_contract.py",
+   "tests/test_stream_failure_stage.py"
+  ],
+  "regressions": {},
+  "ran": 371,
+  "probed": {
+   "2026-12-13": "failed",
+   "2026-12-12": "failed",
+   "2026-12-09": "failed",
+   "2026-11-30": "failed",
+   "2026-09-25": "failed",
+   "2026-07-22": "did not run"
+  },
+  "repaired": [
+   "tests/test_agent_runner_streamed.py::test_streamed_run_rejects_failed_terminal_response_payload_events[response.failed-ResponseFailedEvent]",
+   "tests/test_agent_runner_streamed.py::test_streamed_run_rejects_failed_terminal_response_payload_events[response.incomplete-ResponseIncompleteEvent]",
+   "tests/test_agent_runner_streamed.py::test_streamed_run_rejects_response_error_terminal_event",
+   "tests/test_agent_runner_streamed.py::test_streamed_terminal_failure_closes_the_model_stream[error]",
+   "tests/test_agent_runner_streamed.py::test_streamed_terminal_failure_closes_the_model_stream[response.error]",
+   "tests/test_agent_runner_streamed.py::test_streamed_terminal_failure_closes_the_model_stream[response.failed]",
+   "tests/test_agent_runner_streamed.py::test_streamed_terminal_failure_closes_the_model_stream[response.incomplete]",
+   "tests/test_stream_failure_stage.py::test_failure_stage_is_read_only_and_preserves_dataclass_shape",
+   "tests/test_stream_failure_stage.py::test_model_retry_policy_failure_stays_unknown",
+   "tests/test_stream_failure_stage.py::test_nested_model_failure_belongs_to_outer_guardrail",
+   "tests/test_stream_failure_stage.py::test_premature_model_stream_end_has_model_failure_stage",
+   "tests/test_stream_failure_stage.py::test_sdk_model_deadline_keeps_its_exception_and_stage",
+   "tests/test_stream_failure_stage.py::test_session_error_replacing_output_guardrail_error_stays_unknown",
+   "tests/test_stream_failure_stage.py::test_stream_cleanup_error_does_not_report_previous_model_failure[False]",
+   "tests/test_stream_failure_stage.py::test_stream_cleanup_error_does_not_report_previous_model_failure[True]",
+   "tests/test_stream_failure_stage.py::test_stream_failure_stage_does_not_keep_recovered_retry",
+   "tests/test_stream_failure_stage.py::test_stream_failure_stage_follows_competing_exception_selection[False-guardrail]",
+   "tests/test_stream_failure_stage.py::test_stream_failure_stage_follows_competing_exception_selection[False-model]",
+   "tests/test_stream_failure_stage.py::test_stream_failure_stage_follows_competing_exception_selection[True-guardrail]",
+   "tests/test_stream_failure_stage.py::test_stream_failure_stage_follows_competing_exception_selection[True-model]",
+   "tests/test_stream_failure_stage.py::test_stream_failure_stage_is_local_when_runs_share_an_exception",
+   "tests/test_stream_failure_stage.py::test_stream_failure_stage_is_none_after_immediate_cancel",
+   "tests/test_stream_failure_stage.py::test_stream_failure_stage_keeps_existing_tripwire_types[False-False]",
+   "tests/test_stream_failure_stage.py::test_stream_failure_stage_keeps_existing_tripwire_types[False-True]",
+   "tests/test_stream_failure_stage.py::test_stream_failure_stage_keeps_existing_tripwire_types[True-False]",
+   "tests/test_stream_failure_stage.py::test_stream_failure_stage_keeps_existing_tripwire_types[True-True]",
+   "tests/test_stream_failure_stage.py::test_stream_failure_stage_leaves_other_failures_unknown[hook]",
+   "tests/test_stream_failure_stage.py::test_stream_failure_stage_leaves_other_failures_unknown[session]",
+   "tests/test_stream_failure_stage.py::test_stream_failure_stage_preserves_plain_error[TimeoutError-blocking_input]",
+   "tests/test_stream_failure_stage.py::test_stream_failure_stage_preserves_plain_error[TimeoutError-model]",
+   "tests/test_stream_failure_stage.py::test_stream_failure_stage_preserves_plain_error[TimeoutError-output_guardrail]",
+   "tests/test_stream_failure_stage.py::test_stream_failure_stage_preserves_plain_error[TimeoutError-parallel_input]",
+   "tests/test_stream_failure_stage.py::test_stream_failure_stage_preserves_plain_error[ValueError-blocking_input]",
+   "tests/test_stream_failure_stage.py::test_stream_failure_stage_preserves_plain_error[ValueError-model]",
+   "tests/test_stream_failure_stage.py::test_stream_failure_stage_preserves_plain_error[ValueError-output_guardrail]",
+   "tests/test_stream_failure_stage.py::test_stream_failure_stage_preserves_plain_error[ValueError-parallel_input]",
+   "tests/test_stream_failure_stage.py::test_stream_failure_stage_uses_operation_for_a_reused_tripwire[hook]",
+   "tests/test_stream_failure_stage.py::test_stream_failure_stage_uses_operation_for_a_reused_tripwire[model]",
+   "tests/test_stream_failure_stage.py::test_stream_tool_error_stays_unknown"
+  ]
+ },
+ "0eae9071f0eb2481bc99902bc6044896d859e10d": {
+  "date": "2026-12-12",
+  "title": "fix(responses): keep credentials out of WebSocket failures (#6691)",
+  "tests": [
+   "tests/models/test_openai_responses.py",
+   "tests/models/test_responses_websocket_diagnostics.py",
+   "tests/models/test_websocket_handshake_errors.py"
+  ],
+  "regressions": {
+   "2097fa54c130a44a57e508289185424e2c27efe3": {
+    "date": "2026-12-10",
+    "title": "fix: remove temporary WebSocket handshake data from error tracebacks (#6647)",
+    "tests": [
+     "tests/models/test_openai_responses.py::test_websocket_terminal_failure_cleanup_preserves_primary_outcome[close-error]"
+    ],
+    "same failure": true,
+    "message": "TimeoutError",
+    "message at the change": "TimeoutError"
+   }
+  },
+  "ran": 304,
+  "probed": {
+   "2026-12-12": "failed",
+   "2026-12-11": "failed",
+   "2026-12-08": "passed"
+  },
+  "repaired": [
+   "tests/models/test_openai_responses.py::test_websocket_model_get_response_rejects_failed_terminal_response_payload_events[response.failed]",
+   "tests/models/test_openai_responses.py::test_websocket_model_get_response_rejects_failed_terminal_response_payload_events[response.incomplete]",
+   "tests/models/test_openai_responses.py::test_websocket_terminal_failure_cleanup_preserves_primary_outcome[cancellation]",
+   "tests/models/test_openai_responses.py::test_websocket_terminal_failure_cleanup_preserves_primary_outcome[close-error]",
+   "tests/models/test_responses_websocket_diagnostics.py::test_full_finding_requires_query_redaction_in_rejected_endpoint_diagnostic",
+   "tests/models/test_responses_websocket_diagnostics.py::test_full_finding_requires_queued_timeout_to_release_raw_header_locals",
+   "tests/models/test_responses_websocket_diagnostics.py::test_owned_endpoint_parser_errors_hide_direct_and_chained_data[wss://example.invalid/?token=harmless-query-marker\\ud800-UnicodeEncodeError-surrogates not allowed-False]",
+   "tests/models/test_responses_websocket_diagnostics.py::test_owned_endpoint_parser_errors_hide_direct_and_chained_data[wss://example.invalid/?token=harmless-query-marker\\ud800-UnicodeEncodeError-surrogates not allowed-True]",
+   "tests/models/test_responses_websocket_diagnostics.py::test_owned_endpoint_parser_errors_hide_direct_and_chained_data[wss://harmless-user-marker%FF:harmless-password-marker@example.invalid/v1-UnicodeDecodeError-invalid start byte-False]",
+   "tests/models/test_responses_websocket_diagnostics.py::test_owned_endpoint_parser_errors_hide_direct_and_chained_data[wss://harmless-user-marker%FF:harmless-password-marker@example.invalid/v1-UnicodeDecodeError-invalid start byte-True]",
+   "tests/models/test_responses_websocket_diagnostics.py::test_owned_endpoint_parser_errors_hide_direct_and_chained_data[wss://user:%FFharmless-password-marker@example.invalid/v1-UnicodeDecodeError-invalid start byte-False]",
+   "tests/models/test_responses_websocket_diagnostics.py::test_owned_endpoint_parser_errors_hide_direct_and_chained_data[wss://user:%FFharmless-password-marker@example.invalid/v1-UnicodeDecodeError-invalid start byte-True]",
+   "tests/models/test_responses_websocket_diagnostics.py::test_owned_endpoint_parser_errors_hide_direct_and_chained_data[wss://user:harmless-password-marker@[harmless-host-marker]-InvalidURL-Invalid IPv6 address-False]",
+   "tests/models/test_responses_websocket_diagnostics.py::test_owned_endpoint_parser_errors_hide_direct_and_chained_data[wss://user:harmless-password-marker@[harmless-host-marker]-InvalidURL-Invalid IPv6 address-True]",
+   "tests/models/test_responses_websocket_diagnostics.py::test_owned_endpoint_parser_errors_hide_direct_and_chained_data[wss://user:harmless-password-marker@example.invalid:harmless-port-marker-InvalidURL-Invalid port-False]",
+   "tests/models/test_responses_websocket_diagnostics.py::test_owned_endpoint_parser_errors_hide_direct_and_chained_data[wss://user:harmless-password-marker@example.invalid:harmless-port-marker-InvalidURL-Invalid port-True]",
+   "tests/models/test_responses_websocket_diagnostics.py::test_post_response_endpoint_recheck_does_not_retain_url_credentials[False]",
+   "tests/models/test_responses_websocket_diagnostics.py::test_post_response_endpoint_recheck_does_not_retain_url_credentials[True]",
+   "tests/models/test_responses_websocket_diagnostics.py::test_preparation_rejection_does_not_retain_materialized_headers",
+   "tests/models/test_responses_websocket_diagnostics.py::test_queued_cancellation_keeps_owner_and_drops_request_diagnostics",
+   "tests/models/test_responses_websocket_diagnostics.py::test_rejected_endpoint_preserves_reason_without_url_parser_credentials[ModelTracing.DISABLED-False]",
+   "tests/models/test_responses_websocket_diagnostics.py::test_rejected_endpoint_preserves_reason_without_url_parser_credentials[ModelTracing.DISABLED-True]",
+   "tests/models/test_responses_websocket_diagnostics.py::test_rejected_endpoint_preserves_reason_without_url_parser_credentials[ModelTracing.ENABLED-False]",
+   "tests/models/test_responses_websocket_diagnostics.py::test_rejected_endpoint_preserves_reason_without_url_parser_credentials[ModelTracing.ENABLED-True]",
+   "tests/models/test_responses_websocket_diagnostics.py::test_rejected_endpoint_preserves_reason_without_url_parser_credentials[ModelTracing.ENABLED_WITHOUT_DATA-False]",
+   "tests/models/test_responses_websocket_diagnostics.py::test_rejected_endpoint_preserves_reason_without_url_parser_credentials[ModelTracing.ENABLED_WITHOUT_DATA-True]",
+   "tests/models/test_responses_websocket_diagnostics.py::test_runner_endpoint_inspection_preserves_safe_reason_without_credentials",
+   "tests/models/test_responses_websocket_diagnostics.py::test_runner_nfkc_endpoint_rejection_drops_password_from_exception",
+   "tests/models/test_responses_websocket_diagnostics.py::test_streaming_provider_error_drops_only_sdk_settings_references",
+   "tests/models/test_responses_websocket_diagnostics.py::test_terminal_cleanup_preserves_unread_frame_and_continuation[response.failed]",
+   "tests/models/test_responses_websocket_diagnostics.py::test_terminal_cleanup_preserves_unread_frame_and_continuation[response.incomplete]",
+   "tests/models/test_websocket_handshake_errors.py::test_connection_constructor_failure_has_no_owned_authorization_locals[responses]"
+  ]
+ },
+ "f6a4ffba148ffb5383be51f3e37232db67352e0c": {
+  "date": "2026-12-12",
+  "title": "fix(approvals): recheck shell and patch tools when resuming a run (#6692)",
+  "tests": [
+   "tests/test_native_tool_resume_binding.py"
+  ],
+  "regressions": {},
+  "ran": 70,
+  "probed": {
+   "2026-12-11": "failed",
+   "2026-12-08": "failed",
+   "2026-11-25": "failed",
+   "2026-09-22": "failed",
+   "2026-07-17": "did not run"
+  },
+  "repaired": [
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[callback-False-patch]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[callback-False-shell]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[callback-True-patch]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[callback-True-shell]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[callers-False-patch]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[callers-False-shell]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[callers-True-patch]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[callers-True-shell]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[handler-False-patch]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[handler-False-shell]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[handler-True-patch]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[handler-True-shell]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[name-False-patch]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[name-False-shell]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[name-True-patch]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[name-True-shell]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[policy-False-patch]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[policy-False-shell]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[policy-True-patch]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[policy-True-shell]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[removed-False-patch]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[removed-False-shell]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[removed-True-patch]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[removed-True-shell]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[replaced-False-patch]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[replaced-False-shell]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[replaced-True-patch]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[replaced-True-shell]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[shadowed-False-patch]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[shadowed-False-shell]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[shadowed-True-patch]",
+   "tests/test_native_tool_resume_binding.py::test_changed_live_native_binding_blocks_and_preserves_retry[shadowed-True-shell]",
+   "tests/test_native_tool_resume_binding.py::test_dynamic_native_discovery_runs_once_per_turn[True]",
+   "tests/test_native_tool_resume_binding.py::test_later_native_failure_retains_completed_sibling[patch]",
+   "tests/test_native_tool_resume_binding.py::test_later_native_failure_retains_completed_sibling[shell]",
+   "tests/test_native_tool_resume_binding.py::test_mutating_nested_shell_configuration_blocks_before_any_pending_work",
+   "tests/test_native_tool_resume_binding.py::test_patch_change_between_operations_has_explicit_failure_without_replay",
+   "tests/test_native_tool_resume_binding.py::test_rejected_sibling_formatter_cannot_replace_native_authority[patch]",
+   "tests/test_native_tool_resume_binding.py::test_rejected_sibling_formatter_cannot_replace_native_authority[shell]",
+   "tests/test_native_tool_resume_binding.py::test_removed_native_tool_can_be_rejected[True-patch]",
+   "tests/test_native_tool_resume_binding.py::test_removed_native_tool_can_be_rejected[True-shell]",
+   "tests/test_native_tool_resume_binding.py::test_resume_revalidates_after_tool_start[False-handler-patch]",
+   "tests/test_native_tool_resume_binding.py::test_resume_revalidates_after_tool_start[False-handler-shell]",
+   "tests/test_native_tool_resume_binding.py::test_resume_revalidates_after_tool_start[False-inventory-patch]",
+   "tests/test_native_tool_resume_binding.py::test_resume_revalidates_after_tool_start[False-inventory-shell]",
+   "tests/test_native_tool_resume_binding.py::test_resume_revalidates_after_tool_start[True-handler-patch]",
+   "tests/test_native_tool_resume_binding.py::test_resume_revalidates_after_tool_start[True-handler-shell]",
+   "tests/test_native_tool_resume_binding.py::test_resume_revalidates_after_tool_start[True-inventory-patch]",
+   "tests/test_native_tool_resume_binding.py::test_resume_revalidates_after_tool_start[True-inventory-shell]",
+   "tests/test_native_tool_resume_binding.py::test_unformatted_mcp_rejection_remains_pending_on_native_binding_failure"
+  ]
  }
 }
