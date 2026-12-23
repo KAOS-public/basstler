@@ -109,3 +109,14 @@ All on the test pull requests, for text conflicts:
 - Choosing less work leaves fewer collisions even when the choice is blind. A *blind* method
   is therefore measured too: it warns of the same share of the pairs as the forecast, drawn at
   random, averaged over 20 draws. It says how much of a result is the forecast's own.
+
+**2026-12-23, after the test and its review.**
+
+- The text conflicts reported are not the first truth as defined above. Git cannot merge the
+  two heads of 795 of the 952 test pairs (84 %). The reported 411 are narrower: both pull
+  requests also had to change a file with the *name* of a conflicting one.
+- The first note asked for a conflicting file that both changed. The script compares file
+  names, not paths, so 138 of the 411 pairs share no changed path, and 60 share none even when
+  renames are followed. In 230 pairs both changed the very path that conflicts.
+- The forecast leaves 82 to 111 % of the collisions under each of these counts, so number 1
+  fails whichever is used. `REPORT.md` lists them.
