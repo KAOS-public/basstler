@@ -84,7 +84,7 @@ def declare(declaration: Path, *dependencies: str) -> None:
     """
     TextFile(path=declaration).write(
         text=ProjectDeclaration(
-            name=Distribution.META_PACKAGE, dependencies=dependencies
+            name=Distribution.NOTES, dependencies=dependencies
         ).to_toml()
     )
 
