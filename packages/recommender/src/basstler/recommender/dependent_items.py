@@ -74,11 +74,61 @@ class DependentItems:
             self.graph,
             self._node_index_of(dependency=self._dependency_on(plan=plan, item=item)),
         )
-        return sum(
-            not self.graph[index].target.is_effectively_done()
-            and self.graph[index].set_aside is None
-            for index in waiting
+        return sum(self._waits(node_index=index) for index in waiting)
+
+    def count_items_freed_by(self, *, plan: Plan, item: Item) -> int:
+        """
+        :param plan: The plan holding the item.
+        :param item: An item of a plan the graph was built from.
+        :return: How many items still to be done have nothing left to wait for once it
+            lands.
+        """
+        dependency = self._dependency_on(plan=plan, item=item)
+        return len(
+            self.freed_node_indices(
+                landing=frozenset({self._node_index_of(dependency=dependency)})
+            )
         )
+
+    def freed_node_indices(self, *, landing: frozenset[int]) -> frozenset[int]:
+        """
+        :param landing: The nodes of what lands together.
+        :return: The nodes of the items still to be done that waited on it and are left
+            with nothing to wait for, not even an answer their plan asks for.
+        """
+        waiting = {
+            index
+            for landing_index in landing
+            for index in self.graph.predecessor_indices(landing_index)
+        }
+        return frozenset(
+            index
+            for index in waiting - landing
+            if self._waits(node_index=index)
+            and not self.graph[index].item.blockers
+            and all(
+                awaited in landing or self._has_landed(node_index=awaited)
+                for awaited in self.graph.successor_indices(index)
+            )
+        )
+
+    def _waits(self, *, node_index: int) -> bool:
+        """
+        :param node_index: The node of an item.
+        :return: Whether the item is still to be done and not set aside.
+        """
+        return (
+            not self._has_landed(node_index=node_index)
+            and self.graph[node_index].set_aside is None
+        )
+
+    def _has_landed(self, *, node_index: int) -> bool:
+        """
+        :param node_index: A node.
+        :return: Whether what it stands for is done; never for an entry naming nothing.
+        """
+        target = self.graph[node_index].target
+        return target is not None and target.is_effectively_done()
 
     def _add_dependencies_of(self, *, item: Item, resolver: DependencyResolver) -> None:
         """

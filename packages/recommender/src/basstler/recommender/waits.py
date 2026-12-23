@@ -275,12 +275,7 @@ class Waits:
         :return: Those of them left with nothing to wait for once the end lands, not
             even an answer.
         """
-        return frozenset(
-            index
-            for index in held - members
-            if members.issuperset(self.graph.successor_indices(index))
-            and self.kinds[index] is not WaitEndKind.AWAITING_ANSWER
-        )
+        return held & self.dependent_items.freed_node_indices(landing=members)
 
     def conflicts(self, dependency: Dependency) -> bool:
         """

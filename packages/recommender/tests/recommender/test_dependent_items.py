@@ -95,6 +95,70 @@ def test_an_item_whose_pull_request_merged_does_not_count_as_waiting():
     assert dependents.count_committed_items_waiting_on(plan=plan.plan, item=first) == 1
 
 
+# %% what an item frees once it lands
+
+
+def freed_names(dependents: DependentItems, landing_identifiers: set[str]) -> set[str]:
+    """
+    :param dependents: The graph over one plan.
+    :param landing_identifiers: Items of the plan that land.
+    :return: The items of the plan left with nothing to wait for.
+    """
+    landing = frozenset(
+        index
+        for reference, index in dependents.node_indices_by_reference.items()
+        if reference.item_identifier in landing_identifiers
+    )
+    return {
+        dependents.graph[index].item.identifier
+        for index in dependents.freed_node_indices(landing=landing)
+    }
+
+
+@pytest.mark.parametrize(
+    ("landing_identifiers", "freed"),
+    [
+        ({"a"}, {"on-a", "on-a-and-landed"}),
+        ({"other"}, set()),
+        ({"a", "other"}, {"on-a", "on-a-and-landed", "on-both"}),
+    ],
+)
+def test_an_item_is_freed_once_everything_it_waits_on_landed(
+    landing_identifiers, freed
+):
+    """
+    Two more items wait on ``a``: one through another item, one on an answer besides.
+    """
+    plan = resolved_plan(
+        manifest_item("a"),
+        manifest_item("other"),
+        manifest_item("landed", status=ItemStatus.DONE.value),
+        manifest_item("on-a", depends_on=["a"]),
+        manifest_item("on-a-and-landed", depends_on=["a", "landed"]),
+        manifest_item("on-both", depends_on=["a", "other"]),
+        manifest_item("through-another", depends_on=["on-a"]),
+        manifest_item("on-an-answer", depends_on=["a"], blockers=["Which one?"]),
+        manifest_item("put-off", depends_on=["a"], status=ItemStatus.DEFERRED.value),
+    )
+    dependents = DependentItems.from_plans(plans=[plan])
+    assert freed_names(dependents, landing_identifiers) == freed
+
+
+def test_the_count_of_freed_items_leaves_out_those_that_wait_on_more():
+    """
+    Two items wait on ``a``, the last one also on ``b``.
+    """
+    plan = resolved_plan(
+        manifest_item("a"),
+        manifest_item("b", depends_on=["a"]),
+        manifest_item("c", depends_on=["a", "b"]),
+    )
+    dependents = DependentItems.from_plans(plans=[plan])
+    first = plan.plan.items_by_identifier["a"]
+    assert dependents.count_committed_items_waiting_on(plan=plan.plan, item=first) == 2
+    assert dependents.count_items_freed_by(plan=plan.plan, item=first) == 1
+
+
 # %% across plans
 
 

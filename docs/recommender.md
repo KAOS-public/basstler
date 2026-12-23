@@ -98,12 +98,52 @@ copies its command, or Open for an issue. Why says where the task ranks and what
 about it. Once more pull requests wait for review than the limit allows, a task that starts
 new work reads "Finish or park one first" instead of its action.
 
+One chip holds two numbers: how many items the task's item *frees now*, which have nothing
+left to wait for once it lands, and how many wait on it at all (its leverage), most of
+which usually wait on something else too. The ranking uses the leverage.
+
 The hub reads `recommendations.json` past every cache when it opens, and offers the newer
 ranking when the file is newer than the page. Refresh waits for a newer ranking and then
 shows it; it starts no build on the published site. The site served on your own computer
 (`basstler plan-site serve`) ranks too when its registry's notes hold a policy, private
 repositories included, and its Refresh builds the site anew first. The published site
 ranks only the public repositories it publishes.
+
+## What the waits end in
+
+The ranking lists what you can act on. `basstler recommender waits` answers the other
+question: what holds the rest up. It follows what every open item of one repository waits
+on to the last thing in the chain, which itself waits on nothing, and prints these ends,
+the one freeing the most items first:
+
+```bash
+basstler recommender waits --repository owner/repo --limit 15 --data waits.json
+```
+
+Without `--repository` it reads this checkout's plans; `--data` also writes every end as
+JSON. It changes nothing.
+
+| An end is | When | Way out |
+|---|---|---|
+| being built | Its branch got a commit in the last 7 days and its checks have not passed. | None needed. |
+| waiting for your review | Its open pull request's checks passed, or it is quiet with nothing to fix. | Review it, after resolving its conflicts if it has any. |
+| waiting for an answer | The item lists `blockers`, or its plan was handed over. | Answer. |
+| not started, and startable | Nothing holds it and nobody began it. | Start it. |
+| stalled | Quiet for more than 7 days, with failed checks, conflicts or no pull request. | Resolve it. |
+| deferred, a circle, does not exist | Nothing will ever land it. | Change a `depends_on`. |
+| in another repository | It belongs to a repository the command does not follow. | Look there. |
+
+Conflicts are found by merging the branches in a temporary clone, not read from a label.
+Below an end that is not started the command quotes the sentences of the item's `notes`
+that name something to settle first, such as an overlap or an owner's decision; it finds
+them by a fixed list of words, so read the note as well.
+
+When more pull requests wait for your review than `awaiting_review_limit` allows, the
+command says so first and advises starting nothing. It counts every draft left for your
+own review; the hub's strip counts only pull requests waiting for someone else's.
+
+The command ends with the waiting items that could be begun on a branch that has not
+landed yet, and whether each branch merges cleanly into the default branch.
 
 ## The policy file
 
@@ -158,6 +198,7 @@ policy does not declare, and exits with a status of its own when there is one.
 | Command | What it does |
 |---|---|
 | `basstler recommender show-policy` | Reads the registry's policy, checks it and prints it. |
+| `basstler recommender waits` | Prints what the waits of one repository's open items end in, and a way out of each. |
 | `basstler recommender check-focus` | Checks every hub plan's `focus` against the policy's focus areas. |
 | `basstler recommender check-plan-focus <plan.yaml> --policy <file>` | Checks one plan's `focus` against a policy file. A plan save runs it. |
 

@@ -117,6 +117,9 @@ class StartableItemSource(TaskSource[StartableItemTask]):
                 leverage=work.dependent_items.count_committed_items_waiting_on(
                     plan=resolver.plan, item=item
                 ),
+                freed_item_count=work.dependent_items.count_items_freed_by(
+                    plan=resolver.plan, item=item
+                ),
             )
             for resolver in work.plans
             for item in resolver.plan.items_worked_on
@@ -155,6 +158,9 @@ class PullRequestStageSource(TaskSource[PullRequestStageTask]):
                 item=item,
                 stage=stage,
                 leverage=work.dependent_items.count_committed_items_waiting_on(
+                    plan=resolver.plan, item=item
+                ),
+                freed_item_count=work.dependent_items.count_items_freed_by(
                     plan=resolver.plan, item=item
                 ),
             )
