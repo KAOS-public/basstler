@@ -8,6 +8,7 @@ import json
 import os
 import shutil
 import subprocess
+import time
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
@@ -366,7 +367,8 @@ class ProbedCheckout:
         :param files: The files, those the copy does not have being left out.
         :param tests: The tests of them that run, ``None`` for all.
         :param processes: How many tests run at once.
-        :param seconds: How long they may take; what was recorded until then is kept.
+        :param seconds: How long they may take, shared out among the distributions; what
+            was recorded until then is kept.
         :param limits: How much is recorded.
         :param options: Further options of pytest.
         :return: What the run recorded.
@@ -376,27 +378,24 @@ class ProbedCheckout:
         for file in files:
             if (self.directory / file).is_file():
                 suites["/".join(file.parts[:2])].append(file.as_posix())
-        script = "\n".join(
-            " ".join(
-                (
-                    f"'{self.interpreter}' -m pytest {' '.join(paths)} -q",
-                    *options,
-                    "-p no:cacheprovider",
-                    f"-p {PROBE_PACKAGE}.recorder",
-                    f"-n {processes} --basetemp='{temporary.as_posix()}/{number}'",
-                )
-            )
-            for number, paths in enumerate(suites.values())
-        )
+        end = time.monotonic() + seconds
         with open(directory / "output.txt", "w", encoding="utf-8") as output:
-            subprocess.run(
-                ("timeout", "--kill-after=5", f"{seconds:.0f}", "bash", "-c", script),
-                cwd=self.directory,
-                env=self.variables(temporary),
-                stdout=output,
-                stderr=subprocess.STDOUT,
-                stdin=subprocess.DEVNULL,
-            )
+            for number, paths in enumerate(suites.values()):
+                share = (end - time.monotonic()) / (len(suites) - number)
+                subprocess.run(
+                    (
+                        *("timeout", "--kill-after=5", f"{max(share, 1):.0f}"),
+                        *(self.interpreter, "-m", "pytest", *paths, "-q", *options),
+                        *("-p", "no:cacheprovider", "-p", f"{PROBE_PACKAGE}.recorder"),
+                        *("-n", str(processes)),
+                        f"--basetemp={(temporary / str(number)).as_posix()}",
+                    ),
+                    cwd=self.directory,
+                    env=self.variables(temporary),
+                    stdout=output,
+                    stderr=subprocess.STDOUT,
+                    stdin=subprocess.DEVNULL,
+                )
         return self.recording(directory)
 
     def replay(

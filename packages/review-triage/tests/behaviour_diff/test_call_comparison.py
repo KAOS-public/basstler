@@ -167,6 +167,14 @@ def test_what_belongs_to_a_run_is_replaced_in_text():
     ]
 
 
+def test_an_enum_member_that_is_a_text_counts_as_the_text():
+    member = NodeKind.OBJECT
+
+    cleaned = RunTextRemover(places=()).value(Snapshotter().snapshot(member))
+
+    assert cleaned == member.value
+
+
 def test_of_a_long_text_only_the_differing_lines_are_shown():
     (difference,) = ValueComparison(
         before="a\nb\nc", after="a\nB\nc", path=(OutcomePart.VALUE,)

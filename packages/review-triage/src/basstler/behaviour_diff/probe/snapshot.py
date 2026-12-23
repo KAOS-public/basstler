@@ -40,6 +40,11 @@ class NodeKey(StrEnum):
     ITEMS = "items"
     FIELDS = "fields"
     TEXT = "text"
+    VALUE = "value"
+    """
+    The text or number an enum member stands for.
+    """
+
     LENGTH = "length"
     DIGEST = "digest"
 
@@ -165,7 +170,9 @@ class Snapshotter:
         if type(value) is str:
             return self.text(value)
         if isinstance(value, Enum):
-            return self.node(NodeKind.ENUM_MEMBER, value, TEXT=value._name_)
+            is_plain = type(value._value_) in (str, int)
+            plain = {"VALUE": value._value_} if is_plain else {}
+            return self.node(NodeKind.ENUM_MEMBER, value, TEXT=value._name_, **plain)
         if self.remaining_nodes < 0 or depth > self.greatest_depth:
             return {NodeKey.KIND: NodeKind.CUT}
         if id(value) in self.enclosing:

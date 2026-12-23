@@ -376,7 +376,7 @@ class TestSearch:
     """
 
     limits: RecordingLimits = RecordingLimits(
-        records_values=False, seconds_for_each_file=15
+        records_values=False, seconds_for_each_file=10
     )
     """
     How much the search records: no values, and a slow file is not run to its end.
@@ -680,7 +680,7 @@ class BehaviourDiff:
     How long tests calling the functions are searched for by running them.
     """
 
-    run_seconds: float = 180
+    run_seconds: float = 260
     """
     How long the runs of the chosen tests may take.
     """
@@ -717,7 +717,7 @@ class BehaviourDiff:
             watch.end_step("making four copies")
             tests = self.known_tests or self.chosen_tests(copies, compared)
             watch.end_step("finding tests")
-            runs = self.test_runs(copies, tests)
+            runs = self.test_runs(copies, tests, compared)
             watch.end_step("running the tests on both commits")
             findings = self.findings(copies, compared, runs)
             lines_run = {
@@ -750,37 +750,72 @@ class BehaviourDiff:
         )
         return tuple(TestChoice(recording=search.recording()).tests(compared))
 
-    def test_runs(self, copies: CommitCopies, tests: Sequence[str]) -> TestRuns:
+    def test_runs(
+        self,
+        copies: CommitCopies,
+        tests: Sequence[str],
+        compared: Sequence[ComparedFunction],
+    ) -> TestRuns:
         """
-        :return: The chosen tests run on every copy.
+        :return: The chosen tests run on both commits: the head's version of them, and the
+            base's version of those calling a function that comes to no comparison so.
+        """
+        end = time.monotonic() + self.run_seconds
+        base_with_head_tests, head = self.run_twice(
+            (copies.base_with_head_tests, copies.head), tests, self.run_seconds * 0.7
+        )
+        nothing = Recording(directories=(), places=())
+        runs = TestRuns(
+            base=RepeatedRuns(run=nothing, repetition=nothing),
+            base_with_head_tests=base_with_head_tests,
+            head=head,
+            head_with_base_tests=RepeatedRuns(run=nothing, repetition=nothing),
+        )
+        missing = [each for each in compared if not runs.finding(each).says_something]
+        callers = {
+            call.test
+            for each in missing
+            for call in head.run.by_function.get(each.name, ())
+        }
+        remaining = [test for test in tests if test in callers]
+        if not remaining:
+            return runs
+        base, head_with_base_tests = self.run_twice(
+            (copies.base, copies.head_with_base_tests),
+            remaining,
+            end - time.monotonic(),
+        )
+        return replace(runs, base=base, head_with_base_tests=head_with_base_tests)
+
+    def run_twice(
+        self, copies: Sequence[ProbedCheckout], tests: Sequence[str], seconds: float
+    ) -> list[RepeatedRuns]:
+        """
+        :param copies: Two copies, run at the same time.
+        :param tests: The tests run in both.
+        :param seconds: How long all of it may take.
+        :return: What each copy's two runs recorded.
         """
         files = tuple(
             dict.fromkeys(PurePosixPath(test.partition("::")[0]) for test in tests)
         )
-        at_once = min(4, self.processes)
 
-        def run_twice(copy: ProbedCheckout) -> RepeatedRuns:
+        def recorded(copy: ProbedCheckout) -> RepeatedRuns:
             first, second = (
                 copy.run_tests(
                     name,
                     files=files,
                     tests=list(tests),
-                    processes=max(1, self.processes // at_once),
-                    seconds=self.run_seconds * at_once / 8,
+                    processes=max(1, self.processes // len(copies)),
+                    seconds=seconds / 2,
                     limits=RecordingLimits(),
                 )
                 for name in ("tests", "tests-again")
             )
             return RepeatedRuns(run=first, repetition=second)
 
-        with ThreadPoolExecutor(max_workers=at_once) as pool:
-            runs = list(pool.map(run_twice, copies.all))
-        return TestRuns(
-            base=runs[0],
-            base_with_head_tests=runs[1],
-            head=runs[2],
-            head_with_base_tests=runs[3],
-        )
+        with ThreadPoolExecutor(max_workers=len(copies)) as pool:
+            return list(pool.map(recorded, copies))
 
     @staticmethod
     def findings(

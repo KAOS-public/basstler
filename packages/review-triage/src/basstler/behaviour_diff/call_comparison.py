@@ -547,3 +547,10 @@ class SourceFinding:
         Whether a call did something else after the change.
         """
         return bool(self.with_verdict(CallVerdict.DIFFERENT))
+
+    @property
+    def says_something(self) -> bool:
+        """
+        Whether a call did the same or something else after the change.
+        """
+        return self.shows_difference or bool(self.with_verdict(CallVerdict.SAME))

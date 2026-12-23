@@ -89,7 +89,8 @@ class RunTextRemover:
     def value(self, node: Any) -> Any:
         """
         :param node: JSON data.
-        :return: The same data without what belongs to its run.
+        :return: The same data without what belongs to its run, a member of an enum of
+            texts or numbers being the text or number: what gets it sees no difference.
         """
         if isinstance(node, str):
             return self.text(node)
@@ -98,6 +99,8 @@ class RunTextRemover:
         if not isinstance(node, dict):
             return node
         cleaned = {key: self.value(item) for key, item in node.items()}
+        if NodeKey.VALUE in cleaned:
+            return cleaned[NodeKey.VALUE]
         if cleaned.get(NodeKey.KIND) in (NodeKind.SET, NodeKind.FROZEN_SET):
             cleaned[NodeKey.ITEMS].sort(key=json.dumps)
         return cleaned
