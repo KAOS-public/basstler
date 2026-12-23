@@ -260,6 +260,12 @@ class DatasetLocation(PathEnumeration):
     another session of the same clone does.
     """
 
+    MEANWHILE_HOOK = DIRECTORY / "meanwhile-hook.sh"
+    """
+    A hook that runs a git command in another worktree while git works in this one, as
+    somebody working there does.
+    """
+
     REJECTING_PRE_COMMIT_HOOK = DIRECTORY / "rejecting-pre-commit.sh"
     """
     A pre-commit hook that rejects every commit, as a project's checks do on a branch
@@ -581,6 +587,12 @@ class DatasetLocation(PathEnumeration):
     A module standing in for :mod:`basstler.plan_site.build_start`, printing its name.
     """
 
+    SIGNER_STUB = STUBS / "gpg.sh"
+    """
+    Stands in for the ``gpg`` git signs a commit with, without a key to check a
+    signature by.
+    """
+
     GIT_IDENTITY_OF_A_COLLEAGUE_STUB = STUBS / "git_identity_of_a_colleague.py"
     """
     A module standing in for :mod:`basstler.personal_notes.git_identity`, printing the
@@ -731,6 +743,27 @@ class DatasetLocation(PathEnumeration):
     A plan with a comment below each kind of value, indented deeper than its field.
     """
 
+    UNINSTALLED_PACKAGE = DIRECTORY / "uninstalled-package"
+    """
+    A package's sources in ``src``, not installed, and a module importing from it.
+    """
+
+    MANIFEST_CHANGES = DIRECTORY / "manifest-changes"
+    """
+    A commented plan as written by hand, and the same plan after each change a save makes.
+    """
+
+    LANDED_ITEMS_COUNTED_ABOVE_THE_ITEMS = MANIFEST_CHANGES / "counted-above-the-items"
+    """
+    Plans with one landed item and no count of them yet, one directory per way of
+    writing the key of the items, each with the plan before and after a save.
+    """
+
+    PLANS_WRITTEN_WHOLE = MANIFEST_CHANGES / "written-whole"
+    """
+    Plans written in ways that leave no single place to change, one per way.
+    """
+
     PLAN_ITEMS_IN_BRACKETS = DIRECTORY / "plan-items-in-brackets.yaml"
     """
     A plan whose one item is written in braces on one line.
@@ -803,6 +836,11 @@ class DatasetLocation(PathEnumeration):
     """
     A directory that reads as installed distributions once it is on ``sys.path``, holding one
     whose name is spelled with every separator a distribution name may use.
+    """
+
+    MODULE_MISSING_A_DEPENDENCY = DIRECTORY / "module_missing_a_dependency.py"
+    """
+    A module that cannot be imported, as after an install that broke halfway.
     """
 
     ENTRY_POINT_REGISTRATIONS = DIRECTORY / "entry-point-registrations"
@@ -948,6 +986,14 @@ class RecordedRankedWorkAnswer(PathEnumeration):
     )
     """
     The last page: #12, whose one review thread is resolved.
+    """
+
+    OPEN_PULL_REQUEST_THREADS_BEYOND_ONE_PAGE = (
+        DIRECTORY / "open-pull-request-threads-beyond-one-page.json"
+    )
+    """
+    Two pull requests with more review threads than one answer holds: every thread read
+    of #13 is resolved, the one read of #14 is not.
     """
 
     OPEN_PULL_REQUEST_THREADS_REFUSED = (
@@ -1445,6 +1491,54 @@ class RuleFixExample(PathEnumeration):
     """
 
 
+class ProjectToFix(PathEnumeration):
+    """
+    Projects whose code breaks the same rules, each holding its metadata and a
+    :class:`RuleFixExampleFile` of each kind.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "fixes-by-project"
+    """
+    The directory holding them.
+    """
+
+    WITHOUT_BASSTLER = DIRECTORY / "without-basstler"
+    """
+    A project that does not name basstler.
+    """
+
+    DEVELOPING_WITH_BASSTLER = DIRECTORY / "developing-with-basstler"
+    """
+    A project whose development alone needs basstler.
+    """
+
+    REQUIRING_BASSTLER = DIRECTORY / "requiring-basstler"
+    """
+    A project whose code needs basstler.
+    """
+
+
+class ProjectMetadataSnippets(PathEnumeration):
+    """
+    Directories of ``pyproject.toml`` texts, by what they tell of basstler.
+    """
+
+    DIRECTORY = ProjectToFix.DIRECTORY / "metadata"
+    """
+    The directory holding them.
+    """
+
+    NAMING_BASSTLER = DIRECTORY / "names-basstler"
+    """
+    Projects that basstler is certainly installed with.
+    """
+
+    NOT_NAMING_BASSTLER = DIRECTORY / "does-not-name-basstler"
+    """
+    Projects that basstler may be missing from, some of them written wrongly.
+    """
+
+
 class RuleFixExampleFile(StrEnum):
     """
     The files of one example of a fix.
@@ -1538,11 +1632,23 @@ class PlaybookSnippet(PathEnumeration):
     A project whose playbook module declares one session-start check, which answers.
     """
 
+    PACKAGE_STEPS = DIRECTORY / "package-steps"
+    """
+    A project whose playbook module declares only the session start's step about the
+    installed package.
+    """
+
     SESSION_START_SLOW_UPDATE = DIRECTORY / "session-start-slow-update"
     """
     A project whose playbook module declares a step that takes a while to write what
     :attr:`DatasetLocation.SETUP_CHECK_READING_THE_UPDATE_STUB` reads, and the setup
     verdict.
+    """
+
+    GIT_NETWORK_LIMIT = DIRECTORY / "git-network-limit"
+    """
+    A project whose playbook module declares one session-start check, which reports how
+    long a git network command may take in all.
     """
 
     SETUP_VERDICT = DIRECTORY / "setup-verdict"

@@ -57,8 +57,10 @@ from basstler.plan_site.session_start_steps import (
 from basstler.plan_site.user_service import SystemdUserService
 from basstler.playbook.exceptions import PlaybookNotDeclared
 from basstler.package_map import Distribution
+from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.playbook.playbook import PlaybookFile, PlaybookFileVariable
 from basstler.playbook.session_start import NOT_CHECKED_PREFIX, SummaryRow
+from basstler.setup.package_steps import ReleaseComparison
 from basstler.setup.report import CheckStatus, SetupCheckName
 from basstler.setup.session_start_steps import SetupVerdict
 from basstler.shell_configuration import (
@@ -1668,6 +1670,25 @@ def test_reports_a_failed_install_and_finishes_the_run(
     assert summary_value(result.stdout, SummaryLine.PERSONAL_NOTES) != ""
 
 
+def test_names_the_install_lock_it_cannot_make(
+    session_start_repository: ScratchRepository,
+):
+    """
+    A file where the locks are kept refuses the lock as a read-only directory does.
+    """
+    lock = session_start_repository.configuration_value(
+        variable_name=ConfigurationVariable.INSTALL_LOCK
+    )
+    lock_directory = Path(lock).parent
+    lock_directory.parent.mkdir(parents=True, exist_ok=True)
+    lock_directory.touch()
+
+    result = publish_and_run(session_start_repository)
+
+    assert result.returncode == 0, result.stderr
+    assert lock in summary_value(result.stdout, SummaryLine.DEPENDENCIES)
+
+
 def test_reports_that_it_could_not_check_when_the_declaration_will_not_parse(
     session_start_repository: ScratchRepository,
 ):
@@ -2155,10 +2176,21 @@ def test_a_hook_of_a_plugin_naming_no_release_stops(
         )
 
 
+def release_row(repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch) -> str:
+    """
+    :param repository: The fixture-built scratch repository.
+    :param monkeypatch: Names its plugin as the one the session runs.
+    :return: What the release row says of that plugin and the installed package.
+    """
+    monkeypatch.setenv(BasstlerVariable.PLUGIN_ROOT, str(repository.plugin_root))
+    return ReleaseComparison().run(project_root=repository.project_root).line
+
+
 def test_a_package_of_another_release_is_named_on_the_release_line(
     session_start_repository: ScratchRepository,
     tagged_release_repository: str,
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ):
     """
     When the install fails, the package left in place is another release than the
@@ -2168,8 +2200,9 @@ def test_a_package_of_another_release_is_named_on_the_release_line(
         session_start_repository, tagged_release_repository
     )
 
-    result = publish_and_run(
+    result = run_with_playbook(
         session_start_repository,
+        PlaybookSnippet.PACKAGE_STEPS,
         environment={
             ConfigurationVariable.REPOSITORY_URL: tagged_release_repository,
             SearchPathVariable.EXECUTABLE_SEARCH_PATH: path_hiding_executables(
@@ -2179,19 +2212,17 @@ def test_a_package_of_another_release_is_named_on_the_release_line(
     )
 
     assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.RELEASE) == summary_message(
-        SummaryMessage.RELEASE_MISMATCHED,
-        SampleReleaseTag.OLDER,
-        version(PackageLocation.DIRECTORY.value.name),
-        session_start_repository.configuration_output(
-            command=ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE,
-            **{ConfigurationVariable.REPOSITORY_URL: tagged_release_repository},
-        ).strip(),
-    )
+    row = summary_value(result.stdout, SummaryLine.RELEASE)
+    monkeypatch.setenv(ConfigurationVariable.REPOSITORY_URL, tagged_release_repository)
+    assert row == release_row(session_start_repository, monkeypatch)
+    package_source = session_start_repository.configuration_output(
+        command=ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE
+    ).strip()
+    assert row.endswith(f"install '{package_source}'")
 
 
 def test_a_package_of_the_plugin_s_release_is_named_on_the_release_line(
-    session_start_repository: ScratchRepository,
+    session_start_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
 ):
     """
     The plugin and the package being one release is said too, naming that release.
@@ -2201,13 +2232,12 @@ def test_a_package_of_the_plugin_s_release_is_named_on_the_release_line(
     session_start_repository.release_plugin_as(version=installed_version)
     session_start_repository.install_package_environment()
 
-    result = publish_and_run(session_start_repository)
+    result = run_with_playbook(session_start_repository, PlaybookSnippet.PACKAGE_STEPS)
 
     assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.RELEASE) == summary_message(
-        SummaryMessage.RELEASE_MATCHING,
-        f"{ReleaseVersion.tag_prefix}{installed_version}",
-    )
+    row = summary_value(result.stdout, SummaryLine.RELEASE)
+    assert row == release_row(session_start_repository, monkeypatch)
+    assert row.endswith(f" {ReleaseVersion.tag_prefix}{installed_version}")
 
 
 def test_tells_the_session_where_the_plugin_is(
@@ -2627,7 +2657,7 @@ def test_runs_the_package_with_the_interpreter_of_a_windows_environment(
 
 # %% how often a session start starts Python
 
-SESSION_START_PYTHON_STARTS = 8
+SESSION_START_PYTHON_STARTS = 7
 """
 How many times a session start of a set up clone runs the package's interpreter.
 """
@@ -2875,6 +2905,26 @@ def test_the_rows_of_the_playbook_s_steps_are_in_the_summary(
     )
 
 
+def test_a_git_network_command_of_a_step_has_a_total_limit(
+    session_start_repository: ScratchRepository,
+):
+    """
+    So one slow download does not cost the other steps their rows.
+    """
+    result = run_with_playbook(
+        session_start_repository, PlaybookSnippet.GIT_NETWORK_LIMIT
+    )
+
+    (check,) = (
+        PlaybookFile(project_root=session_start_repository.project_root)
+        .read()
+        .components
+    )
+    assert SummaryRow(
+        summary_label=check.summary_label, line=str(NETWORK_TIMEOUT)
+    ).rendered in (result.stdout.splitlines())
+
+
 def test_the_steps_bringing_things_up_to_date_run_before_the_setup_check(
     session_start_repository: ScratchRepository,
 ):
@@ -3001,6 +3051,22 @@ def test_the_checks_of_github_are_not_checked_where_the_repository_is_unknown(
         assert row.rendered in result.stdout.splitlines()
 
 
+def test_the_release_row_says_so_where_no_step_reports_it(
+    session_start_repository: ScratchRepository,
+):
+    """
+    The package an install that failed left in place may be of a release before the
+    step, which must not go unsaid.
+    """
+    result = run_with_playbook(session_start_repository, PlaybookSnippet.EMPTY)
+
+    assert result.returncode == 0, result.stderr
+    assert f"  {SummaryLine.SESSION_START_STEPS}:" not in result.stdout
+    assert summary_value(result.stdout, SummaryLine.RELEASE) == summary_message(
+        SummaryMessage.SESSION_START_STEP_NOT_CHECKED
+    )
+
+
 def test_a_runner_that_fails_leaves_one_row_saying_so(
     session_start_repository: ScratchRepository,
 ):
@@ -3021,6 +3087,9 @@ def test_a_runner_that_fails_leaves_one_row_saying_so(
             str(error).splitlines()[-1],
             f'"${{BASSTLER_PYTHON}}" -m {basstler.playbook.session_start.__name__}',
         )
+    )
+    assert summary_value(result.stdout, SummaryLine.RELEASE) == summary_message(
+        SummaryMessage.SESSION_START_STEP_NOT_CHECKED
     )
     assert summary_value(result.stdout, SummaryLine.ENVIRONMENTS) == summary_message(
         SummaryMessage.ENVIRONMENTS_NONE_REMOVED

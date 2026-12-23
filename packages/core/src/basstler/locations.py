@@ -159,6 +159,17 @@ class WorkspaceLocation(PathEnumeration):
     relative to the root.
     """
 
+    TEST_SUPPORT_PACKAGE = TEST_SUPPORT / "basstler_testing"
+    """
+    The package of the helpers, fixtures and data the tests of several distributions
+    share, relative to the root.
+    """
+
+    SHARED_FIXTURES = TEST_SUPPORT_PACKAGE / "fixtures.py"
+    """
+    The fixtures the tests of every distribution share, relative to the root.
+    """
+
     SUITE_ENVIRONMENTS = Path(".venv") / "suites"
     """
     The environments each suite of tests runs in, one per distribution.
@@ -256,8 +267,16 @@ class RepositoryStateLocation(RepositoryStateFile):
 
     PLAN_STATE_SYNC_STAMP = DIRECTORY / "plan-state-sync-sha"
     """
-    The personal-notes commit this clone last read plan state at. The shell
-    configuration's ``PLAN_STATE_SYNC_STAMP`` spells the same name.
+    The personal-notes commit every plan was last read at, unless
+    :attr:`CHECKED_PLAN_STAMPS` holds a later one. The shell configuration's
+    ``PLAN_STATE_SYNC_STAMP`` spells the same name.
+    """
+
+    CHECKED_PLAN_STAMPS = DIRECTORY / "checked-plan-shas"
+    """
+    The personal-notes commit each plan checked for updates since then was read at, in
+    a file named by its plan id. The shell configuration's ``CHECKED_PLAN_STAMPS``
+    spells the same name.
     """
 
     PERSONAL_SETTINGS_SYNC_STAMP = DIRECTORY / "personal-settings-sync-hash"
@@ -488,6 +507,26 @@ class FileSuffix(StrEnum):
     MARKDOWN = ".md"
     """
     A Markdown document.
+    """
+
+    RESTRUCTURED_TEXT = ".rst"
+    """
+    A reStructuredText document.
+    """
+
+    TEXT = ".txt"
+    """
+    Plain text.
+    """
+
+    PYTHON = ".py"
+    """
+    A Python module.
+    """
+
+    PYTHON_STUB = ".pyi"
+    """
+    A Python stub, holding type hints only.
     """
 
 

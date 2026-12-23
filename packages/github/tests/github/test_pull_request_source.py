@@ -27,6 +27,7 @@ from basstler.github.pull_request_state import (
     PullRequestRecord,
     LiveState,
 )
+from basstler.github.query_documents import GraphQLDocument
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.repository_access import (
     CommitReport,
@@ -425,6 +426,40 @@ def test_github_source_counts_the_reviews_and_unresolved_threads_of_each_open_pu
     assert record.review_count == review_count
 
 
+@pytest.mark.parametrize(
+    ("number", "unresolved_count"),
+    [(13, None), (14, 1)],
+    ids=["every thread read is resolved", "a thread read is unresolved"],
+)
+def test_github_source_never_counts_zero_unresolved_threads_while_more_follow(
+    number: int, unresolved_count: int | None
+):
+    """
+    A thread that was not read may be unresolved, so a count of zero would be a guess.
+    """
+    reference = PullRequestReference(
+        repository=OPEN_PULL_REQUEST.repository, number=number
+    )
+    source = a_source_reading_review_threads(
+        reference, [RecordedRankedWorkAnswer.OPEN_PULL_REQUEST_THREADS_BEYOND_ONE_PAGE]
+    )
+
+    record = source.pull_request(reference=reference)
+
+    assert record.unresolved_review_thread_count == unresolved_count
+
+
+def test_the_listing_of_review_threads_asks_whether_more_follow():
+    """
+    Without the answer to it, a hundred resolved threads would look like all of them.
+    """
+    _, _, asked_of_threads = GraphQLDocument.OPEN_PULL_REQUEST_THREADS.read().partition(
+        "reviewThreads"
+    )
+
+    assert "hasNextPage" in asked_of_threads
+
+
 def test_github_source_leaves_review_threads_unread_when_their_listing_is_refused(
     caplog: pytest.LogCaptureFixture,
 ):
@@ -556,6 +591,27 @@ def test_github_source_reads_an_issue_url():
     assert (
         source.issue_url(repository=UPSTREAM_REPOSITORY, number=TRACKING_ISSUE)
         == issue_url
+    )
+
+
+@pytest.mark.parametrize(
+    "status",
+    [HTTPStatus.NOT_FOUND, HTTPStatus.GONE, HTTPStatus.MOVED_PERMANENTLY],
+    ids=["never opened", "deleted", "transferred"],
+)
+def test_github_source_answers_no_url_for_an_issue_its_repository_does_not_have(
+    status: HTTPStatus,
+):
+    """
+    A repository that can be read answers each of these for a number it has no issue at.
+    """
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses=details_of(UPSTREAM_REPOSITORY), refusal=status
+        )
+    )
+    assert (
+        source.issue_url(repository=UPSTREAM_REPOSITORY, number=TRACKING_ISSUE) is None
     )
 
 

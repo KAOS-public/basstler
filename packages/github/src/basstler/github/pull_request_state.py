@@ -216,8 +216,8 @@ class PullRequestRecord:
 
     unresolved_review_thread_count: int | None = None
     """
-    How many of the pull request's review threads are not resolved, ``None`` while they
-    were not read.
+    How many of the pull request's review threads are known not to be resolved, ``None``
+    while it is unknown whether any is.
     """
 
     requested_reviewers: list[GitHubAccount] | None = None

@@ -119,7 +119,7 @@ class BranchReport(OperationReport):
         item = next(
             (
                 TrackedItem(
-                    item_identifier=entry.content[ManifestKey.IDENTIFIER.key],
+                    item_identifier=entry.identifier,
                     status=entry.status,
                     blockers=tuple(entry.content.get(ManifestKey.BLOCKERS.key) or ()),
                 )

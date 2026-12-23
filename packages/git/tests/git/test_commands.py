@@ -4,6 +4,12 @@ Tests for running git in a checkout.
 
 from __future__ import annotations
 
+import os
+import random
+import subprocess
+import sys
+import time
+from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path, PurePosixPath
 
@@ -12,17 +18,24 @@ import pytest
 from basstler.git.commands import (
     GitFileMode,
     GitCommandFailed,
+    GitCommandResult,
     GitCommandRunner,
     GitCommandTimedOut,
 )
 from basstler.git.command_options import GitOption
+from basstler.environment import EnvironmentFlag
 from basstler.git.commit import GitCommit
+from basstler.git.environment import GitBasstlerVariable, GitVariable
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
 
+import basstler_testing.leaving_process
+from basstler_testing.constants.environment import TemporaryDirectoryVariable
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.lost_git_object import lose_file
 from basstler_testing.silent_server import silent_server
+from basstler_testing.slow_remote import SlowTransport, SlowUploadPack
+from basstler_testing.waiting import wait_until
 
 # %% non-ASCII file contents
 
@@ -266,6 +279,29 @@ def test_a_directory_that_is_no_worktree_anymore_holds_no_branch(
     assert checkout.worktree_holding(branch="topic") is None
 
 
+@pytest.mark.parametrize(
+    ("branch", "moves"),
+    [("idle", True), ("new", True), ("main", False), ("topic", False)],
+)
+def test_a_branch_moves_only_while_no_worktree_has_it_checked_out(
+    checkout: GitCommandRunner, tmp_path: Path, branch: str, moves: bool
+) -> None:
+    """
+    A refused move leaves the branch where it was.
+    """
+    start = checkout.commit_at(reference="main")
+    target = checkout.commit_files(parent=start, files={}, message="Go on")
+    checkout.run("branch", "idle")
+    checkout.run(
+        "worktree", "add", "--quiet", "-b", "topic", (tmp_path / "other").as_posix()
+    )
+
+    moved = checkout.move_branch(branch=branch, reference=target)
+
+    assert moved.succeeded is moves
+    assert checkout.commit_at(reference=branch) == (target if moves else start)
+
+
 # %% a network command that gets no answer in time
 
 
@@ -352,3 +388,234 @@ def test_a_runner_built_with_the_network_timeout_has_it(tmp_path: Path) -> None:
         ).network_timeout
         == NETWORK_TIMEOUT
     )
+
+
+# %% a slow remote
+
+
+@pytest.fixture
+def slow_repository(tmp_path: Path) -> Path:
+    """
+    :return: A repository whose one commit takes a slow remote longer to send than the
+        limit of :func:`impatient_reader`.
+    """
+    repository = tmp_path / "remote"
+    repository.mkdir()
+    git = GitCommandRunner(working_directory=repository)
+    git.run("init", "--quiet")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    incompressible = random.Random(0).randbytes(800_000).hex()
+    commit = git.commit_files(
+        parent=None, files={"notes.txt": incompressible}, message="Add notes"
+    )
+    git.run("update-ref", "refs/heads/notes", commit)
+    return repository
+
+
+@pytest.fixture
+def impatient_reader(tmp_path: Path) -> GitCommandRunner:
+    """
+    :return: An empty clone whose runner waits for a remote as long as a slow machine
+        takes to start the interpreter standing in for it, and no longer.
+    """
+    clone = tmp_path / "clone"
+    clone.mkdir()
+    git = GitCommandRunner(
+        working_directory=clone, network_timeout=timedelta(seconds=4)
+    )
+    git.run("init", "--quiet")
+    return git
+
+
+@pytest.mark.parametrize("transport", SlowTransport)
+def test_a_remote_that_keeps_sending_is_waited_for_beyond_the_timeout(
+    transport: SlowTransport, slow_repository: Path, impatient_reader: GitCommandRunner
+) -> None:
+    """
+    The fetch takes longer than the timeout, and its output is git's own.
+    """
+    upload_pack = SlowUploadPack(
+        repository=slow_repository, bytes_before_silence=sys.maxsize
+    )
+
+    with transport.serve(upload_pack=upload_pack, reader=impatient_reader) as address:
+        started = time.monotonic()
+        result = impatient_reader.fetch_branch(
+            location=address, branch="notes", tracking_remote="slow"
+        )
+        elapsed = timedelta(seconds=time.monotonic() - started)
+
+    assert result == GitCommandResult(
+        arguments=result.arguments, exit_status=0, output="", error_output=""
+    )
+    assert elapsed > impatient_reader.network_timeout
+
+
+@pytest.mark.parametrize("transport", SlowTransport)
+@pytest.mark.parametrize("bytes_before_silence", [0, 100_000])
+def test_a_remote_that_falls_silent_is_stopped(
+    transport: SlowTransport,
+    bytes_before_silence: int,
+    slow_repository: Path,
+    impatient_reader: GitCommandRunner,
+) -> None:
+    """
+    Whether it never answered or stopped in the middle of its answer.
+    """
+    upload_pack = SlowUploadPack(
+        repository=slow_repository, bytes_before_silence=bytes_before_silence
+    )
+
+    with transport.serve(upload_pack=upload_pack, reader=impatient_reader) as address:
+        result = impatient_reader.fetch_branch(
+            location=address, branch="notes", tracking_remote="slow"
+        )
+
+    assert result.timed_out
+    assert result.error_output == "no answer within 4 s"
+
+
+def test_a_slow_remote_is_waited_for_where_the_caller_switches_git_s_notes_off(
+    slow_repository: Path, impatient_reader: GitCommandRunner
+) -> None:
+    """
+    The variables the traffic is watched through win over the caller's own.
+    """
+    upload_pack = SlowUploadPack(
+        repository=slow_repository, bytes_before_silence=sys.maxsize
+    )
+
+    with SlowTransport.LOCAL.serve(
+        upload_pack=upload_pack, reader=impatient_reader
+    ) as address:
+        result = impatient_reader.attempt(
+            "fetch",
+            address,
+            "notes",
+            environment={
+                GitVariable.TRACE_PACKETS: "0",
+                GitVariable.TRACE_PACKFILE: "0",
+            },
+        )
+
+    assert result.succeeded
+
+
+def test_a_remote_that_keeps_listing_its_references_is_waited_for(
+    slow_repository: Path, impatient_reader: GitCommandRunner
+) -> None:
+    """
+    A list of references is no pack, so only the packets show that it is coming.
+    """
+    commit = GitCommandRunner(working_directory=slow_repository).commit_at(
+        reference="notes"
+    )
+    names = [f"refs/heads/branch-{number:05}" for number in range(14_000)]
+    TextFile(path=slow_repository / ".git" / "packed-refs").write(
+        text="".join(f"{commit} {name}\n" for name in names)
+    )
+    upload_pack = SlowUploadPack(
+        repository=slow_repository, bytes_before_silence=sys.maxsize
+    )
+
+    with SlowTransport.LOCAL.serve(
+        upload_pack=upload_pack, reader=impatient_reader
+    ) as address:
+        started = time.monotonic()
+        result = impatient_reader.attempt("ls-remote", address, "refs/heads/branch-*")
+        elapsed = timedelta(seconds=time.monotonic() - started)
+
+    assert result.output.splitlines() == [f"{commit}\t{name}" for name in names]
+    assert elapsed > impatient_reader.network_timeout
+
+
+# %% a limit on the whole command
+
+
+def test_a_remote_that_keeps_sending_is_stopped_at_the_total_limit(
+    slow_repository: Path, impatient_reader: GitCommandRunner
+) -> None:
+    """
+    However much the remote sends until then.
+    """
+    upload_pack = SlowUploadPack(
+        repository=slow_repository, bytes_before_silence=sys.maxsize
+    )
+    hurried_reader = replace(impatient_reader, network_time_limit=timedelta(seconds=1))
+
+    with SlowTransport.LOCAL.serve(
+        upload_pack=upload_pack, reader=hurried_reader
+    ) as address:
+        result = hurried_reader.fetch_branch(
+            location=address, branch="notes", tracking_remote="slow"
+        )
+
+    assert result.timed_out
+    assert result.error_output == "not finished within 1 s"
+
+
+@pytest.mark.parametrize(
+    ("session_waits", "total_limit"), [(True, NETWORK_TIMEOUT), (False, None)]
+)
+def test_a_network_command_has_a_total_limit_only_while_a_session_waits_for_it(
+    session_waits: bool,
+    total_limit: timedelta | None,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    Elsewhere only a silent remote stops it.
+    """
+    monkeypatch.delenv(GitBasstlerVariable.SESSION_WAITS, raising=False)
+    if session_waits:
+        monkeypatch.setenv(GitBasstlerVariable.SESSION_WAITS, EnvironmentFlag.TRUE)
+
+    git = GitCommandRunner.build_with_network_timeout(working_directory=tmp_path)
+
+    assert git.network_time_limit == total_limit
+
+
+# %% a process that ends before the command it watches
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows keeps the file for the next command"
+)
+def test_a_process_that_ends_in_the_middle_of_a_fetch_leaves_no_file_behind(
+    slow_repository: Path, impatient_reader: GitCommandRunner, tmp_path: Path
+) -> None:
+    """
+    What git notes holds the repository's contents, and git itself finishes the fetch.
+    """
+    temporary_directory = tmp_path / "temporary"
+    temporary_directory.mkdir()
+    upload_pack = SlowUploadPack(
+        repository=slow_repository, bytes_before_silence=sys.maxsize
+    )
+
+    with SlowTransport.LOCAL.serve(
+        upload_pack=upload_pack, reader=impatient_reader
+    ) as address:
+        leaving = subprocess.run(
+            [
+                sys.executable,
+                basstler_testing.leaving_process.__file__,
+                impatient_reader.working_directory.as_posix(),
+                address,
+                "2",
+            ],
+            env={
+                **os.environ,
+                TemporaryDirectoryVariable.TEMPORARY_DIRECTORY: temporary_directory.as_posix(),
+            },
+        )
+        wait_until(
+            lambda: (
+                impatient_reader.commit_or_none(reference="refs/remotes/slow/notes")
+                is not None
+            )
+        )
+
+    assert leaving.returncode == 1
+    assert list(temporary_directory.iterdir()) == []

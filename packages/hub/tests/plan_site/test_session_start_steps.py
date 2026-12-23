@@ -64,7 +64,9 @@ from basstler_testing.lost_git_object import lose_file
 from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.installed_release import write_installed_release
 
-from .marked_deadline import PATIENCE_SECONDS, DeadlineOnceMarked, wait_until
+from basstler_testing.waiting import PATIENCE_SECONDS, wait_until
+
+from .marked_deadline import DeadlineOnceMarked
 from .site_answering_client import SiteAnsweringClient
 
 SESSION_RELEASE = ReleaseVersion(major=4, minor=8, patch=0)
