@@ -81,7 +81,7 @@ def test_an_export_carries_the_progress_note_of_a_branch_named_beyond_ascii(
         content=upstream.manifest.text.replace(former_branch_name, branch_name),
     )
     exporting_repository.update_notes_branch_file(
-        relative_path=PlanProjectLocation.PULL_REQUEST_PROGRESS
+        relative_path=PersonalNotesProjectLocation.PULL_REQUEST_PROGRESS
         / PlanHandover.progress_note_path(branch=branch_name),
         content=note,
     )

@@ -9,6 +9,7 @@ import os
 from dataclasses import dataclass, replace
 from pathlib import Path, PurePath
 
+from basstler.credential_redaction import CredentialRedaction
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.git.personal_notes import PersonalNotesBranch
@@ -36,6 +37,13 @@ class FetchedNotes:
     """
     The commit the branch was at, ``None`` where no remote has it.
     """
+
+    @property
+    def shown_serving_remote(self) -> str:
+        """
+        :attr:`serving_remote` as it may be printed, without a credential in it.
+        """
+        return CredentialRedaction.from_environment().redacted(text=self.serving_remote)
 
     def text_of(self, *, path: PurePath) -> str | None:
         """

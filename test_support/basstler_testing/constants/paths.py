@@ -8,7 +8,6 @@ from enum import StrEnum
 from pathlib import Path
 
 from basstler.locations import PackageLocation, PathEnumeration, ProjectLocation
-from basstler.personal_notes.locations import PersonalNotesProjectLocation
 
 
 class RepositoryLocation(PathEnumeration):
@@ -129,6 +128,21 @@ class DatasetLocation(PathEnumeration):
     """
     The section a session start writes of notes holding ``- a rule``, read from the
     default branch and path on a remote named ``notes``.
+    """
+
+    LOCAL_INSTRUCTIONS_OF_SAVED_PROGRESS = (
+        DIRECTORY / "local-instructions" / "pull-request-progress.md"
+    )
+    """
+    The section a session start writes of the progress ``- Next: a step``, saved for the
+    branch ``work`` and read from a remote named ``notes``.
+    """
+
+    LOCAL_INSTRUCTIONS_OF_NO_PROGRESS = (
+        DIRECTORY / "local-instructions" / "no-pull-request-progress.md"
+    )
+    """
+    The section it writes where that branch has no saved progress.
     """
 
     NOTES_CITING_RETIRED_NAMES = (
@@ -981,11 +995,6 @@ class PersonalNotesPath(PathEnumeration):
     """
     The clone's private instructions, which the session start writes and save-plan.sh
     reads a plan out of.
-    """
-
-    PULL_REQUEST_PROGRESS = PersonalNotesProjectLocation.PULL_REQUEST_PROGRESS
-    """
-    The directory holding each pull request branch's progress notes, by branch name.
     """
 
     SETTINGS_ON_NOTES_BRANCH = ProjectLocation.PERSONAL_NOTES / "settings.local.json"

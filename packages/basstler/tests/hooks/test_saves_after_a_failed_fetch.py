@@ -14,6 +14,7 @@ import pytest
 
 from basstler.directory_tree import DirectoryTree
 from basstler.locations import FileSuffix, PluginLocation, ProjectLocation
+from basstler.personal_notes.locations import PersonalNotesProjectLocation
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
@@ -134,7 +135,7 @@ class SessionsOfOneClone:
         SavedSection(
             section=ClaudeLocalSection.PULL_REQUEST_PROGRESS,
             script=PluginLocation.PULL_REQUEST_PROGRESS_SAVING_SCRIPT,
-            saved_path=PersonalNotesPath.PULL_REQUEST_PROGRESS
+            saved_path=PersonalNotesProjectLocation.PULL_REQUEST_PROGRESS
             / f"{ScratchBranch.WORK}{FileSuffix.MARKDOWN}",
         ),
     ],

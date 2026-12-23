@@ -145,16 +145,10 @@ fi
 record_plan_state_sync_stamp
 
 CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
-# Safe inside <!-- --> headers; lookups still use CURRENT_BRANCH.
-CURRENT_BRANCH_FOR_COMMENT="${CURRENT_BRANCH//-->/}"
 
-# The sections the hook writes itself, which close the local instructions.
+# The section of the branch's plan item, which closes the local instructions.
 OUTPUT_FILE="$(mktemp)"
 trap 'rm -f "${OUTPUT_FILE}"' EXIT
-WROTE_ANYTHING=0
-
-# SUMMARY_* lines are printed at the end; the rest are set on every path below.
-SUMMARY_PROGRESS="not applicable (no current PR on this branch)"
 
 # Installs the package environment only where something is missing; never
 # fatal. Runs before the plan section and the setup check, which rely on it.
@@ -229,33 +223,6 @@ else
     "$(printf '%s' "${REMOVED_ENVIRONMENTS}" | paste -s -d ' ' -)")"
 fi
 
-PROGRESS_PATH="$(pr_progress_path || true)"
-if [ -n "${PROGRESS_PATH}" ]; then
-  cat <<PROGRESS_HEADER >> "${OUTPUT_FILE}"
-<!--
-PR progress for branch '${CURRENT_BRANCH_FOR_COMMENT}', from '${NOTES_BRANCH}'
-(${PROGRESS_PATH}) on '${SHOWN_NOTES_REMOTE}'. Holds only the plan, what is
-done and what is next - history belongs in the commits and on the pull
-request; save-pr-progress.sh refuses notes over the limit in
-${PLAN_SIZE_LIMITS_MODULE}. Edit between the markers, then run
-  "\${BASSTLER_PLUGIN_ROOT}/hooks/save-pr-progress.sh"
--->
-<!-- BEGIN-PR-PROGRESS -->
-PROGRESS_HEADER
-  if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PROGRESS_PATH}" 2>/dev/null; then
-    saved_notes_text "${PROGRESS_PATH}" >> "${OUTPUT_FILE}"
-    SUMMARY_PROGRESS="loaded for branch '${CURRENT_BRANCH}' (${PROGRESS_PATH})"
-  else
-    cat <<'SCAFFOLD' >> "${OUTPUT_FILE}"
-No progress recorded yet for this branch. Initialize it now as three short
-lists - Plan, Done, Next - and keep it current as you work.
-SCAFFOLD
-    SUMMARY_PROGRESS="no saved progress yet for branch '${CURRENT_BRANCH}' - scaffold written"
-  fi
-  echo "<!-- END-PR-PROGRESS -->" >> "${OUTPUT_FILE}"
-  WROTE_ANYTHING=1
-fi
-
 # Every plan records its merged items done and drops them before this branch's
 # item is read. The clone then holds the notes as pushed.
 SUMMARY_MERGED_ITEMS="$(merged_items_line_no_plans)"
@@ -288,7 +255,6 @@ else
   # Replaced below unless the indexed manifest is missing.
   SUMMARY_PLAN="$(plan_line_manifest_missing "${PLAN_ID}" "${PLAN_MANIFEST_PATH}" "${NOTES_BRANCH}")"
   if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PLAN_MANIFEST_PATH}" 2>/dev/null; then
-    [ "${WROTE_ANYTHING}" = "1" ] && printf '\n' >> "${OUTPUT_FILE}"
     # `|| true`: a plan without tracking_issue must not kill the hook.
     TRACKING_ISSUE="$(git show "${PERSONAL_NOTES_REFERENCE}:${PLAN_MANIFEST_PATH}" 2>/dev/null \
       | grep -oE '^tracking_issue:[[:space:]]*[0-9]+' | head -1 \
@@ -348,7 +314,6 @@ PLAN_HEADER
       printf '\n' >> "${OUTPUT_FILE}"
       git show "${PERSONAL_NOTES_REFERENCE}:${PLAN_ROADMAP_PATH}" >> "${OUTPUT_FILE}"
     fi
-    WROTE_ANYTHING=1
     SUMMARY_PLAN="$(plan_line_tracked "${PLAN_ID}" "${TRACKING_ISSUE:-none}")"
   fi
 fi
@@ -400,9 +365,10 @@ print_marked_section() {
   printf '<!-- END-%s -->\n' "$1"
 }
 
-# print_local_instructions_in_shell: the session rules, the notes and the closing
-# sections, for a session whose package could not write them.
+# print_local_instructions_in_shell: the session rules, the notes, the branch's progress
+# and its plan item, for a session whose package could not write them.
 print_local_instructions_in_shell() {
+  local progress_path
   if [ -f "${SESSION_RULES_FILE}" ]; then
     print_marked_section SESSION-RULES < "${SESSION_RULES_FILE}"
     printf '\n'
@@ -411,11 +377,17 @@ print_local_instructions_in_shell() {
     saved_notes_text "${NOTES_PATH}" | print_marked_section PERSONAL-NOTES
     printf '\n'
   fi
+  if progress_path="$(pr_progress_path)"; then
+    { saved_notes_text "${progress_path}" 2>/dev/null \
+      || printf 'No progress recorded yet for this branch.\n'; } | print_marked_section PR-PROGRESS
+    printf '\n'
+  fi
   cat "${OUTPUT_FILE}"
 }
 
 # notes_rows_in_shell: the rows on the notes where the package wrote none.
 notes_rows_in_shell() {
+  local progress_path
   if personal_notes_exist; then
     printf "  personal notes:  loaded from '%s' (%s) on '%s'\n" \
       "${NOTES_BRANCH}" "${NOTES_PATH}" "${SHOWN_NOTES_REMOTE}"
@@ -423,6 +395,12 @@ notes_rows_in_shell() {
     printf '  personal notes:  not found\n'
   fi
   printf '  cited names:     %s\n' "$(cited_names_line_not_checked "${DOCUMENT_REFERENCES_MODULE}")"
+  if progress_path="$(pr_progress_path)"; then
+    printf "  PR progress:     section written for branch '%s' (%s)\n" \
+      "${CURRENT_BRANCH}" "${progress_path}"
+  else
+    printf '  PR progress:     not applicable (no current PR on this branch)\n'
+  fi
 }
 
 # The playbook's session-start steps, each printing its own row and some writing a
@@ -464,8 +442,10 @@ if [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
 }  notes repository: ${SUMMARY_NOTES_REPOSITORY}${POINTER_CREDENTIAL_WARNING}"
 fi
 CITED_NAMES_ROW="$(session_start_rows_labelled "cited names" "${SESSION_START_ROWS}")"
+PROGRESS_ROW="$(session_start_rows_labelled "PR progress" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "personal notes" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "cited names" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "PR progress" "${SESSION_START_ROWS}")"
 DEFAULT_BRANCH_ROW="$(session_start_rows_labelled "default branch" "${SESSION_START_ROWS}")"
 PLUGIN_UPDATES_ROW="$(session_start_rows_labelled "plugin updates" "${SESSION_START_ROWS}")"
 SETUP_ROW="$(session_start_rows_labelled "setup" "${SESSION_START_ROWS}")"
@@ -481,8 +461,8 @@ cat <<SUMMARY
 session-start.sh summary:${NOTES_ROWS:+
 ${NOTES_ROWS}}${CITED_NAMES_ROW:+
 ${CITED_NAMES_ROW}}
-  local settings:  ${SUMMARY_SETTINGS}
-  PR progress:     ${SUMMARY_PROGRESS}
+  local settings:  ${SUMMARY_SETTINGS}${PROGRESS_ROW:+
+${PROGRESS_ROW}}
   plan:            ${SUMMARY_PLAN}
   merged items:    ${SUMMARY_MERGED_ITEMS}
   recommended models: ${SUMMARY_RECOMMENDED_MODELS}${PLAN_SITE_ROWS:+

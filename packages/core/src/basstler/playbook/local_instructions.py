@@ -44,3 +44,9 @@ class LocalInstructionsSection(MarkedSection):
     """
     The personal notes, which :file:`save-personal-notes.sh` reads back.
     """
+
+    PULL_REQUEST_PROGRESS = "PR-PROGRESS"
+    """
+    The progress of the branch's pull request, which :file:`save-pr-progress.sh` reads
+    back.
+    """

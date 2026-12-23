@@ -556,6 +556,18 @@ def test_the_steps_sections_are_the_local_instructions_in_the_steps_order(
     assert local_instructions.read() == "the rules\n\nthe notes\n\nthe plan\n"
 
 
+def test_a_playbook_without_a_section_still_writes_the_local_instructions(
+    local_instructions: TextFile, tmp_path: Path
+):
+    """
+    The file tells that a session start ran, whichever steps the project left out.
+    """
+    SessionStart(playbook=Playbook(components=())).run(
+        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
+    )
+    assert local_instructions.read() == ""
+
+
 def test_the_local_instructions_are_written_before_anything_is_updated(tmp_path: Path):
     """
     An update that takes until the deadline leaves no session without them.
