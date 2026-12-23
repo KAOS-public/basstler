@@ -936,7 +936,6 @@ After the export, the env file also carries a few lines that run every time a la
 - The hook tests pass (243), as does ruff.
 
 
-https://claude.ai/code/session_018wfiv8YLuqCdED6dhazFdi
 
 diff --git a/packages/basstler/tests/hooks/test_session_start.py b/packages/basstler/tests/hooks/test_session_start.py
 index 1b3cd9c32..9b2adfc2b 100644

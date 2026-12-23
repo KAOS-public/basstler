@@ -1,13 +1,13 @@
 {
- "1": null,
+ "1": "repeats record 03; its repair goes a little further",
  "2": "#647 makes the tests pass",
- "3": null,
+ "3": "#654 makes the tests pass: opened 49 seconds after this commit, its first version failed one of the three, its version of 12:59 passes all",
  "4": null,
  "5": null,
  "6": null,
  "7": null,
  "8": null,
  "9": "#620, #619, #618, #617, #616, #615, #605, #604, #603 makes the tests pass",
- "10": null,
+ "10": "#494, open since 19 December, repairs the same: judged from its text, its change and its own test, since our tests do not load there",
  "11": null
 }

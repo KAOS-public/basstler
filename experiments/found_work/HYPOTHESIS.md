@@ -169,3 +169,27 @@ alone, which was proven and which the readers see, is in `data/patches/`.
 - Both readers would not merge record 18's change: it took a save for good when the whole
   plan was missing. That was true and is repaired in a commit of its own, after the
   readers had read; their answers stand as given.
+
+### 2026-12-23, corrections after a fresh judge read the report
+
+- **The single agent's waste is 5 of 11, not 2.** Change 1 repeats record 03, which was reported
+  but not counted. Change 3 is in #654: opened 49 seconds after the commit, its first version
+  failed one of our three tests, so the check said "no" at 12:40; its version of 12:59 passes
+  all three, and nobody asked again. Change 10 is in #494, open since 19 December: our tests do
+  not load there, but its text, its change and its own test cover the same. With only new
+  changes counted, the loop costs 3.8 times the tokens for each change both would merge, not
+  7 times, and 2.3 times for each point of worth. Its refutation stands.
+- **"None of the 41 repairs any of them", in the note above, is not checked** for pull requests
+  that conflict with main: there the tests run on old code, and a test that cannot be loaded
+  counted as "does not repair". 72 of the 76 open ones from before 20 December conflict.
+  Of the 164 pairs of a loop change (records 13 to 23) and an open pull request changing one
+  of its sources, the tests loaded in 38, where they failed, and not in 126
+  (`data/loop_pairs.json`: pytest's status 1 against 2 and 4). 116 of the 164 conflict; there
+  they loaded in 17. Two changes, records 15 and 16, touch no file an open pull request
+  changes.
+- **The recommendation** of one agent with the record, the check and a reader was a guess. The
+  two sides also had different tasks (`data/prompts/find_defect.txt`, `rival.txt`), so
+  what made the difference is open.
+- Email addresses and two session links, copied from public commit and pull request texts, are
+  taken out of `data/key.json` and `data/lists/`. The readers' lists held the two links, on
+  two real pull requests.

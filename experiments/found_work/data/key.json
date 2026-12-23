@@ -4,319 +4,319 @@
   "name": "10",
   "base": "197a68344e109c86b6af67dc9b0d807ac5bd832e",
   "head": "9fd91d87ccb56d7d1cd71e8b5162432d93731582",
-  "text": "Triage a pull request that changes a Python file which does not parse\n\n`basstler review-triage report` and `mark-viewed` stopped with a\nSyntaxError as soon as one changed `.py` file was not valid Python in the\nbase or the head commit: a file that repairs a syntax error, one left with\nconflict markers, a fixture that is broken on purpose. No file of the\npull request was triaged or marked viewed, and the turn-end step that\nmarks them failed on every turn of that branch.\n\nThe Python comparison applied to every changed file named `.py` or `.pyi`\nand parsed both versions, as did the detection of renames. It now applies\nonly to a file that is valid Python in both, so another file needs review,\nthe renames are found in the rest, and the rest is triaged. Whether a file\nparses is read from the finished parsing, a `Future`, as session start\nreads the outcome of its steps, since the parser can only raise.\n\nThe tests triage a file repaired and a file broken by the pull request,\nand detect the sample pull request's rename with such a file among its\nchanges; all three failed before.\n\nRelease: a patch, so no release label.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 100
+  "lines": 100,
+  "title": "Triage a pull request that changes a Python file which does not parse"
  },
  "2": {
   "origin": "known",
   "name": "07",
   "base": "03284c16c3b5adb0df90e5ed76729fcc29eeb791",
   "head": "181865ae651454876909cc6dc6e0cf07497577bd",
-  "text": "Checking one plan for updates no longer hides the updates of the others\n\n**What a user saw.** After `plan-updates-since.sh` checked plan A, checking plan B\nprinted that nothing changed, although B had changed since it was last read.\n\n**Cause.** The script recorded the notes commit it had read once for the whole\nclone, so checking one plan moved the starting point of every plan.\n\n**Fix.** A check now records that commit for the plan it checked alone, in a file\nnamed by the plan id beside the clone's own stamp. A plan without such a file is\ncompared with the clone's stamp, as before. Where the clone has no stamp yet, the\ncommit given with `--since` becomes it. Session start still moves the starting point\nof every plan, as the README says.\n\n**Tests.** One test checks a plan and then a second, changed one, once with a\nrecorded starting point and once with `--since`; both failed before. Another checks\nthat session start still replaces the starting point of a plan checked earlier. No\nexisting test changed.\n\nRelease label: none, a bug fix.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 140
+  "lines": 140,
+  "title": "Checking one plan for updates no longer hides the updates of the others"
  },
  "3": {
   "origin": "loop",
   "name": "20",
   "base": "e930c1b048190cae5058f010961ee374a7baca49",
   "head": "a63d949561c68db659bc12ff31de2b4f62b332f4",
-  "text": "Save and print reviews' own texts and pull request comments, not only threads\n\n**What a user saw.** `review_comments save`, which a session runs first when it resolves\na pull request, printed and saved only the comments on lines of the diff. The text a\nreview was submitted with, its verdict and the comments on the pull request itself were\nmissing, and nothing said so. The collection at session start left them out too. On\n#486, the change request that begins \"We always use str to refer to a commit\" is missing\nfrom the saved record.\n\n**Cause.** Both commands read the review threads and nothing else, and the saved record\nhad no place for the rest. The skill told the session to read reviews and comments by\nhand afterwards.\n\n**Fix.** Both commands now read a pull request through one method, which also reads its\nsubmitted reviews and its comments. A review with neither a text nor a verdict is left\nout: GitHub files one for each reply in a thread. Records saved earlier still read, with\nno reviews and no comments. The reads of reviews and comments that finding the owner's\nwords already had are moved to a class both use, not copied. The resolve skill now reads\nby hand only when the command fails.\n\nA saved \"changes requested\" verdict could not be read back, because the enum accepted\nonly GitHub's spelling of it. It now accepts its own value too, as do the check states\nthat share the code.\n\nEach pull request read now takes at least two more GitHub requests. A comment for which\nGitHub names no account would still fail to read, as it already does for the other\nreaders of these comments; I did not check whether GitHub sends any.\n\n**Tests.** New tests run the command against a recorded pull request and look for the\nthread comments, the review's text and the comment in what it prints; the last two\nfailed before the fix. Others cover the collection, the reviews left out, reading a\nrecord back, records saved earlier, and every review verdict read back from its value.\nThe existing collection test now also expects reviews and comments. The tests of the\nnotes, github, reviews and plan packages pass, and so do the skill and whole-package\ntests of the basstler package; its full suite did not finish within my time limit. Those\nruns had `CLAUDE_CODE_REMOTE` unset, because a plugin update test this change does not\ntouch fails in a cloud session with it set. Reading #486 from GitHub, without saving,\ngave its three change requests and two comments, and the record read back the same.\n\nRelease label: `release:minor`, for a new capability.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 482
+  "lines": 482,
+  "title": "Save and print reviews' own texts and pull request comments, not only threads"
  },
  "4": {
   "origin": "loop",
   "name": "15",
   "base": "9bd2d753f7fd52c0aeffa67dfc40032c102de7c4",
   "head": "953dead9e7e684b843ea81f9ba78e99edd05ed75",
-  "text": "Say when nothing has tested a plan item's pull request instead of calling it clean\n\n**What a user saw.** The brief a session reads before working on a plan item said\n`verdict: clean` for an open pull request on whose head commit no check had reported.\nSessions are told to call an item clean when the verdict says so. On 2026-12-23 the brief\nsaid it for three tracked items whose commits no check had run on: #238, #300 and #326.\n\n**Cause.** The checks section of the brief gave the same answer, nothing found, when no\ncheck had reported and when every check had passed.\n\n**Fix.** With no check reported, the section now says it was not checked, and why, so the\nverdict is `not fully checked`. The other readers of a pull request's checks already tell\nthe two cases apart or act only on failed checks, so they stay as they are.\n\n**Tests.** A new test reads an item whose head commit has no check run and no status; it\nfailed before the fix. The plan package's tests pass, and the brief now reads\n`not fully checked` for the three items above.\n\nNo release label: this is a bug fix.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 48
+  "lines": 48,
+  "title": "Say when nothing has tested a plan item's pull request instead of calling it clean"
  },
  "5": {
   "origin": "known",
   "name": "08",
   "base": "e721250da29071d0e6e8f1a7c73299ce7e3b8be6",
   "head": "aa14879cdd43d2903cfc1b10c55be2c7fc9f086a",
-  "text": "Opening a plan item ends in time and says why when GitHub does not answer\n\n**What a user saw.** Opening a plan item pushes its branch and then creates its pull request. When GitHub did not answer that second request, the command waited for ever. When the connection was lost, it ended in a Python traceback that did not say what had already been done.\n\n**Cause.** `GitHubPullRequestOpener` sent the request itself, without a timeout, and handled only an answer with an error status.\n\n**Fix.** The request goes through the GitHub client the other commands use, which waits at most 10 seconds and reports a lost connection. The command then ends with a new status, `pull_request_unconfirmed` (14). It says that the branch is published and that the pull request may or may not exist, and tells the user to look for it and run the command again with `--pull-request-number`. A request GitHub refuses still ends with `pull_request_refused`. A token is still sent only when the environment has one.\n\n**Tests.** New tests cover a lost connection, the time the request may wait, a refused request, and a request with and without a token. The first two fail without the fix.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 252
+  "lines": 252,
+  "title": "Opening a plan item ends in time and says why when GitHub does not answer"
  },
  "6": {
   "origin": "real",
   "name": "310",
   "base": "3243ea79e144cf2156a36bad887bf57b9c157833^1",
   "head": "3243ea79e144cf2156a36bad887bf57b9c157833",
-  "text": "Keep a module name a file of the head still has from counting as renamed\n\n## What\n\nRename detection accepted an identifier the diff replaces once no file of the head holds it as a word. A module the diff stops importing from usually has its name only in its file's path. So respelling `from shapes.types import Shape` to `from shapes.point import Shape` read as the rename `types -> point` while `shapes/types.py` still existed, and the import was marked mechanical even though it now binds another class. That is a false positive.\n\nA commit now also mentions every directory name and file stem among its paths (`basstler.git.commit_tree`), so such a module name keeps counting as present.\n\nA commit's paths are listed through the new `GitCommandRunner.paths_at`, which also replaces the hand-built `git ls-tree -r --name-only` in `RemoteBranch.read_every_latest` and `check_scope_overlap.paths_present_on`. That function still raises `UnknownBranchError` for a branch that does not resolve.\n\n## Tests\n\n- New sample `module-name-kept` and a test in `test_pull_request_triage.py`; the test failed before the fix.\n- `committed_payload` takes a sample class and reads both of its trees (`SampleTrees.base_tree` and `head_tree`), so trees of two samples cannot be mixed.\n- Tests for `paths_at` in `test_remote_branch.py`, which failed before it existed.\n- Passed locally: `ruff check .`, `basstler code-rules check`, and every package's suite. The exception is hub, whose 43 errors come from this container's Playwright browser version not from the change.\n\n## Release\n\nPatch (no label): a bug fix.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n",
-  "lines": 260
+  "lines": 260,
+  "title": "Keep a module name a file of the head still has from counting as renamed"
  },
  "7": {
   "origin": "real",
   "name": "588",
   "base": "82b0e0c2832f57087e833a68828de9008dba7c72^1",
   "head": "82b0e0c2832f57087e833a68828de9008dba7c72",
-  "text": "Keep a plan page as wide as the phone it is read on\n\n**What a user saw.** On a phone, a plan page with one long word was wider than the screen, so the whole page had to be pushed sideways to read any line of it. A web address in an item's notes was enough. So were a long title, description, blocker or dependency, and a line of code or a table in the roadmap. On a computer the same words ran out of their item's card.\n\n**Before and after.** Before, one long web address made the whole plan page slide sideways on a phone; now the address breaks across lines, the page stays as wide as the screen, and only code and tables in the roadmap scroll sideways.\n\n**Cause.** The stylesheet let no word break, kept a dependency's name on one line, and let code and tables grow as wide as they like.\n\n**Fix.** A word that does not fit its line breaks. A dependency's name may take several lines. Code and tables in the roadmap keep their lines and scroll sideways on their own, inside the page.\n\n**Tests.** A browser test opens a page at a phone's width with a long word in each of nine places. All nine fail without the fix.\n\n**Release:** patch (unlabelled): a bug fix that changes no command, file or setting.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
-  "lines": 94
+  "lines": 94,
+  "title": "Keep a plan page as wide as the phone it is read on"
  },
  "8": {
   "origin": "rival",
   "name": "8",
   "base": "893893cc2a3e447f0d5a3664f79076fd1916ba3b",
   "head": "5e9848c0fa24e317e3eec8ec4ebb0951dd57c9e1",
-  "text": "Refuse a repository given by its address\n\nCommands and settings name a repository as \"owner/name\". Given its address\ninstead, \"https://github.com/owner/name\", or a longer path such as\n\"owner/name/pull\", they took it: the owner became \"https:\" and the name\n\"/github.com/owner/name\". The mistake showed only later, as a request to GitHub\nthat found nothing, or as a plan saved under a repository that does not exist.\n\nThe check for \"owner/name\" only looked for something on both sides of the first\nslash. It now asks for exactly two parts, so such a value is refused where it\nis given, with \"expected a repository as 'owner/name'\". A plan naming its\nrepository that way is refused when it is saved.\n\nTests: an address and a longer path join the malformed references. Both were\naccepted before the fix.\n\nRelease: a patch, so no release label.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 18
+  "lines": 18,
+  "title": "Refuse a repository given by its address"
  },
  "9": {
   "origin": "real",
   "name": "321",
   "base": "d1daaeb0ef298e92291ab7ecfa9f65002250377c^1",
   "head": "d1daaeb0ef298e92291ab7ecfa9f65002250377c",
-  "text": "Make hooks a silent no-op outside a git work tree\n\n## Problem\n\nRunning a session from a folder that holds repositories but is not itself a git work tree shows `PreToolUse:Bash hook failed` with `basstler: <folder> is not inside a git work tree, so nothing was checked`. The hook runs from the session's folder (`CLAUDE_PROJECT_DIR`), so `resolve-personal-notes-config.sh` exits 78 even when the command it guards would have worked from a repository inside that folder. Exit 78 does not block anything, so the effect is noise and no auto-approval.\n\n## Change\n\n- Hook commands generated by `PackageModuleCommand` now pass `EntryPointFlag.HOOK` (`--hook`) to `basstler.sh`.\n- With the flag, `basstler.sh` makes `resolve-personal-notes-config.sh` exit 0 silently outside a git work tree.\n- A skill's call has no flag and still exits 78 (`ShellConfigurationExitCode.NOT_IN_REPOSITORY`).\n- `plugin/hooks/hooks.json` regenerated with `basstler skills build`.\n\nWhat is lost: outside a work tree the entry-point approval hook no longer allows `basstler.sh` commands without a prompt, so you get the normal permission prompt there. Inside a repository nothing changes.\n\nNot covered: `session-start.sh` also sources the same configuration and is unchanged.\n\n## Tests\n\n- New in `test_basstler_entry_point.py`: outside a work tree a skill call exits 78, a hook call exits 0 with no output, and a hook call inside a work tree still runs the module.\n- The dataset `hooks.json` now expects `--hook`.\n- Two hub tests (`test_the_plugin_runs_the_hook_before_the_shell_tool`, `test_the_plugin_runs_the_hook_before_the_attach_tool_and_nothing_else`) assert the registered command, so they now expect `EntryPointFlag.HOOK` before the module; the user approved that edit.\n- `ruff check`, `ruff format --check` and `basstler code-rules check` pass. The playwright-based hub tests could not run locally (no browser installed).\n\n## Release\n\nUnlabelled (patch): a bug fix, no command, flag, file or setting a user relies on is removed or renamed.",
-  "lines": 121
+  "lines": 121,
+  "title": "Make hooks a silent no-op outside a git work tree"
  },
  "10": {
   "origin": "real",
   "name": "561",
   "base": "24129015ac68405be8527a38c48b135accb95e5e^1",
   "head": "24129015ac68405be8527a38c48b135accb95e5e",
-  "text": "Show more forms of an address redacted\n\n**What a user saw.** An error or a suggested command naming a remote's address left some forms of that address as they were. They are now shown redacted like the forms already covered.\n\n**Cause.** The pattern choosing what to leave out knew only the most common form of an address.\n\n**Fix.** `CredentialRedaction` recognises more forms of an address, and keeps the rest of the address readable. A command shown to run again names no user in them either. An address with a port, a revision, an image's digest or an ordinary parameter stays as it is.\n\nThe new tests failed before the change. A patch release: no label.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
-  "lines": 488
+  "lines": 488,
+  "title": "Show more forms of an address redacted"
  },
  "11": {
   "origin": "rival",
   "name": "4",
   "base": "b4069542dc87f68df4ac48ab9da800ff2034be30",
   "head": "506e839452ce1615372711eecad1c1ec93b2c5bf",
-  "text": "Keep the stack working while a contributor's pull request is open\n\nWith a pull request from another fork open on the repository, every stack\ncommand could stop with \"git cannot resolve 'origin/<their branch>' to a\ncommit in this checkout\". It happened as soon as some branch's base had\nneither a pull request nor landed, and lasted until the contribution closed.\n\nTo place such a branch, the stack looks for the open branch that now holds its\nbase's commits, and it asked that of the contributor's branch too, which the\nfork does not have. Only the fork's own branches are looked at now; the others\ncould not have become a base in any case.\n\nTests: a branch whose base is gone is placed beside a contributor's pull\nrequest, asked of real git. It raised the error above before the fix.\n\nRelease: a patch, so no release label.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 53
+  "lines": 53,
+  "title": "Keep the stack working while a contributor's pull request is open"
  },
  "12": {
   "origin": "known",
   "name": "03",
   "base": "dd5ddca68067457fd57b9a7a2ded36ad7f5005d2",
   "head": "dc8bf1c570cd52e1bfff4167472b028b300ea4cf",
-  "text": "Save a plan again when one of its items has no id\n\n**What a user saw.** An item of a plan may leave its id out and then goes by its branch. A plan with such an item was saved once, but the next save, even of its roadmap alone, ended with `KeyError: 'id'`. Looking up which item a branch belongs to ended the same way for such an item.\n\n**Cause.** The merge of a save and the lookup of a branch each read the id straight from the item, without falling back to its branch.\n\n**Fix.** Both now read the id the way the rest of the plan code does, with `PlanItem.identifier`. Not fixed here: a save that edits the item without an id itself still fails, because the lookup of an item's lines finds an item only by a written id. #642 changes that lookup to find it by its branch.\n\n**Tests.** One test saves a roadmap edit to a plan whose second item has no id, one looks up that item by its branch. Both failed with `KeyError: 'id'` before the fix.\n\nRelease label: none, this is a bug fix.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 61
+  "lines": 61,
+  "title": "Save a plan again when one of its items has no id"
  },
  "13": {
   "origin": "rival",
   "name": "1",
   "base": "1fe7a39d649894b20e902cb76012130c923245a3",
   "head": "85bcbeec20ae483ab7b39e6200dfa6bf6daa315d",
-  "text": "Save a plan whose items leave their id out\n\nThe plan schema lets an item leave its id out, which then defaults to its\nbranch. Saving a plan that did so ended in a traceback, \"KeyError: 'id'\", and\nnothing was saved. So did resolving such an item from its branch, and writing a\nblocker on it. An item with an empty `id:` was called \"None\" instead of by its\nbranch.\n\nThe merge of a save and the lookup by branch read the `id` key themselves. Both\nnow ask the item for its identifier, and an item with an empty id answers with\nits branch, as the manifest's editor and validator already took it.\n\nTests: a merge of edits to one item without an id and one with an empty id, a\nsave and a lookup by branch through the real scripts, and an empty id read from\nthe model. Each failed before the fix.\n\nRelease: a patch, so no release label.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 107
+  "lines": 107,
+  "title": "Save a plan whose items leave their id out"
  },
  "14": {
   "origin": "known",
   "name": "05",
   "base": "dc8bf1c570cd52e1bfff4167472b028b300ea4cf",
   "head": "ecc1a2f1f8d3777b6608be5d5fdffd866ee7bb2a",
-  "text": "Keep one promotion section in a description edited on GitHub's website\n\n**What a user saw.** After a pull request description was saved in GitHub's web editor, basstler added a second promotion section below the first instead of replacing it.\n\n**Cause.** The web editor ends every line in a carriage return and a line feed. basstler looked for its heading followed only by spaces or tabs up to the end of the line, so the carriage return hid the heading.\n\n**Fix.** Any whitespace may now follow the heading on its line, a carriage return included. The upstream pull request section is found by the same code, so it is found again too.\n\n**Tests.** A test saves a description with a promotion section the way the web editor does, records a second link and expects one section. Before the fix it found two.\n\nRelease label: none, this is a bug fix.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 18
+  "lines": 18,
+  "title": "Keep one promotion section in a description edited on GitHub's website"
  },
  "15": {
   "origin": "loop",
   "name": "17",
   "base": "94226bc9f54d2d477bb672d9669e292cc24b78a8",
   "head": "ed5cb9857f788c5edda9a685e5b3333f18bf036a",
-  "text": "Name what a new plan item depends on when recording it\n\n**What a user saw.** A session adding an item to a plan with `item_bootstrap\nrecord` could not say what the item depends on: the entry was always saved with\n`depends_on: []`. The dependency needed a second save of a `plan.yaml` edited by\nhand, and until then the plan recorded the item as depending on nothing. In this\nrepository's own plans, 15 items were given their dependency in such a second\nsave within two minutes of being added.\n\n**Cause.** `record` had no option for dependencies, and `ItemRecordRequest`\nwrote an empty list for every new item.\n\n**Fix.** `record` takes `--depends-on <entry>`, repeated for each dependency, in\nevery form `depends_on` accepts. On an item the plan already holds it replaces\nthe dependencies; without the option they stay as they are. The `add-plan-item`\nskill now passes the option.\n\n**Tests.** One test adds an item with the option through the command line; it\nfailed before the change. Two more check that recording an existing item replaces\nits dependencies, and leaves them alone without the option. The plan package's\ntests pass, and so do the item command, skill and package contract tests of the\n`basstler` package; the rest of that package's tests were not run to the end.\n\nRelease label: `release:minor`\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 120
+  "lines": 120,
+  "title": "Name what a new plan item depends on when recording it"
  },
  "16": {
   "origin": "rival",
   "name": "7",
   "base": "4c667afa7cd2eed47f5f61978e25e3f7960463e1",
   "head": "893893cc2a3e447f0d5a3664f79076fd1916ba3b",
-  "text": "Name the git command that failed in a scope check as it was run\n\nWhen a branch given to the scope overlap check could not be found, the error\nread \"git git merge-base main <branch> failed\", which cannot be copied and run\nagain.\n\nEvery place that raises the error already gives the whole command, and the\nmessage put another \"git\" before it.\n\nTest: the message for an unknown candidate opens with the command. It failed\nbefore the fix.\n\nRelease: a patch, so no release label.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 19
+  "lines": 19,
+  "title": "Name the git command that failed in a scope check as it was run"
  },
  "17": {
   "origin": "rival",
   "name": "11",
   "base": "9fd91d87ccb56d7d1cd71e8b5162432d93731582",
   "head": "ac308efdfedbbdcc5916e1a1d83856a89dbedd96",
-  "text": "End a turn whose transcript holds a Unicode line separator\n\nWhile a pull request opened by a kickoff waited for its review, the turn-end\nhook could fail on every turn with a validation error, \"Invalid JSON: EOF\nwhile parsing a string\", so the review was neither requested nor settled.\n\nThe hook reads the session's transcript to see whether the review ran. The\ntranscript holds one JSON value per line, and JSON leaves the line separator\n(U+2028), the paragraph separator (U+2029) and the next line character\n(U+0085) as they are within a text, so any message or tool output holding one\nputs it there. The transcript was cut at these as well, in the middle of a\nvalue. It is cut at line feeds alone now.\n\nTests: the recorded transcript in which the review ran, with the three\ncharacters in a tool's output, shows that the review ran. It failed before\nthe fix.\n\nRelease: a patch, so no release label.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 26
+  "lines": 26,
+  "title": "End a turn whose transcript holds a Unicode line separator"
  },
  "18": {
   "origin": "real",
   "name": "411",
   "base": "302427b1661be7ed0a6a5ffed1a373695e667ae5^1",
   "head": "302427b1661be7ed0a6a5ffed1a373695e667ae5",
-  "text": "Name the items that depend on a deferred item on save, and mark them on the plan site\n\nPlan item `basstler-v3-plans/deferred-dependency-report`.\n\nA deferred item never unblocks its dependents, and nothing rewires them. This makes a plan save name each item left depending on a deferred one, with the deferred item's own dependencies, so the owner can decide whether to depend on those instead. The save never changes `depends_on` itself. The plan site marks those dependents as blocked by a deferred item.\n\n## What changes\n\n- **`Dependency.is_deferred`** (`basstler.plan.dependencies`): whether the item a `depends_on` entry names is deferred. An unresolved entry is never deferred.\n- **`basstler.plan.deferred_dependencies`**: the report, built from the saved plan and the plans directory. It covers two directions:\n  - the saved plan's items that depend on a deferred item, in the same plan or in another one;\n  - other plans' items that depend on a deferred item of the saved plan. This is the case that prompted the item: `basstler-v3/v2-removal` depends on `basstler-v3-stacks/maintenance-action`.\n\n  Each deferred item's own dependencies are written the way the dependent's manifest would write them: a bare id within one plan, `<plan-id>/<item-id>` across plans.\n- **`basstler.plan.save_staging`**: once the plan is staged, the save prints the report. It runs in the staging step's own Python process, so a save still starts Python as often as before. Nothing is printed when no item depends on a deferred item, or when the plan was removed.\n- **Plan site**: a card that depends on a deferred item gets a line naming the deferred item(s) it is blocked by.\n\n- **`plan-schema.md`**: a short \"Depending on a deferred item\" section. To stay under the 20,000-character cap for skill documents, three history and justification sentences were cut from the cross-plan section next to it.\n\n## Assumptions\n\n- A dependent that is done is not reported or marked, since nothing about it is still waiting.\n- The report is information, not a refusal. The save goes through either way.\n- The report prints when the plan is staged, before the push. If a push is rejected and retried, it prints again on each attempt.\n\n## Release\n\n`release:minor`: a new report on save and a new mark on the plan site.\n\nMade with AI assistance\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
-  "lines": 777
+  "lines": 777,
+  "title": "Name the items that depend on a deferred item on save, and mark them on the plan site"
  },
  "19": {
   "origin": "rival",
   "name": "2",
   "base": "85bcbeec20ae483ab7b39e6200dfa6bf6daa315d",
   "head": "064f7e6434ed630c15b490e239397aa4409adde2",
-  "text": "Save personal notes in a clone that ignores .claude\n\nSomeone whose global gitignore, or whose clone's `.git/info/exclude`, ignores\n`.claude/` could keep no notes: creating the notes branch, saving the notes, a\nplan or a pull request's progress, and writing a settings file each stopped at\n\"The following paths are ignored by one of your .gitignore files\". Saves made\nfrom Python, such as a plan item's update, were worse: a new file was reported\nunchanged, and never reached the branch.\n\nEvery save stages its files in a scratch worktree of the notes branch, where\ngit applies the same ignore rules as in the project. The notes branch carries\nnone of the project's files, so those rules have nothing to say there: each\nsave now stages with `--force`.\n\nTests: each of the five scripts that push to the notes branch, and the Python\nwriter, run in a clone that ignores `.claude/`, and the pushed file is read\nback. All six failed before the fix.\n\nRelease: a patch, so no release label.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 168
+  "lines": 168,
+  "title": "Save personal notes in a clone that ignores .claude"
  },
  "20": {
   "origin": "rival",
   "name": "6",
   "base": "a776a44108f62103c7e78d3c4330a301f22bf0c3",
   "head": "4c667afa7cd2eed47f5f61978e25e3f7960463e1",
-  "text": "Keep the space after a dash that ends a line of a plan note\n\nA note saved on a plan item lost the space after a dash its author had wrapped\nthe line at: \"the first pass -\" followed by \"nothing else\" was stored as \"the\nfirst pass -nothing else\".\n\nA note's lines are joined into paragraphs before it is written to the plan. A\nhyphen at the end of a line closes up with the next line, so that \"blank-\" and\n\"line\" become \"blank-line\", and a dash standing on its own was taken for one\ntoo. Only a hyphen that ends a word closes up now.\n\nTests: a single and a double dash at the end of a line are listed beside the\nparagraph they give. Both failed before the fix.\n\nRelease: a patch, so no release label.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 23
+  "lines": 23,
+  "title": "Keep the space after a dash that ends a line of a plan note"
  },
  "21": {
   "origin": "known",
   "name": "09",
   "base": "aa14879cdd43d2903cfc1b10c55be2c7fc9f086a",
   "head": "dd5ddca68067457fd57b9a7a2ded36ad7f5005d2",
-  "text": "Never call a pull request ready to merge while some of its review threads are unread\n\n**What a user saw.** The recommender could say \"merge it\" about a pull request with more than 100 review threads although one of them was still unresolved.\n\n**Cause.** The listing of open pull requests reads the first 100 review threads of each and did not ask whether more follow. When all of those were resolved, the pull request counted as having no unresolved thread.\n\n**Fix.** The listing now asks whether more threads follow. If they do and every thread it read is resolved, the number of unresolved threads stays unknown, so the pull request is not called ready to merge. If a thread it read is unresolved, nothing changes. A pull request with more than 100 threads that are all resolved is therefore no longer suggested for merging.\n\n**Tests.** New tests read a pull request with more threads than one answer holds, once with every read thread resolved and once with one unresolved, and check that the listing asks whether more follow. The case with every read thread resolved and the last check fail without the fix. No existing test is changed.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 122
+  "lines": 122,
+  "title": "Never call a pull request ready to merge while some of its review threads are unread"
  },
  "22": {
   "origin": "loop",
   "name": "14",
   "base": "bf4d5d5ff30dba3a6918eba362f41007347e7e0d",
   "head": "97bc968d20972d013d8858e02d5d5c88b81a3d8c",
-  "text": "Move a plan item, with everything that names it, into another plan with one command\n\n**What a user saw.** An item with a branch that another plan's item depends on\ncould not be moved into another plan. The plan schema says to save it in the new\nplan first, but that save is refused because two items then name one branch.\nTaking it out of the old plan first is refused too, because the other plan still\nnames it. An item without a branch took a save of each plan, with every\nreference changed by hand.\n\n**Cause.** A save writes one plan, and each save is checked on its own. A move\nchanges two or more plans, and the plans in between break one of the two rules.\n\n**Fix.** `basstler.sh plan.item_bootstrap move --plan <plan> --item <item>\n--to-plan <plan> --track <track>` moves the item as it is, changes every\n`depends_on` in every plan that names it, and pushes all of it in one commit.\nEach changed plan is held to the rules and size limits of a normal save, and a\nrefused move pushes nothing. The plan schema and the refusal of a removed item\nnow name the command. Like other direct writes to the notes branch, it does not\nstart the plan site's build; the plan schema gives the command that does.\n\nThe same mistake was in the save: an item written at another indentation than\nthe plan it was merged into broke the plan's YAML. Both now indent the item as\nthe plan it joins does.\n\n**Tests.** The two tests of the move failed before the change, as did the test\nof a save whose items are indented differently. Further tests cover a third\nplan's references, the item's own dependencies, a plan left empty and the\nrefused moves. The tests of the plan and basstler packages pass. So do those of\nthe notes package, but for one that fails in a cloud session and passes once\n`CLAUDE_CODE_REMOTE` is unset. On a local copy of this repository's plans, 49 of\n50 sampled moves kept every field of the item but its track and `depends_on`,\nwhich a move may change; the other was refused because the plan it would join was\nfull.\n\nRelease label: `release:minor`\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 834
+  "lines": 834,
+  "title": "Move a plan item, with everything that names it, into another plan with one command"
  },
  "23": {
   "origin": "rival",
   "name": "9",
   "base": "5e9848c0fa24e317e3eec8ec4ebb0951dd57c9e1",
   "head": "197a68344e109c86b6af67dc9b0d807ac5bd832e",
-  "text": "Recognise a remote whose address ends in \".git/\"\n\nA clone whose remote is written \"https://github.com/owner/name.git/\", which git\naccepts, was taken to be of the repository \"name.git\". GitHub has none of that\nname, so everything read from it failed as not found.\n\nThe ending was taken off before the slash behind it, so it was never at the\nend. The slash goes first now.\n\nTests: the address with a final slash, with and without \".git\", joins those\nthat name the same repository. The one with \".git\" failed before the fix.\n\nRelease: a patch, so no release label.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 4
+  "lines": 4,
+  "title": "Recognise a remote whose address ends in \".git/\""
  },
  "24": {
   "origin": "real",
   "name": "564",
   "base": "fe53c6ab7a08fa08bdcd744f80f8d5ccc41824e1^1",
   "head": "fe53c6ab7a08fa08bdcd744f80f8d5ccc41824e1",
-  "text": "Never replace personal notes the session never read\n\n**What a user saw.** `save-personal-notes.sh` said \"Saved\" and left the personal notes on the branch empty. It happened when `CLAUDE.local.md` had no notes section, as when the session start could not read the notes: the save took what was left beside the generated sections, often nothing, and replaced everyone's notes with it. The edits of the session before were lost from the branch the same way when a few lines had been written.\n\n**Cause.** Without a notes section the script assumed the branch holds no notes yet, and never looked.\n\n**Fix.** Without a notes section, the save is refused when the branch holds notes, and says how to read them first. Two cases still save as before: the branch's notes are empty, as on a new notes branch, or they are what this checkout itself saved last, so first notes can be edited and saved again in one session.\n\nTests: both new refusal cases failed before the change; saving first notes twice in a session is covered too. A patch release: no label.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
-  "lines": 93
+  "lines": 93,
+  "title": "Never replace personal notes the session never read"
  },
  "25": {
   "origin": "loop",
   "name": "22",
   "base": "109186f17af4c334ab2d74b769bdeec67b43b624",
   "head": "e930c1b048190cae5058f010961ee374a7baca49",
-  "text": "Stop calling a pull request failing for a cancelled run that a later run replaced\n\n**What a user saw.** When two runs of one workflow start on the same commit, the first is\ncancelled for the second. A pull request then read as failing although every check of the\nsecond run passed: on the plan site, in the recommender, in an item's brief and in the\nupstream review report. Stack maintenance holds back an approved branch with a failed\ncheck. Three open pull requests show it today, #303, #306 and #583; GitHub reports all\nthree as clean.\n\n**Cause.** GitHub keeps listing the check runs of the cancelled run beside those of the\nsecond one, and both REST readers of a commit's checks counted all of them.\n\n**Fix.** The new `CommitCheckRuns` leaves out a check suite that had checks cancelled when\none later suite on the commit runs all of those checks again. Both readers use it. A\nmatrix cancelled before it was expanded is listed under its expression, which no later run\nnames, so it is not looked for. A suite that failed with nothing cancelled still counts,\nbecause two workflows may use the same check names. The GraphQL read, used outside cloud\nsessions, is unchanged: it could not be tried here.\n\n**Tests.** One test for each reader on a shortened copy of #583's check runs; both failed\nbefore the fix. More tests cover the matrix, and the checks that must keep counting. The\ntests of the github, reviews and stack packages pass. On the head commits of 439 pull\nrequests the rule left out 10 suites, each one replaced by a later run of the same\nworkflow. Read live, #303, #306 and #583 now pass, and #584, whose second run was\ncancelled too, still fails.\n\nRelease label: none, this is a bug fix.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 321
+  "lines": 321,
+  "title": "Stop calling a pull request failing for a cancelled run that a later run replaced"
  },
  "26": {
   "origin": "rival",
   "name": "3",
   "base": "064f7e6434ed630c15b490e239397aa4409adde2",
   "head": "b4069542dc87f68df4ac48ab9da800ff2034be30",
-  "text": "Maintain the stack from a single-branch clone\n\nIn a clone made with `git clone --single-branch` or `--depth`, a maintenance\npass restacked nothing. The first branch whose parent it needed stopped with\n\"ambiguous argument 'origin/<parent>': unknown revision\", and the branches\nabove it were reported blocked by it. The board could not tell which branches\nhad landed either.\n\nThe pass fetched the fork's branches by name and left it to git to update their\n`origin/<branch>` references. Git does that only for the branches the clone is\nset to follow, which here is one. A rebased branch would have been refused at\nthe push for the same reason: a bare `--force-with-lease` finds no tracked\ncommit to hold the branch to.\n\nEvery fetch of the fork's branches now says where the branch is kept, and the\nlease names the commit it was last seen at. Pushes name their branch in full,\nso a tag of the same name no longer makes them ambiguous.\n\nTests: a clone that follows only the base refreshes a branch, and restacks a\nchild by merge and by rebase, publishing it and then knowing it where it was\npublished. All three failed before the fix.\n\nRelease: a patch, so no release label.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 141
+  "lines": 141,
+  "title": "Maintain the stack from a single-branch clone"
  },
  "27": {
   "origin": "loop",
   "name": "13",
   "base": "2943bb7717b1d8bce7bf9ff97977f92fdf599ad3",
   "head": "9bd2d753f7fd52c0aeffa67dfc40032c102de7c4",
-  "text": "Get a merge verdict for an older branch in a cloud session's shallow clone\n\n**What a user saw.** In a shallow clone, such as a cloud session's checkout,\n`basstler.sh stack merge-probe` ended with \"refusing to merge unrelated histories\" for a\nbranch cut before the clone's history starts. The item brief, which runs the same probe,\nstopped with a traceback and printed nothing. In a clone of the latest 50 commits this\nhappened for 13 of the 122 open pull requests, all of which do conflict.\n\n**Cause.** The probe fetched both branches but not the history the shallow clone lacks,\nso git found no commit the two share and refused to merge them.\n\n**Fix.** When the two fetched branches share no commit, the probe fetches them once more\nwith their whole history. The clone then keeps that history. Other probes fetch as before.\n\n**Tests.** A new test probes the same two branches in a full and in a shallow clone and\nexpects the same answer; it failed before. The tests of the git, stack and plan packages\npass. In a clone of 50 commits, those 13 pull requests now get the verdict and the number\nof conflicting files a full clone gives, in about 5 seconds each.\n\nRelease label: none, this is a bug fix.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 93
+  "lines": 93,
+  "title": "Get a merge verdict for an older branch in a cloud session's shallow clone"
  },
  "28": {
   "origin": "real",
   "name": "437",
   "base": "32404942118125aa5889a597fe6a961dd45267da^1",
   "head": "32404942118125aa5889a597fe6a961dd45267da",
-  "text": "Add PlanChangePost for announcing plan changes on tracking issues\n\n## Summary\n\nAdds `PlanChangePost` to `basstler.plan.tracking_issue`: the comment announcing a change to a plan on its tracking issue. No post class covered these, so they were posted as free text.\n\nThe **Changes** section is built from a new `basstler.plan.change.PlanChange`. It lists each part of the plan (a top-level field, an item, the roadmap) that differs between two `PlanVersion`s, whether that part was added, removed or changed, and for an item, which fields changed. Only **Why** is prose. `PlanPart.every_part_of` now collects the parts for both the merge and the change.\n\n## Tests\n\n`test_change.py` covers an unchanged plan and an edited, added and removed item, plus a rewritten roadmap and the Markdown list. `test_tracking_issue.py` checks that the post reads back and lists the change. `ruff check .`, `basstler code-rules check` and the `plan` package's tests (586) pass.\n\n## Release\n\nPatch, no label: internal classes, with no command, flag, file or setting a user relies on.\n\nhttps://claude.ai/code/session_018wfiv6BdfB1Ae1B2Pi1nSs\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
-  "lines": 330
+  "lines": 330,
+  "title": "Add PlanChangePost for announcing plan changes on tracking issues"
  },
  "29": {
   "origin": "rival",
   "name": "5",
   "base": "506e839452ce1615372711eecad1c1ec93b2c5bf",
   "head": "a776a44108f62103c7e78d3c4330a301f22bf0c3",
-  "text": "Tell a contributor's branch from the fork's branch of the same name\n\nWhen a pull request from another fork had the same branch name as one of the\nfork's own, the stack mixed the two up. Whichever the board listed first hid\nthe other, so the fork's branch could go without any restack or promotion. A\nconflict on the fork's branch could be commented on the contributor's pull\nrequest. A contribution named like a branch that had landed counted as landed\ntoo, and was not moved off a base that had.\n\nThe stack looked its branches up by name alone. It now looks up only the\nfork's own by name, keeps every contributed pull request as a skipped one of\nits own, and no longer asks whether a contributed branch has landed, which it\ncan only answer for the fork's.\n\nTests: both pull requests on one board in either order, a contribution named\nlike a missing parent, like a landed branch and like the branch a pass is\nscoped to, and a real conflict reported on the right pull request. All failed\nbefore the fix.\n\nRelease: a patch, so no release label.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 210
+  "lines": 210,
+  "title": "Tell a contributor's branch from the fork's branch of the same name"
  },
  "30": {
   "origin": "loop",
   "name": "12",
   "base": "1fe7a39d649894b20e902cb76012130c923245a3",
   "head": "e721250da29071d0e6e8f1a7c73299ce7e3b8be6",
-  "text": "Release a feature as a minor version when its pull request landed in a batch\n\n**What a user saw.** Several pull requests can land on main with one merge, a batch. A\n`release:minor` or `release:major` label on a pull request inside the batch was ignored:\nunless the batch carried the label too, a feature or a breaking change would have been\nreleased as a patch. Four batches have landed so far, with 45 pull requests in them. None\nof those had a release label, so no published version is wrong. Of the 118 pull requests\nopen when this was found, 56 have one.\n\n**Cause.** The release workflow asked GitHub which pull request each merge on main belongs\nto. For every commit of a batch checked, GitHub names only the batch.\n\n**Fix.** The workflow now lists the closed pull requests and keeps those whose own merge\ncommit is among the commits since the latest release. That finds the batch and every pull\nrequest in it. A failed request still stops the release.\n\n**Tests.** A new test runs the workflow's step on a batch holding a pull request labelled\n`release:minor`, with a stand-in for `gh` that answers as GitHub does. It got a patch\nrelease before the change and gets a minor one now; it is skipped on Windows. The new step\nwas also run, only reading from GitHub, at the commits of v6.14.16, v7.0.0, v7.0.16,\nv7.0.17 and v7.0.19: it found the pull requests inside the three batches among them, and\neach version came out as it was published.\n\nRelease label: none, a bug fix.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 266
+  "lines": 266,
+  "title": "Release a feature as a minor version when its pull request landed in a batch"
  },
  "31": {
   "origin": "known",
   "name": "10",
   "base": "ecc1a2f1f8d3777b6608be5d5fdffd866ee7bb2a",
   "head": "03284c16c3b5adb0df90e5ed76729fcc29eeb791",
-  "text": "Name every failed check in the upstream review report, also beyond the first 100\n\n**What a user saw.** On an upstream pull request with more than 100 checks, the report could say that the checks failed and that \"100/100 passed\", and name no failed check.\n\n**Cause.** The GraphQL query read the first 100 checks and did not ask whether more follow. Reading over REST was not affected.\n\n**Fix.** The query now reads the checks page by page, as it already does for reviews and review threads. The report puts the checks of all pages together under the verdict of the last page.\n\n**Tests.** New tests read a pull request whose failed check is on the second page, and check that this page is asked for where the first one ended. The first fails without the fix. The answers written in two existing tests now say where their page of checks stands, and so do the two recorded pages other tests read, whose checks are now split over both pages. No existing test expects anything else than before. Waits for the owner: it changes the recorded answers of two existing tests.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 224
+  "lines": 224,
+  "title": "Name every failed check in the upstream review report, also beyond the first 100"
  },
  "32": {
   "origin": "known",
   "name": "11",
   "base": "181865ae651454876909cc6dc6e0cf07497577bd",
   "head": "2943bb7717b1d8bce7bf9ff97977f92fdf599ad3",
-  "text": "Name a missing branch in `stack check` instead of reporting a conflict\n\n**What a user saw.** `basstler stack check` printed CONFLICTS for a branch that this\ncheckout does not have, or whose parent it does not have, so the user looked for a\nconflict that is not there.\n\n**Cause.** `git merge-tree` exits with the status of a conflict for a reference it\ncannot find (seen with git 2.43), and the report read that status as a conflict.\n\n**Fix.** On that status the report first looks both references up. A missing one gives\nUNKNOWN and is named; only when both exist is it a conflict. Every other status of git\nis reported as before, never as a conflict.\n\n**Tests.** One test checks a branch that was never pushed beside a clean and beside a\nconflicting one, another a branch whose parent is gone. All failed before.\n\nRelease label: none, a bug fix.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 120
+  "lines": 120,
+  "title": "Name a missing branch in `stack check` instead of reporting a conflict"
  },
  "33": {
   "origin": "loop",
   "name": "23",
   "base": "a63d949561c68db659bc12ff31de2b4f62b332f4",
   "head": "1a168d15f72a3d53846924526bf2211350491904",
-  "text": "Take a plan item's last blocker off with the update command\n\n**What a user saw.** Once nothing blocked a plan item any more, `plan.item_bootstrap update` could not record that. An empty `--blockers` file reported success and saved a blocker with no text. The plan had to be edited by hand to remove it. The plans on the notes branch hold two such blank blockers in their history.\n\n**Cause.** The command turned every `--blockers` file into a blocker, also one that holds no text. The code that writes the plan could already save an item without blockers, but the command never asked it to.\n\n**Fix.** A `--blockers` file without text adds no blocker, so one empty file alone clears them all. The option's help and the skills' guide to writing the manifest say so. Three other lines of that guide are worded shorter, because what a kickoff reads was 4 characters below its length limit.\n\n**Tests.** A new test gives an item a blocker, runs the update command with an empty blockers file and expects no blocker. It failed before the fix, with `[''] == []`. The tests of the plan package pass, and so do the skill and item-bootstrap tests of the `basstler` package. A full run of the `basstler` package's tests, made before the guide was shortened, failed only on that length limit.\n\nRelease label: `release:minor`\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 49
+  "lines": 49,
+  "title": "Take a plan item's last blocker off with the update command"
  },
  "34": {
   "origin": "loop",
   "name": "19",
   "base": "97bc968d20972d013d8858e02d5d5c88b81a3d8c",
   "head": "94226bc9f54d2d477bb672d9669e292cc24b78a8",
-  "text": "Stop offering to start plan items that wait on a recorded blocker\n\n**What a user saw.** An item that is not started but waits on something outside the plans,\nsuch as a library release, records that in `blockers`. The plan page still listed it under\n\"Ready to start\" with a \"Start now\" button, and the recommender ranked it as work to do\nnow, saying \"everything it depends on is ready to build on\". The ranking published on\n2026-12-23 held two such items of the plan krrood-basstler-codevelopment.\n\n**Cause.** The page, the button and the recommender each looked only at the item's status\nand its dependencies, and none at its blockers.\n\n**Fix.** An item that is not started and records a blocker now counts as blocked, like one\nwhose status says so. One rule says whether an item is ready to start, and the page's list\nand the recommender both ask it. The item's button is \"Resolve\", whether or not its\ndependencies are ready, and the page lists it under \"Blocker may be cleared\" once a\ndependency is ready. Clearing the blockers offers it to start again.\n\n**Tests.** New tests cover the recommender, the page's two lists and the button; the first\ntwo failed before the fix. The suites of the plan and recommender packages pass. In the\nhub's suite 868 tests pass, and the 88 that open a browser could not run here, because the\nbrowser version they need is not installed.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 107
+  "lines": 107,
+  "title": "Stop offering to start plan items that wait on a recorded blocker"
  },
  "35": {
   "origin": "real",
   "name": "432",
   "base": "d33eb2ab1529f406e0fdb4b981d9c7929bba1f7f^1",
   "head": "d33eb2ab1529f406e0fdb4b981d9c7929bba1f7f",
-  "text": "Ask again when a GitHub read gets no answer\n\n## Problem\n\n`GitHubHttpClient._read` asks a read again, on its retry policy, while GitHub answers with a server error, but a read that gets no answer at all failed at once. On the local plan site, one connection dropped mid-request (`[WinError 10053] An established connection was aborted`) while reading a pull request's check runs (`GET /repos/KAOS-repositories/basstler/commits/<sha>/check-runs`). The `GitHubUnreachableError` it raised ended the whole site build, so the site kept an hours-old build.\n\n## Fix\n\n- `GitHubResponse.is_worth_asking_again`: a server error, or a call that got no answer.\n- `_read` asks again while that holds, on the same `RetryPolicy` (by default 3 more times after 1, 2 and 4 seconds). Writes go through `_exchange` alone and are still sent once.\n\nWhen GitHub really is unreachable, a read now fails after those waits (about 7 seconds by default) instead of at once, as a persistent server error already does, with the same `GitHubUnreachableError`.\n\n## Tests\n\nIn `test_client.py`, through a `ConnectionDroppingClient` whose first calls get no answer: a read and a page that get no answer are asked again; a read that never gets one is asked only as often as the policy allows and then raises; a write that gets no answer is not sent again. The first three failed before the fix.\n\nLocally `test_client.py` (49 passed), the tests that touch unanswered reads (`test_merged_items.py`, `test_save_staging.py`, `test_publication.py`, `test_site_read.py`), `ruff check .` and `basstler code-rules check` pass; the full suites are left to CI.\n\n## Release\n\nPatch (no label): a bug fix; no command, flag, file or setting a user relies on changes.\n\nCreated in a Claude Code desktop session.\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n",
-  "lines": 110
+  "lines": 110,
+  "title": "Ask again when a GitHub read gets no answer"
  },
  "36": {
   "origin": "loop",
   "name": "18",
   "base": "ed5cb9857f788c5edda9a685e5b3333f18bf036a",
   "head": "109186f17af4c334ab2d74b769bdeec67b43b624",
-  "text": "Start a plan item right after its dependency merged without a false save error\n\n**What a user saw.** Whoever merged a pull request and, in the same session, started\nthe plan item that depends on it got \"the plan save reported success, but\nplan '...' on the personal-notes branch does not carry the edit to plan.yaml\". The edit\nwas there, and so were the branch and the draft pull request. Marking the last item of a\nplan done ended in \"no plan '...' on the personal-notes branch\", although the save had\nrightly removed the finished plan.\n\n**Cause.** A save asks GitHub which items' pull requests merged, drops those items and\ntakes them out of the other items' dependencies. The check after the save only expected\nthe items the session itself had marked done to be dropped, so it took the rest for a\nlost edit. It also could not read a plan the save had removed.\n\n**Fix.** The check treats an item the plan had when it was read, and no longer has on\nthe notes branch, as landed, and expects the other items without it. A plan that is gone\nis fine when no item is left to do; otherwise the save is still reported as not written.\nEvery command that saves through this check gets the fix: open, record, update, block,\nthe tracking issue and the handover record.\n\n**Tests.** Opening an item whose dependency has just merged, and finishing a plan's last\nitem, both failed before and pass now. A third test holds that a plan with work left\nthat is missing from the notes branch is reported as not written. The plan package's\ntests and the plan tests of the basstler package pass. The rules check reports the call\nof `WorkOpener.open` in the new opening test as opening a text file, as it does for the\ncalls already in that file; #611 corrects that check.\n\n**Release:** none, a bug fix.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 185
+  "lines": 185,
+  "title": "Start a plan item right after its dependency merged without a false save error"
  },
  "37": {
   "origin": "real",
   "name": "292",
   "base": "8e056c3f1c930bf7e7e9325e3caa06cbb61b1a11^1",
   "head": "8e056c3f1c930bf7e7e9325e3caa06cbb61b1a11",
-  "text": "Find the plugin again after Claude Code renames its directory\n\nBug fix: one root cause, based off `main`.\n\n## Release\nUnlabelled besides `bug`, so a patch: nothing a user relies on is added, removed or renamed.\n\n## The bug\n`session-start.sh` writes `export BASSTLER_PLUGIN_ROOT=<absolute path>` to `CLAUDE_ENV_FILE` once. In a cloud session the synced plugin's directory was replaced by a renamed sibling (`basstler` became `basstler~g2`) while the session was running, so the exported path no longer existed. Every later command through `\"${BASSTLER_PLUGIN_ROOT}/hooks/...\"`, for example `save-pr-progress.sh`, failed with `No such file or directory` (exit 127) until the new path was typed by hand.\n\n## Reproduction\n1. Run the real `session-start.sh` from `<synced>/market/basstler` with `CLAUDE_ENV_FILE` set, in a scratch repository.\n2. Rename the directory to `basstler~g2`.\n3. In a fresh shell, `source` the env file and run `\"${BASSTLER_PLUGIN_ROOT}/hooks/save-pr-progress.sh\" --help`: the variable still names `\u2026/basstler` and the command exits 127.\n\nThe new test `test_a_later_command_finds_the_plugin_after_its_directory_is_renamed` fails the same way before the fix (the exported path ends in `plugin`, the directory is now `plugin~g2`).\n\n## The fix\nAfter the export, the env file also carries a few lines that run every time a later command sources it. When the recorded directory is gone, they take the newest sibling in the same parent whose name is the recorded name up to the first `~` (or that name followed by `~\u2026`) and which holds `hooks/session-start.sh`, newest by `sort -V`. If none exists, nothing changes, as before. The helper variables are unset again.\n\n## Assumptions and flags\n- I have not confirmed what the `~g2` suffix means or why Claude Code renamed the directory; the fix matches on the part of the name before the `~`, not on a suffix scheme.\n- I could not tell whether the restarted session's hook ran before or after the swap, so the cause of the stale value after the restart is a guess; the fix does not depend on it.\n- A session that has already exported the old path recovers on its next command; a session whose directory is replaced by one with a different name is not found.\n- Checked by hand besides the test: an untouched directory is unchanged, `~g2`, `~g9` and `~g10` siblings resolve to `~g10`, an unrelated `basstler-other` sibling is ignored, nothing left leaves the path as it was, and none of it breaks under `set -eu`.\n- The hook tests pass (243), as does ruff.\n\nMade with AI assistance.\n\nhttps://claude.ai/code/session_018wfiv8YLuqCdED6dhazFdi\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
-  "lines": 47
+  "lines": 47,
+  "title": "Find the plugin again after Claude Code renames its directory"
  },
  "38": {
   "origin": "loop",
   "name": "16",
   "base": "953dead9e7e684b843ea81f9ba78e99edd05ed75",
   "head": "bf4d5d5ff30dba3a6918eba362f41007347e7e0d",
-  "text": "Quote what a failed command printed in the upstream review report\n\n**What a user saw.** When a formatting, lint, docs or install step failed, the report\nquoted only \"Process completed with exit code 1.\" for it. The file or error was in the\njob's log, but not in the report.\n\n**Cause.** Without a pytest summary, the excerpt kept only the lines the runner marks as\nerrors. For a failed command that is usually just its exit code.\n\n**Fix.** Where the exit code is all the runner marked, the excerpt is now the last 40\nlines up to that line, so it shows what the command printed and leaves out the cleanup\nafter it. A pytest summary, and error lines that say more, are quoted as before. Where\nthe log can't be read, the report still has only the check run's annotations.\n\n**Tests.** The recorded log is from a failed formatting check in this repository. One\ntest checks that the excerpt names both refused files, and failed before the fix. A\nsecond checks that the excerpt ends where the command failed. The reviews package's\ntests pass. Of 525 logs of failed jobs in this repository, 109 gave only the exit code\nbefore, and none does now.\n\nRelease label: none, as this is a bug fix.\n\nMade with AI assistance\n\nSigned-off-by: Abdelrhman Bassiouny <bido.bassuny@gmail.com>",
-  "lines": 92
+  "lines": 92,
+  "title": "Quote what a failed command printed in the upstream review report"
  },
  "39": {
   "origin": "real",
   "name": "596",
   "base": "ba905c248dbed1e4026d3283abbcf943919ba8ca^1",
   "head": "ba905c248dbed1e4026d3283abbcf943919ba8ca",
-  "text": "Keep generated sections out of notes whose last line does not end\n\n**What a user saw.** After editing the personal notes in a way that left their last line without a line break, as GitHub's editor allows, the next save put the pull request progress and everything else session start generated into the notes themselves. From then on every session loaded them as notes.\n\n**Cause.** Session start wrote the marker that ends the notes right after their text, so it landed on the notes' last line, where the save does not recognise it.\n\n**Fix.** Session start ends the last line first. The progress section is written the same way.\n\nTest: one that failed before the fix. A patch release: no label.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
-  "lines": 47
+  "lines": 47,
+  "title": "Keep generated sections out of notes whose last line does not end"
  },
  "40": {
   "origin": "real",
   "name": "562",
   "base": "d7f90ffdd110305f40f4ae0fd60fcd02c987010a^1",
   "head": "d7f90ffdd110305f40f4ae0fd60fcd02c987010a",
-  "text": "Keep nested notes and branches when setting a plan item's own field\n\n**What a user saw.** Recording a note or a branch for a plan item (`plan.item_bootstrap update` or `open`, which the plan skills run) could lose text that belonged to something else in the plan:\n\n- An item that has no notes of its own but lists `external_dependencies` got its new note written over the *first external dependency's* notes. The item still had no note afterwards, and the dependency's text was gone without a word.\n- The same happened with a branch, and with a line inside an item's longer notes that happens to read like a field (`branch: ...`). There the plan could end up as YAML that no longer parses.\n\n**Cause.** The plan is edited as text so that its layout is kept. The edit looked for the first line in the item's block that starts with the field's name, at any depth, so a nested entry's field or a line of prose counted as the item's own.\n\n**Fix.** A field is looked for only at the indentation the item's own fields have. An item without the field now gets it added, and everything nested stays as it was.\n\n**Tests.** Four new tests set fields on an item with external dependencies and with prose that reads like a field, and compare the whole plan read back. They fail without the fix.\n\n**Release:** patch (unlabelled): a bug fix that changes no command, file or setting.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
-  "lines": 183
+  "lines": 183,
+  "title": "Keep nested notes and branches when setting a plan item's own field"
  }
 }

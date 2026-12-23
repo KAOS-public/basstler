@@ -49,7 +49,7 @@ textarea { width: 100%; min-height: 220px; padding: 10px; border: 1px solid var(
 <body>
 <main>
 <h1>Found work: 18 small improvements, found, built and checked by agents</h1>
-<p>The first 11 cards wait for your decision, the most useful first as two readers saw it; the rest are on main already. Each is one commit that applies to today's main alone, and its test fails without it and passes with it. Read "Today", open the change if you want to, press one button. Your answers stay in this browser until you copy them at the end.</p>
+<p>The first 11 cards wait for your decision, the most useful first as two agents saw it; the rest are on main already. Each change is one commit with a test that fails without it and passes with it, and applied alone to main on the morning it was made (1fe7a39d6 or e7ba5a8c3 of 23 December). On the later main 9217be82a two of them, marked below, need their conflicts resolved first. Read "Today" and press one button; that takes about ten minutes for all of them, reading the changes themselves takes longer. Your answers stay in this browser until you copy them at the end.</p>
 <article data-commit="953dead9e">
 <h2>Say when nothing has tested a plan item&#x27;s pull request instead of calling it clean</h2>
 <p><span class="label">Today:</span> The brief of a plan item says &quot;clean&quot; for a pull request that nothing has tested.</p>
@@ -205,7 +205,7 @@ Release label: none, this is a bug fix.</p></details>
 <p><span class="label">Today:</span> A plan item that already has a branch cannot be moved to another plan: both orders of saving the two plans are refused.</p>
 <p><span class="label">See it:</span> Try to move an item that has a branch, and on which another plan&#x27;s item depends, as the plan schema describes.</p>
 <p><span class="label">How often:</span> 63 items were moved by hand between plans in 21 saves; 8 of them had a branch. None with a branch since both refusals exist.</p>
-<p class="flag">The largest change here: a new command, release:minor.</p><p class="facts">+805 -29 lines, tests included; commit 97bc968d2</p>
+<p class="flag">The largest change here: a new command, release:minor. No longer applies to main as of 9217be82a: other work changed the same lines, so it needs its conflicts resolved.</p><p class="facts">+805 -29 lines, tests included; commit 97bc968d2</p>
 <details><summary>The pull request's text</summary><p class="text">**What a user saw.** An item with a branch that another plan&#x27;s item depends on
 could not be moved into another plan. The plan schema says to save it in the new
 plan first, but that save is refused because two items then name one branch.
@@ -275,7 +275,7 @@ Release label: none, as this is a bug fix.</p></details>
 <p><span class="label">Today:</span> The command that records a new plan item cannot say what the item depends on, so it is saved as depending on nothing until somebody edits the plan by hand.</p>
 <p><span class="label">See it:</span> Run plan.item_bootstrap record for an item that waits on another one; there is no option for it.</p>
 <p><span class="label">How often:</span> 176 of 310 items added to an existing plan had a dependency; 17 more got theirs in a later save.</p>
-<p class="flag">A new option, release:minor.</p><p class="facts">+119 -1 lines, tests included; commit ed5cb9857</p>
+<p class="flag">A new option, release:minor. On main as of 9217be82a this commit conflicts; the form in data/patches/17.patch still applies there.</p><p class="facts">+119 -1 lines, tests included; commit ed5cb9857</p>
 <details><summary>The pull request's text</summary><p class="text">**What a user saw.** A session adding an item to a plan with `item_bootstrap
 record` could not say what the item depends on: the entry was always saved with
 `depends_on: []`. The dependency needed a second save of a `plan.yaml` edited by
@@ -566,8 +566,10 @@ document.addEventListener("click", event => {
   if (event.target.id === "take") {
     const box = document.getElementById("copy");
     box.select();
-    if (navigator.clipboard) navigator.clipboard.writeText(box.value).catch(() => {});
-    event.target.textContent = "Copied";
+    const say = words => { event.target.textContent = words; };
+    const refused = () => say("Not copied: copy the marked text yourself");
+    if (navigator.clipboard) navigator.clipboard.writeText(box.value).then(() => say("Copied"), refused);
+    else refused();
   }
 });
 show();

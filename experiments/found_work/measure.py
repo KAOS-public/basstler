@@ -13,6 +13,7 @@ from pathlib import Path
 from statistics import mean
 from typing import Any
 
+from basstler.affected_tests import PytestExitStatus
 from basstler.text_file import TextFile
 from accept import FindingState
 from draw_list import DATA, Origin
@@ -169,6 +170,20 @@ class RawData:
         """
         return [change for change in self.changes if change.origin is origin]
 
+    def new_changes_from(self, origin: Origin) -> list[ReadChange]:
+        """
+        :param origin: The loop or the rival.
+        :return: Its changes that repeat neither the record nor an open pull request. One
+            that is on main because it landed from here is new.
+        """
+        landed = self.parse("page.json")["landed"] if origin is Origin.LOOP else []
+        checks = self.parse(f"{origin}_checks.json")
+        return [
+            change
+            for change in self.changes_from(origin)
+            if change.name in landed or not checks[change.name]
+        ]
+
 
 def share_of(answers: Iterable[bool]) -> Share:
     """
@@ -207,20 +222,16 @@ def print_rounds(data: RawData) -> None:
         int(change.name) - KNOWN_BUGS: change
         for change in data.changes_from(Origin.LOOP)
     }
-    landed = {int(name) - KNOWN_BUGS for name in data.parse("page.json")["landed"]}
-    in_work = {
-        int(name) - KNOWN_BUGS
-        for name, reason in data.parse("loop_checks.json").items()
-        if reason
-    } - landed
+    new = {
+        int(change.name) - KNOWN_BUGS for change in data.new_changes_from(Origin.LOOP)
+    }
     print("rounds:", len(data.rounds), "kept:", len(read))
     print("states:", [found["state"] for found in data.rounds.values()])
     print(
         "wasted:",
         share_of(
             found["state"] == FindingState.REFUSED
-            or number in in_work
-            or (number in read and not read[number].is_real)
+            or (number in read and not (number in new and read[number].is_real))
             for number, found in data.rounds.items()
         ),
     )
@@ -244,18 +255,32 @@ def print_rounds(data: RawData) -> None:
 
 def print_rival_checks(data: RawData) -> None:
     """
-    Print how many of the rival's compared commits were already in work or on record.
+    Print how many of the rival's compared commits were on record or in work.
     """
-    compared = {change.name: change for change in data.changes_from(Origin.RIVAL)}
-    checks = data.parse("rival_checks.json")
-    print("rival, already in work:", share_of(bool(checks[name]) for name in compared))
+    new = data.new_changes_from(Origin.RIVAL)
     print(
         "rival, wasted:",
         share_of(
-            bool(checks[name]) or not change.is_real
-            for name, change in compared.items()
+            change not in new or not change.is_real
+            for change in data.changes_from(Origin.RIVAL)
         ),
     )
+
+
+def print_unchecked_pairs(data: RawData) -> None:
+    """
+    Print on how many open pull requests the loop's tests did not even load.
+    """
+    pairs = data.parse("loop_pairs.json")
+    for conflicts in (True, False):
+        statuses = [
+            pair["pytest_status"] for pair in pairs if pair["conflicts"] is conflicts
+        ]
+        print(
+            "pull requests conflicting with main:" if conflicts else "others:",
+            "tests did not load on",
+            share_of(status != PytestExitStatus.TESTS_FAILED for status in statuses),
+        )
 
 
 def print_costs(data: RawData) -> None:
@@ -275,6 +300,16 @@ def print_costs(data: RawData) -> None:
             f"{minutes / len(changes):.1f} minutes;",
             f"for each both would merge {tokens / max(merged, 1):,.0f} tokens",
         )
+        if origin is Origin.KNOWN:
+            continue
+        new = data.new_changes_from(origin)
+        mergeable = sum(change.is_merged_by_both for change in new)
+        print(
+            f"  new ones: {len(new)}, both would merge {mergeable};",
+            f"for each of these {tokens / mergeable:,.0f} tokens;",
+            f"mean worth {mean(change.worth for change in new):.2f};",
+            f"for each point of worth {tokens / sum(c.worth for c in new):,.0f} tokens",
+        )
 
 
 if __name__ == "__main__":
@@ -282,4 +317,5 @@ if __name__ == "__main__":
     print_readers(raw_data)
     print_rounds(raw_data)
     print_rival_checks(raw_data)
+    print_unchecked_pairs(raw_data)
     print_costs(raw_data)

@@ -973,7 +973,6 @@ The **Changes** section is built from a new `basstler.plan.change.PlanChange`. I
 
 Patch, no label: internal classes, with no command, flag, file or setting a user relies on.
 
-https://claude.ai/code/session_018wfiv6BdfB1Ae1B2Pi1nSs
 
 diff --git a/packages/plan/src/basstler/plan/change.py b/packages/plan/src/basstler/plan/change.py
 new file mode 100644

@@ -1,5 +1,5 @@
 {
- "introduction": "The first <!--OPEN--> cards wait for your decision, the most useful first as two readers saw it; the rest are on main already. Each is one commit that applies to today's main alone, and its test fails without it and passes with it. Read \"Today\", open the change if you want to, press one button. Your answers stay in this browser until you copy them at the end.",
+ "introduction": "The first <!--OPEN--> cards wait for your decision, the most useful first as two agents saw it; the rest are on main already. Each change is one commit with a test that fails without it and passes with it, and applied alone to main on the morning it was made (1fe7a39d6 or e7ba5a8c3 of 23 December). On the later main 9217be82a two of them, marked below, need their conflicts resolved first. Read \"Today\" and press one button; that takes about ten minutes for all of them, reading the changes themselves takes longer. Your answers stay in this browser until you copy them at the end.",
  "cards": {
   "03": {
    "goes_wrong": "A plan with an item that leaves its id out, which is allowed, can be saved once; every later save ends in a traceback.",
@@ -59,7 +59,7 @@
    "goes_wrong": "A plan item that already has a branch cannot be moved to another plan: both orders of saving the two plans are refused.",
    "see_it": "Try to move an item that has a branch, and on which another plan's item depends, as the plan schema describes.",
    "how_often": "63 items were moved by hand between plans in 21 saves; 8 of them had a branch. None with a branch since both refusals exist.",
-   "remark": "The largest change here: a new command, release:minor."
+   "remark": "The largest change here: a new command, release:minor. No longer applies to main as of 9217be82a: other work changed the same lines, so it needs its conflicts resolved."
   },
   "15": {
    "goes_wrong": "The brief of a plan item says \"clean\" for a pull request that nothing has tested.",
@@ -77,7 +77,7 @@
    "goes_wrong": "The command that records a new plan item cannot say what the item depends on, so it is saved as depending on nothing until somebody edits the plan by hand.",
    "see_it": "Run plan.item_bootstrap record for an item that waits on another one; there is no option for it.",
    "how_often": "176 of 310 items added to an existing plan had a dependency; 17 more got theirs in a later save.",
-   "remark": "A new option, release:minor."
+   "remark": "A new option, release:minor. On main as of 9217be82a this commit conflicts; the form in data/patches/17.patch still applies there."
   },
   "18": {
    "goes_wrong": "Starting a plan item right after the one it depends on was merged ends in \"does not carry the edit\", although everything was saved; the review that should follow is never queued.",

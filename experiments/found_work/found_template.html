@@ -85,8 +85,10 @@ document.addEventListener("click", event => {
   if (event.target.id === "take") {
     const box = document.getElementById("copy");
     box.select();
-    if (navigator.clipboard) navigator.clipboard.writeText(box.value).catch(() => {});
-    event.target.textContent = "Copied";
+    const say = words => { event.target.textContent = words; };
+    const refused = () => say("Not copied: copy the marked text yourself");
+    if (navigator.clipboard) navigator.clipboard.writeText(box.value).then(() => say("Copied"), refused);
+    else refused();
   }
 });
 show();
