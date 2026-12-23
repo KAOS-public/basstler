@@ -535,3 +535,11 @@ def key_from_object():
 
 def shell_words_joined():
     return " ".join(sorted({Everything(): 1}, key=id) and ["a"])
+
+
+def distance_measured():
+    return math.dist(Everything(), [1, 2])
+
+
+def bytes_extended():
+    return bytearray().extend(Everything())

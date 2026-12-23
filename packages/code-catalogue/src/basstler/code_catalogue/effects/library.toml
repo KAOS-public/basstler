@@ -1124,6 +1124,7 @@ changes = ["receiver"]
 collects = ["0"]
 raises = ["ValueError"]
 element_operators = [["__index__"]]
+operators = [{ arguments = ["0"], methods = ["__len__", "__length_hint__"] }]
 
 [[functions]]
 names = ["builtins.bytearray.append"]
@@ -2291,6 +2292,7 @@ returns = "builtins.float"
 raises = ["ValueError", "OverflowError"]
 collects = ["0", "1"]
 element_operators = [["__float__", "__index__"]]
+operators = [{ arguments = ["0", "1"], methods = ["__len__", "__length_hint__"] }]
 
 [[functions]]
 owner = "math"
@@ -2409,6 +2411,7 @@ returns = "builtins.str"
 collects = ["0"]
 raises = ["ValueError"]
 element_operators = [["__bool__", "__len__"]]
+operators = [{ arguments = ["0"], methods = ["__len__", "__length_hint__"] }]
 
 [[functions]]
 names = ["urllib.parse.parse_qs"]
