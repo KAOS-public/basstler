@@ -4,12 +4,14 @@ Tests for :mod:`basstler.setup.notes_checks`: what the notes branch holds.
 
 from __future__ import annotations
 
-import tomllib
 from collections.abc import Callable
+from datetime import timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
 
+from basstler.credential_redaction import CredentialRedaction
 from basstler.git.commands import (
     GitCommandFailed,
     GitCommandResult,
@@ -19,6 +21,8 @@ from basstler.git.commands import (
 )
 from basstler.github.stack_configuration import StackSetting
 from basstler.locations import ProjectLocation
+from basstler.network_timeout import NETWORK_TIMEOUT
+from basstler.setup.exceptions import UnusableStackConfigurationError
 from basstler.setup.notes_checks import (
     NotesBranchCheck,
     NotesFileCheck,
@@ -26,6 +30,7 @@ from basstler.setup.notes_checks import (
     UpstreamReviewsActionCheck,
 )
 from basstler.setup.report import CheckResult, CheckStatus
+from basstler.shared_read import SharedRead
 from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
 from basstler.upstream_reviews.action.branch import ActionInstallation
 from basstler.upstream_reviews.session_start_steps import UpstreamReviewsActionUpdate
@@ -128,6 +133,72 @@ def test_notes_fetched_just_before_are_not_fetched_again(
     assert not {call[0] for call in git_calls} & set(RemoteSubcommand)
 
 
+def test_notes_fetched_some_time_ago_are_fetched_again(
+    notes_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    The clone holds notes, and nobody says they are the latest.
+    """
+    assert (
+        StackUpstreamCheck().result(clone=clone_of(notes_repository)).status
+        is CheckStatus.INFORMATIONAL
+    )
+    notes_repository.update_notes_branch_file(
+        relative_path=ProjectLocation.PERSONAL_STACK_CONFIGURATION,
+        content=UPSTREAM_CONFIGURATION,
+    )
+    monkeypatch.setattr(SharedRead, "answers", {})
+
+    result = StackUpstreamCheck().result(clone=clone_of(notes_repository))
+
+    assert result.status is CheckStatus.OK
+
+
+def test_every_check_reads_the_notes_of_one_commit(
+    notes_repository: ScratchRepository,
+):
+    """
+    Another process fetches newer notes between two checks.
+    """
+    clone = clone_of(notes_repository)
+    NotesBranchCheck().result(clone=clone)
+    notes_repository.update_notes_branch_file(
+        relative_path=ProjectLocation.PERSONAL_STACK_CONFIGURATION,
+        content=UPSTREAM_CONFIGURATION,
+    )
+    clone.fetched_notes().branch.fetch()
+
+    result = StackUpstreamCheck().result(clone=clone)
+
+    assert result.status is CheckStatus.INFORMATIONAL
+
+
+def test_the_fetch_stops_at_the_network_timeout(
+    notes_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    A remote that never answers cannot hold the report.
+    """
+    timeouts: list[timedelta | None] = []
+    attempt = GitCommandRunner.attempt
+
+    def record(
+        runner: GitCommandRunner, *arguments: str, **options: Any
+    ) -> GitCommandResult:
+        """
+        Note how long a remote command may run, and run it.
+        """
+        if arguments[0] in frozenset(RemoteSubcommand):
+            timeouts.append(runner.network_timeout)
+        return attempt(runner, *arguments, **options)
+
+    monkeypatch.setattr(GitCommandRunner, "attempt", record)
+
+    NotesBranchCheck().result(clone=clone_of(notes_repository))
+
+    assert timeouts == [NETWORK_TIMEOUT]
+
+
 def test_notes_nothing_fetched_are_fetched_whatever_is_claimed(
     notes_repository: ScratchRepository,
 ):
@@ -188,6 +259,50 @@ def test_a_remote_name_the_clone_lacks_has_no_branch(
 
     assert result.status is CheckStatus.NEEDS_SETUP
     assert f"on any of: {PersonalNotesSetting.REMOTE.default} - " in result.detail
+
+
+def test_a_second_remote_that_cannot_be_read_leaves_the_branch_unknown(
+    notes_repository: ScratchRepository,
+):
+    """
+    The first remote answers that it has none.
+    """
+    use_empty_notes_remote(notes_repository)
+    track_fork(notes_repository)
+    notes_repository.run_git(
+        "remote",
+        "set-url",
+        RemoteName.MINE,
+        str(notes_repository.project_root / "gone.git"),
+    )
+
+    with pytest.raises(GitCommandFailed):
+        NotesBranchCheck().result(clone=clone_of(notes_repository))
+
+
+@pytest.mark.parametrize(
+    ("has_notes_branch", "status"),
+    [(True, CheckStatus.OK), (False, CheckStatus.NEEDS_SETUP)],
+)
+def test_the_remote_is_shown_redacted(
+    has_notes_branch: bool, status: CheckStatus, notes_repository: ScratchRepository
+):
+    """
+    Whether or not it has the notes branch.
+    """
+    host_and_path = "host.invalid/someone/notes.git"
+    if not has_notes_branch:
+        notes_repository.notes_remote_path = use_empty_notes_remote(notes_repository)
+    notes_repository.serve_notes_remote_as(
+        clone_url=f"https://invented-value@{host_and_path}"
+    )
+
+    result = NotesBranchCheck().result(clone=clone_of(notes_repository))
+
+    replacement = CredentialRedaction(known_credentials=()).replacement
+    assert result.status is status
+    assert f"https://{replacement}@{host_and_path}" in result.detail
+    assert "invented-value" not in result.detail
 
 
 def lose_the_remote(repository: ScratchRepository) -> None:
@@ -338,19 +453,54 @@ def test_no_upstream_is_context(notes_repository: ScratchRepository):
     assert result.status is CheckStatus.INFORMATIONAL
 
 
-def test_a_stack_configuration_that_does_not_parse_names_nothing_for_certain(
+BROKEN_STACK_CONFIGURATIONS = [
+    pytest.param(f"{UPSTREAM_CONFIGURATION}[broken\n".encode(), id="no TOML"),
+    pytest.param(
+        f'{StackSetting.UPSTREAM_REPOSITORY} = "project"\n'.encode(),
+        id="no repository",
+    ),
+    pytest.param(
+        f"# caf\u00e9\n{UPSTREAM_CONFIGURATION}".encode("latin-1"), id="no UTF-8"
+    ),
+    pytest.param(UPSTREAM_CONFIGURATION.encode("utf-8-sig"), id="byte order mark"),
+]
+"""
+What a ``stack.toml`` can hold that nothing reading it can use.
+"""
+
+
+@pytest.mark.parametrize("content", BROKEN_STACK_CONFIGURATIONS)
+def test_a_project_configuration_nothing_can_use_is_named(
+    content: bytes, notes_repository: ScratchRepository
+):
+    """
+    The line naming the upstream is there, but may not be taken for an answer.
+    """
+    path = ProjectLocation.PROJECT_STACK_CONFIGURATION
+    notes_repository.write(relative_path=path, content="")
+    (notes_repository.project_root / path).write_bytes(content)
+
+    with pytest.raises(UnusableStackConfigurationError) as raised:
+        StackUpstreamCheck().result(clone=clone_of(notes_repository))
+
+    assert raised.value.path == path.value
+
+
+def test_a_notes_configuration_nothing_can_use_is_named(
     notes_repository: ScratchRepository,
 ):
     """
-    The line naming the upstream is there, and nothing that reads the file can use it.
+    By its path on the notes branch.
     """
-    notes_repository.write(
-        relative_path=ProjectLocation.PROJECT_STACK_CONFIGURATION,
-        content=f"{UPSTREAM_CONFIGURATION}[broken\n",
+    path = ProjectLocation.PERSONAL_STACK_CONFIGURATION
+    notes_repository.update_notes_branch_file(
+        relative_path=path, content=f"{UPSTREAM_CONFIGURATION}[broken\n"
     )
 
-    with pytest.raises(tomllib.TOMLDecodeError):
+    with pytest.raises(UnusableStackConfigurationError) as raised:
         StackUpstreamCheck().result(clone=clone_of(notes_repository))
+
+    assert raised.value.path == path.value
 
 
 # %% the Action reading the upstream

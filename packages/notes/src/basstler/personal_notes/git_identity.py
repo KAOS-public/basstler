@@ -17,7 +17,6 @@ from tempfile import TemporaryDirectory
 
 from cyclopts import App
 
-from basstler.email_address import EmailAddress
 from basstler.exit_codes import StackExitCode
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
@@ -40,36 +39,35 @@ UNSET_KEY_STATUS = 1
 What ``git config --get`` exits with for a key the configuration does not set.
 """
 
-# %% an identity
+# %% who a commit is authored by
 
 
 @dataclass(frozen=True, kw_only=True)
-class GitIdentity:
+class CommitAuthor:
     """
-    The name and email every clone's commits are authored with.
+    Who git writes as a commit's author, as git itself holds it.
     """
 
     name: str
     """
-    The value of ``user.name``.
+    The author's name.
     """
 
-    email: EmailAddress
+    email: str
     """
-    The address ``user.email`` is set to.
+    What git takes for the author's address, which need not be an email address.
     """
 
     def __str__(self) -> str:
-        """:return: The identity as git writes a commit's author."""
+        """:return: The author as git writes a commit's author."""
         return f"{self.name} <{self.email}>"
 
     @classmethod
-    def in_force(cls, *, git: GitCommandRunner) -> GitIdentity | None:
+    def in_force(cls, *, git: GitCommandRunner) -> CommitAuthor | None:
         """
         :param git: The clone a commit would be made in.
         :return: Who the commit would be authored by, whatever sets it, ``None`` where
             git cannot tell.
-        :raises MalformedEmailAddressError: If the address in force is none.
         """
         author = git.attempt("var", "GIT_AUTHOR_IDENT")
         if not author.succeeded:
@@ -77,18 +75,17 @@ class GitIdentity:
         # The line ends in when the commit would be made, after the address.
         name_and_address, _, _ = author.output.rpartition(">")
         name, _, address = name_and_address.rpartition(" <")
-        return cls(name=name, email=EmailAddress.parse(text=address))
+        return cls(name=name, email=address)
 
     @classmethod
     def from_configuration(
         cls, *, git: GitCommandRunner, configuration: str
-    ) -> GitIdentity | None:
+    ) -> CommitAuthor | None:
         """
         :param git: Any clone, whose git parses the text.
         :param configuration: A text in the form of a git configuration file.
-        :return: The identity it sets, ``None`` where it lacks a name or an address.
+        :return: The author it sets, ``None`` where it lacks a name or an address.
         :raises GitCommandFailed: If the text has another form.
-        :raises MalformedEmailAddressError: If the address it sets is none.
         """
         with TemporaryDirectory() as directory:
             file = Path(directory) / "identity"
@@ -105,7 +102,7 @@ class GitIdentity:
         name, address = (setting.output for setting in settings)
         if not name or not address:
             return None
-        return cls(name=name, email=EmailAddress.parse(text=address))
+        return cls(name=name, email=address)
 
 
 # %% whose identity applies

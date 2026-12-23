@@ -5,11 +5,11 @@ Test the setup checks of the session's access to the notes and its git identity.
 from __future__ import annotations
 
 import os
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
-from basstler.exceptions import MalformedEmailAddressError
 from basstler.git.commands import GitCommandFailed
 from basstler.github.client import GitHubPath, GitHubRestClient
 from basstler.github.pull_request_record import AccountField
@@ -257,6 +257,100 @@ def test_an_identity_set_in_the_environment_outranks_the_clone_s(
     assert GitAuthorVariable.NAME in result.detail
 
 
+@pytest.mark.parametrize(
+    ("variable", "value", "in_force"),
+    [
+        (
+            GitAuthorVariable.NAME,
+            COLLEAGUE_IDENTITY.name,
+            replace(SCRATCH_IDENTITY, name=COLLEAGUE_IDENTITY.name),
+        ),
+        (
+            GitAuthorVariable.EMAIL,
+            COLLEAGUE_IDENTITY.email,
+            replace(SCRATCH_IDENTITY, email=COLLEAGUE_IDENTITY.email),
+        ),
+    ],
+)
+def test_one_variable_alone_is_named_as_what_sets_the_identity(
+    variable: GitAuthorVariable,
+    value: str,
+    in_force: GitIdentity,
+    recorded_repository: ScratchRepository,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    Git takes the other half from the configuration, which is right.
+    """
+    monkeypatch.setenv(variable, value)
+
+    result = GitIdentityCheck(client=PathAnsweringClient()).result(
+        clone=clone_of(recorded_repository)
+    )
+
+    assert result.status is CheckStatus.NEEDS_SETUP
+    assert f"authored as {in_force.name} <{in_force.email}>" in result.detail
+    assert result.detail.endswith("outranks every git config file")
+
+
+@pytest.mark.parametrize(
+    "in_force",
+    [
+        pytest.param(
+            replace(SCRATCH_IDENTITY, email=COLLEAGUE_IDENTITY.email),
+            id="other email",
+        ),
+        pytest.param(
+            replace(SCRATCH_IDENTITY, name=COLLEAGUE_IDENTITY.name),
+            id="other name",
+        ),
+        pytest.param(
+            replace(SCRATCH_IDENTITY, email="nobody"),
+            id="no email address",
+        ),
+    ],
+)
+def test_an_identity_differing_in_one_half_names_both_identities(
+    in_force: GitIdentity, recorded_repository: ScratchRepository
+):
+    """
+    Either half says somebody else made the commit.
+    """
+    recorded_repository.run_git("config", "user.name", in_force.name)
+    recorded_repository.run_git("config", "user.email", in_force.email)
+
+    result = GitIdentityCheck(client=PathAnsweringClient()).result(
+        clone=clone_of(recorded_repository)
+    )
+
+    assert result.status is CheckStatus.NEEDS_SETUP
+    assert (
+        f"records {SHOWN_IDENTITY}, but commits here are authored as "
+        f"{in_force.name} <{in_force.email}> - "
+    ) in result.detail
+
+
+def test_an_address_that_is_no_email_address_passes_where_it_is_the_recorded_one(
+    notes_repository: ScratchRepository,
+):
+    """
+    Git authors commits with whatever text it is given.
+    """
+    identity = replace(SCRATCH_IDENTITY, email="nobody")
+    notes_repository.update_notes_branch_file(
+        relative_path=ProjectLocation.GIT_IDENTITY,
+        content=identity.to_git_config_file(),
+    )
+    notes_repository.run_git("config", "user.email", identity.email)
+
+    result = GitIdentityCheck(client=PathAnsweringClient()).result(
+        clone=clone_of(notes_repository)
+    )
+
+    assert result.status is CheckStatus.OK
+    assert f"authored as {identity.name} <{identity.email}>," in result.detail
+
+
 def test_an_identity_only_the_clone_s_configuration_sets_is_looked_for_there(
     recorded_repository: ScratchRepository,
 ):
@@ -343,20 +437,3 @@ def test_an_identity_file_the_clone_lost_is_not_said_to_be_missing(
 
     with pytest.raises(GitCommandFailed):
         GitIdentityCheck(client=PathAnsweringClient()).result(clone=clone)
-
-
-def test_a_recorded_address_that_is_none_is_named(
-    recorded_repository: ScratchRepository,
-):
-    """
-    Nothing says whether it is the address in force.
-    """
-    recorded_repository.update_notes_branch_file(
-        relative_path=ProjectLocation.GIT_IDENTITY,
-        content=GitIdentity(name="Ada", email="ada").to_git_config_file(),
-    )
-
-    with pytest.raises(MalformedEmailAddressError):
-        GitIdentityCheck(client=PathAnsweringClient()).result(
-            clone=clone_of(recorded_repository)
-        )
