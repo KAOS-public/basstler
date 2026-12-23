@@ -122,6 +122,14 @@ class DatasetLocation(PathEnumeration):
     The dataset directory itself.
     """
 
+    LOCAL_INSTRUCTIONS_OF_THE_NOTES = (
+        DIRECTORY / "local-instructions" / "personal-notes.md"
+    )
+    """
+    The section a session start writes of notes holding ``- a rule``, read from the
+    default branch and path on a remote named ``notes``.
+    """
+
     NOTES_CITING_RETIRED_NAMES = (
         DIRECTORY / "document-references" / "notes-citing-retired-names.md"
     )

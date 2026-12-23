@@ -48,6 +48,16 @@ class FetchedNotes:
             return None
         return self.branch.git.read_file_at(commit=self.commit.object_hash, path=path)
 
+    def whole_text_of(self, *, path: PurePath) -> str | None:
+        """
+        :meth:`text_of`, with the whitespace the file opens and ends with.
+        """
+        if self.commit is None:
+            return None
+        return self.branch.git.read_whole_file_at(
+            commit=self.commit.object_hash, path=path
+        )
+
 
 @dataclass(frozen=True, kw_only=True)
 class NotesFetch(SharedRead[FetchedNotes]):

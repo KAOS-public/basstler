@@ -36,7 +36,10 @@ from basstler.setup.locations import SetupPluginLocation
 from basstler.plan.locations import PlanPluginLocation
 from basstler.plan_site.environment import SiteBasstlerVariable
 from basstler.personal_notes import access, session_notes
-from basstler.personal_notes.session_start_steps import CitedNamesCheck
+from basstler.personal_notes.session_start_steps import (
+    CitedNamesCheck,
+    PersonalNotesLoading,
+)
 import basstler.document_references
 import basstler.github
 import basstler.playbook.session_start
@@ -2985,21 +2988,51 @@ def test_a_runner_that_fails_leaves_one_row_saying_so(
     )
 
 
-def test_the_cited_names_stand_below_the_notes_in_the_summary(
+def test_the_notes_rows_stand_first_in_the_summary(
     session_start_repository: ScratchRepository,
 ):
     """
-    The hook prints the step's row among the ones it writes itself.
+    The hook prints the rows of the steps on the notes above the ones it writes itself.
     """
     result = publish_and_run(session_start_repository)
 
     assert result.returncode == 0, result.stderr
     labels = [line.strip().partition(":")[0] for line in result.stdout.splitlines()]
     assert labels[1:4] == [
-        SummaryLine.PERSONAL_NOTES,
+        PersonalNotesLoading.summary_label,
         CitedNamesCheck.summary_label,
         SummaryLine.LOCAL_SETTINGS,
     ]
+
+
+def test_a_runner_that_fails_leaves_the_session_its_local_instructions(
+    session_start_repository: ScratchRepository,
+):
+    """
+    A session whose steps cannot run still has the rules, the notes to edit and save,
+    and its pull request's progress.
+    """
+    notes = "- a rule\n"
+
+    result = run_with_playbook(
+        session_start_repository,
+        PlaybookSnippet.UNDECLARED,
+        notes_branch_files={ProjectLocation.PERSONAL_NOTES_DOCUMENT: notes},
+    )
+
+    assert result.returncode == 0, result.stderr
+    local_instructions = TextFile(
+        path=session_start_repository.project_root
+        / PersonalNotesPath.LOCAL_INSTRUCTIONS
+    ).read()
+    assert (
+        ClaudeLocalSection.SESSION_RULES.within(text=local_instructions)
+        == TextFile(
+            path=RepositoryLocation.HOOKS / PluginLocation.SESSION_RULES.name
+        ).read()
+    )
+    assert ClaudeLocalSection.PERSONAL_NOTES.within(text=local_instructions) == notes
+    assert ClaudeLocalSection.PULL_REQUEST_PROGRESS.within(text=local_instructions)
 
 
 # %% one environment per project

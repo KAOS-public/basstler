@@ -134,22 +134,12 @@ CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 # Safe inside <!-- --> headers; lookups still use CURRENT_BRANCH.
 CURRENT_BRANCH_FOR_COMMENT="${CURRENT_BRANCH//-->/}"
 
+# The sections the hook writes itself, which close the local instructions.
 OUTPUT_FILE="$(mktemp)"
 trap 'rm -f "${OUTPUT_FILE}"' EXIT
 WROTE_ANYTHING=0
 
-# The rules every session using basstler's skills follows, first so none is missed.
-if [ -f "${SESSION_RULES_FILE}" ]; then
-  {
-    echo "<!-- BEGIN-SESSION-RULES -->"
-    cat "${SESSION_RULES_FILE}"
-    echo "<!-- END-SESSION-RULES -->"
-  } >> "${OUTPUT_FILE}"
-  WROTE_ANYTHING=1
-fi
-
 # SUMMARY_* lines are printed at the end; the rest are set on every path below.
-SUMMARY_NOTES="not found"
 SUMMARY_PROGRESS="not applicable (no current PR on this branch)"
 
 # Installs the package environment only where something is missing; never
@@ -225,34 +215,8 @@ else
     "$(printf '%s' "${REMOVED_ENVIRONMENTS}" | paste -s -d ' ' -)")"
 fi
 
-if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" 2>/dev/null; then
-  [ "${WROTE_ANYTHING}" = "1" ] && printf '\n' >> "${OUTPUT_FILE}"
-  cat <<HEADER >> "${OUTPUT_FILE}"
-<!--
-Personal notes, synced from '${NOTES_BRANCH}' (${NOTES_PATH}) on remote
-'${SHOWN_NOTES_REMOTE}' by session-start.sh.
-To edit: change the notes between the markers below, then run
-  "\${BASSTLER_PLUGIN_ROOT}/hooks/save-personal-notes.sh"
-to push the change back. This header and the markers are regenerated every
-session from git config/environment/default (plus a same-branch-upstream
-fallback) - editing them has no effect; only content between the markers is
-ever saved.
--->
-<!-- BEGIN-PERSONAL-NOTES -->
-HEADER
-  git show "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" >> "${OUTPUT_FILE}"
-  echo "<!-- END-PERSONAL-NOTES -->" >> "${OUTPUT_FILE}"
-  WROTE_ANYTHING=1
-  SUMMARY_NOTES="loaded from '${NOTES_BRANCH}' (${NOTES_PATH}) on '${SHOWN_NOTES_REMOTE}'"
-  # A notes repository read without being attached still refuses this session's saves.
-  if [ -n "${NOTES_ACCESS}" ]; then
-    SUMMARY_NOTES="$(printf '%s\n    %s' "${SUMMARY_NOTES}" "${NOTES_ACCESS}")"
-  fi
-fi
-
 PROGRESS_PATH="$(pr_progress_path || true)"
 if [ -n "${PROGRESS_PATH}" ]; then
-  [ "${WROTE_ANYTHING}" = "1" ] && printf '\n' >> "${OUTPUT_FILE}"
   cat <<PROGRESS_HEADER >> "${OUTPUT_FILE}"
 <!--
 PR progress for branch '${CURRENT_BRANCH_FOR_COMMENT}', from '${NOTES_BRANCH}'
@@ -375,12 +339,6 @@ PLAN_HEADER
   fi
 fi
 
-if [ "${WROTE_ANYTHING}" = "1" ]; then
-  mv "${OUTPUT_FILE}" "${CLAUDE_LOCAL_MD}"
-else
-  rm -f "${OUTPUT_FILE}"
-fi
-
 # Git identity from the notes branch, only where the clone has no local one: the
 # identity of the account this session works as (git_identity_path).
 GIT_IDENTITY_PATH="$(git_identity_path)"
@@ -416,12 +374,49 @@ if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PERSONAL_SETTINGS_PATH}" 2>/de
   fi
 fi
 
-# The playbook's session-start steps, each printing its own row. Never fatal: a runner
-# that cannot run leaves one row saying so, and one on the names the notes cite.
+# print_marked_section: standard input between the markers of the section $1.
+print_marked_section() {
+  printf '<!-- BEGIN-%s -->\n' "$1"
+  cat
+  printf '<!-- END-%s -->\n' "$1"
+}
+
+# print_local_instructions_in_shell: the session rules, the notes and the closing
+# sections, for a session whose package could not write them.
+print_local_instructions_in_shell() {
+  if [ -f "${SESSION_RULES_FILE}" ]; then
+    print_marked_section SESSION-RULES < "${SESSION_RULES_FILE}"
+    printf '\n'
+  fi
+  if personal_notes_exist; then
+    git show "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" | print_marked_section PERSONAL-NOTES
+    printf '\n'
+  fi
+  cat "${OUTPUT_FILE}"
+}
+
+# notes_rows_in_shell: the rows on the notes where the package wrote none.
+notes_rows_in_shell() {
+  if personal_notes_exist; then
+    printf "  personal notes:  loaded from '%s' (%s) on '%s'\n" \
+      "${NOTES_BRANCH}" "${NOTES_PATH}" "${SHOWN_NOTES_REMOTE}"
+  else
+    printf '  personal notes:  not found\n'
+  fi
+  printf '  cited names:     %s\n' "$(cited_names_line_not_checked "${DOCUMENT_REFERENCES_MODULE}")"
+}
+
+# The playbook's session-start steps, each printing its own row and some writing a
+# section of the local instructions. Never fatal: a runner that cannot run leaves one
+# row saying so, and the shell writes the sections.
 SESSION_START_ERRORS="$(mktemp)"
 if ! SESSION_START_ROWS="$("${BASSTLER_PYTHON}" -m "${SESSION_START_MODULE}" \
-    < /dev/null 2> "${SESSION_START_ERRORS}")"; then
-  SESSION_START_ROWS="  cited names:     $(cited_names_line_not_checked "${DOCUMENT_REFERENCES_MODULE}")
+    --closing-instructions "${OUTPUT_FILE}" < /dev/null 2> "${SESSION_START_ERRORS}")"; then
+  LOCAL_INSTRUCTIONS_IN_SHELL="$(print_local_instructions_in_shell)"
+  if [ -n "${LOCAL_INSTRUCTIONS_IN_SHELL}" ]; then
+    printf '%s\n' "${LOCAL_INSTRUCTIONS_IN_SHELL}" > "${CLAUDE_LOCAL_MD}"
+  fi
+  SESSION_START_ROWS="$(notes_rows_in_shell)
   steps:           $(session_start_steps_line_not_run \
     "$(tail -n 1 "${SESSION_START_ERRORS}")" \
     "\"\${BASSTLER_PYTHON}\" -m ${SESSION_START_MODULE}")"
@@ -439,7 +434,17 @@ ${LISTED_LINES}}"
     SESSION_START_ROWS="$(session_start_rows_not_labelled "${LISTED_LABEL}" "${SESSION_START_ROWS}")"
   done
 fi
+NOTES_ROWS="$(session_start_rows_labelled "personal notes" "${SESSION_START_ROWS}")"
+# A notes repository read without being attached still refuses this session's saves.
+if [ -n "${NOTES_ROWS}" ] && [ -n "${NOTES_ACCESS}" ] && personal_notes_exist; then
+  NOTES_ROWS="$(printf '%s\n    %s' "${NOTES_ROWS}" "${NOTES_ACCESS}")"
+fi
+if [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
+  NOTES_ROWS="${NOTES_ROWS:+${NOTES_ROWS}
+}  notes repository: ${SUMMARY_NOTES_REPOSITORY}${POINTER_CREDENTIAL_WARNING}"
+fi
 CITED_NAMES_ROW="$(session_start_rows_labelled "cited names" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "personal notes" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "cited names" "${SESSION_START_ROWS}")"
 DEFAULT_BRANCH_ROW="$(session_start_rows_labelled "default branch" "${SESSION_START_ROWS}")"
 PLUGIN_UPDATES_ROW="$(session_start_rows_labelled "plugin updates" "${SESSION_START_ROWS}")"
@@ -453,9 +458,8 @@ if [ -z "${SETUP_ROW}" ]; then
 fi
 
 cat <<SUMMARY
-session-start.sh summary:
-  personal notes:  ${SUMMARY_NOTES}${SUMMARY_NOTES_REPOSITORY:+
-  notes repository: ${SUMMARY_NOTES_REPOSITORY}${POINTER_CREDENTIAL_WARNING}}${CITED_NAMES_ROW:+
+session-start.sh summary:${NOTES_ROWS:+
+${NOTES_ROWS}}${CITED_NAMES_ROW:+
 ${CITED_NAMES_ROW}}
   local settings:  ${SUMMARY_SETTINGS}
   PR progress:     ${SUMMARY_PROGRESS}
