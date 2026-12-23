@@ -48,13 +48,14 @@ def failing_tests(*, tests: TransplantedTests, main: str) -> tuple[str, ...]:
     """
     :param tests: A commit's tests.
     :param main: The commit to run them on.
-    :return: The ids of those that fail there.
+    :return: The ids of those that fail there, or the file of those that cannot be read
+        there because they import a name the commit adds.
     """
     output = tests.run_on(commit=main, tests=tests.test_modules).output
     return tuple(
-        line.removeprefix("FAILED ").partition(" - ")[0].partition("[")[0]
+        line.partition(" ")[2].partition(" - ")[0].partition("[")[0]
         for line in output.splitlines()
-        if line.startswith("FAILED ")
+        if line.startswith(("FAILED ", "ERROR packages"))
     )
 
 

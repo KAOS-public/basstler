@@ -97,10 +97,10 @@
    "how_often": "Of 235 plain comments since 20 November, 225 are missing from the notes that hold their pull request; 7 of 20 review texts likewise.",
    "remark": "A missing capability, `release:minor`."
   },
-  "21": {
-   "goes_wrong": "The brief of a plan item says that a comment names the item but shows only the comment's first line, so not that the item was deferred, split or changed.",
-   "see_it": "Run plan.item_brief for an item that is named further down in a comment of its plan's issue.",
-   "how_often": "134 of 463 items are named in such a comment; for 126 of them the brief shows no line that names the item.",
+  "22": {
+   "goes_wrong": "A pull request whose checks all pass is shown as failing when an earlier run on the same commit was cancelled and replaced; an approved branch is then held back.",
+   "see_it": "Look at #583, #303 or #306 on the plan site: GitHub calls them clean, basstler calls them failing.",
+   "how_often": "Happening now: 3 of 134 open pull requests, and 3 of the 300 most recently updated closed ones.",
    "remark": ""
   }
  }

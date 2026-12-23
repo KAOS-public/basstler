@@ -10,6 +10,6 @@
   ],
   "expected_failure": "AssertionError: assert '`briefed-item` is deferred.' in '2026-11-03 a-maintainer: ",
   "seen": "134 of the 463 items on origin/claude/personal-notes are named in a comment on their plan's tracking issue; for 126 of those 134, none of the up to three findings the brief shows contains the item's id. By finding, 207 of 215 do not name the item, and 12 of those 215 show only the hidden post marker. Counted with a script that read every plan.yaml, fetched all comments of the 49 tracking issues with `gh api` GET (136 comments, no read failed) and reimplemented the brief's id match, newest-three limit and 80-character cut. Confirmed on one real item. Of the 139 open pull requests whose changed files I listed, none changes item_live_state.py; I did not check separately for changes to its test file.",
-  "state": "accepted",
-  "note": "fails on 1fe7a39d6"
+  "state": "thrown away",
+  "note": "e8272a4f8. The judge: the problem is real, but the change only makes sure the item's name fits into the 80 characters shown, not what the comment says about it; a link to the comment, which would lead there reliably, is still missing."
 }
