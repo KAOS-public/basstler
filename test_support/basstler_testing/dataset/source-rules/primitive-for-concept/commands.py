@@ -4,8 +4,6 @@ Functions taking plain values.
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from branch import Branch
 
 
@@ -25,17 +23,14 @@ def parse(branch: str) -> Branch:
     return Branch(branch)
 
 
-def read(
-    notes_path: str,  # violation
-) -> str:
+def announce(
+    account: str,  # violation
+    commit: str,
+    branch_name: str,
+    checkout: str,
+) -> None:
     """
-    Open the file it names.
+    Only a branch and an account have a class here, and a checkout is none of the
+    concepts looked for.
     """
-    return Path(notes_path).read_text(encoding="utf-8")
-
-
-def join(url_path: str, branch_name: str) -> str:
-    """
-    A path of an address, and a name that says it is one.
-    """
-    return url_path + branch_name
+    print(account, commit, branch_name, checkout)

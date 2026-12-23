@@ -157,7 +157,7 @@
 - Type hints are accurate: `Any` where the value genuinely is anything, never as a shortcut
 - A field, parameter or return value takes the most specific type that is correct for its meaning and every one of its uses - a `Branch`, not the `str` of its name; a `Path`, not a `str` - and a payload converts it to and from its wire form at the boundary
 - Never use a primitive where a type for the concept exists or should exist: a commit is a `GitCommit`, a pull request a `PullRequestReference`, a remote a `Remote`, a file in a repository a `PurePosixPath`. When no type models the concept yet, create one instead of passing its `str` or `int`
-- No `str`, `int` or `float` outside the tests has the name of a class of the repository, or the name and use of a `Path` (checked by `basstler code-rules check`)
+- No `str` outside the tests is named `branch`, `commit`, `repository` or `account` in a repository that has a class of that name (checked by `basstler code-rules check`)
 - When each class in a family declares the type it handles, carry that type as a bound generic parameter, not a `ClassVar`, so it is part of the signature and cannot disagree with a separate attribute: bind it in each member (`class MemberOfFamily(Family[ConcreteType])`)
 
 ## Documentation

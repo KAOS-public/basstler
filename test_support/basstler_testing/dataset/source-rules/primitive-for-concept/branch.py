@@ -27,6 +27,18 @@ class Branch:
 
 
 @dataclass(frozen=True)
+class Account:
+    """
+    Who owns a repository.
+    """
+
+    name: str
+    """
+    Its name.
+    """
+
+
+@dataclass(frozen=True)
 class Checkout:
     """
     What is checked out.

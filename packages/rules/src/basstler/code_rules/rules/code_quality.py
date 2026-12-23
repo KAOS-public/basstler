@@ -911,8 +911,8 @@ class TypeHintsRules(Section):
     )
 
     NO_PLAIN_TYPE_NAMED_AS_A_CLASS = (
-        "No `str`, `int` or `float` outside the tests has the name of a class of the "
-        "repository, or the name and use of a `Path`",
+        "No `str` outside the tests is named `branch`, `commit`, `repository` or "
+        "`account` in a repository that has a class of that name",
         (),
         PrimitiveForConceptChecker(),
     )
