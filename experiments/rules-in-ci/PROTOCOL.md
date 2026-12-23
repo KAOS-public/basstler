@@ -82,3 +82,17 @@ Before the freeze, before any fresh pull request was checked:
   it, installs the pull request's own packages, takes the rules from this branch and runs the workflow's step word for word.
 
 **Frozen at 8a9da2be9.** Every fresh pull request is checked with the code of that commit; `data/fresh.txt` lists them with base and head.
+
+Noted after the freeze; the measured code did not change:
+
+- **38, not 40.** The fresh pull requests were miscounted above; the list of numbers was right and holds 38. 5% of 38 is one pull
+  request, not two.
+- **No blind reader was asked**, since neither form reported anything on the fresh pull requests.
+- **Added: planted violations.** Because every run was silent, `measure/planted.py` adds four lines that break a rule to eight fresh
+  pull requests. Both forms found three of the four. It counts toward no success number. A line that breaks two rules is reported twice, and
+  `measure/counts.py` counts places, not reports. The planted code keeps one ruff finding, a missing return type, as it was run.
+- **A blind spot of the replay.** It takes the rules' own package from this branch, so form A cannot judge undocumented methods in that
+  package. For #591, #593 and #630, which change it, the changed Python files were also checked whole with the pull request's own
+  rules. One report came, on a line of #593's test file that #593 does not change.
+- **Not done.** A run of form A over the pull requests still open was planned as an extra and refused by the permission system. It
+  was dropped.
