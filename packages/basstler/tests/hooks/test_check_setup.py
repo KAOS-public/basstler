@@ -53,6 +53,7 @@ from basstler.setup.report import (
 import basstler_testing
 from basstler_testing.constants.environment import (
     ConfigurationVariable,
+    InterpreterVariable,
     ScrubbedEnvironmentPrefix,
 )
 from basstler_testing.constants.notes import ScratchBranch
@@ -684,11 +685,11 @@ def test_reports_which_tooling_files_the_plugin_is_missing(
     assert (
         report.results[SetupCheckName.TOOLING_FILES].status == CheckStatus.NEEDS_SETUP
     )
+    missing_file = (
+        check_setup_repository.plugin_root / SetupPrerequisiteFile.PLAN_SCHEMA
+    )
     assert (
-        BashPath(
-            path=check_setup_repository.plugin_root / SetupPrerequisiteFile.PLAN_SCHEMA
-        ).text
-        in report.results[SetupCheckName.TOOLING_FILES].detail
+        missing_file.as_posix() in report.results[SetupCheckName.TOOLING_FILES].detail
     )
     assert (
         SetupPrerequisiteFile.PLUGIN_MANIFEST
@@ -1236,9 +1237,14 @@ def test_the_command_refuses_outside_a_repository_as_the_script_does(
         },
     )
 
+    # The script names the directory as Git Bash writes it on Windows, the command by its
+    # native path.
+    refusal = by_the_script.stderr.replace(
+        BashPath(path=outside_any_repository).text, outside_any_repository.as_posix()
+    )
     assert (by_the_command.stdout, by_the_command.stderr) == (
         by_the_script.stdout,
-        by_the_script.stderr,
+        refusal,
     )
     assert by_the_command.returncode == SetupCheckExitCode.NOT_IN_REPOSITORY
 
@@ -1340,17 +1346,21 @@ def test_a_package_that_cannot_run_leaves_every_check_saying_why(
     assert all("half installed" in result.detail for result in report.results.values())
 
 
+@pytest.mark.parametrize("output_encoding", ["utf-8", "cp1252"])
 def test_what_a_package_without_the_command_prints_is_no_row(
-    check_setup_repository: ScratchRepository,
+    check_setup_repository: ScratchRepository, output_encoding: str
 ):
     """
-    A release older than the command answers this way.
+    A release older than the command answers this way, in a box drawn with the characters
+    the output's encoding has.
     """
     shutil.copytree(
         PlaybookSnippet.EMPTY, check_setup_repository.project_root, dirs_exist_ok=True
     )
 
-    report = run_check_setup(check_setup_repository)
+    report = run_check_setup(
+        check_setup_repository, **{InterpreterVariable.STREAM_ENCODING: output_encoding}
+    )
 
     del report.results[SetupCheckName.PACKAGE_DEPENDENCIES]
     assert {result.detail for result in report.results.values()} == {

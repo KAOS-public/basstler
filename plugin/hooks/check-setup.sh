@@ -81,10 +81,10 @@ read_requested_checks() {
 read_requested_checks "$@"
 
 # error_in <file>: what a failed command says went wrong, the last line with any words of
-# its error output in <file>, outside any box drawn around it, before the suggestion and
-# whatever that shows.
+# its error output in <file>, without the sides of a box drawn around it, before the
+# suggestion and whatever that shows. Windows draws the box with ASCII characters.
 error_in() {
-  tr -d '\r' < "$1" | tr '\t' ' ' | sed -e '/^Suggestion: /,$d' -e 's/ *│ *//g' | grep '[[:alpha:]]' | tail -n 1
+  tr -d '\r' < "$1" | tr '\t' ' ' | sed -e '/^Suggestion: /,$d' -e 's/^ *│ *//;s/^ *| *//' -e 's/ *│ *$//;s/ *| *$//' | grep '[[:alpha:]]' | tail -n 1
 }
 
 # %% the checks

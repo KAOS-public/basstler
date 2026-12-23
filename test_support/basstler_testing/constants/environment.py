@@ -218,6 +218,11 @@ class InterpreterVariable(StrEnum):
     Variables the Python interpreter reads when it starts.
     """
 
+    STREAM_ENCODING = "PYTHONIOENCODING"
+    """
+    The encoding an interpreter reads and writes its standard streams in.
+    """
+
     HASH_SEED = "PYTHONHASHSEED"
     """
     The seed the interpreter hashes strings with.
