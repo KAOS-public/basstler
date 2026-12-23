@@ -16,10 +16,11 @@ import pytest
 from basstler.locations import PluginLocation, ProjectLocation, WorktreeStateLocation
 from basstler.playbook.hook_event import HookEvent
 from basstler.text_file import TextFile
-from basstler_testing.constants.environment import SearchPathVariable
+from basstler_testing.constants.environment import FileMode, SearchPathVariable
 from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
 from basstler_testing.constants.paths import DatasetLocation, PersonalNotesPath
 from basstler_testing.executable_stubs import (
+    NEEDS_REFUSED_READING,
     NEEDS_STUB_AHEAD_OF_GIT_TOOLS,
     ExecutableStubDirectory,
 )
@@ -58,6 +59,7 @@ def session_repository(scratch_repository: ScratchRepository) -> ScratchReposito
         PluginLocation.SESSION_START_SCRIPT.name,
         PluginLocation.SESSION_RULES.name,
         PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name,
+        PluginLocation.PULL_REQUEST_PROGRESS_SAVING_SCRIPT.name,
     )
     scratch_repository.install_package()
     scratch_repository.install_package_environment()
@@ -126,6 +128,31 @@ def written_into(section: ClaudeLocalSection) -> Callable[[str], str]:
     return lambda text: text.replace(closing, f"{EDIT}{closing}")
 
 
+def write_into(repository: ScratchRepository, section: ClaudeLocalSection) -> None:
+    """
+    Write :data:`EDIT` as the last line of a section of CLAUDE.local.md.
+    """
+    instructions = TextFile(path=local_instructions(repository))
+    instructions.write(text=written_into(section)(instructions.read()))
+
+
+def save(repository: ScratchRepository, saving_script: PluginLocation) -> None:
+    """
+    :param saving_script: The hook script saving the edited section.
+    """
+    result = repository.run_hook_script(script_name=saving_script.name)
+    assert result.returncode == 0, result.stderr
+
+
+def change_notes_in_another_session(repository: ScratchRepository) -> None:
+    """
+    Save other notes to the notes branch, as a session in another clone does.
+    """
+    repository.update_notes_branch_file(
+        relative_path=ProjectLocation.PERSONAL_NOTES_DOCUMENT, content="- another\n"
+    )
+
+
 # %% edits that may not be saved
 
 
@@ -168,6 +195,24 @@ def test_a_copy_of_an_edited_file_is_kept_and_named(
     assert summary_value(output, SummaryLine.UNSAVED_EDITS) == summary_message(
         SummaryMessage.LOCAL_INSTRUCTIONS_COPIED, copy
     )
+
+
+def test_an_unsaved_section_is_copied_though_the_other_was_saved(
+    session_repository: ScratchRepository,
+):
+    """
+    Saving the notes saves no progress.
+    """
+    start_session(session_repository)
+    write_into(session_repository, ClaudeLocalSection.PERSONAL_NOTES)
+    write_into(session_repository, ClaudeLocalSection.PULL_REQUEST_PROGRESS)
+    edited = TextFile(path=local_instructions(session_repository)).read()
+    save(session_repository, PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT)
+
+    start_session(session_repository)
+
+    (copy,) = kept_copies(session_repository)
+    assert TextFile(path=copy).read() == edited
 
 
 def test_a_file_no_session_start_wrote_is_copied(session_repository: ScratchRepository):
@@ -279,6 +324,47 @@ def test_a_file_that_cannot_be_copied_is_left_as_it_is(
     assert line == summary_message(SummaryMessage.LOCAL_INSTRUCTIONS_NOT_REPLACED, copy)
 
 
+@NEEDS_STUB_AHEAD_OF_GIT_TOOLS
+def test_no_file_stays_of_a_copy_that_failed(
+    session_repository: ScratchRepository, stub_bin: ExecutableStubDirectory
+):
+    """
+    It would count as one of the copies kept, and push out a real one.
+    """
+    TextFile(path=local_instructions(session_repository)).write(text=EDIT)
+    stub_bin.install(executable_name="cp", stub_name="copy_on_full_disk")
+
+    start_session(
+        session_repository,
+        **{
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path()
+        },
+    )
+
+    assert kept_copies(session_repository) == []
+    assert TextFile(path=local_instructions(session_repository)).read() == EDIT
+
+
+@NEEDS_REFUSED_READING
+def test_a_file_the_session_may_not_read_is_left_and_the_permission_named(
+    session_repository: ScratchRepository,
+):
+    """
+    No place to copy it to would help.
+    """
+    path = local_instructions(session_repository)
+    TextFile(path=path).write(text=EDIT)
+    path.chmod(FileMode.UNREADABLE)
+
+    output = start_session(session_repository)
+
+    path.chmod(FileMode.EXECUTABLE)
+    assert TextFile(path=path).read() == EDIT
+    assert summary_value(output, SummaryLine.UNSAVED_EDITS) == summary_message(
+        SummaryMessage.LOCAL_INSTRUCTIONS_NOT_READABLE
+    )
+
+
 # %% a start that cannot keep its records
 
 
@@ -344,6 +430,30 @@ def test_a_directory_in_place_of_the_file_does_not_stop_the_start(
     assert kept_copies(session_repository) == []
 
 
+def test_copies_made_without_a_record_push_out_none(
+    session_repository: ScratchRepository,
+):
+    """
+    A start that finds no record copies a file nobody edited too.
+    """
+    TextFile(path=local_instructions(session_repository)).write(text=EDIT)
+    in_the_way = state_path(
+        session_repository, WorktreeStateLocation.WRITTEN_LOCAL_INSTRUCTIONS_HASH
+    )
+    in_the_way.mkdir(parents=True)
+    start_session(session_repository)
+    (edited,) = kept_copies(session_repository)
+    for day in range(1, KEPT_COPIES):
+        shutil.copy(edited, edited.with_name(f"299901{day:02}T000000Z-0123456789ab.md"))
+    change_notes_in_another_session(session_repository)
+
+    start_session(session_repository)
+
+    copies = kept_copies(session_repository)
+    assert len(copies) == KEPT_COPIES + 1
+    assert edited in copies
+
+
 # %% nothing that could be lost
 
 
@@ -397,6 +507,51 @@ def test_no_copy_is_kept_of_an_edit_that_was_saved(
 
     assert saving.returncode == 0, saving.stderr
     assert TextFile(path=path).read() == edited
+    assert kept_copies(session_repository) == []
+
+
+@pytest.mark.parametrize(
+    ("section", "saving_script"),
+    [
+        (
+            ClaudeLocalSection.PERSONAL_NOTES,
+            PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT,
+        ),
+        (
+            ClaudeLocalSection.PULL_REQUEST_PROGRESS,
+            PluginLocation.PULL_REQUEST_PROGRESS_SAVING_SCRIPT,
+        ),
+    ],
+)
+def test_no_copy_is_kept_of_a_saved_edit_when_another_session_saves_after_it(
+    session_repository: ScratchRepository,
+    section: ClaudeLocalSection,
+    saving_script: PluginLocation,
+):
+    """
+    The next start then writes another file than the one the edit was saved from.
+    """
+    start_session(session_repository)
+    write_into(session_repository, section)
+    save(session_repository, saving_script)
+    change_notes_in_another_session(session_repository)
+
+    start_session(session_repository)
+
+    assert kept_copies(session_repository) == []
+
+
+def test_no_copy_is_kept_of_the_progress_of_a_branch_left_since(
+    session_repository: ScratchRepository,
+):
+    """
+    The file still holds the progress read for the branch checked out before.
+    """
+    start_session(session_repository)
+    session_repository.run_git("switch", "--quiet", "--create", "another-branch")
+
+    start_session(session_repository)
+
     assert kept_copies(session_repository) == []
 
 

@@ -64,6 +64,16 @@ NEEDS_EXECUTABLE_BIT = pytest.mark.skipif(
 Skips a test that sets a file's executable bit and reads it back from the disk.
 """
 
+# %% where permissions refuse nothing
+
+NEEDS_REFUSED_READING = pytest.mark.skipif(
+    sys.platform == "win32" or os.geteuid() == 0,
+    reason="Windows files carry no read permission bit, and root may read every file",
+)
+"""
+Skips a test of a file its permissions keep from being read, where none do.
+"""
+
 # %% stub directories
 
 

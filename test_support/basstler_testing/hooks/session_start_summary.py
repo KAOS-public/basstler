@@ -256,6 +256,12 @@ class SummaryMessage(StrEnum):
     left in place.
     """
 
+    LOCAL_INSTRUCTIONS_NOT_READABLE = "unsaved_edits_line_not_readable"
+    """
+    The session has no permission to read the old CLAUDE.local.md, so it was left in
+    place.
+    """
+
     LOCAL_INSTRUCTIONS_NOT_RECORDED = "unsaved_edits_line_not_recorded"
     """
     The hash of the CLAUDE.local.md just written could not be recorded.

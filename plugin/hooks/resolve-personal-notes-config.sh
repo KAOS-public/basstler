@@ -333,10 +333,14 @@ replace_local_instructions_section() {
   rm -f "${replaced}"
 }
 
+# READ_NOTES_REFERENCES: the refs of what this worktree last read or saved of the notes
+# branch, one per path.
+READ_NOTES_REFERENCES="refs/worktree/basstler/read-notes/"
+
 # read_notes_reference <path>: prints the ref whose blob is the text of the notes branch's
 # <path> this worktree last read or saved. Hashed, since not every path is a ref name.
 read_notes_reference() {
-  printf 'refs/worktree/basstler/read-notes/%s\n' \
+  printf '%s%s\n' "${READ_NOTES_REFERENCES}" \
     "$(printf '%s' "${NOTES_BRANCH}:$1" | git hash-object --stdin)"
 }
 

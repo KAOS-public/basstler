@@ -284,7 +284,8 @@ class WorktreeStateLocation(PathEnumeration):
         RepositoryStateLocation.DIRECTORY / "written-local-instructions-hash"
     )
     """
-    The hash of the ``CLAUDE.local.md`` the last session start wrote.
+    The hash of the ``CLAUDE.local.md`` the last session start wrote, without the text of
+    its notes and progress sections.
     """
 
     UNSAVED_LOCAL_INSTRUCTIONS = (
