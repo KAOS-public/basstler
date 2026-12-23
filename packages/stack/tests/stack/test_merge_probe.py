@@ -8,14 +8,18 @@ from __future__ import annotations
 import json
 import subprocess
 
+import pytest
+
 import basstler.stack.__main__
 from basstler.exit_codes import StackExitCode
 from basstler.stack.__main__ import Command, CommandOption
-from basstler.stack.report import MergeVerdict
+from basstler.stack.model import PullRequest
+from basstler.stack.report import MergeVerdict, StackReport
 
 from basstler_testing.constants.stack import RemoteName, StackBranch
 from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.script_runner import PythonModuleRunner
+from .dataset import StackRepository, build
 
 # %% running the probe
 
@@ -244,3 +248,83 @@ def test_without_a_named_upstream_the_base_is_read_from_the_given_remote(
     )
 
     assert report["base_location"] == RemoteName.ORIGIN
+
+
+# %% the probe of a whole stack
+
+
+@pytest.mark.parametrize("conflicts", [True, False], ids=["conflicting", "clean"])
+def test_the_stack_check_names_each_branch_with_its_verdict(
+    fork_checkout: ForkCheckout,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    conflicts: bool,
+):
+    """
+    A branch beside the feature that was never pushed is unknown, whatever the feature's
+    own verdict is.
+    """
+    if conflicts:
+        conflicting_feature(fork_checkout)
+    else:
+        fork_checkout.branch_from(
+            name=StackBranch.FEATURE, start_point=StackBranch.BASE
+        )
+    monkeypatch.chdir(fork_checkout.project_root)
+    stack = build(
+        [
+            PullRequest(
+                number=number,
+                head=branch,
+                base=StackBranch.BASE,
+                draft=True,
+                head_repository=StackRepository.FORK.value.full_name,
+            )
+            for number, branch in enumerate(
+                (StackBranch.FEATURE, StackBranch.PARSER), start=1
+            )
+        ]
+    )
+
+    StackReport(stack=stack).print_check()
+
+    verdicts = {
+        line.split()[0]: line.split()[1]
+        for line in capsys.readouterr().out.splitlines()
+        if line.startswith("  ")
+    }
+    assert verdicts == {
+        StackBranch.FEATURE: (
+            MergeVerdict.CONFLICTS if conflicts else MergeVerdict.CLEAN
+        ),
+        StackBranch.PARSER: MergeVerdict.UNKNOWN,
+    }
+
+
+def test_the_stack_check_names_a_parent_that_is_missing(
+    fork_checkout: ForkCheckout,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    The verdict is unknown, and says which reference to look for.
+    """
+    fork_checkout.branch_from(name=StackBranch.CHILD, start_point=StackBranch.BASE)
+    monkeypatch.chdir(fork_checkout.project_root)
+    stack = build(
+        [
+            PullRequest(
+                number=1,
+                head=StackBranch.CHILD,
+                base=StackBranch.PARENT,
+                draft=True,
+                head_repository=StackRepository.FORK.value.full_name,
+            )
+        ]
+    )
+
+    StackReport(stack=stack).print_check()
+
+    line = capsys.readouterr().out.splitlines()[-1]
+    assert line.split()[:2] == [StackBranch.CHILD, MergeVerdict.UNKNOWN]
+    assert stack.configuration.reference_on_fork(name=StackBranch.PARENT) in line
