@@ -143,3 +143,14 @@ the start of its stack, which pull requests below does the own change need *by n
 when it adds a file that the own change goes on to change, or declares a definition, file or test helper that the own
 change newly uses and the start of the stack lacks. The rest of the chain is then held only by neighbouring text.
 What is only held by text is not proven to stand alone; it is where somebody could redo the change by hand.
+
+**23 December 2026, 11:33 UTC: the rules of step 2 are frozen, unchanged since commit e6d7398d.** They were
+settled on three replayed past pull requests, all that git applies cleanly in that half: #538 and #544 are
+proven alone, as step 2 said, and #434 fails a test although step 2 found nothing missing. It needs a value the one below it
+changed (the repository's new address), and no name says so. The rule "git applies it cleanly" is right in
+the same two, so step 2 has added nothing yet. No rule was added for one case. An earlier proof of #434 and #544 that
+"passed" had run no test at all, because two suites cannot be loaded in one run; that was a fault of the proof,
+found by counting the tests, and is fixed.
+
+"But for a small part" was computed for the even half: none of the 23, on `main` or at the start of the stack.
+No result of the odd half has been read, except step 1 and step 2 on `main` as said above.
