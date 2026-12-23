@@ -11,6 +11,7 @@ import os
 import subprocess
 import sys
 from dataclasses import replace
+from importlib.metadata import entry_points
 
 import pytest
 
@@ -32,6 +33,7 @@ from basstler.playbook.built_in_skill import (
     ReviewEffort,
     ReviewEffortBounds,
 )
+from basstler.playbook.contribution import ContributionEntryPointGroup
 from basstler.playbook.playbook import DefaultPlaybook
 from basstler.playbook.turn_end import (
     ContinuedTurn,
@@ -43,6 +45,7 @@ from basstler.review_triage.stop_hook import MarkViewedStep
 
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.constants.paths import DatasetLocation, PlaybookSnippet
+from basstler_testing.imported_modules import ImportListingRunner, imported_modules
 from basstler_testing.plugin_hooks import ending_turn
 from basstler_testing.scratch_repository import ScratchRepository
 from .bootstrap_scenario import (
@@ -254,6 +257,33 @@ def test_the_stop_hook_run_as_its_module_asks_for_the_review(
         json.loads(completed.stdout)
         == ContinuedTurn(reason=owed.review_request).to_json()
     )
+
+
+def test_the_stop_hook_imports_neither_a_contribution_nor_a_step_it_does_not_run(
+    opened_repository: ScratchRepository,
+):
+    """
+    A turn kept going by the review never loads the commands and skills the
+    distributions contribute, nor the module of the step held back.
+    """
+    finish_work(opened_repository)
+
+    imported = imported_modules(
+        ImportListingRunner(
+            project_root=opened_repository.project_root,
+            module_name=basstler.playbook.turn_end.__spec__.name,
+            standard_input=TextFile(
+                path=DatasetLocation.TURN_AWAITING_NO_SUBAGENT
+            ).read(),
+        ).run()
+    )
+
+    contributions = {
+        entry.module
+        for entry in entry_points(group=ContributionEntryPointGroup.CONTRIBUTIONS)
+    }
+    assert KickoffReviewStep.__module__ in imported
+    assert imported & (contributions | {MarkViewedStep.__module__}) == set()
 
 
 def turn_with_transcript(transcript: DatasetLocation) -> EndingTurn:
@@ -682,5 +712,5 @@ def test_the_review_is_asked_for_before_the_pushed_work_is_marked_viewed():
     """
     The default playbook ends a turn with the kickoff's review before the triage.
     """
-    steps = TurnEnd(playbook=DefaultPlaybook()).ordered_steps
+    steps = list(TurnEnd(playbook=DefaultPlaybook()).ordered_steps)
     assert steps.index(KickoffReviewStep()) < steps.index(MarkViewedStep())

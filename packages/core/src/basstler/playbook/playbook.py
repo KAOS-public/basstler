@@ -4,21 +4,23 @@ The components a project runs basstler with, and where a project declares its ow
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 
 from basstler.locations import ProjectLocation
 from basstler.playbook.component import PlaybookComponent
-from basstler.playbook.contribution import PackageContribution
+from basstler.playbook.contribution import PackageContribution, RegisteredHookSteps
 from basstler.playbook.exceptions import ComponentNotInPlaybook, PlaybookNotDeclared
+from basstler.playbook.hook_step import HookStep, HookStepGroup, HookStepSource
 from basstler.python_source_file import PythonSourceFile
 
 # %% playbooks
 
 
 @dataclass(frozen=True, kw_only=True)
-class Playbook:
+class Playbook(HookStepSource):
     """
     The components a project runs basstler with, in order.
     """
@@ -62,6 +64,11 @@ class Playbook:
         return tuple(
             component for component in self.components if isinstance(component, kind)
         )
+
+    def steps_in_group[StepType: HookStep](
+        self, *, kind: type[StepType], group: HookStepGroup
+    ) -> Iterator[StepType]:
+        return (step for step in self.components_of(kind=kind) if step.group is group)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -110,6 +117,14 @@ class PlaybookFile:
         Where the module is, whether or not it exists.
         """
         return self.project_root / ProjectLocation.PLAYBOOK
+
+    def hook_steps(self) -> HookStepSource:
+        """
+        :return: What the project's hooks read their steps from, holding the same steps
+            as :meth:`read` in the same order; without a playbook module, a step's own
+            module is imported only once it is its turn.
+        """
+        return self.read() if self.path.is_file() else RegisteredHookSteps()
 
     def read(self) -> Playbook:
         """

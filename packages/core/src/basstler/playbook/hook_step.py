@@ -1,10 +1,11 @@
 """
-The steps a hook runs, and the moments they run at.
+The steps a hook runs, and where a hook reads them from.
 """
 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -47,4 +48,20 @@ class HookStep(PlaybookComponent, ABC):
     def group(cls) -> HookStepGroup:
         """
         The moment the step runs at.
+        """
+
+
+class HookStepSource(ABC):
+    """
+    What a hook reads its steps from.
+    """
+
+    @abstractmethod
+    def steps_in_group[StepType: HookStep](
+        self, *, kind: type[StepType], group: HookStepGroup
+    ) -> Iterator[StepType]:
+        """
+        :param kind: The kind of step the hook runs.
+        :param group: The moment to list the steps of.
+        :return: The steps of that moment, in the order they run.
         """
