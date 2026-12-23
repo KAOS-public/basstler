@@ -265,6 +265,29 @@ fetch_personal_notes_branch() {
   return 1
 }
 
+# report_no_notes_branch: says why fetch_personal_notes_branch just failed, and what to
+# do about it, on standard error. The branch is only said not to exist where every remote
+# tried answers that it has none; a remote name this clone does not configure has none.
+report_no_notes_branch() {
+  local remote git_answer status
+  for remote in "${NOTES_REMOTE}" "$(current_branch_upstream_remote)"; do
+    [ -n "$(remote_url "${remote}")" ] || continue
+    status=0
+    git_answer="$(git ls-remote --exit-code "${remote}" "refs/heads/${NOTES_BRANCH}" 2>&1 >/dev/null)" \
+      || status=$?
+    # What --exit-code answers where the remote was read and has no such branch.
+    [ "${status}" -ne 2 ] || continue
+    {
+      echo "Branch '${NOTES_BRANCH}' could not be read from '${remote}', so whether it exists is not known."
+      [ -z "${git_answer}" ] || printf '%s\n' "${git_answer}"
+      echo "Check the connection and that this session may read the repository, then re-run this script."
+    } | text_without_credentials >&2
+    return 0
+  done
+  echo "Branch '${NOTES_BRANCH}' doesn't exist yet (tried: ${ATTEMPTED_NOTES_REMOTES})." >&2
+  echo "Run ./create-personal-notes-branch.sh first, then re-run this script." >&2
+}
+
 # commit_personal_notes <worktree> <message>: commits what is staged in a notes
 # branch worktree. The project's commit hooks do not run: the notes branch carries
 # none of the files they check.
