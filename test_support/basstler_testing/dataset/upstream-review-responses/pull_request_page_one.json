@@ -9,7 +9,7 @@
           {
             "commit": {
               "statusCheckRollup": {
-                "state": "FAILURE",
+                "state": "PENDING",
                 "contexts": {
                   "pageInfo": {"hasNextPage": true, "endCursor": "CHECKS_CURSOR_PAGE_ONE"},
                   "nodes": [
