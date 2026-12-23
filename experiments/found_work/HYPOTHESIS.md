@@ -157,11 +157,14 @@ alone, which was proven and which the readers see, is in `data/patches/`.
   by its tokens; H6 was not seen. The loop does not meet the rule set above against the
   rival, because of its cost. `REPORT.md` has the numbers, `measure.py` recomputes them.
 - This clone held only the latest history. So the accept check took 41 old open pull requests
-  for ones without a shared history and left them out, saying so each time. All kept
-  changes and the rival's were checked again on the full history (`check_in_work.py`,
-  `data/loop_checks.json`, `data/rival_checks.json`). For the same reason record 12's remark
-  that main's history was rewritten is wrong: the clone was cut off there. `LOOP.md` stays as
-  it was run; whoever runs it needs a full clone.
+  for ones without a shared history and left them out, saying so each time. The
+  rounds' kept changes and the rival's were checked again on the full history (`check_in_work.py`,
+  `data/loop_checks.json`, `data/rival_checks.json`): the loop's and the rival's first two
+  against every open pull request, the rival's other nine, for lack of time, only against
+  the 41 left out before. None of the 41 repairs any of them. The seven
+  repairs of known bugs and round 10's finding were not checked again. For the same reason
+  record 12's remark that main's history was rewritten is wrong: the clone was cut off
+  there. `LOOP.md` stays as it was run; whoever runs it needs a full clone.
 - The real pull requests in the readers' list are drawn from the full history.
 - Both readers would not merge record 18's change: it took a save for good when the whole
   plan was missing. That was true and is repaired in a commit of its own, after the

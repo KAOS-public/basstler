@@ -1,0 +1,33 @@
+known: 7 changes
+  both would merge 7 of 7 = 100% (95% interval 65% to 100%)
+  called real by both 7 of 7 = 100% (95% interval 65% to 100%)
+  mean worth 2.00
+  mean lines 134
+loop: 11 changes
+  both would merge 10 of 11 = 91% (95% interval 62% to 98%)
+  called real by both 11 of 11 = 100% (95% interval 74% to 100%)
+  mean worth 2.27
+  mean lines 236
+rival: 11 changes
+  both would merge 11 of 11 = 100% (95% interval 74% to 100%)
+  called real by both 11 of 11 = 100% (95% interval 74% to 100%)
+  mean worth 1.73
+  mean lines 79
+real: 11 changes
+  both would merge 7 of 11 = 64% (95% interval 35% to 85%)
+  called real by both 10 of 11 = 91% (95% interval 62% to 98%)
+  mean worth 1.95
+  mean lines 232
+readers agree on merging: 39 of 40 = 98% (95% interval 87% to 100%)
+rounds: 12 kept: 11
+states: ['kept', 'kept', 'kept', 'kept', 'kept', 'kept', 'kept', 'kept', 'kept', 'thrown away', 'kept', 'kept']
+wasted: 0 of 12 = 0% (95% interval 0% to 24%)
+first half: 6 kept, mean worth 2.33, mean lines 242, both would merge 6 of 6 = 100% (95% interval 61% to 100%)
+second half: 5 kept, mean worth 2.20, mean lines 229, both would merge 4 of 5 = 80% (95% interval 38% to 96%)
+defect: 7 kept, mean worth 2.36, mean lines 159, both would merge 6 of 7 = 86% (95% interval 49% to 97%)
+capability: 4 kept, mean worth 2.12, mean lines 371, both would merge 4 of 4 = 100% (95% interval 51% to 100%)
+rival, already in work: 2 of 11 = 18% (95% interval 5% to 48%)
+rival, wasted: 2 of 11 = 18% (95% interval 5% to 48%)
+known: 1,085,230 tokens, 68 minutes; for each change 155,033 tokens and 9.8 minutes; for each both would merge 155,033 tokens
+loop: 5,190,882 tokens, 197 minutes; for each change 471,898 tokens and 17.9 minutes; for each both would merge 519,088 tokens
+rival: 810,693 tokens, 27 minutes; for each change 73,699 tokens and 2.4 minutes; for each both would merge 73,699 tokens
