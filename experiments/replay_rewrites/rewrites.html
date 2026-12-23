@@ -15,6 +15,7 @@ header, main, footer { max-width: 60rem; margin: 0 auto; padding: 0 1.25rem; }
 header { padding-top: 3.5rem; }
 h1 { font-size: clamp(1.7rem, 5vw, 2.6rem); line-height: 1.15; margin: 0 0 1.5rem; max-width: 46rem; }
 h2 { margin: 3rem 0 .5rem; font-size: 1.4rem; }
+h3 { margin: 1.75rem 0 0; font-size: 1.05rem; }
 p { max-width: 42rem; margin: .5rem 0; }
 a { color: inherit; }
 .bar { display: flex; height: 1rem; gap: 2px; }
@@ -22,8 +23,8 @@ a { color: inherit; }
 .left { background: var(--left); }
 .spared { background: var(--spared); }
 .anyway { background: var(--anyway); }
-.pair { display: grid; grid-template-columns: 9.5rem 1fr 3.5rem; gap: .5rem .75rem; align-items: center; margin: 1.5rem 0; font-size: 1.15rem; }
-.pair .bar { height: 2rem; }
+.pair { display: grid; grid-template-columns: 9.5rem 1fr 3.5rem; gap: .5rem .75rem; align-items: center; margin: .6rem 0 1.25rem; font-size: 1.15rem; }
+.pair .bar { height: 1.5rem; }
 .pair b { text-align: right; }
 .rows { list-style: none; margin: 1.25rem 0 0; padding: 0; }
 .rows li { border-top: 1px solid var(--line); padding: .6rem 0; display: grid; grid-template-columns: minmax(0, 1fr) 16rem 6.5rem; gap: .25rem 1rem; align-items: center; }
@@ -44,12 +45,20 @@ footer { margin: 3rem auto; color: var(--soft); font-size: .95rem; }
 </head>
 <body>
 <header>
-<h1>One rewrite of main cost the open pull requests 690 conflicting files. Repeating it on them leaves 172.</h1>
-<div class="pair" role="img" aria-label="690 files when merged, 172 when the rewrite is repeated">
-<span>Merging it</span><div class="bar"><i class="left" style="width: 100%"></i></div><b>690</b>
-<span>Repeating it</span><div class="bar"><i class="left" style="width: 24.9%"></i></div><b>172</b>
+<h1>A program cannot bring the open pull requests up to date. Give each one worth keeping to an agent.</h1>
+<p><a href="https://github.com/KAOS-public/basstler/pull/523">#523</a> made every method take its arguments by name, and files began to conflict in 64 open pull requests. A program that repeats it on them leaves fewer such files, but stops at any other conflict that comes first.</p>
+<h3>Files in conflict in the 19 pull requests it reaches</h3>
+<div class="pair" role="img" aria-label="106 files when merged, 21 when the rewrite is repeated">
+<span>Merging it</span><div class="bar"><i class="left" style="width: 18.2%"></i></div><b>106</b>
+<span>Repeating it</span><div class="bar"><i class="left" style="width: 3.6%"></i></div><b>21</b>
 </div>
-<p>The rewrite is <a href="https://github.com/KAOS-public/basstler/pull/523">#523</a>, which made every method take its arguments by name. It touched 64 of the 82 pull requests that conflict with main. Most of them conflict with other work too, so this saves files, not whole pull requests: only <a href="https://github.com/KAOS-public/basstler/pull/455">#455</a> and <a href="https://github.com/KAOS-public/basstler/pull/496">#496</a> end up to date with the tests of what they touch passing.</p>
+<h3>In the other 45, only once somebody has resolved every earlier conflict</h3>
+<div class="pair" role="img" aria-label="584 files when merged, 151 when the rewrite is repeated">
+<span>Merging it</span><div class="bar"><i class="anyway" style="width: 100.0%"></i></div><b>584</b>
+<span>Repeating it</span><div class="bar"><i class="anyway" style="width: 25.9%"></i></div><b>151</b>
+</div>
+<p><strong>No conflict does not mean done.</strong> In <a href="https://github.com/KAOS-public/basstler/pull/487">#487</a> the program itself is unsure of 6 of the 11 files it spares. Only <a href="https://github.com/KAOS-public/basstler/pull/455">#455</a> and <a href="https://github.com/KAOS-public/basstler/pull/496">#496</a> end up to date with the tests of what they touch passing.</p>
+<p><strong>An agent finished the one tried so far.</strong> It brought <a href="https://github.com/KAOS-public/basstler/pull/464">#464</a>, where the program stops with 3 files left, up to date in 18 minutes, with the tests run on it passing.</p>
 </header>
 <main>
 <h2>Which changes of main made files conflict</h2>
@@ -71,8 +80,8 @@ footer { margin: 3rem auto; color: var(--soft); font-size: .95rem; }
 <p class="key"><span><i class="left"></i>changed 100 files or more</span><span><i class="anyway"></i>an ordinary change</span></p>
 
 <h2>Each pull request, before and after</h2>
-<p>The files that conflict once #523 is merged, and what repeating it does to them.</p>
-<p class="key"><span><i class="spared"></i>gone when it is repeated</span><span><i class="left"></i>still left from it</span><span><i class="anyway"></i>conflicted before it</span></p>
+<p>The files that conflict once #523 is merged, and what repeating it does to them once every earlier conflict is resolved.</p>
+<p class="key"><span><i class="spared"></i>no conflict when it is repeated</span><span><i class="left"></i>still left from it</span><span><i class="anyway"></i>conflicted before it</span></p>
 <ol class="rows">
 <li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/238">#238</a></strong>Experiments package: compare receiver inference with mypy, pyright and Pyrefly</span><div class="bar"><i class="spared" style="width: 25.0%"></i><i class="left" style="width: 7.8%"></i><i class="anyway" style="width: 18.8%"></i></div><span class="count">33 &rarr; 17</span></li>
 <li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/299">#299</a></strong>Review triage: one branch with every open triage pull request, on main</span><div class="bar"><i class="spared" style="width: 25.0%"></i><i class="left" style="width: 10.9%"></i><i class="anyway" style="width: 39.1%"></i></div><span class="count">48 &rarr; 32</span></li>

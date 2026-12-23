@@ -137,3 +137,16 @@ that added them have the right ones, about 12:14 and 12:18 UTC.
   a test. H2 is judged on the first run; the run after the repair is reported beside it.
 - How many files repeating #523 spares was not among the hypotheses. It was measured afterwards,
   because whole pull requests hardly ever come through, and is to be read as a finding to test again.
+
+**23 December, 14:15 UTC, corrected after a judge, a fresh reader and a fresh agent.** The report's
+advice is turned round: the program is not to be used once either, and mergiraf is not worth a trial.
+
+- The 690 files left as 172 were measured by stepping straight to #523. The command goes through
+  main's earlier commits first and reaches #523 in 19 of the 64 pull requests: 106 files, 21 left. For
+  the other 45, 584 and 151, somebody must first resolve every earlier conflict.
+- A file spared a conflict is not a finished one: in #487, #301 and #495 the program lists places it
+  was not sure of in 6 of 11, 6 of 12 and 6 of 16 of them.
+- mergiraf's #617 was counted as good because the hook tests had not been run on it. One of main's
+  fails there: both sides had added the same check, and the result keeps both.
+- The rival left open above, a fresh agent, brought #464 up to date in 18 minutes with the tests run on
+  it passing. The program stops there. A second one, on #383, is still running.

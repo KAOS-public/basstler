@@ -1,127 +1,107 @@
 # Repeating main's rewrites on open pull requests
 
-**Do not land this. Use it once, now: the pull requests still behind #523 are spared three of
-four files it made conflict. After that, land a rewrite of main by itself, made by a program,
-and run that program on the open branches the same day.**
+**Drop the program, and do not use it once either. Give each pull request you want to keep to an
+agent of its own, and run the tests at the end. For the next mechanical rewrite of main, land the
+program that makes it first, and run it over the open branches the same day.**
 
-`rewrites.html` shows it: what each change of main cost, and each pull request before and after.
+`rewrites.html` shows it in pictures.
 
-## The problem
+## The problem and the idea
 
-On 23 December 122 pull requests were open and 82 of them conflicted with `main`. Some of that is
-nobody's disagreement. #523 changed 813 files so that every method takes its arguments by name; each
-open branch still held the old spelling.
+On 23 December 82 of 122 open pull requests conflicted with `main`. The change that cost most was
+#523: it made every method take its arguments by name, and each open branch still held the old
+spelling. The idea was not to merge that, but to run the same rewrite on the branch with a program and
+join the two there. The program names the arguments at each call; where it cannot tell, it changes
+nothing and says so.
 
-## The idea
+## What came of it
 
-Do not merge into the result of such a rewrite. Merge the branch with `main` from just before it,
-run the same rewrite on the branch, and join the two there. The program written for this repeats
-#523: it makes parameters keyword-only, names the arguments at each call and applies the renames.
-Where it cannot tell, it changes nothing and says so.
+Files that began to conflict with #523:
 
-## Try it
+| Pull requests | Merging #523 | Repeating it |
+|---|---|---|
+| 19 the command brings as far as #523 | 106 | 21 |
+| 45 it does not: an earlier conflict stops it | 584 | 151 |
+| all 64 | 690 | 172 |
 
-It works in a clone of its own and pushes nothing. About 25 seconds:
+**The second row is not on offer.** It holds only once somebody has resolved every earlier conflict of
+these 45; in #383, for one, the command stops at #404. The 690 are 61 different files, counted once
+for each pull request.
 
-    .venv/bin/python experiments/replay_rewrites/replay.py refs/pull/496/head /tmp/refreshed-496
+**No conflict does not mean done.** The program itself lists places it was not sure of in 6 of the 11
+files it spared in #487, 6 of 12 in #301 and 6 of 16 in #495. Only #455 and #496 end up to date with
+the tests of the packages they touch passing. #456 and #457 fail 4 and 7 tests, and #466, taken as far
+as it came, 12.
 
-It says what it stepped across, where it could not tell, where it stopped and which files are left
-for you. Two finished results are pushed as proof: `experiment/refreshed-496`, and
-`experiment/refreshed-455`, which also needed the merge driver described below.
-
-## The result against the numbers written first
-
-"Test half" is the half of the pull requests the method was not settled on. Pull requests opened on
-one another form a *family* and are not independent.
-
-| | Written first | Measured | |
-|---|---|---|---|
-| H0 | A rewrite is the first thing most of them conflict with | 19 of 82, all #523 | refuted |
-| H1 | 40 % come through with nothing left | test half: 0 of 62. Settling half: 1 of 18, or 4 with the merge driver below | refuted |
-| H2 | None of those is wrong | 2 of 4 wrong as first run (#456, #457) | refuted |
-| H3 | Twice as many as the best rival | rival 3 of 62, this 0 | refuted |
-| H4 | The program gives 60 % of the rewritten files exactly | 408 of 775 (53 %); 623 (80 %) apart from docstrings | refuted |
-
-**Why so few come through.** Nearly every pull request also conflicts with ordinary changes, before
-or after #523. Of the 11 in the test half that #523 alone stopped, 3 got past it and stopped at the
-next change, #614. The other 8 stop because #523 also held changes made by hand (new exceptions, a
-moved import), which no program repeats.
-
-**What was wrong.** In #456 and #457 one class was given another's argument name, silently; that
-is repaired, with a test. What remains: in the same two, `held.write(...)` still
-passes its argument by position, and 4 and 7 tests fail. The command names that place as one it
-could not tell, so nothing is hidden, but a person has to fix it. #455 and #496 pass every test of
-the packages they touch.
-
-#466, taken as far as it came, just before #614, fails 12 of its own tests: 6 at a place the
-command lists, 3 in a test data file it skips without a word, and 3 from an ordinary change of main
-that any merge would have broken it with. **A file without a conflict is not yet a right file.**
-
-**What it does save: files.** This was not a hypothesis; it was measured afterwards on every
-pull request behind #523.
-
-| Files that began to conflict with #523 | |
-|---|---|
-| merging it | 690, in 64 pull requests |
-| merging it with mergiraf | 605, in 54 pull requests |
-| repeating it | 172 |
-
-On the test half alone it is 597 merged and 154 repeated. Pull requests opened on one another share
-files, so one file is counted several times; the share is what carries over. In 7 other pull
-requests repeating leaves one file more than merging. The page's list of main's changes says 699 for
-#523: that counts files that began to conflict, without taking off the few that stopped.
+**The saving shrinks.** At a later `main` a reviewer counted, merging against repeating: #464 7 files
+with 14 places against 4 with 9; #383 5 with 11 against 2 with 3; #370 8 with 23 against 8 with 19.
 
 ## The simpler rivals
 
-- **git's own options** (whitespace, other diff methods, rename limits) and **small steps** (one
-  commit of main at a time): none comes through.
-- **mergiraf**, a merge driver, which is a program git calls to merge a file, here one that knows
-  Python's syntax. In small steps 8 come through, or 7 when main is merged into
-  the branch instead of the branch into main. The 4 that crossed #523 (#455 to #458) are all
-  **broken**: git reports no conflict, and whole test files do not even load, because calls still
-  pass by position what main takes by name. The other 4 (#615 to #617, #621) were behind ordinary
-  changes only, and every test run on them passes.
-- **Drivers working on words or on syntax** (wiggle, weave): 1 and 2 come
-  through; in weave's #347 one test file does not load.
-- **One fresh agent** was not measured: this session cannot start one. Its instructions are written.
+**A fresh agent with no tool**, one for each pull request, run by the coordinator:
 
-## What it does not do
+| | Result | Time | Tokens |
+|---|---|---|---|
+| #464 | Up to date with `main` at 14d07201b; 6 files resolved by hand; `core` (572) and `hub` (951) tests pass | 18 minutes, 10 of them lost to a rules check over all files | 118,000 |
+| #383, a smaller model | still running | | |
 
-- Only #523 has a program. The older large rewrites (#220, #222, #223, #287, #297) have none; #297
-  cost most of them, 161 files.
-- It skips Python files that are test data (`dataset/`) and does not say so. #466 has one that breaks.
-- It misses methods handed over without a call (`map(X.read, ...)`) and says nothing about them.
-- No fresh reader has compared the results yet, only tests and a count of lost words
-  (`lost_words.py`, nothing lost that matters).
-- The numbers come from one rewrite and about two dozen families of one repository. A share in them
-  is good to about 25 points either way.
+The program stops in #464 with 3 files left. The hard part there was a decision, as main and the branch
+had added the same file; no program takes it. This is one pull request, not a rate.
 
-**Left out for lack of time:** programs for the older rewrites, the fresh agent, the fresh reader, and
-the slow tests of `packages/basstler` on every result, of `packages/stack` on #615 and #616.
+**mergiraf**, a program git calls to merge a file, which knows Python's syntax. 8 pull requests come
+through without a conflict, and at least 5 of them are wrong:
+
+- #455 to #458, which crossed #523: calls still pass by position what main takes by name.
+- #617, behind ordinary changes only: main and the branch had each added a check against overwriting
+  unread notes to `save-personal-notes.sh`. The result keeps both, and a test of main's fails.
+
+A fresh reader found #621 right. #615 and #616 pass what was run, which leaves out the hook tests that
+caught #617. Of git's own options none brings one through; the drivers wiggle and weave bring 1 and 2.
+
+## Against the numbers written first
+
+All five are refuted. The "test half" is the half the method was not settled on.
+
+| | Written first | Measured |
+|---|---|---|
+| H0 | A rewrite is what most of them conflict with first | 19 of 82, all #523 |
+| H1 | 40 % come through with nothing left | test half 0 of 62; the other half 1 of 18, 4 with mergiraf |
+| H2 | None of those is wrong | 2 of 4 wrong (#456, #457) |
+| H3 | Twice as many as the best rival | rival 3 of 62, this 0 |
+| H4 | The program gives 60 % of the rewritten files exactly | 408 of 775 (53 %) |
+
+## What the program does not do
+
+- It knows only #523. The older large rewrites have no program.
+- It skips test data (`dataset/`) and methods handed over without a call, and does not say so.
+- **Running it again in the same folder overwrites the branch `refreshed` there**, where you would be
+  resolving conflicts. Copy your work to a branch of another name first.
+
+To try it (25 seconds, pushes nothing):
+`.venv/bin/python experiments/replay_rewrites/replay.py refs/pull/496/head /tmp/refreshed-496`.
+Finished results: `experiment/refreshed-496`, and `experiment/refreshed-455`, made with mergiraf too.
 
 ## Recommendation
 
-1. **Drop it as a feature.** About 1,600 lines would serve one rewrite that will not come again.
-2. **Use it once** on the branches still behind #523 that you want to keep, before anybody rebuilds
-   them by hand. Read the places it lists and run the tests.
-3. **For the next rewrite:** the program first, in a pull request of its own; the rewrite in another
-   that holds nothing made by hand; then the program on every open branch before the next merge.
-4. **Do not use mergiraf across such a rewrite.** For ordinary changes it is worth a trial: one line
-   of setup.
-
-If you want point 3 as a command, it would be two pull requests of about 400 lines: stepping a
-branch across one commit with any program that rewrites files (`branch_update.py` and its tests);
-and letting `basstler code-rules fix` be that program.
+1. **Drop the program.** Its seven modules are 1,851 lines for one rewrite that will not come again.
+2. **One agent for each pull request you want to keep**, with the tests run at the end.
+3. **For the next mechanical rewrite**, three small pull requests or steps: the program; the rewrite
+   alone, with nothing made by hand; the program on every open branch the same day.
+4. **No mergiraf**, neither across a rewrite nor for ordinary changes.
 
 ## Data
 
-Every number above is printed by `cost.py` from `data/`, except H4's, printed by
-`reproduction.py`. What made each table, on a clone holding the sample's heads:
+`cost.py` prints the numbers from `data/`, except these. H4's come from `reproduction.py`. The rows for
+19 and 45 are sums over `files_left.tsv`, by whether #523 is the pull request's first conflict in
+`conflicts.tsv`. The 61 files and the places listed in #487, #301 and #495 were recounted with throwaway
+scripts. The reviewer's and the agents' numbers are as they reported them.
 
-- `conflicts.tsv`: `conflicts.py`. `files_left.tsv`: `files_left.py`, before the repair.
+- `conflicts.tsv`: `conflicts.py`. `files_left.tsv`: `files_left.py`, which steps straight to #523 as
+  the command does not, before a repair of the program.
 - `replays.tsv`: `measure.py`, the first run (`frozen`) and the one after the repair (`repaired`).
-- `tests.tsv`: `check_result.py`.
-- `rivals.tsv`: `git merge-tree --write-tree` with each option or driver; "branch first" is
-  `measure.py --merge-only` on the 21 pull requests mergiraf got furthest with.
-- A driver is one that git's own configuration names, as mergiraf's page describes; with it set,
-  the same scripts measure it. `mergiraf_files_left.tsv` was made so.
+- `tests.tsv`: `check_result.py`, and the notes test of #617 by hand. The other tests of
+  `packages/basstler` were run on no result.
+- `rivals.tsv`: `git merge-tree` with each option or driver.
+
+`ruff check` reports 18 uses of `assert` (S101) in the experiment's tests, which the project allows only
+under `packages/`.
