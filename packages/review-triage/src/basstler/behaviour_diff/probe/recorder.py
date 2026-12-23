@@ -485,8 +485,7 @@ class CallRecorder:
         thread = threading.get_ident()
         self.at_work.add(thread)
         written = value if self.settings.limits.records_values else None
-        json.dump(call.record(kind, written), self.output)
-        self.output.write("\n")
+        self.output.write(f"{json.dumps(call.record(kind, written))}\n")
         self.output.flush()
         self.at_work.discard(thread)
 

@@ -103,9 +103,12 @@ changes that were hidden as noise.
   #544 were measured before it, #545 and later ones after it. As it can change earlier
   results a little, the earlier pull requests with two or more changed functions are
   measured a second time with the last tool; the report gives both, the first one counts.
-- 2026-12-23: a third crash, on #554: a process ended while it wrote a call, and the tool read
-  the cut line as a whole one. The repair changes nothing where the tool did not crash. #554
-  and #560 are measured after it.
+- 2026-12-23: a third crash, on #554: two threads of one process wrote their calls into the
+  same line. The first repair (0c7b618f1) rested on a wrong diagnosis, a line cut off by the
+  end of a process, and #554 crashed again; the second writes each call at once. Before it a
+  damaged line could also be left out silently, so an earlier result can lack a call of a
+  function that runs in threads. #554 and #560 are measured after it, and the changes planted
+  after it are drawn from the pull requests measured before.
 - 2026-12-23, before any planted or harmless result was seen: the experiment has to end at
   14:00 UTC. One change is planted in each function, not three, in an order drawn at random
   over all pull requests, until the time is used up. The existing tests a planted change is

@@ -280,3 +280,18 @@ def test_a_line_cut_off_by_the_end_of_a_process_is_left_out(replay_sample: Repla
     read_again = Recording(directories=recording.directories, places=recording.places)
 
     assert [call.test for call in read_again.calls] == [recording.calls[0].test]
+
+
+def test_calls_that_end_in_several_threads_at_once_are_recorded_apart(
+    replay_sample: Replay,
+):
+    """
+    Threads that end a call at the same time do not write into each other's lines.
+    """
+    word = "apple"
+
+    recording, _ = replay_sample(
+        "before", "repeated_in_threads", {"word": word}, recorded="repeated"
+    )
+
+    assert [call.arguments for call in recording.calls] == [{"word": word}] * 8

@@ -5,8 +5,10 @@ Functions before a change.
 from __future__ import annotations
 
 import subprocess
+import sys
 import time
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import cached_property
@@ -71,6 +73,16 @@ def doubled(number: int) -> int:
 
 def quadrupled(number: int) -> int:
     return doubled(doubled(number))
+
+
+def repeated(word: str) -> list[str]:
+    return [word] * 5000
+
+
+def repeated_in_threads(word: str) -> None:
+    sys.setswitchinterval(1e-6)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(repeated, [word] * 8))
 
 
 EIGHT = doubled(4)
