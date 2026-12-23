@@ -54,7 +54,7 @@ class Layer(IntEnum):
 
     COLLABORATION = 4
     """
-    Work on pull requests: upstream reviews and stacked pull requests.
+    Work on pull requests: their reviews and triage.
     """
 
     NOTES = 5
@@ -62,22 +62,27 @@ class Layer(IntEnum):
     The personal notes and their setup.
     """
 
-    PLANS = 6
+    STACKS = 6
+    """
+    Stacked pull requests, whose settings the personal notes override.
+    """
+
+    PLANS = 7
     """
     Plans and their items, kept on the personal-notes branch.
     """
 
-    USER_FACING = 7
+    USER_FACING = 8
     """
     What a user reads or invokes directly: the plan site hub and the skills.
     """
 
-    MCP = 8
+    MCP = 9
     """
     The Model Context Protocol server.
     """
 
-    META_PACKAGE = 9
+    META_PACKAGE = 10
     """
     The ``basstler`` distribution, which installs every default distribution.
     """
@@ -144,7 +149,7 @@ class Distribution(StrEnum):
     Telling a pull request's mechanical files from those a reviewer has to read.
     """
 
-    STACK = "basstler-stack", Layer.COLLABORATION
+    STACK = "basstler-stack", Layer.STACKS
     """
     Stacked pull request maintenance.
     """

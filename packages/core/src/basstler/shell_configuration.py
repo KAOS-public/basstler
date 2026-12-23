@@ -85,11 +85,6 @@ class ShellConfigurationFunction(StrEnum):
     separated by a tab.
     """
 
-    PERSONAL_NOTES_REMOTE = "personal_notes_remote"
-    """
-    Prints the remote name or URL the personal-notes branch lives on.
-    """
-
     RECORD_BASSTLER_PROJECT = "record_basstler_project"
     """
     Records, in the package's environment, the project directory it belongs to.

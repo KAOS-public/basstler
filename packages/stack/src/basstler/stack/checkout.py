@@ -66,16 +66,6 @@ class GitArgument(StrEnum):
     Merges two commits without touching the work tree.
     """
 
-    CAT_FILE = "cat-file"
-    """
-    Reads an object out of the repository.
-    """
-
-    SHOW = "show"
-    """
-    Prints an object's content.
-    """
-
     BRANCH = "branch"
     """
     Reports on local branches.

@@ -338,7 +338,11 @@ class DefaultBranchSync:
 
     @classmethod
     def prepare_checkout(
-        cls, *, project_root: Path, github: GitHubAttemptReader
+        cls,
+        *,
+        project_root: Path,
+        github: GitHubAttemptReader,
+        has_fetched_notes: bool = False,
     ) -> Callable[[], DefaultBranchReport]:
         """
         Do the part of :meth:`catch_up_checkout` before any branch or file changes:
@@ -346,10 +350,15 @@ class DefaultBranchSync:
 
         :param project_root: The clone to catch up, as in :meth:`catch_up_checkout`.
         :param github: How repository visibility is read.
+        :param has_fetched_notes: Whether the personal notes were fetched just before.
         :return: The rest, which reports what was done.
         """
         prepared = cls.or_refusal(
-            part=lambda: cls.fetched(project_root=project_root, github=github)
+            part=lambda: cls.fetched(
+                project_root=project_root,
+                github=github,
+                has_fetched_notes=has_fetched_notes,
+            )
         )
         if isinstance(prepared, DefaultBranchReport):
             return lambda: prepared
@@ -373,16 +382,23 @@ class DefaultBranchSync:
 
     @classmethod
     def fetched(
-        cls, *, project_root: Path, github: GitHubAttemptReader
+        cls,
+        *,
+        project_root: Path,
+        github: GitHubAttemptReader,
+        has_fetched_notes: bool,
     ) -> DefaultBranchSync | DefaultBranchReport:
         """
         :param project_root: The clone to catch up.
         :param github: How repository visibility is read.
+        :param has_fetched_notes: Whether the personal notes were fetched just before.
         :return: The pass over that clone, its upstream's base fetched, or the report
             that the upstream is unreachable.
         """
         sync = cls(
-            source=BaseSource.from_configuration(configuration=Configuration.load()),
+            source=BaseSource.from_configuration(
+                configuration=Configuration.load(has_fetched_notes=has_fetched_notes)
+            ),
             git=GitCommandRunner.build_with_network_timeout(
                 working_directory=project_root
             ),

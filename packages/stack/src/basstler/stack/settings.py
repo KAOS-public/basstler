@@ -5,6 +5,7 @@ upstream.
 
 from __future__ import annotations
 
+import os
 import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -16,18 +17,16 @@ from basstler.github.stack_configuration import (
     CommittedStackConfiguration,
     StackSetting,
 )
+from basstler.git.commands import GitCommandRunner
 from basstler.locations import PackageLocation, ProjectLocation
-from basstler.shell_configuration import (
-    FetchedBranchReference,
-    ShellConfigurationFunction,
-)
-from basstler.stack.checkout import CurrentCheckout, GitArgument
+from basstler.personal_notes.branch import PersonalNotesBranch
+from basstler.shell_configuration import PersonalNotesSetting
+from basstler.stack.checkout import CurrentCheckout
 from basstler.stack.exceptions import (
     AmbiguousForkRemoteError,
     ForkRemoteNotFoundError,
     OwnRemoteNotFoundError,
 )
-from basstler.git.command_options import GitOption
 from basstler.standard_streams import StandardStreamHandler
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
@@ -73,35 +72,31 @@ class LayeredStackSettings:
     The shipped defaults file.
     """
 
+    has_fetched_notes: bool = False
+    """
+    Whether the personal notes were fetched just before, so no remote is asked for them.
+    """
+
     def values(self) -> dict[str, str]:
         """:return: The layered values."""
         values = CommittedStackConfiguration(shipped=self.defaults).values()
         values.update(self._personal_overrides())
         return values
 
-    @staticmethod
-    def _personal_overrides() -> dict[str, object]:
+    def _personal_overrides(self) -> dict[str, object]:
         """
-        Fetch the personal-notes branch and parse its configuration override file, if
-        any.
-
-        The shell configuration's own fetch function decides which remote and branch the
-        notes are on, so this and the hook scripts can never disagree about it.
-
-        :return: The parsed contents of :attr:`ProjectLocation.PERSONAL_STACK_CONFIGURATION`
-            on the personal-notes branch, or an empty mapping if the branch or the file
-            doesn't exist (e.g. before it has ever been written).
+        :return: The parsed contents of
+            :attr:`ProjectLocation.PERSONAL_STACK_CONFIGURATION` on the personal-notes
+            branch, empty where the branch cannot be fetched or holds no such file.
         """
-        if ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH.run().returncode != 0:
-            return {}
-        fetched_file = FetchedBranchReference.PERSONAL_NOTES.file_at(
-            path=ProjectLocation.PERSONAL_STACK_CONFIGURATION
+        branch = PersonalNotesBranch.from_clone(
+            git=GitCommandRunner(working_directory=Path.cwd()), environment=os.environ
         )
-        if not CurrentCheckout.succeeds(
-            GitArgument.CAT_FILE, GitOption.OBJECT_EXISTS, fetched_file
-        ):
+        if not self.has_fetched_notes and branch.fetch_if_present() is None:
             return {}
-        return tomllib.loads(CurrentCheckout.output(GitArgument.SHOW, fetched_file))
+        return tomllib.loads(
+            branch.text_of(path=ProjectLocation.PERSONAL_STACK_CONFIGURATION) or ""
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -205,36 +200,30 @@ class RemoteResolution:
     def from_checkout(
         cls,
         *,
-        path: Path = PackageLocation.STACK_CONFIGURATION.value,
+        values: Mapping[str, str],
+        upstream_repository: Repository,
         fork_repository: Repository | None = None,
-        upstream_repository: Repository | None = None,
     ) -> RemoteResolution:
         """
         Resolve this checkout's fork and upstream remotes.
 
-        :param path: The committed defaults file.
+        :param values: The layered stack settings.
+        :param upstream_repository: The repository the fork is forked from.
         :param fork_repository: The fork, when the caller already knows it.
-        :param upstream_repository: The upstream, when the caller already knows it.
         :return: The resolved remotes.
         :raises ForkRemoteNotFoundError: If no remote points at a fork.
         :raises AmbiguousForkRemoteError: If several do and nothing names which one it
             is.
         """
-        values = LayeredStackSettings(defaults=path).values()
         configured_fork = values.get(StackSetting.FORK_REPOSITORY)
+        remote_urls = CurrentCheckout.remote_urls()
         return cls.resolve(
-            remote_urls=CurrentCheckout.remote_urls(),
-            upstream_repository=upstream_repository
-            or CommittedStackConfiguration(shipped=path).upstream_repository_in(
-                values=values,
-                personal_file=ProjectLocation.PERSONAL_STACK_CONFIGURATION.value,
-            ),
+            remote_urls=remote_urls,
+            upstream_repository=upstream_repository,
             preferred_upstream_name=values[StackSetting.UPSTREAM_REMOTE],
             fork_repository=fork_repository
             or (Repository.parse(text=configured_fork) if configured_fork else None),
-            notes_repository=cls._separate_notes_repository(
-                remote_urls=CurrentCheckout.remote_urls()
-            ),
+            notes_repository=cls._separate_notes_repository(remote_urls=remote_urls),
         )
 
     @staticmethod
@@ -246,8 +235,8 @@ class RemoteResolution:
         :return: The repository the personal notes live in when it is not the one the
             checkout was cloned from, ``None`` when they share it or it names none.
         """
-        notes_remote = (
-            ShellConfigurationFunction.PERSONAL_NOTES_REMOTE.run().stdout.strip()
+        notes_remote = PersonalNotesSetting.REMOTE.resolve(
+            project_root=Path.cwd(), environment=os.environ
         )
         notes_url = remote_urls.get(notes_remote, notes_remote)
         if not Repository.names_a_repository(url=notes_url):
@@ -357,6 +346,7 @@ class Configuration:
         cls,
         *,
         path: Path = PackageLocation.STACK_CONFIGURATION.value,
+        has_fetched_notes: bool = False,
         fork_repository: Repository | None = None,
         upstream_repository: Repository | None = None,
     ) -> Configuration:
@@ -367,11 +357,33 @@ class Configuration:
         see :meth:`following_own_remote`.
 
         :param path: The shipped defaults file.
+        :param has_fetched_notes: Whether the personal notes were fetched just before.
         :param fork_repository: The fork, when the caller already knows it.
         :param upstream_repository: The upstream, when the caller already knows it.
         :return: The layered configuration.
         """
-        values = LayeredStackSettings(defaults=path).values()
+        return cls.from_settings(
+            values=LayeredStackSettings(
+                defaults=path, has_fetched_notes=has_fetched_notes
+            ).values(),
+            fork_repository=fork_repository,
+            upstream_repository=upstream_repository,
+        )
+
+    @classmethod
+    def from_settings(
+        cls,
+        *,
+        values: dict[str, str],
+        fork_repository: Repository | None = None,
+        upstream_repository: Repository | None = None,
+    ) -> Configuration:
+        """
+        :param values: The layered stack settings.
+        :param fork_repository: The fork, when the caller already knows it.
+        :param upstream_repository: The upstream, when the caller already knows it.
+        :return: The configuration those settings make in this checkout.
+        """
         upstream_repository = (
             upstream_repository
             or CommittedStackConfiguration.named_upstream_repository(values=values)
@@ -379,9 +391,9 @@ class Configuration:
         if upstream_repository is None:
             return cls.following_own_remote(values=values)
         resolution = RemoteResolution.from_checkout(
-            path=path,
-            fork_repository=fork_repository,
+            values=values,
             upstream_repository=upstream_repository,
+            fork_repository=fork_repository,
         )
         return cls(
             in_review_label=values[StackSetting.IN_REVIEW_LABEL],
@@ -443,12 +455,10 @@ class Configuration:
         :param path: The shipped defaults file.
         :return: The remote name or URL to fetch *branch* from.
         """
-        if (
-            StackSetting.UPSTREAM_REPOSITORY
-            not in LayeredStackSettings(defaults=path).values()
-        ):
+        values = LayeredStackSettings(defaults=path).values()
+        if StackSetting.UPSTREAM_REPOSITORY not in values:
             return fork_location
-        configuration = cls.load(path=path)
+        configuration = cls.from_settings(values=values)
         if branch != configuration.upstream_base:
             return fork_location
         return configuration.upstream_location
