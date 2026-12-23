@@ -13,7 +13,7 @@ from basstler.github.client import GitHubAttemptClient, GitHubRestClient
 from basstler.locations import ClaudeCodeVariable
 from basstler.personal_notes.access import NotesRepositoryAccess
 from basstler.personal_notes.fetched_notes import FetchedNotes
-from basstler.personal_notes.git_identity import GitIdentity, GitIdentityRecord
+from basstler.personal_notes.git_identity import CommitAuthor, GitIdentityRecord
 from basstler.setup.checks import SetupCheck
 from basstler.setup.environment import GitAuthorVariable
 from basstler.setup.locations import SetupPluginLocation
@@ -103,7 +103,7 @@ class GitIdentityCheck(SetupCheck):
                 status=CheckStatus.NEEDS_SETUP,
                 detail="not checked - the branch that would record it doesn't exist yet",
             )
-        in_force = GitIdentity.in_force(git=notes.branch.git)
+        in_force = CommitAuthor.in_force(git=notes.branch.git)
         if in_force is None:
             return CheckResult(
                 status=CheckStatus.NEEDS_SETUP,
@@ -113,7 +113,7 @@ class GitIdentityCheck(SetupCheck):
         return self.compare(in_force=in_force, notes=notes, clone=clone)
 
     def compare(
-        self, *, in_force: GitIdentity, notes: FetchedNotes, clone: InspectedClone
+        self, *, in_force: CommitAuthor, notes: FetchedNotes, clone: InspectedClone
     ) -> CheckResult:
         """
         :param in_force: Who a commit made now is authored by.
@@ -129,7 +129,7 @@ class GitIdentityCheck(SetupCheck):
         recorded = (
             None
             if configuration is None
-            else GitIdentity.from_configuration(
+            else CommitAuthor.from_configuration(
                 git=notes.branch.git, configuration=configuration
             )
         )
