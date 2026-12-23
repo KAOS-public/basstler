@@ -389,6 +389,21 @@ def test_writing_ignores_the_projects_commit_hooks(notes_repository):
     assert notes_repository.published_file(path=path) == "- Next: a step.\n"
 
 
+def test_writing_pushes_a_new_file_the_clone_ignores(notes_repository):
+    """
+    What a person keeps out of the project's commits still belongs on the notes branch.
+    """
+    notes_repository.ignore_every_file()
+    path = PurePosixPath(".claude/personal/pr-progress/work.md")
+    writer = NotesBranchWriter(branch=notes_branch(notes_repository))
+    outcome = writer.write(
+        edit=NotesFileChanges(changes={path: "- Next: a step.\n"}),
+        message="Save progress",
+    )
+    assert outcome == NotesWriteOutcome.PUSHED
+    assert notes_repository.published_file(path=path) == "- Next: a step.\n"
+
+
 def test_writing_unchanged_content_pushes_nothing(notes_repository):
     """Writing unchanged content pushes nothing."""
     commits_before = notes_commit_count(notes_repository)
@@ -398,6 +413,20 @@ def test_writing_unchanged_content_pushes_nothing(notes_repository):
     )
     assert outcome == NotesWriteOutcome.UNCHANGED
     assert notes_commit_count(notes_repository) == commits_before
+
+
+def test_writing_ignores_the_projects_checkout_hook(notes_repository):
+    """
+    A post-checkout hook of the project that fails does not stop the write.
+    """
+    notes_repository.fail_after_every_checkout()
+    writer = NotesBranchWriter(branch=notes_branch(notes_repository))
+    outcome = writer.write(
+        edit=NotesFileChanges(changes={NOTES_FILE: "- another rule\n"}),
+        message="Save notes",
+    )
+    assert outcome == NotesWriteOutcome.PUSHED
+    assert notes_repository.published_file(path=NOTES_FILE) == "- another rule\n"
 
 
 def test_writing_none_removes_the_path(notes_repository):

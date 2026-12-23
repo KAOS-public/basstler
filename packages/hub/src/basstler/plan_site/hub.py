@@ -549,6 +549,7 @@ class NotesBranch(HasRepository):
         """
         dates = self.git.run(
             "log",
+            GitOption.NO_SHOW_SIGNATURE,
             GitOption.COMMITTER_DATE_FORMAT,
             self.tip,
             GitOption.END_OF_OPTIONS,
