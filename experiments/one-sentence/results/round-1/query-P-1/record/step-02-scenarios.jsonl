@@ -1,0 +1,13 @@
+{"scenario": "select keeps columns in the written order and ignores repetitions", "since": 1, "rule": 1, "passed": true}
+{"scenario": "spaces mean nothing and blank lines are skipped but counted", "since": 1, "rule": 1, "passed": true}
+{"scenario": "malformed queries of the first stage kinds", "since": 1, "rule": 1, "passed": true}
+{"scenario": "bad query goes before unknown names and the leftmost unknown name is reported", "since": 1, "rule": 1, "passed": true}
+{"scenario": "number cells print as written before rounding exists", "since": 1, "rule": 1, "passed": true}
+{"scenario": "six signs on numbers and texts", "since": 2, "rule": 2, "passed": true}
+{"scenario": "numbers are less than texts and never equal to a quoted number", "since": 2, "rule": 2, "passed": true}
+{"scenario": "texts compare by character code", "since": 2, "rule": 2, "passed": true}
+{"scenario": "quoted text may hold a bar and its spaces count", "since": 2, "rule": 2, "passed": true}
+{"scenario": "only cells of the number form are numbers", "since": 2, "rule": 2, "passed": true}
+{"scenario": "where reports the leftmost unknown column", "since": 2, "rule": 1, "passed": true}
+{"scenario": "malformed where", "since": 2, "rule": 1, "passed": true}
+{"scenario": "an empty quoted text is malformed before missing values exist", "since": 2, "rule": 2, "passed": true}
