@@ -845,6 +845,7 @@ operators = [{ arguments = ["0"], methods = ["__eq__"], may_be_skipped = true },
 [[functions]]
 names = ["collections.abc.Sequence.index"]
 returns = "builtins.int"
+writes = ["0"]
 raises = ["ValueError"]
 element_operators = [["__eq__"]]
 operators = [{ arguments = ["receiver"], methods = ["__len__"], may_be_skipped = true }, { arguments = ["receiver"], methods = ["__getitem__"], may_be_skipped = true }, { arguments = ["0"], methods = ["__eq__"], may_be_skipped = true }]

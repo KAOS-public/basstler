@@ -59,6 +59,7 @@ from basstler.code_catalogue.effects.values import (
     Value,
     WorldSource,
 )
+from basstler.code_catalogue.reader import DefinitionReader
 from basstler.code_catalogue.references import DefinitionPlace, UnknownReason
 from basstler.code_catalogue.resolution import ModuleResolver, Resolution
 from basstler.code_catalogue.scopes import QualifiedNamePart, ReadingContext
@@ -181,7 +182,7 @@ class ObjectReading(UnitState, ABC):
         """
         described = self.knowledge.library.values.get(path)
         found = (
-            Value.of(LibraryShape(path))
+            self.outside_object(path)
             if described is None
             else self.described_value(described)
         )
@@ -465,12 +466,59 @@ class ObjectReading(UnitState, ABC):
         if isinstance(shape, FunctionShape):
             return Value.unknown(OpenReason.UNKNOWN_CLASS)
         if isinstance(shape, ClassShape):
-            return self.member(shape, value, name, node)
+            found = self.member(shape, value, name, node)
+            made = self.as_instance_of_metaclass(shape, value)
+            if found is not None or not made.shapes:
+                return found
+            self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+            return self.attribute(made, name, node)
         if isinstance(shape, InstanceShape):
             if self.knowledge.classes.is_structural(shape.class_place):
                 return None
             return self.member(shape, value, name, node)
         return None
+
+    @abstractmethod
+    def evaluated_elsewhere(
+        self, expression: ast.expr, reader: DefinitionReader, context: ReadingContext
+    ) -> Value:
+        """
+        :param expression: An expression outside the unit.
+        :param reader: What reads the names of its file.
+        :param context: The place it is.
+        :return: What it holds, read without recording anything.
+        """
+
+    def as_instance_of_metaclass(self, shape: ClassShape, value: Value) -> Value:
+        """
+        :param shape: A class used as an object.
+        :param value: The value that is it.
+        :return: The same as an object of the metaclasses the commit gives it, without a
+            shape when there is none.
+        """
+        classes = self.knowledge.classes
+        others = () if shape.is_exact else classes.subclasses.get(shape.class_place, ())
+        headers = {
+            base.place: base
+            for place in (shape.class_place, *(entry.place for entry in others))
+            for base in classes.lookup_order(place)
+            if isinstance(base, ClassEntry) and base.metaclass is not None
+        }
+        metaclasses = [
+            self.evaluated_elsewhere(
+                base.metaclass, base.code.reader, base.code.generic
+            )
+            for _, base in sorted(headers.items(), key=str)
+        ]
+        return replace(
+            value,
+            shapes=frozenset(
+                InstanceShape(metaclass.class_place)
+                for one in metaclasses
+                for metaclass in one.shapes
+                if isinstance(metaclass, ClassShape)
+            ),
+        )
 
     def module_member(self, shape: ModuleShape, name: str, node: ast.AST) -> Value:
         """
@@ -526,7 +574,7 @@ class ObjectReading(UnitState, ABC):
             if isinstance(base, UndecidedBase):
                 if base.path is None:
                     return found
-                found = Value.of(LibraryShape(f"{base.path}.{name}", value))
+                found = self.outside_object(f"{base.path}.{name}", value)
                 break
             found = (
                 self.member_of_described(base, value, name)
@@ -543,7 +591,7 @@ class ObjectReading(UnitState, ABC):
             has_code = any(isinstance(base, ClassEntry) for base in known)
             if has_code or described is None:
                 return self.hooked_attribute("__getattr__", shape, value, node)
-            found = Value.of(LibraryShape(f"{described.path}.{name}", value))
+            found = self.outside_object(f"{described.path}.{name}", value)
         if shape.is_exact:
             return found
         overriding = [
@@ -810,7 +858,9 @@ class ObjectReading(UnitState, ABC):
         :param field: The field changed, ``None`` for its own content.
         :param certainty: How certain it is, that of the object without.
         """
-        for reference in value.references:
+        is_changeable = not all(map(self.is_immutable, value.shapes))
+        origins = value.references or ((UNDECIDED_OBJECT,) if is_changeable else ())
+        for reference in origins:
             self.note(
                 ObjectChange(reference, field), node, certainty or value.certainty
             )

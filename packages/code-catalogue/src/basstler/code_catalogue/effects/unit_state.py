@@ -40,6 +40,7 @@ from basstler.code_catalogue.effects.values import (
     ArgumentShape,
     ClassShape,
     CreatedOrigin,
+    ModuleValueOrigin,
     FunctionShape,
     InstanceShape,
     LibraryShape,
@@ -588,12 +589,32 @@ class UnitState:
         :param shape: One thing a value may be.
         :return: Whether nothing can change such an object.
         """
-        if isinstance(shape, (FunctionShape, LibraryShape, ModuleShape)):
+        if isinstance(shape, LibraryShape):
+            return self.knowledge.library.has_code(shape.path)
+        if isinstance(shape, (FunctionShape, ModuleShape)):
             return True
         if not isinstance(shape, InstanceShape):
             return False
         described = self.knowledge.library.classes.get(shape.class_place.qualified_name)
         return described is not None and described.is_immutable
+
+    def outside_object(self, path: str, holder: Value | None = None) -> Value:
+        """
+        :param path: The dotted path of something outside the commit.
+        :param holder: The object it was read from as an attribute.
+        :return: That thing, which is any object unless it is known to be a function.
+        """
+        if holder is None:
+            references = {ObjectReference(ModuleValueOrigin(DefinitionPlace(path)))}
+        else:
+            references = {
+                replace(reference, is_within=True)
+                for reference in holder.references
+                if not isinstance(reference.origin, CreatedOrigin)
+            } or {UNDECIDED_OBJECT}
+        return self.settled(
+            Value(frozenset((LibraryShape(path, holder),)), frozenset(references))
+        )
 
     def settled(self, value: Value) -> Value:
         """

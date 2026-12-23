@@ -529,8 +529,9 @@ class ExpressionReading(CallReading, ABC):
         found: list[Value] = []
         for shape in self.each_way(list(self.exact_shapes(value)) or value.shapes):
             one = self.instance(shape, value)
-            if isinstance(shape, (ClassShape, LibraryShape)):
-                found.append(one)
+            is_generic = isinstance(shape, LibraryShape) and self.is_immutable(shape)
+            if is_generic or isinstance(shape, ClassShape):
+                found.append(self.subscripted_class(one, shape, index, node))
                 continue
             is_plain = self.note_failed_lookup(shape, node)
             if isinstance(shape, InstanceShape) and shape.class_place.file is None:
@@ -545,6 +546,30 @@ class ExpressionReading(CallReading, ABC):
             )
         joined = found[0].joined(*found[1:]) if found else NOTHING
         return joined.decided_by(index.sources)
+
+    def subscripted_class(
+        self, value: Value, shape: Shape, index: Value, node: ast.Subscript
+    ) -> Value:
+        """
+        :param value: A class.
+        :param shape: What it is.
+        :param index: What it is subscripted with.
+        :param node: The step.
+        :return: What the subscript gives, the class itself unless it has code for it.
+        """
+        arguments = CallArguments((index,))
+        given = self.operate(value, ("__getitem__",), arguments, node)
+        if given is not None:
+            return given
+        has_code = isinstance(shape, ClassShape) and any(
+            isinstance(base, ClassEntry) and "__class_getitem__" in base.functions
+            for base in self.knowledge.classes.lookup_order(shape.class_place)
+        )
+        if not has_code:
+            return value
+        return self.call(
+            self.attribute(value, "__class_getitem__", node), arguments, node
+        ).joined(value)
 
     def look_up(self, shape: InstanceShape, index: Value, node: ast.expr) -> None:
         """
@@ -916,7 +941,7 @@ class ExpressionReading(CallReading, ABC):
                 return base, (
                     Value.unknown(OpenReason.UNKNOWN_BASE)
                     if base.path is None
-                    else Value.of(LibraryShape(f"{base.path}.{name}", receiver))
+                    else self.outside_object(f"{base.path}.{name}", receiver)
                 )
             if isinstance(base, ClassEntry):
                 if name in base.functions and isinstance(shape, ClassShape):
@@ -943,7 +968,7 @@ class ExpressionReading(CallReading, ABC):
             path = "builtins.object.__new__"
         else:
             path = f"{described or 'builtins.object'}.{name}"
-        return path, Value.of(LibraryShape(path, receiver))
+        return path, self.outside_object(path, receiver)
 
     # %%% operators
 
@@ -1273,9 +1298,12 @@ class ExpressionReading(CallReading, ABC):
         """
         for shape in self.each_way(container.shapes):
             one = self.instance(shape, container)
-            is_own = isinstance(shape, InstanceShape) and (
-                shape.class_place in self.knowledge.classes.entries
-                or shape.class_place.qualified_name == "os.environ"
+            is_own = isinstance(shape, ClassShape) or (
+                isinstance(shape, InstanceShape)
+                and (
+                    shape.class_place in self.knowledge.classes.entries
+                    or shape.class_place.qualified_name == "os.environ"
+                )
             )
             if is_own:
                 given = self.operate(

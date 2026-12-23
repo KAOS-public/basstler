@@ -68,9 +68,7 @@ from basstler.code_catalogue.effects.values import (
     WorldSource,
     sources_of_caller,
 )
-from basstler.code_catalogue.reader import DefinitionReader
 from basstler.code_catalogue.references import DefinitionPlace
-from basstler.code_catalogue.scopes import ReadingContext
 
 INITIALIZER = "__init__"
 """
@@ -254,17 +252,6 @@ class CallReading(ObjectReading, ABC):
     """
     The implicit calls being followed, so one that leads to itself ends.
     """
-
-    @abstractmethod
-    def evaluated_elsewhere(
-        self, expression: ast.expr, reader: DefinitionReader, context: ReadingContext
-    ) -> Value:
-        """
-        :param expression: An expression outside the unit.
-        :param reader: What reads the names of its file.
-        :param context: The place it is.
-        :return: What it holds, read without recording anything.
-        """
 
     # %%% calling a value
 
@@ -1805,6 +1792,10 @@ class CallReading(ObjectReading, ABC):
         if isinstance(shape, UnknownShape) or self.is_open(shape):
             self.assume(Assumption.OPERATIONS_ARE_PLAIN)
             return None
+        if isinstance(shape, ClassShape):
+            return self.operate(
+                self.as_instance_of_metaclass(shape, value), names, arguments, node
+            )
         if not isinstance(shape, InstanceShape):
             return None
         if self.is_library_collection(shape) and names[0] in HELD_OPERATIONS:
@@ -2066,6 +2057,10 @@ class CallReading(ObjectReading, ABC):
             with self.perhaps():
                 given = self.resume(shape, value, node, gives_elements=True)
             return given
+        if isinstance(shape, ClassShape):
+            made = self.as_instance_of_metaclass(shape, value)
+            if made.shapes:
+                return self.iterate(made, node, use)
         if isinstance(shape, ArgumentShape):
             self.deferred.add(DeferredUse(shape.name, use))
         if isinstance(shape, (ArgumentShape, UnknownShape)) or self.is_open(shape):

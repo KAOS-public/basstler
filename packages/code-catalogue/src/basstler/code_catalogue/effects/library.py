@@ -489,6 +489,16 @@ class Library:
             and name not in dir(built_in)
         )
 
+    def has_code(self, path: str) -> bool:
+        """
+        :param path: A dotted path.
+        :return: Whether a function or class is known to be there.
+        """
+        owner, _, name = path.rpartition(".")
+        return (
+            path in self.functions or path in self.classes or self.defines(owner, name)
+        )
+
     @staticmethod
     def defines(path: str, name: str) -> bool:
         """

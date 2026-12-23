@@ -1,0 +1,206 @@
+"""
+What a class of a class does with the operators.
+"""
+
+
+class Labels(type):
+    def __iter__(cls):
+        """
+        raises: builtins.OSError
+        """
+        raise OSError
+
+    def __repr__(cls):
+        """
+        raises: builtins.KeyError
+        """
+        raise KeyError
+
+    def __getitem__(cls, x):
+        """
+        raises: builtins.IndexError
+        """
+        raise IndexError
+
+    def __eq__(cls, x):
+        """
+        raises: builtins.ValueError
+        """
+        raise ValueError
+
+    def __hash__(cls):
+        """
+        """
+        return 1
+
+    def __len__(cls):
+        """
+        """
+        return 1
+
+    def __contains__(cls, x):
+        """
+        raises: builtins.EOFError
+        """
+        raise EOFError
+
+    def __call__(cls, *a):
+        """
+        raises: builtins.RuntimeError
+        """
+        raise RuntimeError
+
+    def __getattr__(cls, name):
+        """
+        raises: builtins.LookupError
+        """
+        raise LookupError
+
+    @property
+    def size(cls):
+        """
+        raises: builtins.BufferError
+        """
+        raise BufferError
+
+    def helper(cls):
+        """
+        raises: builtins.ArithmeticError
+        """
+        raise ArithmeticError
+
+
+class Labelled(metaclass=Labels):
+    pass
+
+
+class LabelledToo(Labelled):
+    pass
+
+
+class Plain:
+    pass
+
+
+def loops_over_a_class():
+    """
+    calls: metaclasses.Labels.__iter__
+    raises: builtins.OSError
+    """
+    for one in Labelled:
+        pass
+
+
+def writes_a_class():
+    """
+    calls: metaclasses.Labels.__repr__
+    raises: builtins.KeyError
+    """
+    return f"{LabelledToo}"
+
+
+def subscripts_a_class():
+    """
+    calls: metaclasses.Labels.__getitem__
+    raises: builtins.IndexError
+    """
+    return Labelled[1]
+
+
+def compares_a_class():
+    """
+    calls: metaclasses.Labels.__eq__
+    raises: builtins.ValueError
+    """
+    return Labelled == 1
+
+
+def uses_a_class_as_key():
+    """
+    calls: metaclasses.Labels.__eq__, metaclasses.Labels.__hash__
+    raises: builtins.ValueError
+    """
+    return {Labelled: 1}
+
+
+def tests_a_class():
+    """
+    calls: metaclasses.Labels.__len__
+    """
+    if Labelled:
+        pass
+
+
+def looks_in_a_class():
+    """
+    calls: metaclasses.Labels.__contains__
+    raises: builtins.EOFError
+    """
+    return 1 in Labelled
+
+
+def makes_an_instance():
+    """
+    open: generated code metaclasses.Labelled.__init__
+    """
+    return Labelled()
+
+
+def reads_a_property_of_a_class():
+    """
+    calls: metaclasses.Labels.size
+    raises: builtins.BufferError
+    """
+    return Labelled.size
+
+
+def calls_a_method_of_a_class():
+    """
+    calls: metaclasses.Labels.helper
+    raises: builtins.ArithmeticError
+    """
+    return Labelled.helper()
+
+
+def writes_a_class_given(x: type[Labelled]):
+    """
+    calls: metaclasses.Labels.__repr__
+    raises: builtins.KeyError
+    """
+    return "%r" % x
+
+
+def collects_a_class():
+    """
+    calls: builtins.list, metaclasses.Labels.__iter__, metaclasses.Labels.__len__
+    raises: builtins.OSError
+    """
+    return list(Labelled)
+
+
+def uses_a_plain_class():
+    """
+    """
+    return f"{Plain}", Plain == 1, {Plain: 1}
+
+
+def writes_a_plain_class_given(x: type[Plain]):
+    """
+    """
+    return f"{x}"
+
+
+class Subscripted:
+    def __class_getitem__(cls, x):
+        """
+        raises: builtins.OSError
+        """
+        raise OSError
+
+
+def subscripts_a_generic_class():
+    """
+    calls: metaclasses.Subscripted.__class_getitem__
+    raises: builtins.OSError
+    """
+    Subscripted[1]

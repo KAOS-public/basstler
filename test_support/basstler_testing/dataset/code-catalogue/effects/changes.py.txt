@@ -3,9 +3,14 @@ What functions change.
 """
 
 import os
+import threading
 from dataclasses import dataclass, field
+from typing import cast
+
+import unlisted
 
 COUNT = 0
+PER_THREAD = threading.local()
 REGISTRY = []
 
 
@@ -232,3 +237,31 @@ def reads_a_file(path: str):
     """
     with open(path) as file:
         return file.read()
+
+
+def changes_a_value_outside_the_commit():
+    """
+    changes: unlisted.SETTINGS
+    raises: builtins.IndexError or a subclass?
+    """
+    unlisted.SETTINGS["depth"] = 1
+
+
+def changes_what_a_thread_keeps():
+    """
+    reads: changes.PER_THREAD
+    changes: something held by changes.PER_THREAD
+    raises: builtins.IndexError or a subclass?
+    """
+    kept = PER_THREAD.kept
+    kept[0] = 1
+
+
+def changes_what_a_thread_keeps_under_a_name():
+    """
+    reads: changes.PER_THREAD
+    changes: something held by changes.PER_THREAD
+    raises: builtins.IndexError or a subclass?
+    """
+    kept = cast("list[int]", PER_THREAD.kept)
+    kept[0] = 1

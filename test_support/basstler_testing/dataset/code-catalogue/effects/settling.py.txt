@@ -8,7 +8,7 @@ import types
 def relinks(first: types.TracebackType):
     """
     reads: field tb_next of an unknown object?, field tb_next of argument first?, field tb_next of something held by an unknown object?, field tb_next of something held by argument first?
-    changes: field tb_next of an unknown object, field tb_next of argument first, field tb_next of something held by an unknown object?, field tb_next of something held by argument first?, field types.TracebackType.tb_next of an unknown object, field types.TracebackType.tb_next of argument first, field types.TracebackType.tb_next of something held by an unknown object?, field types.TracebackType.tb_next of something held by argument first?
+    changes: field tb_next of an unknown object, field tb_next of argument first, field tb_next of something held by an unknown object?, field tb_next of something held by argument first, field types.TracebackType.tb_next of an unknown object, field types.TracebackType.tb_next of argument first, field types.TracebackType.tb_next of something held by an unknown object?, field types.TracebackType.tb_next of something held by argument first
     """
     last = None
     while first is not None:
