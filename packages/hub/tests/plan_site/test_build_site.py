@@ -13,10 +13,8 @@ from pathlib import Path
 
 import pytest
 
+from basstler.github.account import GitHubAccount
 from basstler.github.exceptions import GitHubRequestFailed
-from basstler.github.pull_request_record import (
-    PullRequestField,
-)
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.states import CombinedCheckState, RestPullRequestState
@@ -413,7 +411,7 @@ def test_a_plan_page_shows_the_ci_and_assignees_of_an_open_pull_request(
     open_pull_request = PullRequestRecord(
         state=RestPullRequestState.OPEN,
         check_state=check_state,
-        assignees=[SiteSampleText.ASSIGNEE.value],
+        assignees=[GitHubAccount(login=SiteSampleText.ASSIGNEE)],
     )
     site = RepositorySite(
         address=SiteAddress(site_url=SiteSampleText.SITE_URL),
@@ -614,7 +612,7 @@ def unreadable_elsewhere_site(
                 responses={
                     **details_of(PLAN_REPOSITORY),
                     f"/{PLAN_REPOSITORY.issue_path(number=FIRST_PLAN.tracking_issue)}": {
-                        PullRequestField.HTML_URL.key: PLAN_REPOSITORY.issue_url(
+                        "html_url": PLAN_REPOSITORY.issue_url(
                             number=FIRST_PLAN.tracking_issue
                         )
                     },
@@ -628,7 +626,8 @@ def unreadable_elsewhere_site(
                     ]
                 },
                 refusal=refusal,
-            )
+            ),
+            reads_check_states=False,
         ),
         notes=dataset_notes,
     )

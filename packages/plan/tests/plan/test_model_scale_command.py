@@ -10,7 +10,7 @@ from pathlib import PurePosixPath
 import pytest
 
 from basstler.github.client import GitHubPath
-from basstler.github.pull_request_record import AccountField
+from basstler.github.account import GitHubAccount
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan import model_scale_command
@@ -73,7 +73,7 @@ def work_as(monkeypatch: pytest.MonkeyPatch, login: str | None) -> None:
     answers = (
         {}
         if login is None
-        else {str(GitHubPath.AUTHENTICATED_USER): {AccountField.LOGIN.value: login}}
+        else {str(GitHubPath.AUTHENTICATED_USER): GitHubAccount(login=login).to_json()}
     )
     monkeypatch.setattr(
         model_scale_command,

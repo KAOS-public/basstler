@@ -12,9 +12,6 @@ from basstler.github.pull_request_description import (
     PullRequestDescription,
     UpstreamPullRequestLink,
 )
-from basstler.github.pull_request_record import (
-    PullRequestField,
-)
 from basstler.maintenance.fork_pull_request_action import ForkPullRequestAction
 from basstler.github.branch_pull_request import BranchPullRequest
 from basstler.stack.label_write import LabelWrite
@@ -134,14 +131,11 @@ class UpstreamPullRequestSynchronization(ForkPullRequestAction):
         """
         number = branch.pull_request_number
         current = self.fork.pull_request(number=number)
-        labels = PullRequestField.LABELS.read(record=current, number=number)
-        description = PullRequestDescription(
-            text=str(PullRequestField.BODY.read(record=current, number=number) or "")
-        )
+        description = PullRequestDescription(text=current.body)
         actions = [
             action
             for action in (
-                self.write_label(number=number, labels=labels, link=link),
+                self.write_label(number=number, labels=current.label_names, link=link),
                 self.write_link(number=number, description=description, link=link),
             )
             if action is not None

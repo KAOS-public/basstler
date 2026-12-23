@@ -1,8 +1,8 @@
 [
-  {"number": 4, "state": "open", "head": {"ref": "reopened-work", "repo": {"full_name": "owner/repo"}}},
-  {"number": 3, "state": "closed", "head": {"ref": "reopened-work", "repo": {"full_name": "owner/repo"}}},
-  {"number": 2, "state": "closed", "head": {"ref": "merged-work", "repo": {"full_name": "owner/repo"}}},
-  {"number": 1, "state": "open", "head": {"ref": "open-work", "repo": {"full_name": "owner/repo"}}},
-  {"number": 5, "state": "closed", "head": {"ref": "open-work", "repo": {"full_name": "someone/fork"}}},
-  {"number": 6, "state": "closed", "head": {"ref": "deleted-fork-work", "repo": null}}
+  {"number": 4, "state": "open", "draft": false, "head": {"ref": "reopened-work", "sha": "0000000000000000000000000000000000000004", "repo": {"full_name": "owner/repo"}}, "base": {"ref": "main"}, "labels": []},
+  {"number": 3, "state": "closed", "draft": false, "head": {"ref": "reopened-work", "sha": "0000000000000000000000000000000000000003", "repo": {"full_name": "owner/repo"}}, "base": {"ref": "main"}, "labels": []},
+  {"number": 2, "state": "closed", "draft": false, "head": {"ref": "merged-work", "sha": "0000000000000000000000000000000000000002", "repo": {"full_name": "owner/repo"}}, "base": {"ref": "main"}, "labels": []},
+  {"number": 1, "state": "open", "draft": false, "head": {"ref": "open-work", "sha": "0000000000000000000000000000000000000001", "repo": {"full_name": "owner/repo"}}, "base": {"ref": "main"}, "labels": []},
+  {"number": 5, "state": "closed", "draft": false, "head": {"ref": "open-work", "sha": "0000000000000000000000000000000000000005", "repo": {"full_name": "someone/fork"}}, "base": {"ref": "main"}, "labels": []},
+  {"number": 6, "state": "closed", "draft": false, "head": {"ref": "deleted-fork-work", "sha": "0000000000000000000000000000000000000006", "repo": null}, "base": {"ref": "main"}, "labels": []}
 ]

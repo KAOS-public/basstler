@@ -19,7 +19,7 @@ from typing import Any
 from basstler.class_property import classproperty
 from basstler.github.pull_request_record import (
     PullRequestHead,
-    PullRequestRecord,
+    RestPullRequestDetails,
 )
 from basstler.github.repository import Repository
 from basstler.github.repository_access import PullRequestReader
@@ -184,7 +184,7 @@ class UpstreamPullRequests:
         """:param head: A fork pull request's head.
         :return: The open upstream pull request opened from it, ``None`` when there is
             none or the head lives outside the fork."""
-        if head.repository != self.fork.full_name:
+        if head.repository != self.fork:
             return None
         return self.pull_request_by_branch.get(head.branch)
 
@@ -212,17 +212,16 @@ class UpstreamPullRequests:
 
     @classmethod
     def from_api_records(
-        cls, *, records: Iterable[PullRequestRecord], fork: Repository
+        cls, *, records: Iterable[RestPullRequestDetails], fork: Repository
     ) -> UpstreamPullRequests:
         """
         :param records: The upstream's open pull requests.
         :param fork: The fork whose branches to look for.
         :return: The ones whose head is a branch of *fork*.
-        :raises MissingPullRequestFieldError: If a record omits its number or its head.
         """
         return cls(
             fork=fork,
-            pull_request_by_branch=PullRequestHead.numbers_by_branch(
-                records=records, repository=fork.full_name
+            pull_request_by_branch=RestPullRequestDetails.numbers_by_branch(
+                pull_requests=records, repository=fork
             ),
         )

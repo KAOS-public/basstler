@@ -26,8 +26,7 @@ from basstler.github.pull_request_models import (
     PullRequestReviewState,
 )
 from basstler.github.pull_request_record import (
-    PullRequestField,
-    PullRequestHead,
+    RestPullRequestDetails,
 )
 from basstler.github.pull_request_state import (
     ForkLineage,
@@ -43,6 +42,7 @@ from basstler.github.repository import (
 from basstler.github.repository_access import GitHubPath, GitHubRepository
 from basstler.github.repository_details import RepositoryDetailsRead
 from basstler.github.states import RestPullRequestState
+from basstler.github.web_url import HasWebUrl
 from basstler.standard_streams import StandardStreamHandler
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
@@ -326,11 +326,11 @@ class GitHubPullRequestSource(PullRequestSource):
         """
         if not self.reads_upstream_pull_requests:
             return {}
-        return PullRequestHead.numbers_by_branch(
-            records=self.client_for(
+        return RestPullRequestDetails.numbers_by_branch(
+            pull_requests=self.client_for(
                 repository=lineage.upstream_repository
             ).open_pull_requests(),
-            repository=fork.full_name,
+            repository=fork,
         )
 
     def pull_request(
@@ -390,7 +390,9 @@ class GitHubPullRequestSource(PullRequestSource):
             self.own_reads[reference] = (
                 None
                 if api_record is None
-                else PullRequestRecord.from_api(api_record=api_record)
+                else PullRequestRecord.from_api(
+                    pull_request=RestPullRequestDetails.from_json(data=api_record)
+                )
             )
         return self.own_reads[reference]
 
@@ -531,7 +533,7 @@ class GitHubPullRequestSource(PullRequestSource):
             if api_record is None:
                 return None
             self.pull_requests[reference] = PullRequestRecord.from_api(
-                api_record=api_record
+                pull_request=RestPullRequestDetails.from_json(data=api_record)
             )
         return self.pull_requests[reference]
 
@@ -547,7 +549,7 @@ class GitHubPullRequestSource(PullRequestSource):
         )
         if api_record is None:
             return None
-        return PullRequestField.HTML_URL.read(record=api_record, number=number)
+        return HasWebUrl.from_json(data=api_record).web_url
 
     def open_issues(self, *, repository: Repository) -> list[AuthoredIssue]:
         """
@@ -595,11 +597,10 @@ class GitHubPullRequestSource(PullRequestSource):
         """
         if repository in self.listed_repositories:
             return
-        for api_record in self.client_for(repository=repository).all_pull_requests():
-            number = PullRequestField.NUMBER.read(record=api_record)
+        for pull_request in self.client_for(repository=repository).all_pull_requests():
             self.pull_requests[
-                PullRequestReference(repository=repository, number=number)
-            ] = PullRequestRecord.from_api(api_record=api_record)
+                PullRequestReference(repository=repository, number=pull_request.number)
+            ] = PullRequestRecord.from_api(pull_request=pull_request)
         self.listed_repositories.add(repository)
 
     def read_if_present(self, *, path: str) -> Mapping[str, Any] | None:

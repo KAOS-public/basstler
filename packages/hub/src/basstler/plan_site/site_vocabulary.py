@@ -6,9 +6,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from basstler.github.pull_request_record import (
-    PullRequestField,
-)
 from basstler.github.pull_request_state import LiveState
 from basstler.github.repository import GitHubAddress
 from basstler.github.states import RestPullRequestState
@@ -50,13 +47,6 @@ class LiveStateVocabulary:
     github_label: type[GitHubLabel] = field(default=GitHubLabel, init=False)
     """
     The labels the script reads off a pull request.
-    """
-
-    pull_request_field: type[PullRequestField] = field(
-        default=PullRequestField, init=False
-    )
-    """
-    The fields the script reads off GitHub's pull request.
     """
 
     pull_request_state: type[RestPullRequestState] = field(

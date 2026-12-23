@@ -5,6 +5,7 @@ the maintenance suites run against a scratch fork.
 
 from __future__ import annotations
 
+import dataclasses
 import subprocess
 import tempfile
 from collections.abc import Sequence
@@ -15,11 +16,9 @@ from pathlib import Path
 
 from basstler.environment import GitHubCredentialVariable
 from basstler.git.commands import GitCommandRunner
-from basstler.github.constants import GitHubExecutable
+from basstler.github.constants import GitHubExecutable, MergeableState
 from basstler.github.post import GitHubPost
-from basstler.github.pull_request_record import (
-    PullRequestField,
-)
+from basstler.github.pull_request_record import RestPullRequestDetails
 from basstler.github.repository_access import ForkPullRequests
 from basstler.locations import ClaudeCodeVariable
 from basstler.stack.locations import StackStateLocation
@@ -44,6 +43,7 @@ from basstler_testing.maintenance.fork import (
     make_configuration,
 )
 from basstler_testing.fork_checkout import ForkCheckout
+from basstler_testing.github.listed_repository import an_api_record
 from basstler_testing.github.pull_request_samples import PromotionSampleText
 
 # %% reporting a branch back to its owner
@@ -106,7 +106,7 @@ class RecordingPullRequests(ForkPullRequests):
     Stands in for the fork, recording every write instead of making it.
     """
 
-    states: dict[int, str] = dataclasses_field(default_factory=dict)
+    states: dict[int, MergeableState] = dataclasses_field(default_factory=dict)
     """
     What ``mergeable_state`` to report per pull request number.
     """
@@ -149,7 +149,7 @@ class RecordingPullRequests(ForkPullRequests):
     The number of every pull request closed, in order.
     """
 
-    def open_pull_requests(self) -> list[dict]:
+    def open_pull_requests(self) -> list[RestPullRequestDetails]:
         """
         :return: Every pull request this stand-in has been given state for, in number
             order - the same records reading one of them by number answers with.
@@ -157,21 +157,20 @@ class RecordingPullRequests(ForkPullRequests):
         known = {*self.states, *self.descriptions, *self.titles, *self.labels}
         return [self.pull_request(number=number) for number in sorted(known)]
 
-    def pull_request(self, *, number: int) -> dict:
+    def pull_request(self, *, number: int) -> RestPullRequestDetails:
         """
         :param number: The pull request to read.
-        :return: The fields the executor reads off one pull request, keyed the way the
-            executor itself names them.
+        :return: It, with whatever this stand-in was given for it.
         """
-        return {
-            PullRequestField.NUMBER.key: number,
-            PullRequestField.MERGEABLE_STATE.key: self.states.get(number, "clean"),
-            PullRequestField.BODY.key: self.descriptions.get(number, ""),
-            PullRequestField.TITLE.key: self.titles.get(
-                number, f"Pull request {number}"
+        return dataclasses.replace(
+            an_api_record(
+                number=number,
+                labels=self.labels.get(number, []),
+                body=self.descriptions.get(number, ""),
+                title=self.titles.get(number, f"Pull request {number}"),
             ),
-            PullRequestField.LABELS.key: list(self.labels.get(number, [])),
-        }
+            mergeable_state=self.states.get(number, MergeableState.CLEAN),
+        )
 
     def replace_labels(self, *, number: int, labels: Sequence[str]) -> None:
         """

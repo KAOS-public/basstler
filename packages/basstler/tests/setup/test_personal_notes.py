@@ -19,9 +19,7 @@ from basstler.exceptions import MalformedEmailAddressError
 from basstler.exit_codes import PersonalNotesSetupExitCode
 from basstler.github.client import GitHubClient, GitHubPath, GitHubResponse, GitHubWrite
 from basstler.github.label import NewLabel, RepositoryLabel
-from basstler.github.pull_request_record import (
-    AccountField,
-)
+from basstler.github.account import GitHubAccount
 from basstler.github.repository import Repository
 from basstler.github.repository_access import GitHubRepository
 from basstler.github.tooling_labels import GitHubLabel
@@ -123,7 +121,7 @@ class GitHubAnsweringFromMemory(GitHubClient):
                 "permissions": {"push": self.may_push},
             }
         assert path == str(GitHubPath.AUTHENTICATED_USER)
-        return {AccountField.LOGIN: self.login}
+        return GitHubAccount(login=self.login).to_json()
 
     def get_pages(self, *, path: str) -> list[Any]:
         return [

@@ -4,9 +4,9 @@ var planPageChipTones = {{ vocabulary.live_state_display.chip_tones | tojson }};
 var planPageRelativeTimeMilliseconds = 30000;
 
 function planPageUnblocksDependents(pullRequest) {
-  return pullRequest["{{ vocabulary.pull_request_field.MERGED_AT.key }}"] !== null
-    || (pullRequest["{{ vocabulary.pull_request_field.STATE.key }}"] === "{{ vocabulary.pull_request_state.OPEN.value }}"
-      && !pullRequest["{{ vocabulary.pull_request_field.DRAFT.key }}"]);
+  return pullRequest.merged_at !== null
+    || (pullRequest.state === "{{ vocabulary.pull_request_state.OPEN.value }}"
+      && !pullRequest.draft);
 }
 
 function planPageMarkDependencyReady(chip) {
@@ -24,10 +24,10 @@ function planPageMarkDependencyReady(chip) {
 
 function planPageShowPromotion(card, pullRequest) {
   var button = card.querySelector("[{{ vocabulary.promotion_attribute.FORM_URL }}]");
-  if (!button || pullRequest["{{ vocabulary.pull_request_field.STATE.key }}"] !== "{{ vocabulary.pull_request_state.OPEN.value }}") {
+  if (!button || pullRequest.state !== "{{ vocabulary.pull_request_state.OPEN.value }}") {
     return;
   }
-  button.toggleAttribute("{{ vocabulary.promotion_attribute.DRAFT }}", Boolean(pullRequest["{{ vocabulary.pull_request_field.DRAFT.key }}"]));
+  button.toggleAttribute("{{ vocabulary.promotion_attribute.DRAFT }}", Boolean(pullRequest.draft));
   planPageApplyPromotion(card);
 }
 

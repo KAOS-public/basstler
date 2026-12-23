@@ -9,16 +9,16 @@ function siteApiAddress(address) {
 }
 
 function siteLiveStateOf(pullRequest) {
-  var labels = (pullRequest["{{ vocabulary.pull_request_field.LABELS.key }}"] || []).map(function (label) {
+  var labels = (pullRequest.labels || []).map(function (label) {
     return typeof label === "string" ? label : label.name;
   });
-  if (pullRequest["{{ vocabulary.pull_request_field.MERGED_AT.key }}"] || labels.indexOf("{{ vocabulary.github_label.MERGED }}") !== -1) {
+  if (pullRequest.merged_at || labels.indexOf("{{ vocabulary.github_label.MERGED }}") !== -1) {
     return "{{ vocabulary.live_state.MERGED.value }}";
   }
-  if (pullRequest["{{ vocabulary.pull_request_field.STATE.key }}"] !== "{{ vocabulary.pull_request_state.OPEN.value }}") {
+  if (pullRequest.state !== "{{ vocabulary.pull_request_state.OPEN.value }}") {
     return "{{ vocabulary.live_state.CLOSED_UNMERGED.value }}";
   }
-  return pullRequest["{{ vocabulary.pull_request_field.DRAFT.key }}"]
+  return pullRequest.draft
     ? "{{ vocabulary.live_state.OPEN_DRAFT.value }}"
     : "{{ vocabulary.live_state.OPEN_READY.value }}";
 }

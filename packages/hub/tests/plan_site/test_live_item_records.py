@@ -22,7 +22,6 @@ from basstler.environment import GitHubCredentialVariable
 from basstler.github.client import GitHubResponse, HttpMethod
 from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.git_objects import EncodedContent
-from basstler.github.pull_request_record import PullRequestField
 from basstler.github.pull_request_state import LiveState
 from basstler.github.repository import PullRequestReference
 from basstler.locations import ProjectLocation
@@ -299,7 +298,7 @@ def open_second_plan_page(page: Page, output: Path, records: PlanItemRecords) ->
     page.route(
         records_url, partial(fulfil_with_json, text=json.dumps(records.to_json()))
     )
-    draft = api_pull_request(STARTED_PULL_REQUEST, {PullRequestField.DRAFT: True})
+    draft = api_pull_request(STARTED_PULL_REQUEST, draft=True)
     page.route(
         STARTED_PULL_REQUEST.api_url, partial(fulfil_with_json, text=json.dumps(draft))
     )

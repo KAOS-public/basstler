@@ -18,7 +18,7 @@ from basstler.github.client import (
 )
 from basstler.github.credential import CredentialProvider
 from basstler.github.exceptions import GitHubRequestFailed
-from basstler.github.pull_request_record import AccountField
+from basstler.github.account import GitHubAccount
 from basstler.github.repository import Repository
 from basstler.personal_notes.locations import PersonalNotesProjectLocation
 from basstler.personal_notes.git_identity import GitIdentityRecord
@@ -59,7 +59,7 @@ class AccountReadingClient(GitHubAttemptClient):
     def attempt_get(self, *, path: str) -> GitHubResponse:
         self.reads.append(path)
         if self.login is not None:
-            return GitHubResponse(body={AccountField.LOGIN.value: self.login})
+            return GitHubResponse(body=GitHubAccount(login=self.login).to_json())
         return GitHubResponse(
             body=None,
             failure=GitHubRequestFailed(

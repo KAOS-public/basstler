@@ -17,8 +17,7 @@ from basstler.github.constants import MergeableState
 from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.issue import AuthoredIssue, IssueListing
 from basstler.github.pull_request_record import (
-    PullRequestField,
-    PullRequestHeadKey,
+    RestPullRequestDetails,
 )
 from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.pull_request_state import (
@@ -61,22 +60,25 @@ def test_github_source_answers_a_listed_pull_request_from_the_listing():
     """
     Github source answers a listed pull request from the listing.
     """
-    listed = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True})
+    listed = api_pull_request(OPEN_PULL_REQUEST, draft=True)
     source = GitHubPullRequestSource(
         client=RecordedGitHubClient(
             responses=details_of(OPEN_PULL_REQUEST.repository),
             pages={listing_path(OPEN_PULL_REQUEST.repository): [[listed]]},
-        )
+        ),
+        reads_check_states=False,
     )
     record = source.pull_request(reference=OPEN_PULL_REQUEST)
-    assert record == PullRequestRecord.from_api(api_record=listed)
+    assert record == PullRequestRecord.from_api(
+        pull_request=RestPullRequestDetails.from_json(data=listed)
+    )
 
 
 def test_github_source_reads_an_unlisted_pull_request_on_its_own():
     """
     Github source reads an unlisted pull request on its own.
     """
-    unlisted = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True})
+    unlisted = api_pull_request(OPEN_PULL_REQUEST, draft=True)
     source = GitHubPullRequestSource(
         client=RecordedGitHubClient(
             responses={
@@ -84,29 +86,36 @@ def test_github_source_reads_an_unlisted_pull_request_on_its_own():
                 pull_request_path(OPEN_PULL_REQUEST): unlisted,
             },
             pages={listing_path(OPEN_PULL_REQUEST.repository): [[]]},
-        )
+        ),
+        reads_check_states=False,
     )
     record = source.pull_request(reference=OPEN_PULL_REQUEST)
-    assert record == PullRequestRecord.from_api(api_record=unlisted)
+    assert record == PullRequestRecord.from_api(
+        pull_request=RestPullRequestDetails.from_json(data=unlisted)
+    )
 
 
 def test_github_source_listing_no_pull_requests_reads_each_on_its_own():
     """
     A source that lists no repository reads only the pull request asked for.
     """
-    single = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True})
+    single = api_pull_request(OPEN_PULL_REQUEST, draft=True)
     client = RecordedGitHubClient(
         responses={
             **details_of(OPEN_PULL_REQUEST.repository),
             pull_request_path(OPEN_PULL_REQUEST): single,
         },
     )
-    source = GitHubPullRequestSource(client=client, lists_pull_requests=False)
+    source = GitHubPullRequestSource(
+        client=client, lists_pull_requests=False, reads_check_states=False
+    )
 
     record = source.pull_request(reference=OPEN_PULL_REQUEST)
 
     assert (record, listing_path(OPEN_PULL_REQUEST.repository) in client.reads) == (
-        PullRequestRecord.from_api(api_record=single),
+        PullRequestRecord.from_api(
+            pull_request=RestPullRequestDetails.from_json(data=single)
+        ),
         False,
     )
 
@@ -142,15 +151,7 @@ def api_pull_request_at_head(state: RestPullRequestState) -> dict[str, Any]:
     :return: The open pull request of the first plan, in that state, with its head at
         :attr:`SiteSampleText.HEAD_COMMIT`.
     """
-    return api_pull_request(
-        OPEN_PULL_REQUEST,
-        {
-            PullRequestField.STATE: state.value,
-            PullRequestField.HEAD: {
-                PullRequestHeadKey.COMMIT: SiteSampleText.HEAD_COMMIT.value
-            },
-        },
-    )
+    return api_pull_request(OPEN_PULL_REQUEST, state=state)
 
 
 def test_github_source_reads_the_checks_of_an_open_pull_request():
@@ -259,7 +260,7 @@ def test_github_source_reads_the_mergeable_state_of_an_open_pull_request_on_its_
     source = a_source_reading_mergeable_states(
         listed=api_pull_request(OPEN_PULL_REQUEST),
         own_read=api_pull_request(
-            OPEN_PULL_REQUEST, {PullRequestField.MERGEABLE_STATE: mergeable_state.value}
+            OPEN_PULL_REQUEST, mergeable_state=mergeable_state.value
         ),
     )
     assert (
@@ -275,7 +276,7 @@ def test_github_source_reading_no_mergeable_states_leaves_them_unread():
     source = a_source_reading_mergeable_states(
         listed=api_pull_request(OPEN_PULL_REQUEST),
         own_read=api_pull_request(
-            OPEN_PULL_REQUEST, {PullRequestField.MERGEABLE_STATE: MergeableState.DIRTY}
+            OPEN_PULL_REQUEST, mergeable_state=MergeableState.DIRTY
         ),
         reads_mergeable_states=False,
     )
@@ -285,20 +286,20 @@ def test_github_source_reading_no_mergeable_states_leaves_them_unread():
 @pytest.mark.parametrize(
     "overrides",
     [
-        {PullRequestField.STATE: RestPullRequestState.CLOSED.value},
-        {PullRequestField.DRAFT: True},
+        {"state": RestPullRequestState.CLOSED.value},
+        {"draft": True},
     ],
 )
 def test_github_source_leaves_the_mergeable_state_of_a_closed_or_draft_pull_request_unread(
-    overrides: dict[PullRequestField, Any],
+    overrides: dict[str, Any],
 ):
     """
     Github source leaves the mergeable state of a closed or draft pull request unread.
     """
     source = a_source_reading_mergeable_states(
-        listed=api_pull_request(OPEN_PULL_REQUEST, overrides),
+        listed=api_pull_request(OPEN_PULL_REQUEST, **overrides),
         own_read=api_pull_request(
-            OPEN_PULL_REQUEST, {PullRequestField.MERGEABLE_STATE: MergeableState.DIRTY}
+            OPEN_PULL_REQUEST, mergeable_state=MergeableState.DIRTY
         ),
     )
     assert source.pull_request(reference=OPEN_PULL_REQUEST).mergeable_state is None
@@ -312,7 +313,8 @@ def test_github_source_reads_the_changed_lines_of_an_open_pull_request_on_its_ow
         listed=api_pull_request(OPEN_PULL_REQUEST),
         own_read=api_pull_request(
             OPEN_PULL_REQUEST,
-            {PullRequestField.ADDITIONS: 120, PullRequestField.DELETIONS: 30},
+            additions=120,
+            deletions=30,
         ),
         reads_mergeable_states=False,
     )
@@ -331,11 +333,9 @@ def test_github_source_reads_a_pull_request_on_its_own_once_for_both_of_its_read
         listed=api_pull_request(OPEN_PULL_REQUEST),
         own_read=api_pull_request(
             OPEN_PULL_REQUEST,
-            {
-                PullRequestField.MERGEABLE_STATE: MergeableState.DIRTY.value,
-                PullRequestField.ADDITIONS: 1,
-                PullRequestField.DELETIONS: 1,
-            },
+            mergeable_state=MergeableState.DIRTY.value,
+            additions=1,
+            deletions=1,
         ),
     )
     source.reads_changed_line_counts = True
@@ -353,7 +353,8 @@ def test_github_source_reading_no_changed_lines_leaves_them_unread():
         listed=api_pull_request(OPEN_PULL_REQUEST),
         own_read=api_pull_request(
             OPEN_PULL_REQUEST,
-            {PullRequestField.ADDITIONS: 120, PullRequestField.DELETIONS: 30},
+            additions=120,
+            deletions=30,
         ),
     )
 
@@ -544,7 +545,7 @@ def test_github_source_reads_an_issue_url():
             responses={
                 **details_of(UPSTREAM_REPOSITORY),
                 f"/{UPSTREAM_REPOSITORY.api_path}/issues/{TRACKING_ISSUE}": {
-                    PullRequestField.HTML_URL.key: issue_url
+                    "html_url": issue_url
                 },
             }
         )

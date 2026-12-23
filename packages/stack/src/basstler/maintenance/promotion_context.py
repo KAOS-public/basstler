@@ -11,9 +11,6 @@ from dataclasses import dataclass
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit_range import CommitRange, FileChange
-from basstler.github.pull_request_record import (
-    PullRequestField,
-)
 from basstler.github.repository_access import PullRequestReader
 from basstler.stack.model import Stack, StackBranch
 from basstler.git.command_options import GitOption
@@ -204,15 +201,8 @@ class PromotionContextReader:
             pull_request_number=number,
             branch=branch.name,
             compared_with=compared_with,
-            title=str(
-                PullRequestField.TITLE.read(record=pull_request, number=number)
-                or branch.name
-            ),
-            description=self.shortened(
-                description=str(
-                    PullRequestField.BODY.read(record=pull_request, number=number) or ""
-                )
-            ),
+            title=pull_request.title or branch.name,
+            description=self.shortened(description=pull_request.body),
             commit_subjects=tuple(subjects[: self.commit_limit]),
             commits_not_listed=max(len(subjects) - self.commit_limit, 0),
             change_size=ChangeSize.from_file_changes(

@@ -22,8 +22,7 @@ from basstler.github.pull_request_description import (
 )
 from basstler.github.pull_request_record import (
     MissingPullRequestFieldError,
-    PullRequestField,
-    PullRequestHeadKey,
+    RestPullRequestDetails,
 )
 from basstler.github.repository import Repository
 from basstler.github.repository_access import PullRequestReader
@@ -66,17 +65,6 @@ def test_a_failing_git_command_raises_rather_than_returning_nothing(
 
 
 # %% the board export
-
-
-def test_every_field_is_named_by_the_key_the_api_answers_under():
-    """
-    A member's value is the specification's argument tuple; passing a built
-    specification instead lands the whole instance in the key, where every read then
-    silently finds nothing.
-    """
-    for field in PullRequestField:
-        assert isinstance(field.key, str), field
-    assert len({field.key for field in PullRequestField}) == len(list(PullRequestField))
 
 
 def test_the_export_reads_each_field_out_of_the_shape_the_api_returns_it_in():
@@ -140,13 +128,13 @@ def test_a_pull_request_missing_a_required_field_is_rejected_rather_than_default
     A dropped field is what made #119's bad data indistinguishable from good data, so
     the parser refuses it at the point it enters rather than substituting a default.
     """
-    record = an_api_record(number=StackPullRequestNumber.CHILD)
-    del record["draft"]
+    answer = an_api_record(number=StackPullRequestNumber.CHILD).to_json()
+    del answer["draft"]
 
     with pytest.raises(MissingPullRequestFieldError) as raised:
-        an_export([record])
+        RestPullRequestDetails.from_json(data=answer)
 
-    assert raised.value.field_name == PullRequestField.DRAFT
+    assert raised.value.field_name == "draft"
     assert raised.value.pull_request_number == StackPullRequestNumber.CHILD
 
 
@@ -182,13 +170,13 @@ def test_a_head_that_does_not_say_where_it_lives_is_rejected():
     """
     A head that does not say where it lives is rejected.
     """
-    record = an_api_record(number=StackPullRequestNumber.CHILD)
-    del record[PullRequestField.HEAD.key][PullRequestHeadKey.HEAD_REPOSITORY]
+    answer = an_api_record(number=StackPullRequestNumber.CHILD).to_json()
+    del answer["head"]["repo"]
 
     with pytest.raises(MissingPullRequestFieldError) as raised:
-        an_export([record])
+        RestPullRequestDetails.from_json(data=answer)
 
-    assert raised.value.field_name == PullRequestField.HEAD
+    assert raised.value.field_name == "head"
     assert raised.value.pull_request_number == StackPullRequestNumber.CHILD
 
 
@@ -349,13 +337,13 @@ def test_a_head_that_does_not_name_its_commit_is_rejected():
     """
     A head that does not name its commit is rejected.
     """
-    record = an_api_record(number=StackPullRequestNumber.CHILD)
-    del record[PullRequestField.HEAD.key][PullRequestHeadKey.COMMIT]
+    answer = an_api_record(number=StackPullRequestNumber.CHILD).to_json()
+    del answer["head"]["sha"]
 
     with pytest.raises(MissingPullRequestFieldError) as raised:
-        an_export([record])
+        RestPullRequestDetails.from_json(data=answer)
 
-    assert raised.value.field_name == PullRequestField.HEAD
+    assert raised.value.field_name == "head"
     assert raised.value.pull_request_number == StackPullRequestNumber.CHILD
 
 
@@ -368,7 +356,7 @@ class UnreadableRepository(PullRequestReader):
     A repository the credential is refused reading.
     """
 
-    def open_pull_requests(self) -> list[dict]:
+    def open_pull_requests(self) -> list[RestPullRequestDetails]:
         raise GitHubRequestFailed(
             status=HTTPStatus.FORBIDDEN,
             detail="",
@@ -377,7 +365,7 @@ class UnreadableRepository(PullRequestReader):
             credential_origin=CredentialProvider.CALLER,
         )
 
-    def pull_request(self, *, number: int) -> dict:
+    def pull_request(self, *, number: int) -> RestPullRequestDetails:
         raise GitHubRequestFailed(
             status=HTTPStatus.FORBIDDEN,
             detail="",

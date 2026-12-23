@@ -15,9 +15,7 @@ from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
 from basstler.environment import GitHubCredentialVariable
 from basstler.github.pull_request import NewPullRequest
-from basstler.github.pull_request_record import (
-    PullRequestField,
-)
+from basstler.github.rest_models import PullRequestNumber
 from basstler.github.repository import (
     GitHubAddress,
     PullRequestReference,
@@ -95,7 +93,7 @@ class GitHubPullRequestOpener(PullRequestOpener):
             ) from error
         return PullRequestReference(
             repository=pull_request.base.repository,
-            number=created[PullRequestField.NUMBER.key],
+            number=PullRequestNumber.from_json(data=created).number,
         )
 
     @staticmethod

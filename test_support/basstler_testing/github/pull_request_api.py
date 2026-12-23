@@ -5,8 +5,8 @@ record its answers.
 
 from __future__ import annotations
 
+import dataclasses
 import json
-from collections.abc import Mapping
 from http import HTTPStatus
 from typing import Any
 
@@ -14,40 +14,44 @@ from basstler.github.client import HttpMethod
 from basstler.github.credential import CredentialProvider
 from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.pull_request_record import (
-    PullRequestField,
+    PullRequestBase,
+    PullRequestHead,
+    RestPullRequestDetails,
 )
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.repository_access import GitHubRepository, PullRequestListState
 from basstler.github.states import RestPullRequestState
+from basstler.github.web_url import HasWebUrl
 
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.constants.site import SiteSampleText
 
 # %% pull request objects
 
 
-def api_pull_request(
-    reference: PullRequestReference,
-    overrides: Mapping[PullRequestField, Any] | None = None,
-) -> dict[str, Any]:
+def api_pull_request(reference: PullRequestReference, **details: Any) -> dict[str, Any]:
     """
     Build one pull request object shaped like the pulls API's.
 
     :param reference: The pull request to describe.
-    :param overrides: Fields to replace.
+    :param details: The fields of :class:`RestPullRequestDetails` to replace.
     """
-    record = {
-        PullRequestField.NUMBER: reference.number,
-        PullRequestField.STATE: RestPullRequestState.OPEN.value,
-        PullRequestField.DRAFT: False,
-        PullRequestField.MERGED_AT: None,
-        PullRequestField.LABELS: [],
-        PullRequestField.HTML_URL: reference.url,
-        PullRequestField.BASE: "main",
-        PullRequestField.TITLE: f"A pull request #{reference.number}",
-    }
-    record.update(overrides or {})
+    described = RestPullRequestDetails(
+        number=reference.number,
+        state=RestPullRequestState.OPEN,
+        draft=False,
+        head=PullRequestHead(
+            branch=f"branch-{reference.number}",
+            commit=SiteSampleText.HEAD_COMMIT,
+            repository=reference.repository,
+        ),
+        base=PullRequestBase(branch="main"),
+        labels=[],
+        title=f"A pull request #{reference.number}",
+    )
     return {
-        pull_request_field.key: value for pull_request_field, value in record.items()
+        **dataclasses.replace(described, **details).to_json(),
+        **HasWebUrl(web_url=reference.url).to_json(),
     }
 
 

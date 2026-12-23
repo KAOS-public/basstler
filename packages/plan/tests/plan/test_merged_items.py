@@ -21,7 +21,6 @@ from basstler.github.exceptions import (
     GitHubRequestTimedOut,
     GitHubUnreachableError,
 )
-from basstler.github.pull_request_record import PullRequestField
 from basstler.github.pull_request_source import (
     GitHubPullRequestSource,
 )
@@ -532,10 +531,8 @@ def test_one_repository_timing_out_leaves_every_plan_as_it_was(
                 [
                     api_pull_request(
                         merged,
-                        {
-                            PullRequestField.STATE: MERGED.state.value,
-                            PullRequestField.MERGED_AT: MERGED.merged_at.isoformat(),
-                        },
+                        state=MERGED.state.value,
+                        merged_at=MERGED.merged_at.isoformat(),
                     )
                 ]
             ],

@@ -1,251 +1,31 @@
 """
-A pull request as GitHub's REST API answers it, read field by field.
+A pull request as GitHub's REST API answers it, listed or read on its own.
 
-A fetch that drops a field is not partially correct, so every field is declared with
-how to read it and whether it may be absent, and a record omitting a required one is
-rejected rather than defaulted.
+A fetch that drops a field is not partially correct, so an answer omitting a required
+one is rejected rather than defaulted.
 """
 
 from __future__ import annotations
 
-import dataclasses
 from abc import ABC, abstractmethod
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable
 from dataclasses import dataclass
-from enum import Enum, StrEnum
-from typing import Any
+from datetime import datetime
+from typing import Annotated, Any, Self
+
+from pydantic import Field
 
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, StackExitCode
-from basstler.github.states import CombinedCheckState
-
-PullRequestRecord = Mapping[str, Any]
-"""
-One pull request as the REST API answers it, before any field is read.
-"""
-
-# %% the fields a pull request is read from
-
-
-class PullRequestHeadKey(StrEnum):
-    """
-    The keys of the object a pull request's head or base arrives as.
-    """
-
-    REFERENCE = "ref"
-    """
-    The branch's name.
-    """
-
-    HEAD_REPOSITORY = "repo"
-    """
-    The repository the branch lives in, ``null`` once that repository is deleted.
-    """
-
-    FULL_NAME = "full_name"
-    """
-    A repository's ``owner/name``, under :attr:`HEAD_REPOSITORY`.
-    """
-
-    COMMIT = "sha"
-    """
-    The commit the head branch points at.
-    """
-
-    DEFAULT_BRANCH = "default_branch"
-    """
-    A repository's default branch, under :attr:`HEAD_REPOSITORY`.
-    """
-
-
-class AccountField(StrEnum):
-    """
-    The fields of an account the API describes.
-    """
-
-    LOGIN = "login"
-    """
-    The account's login.
-    """
-
-
-class PullRequestFieldShape(StrEnum):
-    """
-    How one pull-request field's value has to be read.
-
-    The API answers some fields with a nested object where a plain value would do, so
-    reading is per-field rather than uniform.
-    """
-
-    VALUE = "value"
-    """
-    Taken as it comes.
-    """
-
-    BRANCH_REFERENCE = "branch-reference"
-    """
-    A branch, given either plainly or as an object carrying a ``ref``.
-    """
-
-    LABEL_NAMES = "label-names"
-    """
-    A list of labels, each given either plainly or as an object carrying a ``name``.
-    """
-
-    ACCOUNT_LOGINS = "account-logins"
-    """
-    A list of accounts, each an object carrying a ``login``.
-    """
-
-
-@dataclass(frozen=True)
-class PullRequestFieldSpecification:
-    """
-    What one pull-request field is called, how to read it, and whether it may be absent.
-    """
-
-    key: str
-    """
-    The key the API answers under.
-    """
-
-    shape: PullRequestFieldShape = PullRequestFieldShape.VALUE
-    """
-    How its value has to be read.
-    """
-
-    required: bool = False
-    """
-    Whether a record omitting it is rejected rather than read.
-    """
-
-
-class PullRequestField(PullRequestFieldSpecification, Enum):
-    """
-    Every pull-request field this executor reads, and how to read it, each member being the
-    :class:`PullRequestFieldSpecification` its value is unpacked into.
-    """
-
-    def __init__(self, specification: PullRequestFieldSpecification) -> None:
-        """
-        Carry the specification's values on the member itself.
-
-        Without this the mixin would receive the whole specification as its first
-        argument - silently, landing the instance in :attr:`key` - since an enum passes
-        a member's value straight to the type it mixes in.
-
-        :param specification: What this field is called and how to read it.
-        """
-        for field in dataclasses.fields(PullRequestFieldSpecification):
-            object.__setattr__(self, field.name, getattr(specification, field.name))
-
-    NUMBER = PullRequestFieldSpecification(key="number", required=True)
-    """
-    The pull request's number.
-    """
-    HEAD = PullRequestFieldSpecification(
-        key="head", shape=PullRequestFieldShape.BRANCH_REFERENCE, required=True
-    )
-    """The branch the pull request would merge - the stack node it names."""
-    BASE = PullRequestFieldSpecification(
-        key="base", shape=PullRequestFieldShape.BRANCH_REFERENCE, required=True
-    )
-    """The branch it would merge into - its parent in the stack."""
-    DRAFT = PullRequestFieldSpecification(key="draft", required=True)
-    """
-    Whether its author has yet reviewed it themselves.
-    """
-    LABELS = PullRequestFieldSpecification(
-        key="labels", shape=PullRequestFieldShape.LABEL_NAMES, required=True
-    )
-    """
-    The labels it carries, which the workflow reads as state.
-    """
-    BODY = PullRequestFieldSpecification(key="body")
-    """
-    Its description, read for the session link and the promotion prefill.
-    """
-    TITLE = PullRequestFieldSpecification(key="title")
-    """
-    Its title, which prefills the upstream pull request.
-    """
-    MERGEABLE_STATE = PullRequestFieldSpecification(key="mergeable_state")
-    """
-    GitHub's own verdict on whether it currently conflicts with its base.
-    """
-    STATE = PullRequestFieldSpecification(key="state")
-    """
-    Whether it is open or closed, a merged one included among the closed.
-    """
-    MERGED_AT = PullRequestFieldSpecification(key="merged_at")
-    """
-    When GitHub merged it, absent for one never merged through GitHub.
-    """
-    HTML_URL = PullRequestFieldSpecification(key="html_url")
-    """
-    Its page on GitHub, which the issues API answers under the same key.
-    """
-    ASSIGNEES = PullRequestFieldSpecification(
-        key="assignees", shape=PullRequestFieldShape.ACCOUNT_LOGINS
-    )
-    """
-    The logins of the accounts it is assigned to.
-    """
-    REQUESTED_REVIEWERS = PullRequestFieldSpecification(
-        key="requested_reviewers", shape=PullRequestFieldShape.ACCOUNT_LOGINS
-    )
-    """
-    The logins of the accounts asked to review it.
-    """
-    ADDITIONS = PullRequestFieldSpecification(key="additions")
-    """
-    How many lines it adds, which a listing leaves out.
-    """
-    DELETIONS = PullRequestFieldSpecification(key="deletions")
-    """
-    How many lines it deletes, which a listing leaves out.
-    """
-
-    def read(self, *, record: PullRequestRecord, number: int | None = None) -> Any:
-        """
-        Read this field out of a fetched pull request.
-
-        :param record: The fetched pull request.
-        :param number: The pull request being read, named in any rejection.
-        :return: The field's value, read according to its shape.
-        :raises MissingPullRequestFieldError: If a required field is absent, or its
-            value carries no name where its shape says one belongs.
-        """
-        value = record.get(self.key)
-        if value is None:
-            if self.required:
-                raise MissingPullRequestFieldError(
-                    field_name=self, pull_request_number=number
-                )
-            return None
-        match self.shape:
-            case PullRequestFieldShape.BRANCH_REFERENCE:
-                return self._branch_reference(value=value, number=number)
-            case PullRequestFieldShape.LABEL_NAMES:
-                return [
-                    label if isinstance(label, str) else str(label["name"])
-                    for label in value
-                ]
-            case PullRequestFieldShape.ACCOUNT_LOGINS:
-                return [str(account[AccountField.LOGIN]) for account in value]
-            case _:
-                return value
-
-    def _branch_reference(self, *, value: Any, number: int | None) -> str:
-        """:param value: The field's value, plain or nested.
-        :param number: The pull request being read, named in any rejection.
-        :return: The branch it names.
-        :raises MissingPullRequestFieldError: If it names none."""
-        if isinstance(value, str):
-            return value
-        if isinstance(value, Mapping) and value.get(PullRequestHeadKey.REFERENCE):
-            return str(value[PullRequestHeadKey.REFERENCE])
-        raise MissingPullRequestFieldError(field_name=self, pull_request_number=number)
+from basstler.github.account import GitHubAccount
+from basstler.github.constants import MergeableState
+from basstler.github.label import RepositoryLabel
+from basstler.github.pull_request_changes import BranchTip
+from basstler.github.repository import Repository
+from basstler.github.states import CombinedCheckState, RestPullRequestState
+from basstler.github.web_url import AbsentAsEmpty
+from basstler.github.wire_form import RepositoryResource
+from basstler.json_model import ValidatedJSONModel
 
 
 @dataclass(kw_only=True)
@@ -263,11 +43,10 @@ class MissingPullRequestFieldError(CommandFailure, ValueError):
         """:return: The status this kind of error ends a command with."""
         return StackExitCode.USAGE
 
-    field_name: PullRequestField
+    field_name: str
     """
-    The field that was absent.
+    The field of :class:`RestPullRequestDetails` that was absent.
     """
-
     pull_request_number: int | None
     """
     The pull request it was absent from, or ``None`` when the number itself is.
@@ -286,89 +65,187 @@ class MissingPullRequestFieldError(CommandFailure, ValueError):
         )
 
 
-# %% the pull request's head
+# %% the two ends of a pull request
 
 
-@dataclass(frozen=True, kw_only=True)
-class PullRequestHead:
+class PullRequestHead(BranchTip):
     """
     The branch a pull request would merge, where it lives, and the commit it is at.
     """
 
-    branch: str
+    repository: Annotated[Repository | None, RepositoryResource(), Field(alias="repo")]
     """
-    The head branch's name.
-    """
-
-    repository: str | None
-    """
-    The ``owner/name`` of the repository the head branch lives in, ``None`` once that
-    repository is deleted.
+    The repository the head branch lives in, ``None`` once that repository is deleted.
     """
 
-    commit: str
+
+class BaseRepository(ValidatedJSONModel):
     """
-    The commit the head branch points at.
+    The repository a pull request is opened on, as its base names it.
     """
 
-    @staticmethod
-    def commit_in(*, record: PullRequestRecord) -> str | None:
+    default_branch: str
+    """
+    The name of its default branch.
+    """
+
+
+class PullRequestBase(ValidatedJSONModel):
+    """
+    The branch a pull request would merge into.
+    """
+
+    branch: Annotated[str, Field(alias="ref")]
+    """
+    The branch's name.
+    """
+
+    repository: Annotated[BaseRepository | None, Field(alias="repo")] = None
+    """
+    The repository the branch is in, ``None`` when the answer does not describe it.
+    """
+
+    @property
+    def is_default_branch(self) -> bool | None:
         """
-        :param record: The fetched pull request.
-        :return: The commit its head points at, or ``None`` when the record carries no
-            head object naming one.
+        Whether it is its repository's default branch, ``None`` when the answer does not
+        say.
         """
-        head = record.get(PullRequestField.HEAD.key)
-        if not isinstance(head, Mapping):
+        if self.repository is None:
             return None
-        return head.get(PullRequestHeadKey.COMMIT)
+        return self.branch == self.repository.default_branch
+
+
+# %% the pull request
+
+
+class RestPullRequestDetails(ValidatedJSONModel):
+    """
+    One pull request with everything the board and the plan site read of it.
+    """
+
+    number: int
+    """
+    Its number on the repository it is opened on.
+    """
+
+    state: RestPullRequestState
+    """
+    Whether it is open or closed, a merged one included among the closed.
+    """
+
+    draft: bool
+    """
+    Whether its author has yet reviewed it themselves.
+    """
+
+    head: PullRequestHead
+    """
+    The branch it would merge: the stack node it names.
+    """
+
+    base: PullRequestBase
+    """
+    The branch it would merge into: its parent in the stack.
+    """
+
+    labels: list[RepositoryLabel]
+    """
+    The labels it carries, which the workflow reads as state.
+    """
+
+    title: str | None = None
+    """
+    Its title, which prefills the upstream pull request.
+    """
+
+    body: Annotated[str, AbsentAsEmpty()] = ""
+    """
+    Its description, read for the session link and the promotion prefill.
+    """
+
+    merged_at: datetime | None = None
+    """
+    When GitHub merged it, ``None`` for one never merged through GitHub.
+    """
+
+    assignees: list[GitHubAccount] = Field(default_factory=list)
+    """
+    The accounts it is assigned to.
+    """
+
+    requested_reviewers: list[GitHubAccount] | None = None
+    """
+    The accounts asked to review it, ``None`` when the answer leaves them out.
+    """
+
+    mergeable_state: MergeableState | None = None
+    """
+    GitHub's own verdict on whether it currently conflicts with its base, which a
+    listing leaves out.
+    """
+
+    additions: int | None = None
+    """
+    How many lines it adds, which a listing leaves out.
+    """
+
+    deletions: int | None = None
+    """
+    How many lines it deletes, which a listing leaves out.
+    """
+
+    @classmethod
+    def from_json(cls, *, data: dict[str, Any], read: object = None) -> Self:
+        """
+        :meth:`.ValidatedJSONModel.from_json`, naming the pull request and the field an
+        answer omits.
+
+        :raises MissingPullRequestFieldError: If the answer omits a required field, or
+            one of its ends omits a part of itself.
+        """
+        omitted = cls.omitted_fields(data=data) or [
+            name
+            for name, end in (("head", PullRequestHead), ("base", PullRequestBase))
+            if end.omitted_fields(data=data[name])
+        ]
+        if omitted:
+            raise MissingPullRequestFieldError(
+                field_name=omitted[0], pull_request_number=data.get("number")
+            )
+        return super().from_json(data=data, read=read)
+
+    @property
+    def label_names(self) -> list[str]:
+        """
+        The names of :attr:`labels`.
+        """
+        return [label.name for label in self.labels]
+
+    @property
+    def changed_line_count(self) -> int | None:
+        """
+        How many lines it adds and deletes together, ``None`` when the answer leaves
+        them out.
+        """
+        if self.additions is None or self.deletions is None:
+            return None
+        return self.additions + self.deletions
 
     @classmethod
     def numbers_by_branch(
-        cls, *, records: Iterable[PullRequestRecord], repository: str
+        cls, *, pull_requests: Iterable[RestPullRequestDetails], repository: Repository
     ) -> dict[str, int]:
         """
-        :param records: Fetched pull requests.
-        :param repository: The ``owner/name`` of a repository their heads may live in.
+        :param pull_requests: Fetched pull requests.
+        :param repository: A repository their heads may live in.
         :return: The number of the pull request opened from each branch of *repository*.
-        :raises MissingPullRequestFieldError: If a record omits its number or its head.
         """
-        numbers_by_branch = {}
-        for record in records:
-            number = int(PullRequestField.NUMBER.read(record=record))
-            head = cls.from_record(record=record, number=number)
-            if head.repository == repository:
-                numbers_by_branch[head.branch] = number
-        return numbers_by_branch
-
-    @classmethod
-    def from_record(cls, *, record: PullRequestRecord, number: int) -> PullRequestHead:
-        """
-        :param record: The fetched pull request.
-        :param number: The pull request being read, named in any rejection.
-        :return: Its head.
-        :raises MissingPullRequestFieldError: If the head does not say where it lives or
-            which commit it is at.
-        """
-        head = record.get(PullRequestField.HEAD.key)
-        if (
-            not isinstance(head, Mapping)
-            or PullRequestHeadKey.HEAD_REPOSITORY not in head
-            or not head.get(PullRequestHeadKey.COMMIT)
-        ):
-            raise MissingPullRequestFieldError(
-                field_name=PullRequestField.HEAD, pull_request_number=number
-            )
-        repository = head[PullRequestHeadKey.HEAD_REPOSITORY]
-        return cls(
-            branch=PullRequestField.HEAD.read(record=record, number=number),
-            repository=(
-                None
-                if repository is None
-                else str(repository[PullRequestHeadKey.FULL_NAME])
-            ),
-            commit=str(head[PullRequestHeadKey.COMMIT]),
-        )
+        return {
+            pull_request.head.branch: pull_request.number
+            for pull_request in pull_requests
+            if pull_request.head.repository == repository
+        }
 
 
 # %% the checks on a pull request's head

@@ -12,9 +12,7 @@ from pathlib import Path
 from basstler.github.pull_request_description import PullRequestDescription
 from basstler.github.pull_request_record import (
     CommitChecks,
-    PullRequestField,
-    PullRequestHead,
-    PullRequestRecord,
+    RestPullRequestDetails,
 )
 from basstler.stack.model import BoardKey, PullRequest
 from basstler.text_file import TextFile
@@ -38,7 +36,7 @@ class BoardExport:
     def from_api_records(
         cls,
         *,
-        records: Iterable[PullRequestRecord],
+        records: Iterable[RestPullRequestDetails],
         upstream_pull_requests: UpstreamPullRequests,
         checks: CommitChecks,
     ) -> BoardExport:
@@ -50,7 +48,6 @@ class BoardExport:
             branches.
         :param checks: Where the verdict over each head's checks is read from.
         :return: The export.
-        :raises MissingPullRequestFieldError: If any record omits a required field.
         """
         return cls(
             pull_requests=tuple(
@@ -66,7 +63,7 @@ class BoardExport:
     @staticmethod
     def _pull_request(
         *,
-        record: PullRequestRecord,
+        record: RestPullRequestDetails,
         upstream_pull_requests: UpstreamPullRequests,
         checks: CommitChecks,
     ) -> PullRequest:
@@ -78,24 +75,22 @@ class BoardExport:
             branches.
         :param checks: Where the verdict over its head's checks is read from.
         :return: The board entry.
-        :raises MissingPullRequestFieldError: If a required field is absent.
         """
-        number = int(PullRequestField.NUMBER.read(record=record))
-        head = PullRequestHead.from_record(record=record, number=number)
-        description = PullRequestDescription(
-            text=str(PullRequestField.BODY.read(record=record, number=number) or "")
-        )
+        head = record.head
+        description = PullRequestDescription(text=record.body)
         return PullRequest(
-            number=number,
+            number=record.number,
             head=head.branch,
-            base=PullRequestField.BASE.read(record=record, number=number),
-            draft=bool(PullRequestField.DRAFT.read(record=record, number=number)),
-            head_repository=head.repository,
-            labels=PullRequestField.LABELS.read(record=record, number=number),
+            base=record.base.branch,
+            draft=record.draft,
+            head_repository=(
+                None if head.repository is None else head.repository.full_name
+            ),
+            labels=record.label_names,
             check_state=checks.check_state(commit=head.commit),
             upstream_pull_request=upstream_pull_requests.pull_request_for(head=head),
             session=description.session_link,
-            title=PullRequestField.TITLE.read(record=record, number=number),
+            title=record.title,
             description=description.prose,
             upstream_link=description.upstream_link,
         )
