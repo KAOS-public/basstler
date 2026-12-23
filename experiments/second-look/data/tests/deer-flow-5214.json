@@ -1,0 +1,25 @@
+{
+ "case": "deer-flow-5214",
+ "files": [
+  "backend/tests/test_run_event_stream_contract.py",
+  "backend/tests/test_subagent_executor.py",
+  "backend/tests/test_task_tool_core_logic.py",
+  "backend/tests/test_tool_progress_middleware.py"
+ ],
+ "before": {
+  "passed": 312,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 316,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 313,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}

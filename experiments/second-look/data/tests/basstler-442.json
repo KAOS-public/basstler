@@ -1,0 +1,29 @@
+{
+ "case": "basstler-442",
+ "files": [
+  "packages/core/tests/test_locations.py",
+  "packages/hub/tests/plan_site/test_build_site.py",
+  "packages/hub/tests/plan_site/test_hub.py",
+  "packages/hub/tests/plan_site/test_live_item_records.py",
+  "packages/hub/tests/plan_site/test_local_commands.py",
+  "packages/hub/tests/plan_site/test_local_repositories.py",
+  "packages/hub/tests/plan_site/test_local_server.py",
+  "packages/hub/tests/plan_site/test_whole_site.py"
+ ],
+ "before": {
+  "passed": 0,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 0,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 0,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}

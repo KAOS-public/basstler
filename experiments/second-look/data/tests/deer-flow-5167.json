@@ -1,0 +1,30 @@
+{
+ "case": "deer-flow-5167",
+ "files": [
+  "backend/tests/blocking_io/test_dynamic_context_middleware.py",
+  "backend/tests/test_agent_model_settings.py",
+  "backend/tests/test_client.py",
+  "backend/tests/test_context_compaction.py",
+  "backend/tests/test_custom_agent.py",
+  "backend/tests/test_dynamic_context_middleware.py",
+  "backend/tests/test_lead_agent_model_resolution.py",
+  "backend/tests/test_lead_agent_prompt.py",
+  "backend/tests/test_middleware_release_policy.py"
+ ],
+ "before": {
+  "passed": 406,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 411,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 412,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "case": "deer-flow-5248",
+ "files": [
+  "backend/tests/test_summarization_middleware.py",
+  "backend/tests/test_summarization_summary_text.py"
+ ],
+ "before": {
+  "passed": 69,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 74,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 71,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}

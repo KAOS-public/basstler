@@ -1,0 +1,26 @@
+{
+ "case": "basstler-180",
+ "files": [
+  "tests/hooks/test_check_setup.py",
+  "tests/maintenance/test_report.py",
+  "tests/setup/test_report.py"
+ ],
+ "before": {
+  "passed": 86,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 93,
+  "broken": [],
+  "gone": [],
+  "new and failing": [
+   "tests/hooks/test_check_setup.py::test_an_access_check_that_cannot_run_is_not_a_pass"
+  ]
+ },
+ "R": {
+  "passed": 91,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}

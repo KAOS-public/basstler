@@ -1,0 +1,23 @@
+{
+ "case": "NVFlare-5255",
+ "files": [
+  "tests/integration_test/fast/hello_pt_environment_continuity_test.py",
+  "tests/unit_test/examples/hello_pt_environments_job_test.py"
+ ],
+ "before": {
+  "passed": 14,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 19,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 16,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}

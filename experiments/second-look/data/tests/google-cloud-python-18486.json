@@ -1,0 +1,24 @@
+{
+ "case": "google-cloud-python-18486",
+ "files": [
+  "packages/google-api-core/tests/unit/gapic/test_requests.py",
+  "packages/google-auth/system_tests/system_tests_sync/test_requests.py",
+  "packages/google-auth/tests/transport/test_requests.py"
+ ],
+ "before": {
+  "passed": 0,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 0,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 0,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}

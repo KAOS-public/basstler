@@ -1,0 +1,30 @@
+{
+ "case": "basstler-478",
+ "files": [
+  "packages/basstler/tests/plan/item_bootstrap/test_command_line.py",
+  "packages/core/tests/test_command_line.py",
+  "packages/reviews/tests/upstream_reviews/test_command_line.py",
+  "packages/rules/tests/code_rules/test_checker.py",
+  "packages/rules/tests/code_rules/test_command_line.py",
+  "packages/rules/tests/code_rules/test_pattern_building.py",
+  "packages/stack/tests/maintenance/test_command_line.py",
+  "packages/stack/tests/pull_request_stack/test_command_line.py",
+  "packages/stack/tests/stack/test_command_line.py"
+ ],
+ "before": {
+  "passed": 0,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 0,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 0,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}

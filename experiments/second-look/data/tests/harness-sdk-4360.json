@@ -1,0 +1,27 @@
+{
+ "case": "harness-sdk-4360",
+ "files": [
+  "strands-py/tests/strands/experimental/bidi/models/test_openai.py",
+  "strands-py/tests/strands/models/test_openai.py",
+  "strands-py/tests/strands/models/test_openai_responses.py"
+ ],
+ "before": {
+  "passed": 393,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 395,
+  "broken": [],
+  "gone": [
+   "tests/strands/models/test_openai.py::TestOpenAIModelBedrockMantleConfig::test_bedrock_mantle_config_endpoint_runtime_requires_region",
+   "tests/strands/models/test_openai_responses.py::TestOpenAIResponsesModelBedrockMantleConfig::test_bedrock_mantle_config_endpoint_runtime_requires_region"
+  ],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 393,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}

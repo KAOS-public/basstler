@@ -1,0 +1,28 @@
+{
+ "case": "superset-44021",
+ "files": [
+  "tests/integration_tests/versioning/activity_view_tests.py",
+  "tests/integration_tests/versioning/versions_api_tests.py",
+  "tests/unit_tests/commands/chart/restore_test.py",
+  "tests/unit_tests/commands/dashboard/restore_test.py",
+  "tests/unit_tests/commands/dataset/restore_test.py",
+  "tests/unit_tests/versioning/test_endpoint_gate.py",
+  "tests/unit_tests/versioning/test_restore.py"
+ ],
+ "before": {
+  "passed": 28,
+  "not passed": 64
+ },
+ "S": {
+  "passed": 28,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 28,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}

@@ -118,3 +118,5 @@ All of these were made before any grade of a counted run was made or read.
   after the last counted run, so that no known grade can touch a later run or grade.
 - **The project's tests** (`run_tests.py`): colours in the output are switched off, because they hid the outcome of tests from the script; and when more
   than 40 test files match the changed files by name, only those in a matching folder are run, because one project has hundreds of files of the same name.
+- **No second go was needed** (17:45 UTC): all 75 runs ended with 77% of the weekly limit used. The grading started after the last of them.
+- **Graders** (`grade.py`): a grader that is cut off or returns no list leaves no grade and is started again; before, it stopped the whole script.

@@ -1,0 +1,28 @@
+{
+ "case": "superset-44091",
+ "files": [
+  "tests/integration_tests/versioning/conditional_token_lock_tests.py",
+  "tests/unit_tests/dao/queries_test.py",
+  "tests/unit_tests/datasets/api_tests.py",
+  "tests/unit_tests/utils/version_test.py",
+  "tests/unit_tests/versioning/test_db_errors.py",
+  "tests/unit_tests/versioning/test_queries.py",
+  "tests/unit_tests/versioning/test_version_info_locking.py"
+ ],
+ "before": {
+  "passed": 51,
+  "not passed": 2
+ },
+ "S": {
+  "passed": 64,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 54,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}
