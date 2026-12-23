@@ -23,7 +23,7 @@ item is *separable* when its tests pass with that item alone on main, so it can 
 Land four, decide on one, send three back, throw two away:
 
 - **Land** `review-timestamps-datetime` first, then `workflow-template-values`, `review-author-account` and
-  `has-remote-root`. The first stops an unsubmitted review's draft from being posted in the mirrored report.
+  `has-remote-root`. The first leaves out reviews that are not submitted yet.
 - **Land if you accept the names:** `has-repository-meaning`.
 - **Do not land as they are:** `report-key-models` and `pull-request-record-model` pass their tests but are too large to
   review; cut them first, as shown below. `file-key-models` is too large too, and breaks a test.
@@ -45,7 +45,7 @@ them.
 | has-remote-root | **not fit**: it made the site classes read late | yes | one new shared field class, `HasRemoteRoot`; `HubSite` is left out | none | 41 |
 | workflow-template-values | fit if one blank line goes | yes | `PlanSiteTemplate.render` and `PlanSiteWorkflow.template` are gone; four placeholders in the templates have new names | none | 265 |
 | review-author-account | fit, one test asked for | yes | the public class `Author` is gone, without an alias, and pull request 374 imports it; deleted accounts are accepted | none | 119 |
-| review-timestamps-datetime | fit if times are in UTC and drafts cannot leak | yes | times are times, not text; unsubmitted reviews and drafts are no longer reported; three recorded test answers got a `state` | 1 file | 306 |
+| review-timestamps-datetime | fit if times are in UTC and unsubmitted reviews are left out everywhere | yes | times are times, not text; unsubmitted reviews and drafts are no longer reported; three recorded test answers got a `state` | 1 file | 306 |
 | has-repository-meaning | fit if two fields are renamed | yes | `SiteRepository.repository` is `publisher`, `Remote.repository` is `addressed_repository`, `PersonalUpstream.repository` is `upstream`; one new rule in `AGENTS.md` | 1 file | 304 |
 | report-key-models | fit if two lost behaviours return; too large | yes | the enums of report keys and `OperationReport` are gone; `Roadmap.summary` is `standing_rules`; `item_mode resolve` prints its last two keys in the other order | 2 files | 1313 |
 | file-key-models | fit if an expression can be read again | yes, then **taken out: it breaks a test** | the enums of file keys and `PullRequest.from_board_entry` are gone; `PlanHub.from_mapping` is `from_json`; `ActionRequest.identifier` is `request_identifier`; a hub file with a wrong type is refused | 5 files | 1124 |
@@ -109,15 +109,14 @@ bootstrap with exit status; brief and readiness; mode, size and scope; stack.
 
 ## What an independent reader still has to check
 
-1. The corrections of the items you land, first `review-timestamps-datetime`: is every way to a draft closed?
+1. The corrections of the items you land, first `review-timestamps-datetime`: are unsubmitted reviews left out everywhere?
 2. The conflict resolutions in the merges `bb055c009` and `7ded0ae5a`, and the removal in `db12072e5`.
 3. The tests that were removed or changed, named above, and the three recorded answers that got a `state`.
 4. `has-remote-root`, which was judged not fit and then changed.
 
 ## Found on the way, not built
 
-- **A draft can leak on main too.** GitHub lists an unsubmitted review to its own author, and the mirrored report can be made
-  with that person's token. Found by reading the code, not reproduced against GitHub.
+- Reading a pull request on which the reader has an unsubmitted review, with that reviewer's own access, ends in an error.
 - `OwnedBlocker.write` calls `startswith` on a blocker, so a blocker written as a number crashes it, on main too.
 - `PostedIssueComment.author_login` is text, though an account class exists.
 - `api_root` is declared in three classes: `LiveProgressPage`, `PlanPage` and `SiteAddress`.
