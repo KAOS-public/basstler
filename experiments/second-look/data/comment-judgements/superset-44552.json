@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0304684,
+ "comments": [
+  {
+   "comment_id": 4078641572,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "Nothing is requested, since the comment explains why the local variables in the tests are being left without annotations."
+  },
+  {
+   "comment_id": 4477296510,
+   "asks": true,
+   "outcome": "unclear",
+   "group": "other",
+   "point": "A processor test asserts that the cancellable query scope wraps the main query execution, so that removing the scope makes a test fail."
+  }
+ ]
+}

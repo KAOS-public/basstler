@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0406304,
+ "comments": [
+  {
+   "comment_id": 4034099573,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "No change is requested, since the remark argues that integrations should not have to check for user edits, which supports rejecting only user edits."
+  },
+  {
+   "comment_id": 4038776103,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "No change is requested, since the remark only explains that an integration update would rarely leave an entity with its own area but no name of its own."
+  }
+ ]
+}

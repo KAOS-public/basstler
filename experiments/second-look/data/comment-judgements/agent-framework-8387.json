@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0297824,
+ "comments": [
+  {
+   "comment_id": 4014580637,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "No change is requested, as the comment explains the PR's scope and defers binding runtime context across approval to separate work."
+  },
+  {
+   "comment_id": 4015138683,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "No change is requested, as the comment reports an update already made to the private helpers and notes the limitations that remain."
+  }
+ ]
+}

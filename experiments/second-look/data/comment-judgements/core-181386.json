@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0196624,
+ "comments": [
+  {
+   "comment_id": 3941828043,
+   "asks": true,
+   "outcome": "asked",
+   "group": "rule",
+   "point": "The `flow_in` value is assigned with a ternary expression instead of an if/else block."
+  },
+  {
+   "comment_id": 3941829804,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "The switch setup test uses the existing snapshot platform helper to check states and registry entries instead of manual assertions."
+  }
+ ]
+}

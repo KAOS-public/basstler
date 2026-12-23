@@ -1,0 +1,19 @@
+{
+ "dollars": 0.036472,
+ "comments": [
+  {
+   "comment_id": 4515539560,
+   "asks": true,
+   "outcome": "differently",
+   "group": "exists or place",
+   "point": "The field repeated across classes is declared once in a shared place, such as a common base, instead of in each class."
+  },
+  {
+   "comment_id": 4515552047,
+   "asks": true,
+   "outcome": "differently",
+   "group": "exists or place",
+   "point": "The source class does not declare its own repeat of the read-failures field already found in other classes, but shares a single definition."
+  }
+ ]
+}

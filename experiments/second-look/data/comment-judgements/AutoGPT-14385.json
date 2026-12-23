@@ -1,0 +1,26 @@
+{
+ "dollars": 0.0296984,
+ "comments": [
+  {
+   "comment_id": 3944669576,
+   "asks": true,
+   "outcome": "unclear",
+   "group": "rule",
+   "point": "The rate card has an entry for the new default model, claude-opus-5, so direct-Anthropic cost and output limits no longer use the fallback values."
+  },
+  {
+   "comment_id": 3944669584,
+   "asks": true,
+   "outcome": "none",
+   "group": "exists or place",
+   "point": "The SDK auto-compaction scaling covers Opus 5 by using the shared Claude 5 tokenizer family rule instead of checking only for Sonnet 5."
+  },
+  {
+   "comment_id": 3944669587,
+   "asks": true,
+   "outcome": "none",
+   "group": "rule",
+   "point": "The model catalog has an entry for the fast advanced default model, claude-opus-4-8, so routing no longer refuses it."
+  }
+ ]
+}

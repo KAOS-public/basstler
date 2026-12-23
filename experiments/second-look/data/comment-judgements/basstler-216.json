@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0391064,
+ "comments": [
+  {
+   "comment_id": 4579536289,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "The check groups are expressed as classes inheriting from a common base class, each implementing a method that adds the checks it needs, instead of module-level sets."
+  },
+  {
+   "comment_id": 4579544076,
+   "asks": true,
+   "outcome": "differently",
+   "group": "exists or place",
+   "point": "Skills are dataclasses with their own fields and methods under a shared action base class that also allows a tool branch, replacing the enum and global constants."
+  }
+ ]
+}

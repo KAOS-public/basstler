@@ -1,0 +1,33 @@
+{
+ "dollars": 0.0662564,
+ "comments": [
+  {
+   "comment_id": 3971712836,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "The redirect handler overrides redirect_request to drop the Authorization header and delegate to the parent class, instead of blocking the redirect and following it by hand in exception handling."
+  },
+  {
+   "comment_id": 3972026811,
+   "asks": false,
+   "outcome": "asked",
+   "group": "other",
+   "point": "This is a status note reporting that both decode sites now share a helper that warns when undecodable bytes are replaced, and it requests nothing further."
+  },
+  {
+   "comment_id": 4041854240,
+   "asks": false,
+   "outcome": "unclear",
+   "group": "other",
+   "point": "This is only a note that something was fixed and requests no change."
+  },
+  {
+   "comment_id": 4041855141,
+   "asks": false,
+   "outcome": "unclear",
+   "group": "other",
+   "point": "This is only a note that something was fixed and requests no change."
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0168264,
+ "comments": [
+  {
+   "comment_id": 4016323935,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "No change is requested; the comment explains why a suggestion was declined, arguing that the fast path cannot change any output."
+  },
+  {
+   "comment_id": 4019041411,
+   "asks": true,
+   "outcome": "none",
+   "group": "rule",
+   "point": "The lookup checks whether the key is in the dictionary instead of catching a KeyError."
+  }
+ ]
+}

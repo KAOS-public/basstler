@@ -1,0 +1,26 @@
+{
+ "dollars": 0.0487344,
+ "comments": [
+  {
+   "comment_id": 4011543606,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "An unavailable server log response is handled explicitly, with a bounded log.txt fallback and a once-per-job actionable notice when logs stay unavailable, covered by tests."
+  },
+  {
+   "comment_id": 4020055542,
+   "asks": false,
+   "outcome": "unclear",
+   "group": "other",
+   "point": "This is a reply reporting that the Recipe guide now distinguishes local progress output from remote monitoring and its log fallback and access limits."
+  },
+  {
+   "comment_id": 4020499569,
+   "asks": false,
+   "outcome": "asked",
+   "group": "other",
+   "point": "This is a reply reporting that a metric-free aggregation prints nothing without contributions and only the completion line after accepted updates."
+  }
+ ]
+}

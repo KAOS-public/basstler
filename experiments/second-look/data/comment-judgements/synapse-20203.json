@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0320164,
+ "comments": [
+  {
+   "comment_id": 3983232084,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "The comment only asks for confirmation of the writer's reasoning and requests no specific change."
+  },
+  {
+   "comment_id": 4000434414,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "The comment agrees with the approach and notes that the set of affected users may be large, without requesting a change."
+  }
+ ]
+}

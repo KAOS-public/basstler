@@ -1,0 +1,40 @@
+{
+ "dollars": 0.0806984,
+ "comments": [
+  {
+   "comment_id": 3943450738,
+   "asks": true,
+   "outcome": "unclear",
+   "group": "rule",
+   "point": "The blocking-IO WeChat state test uses an allowed qq.com media host and a fake download that accepts max_bytes, so it passes."
+  },
+  {
+   "comment_id": 3943450741,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "WeCom inbound media URLs are checked against a scheme and host allowlist before they are streamed."
+  },
+  {
+   "comment_id": 3944307745,
+   "asks": false,
+   "outcome": "asked",
+   "group": "other",
+   "point": "This reports a completed fix in which inbound-media logs show only a sanitized filename or hostname, never the URL path or query."
+  },
+  {
+   "comment_id": 3944307884,
+   "asks": false,
+   "outcome": "asked",
+   "group": "other",
+   "point": "This reports a completed fix in which the stream cap allows for AES padding so an attachment exactly at the plaintext limit is accepted."
+  },
+  {
+   "comment_id": 3945933727,
+   "asks": false,
+   "outcome": "asked",
+   "group": "other",
+   "point": "This reports a completed fix in which the WeChat reader reads only the staged local path and no longer falls back to fetching the URL."
+  }
+ ]
+}

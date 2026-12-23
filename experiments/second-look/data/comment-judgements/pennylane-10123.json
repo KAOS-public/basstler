@@ -1,0 +1,19 @@
+{
+ "dollars": 0.024672399999999997,
+ "comments": [
+  {
+   "comment_id": 4016420805,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The docstring spells out what the acronym RBF (Radial Basis Function) stands for."
+  },
+  {
+   "comment_id": 4028425103,
+   "asks": true,
+   "outcome": "unclear",
+   "group": "other",
+   "point": "The separate qudit MMD change receives the same fix as this code, apparently passing the parameters through without converting them to an array."
+  }
+ ]
+}

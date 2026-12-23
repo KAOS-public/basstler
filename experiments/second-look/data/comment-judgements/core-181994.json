@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0323984,
+ "comments": [
+  {
+   "comment_id": 3993911897,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The media proxy streams upstream media and preserves its Range and status headers through a streaming client API instead of buffering whole movies as bytes."
+  },
+  {
+   "comment_id": 3993912333,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The proxy checks that the config entry belongs to the motionEye domain before accessing its runtime client."
+  }
+ ]
+}

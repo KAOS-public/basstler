@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0290684,
+ "comments": [
+  {
+   "comment_id": 3986863264,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "Template readiness is judged by whether a successful build exists rather than by the alias existing, so callers wait for running builds and rebuild after failed ones."
+  },
+  {
+   "comment_id": 3986974880,
+   "asks": false,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The script prints the build's name instead of the deprecated alias attribute, which the comment reports as already fixed."
+  }
+ ]
+}

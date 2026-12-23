@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0230804,
+ "comments": [
+  {
+   "comment_id": 3984046064,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The command logs a warning when it falls back to the default template ref and reports which template version was used."
+  },
+  {
+   "comment_id": 3984067052,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "The temporarily disabled release workflow is turned back on, or there is a stated plan for when it will be."
+  }
+ ]
+}

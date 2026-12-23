@@ -1,0 +1,47 @@
+{
+ "dollars": 0.052880399999999994,
+ "comments": [
+  {
+   "comment_id": 4990037938,
+   "asks": true,
+   "outcome": "differently",
+   "group": "exists or place",
+   "point": "Git commands are written and run through one structured, typed API used across the whole repository (such as a move method with named arguments) instead of string arguments."
+  },
+  {
+   "comment_id": 4990037948,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "There is a test showing that a checker which checks only changed lines reports nothing on a file that was moved unchanged."
+  },
+  {
+   "comment_id": 4990037952,
+   "asks": true,
+   "outcome": "differently",
+   "group": "exists or place",
+   "point": "The whole-file setting is a configurable field with a default value instead of a constant class property."
+  },
+  {
+   "comment_id": 4990037957,
+   "asks": true,
+   "outcome": "none",
+   "group": "exists or place",
+   "point": "The violations method returns a mapping from each path to its violations instead of a flat list."
+  },
+  {
+   "comment_id": 4990037974,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "The reviewer asks why violations outside the changed lines of a changed file are discarded."
+  },
+  {
+   "comment_id": 4990037989,
+   "asks": true,
+   "outcome": "differently",
+   "group": "exists or place",
+   "point": "The test helper runs git through structured command classes and APIs instead of string-based subprocess calls."
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0313104,
+ "comments": [
+  {
+   "comment_id": 4024954063,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The decomposition rule and its resource function are named with a ppr suffix, matching the PPR operations they use, instead of ppm."
+  },
+  {
+   "comment_id": 4026930791,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "Nothing is requested, as the comment only approves the updated expected output."
+  }
+ ]
+}

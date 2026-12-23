@@ -1,0 +1,26 @@
+{
+ "dollars": 0.0244024,
+ "comments": [
+  {
+   "comment_id": 3990588849,
+   "asks": true,
+   "outcome": "differently",
+   "group": "other",
+   "point": "A PostgreSQL concurrency test that fails without the row lock, with the new module and test file registered in both path lists of the migration test workflow."
+  },
+  {
+   "comment_id": 3995031697,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "Nothing is requested; this is a reply reporting that the rationale for excluding START was documented and the claim update left unchanged."
+  },
+  {
+   "comment_id": 3995031898,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "Nothing is requested; this is a reply reporting that the limits of the frozen model configuration were documented."
+  }
+ ]
+}

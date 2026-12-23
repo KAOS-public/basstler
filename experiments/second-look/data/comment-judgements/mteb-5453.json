@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0296464,
+ "comments": [
+  {
+   "comment_id": 3997647002,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "A version that meets the comment drops the manual model class registration unless it is shown to be needed."
+  },
+  {
+   "comment_id": 3997980526,
+   "asks": true,
+   "outcome": "unclear",
+   "group": "other",
+   "point": "A version that meets the comment sets video sampling options with the library defaults in mind, so that frames are not sampled twice."
+  }
+ ]
+}

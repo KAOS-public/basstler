@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0202404,
+ "comments": [
+  {
+   "comment_id": 3987920052,
+   "asks": false,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The diagnostics dump's own schema_version is raised to 2 to reflect the changed output, with no API schema bump."
+  },
+  {
+   "comment_id": 3988129657,
+   "asks": false,
+   "outcome": "asked",
+   "group": "rule",
+   "point": "A test enables the periodic CPU profile option and checks that the scheduler task starts and stops with the provider."
+  }
+ ]
+}

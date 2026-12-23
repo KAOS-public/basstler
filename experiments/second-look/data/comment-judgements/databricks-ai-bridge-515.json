@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0375664,
+ "comments": [
+  {
+   "comment_id": 3936971786,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "The comment only reports that something is done and asks for no change."
+  },
+  {
+   "comment_id": 3937166565,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The deploy command offers a single fixed instance count instead of separate minimum and maximum instance options."
+  }
+ ]
+}

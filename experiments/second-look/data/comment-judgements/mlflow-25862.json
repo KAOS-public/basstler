@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0251944,
+ "comments": [
+  {
+   "comment_id": 4022123177,
+   "asks": true,
+   "outcome": "unclear",
+   "group": "other",
+   "point": "The test also sets the same tag key several times in one call and checks that the last value wins without an error on any database."
+  },
+  {
+   "comment_id": 4022123185,
+   "asks": true,
+   "outcome": "unclear",
+   "group": "exists or place",
+   "point": "The bulk upsert test lives in the runs test file alongside the other logged-model store tests."
+  }
+ ]
+}

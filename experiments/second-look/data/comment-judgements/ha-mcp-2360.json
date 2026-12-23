@@ -1,0 +1,19 @@
+{
+ "dollars": 0.034912399999999996,
+ "comments": [
+  {
+   "comment_id": 3929798678,
+   "asks": false,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The soak period is measured from the readiness check after the restart rather than from the restart itself, so a slow boot does not shorten it."
+  },
+  {
+   "comment_id": 3929951649,
+   "asks": false,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The restart helper reports whether a restart was actually issued, and both the test body and the cleanup treat a double failure as an error."
+  }
+ ]
+}

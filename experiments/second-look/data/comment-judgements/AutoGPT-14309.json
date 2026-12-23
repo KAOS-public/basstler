@@ -1,0 +1,19 @@
+{
+ "dollars": 0.019632399999999998,
+ "comments": [
+  {
+   "comment_id": 3938915797,
+   "asks": false,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The response field's description keeps the original wording about continuing the session, without advice promoting reuse of the sub-session (the comment reports this revert as already done)."
+  },
+  {
+   "comment_id": 3938916089,
+   "asks": false,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The field description states only that tool calls are not returned and where to read them, without the design rationale (the comment reports this trim as already done)."
+  }
+ ]
+}

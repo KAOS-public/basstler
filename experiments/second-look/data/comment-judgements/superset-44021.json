@@ -1,0 +1,26 @@
+{
+ "dollars": 0.039248399999999996,
+ "comments": [
+  {
+   "comment_id": 3995223203,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "No change is requested; the comment reports that the branch was rebased so the test suite should now run to completion."
+  },
+  {
+   "comment_id": 3995783842,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The allowlist of version endpoint models is built once and memoized instead of being rebuilt on every request."
+  },
+  {
+   "comment_id": 3995783844,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The guest refusal test asserts exactly 403 so it proves the guest deny is reached, or else it stops claiming to cover that deny over HTTP."
+  }
+ ]
+}

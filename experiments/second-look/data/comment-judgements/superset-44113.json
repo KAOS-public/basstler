@@ -1,0 +1,26 @@
+{
+ "dollars": 0.038862400000000005,
+ "comments": [
+  {
+   "comment_id": 3976777046,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The dashboard data tool checks Chart read permission and token scope before running chart queries, keeps the allow-listed guest path, and has a regression test for a principal lacking Chart read."
+  },
+  {
+   "comment_id": 3982293991,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "Nothing is requested, since the comment only reports that a truncated flag and a null total for capped results were added."
+  },
+  {
+   "comment_id": 3987853065,
+   "asks": true,
+   "outcome": "unclear",
+   "group": "rule",
+   "point": "The MCP operator guide and user-facing tool catalog list the new dashboard data tool in the guest allow-list default, the RBAC table with Dashboard and Chart read, and the tool list."
+  }
+ ]
+}

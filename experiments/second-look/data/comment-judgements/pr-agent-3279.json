@@ -1,0 +1,19 @@
+{
+ "dollars": 0.028558399999999998,
+ "comments": [
+  {
+   "comment_id": 3986314241,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The test lower-cases the concatenated source once and drops the per-search case-insensitive flags so that it runs much faster."
+  },
+  {
+   "comment_id": 3986314244,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "Fetching a whole section by name no longer marks every key in it as read, so a lookup that names one key does not exempt the whole section."
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0212444,
+ "comments": [
+  {
+   "comment_id": 3939811698,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "All three model entries pin the latest revision of their model repositories."
+  },
+  {
+   "comment_id": 3939816129,
+   "asks": true,
+   "outcome": "differently",
+   "group": "exists or place",
+   "point": "The model revision is passed to the model loader only once, not both explicitly and through the adapter arguments."
+  }
+ ]
+}

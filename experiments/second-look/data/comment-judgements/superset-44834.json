@@ -1,0 +1,19 @@
+{
+ "dollars": 0.028350399999999998,
+ "comments": [
+  {
+   "comment_id": 4150151609,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "Nothing is requested, since the comment only reports that caller-supplied deadlines were already added to the store and adapter calls."
+  },
+  {
+   "comment_id": 4152189441,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "Nothing is requested, since the comment only confirms that the error categories are now documented."
+  }
+ ]
+}

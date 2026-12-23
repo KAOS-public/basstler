@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0408364,
+ "comments": [
+  {
+   "comment_id": 4293086598,
+   "asks": true,
+   "outcome": "unclear",
+   "group": "exists or place",
+   "point": "The task is formulated to handle multimodal inputs by default instead of being built around text only."
+  },
+  {
+   "comment_id": 4293123225,
+   "asks": true,
+   "outcome": "unclear",
+   "group": "exists or place",
+   "point": "The data is reformulated to run on an existing general task type, with duplicate work optimized, instead of adding a new abstract task class that serves only one task."
+  }
+ ]
+}

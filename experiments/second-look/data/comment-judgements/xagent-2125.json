@@ -1,0 +1,40 @@
+{
+ "dollars": 0.0451764,
+ "comments": [
+  {
+   "comment_id": 3940844943,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "Nothing further is requested, as the comment reports that text-less units are now merged and explains why a leading delimiter stays standalone."
+  },
+  {
+   "comment_id": 3940845044,
+   "asks": false,
+   "outcome": "asked",
+   "group": "rule",
+   "point": "The dead None fallbacks are replaced by plain indexing of the split parts, which the comment reports as already fixed."
+  },
+  {
+   "comment_id": 3941164479,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "A short comment states that the final else branch can only run for the very first fragment."
+  },
+  {
+   "comment_id": 3941164481,
+   "asks": true,
+   "outcome": "none",
+   "group": "other",
+   "point": "Pure-separator runs are accumulated without repeated string concatenation, avoiding quadratic time."
+  },
+  {
+   "comment_id": 3941164487,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "The redundant word-spacing test is removed or its input is folded into the existing lossless-splitting test."
+  }
+ ]
+}

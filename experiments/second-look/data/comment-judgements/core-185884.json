@@ -1,0 +1,19 @@
+{
+ "dollars": 0.030908400000000003,
+ "comments": [
+  {
+   "comment_id": 4304502666,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "The comment asks for no change and only explains why preset buttons for child cameras were deliberately left out for now."
+  },
+  {
+   "comment_id": 4352039249,
+   "asks": true,
+   "outcome": "differently",
+   "group": "exists or place",
+   "point": "The presets are held from the start in a dictionary keyed the way they are looked up, instead of being inverted into a new one on each attribute update."
+  }
+ ]
+}

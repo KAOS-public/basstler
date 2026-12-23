@@ -1,0 +1,19 @@
+{
+ "dollars": 0.039240399999999995,
+ "comments": [
+  {
+   "comment_id": 4134773594,
+   "asks": false,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "The CNOT ladder is built without a helper that wraps a loop inside an extra zero-argument callable."
+  },
+  {
+   "comment_id": 4144360828,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "The basis change is a single function taking the denominator, bound with functools.partial for each direction, instead of a factory returning a nested function."
+  }
+ ]
+}

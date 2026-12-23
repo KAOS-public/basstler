@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0166064,
+ "comments": [
+  {
+   "comment_id": 4175385616,
+   "asks": false,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The test runner compares all non-transport provider headers exactly, so a newly forwarded header makes the test fail."
+  },
+  {
+   "comment_id": 4175433424,
+   "asks": false,
+   "outcome": "none",
+   "group": "exists or place",
+   "point": "The comment argues that the test-only fake reply should stay a private constant in the test support module rather than move to the package's constants file, so it requests no change."
+  }
+ ]
+}

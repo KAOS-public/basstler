@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0369284,
+ "comments": [
+  {
+   "comment_id": 4129195107,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The mTLS configuration step has its own error handling that wraps certificate and OS errors in TransportError, while the session request call wraps only RequestException, so missing CA or cert file errors fail at once instead of being retried."
+  },
+  {
+   "comment_id": 4129195135,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The test snapshots session.adapters before a repeated call to the same origin and asserts it is unchanged afterward, verifying the mounted adapter is reused without rebuilding."
+  }
+ ]
+}

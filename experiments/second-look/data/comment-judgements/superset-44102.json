@@ -1,0 +1,19 @@
+{
+ "dollars": 0.040180400000000005,
+ "comments": [
+  {
+   "comment_id": 4020271695,
+   "asks": true,
+   "outcome": "unclear",
+   "group": "other",
+   "point": "The expansion script also resets fixed-height wrappers that have no overflow style, such as the one above the table in the classic table chart, and the regression fixture includes the full DataTable element chain."
+  },
+  {
+   "comment_id": 4021573925,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "The comment explains why running Playwright and Chromium in the unit-test job is left out of scope and requests no change."
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0339644,
+ "comments": [
+  {
+   "comment_id": 3995812463,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "Lock-contention errors raised while acquiring the entity row lock are caught and returned as a retryable 409 instead of an uncaught 500."
+  },
+  {
+   "comment_id": 3995812465,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The docstring and code comment say that a deadlock at the version-row insert returns 409, matching the handler, instead of claiming 422."
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "dollars": 0.06804639999999999,
+ "comments": [
+  {
+   "comment_id": 3982079933,
+   "asks": true,
+   "outcome": "differently",
+   "group": "exists or place",
+   "point": "The recipe layer offers public success and export-requested checks that the examples use instead of their own status literals and a private import."
+  },
+  {
+   "comment_id": 3983007808,
+   "asks": false,
+   "outcome": "asked",
+   "group": "other",
+   "point": "When a job fails after its result was downloaded, the POC result and service logs are kept and their paths printed."
+  },
+  {
+   "comment_id": 3983008039,
+   "asks": false,
+   "outcome": "differently",
+   "group": "other",
+   "point": "Local environments check the CIFAR cache before building the recipe, while export and production skip that check using a public query."
+  },
+  {
+   "comment_id": 3983008293,
+   "asks": false,
+   "outcome": "asked",
+   "group": "other",
+   "point": "POC cleanup during monitoring catches BaseException and re-raises after stopping the services."
+  },
+  {
+   "comment_id": 3993594849,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "The job script does not validate the dataset and leaves that validation to the client script."
+  }
+ ]
+}

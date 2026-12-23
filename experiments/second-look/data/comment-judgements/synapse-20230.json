@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0181384,
+ "comments": [
+  {
+   "comment_id": 4035081611,
+   "asks": true,
+   "outcome": "asked",
+   "group": "rule",
+   "point": "The new file's licence header does not include the line saying that the file contains modifications made by the company."
+  },
+  {
+   "comment_id": 4039887258,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "The remark only expresses amusement that Python needs a separate check to exclude booleans from integers and requests no change."
+  }
+ ]
+}

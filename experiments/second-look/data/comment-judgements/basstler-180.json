@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0288504,
+ "comments": [
+  {
+   "comment_id": 4512949992,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The local session that cannot start the build is given the exact issue and how to fix it, and the test's name and assertions show this."
+  },
+  {
+   "comment_id": 4512954069,
+   "asks": true,
+   "outcome": "differently",
+   "group": "other",
+   "point": "The test for a clone on no plan site either shows that this case can really happen, stated clearly, or is removed as impossible."
+  }
+ ]
+}

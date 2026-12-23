@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0148784,
+ "comments": [
+  {
+   "comment_id": 4042545371,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "No change is requested, since the comment explains that the reported problem with structured tool results could not be reproduced and that the current mapping is being kept."
+  },
+  {
+   "comment_id": 4042643105,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "No change is requested, since the comment defends replaying the typed tool call and return parts as intentional and reports that a test for it was added with no implementation change."
+  }
+ ]
+}

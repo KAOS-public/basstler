@@ -1,0 +1,19 @@
+{
+ "dollars": 0.021338399999999997,
+ "comments": [
+  {
+   "comment_id": 3938926791,
+   "asks": false,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The Basic token prepass works line by line using the shared line splitter, so it does not treat text on the following line as token material."
+  },
+  {
+   "comment_id": 3938962537,
+   "asks": false,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The tests assert the exact output across the line boundary, both for the trailing-escape JSON case and for the Basic token prepass."
+  }
+ ]
+}

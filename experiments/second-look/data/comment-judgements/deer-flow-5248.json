@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0311964,
+ "comments": [
+  {
+   "comment_id": 3945911501,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The fallback for an AI/Tool-only window trims from the end so the most recent exchanges are kept (or a comment states that keeping the oldest is deliberate)."
+  },
+  {
+   "comment_id": 3945911502,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The test and documentation make clear that the token budget applies to the text before escaping, for example by asserting on unescaped strings with escapable input."
+  }
+ ]
+}

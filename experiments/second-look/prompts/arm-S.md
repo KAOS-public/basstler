@@ -1,0 +1,1 @@
+Before you ask for review, read every new function as a stranger would, try every example in the documentation, look for code the project already has, and fix what you find; break each new line that matters once, and add a test where none notices.

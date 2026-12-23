@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0278944,
+ "comments": [
+  {
+   "comment_id": 3987351932,
+   "asks": true,
+   "outcome": "unclear",
+   "group": "other",
+   "point": "Model detection handles unindented list items under `models:`, as emitted by the YAML writer (including `use` as the first key), and has a regression test that uses the real setup writer."
+  },
+  {
+   "comment_id": 3987351940,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "Model detection tracks the outer model-list indentation so that nested sequence items do not change where a model's own keys are expected."
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0209804,
+ "comments": [
+  {
+   "comment_id": 3983107030,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The test expects the decomposition rule's name to be `_crz_phase_gradient_decomp` instead of `crz_phase_gradient`."
+  },
+  {
+   "comment_id": 3983107927,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The test expects the decomposition rule's name to be `_select_pauli_rot_phase_gradient_decomp` instead of `select_pauli_rot_phase_gradient`."
+  }
+ ]
+}

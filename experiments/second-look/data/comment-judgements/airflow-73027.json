@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0366784,
+ "comments": [
+  {
+   "comment_id": 4043896860,
+   "asks": false,
+   "outcome": "unclear",
+   "group": "other",
+   "point": "The comment only reports that something was handled in a named commit and requests no change."
+  },
+  {
+   "comment_id": 4043897038,
+   "asks": false,
+   "outcome": "unclear",
+   "group": "other",
+   "point": "The comment only reports that something was handled in a named commit and requests no change."
+  }
+ ]
+}

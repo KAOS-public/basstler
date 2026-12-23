@@ -1,0 +1,33 @@
+{
+ "dollars": 0.028648399999999997,
+ "comments": [
+  {
+   "comment_id": 3937603658,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "No change is requested, since the comment only explains that the added code is there to fix a failing test."
+  },
+  {
+   "comment_id": 3937621906,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "`wires` is a required argument of `MidMeasure`, with no `None` default."
+  },
+  {
+   "comment_id": 3937647807,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "`MidMeasure` is handled by the general fixed-signature path, ideally by reporting `has_fixed_sig` as true, instead of by a separate special-case branch."
+  },
+  {
+   "comment_id": 3937664799,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "No specific change is stated, since the comment only asks others for their opinion about the overridden operator name."
+  }
+ ]
+}

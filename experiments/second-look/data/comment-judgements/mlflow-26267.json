@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0235464,
+ "comments": [
+  {
+   "comment_id": 4147347155,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The dedicated server-info thread limiter allows more than 2 concurrent calls, enough for frequent requests from Kubelet, the UI and the Python client."
+  },
+  {
+   "comment_id": 4148055713,
+   "asks": false,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "The MLflow exception-to-response conversion lives in a shared helper used by both server-info and MCP, keeping Flask's original JSON string and logging status 500 and above."
+  }
+ ]
+}

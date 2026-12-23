@@ -1,0 +1,26 @@
+{
+ "dollars": 0.0501024,
+ "comments": [
+  {
+   "comment_id": 3933023196,
+   "asks": true,
+   "outcome": "unclear",
+   "group": "rule",
+   "point": "The pull request includes a changelog entry describing the change."
+  },
+  {
+   "comment_id": 3949733421,
+   "asks": true,
+   "outcome": "asked",
+   "group": "rule",
+   "point": "The test seeds its random generator from the shared `seed` fixture instead of a hard-coded number."
+  },
+  {
+   "comment_id": 3949740992,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The arithmetic test covers more input values and more register sizes, not only two cases on one size."
+  }
+ ]
+}

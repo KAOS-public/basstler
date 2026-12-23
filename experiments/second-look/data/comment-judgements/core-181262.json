@@ -1,0 +1,19 @@
+{
+ "dollars": 0.017984399999999998,
+ "comments": [
+  {
+   "comment_id": 3931259649,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "The test reuses the heat pump mock already defined in conftest instead of building a new one in its own fixture."
+  },
+  {
+   "comment_id": 3931332397,
+   "asks": false,
+   "outcome": "unclear",
+   "group": "other",
+   "point": "The comment only reports that something was added, shown in a screenshot, and requests no change."
+  }
+ ]
+}

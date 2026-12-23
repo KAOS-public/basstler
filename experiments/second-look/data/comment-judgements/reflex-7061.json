@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0376844,
+ "comments": [
+  {
+   "comment_id": 4030989266,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "This is a reply reporting a fix (a separate test asserting the contents of the table deltas), so it requests no further change."
+  },
+  {
+   "comment_id": 4030989608,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "This is a reply reporting a fix (a counter batch that returns state to its starting value), so it requests no further change."
+  }
+ ]
+}

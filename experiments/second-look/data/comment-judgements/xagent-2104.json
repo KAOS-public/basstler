@@ -1,0 +1,40 @@
+{
+ "dollars": 0.046590400000000004,
+ "comments": [
+  {
+   "comment_id": 3931158335,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The docstring correctly states that the inner transport's trust_env has no effect on proxy handling, and that proxy-environment bypass comes from passing an explicit transport to the client."
+  },
+  {
+   "comment_id": 3931158344,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The helper has a name that conveys it trusts the CA bundle named by the environment, rather than suggesting it is isolated from the environment."
+  },
+  {
+   "comment_id": 3931158347,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "The comment only notes, for awareness, that an invalid CA environment variable now fails at transport construction, which the reviewer considers acceptable here."
+  },
+  {
+   "comment_id": 3931158352,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "An https proxy is configured with the same CA-bundle SSL context, so the TLS leg to the proxy also trusts a private CA."
+  },
+  {
+   "comment_id": 3931233628,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "The comment is a status reply reporting which test was added and which edge cases were deliberately left out of scope."
+  }
+ ]
+}

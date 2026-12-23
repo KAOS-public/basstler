@@ -1,0 +1,26 @@
+{
+ "dollars": 0.0400724,
+ "comments": [
+  {
+   "comment_id": 4766333682,
+   "asks": true,
+   "outcome": "unclear",
+   "group": "rule",
+   "point": "An Alembic migration creates the new widget bindings table, so explicit upgrade and downgrade flows manage it."
+  },
+  {
+   "comment_id": 4766333687,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "A DELETE endpoint for an Agent's binding, with the same admin and owner checks, lets the binding be removed."
+  },
+  {
+   "comment_id": 4766564210,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The header resolver returns early for URLs that cannot be an Assistant MCP endpoint, before querying the database."
+  }
+ ]
+}

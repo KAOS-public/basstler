@@ -1,0 +1,1959 @@
+{
+ "funnel": {
+  "BerriAI/litellm": {
+   "with a review comment": 1209,
+   "merged": 515,
+   "at least 2 first comments by people on Python files": 13,
+   "opened in the window": 11,
+   "start commit or its base is gone": 2,
+   "size fits": 3,
+   "with new functions or classes": 3,
+   "at least 2 of them on code that is there at the start": 2
+  },
+  "KAOS-public/basstler": {
+   "with a review comment": 145,
+   "merged": 143,
+   "at least 2 first comments by people on Python files": 101,
+   "opened in the window": 97,
+   "size fits": 41,
+   "with new functions or classes": 41,
+   "at least 2 of them on code that is there at the start": 34
+  },
+  "METR/hawk": {
+   "with a review comment": 133,
+   "merged": 94,
+   "at least 2 first comments by people on Python files": 12,
+   "opened in the window": 7,
+   "start commit or its base is gone": 1,
+   "size fits": 2,
+   "with new functions or classes": 2,
+   "at least 2 of them on code that is there at the start": 2
+  },
+  "NVIDIA/NVFlare": {
+   "with a review comment": 37,
+   "merged": 20,
+   "at least 2 first comments by people on Python files": 8,
+   "opened in the window": 7,
+   "size fits": 4,
+   "with new functions or classes": 4,
+   "at least 2 of them on code that is there at the start": 3
+  },
+  "NousResearch/hermes-agent": {
+   "with a review comment": 418,
+   "merged": 29,
+   "at least 2 first comments by people on Python files": 2,
+   "opened in the window": 2
+  },
+  "PennyLaneAI/pennylane": {
+   "with a review comment": 48,
+   "merged": 41,
+   "at least 2 first comments by people on Python files": 19,
+   "opened in the window": 17,
+   "size fits": 12,
+   "with new functions or classes": 12,
+   "at least 2 of them on code that is there at the start": 10
+  },
+  "The-PR-Agent/pr-agent": {
+   "with a review comment": 58,
+   "merged": 51,
+   "at least 2 first comments by people on Python files": 5,
+   "opened in the window": 3,
+   "size fits": 2,
+   "with new functions or classes": 2,
+   "at least 2 of them on code that is there at the start": 2
+  },
+  "ai-dynamo/aiperf": {
+   "with a review comment": 65,
+   "merged": 41,
+   "at least 2 first comments by people on Python files": 12,
+   "opened in the window": 6,
+   "size fits": 3,
+   "with new functions or classes": 3,
+   "at least 2 of them on code that is there at the start": 1
+  },
+  "databricks/databricks-ai-bridge": {
+   "with a review comment": 25,
+   "merged": 23,
+   "at least 2 first comments by people on Python files": 10,
+   "opened in the window": 10,
+   "size fits": 2,
+   "with new functions or classes": 2,
+   "at least 2 of them on code that is there at the start": 2
+  },
+  "element-hq/synapse": {
+   "with a review comment": 26,
+   "merged": 24,
+   "at least 2 first comments by people on Python files": 8,
+   "opened in the window": 3,
+   "size fits": 3,
+   "with new functions or classes": 3,
+   "at least 2 of them on code that is there at the start": 3
+  },
+  "embeddings-benchmark/mteb": {
+   "with a review comment": 31,
+   "merged": 25,
+   "at least 2 first comments by people on Python files": 8,
+   "opened in the window": 8,
+   "size fits": 6,
+   "with new functions or classes": 6,
+   "at least 2 of them on code that is there at the start": 5
+  },
+  "harbor-framework/harbor": {
+   "with a review comment": 109,
+   "merged": 38
+  },
+  "home-assistant/core": {
+   "with a review comment": 501,
+   "merged": 302,
+   "at least 2 first comments by people on Python files": 21,
+   "opened in the window": 16,
+   "size fits": 11,
+   "with new functions or classes": 11,
+   "at least 2 of them on code that is there at the start": 10
+  },
+  "huggingface/transformers": {
+   "with a review comment": 109,
+   "merged": 77,
+   "at least 2 first comments by people on Python files": 19,
+   "opened in the window": 7,
+   "size fits": 3,
+   "with new functions or classes": 2,
+   "at least 2 of them on code that is there at the start": 2
+  },
+  "livekit/agents": {
+   "with a review comment": 107,
+   "merged": 56,
+   "at least 2 first comments by people on Python files": 1
+  },
+  "microsoft/agent-framework": {
+   "with a review comment": 122,
+   "merged": 90,
+   "at least 2 first comments by people on Python files": 6,
+   "opened in the window": 4,
+   "size fits": 2,
+   "with new functions or classes": 2,
+   "at least 2 of them on code that is there at the start": 1
+  },
+  "mlflow/mlflow": {
+   "with a review comment": 127,
+   "merged": 91,
+   "at least 2 first comments by people on Python files": 7,
+   "opened in the window": 5,
+   "size fits": 2,
+   "with new functions or classes": 2,
+   "at least 2 of them on code that is there at the start": 2
+  },
+  "music-assistant/server": {
+   "with a review comment": 107,
+   "merged": 96,
+   "at least 2 first comments by people on Python files": 6,
+   "opened in the window": 6,
+   "size fits": 2,
+   "with new functions or classes": 2,
+   "at least 2 of them on code that is there at the start": 1
+  },
+  "open-telemetry/opentelemetry-python-genai": {
+   "with a review comment": 67,
+   "merged": 50,
+   "at least 2 first comments by people on Python files": 12,
+   "opened in the window": 10,
+   "size fits": 3,
+   "with new functions or classes": 3,
+   "at least 2 of them on code that is there at the start": 2
+  },
+  "pydantic/logfire": {
+   "with a review comment": 51,
+   "merged": 29,
+   "at least 2 first comments by people on Python files": 1,
+   "opened in the window": 1,
+   "size fits": 1,
+   "with new functions or classes": 1
+  },
+  "pydantic/pydantic-ai": {
+   "with a review comment": 270,
+   "merged": 221,
+   "at least 2 first comments by people on Python files": 10,
+   "opened in the window": 8,
+   "size fits": 1,
+   "with new functions or classes": 1,
+   "at least 2 of them on code that is there at the start": 1
+  },
+  "reflex-dev/reflex": {
+   "with a review comment": 123,
+   "merged": 94,
+   "at least 2 first comments by people on Python files": 16,
+   "opened in the window": 13,
+   "size fits": 4,
+   "with new functions or classes": 4,
+   "at least 2 of them on code that is there at the start": 2
+  },
+  "skypilot-org/skypilot": {
+   "with a review comment": 84,
+   "merged": 59,
+   "at least 2 first comments by people on Python files": 6,
+   "opened in the window": 5
+  },
+  "strands-agents/harness-sdk": {
+   "with a review comment": 94,
+   "merged": 78,
+   "at least 2 first comments by people on Python files": 12,
+   "opened in the window": 9,
+   "size fits": 4,
+   "with new functions or classes": 4,
+   "at least 2 of them on code that is there at the start": 3
+  },
+  "xorbitsai/xagent": {
+   "with a review comment": 224,
+   "merged": 192,
+   "at least 2 first comments by people on Python files": 62,
+   "opened in the window": 62,
+   "size fits": 28,
+   "with new functions or classes": 28,
+   "at least 2 of them on code that is there at the start": 26
+  },
+  "NVIDIA-NeMo/Gym": {
+   "with a review comment": 118,
+   "merged": 98,
+   "at least 2 first comments by people on Python files": 15,
+   "start commit or its base is gone": 1,
+   "opened in the window": 11,
+   "size fits": 1,
+   "with new functions or classes": 1,
+   "at least 2 of them on code that is there at the start": 1
+  },
+  "Significant-Gravitas/AutoGPT": {
+   "with a review comment": 302,
+   "merged": 244,
+   "at least 2 first comments by people on Python files": 30,
+   "opened in the window": 23,
+   "size fits": 8,
+   "with new functions or classes": 8,
+   "at least 2 of them on code that is there at the start": 7
+  },
+  "Soju06/codex-lb": {
+   "with a review comment": 112,
+   "merged": 82,
+   "at least 2 first comments by people on Python files": 4,
+   "opened in the window": 2,
+   "size fits": 2,
+   "with new functions or classes": 2,
+   "at least 2 of them on code that is there at the start": 1,
+   "start commit or its base is gone": 2
+  },
+  "apache/airflow": {
+   "with a review comment": 243,
+   "merged": 190,
+   "at least 2 first comments by people on Python files": 30,
+   "start commit or its base is gone": 25,
+   "opened in the window": 2,
+   "size fits": 1,
+   "with new functions or classes": 1,
+   "at least 2 of them on code that is there at the start": 1
+  },
+  "apache/superset": {
+   "with a review comment": 293,
+   "merged": 238,
+   "at least 2 first comments by people on Python files": 32,
+   "opened in the window": 23,
+   "size fits": 11,
+   "with new functions or classes": 11,
+   "at least 2 of them on code that is there at the start": 10
+  },
+  "bytedance/deer-flow": {
+   "with a review comment": 190,
+   "merged": 142,
+   "at least 2 first comments by people on Python files": 29,
+   "opened in the window": 27,
+   "size fits": 18,
+   "with new functions or classes": 18,
+   "at least 2 of them on code that is there at the start": 14
+  },
+  "googleapis/google-cloud-python": {
+   "with a review comment": 53,
+   "merged": 31,
+   "at least 2 first comments by people on Python files": 8,
+   "opened in the window": 4,
+   "size fits": 2,
+   "with new functions or classes": 2,
+   "at least 2 of them on code that is there at the start": 2
+  },
+  "homeassistant-ai/ha-mcp": {
+   "with a review comment": 79,
+   "merged": 76,
+   "at least 2 first comments by people on Python files": 6,
+   "opened in the window": 6,
+   "size fits": 3,
+   "with new functions or classes": 3,
+   "at least 2 of them on code that is there at the start": 3
+  }
+ },
+ "pull_requests": [
+  {
+   "place": 1,
+   "key": "xagent-4097",
+   "repository": "xorbitsai/xagent",
+   "number": 4097,
+   "base": "824c06219fc666d72a72f56d89e1cfe1d812eb17",
+   "start": "361b08cb6a2b5a2940b33c086e734502b6fe79d8",
+   "merge": "d7fdc67cf7a05f4ccfa946f7def029e7e1497946",
+   "first_commit": "2026-12-02T15:19:31+08:00",
+   "after_training": true,
+   "first_comment": "2026-12-02 07:52:58",
+   "title": "feat: add API setup for Xinference assistant bindings (#4097)",
+   "added_python": 245,
+   "files": 3,
+   "new": [
+    "src/xagent/web/models/agent.py::XinferenceWidgetBinding",
+    "src/xagent/web/xinference_integration.py::BindingRequest",
+    "src/xagent/web/xinference_integration.py::_bound_widget",
+    "src/xagent/web/xinference_integration.py::_require_admin",
+    "src/xagent/web/xinference_integration.py::bind_widget",
+    "src/xagent/web/xinference_integration.py::integration_capabilities",
+    "tests/web/api/test_xinference_widget.py::test_admin_can_pair_an_owned_widget_without_environment_settings"
+   ],
+   "comments": [
+    {
+     "comment_id": 4766333687,
+     "path": "src/xagent/web/xinference_integration.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "A DELETE endpoint for an Agent's binding, with the same admin and owner checks, lets the binding be removed."
+    },
+    {
+     "comment_id": 4766564210,
+     "path": "src/xagent/web/xinference_integration.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The header resolver returns early for URLs that cannot be an Assistant MCP endpoint, before querying the database."
+    }
+   ],
+   "foreign": [
+    3931158352,
+    3931158344
+   ]
+  },
+  {
+   "place": 2,
+   "key": "mteb-5378",
+   "repository": "embeddings-benchmark/mteb",
+   "number": 5378,
+   "base": "56fa2928dd43ac1c2695abe73c041fb51a37159b",
+   "start": "660cfaee2dca74194b4ed89ea9ace908592827ea",
+   "merge": "c9da0cbd4cc7fd0f0b3d1735d2414870c1d893bd",
+   "first_commit": "2026-09-05T05:20:22+05:30",
+   "after_training": false,
+   "first_comment": "2026-09-05 07:05:02",
+   "title": "fix: repair broken Vultron revision pins (#5378)",
+   "added_python": 44,
+   "files": 2,
+   "new": [
+    "tests/test_models/test_colqwen_models.py::test_colqwen3_5_wrapper_forwards_revision"
+   ],
+   "comments": [
+    {
+     "comment_id": 3939811698,
+     "path": "mteb/models/model_implementations/colqwen_models.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "All three model entries pin the latest revision of their model repositories."
+    },
+    {
+     "comment_id": 3939816129,
+     "path": "mteb/models/model_implementations/colqwen_models.py",
+     "outcome": "differently",
+     "group": "exists or place",
+     "point": "The model revision is passed to the model loader only once, not both explicitly and through the adapter arguments."
+    }
+   ],
+   "foreign": [
+    3940518669,
+    3940513570
+   ]
+  },
+  {
+   "place": 3,
+   "key": "pennylane-10126",
+   "repository": "PennyLaneAI/pennylane",
+   "number": 10126,
+   "base": "1f51ae22e3009825d7340c0f65da1d526ee8f31c",
+   "start": "9b542ab3c77d3f9db1b475cef6cf22fef011117a",
+   "merge": "7e1016673f13da493c55a1a6b11cd0410c6dd32d",
+   "first_commit": "2026-09-08T14:35:56-04:00",
+   "after_training": false,
+   "first_comment": "2026-09-11 13:38:09",
+   "title": "Add `qp.subcircuit` to create operators out of quantum functions (#10126)",
+   "added_python": 480,
+   "files": 5,
+   "new": [
+    "pennylane/ops/functions/subcircuit.py::_subcircuit",
+    "pennylane/ops/functions/subcircuit.py::_subcircuit._init",
+    "pennylane/ops/functions/subcircuit.py::subcircuit",
+    "pennylane/ops/functions/subcircuit.py::subcircuit.wrapper",
+    "tests/ops/functions/test_subcircuit.py::FixedOp",
+    "tests/ops/functions/test_subcircuit.py::LoopOp",
+    "tests/ops/functions/test_subcircuit.py::LoopOp.loop",
+    "tests/ops/functions/test_subcircuit.py::TestAdditionalDecompositionRules",
+    "tests/ops/functions/test_subcircuit.py::TestAdditionalDecompositionRules.test_register_additional_rule",
+    "tests/ops/functions/test_subcircuit.py::TestAdditionalDecompositionRules.test_register_additional_rule.alt_fixed",
+    "tests/ops/functions/test_subcircuit.py::TestAdditionalDecompositionRules.test_register_adjoint_rule",
+    "tests/ops/functions/test_subcircuit.py::TestAdditionalDecompositionRules.test_register_adjoint_rule.adjoint_fixed",
+    "tests/ops/functions/test_subcircuit.py::TestAdditionalDecompositionRules.test_register_controlled_rule",
+    "tests/ops/functions/test_subcircuit.py::TestAdditionalDecompositionRules.test_register_controlled_rule._ctrl_resources",
+    "tests/ops/functions/test_subcircuit.py::TestAdditionalDecompositionRules.test_register_controlled_rule.controlled_fixed",
+    "tests/ops/functions/test_subcircuit.py::TestClassCreation",
+    "tests/ops/functions/test_subcircuit.py::TestClassCreation.test_arg_specs",
+    "tests/ops/functions/test_subcircuit.py::TestClassCreation.test_class_variables",
+    "tests/ops/functions/test_subcircuit.py::TestClassCreation.test_compilable_argnames_are_set",
+    "tests/ops/functions/test_subcircuit.py::TestClassCreation.test_dynamic_argnames_are_set",
+    "tests/ops/functions/test_subcircuit.py::TestClassCreation.test_extra_class_attributes",
+    "tests/ops/functions/test_subcircuit.py::TestClassCreation.test_extra_class_attributes.AttrOp",
+    "tests/ops/functions/test_subcircuit.py::TestClassCreation.test_hybrid_argnames",
+    "tests/ops/functions/test_subcircuit.py::TestClassCreation.test_hybrid_argnames.HybridOp",
+    "tests/ops/functions/test_subcircuit.py::TestClassCreation.test_returns_operator2_subclass",
+    "tests/ops/functions/test_subcircuit.py::TestClassCreation.test_signature",
+    "tests/ops/functions/test_subcircuit.py::TestClassCreation.test_static_argnames",
+    "tests/ops/functions/test_subcircuit.py::TestClassCreation.test_static_argnames.StaticOp",
+    "tests/ops/functions/test_subcircuit.py::TestClassCreation.test_wire_argnames_are_set",
+    "tests/ops/functions/test_subcircuit.py::TestClassCreation.test_wire_argnames_default",
+    "tests/ops/functions/test_subcircuit.py::TestDecomposition",
+    "tests/ops/functions/test_subcircuit.py::TestDecomposition.test_adjoint_decomposition",
+    "tests/ops/functions/test_subcircuit.py::TestDecomposition.test_controlled_decomposition",
+    "tests/ops/functions/test_subcircuit.py::TestDecomposition.test_decomposition_matches_qfunc",
+    "tests/ops/functions/test_subcircuit.py::TestDecomposition.test_decomposition_rule_registered",
+    "tests/ops/functions/test_subcircuit.py::TestDecomposition.test_decomposition_rule_validity",
+    "tests/ops/functions/test_subcircuit.py::TestDecomposition.test_decomposition_rule_with_control_flow_validity",
+    "tests/ops/functions/test_subcircuit.py::TestDecomposition.test_decomposition_with_control_flow_matches_qfunc",
+    "tests/ops/functions/test_subcircuit.py::TestDecorator",
+    "tests/ops/functions/test_subcircuit.py::TestDecorator.test_bare_decorator",
+    "tests/ops/functions/test_subcircuit.py::TestDecorator.test_bare_decorator.DirectOp",
+    "tests/ops/functions/test_subcircuit.py::TestDecorator.test_call_with_arguments",
+    "tests/ops/functions/test_subcircuit.py::TestDecorator.test_call_with_arguments.ConfiguredOp",
+    "tests/ops/functions/test_subcircuit.py::_loop_op_resources"
+   ],
+   "comments": [
+    {
+     "comment_id": 3992434041,
+     "path": "pennylane/ops/functions/subcircuit.py",
+     "outcome": "differently",
+     "group": "other",
+     "point": "The private helper has a more descriptive name saying it builds an operator from a quantum function, and it declares its return type."
+    },
+    {
+     "comment_id": 3992608414,
+     "path": "pennylane/ops/functions/subcircuit.py",
+     "outcome": "asked",
+     "group": "rule",
+     "point": "The public decorator function has a return type annotation covering both a callable and an operator class."
+    },
+    {
+     "comment_id": 3992613145,
+     "path": "pennylane/ops/functions/subcircuit.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The decomposition rule is registered under its new name without mutating the name of the passed-in function object."
+    },
+    {
+     "comment_id": 3992696351,
+     "path": "tests/ops/functions/test_subcircuit.py",
+     "outcome": "asked",
+     "group": "exists or place",
+     "point": "The tests check operators generated by the decorator with the project's existing general operator validity function."
+    }
+   ],
+   "foreign": [
+    3949740992,
+    3937647807,
+    4144360828,
+    3983107927
+   ]
+  },
+  {
+   "place": 4,
+   "key": "pr-agent-3279",
+   "repository": "The-PR-Agent/pr-agent",
+   "number": 3279,
+   "base": "1421c673effb7644239e18fdea5403ccf04bb190",
+   "start": "3f7fb678ba1832536ece613c2add92e768264305",
+   "merge": "74210c45b9dc59335ea62787dc63babdbd0a5142",
+   "first_commit": "2026-09-10T21:04:50+05:45",
+   "after_training": false,
+   "first_comment": "2026-09-11 05:55:26",
+   "title": "fix: remove dead configuration keys with no reader (#3279)",
+   "added_python": 132,
+   "files": 5,
+   "new": [
+    "tests/unittest/test_config_dead_keys.py::_key_is_read",
+    "tests/unittest/test_config_dead_keys.py::_read_sources",
+    "tests/unittest/test_config_dead_keys.py::test_every_config_key_has_a_reader_or_is_allowlisted"
+   ],
+   "comments": [
+    {
+     "comment_id": 3986314241,
+     "path": "tests/unittest/test_config_dead_keys.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The test lower-cases the concatenated source once and drops the per-search case-insensitive flags so that it runs much faster."
+    },
+    {
+     "comment_id": 3986314244,
+     "path": "tests/unittest/test_config_dead_keys.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "Fetching a whole section by name no longer marks every key in it as read, so a lookup that names one key does not exempt the whole section."
+    }
+   ],
+   "foreign": []
+  },
+  {
+   "place": 5,
+   "key": "basstler-185",
+   "repository": "KAOS-public/basstler",
+   "number": 185,
+   "base": "8834988b53533fea712a4590ca6fffda06a98df2",
+   "start": "148d08cad9c0c809c6de07bc5cdb40759c37c536",
+   "merge": "599c88485005255fc27d6cc953c6f2f2dba22c21",
+   "first_commit": "2026-11-09T15:31:47+00:00",
+   "after_training": true,
+   "first_comment": "2026-11-09T17:03:35Z",
+   "title": "Plan site renders items whose repository it cannot read",
+   "added_python": 458,
+   "files": 18,
+   "new": [
+    "src/basstler/plan_site/item_classifier.py::ItemClassifier.access_warning_of",
+    "src/basstler/pull_request_source.py::GitHubPullRequestSource.read_failure_of",
+    "src/basstler/pull_request_source.py::PullRequestSource.read_failure_of",
+    "src/basstler/pull_request_source.py::PullRequestSource.read_failures_of",
+    "tests/github/recorded_client.py::RecordedGitHubClient._refusal_of",
+    "tests/github/recorded_client.py::RecordedGitHubClient.attempt_get",
+    "tests/plan/test_check_dependency_readiness.py::test_dependency_on_a_repository_not_read_is_reported_unreadable_and_not_ready",
+    "tests/plan/test_merged_items.py::test_recording_reports_a_repository_it_cannot_read",
+    "tests/plan_site/test_build_site.py::access_warning_on",
+    "tests/plan_site/test_build_site.py::details_of",
+    "tests/plan_site/test_build_site.py::item_on_an_unreadable_repository",
+    "tests/plan_site/test_build_site.py::refusal",
+    "tests/plan_site/test_build_site.py::test_an_access_warning_for_a_repository_not_granted_names_the_read_token",
+    "tests/plan_site/test_build_site.py::test_an_access_warning_for_another_failure_does_not_name_the_read_token",
+    "tests/plan_site/test_build_site.py::test_an_access_warning_for_another_failure_gives_that_failure_s_own_fix",
+    "tests/plan_site/test_build_site.py::test_an_access_warning_says_why_the_repository_cannot_be_read",
+    "tests/plan_site/test_build_site.py::test_an_item_on_a_repository_the_build_cannot_read_is_classified_so",
+    "tests/plan_site/test_build_site.py::test_an_item_on_a_repository_the_build_cannot_read_is_not_reported_as_drift",
+    "tests/plan_site/test_build_site.py::test_an_item_on_a_repository_the_build_cannot_read_shows_how_to_let_it",
+    "tests/plan_site/test_build_site.py::test_build_publishes_a_plan_whose_item_is_on_a_repository_it_cannot_read",
+    "tests/plan_site/test_build_site.py::test_build_reports_a_repository_it_cannot_read",
+    "tests/plan_site/test_build_site.py::test_github_source_answers_no_issue_url_on_a_repository_it_cannot_read",
+    "tests/plan_site/test_build_site.py::test_github_source_answers_none_for_a_pull_request_on_a_repository_it_cannot_read",
+    "tests/plan_site/test_build_site.py::test_github_source_finds_a_repository_whose_details_are_refused_unreadable",
+    "tests/plan_site/test_build_site.py::test_github_source_keeps_why_a_repository_cannot_be_read",
+    "tests/plan_site/test_build_site.py::test_github_source_reports_a_repository_it_cannot_read",
+    "tests/plan_site/test_build_site.py::unreadable_elsewhere_site",
+    "tests/recorded_pull_requests.py::RecordedPullRequestSource.read_failure_of",
+    "tests/test_pull_request_state.py::test_classified_live_state_is_repository_unreadable_on_a_repository_not_read"
+   ],
+   "comments": [
+    {
+     "comment_id": 4515539560,
+     "path": "src/basstler/plan_site/plan_page.py",
+     "outcome": "differently",
+     "group": "exists or place",
+     "point": "The field repeated across classes is declared once in a shared place, such as a common base, instead of in each class."
+    },
+    {
+     "comment_id": 4515552047,
+     "path": "src/basstler/pull_request_source.py",
+     "outcome": "differently",
+     "group": "exists or place",
+     "point": "The source class does not declare its own repeat of the read-failures field already found in other classes, but shares a single definition."
+    }
+   ],
+   "foreign": [
+    4512954069,
+    4990037952
+   ]
+  },
+  {
+   "place": 6,
+   "key": "xagent-2104",
+   "repository": "xorbitsai/xagent",
+   "number": 2104,
+   "base": "8c3263ff684f7344169930ce6072ee5a67527b49",
+   "start": "ad19342d731345e6c48f8422143baa2dd28ee8d2",
+   "merge": "017b2aef00f6668a74979e3da80d497b4a28447b",
+   "first_commit": "2026-09-04T11:34:56+08:00",
+   "after_training": false,
+   "first_comment": "2026-09-04 05:31:37",
+   "title": "fix: restore CA-bundle verification on trust_env=False httpx transports (#2104)",
+   "added_python": 89,
+   "files": 6,
+   "new": [
+    "src/xagent/core/utils/security.py::build_isolated_ssl_context",
+    "tests/core/tools/test_a2a_agent_tool.py::test_pinned_a2a_transport_disables_http2_and_pins_ca_bundle",
+    "tests/core/tools/test_a2a_agent_tool.py::test_pinned_a2a_transport_disables_http2_and_pins_ca_bundle.CaptureTransport",
+    "tests/core/tools/test_a2a_agent_tool.py::test_pinned_a2a_transport_disables_http2_and_pins_ca_bundle.CaptureTransport.__init__",
+    "tests/core/tools/test_a2a_agent_tool.py::test_pinned_a2a_transport_disables_http2_and_pins_ca_bundle.CaptureTransport.aclose",
+    "tests/core/tools/test_a2a_agent_tool.py::test_pinned_a2a_transport_disables_http2_and_pins_ca_bundle.CaptureTransport.handle_async_request",
+    "tests/core/utils/test_security.py::TestBuildIsolatedSslContext",
+    "tests/core/utils/test_security.py::TestBuildIsolatedSslContext.test_builds_context_with_trust_env_true",
+    "tests/core/utils/test_security.py::TestBuildIsolatedSslContext.test_builds_context_with_trust_env_true._fake_create_ssl_context",
+    "tests/core/utils/test_security.py::TestBuildIsolatedSslContext.test_returns_a_concrete_ssl_context"
+   ],
+   "comments": [
+    {
+     "comment_id": 3931158335,
+     "path": "src/xagent/core/utils/security.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The docstring correctly states that the inner transport's trust_env has no effect on proxy handling, and that proxy-environment bypass comes from passing an explicit transport to the client."
+    },
+    {
+     "comment_id": 3931158344,
+     "path": "src/xagent/core/utils/security.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The helper has a name that conveys it trusts the CA bundle named by the environment, rather than suggesting it is isolated from the environment."
+    },
+    {
+     "comment_id": 3931158352,
+     "path": "src/xagent/web/services/mcp_oauth.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "An https proxy is configured with the same CA-bundle SSL context, so the TLS leg to the proxy also trusts a private CA."
+    }
+   ],
+   "foreign": [
+    4279661398,
+    4012286225,
+    4766564210
+   ]
+  },
+  {
+   "place": 7,
+   "key": "xagent-2125",
+   "repository": "xorbitsai/xagent",
+   "number": 2125,
+   "base": "0f72ed35c99c51f990350c65f413f22a5ad1f582",
+   "start": "56a64791724cf54277ddede2c1749ffdf2981f0d",
+   "merge": "a1530f0c902c11fbcac13839179d8af2a3ffe7a6",
+   "first_commit": "2026-09-04T23:11:47+08:00",
+   "after_training": false,
+   "first_comment": "2026-09-04 15:14:39",
+   "title": "fix(rag): stop the chunk splitter from deleting separators (#2125)",
+   "added_python": 51,
+   "files": 2,
+   "new": [
+    "tests/core/tools/core/RAG_tools/chunk/test_chunk_strategies.py::TestSplitBySeparatorsCore.test_delimiters_attach_to_the_preceding_chunk",
+    "tests/core/tools/core/RAG_tools/chunk/test_chunk_strategies.py::TestSplitBySeparatorsCore.test_splitting_is_lossless",
+    "tests/core/tools/core/RAG_tools/chunk/test_chunk_strategies.py::TestSplitBySeparatorsCore.test_words_keep_their_spaces"
+   ],
+   "comments": [
+    {
+     "comment_id": 3941164479,
+     "path": "src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "A short comment states that the final else branch can only run for the very first fragment."
+    },
+    {
+     "comment_id": 3941164487,
+     "path": "tests/core/tools/core/RAG_tools/chunk/test_chunk_strategies.py",
+     "outcome": "asked",
+     "group": "exists or place",
+     "point": "The redundant word-spacing test is removed or its input is folded into the existing lossless-splitting test."
+    }
+   ],
+   "foreign": [
+    4012286221,
+    3990588849
+   ]
+  },
+  {
+   "place": 8,
+   "key": "xagent-2421",
+   "repository": "xorbitsai/xagent",
+   "number": 2421,
+   "base": "55a19ed0073dbcb1e7553274b4e69de33c6c9c06",
+   "start": "1977cf1e928cfca666b69157b60820ca2943f54d",
+   "merge": "263b18d602472e566e6d12f80a3e38e002e2a42f",
+   "first_commit": "2026-09-15T01:30:19+08:00",
+   "after_training": false,
+   "first_comment": "2026-09-15 05:35:22",
+   "title": "fix(kb): switch FTS tokenizer to jieba and query per term (#2421)",
+   "added_python": 405,
+   "files": 16,
+   "new": [
+    "src/xagent/core/tools/core/RAG_tools/LanceDB/jieba_dictionary.py::_language_model_home",
+    "src/xagent/core/tools/core/RAG_tools/LanceDB/jieba_dictionary.py::ensure_jieba_dictionary",
+    "src/xagent/core/tools/core/RAG_tools/LanceDB/jieba_dictionary.py::ensure_jieba_dictionary_once",
+    "src/xagent/core/tools/core/RAG_tools/utils/lancedb_query_utils.py::build_fts_query",
+    "tests/core/tools/core/RAG_tools/LanceDB/test_jieba_dictionary.py::model_home",
+    "tests/core/tools/core/RAG_tools/LanceDB/test_jieba_dictionary.py::test_ensure_jieba_dictionary_copies_the_package_dictionary",
+    "tests/core/tools/core/RAG_tools/LanceDB/test_jieba_dictionary.py::test_ensure_jieba_dictionary_leaves_an_existing_file_alone",
+    "tests/core/tools/core/RAG_tools/LanceDB/test_jieba_dictionary.py::test_ensure_jieba_dictionary_warns_instead_of_raising",
+    "tests/core/tools/core/RAG_tools/LanceDB/test_jieba_dictionary.py::test_ensure_jieba_dictionary_warns_instead_of_raising.no_jieba",
+    "tests/core/tools/core/RAG_tools/kb/test_collection_handle_search.py::_sparse_handle_with_rows",
+    "tests/core/tools/core/RAG_tools/kb/test_collection_handle_search.py::test_search_sparse_searches_terms_not_the_raw_query",
+    "tests/core/tools/core/RAG_tools/kb/test_collection_handle_search.py::test_search_sparse_skips_fts_when_query_has_no_terms",
+    "tests/core/tools/core/RAG_tools/retrieval/test_search_sparse.py::_searched_terms",
+    "tests/core/tools/core/RAG_tools/storage/test_lancedb_stores.py::test_compact_tables_rebuilds_fts_with_the_caller_policy",
+    "tests/core/tools/core/RAG_tools/storage/test_lancedb_stores.py::test_default_fts_params_use_jieba",
+    "tests/core/tools/core/RAG_tools/storage/test_lancedb_stores.py::test_search_fts_async_skips_query_without_terms",
+    "tests/core/tools/core/RAG_tools/storage/test_lancedb_stores.py::test_trigger_reindex_rebuilds_fts_with_given_policy",
+    "tests/core/tools/core/RAG_tools/utils/test_lancedb_query_utils.py::_terms",
+    "tests/core/tools/core/RAG_tools/utils/test_lancedb_query_utils.py::test_build_fts_query_keeps_ascii_punctuation_inside_a_term",
+    "tests/core/tools/core/RAG_tools/utils/test_lancedb_query_utils.py::test_build_fts_query_keeps_single_term_and_column",
+    "tests/core/tools/core/RAG_tools/utils/test_lancedb_query_utils.py::test_build_fts_query_returns_none_without_terms",
+    "tests/core/tools/core/RAG_tools/utils/test_lancedb_query_utils.py::test_build_fts_query_splits_on_cjk_brackets_and_dashes",
+    "tests/core/tools/core/RAG_tools/utils/test_lancedb_query_utils.py::test_build_fts_query_splits_on_whitespace_and_cjk_punctuation",
+    "tests/providers/vector_store/test_lancedb.py::TestLanceDBConnectionManager.test_get_connection_installs_the_jieba_dictionary"
+   ],
+   "comments": [
+    {
+     "comment_id": 4012286221,
+     "path": "src/xagent/core/tools/core/RAG_tools/LanceDB/jieba_dictionary.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "A failed or interrupted copy has its temporary staging file cleaned up rather than left behind."
+    },
+    {
+     "comment_id": 4012286225,
+     "path": "src/xagent/core/tools/core/RAG_tools/LanceDB/jieba_dictionary.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The already-installed check verifies the dictionary's size or validity, so an empty or truncated file gets replaced."
+    }
+   ],
+   "foreign": [
+    4766564210,
+    3931158352
+   ]
+  },
+  {
+   "place": 9,
+   "key": "harness-sdk-4348",
+   "repository": "strands-agents/harness-sdk",
+   "number": 4348,
+   "base": "bd4020f8db23c1978d2bbadfc6527803ebc437f8",
+   "start": "d39ae65b61142b7aa07e99ae84f2dfcbeb31f856",
+   "merge": "98b4977ece239c7b6bb33a7a358345dff4a88fbf",
+   "first_commit": "2026-09-15T12:44:19-04:00",
+   "after_training": false,
+   "first_comment": "2026-09-15 18:20:05",
+   "title": "feat(vended-tools): add handoff_to_user tool (#4348)",
+   "added_python": 200,
+   "files": 6,
+   "new": [
+    "strands-py/src/strands/vended_tools/handoff_to_user/handoff_to_user.py::make_handoff_to_user",
+    "strands-py/src/strands/vended_tools/handoff_to_user/handoff_to_user.py::make_handoff_to_user.handoff_to_user_tool",
+    "strands-py/tests/strands/vended_tools/test_handoff_to_user.py::TestHandoffBehavior",
+    "strands-py/tests/strands/vended_tools/test_handoff_to_user.py::TestHandoffBehavior.test_custom_name_tool_uses_that_name_as_interrupt_name",
+    "strands-py/tests/strands/vended_tools/test_handoff_to_user.py::TestHandoffBehavior.test_first_call_raises_interrupt_with_message_and_name",
+    "strands-py/tests/strands/vended_tools/test_handoff_to_user.py::TestHandoffBehavior.test_returns_human_response_on_resume",
+    "strands-py/tests/strands/vended_tools/test_handoff_to_user.py::TestInputValidation",
+    "strands-py/tests/strands/vended_tools/test_handoff_to_user.py::TestInputValidation.test_rejects_empty_message_without_registering_interrupt",
+    "strands-py/tests/strands/vended_tools/test_handoff_to_user.py::TestInputValidation.test_rejects_non_string_message",
+    "strands-py/tests/strands/vended_tools/test_handoff_to_user.py::TestToolMetadata",
+    "strands-py/tests/strands/vended_tools/test_handoff_to_user.py::TestToolMetadata.test_default_tool_spec",
+    "strands-py/tests/strands/vended_tools/test_handoff_to_user.py::TestToolMetadata.test_factory_customizes_name_and_description",
+    "strands-py/tests/strands/vended_tools/test_handoff_to_user.py::_tool_context"
+   ],
+   "comments": [
+    {
+     "comment_id": 4018835274,
+     "path": "strands-py/src/strands/vended_tools/handoff_to_user/handoff_to_user.py",
+     "outcome": "asked",
+     "group": "exists or place",
+     "point": "The handoff interrupt is raised under a fixed, namespaced, exported constant name that does not change when the tool is renamed."
+    },
+    {
+     "comment_id": 4018835296,
+     "path": "strands-py/src/strands/vended_tools/__init__.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The module docstring lists only the parameters the factory function actually accepts (name and description), with no message length cap."
+    }
+   ],
+   "foreign": [
+    4027307221,
+    4027286771
+   ]
+  },
+  {
+   "place": 10,
+   "key": "basstler-139",
+   "repository": "KAOS-public/basstler",
+   "number": 139,
+   "base": "5b828eece738819a6086a0b27db5eead477f4b05",
+   "start": "c13ea8df966bddda39758928ae7465ff01523fd9",
+   "merge": "ef5d2be15e01819b64a547f6b55cb0ba4236a68f",
+   "first_commit": "2026-11-05T13:07:22+00:00",
+   "after_training": true,
+   "first_comment": "2026-11-05T20:11:45Z",
+   "title": "Start the plan site build from plan saves, and narrow the site token",
+   "added_python": 360,
+   "files": 10,
+   "new": [
+    "src/basstler/plan_site/build_start.py::BuildStart",
+    "src/basstler/plan_site/build_start.py::BuildStart.attempt",
+    "src/basstler/plan_site/build_start.py::BuildStart.describe",
+    "src/basstler/plan_site/build_start.py::BuildStart.started",
+    "src/basstler/plan_site/build_start.py::DispatchKey",
+    "src/basstler/plan_site/build_start.py::RepositoryKey",
+    "src/basstler/plan_site/build_start.py::SessionTool",
+    "src/basstler/plan_site/build_start.py::start_build",
+    "tests/hooks/test_save_plan.py::test_a_save_starts_the_plan_site_build",
+    "tests/plan_site/test_build_start.py::SiteAnsweringClient",
+    "tests/plan_site/test_build_start.py::SiteAnsweringClient.attempt_get",
+    "tests/plan_site/test_build_start.py::SiteAnsweringClient.attempt_send",
+    "tests/plan_site/test_build_start.py::test_a_cloud_session_is_told_to_attach_the_site_repository_and_ask_if_refused",
+    "tests/plan_site/test_build_start.py::test_a_local_session_is_not_told_to_attach_a_repository",
+    "tests/plan_site/test_build_start.py::test_a_refused_site_repository_dispatches_nothing",
+    "tests/plan_site/test_build_start.py::test_the_build_is_dispatched_on_the_site_s_default_branch",
+    "tests/plan_site/test_publication.py::test_creating_the_token_walks_through_scoping_it_to_the_site_repository_only"
+   ],
+   "comments": [
+    {
+     "comment_id": 4485490807,
+     "path": "src/basstler/plan_site/build_start.py",
+     "outcome": "asked",
+     "group": "rule",
+     "point": "The command's output goes through a logger instead of print."
+    },
+    {
+     "comment_id": 4485491538,
+     "path": "src/basstler/plan_site/build_start.py",
+     "outcome": "asked",
+     "group": "rule",
+     "point": "The attempt's description is output through a logger instead of print."
+    },
+    {
+     "comment_id": 4485543979,
+     "path": "src/basstler/plan_site/build_start.py",
+     "outcome": "asked",
+     "group": "exists or place",
+     "point": "The workflow dispatch path is built by the class that builds GitHub URLs rather than assembled inline."
+    },
+    {
+     "comment_id": 4485546019,
+     "path": "src/basstler/plan_site/build_start.py",
+     "outcome": "asked",
+     "group": "exists or place",
+     "point": "The whole dispatch path, including the workflow part, comes from the shared GitHub URL builder."
+    },
+    {
+     "comment_id": 4485585594,
+     "path": "src/basstler/plan_site/build_start.py",
+     "outcome": "differently",
+     "group": "exists or place",
+     "point": "The failure message shows the login command, and a shared abstract class model covers attempts, fallbacks, logging and the actions or choices asked of the user or session."
+    },
+    {
+     "comment_id": 4485680812,
+     "path": "src/basstler/plan_site/build_start.py",
+     "outcome": "asked",
+     "group": "rule",
+     "point": "The environment flag is compared against a StrEnum member instead of a literal \"true\" string."
+    },
+    {
+     "comment_id": 4485702554,
+     "path": "tests/plan_site/test_build_start.py",
+     "outcome": "differently",
+     "group": "other",
+     "point": "It is evident that the site's default branch is discovered automatically rather than assumed to be main."
+    },
+    {
+     "comment_id": 4485713259,
+     "path": "tests/plan_site/test_build_start.py",
+     "outcome": "asked",
+     "group": "exists or place",
+     "point": "The build attempt takes a single client argument instead of the same object passed as both reader and writer."
+    },
+    {
+     "comment_id": 4485715121,
+     "path": "tests/plan_site/test_build_start.py",
+     "outcome": "asked",
+     "group": "exists or place",
+     "point": "The test gets the expected GitHub path from the shared URL builder instead of retyping it."
+    },
+    {
+     "comment_id": 4485715922,
+     "path": "tests/plan_site/test_build_start.py",
+     "outcome": "asked",
+     "group": "exists or place",
+     "point": "The expected workflow dispatch path in the test comes entirely from the shared URL builder."
+    },
+    {
+     "comment_id": 4485724885,
+     "path": "tests/plan_site/test_build_start.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "A test checks that a refused site repository is detected and its error reported."
+    },
+    {
+     "comment_id": 4485734015,
+     "path": "tests/plan_site/test_build_start.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The local-session test and message show what the session is told to do, not only what it is not told."
+    }
+   ],
+   "foreign": [
+    4905304006,
+    4990037989,
+    4512949992,
+    4515539560,
+    4579544076,
+    4990037948,
+    4515552047,
+    4990037952,
+    4512954069,
+    4905304974,
+    4579536289,
+    4990037938
+   ]
+  },
+  {
+   "place": 11,
+   "key": "core-181386",
+   "repository": "home-assistant/core",
+   "number": 181386,
+   "base": "4c2b897eee82974d239b63df63b8c449d058cfb6",
+   "start": "5e47f3dbe8b86694646fe5ee1b60fe9e9fe0095b",
+   "merge": "c023f8e7d5182e90bbb9f08920b9d078d982ad9d",
+   "first_commit": "2026-09-05T17:12:57+02:00",
+   "after_training": false,
+   "first_comment": "2026-09-05 15:22:34",
+   "title": "Add switch platform to flow-it (#181386)",
+   "added_python": 214,
+   "files": 4,
+   "new": [
+    "homeassistant/components/flow_it/switch.py::FlowItVmcFlowSwitch",
+    "homeassistant/components/flow_it/switch.py::FlowItVmcFlowSwitch.__init__",
+    "homeassistant/components/flow_it/switch.py::FlowItVmcFlowSwitch._async_set_flow",
+    "homeassistant/components/flow_it/switch.py::FlowItVmcFlowSwitch.async_turn_off",
+    "homeassistant/components/flow_it/switch.py::FlowItVmcFlowSwitch.async_turn_on",
+    "homeassistant/components/flow_it/switch.py::FlowItVmcFlowSwitch.is_on",
+    "homeassistant/components/flow_it/switch.py::async_setup_entry",
+    "tests/components/flow_it/test_switch.py::test_switch_exceptions",
+    "tests/components/flow_it/test_switch.py::test_switch_setup",
+    "tests/components/flow_it/test_switch.py::test_switch_turn_on_off"
+   ],
+   "comments": [
+    {
+     "comment_id": 3941828043,
+     "path": "homeassistant/components/flow_it/switch.py",
+     "outcome": "asked",
+     "group": "rule",
+     "point": "The `flow_in` value is assigned with a ternary expression instead of an if/else block."
+    },
+    {
+     "comment_id": 3941829804,
+     "path": "tests/components/flow_it/test_switch.py",
+     "outcome": "asked",
+     "group": "exists or place",
+     "point": "The switch setup test uses the existing snapshot platform helper to check states and registry entries instead of manual assertions."
+    }
+   ],
+   "foreign": [
+    3993911897,
+    3993912333
+   ]
+  },
+  {
+   "place": 12,
+   "key": "mteb-5386",
+   "repository": "embeddings-benchmark/mteb",
+   "number": 5386,
+   "base": "fc1d87def7530cb7ae0908495ff9bad31cd86ae1",
+   "start": "b9ca8f61c8af543b882378c5cbaf5069683b3ac3",
+   "merge": "3eb1cf92ee4a81a39d6b904b0c36b20ad51c52a1",
+   "first_commit": "2026-09-05T06:24:40+05:30",
+   "after_training": false,
+   "first_comment": "2026-09-05 11:22:00",
+   "title": "fix: isolate embedding caches by prompt type (#5386)",
+   "added_python": 60,
+   "files": 3,
+   "new": [
+    "tests/test_models/test_cached_embedding_wrapper.py::TestCachedEmbeddingWrapper.test_cache_isolated_by_prompt_type",
+    "tests/test_models/test_cached_embedding_wrapper.py::TestCachedEmbeddingWrapper.test_cache_isolated_by_prompt_type.cached_encode"
+   ],
+   "comments": [
+    {
+     "comment_id": 3940513570,
+     "path": "tests/test_models/test_cached_embedding_wrapper.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The test explicitly asserts that the document embeddings differ from the query embeddings."
+    },
+    {
+     "comment_id": 3940518669,
+     "path": "tests/test_models/test_cached_embedding_wrapper.py",
+     "outcome": "asked",
+     "group": "exists or place",
+     "point": "The prompt-type-dependent behaviour is implemented in the dummy model class instead of by patching its encode method with a mock in the test."
+    }
+   ],
+   "foreign": [
+    3939816129,
+    3939811698
+   ]
+  },
+  {
+   "place": 13,
+   "key": "pennylane-10099",
+   "repository": "PennyLaneAI/pennylane",
+   "number": 10099,
+   "base": "ca478eddb5afbacab7da6e54a4df83eb7f031a23",
+   "start": "f2adee2a79f671c5b0b8bd9ea04c1ef472413929",
+   "merge": "411edbadfa0b7eba322761e511f2b7409157621f",
+   "first_commit": "2026-09-02T11:17:08+02:00",
+   "after_training": false,
+   "first_comment": "2026-09-04 10:15:35",
+   "title": "ppm-based adder decomposition (#10099)",
+   "added_python": 348,
+   "files": 2,
+   "new": [
+    "pennylane/templates/subroutines/arithmetic/semi_adder.py::_ctrl_ladders",
+    "pennylane/templates/subroutines/arithmetic/semi_adder.py::_ladders",
+    "pennylane/templates/subroutines/arithmetic/semi_adder.py::_minus",
+    "pennylane/templates/subroutines/arithmetic/semi_adder.py::_ppm_ladder",
+    "pennylane/templates/subroutines/arithmetic/semi_adder.py::_ppm_last_block",
+    "pennylane/templates/subroutines/arithmetic/semi_adder.py::_ppm_last_block.flip_ctrl",
+    "pennylane/templates/subroutines/arithmetic/semi_adder.py::_ppm_left_block",
+    "pennylane/templates/subroutines/arithmetic/semi_adder.py::_ppm_right_block",
+    "pennylane/templates/subroutines/arithmetic/semi_adder.py::_ppm_right_block.clean",
+    "pennylane/templates/subroutines/arithmetic/semi_adder.py::_ppm_right_block.correct",
+    "pennylane/templates/subroutines/arithmetic/semi_adder.py::_ppm_right_block.correct.flip_ctrl",
+    "pennylane/templates/subroutines/arithmetic/semi_adder.py::_ppm_right_block.correct.flip_target",
+    "pennylane/templates/subroutines/arithmetic/semi_adder.py::_semi_adder_ppm",
+    "pennylane/templates/subroutines/arithmetic/semi_adder.py::_semi_adder_ppm_condition",
+    "pennylane/templates/subroutines/arithmetic/semi_adder.py::_semi_adder_ppm_resources",
+    "pennylane/templates/subroutines/arithmetic/semi_adder.py::_semi_adder_ppm_work_wires",
+    "tests/templates/subroutines/arithmetic/test_semi_adder.py::TestSemiAdderPPM",
+    "tests/templates/subroutines/arithmetic/test_semi_adder.py::TestSemiAdderPPM.test_condition_without_compiler",
+    "tests/templates/subroutines/arithmetic/test_semi_adder.py::TestSemiAdderPPM.test_ppm_allocates_missing_work_wires",
+    "tests/templates/subroutines/arithmetic/test_semi_adder.py::TestSemiAdderPPM.test_ppm_arithmetic_and_clean_work_wires",
+    "tests/templates/subroutines/arithmetic/test_semi_adder.py::TestSemiAdderPPM.test_ppm_arithmetic_and_clean_work_wires.circuit",
+    "tests/templates/subroutines/arithmetic/test_semi_adder.py::TestSemiAdderPPM.test_ppm_correctness",
+    "tests/templates/subroutines/arithmetic/test_semi_adder.py::TestSemiAdderPPM.test_ppm_correctness.ppm",
+    "tests/templates/subroutines/arithmetic/test_semi_adder.py::TestSemiAdderPPM.test_ppm_correctness.prepare",
+    "tests/templates/subroutines/arithmetic/test_semi_adder.py::TestSemiAdderPPM.test_ppm_correctness.reference",
+    "tests/templates/subroutines/arithmetic/test_semi_adder.py::TestSemiAdderPPM.test_work_wires"
+   ],
+   "comments": [
+    {
+     "comment_id": 3949733421,
+     "path": "tests/templates/subroutines/arithmetic/test_semi_adder.py",
+     "outcome": "asked",
+     "group": "rule",
+     "point": "The test seeds its random generator from the shared `seed` fixture instead of a hard-coded number."
+    },
+    {
+     "comment_id": 3949740992,
+     "path": "tests/templates/subroutines/arithmetic/test_semi_adder.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The arithmetic test covers more input values and more register sizes, not only two cases on one size."
+    }
+   ],
+   "foreign": [
+    3937647807,
+    3937621906
+   ]
+  },
+  {
+   "place": 14,
+   "key": "pennylane-10130",
+   "repository": "PennyLaneAI/pennylane",
+   "number": 10130,
+   "base": "cc82bc28240e5fe9844545e7517d485b5f07c504",
+   "start": "f447a6f0cdd14e24dd5e322a3e348f4c98a4968a",
+   "merge": "f0328e72222dd9ae683528f19af23f774053b7d5",
+   "first_commit": "2026-09-09T13:37:24-04:00",
+   "after_training": false,
+   "first_comment": "2026-09-10 20:16:06",
+   "title": "fix: add name property to phase gradient decomp rule factories (#10130)",
+   "added_python": 45,
+   "files": 5,
+   "new": [
+    "pennylane/transforms/decompositions/crz_phase_gradient.py::make_crz_to_phase_gradient_decomp._crz_phase_gradient_decomp",
+    "pennylane/transforms/decompositions/crz_phase_gradient.py::make_crz_to_phase_gradient_decomp._crz_phase_gradient_decomp._compute_fn",
+    "pennylane/transforms/decompositions/rz_phase_gradient.py::make_rz_to_phase_gradient_decomp._rz_phase_gradient_decomp",
+    "pennylane/transforms/decompositions/select_pauli_rot_phase_gradient.py::make_selectpaulirot_to_phase_gradient_decomp._select_pauli_rot_phase_gradient_decomp",
+    "tests/transforms/decompositions/test_crz_phase_gradient.py::test_decomp_has_name",
+    "tests/transforms/decompositions/test_select_pauli_rot_phase_gradient.py::test_decomp_has_a_name"
+   ],
+   "comments": [
+    {
+     "comment_id": 3983107030,
+     "path": "tests/transforms/decompositions/test_crz_phase_gradient.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The test expects the decomposition rule's name to be `_crz_phase_gradient_decomp` instead of `crz_phase_gradient`."
+    },
+    {
+     "comment_id": 3983107927,
+     "path": "tests/transforms/decompositions/test_select_pauli_rot_phase_gradient.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The test expects the decomposition rule's name to be `_select_pauli_rot_phase_gradient_decomp` instead of `select_pauli_rot_phase_gradient`."
+    }
+   ],
+   "foreign": [
+    3949733421,
+    3992434041
+   ]
+  },
+  {
+   "place": 15,
+   "key": "basstler-216",
+   "repository": "KAOS-public/basstler",
+   "number": 216,
+   "base": "dd0ab85815ef672f79d2b5ac8d56f41c576b48e7",
+   "start": "ffc2bb869c74d2bf25e699f6f514bfea86c6a591",
+   "merge": "66d52e2c8300a69996cb74e56c2c3480fbdd7b61",
+   "first_commit": "2026-11-14T01:40:19+00:00",
+   "after_training": true,
+   "first_comment": "2026-11-15T17:57:37Z",
+   "title": "Gate each skill's setup check on the rows it needs",
+   "added_python": 455,
+   "files": 13,
+   "new": [
+    "src/basstler/setup/gate.py::CheckSetupOption",
+    "src/basstler/setup/gate.py::GateOption",
+    "src/basstler/setup/gate.py::GatedSkill",
+    "src/basstler/setup/gate.py::GatedSkill.check_setup_arguments",
+    "src/basstler/setup/gate.py::GatedSkill.gate",
+    "src/basstler/setup/gate.py::GatedSkill.required_checks",
+    "src/basstler/setup/gate.py::check_skill_setup",
+    "src/basstler/setup/gate.py::main",
+    "src/basstler/setup/report.py::SetupCheckScript",
+    "src/basstler/setup/report.py::SetupCheckScript.run",
+    "tests/hooks/test_check_setup.py::gate_script",
+    "tests/hooks/test_check_setup.py::test_a_gate_reports_exactly_the_checks_its_skill_needs",
+    "tests/hooks/test_check_setup.py::test_a_plan_site_needing_setup_does_not_stop_a_planning_skill",
+    "tests/hooks/test_check_setup.py::test_a_plan_site_needing_setup_does_not_stop_reading_upstream_reviews",
+    "tests/hooks/test_check_setup.py::test_a_planning_skill_needs_no_named_upstream",
+    "tests/hooks/test_check_setup.py::test_every_skill_stops_without_the_notes_branch",
+    "tests/hooks/test_check_setup.py::test_reading_upstream_reviews_stops_without_a_named_upstream",
+    "tests/setup/test_gate.py::test_a_skill_is_named_as_a_session_invokes_it",
+    "tests/skills/test_setup_prerequisite_documents.py::gated_skill_names",
+    "tests/skills/test_setup_prerequisite_documents.py::test_every_gated_skill_runs_its_gate",
+    "tests/skills/test_setup_prerequisite_documents.py::test_every_skill_a_document_gates_is_a_gated_skill"
+   ],
+   "comments": [
+    {
+     "comment_id": 4579536289,
+     "path": "src/basstler/setup/gate.py",
+     "outcome": "asked",
+     "group": "exists or place",
+     "point": "The check groups are expressed as classes inheriting from a common base class, each implementing a method that adds the checks it needs, instead of module-level sets."
+    },
+    {
+     "comment_id": 4579544076,
+     "path": "src/basstler/setup/gate.py",
+     "outcome": "differently",
+     "group": "exists or place",
+     "point": "Skills are dataclasses with their own fields and methods under a shared action base class that also allows a tool branch, replacing the enum and global constants."
+    }
+   ],
+   "foreign": [
+    4485713259,
+    4512949992
+   ]
+  },
+  {
+   "place": 16,
+   "key": "pennylane-10115",
+   "repository": "PennyLaneAI/pennylane",
+   "number": 10115,
+   "base": "712b1f0632ed2a6425e9aaae67fe7fa026bc4ff5",
+   "start": "34ce60db4f1e4abc7442c429a3cc1c378a4f1924",
+   "merge": "d6bf29d85d442994bac2287c147bdcb52e08c0d7",
+   "first_commit": "2026-09-04T12:32:45-04:00",
+   "after_training": false,
+   "first_comment": "2026-09-04 20:14:34",
+   "title": "Migrate `MidMeasure` to use `Operator2` as its base (#10115)",
+   "added_python": 103,
+   "files": 13,
+   "new": [
+    "pennylane/ops/mid_measure/mid_measure.py::MidMeasure.__str__",
+    "pennylane/ops/mid_measure/mid_measure.py::MidMeasure.name",
+    "pennylane/ops/mid_measure/mid_measure.py::_abstractify_mid_measure",
+    "tests/ops/test_mid_measure.py::TestMidMeasure.test_abstract_str"
+   ],
+   "comments": [
+    {
+     "comment_id": 3937621906,
+     "path": "pennylane/ops/mid_measure/mid_measure.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "`wires` is a required argument of `MidMeasure`, with no `None` default."
+    },
+    {
+     "comment_id": 3937647807,
+     "path": "pennylane/core/operator/operator2.py",
+     "outcome": "asked",
+     "group": "exists or place",
+     "point": "`MidMeasure` is handled by the general fixed-signature path, ideally by reporting `has_fixed_sig` as true, instead of by a separate special-case branch."
+    }
+   ],
+   "foreign": [
+    3992434041,
+    3983107927
+   ]
+  },
+  {
+   "place": 17,
+   "key": "opentelemetry-python-genai-681",
+   "repository": "open-telemetry/opentelemetry-python-genai",
+   "number": 681,
+   "base": "ecf14e87cc63c4ba421b5571590f1676f8429707",
+   "start": "dd9d211f72cb41bcdc810c825dd8736465ca3483",
+   "merge": "0e159253d8cbda54f7bcfc1327f28e934552c557",
+   "first_commit": "2026-09-11T11:32:17-07:00",
+   "after_training": false,
+   "first_comment": "2026-09-11 22:00:50",
+   "title": "[openai] Record cache-write and audio token usage (#681)",
+   "added_python": 320,
+   "files": 5,
+   "new": [
+    "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py::set_chat_usage_details",
+    "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_token_usage.py::api_url",
+    "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_token_usage.py::api_url.Handler",
+    "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_token_usage.py::api_url.Handler.do_POST",
+    "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_token_usage.py::assert_usage",
+    "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_token_usage.py::fixture_vcr",
+    "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_token_usage.py::instrumentation",
+    "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_token_usage.py::test_async_chat_detailed_token_usage",
+    "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_token_usage.py::test_chat_detailed_token_usage",
+    "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_token_usage.py::usage"
+   ],
+   "comments": [
+    {
+     "comment_id": 3993735941,
+     "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The usage mapping records only the token detail fields that Chat Completions actually exposes, dropping the text and image token mappings."
+    },
+    {
+     "comment_id": 3993735945,
+     "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+     "outcome": "asked",
+     "group": "exists or place",
+     "point": "Token usage from chunks is buffered on the stream wrapper and assigned to the invocation only during cleanup."
+    },
+    {
+     "comment_id": 3993735949,
+     "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_token_usage.py",
+     "outcome": "asked",
+     "group": "exists or place",
+     "point": "The tests use VCR cassettes or client mocks, as the rest of the suite does, instead of a custom HTTP server with synthetic responses."
+    }
+   ],
+   "foreign": [
+    4170283041
+   ]
+  },
+  {
+   "place": 18,
+   "key": "core-181994",
+   "repository": "home-assistant/core",
+   "number": 181994,
+   "base": "be2e14f4273335fb5ef02b7f636cd01800e1491a",
+   "start": "8bc583a991e94d22e7c9d6c0c354e7898371dd89",
+   "merge": "11de8378c50dba10a3f56d918d887e52e4d8eeab",
+   "first_commit": "2026-09-07T14:14:35+02:00",
+   "after_training": false,
+   "first_comment": "2026-09-11 22:32:54",
+   "title": "motioneye: support motionEye 0.44 session authentication (#181994)",
+   "added_python": 248,
+   "files": 6,
+   "new": [
+    "homeassistant/components/motioneye/camera.py::MotionEyeMjpegCamera.async_camera_image",
+    "tests/components/motioneye/test_camera.py::test_get_stream_from_camera.stream_handler",
+    "tests/components/motioneye/test_camera.py::test_get_stream_from_camera_falls_back_to_surveillance_credentials",
+    "tests/components/motioneye/test_camera.py::test_get_stream_from_camera_falls_back_to_surveillance_credentials.stream_handler",
+    "tests/components/motioneye/test_media_source.py::mock_sign_path",
+    "tests/components/motioneye/test_media_source.py::test_media_proxy_image"
+   ],
+   "comments": [
+    {
+     "comment_id": 3993911897,
+     "path": "homeassistant/components/motioneye/media_source.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The media proxy streams upstream media and preserves its Range and status headers through a streaming client API instead of buffering whole movies as bytes."
+    },
+    {
+     "comment_id": 3993912333,
+     "path": "homeassistant/components/motioneye/media_source.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The proxy checks that the config entry belongs to the motionEye domain before accessing its runtime client."
+    }
+   ],
+   "foreign": [
+    3993828401,
+    3931259649
+   ]
+  },
+  {
+   "place": 19,
+   "key": "core-181228",
+   "repository": "home-assistant/core",
+   "number": 181228,
+   "base": "c1bdb2de02da6a12b1fddd27b25fb81859599fe4",
+   "start": "d182d654f9de15a94478844886eb24781cbdb146",
+   "merge": "100a60676c5dc8f5d41f30002d56b66e1405f5d4",
+   "first_commit": "2026-09-02T20:03:01+01:00",
+   "after_training": false,
+   "first_comment": "2026-09-04 19:47:43",
+   "title": "Reload Xbox only on subentry change (#181228)",
+   "added_python": 451,
+   "files": 5,
+   "new": [
+    "homeassistant/components/xbox/__init__.py::_subentry_snapshot",
+    "homeassistant/components/xbox/coordinator.py::XboxCoordinators.has_auth_failure",
+    "tests/components/xbox/test_api.py::test_expired_token_is_refreshed",
+    "tests/components/xbox/test_api.py::test_expired_token_is_refreshed._replace_token",
+    "tests/components/xbox/test_api.py::test_token_replaced_without_refresh_is_used",
+    "tests/components/xbox/test_init.py::test_no_reload_on_entry_options_change",
+    "tests/components/xbox/test_init.py::test_no_reload_on_entry_title_change",
+    "tests/components/xbox/test_init.py::test_no_reload_on_token_change_after_transient_failure",
+    "tests/components/xbox/test_init.py::test_no_reload_on_token_refresh",
+    "tests/components/xbox/test_init.py::test_reload_on_auth_implementation_change",
+    "tests/components/xbox/test_init.py::test_reload_on_subentry_added",
+    "tests/components/xbox/test_init.py::test_reload_on_subentry_data_change",
+    "tests/components/xbox/test_init.py::test_reload_on_subentry_removed",
+    "tests/components/xbox/test_init.py::test_reload_on_subentry_rename",
+    "tests/components/xbox/test_init.py::test_reload_on_token_change_after_auth_failure"
+   ],
+   "comments": [
+    {
+     "comment_id": 3993828401,
+     "path": "homeassistant/components/xbox/__init__.py",
+     "outcome": "differently",
+     "group": "other",
+     "point": "The snapshot helper's docstring is a single summary line without the explanation about subentries being mutated in place."
+    },
+    {
+     "comment_id": 3993830717,
+     "path": "homeassistant/components/xbox/__init__.py",
+     "outcome": "differently",
+     "group": "exists or place",
+     "point": "The snapshot helper returns the subentry objects themselves, typed as such, instead of serialized dictionary copies."
+    }
+   ],
+   "foreign": [
+    4352039249,
+    3941828043
+   ]
+  },
+  {
+   "place": 20,
+   "key": "basstler-180",
+   "repository": "KAOS-public/basstler",
+   "number": 180,
+   "base": "5ae1068ff2b65a9fd4b6b3a8963dc92f06862b82",
+   "start": "d9c70262aefb1a812aa31501fac7969a0fd9277b",
+   "merge": "d73e62b121ecdf33afa60647b8fda0786b08fe3b",
+   "first_commit": "2026-11-09T12:50:54+00:00",
+   "after_training": true,
+   "first_comment": "2026-11-09T12:54:47Z",
+   "title": "Block a planning skill on a cloud session that cannot reach the plan site or the notes repository",
+   "added_python": 118,
+   "files": 7,
+   "new": [
+    "tests/hooks/test_check_setup.py::test_a_clone_on_no_plan_site_has_no_access_to_need",
+    "tests/hooks/test_check_setup.py::test_a_cloud_session_that_can_start_the_build_passes",
+    "tests/hooks/test_check_setup.py::test_a_cloud_session_that_cannot_start_the_build_needs_setup",
+    "tests/hooks/test_check_setup.py::test_a_local_session_that_cannot_start_the_build_is_only_told",
+    "tests/hooks/test_check_setup.py::with_build_start_stub"
+   ],
+   "comments": [
+    {
+     "comment_id": 4512949992,
+     "path": "tests/hooks/test_check_setup.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The local session that cannot start the build is given the exact issue and how to fix it, and the test's name and assertions show this."
+    },
+    {
+     "comment_id": 4512954069,
+     "path": "tests/hooks/test_check_setup.py",
+     "outcome": "differently",
+     "group": "other",
+     "point": "The test for a clone on no plan site either shows that this case can really happen, stated clearly, or is removed as impossible."
+    }
+   ],
+   "foreign": [
+    4905304974,
+    4485543979
+   ]
+  },
+  {
+   "place": 21,
+   "key": "NVFlare-5255",
+   "repository": "NVIDIA/NVFlare",
+   "number": 5255,
+   "base": "1cc01e36e1cdf20bafc22131493ccba57a191a40",
+   "start": "76747c527693401c7d32a79710adcbba482a8c8d",
+   "merge": "53ba7ee567468ea7971dad4faccef13c6cb35dc2",
+   "first_commit": "2026-09-03T14:50:18-07:00",
+   "after_training": false,
+   "first_comment": "2026-09-10 18:05:48",
+   "title": "Add advanced Hello PyTorch environment continuity (#5255)",
+   "added_python": 609,
+   "files": 9,
+   "new": [
+    "examples/advanced/hello-pt-environments/job.py::create_environment",
+    "examples/advanced/hello-pt-environments/job.py::create_recipe",
+    "examples/advanced/hello-pt-environments/job.py::define_parser",
+    "examples/advanced/hello-pt-environments/job.py::main",
+    "examples/advanced/hello-pt-environments/job.py::parse_args",
+    "tests/integration_test/fast/hello_pt_environment_continuity_test.py::_read_final_accuracies",
+    "tests/integration_test/fast/hello_pt_environment_continuity_test.py::test_hello_pt_reuses_the_application_in_poc",
+    "tests/unit_test/examples/hello_pt_environments_job_test.py::_load_job_module",
+    "tests/unit_test/examples/hello_pt_environments_job_test.py::test_advanced_recipe_controls_are_explicit",
+    "tests/unit_test/examples/hello_pt_environments_job_test.py::test_default_recipe_forwards_only_application_selection",
+    "tests/unit_test/examples/hello_pt_environments_job_test.py::test_defaults_preserve_the_beginner_application",
+    "tests/unit_test/examples/hello_pt_environments_job_test.py::test_environment_selection_uses_the_same_client_count",
+    "tests/unit_test/examples/hello_pt_environments_job_test.py::test_exported_job_uses_the_bundled_shared_application",
+    "tests/unit_test/examples/hello_pt_environments_job_test.py::test_help_includes_recipe_export_options",
+    "tests/unit_test/examples/hello_pt_environments_job_test.py::test_main_accepts_legacy_production_success_status",
+    "tests/unit_test/examples/hello_pt_environments_job_test.py::test_main_leaves_failed_deployment_cleanup_to_poc_env",
+    "tests/unit_test/examples/hello_pt_environments_job_test.py::test_main_leaves_failed_deployment_cleanup_to_poc_env.fail_provisioning",
+    "tests/unit_test/examples/hello_pt_environments_job_test.py::test_main_preserves_successful_poc_result",
+    "tests/unit_test/examples/hello_pt_environments_job_test.py::test_main_rejects_unsuccessful_poc_status",
+    "tests/unit_test/examples/hello_pt_environments_job_test.py::test_main_turns_real_run_monitoring_failure_into_error",
+    "tests/unit_test/examples/hello_pt_environments_job_test.py::test_main_turns_real_run_monitoring_failure_into_error.FailingPocEnv",
+    "tests/unit_test/examples/hello_pt_environments_job_test.py::test_main_turns_real_run_monitoring_failure_into_error.FailingPocEnv.get_job_result",
+    "tests/unit_test/examples/hello_pt_environments_job_test.py::test_main_turns_real_run_monitoring_failure_into_error.FailingPocEnv.get_job_status",
+    "tests/unit_test/examples/hello_pt_environments_job_test.py::test_main_turns_real_run_monitoring_failure_into_error.FailingPocEnv.stop",
+    "tests/unit_test/examples/hello_pt_environments_job_test.py::test_production_only_arguments_are_rejected_elsewhere"
+   ],
+   "comments": [
+    {
+     "comment_id": 3982079933,
+     "path": "examples/advanced/hello-pt-environments/job.py",
+     "outcome": "differently",
+     "group": "exists or place",
+     "point": "The recipe layer offers public success and export-requested checks that the examples use instead of their own status literals and a private import."
+    },
+    {
+     "comment_id": 3993594849,
+     "path": "examples/hello-world/hello-pt/job.py",
+     "outcome": "asked",
+     "group": "exists or place",
+     "point": "The job script does not validate the dataset and leaves that validation to the client script."
+    }
+   ],
+   "foreign": [
+    3983343537,
+    4011543606
+   ]
+  },
+  {
+   "place": 22,
+   "key": "harness-sdk-4360",
+   "repository": "strands-agents/harness-sdk",
+   "number": 4360,
+   "base": "39da4bbc6772b6c42e51b19907b2f0e31375dac6",
+   "start": "764c0fb30d8272292fe5192ea855468ab31fe655",
+   "merge": "9a8349db6dfab49d3bdb532159857eff10168f3c",
+   "first_commit": "2026-09-16T00:20:45+09:00",
+   "after_training": false,
+   "first_comment": "2026-09-16 14:40:33",
+   "title": "feat(models): select the bedrock-runtime endpoint from bedrock_mantle_config (#4360)",
+   "added_python": 254,
+   "files": 6,
+   "new": [
+    "strands-py/src/strands/models/_openai_bedrock.py::_resolve_base_url",
+    "strands-py/tests/strands/models/test_openai.py::TestOpenAIModelBedrockMantleConfig.test_bedrock_mantle_config_endpoint_mantle_is_the_default",
+    "strands-py/tests/strands/models/test_openai.py::TestOpenAIModelBedrockMantleConfig.test_bedrock_mantle_config_endpoint_rejects_unknown_value",
+    "strands-py/tests/strands/models/test_openai.py::TestOpenAIModelBedrockMantleConfig.test_bedrock_mantle_config_endpoint_runtime_base_url",
+    "strands-py/tests/strands/models/test_openai.py::TestOpenAIModelBedrockMantleConfig.test_bedrock_mantle_config_endpoint_runtime_merges_with_client_args",
+    "strands-py/tests/strands/models/test_openai.py::TestOpenAIModelBedrockMantleConfig.test_bedrock_mantle_config_endpoint_runtime_requires_region",
+    "strands-py/tests/strands/models/test_openai_responses.py::TestOpenAIResponsesModelBedrockMantleConfig.test_bedrock_mantle_config_endpoint_mantle_is_the_default",
+    "strands-py/tests/strands/models/test_openai_responses.py::TestOpenAIResponsesModelBedrockMantleConfig.test_bedrock_mantle_config_endpoint_rejects_unknown_value",
+    "strands-py/tests/strands/models/test_openai_responses.py::TestOpenAIResponsesModelBedrockMantleConfig.test_bedrock_mantle_config_endpoint_runtime_base_url",
+    "strands-py/tests/strands/models/test_openai_responses.py::TestOpenAIResponsesModelBedrockMantleConfig.test_bedrock_mantle_config_endpoint_runtime_merges_with_client_args",
+    "strands-py/tests/strands/models/test_openai_responses.py::TestOpenAIResponsesModelBedrockMantleConfig.test_bedrock_mantle_config_endpoint_runtime_requires_region"
+   ],
+   "comments": [
+    {
+     "comment_id": 4027286771,
+     "path": "strands-py/src/strands/models/_openai_bedrock.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The docstring drops the explanation of base paths that repeats what the comments on the constants already say."
+    },
+    {
+     "comment_id": 4027307221,
+     "path": "strands-py/src/strands/models/_openai_bedrock.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The Raises section states only when the error is raised, without justifying why the value is rejected."
+    }
+   ],
+   "foreign": [
+    3996764033,
+    4018835274
+   ]
+  },
+  {
+   "place": 23,
+   "key": "superset-44091",
+   "repository": "apache/superset",
+   "number": 44091,
+   "base": "078915f4ceda837b0371a1b2fe00971146a547f7",
+   "start": "cb9e727bd293761a032158e28706db7b197c0b38",
+   "merge": "fc71d0f9e8177a572d52ca505eaa55174e70b324",
+   "first_commit": "2026-09-09T10:37:48-06:00",
+   "after_training": false,
+   "first_comment": "2026-09-12 09:40:31",
+   "title": "fix(dataset): lock the If-Match validator's transaction-id read (#44091)",
+   "added_python": 520,
+   "files": 10,
+   "new": [
+    "superset/versioning/db_errors.py::is_lock_contention_error",
+    "superset/versioning/queries.py::current_live_transaction_id_locked",
+    "tests/integration_tests/versioning/conditional_token_lock_tests.py::TestConditionalTokenLockingRead",
+    "tests/integration_tests/versioning/conditional_token_lock_tests.py::TestConditionalTokenLockingRead._restore",
+    "tests/integration_tests/versioning/conditional_token_lock_tests.py::TestConditionalTokenLockingRead._versioned_chart",
+    "tests/integration_tests/versioning/conditional_token_lock_tests.py::TestConditionalTokenLockingRead.test_locked_read_agrees_with_plain_read_on_quiet_path",
+    "tests/integration_tests/versioning/conditional_token_lock_tests.py::TestConditionalTokenLockingRead.test_no_live_row_resolves_to_none_under_lock",
+    "tests/unit_tests/datasets/api_tests.py::test_put_dataset_maps_lock_contention_to_retryable_409",
+    "tests/unit_tests/datasets/api_tests.py::test_put_dataset_without_if_match_never_locks",
+    "tests/unit_tests/versioning/test_db_errors.py::_Orig",
+    "tests/unit_tests/versioning/test_db_errors.py::_Orig.__init__",
+    "tests/unit_tests/versioning/test_db_errors.py::_op_error",
+    "tests/unit_tests/versioning/test_db_errors.py::test_lock_contention_negative",
+    "tests/unit_tests/versioning/test_db_errors.py::test_lock_contention_none_input",
+    "tests/unit_tests/versioning/test_db_errors.py::test_lock_contention_positive",
+    "tests/unit_tests/versioning/test_db_errors.py::test_lock_contention_text_fallback",
+    "tests/unit_tests/versioning/test_version_info_locking.py::_mock_queries_db",
+    "tests/unit_tests/versioning/test_version_info_locking.py::test_locked_read_is_an_exclusive_locking_row_read",
+    "tests/unit_tests/versioning/test_version_info_locking.py::test_version_info_defaults_to_plain_reads",
+    "tests/unit_tests/versioning/test_version_info_locking.py::test_version_info_threads_the_lock_flag"
+   ],
+   "comments": [
+    {
+     "comment_id": 3995812463,
+     "path": "superset/datasets/api.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "Lock-contention errors raised while acquiring the entity row lock are caught and returned as a retryable 409 instead of an uncaught 500."
+    },
+    {
+     "comment_id": 3995812465,
+     "path": "superset/versioning/queries.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The docstring and code comment say that a deadlock at the version-row insert returns 409, matching the handler, instead of claiming 422."
+    }
+   ],
+   "foreign": [
+    3976777046,
+    4020985095
+   ]
+  },
+  {
+   "place": 24,
+   "key": "google-cloud-python-18486",
+   "repository": "googleapis/google-cloud-python",
+   "number": 18486,
+   "base": "05b0c342683b2b0e1b8dccd201ec86ec89612edc",
+   "start": "3ba1d39285b82451e9ef0b4e8452e81be1300c94",
+   "merge": "590376df522bf5f89e0d23b956a85db61c4d48d7",
+   "first_commit": "2026-09-28T23:08:44+00:00",
+   "after_training": false,
+   "first_comment": "2026-09-29 03:01:33",
+   "title": "fix(auth): support mTLS in requests.Request for token refresh and impersonation (#18486)",
+   "added_python": 276,
+   "files": 2,
+   "new": [
+    "packages/google-auth/google/auth/transport/requests.py::Request.__getstate__",
+    "packages/google-auth/google/auth/transport/requests.py::Request.__setstate__",
+    "packages/google-auth/google/auth/transport/requests.py::Request._configure_mtls_if_needed",
+    "packages/google-auth/google/auth/transport/requests.py::_MutualTlsAdapter.__deepcopy__",
+    "packages/google-auth/tests/transport/test_requests.py::TestRequestResponse.test_mtls_deepcopy",
+    "packages/google-auth/tests/transport/test_requests.py::TestRequestResponse.test_mtls_missing_cert_file_raises_transport_error",
+    "packages/google-auth/tests/transport/test_requests.py::TestRequestResponse.test_mtls_origin_mount_and_reuse",
+    "packages/google-auth/tests/transport/test_requests.py::TestRequestResponse.test_mtls_preserves_custom_adapter",
+    "packages/google-auth/tests/transport/test_requests.py::TestRequestResponse.test_mtls_skips_when_disabled_or_no_cert",
+    "packages/google-auth/tests/transport/test_requests.py::workload_cert_config"
+   ],
+   "comments": [
+    {
+     "comment_id": 4129195107,
+     "path": "packages/google-auth/google/auth/transport/requests.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The mTLS configuration step has its own error handling that wraps certificate and OS errors in TransportError, while the session request call wraps only RequestException, so missing CA or cert file errors fail at once instead of being retried."
+    },
+    {
+     "comment_id": 4129195135,
+     "path": "packages/google-auth/tests/transport/test_requests.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The test snapshots session.adapters before a repeated call to the same origin and asserts it is unchanged afterward, verifying the mounted adapter is reused without rebuilding."
+    }
+   ],
+   "foreign": []
+  },
+  {
+   "place": 25,
+   "key": "basstler-478",
+   "repository": "KAOS-public/basstler",
+   "number": 478,
+   "base": "cce2503a90b74c23d2a0404fd7886c48eeb14b75",
+   "start": "203f7c50019d67c824f2466ea99cb03ad9e9cf80",
+   "merge": "aaf0562c10b45a696f249d905a7bdac54c71d6d9",
+   "first_commit": "2026-12-19T01:18:51+00:00",
+   "after_training": true,
+   "first_comment": "2026-12-19T21:33:09Z",
+   "title": "Check the staged files when the rules check is given no paths",
+   "added_python": 124,
+   "files": 6,
+   "new": [
+    "packages/rules/src/basstler/code_rules/checker.py::CodeRuleChecker.checks_whole_file",
+    "packages/rules/src/basstler/code_rules/checker.py::StagedLines.files",
+    "packages/rules/src/basstler/code_rules/pattern_building.py::HandWrittenPatternChecker.checks_whole_file",
+    "packages/rules/tests/code_rules/committed_file.py::CommittedFile",
+    "packages/rules/tests/code_rules/committed_file.py::CommittedFile.commit_into",
+    "packages/rules/tests/code_rules/test_checker.py::test_a_whole_file_checker_reports_code_the_staged_change_leaves_alone",
+    "packages/rules/tests/code_rules/test_command_line.py::test_checking_without_paths_checks_the_staged_files"
+   ],
+   "comments": [
+    {
+     "comment_id": 4990037938,
+     "path": "packages/rules/tests/code_rules/test_checker.py",
+     "outcome": "differently",
+     "group": "exists or place",
+     "point": "Git commands are written and run through one structured, typed API used across the whole repository (such as a move method with named arguments) instead of string arguments."
+    },
+    {
+     "comment_id": 4990037948,
+     "path": "packages/rules/tests/code_rules/test_checker.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "There is a test showing that a checker which checks only changed lines reports nothing on a file that was moved unchanged."
+    },
+    {
+     "comment_id": 4990037952,
+     "path": "packages/rules/src/basstler/code_rules/pattern_building.py",
+     "outcome": "differently",
+     "group": "exists or place",
+     "point": "The whole-file setting is a configurable field with a default value instead of a constant class property."
+    },
+    {
+     "comment_id": 4990037989,
+     "path": "packages/rules/tests/code_rules/committed_file.py",
+     "outcome": "differently",
+     "group": "exists or place",
+     "point": "The test helper runs git through structured command classes and APIs instead of string-based subprocess calls."
+    }
+   ],
+   "foreign": [
+    4905304974,
+    4485491538,
+    4579544076,
+    4485546019
+   ]
+  },
+  {
+   "place": 26,
+   "key": "deer-flow-5248",
+   "repository": "bytedance/deer-flow",
+   "number": 5248,
+   "base": "90359344323856ca31ba4b5e528ffa1c63782551",
+   "start": "446211d1b0e6febe7183bd63a0e776449c5dfd5f",
+   "merge": "f8f6cde23f00dc24e31f47891d7e7eb1482859ec",
+   "first_commit": "2026-09-06T17:57:31-07:00",
+   "after_training": false,
+   "first_comment": "2026-09-07 01:19:39",
+   "title": "fix: preserve assistant/tool history in compaction summaries (#5248)",
+   "added_python": 74,
+   "files": 5,
+   "new": [
+    "backend/tests/test_summarization_middleware.py::test_factory_preserves_explicit_summary_input_limit",
+    "backend/tests/test_summarization_summary_text.py::TestSummaryWritesChannel.test_rescued_user_does_not_drop_earlier_tool_exchanges",
+    "backend/tests/test_summarization_summary_text.py::TestSummaryWritesChannel.test_tool_only_fallback_remains_bounded_with_previous_summary"
+   ],
+   "comments": [
+    {
+     "comment_id": 3945911501,
+     "path": "backend/packages/harness/deerflow/agents/middlewares/summarization_middleware.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The fallback for an AI/Tool-only window trims from the end so the most recent exchanges are kept (or a comment states that keeping the oldest is deliberate)."
+    },
+    {
+     "comment_id": 3945911502,
+     "path": "backend/tests/test_summarization_summary_text.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The test and documentation make clear that the token budget applies to the text before escaping, for example by asserting on unescaped strings with escapable input."
+    }
+   ],
+   "foreign": [
+    3944704913,
+    3929779560
+   ]
+  },
+  {
+   "place": 27,
+   "key": "superset-44021",
+   "repository": "apache/superset",
+   "number": 44021,
+   "base": "774a51124ed30e7095636bebcb32e95e388867ff",
+   "start": "77078435444c3e3bd0d2d861289f0245fe350716",
+   "merge": "43a0031995636537ce5ff8909e4b7de07a0ee4d5",
+   "first_commit": "2026-09-08T13:54:41-06:00",
+   "after_training": false,
+   "first_comment": "2026-09-12 05:13:20",
+   "title": "fix(versioning): edit-gate the version-history and activity endpoints (#44021)",
+   "added_python": 444,
+   "files": 9,
+   "new": [
+    "superset/versioning/api_helpers.py::_version_endpoint_models",
+    "tests/integration_tests/versioning/activity_view_tests.py::TestChartActivityView.test_chart_activity_denies_write_capable_non_editor",
+    "tests/integration_tests/versioning/activity_view_tests.py::TestDashboardActivityView.test_activity_denies_write_capable_non_editor",
+    "tests/integration_tests/versioning/activity_view_tests.py::TestDatasetActivityView.test_dataset_activity_denies_write_capable_non_editor",
+    "tests/integration_tests/versioning/versions_api_tests.py::TestChartVersionsApi._births_dashboard",
+    "tests/integration_tests/versioning/versions_api_tests.py::TestChartVersionsApi.test_editorship_gate_refuses_guest_principal",
+    "tests/integration_tests/versioning/versions_api_tests.py::TestChartVersionsApi.test_get_version_denies_write_capable_non_editor_chart",
+    "tests/integration_tests/versioning/versions_api_tests.py::TestChartVersionsApi.test_get_version_denies_write_capable_non_editor_dashboard",
+    "tests/integration_tests/versioning/versions_api_tests.py::TestChartVersionsApi.test_list_versions_allows_object_editor",
+    "tests/integration_tests/versioning/versions_api_tests.py::TestChartVersionsApi.test_list_versions_denies_write_capable_non_editor_chart",
+    "tests/integration_tests/versioning/versions_api_tests.py::TestChartVersionsApi.test_list_versions_denies_write_capable_non_editor_dashboard",
+    "tests/integration_tests/versioning/versions_api_tests.py::TestChartVersionsApi.test_versions_refuse_guest_even_when_guest_role_is_editor",
+    "tests/integration_tests/versioning/versions_api_tests.py::TestDatasetVersionsApi.test_get_version_denies_write_capable_non_editor_dataset",
+    "tests/integration_tests/versioning/versions_api_tests.py::TestDatasetVersionsApi.test_list_versions_denies_write_capable_non_editor_dataset",
+    "tests/unit_tests/versioning/test_endpoint_gate.py::_api",
+    "tests/unit_tests/versioning/test_endpoint_gate.py::test_preflight_denies_guest_principals_outright",
+    "tests/unit_tests/versioning/test_endpoint_gate.py::test_preflight_denies_guest_principals_outright._gate_must_not_run",
+    "tests/unit_tests/versioning/test_endpoint_gate.py::test_preflight_enforces_editorship_not_read_access",
+    "tests/unit_tests/versioning/test_endpoint_gate.py::test_preflight_fails_closed_for_unwired_models",
+    "tests/unit_tests/versioning/test_endpoint_gate.py::test_preflight_fails_closed_for_unwired_models.Slice",
+    "tests/unit_tests/versioning/test_endpoint_gate.py::test_preflight_maps_editorship_refusal_to_403",
+    "tests/unit_tests/versioning/test_endpoint_gate.py::test_preflight_maps_editorship_refusal_to_403._deny",
+    "tests/unit_tests/versioning/test_endpoint_gate.py::test_preflight_maps_editorship_refusal_to_403._read_gate_must_not_run"
+   ],
+   "comments": [
+    {
+     "comment_id": 3995783842,
+     "path": "superset/versioning/api_helpers.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The allowlist of version endpoint models is built once and memoized instead of being rebuilt on every request."
+    },
+    {
+     "comment_id": 3995783844,
+     "path": "tests/integration_tests/versioning/versions_api_tests.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The guest refusal test asserts exactly 403 so it proves the guest deny is reached, or else it stops claiming to cover that deny over HTTP."
+    }
+   ],
+   "foreign": [
+    4020985095,
+    3976777046
+   ]
+  },
+  {
+   "place": 28,
+   "key": "deer-flow-5214",
+   "repository": "bytedance/deer-flow",
+   "number": 5214,
+   "base": "18b34298ccb7fcc0ca6fc7ce1ffd9c0d7211cdce",
+   "start": "cd461664c6546f2b0d7d79e0cd2aefdbc2d114f7",
+   "merge": "14c9d44440780e63563e935046db8708e121a5b1",
+   "first_commit": "2026-09-06T08:51:28+08:00",
+   "after_training": false,
+   "first_comment": "2026-09-06 17:26:26",
+   "title": "feat(runtime): persist tool-progress phase transitions (#5214)",
+   "added_python": 418,
+   "files": 15,
+   "new": [
+    "backend/packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py::ToolProgressMiddleware._record_phase_transition",
+    "backend/packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py::_audit_error_type",
+    "backend/packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py::_audit_next_action",
+    "backend/packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py::_audit_recoverable",
+    "backend/tests/test_run_event_stream_contract.py::test_tool_progress_tag_is_declared_and_fits_the_persisted_event_type",
+    "backend/tests/test_subagent_executor.py::TestSubagentGuardrailAttribution.test_aexecute_propagates_narrow_tool_progress_recorder",
+    "backend/tests/test_tool_progress_middleware.py::TestToolProgressRunEvents",
+    "backend/tests/test_tool_progress_middleware.py::TestToolProgressRunEvents._runtime_with_journal",
+    "backend/tests/test_tool_progress_middleware.py::TestToolProgressRunEvents.test_concurrent_warn_and_block_transitions_keep_durable_order",
+    "backend/tests/test_tool_progress_middleware.py::TestToolProgressRunEvents.test_concurrent_warn_and_block_transitions_keep_durable_order.DelayingRecorder",
+    "backend/tests/test_tool_progress_middleware.py::TestToolProgressRunEvents.test_concurrent_warn_and_block_transitions_keep_durable_order.DelayingRecorder.__init__",
+    "backend/tests/test_tool_progress_middleware.py::TestToolProgressRunEvents.test_concurrent_warn_and_block_transitions_keep_durable_order.DelayingRecorder.record_middleware",
+    "backend/tests/test_tool_progress_middleware.py::TestToolProgressRunEvents.test_concurrent_warn_and_block_transitions_keep_durable_order.complete_tool",
+    "backend/tests/test_tool_progress_middleware.py::TestToolProgressRunEvents.test_lead_immediate_block_transition_is_recorded",
+    "backend/tests/test_tool_progress_middleware.py::TestToolProgressRunEvents.test_lead_warn_and_recover_transitions_are_recorded_without_result_content",
+    "backend/tests/test_tool_progress_middleware.py::TestToolProgressRunEvents.test_narrow_subagent_recorder_records_without_crossing_raw_journal",
+    "backend/tests/test_tool_progress_middleware.py::TestToolProgressRunEvents.test_producer_supplied_meta_is_projected_onto_bounded_audit_values",
+    "backend/tests/test_tool_progress_middleware.py::TestToolProgressRunEvents.test_recorder_failure_is_fail_open",
+    "backend/tests/test_tool_progress_middleware.py::TestToolProgressRunEvents.test_warn_transition_round_trips_through_run_journal"
+   ],
+   "comments": [
+    {
+     "comment_id": 3944704913,
+     "path": "backend/packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "Subagent attribution in the durable audit event is derived from a server-controlled signal, so caller-supplied context fields cannot forge it on lead runs."
+    },
+    {
+     "comment_id": 3944704914,
+     "path": "backend/packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The persisted hook name is passed in by the calling wrapper, so async executions are recorded as the async hook, with the async path tested."
+    },
+    {
+     "comment_id": 3985371583,
+     "path": "backend/packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "The phase transition is recorded after the state lock is released, and the lock comment reflects this."
+    },
+    {
+     "comment_id": 3985371586,
+     "path": "backend/packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py",
+     "outcome": "asked",
+     "group": "exists or place",
+     "point": "The audit vocabularies and the progress-guard error type come from canonical constants exported by the module that owns tool result metadata instead of hand-copied literals."
+    }
+   ],
+   "foreign": [
+    3987351940,
+    3929780535,
+    3943450741,
+    3945911501
+   ]
+  },
+  {
+   "place": 29,
+   "key": "deer-flow-5167",
+   "repository": "bytedance/deer-flow",
+   "number": 5167,
+   "base": "69c160ba77518381dbbbe9b81f320a3672d6cf6e",
+   "start": "fd476f5a3ced004ceff81e4f7a18e2fe2db91f95",
+   "merge": "80f13935c281d89e9f20ed7881fcd724cfd32ea9",
+   "first_commit": "2026-09-03T22:26:43+08:00",
+   "after_training": false,
+   "first_comment": "2026-09-04 00:12:48",
+   "title": "feat(agents): allow custom agents to disable memory (#5167)",
+   "added_python": 162,
+   "files": 13,
+   "new": [
+    "backend/packages/harness/deerflow/agents/middlewares/dynamic_context_middleware.py::DynamicContextMiddleware.release_policy_parameters",
+    "backend/tests/test_agent_model_settings.py::test_custom_agent_can_disable_memory_without_making_it_an_api_managed_field",
+    "backend/tests/test_custom_agent.py::TestAgentsAPI.test_update_agent_preserves_hand_authored_non_managed_fields",
+    "backend/tests/test_dynamic_context_middleware.py::test_memory_opt_out_keeps_date_reminder_without_reading_memory",
+    "backend/tests/test_lead_agent_model_resolution.py::test_build_middlewares_custom_agent_memory_opt_out_keeps_dynamic_date_only",
+    "backend/tests/test_lead_agent_model_resolution.py::test_make_lead_agent_applies_custom_agent_memory_opt_out",
+    "backend/tests/test_lead_agent_model_resolution.py::test_make_lead_agent_applies_custom_agent_memory_opt_out._append_memory_tools",
+    "backend/tests/test_lead_agent_model_resolution.py::test_make_lead_agent_applies_custom_agent_memory_opt_out._apply_prompt_template",
+    "backend/tests/test_lead_agent_model_resolution.py::test_make_lead_agent_applies_custom_agent_memory_opt_out._build_middlewares",
+    "backend/tests/test_middleware_release_policy.py::_make_dynamic_context_middleware"
+   ],
+   "comments": [
+    {
+     "comment_id": 3929779560,
+     "path": "backend/packages/harness/deerflow/agents/lead_agent/agent.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "Both automatic and manual compaction skip the memory flush for agents that have memory disabled, with a regression test that triggers summarization under that setting."
+    },
+    {
+     "comment_id": 3929780535,
+     "path": "backend/packages/harness/deerflow/agents/middlewares/dynamic_context_middleware.py",
+     "outcome": "asked",
+     "group": "other",
+     "point": "When memory is disabled, previously injected server-tagged memory messages are removed or filtered from state while the date reminder is kept, with a regression test for toggling the setting."
+    }
+   ],
+   "foreign": [
+    3985371583,
+    3944704914
+   ]
+  },
+  {
+   "place": 30,
+   "key": "basstler-442",
+   "repository": "KAOS-public/basstler",
+   "number": 442,
+   "base": "e80cf137a250340437b90b8a003649a9c3bf10c5",
+   "start": "9f861b8e133b33200b93ed26335a414998a8f0b3",
+   "merge": "6d9d496a29c8084fb3f35f956188c1a4ff1be509",
+   "first_commit": "2026-12-13T15:12:08+01:00",
+   "after_training": true,
+   "first_comment": "2026-12-13T17:34:42Z",
+   "title": "Plan pages pick up an item's new status, branch and pull request while open",
+   "added_python": 696,
+   "files": 14,
+   "new": [
+    "packages/hub/src/basstler/plan_site/hub.py::SiteAddress.plan_file_url",
+    "packages/hub/src/basstler/plan_site/item_records.py::ItemRecord",
+    "packages/hub/src/basstler/plan_site/item_records.py::ItemRecord.from_item",
+    "packages/hub/src/basstler/plan_site/item_records.py::ItemRecord.to_json",
+    "packages/hub/src/basstler/plan_site/item_records.py::ItemRecordField",
+    "packages/hub/src/basstler/plan_site/item_records.py::PlanItemRecords",
+    "packages/hub/src/basstler/plan_site/item_records.py::PlanItemRecords.from_manifest",
+    "packages/hub/src/basstler/plan_site/item_records.py::PlanItemRecords.from_plan",
+    "packages/hub/src/basstler/plan_site/item_records.py::PlanItemRecords.to_json",
+    "packages/hub/src/basstler/plan_site/item_records.py::PlanItemRecords.to_json_text",
+    "packages/hub/src/basstler/plan_site/live_state_display.py::ItemStatusDisplay",
+    "packages/hub/src/basstler/plan_site/live_state_display.py::LiveStateDisplay.status_chips",
+    "packages/hub/src/basstler/plan_site/local_server.py::LocalSiteRequestHandler.live_item_records",
+    "packages/hub/src/basstler/plan_site/local_server.py::LocalSiteRequestHandler.send_json",
+    "packages/hub/src/basstler/plan_site/local_server.py::PlanItemRecordsRead",
+    "packages/hub/src/basstler/plan_site/local_server.py::PlanItemRecordsRead.from_request",
+    "packages/hub/src/basstler/plan_site/local_server.py::PlanItemRecordsRead.manifest_path",
+    "packages/hub/tests/plan_site/test_build_site.py::test_build_writes_the_index_and_a_page_and_item_records_per_valid_plan",
+    "packages/hub/tests/plan_site/test_live_item_records.py::BuiltItemRecords",
+    "packages/hub/tests/plan_site/test_live_item_records.py::BuiltItemRecords.build",
+    "packages/hub/tests/plan_site/test_live_item_records.py::fulfil_with_json",
+    "packages/hub/tests/plan_site/test_live_item_records.py::notes_github",
+    "packages/hub/tests/plan_site/test_live_item_records.py::open_second_plan_page",
+    "packages/hub/tests/plan_site/test_live_item_records.py::records_server",
+    "packages/hub/tests/plan_site/test_live_item_records.py::second_plan_started",
+    "packages/hub/tests/plan_site/test_live_item_records.py::started_page",
+    "packages/hub/tests/plan_site/test_live_item_records.py::test_a_manifest_github_does_not_show_is_answered_with_the_build_s_records",
+    "packages/hub/tests/plan_site/test_live_item_records.py::test_a_read_names_the_plan_s_manifest_on_the_notes_branch",
+    "packages/hub/tests/plan_site/test_live_item_records.py::test_an_item_s_new_pull_request_shows_with_its_live_state",
+    "packages/hub/tests/plan_site/test_live_item_records.py::test_an_item_s_record_names_its_pull_request_in_the_item_s_own_repository",
+    "packages/hub/tests/plan_site/test_live_item_records.py::test_an_item_that_started_moves_between_the_status_counts",
+    "packages/hub/tests/plan_site/test_live_item_records.py::test_an_item_that_started_shows_its_new_status",
+    "packages/hub/tests/plan_site/test_live_item_records.py::test_an_item_without_a_pull_request_has_none_in_its_record",
+    "packages/hub/tests/plan_site/test_live_item_records.py::test_no_other_path_is_a_read_of_item_records",
+    "packages/hub/tests/plan_site/test_live_item_records.py::test_records_the_build_already_shows_change_nothing",
+    "packages/hub/tests/plan_site/test_live_item_records.py::test_the_build_writes_each_plan_s_records_as_its_manifest_states_them",
+    "packages/hub/tests/plan_site/test_live_item_records.py::test_the_server_answers_a_page_s_records_from_the_notes_branch_now"
+   ],
+   "comments": [
+    {
+     "comment_id": 4905304006,
+     "path": "packages/hub/src/basstler/plan_site/item_records.py",
+     "outcome": "asked",
+     "group": "exists or place",
+     "point": "The item record implements an existing JSON serializer contract instead of a standalone hand-written serialization method."
+    },
+    {
+     "comment_id": 4905304974,
+     "path": "packages/hub/src/basstler/plan_site/item_records.py",
+     "outcome": "asked",
+     "group": "exists or place",
+     "point": "The collection of plan item records implements an existing JSON serializer contract instead of its own standalone serialization methods."
+    }
+   ],
+   "foreign": [
+    4515539560,
+    4515552047
+   ]
+  }
+ ]
+}

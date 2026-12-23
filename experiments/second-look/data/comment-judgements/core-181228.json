@@ -1,0 +1,26 @@
+{
+ "dollars": 0.042732400000000004,
+ "comments": [
+  {
+   "comment_id": 3993828401,
+   "asks": true,
+   "outcome": "differently",
+   "group": "other",
+   "point": "The snapshot helper's docstring is a single summary line without the explanation about subentries being mutated in place."
+  },
+  {
+   "comment_id": 3993830717,
+   "asks": true,
+   "outcome": "differently",
+   "group": "exists or place",
+   "point": "The snapshot helper returns the subentry objects themselves, typed as such, instead of serialized dictionary copies."
+  },
+  {
+   "comment_id": 3996186692,
+   "asks": true,
+   "outcome": "unclear",
+   "group": "other",
+   "point": "The test adds the subentry through the subentry config flow, as a user would, instead of adding it directly to the config entry."
+  }
+ ]
+}

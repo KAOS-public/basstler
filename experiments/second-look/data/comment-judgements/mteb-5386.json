@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0210024,
+ "comments": [
+  {
+   "comment_id": 3940513570,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The test explicitly asserts that the document embeddings differ from the query embeddings."
+  },
+  {
+   "comment_id": 3940518669,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "The prompt-type-dependent behaviour is implemented in the dummy model class instead of by patching its encode method with a mock in the test."
+  }
+ ]
+}

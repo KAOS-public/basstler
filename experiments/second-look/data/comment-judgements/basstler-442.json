@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0220964,
+ "comments": [
+  {
+   "comment_id": 4905304006,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "The item record implements an existing JSON serializer contract instead of a standalone hand-written serialization method."
+  },
+  {
+   "comment_id": 4905304974,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "The collection of plan item records implements an existing JSON serializer contract instead of its own standalone serialization methods."
+  }
+ ]
+}

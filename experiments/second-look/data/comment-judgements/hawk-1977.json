@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0282064,
+ "comments": [
+  {
+   "comment_id": 4161185691,
+   "asks": false,
+   "outcome": "asked",
+   "group": "rule",
+   "point": "The mock of `inventory_limiter` in the cancellation and collection failure test uses `autospec=True`."
+  },
+  {
+   "comment_id": 4161680670,
+   "asks": true,
+   "outcome": "differently",
+   "group": "other",
+   "point": "The docstring of `resolve_eval_set_sources` states that callers must separately establish installer parity before using the identities for access checks."
+  }
+ ]
+}

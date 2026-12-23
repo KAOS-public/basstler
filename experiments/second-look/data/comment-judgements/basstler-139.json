@@ -1,0 +1,89 @@
+{
+ "dollars": 0.14364200000000002,
+ "comments": [
+  {
+   "comment_id": 4485490807,
+   "asks": true,
+   "outcome": "asked",
+   "group": "rule",
+   "point": "The command's output goes through a logger instead of print."
+  },
+  {
+   "comment_id": 4485491538,
+   "asks": true,
+   "outcome": "asked",
+   "group": "rule",
+   "point": "The attempt's description is output through a logger instead of print."
+  },
+  {
+   "comment_id": 4485543979,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "The workflow dispatch path is built by the class that builds GitHub URLs rather than assembled inline."
+  },
+  {
+   "comment_id": 4485546019,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "The whole dispatch path, including the workflow part, comes from the shared GitHub URL builder."
+  },
+  {
+   "comment_id": 4485585594,
+   "asks": true,
+   "outcome": "differently",
+   "group": "exists or place",
+   "point": "The failure message shows the login command, and a shared abstract class model covers attempts, fallbacks, logging and the actions or choices asked of the user or session."
+  },
+  {
+   "comment_id": 4485680812,
+   "asks": true,
+   "outcome": "asked",
+   "group": "rule",
+   "point": "The environment flag is compared against a StrEnum member instead of a literal \"true\" string."
+  },
+  {
+   "comment_id": 4485702554,
+   "asks": true,
+   "outcome": "differently",
+   "group": "other",
+   "point": "It is evident that the site's default branch is discovered automatically rather than assumed to be main."
+  },
+  {
+   "comment_id": 4485713259,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "The build attempt takes a single client argument instead of the same object passed as both reader and writer."
+  },
+  {
+   "comment_id": 4485715121,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "The test gets the expected GitHub path from the shared URL builder instead of retyping it."
+  },
+  {
+   "comment_id": 4485715922,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "The expected workflow dispatch path in the test comes entirely from the shared URL builder."
+  },
+  {
+   "comment_id": 4485724885,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "A test checks that a refused site repository is detected and its error reported."
+  },
+  {
+   "comment_id": 4485734015,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The local-session test and message show what the session is told to do, not only what it is not told."
+  }
+ ]
+}

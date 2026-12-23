@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0270104,
+ "comments": [
+  {
+   "comment_id": 4027286771,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The docstring drops the explanation of base paths that repeats what the comments on the constants already say."
+  },
+  {
+   "comment_id": 4027307221,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The Raises section states only when the error is raised, without justifying why the value is rejected."
+  }
+ ]
+}

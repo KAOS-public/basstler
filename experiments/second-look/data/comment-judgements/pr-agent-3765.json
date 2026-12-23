@@ -1,0 +1,19 @@
+{
+ "dollars": 0.010270399999999999,
+ "comments": [
+  {
+   "comment_id": 4140879978,
+   "asks": true,
+   "outcome": "none",
+   "group": "other",
+   "point": "The explanatory code comment above the loop in remove_initial_comment is removed, leaving the code to speak for itself."
+  },
+  {
+   "comment_id": 4140882243,
+   "asks": true,
+   "outcome": "none",
+   "group": "other",
+   "point": "The explanatory comment in the unit test is removed."
+  }
+ ]
+}

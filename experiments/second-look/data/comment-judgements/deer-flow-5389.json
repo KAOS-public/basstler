@@ -1,0 +1,19 @@
+{
+ "dollars": 0.021086399999999998,
+ "comments": [
+  {
+   "comment_id": 3998200675,
+   "asks": false,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The merged version rejects reference-image editing for both DALL-E models before any request is sent, as this status reply reports."
+  },
+  {
+   "comment_id": 3998200744,
+   "asks": false,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The merged version auto-selects Gemini, then MiniMax, then the OpenAI-compatible provider and names its API key in the no-credentials error, as this status reply reports."
+  }
+ ]
+}

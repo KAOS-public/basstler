@@ -1,0 +1,26 @@
+{
+ "dollars": 0.0440464,
+ "comments": [
+  {
+   "comment_id": 4007259016,
+   "asks": false,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The before-flush pre-state capture stage emits its own latency metric, so the timing covers the whole listener and not only the finalize stage."
+  },
+  {
+   "comment_id": 4007259199,
+   "asks": false,
+   "outcome": "asked",
+   "group": "other",
+   "point": "A failure while looking up the current transaction ID is caught, logged and counted, so the user's commit still succeeds."
+  },
+  {
+   "comment_id": 4020985095,
+   "asks": true,
+   "outcome": "asked",
+   "group": "rule",
+   "point": "The wrapper function used only by tests is removed, and its first-state-retention test targets the production capture helper instead."
+  }
+ ]
+}

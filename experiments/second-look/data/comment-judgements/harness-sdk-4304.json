@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0315544,
+ "comments": [
+  {
+   "comment_id": 3996764033,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The error raised for a task that did not complete includes the text the remote agent sent back, along with the task state."
+  },
+  {
+   "comment_id": 4029896603,
+   "asks": true,
+   "outcome": "none",
+   "group": "other",
+   "point": "The exception messages say which part of the code raised them, for example by naming the factory or tool."
+  }
+ ]
+}

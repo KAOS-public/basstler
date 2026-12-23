@@ -1,0 +1,19 @@
+{
+ "dollars": 0.04384640000000001,
+ "comments": [
+  {
+   "comment_id": 4021161669,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "JWT requests are resolved through the existing JWT auth builder instead of a separate, parallel resolution path."
+  },
+  {
+   "comment_id": 4021456278,
+   "asks": false,
+   "outcome": "unclear",
+   "group": "other",
+   "point": "Nothing is requested, as the comment only reports that the missing-user case for admins was fixed and covered by tests."
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "dollars": 0.035086400000000004,
+ "comments": [
+  {
+   "comment_id": 3933183595,
+   "asks": true,
+   "outcome": "none",
+   "group": "other",
+   "point": "A stale-run cancel rejection whose task status reads back as missing does not send the retry wording, or that gap is noted as a follow-up."
+  },
+  {
+   "comment_id": 3933183601,
+   "asks": true,
+   "outcome": "none",
+   "group": "other",
+   "point": "The status read that picks the cancel rejection wording is fenced to the targeted run, so a newer run's outcome cannot choose the message."
+  },
+  {
+   "comment_id": 3933183606,
+   "asks": true,
+   "outcome": "none",
+   "group": "other",
+   "point": "The completed-task early return is documented as applying to all three callers, including the failure-budget arm, and has a dedicated test for that arm."
+  },
+  {
+   "comment_id": 3933183609,
+   "asks": true,
+   "outcome": "none",
+   "group": "other",
+   "point": "The test asserts that the core broadcasts nothing on rejection, or the docstring no longer claims it."
+  },
+  {
+   "comment_id": 3933183615,
+   "asks": true,
+   "outcome": "none",
+   "group": "other",
+   "point": "At least one of the new rejection broadcast cases queries the persisted terminal event row, not only the in-memory draft."
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "dollars": 0.040434399999999995,
+ "comments": [
+  {
+   "comment_id": 3930514846,
+   "asks": false,
+   "outcome": "unclear",
+   "group": "other",
+   "point": "This is a status reply reporting a fix, saying that raw cd targets are checked before POSIX tokenization and backslash-bearing targets fail closed, so it requests no further change."
+  },
+  {
+   "comment_id": 3933640997,
+   "asks": false,
+   "outcome": "unclear",
+   "group": "other",
+   "point": "This is a status reply reporting a fix, saying that exclusion overlap uses Windows path normalization and casing while pytest node IDs stay case-sensitive, so it requests no further change."
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "dollars": 0.027972399999999998,
+ "comments": [
+  {
+   "comment_id": 4095215645,
+   "asks": false,
+   "outcome": "unclear",
+   "group": "other",
+   "point": "The comment is only a commit hash and asks for nothing that a new version could add."
+  },
+  {
+   "comment_id": 4095223377,
+   "asks": false,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The test no longer has the sanity check on the redaction recheck flag, which is beside what the test is about."
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0277984,
+ "comments": [
+  {
+   "comment_id": 3983343537,
+   "asks": true,
+   "outcome": "differently",
+   "group": "other",
+   "point": "The login timeout is a true total deadline that also bounds or cancels the streamed request waits, with a regression test exercising the real streaming path."
+  },
+  {
+   "comment_id": 3986417205,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "No change is requested; the comment explains that the timeout boundary was moved to the readiness caller and how that was tested."
+  }
+ ]
+}

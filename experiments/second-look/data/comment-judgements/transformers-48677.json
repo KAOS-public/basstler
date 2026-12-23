@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0390044,
+ "comments": [
+  {
+   "comment_id": 4291982409,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "The custom FP8 concatenation helper is removed and `torch.cat` is used directly, since it already handles FP8 tensors."
+  },
+  {
+   "comment_id": 4292939923,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "The code keeps the contiguous copy of the prefill states, with a comment saying it exists to keep one buffer layout, and tests it with transposed inputs."
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0375604,
+ "comments": [
+  {
+   "comment_id": 3988314192,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "Beam reordering of the quantized cache avoids an immediate dequantize and requantize round trip, which is costly and can lose precision."
+  },
+  {
+   "comment_id": 4011165478,
+   "asks": false,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "The cache config is copied with `copy.deepcopy` instead of a shallow `dict` copy."
+  }
+ ]
+}

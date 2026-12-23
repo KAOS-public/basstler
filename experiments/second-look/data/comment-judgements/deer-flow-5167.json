@@ -1,0 +1,19 @@
+{
+ "dollars": 0.038576400000000004,
+ "comments": [
+  {
+   "comment_id": 3929779560,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "Both automatic and manual compaction skip the memory flush for agents that have memory disabled, with a regression test that triggers summarization under that setting."
+  },
+  {
+   "comment_id": 3929780535,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "When memory is disabled, previously injected server-tagged memory messages are removed or filtered from state while the date reminder is kept, with a regression test for toggling the setting."
+  }
+ ]
+}

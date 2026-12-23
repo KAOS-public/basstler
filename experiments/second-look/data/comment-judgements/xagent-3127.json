@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0282864,
+ "comments": [
+  {
+   "comment_id": 4279661398,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "Any caller-supplied workspace root is removed unconditionally before the trusted value is injected, so it is never kept when no workspace exists."
+  },
+  {
+   "comment_id": 4280093894,
+   "asks": true,
+   "outcome": "none",
+   "group": "other",
+   "point": "File URL handling does no tilde expansion and requires an absolute path, so malformed input cannot raise an uncaught error or resolve against the process working directory."
+  }
+ ]
+}

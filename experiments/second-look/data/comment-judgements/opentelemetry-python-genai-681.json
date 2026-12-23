@@ -1,0 +1,26 @@
+{
+ "dollars": 0.0465844,
+ "comments": [
+  {
+   "comment_id": 3993735941,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The usage mapping records only the token detail fields that Chat Completions actually exposes, dropping the text and image token mappings."
+  },
+  {
+   "comment_id": 3993735945,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "Token usage from chunks is buffered on the stream wrapper and assigned to the invocation only during cleanup."
+  },
+  {
+   "comment_id": 3993735949,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "The tests use VCR cassettes or client mocks, as the rest of the suite does, instead of a custom HTTP server with synthetic responses."
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "dollars": 0.036404399999999996,
+ "comments": [
+  {
+   "comment_id": 4170283041,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "Computer call and computer call output items are recorded on the input side as a client tool call and tool call response, not as server tool parts in the output mapping."
+  },
+  {
+   "comment_id": 4170367660,
+   "asks": true,
+   "outcome": "unclear",
+   "group": "other",
+   "point": "The computer tool mapping is tested by sync and async multi-turn VCR tests against recorded API responses instead of hand-built payloads."
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "dollars": 0.06560440000000001,
+ "comments": [
+  {
+   "comment_id": 3944704913,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "Subagent attribution in the durable audit event is derived from a server-controlled signal, so caller-supplied context fields cannot forge it on lead runs."
+  },
+  {
+   "comment_id": 3944704914,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The persisted hook name is passed in by the calling wrapper, so async executions are recorded as the async hook, with the async path tested."
+  },
+  {
+   "comment_id": 3985371583,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The phase transition is recorded after the state lock is released, and the lock comment reflects this."
+  },
+  {
+   "comment_id": 3985371586,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "The audit vocabularies and the progress-guard error type come from canonical constants exported by the module that owns tool result metadata instead of hand-copied literals."
+  }
+ ]
+}

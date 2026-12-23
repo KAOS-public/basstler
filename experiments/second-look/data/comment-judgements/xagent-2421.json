@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0225144,
+ "comments": [
+  {
+   "comment_id": 4012286221,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "A failed or interrupted copy has its temporary staging file cleaned up rather than left behind."
+  },
+  {
+   "comment_id": 4012286225,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The already-installed check verifies the dictionary's size or validity, so an empty or truncated file gets replaced."
+  }
+ ]
+}

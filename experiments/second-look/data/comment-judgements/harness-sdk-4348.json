@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0203624,
+ "comments": [
+  {
+   "comment_id": 4018835274,
+   "asks": true,
+   "outcome": "asked",
+   "group": "exists or place",
+   "point": "The handoff interrupt is raised under a fixed, namespaced, exported constant name that does not change when the tool is renamed."
+  },
+  {
+   "comment_id": 4018835296,
+   "asks": true,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The module docstring lists only the parameters the factory function actually accepts (name and description), with no message length cap."
+  }
+ ]
+}

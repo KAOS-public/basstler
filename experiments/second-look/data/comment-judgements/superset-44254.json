@@ -1,0 +1,26 @@
+{
+ "dollars": 0.031144400000000003,
+ "comments": [
+  {
+   "comment_id": 4020355651,
+   "asks": false,
+   "outcome": "none",
+   "group": "other",
+   "point": "No change is wanted: the reviewer says the existing `or` fallback to the shorthand default should be kept."
+  },
+  {
+   "comment_id": 4020355656,
+   "asks": true,
+   "outcome": "unclear",
+   "group": "rule",
+   "point": "A test fails if an explicit `relative_start` is ignored for a sub-day `Next` range, such as `Next hour` with `relative_start=\"today\"`."
+  },
+  {
+   "comment_id": 4020355662,
+   "asks": true,
+   "outcome": "unclear",
+   "group": "other",
+   "point": "The comments and docstrings in `time_range_validation.py` describe the current handling of sub-day `Last` and `Next` ranges instead of the old failure."
+  }
+ ]
+}

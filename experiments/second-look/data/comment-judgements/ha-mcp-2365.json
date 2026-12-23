@@ -1,0 +1,19 @@
+{
+ "dollars": 0.0368864,
+ "comments": [
+  {
+   "comment_id": 3934103178,
+   "asks": false,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The schema conversion and re-emission loop runs inside the same timeout as the tool listing, so a hanging converter is reported as the probe's own timeout."
+  },
+  {
+   "comment_id": 3935947042,
+   "asks": false,
+   "outcome": "asked",
+   "group": "other",
+   "point": "The schema walk skips the values under instance-data keys and vendor-extension keys, so they are not scanned for bounds or counted as integer nodes."
+  }
+ ]
+}
