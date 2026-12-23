@@ -69,6 +69,23 @@ def test_the_rest_read_reports_what_the_graphql_read_does(include_resolved: bool
     ).render() == graphql_report(include_resolved)
 
 
+# %% what a reviewer has not submitted yet
+
+
+def test_a_review_not_submitted_is_left_out_of_the_rest_read():
+    """
+    REST lists a pending review to its author, without the time it was submitted at.
+    """
+    responses = pull_request_responses()
+    responses[ROUTE.reviews(number=NUMBER)] = (
+        RecordedRestResponse.REVIEWS_WITH_A_DRAFT.load()
+    )
+
+    snapshot = make_reader(responses).read_current_state(pull_request_number=NUMBER)
+
+    assert snapshot.reviews == read_over_graphql().reviews
+
+
 # %% threads
 
 

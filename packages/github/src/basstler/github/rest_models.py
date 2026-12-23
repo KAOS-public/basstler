@@ -242,9 +242,9 @@ class RestReview(RestResponse, ValidatedJSONModel):
     The review's summary text.
     """
 
-    submitted_at: str | None
+    submitted_at: str | None = None
     """
-    When the review was submitted, as an ISO 8601 timestamp.
+    When the review was submitted, as an ISO 8601 timestamp, left out while it is not.
     """
 
     @property
@@ -254,7 +254,7 @@ class RestReview(RestResponse, ValidatedJSONModel):
             author=self.author,
             state=self.state,
             body=self.body or "",
-            submitted_at=self.submitted_at or "",
+            submitted_at=self.submitted_at,
         )
 
 

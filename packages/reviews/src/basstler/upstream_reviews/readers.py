@@ -5,7 +5,7 @@ Reading one upstream pull request's checks and review state, through GraphQL or 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Any
 from urllib.parse import urlencode
@@ -201,8 +201,18 @@ class UpstreamPullRequestReader(PullRequestSource):
                 query=request.query, variables=request.variables
             )
         )
-        threads = [thread for page in pages for thread in page.review_threads.threads]
-        reviews = [review for page in pages for review in page.reviews.reviews]
+        threads = [
+            replace(thread, comments=thread.submitted_comments)
+            for page in pages
+            for thread in page.review_threads.threads
+            if thread.submitted_comments
+        ]
+        reviews = [
+            review
+            for page in pages
+            for review in page.reviews.reviews
+            if review.is_submitted
+        ]
         pull_request = pages[-1]
         return UpstreamPullRequestSnapshot.assemble(
             pull_request=pull_request, threads=threads, reviews=reviews
@@ -353,13 +363,14 @@ class RestPullRequestReader(PullRequestSource):
         :param pull_request_number: The pull request's number.
         :return: Every submitted review, oldest first.
         """
-        return [
+        reviews = [
             RestReview.from_json(data=entry).review
             for page in self.client.get_pages(
                 path=self.route.reviews(number=pull_request_number)
             )
             for entry in page
         ]
+        return [review for review in reviews if review.is_submitted]
 
     def read_review_threads(self, *, pull_request_number: int) -> list[ReviewThread]:
         comments = {
