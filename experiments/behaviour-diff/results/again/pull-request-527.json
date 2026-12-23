@@ -1,0 +1,3098 @@
+{
+ "title": "Behaviour diff of #527",
+ "base": "9e66eaac42cd89a4793d36b8b7f202285a11c3e0",
+ "head": "f9e9fa1b29ca643f95d7e3ce93cffa42b1624bba",
+ "seconds": {
+  "making four copies": 9.8,
+  "finding tests": 201.1,
+  "running the tests on both commits": 97.7,
+  "comparing and replaying": 24.0
+ },
+ "tests": [
+  "packages/plan/tests/plan/test_manifest_tools.py::test_an_origin_naming_no_repository_is_refused",
+  "packages/git/tests/git/test_command_failure.py::test_the_message_shows_no_credential_of_a_remote_given_as_a_url",
+  "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[ls-remote]",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py::test_the_report_names_every_remote_without_its_credential",
+  "packages/github/tests/github/test_repository.py::test_a_refused_remote_url_is_named_without_its_credential",
+  "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[push]",
+  "packages/git/tests/git/test_command_failure.py::test_the_suggested_command_runs_with_the_reader_s_own_login",
+  "packages/recommender/tests/recommender/test_priority_policy.py::test_a_policy_naming_a_repository_without_its_owner_is_refused",
+  "packages/git/tests/git/test_command_failure.py::test_a_failed_local_command_suggests_running_it_to_see_why",
+  "packages/github/tests/github/test_wire_form.py::test_a_repository_named_without_its_owner_cannot_be_read",
+  "packages/git/tests/git/test_command_failure.py::test_the_message_names_the_command_its_status_and_what_git_said_then_the_suggestion",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_read_that_raises_is_raised_not_turned_into_a_pass",
+  "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[fetch]",
+  "packages/basstler/tests/test_messages_without_credentials.py::test_the_notes_setup_names_the_remote_without_its_credential",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py::test_a_fork_without_the_action_is_sent_no_refresh",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py::test_refreshing_a_fork_without_the_mirror_says_how_to_install_it",
+  "packages/reviews/tests/upstream_reviews/test_action.py::test_a_request_to_a_fork_without_the_action_is_refused",
+  "packages/stack/tests/maintenance/test_upstream_read_route.py::test_a_pass_reading_through_the_action_asks_the_fork_s_action_branch",
+  "packages/stack/tests/maintenance/test_board.py::test_a_failing_git_command_raises_rather_than_returning_nothing",
+  "packages/notes/tests/personal_notes/test_branch.py::test_fetching_a_missing_branch_names_every_remote_tried",
+  "packages/notes/tests/personal_notes/test_progress_notes.py::test_pruning_against_an_unreadable_remote_removes_nothing",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_notes_remote_off_github_cannot_be_checked",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py::test_an_action_installed_before_the_mirror_is_sent_no_refresh",
+  "packages/git/tests/git/test_remote_branch.py::test_a_missing_branch_is_not_fetched_without_a_warning",
+  "packages/git/tests/git/test_remote_branch.py::test_listing_the_paths_of_a_missing_commit_fails",
+  "packages/hub/tests/plan_site/test_publication.py::test_a_site_repository_git_cannot_reach_is_not_left_to_the_user_to_create",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py::test_the_run_started_for_the_refresh_is_found",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py::test_a_refresh_no_run_started_for_is_given_up_on_after_twenty_seconds",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py::test_a_refresh_leaves_the_action_branch_as_installed",
+  "packages/git/tests/git/test_remote_branch.py::test_a_reachable_branch_is_fetched_to_its_tip",
+  "packages/reviews/tests/upstream_reviews/test_mirror.py::test_each_pull_request_is_refreshed_once_on_a_branch_of_its_own",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py::test_reports_a_clone_with_nothing_to_catch_up_with",
+  "packages/git/tests/git/test_remote_branch.py::test_a_fetch_that_fails_is_warned_about_where_the_branch_is_only_wanted_if_reachable",
+  "packages/stack/tests/maintenance/test_command_line.py::test_a_board_whose_upstream_the_fork_s_action_cannot_read_is_its_own_exit_status",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py::test_never_moves_the_checked_out_branch_but_says_how_far_behind_it_is",
+  "packages/basstler/tests/hooks/test_git_identity_sync.py::test_sets_the_repository_local_identity_from_the_notes_branch",
+  "packages/basstler/tests/hooks/test_git_identity_sync.py::test_reports_the_identity_it_set",
+  "packages/basstler/tests/setup/test_personal_notes.py::test_completes_a_full_setup"
+ ],
+ "lines_run": {
+  "packages/plan/src/basstler/plan/exceptions.py::OriginNamesNoRepository.error_message": {
+   "packages/plan/tests/plan/test_manifest_tools.py::test_an_origin_naming_no_repository_is_refused": [
+    1025,
+    1026
+   ],
+   "": [
+    1025,
+    1026
+   ]
+  },
+  "packages/core/src/basstler/exceptions.py::ExternalCallFailed.error_message": {
+   "packages/git/tests/git/test_command_failure.py::test_the_message_shows_no_credential_of_a_remote_given_as_a_url": [
+    95,
+    96
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[ls-remote]": [
+    95,
+    96
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[push]": [
+    95,
+    96
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_the_suggested_command_runs_with_the_reader_s_own_login": [
+    95,
+    96
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_local_command_suggests_running_it_to_see_why": [
+    95,
+    96
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_the_message_names_the_command_its_status_and_what_git_said_then_the_suggestion": [
+    95,
+    96
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[fetch]": [
+    95,
+    96
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_listing_the_paths_of_a_missing_commit_fails": [
+    95,
+    96
+   ],
+   "packages/stack/tests/maintenance/test_board.py::test_a_failing_git_command_raises_rather_than_returning_nothing": [
+    95,
+    96
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_a_site_repository_git_cannot_reach_is_not_left_to_the_user_to_create": [
+    95,
+    96
+   ],
+   "": [
+    95,
+    96
+   ],
+   "packages/basstler/tests/hooks/test_git_identity_sync.py::test_sets_the_repository_local_identity_from_the_notes_branch": [
+    95,
+    96
+   ],
+   "packages/basstler/tests/hooks/test_git_identity_sync.py::test_reports_the_identity_it_set": [
+    95,
+    96
+   ]
+  },
+  "packages/git/src/basstler/git/commands.py::GitCommandFailed.call": {
+   "packages/git/tests/git/test_command_failure.py::test_the_message_shows_no_credential_of_a_remote_given_as_a_url": [
+    134,
+    135
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[ls-remote]": [
+    134,
+    135
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[push]": [
+    134,
+    135
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_the_suggested_command_runs_with_the_reader_s_own_login": [
+    134,
+    135
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_local_command_suggests_running_it_to_see_why": [
+    134,
+    135
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_the_message_names_the_command_its_status_and_what_git_said_then_the_suggestion": [
+    134,
+    135
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[fetch]": [
+    134,
+    135
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_listing_the_paths_of_a_missing_commit_fails": [
+    134,
+    135
+   ],
+   "packages/stack/tests/maintenance/test_board.py::test_a_failing_git_command_raises_rather_than_returning_nothing": [
+    134,
+    135
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_a_site_repository_git_cannot_reach_is_not_left_to_the_user_to_create": [
+    134,
+    135
+   ],
+   "": [
+    134,
+    135
+   ],
+   "packages/basstler/tests/hooks/test_git_identity_sync.py::test_sets_the_repository_local_identity_from_the_notes_branch": [
+    134,
+    135
+   ],
+   "packages/basstler/tests/hooks/test_git_identity_sync.py::test_reports_the_identity_it_set": [
+    134,
+    135
+   ]
+  },
+  "packages/git/src/basstler/git/commands.py::GitCommandFailed.suggest_correction": {
+   "packages/git/tests/git/test_command_failure.py::test_the_message_shows_no_credential_of_a_remote_given_as_a_url": [
+    139,
+    140,
+    142,
+    143,
+    144,
+    145
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[ls-remote]": [
+    139,
+    140,
+    142,
+    143,
+    144,
+    145
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[push]": [
+    139,
+    140,
+    142,
+    143,
+    144,
+    145
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_the_suggested_command_runs_with_the_reader_s_own_login": [
+    139,
+    140,
+    142,
+    143,
+    144,
+    145
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_local_command_suggests_running_it_to_see_why": [
+    139,
+    140,
+    142,
+    143,
+    144,
+    145,
+    147
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_the_message_names_the_command_its_status_and_what_git_said_then_the_suggestion": [
+    139,
+    140,
+    142,
+    143,
+    144,
+    145
+   ],
+   "packages/git/tests/git/test_command_failure.py::test_a_failed_remote_command_suggests_checking_the_remote[fetch]": [
+    139,
+    140,
+    142,
+    143,
+    144,
+    145
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_listing_the_paths_of_a_missing_commit_fails": [
+    139,
+    140,
+    142,
+    147
+   ],
+   "packages/stack/tests/maintenance/test_board.py::test_a_failing_git_command_raises_rather_than_returning_nothing": [
+    139,
+    140,
+    142,
+    147
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_a_site_repository_git_cannot_reach_is_not_left_to_the_user_to_create": [
+    139,
+    140,
+    142,
+    143,
+    144,
+    145
+   ],
+   "packages/basstler/tests/hooks/test_git_identity_sync.py::test_sets_the_repository_local_identity_from_the_notes_branch": [
+    139,
+    140,
+    142,
+    147
+   ],
+   "packages/basstler/tests/hooks/test_git_identity_sync.py::test_reports_the_identity_it_set": [
+    139,
+    140,
+    142,
+    147
+   ]
+  },
+  "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.fetch_if_reachable": {
+   "packages/git/tests/git/test_remote_branch.py::test_a_missing_branch_is_not_fetched_without_a_warning": [
+    82,
+    83
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_a_reachable_branch_is_fetched_to_its_tip": [
+    82,
+    84,
+    85,
+    93
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_a_fetch_that_fails_is_warned_about_where_the_branch_is_only_wanted_if_reachable": [
+    82,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    92
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_a_fork_without_the_action_is_sent_no_refresh": [
+    82,
+    83
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_refreshing_a_fork_without_the_mirror_says_how_to_install_it": [
+    82,
+    83
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_an_action_installed_before_the_mirror_is_sent_no_refresh": [
+    82,
+    84,
+    85,
+    93
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_the_run_started_for_the_refresh_is_found": [
+    82,
+    84,
+    85,
+    93
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_a_refresh_no_run_started_for_is_given_up_on_after_twenty_seconds": [
+    82,
+    84,
+    85,
+    93
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_a_refresh_leaves_the_action_branch_as_installed": [
+    82,
+    84,
+    85,
+    93
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_each_pull_request_is_refreshed_once_on_a_branch_of_its_own": [
+    82,
+    84,
+    85,
+    93
+   ]
+  },
+  "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchReport.render": {
+   "packages/stack/tests/maintenance/test_default_branch_sync.py::test_the_report_names_every_remote_without_its_credential": [
+    227,
+    228,
+    229
+   ],
+   "packages/stack/tests/maintenance/test_default_branch_sync.py::test_reports_a_clone_with_nothing_to_catch_up_with": [
+    227,
+    228,
+    229
+   ],
+   "packages/stack/tests/maintenance/test_default_branch_sync.py::test_never_moves_the_checked_out_branch_but_says_how_far_behind_it_is": [
+    227,
+    228,
+    229
+   ],
+   "packages/basstler/tests/hooks/test_git_identity_sync.py::test_sets_the_repository_local_identity_from_the_notes_branch": [
+    227,
+    228,
+    229
+   ],
+   "packages/basstler/tests/hooks/test_git_identity_sync.py::test_reports_the_identity_it_set": [
+    227,
+    228,
+    229
+   ]
+  },
+  "packages/reviews/src/basstler/upstream_reviews/exceptions.py::ActionNotInstalled.error_message": {
+   "packages/stack/tests/maintenance/test_upstream_read_route.py::test_a_pass_reading_through_the_action_asks_the_fork_s_action_branch": [
+    106,
+    107
+   ],
+   "packages/stack/tests/maintenance/test_command_line.py::test_a_board_whose_upstream_the_fork_s_action_cannot_read_is_its_own_exit_status": [
+    106,
+    107
+   ],
+   "": [
+    106,
+    107
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py::test_a_request_to_a_fork_without_the_action_is_refused": [
+    106,
+    107
+   ]
+  },
+  "packages/github/src/basstler/github/repository.py::MalformedRepositoryError.__str__": {
+   "packages/github/tests/github/test_repository.py::test_a_refused_remote_url_is_named_without_its_credential": [
+    108,
+    109
+   ],
+   "packages/github/tests/github/test_wire_form.py::test_a_repository_named_without_its_owner_cannot_be_read": [
+    108,
+    109
+   ],
+   "packages/recommender/tests/recommender/test_priority_policy.py::test_a_policy_naming_a_repository_without_its_owner_is_refused": [
+    108,
+    109
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/exceptions.py::NotesRepositoryUnresolvedError.error_message": {
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_read_that_raises_is_raised_not_turned_into_a_pass": [
+    41,
+    42
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_notes_remote_off_github_cannot_be_checked": [
+    41,
+    42
+   ],
+   "": [
+    41,
+    42
+   ]
+  },
+  "packages/notes/src/basstler/personal_notes/progress_notes.py::UnreadableRemoteError.reason": {
+   "": [
+    182,
+    183
+   ],
+   "packages/notes/tests/personal_notes/test_progress_notes.py::test_pruning_against_an_unreadable_remote_removes_nothing": [
+    182,
+    183
+   ]
+  },
+  "packages/notes/src/basstler/personal_notes/progress_notes.py::UnreadableRemoteError.suggest_correction": {
+   "": [
+    188,
+    189
+   ],
+   "packages/notes/tests/personal_notes/test_progress_notes.py::test_pruning_against_an_unreadable_remote_removes_nothing": [
+    188,
+    189
+   ]
+  },
+  "packages/notes/src/basstler/personal_notes/exceptions.py::NotesBranchMissingError.error_message": {
+   "": [
+    35,
+    36,
+    37
+   ],
+   "packages/notes/tests/personal_notes/test_branch.py::test_fetching_a_missing_branch_names_every_remote_tried": [
+    35,
+    36,
+    37
+   ]
+  },
+  "packages/plan/src/basstler/plan/item_bootstrap/exceptions.py::BranchAlreadyPublishedError.error_message": {
+   "": [
+    152,
+    153
+   ]
+  },
+  "packages/reviews/src/basstler/upstream_reviews/exceptions.py::MirrorNotInstalled.error_message": {
+   "": [
+    205,
+    206,
+    207
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py::test_refreshing_a_fork_without_the_mirror_says_how_to_install_it": [
+    205,
+    206,
+    207
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/exceptions.py::PublicationPushRefusedError.suggest_correction": {
+   "": [
+    168,
+    169,
+    170,
+    171,
+    172,
+    173
+   ]
+  },
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.verify_notes_remote_access": {
+   "packages/basstler/tests/test_messages_without_credentials.py::test_the_notes_setup_names_the_remote_without_its_credential": [
+    300,
+    301,
+    302,
+    303,
+    305,
+    308
+   ],
+   "packages/basstler/tests/setup/test_personal_notes.py::test_completes_a_full_setup": [
+    300,
+    301,
+    302,
+    303,
+    305,
+    308
+   ]
+  },
+  "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.point_notes_remote": {
+   "packages/basstler/tests/test_messages_without_credentials.py::test_the_notes_setup_names_the_remote_without_its_credential": [
+    328,
+    329,
+    330,
+    331,
+    332,
+    333,
+    335,
+    336,
+    338,
+    339,
+    340
+   ],
+   "packages/basstler/tests/setup/test_personal_notes.py::test_completes_a_full_setup": [
+    328,
+    329,
+    330,
+    331,
+    332,
+    333,
+    335,
+    336,
+    338,
+    339,
+    340
+   ]
+  }
+ },
+ "unchanged": [],
+ "functions": [
+  {
+   "name": "packages/core/src/basstler/exceptions.py::ExternalCallFailed.error_message",
+   "verdict": "does something else",
+   "same_calls": 13,
+   "same_calls_running_the_change": 13,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/git/tests/git/test_command_failure.py::test_the_message_shows_no_credential_of_a_remote_given_as_a_url",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"could not read Password for 'https://a-token-of-no-known-shape@github.com'\", arguments=(\"fetch\", \"https://user:a-token-of-no-known-shape@github.com/owner/project\"), __suppress_context__=Fals\u2026 (2 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"git fetch https://user:a-token-of-no-known-shape@github.com/owner/project failed with 128: could not read Password for 'https://a-token-of-no-known-shape@github.com'\"",
+       "after": "\"git fetch https://***@github.com/owner/project failed with 128: could not read Password for 'https://***@github.com'\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "A",
+     "test": "packages/git/tests/git/test_command_failure.py::test_the_suggested_command_runs_with_the_reader_s_own_login",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"\", arguments=(\"fetch\", \"https://user:a-token-of-no-known-shape@github.com/owner/project\"), __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"git fetch https://user:a-token-of-no-known-shape@github.com/owner/project failed with 128: \"",
+       "after": "\"git fetch https://***@github.com/owner/project failed with 128: \""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "A",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "PublicationPushRefusedError(args=(), print_stack_trace=True, status=1, detail=\"refused\", arguments=(\"push\", \"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), notes_remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\", notes_re\u2026 (77 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"git push https://user:a-token-of-no-known-shape@github.com/owner/notes failed with 1: refused\"",
+       "after": "\"git push https://***@github.com/owner/notes failed with 1: refused\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "PublicationPushRefusedError(args=(), print_stack_trace=True, status=1, detail=\"refused\", arguments=(\"push\", \"https://user:a-token-of-no-known-shape@github.com/owner/noteshttps://user:a-token-of-no-known-shape@github.com/owner/notes\"), notes_remote=\"https://use\u2026 (138 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"git push https://user:a-token-of-no-known-shape@github.com/owner/noteshttps://user:a-token-of-no-known-shape@github.com/owner/notes failed with 1: refused\"",
+       "after": "\"git push https://***@github.com/owner/noteshttps://***@github.com/owner/notes failed with 1: refused\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"\", arguments=(\"fetc\", \"https://user:a-token-of-no-known-shape@github.com/owner/project\"), __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"git fetc https://user:a-token-of-no-known-shape@github.com/owner/project failed with 128: \"",
+       "after": "\"git fetc https://***@github.com/owner/project failed with 128: \""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"\", arguments=(\"\", \"https://user:a-token-of-no-known-shape@github.com/owner/project\"), __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"git  https://user:a-token-of-no-known-shape@github.com/owner/project failed with 128: \"",
+       "after": "\"git  https://***@github.com/owner/project failed with 128: \""
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 16,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 13,
+      "different": 3,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 9,
+     "running_the_change": 16,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 8,
+      "different": 3,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 8,
+     "running_the_change": 11,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "does something else outside its test": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 45,
+      "different": 15,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 45,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,2 +1,4 @@",
+    "     def error_message(self) -> str:",
+    "-        return f\"{self.call} failed with {self.status}: {self.detail}\"",
+    "+        return CredentialRedaction.from_environment().redacted(",
+    "+            f\"{self.call} failed with {self.status}: {self.detail}\"",
+    "+        )"
+   ]
+  },
+  {
+   "name": "packages/git/src/basstler/git/commands.py::GitCommandFailed.call",
+   "verdict": "does something else",
+   "same_calls": 18,
+   "same_calls_running_the_change": 18,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/git/tests/git/test_command_failure.py::test_the_suggested_command_runs_with_the_reader_s_own_login",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"\", arguments=(\"fetch\", \"https://user:a-token-of-no-known-shape@github.com/owner/project\"), __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"git fetch https://user:a-token-of-no-known-shape@github.com/owner/project\"",
+       "after": "\"git fetch https://***@github.com/owner/project\""
+      }
+     ],
+     "alike": 2
+    },
+    {
+     "source": "A",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "PublicationPushRefusedError(args=(), print_stack_trace=True, status=1, detail=\"refused\", arguments=(\"push\", \"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), notes_remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\", notes_re\u2026 (77 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"git push https://user:a-token-of-no-known-shape@github.com/owner/notes\"",
+       "after": "\"git push https://***@github.com/owner/notes\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"could not read Password for 'https://a-token-of-no-known-shape@github.com'\", arguments=(\"https://user:a-token-of-no-known-shape@github.com/owner/project\"), __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"git https://user:a-token-of-no-known-shape@github.com/owner/project\"",
+       "after": "\"git https://***@github.com/owner/project\""
+      }
+     ],
+     "alike": 2
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"could not read Password for 'https://a-token-of-no-known-shape@github.com'\", arguments=(\"https://user:a-token-of-no-known-shape@github.com/owner/project\", \"fetch\"), __suppress_context__=Fals\u2026 (2 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"git https://user:a-token-of-no-known-shape@github.com/owner/project fetch\"",
+       "after": "\"git https://***@github.com/owner/project fetch\""
+      }
+     ],
+     "alike": 2
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"could not read Password for 'https://a-token-of-no-known-shape@github.com'\", arguments=(\"fetch\", \"https://user:a-token-of-no-known-shape@github.com/owner/project\", \"https://user:a-token-of-n\u2026 (69 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"git fetch https://user:a-token-of-no-known-shape@github.com/owner/project https://user:a-token-of-no-known-shape@github.com/owner/project\"",
+       "after": "\"git fetch https://***@github.com/owner/project https://***@github.com/owner/project\""
+      }
+     ],
+     "alike": 2
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"could not read Password for 'https://a-token-of-no-known-shape@github.com'\", arguments=(\" fetch\", \"https://user:a-token-of-no-known-shape@github.com/owner/project\"), __suppress_context__=Fal\u2026 (3 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"git  fetch https://user:a-token-of-no-known-shape@github.com/owner/project\"",
+       "after": "\"git  fetch https://***@github.com/owner/project\""
+      }
+     ],
+     "alike": 2
+    }
+   ],
+   "ways": 10,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 18,
+      "different": 3,
+      "other input": 1,
+      "not repeated": 0
+     },
+     "same_inputs": 13,
+     "running_the_change": 22,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 13,
+      "different": 6,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 13,
+     "running_the_change": 19,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "does something else outside its test": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 35,
+      "different": 25,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 35,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,3 +1,5 @@",
+    "     @property",
+    "     def call(self) -> str:",
+    "-        return f\"git {' '.join(self.arguments)}\"",
+    "+        return CredentialRedaction.from_environment().redacted(",
+    "+            f\"git {' '.join(self.arguments)}\"",
+    "+        )"
+   ]
+  },
+  {
+   "name": "packages/git/src/basstler/git/commands.py::GitCommandFailed.suggest_correction",
+   "verdict": "does something else",
+   "same_calls": 23,
+   "same_calls_running_the_change": 23,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/git/tests/git/test_command_failure.py::test_the_suggested_command_runs_with_the_reader_s_own_login",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"\", arguments=(\"fetch\", \"https://user:a-token-of-no-known-shape@github.com/owner/project\"), __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"check that the remote is reachable with this session's credential, then run `git fetch https://user:a-token-of-no-known-shape@github.com/owner/project` to see it succeed\"",
+       "after": "\"check that the remote is reachable with this session's credential, then run `git fetch https://github.com/owner/project` to see it succeed\""
+      }
+     ],
+     "alike": 2
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"could not read Password for 'https://a-token-of-no-known-shape@github.com'\", arguments=(\"https://user:a-token-of-no-known-shape@github.com/owner/project\"), __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"run `git https://user:a-token-of-no-known-shape@github.com/owner/project` in the checkout to see why git refused it\"",
+       "after": "\"run `git https://github.com/owner/project` in the checkout to see why git refused it\""
+      }
+     ],
+     "alike": 2
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"could not read Password for 'https://a-token-of-no-known-shape@github.com'\", arguments=(\"fetch\", \"https://user:a-token-of-no-known-shape@github.com/owner/project\", \"https://user:a-token-of-n\u2026 (69 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"check that the remote is reachable with this session's credential, then run `git fetch https://user:a-token-of-no-known-shape@github.com/owner/project https://user:a-token-of-no-known-shape@github.com/owner/project` to see it succeed\"",
+       "after": "\"check that the remote is reachable with this session's credential, then run `git fetch https://github.com/owner/project https://github.com/owner/project` to see it succeed\""
+      }
+     ],
+     "alike": 2
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"could not read Password for 'https://a-token-of-no-known-shape@github.com'\", arguments=(\"etch\", \"https://user:a-token-of-no-known-shape@github.com/owner/project\"), __suppress_context__=False\u2026 (1 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"run `git etch https://user:a-token-of-no-known-shape@github.com/owner/project` in the checkout to see why git refused it\"",
+       "after": "\"run `git etch https://github.com/owner/project` in the checkout to see why git refused it\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"could not read Password for 'https://a-token-of-no-known-shape@github.com'\", arguments=(\" fetch\", \"https://user:a-token-of-no-known-shape@github.com/owner/project\"), __suppress_context__=Fal\u2026 (3 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"run `git  fetch https://user:a-token-of-no-known-shape@github.com/owner/project` in the checkout to see why git refused it\"",
+       "after": "\"run `git  fetch https://github.com/owner/project` in the checkout to see why git refused it\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "GitCommandFailed(args=(), print_stack_trace=True, status=128, detail=\"could not read Password for 'https://a-token-of-no-known-shape@github.com'\", arguments=(\"https://user:a-token-of-no-known-shape@github.com/owner/project\", \"fetch\"), __suppress_context__=Fals\u2026 (2 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"run `git https://user:a-token-of-no-known-shape@github.com/owner/project fetch` in the checkout to see why git refused it\"",
+       "after": "\"run `git https://github.com/owner/project fetch` in the checkout to see why git refused it\""
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 8,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 23,
+      "different": 2,
+      "other input": 1,
+      "not repeated": 0
+     },
+     "same_inputs": 14,
+     "running_the_change": 26,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 13,
+      "different": 4,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 13,
+     "running_the_change": 17,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "does something else outside its test": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 48,
+      "different": 12,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 48,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,7 +1,10 @@",
+    "     def suggest_correction(self) -> str:",
+    "+        command = CredentialRedaction.from_environment().redacted_command(",
+    "+            f\"git {' '.join(self.arguments)}\"",
+    "+        )",
+    "         if self.arguments and self.arguments[0] in set(RemoteSubcommand):",
+    "             return (",
+    "                 f\"check that the remote is reachable with this session's credential, \"",
+    "-                f\"then run `{self.call}` to see it succeed\"",
+    "+                f\"then run `{command}` to see it succeed\"",
+    "             )",
+    "-        return f\"run `{self.call}` in the checkout to see why git refused it\"",
+    "+        return f\"run `{command}` in the checkout to see why git refused it\""
+   ]
+  },
+  {
+   "name": "packages/github/src/basstler/github/repository.py::MalformedRepositoryError.__str__",
+   "verdict": "does something else",
+   "same_calls": 4,
+   "same_calls_running_the_change": 4,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/github/tests/github/test_repository.py::test_a_refused_remote_url_is_named_without_its_credential",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "MalformedRepositoryError(args=(\"https://user:a-token-of-no-known-shape@github.com/only-one-segment\"), text=\"https://user:a-token-of-no-known-shape@github.com/only-one-segment\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"expected a repository as 'owner/name', got 'https://user:a-token-of-no-known-shape@github.com/only-one-segment'\"",
+       "after": "\"expected a repository as 'owner/name', got 'https://***@github.com/only-one-segment'\""
+      }
+     ],
+     "alike": 2
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "MalformedRepositoryError(args=(\"https://user:a-token-of-no-known-shape@github.com/only-one-segment\"), text=\"https://user:a-token-of-no-known-shape@github.com/only-one-segmenthttps://user:a-token-of-no-known-shape@github.com/only-one-segment\", __suppress_contex\u2026 (10 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"expected a repository as 'owner/name', got 'https://user:a-token-of-no-known-shape@github.com/only-one-segmenthttps://user:a-token-of-no-known-shape@github.com/only-one-segment'\"",
+       "after": "\"expected a repository as 'owner/name', got 'https://***@github.com/only-one-segmenthttps://***@github.com/only-one-segment'\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "MalformedRepositoryError(args=(\"https://user:a-token-of-no-known-shape@github.com/only-one-segment\"), text=\" https://user:a-token-of-no-known-shape@github.com/only-one-segment\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"expected a repository as 'owner/name', got ' https://user:a-token-of-no-known-shape@github.com/only-one-segment'\"",
+       "after": "\"expected a repository as 'owner/name', got ' https://***@github.com/only-one-segment'\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "MalformedRepositoryError(args=(\"https://user:a-token-of-no-known-shape@github.com/only-one-segment\"), text=\"ttps://user:a-token-of-no-known-shape@github.com/only-one-segment\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"expected a repository as 'owner/name', got 'ttps://user:a-token-of-no-known-shape@github.com/only-one-segment'\"",
+       "after": "\"expected a repository as 'owner/name', got 'ttps://***@github.com/only-one-segment'\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "MalformedRepositoryError(args=(\"https://user:a-token-of-no-known-shape@github.com/only-one-segment\"), text=\"HTTPS://USER:A-TOKEN-OF-NO-KNOWN-SHAPE@GITHUB.COM/ONLY-ONE-SEGMENT\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"expected a repository as 'owner/name', got 'HTTPS://USER:A-TOKEN-OF-NO-KNOWN-SHAPE@GITHUB.COM/ONLY-ONE-SEGMENT'\"",
+       "after": "\"expected a repository as 'owner/name', got 'HTTPS://***@GITHUB.COM/ONLY-ONE-SEGMENT'\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "MalformedRepositoryError(args=(\"https://user:a-token-of-no-known-shape@github.com/only-one-segment\"), text=\"https://user:a-token-of-no-known-shape@github.com/only-one-segmentx\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"expected a repository as 'owner/name', got 'https://user:a-token-of-no-known-shape@github.com/only-one-segmentx'\"",
+       "after": "\"expected a repository as 'owner/name', got 'https://***@github.com/only-one-segmentx'\""
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 8,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 4,
+      "different": 2,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 2,
+     "running_the_change": 6,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 2,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 2,
+     "running_the_change": 3,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 39,
+      "different": 18,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 39,
+     "running_the_change": 57,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,2 +1,4 @@",
+    "     def __str__(self) -> str:",
+    "-        return f\"expected a repository as 'owner/name', got {self.text!r}\"",
+    "+        return CredentialRedaction.from_environment().redacted(",
+    "+            f\"expected a repository as 'owner/name', got {self.text!r}\"",
+    "+        )"
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/exceptions.py::NotesRepositoryUnresolvedError.error_message",
+   "verdict": "does something else",
+   "same_calls": 5,
+   "same_calls_running_the_change": 5,
+   "examples": [
+    {
+     "source": "A",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "NotesRepositoryUnresolvedError(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, notes_remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"the notes remote 'https://user:a-token-of-no-known-shape@github.com/owner/notes' names no GitHub repository\"",
+       "after": "\"the notes remote 'https://***@github.com/owner/notes' names no GitHub repository\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "NotesRepositoryUnresolvedError(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, notes_remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\\n\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result, lines",
+       "before": "the notes remote 'https://user:a-token-of-no-known-shape@github.com/owner/notes",
+       "after": "the notes remote 'https://***@github.com/owner/notes"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "NotesRepositoryUnresolvedError(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, notes_remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notesx\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"the notes remote 'https://user:a-token-of-no-known-shape@github.com/owner/notesx' names no GitHub repository\"",
+       "after": "\"the notes remote 'https://***@github.com/owner/notesx' names no GitHub repository\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "NotesRepositoryUnresolvedError(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, notes_remote=\"HTTPS://USER:A-TOKEN-OF-NO-KNOWN-SHAPE@GITHUB.COM/OWNER/NOTES\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"the notes remote 'HTTPS://USER:A-TOKEN-OF-NO-KNOWN-SHAPE@GITHUB.COM/OWNER/NOTES' names no GitHub repository\"",
+       "after": "\"the notes remote 'HTTPS://***@GITHUB.COM/OWNER/NOTES' names no GitHub repository\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "NotesRepositoryUnresolvedError(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, notes_remote=\"https://user:a-token-of-no-known-shape@github.com/owner/noteshttps://user:a-token-of-no-known-shape@github.com/owner/no\u2026 (33 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"the notes remote 'https://user:a-token-of-no-known-shape@github.com/owner/noteshttps://user:a-token-of-no-known-shape@github.com/owner/notes' names no GitHub repository\"",
+       "after": "\"the notes remote 'https://***@github.com/owner/noteshttps://***@github.com/owner/notes' names no GitHub repository\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "NotesRepositoryUnresolvedError(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, notes_remote=\"ttps://user:a-token-of-no-known-shape@github.com/owner/notes\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"the notes remote 'ttps://user:a-token-of-no-known-shape@github.com/owner/notes' names no GitHub repository\"",
+       "after": "\"the notes remote 'ttps://***@github.com/owner/notes' names no GitHub repository\""
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 8,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 5,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 6,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 1,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 2,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 21,
+      "different": 19,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 21,
+     "running_the_change": 40,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,2 +1,4 @@",
+    "     def error_message(self) -> str:",
+    "-        return f\"the notes remote '{self.notes_remote}' names no GitHub repository\"",
+    "+        return CredentialRedaction.from_environment().redacted(",
+    "+            f\"the notes remote '{self.notes_remote}' names no GitHub repository\"",
+    "+        )"
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/exceptions.py::PublicationPushRefusedError.suggest_correction",
+   "verdict": "does something else",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [
+    {
+     "source": "A",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "PublicationPushRefusedError(args=(), print_stack_trace=True, status=1, detail=\"refused\", arguments=(\"push\", \"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), notes_remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\", notes_re\u2026 (77 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"run `gh auth login` or `gh auth refresh -s workflow`, or reach GitHub over SSH: point the notes remote 'https://user:a-token-of-no-known-shape@github.com/owner/notes' at ssh://git@github.com/owner/notes.git, and publication pushes every repository over SSH\"",
+       "after": "\"run `gh auth login` or `gh auth refresh -s workflow`, or reach GitHub over SSH: point the notes remote 'https://***@github.com/owner/notes' at ssh://git@github.com/owner/notes.git, and publication pushes every repository over SSH\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "PublicationPushRefusedError(args=(), print_stack_trace=True, status=1, detail=\"refused\", arguments=(\"push\", \"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), notes_remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\", notes_re\u2026 (78 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"run `gh auth login` or `gh auth refresh -s workflow`, or reach GitHub over SSH: point the notes remote 'https://user:a-token-of-no-known-shape@github.com/owner/notes' at ssh://git@github.com/ownerx/notes.git, and publication pushes every repository over SSH\"",
+       "after": "\"run `gh auth login` or `gh auth refresh -s workflow`, or reach GitHub over SSH: point the notes remote 'https://***@github.com/owner/notes' at ssh://git@github.com/ownerx/notes.git, and publication pushes every repository over SSH\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "PublicationPushRefusedError(args=(), print_stack_trace=True, status=1, detail=\"refused\", arguments=(\"push\", \"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), notes_remote=\"https://user:a-token-of-no-known-shape@github.com/owner/note\", notes_rep\u2026 (76 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"run `gh auth login` or `gh auth refresh -s workflow`, or reach GitHub over SSH: point the notes remote 'https://user:a-token-of-no-known-shape@github.com/owner/note' at ssh://git@github.com/owner/notes.git, and publication pushes every repository over SSH\"",
+       "after": "\"run `gh auth login` or `gh auth refresh -s workflow`, or reach GitHub over SSH: point the notes remote 'https://***@github.com/owner/note' at ssh://git@github.com/owner/notes.git, and publication pushes every repository over SSH\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "PublicationPushRefusedError(args=(), print_stack_trace=True, status=1, detail=\"refused\", arguments=(\"push\", \"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), notes_remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\", notes_re\u2026 (82 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"run `gh auth login` or `gh auth refresh -s workflow`, or reach GitHub over SSH: point the notes remote 'https://user:a-token-of-no-known-shape@github.com/owner/notes' at ssh://git@github.com/owner/notesnotes.git, and publication pushes every repository over SSH\"",
+       "after": "\"run `gh auth login` or `gh auth refresh -s workflow`, or reach GitHub over SSH: point the notes remote 'https://***@github.com/owner/notes' at ssh://git@github.com/owner/notesnotes.git, and publication pushes every repository over SSH\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "PublicationPushRefusedError(args=(), print_stack_trace=True, status=1, detail=\"refused\", arguments=(\"push\", \"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), notes_remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\", notes_re\u2026 (77 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"run `gh auth login` or `gh auth refresh -s workflow`, or reach GitHub over SSH: point the notes remote 'https://user:a-token-of-no-known-shape@github.com/owner/notes' at ssh://git@github.com/OWNER/notes.git, and publication pushes every repository over SSH\"",
+       "after": "\"run `gh auth login` or `gh auth refresh -s workflow`, or reach GitHub over SSH: point the notes remote 'https://***@github.com/owner/notes' at ssh://git@github.com/OWNER/notes.git, and publication pushes every repository over SSH\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "PublicationPushRefusedError(args=(), print_stack_trace=True, status=1, detail=\"refused\", arguments=(\"push\", \"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), notes_remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\", notes_re\u2026 (78 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"run `gh auth login` or `gh auth refresh -s workflow`, or reach GitHub over SSH: point the notes remote 'https://user:a-token-of-no-known-shape@github.com/owner/notes' at ssh://git@github.com/owner/notesx.git, and publication pushes every repository over SSH\"",
+       "after": "\"run `gh auth login` or `gh auth refresh -s workflow`, or reach GitHub over SSH: point the notes remote 'https://***@github.com/owner/notes' at ssh://git@github.com/owner/notesx.git, and publication pushes every repository over SSH\""
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 24,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 1,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 1,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 1,
+      "different": 57,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 58,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -3,5 +3,5 @@",
+    "         fixes = \" or \".join(f\"`{refusal.fix}`\" for refusal in refusals)",
+    "         ssh_url = self.notes_repository.clone_url_under(GitHubAddress.SSH)",
+    "-        return (",
+    "+        return CredentialRedaction.from_environment().redacted(",
+    "             f\"run {fixes}, or reach GitHub over SSH: point the notes remote \"",
+    "             f\"'{self.notes_remote}' at {ssh_url}, and publication pushes every \""
+   ]
+  },
+  {
+   "name": "packages/notes/src/basstler/personal_notes/exceptions.py::NotesBranchMissingError.error_message",
+   "verdict": "does something else",
+   "same_calls": 1,
+   "same_calls_running_the_change": 1,
+   "examples": [
+    {
+     "source": "A",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "NotesBranchMissingError(args=(\"notes\", (1 items)), print_stack_trace=True, branch=\"notes\", attempted_remotes=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"branch 'notes' doesn't exist yet (tried: https://user:a-token-of-no-known-shape@github.com/owner/notes)\"",
+       "after": "\"branch 'notes' doesn't exist yet (tried: https://***@github.com/owner/notes)\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "NotesBranchMissingError(args=(\"notes\", (1 items)), print_stack_trace=True, branch=\"notes\", attempted_remotes=(\"https://user:a-token-of-no-known-shape@github.com/owner/notesx\"), __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"branch 'notes' doesn't exist yet (tried: https://user:a-token-of-no-known-shape@github.com/owner/notesx)\"",
+       "after": "\"branch 'notes' doesn't exist yet (tried: https://***@github.com/owner/notesx)\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "NotesBranchMissingError(args=(\"notes\", (1 items)), print_stack_trace=True, branch=\"notes\", attempted_remotes=(\"https://user:a-token-of-no-known-shape@github.com/owner/noteshttps://user:a-token-of-no-known-shape@github.com/owner/notes\"), __suppress_context__=Fa\u2026 (4 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"branch 'notes' doesn't exist yet (tried: https://user:a-token-of-no-known-shape@github.com/owner/noteshttps://user:a-token-of-no-known-shape@github.com/owner/notes)\"",
+       "after": "\"branch 'notes' doesn't exist yet (tried: https://***@github.com/owner/noteshttps://***@github.com/owner/notes)\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "NotesBranchMissingError(args=(\"notes\", (1 items)), print_stack_trace=True, branch=\"notes\", attempted_remotes=(\" https://user:a-token-of-no-known-shape@github.com/owner/notes\"), __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"branch 'notes' doesn't exist yet (tried:  https://user:a-token-of-no-known-shape@github.com/owner/notes)\"",
+       "after": "\"branch 'notes' doesn't exist yet (tried:  https://***@github.com/owner/notes)\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "NotesBranchMissingError(args=(\"notes\", (1 items)), print_stack_trace=True, branch=\"notes\", attempted_remotes=(\"ttps://user:a-token-of-no-known-shape@github.com/owner/notes\"), __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"branch 'notes' doesn't exist yet (tried: ttps://user:a-token-of-no-known-shape@github.com/owner/notes)\"",
+       "after": "\"branch 'notes' doesn't exist yet (tried: ttps://***@github.com/owner/notes)\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "NotesBranchMissingError(args=(\"notes\", (1 items)), print_stack_trace=True, branch=\"notesnotes\", attempted_remotes=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"branch 'notesnotes' doesn't exist yet (tried: https://user:a-token-of-no-known-shape@github.com/owner/notes)\"",
+       "after": "\"branch 'notesnotes' doesn't exist yet (tried: https://***@github.com/owner/notes)\""
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 17,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 1,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 2,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 1,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "does something else outside its test": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 2,
+      "different": 41,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 2,
+     "running_the_change": 43,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,4 +1,4 @@",
+    "     def error_message(self) -> str:",
+    "-        return (",
+    "+        return CredentialRedaction.from_environment().redacted(",
+    "             f\"branch '{self.branch}' doesn't exist yet (tried: \"",
+    "             f\"{', '.join(self.attempted_remotes)})\""
+   ]
+  },
+  {
+   "name": "packages/notes/src/basstler/personal_notes/progress_notes.py::UnreadableRemoteError.reason",
+   "verdict": "does something else",
+   "same_calls": 1,
+   "same_calls_running_the_change": 1,
+   "examples": [
+    {
+     "source": "A",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "UnreadableRemoteError(args=(), print_stack_trace=True, remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"the URL of remote 'https://user:a-token-of-no-known-shape@github.com/owner/notes' does not name a GitHub repository, so its pull requests cannot be listed\"",
+       "after": "\"the URL of remote 'https://***@github.com/owner/notes' does not name a GitHub repository, so its pull requests cannot be listed\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "UnreadableRemoteError(args=(), print_stack_trace=True, remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notesx\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"the URL of remote 'https://user:a-token-of-no-known-shape@github.com/owner/notesx' does not name a GitHub repository, so its pull requests cannot be listed\"",
+       "after": "\"the URL of remote 'https://***@github.com/owner/notesx' does not name a GitHub repository, so its pull requests cannot be listed\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "UnreadableRemoteError(args=(), print_stack_trace=True, remote=\"https://user:a-token-of-no-known-shape@github.com/owner/note\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"the URL of remote 'https://user:a-token-of-no-known-shape@github.com/owner/note' does not name a GitHub repository, so its pull requests cannot be listed\"",
+       "after": "\"the URL of remote 'https://***@github.com/owner/note' does not name a GitHub repository, so its pull requests cannot be listed\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "UnreadableRemoteError(args=(), print_stack_trace=True, remote=\"https://user:a-token-of-no-known-shape@github.com/owner/noteshttps://user:a-token-of-no-known-shape@github.com/owner/notes\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"the URL of remote 'https://user:a-token-of-no-known-shape@github.com/owner/noteshttps://user:a-token-of-no-known-shape@github.com/owner/notes' does not name a GitHub repository, so its pull requests cannot be listed\"",
+       "after": "\"the URL of remote 'https://***@github.com/owner/noteshttps://***@github.com/owner/notes' does not name a GitHub repository, so its pull requests cannot be listed\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "UnreadableRemoteError(args=(), print_stack_trace=True, remote=\" https://user:a-token-of-no-known-shape@github.com/owner/notes\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"the URL of remote ' https://user:a-token-of-no-known-shape@github.com/owner/notes' does not name a GitHub repository, so its pull requests cannot be listed\"",
+       "after": "\"the URL of remote ' https://***@github.com/owner/notes' does not name a GitHub repository, so its pull requests cannot be listed\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "UnreadableRemoteError(args=(), print_stack_trace=True, remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\\n\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"the URL of remote 'https://user:a-token-of-no-known-shape@github.com/owner/notes\\\\n' does not name a GitHub repository, so its pull requests cannot be listed\"",
+       "after": "\"the URL of remote 'https://***@github.com/owner/notes\\\\n' does not name a GitHub repository, so its pull requests cannot be listed\""
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 8,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 1,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 2,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 1,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 2,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 10,
+      "different": 9,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 10,
+     "running_the_change": 19,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,4 +1,4 @@",
+    "     def reason(self) -> str:",
+    "-        return (",
+    "+        return CredentialRedaction.from_environment().redacted(",
+    "             f\"the URL of remote {self.remote!r} does not name a GitHub repository, so \"",
+    "             \"its pull requests cannot be listed\""
+   ]
+  },
+  {
+   "name": "packages/notes/src/basstler/personal_notes/progress_notes.py::UnreadableRemoteError.suggest_correction",
+   "verdict": "does something else",
+   "same_calls": 1,
+   "same_calls_running_the_change": 1,
+   "examples": [
+    {
+     "source": "A",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "UnreadableRemoteError(args=(), print_stack_trace=True, remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"Make sure remote 'https://user:a-token-of-no-known-shape@github.com/owner/notes' names a GitHub repository, then save again.\"",
+       "after": "\"Make sure remote 'https://***@github.com/owner/notes' names a GitHub repository, then save again.\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "UnreadableRemoteError(args=(), print_stack_trace=True, remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notesx\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"Make sure remote 'https://user:a-token-of-no-known-shape@github.com/owner/notesx' names a GitHub repository, then save again.\"",
+       "after": "\"Make sure remote 'https://***@github.com/owner/notesx' names a GitHub repository, then save again.\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "UnreadableRemoteError(args=(), print_stack_trace=True, remote=\"https://user:a-token-of-no-known-shape@github.com/owner/note\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"Make sure remote 'https://user:a-token-of-no-known-shape@github.com/owner/note' names a GitHub repository, then save again.\"",
+       "after": "\"Make sure remote 'https://***@github.com/owner/note' names a GitHub repository, then save again.\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "UnreadableRemoteError(args=(), print_stack_trace=True, remote=\"https://user:a-token-of-no-known-shape@github.com/owner/noteshttps://user:a-token-of-no-known-shape@github.com/owner/notes\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"Make sure remote 'https://user:a-token-of-no-known-shape@github.com/owner/noteshttps://user:a-token-of-no-known-shape@github.com/owner/notes' names a GitHub repository, then save again.\"",
+       "after": "\"Make sure remote 'https://***@github.com/owner/noteshttps://***@github.com/owner/notes' names a GitHub repository, then save again.\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "UnreadableRemoteError(args=(), print_stack_trace=True, remote=\" https://user:a-token-of-no-known-shape@github.com/owner/notes\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"Make sure remote ' https://user:a-token-of-no-known-shape@github.com/owner/notes' names a GitHub repository, then save again.\"",
+       "after": "\"Make sure remote ' https://***@github.com/owner/notes' names a GitHub repository, then save again.\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "UnreadableRemoteError(args=(), print_stack_trace=True, remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\\n\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"Make sure remote 'https://user:a-token-of-no-known-shape@github.com/owner/notes\\\\n' names a GitHub repository, then save again.\"",
+       "after": "\"Make sure remote 'https://***@github.com/owner/notes\\\\n' names a GitHub repository, then save again.\""
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 8,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 1,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 2,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 1,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 2,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 10,
+      "different": 9,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 10,
+     "running_the_change": 19,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,4 +1,4 @@",
+    "     def suggest_correction(self) -> str:",
+    "-        return (",
+    "+        return CredentialRedaction.from_environment().redacted(",
+    "             f\"Make sure remote {self.remote!r} names a GitHub repository, then save \"",
+    "             \"again.\""
+   ]
+  },
+  {
+   "name": "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.point_notes_remote",
+   "verdict": "does something else",
+   "same_calls": 1,
+   "same_calls_running_the_change": 1,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/basstler/tests/test_messages_without_credentials.py::test_the_notes_setup_names_the_remote_without_its_credential",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "PersonalNotesSetup(project_root=<temporary folder>/test_the_notes_setup_names_the0, environment={}, request=SetupRequest(remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\", identity=None, starter_notes=False, create_labels=False), github=No\u2026 (56 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "printed",
+       "before": "\"Notes remote set to 'https://user:a-token-of-no-known-shape@github.com/owner/notes'.\\n\"",
+       "after": "\"Notes remote set to 'https://***@github.com/owner/notes'.\\n\""
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 1,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 1,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 2,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 3
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -10,3 +10,7 @@",
+    "             check=True,",
+    "         )",
+    "-        logger.info(f\"Notes remote set to '{self.request.remote}'.\")",
+    "+        logger.info(",
+    "+            CredentialRedaction.from_environment().redacted(",
+    "+                f\"Notes remote set to '{self.request.remote}'.\"",
+    "+            )",
+    "+        )"
+   ]
+  },
+  {
+   "name": "packages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.verify_notes_remote_access",
+   "verdict": "does something else",
+   "same_calls": 2,
+   "same_calls_running_the_change": 2,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/basstler/tests/test_messages_without_credentials.py::test_the_notes_setup_names_the_remote_without_its_credential",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "PersonalNotesSetup(project_root=<temporary folder>/test_the_notes_setup_names_the0, environment={}, request=SetupRequest(remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\", identity=None, starter_notes=False, create_labels=False), github=No\u2026 (56 more characters)"
+      },
+      {
+       "name": "initial_report",
+       "text": "SetupReport(exit_code=0, results={}, repository_results=[])"
+      }
+     ],
+     "differences": [
+      {
+       "part": "printed",
+       "before": "\"Did not verify who owns 'https://user:a-token-of-no-known-shape@github.com/owner/notes': it names no GitHub repository, or no GitHub token is set. Continuing, since --remote named it.\\n\"",
+       "after": "\"Did not verify who owns 'https://***@github.com/owner/notes': it names no GitHub repository, or no GitHub token is set. Continuing, since --remote named it.\\n\""
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 1,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 1,
+      "other input": 1,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 2,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 2,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 2,
+     "running_the_change": 3,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 59,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 59,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -2,7 +2,9 @@",
+    "         if self.github is None:",
+    "             logger.info(",
+    "-                f\"Did not verify who owns '{self.request.remote}': it names no GitHub \"",
+    "-                f\"repository, or no GitHub token is set. Continuing, since \"",
+    "-                f\"{SetupOption.REMOTE} named it.\"",
+    "+                CredentialRedaction.from_environment().redacted(",
+    "+                    f\"Did not verify who owns '{self.request.remote}': it names no GitHub \"",
+    "+                    f\"repository, or no GitHub token is set. Continuing, since \"",
+    "+                    f\"{SetupOption.REMOTE} named it.\"",
+    "+                )",
+    "             )",
+    "             return"
+   ]
+  },
+  {
+   "name": "packages/plan/src/basstler/plan/exceptions.py::OriginNamesNoRepository.error_message",
+   "verdict": "does something else",
+   "same_calls": 2,
+   "same_calls_running_the_change": 2,
+   "examples": [
+    {
+     "source": "A",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "OriginNamesNoRepository(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, origin_url=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"this checkout's origin 'https://user:a-token-of-no-known-shape@github.com/owner/notes' names no owner/name repository\"",
+       "after": "\"this checkout's origin 'https://***@github.com/owner/notes' names no owner/name repository\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "OriginNamesNoRepository(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, origin_url=\"ttps://user:a-token-of-no-known-shape@github.com/owner/notes\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"this checkout's origin 'ttps://user:a-token-of-no-known-shape@github.com/owner/notes' names no owner/name repository\"",
+       "after": "\"this checkout's origin 'ttps://***@github.com/owner/notes' names no owner/name repository\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "OriginNamesNoRepository(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, origin_url=\"HTTPS://USER:A-TOKEN-OF-NO-KNOWN-SHAPE@GITHUB.COM/OWNER/NOTES\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"this checkout's origin 'HTTPS://USER:A-TOKEN-OF-NO-KNOWN-SHAPE@GITHUB.COM/OWNER/NOTES' names no owner/name repository\"",
+       "after": "\"this checkout's origin 'HTTPS://***@GITHUB.COM/OWNER/NOTES' names no owner/name repository\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "OriginNamesNoRepository(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, origin_url=\"https://user:a-token-of-no-known-shape@github.com/owner/noteshttps://user:a-token-of-no-known-shape@github.com/owner/notes\", __s\u2026 (24 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"this checkout's origin 'https://user:a-token-of-no-known-shape@github.com/owner/noteshttps://user:a-token-of-no-known-shape@github.com/owner/notes' names no owner/name repository\"",
+       "after": "\"this checkout's origin 'https://***@github.com/owner/noteshttps://***@github.com/owner/notes' names no owner/name repository\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "OriginNamesNoRepository(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, origin_url=\"https://user:a-token-of-no-known-shape@github.com/owner/notesx\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"this checkout's origin 'https://user:a-token-of-no-known-shape@github.com/owner/notesx' names no owner/name repository\"",
+       "after": "\"this checkout's origin 'https://***@github.com/owner/notesx' names no owner/name repository\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "OriginNamesNoRepository(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, origin_url=\"https://user:a-token-of-no-known-shape@github.com/owner/note\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"this checkout's origin 'https://user:a-token-of-no-known-shape@github.com/owner/note' names no owner/name repository\"",
+       "after": "\"this checkout's origin 'https://***@github.com/owner/note' names no owner/name repository\""
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 8,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 2,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 2,
+     "running_the_change": 3,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 1,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "does something else outside its test": 2
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 1,
+      "different": 19,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 20,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,4 +1,4 @@",
+    "     def error_message(self) -> str:",
+    "-        return (",
+    "+        return CredentialRedaction.from_environment().redacted(",
+    "             f\"this checkout's origin {self.origin_url!r} names no owner/name repository\"",
+    "         )"
+   ]
+  },
+  {
+   "name": "packages/plan/src/basstler/plan/item_bootstrap/exceptions.py::BranchAlreadyPublishedError.error_message",
+   "verdict": "does something else",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [
+    {
+     "source": "A",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "BranchAlreadyPublishedError(args=(), print_stack_trace=True, branch=\"work\", remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"branch 'work' already exists on 'https://user:a-token-of-no-known-shape@github.com/owner/notes' - it is already being worked, and republishing it would discard those commits\"",
+       "after": "\"branch 'work' already exists on 'https://***@github.com/owner/notes' - it is already being worked, and republishing it would discard those commits\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "BranchAlreadyPublishedError(args=(), print_stack_trace=True, branch=\"work\", remote=\"https://user:a-token-of-no-known-shape@github.com/owner/noteshttps://user:a-token-of-no-known-shape@github.com/owner/notes\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"branch 'work' already exists on 'https://user:a-token-of-no-known-shape@github.com/owner/noteshttps://user:a-token-of-no-known-shape@github.com/owner/notes' - it is already being worked, and republishing it would discard those commits\"",
+       "after": "\"branch 'work' already exists on 'https://***@github.com/owner/noteshttps://***@github.com/owner/notes' - it is already being worked, and republishing it would discard those commits\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "BranchAlreadyPublishedError(args=(), print_stack_trace=True, branch=\"workx\", remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"branch 'workx' already exists on 'https://user:a-token-of-no-known-shape@github.com/owner/notes' - it is already being worked, and republishing it would discard those commits\"",
+       "after": "\"branch 'workx' already exists on 'https://***@github.com/owner/notes' - it is already being worked, and republishing it would discard those commits\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "BranchAlreadyPublishedError(args=(), print_stack_trace=True, branch=\"workwork\", remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"branch 'workwork' already exists on 'https://user:a-token-of-no-known-shape@github.com/owner/notes' - it is already being worked, and republishing it would discard those commits\"",
+       "after": "\"branch 'workwork' already exists on 'https://***@github.com/owner/notes' - it is already being worked, and republishing it would discard those commits\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "BranchAlreadyPublishedError(args=(), print_stack_trace=True, branch=\"work\", remote=\"https://user:a-token-of-no-known-shape@github.com/owner/note\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"branch 'work' already exists on 'https://user:a-token-of-no-known-shape@github.com/owner/note' - it is already being worked, and republishing it would discard those commits\"",
+       "after": "\"branch 'work' already exists on 'https://***@github.com/owner/note' - it is already being worked, and republishing it would discard those commits\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "BranchAlreadyPublishedError(args=(), print_stack_trace=True, branch=\"work\", remote=\" https://user:a-token-of-no-known-shape@github.com/owner/notes\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"branch 'work' already exists on ' https://user:a-token-of-no-known-shape@github.com/owner/notes' - it is already being worked, and republishing it would discard those commits\"",
+       "after": "\"branch 'work' already exists on ' https://***@github.com/owner/notes' - it is already being worked, and republishing it would discard those commits\""
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 16,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 1,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 1,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 1,
+      "different": 17,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 18,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,4 +1,4 @@",
+    "     def error_message(self) -> str:",
+    "-        return (",
+    "+        return CredentialRedaction.from_environment().redacted(",
+    "             f\"branch {self.branch!r} already exists on {self.remote!r} - it is already \"",
+    "             \"being worked, and republishing it would discard those commits\""
+   ]
+  },
+  {
+   "name": "packages/reviews/src/basstler/upstream_reviews/exceptions.py::ActionNotInstalled.error_message",
+   "verdict": "does something else",
+   "same_calls": 3,
+   "same_calls_running_the_change": 3,
+   "examples": [
+    {
+     "source": "A",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "ActionNotInstalled(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"'https://user:a-token-of-no-known-shape@github.com/owner/notes' has no basstler/upstream-reviews branch\"",
+       "after": "\"'https://***@github.com/owner/notes' has no basstler/upstream-reviews branch\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "ActionNotInstalled(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\\n\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result, lines",
+       "before": "'https://user:a-token-of-no-known-shape@github.com/owner/notes",
+       "after": "'https://***@github.com/owner/notes"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "ActionNotInstalled(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notesx\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"'https://user:a-token-of-no-known-shape@github.com/owner/notesx' has no basstler/upstream-reviews branch\"",
+       "after": "\"'https://***@github.com/owner/notesx' has no basstler/upstream-reviews branch\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "ActionNotInstalled(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, remote=\"HTTPS://USER:A-TOKEN-OF-NO-KNOWN-SHAPE@GITHUB.COM/OWNER/NOTES\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"'HTTPS://USER:A-TOKEN-OF-NO-KNOWN-SHAPE@GITHUB.COM/OWNER/NOTES' has no basstler/upstream-reviews branch\"",
+       "after": "\"'HTTPS://***@GITHUB.COM/OWNER/NOTES' has no basstler/upstream-reviews branch\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "ActionNotInstalled(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, remote=\"https://user:a-token-of-no-known-shape@github.com/owner/noteshttps://user:a-token-of-no-known-shape@github.com/owner/notes\", __suppress_c\u2026 (15 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"'https://user:a-token-of-no-known-shape@github.com/owner/noteshttps://user:a-token-of-no-known-shape@github.com/owner/notes' has no basstler/upstream-reviews branch\"",
+       "after": "\"'https://***@github.com/owner/noteshttps://***@github.com/owner/notes' has no basstler/upstream-reviews branch\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "ActionNotInstalled(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, remote=\"ttps://user:a-token-of-no-known-shape@github.com/owner/notes\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"'ttps://user:a-token-of-no-known-shape@github.com/owner/notes' has no basstler/upstream-reviews branch\"",
+       "after": "\"'ttps://***@github.com/owner/notes' has no basstler/upstream-reviews branch\""
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 8,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 3,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 4,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 1,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 2,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 21,
+      "different": 19,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 21,
+     "running_the_change": 40,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,2 +1,4 @@",
+    "     def error_message(self) -> str:",
+    "-        return f\"'{self.remote}' has no {ActionBranch.NAME} branch\"",
+    "+        return CredentialRedaction.from_environment().redacted(",
+    "+            f\"'{self.remote}' has no {ActionBranch.NAME} branch\"",
+    "+        )"
+   ]
+  },
+  {
+   "name": "packages/reviews/src/basstler/upstream_reviews/exceptions.py::MirrorNotInstalled.error_message",
+   "verdict": "does something else",
+   "same_calls": 1,
+   "same_calls_running_the_change": 1,
+   "examples": [
+    {
+     "source": "A",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "MirrorNotInstalled(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"'https://user:a-token-of-no-known-shape@github.com/owner/notes' has no basstler/upstream-reviews branch carrying upstream-reviews-mirror.yml\"",
+       "after": "\"'https://***@github.com/owner/notes' has no basstler/upstream-reviews branch carrying upstream-reviews-mirror.yml\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "MirrorNotInstalled(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, remote=\"ttps://user:a-token-of-no-known-shape@github.com/owner/notes\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"'ttps://user:a-token-of-no-known-shape@github.com/owner/notes' has no basstler/upstream-reviews branch carrying upstream-reviews-mirror.yml\"",
+       "after": "\"'ttps://***@github.com/owner/notes' has no basstler/upstream-reviews branch carrying upstream-reviews-mirror.yml\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "MirrorNotInstalled(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, remote=\"HTTPS://USER:A-TOKEN-OF-NO-KNOWN-SHAPE@GITHUB.COM/OWNER/NOTES\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"'HTTPS://USER:A-TOKEN-OF-NO-KNOWN-SHAPE@GITHUB.COM/OWNER/NOTES' has no basstler/upstream-reviews branch carrying upstream-reviews-mirror.yml\"",
+       "after": "\"'HTTPS://***@GITHUB.COM/OWNER/NOTES' has no basstler/upstream-reviews branch carrying upstream-reviews-mirror.yml\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "MirrorNotInstalled(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notes\\n\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result, lines",
+       "before": "'https://user:a-token-of-no-known-shape@github.com/owner/notes",
+       "after": "'https://***@github.com/owner/notes"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "MirrorNotInstalled(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, remote=\"https://user:a-token-of-no-known-shape@github.com/owner/notesx\", __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"'https://user:a-token-of-no-known-shape@github.com/owner/notesx' has no basstler/upstream-reviews branch carrying upstream-reviews-mirror.yml\"",
+       "after": "\"'https://***@github.com/owner/notesx' has no basstler/upstream-reviews branch carrying upstream-reviews-mirror.yml\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "MirrorNotInstalled(args=(\"https://user:a-token-of-no-known-shape@github.com/owner/notes\"), print_stack_trace=True, remote=\"https://user:a-token-of-no-known-shape@github.com/owner/noteshttps://user:a-token-of-no-known-shape@github.com/owner/notes\", __suppress_c\u2026 (15 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"'https://user:a-token-of-no-known-shape@github.com/owner/noteshttps://user:a-token-of-no-known-shape@github.com/owner/notes' has no basstler/upstream-reviews branch carrying upstream-reviews-mirror.yml\"",
+       "after": "\"'https://***@github.com/owner/noteshttps://***@github.com/owner/notes' has no basstler/upstream-reviews branch carrying upstream-reviews-mirror.yml\""
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 8,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 1,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 2,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 1,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 2,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 21,
+      "different": 19,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 21,
+     "running_the_change": 40,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,4 +1,4 @@",
+    "     def error_message(self) -> str:",
+    "-        return (",
+    "+        return CredentialRedaction.from_environment().redacted(",
+    "             f\"'{self.remote}' has no {ActionBranch.NAME} branch carrying \"",
+    "             f\"{ActionFile.MIRROR_WORKFLOW.file_name}\""
+   ]
+  },
+  {
+   "name": "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchReport.render",
+   "verdict": "does something else",
+   "same_calls": 4,
+   "same_calls_running_the_change": 4,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_the_report_names_every_remote_without_its_credential",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "DefaultBranchReport(outcome=\"not-synced\", base_branch=\"\", upstream=\"\", reason=\"cannot read https://user:a-token-of-no-known-shape@example.com/owner/project\", commits_behind=0, fork_remote=\"\", fork_fast_forward=None, checked_out_branch=\"\", checked_out_branch_fa\u2026 (75 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"not synced - cannot read https://user:a-token-of-no-known-shape@example.com/owner/project\"",
+       "after": "\"not synced - cannot read https://***@example.com/owner/project\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "A",
+     "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_the_report_names_every_remote_without_its_credential",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "DefaultBranchReport(outcome=\"fast-forwarded\", base_branch=\"\", upstream=\"https://user:a-token-of-no-known-shape@example.com/owner/project\", reason=\"\", commits_behind=0, fork_remote=\"https://user:a-token-of-no-known-shape@example.com/owner/project\", fork_fast_fo\u2026 (135 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result, lines",
+       "before": "'' fast-forwarded 0 commit(s) to https://user:a-token-of-no-known-shape@example.com/owner/project\n    pushed it to 'https://user:a-token-of-no-known-shape@example.com/owner/project', which was behind",
+       "after": "'' fast-forwarded 0 commit(s) to https://***@example.com/owner/project\n    pushed it to 'https://***@example.com/owner/project', which was behind"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "DefaultBranchReport(outcome=\"not-synced\", base_branch=\"\", upstream=\"\", reason=\"cannot read https://user:a-token-of-no-known-shape@example.com/owner/project\", commits_behind=0, fork_remote=\"\", fork_fast_forward=None, checked_out_branch=\"\", checked_out_branch_fa\u2026 (76 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result, lines",
+       "before": "not synced - cannot read https://user:a-token-of-no-known-shape@example.com/owner/project",
+       "after": "not synced - cannot read https://***@example.com/owner/project"
+      }
+     ],
+     "alike": 2
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "DefaultBranchReport(outcome=\"not-synced\", base_branch=\"\", upstream=\"\", reason=\"annot read https://user:a-token-of-no-known-shape@example.com/owner/project\", commits_behind=0, fork_remote=\"\", fork_fast_forward=None, checked_out_branch=\"\", checked_out_branch_fas\u2026 (74 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"not synced - annot read https://user:a-token-of-no-known-shape@example.com/owner/project\"",
+       "after": "\"not synced - annot read https://***@example.com/owner/project\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "DefaultBranchReport(outcome=\"fast-forwarded\", base_branch=\"\", upstream=\"\", reason=\"\", commits_behind=0, fork_remote=\"https://user:a-token-of-no-known-shape@example.com/owner/project\", fork_fast_forward=\"pushed\", checked_out_branch=\"\", checked_out_branch_fast_f\u2026 (71 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result, lines",
+       "before": "    pushed it to 'https://user:a-token-of-no-known-shape@example.com/owner/project', which was behind",
+       "after": "    pushed it to 'https://***@example.com/owner/project', which was behind"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "DefaultBranchReport(outcome=\"fast-forwarded\", base_branch=\"\", upstream=\"https://user:a-token-of-no-known-shape@example.com/owner/project\", reason=\"\", commits_behind=0, fork_remote=\"https://user:a-token-of-no-known-shape@example.com/owner/project\", fork_fast_fo\u2026 (136 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result, lines",
+       "before": "'' fast-forwarded 0 commit(s) to https://user:a-token-of-no-known-shape@example.com/owner/project\n    pushed it to 'https://user:a-token-of-no-known-shape@example.com/owner/project', which was behind\n    deleted ' ', which named no branch on 'https://user:a-token-of-no-known-shape@example.com/owner/project' - it would count the fast-forward as unpushed work",
+       "after": "'' fast-forwarded 0 commit(s) to https://***@example.com/owner/project\n    pushed it to 'https://***@example.com/owner/project', which was behind\n    deleted ' ', which named no branch on 'https://***@example.com/owner/project' - it would count the fast-forward as unpushed work"
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 14,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 4,
+      "different": 2,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 3,
+     "running_the_change": 6,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 2,
+      "different": 2,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 2,
+     "running_the_change": 4,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the input cannot be given: AttributeError: DefaultBranchReport": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 36,
+      "different": 24,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 36,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,7 +1,5 @@",
+    "     def render(self) -> str:",
+    "-        return \"\\n\".join(",
+    "-            [",
+    "-                self.outcome_line,",
+    "-                *(f\"{FOLLOW_UP_ROW_INDENT}{row}\" for row in self.follow_up_rows),",
+    "-            ]",
+    "+        rows = (f\"{FOLLOW_UP_ROW_INDENT}{row}\" for row in self.follow_up_rows)",
+    "+        return CredentialRedaction.from_environment().redacted(",
+    "+            \"\\n\".join([self.outcome_line, *rows])",
+    "         )"
+   ]
+  },
+  {
+   "name": "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.fetch_if_reachable",
+   "verdict": "same on every call",
+   "same_calls": 10,
+   "same_calls_running_the_change": 1,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 10,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 10,
+     "running_the_change": 1,
+     "hidden_as_noise": 2,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 10
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -5,6 +5,8 @@",
+    "         if not fetched.succeeded:",
+    "             logger.warning(",
+    "-                f\"could not fetch {self.name} from {self.repository.location}: \"",
+    "-                f\"{fetched.error_output}\"",
+    "+                CredentialRedaction.from_environment().redacted(",
+    "+                    f\"could not fetch {self.name} from {self.repository.location}: \"",
+    "+                    f\"{fetched.error_output}\"",
+    "+                )",
+    "             )",
+    "             return None"
+   ]
+  }
+ ],
+ "total_seconds": 345.8,
+ "load_before": [
+  1.744140625,
+  2.44189453125,
+  3.85107421875
+ ],
+ "load_after": [
+  2.28271484375,
+  2.5634765625,
+  3.4990234375
+ ],
+ "processes": 2
+}
