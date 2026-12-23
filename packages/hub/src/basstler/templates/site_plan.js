@@ -111,16 +111,11 @@ function planPageSelectModel(event, optionElement) {
   });
   optionElement.classList.add("model-picker-option-selected");
   planPageCloseModelPickers();
-  toggleButton.focus();
 }
 
 document.addEventListener("click", planPageCloseModelPickers);
 document.addEventListener("keydown", function (event) {
   if (event.key === "Escape") {
     planPageCloseModelPickers();
-  }
-  if ((event.key === "Enter" || event.key === " ") && event.target.matches(".model-picker-list li")) {
-    event.preventDefault();
-    event.target.click();
   }
 });
