@@ -55,6 +55,9 @@ class Share:
         return max(0.0, centre - margin), min(1.0, centre + margin)
 
     def __str__(self) -> str:
+        """
+        :return: The count, the share and its interval.
+        """
         if self.total == 0:
             return "0 of 0"
         low, high = self.interval

@@ -1,6 +1,6 @@
 """
-The accept check of the found-work loop: refuses a finding that is not proven, already in
-work or already on record, and proves the commit built for one.
+The accept check of the found-work loop: refuses a finding that is not proven, already
+in work or already on record, and proves the commit built for one.
 """
 
 from __future__ import annotations
