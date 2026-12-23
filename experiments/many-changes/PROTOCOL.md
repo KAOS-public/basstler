@@ -19,8 +19,9 @@ Fairness check of the material: one agent that gets all 21 requirements at once 
 Every step is a fresh session that sees only the project folder and the new requirement. Model `sonnet`, medium effort, at most 5 dollars (list price) and 40 minutes per step, the same for all arms. The session sees only its own files and processes: other runs, the scenarios, the reference, all transcripts and the access tokens of the machine are out of its reach. The network is not cut off; the transcripts are searched afterwards for any use of it. All runs start from one frozen copy of the experiment, whose commit each run records. The agent never learns the results of the hidden scenarios.
 
 ## Arms
-All three have the same instruction file with the same rules about code, tests and the fact that every requirement is seen only once.
-- **A**: only that.
+All three have the same instruction file with the same rules about code and tests. B and C also say that whoever makes the next change has not seen the earlier requirements.
+- **A**: only the common part, an ordinary instruction file.
+- **N** (N for note; only in the pilot): A and the sentence that whoever makes the next change has not seen the earlier requirements. No word about writing anything down.
 - **B**: also a file `statements.md` in which the agent keeps every rule and design decision as a named statement, with a note for each command where a rule holds for all commands. At the end of each session it is asked once to compare the program with every statement. Nothing gives a verdict.
 - **C**: the same statements as Python files with cases that run the program (`arms/C/CLAUDE.md`, `checker/`). At the end of each session a program refuses the change when a case fails, when a rule for all commands says nothing about a command, when a case is named for a command it does not give, when an accepted statement or case was changed or removed without a written reason, or when the code breaks one of two code rules (complexity at most 10, no copied run of 5 lines). A and B have these two code rules as text.
 
@@ -51,3 +52,4 @@ Public tasks (SlopCodeBench) could not be used, because this session was not all
 - **Checker.** It now accepts a rule that no command can show yet, and refuses a case that is named for a command it does not give.
 - **Harness.** A repeated attempt starts from the saved state, its cost is added, a session that reaches the time limit counts as it is, runs cannot see each other's processes, and nobody edits files that a run reads.
 - **Judging.** Main measure, room rule and sign rule as noted above.
+- **The sentence about who has seen what.** For some hours arm A also had this sentence. In the pilot on the harder chains (`*2-A-pilot2`) two of three agents then wrote a file `REQUIREMENTS.md` with all rules on their own, and kept it up to date; that is arm B in all but name. In the first pilot, without the sentence, none did. So the sentence was taken out of A again, these pilots go on under the name N, and A is tried anew on the same chains (`pilot3`). This is no new choice of chains.
