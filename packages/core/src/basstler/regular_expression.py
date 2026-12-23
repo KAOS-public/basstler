@@ -346,6 +346,17 @@ class RegularExpression(PatternPart):
         return cls(source=re.escape(text))
 
     @classmethod
+    def whole_word(cls, *, text: str) -> RegularExpression:
+        """
+        >>> RegularExpression.whole_word(text="name").compiled().findall("name names name")
+        ['name', 'name']
+
+        :param text: Text that matches only itself.
+        :return: The part matching it only where no word character adjoins it.
+        """
+        return cls.sequence(Anchor.WORD_BOUNDARY, text, Anchor.WORD_BOUNDARY)
+
+    @classmethod
     def either(cls, *alternatives: PatternPiece) -> RegularExpression:
         """
         :param alternatives: The parts that may match.
