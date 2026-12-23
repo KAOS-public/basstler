@@ -13,6 +13,7 @@ import json
 import os
 import sys
 from abc import ABC, abstractmethod
+from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import Enum, StrEnum
 from pathlib import Path
@@ -25,8 +26,8 @@ from basstler.class_property import classproperty
 from basstler.exit_codes import StackExitCode
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import ClaudeCodeVariable
-from basstler.playbook.hook_step import HookStep, HookStepGroup
-from basstler.playbook.playbook import Playbook, PlaybookFile
+from basstler.playbook.hook_step import HookStep, HookStepGroup, HookStepSource
+from basstler.playbook.playbook import PlaybookFile
 
 # %% what Claude Code sends
 
@@ -171,18 +172,19 @@ class TurnEnd:
     The turn-end steps of a playbook.
     """
 
-    playbook: Playbook
+    playbook: HookStepSource
     """
-    The playbook whose steps run.
+    The playbook whose steps run, or what stands for it without the rest of it.
     """
 
     @property
-    def ordered_steps(self) -> list[TurnEndStep]:
+    def ordered_steps(self) -> Iterator[TurnEndStep]:
         """
-        The steps by phase, in playbook order within one.
+        The steps by phase, in playbook order within one, each read once it is asked
+        for.
         """
-        steps = self.playbook.components_of(kind=TurnEndStep)
-        return [step for phase in TurnEndPhase for step in steps if step.phase is phase]
+        for phase in TurnEndPhase:
+            yield from self.playbook.steps_in_group(kind=TurnEndStep, group=phase.value)
 
     def run(self, *, project_root: Path, turn: EndingTurn) -> ContinuedTurn | None:
         """
@@ -221,9 +223,9 @@ def end_turn() -> StackExitCode:
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
     )
-    continued = TurnEnd(playbook=PlaybookFile(project_root=project_root).read()).run(
-        project_root=project_root, turn=turn
-    )
+    continued = TurnEnd(
+        playbook=PlaybookFile(project_root=project_root).hook_steps()
+    ).run(project_root=project_root, turn=turn)
     if continued is not None:
         sys.stdout.write(json.dumps(continued.to_json()))
     return StackExitCode.SUCCESS

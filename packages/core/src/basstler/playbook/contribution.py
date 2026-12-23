@@ -14,7 +14,7 @@ from importlib.metadata import entry_points
 from basstler.class_property import classproperty
 from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.exceptions import MisregisteredHookStep
-from basstler.playbook.hook_step import HookStep, HookStepGroup
+from basstler.playbook.hook_step import HookStep, HookStepGroup, HookStepSource
 
 # %% registration
 
@@ -91,7 +91,7 @@ class PackageContribution(ABC):
 
 
 @dataclass(frozen=True, kw_only=True)
-class RegisteredHookSteps:
+class RegisteredHookSteps(HookStepSource):
     """
     The hook steps the installed distributions register, each imported only once it is
     its turn.
@@ -101,9 +101,6 @@ class RegisteredHookSteps:
         self, *, kind: type[StepType], group: HookStepGroup
     ) -> Iterator[StepType]:
         """
-        :param kind: The kind of step the hook runs.
-        :param group: The moment to list the steps of.
-        :return: The steps of that moment, in the order of their entry point names.
         :raises MisregisteredHookStep: If an entry's step is of another kind or group.
         """
         for entry in sorted(entry_points(group=group), key=lambda entry: entry.name):

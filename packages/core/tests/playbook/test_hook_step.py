@@ -6,8 +6,11 @@ each imported once it is its turn, and refused when it is registered wrongly.
 from __future__ import annotations
 
 from importlib.metadata import EntryPoint
+from pathlib import Path
 
 import pytest
+from basstler_testing.constants.paths import DatasetLocation, PlaybookSnippet
+from basstler_testing.plugin_hooks import ending_turn
 
 from basstler.class_property import classproperty
 from basstler.playbook import contribution
@@ -15,12 +18,14 @@ from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.contribution import (
     ContributionEntryPointGroup,
     PackageContribution,
+    RegisteredHookSteps,
 )
 from basstler.playbook.exceptions import MisregisteredHookStep
 from basstler.playbook.hook_step import HookStepGroup
-from basstler.playbook.playbook import DefaultPlaybook
-from basstler.playbook.turn_end import TurnEndStep
+from basstler.playbook.playbook import DefaultPlaybook, Playbook, PlaybookFile
+from basstler.playbook.turn_end import TurnEnd, TurnEndPhase, TurnEndStep
 
+from .components import LabelledComponent
 from .turn_end_steps import ReviewAskingStep, SecondReviewAskingStep
 
 # %% registering steps
@@ -74,7 +79,37 @@ def register(monkeypatch: pytest.MonkeyPatch):
     return register_only
 
 
-# %% registrations no hook could run
+# %% a step is imported when it is its turn
+
+
+def test_a_step_a_turn_never_reaches_is_not_imported(tmp_path: Path, register):
+    """
+    A turn kept going by its first step ends before the later step's missing module is
+    looked for.
+    """
+    register(
+        entry_naming(ReviewAskingStep, HookStepGroup.TURN_END_CHANGE_THE_WORK),
+        MISNAMED_STEP,
+    )
+    turn = ending_turn(DatasetLocation.TURN_AWAITING_NO_SUBAGENT)
+
+    answer = TurnEnd(playbook=RegisteredHookSteps()).run(
+        project_root=tmp_path, turn=turn
+    )
+
+    assert answer == ReviewAskingStep().run(project_root=tmp_path, turn=turn)
+
+
+def test_a_misnamed_step_is_refused_at_its_turn(register):
+    """
+    Reaching a step whose module does not exist raises, naming the module.
+    """
+    register(MISNAMED_STEP)
+
+    with pytest.raises(ModuleNotFoundError) as refusal:
+        list(TurnEnd(playbook=RegisteredHookSteps()).ordered_steps)
+
+    assert MISNAMED_STEP.module == refusal.value.name
 
 
 def test_a_misnamed_step_is_refused_by_every_reader_of_the_default_playbook(register):
@@ -122,8 +157,8 @@ class StepContribution(PackageContribution):
 
 def test_a_step_held_by_a_contribution_is_refused(register):
     """
-    A hook looks for its steps among the registered ones, so a step in a contribution is
-    refused rather than left out.
+    A hook never reads the contributions, so a step in one is refused rather than left
+    out of the turn's end.
     """
     register(entry_naming(StepContribution, ContributionEntryPointGroup.CONTRIBUTIONS))
 
@@ -133,7 +168,7 @@ def test_a_step_held_by_a_contribution_is_refused(register):
     assert refusal.value.registration == StepContribution.__name__
 
 
-# %% where a registered step is found
+# %% the same steps, whichever way they are read
 
 
 def test_the_default_playbook_holds_the_registered_steps(register):
@@ -143,6 +178,44 @@ def test_the_default_playbook_holds_the_registered_steps(register):
     register(entry_naming(ReviewAskingStep, HookStepGroup.TURN_END_CHANGE_THE_WORK))
 
     assert DefaultPlaybook().components_of(kind=TurnEndStep) == (ReviewAskingStep(),)
+
+
+def test_a_project_without_a_playbook_module_reads_the_registered_steps(
+    tmp_path: Path,
+):
+    """
+    Without a playbook module, a hook reads the registrations alone.
+    """
+    source = PlaybookFile(project_root=tmp_path).hook_steps()
+
+    assert source == RegisteredHookSteps()
+
+
+def test_a_project_with_a_playbook_module_runs_only_the_steps_it_holds(register):
+    """
+    A project's own playbook without the registered step keeps it from running.
+    """
+    register(entry_naming(ReviewAskingStep, HookStepGroup.TURN_END_CHANGE_THE_WORK))
+    source = PlaybookFile(project_root=PlaybookSnippet.EMPTY).hook_steps()
+
+    assert list(TurnEnd(playbook=source).ordered_steps) == []
+
+
+def test_a_playbook_lists_the_steps_of_one_group():
+    """
+    A playbook answers with its steps of the group asked for, and no other component.
+    """
+    playbook = Playbook(
+        components=(LabelledComponent(label="no step"), ReviewAskingStep())
+    )
+
+    assert {
+        phase: tuple(playbook.steps_in_group(kind=TurnEndStep, group=phase.value))
+        for phase in TurnEndPhase
+    } == {
+        TurnEndPhase.CHANGE_THE_WORK: (ReviewAskingStep(),),
+        TurnEndPhase.ACT_ON_PUSHED_WORK: (),
+    }
 
 
 def test_the_steps_of_a_group_are_in_the_order_of_their_entry_point_names(register):
