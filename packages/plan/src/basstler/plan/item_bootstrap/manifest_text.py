@@ -63,11 +63,18 @@ class ManifestText:
     def items_node(self) -> yaml.Node | None:
         """
         What YAML reads the manifest's items from, ``None`` when it does not set them.
+
+        :raises ItemInBracketsError: If that is neither a list nor empty.
         """
-        return self.value_node(
+        items = self.value_node(
             mapping=yaml.compose(self.text, Loader=yaml.SafeLoader),
             manifest_key=ManifestKey.ITEMS,
         )
+        if not self.lists_no_items(items=items) and not isinstance(
+            items, yaml.SequenceNode
+        ):
+            raise self.refusal_of_brackets(node=items)
+        return items
 
     @staticmethod
     def value_node(
@@ -117,7 +124,7 @@ class ManifestText:
         :param items: What the manifest's items are read from.
         :return: Whether that is an empty list or nothing at all.
         """
-        return not isinstance(items, yaml.SequenceNode) or not items.value
+        return items is None or items.tag == NULL_TAG or not items.value
 
     def line_at(self, *, index: int) -> int:
         """

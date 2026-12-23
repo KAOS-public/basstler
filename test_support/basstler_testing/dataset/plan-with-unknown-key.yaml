@@ -15,10 +15,10 @@ items:
     title: "It carries a key of its author's own"
     branch: null
     track: a-track
-    depends_on: []
-    status: not started
-    difficulty: routine
     contact:
       name: "Its author"
       notes: >
         Reachable in the mornings.
+    depends_on: []
+    status: not started
+    difficulty: routine

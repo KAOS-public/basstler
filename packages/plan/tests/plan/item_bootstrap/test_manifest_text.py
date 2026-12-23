@@ -199,6 +199,7 @@ def test_an_item_is_added_after_the_last_one_however_that_opens():
         *yaml.safe_load(manifest_text)[ManifestKey.ITEMS.key],
         {ManifestKey.IDENTIFIER.key: "first-item"},
     ]
+    assert extended.endswith("\n# Nothing follows the items.\n")
 
 
 @pytest.mark.parametrize("empty_id", ["id:", "id: null", 'id: ""'])
@@ -341,6 +342,26 @@ def test_an_item_is_added_below_one_in_braces():
         *items_of(manifest_text=manifest_text),
         {ManifestKey.IDENTIFIER.key: "first-item"},
     ]
+
+
+# %% items that are no list
+
+
+@pytest.mark.parametrize(
+    "written_items", ["items:\n  first-item: null", "items: first-item"]
+)
+def test_adding_an_item_to_items_that_are_no_list_is_refused(written_items: str):
+    """
+    The new item does not take the place of what stands there.
+    """
+    manifest_text = (
+        TextFile(path=DatasetLocation.PLAN_WITHOUT_ITEMS)
+        .read()
+        .replace("items: []", written_items)
+    )
+
+    with pytest.raises(ItemInBracketsError):
+        ManifestText.from_text(manifest_text=manifest_text).add_item(block=ITEM_BLOCK)
 
 
 # %% keys the plan schema does not name

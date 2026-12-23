@@ -94,8 +94,8 @@ class UnknownItemError(BootstrapError):
 @dataclass(kw_only=True)
 class ItemInBracketsError(BootstrapError):
     """
-    Raised when the text to edit is written in brackets or braces, not over lines of its
-    own.
+    Raised when the text to edit is written in brackets or braces, or as no list, not
+    over lines of its own.
     """
 
     @classproperty
@@ -105,13 +105,13 @@ class ItemInBracketsError(BootstrapError):
 
     line_number: int
     """
-    The line of the manifest the brackets open on, counted from one.
+    The line of the manifest that text starts on, counted from one.
     """
 
     def error_message(self) -> str:
         return (
             f"line {self.line_number} of plan.yaml writes items in brackets or braces, "
-            "which cannot be edited in place"
+            "or not as a list, which cannot be edited in place"
         )
 
     def suggest_correction(self) -> str:
