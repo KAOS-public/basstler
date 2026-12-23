@@ -36,7 +36,9 @@ set -euo pipefail
 # with a clear message if the target branch doesn't exist yet on any resolved
 # remote - run ./create-personal-notes-branch.sh first in that case. Refuses to
 # replace notes on the branch that CLAUDE.local.md shows no section of, since the
-# session never read them.
+# session never read them. Merges what another session saved since this one read the
+# notes, also into CLAUDE.local.md, and saves nothing where both changed the same
+# lines: CLAUDE.local.md then holds both versions to join.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/resolve-personal-notes-config.sh"
@@ -57,7 +59,7 @@ fi
 SAVED_NOTES_REFERENCE="refs/worktree/basstler/saved-personal-notes"
 
 HAS_NOTES_SECTION=0
-if grep -q '^<!-- BEGIN-PERSONAL-NOTES -->$' "${CLAUDE_LOCAL_MD}"; then
+if local_instructions_have_section PERSONAL-NOTES; then
   HAS_NOTES_SECTION=1
 fi
 if [ "${HAS_NOTES_SECTION}" = "0" ] \
@@ -79,17 +81,18 @@ cleanup() {
 trap cleanup EXIT
 
 if [ "${HAS_NOTES_SECTION}" = "1" ]; then
-  local_section PERSONAL-NOTES > "${CONTENT_FILE}"
+  local_instructions_section PERSONAL-NOTES > "${CONTENT_FILE}"
+  merge_saved_notes "${NOTES_PATH}" "${CONTENT_FILE}" replace_local_instructions_section PERSONAL-NOTES
 else
   # No notes section yet: keep what a person wrote, without the sections and
   # headers session-start.sh generated, or the blank lines left after them.
-  awk '
+  notes_lines < "${CLAUDE_LOCAL_MD}" | LC_ALL=C awk '
     /^<!-- BEGIN-[A-Z-]+(: .*)? -->$/ { generated = 1; next }
     /^<!-- END-[A-Z-]+ -->$/ { generated = 0; next }
     /^<!--$/ { header = 1 }
     header { if ($0 ~ /-->$/) header = 0; next }
     !generated
-  ' "${CLAUDE_LOCAL_MD}" | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > "${CONTENT_FILE}"
+  ' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > "${CONTENT_FILE}"
 fi
 
 # PERSONAL_NOTES_REFERENCE is shared across worktrees (unlike HEAD/index), so
@@ -101,15 +104,9 @@ cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${NOTES_PATH}"
 git -C "${SCRATCH_DIR}" add "${NOTES_PATH}"
 
 if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${NOTES_PATH}"; then
+  record_read_notes "${NOTES_PATH}" < "${CONTENT_FILE}"
   echo "No changes to save - '${NOTES_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') is already up to date."
   exit 0
-fi
-
-if [ "${HAS_NOTES_SECTION}" = "1" ] && holds_unread_text PERSONAL-NOTES "${NOTES_PATH}"; then
-  echo "Nothing was saved: '${NOTES_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') has changed" >&2
-  echo "since this session's notes were read - the last session start could not fetch them." >&2
-  echo "Keep a copy of what you wrote, run session-start.sh to read them, edit the section it writes and save again." >&2
-  exit 1
 fi
 
 commit_personal_notes "${SCRATCH_DIR}" "Update personal notes"
@@ -119,7 +116,6 @@ commit_personal_notes "${SCRATCH_DIR}" "Update personal notes"
 push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
 [ "${HAS_NOTES_SECTION}" = "1" ] \
   || git update-ref "${SAVED_NOTES_REFERENCE}" "$(git -C "${SCRATCH_DIR}" rev-parse HEAD)"
-
-mark_sections_read PERSONAL-NOTES
+record_read_notes "${NOTES_PATH}" < "${CONTENT_FILE}"
 
 echo "Saved '${NOTES_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."

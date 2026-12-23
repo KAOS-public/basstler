@@ -12,10 +12,11 @@ from pathlib import Path
 
 import pytest
 
-from basstler.locations import PluginLocation, ProjectLocation
+from basstler.locations import FileSuffix, PluginLocation, ProjectLocation
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.text_file import TextFile
 
+from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
 from basstler_testing.constants.paths import PersonalNotesPath
 from basstler_testing.scratch_repository import SCRATCH_IDENTITY, ScratchRepository
 
@@ -260,6 +261,34 @@ def test_notes_whose_last_line_does_not_end_are_saved_alone(
             path=ProjectLocation.PERSONAL_NOTES_DOCUMENT
         )
         == "- Added.\n- Last.\n"
+    )
+
+
+def test_progress_whose_last_line_does_not_end_keeps_its_section_apart(
+    notes_saving_repository: ScratchRepository,
+):
+    """
+    The marker ending the section stands on a line of its own, where a save looks for
+    it.
+    """
+    progress = "- Next: write the tests."
+    notes_saving_repository.update_notes_branch_file(
+        relative_path=PersonalNotesPath.PULL_REQUEST_PROGRESS
+        / f"{ScratchBranch.WORK}{FileSuffix.MARKDOWN}",
+        content=progress,
+    )
+
+    session_start = notes_saving_repository.run_hook_script(
+        script_name=PluginLocation.SESSION_START_SCRIPT.name
+    )
+
+    assert session_start.returncode == 0, session_start.stderr
+    local_instructions = TextFile(
+        path=notes_saving_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
+    ).read()
+    assert (
+        ClaudeLocalSection.PULL_REQUEST_PROGRESS.around(content=f"{progress}\n")
+        in local_instructions
     )
 
 
