@@ -8,7 +8,7 @@ from __future__ import annotations
 import getpass
 import sys
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
@@ -148,13 +148,26 @@ class PlanSiteTemplate(StrEnum):
     site's build with it, then store it in every repository the site publishes.
     """
 
-    def render(self, **context: Any) -> str:
+
+@dataclass(frozen=True, kw_only=True)
+class TemplateValues(ABC):
+    """
+    What one template substitutes: a field for each of its placeholders, by its name.
+    """
+
+    @classproperty
+    @abstractmethod
+    def template(cls) -> PlanSiteTemplate:
         """
-        :param context: The values the template substitutes, by name.
-        :return: The rendered file, without its final newline.
+        The template substituting the values.
         """
-        template = create_template_environment().get_template(self.value)
-        return template.render(**context).rstrip("\n")
+
+    def render(self) -> str:
+        """
+        :return: The template with the values in it, without its final newline.
+        """
+        template = create_template_environment().get_template(self.template.value)
+        return template.render(asdict(self)).rstrip("\n")
 
 
 # %% a written workflow, parsed
@@ -333,6 +346,124 @@ class WorkflowFile(JSONModel):
         )
 
 
+# %% what the templates substitute
+
+
+@dataclass(frozen=True, kw_only=True)
+class SiteWorkflowValues(TemplateValues):
+    """
+    What the site repository's workflow names.
+    """
+
+    called_workflow: str
+    """
+    Basstler's reusable build, as ``owner/name/path@branch-or-tag``.
+    """
+
+    inputs: dict[str, str]
+    """
+    The inputs passed to the build, by input.
+    """
+
+    secrets: dict[str, str]
+    """
+    The secrets passed to the build, by secret.
+    """
+
+    job: PlanSiteJob = PlanSiteJob.BUILD
+    """
+    The workflow's one job.
+    """
+
+    @classproperty
+    def template(cls) -> PlanSiteTemplate:
+        return PlanSiteTemplate.SITE_WORKFLOW
+
+
+@dataclass(frozen=True, kw_only=True)
+class SiteBuildStartValues(TemplateValues):
+    """
+    What a script starting the site's build through ``gh`` names.
+    """
+
+    site_repository_name: str
+    """
+    The ``owner/name`` of the site repository, whose workflow is started.
+    """
+
+    site_workflow_name: str = WorkflowLocation.PLAN_SITE.name
+    """
+    The file name of the site repository's workflow.
+    """
+
+    repository_option: GitHubCommandLineOption = GitHubCommandLineOption.REPOSITORY
+    """
+    The ``gh`` option naming the repository a command acts on.
+    """
+
+    token_secret: PlanSiteSecret = PlanSiteSecret.TOKEN
+    """
+    The secret holding the token the build is started with.
+    """
+
+    token_variable: GitHubCredentialVariable = GitHubCredentialVariable.GH_TOKEN
+    """
+    The environment variable ``gh`` reads the token from.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class DispatchWorkflowValues(SiteBuildStartValues):
+    """
+    What a notes branch's workflow names.
+    """
+
+    notes_repository_name: str
+    """
+    The ``owner/name`` of the repository the notes branch belongs to.
+    """
+
+    notes_branch: str
+    """
+    The notes branch, whose pushes start the build.
+    """
+
+    token_form_url: str
+    """
+    The page the token is created on.
+    """
+
+    new_actions_secret_url: str
+    """
+    The page the token is stored on.
+    """
+
+    job: PlanSiteJob = PlanSiteJob.DISPATCH
+    """
+    The workflow's one job.
+    """
+
+    @classproperty
+    def template(cls) -> PlanSiteTemplate:
+        return PlanSiteTemplate.DISPATCH_WORKFLOW
+
+
+@dataclass(frozen=True, kw_only=True)
+class StoreTokenCommandValues(SiteBuildStartValues):
+    """
+    What the command storing the token names.
+    """
+
+    registered_repository_names: str
+    """
+    The ``owner/name`` of every repository the token is stored in, separated by spaces.
+    """
+
+    @classproperty
+    def template(cls) -> PlanSiteTemplate:
+        return PlanSiteTemplate.STORE_TOKEN_COMMAND
+
+
 # %% the workflows publishing writes
 
 
@@ -349,24 +480,17 @@ class PlanSiteWorkflow(ABC):
         Where the workflow is written, relative to its branch's root.
         """
 
-    @classproperty
-    @abstractmethod
-    def template(cls) -> PlanSiteTemplate:
-        """
-        The template it is rendered from.
-        """
-
     @property
     @abstractmethod
-    def template_values(self) -> dict[str, Any]:
+    def template_values(self) -> TemplateValues:
         """
-        :return: The values :attr:`template` substitutes, by name.
+        What the workflow's template substitutes.
         """
 
     @property
     def text(self) -> str:
         """:return: The workflow."""
-        return self.template.render(**self.template_values)
+        return self.template_values.render()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -389,10 +513,6 @@ class SiteWorkflow(PlanSiteWorkflow):
     def location(cls) -> ActionsWorkflowFile:
         return WorkflowLocation.PLAN_SITE
 
-    @classproperty
-    def template(cls) -> PlanSiteTemplate:
-        return PlanSiteTemplate.SITE_WORKFLOW
-
     @classmethod
     def from_yaml(cls, *, workflow_text: str) -> SiteWorkflow:
         """
@@ -410,21 +530,20 @@ class SiteWorkflow(PlanSiteWorkflow):
         )
 
     @property
-    def template_values(self) -> dict[str, Any]:
-        return {
-            "job": PlanSiteJob.BUILD,
-            "called_workflow": (
+    def template_values(self) -> SiteWorkflowValues:
+        return SiteWorkflowValues(
+            called_workflow=(
                 f"{BasstlerSource.REPOSITORY}/"
                 f"{SiteWorkflowLocation.PLAN_SITE_BUILD.as_posix()}@{self.branch_or_tag}"
             ),
-            "inputs": {
+            inputs={
                 BasstlerWorkflowInput.BRANCH_OR_TAG: self.branch_or_tag,
                 BuildInput.REGISTRY: self.registry.full_name,
             },
-            "secrets": {
+            secrets={
                 BuildSecret.READ_TOKEN: f"${{{{ secrets.{PlanSiteSecret.READ_TOKEN} }}}}"
             },
-        }
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -452,21 +571,12 @@ class DispatchWorkflow(PlanSiteWorkflow):
     def location(cls) -> ActionsWorkflowFile:
         return SiteWorkflowLocation.PLAN_SITE_DISPATCH
 
-    @classproperty
-    def template(cls) -> PlanSiteTemplate:
-        return PlanSiteTemplate.DISPATCH_WORKFLOW
-
     @property
-    def template_values(self) -> dict[str, Any]:
-        return {
-            "job": PlanSiteJob.DISPATCH,
-            "repository_option": GitHubCommandLineOption.REPOSITORY,
-            "notes_repository": self.notes_repository.full_name,
-            "notes_branch": self.notes_branch,
-            "site_repository": self.site.repository.full_name,
-            "site_workflow_name": SiteWorkflow.location.name,
-            "token_variable": GitHubCredentialVariable.GH_TOKEN,
-            "token_secret": PlanSiteSecret.TOKEN,
-            "token_form_url": self.site.token_form_url(),
-            "secrets_page": self.notes_repository.new_actions_secret_url,
-        }
+    def template_values(self) -> DispatchWorkflowValues:
+        return DispatchWorkflowValues(
+            notes_repository_name=self.notes_repository.full_name,
+            notes_branch=self.notes_branch,
+            site_repository_name=self.site.repository.full_name,
+            token_form_url=self.site.token_form_url(),
+            new_actions_secret_url=self.notes_repository.new_actions_secret_url,
+        )
