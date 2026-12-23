@@ -1,8 +1,12 @@
 # Review triage
 
 `basstler review-triage` sorts a pull request's files into those a reviewer has to
-read and those whose change is proven mechanical: imports, renames, formatting or a
-move. It reads the pull request from GitHub's REST API and its files from a git
+read and those whose change is mechanical, as far as the file itself shows: imports,
+renames, formatting or a move. A changed import is mechanical when every place in the
+file that uses a name still finds the same imports of it. Two harms stay unseen: a
+module whose loading has an effect, such as registering something, may now load earlier,
+later or not at all; and another file may use a name this one no longer imports. It
+reads the pull request from GitHub's REST API and its files from a git
 checkout holding both ends; a checkout lacking them fetches them first.
 
 ## In another repository's CI
