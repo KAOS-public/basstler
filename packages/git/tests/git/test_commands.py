@@ -181,7 +181,6 @@ def test_a_directory_that_is_no_worktree_anymore_holds_no_branch(
         GitCommandRunner(working_directory=inside).run("init", "--quiet")
 
     assert checkout.worktree_holding(branch="topic") is None
-    assert checkout.worktrees_listed_with(branch="topic") == (inside.resolve(),)
 
 
 @pytest.mark.parametrize(
@@ -201,29 +200,10 @@ def test_a_branch_moves_only_while_no_worktree_has_it_checked_out(
         "worktree", "add", "--quiet", "-b", "topic", (tmp_path / "other").as_posix()
     )
 
-    moved = checkout.move_branch(branch=branch, commit=target)
+    moved = checkout.move_branch(branch=branch, reference=target)
 
     assert moved.succeeded is moves
     assert checkout.commit_at(reference=branch) == (target if moves else start)
-
-
-@pytest.mark.parametrize("restored_to_no_copy", [False, True])
-@pytest.mark.parametrize("moved_again", [False, True])
-def test_a_branch_is_restored_only_while_it_is_where_it_was_moved_to(
-    checkout: GitCommandRunner, restored_to_no_copy: bool, moved_again: bool
-) -> None:
-    """
-    What somebody committed on it since stays.
-    """
-    before = checkout.commit_at(reference="main")
-    moved_to = checkout.commit_files(parent=before, files={}, message="Go on")
-    later = checkout.commit_files(parent=moved_to, files={}, message="Go on again")
-    checkout.run("branch", "topic", later if moved_again else moved_to)
-    commit = None if restored_to_no_copy else before
-
-    checkout.restore_branch(branch="topic", commit=commit, moved_to=moved_to)
-
-    assert checkout.local_commit(branch="topic") == (later if moved_again else commit)
 
 
 def test_a_reference_has_been_at_its_former_commits_but_not_beneath_them(

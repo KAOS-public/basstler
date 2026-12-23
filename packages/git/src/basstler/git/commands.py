@@ -52,7 +52,8 @@ class GitOutputMarker(StrEnum):
     PATH_TERMINATOR = "\0"
     """
     Ends each path git lists under
-    :attr:`basstler.git.command_options.GitOption.NUL_TERMINATED`.
+    :attr:`basstler.git.command_options.GitOption.NUL_TERMINATED`, and each file name
+    ``git grep`` prints under :attr:`basstler.git.command_options.GitOption.NUL_AFTER_FILE_NAME`.
     """
 
     UNCOUNTED_LINES = "-"
@@ -553,35 +554,18 @@ class GitCommandRunner:
         )
         return found.output if found.succeeded else None
 
-    def restore_branch(self, *, branch: str, commit: str | None, moved_to: str) -> None:
-        """
-        Put this checkout's own copy of a branch back where it was.
-
-        :param branch: The branch to restore.
-        :param commit: Where it was, or ``None`` to have no copy of it.
-        :param moved_to: Where the caller moved it to; a branch somebody has moved on
-            since stays where it is.
-        """
-        if self.local_commit(branch=branch) != moved_to:
-            return
-        reference = f"refs/heads/{branch}"
-        change = (
-            (GitOption.DELETE_REFERENCE, reference)
-            if commit is None
-            else (reference, commit)
-        )
-        self.run("update-ref", *change, moved_to)
-
-    def move_branch(self, *, branch: str, commit: str) -> GitCommandResult:
+    def move_branch(self, *, branch: str, reference: str) -> GitCommandResult:
         """
         Point a branch at a commit where git allows it.
 
         :param branch: The branch to move, created when there is none.
-        :param commit: The object hash of the commit to point it at.
+        :param reference: The reference naming the commit to point it at.
         :return: What git answered: from version 2.38 on it refuses while a worktree, this
             checkout included, has the branch checked out or is rebasing or bisecting it.
         """
-        return self.attempt("branch", GitOption.QUIET, GitOption.FORCE, branch, commit)
+        return self.attempt(
+            "branch", GitOption.QUIET, GitOption.FORCE, branch, reference
+        )
 
     def file_at(self, *, commit: str, path: str | PurePath) -> str | None:
         """
@@ -788,30 +772,16 @@ class GitCommandRunner:
         :return: The directory of the worktree, this checkout included, that has the
             branch checked out, ``None`` when none that is still there has.
         """
-        return next(
-            filter(self.is_worktree, self.worktrees_listed_with(branch=branch)), None
-        )
+        for worktree in self.run("worktree", "list", GitOption.PORCELAIN).split("\n\n"):
+            location, *attributes = worktree.splitlines()
+            directory = Path(location.removeprefix("worktree "))
+            if f"branch refs/heads/{branch}" in attributes and self.is_worktree(
+                directory=directory
+            ):
+                return directory
+        return None
 
-    def worktrees_listed_with(self, *, branch: str) -> tuple[Path, ...]:
-        """
-        :param branch: A branch name.
-        :return: The directory of every worktree, this checkout included, git takes to
-            have the branch checked out and so does not move it in another, also one
-            that is gone.
-        """
-        listed = (
-            worktree.splitlines()
-            for worktree in self.run("worktree", "list", GitOption.PORCELAIN).split(
-                "\n\n"
-            )
-        )
-        return tuple(
-            Path(location.removeprefix("worktree "))
-            for location, *attributes in listed
-            if f"branch refs/heads/{branch}" in attributes
-        )
-
-    def is_worktree(self, directory: Path) -> bool:
+    def is_worktree(self, *, directory: Path) -> bool:
         """
         :param directory: A directory git lists as a worktree.
         :return: Whether git commands run in it work on it, rather than on a checkout
@@ -979,8 +949,8 @@ class TransientGitSetting:
 
 class CommitTrailer(StrEnum):
     """
-    The trailer keys basstler writes into the commits it makes, and later recognises
-    those commits by.
+    The trailer keys basstler recognises commits by, most of which it writes into the
+    commits it makes itself.
     """
 
     RESTACKED_PARENT = "Restacked-parent"
@@ -997,6 +967,11 @@ class CommitTrailer(StrEnum):
     """
     The identifier of the upstream-reviews request whose branch the commit is on,
     marking the branch as basstler's own rather than one a person made.
+    """
+
+    CODE_MODIFICATION_PLAN = "Code-Modification-Plan"
+    """
+    Names a code modification plan the commit applied, so review triage can replay it.
     """
 
 

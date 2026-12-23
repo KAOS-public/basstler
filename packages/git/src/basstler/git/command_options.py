@@ -122,6 +122,11 @@ class GitOption(StrEnum):
     Exits with status 2 when no reference matches.
     """
 
+    EXTENDED_REGULAR_EXPRESSION = "--extended-regexp"
+    """
+    Reads the pattern as a POSIX extended regular expression.
+    """
+
     FAST_FORWARD_ONLY = "--ff-only"
     """
     Refuses a merge that is not a fast-forward.
@@ -277,11 +282,6 @@ class GitOption(StrEnum):
     Leaves out peeled tags and pseudo-references.
     """
 
-    NO_MERGED = "--no-merged"
-    """
-    Lists only what the named commit's history does not hold.
-    """
-
     NO_SUBMODULES = "--recurse-submodules=no"
     """
     Leaves submodules unfetched.
@@ -292,9 +292,20 @@ class GitOption(StrEnum):
     Fetches no tags beside the references named.
     """
 
+    NO_UPDATE_REFERENCES = "--no-update-refs"
+    """
+    Moves no other branch pointing into the rebased commits, whatever the configuration
+    says.
+    """
+
     NO_WRITE_FETCH_HEAD = "--no-write-fetch-head"
     """
     Leaves ``FETCH_HEAD`` to whoever else fetches.
+    """
+
+    NUL_AFTER_FILE_NAME = "--null"
+    """
+    Ends each file name in the output with a NUL byte instead of a colon.
     """
 
     NUL_TERMINATED = "-z"
@@ -321,6 +332,11 @@ class GitOption(StrEnum):
     ONTO = "--onto"
     """
     Replays the commits onto the commit named next.
+    """
+
+    ONLY_MATCHING = "--only-matching"
+    """
+    Prints only the matched part of each matching line.
     """
 
     PARENT = "-p"
@@ -419,6 +435,11 @@ class GitOption(StrEnum):
     Compares the index instead of the working tree.
     """
 
+    SHOW_TOP_LEVEL = "--show-toplevel"
+    """
+    Prints the root of the working tree.
+    """
+
     SUBJECT_FORMAT = "--format=%s"
     """
     Prints each commit's subject line and nothing else.
@@ -447,11 +468,6 @@ class GitOption(StrEnum):
     UNMERGED_ONLY = "--diff-filter=U"
     """
     Lists only the files a merge left unmerged.
-    """
-
-    UPDATE_REFERENCES = "--update-refs"
-    """
-    Moves every branch pointing into the rebased commits along with them.
     """
 
     VERIFY = "--verify"

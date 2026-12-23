@@ -39,6 +39,11 @@ class ServerHook(StrEnum):
     Runs before any reference is updated, refusing the whole push when it fails.
     """
 
+    UPDATE = "update"
+    """
+    Runs after :attr:`PRE_RECEIVE` for each reference, refusing its update when it fails.
+    """
+
 
 class CheckoutHook(StrEnum):
     """
@@ -48,6 +53,11 @@ class CheckoutHook(StrEnum):
     PRE_REBASE = "pre-rebase"
     """
     Runs before the first commit is rebased.
+    """
+
+    POST_COMMIT = "post-commit"
+    """
+    Runs after each commit a rebase replays.
     """
 
 

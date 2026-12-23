@@ -1,6 +1,6 @@
 """
-Tests for restacking a stack with ``git rebase --update-refs`` and publishing it under
-leases, against bare repositories standing in for the fork.
+Tests for restacking a stack and publishing it under leases, against bare repositories
+standing in for the fork.
 """
 
 from __future__ import annotations
@@ -11,6 +11,7 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 from basstler.git.branch import Branch
+from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
 from basstler.git.remote import Remote
 from basstler.github.pull_request import PullRequestBase
@@ -45,7 +46,7 @@ A file both the root and a branch of the stack change, so they conflict.
 
 REJECTING_HOOK = "#!/bin/sh\necho 'the fork refuses every push' >&2\nexit 1\n"
 """
-A ``pre-receive`` hook making the fork refuse every push.
+A hook of the fork's making it refuse every push.
 """
 
 
@@ -126,6 +127,16 @@ def holds(fork_checkout: ForkCheckout, ancestor: str, branch: str) -> bool:
         candidate=f"{RemoteName.ORIGIN}/{ancestor}",
         descendant=f"{RemoteName.ORIGIN}/{branch}",
     )
+
+
+def refuse_every_push(fork_checkout: ForkCheckout, *, hook: ServerHook) -> None:
+    """
+    :param fork_checkout: The checkout whose fork is to refuse every push.
+    :param hook: The hook the fork refuses in.
+    """
+    refusing = fork_checkout.fork_path / GitDirectory.HOOKS / hook
+    TextFile(path=refusing).write(text=REJECTING_HOOK)
+    refusing.chmod(FileMode.EXECUTABLE)
 
 
 # %% carrying a move up the stack
@@ -627,11 +638,160 @@ def test_a_branch_made_meanwhile_stays_where_it_was_made(
     assert fork_checkout.git.commit_at(reference="meanwhile") == root
 
 
-def test_a_branch_outside_the_stack_is_put_back(fork_checkout: ForkCheckout):
+def test_a_branch_moved_while_its_commits_are_rebased_stops_no_restack(
+    fork_checkout: ForkCheckout, monkeypatch: pytest.MonkeyPatch
+):
     """
-    Git moves every branch on the rebased commits, whoever's it is.
+    It is not the stack's, so where it is matters to nobody but its owner.
     """
     listed = a_chain(fork_checkout)
+    fork_checkout.run_git("branch", "outside", StackBranch.ENGINE)
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+    work_in_another_worktree(
+        monkeypatch,
+        fork_checkout,
+        during=CheckoutHook.POST_COMMIT,
+        worktree=fork_checkout.project_root,
+        command=f"branch --force outside {StackBranch.BASE}",
+    )
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert set(run.outcomes.values()) == {BranchRestackOutcome.RESTACKED}
+    assert fork_checkout.git.commit_at(reference="outside") == (
+        fork_checkout.git.commit_at(reference=StackBranch.BASE)
+    )
+
+
+def test_a_branch_reset_in_its_worktree_meanwhile_stays_there(
+    fork_checkout: ForkCheckout, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Put back under that worktree, it would leave changes there nobody made.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.run_git("branch", "outside", StackBranch.ENGINE_UI)
+    other = GitCommandRunner(working_directory=tmp_path / "other")
+    fork_checkout.run_git(
+        "worktree", "add", "--quiet", other.working_directory.as_posix(), "outside"
+    )
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+    work_in_another_worktree(
+        monkeypatch,
+        fork_checkout,
+        during=CheckoutHook.PRE_REBASE,
+        worktree=other.working_directory,
+        command=f"reset --quiet --hard {StackBranch.BASE}",
+    )
+
+    restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert other.commit_at(reference="HEAD") == (
+        fork_checkout.git.commit_at(reference=StackBranch.BASE)
+    )
+    assert other.run("status", GitOption.PORCELAIN) == ""
+
+
+@pytest.mark.parametrize("push_is_refused", [True, False])
+def test_a_branch_checked_out_elsewhere_during_the_push_stays_there(
+    fork_checkout: ForkCheckout,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    push_is_refused: bool,
+):
+    """
+    Moved under that worktree, it would leave changes there nobody made.
+    """
+    listed = a_chain(fork_checkout)
+    before = fork_checkout.git.commit_at(reference=StackBranch.ENGINE)
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+    other = GitCommandRunner(working_directory=tmp_path / "other")
+    fork_checkout.run_git(
+        "worktree",
+        "add",
+        "--quiet",
+        "--detach",
+        other.working_directory.as_posix(),
+        StackBranch.BASE,
+    )
+    work_in_another_worktree(
+        monkeypatch,
+        fork_checkout,
+        during=ServerHook.PRE_RECEIVE,
+        worktree=other.working_directory,
+        command=f"checkout --quiet {StackBranch.ENGINE}",
+    )
+    if push_is_refused:
+        refuse_every_push(fork_checkout, hook=ServerHook.UPDATE)
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert set(run.outcomes.values()) == {
+        BranchRestackOutcome.PUSH_REFUSED
+        if push_is_refused
+        else BranchRestackOutcome.RESTACKED
+    }
+    assert other.commit_at(reference="HEAD") == before
+    assert other.run("status", GitOption.PORCELAIN) == ""
+
+
+@pytest.mark.parametrize(
+    ("during", "push_is_refused"),
+    [
+        pytest.param(CheckoutHook.POST_COMMIT, False, id="rebase"),
+        pytest.param(ServerHook.PRE_RECEIVE, False, id="push"),
+        pytest.param(ServerHook.PRE_RECEIVE, True, id="refused push"),
+    ],
+)
+def test_a_branch_of_the_stack_moved_meanwhile_stays_where_it_was_put(
+    fork_checkout: ForkCheckout,
+    monkeypatch: pytest.MonkeyPatch,
+    during: ServerHook | CheckoutHook,
+    push_is_refused: bool,
+):
+    """
+    What somebody put there may be nowhere else.
+    """
+    listed = a_chain(fork_checkout)
+    theirs = fork_checkout.commit(name="their-file", content="theirs\n")
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+    fork_checkout.run_git(
+        "branch",
+        "--force",
+        StackBranch.ENGINE_DOCS,
+        f"{RemoteName.ORIGIN}/{StackBranch.ENGINE_DOCS}",
+    )
+    work_in_another_worktree(
+        monkeypatch,
+        fork_checkout,
+        during=during,
+        worktree=fork_checkout.project_root,
+        command=f"branch --force {StackBranch.ENGINE} {theirs}",
+    )
+    if push_is_refused:
+        refuse_every_push(fork_checkout, hook=ServerHook.UPDATE)
+
+    restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert fork_checkout.git.local_commit(branch=StackBranch.ENGINE) == theirs
+
+
+def test_a_branch_outside_the_stack_stays_where_it_is_where_git_is_set_to_move_it(
+    fork_checkout: ForkCheckout,
+):
+    """
+    With ``rebase.updateRefs`` git moves every branch on the commits it rebases.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.run_git("config", "rebase.updateRefs", "true")
     fork_checkout.run_git("branch", "outside", StackBranch.ENGINE)
     before = fork_checkout.git.commit_at(reference="outside")
     fork_checkout.commit_on(
@@ -660,9 +820,7 @@ def test_a_refused_push_publishes_nothing_and_leaves_the_local_branches_alone(
         branch: fork_checkout.git.local_commit(branch=branch)
         for branch in (StackBranch.ENGINE_UI, StackBranch.ENGINE_DOCS)
     }
-    hook = fork_checkout.fork_path / GitDirectory.HOOKS / ServerHook.PRE_RECEIVE
-    TextFile(path=hook).write(text=REJECTING_HOOK)
-    hook.chmod(FileMode.EXECUTABLE)
+    refuse_every_push(fork_checkout, hook=ServerHook.PRE_RECEIVE)
 
     run = restack(fork_checkout, listed, StackBranch.ENGINE)
 

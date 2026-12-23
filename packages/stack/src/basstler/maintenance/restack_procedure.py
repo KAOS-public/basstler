@@ -148,6 +148,8 @@ def _restack_branch(
         published = outcome.pushed_commit
         local = restacking.git.local_commit(branch=restacking.branch.name)
         if published is not None and local == local_before:
-            restacking.git.move_branch(branch=restacking.branch.name, commit=published)
+            restacking.git.move_branch(
+                branch=restacking.branch.name, reference=published
+            )
         return outcome
     raise RestackConcludedNothingError(branch=restacking.branch.name)
