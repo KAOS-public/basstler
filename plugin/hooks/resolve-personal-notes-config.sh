@@ -265,6 +265,22 @@ fetch_personal_notes_branch() {
   return 1
 }
 
+# commit_personal_notes <worktree> <message>: commits what is staged in a notes
+# branch worktree. The project's commit hooks do not run: the notes branch carries
+# none of the files they check.
+commit_personal_notes() {
+  git -C "$1" -c core.hooksPath=/dev/null commit --quiet -m "$2"
+}
+
+# push_notes_branch <worktree> <remote> <refspec>: pushes, showing what git says without
+# any credential in it, and returns git's own status.
+push_notes_branch() {
+  {
+    git -C "$1" push "$2" "$3" 2>&1 >&3 3>&- | text_without_credentials >&2
+    return "${PIPESTATUS[0]}"
+  } 3>&1
+}
+
 # report_no_notes_branch: says why fetch_personal_notes_branch just failed, and what to
 # do about it, on standard error. The branch is only said not to exist where every remote
 # tried answers that it has none; a remote name this clone does not configure has none.
@@ -286,22 +302,6 @@ report_no_notes_branch() {
   done
   echo "Branch '${NOTES_BRANCH}' doesn't exist yet (tried: ${ATTEMPTED_NOTES_REMOTES})." >&2
   echo "Run ./create-personal-notes-branch.sh first, then re-run this script." >&2
-}
-
-# commit_personal_notes <worktree> <message>: commits what is staged in a notes
-# branch worktree. The project's commit hooks do not run: the notes branch carries
-# none of the files they check.
-commit_personal_notes() {
-  git -C "$1" -c core.hooksPath=/dev/null commit --quiet -m "$2"
-}
-
-# push_notes_branch <worktree> <remote> <refspec>: pushes, showing what git says without
-# any credential in it, and returns git's own status.
-push_notes_branch() {
-  {
-    git -C "$1" push "$2" "$3" 2>&1 >&3 3>&- | text_without_credentials >&2
-    return "${PIPESTATUS[0]}"
-  } 3>&1
 }
 
 # default_branch_name: prints the repo's actual default branch name, with no
