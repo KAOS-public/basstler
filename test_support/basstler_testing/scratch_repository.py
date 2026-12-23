@@ -148,6 +148,11 @@ class GitHook(StrEnum):
     Runs before every commit, and aborts it when it fails.
     """
 
+    PRE_PUSH = "pre-push"
+    """
+    Runs before every push, and aborts it when it fails.
+    """
+
 
 class SetupPrerequisiteFile(StrEnum):
     """
@@ -245,6 +250,24 @@ def initialize_bare_repository(path: Path) -> Path:
         capture_output=True,
     )
     return path
+
+
+def write_scratch_git_settings(checkout: Path) -> None:
+    """
+    Give a repository :data:`SCRATCH_IDENTITY`, and turn off what a throwaway repository
+    has no use for.
+
+    :param checkout: The repository's working tree, already initialized.
+    """
+    # Written as text because a git run for each setting is slow on Windows. Signing would
+    # need a reachable signing service, and upkeep starts a program after every commit.
+    settings = TextFile(path=checkout / ".git" / "config")
+    settings.write(
+        text=f"{settings.read()}"
+        f"[user]\n\tname = {SCRATCH_IDENTITY.name}\n\temail = {SCRATCH_IDENTITY.email}\n"
+        "[commit]\n\tgpgsign = false\n"
+        "[maintenance]\n\tauto = false\n"
+    )
 
 
 @dataclass(kw_only=True)
@@ -354,11 +377,7 @@ class ScratchRepository(ScratchClone):
         repository.run_git(
             "init", "--quiet", f"--initial-branch={ScratchBranch.INITIAL}"
         )
-        repository.run_git("config", "user.name", SCRATCH_IDENTITY.name)
-        repository.run_git("config", "user.email", SCRATCH_IDENTITY.email)
-        # A throwaway repository has no reason to sign, and signing by default would make every
-        # commit here depend on a reachable signing service.
-        repository.run_git("config", "commit.gpgsign", "false")
+        write_scratch_git_settings(project_root)
         return repository
 
     def clear_local_git_identity(self) -> None:
@@ -444,14 +463,23 @@ class ScratchRepository(ScratchClone):
         Give the project a pre-commit hook that rejects every commit, as the project's own
         checks do on the notes branch, which carries none of the files they check.
         """
+        self.install_git_hook(
+            hook=GitHook.PRE_COMMIT, script=DatasetLocation.REJECTING_PRE_COMMIT_HOOK
+        )
+
+    def install_git_hook(self, *, hook: GitHook, script: Path) -> None:
+        """
+        Give the project a git hook.
+
+        :param hook: The hook git runs the script as.
+        :param script: The script to copy.
+        """
         hooks = (
             self.project_root
             / self.run_git("rev-parse", "--git-path", "hooks").stdout.strip()
         )
         hooks.mkdir(parents=True, exist_ok=True)
-        shutil.copy(
-            DatasetLocation.REJECTING_PRE_COMMIT_HOOK, hooks / GitHook.PRE_COMMIT
-        )
+        shutil.copy(script, hooks / hook)
 
     def install_stack_configuration(self, *, content: str) -> Path:
         """
@@ -551,34 +579,23 @@ class ScratchRepository(ScratchClone):
         """
         if not any(distributions(name=Distribution.META_PACKAGE)):
             raise IncompleteSuiteEnvironmentError(interpreter=Path(sys.executable))
-        interpreter = write_interpreter_wrapper(
-            Path(
-                self.configuration_value(
-                    variable_name=ConfigurationVariable.ENVIRONMENT_INTERPRETER
-                )
-            )
-        )
-        Path(
-            self.configuration_value(
-                variable_name=ConfigurationVariable.INSTALLED_SOURCE_FILE
-            )
-        ).write_text(
+        # Sourcing the configuration is slow on Windows, so one run answers all of it.
+        interpreter, source_file, digest_file, source, digest = (
             self.configuration_output(
-                command=ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE, **overrides
-            ),
-            encoding="utf-8",
+                command='printf "%s\\0"'
+                f' "${{{ConfigurationVariable.ENVIRONMENT_INTERPRETER}}}"'
+                f' "${{{ConfigurationVariable.INSTALLED_SOURCE_FILE}}}"'
+                f' "${{{ConfigurationVariable.INSTALLED_PLUGIN_DIGEST_FILE}}}"'
+                f" && {ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE}"
+                " && printf '\\0'"
+                f" && {ShellConfigurationFunction.PLUGIN_CONTENT_DIGEST}",
+                **overrides,
+            ).split("\0")
         )
-        Path(
-            self.configuration_value(
-                variable_name=ConfigurationVariable.INSTALLED_PLUGIN_DIGEST_FILE
-            )
-        ).write_text(
-            self.configuration_output(
-                command=ShellConfigurationFunction.PLUGIN_CONTENT_DIGEST
-            ),
-            encoding="utf-8",
-        )
-        return interpreter
+        interpreter_path = write_interpreter_wrapper(Path(interpreter))
+        TextFile(path=Path(source_file)).write(text=source)
+        TextFile(path=Path(digest_file)).write(text=digest)
+        return interpreter_path
 
     def write_setup_prerequisites(self) -> None:
         """
@@ -668,6 +685,21 @@ class ScratchRepository(ScratchClone):
         return self.hook_runner(
             script_path=self.plugin_root / PluginLocation.HOOKS.value.name / script_name
         ).run(*arguments, **{**self.layout_variables, **environment_overrides})
+
+    def run_save_twice_at_once(self, *, script_name: str) -> None:
+        """
+        Run a saving script whose push waits for a second run of the same script, as when
+        two sessions of one clone save at the same moment.
+
+        :param script_name: File name within the scratch layout's hooks directory.
+        """
+        self.install_git_hook(
+            hook=GitHook.PRE_PUSH, script=DatasetLocation.SECOND_SAVE_HOOK
+        )
+        script = self.plugin_root / PluginLocation.HOOKS.value.name / script_name
+        self.run_hook_script(
+            script_name=script_name, SECOND_SAVE_SCRIPT=script.as_posix()
+        )
 
     def write(self, *, relative_path: str | os.PathLike[str], content: str) -> Path:
         """
@@ -775,9 +807,7 @@ class ScratchRepository(ScratchClone):
         checkout = self.project_root.parent / "notes-update-checkout"
         DirectoryTree(root=checkout).remove()
         self.clone_notes_branch(destination=checkout)
-        self.run_git("config", "user.name", SCRATCH_IDENTITY.name, cwd=checkout)
-        self.run_git("config", "user.email", SCRATCH_IDENTITY.email, cwd=checkout)
-        self.run_git("config", "commit.gpgsign", "false", cwd=checkout)
+        write_scratch_git_settings(checkout)
 
         destination = checkout / relative_path
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -811,9 +841,7 @@ class ScratchRepository(ScratchClone):
             f"--initial-branch={ScratchBranch.PERSONAL_NOTES}",
             str(checkout),
         )
-        self.run_git("config", "user.name", SCRATCH_IDENTITY.name, cwd=checkout)
-        self.run_git("config", "user.email", SCRATCH_IDENTITY.email, cwd=checkout)
-        self.run_git("config", "commit.gpgsign", "false", cwd=checkout)
+        write_scratch_git_settings(checkout)
         for relative_path, content in files.items():
             destination = checkout / relative_path
             destination.parent.mkdir(parents=True, exist_ok=True)

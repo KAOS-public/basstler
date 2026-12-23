@@ -10,6 +10,7 @@ import pytest
 import shutil
 import subprocess
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 
 from basstler.git.commands import GitCommandRunner
@@ -32,6 +33,22 @@ The branch every stack in these tests ultimately targets.
 """
 
 # %% a real fork checkout to execute against
+
+
+class GitFileNamingRemotes(StrEnum):
+    """
+    The files of a clone's git directory that hold its remotes' addresses.
+    """
+
+    CONFIGURATION = "config"
+    """
+    The clone's configuration, naming each remote.
+    """
+
+    FETCHED_HEADS = "FETCH_HEAD"
+    """
+    What the last fetch brought, and from where.
+    """
 
 
 @dataclass(kw_only=True)
@@ -89,6 +106,35 @@ class ForkCheckout(ScratchClone):
         checkout.run_git("fetch", "--quiet", RemoteName.ORIGIN)
         checkout.run_git("fetch", "--quiet", RemoteName.UPSTREAM)
         return checkout
+
+    def copy_into(self, *, parent_directory: Path) -> ForkCheckout:
+        """
+        Copy the checkout with its two bare repositories, which the copy's remotes then
+        point at.
+
+        :param parent_directory: Where to put the copies, laid out as :meth:`create`
+            lays them out.
+        :return: The copy, whose clone git finds unchanged.
+        """
+        source_directory = self.project_root.parent
+        shutil.copytree(source_directory, parent_directory, dirs_exist_ok=True)
+        copy = ForkCheckout(
+            project_root=parent_directory
+            / self.project_root.relative_to(source_directory),
+            fork_path=parent_directory / self.fork_path.relative_to(source_directory),
+            upstream_path=parent_directory
+            / self.upstream_path.relative_to(source_directory),
+        )
+        for name in GitFileNamingRemotes:
+            file = TextFile(path=copy.project_root / ".git" / name)
+            file.write(
+                text=file.read().replace(
+                    source_directory.as_uri(), parent_directory.as_uri()
+                )
+            )
+        # The index records when and where each file was written, which copying changed.
+        copy.run_git("update-index", "--refresh")
+        return copy
 
     def name_the_upstream(self) -> None:
         """
