@@ -509,6 +509,17 @@ class DatasetLocation(PathEnumeration):
     A roadmap in the shape the limits accept, whose last entry wraps onto a second line.
     """
 
+    STACKED_CHANGES = DIRECTORY / "stacked-changes"
+    """
+    The files each of a few stacked branches writes, a directory for each branch.
+    """
+
+    PROVED_SUITES = DIRECTORY / "proved-suites"
+    """
+    A repository of three distributions: a test of one fails, and the suite of another
+    does not start.
+    """
+
     ROADMAP_WITH_DATED_SECTION = DIRECTORY / "roadmap-with-dated-section.md"
     """
     A roadmap a session appended a dated section to.

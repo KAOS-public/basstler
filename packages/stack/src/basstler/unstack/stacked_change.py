@@ -44,6 +44,13 @@ class StackedChange:
         """
         return self.pull_request.number
 
+    @property
+    def start(self) -> GitCommit:
+        """
+        The commit the bottom one of the stack starts from.
+        """
+        return (*self.below, self)[0].own_change.base_commit
+
 
 # %% all of them
 
@@ -97,26 +104,61 @@ class OpenStacks(HasGitCommandRunner):
     def change_of(self, *, pull_request: RestPullRequestSummary) -> StackedChange:
         """
         :param pull_request: One of :attr:`pull_requests`, whose bases form no circle.
-        :return: Its own change, with those below it.
+        :return: Its own change, with those below it as their branches are now.
         """
         parent = self.parent_of(pull_request=pull_request)
-        below: tuple[StackedChange, ...] = ()
-        start = self.default_branch.commit
-        if parent is not None:
-            lower = self.change_of(pull_request=parent)
-            below = (*lower.below, lower)
-            start = parent.head.commit
-        head = pull_request.head.commit
+        lower = None if parent is None else self.change_of(pull_request=parent)
         return StackedChange(
             pull_request=pull_request,
-            own_change=OwnChange(
-                git=self.git,
-                base_commit=GitCommit(
-                    object_hash=self.git.merge_base(first=start, second=head)
-                ),
-                head_commit=GitCommit(object_hash=head),
+            own_change=self.own_change_of(
+                pull_request=pull_request, head_commit=pull_request.head.commit
             ),
-            below=below,
+            below=() if lower is None else (*lower.below, lower),
+        )
+
+    def held_change_of(
+        self, *, pull_request: RestPullRequestSummary, head_commit: str
+    ) -> StackedChange:
+        """
+        :param pull_request: One of :attr:`pull_requests`, whose bases form no circle.
+        :param head_commit: A commit of its branch.
+        :return: Its own change up to that commit, with those below it as that commit
+            holds them, however their branches moved since.
+        """
+        own_change = self.own_change_of(
+            pull_request=pull_request, head_commit=head_commit
+        )
+        parent = self.parent_of(pull_request=pull_request)
+        lower = (
+            None
+            if parent is None
+            else self.held_change_of(
+                pull_request=parent, head_commit=own_change.base_commit.object_hash
+            )
+        )
+        return StackedChange(
+            pull_request=pull_request,
+            own_change=own_change,
+            below=() if lower is None else (*lower.below, lower),
+        )
+
+    def own_change_of(
+        self, *, pull_request: RestPullRequestSummary, head_commit: str
+    ) -> OwnChange:
+        """
+        :param pull_request: One of :attr:`pull_requests`.
+        :param head_commit: A commit of its branch.
+        :return: What the branch changes up to that commit since it left the branch it
+            is opened on.
+        """
+        parent = self.parent_of(pull_request=pull_request)
+        start = self.default_branch if parent is None else parent.head
+        return OwnChange(
+            git=self.git,
+            base_commit=GitCommit(
+                object_hash=self.git.merge_base(first=start.commit, second=head_commit)
+            ),
+            head_commit=GitCommit(object_hash=head_commit),
         )
 
     def parent_of(

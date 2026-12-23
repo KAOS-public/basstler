@@ -175,9 +175,7 @@ class PythonUses:
         :param name: A name read or bound in the module.
         :return: It as the module's.
         """
-        return Use(
-            kind=UseKind.MODULE_NAME, owner=self.module_name, identifier=name
-        )
+        return Use(kind=UseKind.MODULE_NAME, owner=self.module_name, identifier=name)
 
     @staticmethod
     def names_bound_by(*, node: ast.AST) -> tuple[str, ...]:
@@ -294,9 +292,7 @@ class PythonUses:
             case ast.Call(func=function, keywords=keywords):
                 called = self.last_name(node=function)
                 return tuple(
-                    Use(
-                        kind=UseKind.MEMBER, owner=called, identifier=keyword.arg
-                    )
+                    Use(kind=UseKind.MEMBER, owner=called, identifier=keyword.arg)
                     for keyword in keywords
                     if keyword.arg is not None and called is not None
                 )

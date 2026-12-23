@@ -1,0 +1,6 @@
+from __future__ import annotations
+
+
+class Lamp:
+    def light(self) -> None:
+        self.is_lit = True

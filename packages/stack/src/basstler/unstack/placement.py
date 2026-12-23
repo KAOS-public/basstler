@@ -5,7 +5,7 @@ smallest set of those it needs.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from functools import cached_property
 from pathlib import PurePosixPath
 
@@ -219,7 +219,9 @@ class NeededSetSearch:
             conflict are added until it stands or none is left, then each that changes
             nothing is dropped again.
         """
-        alone = Placement(change=change, kept=(), target=self.target, reader=self.reader)
+        alone = Placement(
+            change=change, kept=(), target=self.target, reader=self.reader
+        )
         placement = alone
         while not placement.stands and (added := self.helpers_of(placement=placement)):
             kept = {one.number for one in (*placement.kept, *added)}
@@ -242,9 +244,7 @@ class NeededSetSearch:
         """
         conflict = placement.conflict
         conflicting = conflict.change if conflict else placement.change
-        candidates = [
-            one for one in conflicting.below if one not in placement.kept
-        ]
+        candidates = [one for one in conflicting.below if one not in placement.kept]
         if conflict:
             return tuple(
                 one
