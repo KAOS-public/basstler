@@ -1,0 +1,89 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 71632,
+  "total_cost_usd": 0.1197271,
+  "usage": {
+   "input_tokens": 14,
+   "cache_creation_input_tokens": 18711,
+   "cache_read_input_tokens": 113951,
+   "output_tokens": 3346,
+   "output_tokens_details": {
+    "thinking_tokens": 774
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 18711,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 226,
+     "cache_read_input_tokens": 24721,
+     "cache_creation_input_tokens": 744,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 744
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "I fixed a real bug: the rules were still named after their functions (e.g. `_crz_phase_gradient_decomp`), so the new name tests failed; all three now set `name=` explicitly.\nI also simplified the copy-pasted tests, added the missing RZ name test and added a changelog entry; edits are uncommitted.\nPhase gradient tests: 85 pass, and 5 `test_integration_multi_wire` cases hit a `RecursionError` at setup, as they also do without your change.\n`black` is clean; `pylint` and `isort` aren't installed and I didn't run `tach`.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; git show HEAD; git status; ls; cat AGENTS.md CLAUDE.md 2>/dev/null | head -80"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; grep -rnE \"_decomp_fn|def make_\\w*phase_grad\\w*|phase_gradient_decomp\\b\" pennylane tests doc --include=*.py --include=*.md | head -30\ngrep -n \"def name\" -B5 -A15 pennylane/decomposition/decomposition_rule.py\nhead -70 doc/releases/changelog-dev.md; grep -n \"^<h3>\\|phase.gradient\\|PhaseGrad\" -i doc/releases/changelog-dev.md\ncat tests/transforms/decompositions/test_rz_phase_gradient.py | sed -n 14,100p"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; grep -rn \"\\bname\\b\" pennylane/decomposition/decomposition_rule.py | head -30; sed -n 1426,1445p doc/releases/changelog-dev.md; sed -n 1590,1605p doc/releases/changelog-dev.md"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; sed -n 325,385p pennylane/decomposition/decomposition_rule.py; python -m pytest tests/transforms/decompositions/test_{crz,rz,select_pauli_rot}_phase_gradient.py -q 2>&1 | tail -20"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; python - <<'E'\nimport re\nD=\"pennylane/transforms/decompositions/\"\ndef sub(p,a,b):\n    s=open(p).read(); assert a in s,(p,a); open(p,\"w\").write(s.replace(a,b,1))\nsub(D+\"crz_phase_gradient.py\",'register_resources(_resource_fn, exact=False)','register_resources(_resource_fn, exact=False, name=\"crz_phase_gradient\")')\nsub(D+\"rz_phase_gradient.py\",'register_resources(_resource_fn, exact=False)','register_resources(_resource_fn, exact=False, name=\"rz_phase_gradient\")')\nsub(D+\"select_pauli_rot_phase_gradient.py\",'register_resources(_resource_fn)','register_resources(_resource_fn, name=\"select_pauli_rot_phase_gradient\")')\n\np=\"tests/transforms/decompositions/test_select_pauli_rot_phase_gradient.py\"\ns=open(p).read()\na=s.index('@pytest.mark.usefixtures(\"enable_and_disable_capture\")\\ndef test_decomp_has_a_name')\nb=s.index('@pytest.mark.parametrize(\"prec\"',a)\ns=s[:a]+'''def test_decomp_has_name():\n    \"\"\"Test that the decomposition rule has the expected name.\"\"\"\n    rule = make_selectpaulirot_to_phase_gradient_decomp([0, 1], [2, 3], [4])\n    assert rule.name == \"select_pauli_rot_phase_gradient\"\n\n\n'''+s[b:]\nopen(p,\"w\").write(s)\n\np=\"tests/transforms/decompositions/test_crz_phase_gradient.py\"\ns=open(p).read()\na=s.index('@pytest.mark.usefixtures(\"enable_graph_decomposition\")\\ndef test_decomp_has_name')\nb=s.index('@pytest.mark.usefixtures',a+10)\ns=s[:a]+'''def test_decomp_has_name():\n    \"\"\"Test that the decomposition rule has the expected name.\"\"\"\n    rule = make_crz_to_phase_gradient_decomp([0, 1], [2, 3], [4])\n    assert rule.name == \"crz_phase_gradient\"\n\n\n'''+s[b:]\nopen(p,\"w\").write(s)\nsub(\"tests/transforms/decompositions/test_rz_phase_gradient.py\",'@pytest.mark.usefixtures(\"enable_and_disable_capture\")\\<address>.parametrize(\"p\", [2, 3, 4])\\ndef test_valid_decomp','''def test_decomp_has_name():\n    \"\"\"Test that the decomposition rule has the expected name.\"\"\"\n    rule = make_rz_to_phase_gradient_decomp([0, 1], [2, 3], [4])\n    assert rule.name == \"rz_phase_gradient\"\n\n\<address>.usefixtures(\"enable_and_disable_capture\")\<address>.parametrize(\"p\", [2, 3, 4])\ndef test_valid_decomp''')\nsub(\"doc/releases/changelog-dev.md\",'\\n<h3>Contributors \u270d\ufe0f</h3>','''* The decomposition rules created by the phase gradient decomposition rule factories are now named\n  ``\"rz_phase_gradient\"``, ``\"crz_phase_gradient\"`` and ``\"select_pauli_rot_phase_gradient\"``,\n  instead of all sharing the name ``\"_decomp_fn\"``.\n  [(#10130)](https://github.com/PennyLaneAI/pennylane/pull/10130)\n\n<h3>Contributors \u270d\ufe0f</h3>''')\nE\nF=\"pennylane/transforms/decompositions/*phase_gradient.py\"; T=\"tests/transforms/decompositions/test_*phase_gradient.py\"\nblack --config pyproject.toml $F $T; isort --settings-path pyproject.toml $F $T\npylint -rn -sn --persistent=n --rcfile=.pylintrc $F; pylint -rn -sn --persistent=n --rcfile=tests/.pylintrc $T\npython -m pytest $T -q 2>&1 | grep -E \"^E |passed|FAILED|ERROR\" | head -30; git diff --stat"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; d=$(mktemp -d); git archive HEAD~1 | tar x -C $d; cd $d; python -c \"import pennylane,sys;print(pennylane.__file__)\"; python -m pytest tests/transforms/decompositions/test_*phase_gradient.py -q -p no:cacheprovider 2>&1 | tail -8; python -m pylint --version; python -m isort --version | head -3; command -v tach"
+   }
+  }
+ ],
+ "seconds": 72.4,
+ "case": "pennylane-10130",
+ "arm": "R",
+ "edits": "diff --git a/doc/releases/changelog-dev.md b/doc/releases/changelog-dev.md\nindex 3991926..62834af 100644\n--- a/doc/releases/changelog-dev.md\n+++ b/doc/releases/changelog-dev.md\n@@ -1599,6 +1599,10 @@\n \n * Various decomposition rules are updated so that they accept positionally passed arguments.\n   [(#10088)](https://github.com/PennyLaneAI/pennylane/pull/10088)\n+* The decomposition rules created by the phase gradient decomposition rule factories are now named\n+  ``\"rz_phase_gradient\"``, ``\"crz_phase_gradient\"`` and ``\"select_pauli_rot_phase_gradient\"``,\n+  instead of all sharing the name ``\"_decomp_fn\"``.\n+  [(#10130)](https://github.com/PennyLaneAI/pennylane/pull/10130)\n \n <h3>Contributors \u270d\ufe0f</h3>\n \ndiff --git a/pennylane/transforms/decompositions/crz_phase_gradient.py b/pennylane/transforms/decompositions/crz_phase_gradient.py\nindex b6f6f86..4c8b091 100644\n--- a/pennylane/transforms/decompositions/crz_phase_gradient.py\n+++ b/pennylane/transforms/decompositions/crz_phase_gradient.py\n@@ -126,7 +126,7 @@ def make_crz_to_phase_gradient_decomp(angle_wires, phase_grad_wires, work_wires)\n         change_basis_rep = ChangeOpBasis2(compute_op, target_op, uncompute_op)\n         return {change_basis_rep: 1}\n \n-    @qp.register_resources(_resource_fn, exact=False)\n+    @qp.register_resources(_resource_fn, exact=False, name=\"crz_phase_gradient\")\n     def _crz_phase_gradient_decomp(phi, wires):\n         precision = len(angle_wires)\n         binary_int = qp.math.binary_decimals(phi, precision, unit=4 * np.pi)\ndiff --git a/pennylane/transforms/decompositions/rz_phase_gradient.py b/pennylane/transforms/decompositions/rz_phase_gradient.py\nindex 4386634..933904f 100644\n--- a/pennylane/transforms/decompositions/rz_phase_gradient.py\n+++ b/pennylane/transforms/decompositions/rz_phase_gradient.py\n@@ -135,7 +135,7 @@ def make_rz_to_phase_gradient_decomp(angle_wires, phase_grad_wires, work_wires):\n         return {change_basis_rep: 1, qp.GlobalPhase: 1}\n \n     # MultiX only emits a gate per set bit, so the gate count depends on the concrete angle.\n-    @qp.register_resources(_resource_fn, exact=False)\n+    @qp.register_resources(_resource_fn, exact=False, name=\"rz_phase_gradient\")\n     def _rz_phase_gradient_decomp(phi, wires):\n         qp.GlobalPhase(phi / 2)\n         _rz_phase_gradient(phi, wires, angle_wires, phase_grad_wires, work_wires)\ndiff --git a/pennylane/transforms/decompositions/select_pauli_rot_phase_gradient.py b/pennylane/transforms/decompositions/select_pauli_rot_phase_gradient.py\nindex 90b6214..a164888 100644\n--- a/pennylane/transforms/decompositions/select_pauli_rot_phase_gradient.py\n+++ b/pennylane/transforms/decompositions/select_pauli_rot_phase_gradient.py\n@@ -240,7 +240,7 @@ def make_selectpaulirot_to_phase_gradient_decomp(angle_wires, phase_grad_wires,\n         resources = {change_basis_rep_basis_adapted: 1}\n         return resources\n \n-    @qp.register_resources(_resource_fn)\n+    @qp.register_resources(_resource_fn, name=\"select_pauli_rot_phase_gradient\")\n     def _select_pauli_rot_phase_gradient_decomp(angles, control_wires, target_wire, rot_axis, **_):\n         if len(control_wires) == 0:\n             match rot_axis:\ndiff --git a/tests/transforms/decompositions/test_crz_phase_gradient.py b/tests/transforms/decompositions/test_crz_phase_gradient.py\nindex 835b4af..5d2b83d 100644\n--- a/tests/transforms/decompositions/test_crz_phase_gradient.py\n+++ b/tests/transforms/decompositions/test_crz_phase_gradient.py\n@@ -66,22 +66,10 @@ def test_valid_decomp(p):\n     _test_decomposition_rule(op, custom_decomp, skip_decomp_matrix_check=True)\n \n \n-@pytest.mark.usefixtures(\"enable_graph_decomposition\")\n def test_decomp_has_name():\n-    \"\"\"Ensures the decomp rule has a name property.\"\"\"\n-    p = 2\n-    angle_wires = qp.wires.Wires([f\"aux_{i}\" for i in range(p)])\n-    phase_grad_wires = qp.wires.Wires([f\"qft_{i}\" for i in range(p)])\n-    work_wires = qp.wires.Wires([f\"work_{i}\" for i in range(p - 1)])\n-\n-    kwargs = {\n-        \"angle_wires\": angle_wires,\n-        \"phase_grad_wires\": phase_grad_wires,\n-        \"work_wires\": work_wires,\n-    }\n-\n-    custom_decomp = make_crz_to_phase_gradient_decomp(**kwargs)\n-    assert custom_decomp.name == \"crz_phase_gradient\"\n+    \"\"\"Test that the decomposition rule has the expected name.\"\"\"\n+    rule = make_crz_to_phase_gradient_decomp([0, 1], [2, 3], [4])\n+    assert rule.name == \"crz_phase_gradient\"\n \n \n @pytest.mark.usefixtures(\"enable_graph_decomposition\")\ndiff --git a/tests/transforms/decompositions/test_rz_phase_gradient.py b/tests/transforms/decompositions/test_rz_phase_gradient.py\nindex 10cd0d3..6b338a4 100644\n--- a/tests/transforms/decompositions/test_rz_phase_gradient.py\n+++ b/tests/transforms/decompositions/test_rz_phase_gradient.py\n@@ -67,6 +67,12 @@ def test_validate_phase_gradient_wires(n_angle_wires, n_phase_grad_wires, n_work\n         _ = validate_phase_gradient_wires(angle_wires, phase_grad_wires, work_wires)\n \n \n+def test_decomp_has_name():\n+    \"\"\"Test that the decomposition rule has the expected name.\"\"\"\n+    rule = make_rz_to_phase_gradient_decomp([0, 1], [2, 3], [4])\n+    assert rule.name == \"rz_phase_gradient\"\n+\n+\n @pytest.mark.usefixtures(\"enable_and_disable_capture\")\n @pytest.mark.parametrize(\"p\", [2, 3, 4])\n def test_valid_decomp(p):\ndiff --git a/tests/transforms/decompositions/test_select_pauli_rot_phase_gradient.py b/tests/transforms/decompositions/test_select_pauli_rot_phase_gradient.py\nindex 2cce937..80ca42b 100644\n--- a/tests/transforms/decompositions/test_select_pauli_rot_phase_gradient.py\n+++ b/tests/transforms/decompositions/test_select_pauli_rot_phase_gradient.py\n@@ -48,25 +48,10 @@ def test_wires_error_decomp_fun():\n         rule(angles, control_wires, target_wire, \"X\")\n \n \n-@pytest.mark.usefixtures(\"enable_and_disable_capture\")\n-def test_decomp_has_a_name():\n-    \"\"\"Test that the decomposition rule from make_selectpaulirot_to_phase_gradient_decomp works as expected\n-    as a fixed decomposition and yields the correct resources\"\"\"\n-    num_controls = 1\n-    prec = 2\n-\n-    # If precision is very low, the number of control wires of the multiplexer dictate the\n-    # required number of work wires.\n-    num_work_wires = max(prec, num_controls + 1) - 1\n-\n-    angle_wires = qp.wires.Wires([f\"aux_{i}\" for i in range(prec)])\n-    phase_grad_wires = qp.wires.Wires([f\"qft_{i}\" for i in range(prec)])\n-    work_wires = qp.wires.Wires([f\"work_{i}\" for i in range(num_work_wires)])\n-\n-    custom_decomp = make_selectpaulirot_to_phase_gradient_decomp(\n-        angle_wires, phase_grad_wires, work_wires\n-    )\n-    assert custom_decomp.name == \"select_pauli_rot_phase_gradient\"\n+def test_decomp_has_name():\n+    \"\"\"Test that the decomposition rule has the expected name.\"\"\"\n+    rule = make_selectpaulirot_to_phase_gradient_decomp([0, 1], [2, 3], [4])\n+    assert rule.name == \"select_pauli_rot_phase_gradient\"\n \n \n @pytest.mark.parametrize(\"prec\", [2, 3, 5])\n"
+}
