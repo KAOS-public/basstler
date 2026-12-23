@@ -234,6 +234,20 @@ class DefinitionMoveFromMovedModuleSample(SampleTrees):
         return "definition-move-from-moved-module"
 
 
+class SubclassSubstitutionSample(SampleTrees):
+    """
+    A pull request moving a property of a class down into a new subclass, one caller
+    switching to the subclass and another keeping the class.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "subclass-substitution"
+
+
 # %% the base branch merged after a review
 
 

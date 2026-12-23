@@ -6,15 +6,16 @@ file does or says, otherwise in need of review.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
+from functools import cached_property
 
 from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
 from basstler.review_triage.commit_tree import PythonFileName
 from basstler.review_triage.moved_definitions import MovedDefinitions
 from basstler.review_triage.python_source import PythonSource
-from basstler.review_triage.renames import RenameMap
+from basstler.review_triage.renames import RenameDecisions, RenameMap
 from basstler.review_triage.rules import TriageRule
 from basstler.locations import FileSuffix
 
@@ -84,6 +85,12 @@ class MechanicalChange(ChangeKind):
     Definitions another module now holds were removed, with their section headers.
     """
 
+    SUBCLASS_SUBSTITUTED = "class replaced by subclass"
+    """
+    A class was replaced by a subclass the pull request adds, holding only members
+    moved down from the class unchanged.
+    """
+
     MODULE_DOCUMENTATION = "module documentation"
     """
     The documentation at the top of a module changed, which the module documentation
@@ -147,10 +154,31 @@ class JudgmentContext:
     The definitions the pull request moves between modules.
     """
 
+    substitutions: RenameMap = RenameMap()
+    """
+    Classes a file may replace by a subclass the pull request adds, as renames.
+    """
+
     rules: frozenset[TriageRule] = frozenset()
     """
     The opt-in rules in force.
     """
+
+    @cached_property
+    def substituted(self) -> JudgmentContext:
+        """
+        This context with :attr:`substitutions` applied as renames.
+        """
+        return replace(
+            self,
+            renames=RenameMap.from_decisions(
+                decisions=[
+                    RenameDecisions(accepted=self.renames.renames),
+                    RenameDecisions(accepted=self.substitutions.renames),
+                ]
+            ),
+            substitutions=RenameMap(),
+        )
 
 
 class FileJudgment(ABC):
@@ -459,4 +487,17 @@ class FileTriager:
         )
         if judgment is None:
             return None
-        return judgment.changes(change=change, context=self.context)
+        kinds = judgment.changes(change=change, context=self.context)
+        substituted_class = self.context.substitutions.word_pattern
+        if (
+            kinds is not None
+            or substituted_class is None
+            or not substituted_class.search(change.base_text or "")
+        ):
+            return kinds
+        substituted = judgment.changes(change=change, context=self.context.substituted)
+        if substituted is None:
+            return None
+        return substituted - {MechanicalChange.RENAME} | {
+            MechanicalChange.SUBCLASS_SUBSTITUTED
+        }
