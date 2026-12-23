@@ -14,6 +14,24 @@
 | N against P | 5 | 0 | 1 | 0.0625 | 0.0625 |
 | P against A | 1 | 2 | 3 | 1 | 0.75 |
 
+With the first verdicts, where a message on the other output is one more mistake:
+
+| mistakes by cause | A | N | P |
+|---|---|---|---|
+| layout | 3 | 0 | 3 |
+| notes | 2 | 0 | 2 |
+| query | 3 | 0 | 2 |
+| shifts | 3 | 1 | 5 |
+| spans | 0 | 0 | 0 |
+| stock | 1 | 0 | 2 |
+| mean of the programs | 2.00 | 0.17 | 2.33 |
+
+| against | fewer mistakes | more | equal | sign test p | permutation p |
+|---|---|---|---|---|---|
+| N against A | 5 | 0 | 1 | 0.0625 | 0.0625 |
+| N against P | 5 | 0 | 1 | 0.0625 | 0.0625 |
+| P against A | 1 | 2 | 3 | 1 | 0.75 |
+
 | mean per run | A | N | P |
 |---|---|---|---|
 | failing tests, % | 3.08 | 0 | 3.56 |

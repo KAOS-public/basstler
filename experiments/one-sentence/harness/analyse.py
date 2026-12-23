@@ -79,13 +79,14 @@ def main():
     runs = sorted(p for n in ROUNDS for p in (RESULTS / f"round-{n}").iterdir())
     found = causes()
     projects = sorted({r.name.split("-")[0] for r in runs})
-    counted, facts = defaultdict(list), defaultdict(lambda: defaultdict(list))
+    counted, other_output, facts = defaultdict(list), defaultdict(list), defaultdict(lambda: defaultdict(list))
     for run in runs:
         project, arm, _ = run.name.split("-")
         counted[project, arm].append(len(found[run.name][0]))
         steps = [json.loads((run / "record" / f"step-{s:02d}.json").read_text()) for s in range(1, 21)]
         final = rows(run, "step-20-either-output.jsonl")
         first = rows(run, "step-20-scenarios.jsonl")
+        other_output[project, arm].append(int(any(new["passed"] and not old["passed"] for new, old in zip(final, first))))
         values = {"failing tests, %": 100 * mean(not r["passed"] for r in final), "failing tests as first judged, %": 100 * mean(not r["passed"] for r in first),
                   "places with two readings": len(found[run.name][1]),
                   "dollars": sum((s["dollars"] or 0) + s["dollars_of_lost_attempts"] for s in steps), "output tokens, thousands": sum(s["output_tokens"] or 0 for s in steps) / 1000,
@@ -101,6 +102,16 @@ def main():
     for left, right in PAIRS:
         less, more, equal, p = sign_test([mean(counted[x, left]) - mean(counted[x, right]) for x in projects])
         print(f"| {left} against {right} | {less} | {more} | {equal} | {p:.4g} | {permutation(counted, left, right):.4g} |")
+    print("\nWith the first verdicts, where a message on the other output is one more mistake:\n")
+    first = {k: [c + o for c, o in zip(v, other_output[k])] for k, v in counted.items()}
+    print("| mistakes by cause | " + " | ".join(ARMS) + " |\n|---|---|---|---|")
+    for project in projects:
+        print(f"| {project} | " + " | ".join(", ".join(map(str, first[project, arm])) for arm in ARMS) + " |")
+    print("| mean of the programs | " + " | ".join(f"{mean(mean(first[p, arm]) for p in projects):.2f}" for arm in ARMS) + " |")
+    print("\n| against | fewer mistakes | more | equal | sign test p | permutation p |\n|---|---|---|---|---|---|")
+    for left, right in PAIRS:
+        less, more, equal, p = sign_test([mean(first[x, left]) - mean(first[x, right]) for x in projects])
+        print(f"| {left} against {right} | {less} | {more} | {equal} | {p:.4g} | {permutation(first, left, right):.4g} |")
     print("\n| mean per run | " + " | ".join(ARMS) + " |\n|---|---|---|---|")
     for name, by_arm in facts.items():
         print(f"| {name} | " + " | ".join(f"{mean(by_arm[arm]):.3g}" for arm in ARMS) + " |")
