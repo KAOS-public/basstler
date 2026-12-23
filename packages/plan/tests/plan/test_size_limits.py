@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from basstler.exit_codes import SizeLimitExitCode
-from basstler.plan.dependencies import ItemReference
+from basstler.plan.dependencies import ItemReference, PlanReference
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
 from basstler.plan.size_limits import (
     DocumentLocation,
@@ -318,6 +318,49 @@ def test_staging_a_finished_plan_drops_every_dependency_on_it(tmp_path):
         roadmap=DatasetLocation.ROADMAP_OF_STANDING_RULES,
     ).stage(destination=destination)
     assert dependencies_saved_in(dependent_directory) == []
+
+
+def test_staging_a_finished_plan_drops_a_dependency_on_it_as_a_whole(tmp_path):
+    """
+    A plan waiting for every item of the finished one no longer waits for it.
+    """
+    plan = PlanManifest.from_file(path=DatasetLocation.PLAN_ALL_LANDED)
+    destination = PlanFiles(
+        manifest=tmp_path / plan.identifier / PlanDocument.MANIFEST,
+        roadmap=tmp_path / plan.identifier / PlanDocument.ROADMAP,
+    )
+    dependent_directory = tmp_path / "dependent-plan"
+    plan_depending_on(
+        dependent_directory, [PlanReference(plan_id=plan.identifier).text]
+    )
+
+    PlanFiles(
+        manifest=DatasetLocation.PLAN_ALL_LANDED,
+        roadmap=DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    ).stage(destination=destination)
+
+    assert dependencies_saved_in(dependent_directory) == []
+
+
+def test_staging_an_unfinished_plan_keeps_a_dependency_on_it_as_a_whole(tmp_path):
+    """
+    A plan waiting for every item of another goes on waiting while one is open.
+    """
+    plan = LandedItemsPlan.read()
+    destination = PlanFiles(
+        manifest=tmp_path / plan.manifest.identifier / PlanDocument.MANIFEST,
+        roadmap=tmp_path / plan.manifest.identifier / PlanDocument.ROADMAP,
+    )
+    dependent_directory = tmp_path / "dependent-plan"
+    dependencies = [PlanReference(plan_id=plan.manifest.identifier).text]
+    plan_depending_on(dependent_directory, dependencies)
+
+    PlanFiles(
+        manifest=DatasetLocation.PLAN_WITH_LANDED_ITEMS,
+        roadmap=DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    ).stage(destination=destination)
+
+    assert dependencies_saved_in(dependent_directory) == dependencies
 
 
 def test_staging_saves_an_edit_to_another_item_when_an_unchanged_item_is_over_its_limit(

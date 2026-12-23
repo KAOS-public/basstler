@@ -203,7 +203,7 @@ class MergeableState(StrEnum):
     The values GitHub reports as a pull request's ``mergeable_state``.
 
     Only :attr:`DIRTY` means a branch genuinely conflicts with its base; every other one
-    means there are no conflicts, whatever else may be true of it.
+    but :attr:`UNKNOWN` means there are no conflicts, whatever else may be true of it.
     """
 
     DIRTY = "dirty"

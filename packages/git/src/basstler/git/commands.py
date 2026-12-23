@@ -13,7 +13,7 @@ import signal
 import subprocess
 import tempfile
 from collections.abc import Collection, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import timedelta
 from enum import IntEnum, StrEnum
 from pathlib import Path, PurePath, PurePosixPath
@@ -52,7 +52,8 @@ class GitOutputMarker(StrEnum):
     PATH_TERMINATOR = "\0"
     """
     Ends each path git lists under
-    :attr:`basstler.git.command_options.GitOption.NUL_TERMINATED`.
+    :attr:`basstler.git.command_options.GitOption.NUL_TERMINATED`, and each file name
+    ``git grep`` prints under :attr:`basstler.git.command_options.GitOption.NUL_AFTER_FILE_NAME`.
     """
 
     UNCOUNTED_LINES = "-"
@@ -96,6 +97,27 @@ class RemoteSubcommand(StrEnum):
     PUSH = "push"
     """
     Publishes references to a remote.
+    """
+
+
+class AddressSeparator(StrEnum):
+    """
+    What only a remote's URL or path holds, never the plain name of one.
+    """
+
+    HOST_OR_DRIVE = ":"
+    """
+    Ends a URL's scheme, an SSH address's host or a Windows drive.
+    """
+
+    DIRECTORY = "/"
+    """
+    Separates the parts of a path.
+    """
+
+    WINDOWS_DIRECTORY = "\\"
+    """
+    :attr:`DIRECTORY` as Windows writes it.
     """
 
 
@@ -500,6 +522,16 @@ class GitCommandRunner:
         read = self.attempt("config", GitOption.GET, f"remote.{remote}.url")
         return read.output if read.succeeded else None
 
+    def is_unknown_remote_name(self, *, remote: str) -> bool:
+        """
+        :param remote: A remote's name, URL or path.
+        :return: Whether it is a name, and of no remote the clone configures.
+        """
+        return (
+            not any(separator in remote for separator in AddressSeparator)
+            and self.configured_remote_url(remote=remote) is None
+        )
+
     def commit_or_none(self, *, reference: str) -> str | None:
         """:param reference: A ref that may not exist.
         :return: The commit it names, or ``None`` if it does not exist."""
@@ -570,11 +602,16 @@ class GitCommandRunner:
             GitOption.FULL_TREE,
             GitOption.RECURSIVE,
             GitOption.NAME_ONLY,
+            GitOption.NUL_TERMINATED,
             commit,
             GitOption.END_OF_OPTIONS,
             *(PurePath(path).as_posix() for path in paths),
         )
-        return tuple(PurePosixPath(path) for path in listed.splitlines())
+        return tuple(
+            PurePosixPath(path)
+            for path in listed.split(GitOutputMarker.PATH_TERMINATOR)
+            if path
+        )
 
     def commit_files(
         self,
@@ -732,6 +769,43 @@ class GitCommandRunner:
         """:return: The branch whose content a push would move."""
         return self.run("branch", GitOption.SHOW_CURRENT)
 
+    def worktree_holding(self, *, branch: str) -> Path | None:
+        """
+        :param branch: A branch name.
+        :return: The directory of the worktree, this checkout included, that has the
+            branch checked out, ``None`` when none that is still there has.
+        """
+        for worktree in self.run("worktree", "list", GitOption.PORCELAIN).split("\n\n"):
+            location, *attributes = worktree.splitlines()
+            directory = Path(location.removeprefix("worktree "))
+            if f"branch refs/heads/{branch}" in attributes and self.is_worktree(
+                directory=directory
+            ):
+                return directory
+        return None
+
+    def is_worktree(self, *, directory: Path) -> bool:
+        """
+        :param directory: A directory git lists as a worktree.
+        :return: Whether git commands run in it work on it, rather than on a checkout
+            around it or another repository, as they do once its link to this one is
+            gone.
+        """
+        if not directory.is_dir():
+            return False
+        found = replace(self, working_directory=directory).attempt(
+            "rev-parse",
+            GitOption.ABSOLUTE_PATHS,
+            GitOption.TOP_LEVEL,
+            GitOption.COMMON_GIT_DIRECTORY,
+        )
+        common_directory = self.run(
+            "rev-parse", GitOption.ABSOLUTE_PATHS, GitOption.COMMON_GIT_DIRECTORY
+        )
+        return found.succeeded and [
+            Path(line).resolve() for line in found.output.splitlines()
+        ] == [directory.resolve(), Path(common_directory).resolve()]
+
     def merge(self, *, reference: str, message: str) -> GitCommandResult:
         """:param reference: The reference to merge in.
         :param message: The merge commit's message.
@@ -862,8 +936,8 @@ class TransientGitSetting:
 
 class CommitTrailer(StrEnum):
     """
-    The trailer keys basstler writes into the commits it makes, and later recognises
-    those commits by.
+    The trailer keys basstler recognises commits by, most of which it writes into the
+    commits it makes itself.
     """
 
     RESTACKED_PARENT = "Restacked-parent"
@@ -880,6 +954,11 @@ class CommitTrailer(StrEnum):
     """
     The identifier of the upstream-reviews request whose branch the commit is on,
     marking the branch as basstler's own rather than one a person made.
+    """
+
+    CODE_MODIFICATION_PLAN = "Code-Modification-Plan"
+    """
+    Names a code modification plan the commit applied, so review triage can replay it.
     """
 
 

@@ -1,6 +1,6 @@
 """
-Allow a cloud session to attach the user's own plan repositories without a prompt: the hook
-Claude Code runs before ``add_repo``, which says nothing for any other repository.
+Allow a cloud session to attach the user's own plan repositories without a prompt: the
+hook Claude Code runs before ``add_repo``, which says nothing for any other repository.
 
 Usage:
     "${BASSTLER_PYTHON}" -m basstler.plan_site.attach_approval < <hook input>
@@ -12,12 +12,9 @@ import json
 import os
 import sys
 from dataclasses import dataclass
-from enum import StrEnum
 from pathlib import Path
-from typing import Annotated
 
 from cyclopts import App
-from pydantic import Field
 
 from basstler.exit_codes import StackExitCode
 from basstler.github.repository import Repository
@@ -26,20 +23,9 @@ from basstler.json_model import ValidatedJSONModel
 from basstler.locations import ClaudeCodeVariable
 from basstler.personal_notes.access import NotesRepositoryAccess
 from basstler.plan_site.build_start import recorded_site
-from basstler.playbook.plugin import HookEvent
+from basstler.playbook.tool_call import ToolCallAnswer
 
-# %% what Claude Code sends and expects
-
-
-class PermissionDecision(StrEnum):
-    """
-    What a hook decides about a tool call.
-    """
-
-    ALLOW = "allow"
-    """
-    Run the tool without asking.
-    """
+# %% what Claude Code sends
 
 
 class AttachArguments(ValidatedJSONModel):
@@ -81,40 +67,6 @@ class ToolCall(ValidatedJSONModel):
     """
 
 
-class AllowedAttach(ValidatedJSONModel):
-    """
-    The part of a hook's answer that decides the tool call.
-    """
-
-    reason: Annotated[str, Field(alias="permissionDecisionReason")]
-    """
-    Why the call is allowed, shown to the user.
-    """
-
-    event: Annotated[HookEvent, Field(alias="hookEventName")] = HookEvent.PRE_TOOL_USE
-    """
-    The event the answer is for.
-    """
-
-    decision: Annotated[PermissionDecision, Field(alias="permissionDecision")] = (
-        PermissionDecision.ALLOW
-    )
-    """
-    What is decided.
-    """
-
-
-class AttachAnswer(ValidatedJSONModel):
-    """
-    What the hook prints to allow an attach.
-    """
-
-    allowed: Annotated[AllowedAttach, Field(alias="hookSpecificOutput")]
-    """
-    The decision, under the key Claude Code reads it from.
-    """
-
-
 # %% the repositories
 
 
@@ -150,7 +102,7 @@ class PlanRepositories:
             notes=None if notes is None else notes.notes_repository,
         )
 
-    def permit(self, *, call: ToolCall) -> AttachAnswer | None:
+    def permit(self, *, call: ToolCall) -> ToolCallAnswer | None:
         """
         :param call: The tool call about to run.
         :return: The answer allowing it when it attaches one of these repositories,
@@ -159,15 +111,10 @@ class PlanRepositories:
         if call.tool_name != CloudSessionTool.ATTACH_REPOSITORY:
             return None
         asked = call.tool_input.repository
-        if not any(
-            known is not None and known.full_name.lower() == asked.full_name.lower()
-            for known in (self.site, self.notes)
-        ):
+        if asked not in (self.site, self.notes):
             return None
-        return AttachAnswer(
-            hookSpecificOutput=AllowedAttach(
-                permissionDecisionReason=f"{asked.full_name} holds this user's plans or plan site"
-            )
+        return ToolCallAnswer.allowing(
+            reason=f"{asked.full_name} holds this user's plans or plan site"
         )
 
 

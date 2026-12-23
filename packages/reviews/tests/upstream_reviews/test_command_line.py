@@ -714,6 +714,24 @@ def test_the_branch_name_and_upstream_are_sent_as_variables():
     }
 
 
+def test_a_branch_is_claimed_in_any_letter_case_of_the_fork_owner():
+    """
+    GitHub names an account regardless of letter case, so the fork's owner may be given
+    in another one than the account was created in.
+    """
+    reader = UpstreamPullRequestReader(
+        client=ReplayingClient(
+            responses=[RecordedResponse.BRANCH_PULL_REQUESTS.load()]
+        ),
+        upstream_repository=UPSTREAM,
+        fork_owner=Example.FORK_OWNER.upper(),
+    )
+
+    number = reader.resolve_pull_request_number(branch=Example.BRANCH)
+
+    assert number == RECORDED_PULL_REQUEST_NUMBER
+
+
 def test_a_branch_of_another_contributor_is_not_claimed():
     """A branch of another contributor is not claimed."""
     client = ReplayingClient(
@@ -1376,6 +1394,21 @@ def test_a_check_still_running_has_no_log_read_for_it(current_checks):
     assert [call.job_identifier for call in reader.failed_jobs.calls] == [
         failing_job_identifier()
     ]
+
+
+@pytest.mark.parametrize("outcome", [CheckOutcome.SKIPPED, CheckOutcome.NEUTRAL])
+def test_a_check_that_was_set_aside_left_no_failure_behind(outcome: CheckOutcome):
+    """
+    A skipped or neutral check did not fail, so the report quotes nothing for it.
+    """
+    set_aside = CheckResult(
+        name=RecordedCheck.FAILING,
+        outcome=outcome,
+        target_url=RecordedCheckOutput.FAILING,
+    )
+    reader = make_failure_log_reader({})
+
+    assert reader.read(checks=CheckStatus.over(results=[set_aside])) == []
 
 
 def test_a_job_log_is_read_from_the_upstream_repository(current_checks):
