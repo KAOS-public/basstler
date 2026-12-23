@@ -1,0 +1,102 @@
+# Unstack: the hypothesis
+
+Written 23 December 2026, before anything was built and before any stacked pull request was applied to
+`main`. This file is not edited afterwards; dated notes are only added at its end.
+
+## The problem
+
+Of the open pull requests, more than half cannot merge only because they are opened on the branch of
+another open pull request. A few pull requests hold up most of the others. The experiment on the open
+pile found that being built on an open pull request goes with getting stuck: 26 of 29 and 22 of 31 such
+pull requests were still open after a week, against about one in nine of the others. Nobody knows how
+many of the waiting ones really need what lies below them.
+
+Counted from GitHub's record while this was written: 119 are open, **70 are stacked** (the task named 65,
+counted this morning). They hang on nine bottom pull requests: #299 (18), #559 (12), #486 (12), #464 (9),
+#455 (7), #235 (6), and #371, #582, #631 (2 each).
+
+## The idea
+
+Take each stacked pull request's own change alone, put it on today's `main`, and ask three questions, each
+only of those that passed the one before:
+
+1. **git**: does it apply without a conflict?
+2. **names**: does it use a definition, file, command or test helper that `main` lacks and a pull request
+   below brings?
+3. **proof**: do the checks and tests pass in a scratch checkout?
+
+Where it needs something, name the smallest set of pull requests below that it needs.
+
+## Words used
+
+- **Below**: the open pull requests between a stacked one and `main`, following the branches they are
+  opened on. All of them together are its **declared chain**.
+- **Own change**: what its branch changes since it left the branch it is opened on.
+- **Own tests**: the tests in the test files it adds or changes.
+- **Proven**: in a checkout of `main` plus only the own change, *all* of these hold:
+  1. `ruff check`, `ruff format --check` and `basstler code-rules new-crossings` find nothing `main` does
+     not have, and the generated files (`AGENTS.md`, `hooks.json`, skills) and `uv.lock` are up to date;
+  2. in the test suites of every distribution it changes, no test fails that passes on `main`;
+  3. its own tests pass, and at least one of them fails once everything but the tests is put back to `main`.
+- **Proven without a test of its own**: 1 and 2 hold, and it brings no test. Reported apart, because 3 says
+  nothing then. It counts as proven only if it changes no code (documents only).
+- **Stands but for a small part**: it is proven after leaving out files that hold at most 20 % of its
+  changed lines. The files are named. Counted apart, never as standing alone.
+- **Collides with `main` itself**: its own change conflicts even with its whole declared chain below it,
+  so unstacking is not what it lacks.
+- **Smallest set**: pull requests below, none of which can be left out without a conflict or a missing
+  name. It is found with steps 1 and 2 and then tested with step 3.
+
+## The hypotheses, with the numbers that count as success
+
+| | Claim | Success | Simplest rival, measured too |
+|---|---|---|---|
+| A | Many need nothing below | at least 30 % of the 70 are proven alone | today's practice: all wait, so 0 % |
+| B | Step 2 predicts step 3 | of those step 1 lets through, step 2 names the result of step 3 in at least 85 %, **and** at least 10 points more often than the rival | "git applies it cleanly, so it stands alone" |
+| C | The others need less than they declare | in at least half of the rest, the smallest set is shorter than the declared chain | "it needs only the one directly below" |
+| C2 | The smallest set is right | step 3 passes on `main` plus the set plus the own change in at least 80 % of those tried | the declared chain |
+| D | Those that stand alone do not break each other | all proven ones merged into one scratch branch, in the order the command gives: at most 10 % conflict, and the checks and tests of all of them together pass | any order: by number |
+| E | The way out is worth walking | at least 5 proven ones have at most 400 changed lines, so one person can read each at once | sorting all 70 by size |
+
+*The rest* in C are those that need at least one pull request below; those that collide with `main`
+itself are counted apart, and so are those with a single one below, whose set cannot get shorter.
+
+The rival of B is reported on its own as well: how often a change git applies cleanly then fails the proof.
+
+## Settling and testing the rules
+
+The rules of step 2 are settled on the **23** pull requests whose bottom one has an even number (#464, #486,
+#582). They are then frozen in a commit and tested once on the **47** of the other chains (#235, #299, #371,
+#455, #559, #631). Whole chains are kept together, so that nothing learnt from one member is tested on its
+neighbour. A, C, C2, D and E need no settled rule and are reported on all 70, with both halves beside them.
+
+How sure: with 70 pull requests, a share near 30 % is uncertain by about 11 points either way, and members
+of one chain resemble each other, so it is less sure than that. If step 1 lets 25 of the 47 through, 85 %
+is uncertain by about 14 points.
+
+## The check against the past
+
+The task asks for stacked pull requests that merged in another order than their stack, or moved to `main`
+before it. That was counted first, because it decides what can be checked: of the 353 merged pull requests,
+37 held the commits of another open one at some time, and **none** of them merged without it. History holds
+no answer of the kind wanted, and that is a finding.
+
+Instead the method is replayed: each of those 37 is put on `main` as it was just before the one below it
+merged. Step 2 is then compared with step 3, as in B, with the frozen rules and the old code. Success: 85 %
+again. Where the old code cannot be installed or tested here, the case is left out and counted.
+
+## What refutes it
+
+- A: fewer than 21 of 70 proven alone. Then the stacks are real, and landing the bottom ones is the only way.
+- B: below 85 %, or within 10 points of the rival. Then steps 1 and 3 suffice and step 2 is dropped.
+- C: in more than half of the rest the whole chain is needed.
+- D: more than 10 % conflict, or a test fails only in the combination.
+- E: fewer than 5. Then the user gains little today, whatever A says.
+
+## Already seen when this was written
+
+The list of open pull requests with their branches and numbers, the reports of the experiments on the open
+pile and on endless waits, and the count of past merges above. No own change was applied to `main`, no
+conflict, name or test result of a stacked pull request was looked at.
+
+## Notes added later
