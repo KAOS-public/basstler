@@ -115,6 +115,9 @@ def run_stands_alone(published_stack: OpenedStack, monkeypatch: pytest.MonkeyPat
 
 
 def test_pull_requests_are_read_at_the_commits_fetched(published_stack: OpenedStack):
+    """
+    The listing may be older than the commits, which decide; no branch moves.
+    """
     checkout = published_stack.checkout
     branches_before = checkout.run_git("branch", "--list", "--verbose")
 
@@ -135,6 +138,9 @@ def test_pull_requests_are_read_at_the_commits_fetched(published_stack: OpenedSt
 
 
 def test_the_command_writes_what_each_needs(run_stands_alone, tmp_path: Path):
+    """
+    The one needing nothing can go now, the one above it needs only the bottom one.
+    """
     page, data = tmp_path / "unstack.html", tmp_path / "unstack.json"
 
     status = run_stands_alone("--page", page.as_posix(), "--data", data.as_posix())
@@ -153,6 +159,9 @@ def test_the_command_writes_what_each_needs(run_stands_alone, tmp_path: Path):
 
 
 def test_one_pull_request_can_be_asked_about(run_stands_alone, tmp_path: Path):
+    """
+    Nothing is said of the others.
+    """
     data = tmp_path / "unstack.json"
 
     run_stands_alone("--pull-request", "3", "--data", data.as_posix())
@@ -162,5 +171,8 @@ def test_one_pull_request_can_be_asked_about(run_stands_alone, tmp_path: Path):
 
 
 def test_a_pull_request_on_no_other_is_refused(run_stands_alone):
+    """
+    The bottom one waits for nobody, so there is nothing to take apart.
+    """
     with pytest.raises(PullRequestNotStackedError):
         run_stands_alone("--pull-request", "1")

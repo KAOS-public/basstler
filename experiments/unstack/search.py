@@ -2,7 +2,8 @@
 Ask with steps 1 and 2 which pull requests below each stacked one it needs.
 
 Usage: ``python search.py CLONE QUESTION HALF [PART PARTS]``. Prints one JSON object for
-each stacked pull request; ``data/needs.jsonl`` holds those of both questions and halves.
+each stacked pull request; ``data/needs.jsonl`` holds those of both questions and
+halves.
 """
 
 from __future__ import annotations

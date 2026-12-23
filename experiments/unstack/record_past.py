@@ -1,10 +1,8 @@
 """
-Record the merged pull requests that once held another open one, each with what landed
-on the default branch from that one to itself.
+Record in ``data/past_stacks.json`` the merged pull requests that once held another.
 
 Usage: ``python record_past.py CLONE PILE``, where ``CLONE`` holds ``refs/pull/*/head``
-and ``PILE`` is ``experiments/open_pile`` of the branch ``experiment/open-pile``, whose
-``data/`` says where every branch was when. Writes ``data/past_stacks.json``.
+and ``PILE`` is ``experiments/open_pile`` of the branch ``experiment/open-pile``.
 """
 
 from __future__ import annotations

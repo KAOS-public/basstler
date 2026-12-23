@@ -36,6 +36,9 @@ def proving_checkout(tmp_path: Path) -> ProvingCheckout:
 
 
 def test_suites_sharing_module_names_all_run(proving_checkout: ProvingCheckout):
+    """
+    Every distribution names its test package alike, so one run cannot hold two.
+    """
     report = proving_checkout.test(
         paths=[
             PurePosixPath("packages/first/tests"),
@@ -51,6 +54,9 @@ def test_suites_sharing_module_names_all_run(proving_checkout: ProvingCheckout):
 
 
 def test_a_suite_that_does_not_start_is_named(proving_checkout: ProvingCheckout):
+    """
+    Its silence must not look like a pass.
+    """
     suite = PurePosixPath("packages/unstarted/tests")
 
     report = proving_checkout.test(paths=[suite])
@@ -60,6 +66,9 @@ def test_a_suite_that_does_not_start_is_named(proving_checkout: ProvingCheckout)
 
 
 def test_a_suite_that_does_not_start_proves_nothing():
+    """
+    No test failed, but none ran either.
+    """
     result = ProofResult(
         failed_checks=(),
         test_count=0,
@@ -84,6 +93,9 @@ def test_a_suite_that_does_not_start_proves_nothing():
 def test_passing_proves_a_change_of_code_only_when_a_test_notices_it(
     changes_code: bool, noticing_tests: tuple[str, ...], proves: bool
 ):
+    """
+    Code no test of its own notices may be broken unseen.
+    """
     result = ProofResult(
         failed_checks=(),
         test_count=1,
@@ -111,4 +123,7 @@ def test_passing_proves_a_change_of_code_only_when_a_test_notices_it(
     ],
 )
 def test_the_suite_of_a_file_is_its_distributions(path: str, suite: str):
+    """
+    A file outside every distribution belongs to the whole package.
+    """
     assert TestedPaths.suite_of(path=PurePosixPath(path)) == PurePosixPath(suite)

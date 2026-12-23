@@ -16,6 +16,9 @@ from .opened_stack import OpenedStack, SampleBranch
 
 
 def test_a_change_using_only_the_default_branch_stands_alone(opened_stack: OpenedStack):
+    """
+    Both below it are left out.
+    """
     change = opened_stack.open(
         SampleBranch.CATALOGUE, SampleBranch.DIMMED_LAMP, SampleBranch.NEEDING_NOTHING
     )
@@ -40,6 +43,9 @@ def test_a_change_using_only_the_default_branch_stands_alone(opened_stack: Opene
 def test_only_the_pull_request_bringing_what_is_used_is_needed(
     opened_stack: OpenedStack, branch: SampleBranch
 ):
+    """
+    Whether git finds it or a missing name does, the one between is left out.
+    """
     change = opened_stack.open(SampleBranch.CATALOGUE, SampleBranch.DIMMED_LAMP, branch)
 
     needed = opened_stack.needed_by(change=change)
@@ -50,6 +56,9 @@ def test_only_the_pull_request_bringing_what_is_used_is_needed(
 
 
 def test_a_name_only_a_lower_pull_request_brings_is_missing(opened_stack: OpenedStack):
+    """
+    Git applies the change alone, and the fixture it takes is what is named.
+    """
     change = opened_stack.open(SampleBranch.CATALOGUE, SampleBranch.TAKING_THE_FIXTURE)
 
     (lack,) = opened_stack.needed_by(change=change).alone.missing
@@ -59,6 +68,9 @@ def test_a_name_only_a_lower_pull_request_brings_is_missing(opened_stack: Opened
 
 
 def test_a_parameter_a_base_class_declares_is_not_missing(opened_stack: OpenedStack):
+    """
+    Inherited members count as declared.
+    """
     change = opened_stack.open(
         SampleBranch.CATALOGUE, SampleBranch.READING_THE_CATALOGUE
     )
@@ -72,6 +84,9 @@ def test_a_parameter_a_base_class_declares_is_not_missing(opened_stack: OpenedSt
 def test_a_change_the_default_branch_moved_away_from_collides(
     opened_stack: OpenedStack,
 ):
+    """
+    Nothing below can bring back what the default branch removed.
+    """
     change = opened_stack.open(SampleBranch.CATALOGUE, SampleBranch.DIMMED_LAMP)
     opened_stack.checkout.run_git("checkout", "--quiet", SampleBranch.MAIN)
     opened_stack.checkout.run_git("rm", "--quiet", "src/library/lamp.py")
@@ -89,6 +104,9 @@ def test_a_change_the_default_branch_moved_away_from_collides(
 def test_a_lower_change_is_taken_as_the_upper_branch_holds_it(
     opened_stack: OpenedStack,
 ):
+    """
+    A lower branch that moved on does not count against the upper one.
+    """
     change = opened_stack.open(SampleBranch.CATALOGUE, SampleBranch.DIMMED_LAMP)
     held_commit = change.below[0].own_change.head_commit
     opened_stack.checkout.run_git("checkout", "--quiet", SampleBranch.CATALOGUE)

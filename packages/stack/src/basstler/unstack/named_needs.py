@@ -87,7 +87,8 @@ class NamedNeedSearch:
     @cached_property
     def lacking_uses(self) -> tuple[MissingUse, ...]:
         """
-        What a changed file uses that it did not use before, and that those below brought.
+        What a changed file uses that it did not use before, and that those below
+        brought.
         """
         own_change = self.change.own_change
         base = self.reader.uses_of(commit=own_change.base_commit)
