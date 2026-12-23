@@ -393,22 +393,27 @@ class PlanDocuments:
         """
         Check that the notes branch carries every change the save made to the documents
         as they were read, as the save stores them: without the items that landed,
-        whether the session or the save itself found that they had.
+        whether the session or the save itself found that they had. A plan that is gone
+        carries them only if the session finished its last item.
 
         :param written: The content each document was saved with.
         :param project_root: The repository to read within.
         :raises PlanNotWrittenError: If the branch lacks a change the save made.
         """
         stored = self.stored_version(project_root=project_root)
-        dropped = set(self.version.items_by_identifier) - set(
-            stored.items_by_identifier
+        is_removed = stored == PlanVersion.absent()
+        # nothing on the branch says why a removed plan's items are gone
+        dropped = (
+            set()
+            if is_removed
+            else set(self.version.items_by_identifier) - set(stored.items_by_identifier)
         )
         expected = (
             PlanManifest(content=yaml.safe_load(written[PlanDocument.MANIFEST]))
             .mark_items_done(identifiers=dropped)
             .without_landed_items()
         )
-        if stored == PlanVersion.absent() and not expected.items:
+        if is_removed and not expected.items:
             return
         session = PlanVersion(
             manifest_text=yaml.safe_dump(expected.content),

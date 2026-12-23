@@ -479,6 +479,32 @@ def test_a_save_whose_plan_is_missing_from_the_notes_branch_is_refused(
     assert refusal.value.documents == (PlanDocument.MANIFEST,)
 
 
+def test_an_edit_of_a_plan_missing_from_the_notes_branch_is_refused(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    A plan that vanished with an item the session edited and did not finish was not
+    saved.
+    """
+    documents = PlanDocuments(
+        plan_identifier="a-plan-never-saved",
+        manifest_text=PLAN_MANIFEST,
+        roadmap_text=PLAN_ROADMAP,
+        read_at=bootstrap_repository.git.commit_at(reference="HEAD"),
+    )
+
+    with pytest.raises(PlanNotWrittenError):
+        documents.confirm_written(
+            written={
+                PlanDocument.MANIFEST: deferred(
+                    read_version(), EXISTING_ITEM
+                ).manifest_text,
+                PlanDocument.ROADMAP: PLAN_ROADMAP,
+            },
+            project_root=bootstrap_repository.project_root,
+        )
+
+
 # %% an item sharing its id with a wave and a track
 
 
