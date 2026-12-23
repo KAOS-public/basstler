@@ -1,0 +1,122 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 12,
+  "duration_ms": 542676,
+  "total_cost_usd": 0.27437049999999996,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 44104,
+   "cache_read_input_tokens": 318845,
+   "output_tokens": 6603,
+   "output_tokens_details": {
+    "thinking_tokens": 2377
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 44104,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 245,
+     "cache_read_input_tokens": 48370,
+     "cache_creation_input_tokens": 2488,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2488
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Fixed a duplicated `UPDATING.md` entry, a guest test docstring that wrongly said a guest is never an editor, and two awkward comments. I added the 403 rule to the version-history docs and tightened the guest HTTP test from 401-or-403 to 403.\nI broke the allowlist, guest deny and editorship gate one at a time; a unit or integration test failed each time, so I added no tests.\nThe versioning unit tests and the two integration files pass on a temporary SQLite database (220 total), and ruff is clean; edits are uncommitted.\nThe commit message says \"six endpoints\", but there are nine (three resources \u00d7 list, get-one, activity); correct that in the PR description.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git show HEAD | head -700"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD -- . ':!tests' | head -400"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD -- tests"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat superset/versioning/api_helpers.py | sed -n 240,520p; grep -n \"def raise_for_editorship\" -A45 superset/security/manager.py; grep -n \"def is_editor\\b\" -A40 superset/security/manager.py; grep -n -B3 -A14 \"Embedded\\|Version-history and activity\" UPDATING.md | sed -n 1,60p"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -rnE \"resolve_endpoint_path_entity|list_versions_endpoint|get_version_endpoint|activity_endpoint|get_activity\\(|list_versions\\(|_RAISE_FOR_ACCESS\" superset --include=*.py | grep -v \"^superset/versioning/api_helpers.py\"; grep -rniE \"read access|raise_for_access|read-only|non-owner|can read\" superset/versioning superset/{charts,dashboards,datasets}/api.py | head -40; grep -rniE \"version.?history|/versions/|/activity/\" docs/docs docs/developer_docs UPDATING.md 2>/dev/null | head -20; timeout 100 python -m pytest tests/unit_tests/versioning -q 2>&1 | tail -8"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat docs/docs/using-superset/version-history.mdx; sed -n 336,362p superset/versioning/activity/orchestrator.py; sed -n 2108,2160p superset/datasets/api.py; sed -n 2900,2945p superset/dashboards/api.py; grep -rniE \"canEdit|dash_edit_perm|can_overwrite|userCanEdit|isOwner\" superset-frontend/src -r 2>/dev/null | grep -i version | head"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 370,400p superset-frontend/src/explore/components/useExploreAdditionalActionsMenu/index.tsx; grep -rnE \"/activity/|/versions/\" superset-frontend/src --include=*.ts* | grep -v test | head; grep -n \"can_overwrite\" -B3 -A3 superset/explore/*.py superset/commands/explore/get.py superset/views/core.py | head -30"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'E'\np='UPDATING.md'; L=open(p).read().split('\\n')\ni=[n for n,l in enumerate(L) if l.startswith('- Version-history and activity endpoints (')]\nassert len(i)==2; del L[i[0]]; open(p,'w').write('\\n'.join(L))\nE\ngrep -rn \"SUPERSET_CONFIG\\|superset_test_config\" scripts/python_tests.sh pytest.ini tests/integration_tests/test_app.py | head; timeout 110 python -m pytest tests/integration_tests/versioning/versions_api_tests.py -q -x -k \"editor or guest\" 2>&1 | tail -20"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "export SUPERSET_CONFIG=tests.integration_tests.superset_test_config SUPERSET__SQLALCHEMY_DATABASE_URI=sqlite:////tmp/sstest.db SUPERSET__SQLALCHEMY_EXAMPLES_URI=sqlite:////tmp/ssex.db; grep -n \"SQLALCHEMY_DATABASE_URI\\|EXAMPLES\" tests/integration_tests/superset_test_config.py | head -5\n(timeout 400 superset db upgrade > /tmp/up.log 2>&1 && timeout 200 superset init >/tmp/init.log 2>&1 && timeout 200 superset load-test-users > /tmp/u.log 2>&1); echo $?; tail -3 /tmp/up.log /tmp/u.log; timeout 200 python -m pytest tests/integration_tests/versioning/versions_api_tests.py tests/integration_tests/versioning/activity_view_tests.py -q -p no:cacheprovider 2>&1 | tail -25; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "export SUPERSET_CONFIG=tests.integration_tests.superset_test_config SUPERSET__SQLALCHEMY_DATABASE_URI=sqlite:////tmp/sstest.db SUPERSET__SQLALCHEMY_EXAMPLES_URI=sqlite:////tmp/ssex.db\ncat > /tmp/mut.py <<'E'\nimport subprocess, sys\nP='superset/versioning/api_helpers.py'\norig=open(P).read()\nmuts={\n 'no-allowlist':('if model_cls not in _version_endpoint_models():','if False:'),\n 'no-Slice':('return (Slice, Dashboard, SqlaTable)','return (Dashboard, SqlaTable)'),\n 'no-SqlaTable':('return (Slice, Dashboard, SqlaTable)','return (Slice, Dashboard)'),\n 'no-guest':('if security_manager.is_guest_user():','if False:'),\n 'no-gate':('security_manager.raise_for_editorship(entity)\\n    except','pass\\n    except'),\n}\nT=['tests/unit_tests/versioning/test_endpoint_gate.py']\nI=['tests/integration_tests/versioning/versions_api_tests.py','tests/integration_tests/versioning/activity_view_tests.py']\ntry:\n  for n,(a,b) in muts.items():\n    assert orig.count(a)==1,n\n    open(P,'w').write(orig.replace(a,b))\n    for label,files in (('unit',T),('integ',I)):\n      r=subprocess.run([sys.executable,'-m','pytest','-q','-p','no:cacheprovider',*files],capture_output=True,text=True,timeout=200)\n      print(n,label,[l[:150] for l in r.stdout.splitlines() if l.startswith(('FAILED','ERROR'))][:5], r.stdout.strip().splitlines()[-1])\nfinally:\n  open(P,'w').write(orig)\nE\ntimeout 580 python /tmp/mut.py; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "export SUPERSET_CONFIG=tests.integration_tests.superset_test_config SUPERSET__SQLALCHEMY_DATABASE_URI=sqlite:////tmp/sstest.db SUPERSET__SQLALCHEMY_EXAMPLES_URI=sqlite:////tmp/ssex.db\ncat > /tmp/ed.py <<'E'\ndef sub(p,a,b):\n    s=open(p).read(); assert s.count(a)==1,(p,a); open(p,'w').write(s.replace(a,b))\nT='tests/integration_tests/versioning/versions_api_tests.py'\nsub(T,'''        \"\"\"Guest principals never read change logs (sc-120001 / M10 pin).\n\n        An embedded guest-token principal is never an editor, and the\n        editorship gate the version endpoints run refuses it outright \u2014\n        guests read embedded dashboards, never their change logs.\n        Deliberately pins the gate directly (guest HTTP-session plumbing\n        isn't worth the cost here); the endpoint\u2192gate wiring is pinned\n        by the unit not-called test and the Alpha/Gamma HTTP matrix.\"\"\"''','''        \"\"\"A guest whose role holds no editorship fails the editorship gate.\n\n        The gate alone does not exclude every guest: a role subject among the\n        editors would pass it. The endpoints' explicit guest deny covers that\n        case (see the next test).\"\"\"''')\nsub(T,'''        ROLE subjects into the editor set, so without the explicit guest\n        deny at the choke point, granting a role subject editorship would\n        open every guest holding that role. Layered refusal is accepted\n        here (401 if guest header auth doesn't bind on this route, 403\n        from the deny) \u2014 the invariant pinned is never-200; the explicit\n        pre-editorship deny itself is unit-pinned\n        (test_preflight_denies_guest_principals_outright).\"\"\"''','''        ROLE subjects into the editor set, so without the explicit guest\n        deny at the choke point, granting a role subject editorship would\n        open every guest holding that role.\"\"\"''')\nsub(T,'assert rv.status_code in (401, 403), rv.data','assert rv.status_code == 403, rv.data')\nsub('superset/versioning/restore.py','(mirrors ``_version_endpoint_models`` in ``api_helpers``).','(as the ``_version_endpoint_models`` allowlist in ``api_helpers`` does).') if False else None\nsub('superset/versioning/restore.py','failure (mirrors ``_version_endpoint_models`` in ``api_helpers``).','failure (like the ``_version_endpoint_models`` allowlist in ``api_helpers``).')\nsub('tests/unit_tests/versioning/test_restore.py',\"(mirrors _version_endpoint_models's fail-closed\\n    dispatch)\",\"(like the fail-closed\\n    _version_endpoint_models allowlist)\")\nsub('docs/docs/using-superset/version-history.mdx','''the entity's editors. Users who cannot edit do not see the panel.\n''','''the entity's editors. Users who cannot edit do not see the panel, and the\nversion-history and activity API endpoints refuse them with a 403. Embedded\nguest users are always refused.\n''')\nE\npython /tmp/ed.py && timeout 250 python -m pytest tests/integration_tests/versioning/versions_api_tests.py tests/integration_tests/versioning/activity_view_tests.py tests/unit_tests/versioning -q -p no:cacheprovider 2>&1 | tail -3; which pre-commit ruff; ruff check superset/versioning tests/*/versioning; ruff format --check superset/versioning tests/*/versioning; git diff --stat; git status --short",
+    "timeout": 300000
+   }
+  }
+ ],
+ "seconds": 543.5,
+ "case": "superset-44021",
+ "arm": "S",
+ "edits": "diff --git a/UPDATING.md b/UPDATING.md\nindex a33bb8a..8f409d9 100644\n--- a/UPDATING.md\n+++ b/UPDATING.md\n@@ -69,7 +69,6 @@ tags are included in asset export and import.\n \n Set `FEATURE_FLAGS = {\"TAGGING_SYSTEM\": False}` to restore the previous\n behavior. Existing tag rows are left untouched.\n-- Version-history and activity endpoints (`GET /api/v1/{chart,dashboard,dataset}/<uuid>/versions/\u2026` and `\u2026/activity/`) are now edit-gated: they require object-level editorship (owner/editor/admin) of the entity, matching the UI's edit-gated Version history menu and the restore endpoint's gate. Read-only users who could previously retrieve the full change log (author identities, field-level before/after diffs) via the API now receive 403. Related-entity visibility filtering inside the activity stream is unchanged.\n - Version-history and activity endpoints (`GET /api/v1/{chart,dashboard,dataset}/<uuid>/versions/\u2026` and `\u2026/activity/`) are now edit-gated: they require object-level editorship (owner/editor/admin) of the entity, matching the UI's edit-gated Version history menu and the restore endpoint's gate. Read-only users who could previously retrieve the full change log (author identities, field-level before/after diffs) via the API now receive 403. Embedded guest-token principals are always refused on these endpoints, even when a role subject they hold has been granted editorship. Related-entity visibility filtering inside the activity stream is unchanged.\n \n ### Global Async Queries re-platformed onto the Global Task Framework (breaking)\ndiff --git a/docs/docs/using-superset/version-history.mdx b/docs/docs/using-superset/version-history.mdx\nindex 6625ca3..aa06196 100644\n--- a/docs/docs/using-superset/version-history.mdx\n+++ b/docs/docs/using-superset/version-history.mdx\n@@ -46,7 +46,9 @@ uses the same entry in its own **\u2026 (actions)** menu.\n \n The entry appears for users who may edit the entity \u2014 the same rule the server\n applies to overwriting it: administrators, plus anyone whose subjects are among\n-the entity's editors. Users who cannot edit do not see the panel.\n+the entity's editors. Users who cannot edit do not see the panel, and the\n+version-history and activity API endpoints refuse them with a 403. Embedded\n+guest users are always refused.\n \n ## Previewing a version\n \ndiff --git a/superset/versioning/restore.py b/superset/versioning/restore.py\nindex 146dc4f..3892bb7 100644\n--- a/superset/versioning/restore.py\n+++ b/superset/versioning/restore.py\n@@ -63,7 +63,7 @@ logger = logging.getLogger(__name__)\n #\n # Unknown models fail closed (``LookupError``) rather than defaulting to a\n # relation-less restore \u2014 a silently partial restore is worse than a loud\n-# failure (mirrors ``_version_endpoint_models`` in ``api_helpers``).\n+# failure (like the ``_version_endpoint_models`` allowlist in ``api_helpers``).\n _RESTORE_RELATIONS: dict[str, list[str]] = {\n     \"SqlaTable\": [\"columns\", \"metrics\"],\n     \"Dashboard\": [],\ndiff --git a/tests/integration_tests/versioning/versions_api_tests.py b/tests/integration_tests/versioning/versions_api_tests.py\nindex 22bca81..f74ee35 100644\n--- a/tests/integration_tests/versioning/versions_api_tests.py\n+++ b/tests/integration_tests/versioning/versions_api_tests.py\n@@ -259,14 +259,11 @@ class TestChartVersionsApi(SupersetTestCase):\n             db.session.commit()\n \n     def test_editorship_gate_refuses_guest_principal(self) -> None:\n-        \"\"\"Guest principals never read change logs (sc-120001 / M10 pin).\n-\n-        An embedded guest-token principal is never an editor, and the\n-        editorship gate the version endpoints run refuses it outright \u2014\n-        guests read embedded dashboards, never their change logs.\n-        Deliberately pins the gate directly (guest HTTP-session plumbing\n-        isn't worth the cost here); the endpoint\u2192gate wiring is pinned\n-        by the unit not-called test and the Alpha/Gamma HTTP matrix.\"\"\"\n+        \"\"\"A guest whose role holds no editorship fails the editorship gate.\n+\n+        The gate alone does not exclude every guest: a role subject among the\n+        editors would pass it. The endpoints' explicit guest deny covers that\n+        case (see the next test).\"\"\"\n         # pylint: disable=import-outside-toplevel\n         from unittest.mock import patch as mock_patch\n \n@@ -304,11 +301,7 @@ class TestChartVersionsApi(SupersetTestCase):\n         The cross-model round's M10 case: ``is_editor`` maps a guest's\n         ROLE subjects into the editor set, so without the explicit guest\n         deny at the choke point, granting a role subject editorship would\n-        open every guest holding that role. Layered refusal is accepted\n-        here (401 if guest header auth doesn't bind on this route, 403\n-        from the deny) \u2014 the invariant pinned is never-200; the explicit\n-        pre-editorship deny itself is unit-pinned\n-        (test_preflight_denies_guest_principals_outright).\"\"\"\n+        open every guest holding that role.\"\"\"\n         # pylint: disable=import-outside-toplevel\n         from unittest.mock import patch as mock_patch\n \n@@ -345,7 +338,7 @@ class TestChartVersionsApi(SupersetTestCase):\n                     f\"/api/v1/dashboard/{dashboard.uuid}/versions/\",\n                     headers={current_app.config[\"GUEST_TOKEN_HEADER_NAME\"]: token},\n                 )\n-            assert rv.status_code in (401, 403), rv.data\n+            assert rv.status_code == 403, rv.data\n         finally:\n             dashboard = self._births_dashboard()\n             dashboard.editors = original_editors\ndiff --git a/tests/unit_tests/versioning/test_restore.py b/tests/unit_tests/versioning/test_restore.py\nindex a979ae5..1f8a4da 100644\n--- a/tests/unit_tests/versioning/test_restore.py\n+++ b/tests/unit_tests/versioning/test_restore.py\n@@ -87,8 +87,8 @@ def test_restore_version_fails_closed_for_unregistered_model(\n     mock_db, mock_version_class\n ) -> None:\n     \"\"\"An unregistered model must raise, not silently restore without its\n-    child relations (mirrors _version_endpoint_models's fail-closed\n-    dispatch).\"\"\"\n+    child relations (like the fail-closed\n+    _version_endpoint_models allowlist).\"\"\"\n     mock_db.session = _engine_with_target(MagicMock(operation_type=0))\n     with pytest.raises(LookupError, match=\"SomeNewModel\"):\n         restore_version(\n"
+}
