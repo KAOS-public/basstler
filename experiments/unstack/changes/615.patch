@@ -1,0 +1,546 @@
+Taken from pull request #615: Let a session-start step write a section of CLAUDE.local.md
+
+
+diff --git a/packages/core/src/basstler/playbook/session_start.py b/packages/core/src/basstler/playbook/session_start.py
+index f61e3242dc1421979fe9ad9e541692e7102bfa12..fb8be158fcabc0fde750bec2f6b76f253c121049 100644
+--- a/packages/core/src/basstler/playbook/session_start.py
++++ b/packages/core/src/basstler/playbook/session_start.py
+@@ -1,6 +1,6 @@
+ """
+-What runs when a session starts: the playbook's session-start steps, each answering one
+-row of the session start's summary.
++What runs when a session starts: the playbook's session-start steps, each answering a row
++of the session start's summary, a section of the project's local instructions, or both.
+ 
+ Usage:
+     "${BASSTLER_PYTHON}" -m basstler.playbook.session_start
+@@ -12,7 +12,7 @@ import importlib
+ import os
+ import sys
+ from abc import ABC, abstractmethod
+-from collections.abc import Callable
++from collections.abc import Callable, Iterable, Sequence
+ from concurrent.futures import Executor, Future, ThreadPoolExecutor, wait
+ from dataclasses import dataclass
+ from enum import IntEnum
+@@ -25,10 +25,11 @@ from cyclopts import App
+ from basstler.class_property import classproperty
+ from basstler.credential_redaction import CredentialRedaction
+ from basstler.exit_codes import StackExitCode
+-from basstler.locations import ClaudeCodeVariable
++from basstler.locations import ClaudeCodeVariable, ProjectLocation
+ from basstler.playbook.component import PlaybookComponent
+ from basstler.playbook.exceptions import ReportLineNotPrintable
+ from basstler.playbook.playbook import Playbook, PlaybookFile
++from basstler.text_file import TextFile
+ 
+ SUMMARY_LABEL_WIDTH = 16
+ """
+@@ -79,12 +80,13 @@ class SessionStartPhase(IntEnum):
+ @dataclass(frozen=True, kw_only=True)
+ class StepReport:
+     """
+-    What one step answers for its row of the summary.
++    What one step answers: its row of the summary and its section of the project's local
++    instructions.
+     """
+ 
+-    line: str
++    line: str | None
+     """
+-    The row's text after its label.
++    The row's text after its label, ``None`` for a step without a row.
+     """
+ 
+     details: tuple[str, ...] = ()
+@@ -92,6 +94,13 @@ class StepReport:
+     What the line is about, each listed on a line of its own below the row.
+     """
+ 
++    local_instructions: str | None = None
++    """
++    The step's section of :attr:`ProjectLocation.LOCAL_INSTRUCTIONS`, ending in a line
++    break, ``None`` for a step without one. Written only for a step that runs before
++    :attr:`SessionStartPhase.UPDATE`.
++    """
++
+     @classmethod
+     def from_text(cls, *, text: str) -> StepReport:
+         """
+@@ -120,7 +129,7 @@ class StepReport:
+         """
+         :raises ReportLineNotPrintable: If a line would break the summary's layout.
+         """
+-        for line in (self.line, *self.details):
++        for line in (self.line or "", *self.details):
+             if not line.isprintable():
+                 raise ReportLineNotPrintable(line=line)
+ 
+@@ -161,7 +170,7 @@ class Deadline:
+ @dataclass(frozen=True, kw_only=True)
+ class SessionStartStep(PlaybookComponent, ABC):
+     """
+-    One thing a playbook does when a session starts, reported as one row of its summary.
++    One thing a playbook does when a session starts, reported in its summary.
+     """
+ 
+     @classproperty
+@@ -175,7 +184,8 @@ class SessionStartStep(PlaybookComponent, ABC):
+     @abstractmethod
+     def summary_label(cls) -> str:
+         """
+-        The name of the step's row in the summary.
++        The name of the step's row in the summary; of a step without a row, the one its
++        failure is reported under.
+         """
+ 
+     @classproperty
+@@ -197,8 +207,8 @@ class SessionStartStep(PlaybookComponent, ABC):
+     def run(self, *, project_root: Path) -> StepReport | None:
+         """
+         :param project_root: The checkout the session works in.
+-        :return: The step's row, ``None`` where it has nothing to say, which leaves the
+-            row out of the summary.
++        :return: The step's report, ``None`` where it has nothing to say, which leaves
++            its row out of the summary.
+         """
+ 
+     def answer_by(
+@@ -362,11 +372,26 @@ class StepRun:
+     Its report, once it answers; never answered where the step was not started.
+     """
+ 
++    @property
++    def local_instructions(self) -> str | None:
++        """
++        The step's section of the local instructions, ``None`` where it has none or gave
++        no answer.
++        """
++        if (
++            not self.answer.done()
++            or self.answer.cancelled()
++            or self.answer.exception() is not None
++        ):
++            return None
++        report = self.answer.result()
++        return None if report is None else report.local_instructions
++
+     def row(self, *, deadline_seconds: float) -> SummaryRow | None:
+         """
+         :param deadline_seconds: How long the run was waited for.
+         :return: The step's row: its report, or why its subject was not checked;
+-            ``None`` where it answered that it has nothing to say.
++            ``None`` where it answered without a line.
+         """
+         if not self.answer.done() or self.answer.cancelled():
+             return SummaryRow.from_lateness(
+@@ -382,7 +407,7 @@ class StepRun:
+                 retry_command=self.step.retry_command,
+             )
+         report = self.answer.result()
+-        if report is None:
++        if report is None or report.line is None:
+             return None
+         return SummaryRow(
+             summary_label=self.step.summary_label,
+@@ -416,26 +441,79 @@ class SessionStart:
+         )
+ 
+     def run(
+-        self, *, project_root: Path, deadline_seconds: float
++        self,
++        *,
++        project_root: Path,
++        deadline_seconds: float,
++        closing_instructions: str | None = None,
+     ) -> tuple[SummaryRow, ...]:
+         """
+-        Run the steps before the checks one after another, then the checks at the same
+-        time, until the deadline; a step still running then is left to run on, but for
+-        one making its change. A step before the checks left running starts no check but
+-        those that outlast the deadline, which are waited for.
++        Run the steps before the checks one after another, writing the local
++        instructions before the updates, then the checks at the same time, until the
++        deadline; a step still running then is left to run on, but for one making its
++        change.
+ 
+         :param project_root: The checkout the session works in.
+         :param deadline_seconds: How long the whole run is waited for.
++        :param closing_instructions: A section ending the local instructions, below the
++            steps' own.
+         :return: A row for each step with something to say, in :attr:`ordered_steps`
+             order.
+         """
+         deadline = Deadline.after(seconds=deadline_seconds)
+-        steps = self.ordered_steps
+-        checks = [step for step in steps if step.phase is SessionStartPhase.CHECK]
+-        local_steps = steps[: len(steps) - len(checks)]
+         executor = ThreadPoolExecutor()
+-        runs: list[StepRun] = []
+-        for step in local_steps:
++        steps = self.ordered_steps
++        runs = self._run_in_turn(
++            steps=[step for step in steps if step.phase < SessionStartPhase.UPDATE],
++            earlier_runs=[],
++            deadline=deadline,
++            executor=executor,
++            project_root=project_root,
++        )
++        self._write_local_instructions(
++            sections=(*(run.local_instructions for run in runs), closing_instructions),
++            project_root=project_root,
++        )
++        runs = self._run_in_turn(
++            steps=[step for step in steps if step.phase is SessionStartPhase.UPDATE],
++            earlier_runs=runs,
++            deadline=deadline,
++            executor=executor,
++            project_root=project_root,
++        )
++        runs = self._run_together(
++            checks=[step for step in steps if step.phase is SessionStartPhase.CHECK],
++            earlier_runs=runs,
++            deadline=deadline,
++            executor=executor,
++            project_root=project_root,
++        )
++        executor.shutdown(wait=False, cancel_futures=True)
++        rows = (run.row(deadline_seconds=deadline_seconds) for run in runs)
++        return tuple(row for row in rows if row is not None)
++
++    @staticmethod
++    def _run_in_turn(
++        *,
++        steps: Sequence[SessionStartStep],
++        earlier_runs: Sequence[StepRun],
++        deadline: Deadline,
++        executor: Executor,
++        project_root: Path,
++    ) -> list[StepRun]:
++        """
++        Run steps one after another; once the deadline has passed or a step was left
++        running, no further one starts.
++
++        :param steps: The steps to run.
++        :param earlier_runs: The runs of the steps before them.
++        :param deadline: When to stop waiting.
++        :param executor: What the steps run on.
++        :param project_root: The checkout the session works in.
++        :return: The earlier runs, then those of *steps*.
++        """
++        runs = list(earlier_runs)
++        for step in steps:
+             is_late = deadline.has_passed or not all(run.answer.done() for run in runs)
+             answer = (
+                 Future()
+@@ -445,7 +523,32 @@ class SessionStart:
+                 )
+             )
+             runs.append(StepRun(step=step, answer=answer))
+-        is_late = deadline.has_passed or not all(run.answer.done() for run in runs)
++        return runs
++
++    @staticmethod
++    def _run_together(
++        *,
++        checks: Sequence[SessionStartStep],
++        earlier_runs: Sequence[StepRun],
++        deadline: Deadline,
++        executor: Executor,
++        project_root: Path,
++    ) -> list[StepRun]:
++        """
++        Run checks at the same time. A step left running before them, or a passed
++        deadline, starts no check but those that outlast the deadline, which are waited
++        for.
++
++        :param checks: The checks to run.
++        :param earlier_runs: The runs of the steps before them.
++        :param deadline: When to stop waiting.
++        :param executor: What the checks that end at the deadline run on.
++        :param project_root: The checkout the session works in.
++        :return: The earlier runs, then those of *checks*.
++        """
++        is_late = deadline.has_passed or not all(
++            run.answer.done() for run in earlier_runs
++        )
+         # Hanging checks can fill the shared pool, so a check that is waited for past the
+         # deadline has a thread no other check can take.
+         outlasting_executor = ThreadPoolExecutor(max_workers=max(1, len(checks)))
+@@ -463,11 +566,24 @@ class SessionStart:
+         deadline.wait_for(*(run.answer for run in check_runs))
+         wait([run.answer for run in check_runs if run.step.outlasts_deadline])
+         outlasting_executor.shutdown()
+-        executor.shutdown(wait=False, cancel_futures=True)
+-        rows = (
+-            run.row(deadline_seconds=deadline_seconds) for run in (*runs, *check_runs)
+-        )
+-        return tuple(row for row in rows if row is not None)
++        return [*earlier_runs, *check_runs]
++
++    @staticmethod
++    def _write_local_instructions(
++        *, sections: Iterable[str | None], project_root: Path
++    ) -> None:
++        """
++        Write the project's local instructions, or leave them as they are where there is
++        no section.
++
++        :param sections: The sections in order, an absent one ``None`` or empty.
++        :param project_root: The checkout the session works in.
++        """
++        written = [section for section in sections if section]
++        if written:
++            TextFile(path=project_root / ProjectLocation.LOCAL_INSTRUCTIONS).write(
++                text="\n".join(written)
++            )
+ 
+ 
+ # %% the command line
+@@ -479,7 +595,9 @@ The command, which prints the summary rows of the project's session-start steps.
+ 
+ 
+ @app.default
+-def start_session(deadline_seconds: float = 20.0) -> NoReturn:
++def start_session(
++    deadline_seconds: float = 20.0, *, closing_instructions: Path | None = None
++) -> NoReturn:
+     """
+     Run the project's session-start steps and print their rows; whatever a step or a
+     process it starts writes to standard output goes to standard error, and a step still
+@@ -487,6 +605,8 @@ def start_session(deadline_seconds: float = 20.0) -> NoReturn:
+     the deadline.
+ 
+     :param deadline_seconds: How long the whole run is waited for.
++    :param closing_instructions: A file whose text ends the project's local instructions,
++        below the steps' own sections.
+     """
+     project_root = Path(
+         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
+@@ -500,7 +620,13 @@ def start_session(deadline_seconds: float = 20.0) -> NoReturn:
+         playbook=PlaybookFile(project_root=project_root).read()
+     )
+     rows = session_start.run(
+-        project_root=project_root, deadline_seconds=deadline_seconds
++        project_root=project_root,
++        deadline_seconds=deadline_seconds,
++        closing_instructions=(
++            None
++            if closing_instructions is None
++            else TextFile(path=closing_instructions).read()
++        ),
+     )
+     summary.write("".join(f"{row.rendered}\n" for row in rows))
+     summary.flush()
+diff --git a/packages/core/tests/playbook/test_session_start.py b/packages/core/tests/playbook/test_session_start.py
+index 889c0233a6332e6dbd93035fd91377966b513de1..be8ffb664dcba7517e227eb572dfb965df6eabb7 100644
+--- a/packages/core/tests/playbook/test_session_start.py
++++ b/packages/core/tests/playbook/test_session_start.py
+@@ -36,7 +36,9 @@ from basstler_testing.constants.paths import PlaybookSnippet
+ from basstler_testing.session_start_steps import (
+     Check,
+     CheckoutChange,
++    InstructingStep,
+     ListingCheck,
++    LocalInstructionsReadingUpdate,
+     LocalStep,
+     RaisingStep,
+     RepeatableWaitingStep,
+@@ -525,6 +527,93 @@ def test_every_row_s_line_starts_in_the_same_column():
+     assert len({row.rendered.index(row.line) for row in rows}) == 1
+ 
+ 
++# %% the local instructions
++
++
++@pytest.fixture
++def local_instructions(tmp_path: Path) -> TextFile:
++    """
++    :return: The local instructions of the project the steps run in, not written yet.
++    """
++    return TextFile(path=tmp_path / ProjectLocation.LOCAL_INSTRUCTIONS)
++
++
++def test_the_steps_sections_are_the_local_instructions_in_the_steps_order(
++    local_instructions: TextFile, tmp_path: Path
++):
++    """
++    An empty line separates the sections, and the closing instructions end them.
++    """
++    first, second = (
++        InstructingStep(section="the rules\n"),
++        InstructingStep(section="the notes\n"),
++    )
++    SessionStart(playbook=Playbook(components=(first, second))).run(
++        project_root=tmp_path,
++        deadline_seconds=DEADLINE_SECONDS,
++        closing_instructions="the plan\n",
++    )
++    assert local_instructions.read() == "the rules\n\nthe notes\n\nthe plan\n"
++
++
++def test_the_local_instructions_are_written_before_anything_is_updated(tmp_path: Path):
++    """
++    An update that takes until the deadline leaves no session without them.
++    """
++    step = InstructingStep(section="the rules\n")
++    update = LocalInstructionsReadingUpdate()
++    rows = SessionStart(playbook=Playbook(components=(update, step))).run(
++        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
++    )
++    assert rows == (SummaryRow(summary_label=update.summary_label, line="the rules"),)
++
++
++def test_a_step_with_a_section_and_a_line_has_a_row_too(tmp_path: Path):
++    """
++    A section takes nothing from the summary.
++    """
++    step = InstructingStep(section="the notes\n", line="loaded")
++    rows = SessionStart(playbook=Playbook(components=(step,))).run(
++        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
++    )
++    assert rows == (SummaryRow(summary_label=step.summary_label, line="loaded"),)
++
++
++def test_a_step_that_raises_leaves_only_its_own_section_out(
++    local_instructions: TextFile, tmp_path: Path
++):
++    """
++    The other sections are written, and the row says what was not checked.
++    """
++    raising_step = RaisingStep(line="never answered", error=LookupError("no notes"))
++    rows = SessionStart(
++        playbook=Playbook(
++            components=(raising_step, InstructingStep(section="the rules\n"))
++        )
++    ).run(project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS)
++    assert (local_instructions.read(), rows) == (
++        "the rules\n",
++        (
++            SummaryRow.from_failure(
++                summary_label=raising_step.summary_label, error=raising_step.error
++            ),
++        ),
++    )
++
++
++def test_local_instructions_no_step_has_a_section_of_are_left_as_they_are(
++    local_instructions: TextFile, tmp_path: Path
++):
++    """
++    A playbook without such steps never empties what a user wrote there.
++    """
++    local_instructions.write(text="written by hand\n")
++    SessionStart(playbook=Playbook(components=(LocalStep(line="written"),))).run(
++        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
++    )
++    assert local_instructions.read() == "written by hand\n"
++
++
+ # %% the command
+ 
+ 
+@@ -574,3 +663,34 @@ def test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check(
+         0,
+         "".join(f"{row.rendered}\n" for row in rows),
+     ), result.stderr
++
++
++@pytest.mark.parametrize("closing", ["the plan\n", ""], ids=["a section", "nothing"])
++def test_the_command_ends_the_local_instructions_with_the_file_it_is_given(
++    local_instructions: TextFile, tmp_path: Path, closing: str
++):
++    """
++    An empty file is no section, so the local instructions stay as they are.
++    """
++    TextFile(path=tmp_path / ProjectLocation.PLAYBOOK).write(
++        text=TextFile(path=PlaybookSnippet.EMPTY / ProjectLocation.PLAYBOOK).read()
++    )
++    closing_file = TextFile(path=tmp_path / "closing.md")
++    closing_file.write(text=closing)
++    local_instructions.write(text="from the last session\n")
++
++    result = subprocess.run(
++        (
++            sys.executable,
++            "-m",
++            basstler.playbook.session_start.__name__,
++            "--closing-instructions",
++            closing_file.path.as_posix(),
++        ),
++        capture_output=True,
++        encoding="utf-8",
++        env={**os.environ, ClaudeCodeVariable.PROJECT_DIRECTORY: str(tmp_path)},
++    )
++
++    assert result.returncode == 0, result.stderr
++    assert local_instructions.read() == (closing or "from the last session\n")
+diff --git a/test_support/basstler_testing/session_start_steps.py b/test_support/basstler_testing/session_start_steps.py
+index 2e15d3be8c15621d47ada47516ba7e96c02b3153..ca129bd7a99be0ba8603f6084a419d77e77da9fa 100644
+--- a/test_support/basstler_testing/session_start_steps.py
++++ b/test_support/basstler_testing/session_start_steps.py
+@@ -15,6 +15,7 @@ from pathlib import Path
+ from threading import Barrier, Event
+ 
+ from basstler.class_property import classproperty
++from basstler.locations import ProjectLocation
+ from basstler.playbook.session_start import (
+     ChangingStep,
+     SessionStartPhase,
+@@ -109,6 +110,56 @@ class SilentStep(LocalStep):
+         super().run(project_root=project_root)
+ 
+ 
++@dataclass(frozen=True, kw_only=True)
++class InstructingStep(LocalStep):
++    """
++    A step with a section of the local instructions, and a row only where it has a line.
++    """
++
++    line: str | None = None
++    """
++    :attr:`LocalStep.line`, ``None`` for no row.
++    """
++
++    section: str
++    """
++    The section's text.
++    """
++
++    def run(self, *, project_root: Path) -> StepReport:
++        """
++        :meth:`LocalStep.run`, answering :attr:`section` too.
++        """
++        return StepReport(line=self.line, local_instructions=self.section)
++
++
++@dataclass(frozen=True, kw_only=True)
++class LocalInstructionsReadingUpdate(LocalStep):
++    """
++    A step bringing something up to date that reports the local instructions it finds.
++    """
++
++    line: str = "never said"
++    """
++    :attr:`LocalStep.line`, which it does not report.
++    """
++
++    @classproperty
++    def phase(cls) -> SessionStartPhase:
++        """
++        :attr:`SessionStartStep.phase`: an update.
++        """
++        return SessionStartPhase.UPDATE
++
++    def run(self, *, project_root: Path) -> StepReport:
++        """
++        :meth:`LocalStep.run`, reporting the file's lines.
++        """
++        return StepReport.from_text(
++            text=TextFile(path=project_root / ProjectLocation.LOCAL_INSTRUCTIONS).read()
++        )
++
++
+ @dataclass(frozen=True, kw_only=True)
+ class SlowUpdate(LocalStep):
+     """
