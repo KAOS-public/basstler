@@ -120,3 +120,7 @@ After the freeze, for the older layout only, as the sample allows:
   leave out a group that does not exist. The option is now passed only where the group exists.
   The ten bug pull requests measured before are unaffected. The held-out run had just started
   and was stopped without a result, so no timing overlaps with this repair.
+- The time left was cut, by the orchestrator, before any held-out result existed. The held-out
+  pull requests are therefore measured in the order of the seeded draw and not by number, and
+  only the reader's ten (the first of that draw that have tests and code) with both ways. What
+  is measured when the time is up is a random part of the sample; the report says how many.

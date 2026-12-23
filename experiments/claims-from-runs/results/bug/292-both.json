@@ -1,0 +1,20 @@
+{
+ "title": "Pull request #292",
+ "base": "ef6efabc09370dd0532455b4c8e2bb2bb52eaf0f",
+ "head": "8e056c3f1c930bf7e7e9325e3caa06cbb61b1a11",
+ "way": "chosen",
+ "tests": [],
+ "functions": [],
+ "test_files_left_out": [],
+ "tests_skipped": 0,
+ "unbroken_files": [
+  "plugin/hooks/session-start.sh"
+ ],
+ "seconds": {
+  "copies and environments": 12.3,
+  "tests at the head": 137.0,
+  "tests on the base": 10.4,
+  "breaks": 0.0,
+  "all": 159.6
+ }
+}

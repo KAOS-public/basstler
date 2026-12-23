@@ -1,0 +1,2093 @@
+{
+ "title": "Pull request #331",
+ "base": "7200fa760ec257bdf0550a2ee6073496dfc30e50",
+ "head": "34f58d515121f6e8cd96d464295de812770f34c7",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "packages/github/tests/github/test_repository_visibility.py::test_reads_each_repository_s_visibility",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test cannot be found there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 3,
+   "all_cases": 3,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/github/tests/github/test_repository_visibility.py::test_reads_visibility_as_unknown_without_a_credential",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.github.repository_visibility.RepositoryVisibility` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::ReaderWithoutCredential.attempt_get",
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_the_hub_links_every_repository_and_reports_one_it_cannot_fetch",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build_repository",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.left_out",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages",
+    "packages/hub/src/basstler/plan_site/publication_scope.py::EveryRepository.exclusion_of"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_the_site_reports_every_plan_and_repository_it_left_out",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build_repository",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.left_out",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages",
+    "packages/hub/src/basstler/plan_site/publication_scope.py::EveryRepository.exclusion_of"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_plans_checkout.py::test_a_repository_whose_plans_cannot_be_checked_out_says_so_on_its_card",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build_repository",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.left_out",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages",
+    "packages/hub/src/basstler/plan_site/publication_scope.py::EveryRepository.exclusion_of"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_private_repositories.py::test_the_local_build_publishes_a_private_plan",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build_repository",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages",
+    "packages/hub/src/basstler/plan_site/publication_scope.py::EveryRepository.exclusion_of"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_counts_only_the_public_repository",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build_repository",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.left_out",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages",
+    "packages/hub/src/basstler/plan_site/publication_scope.py::PublicRepositoriesOnly.exclusion_of"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_publishes_a_public_repository",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build_repository",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.left_out",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages",
+    "packages/hub/src/basstler/plan_site/publication_scope.py::PublicRepositoriesOnly.exclusion_of"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_shows_a_private_repository_as_left_out",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build_repository",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.left_out",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages",
+    "packages/hub/src/basstler/plan_site/publication_scope.py::PublicRepositoriesOnly.exclusion_of"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_writes_a_private_plan_into_no_file",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build_repository",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.left_out",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages",
+    "packages/hub/src/basstler/plan_site/publication_scope.py::PublicRepositoriesOnly.exclusion_of"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_card_counts_a_pull_request_out_of_draft_as_reviewed",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_card_counts_every_item_with_a_pull_request_as_started",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_page_lays_out_a_column_per_wave",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_page_links_a_dependency_in_another_plan_to_its_card_there",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_page_shows_the_build_time_as_its_last_refresh",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_page_shows_the_ci_and_assignees_of_an_open_pull_request",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_page_shows_when_its_plan_was_created_and_last_modified",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build_repository",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.left_out",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages",
+    "packages/hub/src/basstler/plan_site/publication_scope.py::EveryRepository.exclusion_of"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_an_item_on_a_repository_the_build_cannot_read_shows_how_to_let_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_an_item_s_pull_request_chip_names_its_api_address",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_build_counts_done_items_from_the_manifest",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_build_leaves_out_a_plan_whose_manifest_fails_validation",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_build_links_each_plan_to_its_page_on_the_site",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_build_links_the_tracking_issue_on_the_plan_page",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_build_looks_up_every_referenced_pull_request_in_its_own_repository",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_build_publishes_a_plan_whose_item_is_on_a_repository_it_cannot_read",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_build_reports_a_plan_whose_manifest_fails_validation",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_build_reports_a_repository_it_cannot_read",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_build_writes_the_index_and_a_page_per_valid_plan",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_builds_at_different_times_of_the_same_plans_have_the_same_digest",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_every_page_links_back_up_to_the_hub_and_its_index",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_every_page_links_the_site_stylesheet",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_every_plan_page_shows_the_repositorys_rules",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_the_digest_changes_when_a_page_changes",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_the_digest_changes_when_a_page_is_removed",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_the_digest_leaves_out_its_own_file",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_the_hub_names_every_plan_and_repository_it_left_out",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build_repository",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.left_out",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages",
+    "packages/hub/src/basstler/plan_site/publication_scope.py::EveryRepository.exclusion_of"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_the_index_names_every_plan_it_left_out",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_the_repository_card_counts_every_plan",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_the_repository_card_counts_every_plan_s_started_and_reviewed_items",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_the_site_build_writes_its_digest",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build_repository",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.left_out",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages",
+    "packages/hub/src/basstler/plan_site/publication_scope.py::EveryRepository.exclusion_of"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_the_site_build_writes_the_stylesheet_its_pages_link",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build_repository",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.left_out",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages",
+    "packages/hub/src/basstler/plan_site/publication_scope.py::EveryRepository.exclusion_of"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_build_site.py::test_two_builds_of_the_same_plans_have_the_same_digest",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_draft_recheck.py::test_a_chip_on_a_dependency_ready_for_review_names_no_pull_request",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_draft_recheck.py::test_a_chip_waiting_on_a_draft_names_that_pull_request_s_api_address",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_draft_recheck.py::test_an_item_held_back_by_a_dependency_without_a_draft_carries_no_start_action",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_draft_recheck.py::test_an_item_held_back_only_by_a_draft_carries_its_start_action_hidden",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_whole_site.py::test_the_hub_names_the_plan_and_the_repository_the_build_left_out",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build_repository",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.left_out",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages",
+    "packages/hub/src/basstler/plan_site/publication_scope.py::EveryRepository.exclusion_of"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_whole_site.py::test_the_site_publishes_the_hub_every_index_and_every_valid_plan",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/__main__.py::HubSite.build_repository",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.left_out",
+    "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.skipped_pages",
+    "packages/hub/src/basstler/plan_site/publication_scope.py::EveryRepository.exclusion_of"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_command_line.py::test_a_command_in_a_repository_naming_no_upstream_runs_on_its_own_remote",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::",
+    "packages/github/src/basstler/github/repository_visibility.py::ReaderWithoutCredential",
+    "packages/github/src/basstler/github/repository_visibility.py::ReaderWithoutCredential.attempt_get",
+    "packages/github/src/basstler/github/repository_visibility.py::ReaderWithoutCredential.client_from_environment_or_this",
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility",
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_command_line.py::test_a_run_needing_a_credential_it_has_not_got_is_its_own_exit_status",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::",
+    "packages/github/src/basstler/github/repository_visibility.py::ReaderWithoutCredential",
+    "packages/github/src/basstler/github/repository_visibility.py::ReaderWithoutCredential.attempt_get",
+    "packages/github/src/basstler/github/repository_visibility.py::ReaderWithoutCredential.client_from_environment_or_this",
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility",
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_command_line.py::test_an_unknown_command_is_a_usage_error",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::",
+    "packages/github/src/basstler/github/repository_visibility.py::ReaderWithoutCredential",
+    "packages/github/src/basstler/github/repository_visibility.py::ReaderWithoutCredential.attempt_get",
+    "packages/github/src/basstler/github/repository_visibility.py::ReaderWithoutCredential.client_from_environment_or_this",
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility",
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_command_line.py::test_every_command_is_reachable_from_the_command_line",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::",
+    "packages/github/src/basstler/github/repository_visibility.py::ReaderWithoutCredential",
+    "packages/github/src/basstler/github/repository_visibility.py::ReaderWithoutCredential.attempt_get",
+    "packages/github/src/basstler/github/repository_visibility.py::ReaderWithoutCredential.client_from_environment_or_this",
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility",
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_catches_the_base_up_but_not_the_fork_when_no_token_is_available",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::ReaderWithoutCredential.attempt_get",
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_catches_the_fork_up_even_when_this_clone_already_is",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_creates_the_base_in_a_clone_that_has_none",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_fast_forwards_a_base_that_is_checked_out",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_fast_forwards_a_session_branch_with_no_commits_of_its_own",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_fast_forwards_a_stale_base_and_the_fork_behind_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_leaves_a_session_branch_alone_when_its_uncommitted_changes_are_in_the_way",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_leaves_the_personal_notes_reference_where_the_notes_fetch_put_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_never_moves_the_checked_out_branch_but_says_how_far_behind_it_is",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_publishes_a_private_upstream_base_to_a_private_fork",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_publishes_a_public_upstream_base_to_a_fork_whatever_it_is",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_reaches_the_upstream_through_its_remote_when_the_clone_has_one",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_refuses_to_publish_a_private_upstream_base_to_a_fork_it_cannot_read",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_refuses_to_publish_a_private_upstream_base_to_a_public_fork",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_reports_a_refused_push_to_the_fork",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_landed_closing.py::test_a_pass_runs_each_follow_up_with_what_it_closed",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_landed_closing.py::test_a_whole_pass_closes_the_landed_pull_request",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_landed_closing.py::test_the_summary_lists_what_was_closed_and_what_each_follow_up_did",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_report.py::test_a_clean_run_says_nothing_about_its_status",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::",
+    "packages/github/src/basstler/github/repository_visibility.py::ReaderWithoutCredential",
+    "packages/github/src/basstler/github/repository_visibility.py::ReaderWithoutCredential.attempt_get",
+    "packages/github/src/basstler/github/repository_visibility.py::ReaderWithoutCredential.client_from_environment_or_this",
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility",
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_report.py::test_a_non_zero_status_says_what_it_means_on_the_way_out",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::",
+    "packages/github/src/basstler/github/repository_visibility.py::ReaderWithoutCredential",
+    "packages/github/src/basstler/github/repository_visibility.py::ReaderWithoutCredential.attempt_get",
+    "packages/github/src/basstler/github/repository_visibility.py::ReaderWithoutCredential.client_from_environment_or_this",
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility",
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_restack.py::test_a_refused_push_of_the_fork_base_stops_the_pass",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_restack.py::test_the_fork_base_is_fast_forwarded_from_an_upstream_with_no_remote",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/stack/tests/maintenance/test_restack.py::test_the_fork_base_is_fast_forwarded_to_the_upstream",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+    "packages/stack/src/basstler/maintenance/push_visibility.py::PushVisibilityGuard.refusal"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "packages/github/src/basstler/github/repository_visibility.py",
+   "function": "ReaderWithoutCredential.attempt_get",
+   "is_new": true,
+   "first_line": 63,
+   "tests": [
+    "packages/github/tests/github/test_repository_visibility.py::test_reads_visibility_as_unknown_without_a_credential",
+    "packages/stack/tests/maintenance/test_command_line.py::test_a_command_in_a_repository_naming_no_upstream_runs_on_its_own_remote",
+    "packages/stack/tests/maintenance/test_command_line.py::test_a_run_needing_a_credential_it_has_not_got_is_its_own_exit_status",
+    "packages/stack/tests/maintenance/test_command_line.py::test_an_unknown_command_is_a_usage_error",
+    "packages/stack/tests/maintenance/test_command_line.py::test_every_command_is_reachable_from_the_command_line",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_catches_the_base_up_but_not_the_fork_when_no_token_is_available",
+    "packages/stack/tests/maintenance/test_report.py::test_a_clean_run_says_nothing_about_its_status",
+    "packages/stack/tests/maintenance/test_report.py::test_a_non_zero_status_says_what_it_means_on_the_way_out"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/github/src/basstler/github/repository_visibility.py",
+     "line": 64,
+     "function": "ReaderWithoutCredential.attempt_get",
+     "kind": "a named argument is dropped",
+     "original": "GitHubResponse(\n            None,\n            failure=GitHubUnreachableError(\n                HttpMethod.GET, path, \"no GitHub token is available\"\n            ),\n        )",
+     "replacement": "GitHubResponse(None)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_repository_visibility.py::test_reads_visibility_as_unknown_without_a_credential",
+     "tests": 37,
+     "seconds": 0.97,
+     "diff": "@@ -62,10 +62,5 @@\n \n     def attempt_get(self, path: str) -> GitHubResponse:\n-        return GitHubResponse(\n-            None,\n-            failure=GitHubUnreachableError(\n-                HttpMethod.GET, path, \"no GitHub token is available\"\n-            ),\n-        )\n+        return GitHubResponse(None)\n \n     @classmethod\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/github/src/basstler/github/repository_visibility.py",
+   "function": "ReaderWithoutCredential.client_from_environment_or_this",
+   "is_new": true,
+   "first_line": 71,
+   "tests": [
+    "packages/stack/tests/maintenance/test_command_line.py::test_a_command_in_a_repository_naming_no_upstream_runs_on_its_own_remote",
+    "packages/stack/tests/maintenance/test_command_line.py::test_a_run_needing_a_credential_it_has_not_got_is_its_own_exit_status",
+    "packages/stack/tests/maintenance/test_command_line.py::test_an_unknown_command_is_a_usage_error",
+    "packages/stack/tests/maintenance/test_command_line.py::test_every_command_is_reachable_from_the_command_line",
+    "packages/stack/tests/maintenance/test_report.py::test_a_clean_run_says_nothing_about_its_status",
+    "packages/stack/tests/maintenance/test_report.py::test_a_non_zero_status_says_what_it_means_on_the_way_out"
+   ],
+   "lines_not_run": [
+    77,
+    78
+   ],
+   "breaks": [
+    {
+     "path": "packages/github/src/basstler/github/repository_visibility.py",
+     "line": 78,
+     "function": "ReaderWithoutCredential.client_from_environment_or_this",
+     "kind": "the condition always holds",
+     "original": "client.found_credential is not None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -76,3 +76,3 @@\n         \"\"\"\n         client = GitHubRestClient()\n-        return client if client.found_credential is not None else cls()+        return client if True else cls()"
+    },
+    {
+     "path": "packages/github/src/basstler/github/repository_visibility.py",
+     "line": 78,
+     "function": "ReaderWithoutCredential.client_from_environment_or_this",
+     "kind": "the condition never holds",
+     "original": "client.found_credential is not None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -76,3 +76,3 @@\n         \"\"\"\n         client = GitHubRestClient()\n-        return client if client.found_credential is not None else cls()+        return client if False else cls()"
+    }
+   ]
+  },
+  {
+   "path": "packages/github/src/basstler/github/repository_visibility.py",
+   "function": "RepositoryVisibility.read_from",
+   "is_new": true,
+   "first_line": 41,
+   "tests": [
+    "packages/github/tests/github/test_repository_visibility.py::test_reads_each_repository_s_visibility",
+    "packages/github/tests/github/test_repository_visibility.py::test_reads_visibility_as_unknown_without_a_credential",
+    "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_counts_only_the_public_repository",
+    "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_publishes_a_public_repository",
+    "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_shows_a_private_repository_as_left_out",
+    "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_writes_a_private_plan_into_no_file",
+    "packages/stack/tests/maintenance/test_command_line.py::test_a_command_in_a_repository_naming_no_upstream_runs_on_its_own_remote",
+    "packages/stack/tests/maintenance/test_command_line.py::test_a_run_needing_a_credential_it_has_not_got_is_its_own_exit_status",
+    "packages/stack/tests/maintenance/test_command_line.py::test_an_unknown_command_is_a_usage_error",
+    "packages/stack/tests/maintenance/test_command_line.py::test_every_command_is_reachable_from_the_command_line",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_catches_the_base_up_but_not_the_fork_when_no_token_is_available",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_catches_the_fork_up_even_when_this_clone_already_is",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_creates_the_base_in_a_clone_that_has_none",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_fast_forwards_a_base_that_is_checked_out",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_fast_forwards_a_session_branch_with_no_commits_of_its_own",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_fast_forwards_a_stale_base_and_the_fork_behind_it",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_leaves_a_session_branch_alone_when_its_uncommitted_changes_are_in_the_way",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_leaves_the_personal_notes_reference_where_the_notes_fetch_put_it",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_never_moves_the_checked_out_branch_but_says_how_far_behind_it_is",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_publishes_a_private_upstream_base_to_a_private_fork",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_publishes_a_public_upstream_base_to_a_fork_whatever_it_is",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_reaches_the_upstream_through_its_remote_when_the_clone_has_one",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_refuses_to_publish_a_private_upstream_base_to_a_fork_it_cannot_read",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_refuses_to_publish_a_private_upstream_base_to_a_public_fork",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_reports_a_refused_push_to_the_fork",
+    "packages/stack/tests/maintenance/test_landed_closing.py::test_a_pass_runs_each_follow_up_with_what_it_closed",
+    "packages/stack/tests/maintenance/test_landed_closing.py::test_a_whole_pass_closes_the_landed_pull_request",
+    "packages/stack/tests/maintenance/test_landed_closing.py::test_the_summary_lists_what_was_closed_and_what_each_follow_up_did",
+    "packages/stack/tests/maintenance/test_report.py::test_a_clean_run_says_nothing_about_its_status",
+    "packages/stack/tests/maintenance/test_report.py::test_a_non_zero_status_says_what_it_means_on_the_way_out",
+    "packages/stack/tests/maintenance/test_restack.py::test_a_refused_push_of_the_fork_base_stops_the_pass",
+    "packages/stack/tests/maintenance/test_restack.py::test_the_fork_base_is_fast_forwarded_from_an_upstream_with_no_remote",
+    "packages/stack/tests/maintenance/test_restack.py::test_the_fork_base_is_fast_forwarded_to_the_upstream"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/github/src/basstler/github/repository_visibility.py",
+     "line": 51,
+     "function": "RepositoryVisibility.read_from",
+     "kind": "the condition always holds",
+     "original": "details is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_repository_visibility.py::test_reads_each_repository_s_visibility[repository0-public]",
+     "tests": 77,
+     "seconds": 1.08,
+     "diff": "@@ -49,5 +49,5 @@\n         \"\"\"\n         details = RepositoryDetailsRead(repository).attempt(github).resource\n-        if details is None:\n+        if True:\n             return cls.UNREADABLE\n         return cls.PRIVATE if details.is_private else cls.PUBLIC\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/repository_visibility.py",
+     "line": 51,
+     "function": "RepositoryVisibility.read_from",
+     "kind": "the condition never holds",
+     "original": "details is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_repository_visibility.py::test_reads_each_repository_s_visibility[repository2-unreadable]",
+     "tests": 37,
+     "seconds": 0.94,
+     "diff": "@@ -49,5 +49,5 @@\n         \"\"\"\n         details = RepositoryDetailsRead(repository).attempt(github).resource\n-        if details is None:\n+        if False:\n             return cls.UNREADABLE\n         return cls.PRIVATE if details.is_private else cls.PUBLIC\n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/repository_visibility.py",
+     "line": 53,
+     "function": "RepositoryVisibility.read_from",
+     "kind": "the condition always holds",
+     "original": "details.is_private",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_repository_visibility.py::test_reads_each_repository_s_visibility[repository0-public]",
+     "tests": 77,
+     "seconds": 0.46,
+     "diff": "@@ -51,5 +51,5 @@\n         if details is None:\n             return cls.UNREADABLE\n-        return cls.PRIVATE if details.is_private else cls.PUBLIC\n+        return cls.PRIVATE if True else cls.PUBLIC\n \n \n"
+    },
+    {
+     "path": "packages/github/src/basstler/github/repository_visibility.py",
+     "line": 53,
+     "function": "RepositoryVisibility.read_from",
+     "kind": "the condition never holds",
+     "original": "details.is_private",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/github/tests/github/test_repository_visibility.py::test_reads_each_repository_s_visibility[repository1-private]",
+     "tests": 77,
+     "seconds": 0.93,
+     "diff": "@@ -51,5 +51,5 @@\n         if details is None:\n             return cls.UNREADABLE\n-        return cls.PRIVATE if details.is_private else cls.PUBLIC\n+        return cls.PRIVATE if False else cls.PUBLIC\n \n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/__main__.py",
+   "function": "HubSite.build_repository",
+   "is_new": false,
+   "first_line": 487,
+   "tests": [
+    "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_page_shows_when_its_plan_was_created_and_last_modified",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_hub_links_every_repository_and_reports_one_it_cannot_fetch",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_hub_names_every_plan_and_repository_it_left_out",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_site_build_writes_its_digest",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_site_build_writes_the_stylesheet_its_pages_link",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_site_reports_every_plan_and_repository_it_left_out",
+    "packages/hub/tests/plan_site/test_plans_checkout.py::test_a_repository_whose_plans_cannot_be_checked_out_says_so_on_its_card",
+    "packages/hub/tests/plan_site/test_private_repositories.py::test_the_local_build_publishes_a_private_plan",
+    "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_counts_only_the_public_repository",
+    "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_publishes_a_public_repository",
+    "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_shows_a_private_repository_as_left_out",
+    "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_writes_a_private_plan_into_no_file",
+    "packages/hub/tests/plan_site/test_whole_site.py::test_the_hub_names_the_plan_and_the_repository_the_build_left_out",
+    "packages/hub/tests/plan_site/test_whole_site.py::test_the_site_publishes_the_hub_every_index_and_every_valid_plan"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/__main__.py",
+     "line": 497,
+     "function": "HubSite.build_repository",
+     "kind": "the condition always holds",
+     "original": "(exclusion := self.publication_scope.exclusion_of(repository)) is not None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_plans_checkout.py::test_a_repository_whose_plans_cannot_be_checked_out_says_so_on_its_card",
+     "tests": 58,
+     "seconds": 2.81,
+     "diff": "@@ -495,5 +495,5 @@\n             notes cannot be read.\n         \"\"\"\n-        if (exclusion := self.publication_scope.exclusion_of(repository)) is not None:\n+        if True:\n             logger.warning(f\"{repository} is not published: {exclusion}\")\n             return RepositorySummary.left_out(str(repository), exclusion)\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/__main__.py",
+     "line": 497,
+     "function": "HubSite.build_repository",
+     "kind": "the condition never holds",
+     "original": "(exclusion := self.publication_scope.exclusion_of(repository)) is not None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_writes_a_private_plan_into_no_file[scope0]",
+     "tests": 14,
+     "seconds": 1.55,
+     "diff": "@@ -495,5 +495,5 @@\n             notes cannot be read.\n         \"\"\"\n-        if (exclusion := self.publication_scope.exclusion_of(repository)) is not None:\n+        if False:\n             logger.warning(f\"{repository} is not published: {exclusion}\")\n             return RepositorySummary.left_out(str(repository), exclusion)\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/__main__.py",
+     "line": 504,
+     "function": "HubSite.build_repository",
+     "kind": "this part of the change is undone",
+     "original": "            return RepositorySummary.left_out(\n",
+     "replacement": "            return RepositorySummary.unreadable(\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_build_site.py::test_the_hub_links_every_repository_and_reports_one_it_cannot_fetch",
+     "tests": 55,
+     "seconds": 9.07,
+     "diff": "@@ -502,5 +502,5 @@\n         )\n         if notes is None:\n-            return RepositorySummary.left_out(\n+            return RepositorySummary.unreadable(\n                 str(repository), f\"cannot fetch {self.hub.notes_branch}\"\n             )\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/__main__.py",
+     "line": 516,
+     "function": "HubSite.build_repository",
+     "kind": "this part of the change is undone",
+     "original": "            return RepositorySummary.left_out(\n",
+     "replacement": "            return RepositorySummary.unreadable(\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_plans_checkout.py::test_a_repository_whose_plans_cannot_be_checked_out_says_so_on_its_card",
+     "tests": 17,
+     "seconds": 1.74,
+     "diff": "@@ -514,5 +514,5 @@\n         except PlansCheckoutFailedError as failure:\n             logger.warning(failure.error_message())\n-            return RepositorySummary.left_out(\n+            return RepositorySummary.unreadable(\n                 str(repository), f\"cannot check out its plans: {failure.error_output}\"\n             )\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/__main__.py",
+   "function": "main",
+   "is_new": false,
+   "first_line": 522,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/__main__.py",
+     "line": 555,
+     "function": "main",
+     "kind": "a named argument is dropped",
+     "original": "HubSite(\n        address=SiteAddress(site_url),\n        pull_request_source=GitHubPullRequestSource.from_environment(\n            reads_mergeable_states=True\n        ),\n        hub=hub,\n        publication_scope=PublicRepositoriesOnly(),\n        remote_root=arguments.remote_root,\n    )",
+     "replacement": "HubSite(pull_request_source=GitHubPullRequestSource.from_environment(reads_mergeable_states=True), hub=hub, publication_scope=PublicRepositoriesOnly(), remote_root=arguments.remote_root)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -553,13 +553,5 @@\n         logger.error(\"The hub file names no site_url; pass --site-url.\")\n         return 1\n-    site = HubSite(\n-        address=SiteAddress(site_url),\n-        pull_request_source=GitHubPullRequestSource.from_environment(\n-            reads_mergeable_states=True\n-        ),\n-        hub=hub,\n-        publication_scope=PublicRepositoriesOnly(),\n-        remote_root=arguments.remote_root,\n-    )\n+    site = HubSite(pull_request_source=GitHubPullRequestSource.from_environment(reads_mergeable_states=True), hub=hub, publication_scope=PublicRepositoriesOnly(), remote_root=arguments.remote_root)\n     summary = site.build(arguments.output)\n     logger.info(f\"published {summary.progress_label} to {arguments.output}\")\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/__main__.py",
+     "line": 555,
+     "function": "main",
+     "kind": "a named argument is dropped",
+     "original": "HubSite(\n        address=SiteAddress(site_url),\n        pull_request_source=GitHubPullRequestSource.from_environment(\n            reads_mergeable_states=True\n        ),\n        hub=hub,\n        publication_scope=PublicRepositoriesOnly(),\n        remote_root=arguments.remote_root,\n    )",
+     "replacement": "HubSite(address=SiteAddress(site_url), hub=hub, publication_scope=PublicRepositoriesOnly(), remote_root=arguments.remote_root)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -553,13 +553,5 @@\n         logger.error(\"The hub file names no site_url; pass --site-url.\")\n         return 1\n-    site = HubSite(\n-        address=SiteAddress(site_url),\n-        pull_request_source=GitHubPullRequestSource.from_environment(\n-            reads_mergeable_states=True\n-        ),\n-        hub=hub,\n-        publication_scope=PublicRepositoriesOnly(),\n-        remote_root=arguments.remote_root,\n-    )\n+    site = HubSite(address=SiteAddress(site_url), hub=hub, publication_scope=PublicRepositoriesOnly(), remote_root=arguments.remote_root)\n     summary = site.build(arguments.output)\n     logger.info(f\"published {summary.progress_label} to {arguments.output}\")\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/__main__.py",
+     "line": 555,
+     "function": "main",
+     "kind": "a named argument is dropped",
+     "original": "HubSite(\n        address=SiteAddress(site_url),\n        pull_request_source=GitHubPullRequestSource.from_environment(\n            reads_mergeable_states=True\n        ),\n        hub=hub,\n        publication_scope=PublicRepositoriesOnly(),\n        remote_root=arguments.remote_root,\n    )",
+     "replacement": "HubSite(address=SiteAddress(site_url), pull_request_source=GitHubPullRequestSource.from_environment(reads_mergeable_states=True), publication_scope=PublicRepositoriesOnly(), remote_root=arguments.remote_root)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -553,13 +553,5 @@\n         logger.error(\"The hub file names no site_url; pass --site-url.\")\n         return 1\n-    site = HubSite(\n-        address=SiteAddress(site_url),\n-        pull_request_source=GitHubPullRequestSource.from_environment(\n-            reads_mergeable_states=True\n-        ),\n-        hub=hub,\n-        publication_scope=PublicRepositoriesOnly(),\n-        remote_root=arguments.remote_root,\n-    )\n+    site = HubSite(address=SiteAddress(site_url), pull_request_source=GitHubPullRequestSource.from_environment(reads_mergeable_states=True), publication_scope=PublicRepositoriesOnly(), remote_root=arguments.remote_root)\n     summary = site.build(arguments.output)\n     logger.info(f\"published {summary.progress_label} to {arguments.output}\")\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/__main__.py",
+     "line": 555,
+     "function": "main",
+     "kind": "a named argument is dropped",
+     "original": "HubSite(\n        address=SiteAddress(site_url),\n        pull_request_source=GitHubPullRequestSource.from_environment(\n            reads_mergeable_states=True\n        ),\n        hub=hub,\n        publication_scope=PublicRepositoriesOnly(),\n        remote_root=arguments.remote_root,\n    )",
+     "replacement": "HubSite(address=SiteAddress(site_url), pull_request_source=GitHubPullRequestSource.from_environment(reads_mergeable_states=True), hub=hub, remote_root=arguments.remote_root)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -553,13 +553,5 @@\n         logger.error(\"The hub file names no site_url; pass --site-url.\")\n         return 1\n-    site = HubSite(\n-        address=SiteAddress(site_url),\n-        pull_request_source=GitHubPullRequestSource.from_environment(\n-            reads_mergeable_states=True\n-        ),\n-        hub=hub,\n-        publication_scope=PublicRepositoriesOnly(),\n-        remote_root=arguments.remote_root,\n-    )\n+    site = HubSite(address=SiteAddress(site_url), pull_request_source=GitHubPullRequestSource.from_environment(reads_mergeable_states=True), hub=hub, remote_root=arguments.remote_root)\n     summary = site.build(arguments.output)\n     logger.info(f\"published {summary.progress_label} to {arguments.output}\")\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/__main__.py",
+     "line": 555,
+     "function": "main",
+     "kind": "a named argument is dropped",
+     "original": "HubSite(\n        address=SiteAddress(site_url),\n        pull_request_source=GitHubPullRequestSource.from_environment(\n            reads_mergeable_states=True\n        ),\n        hub=hub,\n        publication_scope=PublicRepositoriesOnly(),\n        remote_root=arguments.remote_root,\n    )",
+     "replacement": "HubSite(address=SiteAddress(site_url), pull_request_source=GitHubPullRequestSource.from_environment(reads_mergeable_states=True), hub=hub, publication_scope=PublicRepositoriesOnly())",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -553,13 +553,5 @@\n         logger.error(\"The hub file names no site_url; pass --site-url.\")\n         return 1\n-    site = HubSite(\n-        address=SiteAddress(site_url),\n-        pull_request_source=GitHubPullRequestSource.from_environment(\n-            reads_mergeable_states=True\n-        ),\n-        hub=hub,\n-        publication_scope=PublicRepositoriesOnly(),\n-        remote_root=arguments.remote_root,\n-    )\n+    site = HubSite(address=SiteAddress(site_url), pull_request_source=GitHubPullRequestSource.from_environment(reads_mergeable_states=True), hub=hub, publication_scope=PublicRepositoriesOnly())\n     summary = site.build(arguments.output)\n     logger.info(f\"published {summary.progress_label} to {arguments.output}\")\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+   "function": "RepositorySummary.left_out",
+   "is_new": true,
+   "first_line": 501,
+   "tests": [
+    "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_page_shows_when_its_plan_was_created_and_last_modified",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_hub_links_every_repository_and_reports_one_it_cannot_fetch",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_hub_names_every_plan_and_repository_it_left_out",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_site_build_writes_its_digest",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_site_build_writes_the_stylesheet_its_pages_link",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_site_reports_every_plan_and_repository_it_left_out",
+    "packages/hub/tests/plan_site/test_plans_checkout.py::test_a_repository_whose_plans_cannot_be_checked_out_says_so_on_its_card",
+    "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_counts_only_the_public_repository",
+    "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_publishes_a_public_repository",
+    "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_shows_a_private_repository_as_left_out",
+    "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_writes_a_private_plan_into_no_file",
+    "packages/hub/tests/plan_site/test_whole_site.py::test_the_hub_names_the_plan_and_the_repository_the_build_left_out",
+    "packages/hub/tests/plan_site/test_whole_site.py::test_the_site_publishes_the_hub_every_index_and_every_valid_plan"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+     "line": 502,
+     "function": "RepositorySummary.left_out",
+     "kind": "this part of the change is undone",
+     "original": "    def left_out(cls, name: str, reason: str) -> RepositorySummary:\n",
+     "replacement": "    def unreadable(cls, name: str, error: str) -> RepositorySummary:\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_build_site.py::test_the_hub_links_every_repository_and_reports_one_it_cannot_fetch",
+     "tests": 447,
+     "seconds": 8.88,
+     "diff": "@@ -500,5 +500,5 @@\n \n     @classmethod\n-    def left_out(cls, name: str, reason: str) -> RepositorySummary:\n+    def unreadable(cls, name: str, error: str) -> RepositorySummary:\n         \"\"\"\n         :param name: The repository, as ``owner/repo``.\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+     "line": 508,
+     "function": "RepositorySummary.left_out",
+     "kind": "a named argument is dropped",
+     "original": "cls(name=name, index_url=None, left_out_reason=reason)",
+     "replacement": "cls(index_url=None, left_out_reason=reason)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_plans_checkout.py::test_a_repository_whose_plans_cannot_be_checked_out_says_so_on_its_card",
+     "tests": 58,
+     "seconds": 1.72,
+     "diff": "@@ -506,5 +506,5 @@\n         :return: The repository's card, with no plans and no index to open.\n         \"\"\"\n-        return cls(name=name, index_url=None, left_out_reason=reason)\n+        return cls(index_url=None, left_out_reason=reason)\n \n     @property\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+     "line": 508,
+     "function": "RepositorySummary.left_out",
+     "kind": "a named argument is dropped",
+     "original": "cls(name=name, index_url=None, left_out_reason=reason)",
+     "replacement": "cls(name=name, left_out_reason=reason)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_plans_checkout.py::test_a_repository_whose_plans_cannot_be_checked_out_says_so_on_its_card",
+     "tests": 58,
+     "seconds": 1.72,
+     "diff": "@@ -506,5 +506,5 @@\n         :return: The repository's card, with no plans and no index to open.\n         \"\"\"\n-        return cls(name=name, index_url=None, left_out_reason=reason)\n+        return cls(name=name, left_out_reason=reason)\n \n     @property\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+     "line": 508,
+     "function": "RepositorySummary.left_out",
+     "kind": "a named argument is dropped",
+     "original": "cls(name=name, index_url=None, left_out_reason=reason)",
+     "replacement": "cls(name=name, index_url=None)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_plans_checkout.py::test_a_repository_whose_plans_cannot_be_checked_out_says_so_on_its_card",
+     "tests": 58,
+     "seconds": 1.82,
+     "diff": "@@ -506,5 +506,5 @@\n         :return: The repository's card, with no plans and no index to open.\n         \"\"\"\n-        return cls(name=name, index_url=None, left_out_reason=reason)\n+        return cls(name=name, index_url=None)\n \n     @property\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+     "line": 508,
+     "function": "RepositorySummary.left_out",
+     "kind": "this part of the change is undone",
+     "original": "        return cls(name=name, index_url=None, left_out_reason=reason)\n",
+     "replacement": "        return cls(name=name, index_url=None, error=error)\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_plans_checkout.py::test_a_repository_whose_plans_cannot_be_checked_out_says_so_on_its_card",
+     "tests": 58,
+     "seconds": 1.71,
+     "diff": "@@ -506,5 +506,5 @@\n         :return: The repository's card, with no plans and no index to open.\n         \"\"\"\n-        return cls(name=name, index_url=None, left_out_reason=reason)\n+        return cls(name=name, index_url=None, error=error)\n \n     @property\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+   "function": "RepositorySummary.skipped_pages",
+   "is_new": false,
+   "first_line": 514,
+   "tests": [
+    "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_card_counts_a_pull_request_out_of_draft_as_reviewed",
+    "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_card_counts_every_item_with_a_pull_request_as_started",
+    "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_page_lays_out_a_column_per_wave",
+    "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_page_links_a_dependency_in_another_plan_to_its_card_there",
+    "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_page_shows_the_build_time_as_its_last_refresh",
+    "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_page_shows_the_ci_and_assignees_of_an_open_pull_request",
+    "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_page_shows_when_its_plan_was_created_and_last_modified",
+    "packages/hub/tests/plan_site/test_build_site.py::test_an_item_on_a_repository_the_build_cannot_read_shows_how_to_let_it",
+    "packages/hub/tests/plan_site/test_build_site.py::test_an_item_s_pull_request_chip_names_its_api_address",
+    "packages/hub/tests/plan_site/test_build_site.py::test_build_counts_done_items_from_the_manifest",
+    "packages/hub/tests/plan_site/test_build_site.py::test_build_leaves_out_a_plan_whose_manifest_fails_validation",
+    "packages/hub/tests/plan_site/test_build_site.py::test_build_links_each_plan_to_its_page_on_the_site",
+    "packages/hub/tests/plan_site/test_build_site.py::test_build_links_the_tracking_issue_on_the_plan_page",
+    "packages/hub/tests/plan_site/test_build_site.py::test_build_looks_up_every_referenced_pull_request_in_its_own_repository",
+    "packages/hub/tests/plan_site/test_build_site.py::test_build_publishes_a_plan_whose_item_is_on_a_repository_it_cannot_read",
+    "packages/hub/tests/plan_site/test_build_site.py::test_build_reports_a_plan_whose_manifest_fails_validation",
+    "packages/hub/tests/plan_site/test_build_site.py::test_build_reports_a_repository_it_cannot_read",
+    "packages/hub/tests/plan_site/test_build_site.py::test_build_writes_the_index_and_a_page_per_valid_plan",
+    "packages/hub/tests/plan_site/test_build_site.py::test_builds_at_different_times_of_the_same_plans_have_the_same_digest",
+    "packages/hub/tests/plan_site/test_build_site.py::test_every_page_links_back_up_to_the_hub_and_its_index",
+    "packages/hub/tests/plan_site/test_build_site.py::test_every_page_links_the_site_stylesheet",
+    "packages/hub/tests/plan_site/test_build_site.py::test_every_plan_page_shows_the_repositorys_rules",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_digest_changes_when_a_page_changes",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_digest_changes_when_a_page_is_removed",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_digest_leaves_out_its_own_file",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_hub_links_every_repository_and_reports_one_it_cannot_fetch",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_hub_names_every_plan_and_repository_it_left_out",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_index_names_every_plan_it_left_out",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_repository_card_counts_every_plan",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_repository_card_counts_every_plan_s_started_and_reviewed_items",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_site_build_writes_its_digest",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_site_build_writes_the_stylesheet_its_pages_link",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_site_reports_every_plan_and_repository_it_left_out",
+    "packages/hub/tests/plan_site/test_build_site.py::test_two_builds_of_the_same_plans_have_the_same_digest",
+    "packages/hub/tests/plan_site/test_draft_recheck.py::test_a_chip_on_a_dependency_ready_for_review_names_no_pull_request",
+    "packages/hub/tests/plan_site/test_draft_recheck.py::test_a_chip_waiting_on_a_draft_names_that_pull_request_s_api_address",
+    "packages/hub/tests/plan_site/test_draft_recheck.py::test_an_item_held_back_by_a_dependency_without_a_draft_carries_no_start_action",
+    "packages/hub/tests/plan_site/test_draft_recheck.py::test_an_item_held_back_only_by_a_draft_carries_its_start_action_hidden",
+    "packages/hub/tests/plan_site/test_plans_checkout.py::test_a_repository_whose_plans_cannot_be_checked_out_says_so_on_its_card",
+    "packages/hub/tests/plan_site/test_private_repositories.py::test_the_local_build_publishes_a_private_plan",
+    "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_counts_only_the_public_repository",
+    "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_publishes_a_public_repository",
+    "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_shows_a_private_repository_as_left_out",
+    "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_writes_a_private_plan_into_no_file",
+    "packages/hub/tests/plan_site/test_whole_site.py::test_the_hub_names_the_plan_and_the_repository_the_build_left_out",
+    "packages/hub/tests/plan_site/test_whole_site.py::test_the_site_publishes_the_hub_every_index_and_every_valid_plan"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+     "line": 520,
+     "function": "RepositorySummary.skipped_pages",
+     "kind": "the condition always holds",
+     "original": "self.left_out_reason is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_build_site.py::test_the_site_reports_every_plan_and_repository_it_left_out",
+     "tests": 62,
+     "seconds": 10.66,
+     "diff": "@@ -518,5 +518,5 @@\n         validation, or the whole repository when the build left it out.\n         \"\"\"\n-        if self.left_out_reason is None:\n+        if True:\n             return self.skipped_plans\n         return [SkippedPage(site_path=self.name, reason=self.left_out_reason)]\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+     "line": 520,
+     "function": "RepositorySummary.skipped_pages",
+     "kind": "the condition never holds",
+     "original": "self.left_out_reason is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_build_site.py::test_the_index_names_every_plan_it_left_out",
+     "tests": 59,
+     "seconds": 3.52,
+     "diff": "@@ -518,5 +518,5 @@\n         validation, or the whole repository when the build left it out.\n         \"\"\"\n-        if self.left_out_reason is None:\n+        if False:\n             return self.skipped_plans\n         return [SkippedPage(site_path=self.name, reason=self.left_out_reason)]\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+     "line": 520,
+     "function": "RepositorySummary.skipped_pages",
+     "kind": "this part of the change is undone",
+     "original": "        if self.left_out_reason is None:\n",
+     "replacement": "        if self.error is None:\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_build_site.py::test_the_index_names_every_plan_it_left_out",
+     "tests": 62,
+     "seconds": 3.29,
+     "diff": "@@ -518,5 +518,5 @@\n         validation, or the whole repository when the build left it out.\n         \"\"\"\n-        if self.left_out_reason is None:\n+        if self.error is None:\n             return self.skipped_plans\n         return [SkippedPage(site_path=self.name, reason=self.left_out_reason)]\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+     "line": 522,
+     "function": "RepositorySummary.skipped_pages",
+     "kind": "a named argument is dropped",
+     "original": "SkippedPage(site_path=self.name, reason=self.left_out_reason)",
+     "replacement": "SkippedPage(reason=self.left_out_reason)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_plans_checkout.py::test_a_repository_whose_plans_cannot_be_checked_out_says_so_on_its_card",
+     "tests": 58,
+     "seconds": 1.72,
+     "diff": "@@ -520,5 +520,5 @@\n         if self.left_out_reason is None:\n             return self.skipped_plans\n-        return [SkippedPage(site_path=self.name, reason=self.left_out_reason)]\n+        return [SkippedPage(reason=self.left_out_reason)]\n \n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+     "line": 522,
+     "function": "RepositorySummary.skipped_pages",
+     "kind": "a named argument is dropped",
+     "original": "SkippedPage(site_path=self.name, reason=self.left_out_reason)",
+     "replacement": "SkippedPage(site_path=self.name)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_plans_checkout.py::test_a_repository_whose_plans_cannot_be_checked_out_says_so_on_its_card",
+     "tests": 58,
+     "seconds": 1.72,
+     "diff": "@@ -520,5 +520,5 @@\n         if self.left_out_reason is None:\n             return self.skipped_plans\n-        return [SkippedPage(site_path=self.name, reason=self.left_out_reason)]\n+        return [SkippedPage(site_path=self.name)]\n \n \n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+     "line": 522,
+     "function": "RepositorySummary.skipped_pages",
+     "kind": "this part of the change is undone",
+     "original": "        return [SkippedPage(site_path=self.name, reason=self.left_out_reason)]\n",
+     "replacement": "        return [SkippedPage(site_path=self.name, reason=self.error)]\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_build_site.py::test_the_site_reports_every_plan_and_repository_it_left_out",
+     "tests": 58,
+     "seconds": 9.05,
+     "diff": "@@ -520,5 +520,5 @@\n         if self.left_out_reason is None:\n             return self.skipped_plans\n-        return [SkippedPage(site_path=self.name, reason=self.left_out_reason)]\n+        return [SkippedPage(site_path=self.name, reason=self.error)]\n \n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/publication_scope.py",
+   "function": "EveryRepository.exclusion_of",
+   "is_new": true,
+   "first_line": 59,
+   "tests": [
+    "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_page_shows_when_its_plan_was_created_and_last_modified",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_hub_links_every_repository_and_reports_one_it_cannot_fetch",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_hub_names_every_plan_and_repository_it_left_out",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_site_build_writes_its_digest",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_site_build_writes_the_stylesheet_its_pages_link",
+    "packages/hub/tests/plan_site/test_build_site.py::test_the_site_reports_every_plan_and_repository_it_left_out",
+    "packages/hub/tests/plan_site/test_plans_checkout.py::test_a_repository_whose_plans_cannot_be_checked_out_says_so_on_its_card",
+    "packages/hub/tests/plan_site/test_private_repositories.py::test_the_local_build_publishes_a_private_plan",
+    "packages/hub/tests/plan_site/test_whole_site.py::test_the_hub_names_the_plan_and_the_repository_the_build_left_out",
+    "packages/hub/tests/plan_site/test_whole_site.py::test_the_site_publishes_the_hub_every_index_and_every_valid_plan"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/publication_scope.py",
+   "function": "PublicRepositoriesOnly",
+   "is_new": true,
+   "first_line": 31,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication_scope.py",
+     "line": 38,
+     "function": "PublicRepositoriesOnly",
+     "kind": "a named argument is dropped",
+     "original": "field(\n        default_factory=ReaderWithoutCredential.client_from_environment_or_this\n    )",
+     "replacement": "field()",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 447,
+     "seconds": 52.06,
+     "diff": "@@ -36,7 +36,5 @@\n     \"\"\"\n \n-    github: GitHubAttemptReader = field(\n-        default_factory=ReaderWithoutCredential.client_from_environment_or_this\n-    )\n+    github: GitHubAttemptReader = field()\n     \"\"\"\n     What answers each repository's resource, which says who can read it.\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/publication_scope.py",
+   "function": "PublicRepositoriesOnly.exclusion_of",
+   "is_new": true,
+   "first_line": 45,
+   "tests": [
+    "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_counts_only_the_public_repository",
+    "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_publishes_a_public_repository",
+    "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_shows_a_private_repository_as_left_out",
+    "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_writes_a_private_plan_into_no_file"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication_scope.py",
+     "line": 47,
+     "function": "PublicRepositoriesOnly.exclusion_of",
+     "kind": "the condition always holds",
+     "original": "visibility is RepositoryVisibility.PUBLIC",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_writes_a_private_plan_into_no_file[scope0]",
+     "tests": 14,
+     "seconds": 4.46,
+     "diff": "@@ -45,5 +45,5 @@\n     def exclusion_of(self, repository: Repository) -> str | None:\n         visibility = RepositoryVisibility.read_from(self.github, repository)\n-        if visibility is RepositoryVisibility.PUBLIC:\n+        if True:\n             return None\n         return f\"its visibility is {visibility}, and the site publishes only public repositories\"\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/publication_scope.py",
+     "line": 47,
+     "function": "PublicRepositoriesOnly.exclusion_of",
+     "kind": "the condition never holds",
+     "original": "visibility is RepositoryVisibility.PUBLIC",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_private_repositories.py::test_the_public_build_publishes_a_public_repository",
+     "tests": 14,
+     "seconds": 4.4,
+     "diff": "@@ -45,5 +45,5 @@\n     def exclusion_of(self, repository: Repository) -> str | None:\n         visibility = RepositoryVisibility.read_from(self.github, repository)\n-        if visibility is RepositoryVisibility.PUBLIC:\n+        if False:\n             return None\n         return f\"its visibility is {visibility}, and the site publishes only public repositories\"\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/publication_scope.py",
+   "function": "PublicationScope.exclusion_of",
+   "is_new": true,
+   "first_line": 23,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+   "function": "main",
+   "is_new": false,
+   "first_line": 469,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+     "line": 475,
+     "function": "main",
+     "kind": "the call is removed",
+     "original": "print(\n        DefaultBranchSync.catch_up_checkout(\n            Path.cwd(), ReaderWithoutCredential.client_from_environment_or_this()\n        ).render()\n    )",
+     "replacement": "pass",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -473,9 +473,5 @@\n     :return: The process exit code, 0 whatever the outcome.\n     \"\"\"\n-    print(\n-        DefaultBranchSync.catch_up_checkout(\n-            Path.cwd(), ReaderWithoutCredential.client_from_environment_or_this()\n-        ).render()\n-    )\n+    pass\n     return 0\n \n"
+    },
+    {
+     "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+     "line": 477,
+     "function": "main",
+     "kind": "this part of the change is undone",
+     "original": "            Path.cwd(), ReaderWithoutCredential.client_from_environment_or_this()\n",
+     "replacement": "            Path.cwd(), ReaderWithoutCredential.or_client_from_environment()\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -475,5 +475,5 @@\n     print(\n         DefaultBranchSync.catch_up_checkout(\n-            Path.cwd(), ReaderWithoutCredential.client_from_environment_or_this()\n+            Path.cwd(), ReaderWithoutCredential.or_client_from_environment()\n         ).render()\n     )\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/push_visibility.py",
+   "function": "PushVisibilityGuard.refusal",
+   "is_new": false,
+   "first_line": 36,
+   "tests": [
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_catches_the_base_up_but_not_the_fork_when_no_token_is_available",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_catches_the_fork_up_even_when_this_clone_already_is",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_creates_the_base_in_a_clone_that_has_none",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_fast_forwards_a_base_that_is_checked_out",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_fast_forwards_a_session_branch_with_no_commits_of_its_own",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_fast_forwards_a_stale_base_and_the_fork_behind_it",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_leaves_a_session_branch_alone_when_its_uncommitted_changes_are_in_the_way",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_leaves_the_personal_notes_reference_where_the_notes_fetch_put_it",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_never_moves_the_checked_out_branch_but_says_how_far_behind_it_is",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_publishes_a_private_upstream_base_to_a_private_fork",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_publishes_a_public_upstream_base_to_a_fork_whatever_it_is",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_reaches_the_upstream_through_its_remote_when_the_clone_has_one",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_refuses_to_publish_a_private_upstream_base_to_a_fork_it_cannot_read",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_refuses_to_publish_a_private_upstream_base_to_a_public_fork",
+    "packages/stack/tests/maintenance/test_default_branch_sync.py::test_reports_a_refused_push_to_the_fork",
+    "packages/stack/tests/maintenance/test_landed_closing.py::test_a_pass_runs_each_follow_up_with_what_it_closed",
+    "packages/stack/tests/maintenance/test_landed_closing.py::test_a_whole_pass_closes_the_landed_pull_request",
+    "packages/stack/tests/maintenance/test_landed_closing.py::test_the_summary_lists_what_was_closed_and_what_each_follow_up_did",
+    "packages/stack/tests/maintenance/test_restack.py::test_a_refused_push_of_the_fork_base_stops_the_pass",
+    "packages/stack/tests/maintenance/test_restack.py::test_the_fork_base_is_fast_forwarded_from_an_upstream_with_no_remote",
+    "packages/stack/tests/maintenance/test_restack.py::test_the_fork_base_is_fast_forwarded_to_the_upstream"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/stack/src/basstler/maintenance/push_visibility.py",
+     "line": 44,
+     "function": "PushVisibilityGuard.refusal",
+     "kind": "this part of the change is undone",
+     "original": "        visibility_of_source = RepositoryVisibility.read_from(self.github, self.source)\n        if visibility_of_source is RepositoryVisibility.PUBLIC:\n",
+     "replacement": "        if self.visibility_of(self.source) is RepositoryVisibility.PUBLIC:\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_fast_forwards_a_stale_base_and_the_fork_behind_it",
+     "tests": 77,
+     "seconds": 1.62,
+     "diff": "@@ -42,6 +42,5 @@\n         if self.source == self.target:\n             return None\n-        visibility_of_source = RepositoryVisibility.read_from(self.github, self.source)\n-        if visibility_of_source is RepositoryVisibility.PUBLIC:\n+        if self.visibility_of(self.source) is RepositoryVisibility.PUBLIC:\n             return None\n         visibility_of_target = RepositoryVisibility.read_from(self.github, self.target)\n"
+    },
+    {
+     "path": "packages/stack/src/basstler/maintenance/push_visibility.py",
+     "line": 45,
+     "function": "PushVisibilityGuard.refusal",
+     "kind": "the condition always holds",
+     "original": "visibility_of_source is RepositoryVisibility.PUBLIC",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_refuses_to_publish_a_private_upstream_base_to_a_public_fork",
+     "tests": 77,
+     "seconds": 9.8,
+     "diff": "@@ -43,5 +43,5 @@\n             return None\n         visibility_of_source = RepositoryVisibility.read_from(self.github, self.source)\n-        if visibility_of_source is RepositoryVisibility.PUBLIC:\n+        if True:\n             return None\n         visibility_of_target = RepositoryVisibility.read_from(self.github, self.target)\n"
+    },
+    {
+     "path": "packages/stack/src/basstler/maintenance/push_visibility.py",
+     "line": 45,
+     "function": "PushVisibilityGuard.refusal",
+     "kind": "the condition never holds",
+     "original": "visibility_of_source is RepositoryVisibility.PUBLIC",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_fast_forwards_a_stale_base_and_the_fork_behind_it",
+     "tests": 77,
+     "seconds": 2.47,
+     "diff": "@@ -43,5 +43,5 @@\n             return None\n         visibility_of_source = RepositoryVisibility.read_from(self.github, self.source)\n-        if visibility_of_source is RepositoryVisibility.PUBLIC:\n+        if False:\n             return None\n         visibility_of_target = RepositoryVisibility.read_from(self.github, self.target)\n"
+    },
+    {
+     "path": "packages/stack/src/basstler/maintenance/push_visibility.py",
+     "line": 47,
+     "function": "PushVisibilityGuard.refusal",
+     "kind": "this part of the change is undone",
+     "original": "        visibility_of_target = RepositoryVisibility.read_from(self.github, self.target)\n        if visibility_of_target is RepositoryVisibility.PRIVATE:\n",
+     "replacement": "        if self.visibility_of(self.target) is RepositoryVisibility.PRIVATE:\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_refuses_to_publish_a_private_upstream_base_to_a_public_fork",
+     "tests": 37,
+     "seconds": 7.9,
+     "diff": "@@ -45,6 +45,5 @@\n         if visibility_of_source is RepositoryVisibility.PUBLIC:\n             return None\n-        visibility_of_target = RepositoryVisibility.read_from(self.github, self.target)\n-        if visibility_of_target is RepositoryVisibility.PRIVATE:\n+        if self.visibility_of(self.target) is RepositoryVisibility.PRIVATE:\n             return None\n         return (\n"
+    },
+    {
+     "path": "packages/stack/src/basstler/maintenance/push_visibility.py",
+     "line": 48,
+     "function": "PushVisibilityGuard.refusal",
+     "kind": "the condition always holds",
+     "original": "visibility_of_target is RepositoryVisibility.PRIVATE",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_refuses_to_publish_a_private_upstream_base_to_a_public_fork",
+     "tests": 37,
+     "seconds": 8.56,
+     "diff": "@@ -46,5 +46,5 @@\n             return None\n         visibility_of_target = RepositoryVisibility.read_from(self.github, self.target)\n-        if visibility_of_target is RepositoryVisibility.PRIVATE:\n+        if True:\n             return None\n         return (\n"
+    },
+    {
+     "path": "packages/stack/src/basstler/maintenance/push_visibility.py",
+     "line": 48,
+     "function": "PushVisibilityGuard.refusal",
+     "kind": "the condition never holds",
+     "original": "visibility_of_target is RepositoryVisibility.PRIVATE",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/stack/tests/maintenance/test_default_branch_sync.py::test_publishes_a_private_upstream_base_to_a_private_fork",
+     "tests": 37,
+     "seconds": 10.08,
+     "diff": "@@ -46,5 +46,5 @@\n             return None\n         visibility_of_target = RepositoryVisibility.read_from(self.github, self.target)\n-        if visibility_of_target is RepositoryVisibility.PRIVATE:\n+        if False:\n             return None\n         return (\n"
+    },
+    {
+     "path": "packages/stack/src/basstler/maintenance/push_visibility.py",
+     "line": 54,
+     "function": "PushVisibilityGuard.refusal",
+     "kind": "this part of the change is undone",
+     "original": "        )",
+     "replacement": "        )\n\n    def visibility_of(self, repository: Repository) -> RepositoryVisibility:\n        \"\"\"\n        :param repository: The repository to look up.\n        :return: Who can read it.\n        \"\"\"\n        answer = self.github.attempt_get(repository.api_path)\n        if answer.failure is not None:\n            return RepositoryVisibility.UNREADABLE\n        if RepositoryDetailsRead(repository).parse(answer.body).is_private:\n            return RepositoryVisibility.PRIVATE\n        return RepositoryVisibility.PUBLIC",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -52,3 +52,15 @@\n             f\"{self.source.full_name} is not known to be public, so pushing there could \"\n             f\"publish private commits; push by hand once the target is confirmed\"\n-        )+        )\n+\n+    def visibility_of(self, repository: Repository) -> RepositoryVisibility:\n+        \"\"\"\n+        :param repository: The repository to look up.\n+        :return: Who can read it.\n+        \"\"\"\n+        answer = self.github.attempt_get(repository.api_path)\n+        if answer.failure is not None:\n+            return RepositoryVisibility.UNREADABLE\n+        if RepositoryDetailsRead(repository).parse(answer.body).is_private:\n+            return RepositoryVisibility.PRIVATE\n+        return RepositoryVisibility.PUBLIC"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [],
+ "tests_skipped": 0,
+ "unbroken_files": [],
+ "seconds": {
+  "copies and environments": 12.8,
+  "tests at the head": 64.5,
+  "tests on the base": 21.2,
+  "breaks": 52.4,
+  "all": 150.9
+ }
+}
