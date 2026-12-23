@@ -9,7 +9,6 @@ from importlib.metadata import distributions
 
 from basstler.class_property import classproperty
 from basstler.credential_redaction import CredentialRedaction
-from basstler.github.basstler_project import PluginManifest
 from basstler.github.release_version import ReleaseVersion
 from basstler.package_map import Distribution
 from basstler.setup.checks import SetupCheck
@@ -20,6 +19,7 @@ from basstler.setup.report import (
     InspectedClone,
     SetupCheckName,
 )
+from basstler.setup.running_releases import RunningReleases
 from basstler.shell_configuration import ShellConfigurationFunction
 
 # %% what the session runs
@@ -44,23 +44,24 @@ class BasstlerVersionCheck(SetupCheck):
                 f"{SetupCheckName.PACKAGE_DEPENDENCIES}",
             )
         plugin = clone.plugin_root
-        checkout = plugin.source_checkout
-        if checkout is not None:
+        releases = RunningReleases.from_plugin(
+            plugin=plugin, package_version=package.version
+        )
+        if releases.source_checkout is not None:
             return CheckResult(
                 status=CheckStatus.INFORMATIONAL,
                 detail=f"basstler {package.version} (run from the checkout "
-                f"{checkout.as_posix()})"
+                f"{releases.source_checkout.as_posix()})"
                 f"{self.latest_release_note(version=package.version, clone=clone)}",
             )
-        plugin_version = PluginManifest.from_plugin(plugin=plugin).version
-        if not plugin_version:
+        if releases.plugin_version is None:
             return CheckResult(
                 status=CheckStatus.MISMATCHED,
                 detail=f"the plugin at {plugin.directory.as_posix()} names no release, "
                 f"so nothing pins basstler {package.version} to it - reinstall the "
                 "plugin from the marketplace",
             )
-        if plugin_version != package.version:
+        if not releases.are_one_release:
             install = ShellConfigurationFunction.PRINT_BASSTLER_INSTALL_COMMAND.run(
                 project_root=clone.project_root
             )
@@ -68,7 +69,7 @@ class BasstlerVersionCheck(SetupCheck):
             return CheckResult(
                 status=CheckStatus.MISMATCHED,
                 detail=f"the plugin at {plugin.directory.as_posix()} is "
-                f"{ReleaseVersion.tag_prefix}{plugin_version} but the package is "
+                f"{releases.plugin_tag} but the package is "
                 f"basstler {package.version} - start a new session, or run: "
                 f"{install.stdout.strip()}",
             )

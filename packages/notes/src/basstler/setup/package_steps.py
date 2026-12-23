@@ -17,8 +17,7 @@ from types import MappingProxyType
 
 from basstler.class_property import classproperty
 from basstler.credential_redaction import CredentialRedaction
-from basstler.github.basstler_project import BasstlerProject, PluginManifest
-from basstler.github.release_version import ReleaseVersion
+from basstler.github.basstler_project import BasstlerProject
 from basstler.locations import BasstlerVariable
 from basstler.package_map import Distribution
 from basstler.playbook.session_start import (
@@ -33,6 +32,7 @@ from basstler.setup.basstler_home import BasstlerHome
 from basstler.setup.dependencies import RequirementSource
 from basstler.setup.environment import SetupBasstlerVariable
 from basstler.setup.package_environment import PackageEnvironment
+from basstler.setup.running_releases import RunningReleases
 
 # %% the dependencies
 
@@ -92,26 +92,28 @@ class ReleaseComparison(SessionStartStep):
         return True
 
     def run(self, *, project_root: Path) -> StepReport:
-        package_version = version(Distribution.META_PACKAGE)
-        plugin = PluginRoot.locate(environment=os.environ)
-        if plugin.source_checkout is not None:
+        releases = RunningReleases.from_plugin(
+            plugin=PluginRoot.locate(environment=os.environ),
+            package_version=version(Distribution.META_PACKAGE),
+        )
+        if releases.source_checkout is not None:
             return StepReport(
                 line="plugin and package both run from the checkout "
-                f"{plugin.source_checkout.as_posix()}"
+                f"{releases.source_checkout.as_posix()}"
             )
-        plugin_version = PluginManifest.from_plugin(plugin=plugin).version
-        if not plugin_version:
+        if releases.plugin_version is None:
             return StepReport(
                 line=f"the plugin names no release, so nothing pins package "
-                f"{package_version} to it - reinstall the plugin from the marketplace"
+                f"{releases.package_version} to it - reinstall the plugin from "
+                "the marketplace"
             )
-        plugin_tag = f"{ReleaseVersion.tag_prefix}{plugin_version}"
-        if plugin_version == package_version:
-            return StepReport(line=f"plugin and package both at {plugin_tag}")
+        if releases.are_one_release:
+            return StepReport(line=f"plugin and package both at {releases.plugin_tag}")
         return StepReport(
-            line=f"the plugin is {plugin_tag} but the package is {package_version} - "
-            "its hooks may pass what this package does not accept; start a new session, "
-            f"or install '{self.requirement_at(tag=plugin_tag)}'"
+            line=f"the plugin is {releases.plugin_tag} but the package is "
+            f"{releases.package_version} - its hooks may pass what this package does not "
+            "accept; start a new session, "
+            f"or install '{self.requirement_at(tag=releases.plugin_tag)}'"
         )
 
     @staticmethod
