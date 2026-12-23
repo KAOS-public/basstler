@@ -468,6 +468,49 @@ class PythonSource:
         """
         return token.type == tokenize.NAME and not keyword.iskeyword(token.string)
 
+    def definition_span(self, *, name: str) -> LineSpan:
+        """
+        :param name: A name a top-level statement of the file defines.
+        :return: The lines of that statement, its decorators and, for an assignment,
+            the docstring right below it included.
+        """
+        body = self.tree.body
+        index, statement = next(
+            (index, statement)
+            for index, statement in enumerate(body)
+            if name in self.names_defined_by(statement=statement)
+        )
+        decorators = (
+            statement.decorator_list
+            if isinstance(
+                statement, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
+            )
+            else []
+        )
+        first = min([statement.lineno, *(node.lineno for node in decorators)])
+        last = statement
+        if (
+            isinstance(statement, ast.Assign | ast.AnnAssign)
+            and index + 1 < len(body)
+            and self.is_documentation(statement=body[index + 1])
+        ):
+            last = body[index + 1]
+        return LineSpan(lower=first, upper=last.end_lineno or last.lineno)
+
+    def lines_of(self, *, span: LineSpan) -> str:
+        """
+        :param span: Lines of the file.
+        :return: Their text.
+        """
+        return "\n".join(self.text.splitlines()[span.lower - 1 : span.upper]) + "\n"
+
+    @cached_property
+    def non_blank_lines(self) -> tuple[str, ...]:
+        """
+        The file's lines that hold more than whitespace.
+        """
+        return tuple(line for line in self.text.splitlines() if line.strip())
+
     def without(self, *, spans: tuple[LineSpan, ...]) -> PythonSource:
         """
         :param spans: Lines of the file.

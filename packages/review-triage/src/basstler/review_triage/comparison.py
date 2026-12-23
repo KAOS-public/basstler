@@ -12,6 +12,7 @@ from enum import StrEnum
 from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
 from basstler.review_triage.commit_tree import PythonFileName
+from basstler.review_triage.moved_definitions import MovedDefinitions
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.renames import RenameMap
 from basstler.review_triage.rules import TriageRule
@@ -128,6 +129,11 @@ class JudgmentContext:
     renames: RenameMap = RenameMap()
     """
     The renames the pull request makes throughout.
+    """
+
+    moved_definitions: MovedDefinitions = MovedDefinitions()
+    """
+    The definitions the pull request moves between modules.
     """
 
     rules: frozenset[TriageRule] = frozenset()

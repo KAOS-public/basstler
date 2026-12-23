@@ -130,6 +130,9 @@ class PullRequestTriager:
         triager = FileTriager(
             context=JudgmentContext(
                 renames=renames,
+                moved_definitions=DefinitionMoveDetection().moved_definitions(
+                    changes=own_changes, renames=renames
+                ),
                 rules=self.rules,
             ),
             judgments=self.judgments,
