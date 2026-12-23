@@ -1,0 +1,10 @@
+{"hit": 1, "answer": "worth changing", "reason": "Three parameters share the type Iterable[str], and swapping add and remove would silently invert the label write."}
+{"hit": 2, "answer": "worth changing", "reason": "Two adjacent PurePosixPath arguments, root and start_directory, are built from similar expressions, so a swap would go unnoticed and the call does not say which is which."}
+{"hit": 3, "answer": "worth changing", "reason": "The bare None does not say it is the absent payload, and the reader must look up the signature to learn that."}
+{"hit": 4, "answer": "worth changing", "reason": "The bare None in the retry call does not say it is the absent payload, so payload=None would make it clear."}
+{"hit": 5, "answer": "correct but not worth changing", "reason": "Both parameters are str, but key then value is the universal order and the literal credential key makes the roles obvious."}
+{"hit": 6, "answer": "correct but not worth changing", "reason": "Both parameters are str, but the first is visibly a git config key and the second its value, in the conventional order."}
+{"hit": 7, "answer": "worth changing", "reason": "Both parameters are str references and the name contains does not say which one contains the other, so a swap would silently reverse the ancestry check."}
+{"hit": 8, "answer": "correct but not worth changing", "reason": "Both commits are str, but the names merge_base and head in the conventional base-to-head order of a range already make the roles clear."}
+{"hit": 9, "answer": "correct but not worth changing", "reason": "Both parameters are PurePosixPath, but previous_path then path reads naturally as old then new and matches the unpacking into old, new."}
+{"hit": 10, "answer": "worth changing", "reason": "The bare None does not say what is missing, and resource=None would state that no resource was read."}

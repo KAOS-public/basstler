@@ -1,0 +1,30 @@
+{"hit": 1, "answer": "correct but not worth changing", "reason": "Both are one-line YAML wrappers over from_json in separate packages, and sharing them would need a new mixin for a single expression."}
+{"hit": 2, "answer": "correct but not worth changing", "reason": "The lookup is the same, but one is a typed production model and the other an independent test-support model, so coupling them for two lines gains little."}
+{"hit": 3, "answer": "worth changing", "reason": "The two tests in one file have identical setup and assertion, so one is redundant or should use a value that distinguishes its case."}
+{"hit": 4, "answer": "correct but not worth changing", "reason": "These are two methods of a small test double mirroring the client interface, with two-line bodies and different return types."}
+{"hit": 5, "answer": "correct but not worth changing", "reason": "It is a one-line fixture in two packages' test suites, and sharing it would add indirection for a single expression."}
+{"hit": 6, "answer": "correct but not worth changing", "reason": "Each is a one-line named constructor delegating to its own class's read, so a shared base would save almost nothing."}
+{"hit": 7, "answer": "worth changing", "reason": "The same helper is defined in two test modules of one directory, already with diverging type annotations, and belongs in a shared test helper."}
+{"hit": 8, "answer": "correct but not worth changing", "reason": "Both properties only build a DefinitionPlace from their own two fields, and a common base for that one line would not improve the code."}
+{"hit": 9, "answer": "worth changing", "reason": "Two methods of the same class have an identical non-trivial body, and one should call the other or be removed."}
+{"hit": 10, "answer": "worth changing", "reason": "The same fixture with the same docstring is in two test modules of one directory and belongs in their conftest."}
+{"hit": 11, "answer": "worth changing", "reason": "AgentsInstructions reimplements the currency check that GeneratedFile in core already owns, and should reuse that class."}
+{"hit": 12, "answer": "worth changing", "reason": "The identical fixture appears in two test modules of the same directory and should be defined once in conftest."}
+{"hit": 13, "answer": "correct but not worth changing", "reason": "It is a one-line delegation in a real client and its recorded test double, each using its own attempt_get."}
+{"hit": 14, "answer": "worth changing", "reason": "The same multi-step git helper is copied into two test modules of one package and belongs with ForkCheckout or a shared helper."}
+{"hit": 15, "answer": "worth changing", "reason": "The identical fixture is in two test modules of the same directory and should move to their conftest."}
+{"hit": 16, "answer": "worth changing", "reason": "Both plan-site test modules build the same fake GitHub route response, which one shared helper taking status and pull request could provide."}
+{"hit": 17, "answer": "correct but not worth changing", "reason": "Each property is a single call to the shared Repository.from_configured_remote, so the logic already lives in one place."}
+{"hit": 18, "answer": "worth changing", "reason": "The same seven-step repository setup is copied across two packages' tests and should be one method or fixture in the shared test support."}
+{"hit": 19, "answer": "correct but not worth changing", "reason": "Both are one-line delegations to Repository.pull_request_url, which already owns the behaviour."}
+{"hit": 20, "answer": "correct but not worth changing", "reason": "The predicate is small and stable, and sharing it would make test support depend on the code-catalogue package for one expression."}
+{"hit": 21, "answer": "false alarm", "reason": "Each property calls its own class's anchor_of for a different kind of anchor, so the matching text does not show the same behaviour."}
+{"hit": 22, "answer": "worth changing", "reason": "Both methods of the test double build the same five-argument exception, so get_pages could simply call get or a shared refusal helper."}
+{"hit": 23, "answer": "correct but not worth changing", "reason": "It is a one-line module-scoped fixture whose parsing already lives in PublishWorkflow.read, so moving it to conftest gains little."}
+{"hit": 24, "answer": "worth changing", "reason": "AgentsInstructions repeats GeneratedFile's write as well as its is_current, so it should reuse the core class."}
+{"hit": 25, "answer": "correct but not worth changing", "reason": "It is a one-line regex match on two unrelated pattern enums, and a shared enum base would cost more than it saves."}
+{"hit": 26, "answer": "worth changing", "reason": "The same git-counting helper is in two test modules of one package and fits naturally as a ScratchRepository method."}
+{"hit": 27, "answer": "worth changing", "reason": "Two sibling request classes in one module define the same path from the same fields, which a small common base should own."}
+{"hit": 28, "answer": "correct but not worth changing", "reason": "The test's own matcher is a self-contained example for testing references, and importing the production rule would couple it to unrelated code."}
+{"hit": 29, "answer": "false alarm", "reason": "Each skill declares its own list of tools, which are independent data that happen to coincide rather than shared behaviour."}
+{"hit": 30, "answer": "worth changing", "reason": "Both context managers repeat the same worktree cleanup, which should be owned by one shared temporary-worktree class."}

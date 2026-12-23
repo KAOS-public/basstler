@@ -1,0 +1,4 @@
+{"hit": 1, "answer": "worth changing", "reason": "Certificate and key paths are both `Path` and passed as bare indexes `[0]` and `[1]`, so a swap would silently write the private key to the certificate file."}
+{"hit": 2, "answer": "worth changing", "reason": "Three consecutive `int` arguments (line number, frame index, current index) feed an arithmetic expression, and swapping them would silently give wrong line numbers or highlighting."}
+{"hit": 3, "answer": "correct but not worth changing", "reason": "Both parameters are `str`, but the comparison is symmetric, so a swap has no effect and the variable names already make the roles clear."}
+{"hit": 4, "answer": "worth changing", "reason": "The bare `True` says nothing at the call site, and `capitalize_first_letter=True` would make the intent clear."}

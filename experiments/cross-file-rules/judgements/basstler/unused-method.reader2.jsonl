@@ -1,0 +1,10 @@
+{"hit": 1, "answer": "worth changing", "reason": "Only a test mentions this one-line static helper, so it can be removed and the test can read the kind directly."}
+{"hit": 2, "answer": "worth changing", "reason": "No production pattern uses backreferences and the project is its own only consumer, so this is speculative API that can go with its tests."}
+{"hit": 3, "answer": "worth changing", "reason": "Nothing calls this constructor, not even a test, so its untested response handling is dead code."}
+{"hit": 4, "answer": "worth changing", "reason": "Only tests use this pattern helper, and it is trivial to add back if a real pattern needs it."}
+{"hit": 5, "answer": "worth changing", "reason": "The method's name appears nowhere else in the repository, so this non-trivial renaming logic looks dead and should be removed."}
+{"hit": 6, "answer": "worth changing", "reason": "Only tests run this check, so stale overrides are never reported in practice; it should be wired in or removed."}
+{"hit": 7, "answer": "worth changing", "reason": "Only one test mentions this thin alternative constructor, so production code does not need it."}
+{"hit": 8, "answer": "worth changing", "reason": "This is a sizeable transitive search with its own caching that only a test mentions, so removing it saves real maintenance."}
+{"hit": 9, "answer": "worth changing", "reason": "Nothing in the code or the tests uses this method, so it is dead code that can simply be deleted."}
+{"hit": 10, "answer": "worth changing", "reason": "Only tests use this property, so it should be removed or moved into a test helper rather than kept in the production class."}

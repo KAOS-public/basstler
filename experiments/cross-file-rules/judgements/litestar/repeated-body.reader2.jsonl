@@ -1,0 +1,10 @@
+{"hit": 1, "answer": "correct but not worth changing", "reason": "These are two-line test closures over each test's own mock_db fixture, and keeping them inline leaves each test self-contained."}
+{"hit": 2, "answer": "worth changing", "reason": "The two tests have identical bodies, and the 'as_default' one also uses Annotated, so it adds no coverage and should be removed or made to test what its name says."}
+{"hit": 3, "answer": "correct but not worth changing", "reason": "These are separate documentation examples that each need to be complete and readable on their own, so a shared base would hurt them."}
+{"hit": 4, "answer": "correct but not worth changing", "reason": "The Django and FastAPI onboarding guides each show a standalone middleware example, and sharing the closure would make both harder to follow."}
+{"hit": 5, "answer": "correct but not worth changing", "reason": "The same middleware is repeated on purpose in two independent migration guides, where self-contained snippets matter more than reuse."}
+{"hit": 6, "answer": "correct but not worth changing", "reason": "This is a trivial demo handler in two separate onboarding guides, and importing it from a shared module would defeat the example."}
+{"hit": 7, "answer": "correct but not worth changing", "reason": "Each file is a complete, runnable example of a different JWT backend, so the repeated handler belongs in each one."}
+{"hit": 8, "answer": "correct but not worth changing", "reason": "These are parallel async and sync versions of a mock repository with a four-line body that already uses shared helpers, so extracting more would add indirection for little gain."}
+{"hit": 9, "answer": "correct but not worth changing", "reason": "These are one-line recording closures over each test's local hook_calls list, and a shared factory would be no simpler."}
+{"hit": 10, "answer": "correct but not worth changing", "reason": "These are successive full-app versions in a tutorial, each meant to be read and run on its own, so the two-line handler should stay repeated."}

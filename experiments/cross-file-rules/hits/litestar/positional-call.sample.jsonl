@@ -1,0 +1,4 @@
+{"subject": "_generate_self_signed_cert(resolved_paths[0], resolved_paths[1], common_name)", "places": [{"file": "litestar/cli/_utils.py", "first_line": 513, "last_line": 513, "name": "litestar.cli._utils.create_ssl_files"}]}
+{"subject": "create_line_html(line, frame.lineno, frame.index or 0, idx)", "places": [{"file": "litestar/exceptions/responses/_debug_response.py", "first_line": 101, "last_line": 101, "name": "litestar.exceptions.responses._debug_response.create_frame_html"}]}
+{"subject": "self._csrf_tokens_match(existing_csrf_token, csrf_cookie)", "places": [{"file": "litestar/middleware/csrf.py", "first_line": 128, "last_line": 128, "name": "litestar.middleware.csrf.CSRFMiddleware.__call__"}]}
+{"subject": "_camelize(long_name_prefix.split('.')[-1], True)", "places": [{"file": "litestar/dto/_backend.py", "first_line": 184, "last_line": 184, "name": "litestar.dto._backend.DTOBackend._create_transfer_model_name"}]}

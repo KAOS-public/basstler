@@ -1,0 +1,30 @@
+{"hit": 1, "answer": "correct but not worth changing", "reason": "Tiny test-local handler closing over each test's own mock_db; keeping it inline keeps the tests self-contained."}
+{"hit": 2, "answer": "worth changing", "reason": "The two tests are identical, so the 'as_default' one covers nothing extra and should be removed or changed to test the default form."}
+{"hit": 3, "answer": "correct but not worth changing", "reason": "Each is a standalone documentation example that should be readable and runnable on its own."}
+{"hit": 4, "answer": "correct but not worth changing", "reason": "Separate Django and FastAPI onboarding examples are meant to be self-contained."}
+{"hit": 5, "answer": "correct but not worth changing", "reason": "The same middleware appears in two independent migration guides, and sharing it would make the docs harder to follow."}
+{"hit": 6, "answer": "correct but not worth changing", "reason": "Trivial handler repeated in two self-contained onboarding examples."}
+{"hit": 7, "answer": "correct but not worth changing", "reason": "Each JWT documentation example needs to show its complete app, including the route handler."}
+{"hit": 8, "answer": "correct but not worth changing", "reason": "These are async and sync twins of a public method, and sharing the short body would need an extra helper for little gain."}
+{"hit": 9, "answer": "correct but not worth changing", "reason": "One-line test hooks that append to each test's own local list are clearer inline."}
+{"hit": 10, "answer": "correct but not worth changing", "reason": "Tutorial variants are deliberately complete apps, so the repeated two-line handler is intentional."}
+{"hit": 11, "answer": "correct but not worth changing", "reason": "Small handlers defined inside each routing test keep the tested route setup visible."}
+{"hit": 12, "answer": "correct but not worth changing", "reason": "Standalone documentation examples each need their own startup hook bound to their own config."}
+{"hit": 13, "answer": "worth changing", "reason": "Two library classes in one module repeat a long security-relevant argument list that could drift, so it belongs in a shared base, mixin or helper."}
+{"hit": 14, "answer": "correct but not worth changing", "reason": "Separate async and sync documentation examples use their own repository and session types and should stay self-contained."}
+{"hit": 15, "answer": "correct but not worth changing", "reason": "The tutorial apps are intentionally complete single-file examples."}
+{"hit": 16, "answer": "correct but not worth changing", "reason": "The copy exists to exercise the same handler under future annotations, so it must be defined in each module."}
+{"hit": 17, "answer": "worth changing", "reason": "This non-async class construction logic is identical in both library mock repositories and can live on a common base."}
+{"hit": 18, "answer": "correct but not worth changing", "reason": "One-line test handler that relies on test-local context and reads better inline."}
+{"hit": 19, "answer": "correct but not worth changing", "reason": "The middleware classes are local to each test and set up different exclusion cases, so inline copies keep the tests independent."}
+{"hit": 20, "answer": "worth changing", "reason": "This purely synchronous helper is identical in both library mock repositories and should be defined once on a shared base."}
+{"hit": 21, "answer": "correct but not worth changing", "reason": "The duplicate deliberately tests the same behaviour in a module with future annotations enabled."}
+{"hit": 22, "answer": "worth changing", "reason": "This synchronous helper is identical in both mock repositories and belongs on a shared base with the other common helpers."}
+{"hit": 23, "answer": "correct but not worth changing", "reason": "These are async and sync twins of a public API method, where parallel implementations are an accepted pattern."}
+{"hit": 24, "answer": "correct but not worth changing", "reason": "Tutorial steps are complete standalone apps, so repeating the query function is intentional."}
+{"hit": 25, "answer": "correct but not worth changing", "reason": "Trivial test dependency in separate HTTP and websocket modules, where sharing would add coupling for little benefit."}
+{"hit": 26, "answer": "correct but not worth changing", "reason": "A one-line task repeated in two self-contained documentation examples."}
+{"hit": 27, "answer": "correct but not worth changing", "reason": "A docs example and a test module each use their own MOCK_DB and User, and should not depend on each other."}
+{"hit": 28, "answer": "correct but not worth changing", "reason": "Two-line test-local handlers are clearer next to the assertions they support."}
+{"hit": 29, "answer": "correct but not worth changing", "reason": "A one-line handler closing over each test's own paginator is simplest left inline."}
+{"hit": 30, "answer": "correct but not worth changing", "reason": "Small mounted handlers inside each traversal test keep the route setup explicit."}

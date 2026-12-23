@@ -1,0 +1,30 @@
+{"hit": 1, "answer": "worth changing", "reason": "Only one test uses this small dispatch helper, so it can be removed with that test usage."}
+{"hit": 2, "answer": "worth changing", "reason": "No production pattern uses backreferences, so this is speculative API kept alive only by its tests."}
+{"hit": 3, "answer": "worth changing", "reason": "Nothing calls this constructor, not even a test, so it is dead code."}
+{"hit": 4, "answer": "worth changing", "reason": "No production pattern uses this builder method; only its own tests keep it alive."}
+{"hit": 5, "answer": "worth changing", "reason": "Nothing calls this uncached variant, so it is dead logic that can be deleted."}
+{"hit": 6, "answer": "correct but not worth changing", "reason": "It appears to support a test that the configured overrides name real workflows, which is a useful consistency check."}
+{"hit": 7, "answer": "worth changing", "reason": "Production code never builds the post this way, so this thin factory can go."}
+{"hit": 8, "answer": "worth changing", "reason": "This is a non-trivial traversal with caching that only a test mentions, so it is maintained for no production use."}
+{"hit": 9, "answer": "worth changing", "reason": "Nothing in the code or the tests uses this method, so it is dead code."}
+{"hit": 10, "answer": "correct but not worth changing", "reason": "It lets the tests inspect built source distributions, so removing it would only move the same logic into the tests."}
+{"hit": 11, "answer": "worth changing", "reason": "Nothing calls this method, not even a test, so it should be deleted."}
+{"hit": 12, "answer": "worth changing", "reason": "Nothing refers to this cached helper, so it is dead code that can be removed."}
+{"hit": 13, "answer": "worth changing", "reason": "Only tests ask for the effective entries, so production either does not need this method or is missing a call to it."}
+{"hit": 14, "answer": "correct but not worth changing", "reason": "It is a one-line property of the package layout model that several tests rely on, so removal would only move the logic."}
+{"hit": 15, "answer": "worth changing", "reason": "The page never renders this label, so the property is leftover presentation code that only tests exercise."}
+{"hit": 16, "answer": "worth changing", "reason": "Nothing calls this non-trivial AST helper, so it is dead code."}
+{"hit": 17, "answer": "worth changing", "reason": "Nothing calls this git log parser and no test covers it, so it should be removed."}
+{"hit": 18, "answer": "correct but not worth changing", "reason": "It is a tiny query over the package layout that lets tests check every entry point, so moving it gains little."}
+{"hit": 19, "answer": "correct but not worth changing", "reason": "Tests use it repeatedly to inspect built wheels, and removing it would only relocate the logic."}
+{"hit": 20, "answer": "correct but not worth changing", "reason": "It supports tests that verify the contents of a release archive, and it fits naturally on the distribution model."}
+{"hit": 21, "answer": "worth changing", "reason": "Nothing parses records from arguments through this method, so it is dead code."}
+{"hit": 22, "answer": "correct but not worth changing", "reason": "It is a small lookup on the workflow model that tests use to verify the publish workflow, so removal gains little."}
+{"hit": 23, "answer": "correct but not worth changing", "reason": "Many tests of the publish workflow depend on this small accessor, so removing it would only move it into the tests."}
+{"hit": 24, "answer": "worth changing", "reason": "Nothing calls this method, not even a test, so it can be deleted."}
+{"hit": 25, "answer": "correct but not worth changing", "reason": "It is a short, natural constructor that many tests use to read a tree, so moving it would not improve the code."}
+{"hit": 26, "answer": "false alarm", "reason": "The docstring shows it overrides Rename.is_repeated_in, so it is reached polymorphically through the base method."}
+{"hit": 27, "answer": "false alarm", "reason": "The docstring shows it overrides Rename.is_rejected_by, so it is reached polymorphically through the base method."}
+{"hit": 28, "answer": "correct but not worth changing", "reason": "It is a small property that lets a test verify a security-relevant permission of the publish workflow."}
+{"hit": 29, "answer": "worth changing", "reason": "Production never needs this reverse lookup, and only one test mentions it, so it can be removed."}
+{"hit": 30, "answer": "worth changing", "reason": "This is a sizeable parser with its own error handling that no production code calls, so it and its tests should be removed."}

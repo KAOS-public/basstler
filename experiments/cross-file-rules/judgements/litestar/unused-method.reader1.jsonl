@@ -1,0 +1,10 @@
+{"hit": 1, "answer": "correct but not worth changing", "reason": "Nothing in the repository calls it, but it is part of a public Protocol describing the standard logger interface, and removing it would narrow the type for users."}
+{"hit": 2, "answer": "correct but not worth changing", "reason": "Only tests use it, but it is a small, documented public property of FieldDefinition that library and plugin authors may rely on."}
+{"hit": 3, "answer": "correct but not worth changing", "reason": "It is a documented public convenience constructor meant for library users, so removing it would break the API for little gain."}
+{"hit": 4, "answer": "correct but not worth changing", "reason": "It is a public Response method for application code to call, so a lack of internal callers does not justify removing it."}
+{"hit": 5, "answer": "correct but not worth changing", "reason": "It is a public Response helper for users that also handles ETag conversion, and removing it would be a breaking change."}
+{"hit": 6, "answer": "worth changing", "reason": "This private helper in a private module has no callers in the code or the tests, so it is dead code that can be deleted safely."}
+{"hit": 7, "answer": "correct but not worth changing", "reason": "It is the public user-facing way to expire a cookie on a response, so it should stay despite having no internal callers."}
+{"hit": 8, "answer": "worth changing", "reason": "This underscore-prefixed helper is used only by tests, so it should be removed from the shipped package or moved into the test code."}
+{"hit": 9, "answer": "correct but not worth changing", "reason": "It is a documented public accessor on DTOData for use in route handlers, so having no internal callers is expected."}
+{"hit": 10, "answer": "false alarm", "reason": "It implements the httpx async transport interface, so httpx calls it by name when the transport is used with an async client."}

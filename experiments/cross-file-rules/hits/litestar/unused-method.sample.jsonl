@@ -1,0 +1,10 @@
+{"subject": "litestar.types.protocols.Logger.fatal", "places": [{"file": "litestar/types/protocols.py", "first_line": 60, "last_line": 67, "name": "litestar.types.protocols.Logger.fatal"}]}
+{"subject": "litestar.typing.FieldDefinition.bound_types", "places": [{"file": "litestar/typing.py", "first_line": 350, "last_line": 357, "name": "litestar.typing.FieldDefinition.bound_types"}]}
+{"subject": "litestar.datastructures.headers.CacheControlHeader.prevent_storing", "places": [{"file": "litestar/datastructures/headers.py", "first_line": 342, "last_line": 348, "name": "litestar.datastructures.headers.CacheControlHeader.prevent_storing"}]}
+{"subject": "litestar.response.base.Response.set_header", "places": [{"file": "litestar/response/base.py", "first_line": 322, "last_line": 332, "name": "litestar.response.base.Response.set_header"}]}
+{"subject": "litestar.response.base.Response.set_etag", "places": [{"file": "litestar/response/base.py", "first_line": 334, "last_line": 343, "name": "litestar.response.base.Response.set_etag"}]}
+{"subject": "litestar.cli._utils._bool_from_env", "places": [{"file": "litestar/cli/_utils.py", "first_line": 291, "last_line": 296, "name": "litestar.cli._utils._bool_from_env"}]}
+{"subject": "litestar.response.base.Response.delete_cookie", "places": [{"file": "litestar/response/base.py", "first_line": 345, "last_line": 363, "name": "litestar.response.base.Response.delete_cookie"}]}
+{"subject": "litestar.plugins.pydantic._model_dump_json", "places": [{"file": "litestar/plugins/pydantic/__init__.py", "first_line": 40, "last_line": 49, "name": "litestar.plugins.pydantic._model_dump_json"}]}
+{"subject": "litestar.dto.data_structures.DTOData.as_builtins", "places": [{"file": "litestar/dto/data_structures.py", "first_line": 49, "last_line": 51, "name": "litestar.dto.data_structures.DTOData.as_builtins"}]}
+{"subject": "litestar.testing.transport.TestClientTransport.handle_async_request", "places": [{"file": "litestar/testing/transport.py", "first_line": 191, "last_line": 192, "name": "litestar.testing.transport.TestClientTransport.handle_async_request"}]}

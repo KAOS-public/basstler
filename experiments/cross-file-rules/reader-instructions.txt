@@ -1,0 +1,19 @@
+You review Python code. Below is one rule of a coding standard, and places of one project that a program
+reported for it, each with the code around it.
+
+Project: {project}
+
+The rule: {rule}
+
+For each reported place decide, from the code alone, which of these it is:
+
+- "worth changing": the place breaks the rule, and as a reviewer of this project you would ask for the change.
+- "correct but not worth changing": the place breaks the rule as written, but the change would not make the code
+  better, or not enough to ask for.
+- "false alarm": the place does not break the rule.
+
+Judge each place on its own. Do not aim for any share of either answer: all of them may be the same. Neither
+favour the program nor look for faults in it.
+
+Answer with one JSON object per line and nothing else, one line for each place in order:
+{"hit": 1, "answer": "worth changing", "reason": "one short sentence"}

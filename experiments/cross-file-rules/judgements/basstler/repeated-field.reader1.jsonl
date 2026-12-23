@@ -1,0 +1,30 @@
+{"hit": 1, "answer": "correct but not worth changing", "reason": "The field means the same, but the existing mixin is a PolicySection for parsed policy entries, which a frozen dataclass day choice should not inherit."}
+{"hit": 2, "answer": "correct but not worth changing", "reason": "Both hold the plan an item belongs to, but a brief and a live-reading context are separate roles and sharing two plain fields gains little."}
+{"hit": 3, "answer": "correct but not worth changing", "reason": "Both are an attribute's name, but one is a serialized model and the other an internal reader record, so a shared base for a generic name adds only coupling."}
+{"hit": 4, "answer": "correct but not worth changing", "reason": "The triager merely passes its configured rules into the context, and a mixin for one defaulted field would not make either class clearer."}
+{"hit": 5, "answer": "false alarm", "reason": "One is the class that names a base and the other the class whose members are looked up, so only the type and a generic name coincide."}
+{"hit": 6, "answer": "worth changing", "reason": "Two sibling exceptions in one module declare the identical name asked about with the same bases, so a small shared base fits naturally."}
+{"hit": 7, "answer": "correct but not worth changing", "reason": "Both hold the unparsable value, but the exceptions live in different packages with different bases, and a mixin for one generic field gains little."}
+{"hit": 8, "answer": "false alarm", "reason": "One is the commit a write created and the other the commit changes are read from, so the fields share only a generic name."}
+{"hit": 9, "answer": "correct but not worth changing", "reason": "The field means the same for steps and jobs, but these are small test-support parsers built positionally, where a mixin would disturb field order for little gain."}
+{"hit": 10, "answer": "correct but not worth changing", "reason": "The two models mirror separate REST and GraphQL payloads, and keeping each wire shape explicit is clearer than sharing a field."}
+{"hit": 11, "answer": "correct but not worth changing", "reason": "Both hold the plan's roadmap, but a brief and a measured document are unrelated roles and a one-field mixin would not simplify them."}
+{"hit": 12, "answer": "worth changing", "reason": "The catalogue and its summary repeat the commit, unreadable files and unreadable project files with identical documentation, a cohesive group worth declaring once."}
+{"hit": 13, "answer": "correct but not worth changing", "reason": "One is an immutable snapshot and the other mutable non-init state of the site, so sharing the declaration would be awkward."}
+{"hit": 14, "answer": "correct but not worth changing", "reason": "Both hold the file being read, but a reader and its result are different roles and a mixin for one required field adds indirection without benefit."}
+{"hit": 15, "answer": "worth changing", "reason": "Both model the same PreToolUse hook input and differ only in their argument type, so a shared base for the hook call should hold the tool name."}
+{"hit": 16, "answer": "correct but not worth changing", "reason": "The step only forwards its configured efforts to the KickoffEnd it builds, and one declares a default while the other requires it."}
+{"hit": 17, "answer": "worth changing", "reason": "Two sibling Definition subclasses in one module declare the identical decorators field with the same documentation, and both use it in the same way."}
+{"hit": 18, "answer": "worth changing", "reason": "Both test clients duplicate the recorded reads along with nearly the same recording and refusal logic, so a shared recording client would remove real duplication."}
+{"hit": 19, "answer": "correct but not worth changing", "reason": "Both are a pull request's title, but one is input for opening and the other a read snapshot, and a mixin for one string gains little."}
+{"hit": 20, "answer": "worth changing", "reason": "Two classes in one module both declare the handover and its receiver's login with identical meaning and documentation, so a shared base would state them once."}
+{"hit": 21, "answer": "worth changing", "reason": "Three sibling validation problems repeat the same item and dependency identifiers with identical documentation, which one shared base should declare."}
+{"hit": 22, "answer": "worth changing", "reason": "Five page models repeat the same aliased field and documentation, and a base for a listed page already exists in one package and belongs in the shared one."}
+{"hit": 23, "answer": "worth changing", "reason": "Three sibling exceptions with the same bases repeat the identical plan being saved, so a shared save-failure base would declare it once."}
+{"hit": 24, "answer": "worth changing", "reason": "Two models in one module repeat a non-trivial annotated field with its alias and number marker, which a mixin should keep in one place."}
+{"hit": 25, "answer": "correct but not worth changing", "reason": "The models mirror separate REST and GraphQL payloads whose neighbouring fields differ in alias and nullability, so explicit declarations are clearer."}
+{"hit": 26, "answer": "correct but not worth changing", "reason": "One is the in-memory catalogue and the other its serialized document, whose field order and format are better kept explicit."}
+{"hit": 27, "answer": "worth changing", "reason": "Both are site pages declaring the same API root with the same default and documentation, so a small mixin would keep that setting in one place."}
+{"hit": 28, "answer": "correct but not worth changing", "reason": "These are two tiny test components meant to be distinct kinds, and a shared base for one label would add more than it removes."}
+{"hit": 29, "answer": "correct but not worth changing", "reason": "The meaning matches, but one is a production exception and the other a test fixture, which should not be coupled through a mixin."}
+{"hit": 30, "answer": "false alarm", "reason": "The release updated to, the release a session runs and a plugin's recorded release are different facts, and none is the release something was installed by."}

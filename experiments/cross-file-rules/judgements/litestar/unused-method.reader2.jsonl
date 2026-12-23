@@ -1,0 +1,10 @@
+{"hit": 1, "answer": "false alarm", "reason": "It is a member of a public Protocol describing the standard logger interface, so it declares what users' loggers offer and is not dead code."}
+{"hit": 2, "answer": "correct but not worth changing", "reason": "Only tests use it, but it is a documented public property of FieldDefinition that library users and plugin authors may rely on, so removal would break API for little gain."}
+{"hit": 3, "answer": "false alarm", "reason": "It is a documented public convenience constructor on a user-facing header class, meant to be called by applications rather than by the framework."}
+{"hit": 4, "answer": "false alarm", "reason": "It is a public method of Response intended for library users to call in their handlers, so lack of internal use does not mean it is unused."}
+{"hit": 5, "answer": "false alarm", "reason": "It is a public Response method for application code, and it adds ETag conversion that users benefit from."}
+{"hit": 6, "answer": "worth changing", "reason": "It is a private helper in a private module with no callers in the repository or tests, so it is dead code that can be deleted."}
+{"hit": 7, "answer": "false alarm", "reason": "It is a core public Response method that applications call to expire cookies, so internal non-use is expected."}
+{"hit": 8, "answer": "worth changing", "reason": "It is an underscore-private helper used only by tests, so it should be removed from the shipped package or moved into the test code."}
+{"hit": 9, "answer": "false alarm", "reason": "It is a documented public accessor on DTOData that handlers call to get the validated data, so its users are outside the repository."}
+{"hit": 10, "answer": "false alarm", "reason": "It implements the httpx async transport interface and is called by httpx itself rather than by name in this repository."}

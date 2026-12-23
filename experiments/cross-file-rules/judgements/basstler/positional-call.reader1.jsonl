@@ -1,0 +1,30 @@
+{"hit": 1, "answer": "worth changing", "reason": "Three same-typed label collections are passed by position, and swapping add and remove would silently invert the write."}
+{"hit": 2, "answer": "worth changing", "reason": "The root and the start directory are both PurePosixPath, so swapping them would go unnoticed and corrupt the trace filtering."}
+{"hit": 3, "answer": "worth changing", "reason": "The bare None does not say it is the absent payload, which payload=None would make clear."}
+{"hit": 4, "answer": "worth changing", "reason": "The bare None in the retry call does not say it is the absent payload, which payload=None would make clear."}
+{"hit": 5, "answer": "correct but not worth changing", "reason": "Both are strings, but key then value is the universal order and the key literal is self-evident."}
+{"hit": 6, "answer": "correct but not worth changing", "reason": "Both are strings, but key then value is the universal order and the key literal is self-evident."}
+{"hit": 7, "answer": "worth changing", "reason": "Both are string references and the direction of containment is easy to misread, since git.contains(a, b) does not say which contains which."}
+{"hit": 8, "answer": "correct but not worth changing", "reason": "Both commits are strings, but base then head is the conventional order of a range and the variable names show it."}
+{"hit": 9, "answer": "correct but not worth changing", "reason": "Both are paths, but previous then current matches the natural old, new order and the arguments name themselves."}
+{"hit": 10, "answer": "worth changing", "reason": "The bare None does not say that it is the missing resource, which resource=None would state."}
+{"hit": 11, "answer": "worth changing", "reason": "The bare None gives no hint that it means no item identifier because the focus is the plan's own."}
+{"hit": 12, "answer": "worth changing", "reason": "Both strings derive from the same alias, so it is hard to see which is the bound name and which the source."}
+{"hit": 13, "answer": "worth changing", "reason": "Upstream and fork are both Repository, so a swap would pass unnoticed and query the wrong repository."}
+{"hit": 14, "answer": "worth changing", "reason": "Login and domain are both strings, login comes from a base class, and Windows writes them in the opposite order."}
+{"hit": 15, "answer": "correct but not worth changing", "reason": "It passes a bare number and two integers, but a line span from 1 to the line count reads unambiguously as first and last."}
+{"hit": 16, "answer": "correct but not worth changing", "reason": "Both are strings, but base then head matches the natural old, new order and the argument names show it."}
+{"hit": 17, "answer": "worth changing", "reason": "The same client is passed twice in a row with nothing to say that one reads runs and the other secrets."}
+{"hit": 18, "answer": "correct but not worth changing", "reason": "Both are strings, but the parameters are merely first and second, so keywords would add no meaning."}
+{"hit": 19, "answer": "correct but not worth changing", "reason": "Both are strings, but label then target follows markdown's own order and the arguments are self-evident."}
+{"hit": 20, "answer": "worth changing", "reason": "Two identical values do not say which options are unknown, and the sibling call in the same method uses keywords."}
+{"hit": 21, "answer": "worth changing", "reason": "Three consecutive integers are passed by position, and the meaning of the final count is not evident from the call."}
+{"hit": 22, "answer": "worth changing", "reason": "The first two parameters are both Path, and the call does not show that the second is relative to the first."}
+{"hit": 23, "answer": "correct but not worth changing", "reason": "Both are strings, but a merge base is symmetric and the parameters are only named first and second."}
+{"hit": 24, "answer": "worth changing", "reason": "Three strings are passed with the same remote twice, so its roles as fetch location and tracking remote are hidden."}
+{"hit": 25, "answer": "correct but not worth changing", "reason": "Both commits are strings, but a range conventionally runs from base to head and the arguments read that way."}
+{"hit": 26, "answer": "worth changing", "reason": "Both strings are built from the same alias, so keywords would make clear which is the bound name and which the source."}
+{"hit": 27, "answer": "correct but not worth changing", "reason": "Both are PythonSource, but base_text and head_text already name their roles in the conventional order."}
+{"hit": 28, "answer": "worth changing", "reason": "Both are optional repositories given as conditional expressions, so a swap would go unnoticed and keywords would aid reading."}
+{"hit": 29, "answer": "worth changing", "reason": "Branch, title and body are all strings given partly as long expressions, so their roles are hard to follow by position."}
+{"hit": 30, "answer": "correct but not worth changing", "reason": "Both are nodes, but original then replacement is the natural order and with_changes shows which is the new one."}

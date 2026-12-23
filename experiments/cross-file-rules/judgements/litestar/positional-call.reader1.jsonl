@@ -1,0 +1,4 @@
+{"hit": 1, "answer": "worth changing", "reason": "Two Path arguments are passed as bare indexes `resolved_paths[0]` and `resolved_paths[1]`, so nothing at the call says which is the certificate and which the key, and a swap would write the private key to the cert path unnoticed."}
+{"hit": 2, "answer": "worth changing", "reason": "Three consecutive int parameters (line_no, frame_index, idx) are passed by position, and swapping frame.index and idx would silently produce wrong line numbers."}
+{"hit": 3, "answer": "correct but not worth changing", "reason": "Both parameters are str, but the comparison is symmetric, so a swap changes nothing and the variable names already make the roles clear."}
+{"hit": 4, "answer": "worth changing", "reason": "The bare `True` says nothing at the call site, and `capitalize_first_letter=True` would make the intent clear."}
