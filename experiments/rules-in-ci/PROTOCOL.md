@@ -66,4 +66,11 @@ more. If no fresh pull request breaks a checked rule, the check is shown harmles
 
 ## Deviations
 
-None yet.
+Before the freeze, before any fresh pull request was checked:
+
+- **Another start.** The encoding fix 79062fb53 was taken in and taken back. Two open branches are about to land and repair the same
+  and more: #611 (8c881d4be) and #634 (43039df31, which holds #611 and skips files a checker cannot find anything in). 43039df31 is
+  merged instead, and both forms run with its checkers. The size of (5) counts only what this experiment adds on top.
+- **Which rules.** The text of every rule is the same in AGENTS.md at the base of all 40 fresh pull requests, on main and at 43039df31,
+  so no report can break a rule that did not exist yet. The *checkers* are those of 43039df31, not of the base: they find more
+  of what the same texts forbid.
