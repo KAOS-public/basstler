@@ -1,0 +1,104 @@
+# Plan forecast: hypotheses, written before the forecast was built or measured
+
+Committed 2026-12-23, before any forecast existed. This file is not edited afterwards;
+later remarks are added at the end, dated.
+
+## Problem
+
+The owner of about 50 plans cannot say when a plan will be done, whether a target date
+holds (issue 448), or which of the 84 open pull requests to review first so that the most
+other work can go on. The recommender ranks by rules, and its order was never compared
+with what happened.
+
+## Idea
+
+Play the rest of the work through a few thousand times. Every played day copies a
+stretch of real past days of this repository: how many pull requests were opened and how
+many merged. Which pull request merges depends on what is really open, how long it has
+been open, and what it waits on. Two answers come out of it:
+
+1. `basstler plan forecast <plan>`: the day by which the plan is done in half of the
+   runs and in 9 of 10, the items that decide it, and whether a target date holds.
+2. `basstler plan review-next`: for each open pull request, how much waiting it removes
+   from the rest of the work per line that has to be read.
+
+## Words
+
+- **Item**: a step of a plan in `plan.yaml`. It has *landed* once its pull request merged.
+- **Forecast date**: a past midnight (UTC) the forecast is made at. It may use only plan
+  files committed before it, and pull requests as they stood then.
+- **Known work** at a forecast date: every item the plans held then that had not landed
+  and was not deferred, and every pull request open then.
+- **Simple guess**: the same number per week as in the 14 days before the forecast date.
+- **9-of-10 statement**: what holds in at least 9 of 10 runs. For a count, "at least n
+  merge within these days"; for a plan, "it is done by this day".
+
+## Data
+
+- The 450 pull requests of KAOS-public/basstler (opened, merged and closed times, lines
+  changed, base), from the GitHub REST API.
+- About 1,400 commits to `plan.yaml` files on `claude/personal-notes`, 2026-10-18 to
+  2026-12-23. The repository was named `AbdelrhmanBassiouny/basstler`, then
+  `KAOS-repositories/basstler`, before its present name; items of the three names count,
+  items of any other repository do not.
+
+Known limits before starting: about nine weeks of history hold only five separate 14-day
+windows, so forecast dates a day apart are not independent. How big a pull request was
+at a past date is not recorded; its final size stands in, for every order alike. What
+I had seen when writing this: how many pull requests were opened and merged each day, and
+how many items the plans held. I had seen no forecast error.
+
+## Protocol
+
+- Forecast dates: every day from 2026-11-02 to the last day whose window closes before
+  2026-12-23.
+- **Development dates**, up to and including 2026-11-22: every choice in the model is made
+  on these.
+- **Test dates**, from 2026-11-23: computed once the model is fixed. The success numbers
+  are judged on these. Both are reported.
+
+## Hypotheses, and the numbers that count as success
+
+**H1, the 9-of-10 statements are honest.** On the test dates:
+- merges of the whole repository within 7 and within 14 days: the statement comes true
+  for 80 to 97 percent of the forecast dates, each horizon on its own;
+- plans finishing: over all pairs of a forecast date and a plan with open items whose
+  9-of-10 day lies before 2026-12-23, the items known at the forecast date had all landed
+  or been taken out of the plans by that day in 80 to 97 percent of the pairs.
+
+**H2, better than the simple guess.** On the test dates the median absolute error of the
+middle forecast is at least a quarter smaller than that of the simple guess, for
+- merges of the whole repository within 7 and within 14 days;
+- items landed per plan within 14 days, over plans where the guess or the truth is not
+  zero.
+
+**H3, the review order frees more work.** At each forecast date take the pull requests
+open then, and as reading budget the lines of those of them that really merged within the
+next 14 days. Walk each order until the budget is used; a stacked pull request can only be
+read after what it waits on. An item or pull request is *freed* once everything it waits
+on has merged. Success: over the test dates together, the review-next order frees more per
+1,000 lines read than each of
+- the order the pull requests were really merged in,
+- oldest first,
+- smallest first.
+
+To guard against winning only by definition, two more comparisons are reported and
+decide the recommendation, not H3 itself: the same count over only those freed items that
+really landed later, and the plain rule "most waiting items per line" without any
+simulation. If the plain rule does as well, the simulation is not needed for this answer.
+
+**H4, the command knows when it is worthless.** The command replays its own forecasts over
+the past weeks and prints no date when they were not honest. Success: on the test dates the
+forecasts it lets through come true in 80 to 97 percent, and those it withholds are wrong
+more often than those.
+
+## What would refute them
+
+- H1: a share under 80 percent (too sure of itself) or over 97 percent (too vague to use).
+- H2: an error not at least a quarter smaller at either horizon, or for plans.
+- H3: any of the three orders frees as much or more.
+- H4: withheld forecasts come true as often as the printed ones, or the check withholds
+  everything, which would mean there is no usable forecast.
+
+A hypothesis with fewer than 10 decided cases on the test dates is reported as not
+decided, not as confirmed.
