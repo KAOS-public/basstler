@@ -1,0 +1,6 @@
+# These tests follow the rules of every other test; the samples follow none.
+extend = "../../../pyproject.toml"
+extend-exclude = ["dataset"]
+
+[lint]
+extend-ignore = ["ANN", "S101"]
