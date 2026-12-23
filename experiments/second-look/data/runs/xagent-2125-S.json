@@ -1,0 +1,117 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 11,
+  "duration_ms": 818803,
+  "total_cost_usd": 0.22784010000000002,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 28819,
+   "cache_read_input_tokens": 234741,
+   "output_tokens": 8905,
+   "output_tokens_details": {
+    "thinking_tokens": 3351
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 28819,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 323,
+     "cache_read_input_tokens": 33474,
+     "cache_creation_input_tokens": 2099,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2099
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Fixed a gap in my commit: line breaks were still deleted next to protected blocks (`\"\u2026```\\n\\nAfter\"` became `\"\u2026```After\"`), and leading whitespace was dropped too.\nBoth splitting paths now share one `_append_piece` helper; I also trimmed the history-telling comments and redundant tests.\nI broke the new lines one at a time, added tests where nothing noticed, and simplified one redundant loop; 62 chunk tests, ruff and mypy pass.\nChanges are uncommitted; with `chunk_size` set, separate input paragraphs are still joined with no separator, which I read in the code and left alone as outside this fix.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git show HEAD && ls && cat AGENTS.md CLAUDE.md 2>/dev/null | head -80; git status --short"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat CLAUDE.md | head -80; ls -a . docs; ls CONTRIBUTING* docs/CONTRIBUTING* .github 2>/dev/null; cat src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py; grep -rn \"_split_by_separators_core\\|re\\.split\\|_split_keep\\|keep_separator\" src --include=*.py | head -30"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/probe.py <<'E'\nfrom xagent.core.tools.core.RAG_tools.chunk.chunk_strategies import apply_recursive_strategy as f\nfor t in [\"```\\na\\n```\\n\\nAfter text\", \"```\\na\\n```\\n\\n```\\nb\\n```\", \"Before\\n\\n```\\na\\n```\"]:\n    print(repr([c[\"text\"] for c in f([{\"text\": t}], {\"chunk_size\": 1000, \"chunk_overlap\": 0})]))\nE\npython /tmp/probe.py\ncat > /tmp/edit.py <<'E'\np=\"src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py\"\ns=open(p).read()\na=s.index(\"def _split_by_separators_core(\")\nb=s.index(\"def _split_by_separators(text\")\ns=s[:a]+'''def _append_piece(pieces: List[str], piece: str) -> None:\n    \"\"\"Append ``piece``, never leaving whitespace as a piece of its own.\n\n    Callers drop blank chunks, so whitespace joins the previous piece, or the\n    next one when it opens the text.\n    \"\"\"\n    if pieces and (not piece.strip() or not pieces[-1].strip()):\n        pieces[-1] += piece\n    elif piece:\n        pieces.append(piece)\n\n\ndef _split_by_separators_core(text: str, separators: Optional[List[str]]) -> List[str]:\n    \"\"\"Core splitter that preserves delimiters by attaching them to the previous unit.\n\n    Joining the returned chunks reproduces ``text`` exactly. It is reused by\n    higher-level wrappers with/without metadata.\n\n    Args:\n        text: Text to split\n        separators: List of separator strings to use for splitting (defaults applied inside)\n\n    Returns:\n        List of text chunks with delimiters attached to the previous chunk\n    \"\"\"\n    if not separators:\n        separators = DEFAULT_SEPARATORS\n\n    # Exactly one capturing group, so re.split alternates text and delimiter.\n    pattern = \"(\" + \"|\".join(re.escape(sep) for sep in separators) + \")\"\n    parts = re.split(pattern, text)\n\n    chunks: List[str] = []\n    for i in range(0, len(parts), 2):\n        _append_piece(chunks, \"\".join(parts[i : i + 2]))\n    return chunks\n\n\n'''+s[b:]\n\na=s.index(\"    result: List[Dict[str, Any]] = []\\n    pos = 0\")\nb=s.index(\"def _window_with_overlap(\\n\")\ns=s[:a]+'''    units: List[str] = []\n    pos = 0\n    for start, end in ranges:\n        for unit in _split_by_separators_core(text[pos:start], separators):\n            _append_piece(units, unit)\n        _append_piece(units, text[start:end])\n        pos = end\n    for unit in _split_by_separators_core(text[pos:], separators):\n        _append_piece(units, unit)\n    return [\n        {\"text\": unit, \"source_paragraph\": source_paragraph}\n        for unit in units\n        if unit.strip()\n    ]\n\n\n'''+s[b:]\nopen(p,\"w\").write(s)\n\np=\"tests/core/tools/core/RAG_tools/chunk/test_chunk_strategies.py\"\ns=open(p).read()\na=s.index(\"    def test_splitting_is_lossless\")\nb=s.index(\"    def test_empty_separators_list_uses_default\")\ns=s[:a]+'''    def test_splitting_is_lossless(self) -> None:\n        \"\"\"Rejoining the pieces reproduces the input exactly.\"\"\"\n        texts = [\n            \"attach documents and Qualifications in bulk using our CSV integration.\",\n            \"Line one\\\\n\\\\nLine two\\\\nLine three with words\",\n            \"\u7b2c\u4e00\u53e5\u3002\u7b2c\u4e8c\u53e5\uff01\u7b2c\u4e09\u53e5\uff1f\u7ed3\u675f\",\n            \"mixed\\\\n\\\\npara, with. all \u3002 separators\uff01 present\uff1f here\",\n            \"\\\\n\\\\n  leading and trailing  \\\\n\\\\n\",\n            \"   \",\n        ]\n        for text in texts:\n            assert \"\".join(_split_by_separators_core(text, None)) == text\n\n    def test_delimiters_attach_to_the_preceding_chunk(self) -> None:\n        result = _split_by_separators_core(\"attach documents\u3002 and more\", None)\n\n        assert result == [\"attach \", \"documents\u3002 \", \"and \", \"more\"]\n\n    def test_leading_whitespace_joins_the_first_chunk(self) -> None:\n        result = _split_by_separators_core(\"\\\\n\\\\nfirst second\", None)\n\n        assert result == [\"\\\\n\\\\nfirst \", \"second\"]\n\n    @pytest.mark.parametrize(\n        \"text\",\n        [\n            \"```\\\\na\\\\n```\\\\n\\\\nAfter\",\n            \"```\\\\na\\\\n```\\\\n\\\\n```\\\\nb\\\\n```\",\n            \"Before\\\\n\\\\n```\\\\na\\\\n```\",\n            \"\\\\n\\\\n```\\\\na\\\\n```\",\n        ],\n    )\n    def test_whitespace_around_protected_blocks_is_kept(self, text: str) -> None:\n        records = _split_by_separators_with_metadata_and_protection(\n            text, None, None, None\n        )\n\n        assert \"\".join(r[\"text\"] for r in records) == text\n\n'''+s[b:]\nif \"import pytest\" not in s: s=s.replace(\"from xagent\",\"import pytest\\n\\nfrom xagent\",1)\nif \"    _split_by_separators_with_metadata_and_protection,\\n\" not in s:\n    s=s.replace(\"    _split_by_separators_core,\\n\",\"    _split_by_separators_core,\\n    _split_by_separators_with_metadata_and_protection,\\n\",1)\nopen(p,\"w\").write(s)\nE\npython /tmp/edit.py && echo AFTER && python /tmp/probe.py; head -20 tests/core/tools/core/RAG_tools/chunk/test_chunk_strategies.py; python -m pytest -q tests/core/tools/core/RAG_tools/chunk 2>&1 | tail -20"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "F=src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py; T=tests/core/tools/core/RAG_tools/chunk\nrun(){ python -m pytest -q -p no:warnings $T 2>&1 | grep -E \"passed|failed\" | tail -1; }\nrun; cp $F /tmp/orig.py\nmut(){ python - \"$F\" \"$1\" \"$2\" <<'E'\nimport sys\np,a,b=sys.argv[1:];s=open(p).read();assert a in s,a;open(p,\"w\").write(s.replace(a,b,1))\nE\necho \"== $1 -> $2\"; run; cp /tmp/orig.py $F; }\nmut \"not piece.strip() or \" \"\"\nmut \" or not pieces[-1].strip()\" \"\"\nmut \"elif piece:\" \"else:\"\nmut 'pattern = \"(\" + \"|\".join(re.escape(sep) for sep in separators) + \")\"' 'pattern = \"|\".join(f\"({re.escape(sep)})\" for sep in separators)'\nmut '\"\".join(parts[i : i + 2])' 'parts[i]'\nmut '            _append_piece(units, unit)\n        _append_piece(units, text[start:end])' '            units.append(unit)\n        _append_piece(units, text[start:end])'\nmut '_append_piece(units, text[start:end])' 'units.append(text[start:end])'\nmut '    for unit in _split_by_separators_core(text[pos:], separators):\n        _append_piece(units, unit)' '    for unit in _split_by_separators_core(text[pos:], separators):\n        units.append(unit)'\nmut \"        if unit.strip()\n    ]\n\n\ndef _window\" \"    ]\n\n\ndef _window\"\ngit diff --stat; which ruff mypy; ruff check $F $T; ruff format --check $F $T; mypy $F 2>&1 | tail -3"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 110; cat /tmp/claude-0/-work-repository/21c33807-7c11-4f5a-80f1-310024b27059/tasks/bsmlliivg.output | cut -c1-200"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; git diff --stat; timeout 500 python -m pytest tests/core/tools/core/RAG_tools/chunk -p no:warnings -o addopts=\"\" -q > /tmp/all.txt 2>&1; echo $?; grep -E \"passed|failed|^FAILED\" /tmp/all.txt | tail -8; tail -3 /tmp/all.txt | cut -c1-200",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "F=src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py; cp $F /tmp/orig.py\ncat > /tmp/mut.py <<'E'\nimport subprocess,pathlib\np=pathlib.Path(\"src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py\");o=p.read_text()\nT=\"tests/core/tools/core/RAG_tools/chunk/test_chunk_strategies.py\"\nM=[(\"not piece.strip() or \",\"\"),(\" or not pieces[-1].strip()\",\"\"),(\"elif piece:\",\"else:\"),\n('pattern = \"(\" + \"|\".join(re.escape(sep) for sep in separators) + \")\"','pattern = \"|\".join(f\"({re.escape(sep)})\" for sep in separators)'),\n('\"\".join(parts[i : i + 2])','parts[i]'),\n(\"            _append_piece(units, unit)\\n        _append_piece\",\"            units.append(unit)\\n        _append_piece\"),\n(\"_append_piece(units, text[start:end])\",\"units.append(text[start:end])\"),\n(\"        _append_piece(units, unit)\\n    return\",\"        units.append(unit)\\n    return\"),\n(\"        if unit.strip()\\n    ]\\n\\n\\ndef _window\",\"    ]\\n\\n\\ndef _window\")]\ntry:\n    for a,b in M:\n        assert a in o,a; p.write_text(o.replace(a,b,1))\n        r=subprocess.run([\"python\",\"-m\",\"pytest\",T,\"-q\",\"-p\",\"no:warnings\",\"-o\",\"addopts=\"],capture_output=True,text=True,timeout=80)\n        print(repr(a[:45]), r.stdout.strip().splitlines()[-1])\nfinally: p.write_text(o)\nE\ntimeout 110 python /tmp/mut.py; cmp $F /tmp/orig.py && echo restored"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "timeout 500 mypy src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py 2>&1 | tail -3; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "F=src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py; cp /tmp/orig.py $F; python /tmp/probe.py; timeout 560 python /tmp/mut.py; echo rc=$?; cmp $F /tmp/orig.py && echo restored",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/edit2.py <<'E'\np=\"src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py\"\ns=open(p).read()\na=\"\"\"        for unit in _split_by_separators_core(text[pos:start], separators):\n            _append_piece(units, unit)\n\"\"\"\nassert a in s\nopen(p,\"w\").write(s.replace(a,\"        units.extend(_split_by_separators_core(text[pos:start], separators))\\n\"))\np=\"tests/core/tools/core/RAG_tools/chunk/test_chunk_strategies.py\"\ns=open(p).read()\na='''            \"\\\\n\\\\n```\\\\na\\\\n```\",\n        ],\n'''\nassert a in s\ns=s.replace(a,'''            \"\\\\n\\\\n```\\\\na\\\\n```\",\n            \"```\\\\na\\\\n```\\\\n\\\\n\",\n        ],\n''')\na=\"    def test_empty_separators_list_uses_default\"\ns=s.replace(a,'''    def test_empty_and_blank_text_produce_no_records(self) -> None:\n        assert _split_by_separators_core(\"\", None) == []\n        assert (\n            _split_by_separators_with_metadata_and_protection(\n                \" \\\\n\\\\n \", None, None, [r\"\\\\n\\\\n\"]\n            )\n            == []\n        )\n\n'''+a,1)\nopen(p,\"w\").write(s)\nE\npython /tmp/edit2.py\npython - <<'E'\np=\"/tmp/mut.py\";s=open(p).read()\na=s.index('(\"            _append_piece(units, unit)');b=s.index('(\"_append_piece(units, text[start:end])\"')\ns=s[:a]+s[b:]\nopen(p,\"w\").write(s)\nE\ntimeout 500 python /tmp/mut.py\nF=src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py; T=tests/core/tools/core/RAG_tools/chunk\npython /tmp/probe.py; timeout 300 python -m pytest $T -q -p no:warnings -o addopts= | tail -2; ruff check $F $T; ruff format --check $F $T; mypy $F; git status --short",
+    "timeout": 600000
+   }
+  }
+ ],
+ "seconds": 819.3,
+ "case": "xagent-2125",
+ "arm": "S",
+ "edits": "diff --git a/src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py b/src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py\nindex 9c8d15e..d510dec 100644\n--- a/src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py\n+++ b/src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py\n@@ -45,12 +45,22 @@ def _create_chunk_record(\n     }\n \n \n+def _append_piece(pieces: List[str], piece: str) -> None:\n+    \"\"\"Append ``piece``, never leaving whitespace as a piece of its own.\n+\n+    Callers drop blank chunks, so whitespace joins the previous piece, or the\n+    next one when it opens the text.\n+    \"\"\"\n+    if pieces and (not piece.strip() or not pieces[-1].strip()):\n+        pieces[-1] += piece\n+    elif piece:\n+        pieces.append(piece)\n+\n+\n def _split_by_separators_core(text: str, separators: Optional[List[str]]) -> List[str]:\n     \"\"\"Core splitter that preserves delimiters by attaching them to the previous unit.\n \n-    This function contains the shared logic for regex construction, splitting with\n-    capturing groups, handling None parts, and attaching delimiters to the\n-    previous chunk. It returns a list of pure text chunks and is reused by\n+    Joining the returned chunks reproduces ``text`` exactly. It is reused by\n     higher-level wrappers with/without metadata.\n \n     Args:\n@@ -63,33 +73,13 @@ def _split_by_separators_core(text: str, separators: Optional[List[str]]) -> Lis\n     if not separators:\n         separators = DEFAULT_SEPARATORS\n \n-    escaped_separators = [re.escape(sep) for sep in separators]\n-    # One capturing group around the whole alternation, not one per separator:\n-    # re.split emits an element for *every* group on each match, so N groups\n-    # make the stride N+1 while the loop below walks it in twos. With the eight\n-    # default separators that dropped every other delimiter, gluing words\n-    # together (\"CSV integration\" -> \"CSVintegration\").\n-    pattern = \"(\" + \"|\".join(escaped_separators) + \")\"\n-\n+    # Exactly one capturing group, so re.split alternates text and delimiter.\n+    pattern = \"(\" + \"|\".join(re.escape(sep) for sep in separators) + \")\"\n     parts = re.split(pattern, text)\n \n     chunks: List[str] = []\n     for i in range(0, len(parts), 2):\n-        text_part = parts[i] or \"\"\n-        delimiter_part = (parts[i + 1] or \"\") if i + 1 < len(parts) else \"\"\n-        chunk = text_part + delimiter_part\n-        if not chunk:\n-            continue\n-        if chunk.strip():\n-            chunks.append(chunk)\n-        elif chunks:\n-            # Whitespace-only runs (adjacent separators, e.g. \"\u3002 \") carry no\n-            # text but are still part of the document. Dropping them silently\n-            # deleted characters; they belong to the chunk they follow.\n-            chunks[-1] += chunk\n-        else:\n-            chunks.append(chunk)\n-\n+        _append_piece(chunks, \"\".join(parts[i : i + 2]))\n     return chunks\n \n \n@@ -148,27 +138,19 @@ def _split_by_separators_with_metadata_and_protection(\n     ranges = _find_protected_ranges(text, protected_patterns)\n     if not ranges:\n         return _split_by_separators_with_metadata(text, separators, source_paragraph)\n-    result: List[Dict[str, Any]] = []\n+    units: List[str] = []\n     pos = 0\n     for start, end in ranges:\n-        if pos < start:\n-            normal = text[pos:start]\n-            units = _split_by_separators_with_metadata(\n-                normal, separators, source_paragraph\n-            )\n-            result.extend(units)\n-        protected_text = text[start:end]\n-        if protected_text.strip():\n-            result.append(\n-                {\"text\": protected_text, \"source_paragraph\": source_paragraph}\n-            )\n+        units.extend(_split_by_separators_core(text[pos:start], separators))\n+        _append_piece(units, text[start:end])\n         pos = end\n-    if pos < len(text):\n-        units = _split_by_separators_with_metadata(\n-            text[pos:], separators, source_paragraph\n-        )\n-        result.extend(units)\n-    return result\n+    for unit in _split_by_separators_core(text[pos:], separators):\n+        _append_piece(units, unit)\n+    return [\n+        {\"text\": unit, \"source_paragraph\": source_paragraph}\n+        for unit in units\n+        if unit.strip()\n+    ]\n \n \n def _window_with_overlap(\ndiff --git a/tests/core/tools/core/RAG_tools/chunk/test_chunk_strategies.py b/tests/core/tools/core/RAG_tools/chunk/test_chunk_strategies.py\nindex 30ddbdc..b0b6e06 100644\n--- a/tests/core/tools/core/RAG_tools/chunk/test_chunk_strategies.py\n+++ b/tests/core/tools/core/RAG_tools/chunk/test_chunk_strategies.py\n@@ -1,9 +1,12 @@\n \"\"\"Unit tests for chunk strategies (P0 token merge, P1 protected content & headers, custom separators).\"\"\"\n \n+import pytest\n+\n from xagent.core.tools.core.RAG_tools.chunk.chunk_strategies import (\n     _find_protected_ranges,\n     _split_by_headers,\n     _split_by_separators_core,\n+    _split_by_separators_with_metadata_and_protection,\n     apply_markdown_strategy,\n     apply_recursive_strategy,\n     attach_media_context,\n@@ -127,36 +130,53 @@ class TestSplitBySeparatorsCore:\n         assert \"block2\" in result[1] or \"block3\" in result[1]\n \n     def test_splitting_is_lossless(self) -> None:\n-        \"\"\"The one invariant a splitter owes its caller: rejoining the pieces\n-        reproduces the input exactly. Nothing else here checked that, and every\n-        other case uses a single separator, so a bug that dropped every other\n-        delimiter across mixed separators went unseen.\"\"\"\n+        \"\"\"Rejoining the pieces reproduces the input exactly.\"\"\"\n         texts = [\n             \"attach documents and Qualifications in bulk using our CSV integration.\",\n             \"Line one\\n\\nLine two\\nLine three with words\",\n             \"\u7b2c\u4e00\u53e5\u3002\u7b2c\u4e8c\u53e5\uff01\u7b2c\u4e09\u53e5\uff1f\u7ed3\u675f\",\n-            \"a, b, c. d e f\",\n             \"mixed\\n\\npara, with. all \u3002 separators\uff01 present\uff1f here\",\n+            \"\\n\\n  leading and trailing  \\n\\n\",\n+            \"   \",\n         ]\n         for text in texts:\n             assert \"\".join(_split_by_separators_core(text, None)) == text\n \n-    def test_words_keep_their_spaces(self) -> None:\n-        \"\"\"The default separators include ' ', and one capturing group per\n-        separator made re.split emit N elements per match while the reader\n-        walked them in twos - so every other space vanished and words fused.\"\"\"\n-        text = \"attach documents and Qualifications in bulk using our CSV integration.\"\n-\n-        assert \"\".join(_split_by_separators_core(text, None)) == text\n-        assert \"CSVintegration\" not in \"\".join(_split_by_separators_core(text, None))\n-\n     def test_delimiters_attach_to_the_preceding_chunk(self) -> None:\n-        \"\"\"The docstring's contract. One capturing group per separator makes\n-        re.split emit N elements per match, so a two-step read lands on the\n-        wrong element and delimiters end up leading the *next* chunk instead.\"\"\"\n-        result = _split_by_separators_core(\"attach documents and more\", None)\n+        result = _split_by_separators_core(\"attach documents\u3002 and more\", None)\n+\n+        assert result == [\"attach \", \"documents\u3002 \", \"and \", \"more\"]\n+\n+    def test_leading_whitespace_joins_the_first_chunk(self) -> None:\n+        result = _split_by_separators_core(\"\\n\\nfirst second\", None)\n+\n+        assert result == [\"\\n\\nfirst \", \"second\"]\n+\n+    @pytest.mark.parametrize(\n+        \"text\",\n+        [\n+            \"```\\na\\n```\\n\\nAfter\",\n+            \"```\\na\\n```\\n\\n```\\nb\\n```\",\n+            \"Before\\n\\n```\\na\\n```\",\n+            \"\\n\\n```\\na\\n```\",\n+            \"```\\na\\n```\\n\\n\",\n+        ],\n+    )\n+    def test_whitespace_around_protected_blocks_is_kept(self, text: str) -> None:\n+        records = _split_by_separators_with_metadata_and_protection(\n+            text, None, None, None\n+        )\n \n-        assert result == [\"attach \", \"documents \", \"and \", \"more\"]\n+        assert \"\".join(r[\"text\"] for r in records) == text\n+\n+    def test_empty_and_blank_text_produce_no_records(self) -> None:\n+        assert _split_by_separators_core(\"\", None) == []\n+        assert (\n+            _split_by_separators_with_metadata_and_protection(\n+                \" \\n\\n \", None, None, [r\"\\n\\n\"]\n+            )\n+            == []\n+        )\n \n     def test_empty_separators_list_uses_default(self) -> None:\n         text = \"a\\n\\nb\"\n"
+}
