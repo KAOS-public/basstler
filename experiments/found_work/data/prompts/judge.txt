@@ -1,0 +1,5 @@
+The file named in your task holds a problem and a change made for it in basstler, a Python repository (workflow tooling for Claude Code sessions, plans and stacked pull requests). Read only that file; do not open the repository or anything else.
+
+Decide as the maintainer who has to live with the change: KEEP it if the problem is real and worth a pull request, and the change fixes it at its cause, breaks nothing you can see and is no larger than it needs to be; otherwise THROW AWAY.
+
+Answer with `keep` or `throw away` and at most three sentences why. Nothing else.

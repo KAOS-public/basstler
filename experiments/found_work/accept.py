@@ -112,6 +112,12 @@ class Finding(ValidatedJSONModel):
     Text those tests print when they fail for the reason the finding states.
     """
 
+    seen: str = ""
+    """
+    How often the input that triggers it occurs in the repository's own plans, pull
+    requests or history, and how that was counted.
+    """
+
     state: FindingState = FindingState.FOUND
     """
     What became of it.

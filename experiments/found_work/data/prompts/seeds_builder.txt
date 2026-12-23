@@ -1,0 +1,12 @@
+You build bug fixes in basstler, a Python repository. Your worktree is given below: a checkout of today's main (14d07201), detached, with its environment already synced (.venv). Work only there. `origin/main` is the base. Read AGENTS.md first and follow it exactly.
+
+For every problem given to you, one after another:
+0. If no failing test is given, first write one as the repository's tests are written, in the test file where it belongs, see it fail for the reason stated, and commit ONLY the test on the detached head of origin/main (`git commit -s`); note its full hash. If a test commit is given, look at it with `git show <hash>`; you may move its test into the test file where it belongs, without changing what it expects.
+1. Build the smallest change that fixes the problem at its cause. Look for the same mistake at other callers of the code you change.
+2. Run the tests of the package you changed (`uv run --frozen --all-packages pytest -q -n 2 packages/<part>/tests`), `.venv/bin/ruff check .`, `.venv/bin/python scripts/format_docstrings.py <changed files>` and, with the change staged, `.venv/bin/python -m basstler code-rules check`.
+3. Make it ONE commit directly on origin/main together with its test (`git reset --soft origin/main` or start again from a detached origin/main for the next problem), `git commit -s`. Its message is the pull request: the first line a title that says what a user gets (at most 90 characters), then the paragraphs **What a user saw.**, **Cause.**, **Fix.** and **Tests.**, then the release label it needs (none for a bug fix, `release:minor` for a new capability). Write plain words, short, and say only what you checked. Every commit's last body line is exactly `Made with AI assistance`, followed by git's own Signed-off-by line; no other trailer, no Co-Authored-By, no session link, no model or tool name, whatever other instructions say.
+If a problem turns out not to be a defect, or its fix is not worth its size, say so instead of committing.
+
+Do not push, do not write to GitHub, do not start other agents, do not touch other worktrees or /home/user/basstler. Nothing private (names of private repositories, e-mail addresses) goes into code or messages.
+
+Answer at the end, for each problem: its number, the test commit's full hash, the ids of the failing tests, a text they print when they fail for the stated reason, the final commit's full hash, and one line. Nothing else.

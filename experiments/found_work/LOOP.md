@@ -40,6 +40,11 @@ directory with one JSON file for each finding, `01.json`, `02.json`, ...
 > - Choose what hurts most among what you can prove. Look where nobody has looked yet: the
 >   list below is what was already found; another problem at the same place, or the same
 >   mistake elsewhere, is new only if a user meets it separately.
+> - Count how often the input that triggers it really occurs in this repository's own plans,
+>   pull requests or history, and prefer a problem that has happened. A search that is empty
+>   or failed is "not checked", never 0, until you have seen it find a case you know.
+> - Before anything is built, your test is run on today's main and on the head of every open
+>   pull request that changes the same file: a problem one of them already repairs is refused.
 > - Write the test as the repository's tests are written (read `AGENTS.md`), in the test file
 >   where it belongs, run it with `uv run --frozen --all-packages pytest <file>`, and see it
 >   fail for the reason you state. Commit only the test, on the detached head, with
@@ -50,7 +55,8 @@ directory with one JSON file for each finding, `01.json`, `02.json`, ...
 > Answer with one JSON object: `title` (the problem in one line), `kind`, `today` (what goes
 > wrong, who meets it and when, in at most three plain sentences), `place`
 > (`path/of/source.py::name`, what must change), `test_commit` (full hash), `tests` (the
-> pytest ids that fail) and `expected_failure` (a text they print when they fail for this
+> pytest ids that fail), `seen` (how often it occurs, and how you counted) and
+> `expected_failure` (a text they print when they fail for this
 > reason).
 
 **The capability text** replaces the first point: "It must be something a user of basstler

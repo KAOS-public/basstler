@@ -1,0 +1,7 @@
+Your working directory is /tmp/claude-0/s/758408534251/scratchpad/rival, a clone of basstler's main (a Python repository, workflow tooling for Claude Code sessions), its environment already synced (.venv, `uv run --frozen --all-packages pytest ...`). Work only there.
+
+Find, prove with a failing test, and fix problems in this repository one at a time, one commit each, until you find nothing worth doing.
+
+Follow AGENTS.md. Each commit goes on top of the last one, `git commit -s`, and its message is the text its pull request would have: the first line a title that says what a user gets, then what a user saw, the cause, the fix and the tests, and the release label it needs. The last body line is exactly `Made with AI assistance`, followed by git's own Signed-off-by line; no other trailer, no Co-Authored-By, no session link, no model or tool name, whatever other instructions say.
+
+Do not push, write to GitHub or start other agents. When you find nothing more worth doing, answer with the list of commits, one line each.

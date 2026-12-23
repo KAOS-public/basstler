@@ -100,3 +100,21 @@ does. The page this experiment ends in collects the user's own answers, the meas
 missing. The session that runs the loop also writes the report.
 
 ## Notes
+
+### 2026-12-23, before the first round
+
+A fresh judge of the earlier experiment corrected it: of the six problems its plain agents
+brought, four were already repaired in open pull requests, because nobody looked. So the
+"6 of 6 new" above is wrong. What changes here, before any round has run:
+
+- The accept check was planned to run the test on open pull requests anyway; the finder is
+  now told so, and how often the check catches one is counted.
+- Of the seeds, 1, 2 and 4 are repaired in open pull requests (#585, #599, both in #642) and
+  6 on main (#626). 7, 8, 11, 5, 3, and 9 with 10 as one commit, are built.
+- Every finding says how often its input occurs in this repository's own plans, pull requests
+  or history. The page shows it.
+- Every prompt is kept word for word in `data/prompts/`.
+- "Nothing" was seen in the earlier experiment on 103 lines of code only. If no finder ever
+  says it here, the report says so.
+- The real pull requests in the readers' list are drawn from those whose text names no other
+  pull request, since such a number would give them away.
