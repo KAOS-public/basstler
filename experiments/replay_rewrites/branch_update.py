@@ -195,14 +195,14 @@ class OutdatedBranch:
         Merge the rewrite with the rewrite repeated on both sides of the merge, so that
         only what the program does not repeat can conflict.
 
-        :param head: The branch, merged with the default branch before the rewrite.
+        :param head: The branch, or the branch merged with the default branch before
+            the rewrite, which leaves the rewrite's own conflicts alone.
         :return: The branch after the rewrite.
         """
-        changed = self.git.run(
-            "diff", "--name-only", "--no-renames", self.rewrite_parent, head
-        )
+        shared = self.git.merge_base(first=head, second=self.rewrite_parent)
+        changed = self.git.run("diff", "--name-only", "--no-renames", shared, head)
         paths = frozenset(changed.split("\n")) - {""}
-        base = self.rewrite.apply(commit=self.rewrite_parent, paths=paths)
+        base = self.rewrite.apply(commit=shared, paths=paths)
         ours = self.rewrite.apply(commit=head, paths=paths)
         merge = self.git.attempt(
             "merge-tree",
@@ -210,7 +210,7 @@ class OutdatedBranch:
             "--name-only",
             "--no-messages",
             "--merge-base",
-            self.repeated_commit(parent=self.rewrite_parent, texts=base.texts),
+            self.repeated_commit(parent=shared, texts=base.texts),
             self.repeated_commit(parent=head, texts=ours.texts),
             self.rewrite.commit,
         )

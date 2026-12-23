@@ -1,0 +1,41 @@
+number	driver	crossed	stopped_at	left_paths	undecided_places	reached
+455	lines	yes	23de9b6ba627	packages/plan/src/basstler/plan/model.py	0	62e0f4efbc86
+456	lines	yes	23de9b6ba627	packages/plan/src/basstler/plan/model.py	4	be890b0df5e7
+457	lines	yes	23de9b6ba627	packages/plan/src/basstler/plan/model.py	4	834e1b651cf1
+458	lines	yes	23de9b6ba627	packages/plan/src/basstler/plan/model.py	4	24d540fe2670
+459	lines	no	ddc3c9f39ad9	packages/plan/src/basstler/plan/exceptions.py	5	a6961c056220
+460	lines	no	ddc3c9f39ad9	packages/plan/src/basstler/plan/exceptions.py	5	1d705de6d9a1
+461	lines	no	ddc3c9f39ad9	packages/plan/src/basstler/plan/exceptions.py	5	46b57fb72f58
+462	lines	no	11038acdf86b	packages/basstler/tests/hooks/test_session_start.py	0	7756c458c439
+496	lines	yes			0	21607a5ef63f
+347	lines	no	ddc3c9f39ad9	packages/github/src/basstler/github/exceptions.py	0	18bf740047d6
+464	lines	yes	47fd3dade492	packages/core/src/basstler/playbook/tool_call.py packages/hub/src/basstler/plan_site/attach_approval.py packages/hub/src/basstler/plan_site/entry_point_approval.py	0	948717004287
+465	lines	yes	47fd3dade492	packages/core/src/basstler/playbook/tool_call.py packages/hub/src/basstler/plan_site/attach_approval.py packages/hub/src/basstler/plan_site/entry_point_approval.py	1	1206c43bcd96
+466	lines	yes	47fd3dade492	packages/core/src/basstler/playbook/tool_call.py packages/hub/src/basstler/plan_site/attach_approval.py packages/hub/src/basstler/plan_site/entry_point_approval.py	2	22bd200ceff5
+467	lines	no	ddc3c9f39ad9	packages/github/src/basstler/github/repository_resources.py test_support/basstler_testing/plugin_hooks.py	2	03a5ee033cc0
+468	lines	no	ddc3c9f39ad9	packages/github/src/basstler/github/repository_resources.py test_support/basstler_testing/plugin_hooks.py	2	b176a511ad65
+469	lines	no	ddc3c9f39ad9	packages/github/src/basstler/github/repository_resources.py test_support/basstler_testing/plugin_hooks.py	3	67ff3b8d033a
+470	lines	no	ddc3c9f39ad9	packages/github/src/basstler/github/repository_resources.py test_support/basstler_testing/plugin_hooks.py	3	e71a462509f2
+471	lines	no	ddc3c9f39ad9	packages/core/src/basstler/playbook/turn_end.py packages/github/src/basstler/github/repository_resources.py test_support/basstler_testing/plugin_hooks.py	16	62724721a2d3
+472	lines	no	ddc3c9f39ad9	packages/core/src/basstler/playbook/turn_end.py packages/github/src/basstler/github/repository_resources.py test_support/basstler_testing/plugin_hooks.py	17	545641c9fe99
+473	lines	no	ddc3c9f39ad9	packages/core/src/basstler/playbook/turn_end.py packages/github/src/basstler/github/repository_resources.py test_support/basstler_testing/plugin_hooks.py	17	a3ff0069c289
+455	mergiraf	yes			0	b2b6dd00bced
+456	mergiraf	yes			4	11a30a4d7c5a
+457	mergiraf	yes			4	195ccfe44ae4
+458	mergiraf	yes	30a3c5dada5d	packages/github/src/basstler/github/repository.py	4	77e569ce601d
+459	mergiraf	yes	51f7974c262b	packages/plan/src/basstler/plan/exceptions.py	5	272a0c64dd5a
+460	mergiraf	yes	51f7974c262b	packages/plan/src/basstler/plan/exceptions.py	5	0a093d0fbecf
+461	mergiraf	yes	51f7974c262b	packages/plan/src/basstler/plan/exceptions.py	5	c4b379c2098e
+462	mergiraf	no	11038acdf86b	packages/basstler/tests/hooks/test_session_start.py	0	8993d7ea9ce3
+496	mergiraf	yes			0	fd7288930f7c
+347	mergiraf	no	ddc3c9f39ad9	packages/github/src/basstler/github/exceptions.py	0	18bf740047d6
+464	mergiraf	yes	47fd3dade492	packages/core/src/basstler/playbook/tool_call.py packages/hub/src/basstler/plan_site/attach_approval.py packages/hub/src/basstler/plan_site/entry_point_approval.py	0	0c44adc01041
+465	mergiraf	yes	47fd3dade492	packages/core/src/basstler/playbook/tool_call.py packages/hub/src/basstler/plan_site/attach_approval.py packages/hub/src/basstler/plan_site/entry_point_approval.py	1	8d3c3bbb46e1
+466	mergiraf	yes	47fd3dade492	packages/core/src/basstler/playbook/tool_call.py packages/hub/src/basstler/plan_site/attach_approval.py packages/hub/src/basstler/plan_site/entry_point_approval.py	2	043832c11a12
+467	mergiraf	no	ddc3c9f39ad9	packages/github/src/basstler/github/repository_resources.py	2	38c2cb837769
+468	mergiraf	no	ddc3c9f39ad9	packages/github/src/basstler/github/repository_resources.py	2	00820ccf3a75
+469	mergiraf	no	ddc3c9f39ad9	packages/github/src/basstler/github/repository_resources.py	3	440869acab75
+470	mergiraf	no	ddc3c9f39ad9	packages/github/src/basstler/github/repository_resources.py	3	28af00bd883a
+471	mergiraf	no	ddc3c9f39ad9	packages/github/src/basstler/github/repository_resources.py	16	1b38795449e5
+472	mergiraf	no	ddc3c9f39ad9	packages/github/src/basstler/github/repository_resources.py	17	9fb512b6b622
+473	mergiraf	no	ddc3c9f39ad9	packages/github/src/basstler/github/repository_resources.py	17	eebc3cc69ff3
