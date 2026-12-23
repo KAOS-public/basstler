@@ -356,7 +356,7 @@ def test_runs_every_hook_script_in_the_bash_claude_code_is_configured_with(
     )
     setup.run()
 
-    assert call_log.read_text(encoding="utf-8").splitlines() == [
+    assert TextFile(path=call_log).read().splitlines() == [
         str(setup.plugin_root.path_of(location=script))
         for script in (
             SetupPluginLocation.SETUP_CHECK_SCRIPT,

@@ -22,7 +22,12 @@ from basstler.bash import Bash
 from basstler.directory_tree import DirectoryTree
 from basstler.environment import PythonVariable, UserDirectoryVariable
 from basstler.document_references import CitedNames, ShippedModules
-from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git.commands import (
+    GitCommandFailed,
+    GitCommandRunner,
+    RemoteSubcommand,
+)
+from basstler.git.environment import GitVariable
 from basstler.github.release_version import ReleaseVersion
 from basstler.github.repository import Repository
 from basstler.locations import (
@@ -1235,6 +1240,39 @@ def test_plans_with_nothing_landed_are_left_as_they_were(
         path=published_manifest(session_start_repository, unlanded.identifier)
     )
     assert saved == unlanded
+
+
+def test_recording_merged_items_fetches_the_notes_no_second_time(
+    session_start_repository: ScratchRepository,
+    tracked_plan: LandedItemsPlan,
+    tmp_path: Path,
+):
+    """
+    They start from the notes the session start has just fetched.
+    """
+    trace = tmp_path / "git-programs"
+
+    result = publish_tracked_plan_and_run(
+        session_start_repository,
+        tracked_plan.manifest,
+        tmp_path,
+        {
+            PullRequestStubVariable.RECORDING: str(
+                DatasetLocation.IN_PROGRESS_ITEM_MERGED
+            ),
+            GitVariable.TRACE_PROGRAMS: str(trace),
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    fetches_of_notes = [
+        line
+        for line in TextFile(path=trace).read().splitlines()
+        if " start " in line
+        and f" {RemoteSubcommand.FETCH} " in line
+        and f"refs/heads/{ScratchBranch.PERSONAL_NOTES}" in line
+    ]
+    assert len(fetches_of_notes) == 1
 
 
 def test_unread_pull_requests_are_reported_and_leave_the_plan_as_it_was(

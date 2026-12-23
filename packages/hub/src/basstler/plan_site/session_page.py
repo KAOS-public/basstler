@@ -13,7 +13,7 @@ from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
-from basstler.personal_notes.branch import PersonalNotesBranch, PersonalNotesLocation
+from basstler.git.personal_notes import PersonalNotesBranch, PersonalNotesLocation
 from basstler.plan.manifest_tools import BranchIndex
 from basstler.plan.model import PlanDocument, PlanManifest
 from basstler.plan_site.hub import PlanHub, SiteAddress

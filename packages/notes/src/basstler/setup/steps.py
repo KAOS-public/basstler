@@ -32,7 +32,7 @@ from basstler.github.repository import HasRepository, Repository
 from basstler.github.stack_configuration import StackSetting
 from basstler.github.tooling_labels import GitHubLabel
 from basstler.locations import ClaudeCodeVariable, PluginLocation, ProjectLocation
-from basstler.personal_notes.branch import PersonalNotesBranch
+from basstler.git.personal_notes import PersonalNotesBranch
 from basstler.playbook.playbook import PlaybookFile
 from basstler.playbook.setup_steps import (
     RepositoryCheckout,

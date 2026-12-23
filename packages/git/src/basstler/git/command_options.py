@@ -137,6 +137,11 @@ class GitOption(StrEnum):
     Reads the configuration from the file named, not from the clone's own.
     """
 
+    NO_RENAMES = "--no-renames"
+    """
+    Lists a renamed file as one deleted and one added.
+    """
+
     FIRST_PARENT = "--first-parent"
     """
     Follows only the first parent of each merge.
@@ -185,6 +190,11 @@ class GitOption(StrEnum):
     GET = "--get"
     """
     Prints the value of the configuration key named.
+    """
+
+    GIT_PATH = "--git-path"
+    """
+    Prints where the clone keeps the file or directory of its git directory named.
     """
 
     GIT_DIRECTORY = "--git-dir"
@@ -339,9 +349,14 @@ class GitOption(StrEnum):
     Lists only the references at the commit given as its value.
     """
 
+    NO_OVERWRITE_IGNORED = "--no-overwrite-ignore"
+    """
+    Refuses a merge that would write over a file git ignores.
+    """
+
     PORCELAIN = "--porcelain"
     """
-    Prints the status in the stable format meant for scripts.
+    Prints the status or the worktrees in the stable format meant for scripts.
     """
 
     PREFIX = "--prefix"
@@ -422,6 +437,11 @@ class GitOption(StrEnum):
     TAGS = "--tags"
     """
     Lists only tags.
+    """
+
+    TOP_LEVEL = "--show-toplevel"
+    """
+    Prints the root directory of the worktree the command runs in.
     """
 
     TRACKED_FILES_ONLY = "--untracked-files=no"
