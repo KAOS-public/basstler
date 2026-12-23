@@ -118,3 +118,25 @@ def test_picking_a_scales_choice_names_its_model_and_effort_instead(
         f"{choice.label} ▾"
     )
     expect(button).to_have_text(copied_notice(choice))
+
+
+@pytest.mark.parametrize("key", ["Enter", "Space"])
+def test_a_scales_choice_is_picked_with_the_keyboard_alone(
+    open_item_actions: Locator, key: str
+):
+    """
+    The choices are reached with the tab key and picked with the keys that press a
+    button.
+    """
+    scale = list(ModelScale)[-1]
+    keyboard = open_item_actions.page.keyboard
+    toggle = open_item_actions.locator(".model-picker-toggle")
+    toggle.focus()
+
+    keyboard.press(key)
+    for _ in ModelScale:
+        keyboard.press("Tab")
+    keyboard.press(key)
+
+    expect(toggle).to_have_text(f"{scale.choices[OPEN_ITEM.difficulty].label} ▾")
+    expect(toggle).to_be_focused()
