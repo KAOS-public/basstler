@@ -159,13 +159,14 @@ def test_a_file_is_found_from_a_subdirectory_of_the_checkout(tmp_path: Path) -> 
 
 def test_the_paths_left_conflicted_are_named_as_they_are(tmp_path: Path) -> None:
     """
-    A name git would quote in a listing for people is read without the quoting.
+    A name git would quote in a listing for people is read without the quoting, and one
+    starting with a space keeps it.
     """
     git = GitCommandRunner(working_directory=tmp_path)
     git.run("init", "--quiet", "--initial-branch=main")
     git.run("config", "user.name", "Test Author")
     git.run("config", "user.email", "author@example.com")
-    names = ("a spaced name.txt", "plain.txt", "überblick.txt")
+    names = (" after a space.txt", "a spaced name.txt", "plain.txt", "überblick.txt")
     first, second = (
         git.commit_files(parent=None, files=dict.fromkeys(names, text), message=text)
         for text in ("first", "second")
@@ -204,6 +205,65 @@ def test_a_merge_commit_names_the_two_commits_it_merges(tmp_path: Path) -> None:
     assert git.run("rev-list", "--parents", "--max-count=1", merge.object_hash) == (
         f"{merge.object_hash} {first.object_hash} {second.object_hash}"
     )
+
+
+# %% the worktree a branch is checked out in
+
+
+@pytest.fixture
+def checkout(tmp_path: Path) -> GitCommandRunner:
+    """
+    :return: Git in a repository with one commit, on its ``main``.
+    """
+    git = GitCommandRunner(working_directory=tmp_path / "checkout")
+    git.working_directory.mkdir()
+    git.run("init", "--quiet", "--initial-branch=main")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    commit = git.commit_files(parent=None, files={}, message="Start")
+    git.run("reset", "--quiet", "--hard", commit)
+    return git
+
+
+def test_the_worktree_holding_a_branch_is_found_from_any_other(
+    checkout: GitCommandRunner, tmp_path: Path
+) -> None:
+    """
+    A branch no worktree has checked out, and one that is not there, are held by none.
+    """
+    checkout.run("branch", "idle")
+    other = tmp_path / "a wörktree"
+    checkout.run("worktree", "add", "--quiet", "-b", "topic", other.as_posix())
+    in_other = GitCommandRunner(working_directory=other)
+
+    assert (
+        in_other.worktree_holding(branch="main") == checkout.working_directory.resolve()
+    )
+    assert checkout.worktree_holding(branch="topic") == other.resolve()
+    assert checkout.worktree_holding(branch="idle") is None
+    assert checkout.worktree_holding(branch="missing") is None
+
+
+@pytest.mark.parametrize("locked", [False, True])
+@pytest.mark.parametrize("replaced", [False, True])
+def test_a_directory_that_is_no_worktree_anymore_holds_no_branch(
+    checkout: GitCommandRunner, locked: bool, replaced: bool
+) -> None:
+    """
+    Git still lists a worktree whose link to the repository is gone.
+
+    Commands run there work on the checkout around it, or on the repository put in its
+    place.
+    """
+    inside = checkout.working_directory / "inside"
+    checkout.run("worktree", "add", "--quiet", "-b", "topic", inside.as_posix())
+    if locked:
+        checkout.run("worktree", "lock", inside.as_posix())
+    (inside / ".git").unlink()
+    if replaced:
+        GitCommandRunner(working_directory=inside).run("init", "--quiet")
+
+    assert checkout.worktree_holding(branch="topic") is None
 
 
 # %% a network command that gets no answer in time

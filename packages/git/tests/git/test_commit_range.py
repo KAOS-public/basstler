@@ -9,6 +9,7 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange
 
 # %% a range of two commits
@@ -53,7 +54,11 @@ def commit_range(tmp_path: Path) -> CommitRange:
         files={str(KEPT): "one\nTWO\nthree\n", str(ADDED): "new\n"},
         message="Head",
     )
-    return CommitRange(git=git, base_commit=base, head_commit=head)
+    return CommitRange(
+        git=git,
+        base_commit=GitCommit(object_hash=base),
+        head_commit=GitCommit(object_hash=head),
+    )
 
 
 # %% edited lines
@@ -97,14 +102,14 @@ def test_a_file_that_is_not_utf_8_has_no_text_in_its_versions(
     files beside them are read as ever.
     """
     git = commit_range.git
-    git.run("reset", "--quiet", "--hard", commit_range.head_commit)
+    git.run("reset", "--quiet", "--hard", commit_range.head_commit.object_hash)
     file = git.working_directory / LATIN_1.name
     commits = []
     for text in ("café", "cafè"):
         file.write_bytes(f"{text}\n".encode("latin-1"))
         git.run("add", LATIN_1.name)
         git.run("commit", "--quiet", "--message", text)
-        commits.append(git.commit_at(reference="HEAD"))
+        commits.append(GitCommit(object_hash=git.commit_at(reference="HEAD")))
     before, after = commits
 
     added = CommitRange(

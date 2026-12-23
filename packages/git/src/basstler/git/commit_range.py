@@ -10,6 +10,7 @@ from pathlib import PurePosixPath
 
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner, GitOutputMarker
+from basstler.git.commit import GitCommit
 from basstler.git.commit_tree import CommitTree
 from basstler.text_file import UTF_8
 
@@ -88,12 +89,12 @@ class CommitRange:
     The checkout holding both commits.
     """
 
-    base_commit: str
+    base_commit: GitCommit
     """
     The commit the change starts from.
     """
 
-    head_commit: str
+    head_commit: GitCommit
     """
     The commit the change ends at.
     """
@@ -103,14 +104,14 @@ class CommitRange:
         """
         The files of :attr:`base_commit`.
         """
-        return CommitTree(git=self.git, commit=self.base_commit)
+        return CommitTree(git=self.git, commit=self.base_commit.object_hash)
 
     @cached_property
     def head_tree(self) -> CommitTree:
         """
         The files of :attr:`head_commit`.
         """
-        return CommitTree(git=self.git, commit=self.head_commit)
+        return CommitTree(git=self.git, commit=self.head_commit.object_hash)
 
     def file_changes(self) -> tuple[FileChange, ...]:
         """
@@ -122,8 +123,8 @@ class CommitRange:
                 GitOption.NUMSTAT,
                 GitOption.NUL_TERMINATED,
                 GitOption.FIND_RENAMES,
-                self.base_commit,
-                self.head_commit,
+                self.base_commit.object_hash,
+                self.head_commit.object_hash,
             ).split(GitOutputMarker.PATH_TERMINATOR)
         )
         changes: list[FileChange] = []
@@ -160,8 +161,8 @@ class CommitRange:
             GitOption.NO_CONTEXT,
             GitOption.NO_COLOR,
             GitOption.NO_EXTERNAL_DIFF,
-            self.base_commit,
-            self.head_commit,
+            self.base_commit.object_hash,
+            self.head_commit.object_hash,
             GitOption.END_OF_OPTIONS,
             str(path),
         )
@@ -203,14 +204,14 @@ class CommitRange:
             if paths is None or change.path in paths
         )
 
-    def utf_8_text(self, *, commit: str, path: PurePosixPath) -> str | None:
+    def utf_8_text(self, *, commit: GitCommit, path: PurePosixPath) -> str | None:
         """
         :param commit: The commit to read from.
         :param path: The file's path from the commit's root.
         :return: The file's text, ``None`` when the commit has no such file or the file
             is not UTF-8.
         """
-        text = self.git.file_at(commit=commit, path=path)
+        text = self.git.file_at(commit=commit.object_hash, path=path)
         if text is None or text.encode(UTF_8, errors="ignore").decode(UTF_8) != text:
             return None
         return text
