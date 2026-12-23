@@ -24,6 +24,7 @@ from basstler.personal_notes.branch import (
     PersonalNotesBranch,
     PersonalNotesLocation,
 )
+from basstler.plan.manifest_change import ManifestChange
 from basstler.plan.manifest_tools import BranchIndex
 from basstler.plan.merged_items.plan_items import MergedItems
 from basstler.plan.model import PlanDocument, PlanManifest
@@ -246,7 +247,10 @@ class MergedItemsInEveryPlan(NotesEdit):
         if not recorded_manifests:
             return
         for manifest_path, recorded in recorded_manifests.items():
-            recorded.write(path=manifest_path)
+            ManifestChange(
+                written_text=TextFile(path=manifest_path).read(),
+                changed_manifest=recorded,
+            ).write(path=manifest_path)
             summary.dropped_items.extend(
                 f"{recorded.identifier}/{identifier}"
                 for identifier in sorted(recorded.landed_identifiers)

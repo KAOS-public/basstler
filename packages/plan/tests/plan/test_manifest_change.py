@@ -13,10 +13,12 @@ import pytest
 
 from basstler.exit_codes import ManifestToolsExitCode
 from basstler.github.repository import PullRequestReference
+from basstler.locations import ProjectLocation
 from basstler.plan.dependencies import ItemReference
 from basstler.plan.manifest_change import ManifestChange
+from basstler.plan.merged_items.every_plan import MergedItemsInEveryPlan
 from basstler.plan.merged_items.plan_items import MergedItems
-from basstler.plan.model import ManifestKey, PlanDocument, PlanManifest
+from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
 from basstler.plan.size_limits import PlanFiles
 from basstler.text_file import TextFile
 
@@ -130,33 +132,38 @@ def stage(*, manifest: Path, plans_directory: Path) -> Path:
 # %% recording items done
 
 
-def record_merged(*, manifest: Path, pull_request_numbers: list[int]) -> None:
+@pytest.fixture
+def merged_pull_requests() -> RecordedPullRequestSource:
     """
-    Record the items done whose pull requests have merged.
-
-    :param manifest: The plan's manifest.
-    :param pull_request_numbers: The numbers of the merged pull requests.
+    :return: A GitHub on which the pull requests of the items that
+        :attr:`CommentedPlan.RECORDED_DONE` has done are merged.
     """
-    repository = PlanManifest.from_file(path=manifest).default_repository
-    source = RecordedPullRequestSource(
+    plan = PlanManifest.from_yaml(text=CommentedPlan.RECORDED_DONE.text)
+    return RecordedPullRequestSource(
         records={
-            PullRequestReference(repository=repository, number=number): MERGED
-            for number in pull_request_numbers
+            PullRequestReference(
+                repository=plan.default_repository, number=item.pull_request_number
+            ): MERGED
+            for item in plan.items
+            if item.status is ItemStatus.DONE
         }
     )
-    assert (
-        MergedItems.record(manifest_path=manifest, pull_request_source=source)
-        is ManifestToolsExitCode.SUCCESS
-    )
 
 
-def test_recording_items_done_keeps_every_other_character(plans_directory: Path):
+def test_recording_items_done_keeps_every_other_character(
+    plans_directory: Path, merged_pull_requests: RecordedPullRequestSource
+):
     """
     Recording items done changes their statuses and nothing else in the file.
     """
     manifest = saved(plan=CommentedPlan.BEFORE, plans_directory=plans_directory)
 
-    record_merged(manifest=manifest, pull_request_numbers=[1, 2, 5])
+    assert (
+        MergedItems.record(
+            manifest_path=manifest, pull_request_source=merged_pull_requests
+        )
+        is ManifestToolsExitCode.SUCCESS
+    )
 
     assert TextFile(path=manifest).read() == CommentedPlan.RECORDED_DONE.text
 
@@ -212,6 +219,31 @@ def test_removing_more_landed_items_adds_to_the_count_where_it_stands(
         before.text.partition(count.format(3))[0]
         == (TextFile(path=manifest).read().partition(count.format(4))[0])
     )
+
+
+def test_dropping_the_merged_items_of_every_plan_writes_what_a_save_writes(
+    tmp_path: Path, merged_pull_requests: RecordedPullRequestSource
+):
+    """
+    A session start that finds items merged leaves the plan as saving it with those
+    items recorded done does.
+    """
+    every_plan = tmp_path / "notes" / ProjectLocation.PLANS
+    every_plan.mkdir(parents=True)
+    manifest = saved(plan=CommentedPlan.BEFORE, plans_directory=every_plan)
+    shutil.copyfile(
+        DatasetLocation.ROADMAP_OF_STANDING_RULES,
+        manifest.with_name(PlanDocument.ROADMAP),
+    )
+
+    MergedItemsInEveryPlan(pull_request_source=merged_pull_requests).apply(
+        root=tmp_path / "notes"
+    )
+
+    by_a_save = stage(
+        manifest=CommentedPlan.RECORDED_DONE.path, plans_directory=tmp_path / "saved"
+    )
+    assert TextFile(path=manifest).read() == TextFile(path=by_a_save).read()
 
 
 # %% a plan that cannot be edited in place
