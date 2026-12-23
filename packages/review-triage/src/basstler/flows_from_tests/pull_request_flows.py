@@ -301,17 +301,16 @@ class PullRequestFlows(HasGitCommandRunner):
 
     @staticmethod
     def survey(
-        *, copy: RecordedCopy, paths: set[PurePosixPath], whole: bool = False
+        *, copy: RecordedCopy, paths: set[PurePosixPath]
     ) -> tuple[RecordedTest, ...]:
         """
         :param paths: The files holding the functions looked for.
-        :param whole: Whether every test that can run them runs, not a sample.
         :return: What each surveyed test runs, in name order; none without a path.
         """
         if not paths:
             return ()
         plan = SurveyPlan(
-            workspace=copy.workspace, changed_paths=tuple(sorted(paths)), whole=whole
+            workspace=copy.workspace, changed_paths=tuple(sorted(paths))
         )
         tests = copy.run(
             batches=plan.batches(),

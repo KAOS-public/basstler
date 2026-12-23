@@ -119,11 +119,6 @@ class SurveyPlan:
     How many test functions run of each file outside the changed packages.
     """
 
-    whole: bool = False
-    """
-    Whether every test that can reach the changed files runs, however long that takes.
-    """
-
     @cached_property
     def owning_suites(self) -> tuple[Path, ...]:
         """
@@ -164,8 +159,6 @@ class SurveyPlan:
         """
         The test files of which only the first tests run.
         """
-        if self.whole:
-            return ()
         files = self.files_of(suites=self.depending_suites)
         return tuple(name for names in files.values() for name in names)
 

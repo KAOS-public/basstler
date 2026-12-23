@@ -533,8 +533,13 @@ class CallRecorder:
 
     def pytest_sessionfinish(self, session: Any) -> None:
         """
-        Write how the tests ended.
+        Write how the tests ended; a process running a share of them for another writes
+        its calls instead, as it is stopped before it exits.
         """
+        if "workerinput" in vars(session.config):
+            self.write_calls()
+            atexit.unregister(self.write_calls)
+            return
         (self.directory / RecordingFile.OUTCOMES).write_text(
             json.dumps({"outcomes": self.outcomes, "seconds": self.seconds}),
             encoding="utf-8",

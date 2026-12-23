@@ -12,9 +12,8 @@ import sys
 import time
 from contextlib import ExitStack
 from dataclasses import dataclass
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
-from basstler.flows_from_tests.changed_functions import FunctionChangeKind
 from basstler.flows_from_tests.pull_request_flows import (
     ComparedFlow,
     Observation,
@@ -72,11 +71,6 @@ class PullRequestRecord:
     How long the tool's own steps took, with one way of choosing.
     """
 
-    reached_by_any_test: frozenset[str]
-    """
-    The changed functions that any test of the whole suites runs.
-    """
-
 
 # %% recording
 
@@ -115,20 +109,6 @@ def record(git: GitCommandRunner, number: int) -> PullRequestRecord:
                 head=head_copy,
             )
             seconds = seconds or time.monotonic() - started
-        reached = set(observation.reached_names)
-        for kind, copy in (("head", head_copy), ("base", base_copy)):
-            is_base = kind == "base"
-            missing: set[PurePosixPath] = {
-                function.path
-                for name, function in flows.change.functions.items()
-                if name not in reached
-                and (function.kind is FunctionChangeKind.REMOVED) == is_base
-            }
-            paths = flows.change.base_names if is_base else {}
-            for test in flows.survey(copy=copy, paths=missing, whole=True):
-                reached |= test.tree.renamed(paths=paths).functions & set(
-                    flows.change.functions
-                )
     return PullRequestRecord(
         number=number,
         base=base,
@@ -137,7 +117,6 @@ def record(git: GitCommandRunner, number: int) -> PullRequestRecord:
         chosen=chosen,
         flows=drawn,
         seconds=seconds,
-        reached_by_any_test=frozenset(reached),
     )
 
 
@@ -152,6 +131,5 @@ if __name__ == "__main__":
             f"{kept.seconds:.0f}s",
             f"changed {len(kept.observation.change.functions)}",
             f"reached {len(kept.observation.reached_names)}",
-            f"by any test {len(kept.reached_by_any_test)}",
             flush=True,
         )

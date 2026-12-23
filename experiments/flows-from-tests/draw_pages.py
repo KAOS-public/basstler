@@ -65,7 +65,7 @@ if __name__ == "__main__":
             TextFile(path=pages / f"{name}.json").write(text=document.json_text())
             counts.append(
                 f"{choice}/{type(folding).__name__} {len(document.flows)} flows "
-                f"{document.drawn_count}/{len(record.reached_by_any_test)} drawn, "
+                f"{document.drawn_count}/{len(record.observation.reached_names)} drawn, "
                 f"{document.shown_count()} lines, {len(page) // 1000} kB"
             )
         print(record.number, *counts, sep="\n   ")
