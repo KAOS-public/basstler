@@ -86,11 +86,11 @@ cleanup() {
 trap cleanup EXIT
 
 git branch -D "${SCRATCH_BRANCH}" > /dev/null 2>&1 || true
-git worktree add -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}" --quiet
+add_notes_worktree -b "${SCRATCH_BRANCH}" "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}"
 
 mkdir -p "${SCRATCH_DIR}/$(dirname "${DESTINATION_PATH}")"
 cp "${SOURCE_FILE}" "${SCRATCH_DIR}/${DESTINATION_PATH}"
-git -C "${SCRATCH_DIR}" add "${DESTINATION_PATH}"
+git -C "${SCRATCH_DIR}" add --force "${DESTINATION_PATH}"
 
 if git -C "${SCRATCH_DIR}" diff --cached --quiet; then
   echo "No changes to '${DESTINATION_PATH}' - already up to date on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}')."
