@@ -202,6 +202,43 @@ def test_checking_promises_no_fix_that_fixing_leaves(tmp_path, monkeypatch, caps
     )
 
 
+def test_checking_promises_the_fix_that_fixing_makes(tmp_path, monkeypatch, capsys):
+    """
+    In a project requiring basstler, every place is said to be fixed by the command.
+    """
+    shutil.copytree(ProjectToFix.REQUIRING_BASSTLER, tmp_path, dirs_exist_ok=True)
+    monkeypatch.chdir(tmp_path)
+
+    assert check([tmp_path / RuleFixExampleFile.BEFORE], all_lines=True) == (
+        CodeRulesExitCode.CHANGES_NEEDED
+    )
+    reported = capsys.readouterr()
+    assert f"`{CodeRulesCommand.FIX.invocation}` fixes it" in (
+        reported.out + reported.err
+    )
+    assert f"`{CodeRulesCommand.FIX.invocation}` leaves it" not in (
+        reported.out + reported.err
+    )
+
+
+def test_a_file_outside_every_project_gets_no_basstler_import(tmp_path):
+    """
+    Nothing tells that basstler is installed where the file runs.
+    """
+    source = TextFile(path=tmp_path / RuleFixExampleFile.BEFORE)
+    shutil.copyfile(
+        ProjectToFix.WITHOUT_BASSTLER / RuleFixExampleFile.BEFORE, source.path
+    )
+
+    assert fix([source.path]) == CodeRulesExitCode.CHANGES_NEEDED
+    assert (
+        source.read()
+        == TextFile(
+            path=ProjectToFix.WITHOUT_BASSTLER / RuleFixExampleFile.AFTER
+        ).read()
+    )
+
+
 # %% boundary crossings
 
 

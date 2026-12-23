@@ -241,9 +241,9 @@ class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
         if self.fix_applies(specification=specification, path=path):
             return f"`{CodeRulesCommand.FIX.invocation}` fixes it"
         return (
-            "the replacement needs basstler, which this project's "
-            f"{WorkspaceLocation.METADATA.as_posix()} does not list as a dependency, so "
-            f"`{CodeRulesCommand.FIX.invocation}` leaves it"
+            "the replacement needs basstler, and no [project] dependencies in a "
+            f"{WorkspaceLocation.METADATA.as_posix()} of this project name it without a "
+            f"condition, so `{CodeRulesCommand.FIX.invocation}` leaves it"
         )
 
     def violations(self, *, path: Path) -> Iterator[CodeRuleViolation]:
