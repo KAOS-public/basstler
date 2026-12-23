@@ -6,6 +6,7 @@ imports bind.
 from __future__ import annotations
 
 import ast
+import warnings
 from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import cached_property
@@ -175,11 +176,13 @@ class ParsedSource:
     @cached_property
     def tree(self) -> ast.Module:
         """
-        The file's syntax tree.
+        The file's syntax tree, read without the warnings Python gives about its code.
 
         :raises SyntaxError: If the file is not valid Python.
         """
-        return ast.parse(self.text)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", SyntaxWarning)
+            return ast.parse(self.text)
 
     @cached_property
     def parses(self) -> bool:

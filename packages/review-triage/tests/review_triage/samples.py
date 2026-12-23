@@ -89,6 +89,21 @@ class DescriptionSample(StrEnum):
         return (DatasetLocation.REVIEW_TRIAGE / self).read_text(encoding="utf-8")
 
 
+class ScopeSample(StrEnum):
+    """
+    A module whose scopes bind names in a particular way, by its file name.
+    """
+
+    GLOBAL_IN_NESTED_FUNCTION = "global-in-nested-function.py"
+    INVALID_ESCAPE_SEQUENCE = "invalid-escape-sequence.py"
+
+    def read(self) -> str:
+        """
+        :return: The module's text.
+        """
+        return TextFile(DatasetLocation.REVIEW_TRIAGE / "scopes" / self).read()
+
+
 # %% the pull request
 
 

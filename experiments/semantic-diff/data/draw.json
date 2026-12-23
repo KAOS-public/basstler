@@ -1,0 +1,382 @@
+{
+ "measured": [
+  {
+   "project": "psf/black",
+   "candidate_count": 633,
+   "drawn": [
+    5476
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "pallets/flask",
+   "candidate_count": 13,
+   "drawn": [
+    5962
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "encode/httpx",
+   "candidate_count": 28,
+   "drawn": [
+    3699
+   ],
+   "excluded": {
+    "3327": "changes no Python line"
+   }
+  },
+  {
+   "project": "pytest-dev/pytest",
+   "candidate_count": 349,
+   "drawn": [
+    14811
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "python/mypy",
+   "candidate_count": 1889,
+   "drawn": [
+    19294
+   ],
+   "excluded": {
+    "22248": "changes no Python line"
+   }
+  },
+  {
+   "project": "pydantic/pydantic",
+   "candidate_count": 1147,
+   "drawn": [
+    13540
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "aio-libs/aiohttp",
+   "candidate_count": 1561,
+   "drawn": [
+    14552
+   ],
+   "excluded": {
+    "14310": "opened by a bot",
+    "11542": "opened by a bot"
+   }
+  },
+  {
+   "project": "scrapy/scrapy",
+   "candidate_count": 985,
+   "drawn": [
+    7813
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "celery/celery",
+   "candidate_count": 784,
+   "drawn": [
+    10714
+   ],
+   "excluded": {
+    "10810": "changes no Python line"
+   }
+  },
+  {
+   "project": "python-poetry/poetry",
+   "candidate_count": 402,
+   "drawn": [
+    11072
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "Textualize/rich",
+   "candidate_count": 65,
+   "drawn": [
+    3942
+   ],
+   "excluded": {
+    "3760": "changes no Python line"
+   }
+  },
+  {
+   "project": "sqlfluff/sqlfluff",
+   "candidate_count": 1609,
+   "drawn": [
+    7793
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "scikit-learn/scikit-learn",
+   "candidate_count": 2273,
+   "drawn": [
+    31316
+   ],
+   "excluded": {
+    "31155": "opened by a bot"
+   }
+  },
+  {
+   "project": "pandas-dev/pandas",
+   "candidate_count": 4306,
+   "drawn": [
+    62038
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "ansible/ansible",
+   "candidate_count": 900,
+   "drawn": [
+    84544
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "pypa/pip",
+   "candidate_count": 558,
+   "drawn": [
+    13246
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "psf/requests",
+   "candidate_count": 111,
+   "drawn": [
+    7292
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "networkx/networkx",
+   "candidate_count": 618,
+   "drawn": [
+    8568
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "sphinx-doc/sphinx",
+   "candidate_count": 556,
+   "drawn": [
+    14139
+   ],
+   "excluded": {
+    "13993": "opened by a bot"
+   }
+  },
+  {
+   "project": "tornadoweb/tornado",
+   "candidate_count": 275,
+   "drawn": [
+    3466
+   ],
+   "excluded": {}
+  }
+ ],
+ "development": [
+  {
+   "project": "KAOS-public/basstler",
+   "candidate_count": 265,
+   "drawn": [
+    187
+   ],
+   "excluded": {
+    "348": "changes no Python line"
+   }
+  },
+  {
+   "project": "cram2/cognitive_robot_abstract_machine",
+   "candidate_count": 1007,
+   "drawn": [
+    234
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "psf/black",
+   "candidate_count": 632,
+   "drawn": [
+    5481
+   ],
+   "excluded": {
+    "5011": "changes no Python line"
+   }
+  },
+  {
+   "project": "pallets/flask",
+   "candidate_count": 12,
+   "drawn": [
+    5928
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "encode/httpx",
+   "candidate_count": 27,
+   "drawn": [
+    3871
+   ],
+   "excluded": {
+    "3703": "changes no Python line"
+   }
+  },
+  {
+   "project": "pytest-dev/pytest",
+   "candidate_count": 348,
+   "drawn": [
+    14913
+   ],
+   "excluded": {
+    "14842": "opened by a bot",
+    "14467": "changes no Python line"
+   }
+  },
+  {
+   "project": "python/mypy",
+   "candidate_count": 1888,
+   "drawn": [
+    20145
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "pydantic/pydantic",
+   "candidate_count": 1146,
+   "drawn": [
+    13430
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "aio-libs/aiohttp",
+   "candidate_count": 1560,
+   "drawn": [
+    11766
+   ],
+   "excluded": {
+    "11821": "opened by a bot",
+    "11312": "opened by a bot",
+    "11314": "opened by a bot"
+   }
+  },
+  {
+   "project": "scrapy/scrapy",
+   "candidate_count": 984,
+   "drawn": [
+    8267
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "celery/celery",
+   "candidate_count": 783,
+   "drawn": [
+    10531
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "python-poetry/poetry",
+   "candidate_count": 401,
+   "drawn": [
+    10908
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "Textualize/rich",
+   "candidate_count": 64,
+   "drawn": [
+    4079
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "sqlfluff/sqlfluff",
+   "candidate_count": 1608,
+   "drawn": [
+    9480
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "scikit-learn/scikit-learn",
+   "candidate_count": 2272,
+   "drawn": [
+    31079
+   ],
+   "excluded": {
+    "31325": "changes no Python line",
+    "30533": "opened by a bot",
+    "32635": "opened by a bot"
+   }
+  },
+  {
+   "project": "pandas-dev/pandas",
+   "candidate_count": 4305,
+   "drawn": [
+    66218
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "ansible/ansible",
+   "candidate_count": 899,
+   "drawn": [
+    85652
+   ],
+   "excluded": {
+    "85969": "changes no Python line"
+   }
+  },
+  {
+   "project": "pypa/pip",
+   "candidate_count": 557,
+   "drawn": [
+    14153
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "psf/requests",
+   "candidate_count": 110,
+   "drawn": [
+    7328
+   ],
+   "excluded": {
+    "7199": "opened by a bot",
+    "7536": "opened by a bot",
+    "7393": "changes no Python line"
+   }
+  },
+  {
+   "project": "networkx/networkx",
+   "candidate_count": 617,
+   "drawn": [
+    8544
+   ],
+   "excluded": {
+    "9020": "changes no Python line"
+   }
+  },
+  {
+   "project": "sphinx-doc/sphinx",
+   "candidate_count": 555,
+   "drawn": [
+    14080
+   ],
+   "excluded": {}
+  },
+  {
+   "project": "tornadoweb/tornado",
+   "candidate_count": 274,
+   "drawn": [
+    3888
+   ],
+   "excluded": {}
+  }
+ ]
+}
