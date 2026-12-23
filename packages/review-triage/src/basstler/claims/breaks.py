@@ -212,6 +212,13 @@ class RemoveRaise(BreakRule):
             )
 
 
+STRICTNESS_ARGUMENT = "strict"
+"""
+The argument by which ``zip`` only checks that lengths agree: breaking it shows nowhere
+as long as they do.
+"""
+
+
 class DropArgument(BreakRule):
     """
     Drops each named argument of a call in turn.
@@ -221,7 +228,7 @@ class DropArgument(BreakRule):
         if not isinstance(node, ast.Call):
             return
         for dropped in node.keywords:
-            if dropped.arg is None:
+            if dropped.arg is None or dropped.arg == STRICTNESS_ARGUMENT:
                 continue
             shorter = ast.Call(
                 func=node.func,
@@ -507,7 +514,7 @@ class BreakableFile:
     def pieces(self) -> Iterator[CodePiece]:
         """
         :return: Every node of the head but documentation, annotations, type-checking
-            blocks, imports, and what is only logged.
+            blocks, imports, checks of lengths, and what is only logged.
         """
         yield from self.pieces_among(statements=self.code.head.tree.body)
 
@@ -536,6 +543,10 @@ class BreakableFile:
                         for one in children
                         if isinstance(one, ast.AST)
                         and not isinstance(one, ast.stmt | ast.JoinedStr)
+                        and not (
+                            isinstance(one, ast.keyword)
+                            and one.arg == STRICTNESS_ARGUMENT
+                        )
                     )
 
     @staticmethod

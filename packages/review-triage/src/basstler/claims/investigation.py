@@ -47,6 +47,11 @@ COMPARING_SHARE = 0.15
 The part of the time in which tests the change leaves alone may start to run on the base.
 """
 
+FURTHER_SHARE = 1 / 3
+"""
+The part of the time added to try the breaks only the further ways make.
+"""
+
 # %% time
 
 
@@ -218,7 +223,7 @@ class Investigation:
         if len(self.ways) > 1:
             results += replace(
                 trial,
-                deadline=time.monotonic() + self.minutes * 60,
+                deadline=time.monotonic() + self.minutes * 60 * FURTHER_SHARE,
                 first_position=len(results),
             ).results(
                 breaks=tuple(one for one in breaks if self.ways[0] not in one.ways)

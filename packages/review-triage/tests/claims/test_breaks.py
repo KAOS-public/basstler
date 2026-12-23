@@ -91,3 +91,17 @@ def test_every_break_leaves_a_valid_file_that_means_something_else(
 def test_an_unchanged_file_has_no_break(code: ChangedCode) -> None:
     unchanged = ChangedCode(path=code.path, base=code.head, head=code.head)
     assert BreakChoice.USUAL.breaks_of(code=unchanged) == ()
+
+
+@pytest.mark.parametrize("way", BreakChoice)
+def test_the_check_that_lengths_agree_is_never_broken(way: BreakChoice) -> None:
+    text = TextFile(path=DatasetLocation.CLAIMS / "strict_zip.py").read()
+    code = ChangedCode(
+        path=PurePosixPath("src/pairs.py"), base=None, head=CodeText(text=text)
+    )
+    assert "strict=True" in text
+    assert not [
+        one.kind
+        for one in way.breaks_of(code=code)
+        if one.kind in (BreakKind.ARGUMENT_DROPPED, BreakKind.FLAG_FLIPPED)
+    ]

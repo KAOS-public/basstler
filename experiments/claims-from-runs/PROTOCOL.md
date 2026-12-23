@@ -88,4 +88,19 @@ with a 95% interval (Wilson) for every share.
 
 ## Deviations
 
-None yet.
+No measure, number or threshold changed. Made while tuning, before any held-out or bug pull
+request was run:
+
+- The sample said 20 tuning pull requests; I had miscounted, the file always held 19.
+- "Every test that runs a changed line" is limited by time: test files start to be recorded
+  nearest first for a quarter of the 9 minutes, a test is stopped after 30 seconds, and one
+  break gets tests of at most 45 recorded seconds. Files left out are counted on the page.
+  The whole suite takes over 20 minutes of processor time, so no other way fits measure 4.
+- A break is also tried on the tests the change touches and the other tests of the same
+  files, as a value cached by an earlier test hides which later tests need the line.
+- The breaks only the usual way makes get 3 minutes more after the chosen ones, so both ways
+  are compared by what they find per minute and not by all they could find. Which come first
+  is spread over the functions.
+- Neither way breaks the `strict=` argument of `zip`: with equal lengths it changes nothing.
+- The base environment of old pull requests was tried for #244 and #310 with one unrelated
+  test file, before the freeze, to see that it starts. Nothing had to be changed for it.
