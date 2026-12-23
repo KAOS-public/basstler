@@ -1,5 +1,7 @@
 # Which import changes may a reviewer skip?
 
+An independent judge asked for small changes, which are made: see [JUDGE.md](JUDGE.md).
+
 ## Problem
 
 `basstler review-triage` sorts the files of a pull request. A file it calls **mechanical** need
