@@ -133,7 +133,9 @@ from basstler_testing.constants.stack import RemoteName
 from basstler_testing.fork_checkout import UPSTREAM_BASE, ForkCheckout
 from basstler_testing.upstream_reviews.replay import ReplayingRestClient
 
-from .marked_deadline import PATIENCE_SECONDS, DeadlineOnceMarked, wait_until
+from basstler_testing.waiting import PATIENCE_SECONDS, wait_until
+
+from .marked_deadline import DeadlineOnceMarked
 
 BRANCH_OR_TAG = "v9.9.9"
 """
