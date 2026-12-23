@@ -137,6 +137,11 @@ class ShellConfigurationFunction(StrEnum):
     the plugin is synced at another commit.
     """
 
+    ENSURE_BASSTLER_PACKAGE = "ensure_basstler_package"
+    """
+    Installs what the package's environment is missing, also after an install failed.
+    """
+
     READY_BASSTLER_PYTHON = "ready_basstler_python"
     """
     Returns once the package is installed and current for the plugin running it,
