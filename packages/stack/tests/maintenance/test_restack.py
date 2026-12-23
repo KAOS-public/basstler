@@ -658,6 +658,33 @@ def test_naming_a_branch_restacks_everything_stacked_on_it(
     )
 
 
+def test_a_clone_following_only_the_base_restacks_everything_stacked_on_a_branch(
+    fork_checkout: ForkCheckout,
+):
+    """
+    A branch is restacked onto what the same pass has just published of its parent.
+    """
+    a_stack_three_deep(fork_checkout)
+    fix = fork_checkout.commit_on(
+        branch=StackBranch.PARENT,
+        name=fork_checkout.own_file(branch=StackBranch.PARENT),
+        content="the fix\n",
+    )
+    fork_checkout.follow_only_the_base()
+
+    restack(
+        a_stack(fork_checkout, the_deeper_board()),
+        fork_checkout.git,
+        RecordingPullRequests(),
+        stacked_on=StackBranch.PARENT,
+    )
+
+    assert fork_checkout.git.contains(
+        candidate=fix,
+        descendant=fork_checkout.commit_on_the_fork(branch=StackBranch.GRANDCHILD),
+    )
+
+
 def test_naming_a_branch_leaves_the_rest_of_the_board_where_it_was(
     fork_checkout: ForkCheckout,
 ):

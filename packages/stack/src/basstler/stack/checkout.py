@@ -201,7 +201,7 @@ class CurrentCheckout:
             git=git, remote=configuration.fork_remote, branches=branches
         )
         if published:
-            git.fetch(*published, remote=configuration.fork_remote)
+            git.fetch_tracked_branches(*published, remote=configuration.fork_remote)
         return ForkRefresh(
             missing_branches=tuple(
                 branch for branch in branches if branch not in published

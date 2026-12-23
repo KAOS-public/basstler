@@ -532,8 +532,34 @@ class GitCommandRunner:
             GitOption.QUIET,
             GitOption.NO_WRITE_FETCH_HEAD,
             location,
-            f"+refs/heads/{branch}:refs/remotes/{tracking_remote}/{branch}",
+            self.tracking_refspec(branch=branch, remote=tracking_remote),
         )
+
+    def fetch_tracked_branches(self, *branches: str, remote: str) -> None:
+        """
+        Refresh the tracking refs of a remote's branches, also of those a plain fetch
+        leaves out in a clone made to follow only some.
+
+        :param branches: The branches to fetch.
+        :param remote: The remote's name.
+        """
+        self.fetch(
+            *(
+                self.tracking_refspec(branch=branch, remote=remote)
+                for branch in branches
+            ),
+            remote=remote,
+        )
+
+    @staticmethod
+    def tracking_refspec(*, branch: str, remote: str) -> str:
+        """
+        :param branch: A branch of a remote.
+        :param remote: The remote's name.
+        :return: The refspec that fetches the branch into its tracking ref, wherever the
+            branch moved to.
+        """
+        return f"+refs/heads/{branch}:refs/remotes/{remote}/{branch}"
 
     def configured_remote_url(self, *, remote: str) -> str | None:
         """

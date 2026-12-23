@@ -803,7 +803,9 @@ class PublishBranch(RestackStep):
             return restacking.concluded(
                 outcome=RestackOutcome.PUSH_REJECTED, explanation=push.error_output
             )
-        git.fetch(restacking.branch.name, remote=restacking.configuration.fork_remote)
+        git.fetch_tracked_branches(
+            restacking.branch.name, remote=restacking.configuration.fork_remote
+        )
         return restacking.concluded(
             outcome=RestackOutcome.PUSHED, pushed_commit=git.commit_at(reference="HEAD")
         )

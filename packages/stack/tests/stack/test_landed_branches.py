@@ -196,6 +196,24 @@ def test_a_landed_branch_is_found_though_the_board_also_names_a_branch_the_fork_
     )
 
 
+def test_a_landed_branch_is_found_in_a_clone_following_only_the_base(
+    fork_with_a_branch: ForkCheckout,
+):
+    """
+    Refreshing reaches every branch the board names, not only those the clone follows.
+    """
+    land_upstream(fork_with_a_branch, StackBranch.PARENT)
+    forget_the_fork_branch(fork_with_a_branch, StackBranch.PARENT)
+    fork_with_a_branch.follow_only_the_base()
+    configuration = make_configuration()
+
+    CurrentCheckout.fetch(configuration=configuration, branches=[StackBranch.PARENT])
+
+    assert LandedBranches.from_checkout(configuration=configuration).contains(
+        name=StackBranch.PARENT
+    )
+
+
 def test_refreshing_names_the_branches_the_fork_does_not_have(
     fork_with_a_branch: ForkCheckout,
 ):
