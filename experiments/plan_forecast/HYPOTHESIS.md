@@ -120,3 +120,40 @@ decided, not as confirmed.
 plans were not decided. H2 and H4 failed. H3 held, but the plain rule did better than the
 simulation. `REPORT.md` has the numbers. `measure.py` was run a second time only to add how
 many merged pull requests were already open; every other number stayed the same.
+
+**2026-12-23, before the comparison with the existing recommender was run.** The problem
+statement asked how the recommender's own order compares with what happened, and the first
+run left that out.
+
+*What this can show.* The experiment's judge already tried orders 3 and 4 below on these
+same days, and the result of order 2 is known. So the comparison can only suggest an order,
+not prove one. A proof needs days that have not happened yet.
+
+*Orders*, each asked anew after every pull request read:
+1. **The existing recommender**: its own ranking code (`basstler.recommender.work_ranker`)
+   on the plans of that day, with each item's kind, the items waiting on it, the size bucket
+   and whether the pull request had been reviewed before that day. Not recorded for past
+   days, so taken as equal for every pull request: draft or not, checks, open review
+   threads, conflicts. The kind order and size buckets are those of the repository's own
+   test policy (`ranking.yaml`), because a person's policy is not published here. A pull
+   request it never lists, because no plan item in work names it, comes last, smallest first.
+2. **Plain count**: most steps waiting per line, directly or through others.
+3. **Direct count**: most steps waiting directly per line.
+4. **Smallest that anything waits on**: then the smallest of the rest.
+
+Random order, 100 draws a day, is shown as the floor.
+
+*Walk*: as for H3, on the 17 test dates, but a pull request larger than the rest of the
+budget is skipped instead of ending the walk. Sizes are final sizes.
+
+*Judged by* the steps freed on each day, counted as days won, equal and lost, and by the
+number of *different* steps freed over all days, because the same step is freed on many
+neighbouring days. The rate per 1,000 lines is shown and does not decide.
+
+*A clear winner over the recommender* frees more on at least twice as many days as it frees
+fewer, both on the days to 30 November and on those after it, and frees at least a quarter
+more different steps. The overall winner must also free at least as many different steps as
+each other order, and win at least as many days as it loses against each.
+*Not worse than the recommender*: wins at least as many days as it loses, and frees at least
+as many different steps. If no order clearly wins, the simplest one that is not worse is
+recommended, simplest meaning 4, then 3, then 2; if none is, nothing is recommended.
