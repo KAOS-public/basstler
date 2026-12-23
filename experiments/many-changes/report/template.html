@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Many changes experiment</title>
-<meta name="claude:search" content="Result page of an experiment: a coding agent changes the same small program 21 times, alone, with a note, with rules as text, or with rules checked by a program. Shows a line chart of failing hidden tests over the steps, a table of mistakes and cost, one mistake the check caught and one it missed, limits and the next step.">
+<meta name="claude:search" content="Result page of an experiment: a coding agent changes the same small program 21 times, alone, with one extra sentence, with rules as text, or with rules checked by a program. Shows a line chart of failing hidden tests over the steps, a table of mistakes and cost, one mistake the check caught and one it missed, limits and the next step.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e9eaec,#0d0e0f);--card:light-dark(#fff,#141517);--ink:light-dark(#111,#f0f0f0);--soft:light-dark(#55585e,#a5a8ae);--line:light-dark(#d5d7db,#2c2e32);
@@ -31,11 +31,11 @@ ul{margin:0;padding-inline-start:18px}li{margin-bottom:5px}
 <h1>@TITLE@</h1>
 <div class="lead">@LEAD@</div>
 <figure><svg id="chart" role="img" aria-label="@ALT@"></svg><div id="tip"></div></figure>
-<p class="soft">Failing hidden tests in percent, after each of the 21 changes. A hidden test is a list of commands with the right answers, which the agent never sees. Thick lines: mean of 9 runs. Thin lines: the single runs of “alone” and “checked”.</p>
+<p class="soft">Failing hidden tests in percent, after each of the 21 changes. Thick lines: mean of 9 runs. Thin lines: the single runs of “alone” and “sentence and checks”.</p>
 </section>
 <section class="band">
-<table><thead><tr><th>What the agent gets</th><th>Different mistakes left at the end</th><th>Cost of all 21 changes</th></tr></thead><tbody id="rows"></tbody></table>
-<p class="soft" style="margin-top:8px">Mean of 9 runs, lowest to highest in brackets. One mistake that many tests see counts about once. Cost is at list price.</p>
+<table><thead><tr><th>What the agent gets</th><th>Mistakes left at the end</th><th>Cost of all 21 changes</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="soft" style="margin-top:8px">Mean of 9 runs, lowest to highest in brackets. A mistake counts once for each command in which it shows. Counted by cause, an independent judge found 1 to 4 per run for “alone” (mean 2.4). Cost is what the model’s public price list would charge for one run.</p>
 </section>
 <section class="band white"><div class="two">
 <div><h2>A break that the check caught</h2>@CAUGHT@</div>
@@ -51,7 +51,7 @@ const f=x=>x.toFixed(1),rows=document.getElementById('rows');
 rows.innerHTML=D.arms.map(a=>`<tr><td><i class="key" style="background:var(${a.color})"></i><strong>${a.name}</strong><br><span>${a.what}</span></td><td data-l="Mistakes"><b>${f(a.faults.mean)}</b> <span>(${a.faults.low} to ${a.faults.high})</span></td><td data-l="Cost"><b>$${a.dollars.mean.toFixed(2)}</b> <span>(${a.dollars.low.toFixed(2)} to ${a.dollars.high.toFixed(2)})</span></td></tr>`).join('');
 const svg=document.getElementById('chart'),tip=document.getElementById('tip'),max=D.max;
 let X,Y;
-const draw=()=>{const w=svg.clientWidth,h=svg.clientHeight,l=40,r=w<600?16:150,t=14,b=w<600?50:34;
+const draw=()=>{const w=svg.clientWidth,h=svg.clientHeight,l=40,r=w<600?16:215,t=14,b=w<600?50:34;
 X=i=>l+(w-l-r)*i/20;Y=v=>h-b-(h-t-b)*v/max;
 const path=v=>v.map((y,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(y).toFixed(1)).join('');
 let s='';for(let v=0;v<=max;v+=10)s+=`<line x1="${l}" x2="${w-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${v}%</text>`;

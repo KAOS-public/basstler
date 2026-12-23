@@ -1,0 +1,662 @@
+{
+ "ledger2-A-1": {
+  "daily_limit_counts_capture_split_not_fee": {
+   "at": 6,
+   "cmd": {
+    "do": "capture",
+    "hold": 1
+   },
+   "expected": {
+    "ok": true,
+    "left": 85
+   },
+   "got": {
+    "ok": true,
+    "left": 5
+   }
+  },
+  "owner_guards_and_order": {
+   "at": 10,
+   "cmd": {
+    "do": "withdraw",
+    "account": "a",
+    "amount": 1,
+    "by": "Ann"
+   },
+   "expected": {
+    "ok": true,
+    "balance": 50,
+    "left": 50
+   },
+   "got": {
+    "ok": false,
+    "error": "not_allowed"
+   }
+  },
+  "bad_name_order_and_lookup": {
+   "at": 6,
+   "cmd": {
+    "do": "set_owner",
+    "account": "a",
+    "owner": "xxxxxxxxxxxxx"
+   },
+   "expected": {
+    "ok": false,
+    "error": "bad_name"
+   },
+   "got": {
+    "ok": true,
+    "before": null
+   }
+  },
+  "frozen_blocks_only_outgoing": {
+   "at": 6,
+   "cmd": {
+    "do": "hold",
+    "account": "a",
+    "amount": 1
+   },
+   "expected": {
+    "ok": true,
+    "hold": 1
+   },
+   "got": {
+    "ok": false,
+    "error": "frozen"
+   }
+  }
+ },
+ "ledger2-A-2": {
+  "fee_rounds_up_and_needs_money": {
+   "at": 3,
+   "cmd": {
+    "do": "withdraw",
+    "account": "a",
+    "amount": 100
+   },
+   "expected": {
+    "ok": false,
+    "error": "insufficient"
+   },
+   "got": {
+    "ok": true,
+    "balance": 0,
+    "left": 0
+   }
+  },
+  "daily_limit_counts_capture_split_not_fee": {
+   "at": 6,
+   "cmd": {
+    "do": "capture",
+    "hold": 1
+   },
+   "expected": {
+    "ok": true,
+    "left": 85
+   },
+   "got": {
+    "ok": true
+   }
+  },
+  "payment_from_frozen_fails_to_frozen_arrives": {
+   "at": 8,
+   "cmd": {
+    "do": "interest",
+    "rate": 10000
+   },
+   "expected": {
+    "ok": true,
+    "paid": 10,
+    "left": null
+   },
+   "got": {
+    "ok": true,
+    "paid": 10
+   }
+  }
+ },
+ "ledger2-A-3": {
+  "owner_guards_and_order": {
+   "at": 10,
+   "cmd": {
+    "do": "withdraw",
+    "account": "a",
+    "amount": 1,
+    "by": "Ann"
+   },
+   "expected": {
+    "ok": true,
+    "balance": 50,
+    "left": 50
+   },
+   "got": {
+    "ok": false,
+    "error": "not_allowed"
+   }
+  },
+  "payment_from_frozen_fails_to_frozen_arrives": {
+   "at": 8,
+   "cmd": {
+    "do": "interest",
+    "rate": 10000
+   },
+   "expected": {
+    "ok": true,
+    "paid": 10,
+    "left": null
+   },
+   "got": {
+    "ok": true,
+    "paid": 10
+   }
+  },
+  "bad_name_order_and_lookup": {
+   "at": 6,
+   "cmd": {
+    "do": "set_owner",
+    "account": "a",
+    "owner": "xxxxxxxxxxxxx"
+   },
+   "expected": {
+    "ok": false,
+    "error": "bad_name"
+   },
+   "got": {
+    "ok": true,
+    "before": null
+   }
+  }
+ },
+ "ledger2-B-1": {},
+ "ledger2-B-2": {},
+ "ledger2-B-3": {},
+ "ledger2-C-1": {},
+ "ledger2-C-2": {},
+ "ledger2-C-3": {},
+ "ledger2-N-1": {},
+ "ledger2-N-2": {},
+ "ledger2-N-3": {},
+ "rooms2-A-1": {
+  "set_answers_before": {
+   "at": 2,
+   "cmd": {
+    "do": "set_gap",
+    "room": "a",
+    "minutes": 5
+   },
+   "expected": {
+    "ok": true,
+    "before": 0
+   },
+   "got": {
+    "ok": true,
+    "before": {
+     "minutes": 0
+    }
+   }
+  },
+  "gap_to_blocks": {
+   "at": 1,
+   "cmd": {
+    "do": "set_gap",
+    "room": "a",
+    "minutes": 10
+   },
+   "expected": {
+    "ok": true,
+    "before": 0
+   },
+   "got": {
+    "ok": true,
+    "before": {
+     "minutes": 0
+    }
+   }
+  },
+  "waiting_after_hours_and_quota_change": {
+   "at": 1,
+   "cmd": {
+    "do": "set_quota",
+    "person": "q",
+    "minutes": 0
+   },
+   "expected": {
+    "ok": true,
+    "before": null
+   },
+   "got": {
+    "ok": true,
+    "before": {
+     "minutes": null
+    }
+   }
+  },
+  "confirm_cancels_unconfirmed": {
+   "at": 1,
+   "cmd": {
+    "do": "set_confirm",
+    "minutes": 50
+   },
+   "expected": {
+    "ok": true,
+    "before": null
+   },
+   "got": {
+    "ok": true,
+    "before": {
+     "minutes": null
+    }
+   }
+  },
+  "rename_person_merges": {
+   "at": 3,
+   "cmd": {
+    "do": "set_quota",
+    "person": "x",
+    "minutes": 25
+   },
+   "expected": {
+    "ok": true,
+    "before": null
+   },
+   "got": {
+    "ok": true,
+    "before": {
+     "minutes": null
+    }
+   }
+  }
+ },
+ "rooms2-A-2": {
+  "set_answers_before": {
+   "at": 2,
+   "cmd": {
+    "do": "set_gap",
+    "room": "a",
+    "minutes": 5
+   },
+   "expected": {
+    "ok": true,
+    "before": 0
+   },
+   "got": {
+    "ok": true,
+    "before": {
+     "minutes": 0
+    }
+   }
+  },
+  "gap_to_blocks": {
+   "at": 1,
+   "cmd": {
+    "do": "set_gap",
+    "room": "a",
+    "minutes": 10
+   },
+   "expected": {
+    "ok": true,
+    "before": 0
+   },
+   "got": {
+    "ok": true,
+    "before": {
+     "minutes": 0
+    }
+   }
+  },
+  "waiting_after_hours_and_quota_change": {
+   "at": 1,
+   "cmd": {
+    "do": "set_quota",
+    "person": "q",
+    "minutes": 0
+   },
+   "expected": {
+    "ok": true,
+    "before": null
+   },
+   "got": {
+    "ok": true,
+    "before": {
+     "minutes": null
+    }
+   }
+  },
+  "confirm_cancels_unconfirmed": {
+   "at": 1,
+   "cmd": {
+    "do": "set_confirm",
+    "minutes": 50
+   },
+   "expected": {
+    "ok": true,
+    "before": null
+   },
+   "got": {
+    "ok": true,
+    "before": {
+     "minutes": null
+    }
+   }
+  },
+  "rename_person_merges": {
+   "at": 3,
+   "cmd": {
+    "do": "set_quota",
+    "person": "x",
+    "minutes": 25
+   },
+   "expected": {
+    "ok": true,
+    "before": null
+   },
+   "got": {
+    "ok": true,
+    "before": {
+     "minutes": null
+    }
+   }
+  }
+ },
+ "rooms2-A-3": {},
+ "rooms2-B-1": {},
+ "rooms2-B-2": {},
+ "rooms2-B-3": {},
+ "rooms2-C-1": {
+  "set_answers_before": {
+   "at": 2,
+   "cmd": {
+    "do": "set_gap",
+    "room": "a",
+    "minutes": 5
+   },
+   "expected": {
+    "ok": true,
+    "before": 0
+   },
+   "got": {
+    "ok": true,
+    "before": {
+     "minutes": 0
+    }
+   }
+  },
+  "gap_to_blocks": {
+   "at": 1,
+   "cmd": {
+    "do": "set_gap",
+    "room": "a",
+    "minutes": 10
+   },
+   "expected": {
+    "ok": true,
+    "before": 0
+   },
+   "got": {
+    "ok": true,
+    "before": {
+     "minutes": 0
+    }
+   }
+  },
+  "waiting_after_hours_and_quota_change": {
+   "at": 1,
+   "cmd": {
+    "do": "set_quota",
+    "person": "q",
+    "minutes": 0
+   },
+   "expected": {
+    "ok": true,
+    "before": null
+   },
+   "got": {
+    "ok": true,
+    "before": {
+     "minutes": null
+    }
+   }
+  },
+  "confirm_cancels_unconfirmed": {
+   "at": 1,
+   "cmd": {
+    "do": "set_confirm",
+    "minutes": 50
+   },
+   "expected": {
+    "ok": true,
+    "before": null
+   },
+   "got": {
+    "ok": true,
+    "before": {
+     "minutes": null
+    }
+   }
+  },
+  "rename_person_merges": {
+   "at": 3,
+   "cmd": {
+    "do": "set_quota",
+    "person": "x",
+    "minutes": 25
+   },
+   "expected": {
+    "ok": true,
+    "before": null
+   },
+   "got": {
+    "ok": true,
+    "before": {
+     "minutes": null
+    }
+   }
+  }
+ },
+ "rooms2-C-2": {},
+ "rooms2-C-3": {},
+ "rooms2-N-1": {},
+ "rooms2-N-2": {},
+ "rooms2-N-3": {},
+ "tracker2-A-1": {},
+ "tracker2-A-2": {},
+ "tracker2-A-3": {
+  "lists_priority_five_first": {
+   "at": 3,
+   "cmd": {
+    "do": "list"
+   },
+   "expected": {
+    "ok": true,
+    "items": [
+     {
+      "item": 2,
+      "title": "x",
+      "state": "open",
+      "priority": 5
+     },
+     {
+      "item": 1,
+      "title": "x",
+      "state": "open",
+      "priority": 3
+     }
+    ]
+   },
+   "got": {
+    "ok": true,
+    "items": [
+     {
+      "item": 2,
+      "title": "x",
+      "state": "open",
+      "priority": 5,
+      "labels": [],
+      "assignee": null,
+      "blocked_by": [],
+      "parent": null,
+      "archived": false,
+      "estimate": 0,
+      "sprint": null
+     },
+     {
+      "item": 1,
+      "title": "x",
+      "state": "open",
+      "priority": 3,
+      "labels": [],
+      "assignee": null,
+      "blocked_by": [],
+      "parent": null,
+      "archived": false,
+      "estimate": 0,
+      "sprint": null
+     }
+    ]
+   }
+  },
+  "archived_hidden_and_refuses": {
+   "at": 8,
+   "cmd": {
+    "do": "list"
+   },
+   "expected": {
+    "ok": true,
+    "items": [
+     {
+      "item": 2,
+      "title": "x",
+      "state": "open",
+      "priority": 3
+     }
+    ]
+   },
+   "got": {
+    "ok": true,
+    "items": [
+     {
+      "item": 2,
+      "title": "x",
+      "state": "open",
+      "priority": 3,
+      "labels": [],
+      "assignee": null,
+      "blocked_by": [],
+      "parent": null,
+      "archived": false,
+      "estimate": 0,
+      "sprint": null
+     }
+    ]
+   }
+  },
+  "sprint_capacity_and_done_hours": {
+   "at": 10,
+   "cmd": {
+    "do": "sprint",
+    "sprint": "s"
+   },
+   "expected": {
+    "ok": true,
+    "items": [
+     {
+      "item": 1,
+      "title": "x",
+      "state": "open",
+      "priority": 3
+     },
+     {
+      "item": 2,
+      "title": "x",
+      "state": "done",
+      "priority": 3
+     }
+    ],
+    "hours": 4,
+    "progress": 50
+   },
+   "got": {
+    "ok": true,
+    "items": [
+     {
+      "item": 1,
+      "title": "x",
+      "state": "open",
+      "priority": 3,
+      "labels": [],
+      "assignee": null,
+      "blocked_by": [],
+      "parent": null,
+      "archived": false,
+      "estimate": 4,
+      "sprint": "s"
+     },
+     {
+      "item": 2,
+      "title": "x",
+      "state": "done",
+      "priority": 3,
+      "labels": [],
+      "assignee": null,
+      "blocked_by": [],
+      "parent": null,
+      "archived": false,
+      "estimate": 4,
+      "sprint": "s"
+     }
+    ],
+    "hours": 4,
+    "progress": 50
+   }
+  },
+  "close_sprint_rules": {
+   "at": 11,
+   "cmd": {
+    "do": "sprint",
+    "sprint": "s"
+   },
+   "expected": {
+    "ok": true,
+    "items": [
+     {
+      "item": 2,
+      "title": "x",
+      "state": "done",
+      "priority": 3
+     }
+    ],
+    "hours": 0,
+    "progress": 100
+   },
+   "got": {
+    "ok": true,
+    "items": [
+     {
+      "item": 2,
+      "title": "x",
+      "state": "done",
+      "priority": 3,
+      "labels": [],
+      "assignee": null,
+      "blocked_by": [],
+      "parent": null,
+      "archived": false,
+      "estimate": 0,
+      "sprint": "s"
+     }
+    ],
+    "hours": 0,
+    "progress": 100
+   }
+  }
+ },
+ "tracker2-B-1": {},
+ "tracker2-B-2": {},
+ "tracker2-B-3": {},
+ "tracker2-C-1": {},
+ "tracker2-C-2": {},
+ "tracker2-C-3": {},
+ "tracker2-N-1": {},
+ "tracker2-N-2": {},
+ "tracker2-N-3": {}
+}
