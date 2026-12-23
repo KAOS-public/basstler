@@ -240,6 +240,28 @@ def test_an_install_under_way_is_left_to_the_shell_configuration(
     assert PackageDependenciesCheck().result(clone=clone) == shell_answer
 
 
+def test_a_shell_configuration_that_fails_gives_no_answer(
+    clone: InspectedClone, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    What it printed before it failed is not taken for the row.
+    """
+    (tmp_path / "home" / BasstlerHomeFile.INSTALL_LOCKS / "a-project").mkdir(
+        parents=True
+    )
+    printed = CheckResult(status=CheckStatus.OK, detail="installed")
+    monkeypatch.setattr(
+        ShellConfigurationFunction,
+        "run",
+        lambda function, *, project_root: subprocess.CompletedProcess(
+            args=(), returncode=1, stdout=f"{printed.fields}\n"
+        ),
+    )
+
+    with pytest.raises(subprocess.CalledProcessError):
+        PackageDependenciesCheck().result(clone=clone)
+
+
 def test_the_feature_tips_are_the_current_user_s(clone: InspectedClone):
     """
     The check says what the module's own command says.

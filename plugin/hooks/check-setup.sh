@@ -27,8 +27,10 @@ set -euo pipefail
 #
 # The checks are `basstler setup check`'s, whose rows and exit code this passes
 # on. What stays here is what must hold where that command cannot run - the
-# package missing, half installed or being installed: the arguments, the
-# package_dependencies row, and a row saying why each other check has no answer.
+# package missing, half installed, being installed or older than the command:
+# the arguments, the package_dependencies row, the basstler_version row of a
+# package of another release than the plugin's, and a row saying why each other
+# check has no answer.
 #
 # Output is one tab-separated "<check>\t<status>\t<detail>" row per check, in
 # the order the checks have to be fixed in (a later one can depend on an
@@ -103,15 +105,52 @@ fi
 
 # %% where they cannot run
 
+DEPENDENCIES_ROW="$(package_dependencies_report)"
+compare_plugin_and_package_releases
+
+# The playbook a project may declare, which every command reads; equal to
+# basstler.locations.ProjectLocation.PLAYBOOK.
+PLAYBOOK_FILE=basstler_playbook.py
+
+# blames_playbook <file>: whether the error output in <file> comes from the
+# project's playbook: it names it, or it is a plain refusal, as of a command the
+# playbook leaves out, rather than Python's own report of an error.
+blames_playbook() {
+  [ -f "${PLAYBOOK_FILE}" ] || return 1
+  grep -qF "${PLAYBOOK_FILE}" "$1" || ! grep -q '^Traceback' "$1"
+}
+
+# Why the plugin and the package are not one release, which is what a package
+# older than the command has to be told; empty where they are, or it is not known.
+RELEASE_PROBLEM=""
+case "${BASSTLER_RELEASE_STATE}" in
+  mismatched)
+    RELEASE_PROBLEM="the plugin at ${PLUGIN_ROOT} is ${BASSTLER_PLUGIN_RELEASE} but the package is basstler ${BASSTLER_INSTALLED_VERSION} - start a new session, or run: $(print_basstler_install_command)" ;;
+  not-named)
+    RELEASE_PROBLEM="the plugin at ${PLUGIN_ROOT} names no release, so nothing pins basstler ${BASSTLER_INSTALLED_VERSION} to it - reinstall the plugin from the marketplace" ;;
+esac
+
+# What to set right first, where it is known: never a row that says all is well.
+POINTER=""
+if [ -n "${RELEASE_PROBLEM}" ]; then
+  POINTER=" - see basstler_version"
+elif [[ "${DEPENDENCIES_ROW}" != ok$'\t'* ]]; then
+  POINTER=" - see package_dependencies"
+elif blames_playbook "${CHECK_ERRORS}"; then
+  POINTER=" - see the project's ${PLAYBOOK_FILE}"
+fi
+
 REASON="$(error_in "${CHECK_ERRORS}" || true)"
 rm -f "${CHECK_ERRORS}"
+UNANSWERED_ROW="unverified"$'\t'"not checked - basstler setup check could not run: ${REASON:-it ended with status ${CHECK_STATUS}}${POINTER}"
 EXIT_CODE=0
 for CHECK in ${KNOWN_CHECKS}; do
   [[ "${REQUESTED_CHECKS}" == *" ${CHECK} "* ]] || continue
+  ROW="${UNANSWERED_ROW}"
   if [ "${CHECK}" = package_dependencies ]; then
-    ROW="$(package_dependencies_report)"
-  else
-    ROW="unverified"$'\t'"not checked - basstler setup check could not run: ${REASON:-it ended with status ${CHECK_STATUS}} - see package_dependencies"
+    ROW="${DEPENDENCIES_ROW}"
+  elif [ "${CHECK}" = basstler_version ] && [ -n "${RELEASE_PROBLEM}" ]; then
+    ROW="mismatched"$'\t'"${RELEASE_PROBLEM}"
   fi
   [[ "${ROW}" == ok$'\t'* ]] || EXIT_CODE=1
   printf '%s\t%s\n' "${CHECK}" "${ROW}"

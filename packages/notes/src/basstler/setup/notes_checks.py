@@ -6,10 +6,8 @@ from __future__ import annotations
 
 import sys
 import tomllib
-from collections.abc import Callable
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from pathlib import Path, PurePath, PurePosixPath
+from pathlib import Path, PurePosixPath
 
 from basstler.class_property import classproperty
 from basstler.credential_redaction import CredentialRedaction
@@ -18,7 +16,6 @@ from basstler.github.stack_configuration import CommittedStackConfiguration
 from basstler.locations import ProjectLocation
 from basstler.setup import steps
 from basstler.setup.checks import SetupCheck
-from basstler.setup.exceptions import UnusableStackConfigurationError
 from basstler.setup.report import (
     CheckResult,
     CheckStatus,
@@ -114,8 +111,7 @@ class StackUpstreamCheck(SetupCheck):
             project_root=clone.project_root
         ).project_file
         if project_file.is_file() and self.names_upstream(
-            path=ProjectLocation.PROJECT_STACK_CONFIGURATION.value,
-            read=TextFile(path=project_file).read,
+            stack_configuration=TextFile(path=project_file).read()
         ):
             return CheckResult(
                 status=CheckStatus.OK,
@@ -125,8 +121,7 @@ class StackUpstreamCheck(SetupCheck):
         notes = clone.fetched_notes()
         personal_file = ProjectLocation.PERSONAL_STACK_CONFIGURATION
         if self.names_upstream(
-            path=personal_file.value,
-            read=lambda: notes.text_of(path=personal_file) or "",
+            stack_configuration=notes.text_of(path=personal_file) or ""
         ):
             return CheckResult(
                 status=CheckStatus.OK,
@@ -151,26 +146,19 @@ class StackUpstreamCheck(SetupCheck):
         )
 
     @staticmethod
-    def names_upstream(*, path: PurePath, read: Callable[[], str]) -> bool:
+    def names_upstream(*, stack_configuration: str) -> bool:
         """
-        :param path: A ``stack.toml``, as an error is to name it.
-        :param read: Reads its text.
+        :param stack_configuration: The text of a ``stack.toml``.
         :return: Whether it names the upstream.
-        :raises UnusableStackConfigurationError: If its content is no stack
-            configuration.
+        :raises ValueError: If the text is no TOML, or names an upstream that is no
+            repository.
         """
-        with ThreadPoolExecutor(max_workers=1) as executor:
-            upstream = executor.submit(
-                lambda: CommittedStackConfiguration.named_upstream_repository(
-                    values=tomllib.loads(read())
-                )
+        return (
+            CommittedStackConfiguration.named_upstream_repository(
+                values=tomllib.loads(stack_configuration)
             )
-        error = upstream.exception()
-        if isinstance(error, ValueError):
-            raise UnusableStackConfigurationError(
-                path=path, reason=str(error)
-            ) from error
-        return upstream.result() is not None
+            is not None
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
