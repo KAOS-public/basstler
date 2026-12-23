@@ -36,7 +36,7 @@ from basstler.locations import ClaudeCodeVariable, WorkflowLocation
 from basstler.plan_site.environment import SiteBasstlerVariable
 from basstler.maintenance.landed_closing import ClosedAsLanded
 from basstler.maintenance.landed_closing_follow_up import LandedClosingFollowUp
-from basstler.personal_notes.branch import PersonalNotesLocation
+from basstler.git.personal_notes import PersonalNotesLocation
 from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.workflows import PlanSiteSecret
 from basstler.shared_read import SharedRead
