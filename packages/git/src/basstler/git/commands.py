@@ -522,6 +522,16 @@ class GitCommandRunner:
         )
         return found.output if found.succeeded else None
 
+    def checked_out_references(self) -> frozenset[str]:
+        """
+        :return: The full reference of every branch one of the repository's worktrees,
+            this checkout included, has checked out.
+        """
+        listed = self.run(
+            "for-each-ref", GitOption.CHECKED_OUT_REFERENCE_FORMAT, "refs/heads"
+        )
+        return frozenset(line for line in listed.splitlines() if line)
+
     def restore_branch(self, *, branch: str, commit: str | None) -> None:
         """
         Put this checkout's own copy of a branch back where it was.

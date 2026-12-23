@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 
 from basstler.git.branch import Branch
 from basstler.git.remote import Remote
@@ -375,6 +375,43 @@ def test_unpublished_local_commits_hold_their_branch_and_those_above_it_back(
         },
         published,
         unpublished,
+    )
+
+
+def test_a_branch_another_worktree_has_checked_out_holds_those_above_it_back(
+    fork_checkout: ForkCheckout, tmp_path: Path
+):
+    """
+    Git moves no branch that another worktree has checked out, so rebasing the branches
+    above it would put them on a copy of its commits that no branch holds.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.run_git(
+        "worktree", "add", "--quiet", str(tmp_path / "engine"), StackBranch.ENGINE
+    )
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
+    published = {
+        branch: fork_checkout.commit_on_the_fork(branch=branch)
+        for branch in (StackBranch.ENGINE, StackBranch.ENGINE_UI)
+    }
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert (
+        run.outcomes,
+        {
+            branch: fork_checkout.commit_on_the_fork(branch=branch)
+            for branch in published
+        },
+    ) == (
+        {
+            StackBranch.ENGINE: BranchRestackOutcome.CHECKED_OUT_ELSEWHERE,
+            StackBranch.ENGINE_UI: BranchRestackOutcome.BLOCKED_BY_BRANCH_BELOW,
+            StackBranch.ENGINE_DOCS: BranchRestackOutcome.BLOCKED_BY_BRANCH_BELOW,
+        },
+        published,
     )
 
 

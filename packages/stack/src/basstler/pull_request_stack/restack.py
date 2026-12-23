@@ -56,6 +56,11 @@ class BranchRestackOutcome(StrEnum):
     The checkout's copy holds commits the published branch lacks, so it is left alone.
     """
 
+    CHECKED_OUT_ELSEWHERE = "checked-out-elsewhere"
+    """
+    Another worktree has it checked out, so git does not move it; it is left alone.
+    """
+
     PUSH_REFUSED = "push-refused"
     """
     Rebased, but the remote refused the push publishing the stack, so nothing is.
@@ -318,21 +323,26 @@ class StackRestack:
     def _set_local_branches_to_published(self) -> None:
         """
         Put every branch's local copy where it is published, except a copy holding
-        commits the published branch lacks: that branch and those above it are concluded.
+        commits the published branch lacks or checked out in another worktree: that
+        branch and those above it are concluded.
         """
         git = self.remote.git
+        checked_out = git.checked_out_references()
         for pull_request in self.stack.pull_requests:
             head = pull_request.head.branch
             published = self.published[head]
             local = self.local_before[head]
-            if local is None or git.contains(
+            holds_nothing_unpublished = local is None or git.contains(
                 candidate=local.object_hash, descendant=published.object_hash
-            ):
+            )
+            if holds_nothing_unpublished and head.reference not in checked_out:
                 git.restore_branch(branch=head.name, commit=published.object_hash)
                 continue
             self.outcomes[head] = BranchRestack(
                 pull_request=pull_request,
-                outcome=BranchRestackOutcome.LOCAL_COMMITS_UNPUBLISHED,
+                outcome=BranchRestackOutcome.CHECKED_OUT_ELSEWHERE
+                if holds_nothing_unpublished
+                else BranchRestackOutcome.LOCAL_COMMITS_UNPUBLISHED,
             )
             self._block_above(branch=head, blocking_branch=head)
 

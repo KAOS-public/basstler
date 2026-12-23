@@ -210,3 +210,23 @@ def test_a_runner_built_with_the_network_timeout_has_it(tmp_path: Path) -> None:
         ).network_timeout
         == NETWORK_TIMEOUT
     )
+
+
+# %% branches checked out
+
+
+def test_the_checked_out_references_are_those_of_every_worktree(tmp_path: Path) -> None:
+    """
+    A branch no worktree has checked out is left out.
+    """
+    git = GitCommandRunner(working_directory=tmp_path / "project")
+    git.working_directory.mkdir()
+    git.run("init", "--quiet", "--initial-branch", "main")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    first = git.commit_files(parent=None, files={"a.txt": "a"}, message="First")
+    git.run("reset", "--quiet", "--hard", first)
+    git.run("branch", "idle")
+    git.run("worktree", "add", "--quiet", "-b", "elsewhere", str(tmp_path / "other"))
+
+    assert git.checked_out_references() == {"refs/heads/main", "refs/heads/elsewhere"}
