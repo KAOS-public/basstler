@@ -302,29 +302,63 @@ class PythonSource:
         """
         :param renames: The renames to apply first.
         :return: The file's syntax tree without its imports, other than those of
-            ``__future__``, and with every documentation string emptied, dumped as text.
+            ``__future__`` and those whose place matters, and with every documentation
+            string emptied, dumped as text.
         """
         tree = self.renamed_tree(renames=renames)
+        fixed_nodes = self.nodes_whose_place_matters(tree=tree)
         for node in list(ast.walk(tree)):
             for field_name, value in ast.iter_fields(node):
                 if isinstance(value, list) and all(
                     isinstance(item, ast.stmt) for item in value
                 ):
-                    setattr(
-                        node, field_name, list(self.code_statements(statements=value))
+                    statements = self.code_statements(
+                        statements=value, fixed_nodes=fixed_nodes
                     )
+                    setattr(node, field_name, list(statements))
         return ast.dump(tree)
 
     @staticmethod
-    def code_statements(*, statements: list[ast.stmt]) -> Iterator[ast.stmt]:
+    def nodes_whose_place_matters(*, tree: ast.Module) -> set[ast.AST]:
+        """
+        :param tree: The syntax tree of a file.
+        :return: Its nodes that exception handlers guard, or that stand right above a
+            documentation string or ``__future__`` import.
+        """
+        found: set[ast.AST] = set()
+        for node in ast.walk(tree):
+            match node:
+                case ast.Try(handlers=[_, *_]) | ast.TryStar():
+                    for statement in node.body:
+                        found.update(ast.walk(statement))
+                case ast.Module() | ast.FunctionDef() | ast.AsyncFunctionDef():
+                    found.update(
+                        above
+                        for above, below in itertools.pairwise(node.body)
+                        if PythonSource.is_documentation(statement=below)
+                        or (
+                            isinstance(below, ast.ImportFrom)
+                            and below.module == FUTURE_MODULE
+                        )
+                    )
+        return found
+
+    @staticmethod
+    def code_statements(
+        *, statements: list[ast.stmt], fixed_nodes: set[ast.AST]
+    ) -> Iterator[ast.stmt]:
         """
         :param statements: A block of statements.
-        :return: Its statements other than imports, each documentation string emptied.
+        :param fixed_nodes: The nodes to keep even when they are imports.
+        :return: Its other statements but imports, each documentation string emptied.
         """
         for statement in statements:
-            if isinstance(statement, ast.Import) or (
-                isinstance(statement, ast.ImportFrom)
-                and statement.module != FUTURE_MODULE
+            if statement not in fixed_nodes and (
+                isinstance(statement, ast.Import)
+                or (
+                    isinstance(statement, ast.ImportFrom)
+                    and statement.module != FUTURE_MODULE
+                )
             ):
                 continue
             if PythonSource.is_documentation(statement=statement):
