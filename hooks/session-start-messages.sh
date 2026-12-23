@@ -281,8 +281,8 @@ dependencies_line_release_not_named() {
 
 # %% the session-start steps line
 
-# session_start_steps_line_not_run: the runner of the session-start steps failed, so
-# none of their rows is in the summary. $1 is its error's last line, $2 the command.
+# session_start_steps_line_not_run: a run of the session-start steps failed, so the rows
+# it would have printed are missing. $1 is its error's last line, $2 the command.
 session_start_steps_line_not_run() {
   local error="$1"
   local command="$2"
