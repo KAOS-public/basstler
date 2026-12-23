@@ -137,6 +137,8 @@ ensure_basstler_environment() {
     locked)
       SUMMARY_DEPENDENCIES="$(dependencies_line_install_running \
         "${BASSTLER_INSTALL_LOCK}")" ;;
+    lock-unavailable)
+      SUMMARY_DEPENDENCIES="$(basstler_package_failure_line)" ;;
     release-not-named)
       SUMMARY_DEPENDENCIES="$(dependencies_line_release_not_named "${PLUGIN_ROOT}")" ;;
     *)

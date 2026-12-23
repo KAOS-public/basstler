@@ -1181,6 +1181,10 @@ missing_dependencies() {
 # BASSTLER_INSTALL_WAIT_SECONDS: how long to wait for an install another live
 # process holds the lock for, before giving up on it.
 BASSTLER_INSTALL_WAIT_SECONDS="${BASSTLER_INSTALL_WAIT_SECONDS:-600}"
+# BASSTLER_INSTALL_LOCK_MINUTES: the age past which an install lock is taken over
+# whoever it names: its process number may be another program's by then, or that
+# of an ended process nothing has cleared away.
+BASSTLER_INSTALL_LOCK_MINUTES=30
 
 # acquire_basstler_install_lock: takes BASSTLER_INSTALL_LOCK, waiting while a
 # live process holds it and taking it over from one that died holding it.
@@ -1222,9 +1226,12 @@ acquire_basstler_install_lock() {
 
 # basstler_install_lock_is_stale: whether whoever took the held lock is gone: the
 # process it names has ended, or it has named none for over a minute, as when
-# its holder was stopped or the disk filled up while taking it.
+# its holder was stopped or the disk filled up while taking it, or it is older
+# than BASSTLER_INSTALL_LOCK_MINUTES.
 basstler_install_lock_is_stale() {
   local holder
+  [ -z "$(find "${BASSTLER_INSTALL_LOCK}" -maxdepth 0 \
+    -mmin "+${BASSTLER_INSTALL_LOCK_MINUTES}" 2>/dev/null)" ] || return 0
   holder="$(cat "${BASSTLER_INSTALL_MARKER}" 2>/dev/null)"
   if [ -n "${holder}" ]; then
     ! kill -0 "${holder}" 2>/dev/null
@@ -1360,6 +1367,9 @@ basstler_package_failure_line() {
     lock-unavailable)
       printf 'basstler cannot be installed: %s cannot be written; free space there or make it writable\n' \
         "${BASSTLER_INSTALL_LOCK}" ;;
+    environment-unwritable)
+      printf 'basstler cannot be installed: %s cannot be written; free space there or make it writable\n' \
+        "${BASSTLER_ENVIRONMENT_DIRECTORY}" ;;
     environment-failed)
       printf 'could not create basstler'"'"'s environment at %s: %s\n' \
         "${BASSTLER_ENVIRONMENT_DIRECTORY}" \
@@ -1378,15 +1388,19 @@ basstler_package_failure_line() {
   esac
 }
 
-# ready_basstler_python: returns at once when the package is installed and runs,
-# leaving to a process of its own what a checkout's distributions declare since.
-# Otherwise completes or waits on its install, and exits the calling script with
-# basstler_package_failure_line on stderr when it still cannot run.
+# ready_basstler_python: returns at once when the package is installed and can
+# import its module $1 (any, when not given), leaving to a process of its own
+# what a checkout's distributions declare since. Otherwise completes or waits on
+# its install, and exits the calling script with basstler_package_failure_line
+# on stderr when it still cannot run.
 ready_basstler_python() {
   if installed_package_is_current; then
-    package_declarations_are_recorded \
-      || { install_changed_declarations_later || true; } >&2
-    return 0
+    package_declarations_are_recorded && return 0
+    # A checkout's own source is always found; what it imports may not be.
+    if "${BASSTLER_PYTHON}" -c "import basstler${1:+.$1}" > /dev/null 2>&1; then
+      { install_changed_declarations_later || true; } >&2
+      return 0
+    fi
   fi
   if ! ensure_basstler_package; then
     basstler_package_failure_line >&2
@@ -1411,10 +1425,18 @@ install_changed_declarations_later() {
     return
   fi
   if BASSTLER_INSTALL_WAIT_SECONDS=0 acquire_basstler_install_lock; then
+    # A failure that cannot be recorded would be repeated by every hook.
+    if ! { printf '\n' > "${BASSTLER_FAILED_DECLARATIONS_FILE}"; } 2>/dev/null; then
+      BASSTLER_PACKAGE_STATE=environment-unwritable
+    fi
     release_basstler_install_lock
+    if [ "${BASSTLER_PACKAGE_STATE:-}" = environment-unwritable ]; then
+      basstler_package_failure_line
+      return
+    fi
   elif [ "${BASSTLER_PACKAGE_STATE}" = locked ]; then
-    printf 'basstler runs as last installed in %s, while another process installs into it\n' \
-      "${BASSTLER_ENVIRONMENT_DIRECTORY}"
+    printf 'basstler runs as last installed in %s, while another process installs into it, holding %s\n' \
+      "${BASSTLER_ENVIRONMENT_DIRECTORY}" "${BASSTLER_INSTALL_LOCK}"
     return
   else
     basstler_package_failure_line
