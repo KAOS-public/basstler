@@ -308,16 +308,21 @@ class RepositorySelection:
             if registry_hub is not None
             else PersonalNotesSetting.BRANCH.default
         )
-        listed = [str(repository) for repository in self.narrowed_to]
+        listed = list(self.narrowed_to)
         if not listed:
             discovery = PlanRepositoryDiscovery(
                 github=github, notes_branch=notes_branch
             )
-            listed = [str(repository) for repository in discovery.repositories()]
-            listed += registry_hub.repositories if registry_hub is not None else []
+            listed = [
+                *discovery.repositories(),
+                *(
+                    Repository.parse(text=name)
+                    for name in (registry_hub.repositories if registry_hub else [])
+                ),
+            ]
         return PlanHub(
             registry=str(self.registry) if self.registry is not None else None,
-            repositories=list(dict.fromkeys(listed)),
+            repositories=[str(repository) for repository in dict.fromkeys(listed)],
             site_url=site_url,
             notes_branch=notes_branch,
         )

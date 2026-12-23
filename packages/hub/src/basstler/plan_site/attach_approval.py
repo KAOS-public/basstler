@@ -159,10 +159,7 @@ class PlanRepositories:
         if call.tool_name != CloudSessionTool.ATTACH_REPOSITORY:
             return None
         asked = call.tool_input.repository
-        if not any(
-            known is not None and known.full_name.lower() == asked.full_name.lower()
-            for known in (self.site, self.notes)
-        ):
+        if asked not in (self.site, self.notes):
             return None
         return AttachAnswer(
             hookSpecificOutput=AllowedAttach(

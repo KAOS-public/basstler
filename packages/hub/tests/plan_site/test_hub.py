@@ -64,6 +64,34 @@ def test_register_lists_a_repository_once():
     assert hub.repositories == [str(REGISTRY)]
 
 
+def test_register_finds_a_repository_listed_in_another_letter_case():
+    """
+    A repository listed in another letter case is not listed again.
+    """
+    hub = PlanHub(registry=str(REGISTRY), repositories=[str(REGISTRY)])
+
+    assert not hub.register(repository=str(REGISTRY).upper())
+    assert hub.repositories == [str(REGISTRY)]
+
+
+def test_a_repository_listed_in_two_spellings_is_read_once_and_both_are_named(
+    capsys: pytest.CaptureFixture,
+):
+    """
+    Two spellings of one repository are one entry, as spelled first, and the reader is
+    told both.
+    """
+    other_spelling = str(REGISTRY).upper()
+    text = PlanHub(
+        registry=str(REGISTRY), repositories=[str(REGISTRY), other_spelling]
+    ).to_text()
+
+    assert PlanHub.from_yaml(text=text).repositories == [str(REGISTRY)]
+    [warning] = capsys.readouterr().err.splitlines()
+    assert str(REGISTRY) in warning
+    assert other_spelling in warning
+
+
 def test_the_hub_file_round_trips(tmp_path: Path):
     """
     The hub file round trips.

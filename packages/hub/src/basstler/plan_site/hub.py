@@ -236,11 +236,30 @@ class PlanHub:
             )
         return cls(
             registry=data[HubFileKey.REGISTRY],
-            repositories=list(data.get(HubFileKey.REPOSITORIES) or []),
+            repositories=cls.distinct_names(
+                names=data.get(HubFileKey.REPOSITORIES) or []
+            ),
             site_url=data.get(HubFileKey.SITE_URL),
             notes_branch=data.get(HubFileKey.NOTES_BRANCH)
             or PersonalNotesSetting.BRANCH.default,
         )
+
+    @staticmethod
+    def distinct_names(*, names: list[str]) -> list[str]:
+        """
+        :param names: Repositories as ``owner/repo``.
+        :return: Each repository once, as it is spelled first; a further spelling of it
+            is warned about.
+        """
+        listed_names: dict[Repository, str] = {}
+        for name in names:
+            listed_name = listed_names.setdefault(Repository.parse(text=name), name)
+            if listed_name != name:
+                logger.warning(
+                    f"{SiteProjectLocation.PLAN_HUB.as_posix()} lists {listed_name} and {name}, "
+                    f"which are one repository; it is shown once, as {listed_name}."
+                )
+        return list(listed_names.values())
 
     @classmethod
     def from_yaml(cls, *, text: str | None) -> PlanHub | None:
@@ -361,7 +380,9 @@ class PlanHub:
         :param repository: The ``owner/repo`` to list.
         :return: Whether it was not listed before.
         """
-        if repository in self.repositories:
+        if Repository.parse(text=repository) in [
+            Repository.parse(text=listed) for listed in self.repositories
+        ]:
             return False
         self.repositories.append(repository)
         return True
