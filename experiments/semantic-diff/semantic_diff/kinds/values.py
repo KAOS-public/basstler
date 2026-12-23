@@ -41,6 +41,20 @@ class ValueAction(Action):
                 yield block
 
     @staticmethod
+    def is_bound(code: CodeBase, place: BlockPlace, name: str) -> bool:
+        """
+        :param code: One version of the code.
+        :param place: A block of a class or module.
+        :param name: A name.
+        :return: Whether the class or module binds the name there, in any statement.
+        """
+        table = code.definitions(place.file)
+        node = table.node_at(place.address) if table else None
+        if node is None:
+            return False
+        return name in NameScope.opened_by(ast.Module(node.body, [])).bindings
+
+    @staticmethod
     def text_of(source: SourceFile, statement: ast.stmt) -> str:
         """
         :param source: A file.
@@ -173,7 +187,10 @@ class AddValue(ValueAction):
         for block in cls.blocks(recognition):
             for index in reversed(block.only_after):
                 statement = block.after[index]
-                if assigned_name(statement) is not None:
+                name = assigned_name(statement)
+                if name is not None and not cls.is_bound(
+                    recognition.state, block.before_place, name
+                ):
                     source = recognition.head.files[block.after_place.file]
                     yield cls(
                         block.insertion_place(index), cls.text_of(source, statement)
@@ -242,7 +259,10 @@ class RemoveValue(ValueAction):
         for block in cls.blocks(recognition):
             for index in reversed(block.only_before):
                 statement = block.before[index]
-                if assigned_name(statement) is not None:
+                name = assigned_name(statement)
+                if name is not None and not cls.is_bound(
+                    recognition.head, block.after_place, name
+                ):
                     source = recognition.state.files[block.before_place.file]
                     yield cls(
                         cls.place_at(block, index), cls.text_of(source, statement)

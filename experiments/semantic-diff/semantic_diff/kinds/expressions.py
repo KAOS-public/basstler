@@ -223,7 +223,17 @@ class ChangeLiteral(Replacement):
         """
         :return: Whether both are plain values.
         """
-        return isinstance(before, ast.Constant) and isinstance(after, ast.Constant)
+        return cls.is_plain(before) and cls.is_plain(after)
+
+    @classmethod
+    def is_plain(cls, node: ast.expr) -> bool:
+        """
+        :param node: An expression.
+        :return: Whether it is a number, text or the like, or a list, tuple or set of some.
+        """
+        if isinstance(node, ast.List | ast.Tuple | ast.Set):
+            return all(map(cls.is_plain, node.elts))
+        return isinstance(node, ast.Constant)
 
     @property
     def sentence(self) -> str:

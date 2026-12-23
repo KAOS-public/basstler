@@ -1,0 +1,7 @@
+def warm(room):
+    room.open()
+    with room.lock:
+        room.warm()
+    if room.is_open:
+        pass
+    return room

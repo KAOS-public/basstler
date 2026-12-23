@@ -1,0 +1,2 @@
+first, second = [read(name) for name in ("first", "second")]
+show(first, second)

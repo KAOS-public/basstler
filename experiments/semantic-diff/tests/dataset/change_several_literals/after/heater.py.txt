@@ -1,0 +1,2 @@
+def limits(room):
+    return room.within([1, 2, 3])

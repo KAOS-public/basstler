@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Change `[0, 1, 2]` to `[1, 2, 3]` in limits",
+      "effect": "changes behaviour"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

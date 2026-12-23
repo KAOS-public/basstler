@@ -626,19 +626,23 @@ class RemoveStatement(ActionInPlaces):
                 yield cls(text, places)
 
     def apply(self, code: CodeBase) -> CodeBase | None:
-        changed: CodeBase | None = code
-        for place in self.places:
-            block = changed.block(place)
-            if not block or place.index >= len(block):
+        edits: dict[PurePosixPath, list[CharacterEdit]] = {}
+        blocks = grouped(
+            ((place.file, place.address, place.steps), place.index)
+            for place in self.places
+        )
+        for (path, address, steps), indexes in blocks:
+            block = code.block(BlockPlace(path, address, steps, 0))
+            if not block or max(indexes) >= len(block):
                 return None
-            statement = block[place.index]
-            if ast.unparse(statement) != self.text:
+            statements = [block[index] for index in sorted(indexes)]
+            if any(ast.unparse(one) != self.text for one in statements):
                 return None
-            edits = changed.removal_edits(place.file, block, [statement])
-            changed = changed.edited({place.file: edits}) if edits else None
-            if changed is None:
+            removal = code.removal_edits(path, block, statements)
+            if removal is None:
                 return None
-        return changed
+            edits.setdefault(path, []).extend(removal)
+        return code.edited(edits)
 
     @property
     def sentence(self) -> str:

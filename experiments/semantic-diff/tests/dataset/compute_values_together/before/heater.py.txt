@@ -1,0 +1,3 @@
+first = read("first")
+second = read("second")
+show(first, second)

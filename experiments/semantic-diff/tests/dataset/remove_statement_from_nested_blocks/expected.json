@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Remove `room.close()` in 3 places of warm",
+      "effect": "changes behaviour"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

@@ -412,9 +412,16 @@ class ExpressionComparison:
             else:
                 self.add_node(before, after)
             return
-        for first, second in zip(
-            self.children(before), self.children(after), strict=True
-        ):
+        pairs = [
+            (first, second)
+            for first, second in zip(
+                self.children(before), self.children(after), strict=True
+            )
+            if code_of(first) != code_of(second)
+        ]
+        if len(pairs) > 1 and isinstance(before, ast.List | ast.Tuple | ast.Set):
+            self.add_node(before, after)
+        for first, second in pairs:
             self.compare(first, second)
 
     @staticmethod
