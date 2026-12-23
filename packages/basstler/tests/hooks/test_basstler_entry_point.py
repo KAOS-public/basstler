@@ -16,14 +16,16 @@ import pytest
 from basstler.bash import Bash
 from basstler.exit_codes import ShellConfigurationExitCode
 from basstler.playbook.plugin import PackageModuleCommand
-from basstler.locations import PluginLocation
+from basstler.locations import PackageLocation, PluginLocation
 from basstler.shell_configuration import ShellConfigurationFunction
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.environment import (
     ConfigurationVariable,
     ScrubbedEnvironmentPrefix,
     SearchPathVariable,
 )
+from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.executable_stubs import (
     ExecutableStubDirectory,
     path_hiding_executables,
@@ -292,6 +294,50 @@ def test_an_install_still_running_is_waited_for_rather_than_repeated(
 
     assert result.returncode == 0, result.stderr
     assert not call_log.exists()
+
+
+# %% a clone whose declarations changed since the install
+
+
+def test_a_hook_installs_once_what_a_pull_registers(
+    entry_point_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+):
+    """
+    An entry point the clone declares since the install takes effect at the next hook,
+    without a session start between them, and the hook after it installs nothing.
+    """
+    run_entry_point(entry_point_repository, MODULE_WITH_HELP, "--help")
+    added = DatasetLocation.ENTRY_POINT_REGISTRATIONS.value / "added"
+    declaration = PackageLocation.META_PACKAGE_METADATA.relative_to(
+        PackageLocation.SOURCE_TREE
+    )
+    TextFile(path=entry_point_repository.package_declaration).write(
+        text=TextFile(path=added / declaration).read()
+    )
+    call_log = tmp_path / "uv-calls"
+    call_log.touch()
+    search_path = uv_stub_path(stub_bin, tmp_path)
+    installs_after_each_hook = []
+
+    for _ in range(2):
+        result = run_entry_point(
+            entry_point_repository,
+            PackageModuleCommand.hook_flag,
+            MODULE_WITH_HELP,
+            "--help",
+            **{
+                SearchPathVariable.EXECUTABLE_SEARCH_PATH: search_path,
+                StubVariable.UV_CALL_LOG: str(call_log),
+            },
+        )
+        assert f"basstler.{MODULE_WITH_HELP}" in result.stdout, result.stderr
+        installs_after_each_hook.append(
+            len(TextFile(path=call_log).read().splitlines())
+        )
+
+    assert installs_after_each_hook == [1, 1]
 
 
 # %% a package that cannot run
