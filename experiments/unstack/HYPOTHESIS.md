@@ -129,3 +129,17 @@ A2 is no substitute for A: such a pull request still has to be redone on today's
 it conflicts in there is given beside it. In the replay of the past, "below" are all landings on `main` from
 the parent's to just before the pull request's own. Left out there, because the parent did not land on `main` on its own
 before it: #201, #386, #397, #482, #555 to #558 and #597. That leaves 28.
+
+**23 December 2026, 10:52 UTC: correction and one more question.** The times written on the two notes above were
+estimates and are wrong: git recorded them at 10:40 and 10:41 UTC. The order of events they describe is right.
+
+Seen so far besides what they say: at the start of their stacks, all 23 of the even half need their whole chain,
+always because git finds a conflict. Step 2 was never reached there. No result of the odd half has been read;
+its search was started with the rules of commit e6d7398d, and runs again if those change.
+
+A conflict in git means that two changes touch the same place in a text, not that one uses what the other brings.
+So one more question is asked of all 70, **exploratory: it has no success number and refutes nothing above.** At
+the start of its stack, which pull requests below does the own change need *by name*? One below is needed by name
+when it adds a file that the own change goes on to change, or declares a definition, file or test helper that the own
+change newly uses and the start of the stack lacks. The rest of the chain is then held only by neighbouring text.
+What is only held by text is not proven to stand alone; it is where somebody could redo the change by hand.
