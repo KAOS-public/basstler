@@ -65,3 +65,12 @@ Scenarios passed after step 21, one chain per project; without the one of the un
 | N | 194 of 194 | 205 of 205 | 197 of 197 |
 
 By the rule there is room: in `ledger2` arm A is at 90% on old scenarios. But the room is small. It is about four faults in `ledger2`, one in `tracker2` and none in `rooms2`. And N, which only gets one more sentence, is without a fault. **So before the comparison starts we expect:** B and C will both be near zero faults, and then C against B cannot show a gain in correctness, only a difference in cost. What the comparison can still show is whether written knowledge helps at all (B, C and N against A) and what each way costs. It is run for that. N is added as a fourth arm because it was the surprise of the pilot. No further change of chains, arms or measures.
+
+## Change after the start: stages
+Added on 23 December, 08:57 UTC, about five minutes after the first counted runs had started, when they were at steps 2 to 5 of 21 and all scenarios had passed. The proposal came from the session that ordered this experiment; it saves cost.
+- Repeat 1 runs for all arms and projects (12 chains).
+- If N, B and C then show at most two different faults together at the end (nine chains), B against C cannot be decided on these projects. Then repeats 2 and 3 run only for A and N, and B and C are reported from one repeat with their cost.
+- Otherwise all goes on as planned.
+- With this stop rule, no p value is given for a comparison with B or C from one repeat.
+
+A and N get the same words, except that "as one new requirement" goes on in N with ", each to someone who has seen none of the earlier ones and can see only this folder" (compared word by word with a program; prompts and all else are the same code).
