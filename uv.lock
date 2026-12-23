@@ -11,6 +11,7 @@ resolution-markers = [
 members = [
     "basstler",
     "basstler-build",
+    "basstler-code-catalogue",
     "basstler-core",
     "basstler-git",
     "basstler-github",
@@ -22,6 +23,7 @@ members = [
     "basstler-review-triage",
     "basstler-reviews",
     "basstler-rules",
+    "basstler-semantic-diff",
     "basstler-stack",
 ]
 
@@ -92,6 +94,7 @@ dependencies = [
     { name = "basstler-review-triage" },
     { name = "basstler-reviews" },
     { name = "basstler-rules" },
+    { name = "basstler-semantic-diff" },
     { name = "basstler-stack" },
     { name = "cyclopts" },
 ]
@@ -109,6 +112,7 @@ dev = [
     { name = "basstler-recommender" },
     { name = "basstler-review-triage" },
     { name = "basstler-reviews" },
+    { name = "basstler-semantic-diff" },
     { name = "basstler-stack" },
     { name = "pytest" },
     { name = "pytest-xdist" },
@@ -125,6 +129,7 @@ requires-dist = [
     { name = "basstler-review-triage", editable = "packages/review-triage" },
     { name = "basstler-reviews", editable = "packages/reviews" },
     { name = "basstler-rules", editable = "packages/rules" },
+    { name = "basstler-semantic-diff", editable = "packages/semantic-diff" },
     { name = "basstler-stack", editable = "packages/stack" },
     { name = "cyclopts", specifier = ">=5.3" },
 ]
@@ -142,6 +147,7 @@ dev = [
     { name = "basstler-recommender", editable = "packages/recommender" },
     { name = "basstler-review-triage", editable = "packages/review-triage" },
     { name = "basstler-reviews", editable = "packages/reviews" },
+    { name = "basstler-semantic-diff", editable = "packages/semantic-diff" },
     { name = "basstler-stack", editable = "packages/stack" },
     { name = "pytest", specifier = ">=9.1" },
     { name = "pytest-xdist", specifier = ">=3.5" },
@@ -169,6 +175,38 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "pytest", specifier = ">=9.1" },
+    { name = "pytest-xdist", specifier = ">=3.5" },
+]
+
+[[package]]
+name = "basstler-code-catalogue"
+source = { editable = "packages/code-catalogue" }
+dependencies = [
+    { name = "basstler-core" },
+    { name = "basstler-git" },
+    { name = "pydantic" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "basstler-core" },
+    { name = "basstler-git" },
+    { name = "pytest" },
+    { name = "pytest-xdist" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "basstler-core", editable = "packages/core" },
+    { name = "basstler-git", editable = "packages/git" },
+    { name = "pydantic", specifier = ">=2.12" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "basstler-core", editable = "packages/core" },
+    { name = "basstler-git", editable = "packages/git" },
     { name = "pytest", specifier = ">=9.1" },
     { name = "pytest-xdist", specifier = ">=3.5" },
 ]
@@ -609,6 +647,46 @@ requires-dist = [
     { name = "basstler-git", editable = "packages/git" },
     { name = "cyclopts", specifier = ">=5.3" },
     { name = "libcst", specifier = ">=1.8" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "basstler-core", editable = "packages/core" },
+    { name = "basstler-git", editable = "packages/git" },
+    { name = "pytest", specifier = ">=9.1" },
+    { name = "pytest-xdist", specifier = ">=3.5" },
+]
+
+[[package]]
+name = "basstler-semantic-diff"
+source = { editable = "packages/semantic-diff" }
+dependencies = [
+    { name = "basstler-code-catalogue" },
+    { name = "basstler-core" },
+    { name = "basstler-git" },
+    { name = "basstler-github" },
+    { name = "basstler-review-triage" },
+    { name = "cyclopts" },
+    { name = "pydantic" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "basstler-core" },
+    { name = "basstler-git" },
+    { name = "pytest" },
+    { name = "pytest-xdist" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "basstler-code-catalogue", editable = "packages/code-catalogue" },
+    { name = "basstler-core", editable = "packages/core" },
+    { name = "basstler-git", editable = "packages/git" },
+    { name = "basstler-github", editable = "packages/github" },
+    { name = "basstler-review-triage", editable = "packages/review-triage" },
+    { name = "cyclopts", specifier = ">=5.3" },
+    { name = "pydantic", specifier = ">=2.12" },
 ]
 
 [package.metadata.requires-dev]

@@ -123,6 +123,11 @@ class Distribution(StrEnum):
     The code rules, their checkers and the generated ``AGENTS.md``.
     """
 
+    CODE_CATALOGUE = "basstler-code-catalogue", Layer.LOCAL_TOOLS
+    """
+    Reading a commit's modules and what the names in them refer to.
+    """
+
     GITHUB = "basstler-github", Layer.GITHUB
     """
     The GitHub client and the models of GitHub's data.
@@ -141,6 +146,11 @@ class Distribution(StrEnum):
     REVIEW_TRIAGE = "basstler-review-triage", Layer.COLLABORATION
     """
     Telling a pull request's mechanical files from those a reviewer has to read.
+    """
+
+    SEMANTIC_DIFF = "basstler-semantic-diff", Layer.COLLABORATION
+    """
+    The page of a pull request's definitions, each proven the same or left to read.
     """
 
     STACK = "basstler-stack", Layer.COLLABORATION

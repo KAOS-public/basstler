@@ -27,6 +27,11 @@ class GitObjectMode(StrEnum):
     A file that is executable.
     """
 
+    SYMBOLIC_LINK = "120000"
+    """
+    A link, whose content is the path it leads to.
+    """
+
 
 class GitObjectType(StrEnum):
     """
@@ -53,6 +58,11 @@ class CommittedFile:
     is_executable: bool
     """
     Whether the commit holds the file as executable.
+    """
+
+    is_symbolic_link: bool = False
+    """
+    Whether the file is a link, whose content is the path it leads to.
     """
 
 
@@ -202,7 +212,9 @@ class CommitTree:
             size = int(contents[offset:header_end].split()[2])
             start = header_end + 1
             files[path] = CommittedFile(
-                contents[start : start + size], mode == GitObjectMode.EXECUTABLE_FILE
+                contents[start : start + size],
+                mode == GitObjectMode.EXECUTABLE_FILE,
+                mode == GitObjectMode.SYMBOLIC_LINK,
             )
             offset = start + size + 1
         return files

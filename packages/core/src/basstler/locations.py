@@ -452,6 +452,11 @@ class FileSuffix(StrEnum):
     A JSON document.
     """
 
+    PYTHON = ".py"
+    """
+    A Python module.
+    """
+
     MARKDOWN = ".md"
     """
     A Markdown document.
