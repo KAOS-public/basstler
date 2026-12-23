@@ -1,0 +1,25 @@
+{
+ "case": "xagent-4097",
+ "files": [
+  "tests/core/agent/test_agent.py",
+  "tests/migrations/test_20261223_add_xinference_widget_bindings.py",
+  "tests/migrations/test_20261223_xinference_widget_bindings.py",
+  "tests/web/api/test_xinference_widget.py"
+ ],
+ "before": {
+  "passed": 12,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 24,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 13,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}

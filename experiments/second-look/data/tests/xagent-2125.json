@@ -1,0 +1,24 @@
+{
+ "case": "xagent-2125",
+ "files": [
+  "tests/core/tools/core/RAG_tools/chunk/test_chunk_strategies.py"
+ ],
+ "before": {
+  "passed": 32,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 38,
+  "broken": [],
+  "gone": [
+   "tests/core/tools/core/RAG_tools/chunk/test_chunk_strategies.py::TestSplitBySeparatorsCore::test_words_keep_their_spaces"
+  ],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 36,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}

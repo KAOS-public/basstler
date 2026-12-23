@@ -1,0 +1,22 @@
+{
+ "case": "harness-sdk-4348",
+ "files": [
+  "strands-py/tests/strands/vended_tools/test_handoff_to_user.py"
+ ],
+ "before": {
+  "passed": 7,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 9,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 8,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}

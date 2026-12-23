@@ -1,0 +1,30 @@
+{
+ "case": "xagent-2104",
+ "files": [
+  "tests/core/model/test_security.py",
+  "tests/core/tools/test_a2a_agent_tool.py",
+  "tests/core/utils/test_security.py",
+  "tests/web/services/test_mcp_oauth_discovery.py"
+ ],
+ "before": {
+  "passed": 81,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 82,
+  "broken": [],
+  "gone": [
+   "tests/core/utils/test_security.py::TestBuildIsolatedSslContext::test_builds_context_with_trust_env_true",
+   "tests/core/utils/test_security.py::TestBuildIsolatedSslContext::test_returns_a_concrete_ssl_context"
+  ],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 81,
+  "broken": [],
+  "gone": [
+   "tests/core/utils/test_security.py::TestBuildIsolatedSslContext::test_returns_a_concrete_ssl_context"
+  ],
+  "new and failing": []
+ }
+}

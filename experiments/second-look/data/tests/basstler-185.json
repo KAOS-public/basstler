@@ -1,0 +1,36 @@
+{
+ "case": "basstler-185",
+ "files": [
+  "tests/plan/test_check_dependency_readiness.py",
+  "tests/plan/test_dependencies.py",
+  "tests/plan/test_item_brief.py",
+  "tests/plan/test_merged_items.py",
+  "tests/plan_site/test_build_site.py",
+  "tests/plan_site/test_chip_tone.py",
+  "tests/plan_site/test_plan.py",
+  "tests/setup/test_dependencies.py",
+  "tests/test_pull_request_state.py"
+ ],
+ "before": {
+  "passed": 189,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 197,
+  "broken": [],
+  "gone": [
+   "tests/plan_site/test_build_site.py::test_github_source_finds_a_repository_whose_details_are_refused_unreadable"
+  ],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 191,
+  "broken": [],
+  "gone": [
+   "tests/plan/test_merged_items.py::test_recording_reports_a_repository_it_cannot_read",
+   "tests/plan_site/test_build_site.py::test_github_source_answers_none_for_a_pull_request_on_a_repository_it_cannot_read",
+   "tests/plan_site/test_build_site.py::test_github_source_finds_a_repository_whose_details_are_refused_unreadable"
+  ],
+  "new and failing": []
+ }
+}

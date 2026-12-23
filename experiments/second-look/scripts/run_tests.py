@@ -49,7 +49,7 @@ def outcomes(
         one.removeprefix(f"{root}/") if root != "." else one for one in present
     )
     environment = dict(os.environ) | {"PATH": f"/work/libraries/bin:{os.environ['PATH']}", "LIBRARIES_READ_ONLY": "1"}  # fmt: skip
-    command = f"cd {root}; timeout {MOST_SECONDS} python -m pytest -p no:cacheprovider -q -rA --tb=no {names} 2>&1"
+    command = f"cd {root}; timeout {MOST_SECONDS} python -m pytest -p no:cacheprovider -q -rA --tb=no --color=no {names} 2>&1"
     printed = subprocess.run(
         [str(HERE / "apart.sh"), str(folder), str(libraries), str(hidden), "/work/without_network.sh", command],
         capture_output=True, encoding="utf-8", errors="replace", env=environment,

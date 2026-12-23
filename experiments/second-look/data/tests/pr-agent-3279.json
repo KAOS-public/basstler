@@ -1,0 +1,23 @@
+{
+ "case": "pr-agent-3279",
+ "files": [
+  "tests/unittest/test_config_dead_keys.py",
+  "tests/unittest/test_config_reference.py"
+ ],
+ "before": {
+  "passed": 3,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 4,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 3,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}

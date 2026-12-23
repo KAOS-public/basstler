@@ -1,0 +1,24 @@
+{
+ "case": "mteb-5378",
+ "files": [
+  "tests/test_models/test_colqwen_models.py"
+ ],
+ "before": {
+  "passed": 1,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 4,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 2,
+  "broken": [],
+  "gone": [
+   "tests/test_models/test_colqwen_models.py::test_colqwen3_5_wrapper_forwards_revision"
+  ],
+  "new and failing": []
+ }
+}

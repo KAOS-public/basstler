@@ -15,10 +15,10 @@ case $1 in
     changed=$(git diff --name-only HEAD~1 HEAD | grep -oE "homeassistant/components/[a-z0-9_]+" | cut -d/ -f3 | sort -u)
     python3 /work/component_requirements.py $changed http recorder conversation assist_pipeline frontend cloud mqtt bluetooth usb zeroconf stream onboarding ffmpeg tts > /tmp/needed.txt
     while read -r one; do pip "$one"; done < /tmp/needed.txt; pip -e . --no-deps ;;
-  basstler-*) fresh 3.12; if [ -d packages ]; then for one in packages/*/; do pip -e "$one"; done; pip pytest pytest-xdist ruff docformatter; else pip -e ".[dev,test]"; pip -e . pytest pytest-xdist ruff docformatter; fi ;;
+  basstler-*) fresh 3.12; if [ -d packages ]; then for one in packages/*/; do pip -e "$one"; done; pip pytest pytest-xdist ruff docformatter black tqdm playwright; else pip -e ".[dev,test]"; pip -e . pytest pytest-xdist ruff docformatter black tqdm playwright; fi ;;
   xagent-*) uv sync -q --python 3.12 2>&1 | tail -3; pip pytest pytest-asyncio pytest-mock pytest-xdist respx fakeredis pandas ruff pypdf pdfplumber python-docx ;;
   mteb-*) fresh 3.12; pip torch --index-url https://download.pytorch.org/whl/cpu; pip -e . pytest pytest-xdist pytest-rerunfailures ruff; uv pip install -q --group test --group dev 2>/dev/null ;;
-  pennylane-*) fresh 3.12; pip -e . pytest pytest-mock pytest-xdist flaky pytest-benchmark ruff black tomli jax jaxlib ;;
+  pennylane-*) fresh 3.12; pip -e . pytest pytest-mock pytest-xdist flaky pytest-benchmark ruff black tomli jax==0.7.1 jaxlib==0.7.1 ;;
   pr-agent-*) cd /; fresh 3.12; pip -e /work/repository pytest pytest-asyncio pytest-mock ;;
   harness-sdk-*) fresh 3.12; pip -e "./strands-py[all]" pytest pytest-asyncio pytest-cov pytest-xdist moto ruff mypy ;;
   google-cloud-python-*) fresh 3.12; for one in $(git diff --name-only HEAD~1 HEAD | grep -oE "^packages/[a-z0-9-]+" | sort -u); do pip -e "$one[testing,requests,aiohttp]"; done; pip pytest pytest-asyncio pytest-localserver mock responses ;;

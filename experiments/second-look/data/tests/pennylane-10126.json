@@ -1,0 +1,22 @@
+{
+ "case": "pennylane-10126",
+ "files": [
+  "tests/ops/functions/test_subcircuit.py"
+ ],
+ "before": {
+  "passed": 28,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 29,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 31,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}
