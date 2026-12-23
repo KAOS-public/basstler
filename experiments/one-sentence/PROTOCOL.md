@@ -28,7 +28,7 @@ As before (`../many-changes/PROTOCOL.md`, "A run"): every requirement is a fresh
 - Round 1: one run for each program and arm, 18 runs, all started together.
 - Room: round 2 (18 more) follows only if A has at least one mistake by cause after the last requirement in at least 3 of the 6 programs. Otherwise the report says that there was no room.
 - Only if round 1 shows a difference (N has fewer mistakes than A in at least 4 programs and more in none) and money is left: one run per arm with one other model, on the program where A had the most mistakes. It is only described.
-- Hard limit: 130 dollars at list price for all runs of agents under test, the six runs with everything at once included. No run starts after 24 December, 22:00 UTC. When a limit stops a round, only programs with all three arms count.
+- Hard limit: 130 dollars at list price for all runs of agents under test, the six runs with everything at once included. No run starts after 26 December, 22:00 UTC (first version: 24 December; see "Change during round 1"). When a limit stops a round, only programs with all three arms count.
 
 ## How it is judged
 - **Main measure**: mistakes by cause after requirement 20. For each program one fresh session gets the final programs under random names, without their notes and instruction files, and the hidden tests each fails. It puts failing tests that come from the same error in the program into one cause, and marks causes where the requirement can honestly be read in two ways. Those are left out of the main number and shown beside it. It is not told which arm a program is from. Notes in the code can still hint at it.
@@ -42,3 +42,12 @@ As before (`../many-changes/PROTOCOL.md`, "A run"): every requirement is a fresh
 - Writers, readers, coders of causes and the agent under test come from one family of models, so they may share misreadings.
 - 20 requirements and a few hundred lines are still small.
 - P speaks of hidden tests. That is more than a neutral call for care, and may make the agent test more.
+
+## Change during round 1
+
+Written on 23 December, about 12:15 UTC, while round 1 was running at about step 9 of 20. The progress lines of the runs (tests passed per step) had been on the screen; no result had been compared or read by arm. The reason is the weekly usage limit of the account, which may be reached before the reset on 25 December, 03:00 UTC, and not anything in the results.
+
+- A run is cut off by the limit when any of its sessions ended, or did not start, because of the usage limit, whatever step it had reached. Such a run is not continued: its folder is set aside unread, and the run is repeated from its start after the reset. This holds for every arm and program alike. Every such run is listed with the step it reached, and its cost counts towards the 130 dollars.
+- A run that finished all 20 steps without such a session stands and is never repeated.
+- The raw output of a run is pushed as soon as the run is finished.
+- Round 2 starts only after the reset, and only if the room rule asks for it.
