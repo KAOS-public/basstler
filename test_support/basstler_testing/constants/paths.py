@@ -1580,7 +1580,7 @@ class LocaleEncodingSnippet(PathEnumeration):
     OTHER_CALLS = DIRECTORY / "other-calls.py"
     """
     A function and a method that are not :func:`open`, given a file name and a binary
-    mode.
+    mode, and a method of that name given what no file is opened with.
     """
 
     IMPORTED_SUBPROCESS = DIRECTORY / "imported-subprocess.py"

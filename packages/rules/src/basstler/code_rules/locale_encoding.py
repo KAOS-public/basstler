@@ -86,6 +86,16 @@ class TextKeyword(StrEnum):
     decodes its output as with :attr:`TEXT`.
     """
 
+    BUFFERING = "buffering"
+    """
+    How much of a file :data:`TextFunction.OPEN` reads ahead.
+    """
+
+    NEWLINE = "newline"
+    """
+    How :data:`TextFunction.OPEN` reads and writes the ends of lines.
+    """
+
 
 NAMES_OF_UTF_8 = frozenset({"utf_8", "utf8", "utf_8_sig"})
 """
@@ -352,19 +362,23 @@ class BinaryOpen(CodePattern):
 class FileOpen(CodePattern):
     """
     A call of :func:`open`, or of a method named so that is given nothing but constants
-    as :meth:`pathlib.Path.open` is, unlike an opener handed a request; unless it names
-    its encoding.
+    and keyword arguments of :meth:`pathlib.Path.open`, unlike an opener handed a
+    request; unless it names its encoding.
 
         >>> FileOpen.sources_in(source="open(path); path.open('w'); opener.open(request)")
         ['open(path)', "path.open('w')"]
+        >>> FileOpen.sources_in(source="path.open(mode='w'); requests.open(head='topic')")
+        ["path.open(mode='w')"]
     """
 
     @classproperty
     def matcher(cls) -> matchers.OneOf:
         keyword = matchers.Arg(
-            keyword=matchers.AllOf(
-                matchers.Name(),
-                matchers.DoesNotMatch(matchers.Name(TextKeyword.ENCODING)),
+            keyword=matchers.OneOf(
+                matchers.Name(TextKeyword.MODE),
+                matchers.Name(TextKeyword.BUFFERING),
+                matchers.Name(TextKeyword.ERRORS),
+                matchers.Name(TextKeyword.NEWLINE),
             )
         )
         unpacked_keywords = matchers.Arg(keyword=None, star="**")
