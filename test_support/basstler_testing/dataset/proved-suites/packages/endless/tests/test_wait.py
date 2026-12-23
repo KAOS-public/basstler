@@ -2,6 +2,8 @@
 A test that never ends, beside one that does.
 """
 
+from __future__ import annotations
+
 import threading
 
 # %% waiting
