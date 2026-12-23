@@ -1161,7 +1161,7 @@ class CallReading(ObjectReading, ABC):
         self.assume(Assumption.SUBCLASSES_ARE_KNOWN)
         return [
             unit
-            for entry in self.knowledge.classes.overriding(shape.class_place, name)
+            for entry in self.knowledge.subclass_choice.overriding(shape, name)
             for unit in entry.functions.get(name, ())
         ]
 
@@ -1472,7 +1472,7 @@ class CallReading(ObjectReading, ABC):
         place = shape.class_place
         if shape.is_exact or place.qualified_name == OBJECT:
             return
-        entries = self.knowledge.classes.overriding(place, name)
+        entries = self.knowledge.subclass_choice.overriding(shape, name)
         known = replace(
             value, assumptions=value.assumptions | {Assumption.SUBCLASSES_ARE_KNOWN}
         )

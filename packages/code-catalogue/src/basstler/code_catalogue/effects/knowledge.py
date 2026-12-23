@@ -17,6 +17,7 @@ from basstler.code_catalogue.effects.class_table import ClassTable
 from basstler.code_catalogue.effects.code_units import CodeUnit
 from basstler.code_catalogue.effects.library import Library
 from basstler.code_catalogue.effects.observations import UnitSummary
+from basstler.code_catalogue.effects.subclass_choice import SubclassChoice
 from basstler.code_catalogue.effects.values import (
     NOTHING,
     UNDECIDED_OBJECT,
@@ -413,6 +414,13 @@ class CommitKnowledge(ABC):
     """
     The functions some code handles without calling them, so anything may call them.
     """
+
+    @cached_property
+    def subclass_choice(self) -> SubclassChoice:
+        """
+        What tells the subclasses a value may be of.
+        """
+        return SubclassChoice(self.classes)
 
     @abstractmethod
     def read_first(self, key: UnitKey) -> None:

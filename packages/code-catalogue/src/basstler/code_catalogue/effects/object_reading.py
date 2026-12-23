@@ -637,7 +637,7 @@ class ObjectReading(UnitState, ABC):
         found: Value | None = None
         known: list[Value] = []
         for entry in self.each_way(
-            (None, *classes.overriding(shape.class_place, name))
+            (None, *self.knowledge.subclass_choice.overriding(shape, name))
         ):
             if entry is None:
                 found = self.own_member(shape, value, name, node)
@@ -1083,8 +1083,8 @@ class ObjectReading(UnitState, ABC):
         for unit in self.each_way(units):
             is_abstract = DecoratorMeaning.ABSTRACT in unit.decorated_as
             if is_abstract and not shape.is_exact:
-                overriding = self.knowledge.classes.overriding(
-                    shape.class_place, unit.node.name
+                overriding = self.knowledge.subclass_choice.overriding(
+                    shape, unit.node.name
                 )
                 if not overriding:
                     found.append(Value.unknown(OpenReason.UNKNOWN_CLASS))

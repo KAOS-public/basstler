@@ -1,0 +1,123 @@
+"""
+Mappings told apart by what their annotation says they hold.
+"""
+
+from collections.abc import Mapping
+
+
+SEEN = []
+
+
+class Weight:
+    """
+    What one mapping holds things by.
+    """
+
+
+class HeavyWeight(Weight):
+    """
+    One kind of weight.
+    """
+
+
+class Colour:
+    """
+    What another mapping holds things by.
+    """
+
+
+class WeightMissing(KeyError):
+    """
+    A weight a mapping does not hold.
+    """
+
+
+class Weights(Mapping[Weight, int]):
+    """
+    A mapping with code of its own.
+    """
+
+    def __getitem__(self, key):
+        """
+        raises: holding.WeightMissing
+        """
+        raise WeightMissing
+
+    def __iter__(self):
+        """
+        calls: builtins.iter
+        """
+        return iter(())
+
+    def __len__(self):
+        """
+        """
+        return 0
+
+
+class SmallWeights(Weights):
+    """
+    A mapping that inherits what it holds.
+    """
+
+    def get(self, key, default=None):
+        """
+        calls: builtins.list.append
+        reads: holding.SEEN
+        changes: holding.SEEN
+        """
+        SEEN.append(key)
+
+
+class Coloured[Held: Colour](Mapping[Held, int]):
+    """
+    A mapping whose header names what it holds by a type parameter.
+    """
+
+    def __getitem__(self, key):
+        """
+        calls: builtins.list.append
+        reads: holding.SEEN
+        changes: holding.SEEN
+        """
+        SEEN.append(key)
+
+    def __iter__(self):
+        """
+        calls: builtins.iter
+        """
+        return iter(())
+
+    def __len__(self):
+        """
+        """
+        return 0
+
+
+def gets_from_colours(held: Mapping[Colour, int], key: Colour):
+    """
+    calls: collections.abc.Mapping.get, holding.Coloured.__getitem__
+    reads: holding.SEEN
+    changes: holding.SEEN
+    """
+    return held.get(key)
+
+
+def gets_from_heavy_weights(held: Mapping[HeavyWeight, int], key: HeavyWeight):
+    """
+    calls: collections.abc.Mapping.get, holding.SmallWeights.get, holding.Weights.__getitem__
+    reads: holding.SEEN
+    changes: holding.SEEN
+    raises: holding.WeightMissing
+    """
+    return held.get(key)
+
+
+def gets_from_any_mapping(held: Mapping, key):
+    """
+    calls: collections.abc.Mapping.get, holding.Coloured.__getitem__, holding.SmallWeights.get, holding.Weights.__getitem__
+    reads: holding.SEEN
+    changes: holding.SEEN
+    raises: holding.WeightMissing
+    """
+    return held.get(key)
