@@ -22,7 +22,7 @@ from basstler.review_triage.comparison import (
     ProseComparison,
     PythonComparison,
 )
-from basstler.dataclass_instance_enumeration import DataclassInstanceEnum
+from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 from basstler.review_triage.renames import Rename, RenameMap
 
 from .samples import FileSample, ReviewTriageDataset

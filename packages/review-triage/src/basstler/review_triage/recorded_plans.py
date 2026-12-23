@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 from basstler.class_property import classproperty
 from basstler.code_modification.actions import PlanBuilder
-from basstler.dataclass_instance_enumeration import DataclassInstanceEnum
+from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 from basstler.git.command_options import GitOption
 from basstler.code_modification.source_tree import SourceTree
 from basstler.git.commands import CommitTrailer

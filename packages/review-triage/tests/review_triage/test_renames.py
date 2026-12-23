@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pytest
 
-from basstler.dataclass_instance_enumeration import DataclassInstanceEnum
+from krrood.patterns.dataclass_instance_enumeration import DataclassInstanceEnum
 from basstler.review_triage.declaration import DescriptionDeclaration
 from basstler.review_triage.detection import RenameDetection
 from basstler.review_triage.renames import (
