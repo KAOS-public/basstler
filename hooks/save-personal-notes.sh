@@ -86,7 +86,7 @@ if [ "${HAS_NOTES_SECTION}" = "1" ]; then
 else
   # No notes section yet: keep what a person wrote, without the sections and
   # headers session-start.sh generated, or the blank lines left after them.
-  notes_lines < "${CLAUDE_LOCAL_MD}" | awk '
+  notes_lines < "${CLAUDE_LOCAL_MD}" | LC_ALL=C awk '
     /^<!-- BEGIN-[A-Z-]+(: .*)? -->$/ { generated = 1; next }
     /^<!-- END-[A-Z-]+ -->$/ { generated = 0; next }
     /^<!--$/ { header = 1 }

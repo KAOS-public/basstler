@@ -275,9 +275,10 @@ fetch_personal_notes_branch() {
 
 # notes_lines: prints standard input with every line, also the last, ended by a line feed
 # alone, so texts that differ only in that compare as the same and a marker written after
-# one stands on a line of its own.
+# one stands on a line of its own. Read as bytes, as all here is that reads such a text:
+# macOS's awk and grep stop at one that is no UTF-8.
 notes_lines() {
-  awk '{ sub(/\r$/, ""); print }'
+  LC_ALL=C awk '{ sub(/\r$/, ""); print }'
 }
 
 # saved_notes_text <path>: prints the lines of the file at <path> on the fetched notes
@@ -306,14 +307,15 @@ push_notes_branch() {
 # BEGIN-<NAME> and END-<NAME> markers.
 local_instructions_section() {
   notes_lines < "${CLAUDE_LOCAL_MD}" \
-    | awk -v begin="<!-- BEGIN-$1 -->" -v end="<!-- END-$1 -->" \
+    | LC_ALL=C awk -v begin="<!-- BEGIN-$1 -->" -v end="<!-- END-$1 -->" \
       '$0 == begin { inside = 1; next } $0 == end { inside = 0 } inside'
 }
 
 # local_instructions_have_section <NAME>: whether CLAUDE.local.md holds that section.
 local_instructions_have_section() {
   [ -f "${CLAUDE_LOCAL_MD}" ] \
-    && [ -n "$(notes_lines < "${CLAUDE_LOCAL_MD}" | grep -xF -e "<!-- BEGIN-$1 -->")" ]
+    && [ -n "$(notes_lines < "${CLAUDE_LOCAL_MD}" \
+      | LC_ALL=C grep -axF -e "<!-- BEGIN-$1 -->")" ]
 }
 
 # replace_local_instructions_section <NAME> <file>: puts the text of <file> between those
@@ -322,7 +324,7 @@ replace_local_instructions_section() {
   local replaced
   replaced="$(mktemp)"
   notes_lines < "${CLAUDE_LOCAL_MD}" \
-    | awk -v begin="<!-- BEGIN-$1 -->" -v end="<!-- END-$1 -->" -v file="$2" '
+    | LC_ALL=C awk -v begin="<!-- BEGIN-$1 -->" -v end="<!-- END-$1 -->" -v file="$2" '
     $0 == end { inside = 0 }
     !inside
     $0 == begin { inside = 1; while ((getline line < file) > 0) print line }
@@ -357,7 +359,7 @@ merge_saved_notes() {
   local path="$1" file="$2" read_text saved_text reason status=0
   local this_session="this session" another_session="saved by another session"
   shift 2
-  if grep -qxF -e "<<<<<<< ${this_session}" -e ">>>>>>> ${another_session}" "${file}"; then
+  if LC_ALL=C grep -aqxF -e "<<<<<<< ${this_session}" -e ">>>>>>> ${another_session}" "${file}"; then
     echo "Nothing was saved: the text still holds both versions of lines two sessions changed." >&2
     echo "Join them, remove the lines starting with <<<<<<<, ======= and >>>>>>>, and save again." >&2
     return 1
