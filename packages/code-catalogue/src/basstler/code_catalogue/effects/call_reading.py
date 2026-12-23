@@ -485,7 +485,14 @@ class CallReading(ObjectReading, ABC):
         arguments: tuple[Value, ...] | None,
         node: ast.AST,
     ) -> Value:
-        return self.call_unit(unit, receiver, CallArguments(arguments or ()), node)
+        given = self.call_alternatives(
+            [unit],
+            receiver,
+            CallArguments(arguments or ()),
+            node,
+            PROVED,
+        )
+        return NOTHING if given is None else given
 
     def call_unit(
         self,
@@ -1063,7 +1070,7 @@ class CallReading(ObjectReading, ABC):
     def call_alternatives(
         self,
         units: list[CodeUnit],
-        receiver: Value,
+        receiver: Value | None,
         arguments: CallArguments,
         node: ast.AST,
         certainty: Certainty,
@@ -1072,7 +1079,7 @@ class CallReading(ObjectReading, ABC):
         Follow the call of one of several methods.
 
         :param units: The methods.
-        :param receiver: What each is bound to.
+        :param receiver: What each is bound to, ``None`` for nothing.
         :param arguments: What it is passed.
         :param node: The step calling it.
         :param certainty: How certain it is that one of them is called.
@@ -1080,15 +1087,14 @@ class CallReading(ObjectReading, ABC):
         """
         if not units:
             return None
-        return self.call(
-            Value(
-                frozenset(FunctionShape(unit.key, receiver=receiver) for unit in units),
-                assumptions=frozenset(certainty.assumptions),
-                reasons=frozenset(certainty.reasons),
-            ),
-            arguments,
-            node,
+        called = Value(
+            frozenset(FunctionShape(unit.key, receiver=receiver) for unit in units),
+            assumptions=frozenset(certainty.assumptions),
+            reasons=frozenset(certainty.reasons),
         )
+        if any(unit.is_replaced for unit in units):
+            called = self.decorated(called)
+        return self.call(called, arguments, node, units[0].node.name)
 
     def fill_described(
         self,
@@ -1171,7 +1177,9 @@ class CallReading(ObjectReading, ABC):
                 if isinstance(base, ClassEntry)
                 else ()
             ):
-                self.call_unit(unit, instance, CallArguments(), node, certainty)
+                self.call_alternatives(
+                    [unit], instance, CallArguments(), node, certainty
+                )
                 return
 
     def finish_described(

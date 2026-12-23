@@ -1087,17 +1087,17 @@ class StatementReading(ExpressionReading):
             units = base.functions.get("__init_subclass__", ())
             if units:
                 receiver = Value.of(ClassShape(entry.place))
-                for unit in units:
-                    self.call_unit(
-                        unit,
-                        receiver,
-                        CallArguments(
-                            unpacked=Value.unknown(OpenReason.UNKNOWN_CLASS)
-                            if node.keywords
-                            else None
-                        ),
-                        node,
-                    )
+                self.call_alternatives(
+                    [*units],
+                    receiver,
+                    CallArguments(
+                        unpacked=Value.unknown(OpenReason.UNKNOWN_CLASS)
+                        if node.keywords
+                        else None
+                    ),
+                    node,
+                    PROVED,
+                )
                 return
 
     def ask_metaclass(self, entry: ClassEntry, node: ast.ClassDef) -> None:

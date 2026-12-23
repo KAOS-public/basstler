@@ -1,0 +1,133 @@
+"""
+Functions Python runs by itself, each below a decorator of the commit.
+"""
+
+import functools
+from dataclasses import dataclass
+
+SEEN = []
+
+
+def noting(function):
+    """
+    """
+
+    @functools.wraps(function)
+    def noted(*passed):
+        """
+        """
+        SEEN.append(1)
+        return function(*passed)
+
+    return noted
+
+
+class Noted:
+    @noting
+    def __init__(self):
+        """
+        """
+
+    @property
+    @noting
+    def amount(self):
+        """
+        """
+        return 1
+
+    @amount.setter
+    @noting
+    def amount(self, value):
+        """
+        """
+
+    @noting
+    def __getattr__(self, name):
+        """
+        """
+        return 1
+
+    @noting
+    def __len__(self):
+        """
+        """
+        return 1
+
+
+def makes_one():
+    """
+    """
+    Noted()
+
+
+def reads_the_amount(noted: Noted):
+    """
+    """
+    return noted.amount
+
+
+def sets_the_amount(noted: Noted):
+    """
+    """
+    noted.amount = 2
+
+
+def reads_something_missing(noted: Noted):
+    """
+    """
+    return noted.missing
+
+
+def measures(noted: Noted):
+    """
+    """
+    return len(noted)
+
+
+@dataclass
+class Finished:
+    amount: int
+
+    @noting
+    def __post_init__(self):
+        """
+        """
+
+
+def finishes():
+    """
+    """
+    Finished(1)
+
+
+class Base:
+    @classmethod
+    @noting
+    def __init_subclass__(cls):
+        """
+        """
+
+
+def makes_a_subclass():
+    """
+    """
+
+    class Made(Base):
+        pass
+
+
+class Refusing:
+    @property
+    @noting
+    def refused(self):
+        """
+        raises: builtins.ValueError
+        """
+        raise ValueError
+
+
+def goes_on_after_a_refusal(refusing: Refusing):
+    """
+    """
+    refusing.refused
+    SEEN.append(2)
