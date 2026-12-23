@@ -47,7 +47,7 @@ To look at one on a branch of your own (`40e16e1b5` is the `main` they were trie
 | A | Many stand alone, proven | 30 % of 70 | 4 (6 %); git alone lets only 5 through | **refuted** |
 | A2 | The same on the `main` their stack started from | 30 % of 70 | at most 6 (9 %) apply; not proven | **refuted** |
 | B | Step 2 predicts step 3 | 85 %, and 10 points better than git alone | 8 of 9 against 7 of 9; on the ones kept for the test 6 of 6 against 5 of 6 | met, but on six cases only: **no real answer** |
-| C | The rest need less than their whole chain | half of them | on `main` 1 of 2; where the stack started 19 of 51 (37 %) | **refuted** |
+| C | The rest need less than their whole chain | half of them | on `main` 1 of 2; where the stack started 19 of 51 (37 %; 19 of 48 after the correction noted in `HYPOTHESIS.md`) | **refuted** |
 | C2 | The smallest set found is right | 80 % proven | not run, for lack of time (3 cases: #580, #583, #584) | **not answered** |
 | D | Those that can go do not break each other | 10 % conflict at most, tests pass | no conflict, in the order the command gives or by number; the four together pass the checks and 4,458 tests | **confirmed**, for four |
 | E | At least 5 proven ones of at most 400 lines | 5 | 2 (#602, #615) | **refuted** |
