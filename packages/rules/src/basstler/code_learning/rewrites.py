@@ -4,6 +4,8 @@ A rule written as code with holes, before and after.
 
 from __future__ import annotations
 
+import io
+import tokenize
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from functools import cached_property
@@ -202,7 +204,26 @@ class Rewrite:
         built = self.result.shape.built(substitution=substitution)
         if isinstance(node, libcst.BaseExpression) and node.lpar:
             return ExpressionSyntax(expression=built).operand
+        if isinstance(built, libcst.BaseExpression) and self.breaks_its_line(
+            code=libcst.Module([]).code_for_node(built)
+        ):
+            return built.with_changes(
+                lpar=[libcst.LeftParen()], rpar=[libcst.RightParen()]
+            )
         return built
+
+    @staticmethod
+    def breaks_its_line(*, code: str) -> bool:
+        """
+        :param code: An expression.
+        :return: Whether it goes on in another line outside any parentheses.
+        """
+        first_end = next(
+            token
+            for token in tokenize.generate_tokens(io.StringIO(code).readline)
+            if token.type == tokenize.NEWLINE
+        )
+        return first_end.start[0] < code.count("\n") + 1
 
     @staticmethod
     def substitution(*, binding: Binding) -> Substitution:

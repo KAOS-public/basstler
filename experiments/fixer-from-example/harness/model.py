@@ -12,6 +12,11 @@ from dataclasses import dataclass
 from basstler.json_model import ValidatedJSONModel
 from pydantic import TypeAdapter
 
+MODEL_VARIABLE = "EXPERIMENT_MODEL"
+"""
+The environment variable that names the model to ask.
+"""
+
 HIDDEN_VARIABLES = ("BASSTLER_", "CLAUDE_CODE_USER", "GH_", "GITHUB_")
 """
 How the names of the environment variables start that the model's process does not get.
@@ -63,7 +68,8 @@ class IsolatedModel:
         with tempfile.TemporaryDirectory() as empty_directory:
             finished = subprocess.run(
                 (
-                    *("claude", "--print", "--model", "opus", "--tools", ""),
+                    *("claude", "--print", "--tools", ""),
+                    *("--model", os.environ[MODEL_VARIABLE]),
                     *("--setting-sources", "", "--strict-mcp-config"),
                     *("--output-format", "json"),
                     *("--system-prompt", self.system_prompt),

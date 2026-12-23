@@ -1,0 +1,12 @@
+[
+ {
+  "seconds": 43,
+  "failed": true,
+  "failure": "Traceback (most recent call last):\n  File \"experiments/fixer-from-example/harness/check_rule.py\", line 20, in <module>\n    outcome = ExampleOutcome.from_example(\n        name=directory.name,\n    ...<3 lines>...\n        ),\n    )\n  File \"packages/rules/src/basstler/code_learning/checks.py\", line 120, in from_example\n    result = rule.applied(\n             ~~~~~~~~~~~~^\n        target=RuleTarget.from_module(module=before, path=path)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ).module.code\n    ^\n  File \"packages/rules/src/basstler/code_learning/rules.py\", line 278, in applied\n    findings = self.findings(target=target)\n  File \"packages/rules/src/basstler/code_learning/rules.py\", line 261, in findings\n    for candidate in self.candidates(target=target):\n                     ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"packages/rules/src/basstler/code_learning/rules.py\", line 341, in candidates\n    for match in self.matches_in(module=target.module):\n                 ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"experiments/fixer-from-example/learned/B/PosixPathTextChecker/2-examples/run-1/rule.py\", line 120, in matches_in\n    elif not is_repository_path(path, names=names):\n             ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"experiments/fixer-from-example/learned/B/PosixPathTextChecker/2-examples/run-1/rule.py\", line 49, in is_repository_path\n    return is_repository_path(value, names=names)\n  File \"experiments/fixer-from-example/learned/B/PosixPathTextChecker/2-examples/run-1/rule.py\", line 51, in is_repository_path\n    return member.value.isupper() and is_named(owner, name=PROJECT_LOCATION, names=names)\n                                      ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"experiments/fixer-from-example/learned/B/PosixPathTextChecker/2-examples/run-1/rule.py\", line 34, in is_named\n    return {qualified.name for qualified in names.get(node, ())} == {name}\n                                            ~~~~~~~~~^^^^^^^^^^\nTypeError: 'LazyValue' object is not iterable\n"
+ },
+ {
+  "seconds": 22,
+  "failed": false,
+  "failure": ""
+ }
+]

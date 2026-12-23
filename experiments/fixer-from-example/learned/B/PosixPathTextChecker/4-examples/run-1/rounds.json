@@ -1,0 +1,12 @@
+[
+ {
+  "seconds": 66,
+  "failed": true,
+  "failure": "Traceback (most recent call last):\n  File \"experiments/fixer-from-example/harness/check_rule.py\", line 20, in <module>\n    outcome = ExampleOutcome.from_example(\n        name=directory.name,\n    ...<3 lines>...\n        ),\n    )\n  File \"packages/rules/src/basstler/code_learning/checks.py\", line 120, in from_example\n    result = rule.applied(\n             ~~~~~~~~~~~~^\n        target=RuleTarget.from_module(module=before, path=path)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ).module.code\n    ^\n  File \"packages/rules/src/basstler/code_learning/rules.py\", line 278, in applied\n    findings = self.findings(target=target)\n  File \"packages/rules/src/basstler/code_learning/rules.py\", line 261, in findings\n    for candidate in self.candidates(target=target):\n                     ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"packages/rules/src/basstler/code_learning/rules.py\", line 341, in candidates\n    for match in self.matches_in(module=target.module):\n                 ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"experiments/fixer-from-example/learned/B/PosixPathTextChecker/4-examples/run-1/rule.py\", line 145, in matches_in\n    yield from self.field_matches(field, names)\n  File \"experiments/fixer-from-example/learned/B/PosixPathTextChecker/4-examples/run-1/rule.py\", line 169, in field_matches\n    if not names.is_repository_path(field.expression):\n           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"experiments/fixer-from-example/learned/B/PosixPathTextChecker/4-examples/run-1/rule.py\", line 125, in is_repository_path\n    return self.is_location(start)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"experiments/fixer-from-example/learned/B/PosixPathTextChecker/4-examples/run-1/rule.py\", line 96, in is_location\n    names = self.names_of(node) if isinstance(node, libcst.Attribute) else set()\n            ~~~~~~~~~~~~~^^^^^^\n  File \"experiments/fixer-from-example/learned/B/PosixPathTextChecker/4-examples/run-1/rule.py\", line 90, in names_of\n    return {name.name for name in self.qualified_names.get(node, ())}\n                                  ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^\nTypeError: 'LazyValue' object is not iterable\n"
+ },
+ {
+  "seconds": 35,
+  "failed": false,
+  "failure": ""
+ }
+]

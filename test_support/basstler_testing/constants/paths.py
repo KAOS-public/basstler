@@ -1434,6 +1434,16 @@ class CodeLearningExample(PathEnumeration):
     A value inside a formatted string, then a method of it called there.
     """
 
+    TEXT_IN_TWO_LINES = DIRECTORY / "text-in-two-lines"
+    """
+    A text written as two pieces on lines of their own, then as three.
+    """
+
+    UNPACKED_ITEMS = DIRECTORY / "unpacked-items"
+    """
+    A list holding the items of another, then a tuple holding them.
+    """
+
     ELSEWHERE_BEFORE = DIRECTORY / "elsewhere-before.py"
     """
     Code of the shape the examples correct, in ways they do not show.

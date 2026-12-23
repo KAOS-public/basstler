@@ -40,6 +40,11 @@ The nodes that say how code is laid out rather than what it does; an operator of
 last kind keeps its meaning through the node holding it.
 """
 
+PARENTHESES_FIELDS = frozenset({"lpar", "rpar"})
+"""
+The fields holding the parentheses around an expression.
+"""
+
 SHOWS_ITS_SOURCE = "shows_its_source"
 """
 What a field of a formatted string holds besides the fields of its node: whether it
@@ -173,6 +178,8 @@ class SyntaxShape:
         if isinstance(node, libcst.FormattedStringExpression):
             yield SHOWS_ITS_SOURCE, node.equal is not None
         for node_field in dataclasses.fields(node):
+            if node_field.name in PARENTHESES_FIELDS:
+                continue
             value = attrgetter(node_field.name)(node)
             if isinstance(node, libcst.FormattedString) and node_field.name in (
                 NodeField.QUOTE_START,
@@ -257,9 +264,12 @@ class SyntaxShape:
     @cached_property
     def is_expression(self) -> bool:
         """
-        Whether the shape gives a value.
+        Whether the shape gives a value; an unpacked item of a list gives several.
         """
-        return issubclass(self.kind, libcst.BaseExpression)
+        return (
+            issubclass(self.kind, libcst.BaseExpression)
+            and self.kind is not libcst.StarredElement
+        )
 
     @cached_property
     def is_statement(self) -> bool:
@@ -440,10 +450,17 @@ class SyntaxShape:
 
     def item_of_own_kind(self, *, item: libcst.CSTNode) -> libcst.CSTNode:
         """
-        :param item: An argument, or an element of a list or a tuple.
+        :param item: An argument, an element of a list or a tuple, or what this shape
+            unpacks.
         :return: The same value as an argument where this shape is one, and as an element
             where it is an element.
         """
+        if isinstance(item, libcst.BaseExpression) and not isinstance(
+            item, libcst.StarredElement
+        ):
+            if self.kind is libcst.Arg:
+                return libcst.Arg(value=item, star=self.node.star)
+            return libcst.StarredElement(value=item)
         if self.kind is libcst.Arg:
             if isinstance(item, libcst.Arg):
                 return item.with_changes(comma=libcst.MaybeSentinel.DEFAULT)
@@ -457,6 +474,7 @@ class SyntaxShape:
     @property
     def source(self) -> str:
         """
-        The code of the shape.
+        The code of the shape, an expression over several lines in parentheses.
         """
-        return libcst.Module([]).code_for_node(self.built(substitution=Substitution()))
+        code = libcst.Module([]).code_for_node(self.built(substitution=Substitution()))
+        return f"({code})" if self.is_expression and "\n" in code else code

@@ -15,6 +15,7 @@ import sys
 from abc import ABC, abstractmethod
 from collections import Counter
 from collections.abc import Iterator
+from contextlib import suppress
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from types import ModuleType
@@ -42,6 +43,11 @@ SKIPPED_PARTS = frozenset({"rule-fixes", "code-learning", "experiments", ".venv"
 """
 The directories whose files are not part of the repository's code: the examples
 themselves, and the experiments.
+"""
+
+UNPARSABLE = "does not parse: "
+"""
+What the hash of a changed statement that is no longer Python starts with.
 """
 
 
@@ -271,10 +277,15 @@ class StatementFinder(libcst.CSTVisitor):
 
 def tree_hash(node: libcst.CSTNode) -> str:
     """
-    :return: A short text that is the same for statements with the same syntax tree.
+    :return: A short text that is the same for statements with the same syntax tree;
+        code that does not parse says so in it.
     """
     source = libcst.Module([]).code_for_node(node)
-    return hashlib.sha256(ast.dump(ast.parse(source)).encode()).hexdigest()[:16]
+    meaning = f"{UNPARSABLE}{source}"
+    with suppress(SyntaxError):
+        meaning = ast.dump(ast.parse(source))
+    digest = hashlib.sha256(meaning.encode()).hexdigest()[:16]
+    return f"{UNPARSABLE}{digest}" if meaning.startswith(UNPARSABLE) else digest
 
 
 def places_in(

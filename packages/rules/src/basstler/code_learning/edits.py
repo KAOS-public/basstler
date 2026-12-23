@@ -220,6 +220,11 @@ class EditFinder:
             if isinstance(old, SyntaxShape) and isinstance(new, SyntaxShape):
                 if name == NodeField.CALLED and self.is_renamed(old=old, new=new):
                     return None
+                if (
+                    before.kind is libcst.ConcatenatedString
+                    and old.kind is not new.kind
+                ):
+                    return None
                 pairs.append((old, new))
                 continue
             if not isinstance(old, tuple) or not isinstance(new, tuple):

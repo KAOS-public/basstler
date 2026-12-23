@@ -4,6 +4,7 @@ Tests for learning a rule from corrections and applying it elsewhere.
 
 from __future__ import annotations
 
+import ast
 from pathlib import Path
 
 import pytest
@@ -42,6 +43,8 @@ ALL_EXAMPLES = (
     CodeLearningExample.THREE_JOINED_PARTS,
     CodeLearningExample.ADDED_KEYWORD,
     CodeLearningExample.WRAPPED_VALUE,
+    CodeLearningExample.TEXT_IN_TWO_LINES,
+    CodeLearningExample.UNPACKED_ITEMS,
 )
 """
 Every example, which one rule is learned from.
@@ -162,6 +165,20 @@ def test_code_that_does_something_is_never_written_twice(value, expected):
 
 
 # %% checking a repository
+
+
+def test_code_over_several_lines_keeps_parentheses_when_its_call_goes():
+    """
+    A value that only the parentheses of the old call let go over several lines gets
+    parentheses of its own.
+    """
+    rewrite = Rewrite(before="str(PAGE)", after="PAGE.as_posix()", holes=("PAGE",))
+
+    result = rewrite.rewritten(source="address = str(\n    page\n    .parent\n)\n")
+
+    assert ast.dump(ast.parse(result)) == ast.dump(
+        ast.parse("address = page.parent.as_posix()")
+    )
 
 
 def test_a_name_the_new_code_leaves_undefined_is_a_problem(tmp_path):

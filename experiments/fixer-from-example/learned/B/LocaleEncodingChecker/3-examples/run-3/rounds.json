@@ -1,0 +1,12 @@
+[
+ {
+  "seconds": 88,
+  "failed": true,
+  "failure": "Traceback (most recent call last):\n  File \"experiments/fixer-from-example/harness/check_rule.py\", line 20, in <module>\n    outcome = ExampleOutcome.from_example(\n        name=directory.name,\n    ...<3 lines>...\n        ),\n    )\n  File \"packages/rules/src/basstler/code_learning/checks.py\", line 120, in from_example\n    result = rule.applied(\n             ~~~~~~~~~~~~^\n        target=RuleTarget.from_module(module=before, path=path)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ).module.code\n    ^\n  File \"packages/rules/src/basstler/code_learning/rules.py\", line 278, in applied\n    findings = self.findings(target=target)\n  File \"packages/rules/src/basstler/code_learning/rules.py\", line 261, in findings\n    for candidate in self.candidates(target=target):\n                     ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"packages/rules/src/basstler/code_learning/rules.py\", line 341, in candidates\n    for match in self.matches_in(module=target.module):\n                 ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"experiments/fixer-from-example/learned/B/LocaleEncodingChecker/3-examples/run-3/rule.py\", line 152, in matches_in\n    if names.is_one_of(call.func, SUBPROCESS_FUNCTIONS):\n       ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"experiments/fixer-from-example/learned/B/LocaleEncodingChecker/3-examples/run-3/rule.py\", line 93, in is_one_of\n    names = {qualified.name for qualified in self.qualified_names.get(node, ())}\n                                             ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^\nTypeError: 'LazyValue' object is not iterable\n"
+ },
+ {
+  "seconds": 36,
+  "failed": false,
+  "failure": ""
+ }
+]

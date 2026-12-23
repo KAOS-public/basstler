@@ -22,6 +22,12 @@ REPEATED_HOLE = "ARGUMENTS"
 The hole that stands for any number of arguments or elements.
 """
 
+TEXT_PIECE = "piece"
+"""
+Stands for the field holding one piece of a text written in several, which is no value
+of its own.
+"""
+
 LITERAL_KINDS = (
     libcst.SimpleString,
     libcst.Integer,
@@ -179,10 +185,16 @@ class EditOpener:
             return
         if self.is_fixed(shape=shape, field_name=field_name):
             return
-        if shape.is_expression and field_name != NodeField.CALLED:
+        if shape.is_expression and field_name not in (
+            NodeField.CALLED,
+            TEXT_PIECE,
+        ):
             yield shape
+        is_text = shape.kind is libcst.ConcatenatedString
         for name, child in shape.children:
-            yield from self.values(shape=child, field_name=name)
+            yield from self.values(
+                shape=child, field_name=TEXT_PIECE if is_text else name
+            )
 
     # %% holes
 
